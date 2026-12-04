@@ -15,6 +15,7 @@ import ai.bfb.azkar.domain.widget.AsrJuristicMethod
 import ai.bfb.azkar.domain.widget.HighLatitudeRule
 import ai.bfb.azkar.domain.widget.PrayerDashboardPreferences
 import ai.bfb.azkar.domain.widget.PrayerMinuteAdjustments
+import ai.bfb.azkar.domain.widget.parsePrayerMinuteAdjustment
 import ai.bfb.azkar.domain.widget.PrayerCalculationMethod
 import ai.bfb.azkar.domain.widget.PrayerTimeSource
 import ai.bfb.azkar.domain.widget.WidgetContentItem
@@ -311,11 +312,11 @@ internal fun WidgetStudioScreen(
                                         latitude = latitudeText.toDoubleOrNull(),
                                         longitude = longitudeText.toDoubleOrNull(),
                                         minuteAdjustments = PrayerMinuteAdjustments(
-                                            fajr = adjustFajr.toIntOrNull() ?: 0,
-                                            dhuhr = adjustDhuhr.toIntOrNull() ?: 0,
-                                            asr = adjustAsr.toIntOrNull() ?: 0,
-                                            maghrib = adjustMaghrib.toIntOrNull() ?: 0,
-                                            isha = adjustIsha.toIntOrNull() ?: 0
+                                            fajr = parsePrayerMinuteAdjustment(adjustFajr),
+                                            dhuhr = parsePrayerMinuteAdjustment(adjustDhuhr),
+                                            asr = parsePrayerMinuteAdjustment(adjustAsr),
+                                            maghrib = parsePrayerMinuteAdjustment(adjustMaghrib),
+                                            isha = parsePrayerMinuteAdjustment(adjustIsha)
                                         )
                                     )
                                 )
