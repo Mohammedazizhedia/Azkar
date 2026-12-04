@@ -28,7 +28,9 @@
 - Keep target count and completed count as separate values.
 - A lower target must not silently erase completed progress.
 - Increment actions must not clamp an already-completed count down to a newly lowered target.
-- Global repetition default is persisted; category and individual overrides remain planned and must not be overwritten silently.
+- Global repetition default is persisted. Domain resolution is implemented as item override > category override > global default.
+- Changing a parent default must not overwrite explicit category or item overrides. Null overrides restore inheritance.
+- Compose UI persistence/editing for category-level overrides and complete per-item inheritance remains in progress.
 
 ## Visual identity and approval gates
 - Direction: Spiritual Futurism, independent Azkar identity.
