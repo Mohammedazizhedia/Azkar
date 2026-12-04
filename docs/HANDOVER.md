@@ -277,3 +277,11 @@
 
 
 - Direct XLSX import has now been added for the first worksheet. It is bounded to 10 MiB archive / 30 MiB expanded content, limits entries/rows/columns/cell length, rejects path traversal, macro workbooks, and formula cells, and stages as DRAFT. Validate against real Microsoft Excel and LibreOffice workbooks before treating broad XLSX compatibility as complete.
+
+
+## Continuation checkpoint — Quran reader and sharing (2026-12-04)
+- Latest implementation commits: `83ed58266eaa47b323fe50be150a95213533f007` (word-meaning/share domain contracts), `347e78b4da73388a00dff2fe6385b4e1f8174267` (unit test source), `bebed8d47ca3c052c668d2f695af39ce1e9641b6` (corrected exact Arabic UTF-16 offsets in test), and `d871ff1346adbd6cddb29ebee46d26d36edecb07` (reader interaction specification).
+- The user wants a Madinah-style Hafs Mushaf, difficult words highlighted with tap-to-meaning and long-press contextual actions, tafsir options, and shareable ayah images containing surah name, ayah number, Arabic text, and an optional attributed translation.
+- Group adhkar sharing should reuse the existing in-app multi-select + Android Sharesheet/export feature; preserve collection boundaries and selection order.
+- Current code remains a foundation only: no Quran text/page assets, licensed word-gloss corpus, tafsir corpus, translation package, reader UI, or ayah-image renderer is present yet. Do not call the Mushaf complete.
+- The current HEAD must be built/tested before treating new tests or code as verified. Do not change release signing configuration or secrets.
