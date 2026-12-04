@@ -183,3 +183,9 @@
 - Statistics now show all-time session count/elapsed duration, today's sessions and increments, rolling seven-day sessions and increments, plus current counter progress by collection.
 - Duration is wall-clock elapsed time; daily/week grouping uses the device's current system timezone. Full daily plan, streaks, heatmap, monthly/yearly breakdowns remain open.
 - Session model and repository tests are authored but not executed.
+
+## Completion behavior settings
+- `AppSettings.completionBehavior` is now wired to settings UI: Keep Visible (default), Hide with Undo, Advance with Undo.
+- List Hide mode uses a local-date-scoped hidden-ID set; list Advance mode scrolls to the next visible item. Both expose a 10-second snackbar Undo that reverses the completion tap.
+- Focus Mode intentionally remains manual navigation and does not apply list hide/advance behavior; the settings screen says so.
+- UI tests for snackbar timing, day rollover, list boundaries, and concurrent target changes are pending.
