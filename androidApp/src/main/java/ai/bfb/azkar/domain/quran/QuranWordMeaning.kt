@@ -97,12 +97,13 @@ data class QuranTranslationAttribution(
     val translatorOrPublisher: String,
     val edition: String,
     val sourceUrl: String,
-    val licenseName: String
+    val licenseName: String,
+    val licenseUrl: String
 ) {
     init {
         require(text.isNotBlank())
         require(translatorOrPublisher.isNotBlank() && edition.isNotBlank())
-        require(sourceUrl.startsWith("https://") && licenseName.isNotBlank())
+        require(sourceUrl.startsWith("https://") && licenseName.isNotBlank() && licenseUrl.startsWith("https://"))
     }
 }
 
@@ -135,6 +136,7 @@ data class QuranAyahSharePayload(
             append(" — ").append(it.edition)
             append("\nمصدر الترجمة: ").append(it.sourceUrl)
             append(" — ").append(it.licenseName)
+            append(" — ").append(it.licenseUrl)
         }
         append("\n\nمصدر النص: ").append(quranTextSourceName).append(" — ").append(quranTextSourceUrl)
         append("\nترخيص النص: ").append(quranTextLicenseName).append(" — ").append(quranTextLicenseUrl)
