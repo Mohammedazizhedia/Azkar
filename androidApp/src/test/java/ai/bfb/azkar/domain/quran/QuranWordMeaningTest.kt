@@ -1,0 +1,53 @@
+package ai.bfb.azkar.domain.quran
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
+import org.junit.Test
+
+class QuranWordMeaningTest {
+    private val gloss = QuranWordMeaning(
+        surahNumber = 1, ayahNumber = 1, wordIndex = 2,
+        startInclusive = 5, endExclusive = 10,
+        exactWord = "الرَّحْمَٰنِ", meaningArabic = "واسع الرحمة",
+        sourceName = "معجم معاني ألفاظ القرآن", sourceUrl = "https://example.org/words",
+        licenseName = "Verified redistribution terms", licenseUrl = "https://example.org/license",
+        edition = "Arabic sample edition"
+    )
+
+    @Test fun validatesExactVerseOffsetsAndFindsMeaningByTapOffset() {
+        val ayah = "بِسْمِ الرَّحْمَٰنِ الرَّحِيمِ"
+        val index = QuranAyahWordMeanings(1, 1, ayah, listOf(gloss))
+        assertEquals(gloss, index.meaningAtOffset(6))
+        assertNull(index.meaningAtOffset(0))
+    }
+
+    @Test fun rejectsOffsetsThatDoNotMatchTheExactAyah() {
+        assertThrows(IllegalArgumentException::class.java) {
+            QuranAyahWordMeanings(1, 1, "بِسْمِ الرَّحِيمِ", listOf(gloss))
+        }
+    }
+
+    @Test fun shareCaptionContainsSurahAyahArabicAndAttributedTranslation() {
+        val payload = QuranAyahSharePayload(
+            surahArabicName = "الفاتحة", surahNumber = 1, ayahNumber = 2,
+            exactArabicText = "الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ",
+            translation = QuranTranslationAttribution(
+                text = "All praise is due to Allah, Lord of the worlds.",
+                translatorOrPublisher = "Sample Publisher", edition = "Sample English",
+                sourceUrl = "https://example.org/translation", licenseName = "Verified license"
+            )
+        )
+        val caption = payload.caption()
+        assertEquals(true, caption.contains("الفاتحة — الآية 2"))
+        assertEquals(true, caption.contains(payload.exactArabicText))
+        assertEquals(true, caption.contains("Sample Publisher"))
+        assertEquals(true, caption.contains("tanzil.net"))
+    }
+
+    @Test fun translationCannotBeAddedWithoutAttribution() {
+        assertThrows(IllegalArgumentException::class.java) {
+            QuranTranslationAttribution("translated text", "", "edition", "https://example.org", "license")
+        }
+    }
+}
