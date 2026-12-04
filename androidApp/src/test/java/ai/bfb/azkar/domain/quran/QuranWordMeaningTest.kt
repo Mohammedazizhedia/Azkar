@@ -36,13 +36,15 @@ class QuranWordMeaningTest {
                 text = "All praise is due to Allah, Lord of the worlds.",
                 translatorOrPublisher = "Sample Publisher", edition = "Sample English",
                 sourceUrl = "https://example.org/translation", licenseName = "Verified license"
-            )
+            ),
+            quranTextSourceName = "Tanzil Project",
+            quranTextSourceUrl = "https://tanzil.net/"
         )
         val caption = payload.caption()
         assertEquals(true, caption.contains("الفاتحة — الآية 2"))
         assertEquals(true, caption.contains(payload.exactArabicText))
         assertEquals(true, caption.contains("Sample Publisher"))
-        assertEquals(true, caption.contains("tanzil.net"))
+        assertEquals(true, caption.contains("مصدر النص: Tanzil Project — https://tanzil.net/"))
     }
 
     @Test fun translationCannotBeAddedWithoutAttribution() {
