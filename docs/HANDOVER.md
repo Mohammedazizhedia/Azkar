@@ -390,3 +390,7 @@
 - Run `47435914628` failed at Android instrumentation. JVM unit tests passed; APK build, signature verification, and artifact uploads were skipped. Quality report artifact ID `15893829159` exists. Run URL: https://github.com/Mohammedazizhedia/Azkar/actions/runs/47435914628
 - Workflow updated in commit `b5830d4469e8f499c6297683d08039436af58e56`: APK build/signature verification/upload now run after the instrumentation step even if emulator tests fail; the workflow still correctly reports failure if instrumentation fails. This is for a clearly labelled user test candidate, not a release-quality claim.
 - Next: trigger `[build]` run on current main, inspect job steps/artifacts and signature checks. If APKs are generated, provide Debug APK for first tablet trial and Release only after confirming signing and update compatibility. Never ask user for keystore secrets or uninstall the current app.
+
+
+## Build request — 2026-12-04
+- Trigger a fresh Android validation/build after the workflow's test-failure artifact behavior change; APKs are test candidates if instrumentation still fails.
