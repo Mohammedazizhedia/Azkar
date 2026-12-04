@@ -210,11 +210,12 @@ internal fun WidgetStudioScreen(
                         FilterChip(selected = prayerSource == PrayerTimeSource.MANUAL, onClick = { prayerSource = PrayerTimeSource.MANUAL }, label = { Text("جدول يدوي") })
                         FilterChip(selected = prayerSource == PrayerTimeSource.CALCULATED, onClick = { prayerSource = PrayerTimeSource.CALCULATED }, label = { Text("حساب تلقائي") })
                     }
+                    Text("إحداثيات اختيارية للحساب والقبلة", color = muted, fontSize = 11.sp)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedTextField(latitudeText, { latitudeText = it.take(16) }, label = { Text("خط العرض") }, modifier = Modifier.weight(1f), singleLine = true)
+                        OutlinedTextField(longitudeText, { longitudeText = it.take(16) }, label = { Text("خط الطول") }, modifier = Modifier.weight(1f), singleLine = true)
+                    }
                     if (prayerSource == PrayerTimeSource.CALCULATED) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            OutlinedTextField(latitudeText, { latitudeText = it.take(16) }, label = { Text("خط العرض") }, modifier = Modifier.weight(1f), singleLine = true)
-                            OutlinedTextField(longitudeText, { longitudeText = it.take(16) }, label = { Text("خط الطول") }, modifier = Modifier.weight(1f), singleLine = true)
-                        }
                         Text("طريقة الحساب", color = muted, fontSize = 11.sp)
                         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             PrayerCalculationMethod.values().filter { it != PrayerCalculationMethod.MANUAL }.chunked(2).forEach { row ->
@@ -290,8 +291,8 @@ internal fun WidgetStudioScreen(
                                         manualAsr = prayerAsr.takeIf { prayerSource == PrayerTimeSource.MANUAL },
                                         manualMaghrib = prayerMaghrib.takeIf { prayerSource == PrayerTimeSource.MANUAL },
                                         manualIsha = prayerIsha.takeIf { prayerSource == PrayerTimeSource.MANUAL },
-                                        latitude = latitudeText.toDoubleOrNull().takeIf { prayerSource == PrayerTimeSource.CALCULATED },
-                                        longitude = longitudeText.toDoubleOrNull().takeIf { prayerSource == PrayerTimeSource.CALCULATED }
+                                        latitude = latitudeText.toDoubleOrNull(),
+                                        longitude = longitudeText.toDoubleOrNull()
                                     )
                                 )
                                 message = if (prayerSource == PrayerTimeSource.MANUAL) "تم حفظ جدول الصلاة اليدوي." else "تم حفظ إعداد الحساب الفلكي. راجع النتائج مع الجهة المحلية."
