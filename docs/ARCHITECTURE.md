@@ -127,3 +127,8 @@ This contract is not yet wired into the current Compose UI or migrated from exis
 ## Personal notes storage
 - Per-placement notes are stored in `azkar_user_notes` through `SharedPreferencesNotesRepository`, separate from canonical content, favorites, counters, and settings.
 - The current adapter stores local plaintext. Application-level encryption and key management are explicitly deferred to the security stage; the UI must not claim notes are encrypted.
+
+## Completed session history and analytics
+- The focus-session repository stores active session state and up to 500 completed `FocusSessionSummary` records under a versioned local JSON preference key.
+- Finishing a session writes its summary and removes active-session keys in one SharedPreferences commit.
+- The current statistics view derives all-time, today, and rolling seven-day activity from completed sessions using the device timezone. It does not yet provide streaks, goal tracking, heatmaps, or daily-plan history.
