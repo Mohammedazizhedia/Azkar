@@ -52,7 +52,7 @@ All approved requirements remain in scope. A checkbox is marked complete only wh
 - [x] Add typed Kotlin content package/domain models with structural invariants.
 - [x] Add JUnit tests for canonical IDs, shared placements, count alternatives, and invalid references (not executed).
 - [x] Implement runtime JSON parsing/serialization and dependency-free schema-v1 structural validation before decoding.
-- [ ] Implement local content repository and persistent storage.
+- [x] Implement local content repository boundary and adapter over atomic persistent storage.
 - [ ] Implement revision-aware import preview/diff/approval/rollback.
 - [ ] Transcribe every submitted Arabic body, virtue, source, grading, and timing field into structured records.
 - [ ] Editorially verify Quranic text, hadith wording, references, grading, and virtue descriptions.
