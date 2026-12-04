@@ -1,0 +1,115 @@
+package ai.bfb.azkar.domain.widget
+
+import java.time.Duration
+import java.time.LocalDate
+import java.time.LocalTime
+import java.time.ZoneId
+import java.time.ZonedDateTime
+
+enum class PrayerName(val arabicLabel: String) {
+    FAJR("الفجر"),
+    SUNRISE("الشروق"),
+    DHUHR("الظهر"),
+    ASR("العصر"),
+    MAGHRIB("المغرب"),
+    ISHA("العشاء")
+}
+
+/** Explicitly sourced schedule for one local calendar date. */
+data class PrayerTimesDay(
+    val date: LocalDate,
+    val fajr: LocalTime,
+    val sunrise: LocalTime,
+    val dhuhr: LocalTime,
+    val asr: LocalTime,
+    val maghrib: LocalTime,
+    val isha: LocalTime,
+    val sourceLabel: String
+) {
+    init {
+        require(sourceLabel.isNotBlank())
+        require(listOf(fajr, sunrise, dhuhr, asr, maghrib, isha)
+            .zipWithNext().all { (a, b) -> a < b }) {
+            "Prayer times must be in chronological order"
+        }
+    }
+
+    fun prayerTime(name: PrayerName): LocalTime = when (name) {
+        PrayerName.FAJR -> fajr
+        PrayerName.SUNRISE -> sunrise
+        PrayerName.DHUHR -> dhuhr
+        PrayerName.ASR -> asr
+        PrayerName.MAGHRIB -> maghrib
+        PrayerName.ISHA -> isha
+    }
+}
+
+data class NextPrayer(
+    val name: PrayerName,
+    val at: ZonedDateTime,
+    val remaining: Duration
+)
+
+object PrayerCountdownCalculator {
+    private val countedPrayers = listOf(
+        PrayerName.FAJR, PrayerName.DHUHR, PrayerName.ASR,
+        PrayerName.MAGHRIB, PrayerName.ISHA
+    )
+
+    /**
+     * Sunrise is displayed but is not treated as a salah. If today's Isha has
+     * passed, tomorrow's Fajr is used; callers must supply that date's schedule.
+     */
+    fun nextPrayer(
+        now: ZonedDateTime,
+        today: PrayerTimesDay,
+        tomorrow: PrayerTimesDay
+    ): NextPrayer {
+        require(today.date == now.toLocalDate()) { "today schedule date does not match now" }
+        require(tomorrow.date == today.date.plusDays(1)) { "tomorrow schedule must be the next date" }
+
+        val nextToday = countedPrayers.firstOrNull { name ->
+            now.toLocalTime() < today.prayerTime(name)
+        }
+        val targetDate = if (nextToday == null) tomorrow else today
+        val targetName = nextToday ?: PrayerName.FAJR
+        val targetTime = targetDate.prayerTime(targetName)
+        val target = ZonedDateTime.of(targetDate.date, targetTime, now.zone)
+        return NextPrayer(targetName, target, Duration.between(now, target).coerceAtLeastZero())
+    }
+
+    private fun Duration.coerceAtLeastZero(): Duration = if (isNegative) Duration.ZERO else this
+}
+
+enum class PrayerTimeSource { MANUAL, CALCULATED }
+enum class PrayerCalculationMethod {
+    EGYPTIAN_GENERAL_AUTHORITY, UMM_AL_QURA, MUSLIM_WORLD_LEAGUE,
+    NORTH_AMERICA, KARACHI, MANUAL
+}
+enum class AsrJuristicMethod { STANDARD, HANAFI }
+
+data class PrayerDashboardPreferences(
+    val locationLabel: String,
+    val timeZoneId: String,
+    val source: PrayerTimeSource = PrayerTimeSource.MANUAL,
+    val calculationMethod: PrayerCalculationMethod = PrayerCalculationMethod.MANUAL,
+    val asrMethod: AsrJuristicMethod = AsrJuristicMethod.STANDARD,
+    val use24HourClock: Boolean = true,
+    val manualFajr: String? = null,
+    val manualSunrise: String? = null,
+    val manualDhuhr: String? = null,
+    val manualAsr: String? = null,
+    val manualMaghrib: String? = null,
+    val manualIsha: String? = null
+) {
+    init {
+        require(locationLabel.isNotBlank())
+        require(runCatching { ZoneId.of(timeZoneId) }.isSuccess) { "invalid time zone" }
+        if (source == PrayerTimeSource.MANUAL) {
+            require(listOf(manualFajr, manualSunrise, manualDhuhr, manualAsr, manualMaghrib, manualIsha)
+                .all { it != null && runCatching { LocalTime.parse(it) }.isSuccess }) {
+                "manual prayer schedule must provide six valid HH:mm times"
+            }
+        }
+    }
+}
