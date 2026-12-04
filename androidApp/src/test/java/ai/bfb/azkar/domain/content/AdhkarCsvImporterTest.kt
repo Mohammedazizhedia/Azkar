@@ -50,6 +50,12 @@ class AdhkarCsvImporterTest {
         assertEquals(DhikrCollection.MORNING, imported.placements.single().collection)
     }
 
+    @Test fun preservesExactBodyWhitespaceAndDiacritics() {
+        val csv = "titleAr,bodyAr\nذكر,\"  سُبْحَانَ اللَّهِ  \""
+        val imported = AdhkarCsvImporter.importDraft(csv, "exact-body")
+        assertEquals("  سُبْحَانَ اللَّهِ  ", imported.dhikr.single().bodyAr)
+    }
+
     @Test fun rejectsMissingColumnsAndUnclosedQuotes() {
         org.junit.Assert.assertThrows(IllegalArgumentException::class.java) {
             AdhkarCsvImporter.importDraft("id,title\n1,ذكر", "batch-csv-3")
