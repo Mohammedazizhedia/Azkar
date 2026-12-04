@@ -295,7 +295,7 @@ internal fun WidgetStudioScreen(
                                     )
                                 )
                                 message = if (prayerSource == PrayerTimeSource.MANUAL) "تم حفظ جدول الصلاة اليدوي." else "تم حفظ إعداد الحساب الفلكي. راجع النتائج مع الجهة المحلية."
-                                scope.launch { runCatching { AzkarWidget().updateAll(context) } }
+                                scope.launch { runCatching { updateAllAzkarWidgets(context) } }
                             }.onFailure { message = it.message ?: "راجع بيانات أوقات الصلاة." }
                         },
                         modifier = Modifier.fillMaxWidth()
