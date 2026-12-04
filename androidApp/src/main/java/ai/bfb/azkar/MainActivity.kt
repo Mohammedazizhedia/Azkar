@@ -298,7 +298,9 @@ private fun AzkarApp() {
                     onClick = {
                         val saved = focusSession?.takeIf { session ->
                             allAdhkar.any {
-                                it.id == session.activePlacementId && it.categoryId == session.collectionId
+                                it.id == session.activePlacementId &&
+                                    (session.collectionId == "favorites" && it.id in favoriteIds ||
+                                        it.categoryId == session.collectionId)
                             }
                         }
                         if (saved != null) {
@@ -310,7 +312,7 @@ private fun AzkarApp() {
                             if (first != null) {
                                 val now = System.currentTimeMillis()
                                 val created = FocusSessionState(
-                                    collectionId = first.categoryId,
+                                    collectionId = selectedCollection,
                                     activePlacementId = first.id,
                                     startedAtEpochMillis = now,
                                     lastActivityAtEpochMillis = now
@@ -426,7 +428,11 @@ private fun AzkarApp() {
 
         if (showFocusMode && focusSession != null && !showContentManagement) {
             val session = focusSession!!
-            val sessionItems = allAdhkar.filter { it.categoryId == session.collectionId }
+            val sessionItems = if (session.collectionId == "favorites") {
+                allAdhkar.filter { it.id in favoriteIds }
+            } else {
+                allAdhkar.filter { it.categoryId == session.collectionId }
+            }
             val currentIndex = sessionItems.indexOfFirst { it.id == session.activePlacementId }
             val currentDhikr = sessionItems.getOrNull(currentIndex)
             if (currentDhikr != null) {
