@@ -236,3 +236,7 @@ Stage 4 remains partially open: all 16 theme directions, Light/Dark/System appea
 
 
 - Follow-app widget theme now resolves from the app's saved appearance mode and selected ThemeId; the 16 dashboard themes have distinct preliminary palette mappings. Arabic-digit preference applies to the clock, prayer times, and countdown; 12/24-hour preference applies to the clock and prayer display. Hijri adjustment is exposed in the Studio UI.\n- Added `BackHandler` support in Widget Studio and safe handling for unreadable per-widget config (the screen surfaces the error and does not silently recreate/overwrite it). When Studio opens, it prunes saved configurations whose AppWidget IDs are no longer installed.\n- WorkManager requests best-effort refresh every 15 minutes; provider metadata retains 30-minute periodic refresh as fallback. Android may defer background work, so countdown is not minute-accurate.
+
+## Latest GitHub checkpoint — 2026-12-04 19:25 UTC
+- HEAD: `871bb68b5ccabd4f9169113bf9f86b3b7a4f94a3` (`refactor: simplify follow-app theme resolution`).
+- Associated push workflow run: `47408187132`; conclusion `skipped` because this development commit did not contain the guarded `[build]` marker. No APK was generated and no compile/test result is available for the latest widget work.
