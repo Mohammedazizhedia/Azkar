@@ -1741,6 +1741,20 @@ private fun SettingsDialog(
 
 
 
+private fun readBytesLimited(input: InputStream, maxBytes: Int): ByteArray {
+    val output = ByteArrayOutputStream()
+    val buffer = ByteArray(8 * 1024)
+    var total = 0
+    while (true) {
+        val count = input.read(buffer)
+        if (count < 0) break
+        total += count
+        require(total <= maxBytes) { "حجم الملف يتجاوز الحد المسموح (10 ميجابايت)." }
+        output.write(buffer, 0, count)
+    }
+    return output.toByteArray()
+}
+
 private fun readUtf8Limited(input: InputStream, maxBytes: Int): String {
     val output = ByteArrayOutputStream()
     val buffer = ByteArray(8 * 1024)
@@ -1813,13 +1827,17 @@ private fun ContentManagementScreen(palette: Palette, onBack: () -> Unit) {
                 val input = requireNotNull(context.contentResolver.openInputStream(uri)) {
                     "تعذر فتح الملف المحدد."
                 }
-                val raw = input.use { readUtf8Limited(it, 5 * 1024 * 1024) }
+                val bytes = input.use { readBytesLimited(it, 10 * 1024 * 1024) }
                 val mime = context.contentResolver.getType(uri).orEmpty()
                 val displayName = uri.lastPathSegment.orEmpty().substringAfterLast('/')
-                val packageJson = if (mime.contains("csv", ignoreCase = true) || displayName.endsWith(".csv", ignoreCase = true)) {
-                    val batchId = "csv-import-${System.currentTimeMillis()}"
-                    ContentPackageJsonCodec.encode(AdhkarCsvImporter.importDraft(raw, batchId))
-                } else raw
+                val batchId = "spreadsheet-import-${System.currentTimeMillis()}"
+                val packageJson = when {
+                    mime.contains("spreadsheetml", ignoreCase = true) || displayName.endsWith(".xlsx", ignoreCase = true) ->
+                        ContentPackageJsonCodec.encode(AdhkarXlsxImporter.importDraft(bytes, batchId))
+                    mime.contains("csv", ignoreCase = true) || displayName.endsWith(".csv", ignoreCase = true) ->
+                        ContentPackageJsonCodec.encode(AdhkarCsvImporter.importDraft(bytes.toString(Charsets.UTF_8), batchId))
+                    else -> bytes.toString(Charsets.UTF_8)
+                }
                 stagePackageJson(packageJson)
             }.onFailure {
                 errorMessage = it.message ?: "تعذر استيراد ملف JSON."
@@ -1902,13 +1920,13 @@ private fun ContentManagementScreen(palette: Palette, onBack: () -> Unit) {
                             onClick = {
                                 errorMessage = null
                                 infoMessage = null
-                                jsonFilePicker.launch(arrayOf("application/json", "text/csv", "application/csv", "text/*"))
+                                jsonFilePicker.launch(arrayOf("application/json", "text/csv", "application/csv", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "text/*"))
                             },
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Icon(Icons.Default.FolderOpen, contentDescription = null)
                             Spacer(Modifier.width(8.dp))
-                            Text("اختيار ملف JSON أو CSV من Excel", color = palette.text)
+                            Text("اختيار ملف JSON أو CSV أو XLSX من Excel", color = palette.text)
                         }
                     }
                 }
@@ -2057,7 +2075,7 @@ private fun ContentManagementScreen(palette: Palette, onBack: () -> Unit) {
                 }
                 item {
                     Text(
-                        "ملاحظة: يدعم الاستيراد حزم JSON وملفات CSV المتوافقة مع Excel. ملفات XLSX المباشرة لم تُدعَم بعد. كل استيراد جديد يُحفظ كمسودة غير معتمدة، ولا يغيّر المحتوى الحالي حتى المراجعة والاعتماد.",
+                        "ملاحظة: يدعم الاستيراد حزم JSON وملفات CSV وملفات XLSX البسيطة المتوافقة مع القالب. كل استيراد جديد يُحفظ كمسودة غير معتمدة، ولا يغيّر المحتوى الحالي حتى المراجعة والاعتماد.",
                         color = palette.muted, fontSize = 11.sp, lineHeight = 17.sp
                     )
                 }
