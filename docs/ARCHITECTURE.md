@@ -114,3 +114,8 @@ This contract is not yet wired into the current Compose UI or migrated from exis
 - The Compose root routes increment, decrement, and target-change progress writes through the adapter. Target and override preference keys are intentionally separate.
 - Approved local content is authoritative at runtime. The bundled DRAFT is used only when there is no approved local package; the two are never merged into one home list.
 - Session history, crash recovery, daily analytics, and durable custom collections still require their own models/repositories before implementation.
+
+## Focus session persistence — 2026-12-04
+- Active Focus Mode state is represented by `FocusSessionState` and stored through `SharedPreferencesFocusSessionRepository` in the separate `azkar_sessions` preferences file.
+- The active session stores only collection ID, stable placement ID, timestamps, and session increment count. Counter progress remains in `azkar_preferences`; content remains in the content repository.
+- Session state can be restored after app recreation. This is active-session recovery only; a durable completed-session history and daily analytics model are not implemented.
