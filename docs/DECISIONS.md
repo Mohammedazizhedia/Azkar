@@ -90,3 +90,11 @@ Do not delete or materially weaken an approved requirement without explicit user
 - The submitted repetition alternatives are represented explicitly: morning placement 14 offers 1/10/100 as stated by the user; evening placement 13 offers 10/100. The after-Fajr timing note is retained.
 - Every canonical record is marked `user_submitted_unverified`. This is transcription, not hadith authentication or editorial approval.
 - Do not load the draft into the home screen. First review its exact text and references through the revision-aware workflow, then approve and integrate while keeping user-owned state separate.
+
+
+## Batch-1 runtime preview decision — 2026-12-04
+- The first user batch is bundled as an Android asset and rendered on the home screen as a DRAFT preview when no approved local package exists.
+- The home screen must show an explicit warning while displaying any unapproved user-submitted religious text/virtue/reference. This preview is not editorial approval or a claim of religious verification.
+- A locally approved package takes precedence over the bundled DRAFT. The normal content-management lifecycle remains the only approval route.
+- Stable placement IDs are used as counter-progress and per-item-override keys; seed content remains separate from user-owned state.
+- Repetition alternatives stay intact in the package. Until an alternatives selector is implemented, the UI initializes from the declared default, then the first option, then 33 as fallback.
