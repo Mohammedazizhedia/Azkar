@@ -1,68 +1,73 @@
-# موسوعة الأذكار — الدفعة 1 (Seed Manifest)
+# موسوعة الأذكار — الدفعة 1
 
-**Source:** User-provided message in the Azkar project conversation, 2026-12-04.  
-**Status:** Intake manifest captured; this is not yet a verified hadith edition or production database. Preserve the user's Arabic wording, virtues, and attributions as submitted until editorial verification.  
-**Batch counts:** Morning 24; Evening 22; 46 session entries total. Shared adhkar remain separate session entries but should reference a shared canonical content record where text is identical.
+**Source:** النص الكامل الذي أرسله المستخدم في محادثة مشروع Azkar بتاريخ 2026-12-04.  
+**Structured package:** `docs/content/seed-batch-01.v1.json`  
+**Batch:** `seed-batch-01`, revision 1, status `draft`, schema v1.  
+**Counts:** 24 morning placements + 22 evening placements = 46 placements; 47 canonical records because morning/evening wordings and editorial metadata are kept separate where they differ.  
+**Editorial status:** All records are `user_submitted_unverified`. The submitted virtues, hadith attributions, grades, and Quran/hadith wording have not been independently verified.
 
-## Morning (24)
-| No. | Stable seed ID | Title | Initial target | Notes |
-|---:|---|---|---:|---|
-| 1 | morning-01 | آية الكرسي | 1 | |
-| 2 | morning-02 | سورة الإخلاص | 3 | |
-| 3 | morning-03 | سورة الفلق | 3 | |
-| 4 | morning-04 | سورة الناس | 3 | |
-| 5 | morning-05 | سيد الاستغفار | 1 | |
-| 6 | morning-06 | أصبحنا وأصبح الملك لله | 1 | |
-| 7 | morning-07 | اللهم بك أصبحنا | 1 | |
-| 8 | morning-08 | اللهم ما أصبح بي من نعمة | 1 | |
-| 9 | morning-09 | رضيت بالله رباً | 3 | |
-| 10 | morning-10 | اللهم إني أصبحت أشهدك | 4 | |
-| 11 | morning-11 | يا حي يا قيوم برحمتك أستغيث | 1 | |
-| 12 | morning-12 | اللهم إني أسألك علماً نافعاً | 1 | After Fajr prayer |
-| 13 | morning-13 | سبحان الله وبحمده عدد خلقه | 3 | |
-| 14 | morning-14 | لا إله إلا الله وحده لا شريك له | 10 or 100 | Preserve selectable variant; source also mentions once when unable |
-| 15 | morning-15 | سبحان الله وبحمده | 100 | |
-| 16 | morning-16 | أستغفر الله وأتوب إليه | 100 | Daily |
-| 17 | morning-17 | اللهم صل وسلم على نبينا محمد | 10 | |
-| 18 | morning-18 | بسم الله الذي لا يضر مع اسمه شيء | 3 | |
-| 19 | morning-19 | أعوذ بكلمات الله التامات من شر ما خلق | 3 | |
-| 20 | morning-20 | اللهم إني أسألك العفو والعافية | 1 | |
-| 21 | morning-21 | اللهم عافني في بدني | 3 | |
-| 22 | morning-22 | اللهم عالم الغيب والشهادة | 1 | |
-| 23 | morning-23 | حسبي الله لا إله إلا هو | 7 | |
-| 24 | morning-24 | أصبحنا على فطرة الإسلام | 1 | |
+## Morning (24 placements)
 
-## Evening (22)
-| No. | Stable seed ID | Title | Initial target | Notes |
-|---:|---|---|---:|---|
-| 1 | evening-01 | آية الكرسي | 1 | |
-| 2 | evening-02 | خواتيم سورة البقرة | 1 | |
-| 3 | evening-03 | سورة الإخلاص | 3 | |
-| 4 | evening-04 | سورة الفلق | 3 | |
-| 5 | evening-05 | سورة الناس | 3 | |
-| 6 | evening-06 | سيد الاستغفار | 1 | |
-| 7 | evening-07 | أمسينا وأمسى الملك لله | 1 | |
-| 8 | evening-08 | اللهم بك أمسينا | 1 | |
-| 9 | evening-09 | اللهم ما أمسى بي من نعمة | 1 | |
-| 10 | evening-10 | رضيت بالله رباً | 3 | |
-| 11 | evening-11 | اللهم إني أمسيت أشهدك | 4 | |
-| 12 | evening-12 | يا حي يا قيوم برحمتك أستغيث | 1 | |
-| 13 | evening-13 | لا إله إلا الله وحده لا شريك له | 10 or 100 | Preserve selectable variant |
-| 14 | evening-14 | سبحان الله وبحمده | 100 | |
-| 15 | evening-15 | اللهم صل وسلم على نبينا محمد | 10 | |
-| 16 | evening-16 | بسم الله الذي لا يضر مع اسمه شيء | 3 | |
-| 17 | evening-17 | أعوذ بكلمات الله التامات من شر ما خلق | 3 | |
-| 18 | evening-18 | اللهم إني أسألك العفو والعافية | 1 | |
-| 19 | evening-19 | اللهم عافني في بدني | 3 | |
-| 20 | evening-20 | اللهم عالم الغيب والشهادة | 1 | |
-| 21 | evening-21 | حسبي الله لا إله إلا هو | 7 | |
-| 22 | evening-22 | أمسينا على فطرة الإسلام | 1 | |
+| Position | Placement ID | Initial target | Timing |
+|---:|---|---:|---|
+| 1 | morning-01 | 1 | |
+| 2 | morning-02 | 3 | |
+| 3 | morning-03 | 3 | |
+| 4 | morning-04 | 3 | |
+| 5 | morning-05 | 1 | |
+| 6 | morning-06 | 1 | |
+| 7 | morning-07 | 1 | |
+| 8 | morning-08 | 1 | |
+| 9 | morning-09 | 3 | |
+| 10 | morning-10 | 4 | |
+| 11 | morning-11 | 1 | |
+| 12 | morning-12 | 1 | After Fajr prayer |
+| 13 | morning-13 | 3 | |
+| 14 | morning-14 | selectable: 1 / 10 / 100 | User supplied all three alternatives |
+| 15 | morning-15 | 100 | |
+| 16 | morning-16 | 100 | Daily |
+| 17 | morning-17 | 10 | |
+| 18 | morning-18 | 3 | |
+| 19 | morning-19 | 3 | |
+| 20 | morning-20 | 1 | |
+| 21 | morning-21 | 3 | |
+| 22 | morning-22 | 1 | |
+| 23 | morning-23 | 7 | |
+| 24 | morning-24 | 1 | |
 
-## Data model requirements for this batch
-- Keep separate fields for Arabic title, Arabic body, target variants, timing/instructions, virtue, source/reference, narrator/source collection, grading, and editorial verification status.
-- Do not flatten the count variants into a single arbitrary number.
-- Store morning and evening usage separately, while allowing shared canonical text IDs for identical adhkar.
-- Preserve exact submitted text as source material; do not silently normalize Quranic text, punctuation, tashkeel, hadith wording, virtue claims, or references.
-- Mark user-submitted virtues and hadith attributions as **unverified submission** until independently checked. Do not present the app's editorial verification as complete.
-- Later batches must append through stable IDs and must not overwrite user edits or repetition overrides.
-- This manifest records the batch structure and initial targets only. Full text/virtue/source transcription into structured records remains the next content-ingestion task.
+## Evening (22 placements)
+
+| Position | Placement ID | Initial target |
+|---:|---|---:|
+| 1 | evening-01 | 1 |
+| 2 | evening-02 | 1 |
+| 3 | evening-03 | 3 |
+| 4 | evening-04 | 3 |
+| 5 | evening-05 | 3 |
+| 6 | evening-06 | 1 |
+| 7 | evening-07 | 1 |
+| 8 | evening-08 | 1 |
+| 9 | evening-09 | 1 |
+| 10 | evening-10 | 3 |
+| 11 | evening-11 | 4 |
+| 12 | evening-12 | 1 |
+| 13 | evening-13 | selectable: 10 / 100 |
+| 14 | evening-14 | 100 |
+| 15 | evening-15 | 10 |
+| 16 | evening-16 | 3 |
+| 17 | evening-17 | 3 |
+| 18 | evening-18 | 1 |
+| 19 | evening-19 | 3 |
+| 20 | evening-20 | 1 |
+| 21 | evening-21 | 7 |
+| 22 | evening-22 | 1 |
+
+## Data handling
+
+- The JSON package stores Arabic title, body, submitted virtue, reference text, provenance, editorial status, collection placement, repetition choices, and timing notes.
+- The package is a `DRAFT`; it is not approved or automatically loaded into the home screen.
+- Every record is marked `user_submitted_unverified`; do not display its religious claims as independently authenticated.
+- Morning and evening are separate placements. Separate canonical records are used where wording, virtue, or references differ.
+- User counters, progress, overrides, favorites, notes, sessions, and custom ordering remain outside the seed package.
+- Do not silently normalize or edit submitted text. Corrections must be proposed as a new revision and reviewed through the content diff workflow.
+- No Android build or tests have been run for this content-ingestion commit.
