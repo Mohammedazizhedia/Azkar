@@ -111,3 +111,9 @@
 - Home screen prefers the locally approved package; when none exists, it shows the bundled DRAFT with an explicit unverified-content warning and stages it locally for review.
 - Count alternatives remain in the package; an in-card alternatives picker is not implemented yet.
 - No editorial verification, build, or test execution is claimed. Version/build remain 0.2.0-dev / 5.
+
+
+## 0.2.0-dev — 2026-12-04 (brand theme library expansion)
+- Updated `docs/BRAND_IDENTITY_PROPOSAL.md` to v0.2 and retained all 16 visual theme directions at the user's explicit request.
+- Added requirements for separately tuned Light/Dark variants, semantic color roles, WCAG contrast validation, Arabic RTL, scalable text, and phone/tablet support across all themes.
+- This is a documentation/design-scope update only. Exact palette values and final visual implementation remain subject to review; no app UI or theme code was changed.
