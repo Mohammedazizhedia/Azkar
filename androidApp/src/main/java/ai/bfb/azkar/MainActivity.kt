@@ -14,6 +14,9 @@ import ai.bfb.azkar.domain.session.FocusSessionState
 import ai.bfb.azkar.domain.export.DhikrExportFormat
 import ai.bfb.azkar.domain.export.DhikrExportRecord
 import ai.bfb.azkar.domain.export.DhikrExporter
+import ai.bfb.azkar.data.groups.SharedPreferencesCustomDhikrGroupRepository
+import ai.bfb.azkar.domain.groups.CustomDhikrGroup
+import java.util.UUID
 
 import android.content.Context
 import android.content.Intent
@@ -199,6 +202,10 @@ private fun AzkarApp() {
     var selectedGroupsForBatch by remember { mutableStateOf<Set<String>>(emptySet()) }
     var showExportFormats by remember { mutableStateOf(false) }
     var pendingExportText by remember { mutableStateOf<String?>(null) }
+    val customGroupRepository = remember(context) { SharedPreferencesCustomDhikrGroupRepository(context.applicationContext) }
+    var customGroups by remember(customGroupRepository) { mutableStateOf(customGroupRepository.loadAll()) }
+    var showCreateCustomGroup by remember { mutableStateOf(false) }
+    var customGroupName by remember { mutableStateOf("") }
     val exportDocumentLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
@@ -349,7 +356,10 @@ private fun AzkarApp() {
                     OutlinedButton(onClick = { selectedGroupsForBatch = emptySet(); showGroupSelection = true }, modifier = Modifier.weight(1f)) {
                         Text("اختيار مجموعات", fontSize = 11.sp)
                     }
-                    if (selectedDhikrIds.isNotEmpty()) TextButton(onClick = { selectedDhikrIds = emptySet() }) { Text("إلغاء") }
+                    if (selectedDhikrIds.isNotEmpty()) {
+                        TextButton(onClick = { customGroupName = ""; showCreateCustomGroup = true }) { Text("حفظ كمجموعة") }
+                        TextButton(onClick = { selectedDhikrIds = emptySet() }) { Text("إلغاء") }
+                    }
                 }
                 if (selectedDhikrIds.isNotEmpty()) {
                     Surface(color = palette.accent.copy(alpha = .16f), shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
@@ -572,6 +582,27 @@ private fun AzkarApp() {
                                     Text(label)
                                 }
                             }
+                            if (customGroups.isNotEmpty()) {
+                                HorizontalDivider()
+                                Text("مجموعاتي", fontWeight = FontWeight.Bold)
+                                customGroups.forEach { group ->
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Checkbox(
+                                            checked = "custom:${group.id}" in selectedGroupsForBatch,
+                                            onCheckedChange = { checked ->
+                                                val key = "custom:${group.id}"
+                                                selectedGroupsForBatch = if (checked) selectedGroupsForBatch + key else selectedGroupsForBatch - key
+                                            }
+                                        )
+                                        Text("${group.name} • ${group.dhikrIds.size}", modifier = Modifier.weight(1f))
+                                        TextButton(onClick = {
+                                            customGroupRepository.delete(group.id)
+                                            customGroups = customGroupRepository.loadAll()
+                                            selectedGroupsForBatch = selectedGroupsForBatch - "custom:${group.id}"
+                                        }) { Text("حذف") }
+                                    }
+                                }
+                            }
                         }
                     },
                     confirmButton = {
@@ -584,6 +615,42 @@ private fun AzkarApp() {
                         }) { Text("إضافة المحدد") }
                     },
                     dismissButton = { TextButton(onClick = { showGroupSelection = false }) { Text("إلغاء") } }
+                )
+            }
+            if (showCreateCustomGroup) {
+                AlertDialog(
+                    onDismissRequest = { showCreateCustomGroup = false },
+                    title = { Text("حفظ التحديد كمجموعة") },
+                    text = {
+                        Column {
+                            Text("سيتم حفظ ${selectedDhikrIds.size} ذكرًا في مجموعة مستقلة يمكنك اختيارها لاحقًا.", color = palette.muted)
+                            OutlinedTextField(
+                                value = customGroupName,
+                                onValueChange = { customGroupName = it.take(80) },
+                                label = { Text("اسم المجموعة") },
+                                singleLine = true
+                            )
+                        }
+                    },
+                    confirmButton = {
+                        TextButton(onClick = {
+                            runCatching {
+                                val now = System.currentTimeMillis()
+                                customGroupRepository.upsert(
+                                    CustomDhikrGroup(
+                                        id = UUID.randomUUID().toString(),
+                                        name = customGroupName.trim(),
+                                        dhikrIds = selectedDhikrIds.toList(),
+                                        createdAtEpochMillis = now,
+                                        updatedAtEpochMillis = now
+                                    )
+                                )
+                                customGroups = customGroupRepository.loadAll()
+                                showCreateCustomGroup = false
+                            }
+                        }, enabled = customGroupName.isNotBlank() && selectedDhikrIds.isNotEmpty()) { Text("حفظ") }
+                    },
+                    dismissButton = { TextButton(onClick = { showCreateCustomGroup = false }) { Text("إلغاء") } }
                 )
             }
             if (showExportFormats) {
