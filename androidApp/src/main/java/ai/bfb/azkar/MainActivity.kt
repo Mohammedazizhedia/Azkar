@@ -279,8 +279,9 @@ private fun AzkarApp() {
                 OutlinedButton(
                     onClick = {
                         val saved = focusSession?.takeIf { session ->
-                            allAdhkar.any { it.id == session.activePlacementId } &&
-                                allAdhkar.any { it.categoryId == session.collectionId }
+                            allAdhkar.any {
+                                it.id == session.activePlacementId && it.categoryId == session.collectionId
+                            }
                         }
                         if (saved != null) {
                             selectedCollection = saved.collectionId
@@ -305,7 +306,7 @@ private fun AzkarApp() {
                     enabled = allAdhkar.any { it.categoryId == selectedCollection },
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Icon(Icons.Default.CenterFocusStrong, contentDescription = null)
+                    Icon(Icons.Default.PlayArrow, contentDescription = null)
                     Spacer(Modifier.width(8.dp))
                     Text(if (focusSession == null) "بدء جلسة تركيز" else "استئناف جلسة التركيز")
                 }
