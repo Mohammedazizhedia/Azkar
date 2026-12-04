@@ -294,3 +294,5 @@
 - Latest follow-up commits: `a50b05806dd53d7929f49ced77f72b980eb77ad6` tightens word-span overlap validation and requires Quran text source attribution in share payloads; `58484cdebaf7792a6f6e9430cb0f2a7274e011f8` updates the share payload test; `07a5ac6fc671d1603c5dd19e396fc612fb7b1fca` records the official King Fahd Complex digital Mushaf asset source and font-license gate. Latest HEAD at this checkpoint: `07a5ac6fc671d1603c5dd19e396fc612fb7b1fca`.
 
 - Final source review correction: `c6d46050ee7f1d8d469c0e3e5c00c94c8247b68a` adds the missing resolver import to MainActivity; `44e6d66ccdfc3f8d5ebe6959f77367d152c2b288` fixes share-caption source attribution to use the selected Quran package metadata rather than hardcoding Tanzil. These changes have not been compiled or tested.
+
+- Current continuation HEAD after the final documentation checkpoint: `2418f0dad8648c7b2470b49fd6b59cb3bfeca09e` (the handover update immediately following this entry will become the new HEAD). GitHub Actions has no run associated with this commit; no build/test success is claimed.
