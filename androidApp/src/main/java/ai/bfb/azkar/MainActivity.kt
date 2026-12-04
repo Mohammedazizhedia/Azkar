@@ -1156,7 +1156,7 @@ private fun SettingsDialog(
                     )
                 }
                 Spacer(Modifier.height(16.dp))
-                Text("عند اكتمال عدّ الذكر", color = palette.text, fontWeight = FontWeight.Bold)
+                Text("عند اكتمال عدّ الذكر في القائمة", color = palette.text, fontWeight = FontWeight.Bold)
                 listOf(
                     CompletionBehavior.KEEP_VISIBLE to "إبقاء الذكر ظاهرًا",
                     CompletionBehavior.HIDE_WITH_UNDO to "إخفاؤه مع إمكانية التراجع لمدة 10 ثوانٍ",
@@ -1173,6 +1173,12 @@ private fun SettingsDialog(
                         Text(label, color = palette.text, fontSize = 11.sp)
                     }
                 }
+                Text(
+                    "يطبق الإخفاء أو الانتقال على قائمة الأذكار؛ وضع التركيز يظل على الذكر الحالي حتى تختار السابق أو التالي.",
+                    color = palette.muted,
+                    fontSize = 10.sp,
+                    lineHeight = 15.sp
+                )
                 Spacer(Modifier.height(16.dp))
                 Text("تخصيص المجموعات", color = palette.text, fontWeight = FontWeight.Bold)
                 adhkar.map { it.categoryId }.distinct().forEach { categoryId ->
