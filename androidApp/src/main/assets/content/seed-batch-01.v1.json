@@ -1,0 +1,1095 @@
+{
+  "schemaVersion": 1,
+  "contentVersion": "1.0.0",
+  "batch": {
+    "id": "seed-batch-01",
+    "revision": 1,
+    "status": "draft",
+    "sourceDescription": "النص الذي أرسله المستخدم في محادثة مشروع Azkar بتاريخ 2026-12-04؛ جميع الفضائل والتخريجات منقولة كإدخال غير محقق تحريرياً.",
+    "changeSummary": "Transcribed user-submitted first batch: 24 morning + 22 evening placements; evening-specific wordings are separate canonical records; count alternatives preserved. Religious claims remain unverified."
+  },
+  "dhikr": [
+    {
+      "id": "morning-01",
+      "titleAr": "آية الكرسي",
+      "bodyAr": "اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَّهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَن ذَا الَّذِي يَشْفَعُ عِندَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِّنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ [البقرة: 255]",
+      "virtueAr": "من قالها حين يصبح أجير من الجن حتى يمسي.",
+      "referenceText": "رواه الحاكم في المستدرك (1/562) وصححه الألباني في صحيح الترغيب والترهيب (658).",
+      "editorialStatus": "user_submitted_unverified",
+      "provenance": {
+        "kind": "user_message",
+        "batchId": "seed-batch-01"
+      }
+    },
+    {
+      "id": "morning-02",
+      "titleAr": "سورة الإخلاص",
+      "bodyAr": "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ * قُلْ هُوَ اللَّهُ أَحَدٌ * اللَّهُ الصَّمَدُ * لَمْ يَلِدْ وَلَمْ يُولَدْ * وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ",
+      "virtueAr": "من قالها مع المعوذتين حين يصبح وحين يمسي ثلاث مرات تكفيه من كل شيء.",
+      "referenceText": "أبو داود (5082)، والترمذي (3575)، وقال: حسن صحيح، وصححه الألباني.",
+      "editorialStatus": "user_submitted_unverified",
+      "provenance": {
+        "kind": "user_message",
+        "batchId": "seed-batch-01"
+      }
+    },
+    {
+      "id": "morning-03",
+      "titleAr": "سورة الفلق",
+      "bodyAr": "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ * قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ * مِن شَرِّ مَا خَلَقَ * وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ * وَمِن شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ * وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ",
+      "virtueAr": "تكفي من السحر والعين والحسد ومن كل شر بإذن الله.",
+      "referenceText": "أبو داود (5082)، والترمذي (3575)، وصححه الألباني.",
+      "editorialStatus": "user_submitted_unverified",
+      "provenance": {
+        "kind": "user_message",
+        "batchId": "seed-batch-01"
+      }
+    },
+    {
+      "id": "morning-04",
+      "titleAr": "سورة الناس",
+      "bodyAr": "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ * قُلْ أَعُوذُ بِرَبِّ النَّاسِ * مَلِكِ النَّاسِ * إِلَٰهِ النَّاسِ * مِن شَرِّ الْوَسْوَاسِ الْخَنَّاسِ * الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ * مِنَ الْجِنَّةِ وَالنَّاسِ",
+      "virtueAr": "تعيذ من الشيطان ووسوسته وشرور الجن والإنس، وتكفي من كل شيء.",
+      "referenceText": "أبو داود (5082)، والترمذي (3575)، وصححه الألباني.",
+      "editorialStatus": "user_submitted_unverified",
+      "provenance": {
+        "kind": "user_message",
+        "batchId": "seed-batch-01"
+      }
+    },
+    {
+      "id": "morning-05",
+      "titleAr": "سيد الاستغفار",
+      "bodyAr": "اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ لَكَ بِذَنْبِي فَاغْفِرْ لِي، فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ",
+      "virtueAr": "من قالها من النهار موقنًا بها فمات من يومه قبل أن يمسي فهو من أهل الجنة.",
+      "referenceText": "البخاري (6306).",
+      "editorialStatus": "user_submitted_unverified",
+      "provenance": {
+        "kind": "user_message",
+        "batchId": "seed-batch-01"
+      }
+    },
+    {
+      "id": "morning-06",
+      "titleAr": "أصبحنا وأصبح الملك لله",
+      "bodyAr": "أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، رَبِّ أَسْأَلُكَ خَيْرَ مَا فِي هَذَا الْيَوْمِ وَخَيْرَ مَا بَعْدَهُ، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِي هَذَا الْيَوْمِ وَشَرِّ مَا بَعْدَهُ، رَبِّ أَعُوذُ بِكَ مِنَ الْكَسَلِ وَسُوءِ الْكِبَرِ، رَبِّ أَعُوذُ بِكَ مِنْ عَذَابٍ فِي النَّارِ وَعَذَابٍ فِي الْقَبْرِ",
+      "virtueAr": "إقرار بالتوحيد والحمد، وسؤال خير اليوم، والاستعاذة من الكسل وعذاب النار والقبر.",
+      "referenceText": "مسلم (2723).",
+      "editorialStatus": "user_submitted_unverified",
+      "provenance": {
+        "kind": "user_message",
+        "batchId": "seed-batch-01"
+      }
+    },
+    {
+      "id": "morning-07",
+      "titleAr": "اللهم بك أصبحنا",
+      "bodyAr": "اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ النُّشُورُ",
+      "virtueAr": "تفويض الأمر لله في الحياة والموت والبعث.",
+      "referenceText": "الترمذي (3391)، وصححه الألباني.",
+      "editorialStatus": "user_submitted_unverified",
+      "provenance": {
+        "kind": "user_message",
+        "batchId": "seed-batch-01"
+      }
+    },
+    {
+      "id": "morning-08",
+      "titleAr": "اللهم ما أصبح بي من نعمة",
+      "bodyAr": "اللَّهُمَّ مَا أَصْبَحَ بِي مِنْ نِعْمَةٍ أَوْ بِأَحَدٍ مِنْ خَلْقِكَ فَمِنْكَ وَحْدَكَ لَا شَرِيكَ لَكَ، فَلَكَ الْحَمْدُ وَلَكَ الشُّكْرُ",
+      "virtueAr": "من قالها حين يصبح فقد أدى شكر يومه.",
+      "referenceText": "أبو داود (5073)، وحسنه ابن باز في تحفة الأخيار.",
+      "editorialStatus": "user_submitted_unverified",
+      "provenance": {
+        "kind": "user_message",
+        "batchId": "seed-batch-01"
+      }
+    },
+    {
+      "id": "morning-09",
+      "titleAr": "رضيت بالله ربًا",
+      "bodyAr": "رَضِيتُ بِاللَّهِ رَبًّا، وَبِالْإِسْلَامِ دِينًا، وَبِمُحَمَّدٍ ﷺ نَبِيًّا",
+      "virtueAr": "من قالها حين يصبح وحين يمسي كان حقًا على الله أن يرضيه يوم القيامة.",
+      "referenceText": "أحمد (18967)، وأبو داود (5072)، وحسنه ابن باز.",
+      "editorialStatus": "user_submitted_unverified",
+      "provenance": {
+        "kind": "user_message",
+        "batchId": "seed-batch-01"
+      }
+    },
+    {
+      "id": "morning-10",
+      "titleAr": "اللهم إني أصبحت أشهدك",
+      "bodyAr": "اللَّهُمَّ إِنِّي أَصْبَحْتُ أُشْهِدُكَ، وَأُشْهِدُ حَمَلَةَ عَرْشِكَ، وَمَلَائِكَتَكَ، وَجَمِيعَ خَلْقِكَ، أَنَّكَ أَنْتَ اللَّهُ لَا إِلَهَ إِلَّا أَنْتَ وَحْدَكَ لَا شَرِيكَ لَكَ، وَأَنَّ مُحَمَّدًا عَبْدُكَ وَرَسُولُكَ",
+      "virtueAr": "من قالها أربع مرات حين يصبح أو يمسي أعتقه الله من النار.",
+      "referenceText": "أبو داود (5069)، وحسنه ابن حجر وابن باز.",
+      "editorialStatus": "user_submitted_unverified",
+      "provenance": {
+        "kind": "user_message",
+        "batchId": "seed-batch-01"
+      }
+    },
+    {
+      "id": "morning-11",
+      "titleAr": "يا حي يا قيوم برحمتك أستغيث",
+      "bodyAr": "يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغِيثُ، أَصْلِحْ لِي شَأْنِي كُلَّهُ، وَلَا تَكِلْنِي إِلَى نَفْسِي طَرْفَةَ عَيْنٍ",
+      "virtueAr": "التبرؤ من الحول والقوة وطلب إصلاح الشأن كله من الله.",
+      "referenceText": "النسائي في السنن الكبرى (10330)، والحاكم (1/545)، وحسنه الألباني في صحيح الترغيب (661).",
+      "editorialStatus": "user_submitted_unverified",
+      "provenance": {
+        "kind": "user_message",
+        "batchId": "seed-batch-01"
+      }
+    },
+    {
+      "id": "morning-12",
+      "titleAr": "اللهم إني أسألك علمًا نافعًا",
+      "bodyAr": "اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْمًا نَافِعًا، وَرِزْقًا طَيِّبًا، وَعَمَلًا مُتَقَبَّلًا",
+      "virtueAr": "جمع خيري الدنيا والآخرة من العلم والرزق الحلال وقبول العمل.",
+      "referenceText": "ابن ماجه (925)، وصححه الألباني.",
+      "editorialStatus": "user_submitted_unverified",
+      "provenance": {
+        "kind": "user_message",
+        "batchId": "seed-batch-01"
+      }
+    },
+    {
+      "id": "morning-13",
+      "titleAr": "سبحان الله وبحمده عدد خلقه",
+      "bodyAr": "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ: عَدَدَ خَلْقِهِ، وَرِضَا نَفْسِهِ، وَزِنَةَ عَرْشِهِ، وَمِدَادَ كَلِمَاتِهِ",
+      "virtueAr": "تسبيح مضاعف يعدل أجره الساعات الطوال من الذكر.",
+      "referenceText": "مسلم (2726).",
+      "editorialStatus": "user_submitted_unverified",
+      "provenance": {
+        "kind": "user_message",
+        "batchId": "seed-batch-01"
+      }
+    },
+    {
+      "id": "morning-14",
+      "titleAr": "لا إله إلا الله وحده لا شريك له",
+      "bodyAr": "لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
+      "virtueAr": "من قالها مائة مرة كانت له عدل عشر رقاب، وكتبت له مائة حسنة، ومحيت عنه مائة سيئة، وكانت له حرزًا من الشيطان يومه ذلك حتى يمسي.",
+      "referenceText": "البخاري (3293) ومسلم (2691) للمائة، وأبو داود (5077) للعشر والواحدة.",
+      "editorialStatus": "user_submitted_unverified",
+      "provenance": {
+        "kind": "user_message",
+        "batchId": "seed-batch-01"
+      }
+    },
+    {
+      "id": "morning-15",
+      "titleAr": "سبحان الله وبحمده",
+      "bodyAr": "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ",
+      "virtueAr": "من قالها حين يصبح وحين يمسي مائة مرة لم يأت أحد يوم القيامة بأفضل مما جاء به إلا أحد قال مثل ما قال أو زاد عليه.",
+      "referenceText": "مسلم (2692).",
+      "editorialStatus": "user_submitted_unverified",
+      "provenance": {
+        "kind": "user_message",
+        "batchId": "seed-batch-01"
+      }
+    },
+    {
+      "id": "morning-16",
+      "titleAr": "أستغفر الله وأتوب إليه",
+      "bodyAr": "أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ",
+      "virtueAr": "مغفرة الذنوب وتجديد التوبة اقتداء بالنبي ﷺ.",
+      "referenceText": "البخاري (6307) ومسلم (2702).",
+      "editorialStatus": "user_submitted_unverified",
+      "provenance": {
+        "kind": "user_message",
+        "batchId": "seed-batch-01"
+      }
+    },
+    {
+      "id": "morning-17",
+      "titleAr": "اللهم صل وسلم على نبينا محمد",
+      "bodyAr": "اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ",
+      "virtueAr": "من صلى على النبي ﷺ حين يصبح عشرًا وحين يمسي عشرًا أدركته شفاعته يوم القيامة.",
+      "referenceText": "الطبراني في الكبير، وحسنه الألباني في صحيح الترغيب (659).",
+      "editorialStatus": "user_submitted_unverified",
+      "provenance": {
+        "kind": "user_message",
+        "batchId": "seed-batch-01"
+      }
+    },
+    {
+      "id": "morning-18",
+      "titleAr": "بسم الله الذي لا يضر مع اسمه شيء",
+      "bodyAr": "بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ",
+      "virtueAr": "من قالها ثلاث مرات حين يصبح لم تصبه فجأة بلاء حتى يمسي، ولم يضره شيء.",
+      "referenceText": "أبو داود (5088)، والترمذي (3388)، وصححه الألباني.",
+      "editorialStatus": "user_submitted_unverified",
+      "provenance": {
+        "kind": "user_message",
+        "batchId": "seed-batch-01"
+      }
+    },
+    {
+      "id": "morning-19",
+      "titleAr": "أعوذ بكلمات الله التامات من شر ما خلق",
+      "bodyAr": "أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ",
+      "virtueAr": "حصن منيع من السحر والمس والهوام وكل مخلوق ذي شر.",
+      "referenceText": "مسلم (2709)، وأحمد (7898) بلفظ الثلاث.",
+      "editorialStatus": "user_submitted_unverified",
+      "provenance": {
+        "kind": "user_message",
+        "batchId": "seed-batch-01"
+      }
+    },
+    {
+      "id": "morning-20",
+      "titleAr": "اللهم إني أسألك العفو والعافية",
+      "bodyAr": "اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي الدُّنْيَا وَالْآخِرَةِ، اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي دِينِي وَدُنْيَايَ وَأَهْلِي وَمَالِي، اللَّهُمَّ اسْتُرْ عَوْرَاتِي، وَآمِنْ رَوْعَاتِي، اللَّهُمَّ احْفَظْنِي مِنْ بَيْنِ يَدَيَّ، وَمِنْ خَلْفِي، وَعَنْ يَمِينِي، وَعَنْ شِمَالِي، وَمِنْ فَوْقِي، وَأَعُوذُ بِعَظَمَتِكَ أَنْ أُغْتَالَ مِنْ تَحْتِي",
+      "virtueAr": "حفظ شامل من الجهات الست وستر للعورات وأمان من الخوف والغيلة.",
+      "referenceText": "أبو داود (5074)، وابن ماجه (3871)، وصححه الألباني.",
+      "editorialStatus": "user_submitted_unverified",
+      "provenance": {
+        "kind": "user_message",
+        "batchId": "seed-batch-01"
+      }
+    },
+    {
+      "id": "morning-21",
+      "titleAr": "اللهم عافني في بدني",
+      "bodyAr": "اللَّهُمَّ عَافِنِي فِي بَدَنِي، اللَّهُمَّ عَافِنِي فِي سَمْعِي، اللَّهُمَّ عَافِنِي فِي بَصَرِي، لَا إِلَهَ إِلَّا أَنْتَ. اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْكُفْرِ وَالْفَقْرِ، وَأَعُوذُ بِكَ مِنْ عَذَابِ الْقَبْرِ، لَا إِلَهَ إِلَّا أَنْتَ",
+      "virtueAr": "حفظ البدن والحواس من الأسقام والعين، والاستعاذة من الكفر والفقر.",
+      "referenceText": "أبو داود (5090)، وأحمد (20430)، وحسنه الألباني.",
+      "editorialStatus": "user_submitted_unverified",
+      "provenance": {
+        "kind": "user_message",
+        "batchId": "seed-batch-01"
+      }
+    },
+    {
+      "id": "morning-22",
+      "titleAr": "اللهم عالم الغيب والشهادة",
+      "bodyAr": "اللَّهُمَّ عَالِمَ الْغَيْبِ وَالشَّهَادَةِ فَاطِرَ السَّمَاوَاتِ وَالْأَرْضِ، رَبَّ كُلِّ شَيْءٍ وَمَلِيكَهُ، أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا أَنْتَ، أَعُوذُ بِكَ مِنْ شَرِّ نَفْسِي، وَمِنْ شَرِّ الشَّيْطَانِ وَشِرْكِهِ، وَأَنْ أَقْتَرِفَ عَلَى نَفْسِي سُوءًا أَوْ أَجُرَّهُ إِلَى مُسْلِمٍ",
+      "virtueAr": "وقاية من وساوس الشيطان وشركه ومن شر النفس الأمارة بالسوء.",
+      "referenceText": "أبو داود (5067)، والترمذي (3392)، وصححه الألباني.",
+      "editorialStatus": "user_submitted_unverified",
+      "provenance": {
+        "kind": "user_message",
+        "batchId": "seed-batch-01"
+      }
+    },
+    {
+      "id": "morning-23",
+      "titleAr": "حسبي الله لا إله إلا هو",
+      "bodyAr": "حَسْبِيَ اللَّهُ لَا إِلَهَ إِلَّا هُوَ عَلَيْهِ تَوَكَّلْتُ وَهُوَ رَبُّ الْعَرْشِ الْعَظِيمِ",
+      "virtueAr": "من قالها حين يصبح وحين يمسي سبع مرات كفاه الله ما أهمه من أمر الدنيا والآخرة.",
+      "referenceText": "أبو داود (5081) موقوفًا على أبي الدرداء، وصحح إسناده الألباني وشعيب الأرناؤوط.",
+      "editorialStatus": "user_submitted_unverified",
+      "provenance": {
+        "kind": "user_message",
+        "batchId": "seed-batch-01"
+      }
+    },
+    {
+      "id": "morning-24",
+      "titleAr": "أصبحنا على فطرة الإسلام",
+      "bodyAr": "أَصْبَحْنَا عَلَى فِطْرَةِ الْإِسْلَامِ، وَعَلَى كَلِمَةِ الْإِخْلَاصِ، وَعَلَى دِينِ نَبِيِّنَا مُحَمَّدٍ ﷺ، وَعَلَى مِلَّةِ أَبِينَا إِبْرَاهِيمَ حَنِيفًا مُسْلِمًا وَمَا كَانَ مِنَ الْمُشْرِكِينَ",
+      "virtueAr": "تجديد العهد على الفطرة والتوحيد والحفظ من الزيغ والشرك.",
+      "referenceText": "أحمد (15360)، وصححه الألباني في صحيح الجامع (4674).",
+      "editorialStatus": "user_submitted_unverified",
+      "provenance": {
+        "kind": "user_message",
+        "batchId": "seed-batch-01"
+      }
+    },
+    {
+      "id": "evening-extra-02",
+      "titleAr": "خواتيم سورة البقرة",
+      "bodyAr": "آمَنَ الرَّسُولُ بِمَا أُنزِلَ إِلَيْهِ مِن رَّبِّهِ وَالْمُؤْمِنُونَ ۚ كُلٌّ آمَنَ بِاللَّهِ وَمَلَائِكَتِهِ وَكُتُبِهِ وَرُسُلِهِ لَا نُفَرِّقُ بَيْنَ أَحَدٍ مِّن رُّسُلِهِ ۚ وَقَالُوا سَمِعْنَا وَأَطَعْنَا ۖ غُفْرَانَكَ رَبَّنَا وَإِلَيْكَ الْمَصِيرُ * لَا يُكَلِّفُ اللَّهُ نَفْسًا إِلَّا وُسْعَهَا ۚ لَهَا مَا كَسَبَتْ وَعَلَيْهَا مَا اكْتَسَبَتْ ۗ رَبَّنَا لَا تُؤَاخِذْنَا إِن نَّسِينَا أَوْ أَخْطَأْنَا ۚ رَبَّنَا وَلَا تَحْمِلْ عَلَيْنَا إِصْرًا كَمَا حَمَلْتَهُ عَلَى الَّذِينَ مِن قَبْلِنَا ۚ رَبَّنَا وَلَا تُحَمِّلْنَا مَا لَا طَاقَةَ لَنَا بِهِ ۖ وَاعْفُ عَنَّا وَاغْفِرْ لَنَا وَارْحَمْنَا ۚ أَنتَ مَوْلَانَا فَانصُرْنَا عَلَى الْقَوْمِ الْكَافِرِينَ [البقرة: 285-286]",
+      "virtueAr": "من قرأ بالآيتين من آخر سورة البقرة في ليلة كفتاه (أي: كفتاه من كل سوء وشر ومن قيام الليل).",
+      "referenceText": "البخاري (5009) ومسلم (808).",
+      "editorialStatus": "user_submitted_unverified",
+      "provenance": {
+        "kind": "user_message",
+        "batchId": "seed-batch-01"
+      }
+    },
+    {
+      "id": "evening-01",
+      "titleAr": "آية الكرسي",
+      "bodyAr": "اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَّهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَن ذَا الَّذِي يَشْفَعُ عِندَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِّنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ [البقرة: 255]",
+      "virtueAr": "من قالها حين يمسي أجير من الجن حتى يصبح.",
+      "referenceText": "رواه الحاكم في المستدرك (1/562) وصححه الألباني في صحيح الترغيب والترهيب (658).",
+      "editorialStatus": "user_submitted_unverified",
+      "provenance": {
+        "kind": "user_message",
+        "batchId": "seed-batch-01"
+      }
+    },
+    {
+      "id": "evening-02",
+      "titleAr": "خواتيم سورة البقرة",
+      "bodyAr": "آمَنَ الرَّسُولُ بِمَا أُنزِلَ إِلَيْهِ مِن رَّبِّهِ وَالْمُؤْمِنُونَ ۚ كُلٌّ آمَنَ بِاللَّهِ وَمَلَائِكَتِهِ وَكُتُبِهِ وَرُسُلِهِ لَا نُفَرِّقُ بَيْنَ أَحَدٍ مِّن رُّسُلِهِ ۚ وَقَالُوا سَمِعْنَا وَأَطَعْنَا ۖ غُفْرَانَكَ رَبَّنَا وَإِلَيْكَ الْمَصِيرُ * لَا يُكَلِّفُ اللَّهُ نَفْسًا إِلَّا وُسْعَهَا ۚ لَهَا مَا كَسَبَتْ وَعَلَيْهَا مَا اكْتَسَبَتْ ۗ رَبَّنَا لَا تُؤَاخِذْنَا إِن نَّسِينَا أَوْ أَخْطَأْنَا ۚ رَبَّنَا وَلَا تَحْمِلْ عَلَيْنَا إِصْرًا كَمَا حَمَلْتَهُ عَلَى الَّذِينَ مِن قَبْلِنَا ۚ رَبَّنَا وَلَا تُحَمِّلْنَا مَا لَا طَاقَةَ لَنَا بِهِ ۖ وَاعْفُ عَنَّا وَاغْفِرْ لَنَا وَارْحَمْنَا ۚ أَنتَ مَوْلَانَا فَانصُرْنَا عَلَى الْقَوْمِ الْكَافِرِينَ [البقرة: 285-286]",
+      "virtueAr": "من قرأ بالآيتين من آخر سورة البقرة في ليلة كفتاه (أي: كفتاه من كل سوء وشر ومن قيام الليل).",
+      "referenceText": "البخاري (5009) ومسلم (808).",
+      "editorialStatus": "user_submitted_unverified",
+      "provenance": {
+        "kind": "user_message",
+        "batchId": "seed-batch-01"
+      }
+    },
+    {
+      "id": "evening-03",
+      "titleAr": "سورة الإخلاص",
+      "bodyAr": "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ * قُلْ هُوَ اللَّهُ أَحَدٌ * اللَّهُ الصَّمَدُ * لَمْ يَلِدْ وَلَمْ يُولَدْ * وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ",
+      "virtueAr": "من قالها مع المعوذتين حين يصبح وحين يمسي ثلاث مرات تكفيه من كل شيء.",
+      "referenceText": "أبو داود (5082)، والترمذي (3575)، وقال: حسن صحيح، وصححه الألباني.",
+      "editorialStatus": "user_submitted_unverified",
+      "provenance": {
+        "kind": "user_message",
+        "batchId": "seed-batch-01"
+      }
+    },
+    {
+      "id": "evening-04",
+      "titleAr": "سورة الفلق",
+      "bodyAr": "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ * قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ * مِن شَرِّ مَا خَلَقَ * وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ * وَمِن شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ * وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ",
+      "virtueAr": "تكفي من السحر والعين والحسد ومن كل شر بإذن الله.",
+      "referenceText": "أبو داود (5082)، والترمذي (3575)، وصححه الألباني.",
+      "editorialStatus": "user_submitted_unverified",
+      "provenance": {
+        "kind": "user_message",
+        "batchId": "seed-batch-01"
+      }
+    },
+    {
+      "id": "evening-05",
+      "titleAr": "سورة الناس",
+      "bodyAr": "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ * قُلْ أَعُوذُ بِرَبِّ النَّاسِ * مَلِكِ النَّاسِ * إِلَٰهِ النَّاسِ * مِن شَرِّ الْوَسْوَاسِ الْخَنَّاسِ * الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ * مِنَ الْجِنَّةِ وَالنَّاسِ",
+      "virtueAr": "تعيذ من الشيطان ووسوسته وشرور الجن والإنس، وتكفي من كل شيء.",
+      "referenceText": "أبو داود (5082)، والترمذي (3575)، وصححه الألباني.",
+      "editorialStatus": "user_submitted_unverified",
+      "provenance": {
+        "kind": "user_message",
+        "batchId": "seed-batch-01"
+      }
+    },
+    {
+      "id": "evening-06",
+      "titleAr": "سيد الاستغفار",
+      "bodyAr": "اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ لَكَ بِذَنْبِي فَاغْفِرْ لِي، فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ",
+      "virtueAr": "من قالها من الليل وهو موقن بها فمات قبل أن يصبح فهو من أهل الجنة.",
+      "referenceText": "البخاري (6306).",
+      "editorialStatus": "user_submitted_unverified",
+      "provenance": {
+        "kind": "user_message",
+        "batchId": "seed-batch-01"
+      }
+    },
+    {
+      "id": "evening-07",
+      "titleAr": "أمسينا وأمسى الملك لله",
+      "bodyAr": "أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، رَبِّ أَسْأَلُكَ خَيْرَ مَا فِي هَذِهِ اللَّيْلَةِ وَخَيْرَ مَا بَعْدَهَا، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِي هَذِهِ اللَّيْلَةِ وَشَرِّ مَا بَعْدَهَا، رَبِّ أَعُوذُ بِكَ مِنَ الْكَسَلِ وَسُوءِ الْكِبَرِ، رَبِّ أَعُوذُ بِكَ مِنْ عَذَابٍ فِي النَّارِ وَعَذَابٍ فِي الْقَبْرِ",
+      "virtueAr": "إقرار بالتوحيد والحمد، وسؤال خير اليوم، والاستعاذة من الكسل وعذاب النار والقبر.",
+      "referenceText": "مسلم (2723).",
+      "editorialStatus": "user_submitted_unverified",
+      "provenance": {
+        "kind": "user_message",
+        "batchId": "seed-batch-01"
+      }
+    },
+    {
+      "id": "evening-08",
+      "titleAr": "اللهم بك أمسينا",
+      "bodyAr": "اللَّهُمَّ بِكَ أَمْسَيْنَا، وَبِكَ أَصْبَحْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ الْمَصِيرُ",
+      "virtueAr": "تفويض الأمر لله في الحياة والموت والبعث.",
+      "referenceText": "الترمذي (3391)، وصححه الألباني.",
+      "editorialStatus": "user_submitted_unverified",
+      "provenance": {
+        "kind": "user_message",
+        "batchId": "seed-batch-01"
+      }
+    },
+    {
+      "id": "evening-09",
+      "titleAr": "اللهم ما أمسى بي من نعمة",
+      "bodyAr": "اللَّهُمَّ مَا أَمْسَى بِي مِنْ نِعْمَةٍ أَوْ بِأَحَدٍ مِنْ خَلْقِكَ فَمِنْكَ وَحْدَكَ لَا شَرِيكَ لَكَ، فَلَكَ الْحَمْدُ وَلَكَ الشُّكْرُ",
+      "virtueAr": "من قالها حين يصبح فقد أدى شكر يومه.",
+      "referenceText": "أبو داود (5073)، وحسنه ابن باز في تحفة الأخيار.",
+      "editorialStatus": "user_submitted_unverified",
+      "provenance": {
+        "kind": "user_message",
+        "batchId": "seed-batch-01"
+      }
+    },
+    {
+      "id": "evening-10",
+      "titleAr": "رضيت بالله ربًا",
+      "bodyAr": "رَضِيتُ بِاللَّهِ رَبًّا، وَبِالْإِسْلَامِ دِينًا، وَبِمُحَمَّدٍ ﷺ نَبِيًّا",
+      "virtueAr": "من قالها حين يصبح وحين يمسي كان حقًا على الله أن يرضيه يوم القيامة.",
+      "referenceText": "أحمد (18967)، وأبو داود (5072)، وحسنه ابن باز.",
+      "editorialStatus": "user_submitted_unverified",
+      "provenance": {
+        "kind": "user_message",
+        "batchId": "seed-batch-01"
+      }
+    },
+    {
+      "id": "evening-11",
+      "titleAr": "اللهم إني أمسيت أشهدك",
+      "bodyAr": "اللَّهُمَّ إِنِّي أَمْسَيْتُ أُشْهِدُكَ، وَأُشْهِدُ حَمَلَةَ عَرْشِكَ، وَمَلَائِكَتَكَ، وَجَمِيعَ خَلْقِكَ، أَنَّكَ أَنْتَ اللَّهُ لَا إِلَهَ إِلَّا أَنْتَ وَحْدَكَ لَا شَرِيكَ لَكَ، وَأَنَّ مُحَمَّدًا عَبْدُكَ وَرَسُولُكَ",
+      "virtueAr": "من قالها أربع مرات حين يصبح أو يمسي أعتقه الله من النار.",
+      "referenceText": "أبو داود (5069)، وحسنه ابن حجر وابن باز.",
+      "editorialStatus": "user_submitted_unverified",
+      "provenance": {
+        "kind": "user_message",
+        "batchId": "seed-batch-01"
+      }
+    },
+    {
+      "id": "evening-12",
+      "titleAr": "يا حي يا قيوم برحمتك أستغيث",
+      "bodyAr": "يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغِيثُ، أَصْلِحْ لِي شَأْنِي كُلَّهُ، وَلَا تَكِلْنِي إِلَى نَفْسِي طَرْفَةَ عَيْنٍ",
+      "virtueAr": "التبرؤ من الحول والقوة وطلب إصلاح الشأن كله من الله.",
+      "referenceText": "النسائي في السنن الكبرى (10330)، والحاكم (1/545)، وحسنه الألباني في صحيح الترغيب (661).",
+      "editorialStatus": "user_submitted_unverified",
+      "provenance": {
+        "kind": "user_message",
+        "batchId": "seed-batch-01"
+      }
+    },
+    {
+      "id": "evening-13",
+      "titleAr": "لا إله إلا الله وحده لا شريك له",
+      "bodyAr": "لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
+      "virtueAr": "من قالها مائة مرة كانت له عدل عشر رقاب، وكتبت له مائة حسنة، ومحيت عنه مائة سيئة، وكانت له حرزًا من الشيطان يومه ذلك حتى يمسي.",
+      "referenceText": "البخاري (3293) ومسلم (2691) للمائة، وأبو داود (5077) للعشر والواحدة.",
+      "editorialStatus": "user_submitted_unverified",
+      "provenance": {
+        "kind": "user_message",
+        "batchId": "seed-batch-01"
+      }
+    },
+    {
+      "id": "evening-14",
+      "titleAr": "سبحان الله وبحمده",
+      "bodyAr": "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ",
+      "virtueAr": "من قالها حين يصبح وحين يمسي مائة مرة لم يأت أحد يوم القيامة بأفضل مما جاء به إلا أحد قال مثل ما قال أو زاد عليه.",
+      "referenceText": "مسلم (2692).",
+      "editorialStatus": "user_submitted_unverified",
+      "provenance": {
+        "kind": "user_message",
+        "batchId": "seed-batch-01"
+      }
+    },
+    {
+      "id": "evening-15",
+      "titleAr": "اللهم صل وسلم على نبينا محمد",
+      "bodyAr": "اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ",
+      "virtueAr": "من صلى على النبي ﷺ حين يصبح عشرًا وحين يمسي عشرًا أدركته شفاعته يوم القيامة.",
+      "referenceText": "الطبراني في الكبير، وحسنه الألباني في صحيح الترغيب (659).",
+      "editorialStatus": "user_submitted_unverified",
+      "provenance": {
+        "kind": "user_message",
+        "batchId": "seed-batch-01"
+      }
+    },
+    {
+      "id": "evening-16",
+      "titleAr": "بسم الله الذي لا يضر مع اسمه شيء",
+      "bodyAr": "بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ",
+      "virtueAr": "من قالها ثلاث مرات حين يصبح لم تصبه فجأة بلاء حتى يمسي، ولم يضره شيء.",
+      "referenceText": "أبو داود (5088)، والترمذي (3388)، وصححه الألباني.",
+      "editorialStatus": "user_submitted_unverified",
+      "provenance": {
+        "kind": "user_message",
+        "batchId": "seed-batch-01"
+      }
+    },
+    {
+      "id": "evening-17",
+      "titleAr": "أعوذ بكلمات الله التامات من شر ما خلق",
+      "bodyAr": "أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ",
+      "virtueAr": "حصن منيع من السحر والمس والهوام وكل مخلوق ذي شر.",
+      "referenceText": "مسلم (2709)، وأحمد (7898) بلفظ الثلاث.",
+      "editorialStatus": "user_submitted_unverified",
+      "provenance": {
+        "kind": "user_message",
+        "batchId": "seed-batch-01"
+      }
+    },
+    {
+      "id": "evening-18",
+      "titleAr": "اللهم إني أسألك العفو والعافية",
+      "bodyAr": "اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي الدُّنْيَا وَالْآخِرَةِ، اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي دِينِي وَدُنْيَايَ وَأَهْلِي وَمَالِي، اللَّهُمَّ اسْتُرْ عَوْرَاتِي، وَآمِنْ رَوْعَاتِي، اللَّهُمَّ احْفَظْنِي مِنْ بَيْنِ يَدَيَّ، وَمِنْ خَلْفِي، وَعَنْ يَمِينِي، وَعَنْ شِمَالِي، وَمِنْ فَوْقِي، وَأَعُوذُ بِعَظَمَتِكَ أَنْ أُغْتَالَ مِنْ تَحْتِي",
+      "virtueAr": "حفظ شامل من الجهات الست وستر للعورات وأمان من الخوف والغيلة.",
+      "referenceText": "أبو داود (5074)، وابن ماجه (3871)، وصححه الألباني.",
+      "editorialStatus": "user_submitted_unverified",
+      "provenance": {
+        "kind": "user_message",
+        "batchId": "seed-batch-01"
+      }
+    },
+    {
+      "id": "evening-19",
+      "titleAr": "اللهم عافني في بدني",
+      "bodyAr": "اللَّهُمَّ عَافِنِي فِي بَدَنِي، اللَّهُمَّ عَافِنِي فِي سَمْعِي، اللَّهُمَّ عَافِنِي فِي بَصَرِي، لَا إِلَهَ إِلَّا أَنْتَ. اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْكُفْرِ وَالْفَقْرِ، وَأَعُوذُ بِكَ مِنْ عَذَابِ الْقَبْرِ، لَا إِلَهَ إِلَّا أَنْتَ",
+      "virtueAr": "حفظ البدن والحواس من الأسقام والعين، والاستعاذة من الكفر والفقر.",
+      "referenceText": "أبو داود (5090)، وأحمد (20430)، وحسنه الألباني.",
+      "editorialStatus": "user_submitted_unverified",
+      "provenance": {
+        "kind": "user_message",
+        "batchId": "seed-batch-01"
+      }
+    },
+    {
+      "id": "evening-20",
+      "titleAr": "اللهم عالم الغيب والشهادة",
+      "bodyAr": "اللَّهُمَّ عَالِمَ الْغَيْبِ وَالشَّهَادَةِ فَاطِرَ السَّمَاوَاتِ وَالْأَرْضِ، رَبَّ كُلِّ شَيْءٍ وَمَلِيكَهُ، أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا أَنْتَ، أَعُوذُ بِكَ مِنْ شَرِّ نَفْسِي، وَمِنْ شَرِّ الشَّيْطَانِ وَشِرْكِهِ، وَأَنْ أَقْتَرِفَ عَلَى نَفْسِي سُوءًا أَوْ أَجُرَّهُ إِلَى مُسْلِمٍ",
+      "virtueAr": "وقاية من وساوس الشيطان وشركه ومن شر النفس الأمارة بالسوء.",
+      "referenceText": "أبو داود (5067)، والترمذي (3392)، وصححه الألباني.",
+      "editorialStatus": "user_submitted_unverified",
+      "provenance": {
+        "kind": "user_message",
+        "batchId": "seed-batch-01"
+      }
+    },
+    {
+      "id": "evening-21",
+      "titleAr": "حسبي الله لا إله إلا هو",
+      "bodyAr": "حَسْبِيَ اللَّهُ لَا إِلَهَ إِلَّا هُوَ عَلَيْهِ تَوَكَّلْتُ وَهُوَ رَبُّ الْعَرْشِ الْعَظِيمِ",
+      "virtueAr": "من قالها حين يصبح وحين يمسي سبع مرات كفاه الله ما أهمه من أمر الدنيا والآخرة.",
+      "referenceText": "أبو داود (5081) موقوفًا على أبي الدرداء، وصحح إسناده الألباني وشعيب الأرناؤوط.",
+      "editorialStatus": "user_submitted_unverified",
+      "provenance": {
+        "kind": "user_message",
+        "batchId": "seed-batch-01"
+      }
+    },
+    {
+      "id": "evening-22",
+      "titleAr": "أمسينا على فطرة الإسلام",
+      "bodyAr": "أَمْسَيْنَا عَلَى فِطْرَةِ الْإِسْلَامِ، وَعَلَى كَلِمَةِ الْإِخْلَاصِ، وَعَلَى دِينِ نَبِيِّنَا مُحَمَّدٍ ﷺ، وَعَلَى مِلَّةِ أَبِينَا إِبْرَاهِيمَ حَنِيفًا مُسْلِمًا وَمَا كَانَ مِنَ الْمُشْرِكِينَ",
+      "virtueAr": "تجديد العهد على الفطرة والتوحيد والحفظ من الزيغ والشرك.",
+      "referenceText": "أحمد (15360)، وصححه الألباني في صحيح الجامع (4674).",
+      "editorialStatus": "user_submitted_unverified",
+      "provenance": {
+        "kind": "user_message",
+        "batchId": "seed-batch-01"
+      }
+    }
+  ],
+  "placements": [
+    {
+      "id": "morning-01",
+      "dhikrId": "morning-01",
+      "collection": "morning",
+      "position": 1,
+      "repetition": {
+        "default": 1,
+        "options": [],
+        "selectionPolicy": "fixed"
+      }
+    },
+    {
+      "id": "morning-02",
+      "dhikrId": "morning-02",
+      "collection": "morning",
+      "position": 2,
+      "repetition": {
+        "default": 3,
+        "options": [],
+        "selectionPolicy": "fixed"
+      }
+    },
+    {
+      "id": "morning-03",
+      "dhikrId": "morning-03",
+      "collection": "morning",
+      "position": 3,
+      "repetition": {
+        "default": 3,
+        "options": [],
+        "selectionPolicy": "fixed"
+      }
+    },
+    {
+      "id": "morning-04",
+      "dhikrId": "morning-04",
+      "collection": "morning",
+      "position": 4,
+      "repetition": {
+        "default": 3,
+        "options": [],
+        "selectionPolicy": "fixed"
+      }
+    },
+    {
+      "id": "morning-05",
+      "dhikrId": "morning-05",
+      "collection": "morning",
+      "position": 5,
+      "repetition": {
+        "default": 1,
+        "options": [],
+        "selectionPolicy": "fixed"
+      }
+    },
+    {
+      "id": "morning-06",
+      "dhikrId": "morning-06",
+      "collection": "morning",
+      "position": 6,
+      "repetition": {
+        "default": 1,
+        "options": [],
+        "selectionPolicy": "fixed"
+      }
+    },
+    {
+      "id": "morning-07",
+      "dhikrId": "morning-07",
+      "collection": "morning",
+      "position": 7,
+      "repetition": {
+        "default": 1,
+        "options": [],
+        "selectionPolicy": "fixed"
+      }
+    },
+    {
+      "id": "morning-08",
+      "dhikrId": "morning-08",
+      "collection": "morning",
+      "position": 8,
+      "repetition": {
+        "default": 1,
+        "options": [],
+        "selectionPolicy": "fixed"
+      }
+    },
+    {
+      "id": "morning-09",
+      "dhikrId": "morning-09",
+      "collection": "morning",
+      "position": 9,
+      "repetition": {
+        "default": 3,
+        "options": [],
+        "selectionPolicy": "fixed"
+      }
+    },
+    {
+      "id": "morning-10",
+      "dhikrId": "morning-10",
+      "collection": "morning",
+      "position": 10,
+      "repetition": {
+        "default": 4,
+        "options": [],
+        "selectionPolicy": "fixed"
+      }
+    },
+    {
+      "id": "morning-11",
+      "dhikrId": "morning-11",
+      "collection": "morning",
+      "position": 11,
+      "repetition": {
+        "default": 1,
+        "options": [],
+        "selectionPolicy": "fixed"
+      }
+    },
+    {
+      "id": "morning-12",
+      "dhikrId": "morning-12",
+      "collection": "morning",
+      "position": 12,
+      "repetition": {
+        "default": 1,
+        "options": [],
+        "selectionPolicy": "fixed"
+      },
+      "timingNoteAr": "بعد السلام من صلاة الفجر"
+    },
+    {
+      "id": "morning-13",
+      "dhikrId": "morning-13",
+      "collection": "morning",
+      "position": 13,
+      "repetition": {
+        "default": 3,
+        "options": [],
+        "selectionPolicy": "fixed"
+      }
+    },
+    {
+      "id": "morning-14",
+      "dhikrId": "morning-14",
+      "collection": "morning",
+      "position": 14,
+      "repetition": {
+        "default": null,
+        "options": [
+          1,
+          10,
+          100
+        ],
+        "selectionPolicy": "user_selectable",
+        "noteAr": "ورد في النص: عشر مرات أو مائة مرة، أو مرة عند الكسل؛ أبقينا الخيارات الثلاثة كما وردت دون ترجيح."
+      }
+    },
+    {
+      "id": "morning-15",
+      "dhikrId": "morning-15",
+      "collection": "morning",
+      "position": 15,
+      "repetition": {
+        "default": 100,
+        "options": [],
+        "selectionPolicy": "fixed"
+      }
+    },
+    {
+      "id": "morning-16",
+      "dhikrId": "morning-16",
+      "collection": "morning",
+      "position": 16,
+      "repetition": {
+        "default": 100,
+        "options": [],
+        "selectionPolicy": "fixed"
+      }
+    },
+    {
+      "id": "morning-17",
+      "dhikrId": "morning-17",
+      "collection": "morning",
+      "position": 17,
+      "repetition": {
+        "default": 10,
+        "options": [],
+        "selectionPolicy": "fixed"
+      }
+    },
+    {
+      "id": "morning-18",
+      "dhikrId": "morning-18",
+      "collection": "morning",
+      "position": 18,
+      "repetition": {
+        "default": 3,
+        "options": [],
+        "selectionPolicy": "fixed"
+      }
+    },
+    {
+      "id": "morning-19",
+      "dhikrId": "morning-19",
+      "collection": "morning",
+      "position": 19,
+      "repetition": {
+        "default": 3,
+        "options": [],
+        "selectionPolicy": "fixed"
+      }
+    },
+    {
+      "id": "morning-20",
+      "dhikrId": "morning-20",
+      "collection": "morning",
+      "position": 20,
+      "repetition": {
+        "default": 1,
+        "options": [],
+        "selectionPolicy": "fixed"
+      }
+    },
+    {
+      "id": "morning-21",
+      "dhikrId": "morning-21",
+      "collection": "morning",
+      "position": 21,
+      "repetition": {
+        "default": 3,
+        "options": [],
+        "selectionPolicy": "fixed"
+      }
+    },
+    {
+      "id": "morning-22",
+      "dhikrId": "morning-22",
+      "collection": "morning",
+      "position": 22,
+      "repetition": {
+        "default": 1,
+        "options": [],
+        "selectionPolicy": "fixed"
+      }
+    },
+    {
+      "id": "morning-23",
+      "dhikrId": "morning-23",
+      "collection": "morning",
+      "position": 23,
+      "repetition": {
+        "default": 7,
+        "options": [],
+        "selectionPolicy": "fixed"
+      }
+    },
+    {
+      "id": "morning-24",
+      "dhikrId": "morning-24",
+      "collection": "morning",
+      "position": 24,
+      "repetition": {
+        "default": 1,
+        "options": [],
+        "selectionPolicy": "fixed"
+      }
+    },
+    {
+      "id": "evening-01",
+      "dhikrId": "evening-01",
+      "collection": "evening",
+      "position": 1,
+      "repetition": {
+        "default": 1,
+        "options": [],
+        "selectionPolicy": "fixed"
+      }
+    },
+    {
+      "id": "evening-02",
+      "dhikrId": "evening-02",
+      "collection": "evening",
+      "position": 2,
+      "repetition": {
+        "default": 1,
+        "options": [],
+        "selectionPolicy": "fixed"
+      }
+    },
+    {
+      "id": "evening-03",
+      "dhikrId": "evening-03",
+      "collection": "evening",
+      "position": 3,
+      "repetition": {
+        "default": 3,
+        "options": [],
+        "selectionPolicy": "fixed"
+      }
+    },
+    {
+      "id": "evening-04",
+      "dhikrId": "evening-04",
+      "collection": "evening",
+      "position": 4,
+      "repetition": {
+        "default": 3,
+        "options": [],
+        "selectionPolicy": "fixed"
+      }
+    },
+    {
+      "id": "evening-05",
+      "dhikrId": "evening-05",
+      "collection": "evening",
+      "position": 5,
+      "repetition": {
+        "default": 3,
+        "options": [],
+        "selectionPolicy": "fixed"
+      }
+    },
+    {
+      "id": "evening-06",
+      "dhikrId": "evening-06",
+      "collection": "evening",
+      "position": 6,
+      "repetition": {
+        "default": 1,
+        "options": [],
+        "selectionPolicy": "fixed"
+      }
+    },
+    {
+      "id": "evening-07",
+      "dhikrId": "evening-07",
+      "collection": "evening",
+      "position": 7,
+      "repetition": {
+        "default": 1,
+        "options": [],
+        "selectionPolicy": "fixed"
+      }
+    },
+    {
+      "id": "evening-08",
+      "dhikrId": "evening-08",
+      "collection": "evening",
+      "position": 8,
+      "repetition": {
+        "default": 1,
+        "options": [],
+        "selectionPolicy": "fixed"
+      }
+    },
+    {
+      "id": "evening-09",
+      "dhikrId": "evening-09",
+      "collection": "evening",
+      "position": 9,
+      "repetition": {
+        "default": 1,
+        "options": [],
+        "selectionPolicy": "fixed"
+      }
+    },
+    {
+      "id": "evening-10",
+      "dhikrId": "evening-10",
+      "collection": "evening",
+      "position": 10,
+      "repetition": {
+        "default": 3,
+        "options": [],
+        "selectionPolicy": "fixed"
+      }
+    },
+    {
+      "id": "evening-11",
+      "dhikrId": "evening-11",
+      "collection": "evening",
+      "position": 11,
+      "repetition": {
+        "default": 4,
+        "options": [],
+        "selectionPolicy": "fixed"
+      }
+    },
+    {
+      "id": "evening-12",
+      "dhikrId": "evening-12",
+      "collection": "evening",
+      "position": 12,
+      "repetition": {
+        "default": 1,
+        "options": [],
+        "selectionPolicy": "fixed"
+      }
+    },
+    {
+      "id": "evening-13",
+      "dhikrId": "evening-13",
+      "collection": "evening",
+      "position": 13,
+      "repetition": {
+        "default": null,
+        "options": [
+          10,
+          100
+        ],
+        "selectionPolicy": "user_selectable",
+        "noteAr": "العدد الوارد في النص: عشر مرات أو مائة مرة."
+      }
+    },
+    {
+      "id": "evening-14",
+      "dhikrId": "evening-14",
+      "collection": "evening",
+      "position": 14,
+      "repetition": {
+        "default": 100,
+        "options": [],
+        "selectionPolicy": "fixed"
+      }
+    },
+    {
+      "id": "evening-15",
+      "dhikrId": "evening-15",
+      "collection": "evening",
+      "position": 15,
+      "repetition": {
+        "default": 10,
+        "options": [],
+        "selectionPolicy": "fixed"
+      }
+    },
+    {
+      "id": "evening-16",
+      "dhikrId": "evening-16",
+      "collection": "evening",
+      "position": 16,
+      "repetition": {
+        "default": 3,
+        "options": [],
+        "selectionPolicy": "fixed"
+      }
+    },
+    {
+      "id": "evening-17",
+      "dhikrId": "evening-17",
+      "collection": "evening",
+      "position": 17,
+      "repetition": {
+        "default": 3,
+        "options": [],
+        "selectionPolicy": "fixed"
+      }
+    },
+    {
+      "id": "evening-18",
+      "dhikrId": "evening-18",
+      "collection": "evening",
+      "position": 18,
+      "repetition": {
+        "default": 1,
+        "options": [],
+        "selectionPolicy": "fixed"
+      }
+    },
+    {
+      "id": "evening-19",
+      "dhikrId": "evening-19",
+      "collection": "evening",
+      "position": 19,
+      "repetition": {
+        "default": 3,
+        "options": [],
+        "selectionPolicy": "fixed"
+      }
+    },
+    {
+      "id": "evening-20",
+      "dhikrId": "evening-20",
+      "collection": "evening",
+      "position": 20,
+      "repetition": {
+        "default": 1,
+        "options": [],
+        "selectionPolicy": "fixed"
+      }
+    },
+    {
+      "id": "evening-21",
+      "dhikrId": "evening-21",
+      "collection": "evening",
+      "position": 21,
+      "repetition": {
+        "default": 7,
+        "options": [],
+        "selectionPolicy": "fixed"
+      }
+    },
+    {
+      "id": "evening-22",
+      "dhikrId": "evening-22",
+      "collection": "evening",
+      "position": 22,
+      "repetition": {
+        "default": 1,
+        "options": [],
+        "selectionPolicy": "fixed"
+      }
+    }
+  ]
+}
