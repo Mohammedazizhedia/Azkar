@@ -84,13 +84,18 @@ jobs:
           # Keep the AVD data partition below the free disk space on hosted Linux runners.
           pre-emulator-launch-script: |
             set -euo pipefail
-            AVD_CONFIG="$ANDROID_AVD_HOME/test.avd/config.ini"
-            test -f "$AVD_CONFIG"
+            AVD_ROOT="${ANDROID_AVD_HOME:-$HOME/.android/avd}"
+            AVD_CONFIG="$AVD_ROOT/test.avd/config.ini"
+            if [ ! -f "$AVD_CONFIG" ]; then
+              AVD_CONFIG="$(find "$HOME/.android/avd" -path '*/test.avd/config.ini' -print -quit)"
+            fi
+            test -n "$AVD_CONFIG" && test -f "$AVD_CONFIG"
             if grep -q '^disk.dataPartition.size=' "$AVD_CONFIG"; then
               sed -i 's/^disk.dataPartition.size=.*/disk.dataPartition.size=2G/' "$AVD_CONFIG"
             else
               printf '\ndisk.dataPartition.size=2G\n' >> "$AVD_CONFIG"
             fi
+            echo "Configured emulator userdata partition: $(grep '^disk.dataPartition.size=' "$AVD_CONFIG")"
           emulator-boot-timeout: 600
           script: |
             set -o pipefail
