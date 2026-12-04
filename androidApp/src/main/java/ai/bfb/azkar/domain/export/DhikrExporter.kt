@@ -49,6 +49,7 @@ object DhikrExporter {
                 """  {"id":"${r.id.jsonEscape()}","group":"${r.groupName.jsonEscape()}","title":"${r.title.jsonEscape()}","text":"${r.text.jsonEscape()}","reference":"${r.reference.jsonEscape()}","virtue":"${r.virtue.jsonEscape()}","target":${r.target},"note":"${r.note.jsonEscape()}"}"""
             }
             DhikrExportFormat.CSV -> buildString {
+                append("\uFEFF")
                 appendLine(listOf("id", "group", "title", "text", "reference", "virtue", "target", "note").joinToString(","))
                 records.forEach { r ->
                     appendLine(listOf(r.id, r.groupName, r.title, r.text, r.reference, r.virtue, r.target.toString(), r.note)
@@ -83,7 +84,10 @@ object DhikrExporter {
         }
     }
 
-    private fun String.csvEscape(): String = "\"" + replace("\"", "\"\"") + "\""
+    private fun String.csvEscape(): String {
+        val safe = if (trimStart().firstOrNull() in listOf('=', '+', '-', '@')) "'$this" else this
+        return "\"" + safe.replace("\"", "\"\"") + "\""
+    }
     private fun String.htmlEscape(): String = replace("&", "&amp;").replace("<", "&lt;")
         .replace(">", "&gt;").replace("\"", "&quot;").replace("'", "&#39;")
 }
