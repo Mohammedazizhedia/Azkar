@@ -2,6 +2,7 @@ package ai.bfb.azkar.domain.content
 
 import android.content.Context
 import android.util.AtomicFile
+import android.util.Log
 import java.io.File
 import java.io.FileOutputStream
 
@@ -129,6 +130,15 @@ class LocalContentPackageStore(context: Context) {
                 ContentPackageJsonCodec.decode(it.readText())
             }
         } catch (_: java.io.FileNotFoundException) {
+            null
+        } catch (failure: Exception) {
+            // Keep the original file untouched; a malformed local revision must
+            // never crash the home screen or content-management history.
+            Log.e(
+                "AzkarContentStore",
+                "Unable to read content package: ${file.baseFile.name}",
+                failure
+            )
             null
         }
     }
