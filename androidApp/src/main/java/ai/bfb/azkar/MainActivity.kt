@@ -1782,6 +1782,24 @@ private fun ContentManagementScreen(palette: Palette, onBack: () -> Unit) {
                         palette = palette
                     )
                 }
+                if (current != null) {
+                    item {
+                        ContentIntegrityCard(
+                            title = "مؤشرات سلامة الإصدار المعتمد",
+                            report = ContentIntegrityReport.from(current!!),
+                            palette = palette
+                        )
+                    }
+                }
+                if (staged != null) {
+                    item {
+                        ContentIntegrityCard(
+                            title = "مؤشرات المسودة قبل المراجعة",
+                            report = ContentIntegrityReport.from(staged!!),
+                            palette = palette
+                        )
+                    }
+                }
                 item {
                     Column(
                         Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
@@ -2142,4 +2160,52 @@ private fun TrashDialog(
         confirmButton = { TextButton(onClick = onDismiss) { Text("إغلاق") } },
         containerColor = palette.surface
     )
+}
+
+@Composable
+private fun ContentIntegrityCard(
+    title: String,
+    report: ContentIntegrityReport,
+    palette: Palette
+) {
+    Column(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
+            .background(palette.surface.copy(alpha = .84f))
+            .border(1.dp, palette.accent.copy(alpha = .22f), RoundedCornerShape(18.dp))
+            .padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        Text(title, color = palette.text, fontWeight = FontWeight.Bold)
+        Text(
+            "هذه مؤشرات تقنية لا تثبت صحة النص أو صحة نسبته دينيًا.",
+            color = palette.muted, fontSize = 10.sp
+        )
+        Text("حالة الحزمة: ${when (report.packageStatus) {
+            BatchStatus.DRAFT -> "مسودة"
+            BatchStatus.REVIEW -> "قيد المراجعة"
+            BatchStatus.APPROVED -> "معتمدة إداريًا"
+            BatchStatus.SUPERSEDED -> "مستبدلة"
+        }}", color = palette.accent, fontSize = 11.sp)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            IntegrityMetric("السجلات", report.totalRecords.toString(), palette)
+            IntegrityMetric("غير موثقة", report.unverifiedRecords.toString(), palette)
+            IntegrityMetric("مراجع ناقصة", report.missingReferences.toString(), palette)
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            IntegrityMetric("فضائل ناقصة", report.missingVirtues.toString(), palette)
+            IntegrityMetric("نصوص متشابهة", report.duplicateBodyGroups.toString(), palette)
+            IntegrityMetric("روابط مفقودة", report.unlinkedPlacements.toString(), palette)
+        }
+    }
+}
+
+@Composable
+private fun IntegrityMetric(label: String, value: String, palette: Palette) {
+    Column(
+        Modifier.weight(1f).clip(RoundedCornerShape(10.dp))
+            .background(palette.background.copy(alpha = .7f)).padding(8.dp)
+    ) {
+        Text(value, color = palette.text, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+        Text(label, color = palette.muted, fontSize = 9.sp)
+    }
 }
