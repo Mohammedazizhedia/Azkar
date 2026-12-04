@@ -132,3 +132,8 @@ This contract is not yet wired into the current Compose UI or migrated from exis
 - The focus-session repository stores active session state and up to 500 completed `FocusSessionSummary` records under a versioned local JSON preference key.
 - Finishing a session writes its summary and removes active-session keys in one SharedPreferences commit.
 - The current statistics view derives all-time, today, and rolling seven-day activity from completed sessions using the device timezone. It does not yet provide streaks, goal tracking, heatmaps, or daily-plan history.
+
+## Completion behavior policy
+- `CompletionBehavior` is persisted through the typed settings adapter. KEEP_VISIBLE remains the default.
+- Home-list HIDE_WITH_UNDO stores hidden placement IDs under a local-date-scoped preference key; ADVANCE_WITH_UNDO uses the list state to move to the next item. Both offer a 10-second Snackbar Undo that reverses the final increment.
+- Focus Mode is currently manual-navigation and does not consume list completion behavior. Compose tests are required for timeout, day rollover, list boundaries, and state changes while Undo is pending.
