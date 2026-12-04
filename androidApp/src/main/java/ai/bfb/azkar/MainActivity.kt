@@ -591,11 +591,19 @@ private fun ContentManagementScreen(palette: Palette, onBack: () -> Unit) {
             }
         )
     }
+    var stagedRevisions by remember(repository) { mutableStateOf(repository.stagedRevisions()) }
+    var approvedRevisions by remember(repository) { mutableStateOf(repository.approvedRevisions()) }
+    var rollbackCandidate by remember { mutableStateOf<ContentPackage?>(null) }
     var preview by remember { mutableStateOf<ContentPackageDiff?>(null) }
     var showImportDialog by remember { mutableStateOf(false) }
     var packageJson by remember { mutableStateOf("") }
     var errorMessage by remember { mutableStateOf<String?>(null) }
     var infoMessage by remember { mutableStateOf<String?>(null) }
+
+    fun refreshRevisionHistory() {
+        stagedRevisions = repository.stagedRevisions()
+        approvedRevisions = repository.approvedRevisions()
+    }
 
     fun stagePackageJson(rawJson: String) {
         require(rawJson.toByteArray(Charsets.UTF_8).size <= 5 * 1024 * 1024) {
@@ -607,6 +615,7 @@ private fun ContentManagementScreen(palette: Palette, onBack: () -> Unit) {
         }
         repository.stage(decoded)
         staged = repository.staged(decoded.batch.id, decoded.batch.revision)
+        refreshRevisionHistory()
         screenPrefs.edit()
             .putString("staged_batch_id", decoded.batch.id)
             .putInt("staged_revision", decoded.batch.revision)
@@ -724,6 +733,7 @@ private fun ContentManagementScreen(palette: Palette, onBack: () -> Unit) {
                                     onClick = {
                                         runCatching {
                                             staged = repository.submitForReview(staged!!.batch.id, staged!!.batch.revision)
+                                            refreshRevisionHistory()
                                             preview = null
                                             infoMessage = "تم نقل المسودة إلى مرحلة المراجعة."
                                             errorMessage = null
@@ -755,6 +765,7 @@ private fun ContentManagementScreen(palette: Palette, onBack: () -> Unit) {
                                                         preview!!.fingerprint
                                                     )
                                                     staged = null
+                                                    refreshRevisionHistory()
                                                     screenPrefs.edit().remove("staged_batch_id").remove("staged_revision").apply()
                                                     preview = null
                                                     infoMessage = "تم اعتماد الحزمة وحفظ نسختها."
@@ -767,6 +778,63 @@ private fun ContentManagementScreen(palette: Palette, onBack: () -> Unit) {
                                     }
                                 }
                                 else -> Text("هذه الحزمة ليست في حالة تسمح بالمراجعة.", color = palette.muted, fontSize = 12.sp)
+                            }
+                        }
+                    }
+                }
+                if (stagedRevisions.isNotEmpty()) {
+                    item {
+                        Column(
+                            Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
+                                .background(palette.surface.copy(alpha = .82f))
+                                .border(1.dp, palette.accent.copy(alpha = .24f), RoundedCornerShape(20.dp))
+                                .padding(16.dp)
+                        ) {
+                            Text("المسودات والمراجعات المحفوظة", color = palette.text, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                            Spacer(Modifier.height(8.dp))
+                            stagedRevisions.forEach { revision ->
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Column(Modifier.weight(1f)) {
+                                        Text("${revision.batch.id} • مراجعة ${revision.batch.revision}", color = palette.text, fontSize = 12.sp)
+                                        Text("${revision.batch.status} • ${revision.dhikr.size} أذكار", color = palette.muted, fontSize = 10.sp)
+                                    }
+                                    TextButton(onClick = {
+                                        staged = revision
+                                        preview = null
+                                        screenPrefs.edit()
+                                            .putString("staged_batch_id", revision.batch.id)
+                                            .putInt("staged_revision", revision.batch.revision)
+                                            .apply()
+                                        infoMessage = "تم فتح النسخة المحفوظة."
+                                        errorMessage = null
+                                    }) { Text("فتح") }
+                                }
+                            }
+                        }
+                    }
+                }
+                if (approvedRevisions.isNotEmpty()) {
+                    item {
+                        Column(
+                            Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
+                                .background(palette.surface.copy(alpha = .82f))
+                                .border(1.dp, palette.accent.copy(alpha = .24f), RoundedCornerShape(20.dp))
+                                .padding(16.dp)
+                        ) {
+                            Text("سجل النسخ المعتمدة", color = palette.text, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                            Spacer(Modifier.height(8.dp))
+                            approvedRevisions.asReversed().forEach { revision ->
+                                val isCurrent = current?.batch?.id == revision.batch.id &&
+                                    current?.batch?.revision == revision.batch.revision
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Column(Modifier.weight(1f)) {
+                                        Text("${revision.batch.id} • مراجعة ${revision.batch.revision}", color = palette.text, fontSize = 12.sp)
+                                        Text(if (isCurrent) "الإصدار النشط" else "${revision.dhikr.size} أذكار • نسخة محفوظة", color = palette.muted, fontSize = 10.sp)
+                                    }
+                                    TextButton(onClick = { rollbackCandidate = revision }, enabled = !isCurrent) {
+                                        Text("استعادة")
+                                    }
+                                }
                             }
                         }
                     }
@@ -793,6 +861,37 @@ private fun ContentManagementScreen(palette: Palette, onBack: () -> Unit) {
                 }
             }
         }
+    }
+
+    if (rollbackCandidate != null) {
+        AlertDialog(
+            onDismissRequest = { rollbackCandidate = null },
+            title = { Text("استعادة نسخة معتمدة") },
+            text = {
+                Text(
+                    "سيتم جعل ${rollbackCandidate!!.batch.id} — المراجعة ${rollbackCandidate!!.batch.revision} هي النسخة الحالية. لن يتم حذف النسخ الأحدث أو تعديل العدادات والتخصيصات.",
+                    color = palette.text
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    runCatching {
+                        current = repository.rollbackTo(
+                            rollbackCandidate!!.batch.id,
+                            rollbackCandidate!!.batch.revision
+                        )
+                        infoMessage = "تم استعادة النسخة المعتمدة المطلوبة."
+                        errorMessage = null
+                        rollbackCandidate = null
+                    }.onFailure {
+                        errorMessage = it.message ?: "تعذرت استعادة النسخة."
+                        rollbackCandidate = null
+                    }
+                }) { Text("تأكيد الاستعادة") }
+            },
+            dismissButton = { TextButton(onClick = { rollbackCandidate = null }) { Text("إلغاء") } },
+            containerColor = palette.surface
+        )
     }
 
     if (showImportDialog) {
