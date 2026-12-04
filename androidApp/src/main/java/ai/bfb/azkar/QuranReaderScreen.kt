@@ -120,6 +120,8 @@ internal fun QuranReaderScreen(
     var showColorOptions by remember { mutableStateOf(false) }
     var selectedMeaning by remember { mutableStateOf<QuranWordMeaning?>(null) }
     var selectedWordMenu by remember { mutableStateOf<QuranWordMeaning?>(null) }
+    var showTafsirChoices by remember { mutableStateOf(false) }
+    var showReadAloudNotice by remember { mutableStateOf(false) }
     var selectedAyahMenu by remember { mutableStateOf<QuranAyahSharePayload?>(null) }
     var showTemplates by remember { mutableStateOf(false) }
     var selectedPayload by remember { mutableStateOf<QuranAyahSharePayload?>(null) }
@@ -280,15 +282,48 @@ internal fun QuranReaderScreen(
                 Row {
                     TextButton(onClick = {
                         selectedWordMenu = null
-                        Toast.makeText(context, "سيُفتح تفسير الآية عند تثبيت حزمة التفسير المرخّصة.", Toast.LENGTH_LONG).show()
+                        showTafsirChoices = true
                     }) { Text("التفسير") }
                     TextButton(onClick = {
                         selectedWordMenu = null
-                        Toast.makeText(context, "التلاوة الصوتية ستتاح بعد إضافة حزمة صوتية مرخّصة.", Toast.LENGTH_LONG).show()
+                        showReadAloudNotice = true
                     }) { Text("اقرأها") }
                 }
             },
             dismissButton = { TextButton(onClick = { selectedWordMenu = null }) { Text("إلغاء") } },
+            containerColor = surface
+        )
+    }
+
+    if (showTafsirChoices) {
+        AlertDialog(
+            onDismissRequest = { showTafsirChoices = false },
+            title = { Text("اختيار التفسير", color = text) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("اختر الطبعة التي تريد الرجوع إليها. لا يظهر نص تفسير حتى تُثبت نسخته المرخّصة.", color = muted, fontSize = 12.sp)
+                    listOf("تفسير ابن كثير", "تفسير الطبري", "تفسير السعدي", "التفسير الميسر").forEach { edition ->
+                        Row(
+                            Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(surface).padding(10.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(edition, color = text, modifier = Modifier.weight(1f))
+                            Text("غير مثبت", color = muted, fontSize = 10.sp)
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { showTafsirChoices = false }) { Text("إغلاق") } },
+            containerColor = surface
+        )
+    }
+
+    if (showReadAloudNotice) {
+        AlertDialog(
+            onDismissRequest = { showReadAloudNotice = false },
+            title = { Text("اقرأها", color = text) },
+            text = { Text("ملفات التلاوة الصوتية غير مثبتة بعد. لن أستخدم نطقًا آليًا بديلًا على أنه تلاوة قرآنية.", color = muted) },
+            confirmButton = { TextButton(onClick = { showReadAloudNotice = false }) { Text("حسنًا") } },
             containerColor = surface
         )
     }
