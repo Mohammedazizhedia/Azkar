@@ -121,3 +121,11 @@
 - Adapter uses the existing `azkar_preferences` store and reads legacy `palette`, `font_scale`, and `global_target`; it adds typed keys for new settings. It maps only the four legacy palette equivalents and does not coerce other themes.
 - `MainActivity.kt` still reads/writes preferences directly. Do not switch the UI or delete old keys until tests are run and behavior is checked. Next Stage 4 tasks: test/build checkpoint, integrate the adapter, extract navigation/use cases, and decide database migration strategy.
 - No build/test execution is claimed. Stage 3 mockups/review also remain pending.
+
+
+## Stage 4 settings UI wiring — 2026-12-04
+- Latest change: `MainActivity.kt` now loads and saves the currently exposed palette, font-scale, and global repetition settings through `SharedPreferencesSettingsRepository`.
+- Legacy keys are still mirrored by the adapter. Counter progress, category/item overrides, and content package state were not migrated.
+- This change has not been compiled or tested. Do not infer build success from prior historical runs.
+- Remaining: all-16 theme UI, Light/Dark/System mode, completion behavior and accessibility controls, navigation/use-case extraction, test execution, and database/migration decision.
+- Continue to preserve existing preference keys and the selected bilingual icon direction. The original icon binary still needs to be attached/committed.
