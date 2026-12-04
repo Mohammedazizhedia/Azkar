@@ -16,12 +16,12 @@ Stage 5 — Adhkar, counter, and Focus Mode is the active implementation focus. 
 Stage 4 remains partially open: all 16 theme directions, Light/Dark/System appearance variants, remaining accessibility settings, navigation/state extraction, and a durable database/migration strategy are incomplete. Stage 3 remains open: visual mockups, accessibility review, final visual approval, and the exact selected bilingual «أذكار» / “Azkar” icon binary are not yet committed. Preserve all 16 directions; do not claim final visual or icon implementation.
 
 ## Latest verified repository and CI facts
-- Current HEAD is a content-model/documentation milestone; see the live commit history on `main`.
+- Current HEAD includes Stage 5 counter, Focus Mode, favorites, notes, session-history analytics, and list completion behavior increments; see the live commit history on `main`.
 - Earlier implementation baseline: `b1a1162d7b6689a2d348245a8442f0f6c0778235`.
 - Earlier Android Build workflow run #9 succeeded on commit `2385bbe3b8b5361cef79218bdcf324c9e8bece49`; artifact SHA-256 reported by GitHub: `94d47266954168cab3ff1a02df6f368604481cecca59df78d20e95362596adbc`.
 - Run URL: https://github.com/Mohammedazizhedia/Azkar/actions/runs/47345148066
 - Run #9 is historical evidence and does not validate current HEAD.
-- No build result is claimed for the current development HEAD. The guarded final-build trigger was added, but the workflow-configuration commit had no associated run in the connected run listing.
+- The latest push workflow run #47402093966 completed with conclusion `skipped` because the commit was not marked `[build]`. This is not a build or test result. The final marked commit is reserved for the end-of-implementation validation checkpoint.
 - User previously reported successful installation and launch on Huawei MatePad Air 2023; this is user-reported device evidence.
 
 ## Current implementation
@@ -192,7 +192,7 @@ Stage 4 remains partially open: all 16 theme directions, Light/Dark/System appea
 - The focus-session repository now atomically archives a finished active session and clears active state; it retains the latest 500 summaries in versioned local JSON storage.
 - The Statistics screen now shows completed-session count, total recorded elapsed duration, today's session/increment totals, rolling seven-day session/increment totals, and current counter progress by collection.
 - This is local activity analytics, not a cloud-synced or full daily-plan/streak/heatmap system. Duration is wall-clock elapsed time between session start and finish.
-- Unit/instrumentation tests for summary invariants and history persistence are authored but not executed.
+- Unit/instrumentation tests for counter, settings, favorites, notes, focus sessions, session history, and content remain authored but not executed.
 
 ## Completion behavior — 2026-12-04
 - Settings now persist three list completion policies: KEEP_VISIBLE (default), HIDE_WITH_UNDO, and ADVANCE_WITH_UNDO.
