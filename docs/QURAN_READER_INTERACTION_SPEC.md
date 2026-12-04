@@ -1,45 +1,48 @@
-# Quran Reader — Word Meanings, Tafsir, and Sharing
+# Quran Reader — Word Actions, Tafsir, and Ayah Image Sharing
 
-Status: implementation contract / not a claim of a completed Mushaf reader.
+Status: interaction contract / implementation in progress; this document does not claim a completed Mushaf reader.
 
 ## Madinah-style reading experience
-- Target Hafs 'an Asim, Uthmani script, page-based navigation matching the Madinah Mushaf (604 pages).
-- Page-faithful layout, script/font, page-to-ayah mapping, and any tajweed page assets must come from a verified source with redistribution terms checked for the exact asset release.
-- Never synthesize page layout by inserting line breaks into the Quran text and call it a Madinah page.
-- Keep the exact Quran text immutable. Search normalization and visual overlays must be separate data layers.
+- Target: Hafs 'an Asim, Uthmani script, page-based navigation matching the Madinah Mushaf (604 pages).
+- Page-faithful layout, script/font, page-to-ayah mapping, and tajweed page assets must come from a verified source with redistribution terms checked for the exact asset release.
+- Never synthesize page layout by inserting line breaks into Quran text and call it a Madinah page.
+- Keep exact Quran text immutable. Search normalization and visual overlays must be separate data layers.
 
-## Difficult-word interaction
+## Difficult-word interaction — two distinct gestures
 - A separately licensed word-level dataset supplies exact word spans, Arabic meaning, source, edition, and license.
 - Difficult words are visually distinguished using a configurable accessible color/style and an optional legend.
-- A normal tap on a highlighted word opens a concise meaning popover/bottom sheet.
-- Long-press opens a contextual menu: Tafsir for the ayah, share ayah, copy word, bookmark ayah.
+- A **single tap** on a highlighted word opens its concise Arabic meaning in a popover or bottom sheet.
+- A **long press on that highlighted word** opens a word-specific action menu with:
+  1. **التفسير** — open the tafsir for the ayah containing this word, allowing selection among installed licensed editions.
+  2. **اقرأها** — read the selected word aloud using the selected offline Quran recitation/audio source when available; otherwise clearly show that the audio package is not installed. Do not synthesize or claim a canonical recitation from generic TTS.
+- Word actions must keep the exact selected word and its surah/ayah identity.
 - Meaning spans must match the exact verse substring before display. Invalid offsets, missing provenance, or mismatched source text are rejected.
 - Color is a visual cue only; do not color words based on heuristic linguistic guesses.
-- The user can turn highlighting off and adjust its color/contrast.
+- The user can turn highlighting off and adjust its color/contrast. Include a visible legend and preview.
 
-## Ayah share image
-- Generate a high-resolution share card from a typed payload, not by editing Quran source text.
-- Required: Arabic surah name, surah number, ayah number, exact Uthmani ayah text, optional translation, translator/publisher, edition, and source attribution.
-- Translation is optional and only appears when the user has selected an installed, rights-verified edition. Never generate an unlabelled AI translation.
-- Offer image sharing and text sharing through Android Sharesheet. Keep the Quran text legible, preserve diacritics and marks, and verify RTL/font rendering before release.
-- Include Tanzil source attribution/link when Tanzil text is used, and retain its required copyright notice in the distributed package.
+## Ayah interaction and image sharing — separate gesture
+- A **long press on the ayah itself** opens the ayah share-options panel. This is distinct from long-pressing an individual highlighted word.
+- Offer multiple polished image templates: Madinah-inspired classic, ornate frame, minimal square, calm night, warm parchment, and vertical story. Templates may offer different frames, backgrounds, typography, and aspect ratios, but may never alter Quran text.
+- Required image-card content: Arabic surah name and number, ayah number, exact Uthmani ayah text, and—only if selected—an installed rights-verified translation with translator/publisher, edition, source, and license attribution.
+- Provide preview before opening Android Sharesheet. Let the user choose image template and output shape; retain a text-share alternative.
+- Arabic writing must be properly shaped and right-aligned; preserve all diacritics and Quranic marks. Use a verified font with redistribution permission. Never draw Quran text using an unverified fallback font or strip marks to fit.
+- Include the Quran text source attribution/link in the share output. If Tanzil text is used, retain its required copyright notice and attribution.
 
 ## Tafsir
-- From an ayah action sheet, let the reader choose among installed editions: Ibn Kathir, al-Tabari, al-Sa'di, and optional al-Muyassar.
+- From the word action menu, the Tafsir action opens the containing ayah's tafsir and lets the reader choose among installed editions: Ibn Kathir, al-Tabari, al-Sa'di, and optional al-Muyassar.
 - Each edition is an independent optional offline package with exact edition/publisher, source URL, redistribution license, checksum, and attribution.
-- Do not show an edition as downloadable/available until those details and package integrity are verified.
-- Display the selected publisher's text verbatim unless the specific license permits adaptation.
+- Do not show an edition as available until its details and package integrity are verified.
+- Display publisher text verbatim unless the specific license permits adaptation.
 
 ## Group adhkar sharing
-- Reuse the existing multi-selection and Android Sharesheet export path for one or more selected adhkar and custom groups.
-- The share sheet should offer TXT, Markdown, HTML, and JSON DRAFT export, with collection name, dhikr text, reference, virtue, and repetition target where available.
-- JSON exports remain DRAFT and must never auto-approve imported religious content.
-- Preserve selection order and group boundaries; do not silently omit selected items.
+- Reuse the existing in-app multi-selection and Android Sharesheet export path for one or more selected adhkar and custom groups.
+- Preserve selection order and group boundaries. Available export formats include TXT, Markdown, JSON DRAFT, CSV, and HTML; JSON exports remain DRAFT and never auto-approve imported religious content.
+- Include collection name, dhikr text, reference, virtue, and repetition target where available. Do not silently omit selected items.
 
 ## Acceptance tests
-- Exact word offsets are validated against source verse strings.
 - Tapping a highlighted word resolves only its own meaning; tapping elsewhere does nothing.
-- Long-press actions route to the selected ayah and preserve surah/ayah identity.
-- Share payload includes surah, ayah number, unchanged Arabic text, and translation attribution when selected.
-- RTL, diacritics, Quranic marks, font fallback, large text, dark mode, and image export are checked on phone and tablet.
+- Long-pressing a highlighted word offers Tafsir and Read Aloud, not ayah-share actions.
+- Long-pressing an ayah opens the image-share template chooser and preserves surah/ayah identity.
+- Share card includes surah name and number, ayah number, unchanged Arabic text, and optional attributed translation.
+- Template preview verifies frame, RTL, diacritics, Quranic marks, font fallback, large text, dark mode, and image export on phone and tablet.
 - No unlicensed word meanings, tafsir, translation, font, page image, or audio is bundled.
