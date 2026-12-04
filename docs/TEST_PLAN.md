@@ -69,3 +69,5 @@ All listed tests are authored or planned; none are represented as executed until
 | Favorites | Add/remove persists across app recreation and does not mutate counters/settings/content | `data/user/SharedPreferencesFavoritesRepositoryTest.kt` |
 
 | Personal notes | Save/trim/delete by stable placement ID; verify note does not mutate canonical content | `data/user/SharedPreferencesNotesRepositoryTest.kt` |
+
+- Focus session history: finishing atomically archives a valid summary and clears active state; malformed history is safely ignored; daily/seven-day aggregation respects device timezone boundaries.
