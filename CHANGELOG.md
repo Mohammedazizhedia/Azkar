@@ -24,6 +24,13 @@
 - Build number advanced to 4. CI/build was intentionally not run; compile/test validation remains pending.
 - Commits: `bb023589ca20956dbd8eb9bfc52dc87ba051b966`, `884cdd4b67b183361f0838152e13cf3a63e285e7`, `3ef1b395bd5ecc3ac2b316f8155575c0927a37ed`, `a881e61444bb80d46c25f8df485fd0bae6a3f110`.
 
+## 0.2.0-dev — 2026-12-04 (category settings)
+- Added persisted category-level repetition override editing for the current sample category.
+- Added reset-to-global for category overrides and reset-to-inherited for per-item overrides.
+- The Android build workflow is now manual-only during active feature development; commits will not automatically start APK builds.
+- Build number advanced to 5. No build/CI/test execution was started.
+- Latest implementation commit: `b1a1162d7b6689a2d348245a8442f0f6c0778235`.
+
 ## Documentation reconciliation
 - Restored the approved Android + HarmonyOS scope and full staged roadmap.
 - Clarified that four prototype themes and the basic Glance widget are foundations, not completion of the final design system or Widget Studio.
