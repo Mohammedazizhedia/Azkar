@@ -164,3 +164,9 @@
 - Latest Stage 5 work includes the counter-progress repository, four collection filters, current-progress statistics, and resumable Focus Mode.
 - Active focus session state is persisted independently from counter progress and content packages. Keep-screen-on is optional and off by default.
 - The latest test classes are authored but have not been executed; no build result is claimed for current HEAD.
+
+## Favorites implementation — 2026-12-04
+- Repository: `data/user/SharedPreferencesFavoritesRepository.kt`, separate preference file `azkar_user_library`.
+- Dhikr card bookmark is now interactive; favorites are accessible through the home collection filter.
+- Focus Mode started from favorites navigates only the favorite entries.
+- Android instrumentation tests are authored but not executed. Stable-ID migration when editorial content changes IDs remains open.
