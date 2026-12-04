@@ -58,7 +58,7 @@ class SharedPreferencesDashboardWidgetConfigRepository(
                             useArabicDigits = json.optBoolean("useArabicDigits", true),
                             hijriAdjustmentDays = json.optInt("hijriAdjustmentDays", 0),
                             showSeconds = json.optBoolean("showSeconds", false),
-                            linkedDhikrPlacementId = json.optString("linkedDhikrPlacementId").takeIf { it.isNotBlank() }
+                            linkedDhikrPlacementId = if (json.has("linkedDhikrPlacementId") && !json.isNull("linkedDhikrPlacementId")) json.getString("linkedDhikrPlacementId") else null
                         )
                     )
                 }
