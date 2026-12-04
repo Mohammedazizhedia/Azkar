@@ -4,13 +4,14 @@ This format is used by the Android reader's document-picker importer. It is desi
 
 ## ZIP entries
 
-The archive must contain these four required files and may contain one optional word-meaning file:
+The archive must contain these four required files and may contain optional word-meaning and translation files:
 
 - `manifest.json`
 - `ayahs.json`
 - `surahs.json`
 - `LICENSE.txt`
 - `word-meanings.json` (optional; required when `includesWordMeanings` is true)
+- `translation.json` (optional; required when `includesTranslation` is true)
 
 No nested paths, duplicate entries, or other extra files are accepted. Limits are 20 MiB compressed archive, 32 MiB per entry, and 48 MiB total expanded data.
 
@@ -31,6 +32,8 @@ The object uses the fields of `QuranPackageManifest` plus `surahsSha256`:
 - `includesTajweedMetadata`: boolean
 - `includesWordMeanings`: boolean (defaults to false)
 - `wordMeaningsSha256`: required 64-character SHA-256 of exact raw `word-meanings.json` bytes when included
+- `includesTranslation`: boolean (defaults to false)
+- `translationSha256`: required 64-character SHA-256 of exact raw `translation.json` bytes when included
 
 ## ayahs.json
 
@@ -63,6 +66,26 @@ A UTF-8 JSON array with exactly 114 records:
 
 Names must be source-attributed and cover surah numbers 1 through 114 exactly once.
 
+
+
+## Optional translation.json
+
+A translation file must contain one complete, rights-verified edition. The top-level object carries its attribution, and its ayah array contains all 6,236 translations:
+
+```json
+{
+  "translatorOrPublisher": "Publisher / translator",
+  "edition": "Exact edition identifier",
+  "sourceUrl": "https://example.org/translation",
+  "licenseName": "Explicit redistribution license",
+  "licenseUrl": "https://example.org/license",
+  "ayahs": [
+    { "surahNumber": 1, "ayahNumber": 1, "text": "Licensed translation text" }
+  ]
+}
+```
+
+The importer rejects duplicate, missing, or unknown ayah IDs and requires source and license attribution. The share-card renderer includes the translation only when this package is installed, and prints the translator/publisher, edition, source URL, and license URL. No AI-generated translation is used.
 
 ## Optional word-meanings.json
 
