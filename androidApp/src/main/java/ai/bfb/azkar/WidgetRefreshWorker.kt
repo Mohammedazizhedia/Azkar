@@ -15,7 +15,7 @@ class WidgetRefreshWorker(
 ) : CoroutineWorker(appContext, params) {
 
     override suspend fun doWork(): Result = runCatching {
-        AzkarWidget().updateAll(applicationContext)
+        updateAllAzkarWidgets(applicationContext)
         Result.success()
     }.getOrElse {
         Result.retry()
