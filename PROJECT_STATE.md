@@ -119,3 +119,10 @@ Android UI prototype is active; final visual identity and UI remain unapproved. 
 - Added `docs/STAGE_03_WIREFRAMES.md` v0.1, translating the screen specification into concrete phone/tablet layout contracts, incomplete/completed card behavior, Focus Mode, collections/content review, statistics, settings, Widget Studio, interaction states, accessibility gates, and explicit dependencies.
 - This remains a review artifact, not a user-approved final design. No Android UI, theme tokens, icon resources, version, signing, or user data were changed.
 - Stage 3 remains active. Next: create visual mockups for review, then obtain explicit approval before final UI implementation. The original selected bilingual icon binary is still outstanding.
+
+## Stage 4 architecture foundation — 2026-12-04
+- Added `docs/ARCHITECTURE.md` v0.1 defining logical layers, dependency direction, platform boundaries, offline/privacy constraints, migration safety, and Stage 4 sequence.
+- Added platform-neutral `domain/settings/AppSettings.kt`: System/Light/Dark, 16 stable theme IDs, bounded font scale, reduced motion, haptics/sound, global repetition default, completion behavior (KEEP_VISIBLE default), and Focus Mode screen-awake preference; includes a `SettingsRepository` boundary.
+- Added `AppSettingsTest.kt` covering defaults, all 16 theme IDs, font-scale bounds, finite values, and positive repetition default. Tests are authored but have not been executed.
+- Existing Compose settings and SharedPreferences keys were not changed; no migration or UI integration is claimed.
+- Stage 4 is active in parallel with outstanding Stage 3 mockups/review. No build, tests, version change, signing change, or app icon change.
