@@ -20,6 +20,8 @@ import ai.bfb.azkar.domain.groups.CustomDhikrGroup
 import ai.bfb.azkar.data.analytics.SharedPreferencesCounterActivityRepository
 import ai.bfb.azkar.domain.analytics.CounterActivityEvent
 import ai.bfb.azkar.domain.analytics.CounterAnalytics
+import ai.bfb.azkar.domain.suggestions.SmartDhikrCandidate
+import ai.bfb.azkar.domain.suggestions.SmartDhikrSuggestionEngine
 import ai.bfb.azkar.data.trash.SharedPreferencesDhikrTrashRepository
 import ai.bfb.azkar.domain.trash.TrashEntry
 import java.util.UUID
@@ -32,6 +34,7 @@ import java.io.ByteArrayOutputStream
 import java.io.InputStream
 import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.ZoneId
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -343,6 +346,21 @@ private fun AzkarApp() {
     var counterEvents by remember(counterActivityRepository) {
         mutableStateOf(runCatching { counterActivityRepository.loadAll() }.getOrDefault(emptyList()))
     }
+    val smartSuggestions = remember(allAdhkar, progress, targets, favoriteIds, hiddenDhikrIds) {
+        SmartDhikrSuggestionEngine.suggest(
+            now = LocalTime.now(),
+            candidates = allAdhkar.filterNot { it.id in hiddenDhikrIds }.map { item ->
+                SmartDhikrCandidate(
+                    id = item.id,
+                    title = item.title,
+                    categoryId = item.categoryId,
+                    currentCount = progress[item.id] ?: 0,
+                    target = targets[item.id] ?: item.initialTarget,
+                    isFavorite = item.id in favoriteIds
+                )
+            }
+        )
+    }
     LaunchedEffect(counterActivityRepository) {
         runCatching {
             counterActivityRepository.prune(System.currentTimeMillis() - 365L * 24 * 60 * 60 * 1000)
@@ -514,6 +532,32 @@ private fun AzkarApp() {
                     verticalArrangement = Arrangement.spacedBy(14.dp),
                     contentPadding = PaddingValues(bottom = 18.dp)
                 ) {
+                    if (smartSuggestions.isNotEmpty()) {
+                        item {
+                            Column(
+                                Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
+                                    .background(palette.surface).border(1.dp, palette.accent.copy(alpha = .22f), RoundedCornerShape(18.dp))
+                                    .padding(12.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Text("اقتراحات ذكية لوقتك", color = palette.text, fontWeight = FontWeight.Bold)
+                                Text("ترشيحات محلية تعتمد على الوقت والتقدم والمفضلة، دون إرسال بياناتك للخارج.", color = palette.muted, fontSize = 10.sp)
+                                smartSuggestions.forEach { suggestion ->
+                                    val remaining = ((targets[suggestion.id] ?: 1) - (progress[suggestion.id] ?: 0)).coerceAtLeast(0)
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Column(Modifier.weight(1f)) {
+                                            Text(suggestion.title, color = palette.text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                                            Text("متبقي: $remaining", color = palette.muted, fontSize = 10.sp)
+                                        }
+                                        TextButton(onClick = {
+                                            selectedCollection = suggestion.categoryId
+                                            scope.launch { listState.animateScrollToItem(0) }
+                                        }) { Text("عرض") }
+                                    }
+                                }
+                            }
+                        }
+                    }
                     items(visibleAdhkar, key = { it.id }) { dhikr ->
                         val target = targets[dhikr.id] ?: dhikr.initialTarget
                         val count = progress[dhikr.id] ?: 0
