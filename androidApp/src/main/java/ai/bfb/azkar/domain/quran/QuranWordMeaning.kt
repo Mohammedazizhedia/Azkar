@@ -114,13 +114,16 @@ data class QuranAyahSharePayload(
     val exactArabicText: String,
     val translation: QuranTranslationAttribution? = null,
     val quranTextSourceName: String,
-    val quranTextSourceUrl: String
+    val quranTextSourceUrl: String,
+    val quranTextLicenseName: String,
+    val quranTextLicenseUrl: String
 ) {
     init {
         require(surahArabicName.isNotBlank())
         require(surahNumber in 1..114 && ayahNumber > 0)
         require(exactArabicText.isNotBlank())
         require(quranTextSourceName.isNotBlank() && quranTextSourceUrl.startsWith("https://"))
+        require(quranTextLicenseName.isNotBlank() && quranTextLicenseUrl.startsWith("https://"))
     }
 
     fun caption(): String = buildString {
