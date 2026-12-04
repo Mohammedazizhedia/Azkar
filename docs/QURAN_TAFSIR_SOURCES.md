@@ -49,3 +49,14 @@ Current code contains Quran/Tafsir provenance models and validation tests only. 
 - Official reference: https://qurancomplex.gov.sa/wp-content/uploads/isdarat/booklets/complextechguide.pdf (see the section on providing a digital copy for public use).
 - KFGQPC font EULAs may prohibit modification or alteration of the font software. Bundle the original font file unmodified with its exact license notice; do not subset, convert, rename, or modify it unless the specific license explicitly allows that operation.
 - Prefer official page images or the official page/font data package for faithful page rendering. Tanzil Uthmani text and page metadata can support searchable verse content and page mapping, but text alone is not a substitute for page artwork or a page-faithful font/layout package.
+
+
+## Official Madinah Mushaf digital assets — rights evidence update (2026-12-04)
+- Official King Fahd Complex page for **Madinah Mushaf for Printing** documents the complete Hafs digital edition as high-quality vector files and states that the digital copy may be used free of charge for personal/individual businesses, government and private institutions, paper printing, desktop publishing, media, websites, computer programs, and similar uses inside and outside Saudi Arabia. The restriction concerns physical Mushaf printing inside the Kingdom for commercial sale / commercial import, not ordinary app display or digital sharing.
+- Official source: https://qurancomplex.gov.sa/mushaf-printing
+- Official digital edition portal: https://dm.qurancomplex.gov.sa/
+- Official technical guide describes the public digital Mushaf formats as PDF, Illustrator vectors, TrueType font, and high-quality images, and states the Hafs Madinah Mushaf is available for general use. Reference: https://qurancomplex.gov.sa/wp-content/uploads/isdarat/booklets/complextechguide.pdf
+- Official Hafs computer-font page lists version 3.0 ZIP, 827.3 KB, SHA-256 `DB6329E457B912E012160EC1EAA5CF15BD2116F47EA0F466A6C8951EA5F95C29`: https://qurancomplex.gov.sa/fonts/hafs
+- Official Madinah desktop-publishing package page lists version 3.16, 134.6 MB, SHA-256 `16E7DC5E91C6118F9FCEB87244862AFAC2A616ADC6472ADAC84E2836AC39E28A`: https://qurancomplex.gov.sa/mushaf-computer-publishing
+- Implementation decision: use the official Hafs Madinah source assets for page-faithful display once the exact downloadable page/font files are acquired and their embedded notices/technical terms are preserved. Do not redistribute the Windows application installer as an Android asset. Prefer the official Unicode Hafs font or official page images; do not convert/subset/rename any font unless the exact font terms allow it.
+- The official source route and general digital-use permission are now identified, but the actual binary asset package has not yet been downloaded, fingerprint-verified, integrated, or tested in Android. No claim of bundled Madinah pages/font is made.
