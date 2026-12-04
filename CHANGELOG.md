@@ -36,3 +36,10 @@
 - Clarified that four prototype themes and the basic Glance widget are foundations, not completion of the final design system or Widget Studio.
 - Corrected stale decision metadata that still stated version 0.1.0/build 1.
 - No product version or build number increment: this commit is documentation-only.
+
+
+## 0.2.0-dev — 2026-12-04 (content intake)
+- Registered the first user-provided adhkar batch in `docs/content/SEED_BATCH_01.md`: 24 morning and 22 evening session entries.
+- Captured initial repetition targets, including selectable alternatives and post-Fajr timing.
+- This is a manifest/intake milestone, not full text transcription, religious verification, or in-app integration.
+- No build/tests run; version and build number unchanged.
