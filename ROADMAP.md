@@ -46,7 +46,7 @@ Legend: [x] source implemented (current-HEAD verification pending) · [ ] open /
 - [x] Export selected adhkar as TXT, Markdown, JSON, CSV, and HTML.
 - [x] CSV import to DRAFT packages and JSON import.
 - [x] Thirty-day trash with restore and Undo; expired entries remain hidden.
-- [ ] Direct XLSX import with bounded ZIP/XML parsing and safe spreadsheet validation.
+- [ ] Real-workbook XLSX compatibility testing (bounded ZIP/XML parser is source-implemented).
 - [ ] Import/export round-trip and large-file/device tests.
 - [ ] User-managed group rename/reorder, cross-group placement, and richer group management.
 - [ ] Complete content library search, tags, filters, and editorial source drill-down.
@@ -138,3 +138,7 @@ All [x] entries above mean source implementation exists; they do not imply succe
 - [x] Basic Content Integrity Report for technical metadata/duplicate checks; richer source/revision drill-down remains open.
 - [x] Offline Qibla bearing calculation and dashboard widget display from manually entered coordinates.
 - [ ] Compass sensor calibration/rotation and Qibla verification on physical devices.
+
+
+
+- [x] Direct first-worksheet XLSX import with bounded ZIP/XML parsing, path checks, macro rejection, and formula-cell rejection. (Current source implementation; automated and real Excel compatibility tests still required.)
