@@ -264,3 +264,11 @@
 
 
 - Added bounded first-worksheet XLSX import alongside CSV and JSON; imported records remain DRAFT and formula/macro content is rejected.
+
+
+## 0.3.0-dev — 2026-12-04 (Quran word meanings and share contracts)
+- Added source-attributed Quran word meaning records with exact verse substring validation and word-offset lookup for tap interactions.
+- Added typed tap/long-press action contracts and an ayah share payload with surah name/number, ayah number, unchanged Arabic text, and optional attributed translation.
+- Added unit tests for exact word offsets and share payload fields; not executed yet.
+- Added the detailed reader interaction specification for Madinah page fidelity, difficult-word colors/legend, tafsir, image sharing, and batch group adhkar sharing.
+- Reader UI, verified word glossary, Madinah page/font assets, licensed tafsir/translation packages, image renderer, and CI validation remain pending.
