@@ -1,0 +1,51 @@
+package ai.bfb.azkar.domain.widget
+
+/**
+ * Configuration belongs to one Android AppWidget instance. Multiple instances may
+ * use different layouts, element order, content selections, and appearance.
+ */
+enum class DashboardWidgetLayout { COMPACT, STANDARD, EXPANDED }
+enum class DashboardWidgetTheme { FOLLOW_APP, LIGHT, DARK, EMERALD, SAND, INDIGO }
+enum class DashboardWidgetElement {
+    ARABIC_WEEKDAY, CLOCK, GREGORIAN_DATE, HIJRI_DATE,
+    PRAYER_TIMES, NEXT_PRAYER, COUNTDOWN, SELECTED_TEXT
+}
+
+data class DashboardWidgetConfig(
+    val appWidgetId: Int,
+    val layout: DashboardWidgetLayout = DashboardWidgetLayout.STANDARD,
+    val theme: DashboardWidgetTheme = DashboardWidgetTheme.FOLLOW_APP,
+    val elements: List<DashboardWidgetElement> = listOf(
+        DashboardWidgetElement.ARABIC_WEEKDAY,
+        DashboardWidgetElement.CLOCK,
+        DashboardWidgetElement.GREGORIAN_DATE,
+        DashboardWidgetElement.HIJRI_DATE,
+        DashboardWidgetElement.PRAYER_TIMES,
+        DashboardWidgetElement.NEXT_PRAYER,
+        DashboardWidgetElement.COUNTDOWN
+    ),
+    val selectedContentIds: List<String> = emptyList(),
+    val useArabicDigits: Boolean = true,
+    val hijriAdjustmentDays: Int = 0,
+    val showSeconds: Boolean = false
+) {
+    init {
+        require(appWidgetId >= 0) { "appWidgetId must not be negative" }
+        require(elements.isNotEmpty()) { "at least one dashboard element is required" }
+        require(elements.distinct().size == elements.size) { "dashboard elements must be unique" }
+        require(selectedContentIds.size <= MAX_SELECTED_CONTENTS)
+        require(selectedContentIds.all { it.isNotBlank() })
+        require(hijriAdjustmentDays in -2..2) { "Hijri adjustment must be between -2 and +2 days" }
+    }
+
+    companion object {
+        const val MAX_SELECTED_CONTENTS = 8
+    }
+}
+
+interface DashboardWidgetConfigRepository {
+    fun load(appWidgetId: Int): DashboardWidgetConfig?
+    fun loadAll(): List<DashboardWidgetConfig>
+    fun save(config: DashboardWidgetConfig)
+    fun delete(appWidgetId: Int)
+}
