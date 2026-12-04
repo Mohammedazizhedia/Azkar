@@ -263,6 +263,13 @@ private fun AzkarApp() {
                     customTargets = customTargets + (id to true)
                     prefs.edit().putInt("target_${id}", value).putBoolean("custom_${id}", true).apply()
                 },
+                onResetItem = { id ->
+                    val item = sampleAdhkar.first { it.id == id }
+                    val inherited = categoryTargets[item.categoryId] ?: globalTarget
+                    targets = targets + (id to inherited)
+                    customTargets = customTargets + (id to false)
+                    prefs.edit().remove("target_${id}").putBoolean("custom_${id}", false).apply()
+                },
                 onDismiss = { showSettings = false }
             )
         }
@@ -466,7 +473,9 @@ private fun SettingsDialog(
     globalTarget: Int, categoryTargets: Map<String, Int>,
     onSetGlobal: (Int) -> Unit,
     onSetCategory: (String, Int?) -> Unit,
-    onSetItem: (String, Int) -> Unit, onDismiss: () -> Unit
+    onSetItem: (String, Int) -> Unit,
+    onResetItem: (String) -> Unit,
+    onDismiss: () -> Unit
 ) {
     var globalText by remember(globalTarget) { mutableStateOf(globalTarget.toString()) }
     AlertDialog(
@@ -504,11 +513,21 @@ private fun SettingsDialog(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text(item.title, color = palette.text, fontSize = 13.sp)
-                            Text(if (customTargets[item.id] == true) "عدد مخصص" else "يتبع الإعداد الافتراضي", color = palette.muted, fontSize = 10.sp)
+                            Text(
+                                when {
+                                    customTargets[item.id] == true -> "عدد مخصص"
+                                    categoryTargets[item.categoryId] != null -> "يتبع المجموعة"
+                                    else -> "يتبع العدد العام"
+                                },
+                                color = palette.muted, fontSize = 10.sp
+                            )
                         }
                         OutlinedTextField(value, { value = it.filter(Char::isDigit).take(5) }, modifier = Modifier.width(86.dp), singleLine = true)
                         IconButton(onClick = { value.toIntOrNull()?.takeIf { it > 0 }?.let { onSetItem(item.id, it) } }) {
                             Icon(Icons.Default.Check, contentDescription = "حفظ العدد", tint = palette.accent)
+                        }
+                        IconButton(onClick = { onResetItem(item.id) }, enabled = customTargets[item.id] == true) {
+                            Icon(Icons.Default.Refresh, contentDescription = "إلغاء تخصيص الذكر", tint = palette.muted)
                         }
                     }
                 }
