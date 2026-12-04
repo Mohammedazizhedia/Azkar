@@ -1,6 +1,7 @@
 package ai.bfb.azkar
 
 import android.content.Context
+import android.content.res.Configuration
 import ai.bfb.azkar.data.widget.SharedPreferencesDashboardWidgetConfigRepository
 import ai.bfb.azkar.data.widget.SharedPreferencesPrayerDashboardRepository
 import ai.bfb.azkar.data.widget.SharedPreferencesWidgetContentLibrary
@@ -264,10 +265,13 @@ class AzkarWidget : GlanceAppWidget() {
         } else null
         val appSettings = runCatching { SharedPreferencesSettingsRepository(context).load() }.getOrNull()
         val explicitTheme = config?.theme?.takeIf { it != DashboardWidgetTheme.FOLLOW_APP }
+        val systemIsDark = (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
         val resolvedTheme = explicitTheme ?: when (appSettings?.appearanceMode) {
             AppearanceMode.LIGHT -> DashboardWidgetTheme.LIGHT
             AppearanceMode.DARK -> DashboardWidgetTheme.DARK
-            else -> appSettings?.themeId?.toDashboardTheme() ?: DashboardWidgetTheme.EMERALD_SANCTUARY
+            AppearanceMode.SYSTEM -> if (systemIsDark) DashboardWidgetTheme.DARK
+                else appSettings.themeId.toDashboardTheme()
+            null -> DashboardWidgetTheme.EMERALD_SANCTUARY
         }
         val palette = resolvedTheme.toWidgetPalette()
         val elements = config?.elements ?: listOf(
