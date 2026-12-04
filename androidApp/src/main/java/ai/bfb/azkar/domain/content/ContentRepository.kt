@@ -1,0 +1,17 @@
+package ai.bfb.azkar.domain.content
+
+/**
+ * Application-facing boundary for versioned seed content.
+ *
+ * Implementations must not mutate user-owned counters, overrides, favorites,
+ * notes, sessions, or ordering when content revisions are staged or approved.
+ */
+interface ContentRepository {
+    fun current(): ContentPackage?
+    fun staged(batchId: String, revision: Int): ContentPackage?
+    fun stage(content: ContentPackage)
+    fun submitForReview(batchId: String, revision: Int): ContentPackage
+    fun previewDiff(batchId: String, revision: Int): ContentPackageDiff
+    fun approve(batchId: String, revision: Int, reviewedDiffFingerprint: String): ContentPackage
+    fun rollbackTo(batchId: String, revision: Int): ContentPackage
+}
