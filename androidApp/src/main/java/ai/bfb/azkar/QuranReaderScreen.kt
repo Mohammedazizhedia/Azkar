@@ -119,7 +119,7 @@ internal fun QuranReaderScreen(
                 contentPadding = PaddingValues(vertical = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                items(page.size) { display ->
+                items(page) { display ->
                     val key = display.ayah.surahNumber to display.ayah.ayahNumber
                     val meanings = wordMeanings[key]
                     val payload = sharePayloads[key]
