@@ -181,3 +181,9 @@
 - Added local per-dhikr notes with save/delete controls, separate from canonical content.
 - Added instrumentation coverage for note persistence; execution pending.
 - Notes are not application-encrypted yet; do not store secrets until the encryption layer is delivered.
+
+## 0.2.0-dev — 2026-12-04 (session history and activity analytics)
+- Completed Focus Mode sessions are archived locally (latest 500) with collection, timestamps, and session increment count.
+- Statistics now include all-time session count/duration and today's plus rolling seven-day session/increment summaries.
+- Daily plans, streaks, heatmaps, and monthly/yearly analytics remain unimplemented.
+- Tests are authored but not executed.
