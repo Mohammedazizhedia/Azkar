@@ -64,7 +64,10 @@ object PrayerTimeCalculator {
         if (ishaHours - solar.sunset > maxIshaLag) ishaHours = solar.sunset + maxIshaLag
 
         val times = listOf(fajrHours, sunriseHours, dhuhrHours, asrHours, maghribHours, ishaHours)
-            .map { hour -> LocalTime.ofNanoOfDay((((hour % 24.0 + 24.0) % 24.0) * 3_600_000_000_000.0).roundToLong().coerceIn(0L, 86_399_999_999_999L)) }
+            .map { hour ->
+                val localHour = hour.coerceIn(0.0, 23.9997)
+                LocalTime.ofNanoOfDay((localHour * 3_600_000_000_000.0).roundToLong().coerceIn(0L, 86_399_999_999_999L))
+            }
         val ordered = times.toMutableList()
         for (i in 1 until ordered.size) {
             if (!ordered[i].isAfter(ordered[i - 1])) ordered[i] = ordered[i - 1].plusMinutes(1)
