@@ -70,3 +70,8 @@ The complete, unchanged source notice and redistribution terms must be included.
 - The previous installed package is backed up during replacement and restored if activation fails.
 - No package is auto-downloaded. The user explicitly chooses a local ZIP file through Android's document picker.
 - Word glosses, tajweed segments, translations, tafsir editions, and audio are separate versioned/licensed resources and are not implied by this base package.
+
+
+## Integrity boundary
+- SHA-256 fields detect accidental corruption and mismatches between the manifest and payload bytes. Because the manifest is inside the same ZIP, this is not a publisher digital signature and does not independently prove authenticity.
+- Only install a package built from the named publisher's exact release and preserve its original notice. A future release pipeline should pin the publisher's expected checksum out-of-band before claiming publisher-verified authenticity.
