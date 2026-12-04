@@ -204,3 +204,7 @@ Last updated: 2026-12-04
 - تم تحسين استيراد الملفات: رفض الملف الفارغ، ورسالة صريحة لملفات Excel القديمة .xls غير المدعومة، وقبول XLSX/CSV/JSON فقط مع رسالة واضحة للصيغ الأخرى. الحد الحالي 10MB، وحزمة JSON الناتجة تخضع أيضًا لحد التحقق الداخلي 5MB.
 - لم يتم اختبار الاستيراد على ملف فعلي من جهاز المستخدم بعد. XLSX يقرأ ورقة العمل الأولى فقط، ويجب التحقق من عناوين الأعمدة/البيانات قبل اعتماد أي محتوى.
 - التغييرات البرمجية في هذا checkpoint: workflow commit 2d0429bdde3f68f5400502689ecf4fe75d3595fe، واستيراد الملفات commit 7047fca4a4218a851bbf53726ee3ec725ce86a7d. البناء والاختبارات لم تُشغّل بعد على هذين التعديلين.
+
+
+## CI validation checkpoint — 2026-12-05
+- Trigger a fresh Android CI run for the corrected AVD config path and stricter import-format validation. This run is a verification attempt, not a release approval.
