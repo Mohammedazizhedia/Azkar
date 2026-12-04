@@ -186,3 +186,10 @@ Stage 4 remains partially open: all 16 theme directions, Light/Dark/System appea
 - Notes remain separate from the canonical religious text and imported content packages.
 - Notes are currently stored locally without application-level encryption. Do not describe them as encrypted; encryption/key management remains a Stage 10 security task.
 - Instrumentation test covers trim/save/delete behavior; authored, not executed.
+
+## Completed-session history and activity analytics — 2026-12-04
+- Added `FocusSessionSummary` with validated start/end timestamps, collection ID, and Focus Mode increment count.
+- The focus-session repository now atomically archives a finished active session and clears active state; it retains the latest 500 summaries in versioned local JSON storage.
+- The Statistics screen now shows completed-session count, total recorded elapsed duration, today's session/increment totals, rolling seven-day session/increment totals, and current counter progress by collection.
+- This is local activity analytics, not a cloud-synced or full daily-plan/streak/heatmap system. Duration is wall-clock elapsed time between session start and finish.
+- Unit/instrumentation tests for summary invariants and history persistence are authored but not executed.
