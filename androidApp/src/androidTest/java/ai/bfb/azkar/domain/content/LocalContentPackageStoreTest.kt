@@ -132,6 +132,24 @@ class LocalContentPackageStoreTest {
         assertEquals("الإصدار الثالث", store.readCurrent()?.dhikr?.single()?.bodyAr)
     }
 
+
+    @Test
+    fun listsStagedAndApprovedRevisionsForHistoryScreens() {
+        store.stage(draft(batchId = "batch-b", revision = 2))
+        stageForReview(draft(batchId = "batch-a", revision = 1))
+        approve(draft(batchId = "batch-c", revision = 3))
+        approve(draft(batchId = "batch-d", revision = 1))
+
+        assertEquals(
+            listOf("batch-a" to 1, "batch-b" to 2),
+            store.listStaged().map { it.batch.id to it.batch.revision }
+        )
+        assertEquals(
+            listOf("batch-c" to 3, "batch-d" to 1),
+            store.listApproved().map { it.batch.id to it.batch.revision }
+        )
+    }
+
     @Test
     fun rollbackRestoresPreviouslyApprovedSnapshot() {
         val first = approve(draft(batchId = "batch-a", text = "الإصدار الأول"))
