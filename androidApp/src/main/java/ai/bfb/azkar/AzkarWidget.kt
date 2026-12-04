@@ -32,6 +32,7 @@ import androidx.glance.layout.Row
 import androidx.glance.layout.Spacer
 import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.fillMaxWidth
+import androidx.glance.layout.defaultWeight
 import androidx.glance.layout.padding
 import androidx.glance.layout.height
 import androidx.glance.text.Text
@@ -58,8 +59,7 @@ private fun DashboardWidgetTheme.toWidgetPalette(): WidgetPalette = when (this) 
     DashboardWidgetTheme.EVENING_ROSE, DashboardWidgetTheme.DUSTY_ROSE -> WidgetPalette(
         Color(0xFF2B2025), Color(0xFFFFF2F1), Color(0xFFE5A9AE), Color(0xFFD5C1C4)
     )
-    DashboardWidgetTheme.JADE_HORIZON, DashboardWidgetTheme.EMERALD_SANCTUARY,
-    DashboardWidgetTheme.SAGE_HARMONY -> WidgetPalette(
+    DashboardWidgetTheme.JADE_HORIZON, DashboardWidgetTheme.EMERALD_SANCTUARY -> WidgetPalette(
         Color(0xFF102A27), Color(0xFFF7F4EC), Color(0xFFD6B779), Color(0xFFB8C8BF)
     )
     DashboardWidgetTheme.FOLLOW_APP, DashboardWidgetTheme.DARK -> WidgetPalette(
@@ -112,7 +112,12 @@ class AzkarWidget : GlanceAppWidget() {
             DashboardWidgetLayout.STANDARD -> 12
             DashboardWidgetLayout.EXPANDED -> 14
         }
-        val clockPattern = if (prayerSettings?.use24HourClock != false) "HH:mm" else "h:mm a"
+        val clockPattern = when {
+            config?.showSeconds == true && prayerSettings?.use24HourClock != false -> "HH:mm:ss"
+            config?.showSeconds == true -> "h:mm:ss a"
+            prayerSettings?.use24HourClock == false -> "h:mm a"
+            else -> "HH:mm"
+        }
         val clockFormatter = DateTimeFormatter.ofPattern(clockPattern, Locale("ar", "EG"))
         val selectedTexts = config?.selectedContentIds.orEmpty()
             .mapNotNull { selectedId -> contentItems.firstOrNull { it.id == selectedId } }
