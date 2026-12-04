@@ -67,3 +67,7 @@ Release signing material is supplied through GitHub Secrets/environment variable
 
 - Multi-format share and export: TXT, Markdown, JSON DRAFT content package, CSV, and HTML.
 - Technical content-integrity indicators and offline Qibla bearing widget element (true-north degrees only).
+
+
+
+**Intermediate validation note:** an earlier checkpoint (build 5 / 0.2.0-dev) passed 59 JVM unit tests, Android lint with 0 errors / 9 warnings, and Debug/signed Release packaging. This does not validate the current build 6 source; the current-HEAD emulator, signature, and device acceptance checks remain pending.
