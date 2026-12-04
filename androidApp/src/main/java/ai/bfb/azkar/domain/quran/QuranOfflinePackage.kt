@@ -3,7 +3,8 @@ package ai.bfb.azkar.domain.quran
 data class QuranOfflinePackage(
     val manifest: QuranPackageManifest,
     val ayahs: List<QuranAyah>,
-    val surahArabicNames: Map<Int, String>
+    val surahArabicNames: Map<Int, String>,
+    val wordMeanings: Map<Pair<Int, Int>, QuranAyahWordMeanings> = emptyMap()
 ) {
     init {
         require(ayahs.size == manifest.ayahCount)
@@ -23,6 +24,13 @@ data class QuranOfflinePackage(
         val pages = ayahs.map { it.pageNumber }.distinct()
         require(pages == (1..604).toList()) { "The offline package must map all 604 Madinah pages" }
         require(ayahs.zipWithNext().all { (a, b) -> b.pageNumber >= a.pageNumber })
+        val ayahByKey = ayahs.associateBy { it.surahNumber to it.ayahNumber }
+        require(wordMeanings.keys.all { it in ayahByKey })
+        require(wordMeanings.all { (key, meanings) ->
+            val ayah = ayahByKey[key] ?: return@all false
+            meanings.surahNumber == key.first && meanings.ayahNumber == key.second && meanings.exactAyahText == ayah.text
+        })
+        require(manifest.includesWordMeanings == wordMeanings.isNotEmpty())
     }
 
     fun page(pageNumber: Int): List<QuranAyahDisplay> {
