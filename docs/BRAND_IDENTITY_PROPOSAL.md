@@ -1,9 +1,9 @@
-# Azkar Brand Identity — Proposal v0.1
+# Azkar Brand Identity — Proposal v0.2
 
-**Status:** Draft for user review — NOT APPROVED  
+**Status:** Expanded theme scope confirmed by user; final visual system and implementation remain under review — NOT FINALLY APPROVED  
 **Product direction:** Spiritual Futurism  
 **Scope:** Independent Azkar identity for Android and HarmonyOS  
-**Approval gate:** No final visual implementation, theme replacement, or logo lock-in until the user explicitly approves a direction.
+**User decision (2026-12-04):** Retain all 16 proposed color directions as selectable theme candidates. Do not reduce the library to a shortlist.
 
 ## 1. Brand intent
 
@@ -80,9 +80,9 @@ Create design tokens for:
 
 Every component must define Loading, Empty, Error, Success, Disabled, and Focus states where applicable.
 
-## 6. Eight theme directions to explore
+## 6. Theme library — 16 directions retained
 
-These are eight coherent theme directions within one brand system, not eight unrelated brands. Names and exact colors are provisional.
+The user explicitly requested that every direction be retained. These are 16 selectable theme candidates within one coherent Azkar brand system, not 16 unrelated brands. Names and exact color values remain provisional and may be refined during contrast testing.
 
 | # | Direction | Character | Main palette concept |
 |---|---|---|---|
@@ -94,17 +94,33 @@ These are eight coherent theme directions within one brand system, not eight unr
 | 6 | Pearl & Sage | Soft, minimal, restorative | Pearl, sage, olive ink |
 | 7 | Twilight Plum | Reflective, elegant, distinctive | Deep plum, lilac-grey, muted copper |
 | 8 | Desert Night | Heritage warmth without nostalgia | Midnight teal, dune, terracotta, brass |
+| 9 | Sage Harmony | Calm, botanical, restorative | Soft sage, pale leaf, deep forest |
+| 10 | Evening Rose | Gentle, warm, understated | Dusty rose, blush, muted berry |
+| 11 | Serene Gray | Quiet, neutral, contemporary | Blue-grey, mist, charcoal |
+| 12 | Soft Beige | Warm minimalism | Sand beige, cream, soft brown |
+| 13 | Twilight Lavender | Airy, reflective, gentle | Muted lavender, lilac mist, plum |
+| 14 | Dusty Rose | Soft, intimate, muted | Rose taupe, pale blush, muted rosewood |
+| 15 | Dune Warmth | Earthy, sunlit, grounded | Dune, warm clay, cocoa |
+| 16 | Mist Aqua | Fresh, light, tranquil | Mist aqua, pale seafoam, deep teal |
 
-All eight must support Light and Dark variants, readable Arabic, semantic states, and the same interaction language. Theme changes must not alter meaning or reduce contrast.
+### Theme behavior requirements
+- Retain all 16 directions in the theme library; do not silently remove or replace any.
+- Every theme must provide Light and Dark variants, with separately tuned surfaces and semantic tokens rather than simple color inversion.
+- Each theme must define background, surface, elevated surface, primary/secondary text, border, accent, focus, success, warning, and error roles.
+- Maintain WCAG 2.2 AA contrast targets for all actual component states; adjust individual shades when needed without changing the theme's character.
+- Arabic-first RTL, mixed Arabic/Latin, scalable text, tablet layouts, and screen-reader states must work consistently across all themes.
+- Theme selection must not alter content, counters, user settings, or the meaning of status colors.
+- Users may preview a theme before applying it and return to the previous theme safely.
+- Provide a sensible system-following Light/Dark option in addition to manual mode selection.
 
 ## 7. Exploration and selection workflow
 
-1. Review this proposal and select a preferred direction or request changes.
-2. Produce comparable moodboards and sample screens for the leading directions: home, dhikr card, counter completion, settings, and content-integrity status.
+1. Keep all 16 directions in the proposal and future theme library.
+2. Produce comparable sample screens for the full set, with representative screens for home, dhikr card, counter completion, and settings.
 3. Test phone and tablet, Arabic RTL and mixed-language content, Light and Dark, and large text.
 4. Run contrast and accessibility checks on actual component states.
-5. Record the user's selected direction and approval in docs/DECISIONS.md.
-6. Only after approval, implement tokens and migrate screens incrementally.
+5. Record detailed palette refinements and any explicit user approvals in docs/DECISIONS.md.
+6. Only after the user approves the final visual system, implement tokens and migrate screens incrementally.
 
 ## 8. Explicit non-goals at this stage
 
@@ -116,9 +132,10 @@ All eight must support Light and Dark variants, readable Arabic, semantic states
 
 ## 9. Acceptance criteria for this phase
 
-- [ ] User approves one brand direction or requests a revision.
+- [ ] User reviews and approves the overall brand system.
+- [ ] All 16 theme directions are represented in the theme library.
 - [ ] Arabic and Latin typefaces pass rendering and license review.
-- [ ] Eight theme directions are represented consistently.
+- [ ] Every theme has validated Light and Dark token sets.
 - [ ] Contrast matrix passes for text, controls, status, and focus states.
 - [ ] RTL/LTR and phone/tablet token behavior is specified.
 - [ ] Brand mark direction is approved.
