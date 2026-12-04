@@ -256,3 +256,10 @@
 - The widget configuration repository reads older records with safe defaults (solid, 78% opacity) and persists new appearance fields per AppWidget ID.
 - New unit and instrumentation assertions cover background mode/opacity; sources are authored only until the current HEAD build and test run completes.
 - Do not claim glass blur, per-minute countdown, resize compatibility, or S25 Ultra/tablet validation until verified on the actual launchers/devices.
+
+
+
+## Intermediate CI evidence and current version
+- Successful historical checkpoint: Run 47414578430 on commit 023bedda7c99d23c8d44f23f4314d6fb3d0fbd6a. 59 JVM unit tests passed; lint had 0 errors / 9 warnings; Debug and signed Release APK packaging succeeded; release checksum matched.
+- That checkpoint predates the later Qibla, content integrity, multi-format share, smart suggestion, and version 0.3.0-dev build 6 changes. Do not use it to claim current HEAD passes.
+- Current version files are 0.3.0-dev / build 6. Workflow now includes emulator instrumentation and apksigner/version metadata verification; run these on current HEAD before claiming completion.
