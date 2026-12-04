@@ -33,6 +33,8 @@ All approved requirements remain in scope. A checkbox is marked complete only wh
 - [ ] Appearance preview and Widget Studio preview.
 - [ ] User approval gate before final UI implementation.
 
+**Work started 2026-12-04:** Added `docs/STAGE_03_SCREEN_DESIGN.md` v0.1 as the design baseline. It defines navigation, Home, Dhikr Card, Focus Mode, Groups/Content Management, Statistics, Settings, Widget Studio, UI states, responsive/accessibility rules, and review gates. The user's latest bilingual «أذكار» / “Azkar” icon concept is recorded as the selected artwork direction; the exact image binary is not yet in the repository, so no launcher asset or app UI has been changed.
+
 ## Stage 4 — Core architecture and settings
 - [ ] Layered architecture, navigation, dependency strategy.
 - [ ] Independent settings engine and persistence.
