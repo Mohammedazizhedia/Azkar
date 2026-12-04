@@ -179,3 +179,10 @@ Stage 4 remains partially open: all 16 theme directions, Light/Dark/System appea
 - Focus Mode started from favorites retains the favorites collection when moving between entries.
 - Favorite IDs use stable placement IDs and are independent from content package revisions and counter progress.
 - Instrumentation tests cover add/remove persistence and isolation from the counter preference store; authored, not executed.
+
+## Personal notes — 2026-12-04
+- Added `SharedPreferencesNotesRepository` using a dedicated `azkar_user_notes` store, keyed by stable placement ID.
+- Dhikr cards now open a personal note editor with save/delete actions and a 2,000-character limit.
+- Notes remain separate from the canonical religious text and imported content packages.
+- Notes are currently stored locally without application-level encryption. Do not describe them as encrypted; encryption/key management remains a Stage 10 security task.
+- Instrumentation test covers trim/save/delete behavior; authored, not executed.
