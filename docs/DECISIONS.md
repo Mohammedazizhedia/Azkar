@@ -27,6 +27,8 @@
 - Changing a target must preserve the completed count. Example: 2/3 becomes 2/5.
 - Keep target count and completed count as separate values.
 - A lower target must not silently erase completed progress.
+- Increment actions must not clamp an already-completed count down to a newly lowered target.
+- Global repetition default is persisted; category and individual overrides remain planned and must not be overwritten silently.
 
 ## Visual identity and approval gates
 - Direction: Spiritual Futurism, independent Azkar identity.
@@ -45,3 +47,4 @@
 
 ## Change control
 Do not delete or materially weaken an approved requirement without explicit user approval. Record new decisions here and update `PROJECT_STATE.md`, `ROADMAP.md`, `CHANGELOG.md`, and `docs/HANDOVER.md` in the same change batch.
+
