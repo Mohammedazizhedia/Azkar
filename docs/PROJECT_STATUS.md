@@ -36,3 +36,8 @@ Last updated: 2026-12-04
 4. Implement content management and Excel import without data loss.
 5. Complete persistent counter progress and explicit completion/next-item behavior.
 6. Implement real widgets and meaningful home-screen functionality; improve UI only alongside working features.
+
+## Brand identity phase
+- Stage 2 is active as a design proposal/review phase. Draft: `docs/BRAND_IDENTITY_PROPOSAL.md` v0.1.
+- Eight visual directions and provisional tokens are documented; none is approved and the app UI has not been changed.
+- Next: user review, select/revise direction, create comparable screens, then accessibility and Arabic rendering validation.
