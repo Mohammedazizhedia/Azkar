@@ -1,0 +1,46 @@
+package ai.bfb.azkar.data.groups
+
+import android.content.Context
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import ai.bfb.azkar.domain.groups.CustomDhikrGroup
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class SharedPreferencesCustomDhikrGroupRepositoryTest {
+    private lateinit var repository: SharedPreferencesCustomDhikrGroupRepository
+    private lateinit var context: Context
+
+    @Before fun setUp() {
+        context = ApplicationProvider.getApplicationContext()
+        context.getSharedPreferences(SharedPreferencesCustomDhikrGroupRepository.PREFERENCES_NAME, Context.MODE_PRIVATE)
+            .edit().clear().commit()
+        repository = SharedPreferencesCustomDhikrGroupRepository(context)
+    }
+
+    @Test fun savesUpdatesAndDeletesCustomGroup() {
+        val now = System.currentTimeMillis()
+        val group = CustomDhikrGroup("g1", "أذكاري", listOf("d1", "d2"), now, now)
+        repository.upsert(group)
+        assertEquals(group, repository.loadAll().single())
+        val renamed = group.copy(name = "مجموعة جديدة", updatedAtEpochMillis = now + 1)
+        repository.upsert(renamed)
+        assertEquals("مجموعة جديدة", repository.loadAll().single().name)
+        repository.delete("g1")
+        assertTrue(repository.loadAll().isEmpty())
+    }
+
+    @Test fun rejectsDuplicateMembersAndEmptyGroups() {
+        val now = System.currentTimeMillis()
+        org.junit.Assert.assertThrows(IllegalArgumentException::class.java) {
+            CustomDhikrGroup("g1", "مجموعة", listOf("d1", "d1"), now, now)
+        }
+        org.junit.Assert.assertThrows(IllegalArgumentException::class.java) {
+            CustomDhikrGroup("g2", "مجموعة", emptyList(), now, now)
+        }
+    }
+}
