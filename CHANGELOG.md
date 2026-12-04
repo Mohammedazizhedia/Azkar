@@ -98,3 +98,8 @@
 - All religious text, virtues, and references remain marked user-submitted/unverified; no editorial authentication is claimed.
 - Home screen still uses demonstration data; runtime integration, review/approval, and editorial verification remain pending.
 - Build execution has not yet been confirmed in this changelog entry; no APK success is claimed.
+
+
+## 0.2.0-dev — 2026-12-04 (build validation attempt)
+- Checked GitHub Actions for the batch-1 HEAD `dcaec006a35b25b54c055a06f139b9b5f63ef736`; no workflow run is associated with it.
+- The connected GitHub interface in this session supports reading Actions runs but does not expose manual workflow dispatch. No current Debug/Release build was executed and no build success is claimed.
