@@ -113,3 +113,11 @@ Implement real editable category/group data and persistent counter sessions. Kee
 - Fixed counter increment behavior so reducing a target below completed progress cannot cause the next increment to reduce saved progress.
 - Persisted the global repetition default in SharedPreferences.
 - Commit: `e47bfe05931a6f8d0e534e679313c58d6f5f3fbf`.
+
+
+## Content intake — batch 1 (2026-12-04)
+- Captured the user's first adhkar batch as a repository manifest at `docs/content/SEED_BATCH_01.md`.
+- Inventory: 24 morning entries + 22 evening entries = 46 session entries.
+- Initial targets recorded, including explicit alternatives (10/100) and post-Fajr timing.
+- This is an intake manifest only: full Arabic bodies, virtues, and references still require structured transcription; hadith/content verification is not complete.
+- No APK build or tests were run. Product version and build number are unchanged.
