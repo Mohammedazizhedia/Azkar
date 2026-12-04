@@ -246,7 +246,7 @@ private fun PrayerDashboardPreferences.toSchedule(date: LocalDate): PrayerTimesD
 
 internal suspend fun updateAllAzkarWidgets(context: Context) {
     val manager = GlanceAppWidgetManager(context)
-    manager.getGlanceIds(AzkarWidgetReceiver::class.java).forEach { glanceId ->
+    manager.getGlanceIds(AzkarWidget::class.java).forEach { glanceId ->
         AzkarWidget().update(context, glanceId)
     }
 }
