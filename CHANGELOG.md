@@ -242,3 +242,11 @@
 - Preserved per-AppWidget-ID configuration and backward-compatible defaults for existing widget records.
 - Batch selection/sharing/export remains available for individual adhkar and multiple collections/groups in TXT, Markdown, JSON DRAFT package, CSV, and HTML.
 - Validation note: source and tests are committed; the new current-HEAD CI run must complete before these additions are treated as compiled or tested.
+
+
+## 0.3.0-dev — build 6
+- Added local time-aware adhkar suggestions that prioritize unfinished items and favorites without sending user activity off-device.
+- Added a technical Content Integrity Report for draft/current packages.
+- Added offline Qibla bearing calculation and a configurable widget display from manually entered coordinates.
+- Expanded Sharesheet sharing to TXT, Markdown, JSON DRAFT package, CSV, and HTML.
+- Direct current-HEAD CI, emulator instrumentation, signature verification, and device acceptance are pending.
