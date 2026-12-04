@@ -13,7 +13,7 @@ Azkar is an Arabic-first adhkar application under active development. The reposi
 - Counter progress persistence, selectable repetition alternatives, progress-preserving target changes, Focus Mode recovery, favorites, and local personal notes.
 - Multi-select individual adhkar, current collection, several built-in groups, and reusable custom groups.
 - Multi-format Android Sharesheet sharing and TXT, Markdown, JSON, CSV, and HTML export. CSV includes UTF-8 BOM and spreadsheet formula-injection mitigation.
-- JSON and Excel-compatible CSV import into DRAFT packages. Direct XLSX workbook import is not yet supported.
+- JSON and Excel-compatible CSV import into DRAFT packages. Direct XLSX import supports the first worksheet with bounded ZIP/XML parsing; real-workbook compatibility tests remain open.
 - Thirty-day trash with Undo and restore; expired entries remain hidden. Canonical content is not mutated by soft deletion.
 - Local counter event history, daily / 7-day / 30-day analytics, activity bars, and current streak.
 - Widget Studio with multiple independent widget instances, configurable layouts, sixteen preliminary theme directions, independent text content, and Arabic date/time.
@@ -27,7 +27,7 @@ Azkar is an Arabic-first adhkar application under active development. The reposi
 - Final visual mockups, user design approval, Arabic typography/diacritics review, full accessibility audit, and phone/tablet UI verification remain open.
 - Prayer calculations are approximate; no automatic location permission, official local timetable feed, Adhan, Qibla, or verified city database is implemented.
 - Android may defer widget refresh. Countdown updates are best-effort, not minute-accurate. Widget resizing and multi-instance behavior need physical-device testing.
-- Direct XLSX import is pending; CSV and JSON import are supported in source.
+- Direct XLSX import is source-implemented for the first worksheet; real Excel/LibreOffice compatibility validation remains open.
 - Content batch 1 is still DRAFT and unverified. No religious text or attribution is claimed to be editorially approved.
 - Personal notes are stored locally in plaintext. Encrypted backup/restore, sync, and full security review are not implemented.
 - A complete licensed Quran/Hafs, tafsir, recitation package, and native HarmonyOS application/widgets are not yet present.
