@@ -36,12 +36,13 @@ class SharedPreferencesWidgetContentLibrary(
                                 .takeIf { it.isNotEmpty() },
                             createdAtEpochMillis = json.getLong("createdAtEpochMillis"),
                             updatedAtEpochMillis = json.getLong("updatedAtEpochMillis"),
-                            isPinned = json.optBoolean("isPinned", false)
+                            isPinned = json.optBoolean("isPinned", false),
+                            sortOrder = json.optInt("sortOrder", 0)
                         )
                     )
                 }
             }.sortedWith(compareByDescending<WidgetContentItem> { it.isPinned }
-                .thenByDescending { it.updatedAtEpochMillis })
+                .thenBy { it.sortOrder }.thenByDescending { it.updatedAtEpochMillis })
         }.getOrElse { error("Widget content library is unreadable; refusing to overwrite it: ${it.message}") }
     }
 
@@ -64,6 +65,7 @@ class SharedPreferencesWidgetContentLibrary(
                     .put("createdAtEpochMillis", entry.createdAtEpochMillis)
                     .put("updatedAtEpochMillis", entry.updatedAtEpochMillis)
                     .put("isPinned", entry.isPinned)
+                    .put("sortOrder", entry.sortOrder)
             )
         }
         check(preferences.edit().putString(KEY_ITEMS, array.toString()).commit()) {
