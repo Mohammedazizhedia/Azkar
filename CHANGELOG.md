@@ -81,3 +81,11 @@
 - Added bounded streaming file reads with a 5 MiB maximum before JSON parsing.
 - XLSX/Excel import, staged revision discovery/history, field-level change drill-down, and rollback controls remain pending.
 - No build/tests/CI executed; version remains 0.2.0-dev / build 5.
+
+## 0.2.0-dev — 2026-12-04 (revision history and rollback UI)
+- Added staged and approved revision listing APIs to the local store and repository boundary.
+- Added instrumentation coverage for staged/approved revision listing; tests remain unexecuted.
+- Added UI sections to reopen saved drafts/reviews and browse approved snapshots.
+- Added explicit confirmation before rolling the current content pointer back to a selected approved snapshot; newer snapshots remain preserved.
+- Approval now marks the staged copy as approved so it leaves the pending-review queue while the approved snapshot remains in history.
+- No build/tests/CI executed; version remains 0.2.0-dev / build 5.
