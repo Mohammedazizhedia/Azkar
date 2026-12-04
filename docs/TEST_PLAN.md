@@ -97,3 +97,14 @@ All listed tests are authored or planned; none are represented as executed until
 - Verify prayer-time output against a documented calculation method, location, Asr method, timezone, and reference timetable; test DST/timezone changes and manual overrides.
 - Verify location permission is requested only after explicit prayer-time feature activation; verify manual location/timetable mode without location permission.
 - Verify optional Hijri date clearly identifies its convention and handles regional one-day differences without presenting it as universally definitive.
+
+
+### Multi-instance dashboard and prayer/calendar additions
+- Create two or more Android widget instances; configure different ordered elements, selected text, theme, and layout for each; restart the app and verify each instance retains its own settings.
+- Change/delete one widget configuration and verify all other widget IDs remain unchanged.
+- Verify compact/standard/expanded render at launcher-provided sizes and across phone/tablet launchers; verify resize callbacks do not lose configuration.
+- Verify Arabic weekday independent of device locale, Gregorian date rollover at local midnight, Hijri date convention disclosure, and bounded manual day adjustment.
+- Verify next-prayer calculation at each prayer boundary, exact prayer time, after Isha, before Fajr, across date rollover, and across timezone changes; ensure Sunrise is not counted as a salah.
+- Verify manual schedule validation and source labels. Verify no location permission is requested until an explicit opt-in location feature is activated.
+- Verify calculated prayer times only after the chosen provider/method/location has been integrated and cross-checked against a documented reference timetable; test Asr method and high-latitude rule.
+- Current added unit/instrumentation test sources are authored but NOT executed. These checks remain release-gate items.
