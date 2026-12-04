@@ -46,4 +46,4 @@
 
 ## Current implementation boundary
 
-This policy and schema define the package contract. The Android prototype still uses hard-coded demonstration data in `MainActivity.kt`; runtime loading, persistence, import preview, diff approval, rollback, and user-state migration are not implemented yet. Do not mark them complete until code and tests exist.
+The Android domain now includes typed package models, a schema-v1 JSON codec, an atomic local package store, stable-ID diff classification, review fingerprints, approval, and rollback to retained approved snapshots. The app UI in `MainActivity.kt` still uses hard-coded demonstration data and is not connected to this store. Full JSON Schema validation, runtime UI integration, user-state migration, and automated store/codec tests remain pending. Approval must be preceded by a fresh diff preview; the supplied fingerprint binds approval to the exact current/incoming package pair.
