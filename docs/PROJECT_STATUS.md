@@ -194,3 +194,5 @@ Last updated: 2026-12-04
 - Updated the emulator pre-launch configuration to cap the AVD data partition at 2 GB. This CI fix is committed but has not yet been run.
 - New standalone dashboard and navigation changes are committed but not yet compile-verified. Do not distribute a new APK until the next build confirms compilation and signing.
 - Next validation: rerun CI, verify the emulator boots and instrumentation tests execute; then test the dashboard on a physical tablet with manually configured coordinates/times and exercise JSON/CSV/XLSX import with real files.
+
+- CI validation trigger: this checkpoint commit includes `[build]` to compile the new dashboard and confirm the reduced emulator userdata partition allows instrumentation to start.
