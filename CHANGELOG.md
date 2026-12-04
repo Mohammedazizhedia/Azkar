@@ -103,3 +103,11 @@
 ## 0.2.0-dev — 2026-12-04 (build validation attempt)
 - Checked GitHub Actions for the batch-1 HEAD `dcaec006a35b25b54c055a06f139b9b5f63ef736`; no workflow run is associated with it.
 - The connected GitHub interface in this session supports reading Actions runs but does not expose manual workflow dispatch. No current Debug/Release build was executed and no build success is claimed.
+
+
+## 0.2.0-dev — 2026-12-04 (batch-1 home-screen connection)
+- Bundled the first user-submitted JSON package as an Android asset.
+- Replaced the three-card demo list with the 24 morning and 22 evening collection placements, using stable placement IDs for counter state and the package's initial repetition targets.
+- Home screen prefers the locally approved package; when none exists, it shows the bundled DRAFT with an explicit unverified-content warning and stages it locally for review.
+- Count alternatives remain in the package; an in-card alternatives picker is not implemented yet.
+- No editorial verification, build, or test execution is claimed. Version/build remain 0.2.0-dev / 5.
