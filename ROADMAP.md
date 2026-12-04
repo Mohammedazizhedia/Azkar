@@ -127,3 +127,11 @@ Legend: [x] source implemented (current-HEAD verification pending) · [ ] open /
 
 ## Current validation state
 All [x] entries above mean source implementation exists; they do not imply successful compilation, tests, or on-device behavior on the latest commit. The latest development changes still require current-HEAD CI and device verification. The first religious content batch remains DRAFT and unverified.
+
+
+
+## Additional implementation checkpoint — 2026-12-04
+- [x] Multi-format sharing as well as export through Android Sharesheet (TXT, Markdown, JSON DRAFT package, CSV, HTML).
+- [x] Basic Content Integrity Report for technical metadata/duplicate checks; richer source/revision drill-down remains open.
+- [x] Offline Qibla bearing calculation and dashboard widget display from manually entered coordinates.
+- [ ] Compass sensor calibration/rotation and Qibla verification on physical devices.
