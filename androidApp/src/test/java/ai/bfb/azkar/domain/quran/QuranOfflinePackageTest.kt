@@ -78,6 +78,30 @@ class QuranOfflinePackageTest {
         }
     }
 
+
+    @Test fun attachesCompleteLicensedTranslationToSharePayload() {
+        val base = validPackage()
+        val translation = QuranTranslationPackage(
+            translatorOrPublisher = "Test Publisher",
+            edition = "Test translation edition",
+            sourceUrl = "https://example.org/translation",
+            licenseName = "Test translation license",
+            licenseUrl = "https://example.org/translation-license",
+            ayahTexts = base.ayahs.associate { (it.surahNumber to it.ayahNumber) to "Translated meaning" }
+        )
+        val withTranslation = base.copy(
+            manifest = base.manifest.copy(includesTranslation = true),
+            translation = translation
+        )
+        val payload = withTranslation.sharePayload(withTranslation.ayahs.first())
+        assertEquals("Translated meaning", payload.translation?.text)
+        assertEquals("Test Publisher", payload.translation?.translatorOrPublisher)
+        assertEquals("https://example.org/translation-license", payload.translation?.licenseUrl)
+        assertThrows(IllegalArgumentException::class.java) {
+            base.copy(translation = translation)
+        }
+    }
+
     @Test fun rejectsMissingPageOrSurahCoverage() {
         val valid = validPackage()
         assertThrows(IllegalArgumentException::class.java) {
