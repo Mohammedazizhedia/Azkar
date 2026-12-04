@@ -202,3 +202,11 @@
 - Added validated widget content domain model and a separate local SharedPreferences library with load/upsert/delete.
 - Preserves Arabic/Quranic body text exactly as entered and isolates independent widget content from canonical content, counters, favorites, and notes.
 - Added unit and instrumentation test sources; not executed. Widget editor and rendering, prayer-time calculation, Arabic date panel, and per-instance configuration remain pending.
+
+
+## 0.2.0-dev — 2026-12-04 (multi-instance prayer/calendar dashboard foundation)
+- Added per-AppWidget-ID dashboard configuration with ordered elements, compact/standard/expanded layout families, per-instance theme, selected text IDs, Arabic digits, seconds, and Hijri adjustment.
+- Added local prayer dashboard settings for manual/calculated source, calculation method, Asr method, high-latitude rule, timezone, time format, and manual timetable values; no location permission is requested.
+- Added validated prayer schedule and next-salah countdown domain logic, including next-day Fajr handling and excluding Sunrise from salah countdown.
+- Added Arabic weekday/Gregorian date and Android/JDK Umm al-Qura Hijri formatting helpers.
+- Added unit and instrumentation test sources; not executed. Existing Glance rendering remains static and no live prayer calculator, configuration UI, or multi-design renderer is claimed.
