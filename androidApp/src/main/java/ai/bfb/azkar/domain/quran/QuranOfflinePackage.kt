@@ -1,10 +1,32 @@
 package ai.bfb.azkar.domain.quran
 
+data class QuranTranslationPackage(
+    val translatorOrPublisher: String,
+    val edition: String,
+    val sourceUrl: String,
+    val licenseName: String,
+    val licenseUrl: String,
+    val ayahTexts: Map<Pair<Int, Int>, String>
+) {
+    init {
+        require(translatorOrPublisher.isNotBlank() && edition.isNotBlank())
+        require(sourceUrl.startsWith("https://"))
+        require(licenseName.isNotBlank() && licenseUrl.startsWith("https://"))
+        require(ayahTexts.isNotEmpty() && ayahTexts.values.all { it.isNotBlank() })
+    }
+
+    fun attributionFor(key: Pair<Int, Int>): QuranTranslationAttribution? =
+        ayahTexts[key]?.let { text ->
+            QuranTranslationAttribution(text, translatorOrPublisher, edition, sourceUrl, licenseName, licenseUrl)
+        }
+}
+
 data class QuranOfflinePackage(
     val manifest: QuranPackageManifest,
     val ayahs: List<QuranAyah>,
     val surahArabicNames: Map<Int, String>,
-    val wordMeanings: Map<Pair<Int, Int>, QuranAyahWordMeanings> = emptyMap()
+    val wordMeanings: Map<Pair<Int, Int>, QuranAyahWordMeanings> = emptyMap(),
+    val translation: QuranTranslationPackage? = null
 ) {
     init {
         require(ayahs.size == manifest.ayahCount)
@@ -31,6 +53,8 @@ data class QuranOfflinePackage(
             meanings.surahNumber == key.first && meanings.ayahNumber == key.second && meanings.exactAyahText == ayah.text
         })
         require(manifest.includesWordMeanings == wordMeanings.isNotEmpty())
+        require(manifest.includesTranslation == (translation != null))
+        require(translation == null || translation.ayahTexts.keys == ayahByKey.keys)
     }
 
     fun page(pageNumber: Int): List<QuranAyahDisplay> {
@@ -50,6 +74,7 @@ data class QuranOfflinePackage(
             quranTextSourceName = manifest.sourceName,
             quranTextSourceUrl = manifest.sourceUrl,
             quranTextLicenseName = manifest.licenseName,
-            quranTextLicenseUrl = manifest.licenseUrl
+            quranTextLicenseUrl = manifest.licenseUrl,
+            translation = translation?.attributionFor(ayah.surahNumber to ayah.ayahNumber)
         )
 }
