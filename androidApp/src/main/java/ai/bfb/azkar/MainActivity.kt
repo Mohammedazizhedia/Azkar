@@ -20,6 +20,7 @@ import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -154,7 +155,7 @@ private fun AzkarApp() {
     var showAppearance by remember { mutableStateOf(false) }
     var showSettings by remember { mutableStateOf(false) }
     var showContentManagement by remember { mutableStateOf(false) }
-    var selectedTab by remember { mutableIntStateOf(0) }
+    var selectedCollection by remember { mutableStateOf("morning") }
     val contentPackages = remember(context) {
         val repository = LocalContentRepository(context.applicationContext)
         val currentPackage = runCatching { repository.current() }.getOrNull()
@@ -169,8 +170,9 @@ private fun AzkarApp() {
             // an identical immutable revision was already stored locally.
             runCatching { repository.stage(bundledPackage) }
         }
-        listOfNotNull(currentPackage, bundledPackage)
-            .distinctBy { "${it.batch.id}#${it.batch.revision}" }
+        // An approved local package is authoritative. The bundled draft is only
+        // a first-run fallback and must never be merged into approved content.
+        if (currentPackage != null) listOf(currentPackage) else listOfNotNull(bundledPackage)
     }
     val hasUnapprovedContent = contentPackages.any { it.batch.status != BatchStatus.APPROVED }
     val allAdhkar = remember(contentPackages) {
@@ -178,8 +180,8 @@ private fun AzkarApp() {
             .distinctBy { it.id }
             .ifEmpty { sampleAdhkar }
     }
-    val visibleAdhkar = remember(allAdhkar, selectedTab) {
-        allAdhkar.filter { it.categoryId == if (selectedTab == 0) "morning" else "evening" }
+    val visibleAdhkar = remember(allAdhkar, selectedCollection) {
+        allAdhkar.filter { it.categoryId == selectedCollection }
     }
     var globalTarget by remember(appSettings.globalRepetitionDefault) { mutableIntStateOf(appSettings.globalRepetitionDefault) }
     var categoryTargets by remember {
@@ -239,11 +241,19 @@ private fun AzkarApp() {
                     )
                 }
                 Spacer(Modifier.height(18.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf("أذكار الصباح", "أذكار المساء").forEachIndexed { index, label ->
+                Row(
+                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    listOf(
+                        "morning" to "الصباح",
+                        "evening" to "المساء",
+                        "after_prayer" to "بعد الصلاة",
+                        "general" to "أذكار عامة"
+                    ).forEach { (collectionId, label) ->
                         FilterChip(
-                            selected = selectedTab == index,
-                            onClick = { selectedTab = index },
+                            selected = selectedCollection == collectionId,
+                            onClick = { selectedCollection = collectionId },
                             label = { Text(label, fontSize = (12 * fontScale).sp) },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = palette.accent.copy(alpha = .22f),
