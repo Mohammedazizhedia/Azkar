@@ -11,7 +11,7 @@
 **Approved platform scope:** Android Native + HarmonyOS Native (parallel, platform-specific)
 
 ## Current phase
-Stage 2 — Brand identity is now active as a proposal/review phase. Draft: `docs/BRAND_IDENTITY_PROPOSAL.md` v0.1. It proposes Spiritual Futurism principles, provisional color territory, Arabic/Latin typography candidates, iconography/motion/accessibility foundations, and eight theme directions. Nothing is approved yet; the current app theme and UI remain unchanged pending explicit user approval.
+Stage 2 — Brand identity is now active as a proposal/review phase. Draft: `docs/BRAND_IDENTITY_PROPOSAL.md` v0.2. It proposes Spiritual Futurism principles, provisional color territory, Arabic/Latin typography candidates, iconography/motion/accessibility foundations, and 16 theme directions. The user explicitly requested retaining all 16 directions. This confirms the breadth of the theme library, not final palette/token approval; the current app theme and UI remain unchanged pending final visual approval.
 
 Android UI prototype is active; final visual identity and UI remain unapproved. Current focus is a safe, revision-aware content pipeline, followed by real category/group management and persistent counter sessions. The home screen now renders the bundled batch-1 morning/evening placements (24 + 22) as an explicitly labelled unverified DRAFT preview; if a locally approved package exists, that approved package takes precedence. User requested a build validation checkpoint; execution status is recorded below.
 
@@ -107,3 +107,10 @@ Android UI prototype is active; final visual identity and UI remain unapproved. 
 - Counter progress and per-item customization keys use placement IDs and remain outside seed content. Existing demo counters are not deleted.
 - Count alternatives are preserved in the package, but the home card currently initializes to the package default/first option; an explicit alternatives picker remains pending.
 - No editorial approval, build, or test execution is claimed. Version/build remain 0.2.0-dev / 5.
+
+
+## Theme library decision — 2026-12-04
+- User decision: retain all 16 explored color directions as theme candidates; no direction is to be discarded.
+- Full list and behavior requirements are recorded in `docs/BRAND_IDENTITY_PROPOSAL.md` v0.2.
+- All 16 are planned to support Light and Dark variants, accessible contrast, Arabic RTL, and responsive phone/tablet layouts.
+- This is not permission to replace the current app UI yet; final palette refinement and implementation remain behind the explicit visual approval gate.
