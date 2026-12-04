@@ -1,0 +1,72 @@
+package ai.bfb.azkar.domain.settings
+
+/**
+ * Platform-neutral settings contract. This model deliberately contains preferences only;
+ * dhikr content, counters, sessions, and editorial state are stored independently.
+ */
+enum class AppearanceMode { SYSTEM, LIGHT, DARK }
+
+enum class ThemeId {
+    EMERALD_SANCTUARY,
+    MOONLIT_INDIGO,
+    DAWN_SANDSTONE,
+    JADE_HORIZON,
+    OBSIDIAN_HALO,
+    PEARL_AND_SAGE,
+    TWILIGHT_PLUM,
+    DESERT_NIGHT,
+    SAGE_HARMONY,
+    EVENING_ROSE,
+    SERENE_GRAY,
+    SOFT_BEIGE,
+    TWILIGHT_LAVENDER,
+    DUSTY_ROSE,
+    DUNE_WARMTH,
+    MIST_AQUA
+}
+
+enum class CompletionBehavior {
+    KEEP_VISIBLE,
+    HIDE_WITH_UNDO,
+    ADVANCE_WITH_UNDO
+}
+
+data class AccessibilitySettings(
+    val fontScale: Float = 1.0f,
+    val reduceMotion: Boolean = false,
+    val hapticsEnabled: Boolean = true,
+    val soundEnabled: Boolean = false
+) {
+    init {
+        require(fontScale.isFinite() && fontScale in MIN_FONT_SCALE..MAX_FONT_SCALE) {
+            "fontScale must be between $MIN_FONT_SCALE and $MAX_FONT_SCALE"
+        }
+    }
+
+    companion object {
+        const val MIN_FONT_SCALE = 0.85f
+        const val MAX_FONT_SCALE = 1.60f
+    }
+}
+
+data class AppSettings(
+    val appearanceMode: AppearanceMode = AppearanceMode.SYSTEM,
+    val themeId: ThemeId = ThemeId.EMERALD_SANCTUARY,
+    val accessibility: AccessibilitySettings = AccessibilitySettings(),
+    val globalRepetitionDefault: Int = 33,
+    val completionBehavior: CompletionBehavior = CompletionBehavior.KEEP_VISIBLE,
+    val keepScreenOnInFocusMode: Boolean = false
+) {
+    init {
+        require(globalRepetitionDefault >= 1) { "global repetition default must be positive" }
+    }
+}
+
+/**
+ * Persistence boundary. Implementations must update settings without mutating
+ * counter progress, content packages, favorites, notes, or session records.
+ */
+interface SettingsRepository {
+    fun load(): AppSettings
+    fun save(settings: AppSettings)
+}
