@@ -388,6 +388,60 @@ private fun AzkarApp() {
                                     .increment().completed
                                 progress = progress + (dhikr.id to next)
                                 counterProgressRepository.save(dhikr.id, next)
+                                if (next > count && next >= target) {
+                                    when (appSettings.completionBehavior) {
+                                        CompletionBehavior.KEEP_VISIBLE -> Unit
+                                        CompletionBehavior.HIDE_WITH_UNDO -> {
+                                            val hidden = prefs.getStringSet(hiddenPreferenceKey, emptySet())
+                                                .orEmpty().toMutableSet().apply { add(dhikr.id) }
+                                            prefs.edit().putStringSet(hiddenPreferenceKey, hidden).apply()
+                                            hiddenCompletedIds = hidden
+                                            scope.launch {
+                                                val result = snackbarHostState.showSnackbar(
+                                                    message = "اكتمل الذكر وتم إخفاؤه",
+                                                    actionLabel = "تراجع",
+                                                    withDismissAction = true,
+                                                    duration = SnackbarDuration.Long
+                                                )
+                                                if (result == SnackbarResult.ActionPerformed) {
+                                                    val restored = prefs.getStringSet(hiddenPreferenceKey, emptySet())
+                                                        .orEmpty().toMutableSet().apply { remove(dhikr.id) }
+                                                    prefs.edit().putStringSet(hiddenPreferenceKey, restored).apply()
+                                                    hiddenCompletedIds = restored
+                                                    val undone = CounterProgress(
+                                                        progress[dhikr.id] ?: next,
+                                                        target.coerceAtLeast(1)
+                                                    ).decrement().completed
+                                                    progress = progress + (dhikr.id to undone)
+                                                    counterProgressRepository.save(dhikr.id, undone)
+                                                }
+                                            }
+                                        }
+                                        CompletionBehavior.ADVANCE_WITH_UNDO -> {
+                                            val currentIndex = visibleAdhkar.indexOfFirst { it.id == dhikr.id }
+                                            scope.launch {
+                                                if (currentIndex >= 0 && currentIndex + 1 < visibleAdhkar.size) {
+                                                    listState.animateScrollToItem(currentIndex + 1)
+                                                }
+                                                val result = snackbarHostState.showSnackbar(
+                                                    message = "اكتمل الذكر",
+                                                    actionLabel = "تراجع",
+                                                    withDismissAction = true,
+                                                    duration = SnackbarDuration.Long
+                                                )
+                                                if (result == SnackbarResult.ActionPerformed) {
+                                                    val undone = CounterProgress(
+                                                        progress[dhikr.id] ?: next,
+                                                        target.coerceAtLeast(1)
+                                                    ).decrement().completed
+                                                    progress = progress + (dhikr.id to undone)
+                                                    counterProgressRepository.save(dhikr.id, undone)
+                                                    if (currentIndex >= 0) listState.animateScrollToItem(currentIndex)
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
                             },
                             onDecrement = {
                                 val next = CounterProgress(count.coerceAtLeast(0), target.coerceAtLeast(1))
@@ -434,6 +488,10 @@ private fun AzkarApp() {
                     onBack = { showContentManagement = false }
                 )
             }
+            SnackbarHost(
+                hostState = snackbarHostState,
+                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 76.dp)
+            )
         }
 
         if (showAppearance && !showContentManagement) {
