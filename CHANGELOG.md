@@ -123,3 +123,7 @@
 - Added `docs/STAGE_03_SCREEN_DESIGN.md` v0.1 with screen, navigation, widget, responsive, accessibility, and UI-state requirements.
 - Recorded the user's selection of the latest bilingual «أذكار» / “Azkar” icon concept. The exact artwork binary is not yet committed; launcher resources remain unchanged.
 - No Android source, theme tokens, app icon resources, version, or signing configuration changed.
+
+## 0.2.0-dev — 2026-12-04 (stage 3 wireframe blueprint)
+- Added `docs/STAGE_03_WIREFRAMES.md` with detailed responsive layout and interaction contracts for core screens, content lifecycle, theme preview, widgets, accessibility, and design review gates.
+- Documentation-only milestone. No app UI, theme tokens, icon resources, version/build metadata, or signing configuration changed. No build or tests were run.
