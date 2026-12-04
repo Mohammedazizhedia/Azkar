@@ -67,7 +67,7 @@ class QuranWordMeaningTest {
             translation = QuranTranslationAttribution(
                 text = "All praise is due to Allah, Lord of the worlds.",
                 translatorOrPublisher = "Sample Publisher", edition = "Sample English",
-                sourceUrl = "https://example.org/translation", licenseName = "Verified license", licenseUrl = "https://example.org/license", licenseUrl = "https://example.org/license"
+                sourceUrl = "https://example.org/translation", licenseName = "Verified license", licenseUrl = "https://example.org/license"
             ),
             quranTextSourceName = "Tanzil Project",
             quranTextSourceUrl = "https://tanzil.net/",
