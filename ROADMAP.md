@@ -5,7 +5,7 @@ All approved requirements remain in scope. A checkbox is marked complete only wh
 ## Stage 0 — Requirements and technical baseline
 - [x] Private GitHub repository exists and is accessible.
 - [x] Android project baseline and continuity documents exist.
-- [x] Version/build baseline currently recorded as 0.2.0-dev / 3.
+- [x] Version/build baseline currently recorded as 0.2.0-dev / 4.
 - [ ] Reconcile all repository documentation and centralize version metadata.
 - [ ] Confirm final application identity with the user.
 - [ ] Confirm Android/HarmonyOS build strategy and shared-module boundaries.
@@ -40,6 +40,9 @@ All approved requirements remain in scope. A checkbox is marked complete only wh
 - [x] Preserve current progress when changing target in the prototype.
 - [x] Prevent progress from decreasing when the target is lowered below the completed count.
 - [x] Persist the global repetition default across app launches.
+- [x] Add testable counter and global/category/item repetition inheritance domain rules.
+- [x] Add JUnit tests for counter and inheritance invariants.
+- [x] Integrate domain counter rules and global default fallback in the Compose screen.
 - [ ] Verified content database with text, source, virtue, and hadith grading where available.
 - [ ] Category/global/per-item repetition inheritance.
 - [ ] Session persistence, recovery, Focus Mode, Eyes-free, one-handed use.
@@ -107,5 +110,5 @@ All approved requirements remain in scope. A checkbox is marked complete only wh
 - [ ] Final user acceptance: **اعتمد**.
 
 ## Current execution focus
-Continue core app development: extract counter and repetition settings into testable domain logic, then implement global → category → individual inheritance while preserving user customizations. APK build/CI validation is deferred until a suitable checkpoint or user request. Do not change package ID or signing identity.
+Continue core app development: persist category and item overrides, expose category editing in settings, and connect the inheritance policy to real category data. APK build/CI validation is deferred until a suitable checkpoint or user request. Do not change package ID or signing identity.
 
