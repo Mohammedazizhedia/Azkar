@@ -42,7 +42,7 @@ internal fun PrayerDashboardScreen(
             clock = System.currentTimeMillis()
             settings = runCatching { repository.load() }.getOrNull()
             settingsError = runCatching { repository.load() }.exceptionOrNull()?.message
-            delay(30_000)
+            delay(1_000)
         }
     }
     val data = remember(settings, clock) {
