@@ -229,3 +229,16 @@
 ## Latest GitHub checkpoint — 2026-12-04 19:25 UTC
 - HEAD: `871bb68b5ccabd4f9169113bf9f86b3b7a4f94a3` (`refactor: simplify follow-app theme resolution`).
 - Associated push workflow run: `47408187132`; conclusion `skipped` because this development commit did not contain the guarded `[build]` marker. No APK was generated and no compile/test result is available for the latest widget work.
+
+
+
+## Implementation checkpoint — 2026-12-04
+- Batch selection is now connected to the home list: select individual dhikr, select the current collection, select several built-in collections or saved custom groups, and save the current selection as a reusable custom group.
+- Share uses Android Sharesheet; export supports TXT, Markdown, JSON, CSV, and HTML. CSV has a UTF-8 BOM for spreadsheet compatibility and prefixes formula-leading cells to reduce spreadsheet formula injection. A JSON/CSV importer converts CSV rows to a DRAFT package; direct XLSX parsing is not implemented.
+- Added custom group persistence and 30-day trash with Undo, restore, and expired-item hiding. The canonical content package is not mutated by soft deletion.
+- Added local counter activity events and daily / 7-day / 30-day summaries, activity bars, and current streak. Events are stored locally and pruned to one year; not synced.
+- Added offline solar prayer calculation methods and manual coordinate entry. Calculations are approximate; no GPS permission or official local timetable feed is used. Polar sunrise/sunset cases fail safely.
+- Added an app-linked Glance counter element with +/− actions that use the same counter-progress repository and append activity events.
+- App now has sixteen preliminary theme directions with Light/Dark/System variants; accessibility controls include reduce motion and haptics.
+- Current-HEAD tests/build/device validation is still pending. Workflow now runs unit tests and lint before APK packaging when triggered. Do not report success until a current run finishes successfully.
+- Remaining major scope: direct XLSX import, encrypted backup/sync, Quran/recitation/Qibla, HarmonyOS native app/widgets, approved launcher icon binary, final visual/accessibility review, and full device verification.
