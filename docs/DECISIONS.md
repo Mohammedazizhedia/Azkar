@@ -30,7 +30,9 @@
 - Increment actions must not clamp an already-completed count down to a newly lowered target.
 - Global repetition default is persisted. Domain resolution is implemented as item override > category override > global default.
 - Changing a parent default must not overwrite explicit category or item overrides. Null overrides restore inheritance.
-- Compose UI persistence/editing for category-level overrides and complete per-item inheritance remains in progress.
+- Category override editing is now persisted for the current demonstration category; reset returns to the global default.
+- Per-item override editing is persisted; reset returns to the category override or global default.
+- Current UI demonstrates a single sample category only. Real user-defined group/category management remains in progress.
 
 ## Visual identity and approval gates
 - Direction: Spiritual Futurism, independent Azkar identity.
