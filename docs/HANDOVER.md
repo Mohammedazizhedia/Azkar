@@ -202,3 +202,11 @@
 - Verified current baseline: `AzkarWidget.kt` is a static hard-coded Glance widget. Receiver and manifest registration exist, but there is no persisted counter binding, direct increment action, per-instance configuration, or Widget Studio.
 - Do not call the widget complete. Implement Single Dhikr Counter first, reusing the existing stable placement IDs and counter-progress store; then add collection mode, layouts, per-instance configuration, and studio preview.
 - Preserve approved-package precedence, independent user state, and the no-private-notes-on-widget rule. Widget acceptance tests are listed in the spec and must be executed during final validation.
+
+## Widget product clarification and content-library foundation — 2026-12-04
+- Two widget families are now explicit: (1) app-linked widgets using approved content and canonical counter progress; (2) independent dashboard widgets for user-entered Quranic text/dhikr, prayer times, Arabic weekday/date, and combined layouts.
+- Added `domain/widget/WidgetContentItem.kt` and `data/widget/SharedPreferencesWidgetContentLibrary.kt`. The independent local library supports load/upsert/delete and keeps text separate from app dhikr, notes, favorites, and counter progress.
+- Quranic body text is preserved exactly as entered; do not claim authentication or auto-correct it. Optional source/reference is user-entered.
+- Tests added: `WidgetContentItemTest.kt` and `SharedPreferencesWidgetContentLibraryTest.kt`; authored, not executed.
+- Current static Glance widget remains unchanged. No editor UI or new widget rendering has been implemented yet.
+- Next: editor UI (add/edit/delete/pin/reorder/preview), selected-text widget, Arabic weekday/Gregorian date, prayer-time settings/provider/manual fallback, then app-linked counter widget. Full requirements are in `docs/WIDGET_STUDIO_SPEC.md`.
