@@ -201,7 +201,7 @@ internal fun WidgetStudioScreen(
             item {
                 StudioCard(surface, accent) {
                     Text("إعدادات أوقات الصلاة", color = text, fontWeight = FontWeight.Bold)
-                    Text("اختر إدخال جدول يدوي أو حسابًا فلكيًا دون خدمات Google. الحساب يعتمد على الإحداثيات وطريقة الحساب والمنطقة الزمنية؛ راجع النتائج مع الجهة المحلية.", color = muted, fontSize = 11.sp, lineHeight = 17.sp)
+                    Text("يمكنك إدخال جدول يدوي أو حساب الأوقات دون خدمات Google باستخدام الإحداثيات. الحساب تقريبي وقد يختلف عن تقويم الجهة الرسمية؛ راجع النتائج محليًا.", color = muted, fontSize = 11.sp, lineHeight = 17.sp)
                     OutlinedTextField(prayerLocation, { prayerLocation = it.take(100) }, label = { Text("المدينة / الموقع اليدوي") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
                     OutlinedTextField(prayerTimeZone, { prayerTimeZone = it.take(80) }, label = { Text("المنطقة الزمنية (مثال: Africa/Cairo)") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
