@@ -36,6 +36,7 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -56,6 +57,7 @@ internal fun WidgetStudioScreen(
     onBack: () -> Unit
 ) {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     val library = remember(context) { SharedPreferencesWidgetContentLibrary(context.applicationContext) }
     val configs = remember(context) { SharedPreferencesDashboardWidgetConfigRepository(context.applicationContext) }
     val prayerRepository = remember(context) { SharedPreferencesPrayerDashboardRepository(context.applicationContext) }
@@ -233,6 +235,7 @@ internal fun WidgetStudioScreen(
                                     )
                                 )
                                 message = "تم حفظ جدول الصلاة اليدوي. راجع ترتيب الأوقات والمنطقة الزمنية قبل الاعتماد عليه."
+                                scope.launch { runCatching { AzkarWidget().updateAll(context) } }
                             }.onFailure { message = it.message ?: "راجع بيانات أوقات الصلاة." }
                         },
                         modifier = Modifier.fillMaxWidth()
@@ -370,6 +373,7 @@ internal fun WidgetStudioScreen(
                             runCatching {
                                 configs.save(config!!)
                                 message = "تم حفظ إعدادات النسخة ${config!!.appWidgetId}."
+                                scope.launch { runCatching { AzkarWidget().updateAll(context) } }
                             }.onFailure { message = it.message ?: "تعذر حفظ إعدادات الويدجت." }
                         },
                         modifier = Modifier.fillMaxWidth()
@@ -400,6 +404,7 @@ internal fun WidgetStudioScreen(
                             IconButton(onClick = {
                                 library.upsert(item.copy(isPinned = !item.isPinned, updatedAtEpochMillis = System.currentTimeMillis()))
                                 refreshItems()
+                                scope.launch { runCatching { AzkarWidget().updateAll(context) } }
                             }) { Icon(Icons.Default.PushPin, contentDescription = "تثبيت", tint = if (item.isPinned) accent else muted) }
                             IconButton(onClick = { moveItem(item, -1) }) {
                                 Icon(Icons.Default.ArrowUpward, contentDescription = "لأعلى", tint = accent)
@@ -414,6 +419,7 @@ internal fun WidgetStudioScreen(
                                 library.delete(item.id)
                                 config = config?.copy(selectedContentIds = config!!.selectedContentIds - item.id)
                                 refreshItems()
+                                scope.launch { runCatching { AzkarWidget().updateAll(context) } }
                             }) { Icon(Icons.Default.Delete, contentDescription = "حذف", tint = muted) }
                         }
                     }
@@ -479,6 +485,7 @@ internal fun WidgetStudioScreen(
                                 )
                             )
                             refreshItems()
+                            scope.launch { runCatching { AzkarWidget().updateAll(context) } }
                             showEditor = false
                         }.onFailure { message = it.message ?: "تعذر حفظ النص." }
                     }
