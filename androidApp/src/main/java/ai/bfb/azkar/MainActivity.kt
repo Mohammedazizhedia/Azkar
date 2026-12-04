@@ -1885,7 +1885,7 @@ private fun ContentManagementScreen(palette: Palette, onBack: () -> Unit) {
                 }
                 item {
                     Text(
-                        "ملاحظة: هذه شاشة إدارة أولية لحزم JSON. لم يتم بعد ربطها بملفات Excel أو استبدال بيانات العرض التجريبية.",
+                        "ملاحظة: يدعم الاستيراد حزم JSON وملفات CSV المتوافقة مع Excel. ملفات XLSX المباشرة لم تُدعَم بعد. كل استيراد جديد يُحفظ كمسودة غير معتمدة، ولا يغيّر المحتوى الحالي حتى المراجعة والاعتماد.",
                         color = palette.muted, fontSize = 11.sp, lineHeight = 17.sp
                     )
                 }
