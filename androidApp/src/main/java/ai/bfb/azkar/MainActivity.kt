@@ -765,8 +765,18 @@ private fun AzkarApp() {
                     },
                     confirmButton = {
                         TextButton(onClick = {
+                            val selectedCustomDhikrIds = CustomDhikrGroupSelection.resolveDhikrIds(
+                                customGroups, selectedGroupsForBatch
+                            )
                             val ids = allAdhkar.filter { item ->
-                                selectedGroupsForBatch.any { group -> if (group == "favorites") item.id in favoriteIds else item.categoryId == group }
+                                item.id in selectedCustomDhikrIds ||
+                                    selectedGroupsForBatch.any { group ->
+                                        when {
+                                            group == "favorites" -> item.id in favoriteIds
+                                            group.startsWith("custom:") -> false
+                                            else -> item.categoryId == group
+                                        }
+                                    }
                             }.map { it.id }.toSet()
                             selectedDhikrIds = selectedDhikrIds + ids
                             showGroupSelection = false
