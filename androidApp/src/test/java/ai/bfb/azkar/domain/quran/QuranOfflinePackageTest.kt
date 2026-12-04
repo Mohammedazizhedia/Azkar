@@ -54,6 +54,8 @@ class QuranOfflinePackageTest {
         assertEquals("اسم سورة اختبار 1", payload.surahArabicName)
         assertEquals(first.text, payload.exactArabicText)
         assertEquals("Test source", payload.quranTextSourceName)
+        assertEquals("Test license", payload.quranTextLicenseName)
+        assertEquals("https://example.org/license", payload.quranTextLicenseUrl)
     }
 
 
