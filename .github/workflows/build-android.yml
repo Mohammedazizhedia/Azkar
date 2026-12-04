@@ -1,9 +1,8 @@
 name: Android Build
 
+# Builds are intentionally manual while feature development is in progress.
+# This prevents every documentation/source commit from consuming CI minutes.
 on:
-  push:
-    branches: [ "main", "master" ]
-  pull_request:
   workflow_dispatch:
 
 permissions:
