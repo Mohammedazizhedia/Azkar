@@ -1,5 +1,7 @@
 package ai.bfb.azkar
 
+import ai.bfb.azkar.domain.CounterProgress
+
 import android.content.Context
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -88,8 +90,9 @@ private fun AzkarApp() {
     var showAppearance by remember { mutableStateOf(false) }
     var showSettings by remember { mutableStateOf(false) }
     var selectedTab by remember { mutableIntStateOf(0) }
+    var globalTarget by remember { mutableIntStateOf(prefs.getInt("global_target", 33).coerceAtLeast(1)) }
     var targets by remember {
-        mutableStateOf(sampleAdhkar.associate { it.id to prefs.getInt("target_${it.id}", it.initialTarget) })
+        mutableStateOf(sampleAdhkar.associate { it.id to prefs.getInt("target_${it.id}", globalTarget).coerceAtLeast(1) })
     }
     var progress by remember {
         mutableStateOf(sampleAdhkar.associate { it.id to prefs.getInt("progress_${it.id}", 0) })
@@ -97,7 +100,6 @@ private fun AzkarApp() {
     var customTargets by remember {
         mutableStateOf(sampleAdhkar.associate { it.id to prefs.getBoolean("custom_${it.id}", false) })
     }
-    var globalTarget by remember { mutableIntStateOf(prefs.getInt("global_target", 33).coerceAtLeast(1)) }
     val palette = palettes[paletteIndex]
     val scope = rememberCoroutineScope()
 
@@ -151,18 +153,21 @@ private fun AzkarApp() {
                             fontScale = fontScale,
                             palette = palette,
                             onIncrement = {
-                                // Never reduce saved progress when the target has been lowered.
-                                val next = if (count < target) count + 1 else count
+                                val next = CounterProgress(count.coerceAtLeast(0), target.coerceAtLeast(1))
+                                    .increment().completed
                                 progress = progress + (dhikr.id to next)
                                 prefs.edit().putInt("progress_${dhikr.id}", next).apply()
                             },
                             onDecrement = {
-                                val next = (count - 1).coerceAtLeast(0)
+                                val next = CounterProgress(count.coerceAtLeast(0), target.coerceAtLeast(1))
+                                    .decrement().completed
                                 progress = progress + (dhikr.id to next)
                                 prefs.edit().putInt("progress_${dhikr.id}", next).apply()
                             },
                             onSetTarget = { newTarget ->
-                                val safeTarget = newTarget.coerceAtLeast(1)
+                                val updated = CounterProgress(count.coerceAtLeast(0), target.coerceAtLeast(1))
+                                    .changeTarget(newTarget.coerceAtLeast(1))
+                                val safeTarget = updated.target
                                 targets = targets + (dhikr.id to safeTarget)
                                 // Preserve current completed count when target changes.
                                 progress = progress + (dhikr.id to count)
