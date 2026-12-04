@@ -183,9 +183,11 @@ class IncrementLinkedWidgetCounterAction : ActionCallback {
         val next = CounterProgress(current, target.coerceAtLeast(1)).increment().completed
         if (next > current) {
             repository.save(placementId, next)
-            SharedPreferencesCounterActivityRepository(context).record(
-                CounterActivityEvent(UUID.randomUUID().toString(), placementId, 1, next, target, System.currentTimeMillis())
-            )
+            runCatching {
+                SharedPreferencesCounterActivityRepository(context).record(
+                    CounterActivityEvent(UUID.randomUUID().toString(), placementId, 1, next, target, System.currentTimeMillis())
+                )
+            }
         }
         AzkarWidget().update(context, glanceId)
     }
@@ -200,9 +202,11 @@ class DecrementLinkedWidgetCounterAction : ActionCallback {
         val next = CounterProgress(current, target.coerceAtLeast(1)).decrement().completed
         if (next < current) {
             repository.save(placementId, next)
-            SharedPreferencesCounterActivityRepository(context).record(
-                CounterActivityEvent(UUID.randomUUID().toString(), placementId, -1, next, target, System.currentTimeMillis())
-            )
+            runCatching {
+                SharedPreferencesCounterActivityRepository(context).record(
+                    CounterActivityEvent(UUID.randomUUID().toString(), placementId, -1, next, target, System.currentTimeMillis())
+                )
+            }
         }
         AzkarWidget().update(context, glanceId)
     }
