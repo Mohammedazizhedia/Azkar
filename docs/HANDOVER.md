@@ -288,3 +288,5 @@
 
 - Follow-up licensing gate: `d6fc15e3ae3b488d133de4d5fe1e0356c8d5f140` records that QUL rights are resource-specific and Quranic Arabic Corpus GPL/non-commercial terms must not be treated as blanket redistribution permission. No word-gloss corpus has been imported.
 - Latest HEAD at this checkpoint: `d6fc15e3ae3b488d133de4d5fe1e0356c8d5f140`. No build/test run has been started for these new Quran-reader commits; test sources remain unexecuted.
+
+- Batch-sharing correction: `0d525aa0514dfab94eba8b9aa11c0f3f8428c673` adds a pure custom-group selection resolver; `d85abbd93877c61aade4aa8944e01f72fd30e030` adds unit tests; `3209486f9e8e2d765044b63deec024ce62b2a905` wires the resolver into the multi-group selection UI. This fixes custom groups being selectable but omitted from the share/export batch.
