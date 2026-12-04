@@ -24,6 +24,7 @@ import java.util.UUID
 
 import android.content.Context
 import android.content.Intent
+import android.view.HapticFeedbackConstants
 import android.os.Bundle
 import java.io.ByteArrayOutputStream
 import java.io.InputStream
@@ -521,8 +522,10 @@ private fun AzkarApp() {
                                 favoriteIds = if (nextFavorite) favoriteIds + dhikr.id else favoriteIds - dhikr.id
                             },
                             fontScale = fontScale,
+                            reduceMotion = appSettings.accessibility.reduceMotion,
                             palette = palette,
                             onIncrement = {
+                                if (appSettings.accessibility.hapticsEnabled) view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
                                 val next = CounterProgress(count.coerceAtLeast(0), target.coerceAtLeast(1))
                                     .increment().completed
                                 progress = progress + (dhikr.id to next)
@@ -586,6 +589,7 @@ private fun AzkarApp() {
                                 }
                             },
                             onDecrement = {
+                                if (appSettings.accessibility.hapticsEnabled) view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
                                 val next = CounterProgress(count.coerceAtLeast(0), target.coerceAtLeast(1))
                                     .decrement().completed
                                 progress = progress + (dhikr.id to next)
@@ -767,6 +771,16 @@ private fun AzkarApp() {
                 selected = paletteIndex,
                 fontScale = fontScale,
                 appearanceMode = appSettings.appearanceMode,
+                reduceMotion = appSettings.accessibility.reduceMotion,
+                hapticsEnabled = appSettings.accessibility.hapticsEnabled,
+                onReduceMotion = { enabled ->
+                    appSettings = appSettings.copy(accessibility = appSettings.accessibility.copy(reduceMotion = enabled))
+                    settingsRepository.save(appSettings)
+                },
+                onHaptics = { enabled ->
+                    appSettings = appSettings.copy(accessibility = appSettings.accessibility.copy(hapticsEnabled = enabled))
+                    settingsRepository.save(appSettings)
+                },
                 onAppearanceMode = { mode ->
                     appSettings = appSettings.copy(appearanceMode = mode)
                     settingsRepository.save(appSettings)
@@ -977,7 +991,7 @@ private fun DhikrCard(
     dhikr: Dhikr, target: Int, count: Int, targetOptions: List<Int>,
     isFavorite: Boolean, onToggleFavorite: () -> Unit,
     note: String, onSaveNote: (String) -> Unit,
-    fontScale: Float, palette: Palette,
+    fontScale: Float, reduceMotion: Boolean, palette: Palette,
     onIncrement: () -> Unit, onDecrement: () -> Unit, onSetTarget: (Int) -> Unit
 ) {
     var editTarget by remember(dhikr.id) { mutableStateOf(false) }
@@ -988,7 +1002,7 @@ private fun DhikrCard(
     val fraction = if (target > 0) (count.toFloat() / target).coerceIn(0f, 1f) else 0f
 
     Column(
-        Modifier.fillMaxWidth().animateContentSize()
+        Modifier.fillMaxWidth().then(if (reduceMotion) Modifier else Modifier.animateContentSize())
             .clip(RoundedCornerShape(24.dp))
             .background(palette.surface.copy(alpha = .78f))
             .border(1.dp, palette.accent.copy(alpha = .22f), RoundedCornerShape(24.dp))
@@ -1198,6 +1212,10 @@ private fun NavigationItem(icon: androidx.compose.ui.graphics.vector.ImageVector
 private fun AppearanceSheet(
     palette: Palette, selected: Int, fontScale: Float,
     appearanceMode: AppearanceMode,
+    reduceMotion: Boolean,
+    hapticsEnabled: Boolean,
+    onReduceMotion: (Boolean) -> Unit,
+    onHaptics: (Boolean) -> Unit,
     onAppearanceMode: (AppearanceMode) -> Unit,
     onPalette: (Int) -> Unit, onFont: (Float) -> Unit, onDismiss: () -> Unit
 ) {
@@ -1234,6 +1252,16 @@ private fun AppearanceSheet(
                         Text(item.name, color = item.text, fontSize = 11.sp)
                     }
                 }
+            }
+            Spacer(Modifier.height(16.dp))
+            Text("سهولة الاستخدام", color = palette.text, fontWeight = FontWeight.Bold)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Checkbox(checked = reduceMotion, onCheckedChange = onReduceMotion)
+                Text("تقليل الحركة والانتقالات", color = palette.text, fontSize = 12.sp)
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Checkbox(checked = hapticsEnabled, onCheckedChange = onHaptics)
+                Text("الاهتزاز عند الضغط على العداد", color = palette.text, fontSize = 12.sp)
             }
             Spacer(Modifier.height(22.dp))
             Text("حجم الخط", color = palette.text, fontWeight = FontWeight.Bold)
