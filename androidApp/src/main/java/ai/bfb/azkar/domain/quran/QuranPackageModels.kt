@@ -1,5 +1,7 @@
 package ai.bfb.azkar.domain.quran
 
+import java.security.MessageDigest
+
 /**
  * Immutable provenance contract for a distributable Quran text package.
  * The loader must verify SHA-256 before exposing any verse to the UI.
@@ -28,6 +30,14 @@ data class QuranPackageManifest(
         require(surahCount == 114) { "A complete Mushaf package must contain 114 surahs" }
         require(ayahCount == 6236) { "Hafs Mushaf package must contain 6236 ayahs" }
     }
+}
+
+object QuranPackageIntegrity {
+    fun sha256(bytes: ByteArray): String = MessageDigest.getInstance("SHA-256")
+        .digest(bytes).joinToString("") { "%02x".format(it) }
+
+    fun verify(bytes: ByteArray, manifest: QuranPackageManifest): Boolean =
+        sha256(bytes).equals(manifest.sha256, ignoreCase = true)
 }
 
 enum class QuranRiwaya { HAFS_AN_ASIM }
