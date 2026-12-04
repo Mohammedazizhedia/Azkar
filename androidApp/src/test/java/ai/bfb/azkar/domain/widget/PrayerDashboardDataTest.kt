@@ -32,7 +32,7 @@ class PrayerDashboardDataTest {
 
     @Test fun rejectsOutOfOrderPrayerTimes() {
         org.junit.Assert.assertThrows(IllegalArgumentException::class.java) {
-            today.copy(asr = LocalTime.of(12, 0))
+            today.copy(asr = LocalTime.of(11, 30))
         }
     }
 }
