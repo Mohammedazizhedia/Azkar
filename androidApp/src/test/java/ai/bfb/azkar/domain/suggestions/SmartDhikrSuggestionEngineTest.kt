@@ -24,6 +24,11 @@ class SmartDhikrSuggestionEngineTest {
         assertEquals("e1", result.first().id)
     }
 
+    @Test fun returnsNoSuggestionWhenAllItemsAreComplete() {
+        val completed = candidates.map { it.copy(currentCount = it.target) }
+        assertEquals(emptyList<SmartDhikrCandidate>(), SmartDhikrSuggestionEngine.suggest(LocalTime.NOON, completed))
+    }
+
     @Test fun fallsBackToGeneralOutsideMorningAndEveningWindows() {
         val result = SmartDhikrSuggestionEngine.suggest(LocalTime.of(13, 0), candidates)
         assertEquals("g1", result.first().id)
