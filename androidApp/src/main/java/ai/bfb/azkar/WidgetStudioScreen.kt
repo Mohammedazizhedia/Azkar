@@ -620,6 +620,7 @@ private fun elementLabel(element: DashboardWidgetElement): String = when (elemen
     DashboardWidgetElement.NEXT_PRAYER -> "الصلاة القادمة"
     DashboardWidgetElement.COUNTDOWN -> "الوقت المتبقي للصلاة"
     DashboardWidgetElement.SELECTED_TEXT -> "النصوص المختارة"
+    DashboardWidgetElement.LINKED_COUNTER -> "عداد ذكر مرتبط بالتطبيق"
 }
 
 private fun kindLabel(kind: WidgetContentKind): String = when (kind) {
