@@ -19,6 +19,7 @@ Android UI prototype is active; final visual identity and UI remain unapproved. 
 - Earlier Android Build workflow run #9 succeeded on commit `2385bbe3b8b5361cef79218bdcf324c9e8bece49`; artifact SHA-256 reported by GitHub: `94d47266954168cab3ff1a02df6f368604481cecca59df78d20e95362596adbc`.
 - Run URL: https://github.com/Mohammedazizhedia/Azkar/actions/runs/47345148066
 - Run #9 is historical evidence and does not validate current HEAD.
+- No Android Build run is associated with the current batch-1 commit `dcaec006a35b25b54c055a06f139b9b5f63ef736`. The connected GitHub action interface available in this session can inspect workflow runs but cannot dispatch a new `workflow_dispatch` run; therefore no current build result is claimed.
 - User previously reported successful installation and launch on Huawei MatePad Air 2023; this is user-reported device evidence.
 
 ## Current implementation
@@ -77,7 +78,7 @@ Android UI prototype is active; final visual identity and UI remain unapproved. 
 3. Transcribe the original first batch fully from its exact source; do not reconstruct missing text.
 4. Migrate UI away from hard-coded sample data while preserving progress and overrides.
 5. Implement real categories and durable counter sessions.
-6. Build validation requested on 2026-12-04; run status and limitations must be recorded accurately. Do not claim success without an actual workflow result.
+6. User requested build validation on 2026-12-04. The current HEAD has no associated workflow run; manual dispatch is not exposed through the connected GitHub action interface. User can start it from Actions → Android Build → Run workflow. Do not claim success without an actual workflow result.
 
 ## Change history
 - 2026-12-04: Android Compose prototype, basic Glance widget, version 0.2.0-dev/build 2.
