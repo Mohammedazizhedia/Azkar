@@ -44,7 +44,7 @@ object AdhkarXlsxImporter {
                 count++
                 require(count <= MAX_ENTRIES) { "XLSX contains too many ZIP entries" }
                 val name = entry.name.replace('\\', '/')
-                require(name.isNotBlank() && !name.startsWith("/") && name.split('/').none { it == ".." || it.isBlank() }) { "Unsafe ZIP entry path" }
+                require(name.isNotBlank() && !name.startsWith("/") && name.split('/').none { it == ".." }) { "Unsafe ZIP entry path" }
                 require(seenNames.add(name)) { "XLSX contains duplicate ZIP entry names" }
                 require(!name.contains("vbaProject", ignoreCase = true)) { "Macro-enabled workbooks are not accepted" }
                 val keep = !entry.isDirectory && (name == "xl/workbook.xml" ||
