@@ -4,14 +4,21 @@ import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
 import ai.bfb.azkar.data.widget.SharedPreferencesDashboardWidgetConfigRepository
+import ai.bfb.azkar.data.widget.SharedPreferencesPrayerDashboardRepository
 import ai.bfb.azkar.data.widget.SharedPreferencesWidgetContentLibrary
 import ai.bfb.azkar.domain.widget.DashboardWidgetConfig
 import ai.bfb.azkar.domain.widget.DashboardWidgetElement
 import ai.bfb.azkar.domain.widget.DashboardWidgetLayout
 import ai.bfb.azkar.domain.widget.DashboardWidgetTheme
+import ai.bfb.azkar.domain.widget.AsrJuristicMethod
+import ai.bfb.azkar.domain.widget.HighLatitudeRule
+import ai.bfb.azkar.domain.widget.PrayerDashboardPreferences
+import ai.bfb.azkar.domain.widget.PrayerCalculationMethod
+import ai.bfb.azkar.domain.widget.PrayerTimeSource
 import ai.bfb.azkar.domain.widget.WidgetContentItem
 import ai.bfb.azkar.domain.widget.WidgetContentKind
 import java.util.UUID
+import java.time.ZoneId
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -51,6 +58,19 @@ internal fun WidgetStudioScreen(
     val context = LocalContext.current
     val library = remember(context) { SharedPreferencesWidgetContentLibrary(context.applicationContext) }
     val configs = remember(context) { SharedPreferencesDashboardWidgetConfigRepository(context.applicationContext) }
+    val prayerRepository = remember(context) { SharedPreferencesPrayerDashboardRepository(context.applicationContext) }
+    val savedPrayerSettings = remember(prayerRepository) { runCatching { prayerRepository.load() }.getOrNull() }
+    var prayerLocation by remember { mutableStateOf(savedPrayerSettings?.locationLabel.orEmpty()) }
+    var prayerTimeZone by remember { mutableStateOf(savedPrayerSettings?.timeZoneId ?: ZoneId.systemDefault().id) }
+    var prayerFajr by remember { mutableStateOf(savedPrayerSettings?.manualFajr.orEmpty()) }
+    var prayerSunrise by remember { mutableStateOf(savedPrayerSettings?.manualSunrise.orEmpty()) }
+    var prayerDhuhr by remember { mutableStateOf(savedPrayerSettings?.manualDhuhr.orEmpty()) }
+    var prayerAsr by remember { mutableStateOf(savedPrayerSettings?.manualAsr.orEmpty()) }
+    var prayerMaghrib by remember { mutableStateOf(savedPrayerSettings?.manualMaghrib.orEmpty()) }
+    var prayerIsha by remember { mutableStateOf(savedPrayerSettings?.manualIsha.orEmpty()) }
+    var asrMethod by remember { mutableStateOf(savedPrayerSettings?.asrMethod ?: AsrJuristicMethod.STANDARD) }
+    var highLatitudeRule by remember { mutableStateOf(savedPrayerSettings?.highLatitudeRule ?: HighLatitudeRule.MIDDLE_OF_NIGHT) }
+    var use24HourClock by remember { mutableStateOf(savedPrayerSettings?.use24HourClock ?: true) }
     val widgetIds = remember(context) {
         AppWidgetManager.getInstance(context).getAppWidgetIds(
             ComponentName(context, AzkarWidgetReceiver::class.java)
@@ -149,6 +169,74 @@ internal fun WidgetStudioScreen(
                         }
                         Text("كل نسخة لها إعداداتها وتجميعتها الخاصة.", color = muted, fontSize = 11.sp)
                     }
+                }
+            }
+            item {
+                StudioCard(surface, accent) {
+                    Text("إعدادات أوقات الصلاة", color = text, fontWeight = FontWeight.Bold)
+                    Text("الإدخال اليدوي متاح الآن دون طلب صلاحية الموقع. هذا جدول ثابت تكتبه بنفسك، ولا يتغير تلقائيًا حسب اليوم.", color = muted, fontSize = 11.sp, lineHeight = 17.sp)
+                    OutlinedTextField(prayerLocation, { prayerLocation = it.take(100) }, label = { Text("المدينة / الموقع اليدوي") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+                    OutlinedTextField(prayerTimeZone, { prayerTimeZone = it.take(80) }, label = { Text("المنطقة الزمنية (مثال: Africa/Cairo)") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedTextField(prayerFajr, { prayerFajr = it.take(5) }, label = { Text("الفجر HH:mm") }, modifier = Modifier.weight(1f), singleLine = true)
+                        OutlinedTextField(prayerSunrise, { prayerSunrise = it.take(5) }, label = { Text("الشروق HH:mm") }, modifier = Modifier.weight(1f), singleLine = true)
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedTextField(prayerDhuhr, { prayerDhuhr = it.take(5) }, label = { Text("الظهر HH:mm") }, modifier = Modifier.weight(1f), singleLine = true)
+                        OutlinedTextField(prayerAsr, { prayerAsr = it.take(5) }, label = { Text("العصر HH:mm") }, modifier = Modifier.weight(1f), singleLine = true)
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedTextField(prayerMaghrib, { prayerMaghrib = it.take(5) }, label = { Text("المغرب HH:mm") }, modifier = Modifier.weight(1f), singleLine = true)
+                        OutlinedTextField(prayerIsha, { prayerIsha = it.take(5) }, label = { Text("العشاء HH:mm") }, modifier = Modifier.weight(1f), singleLine = true)
+                    }
+                    Text("طريقة العصر", color = muted, fontSize = 11.sp)
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        FilterChip(selected = asrMethod == AsrJuristicMethod.STANDARD, onClick = { asrMethod = AsrJuristicMethod.STANDARD }, label = { Text("شافعي / قياسي") })
+                        FilterChip(selected = asrMethod == AsrJuristicMethod.HANAFI, onClick = { asrMethod = AsrJuristicMethod.HANAFI }, label = { Text("حنفي") })
+                    }
+                    Text("قاعدة خطوط العرض العالية", color = muted, fontSize = 11.sp)
+                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        HighLatitudeRule.entries.forEach { rule ->
+                            FilterChip(
+                                selected = highLatitudeRule == rule,
+                                onClick = { highLatitudeRule = rule },
+                                label = { Text(when (rule) {
+                                    HighLatitudeRule.MIDDLE_OF_NIGHT -> "منتصف الليل"
+                                    HighLatitudeRule.ONE_SEVENTH -> "سبع الليل"
+                                    HighLatitudeRule.ANGLE_BASED -> "حسب الزاوية"
+                                }, fontSize = 9.sp) }
+                            )
+                        }
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(use24HourClock, { use24HourClock = it })
+                        Text("استخدام نظام 24 ساعة", color = text, fontSize = 12.sp)
+                    }
+                    Button(
+                        onClick = {
+                            runCatching {
+                                prayerRepository.save(
+                                    PrayerDashboardPreferences(
+                                        locationLabel = prayerLocation,
+                                        timeZoneId = prayerTimeZone,
+                                        source = PrayerTimeSource.MANUAL,
+                                        calculationMethod = PrayerCalculationMethod.MANUAL,
+                                        asrMethod = asrMethod,
+                                        highLatitudeRule = highLatitudeRule,
+                                        use24HourClock = use24HourClock,
+                                        manualFajr = prayerFajr,
+                                        manualSunrise = prayerSunrise,
+                                        manualDhuhr = prayerDhuhr,
+                                        manualAsr = prayerAsr,
+                                        manualMaghrib = prayerMaghrib,
+                                        manualIsha = prayerIsha
+                                    )
+                                )
+                                message = "تم حفظ جدول الصلاة اليدوي. راجع ترتيب الأوقات والمنطقة الزمنية قبل الاعتماد عليه."
+                            }.onFailure { message = it.message ?: "راجع بيانات أوقات الصلاة." }
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) { Text("حفظ جدول الصلاة اليدوي") }
                 }
             }
             if (config != null) {
