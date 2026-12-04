@@ -11,19 +11,19 @@
 **Approved platform scope:** Android Native + HarmonyOS Native (parallel, platform-specific)
 
 ## Current phase
-Android UI prototype is active; final visual identity and UI remain unapproved. Current focus is establishing a safe content pipeline, then real category/group management and persistent counter sessions. Counter and repetition inheritance foundations exist, but the UI still demonstrates hard-coded sample content only. Build/signing validation is intentionally deferred while feature development continues.
+Android UI prototype is active; final visual identity and UI remain unapproved. Current focus is a safe, revision-aware content pipeline, followed by real category/group management and persistent counter sessions. The app still uses hard-coded sample content. Build/signing validation is intentionally deferred while feature development continues.
 
 ## Latest verified repository and CI facts
-- Current HEAD is a documentation/content-contract milestone; see the live commit history on `main`.
-- Latest implementation baseline: `b1a1162d7b6689a2d348245a8442f0f6c0778235`.
+- Current HEAD is a content-model/documentation milestone; see the live commit history on `main`.
+- Earlier implementation baseline: `b1a1162d7b6689a2d348245a8442f0f6c0778235`.
 - Earlier Android Build workflow run #9 succeeded on commit `2385bbe3b8b5361cef79218bdcf324c9e8bece49`; artifact SHA-256 reported by GitHub: `94d47266954168cab3ff1a02df6f368604481cecca59df78d20e95362596adbc`.
 - Run URL: https://github.com/Mohammedazizhedia/Azkar/actions/runs/47345148066
-- The run #9 evidence is historical and does not validate current HEAD.
+- Run #9 is historical evidence and does not validate current HEAD.
 - User previously reported successful installation and launch on Huawei MatePad Air 2023; this is user-reported device evidence.
 
 ## Current implementation
 - Android Kotlin + Jetpack Compose; namespace/applicationId `ai.bfb.azkar`; Debug adds `.debug`.
-- Counter domain rules and repetition inheritance foundations are implemented; current UI still uses a single sample category and hard-coded sample dhikr.
+- Counter domain rules and repetition inheritance foundations exist; current UI still uses one sample category and hard-coded sample adhkar.
 - Global repetition default, sample category override, item override/reset, and counter progress are persisted using the current prototype's SharedPreferences approach.
 - Four appearance palettes and font scaling controls exist as prototype features.
 - Basic Android Glance widget foundation exists; it is not Widget Studio.
@@ -35,11 +35,13 @@ Android UI prototype is active; final visual identity and UI remain unapproved. 
 - First user batch manifest: `docs/content/SEED_BATCH_01.md` — 24 morning + 22 evening placements (46 total).
 - Content package contract: `docs/content/CONTENT_SCHEMA_V1.schema.json`.
 - Revision and data-protection policy: `docs/content/CONTENT_LIFECYCLE.md`.
-- The schema/policy are repository contracts only; runtime Kotlin models, validation, repository, diff review, rollback, and UI integration remain unimplemented.
+- Typed Kotlin domain models: `androidApp/src/main/java/ai/bfb/azkar/domain/content/ContentModels.kt`.
+- Model tests: `androidApp/src/test/java/ai/bfb/azkar/domain/content/ContentModelsTest.kt` (authored, not executed).
+- Runtime JSON parsing/serialization, schema validation, repository, diff review, rollback, and UI integration remain unimplemented.
 - Full Arabic bodies, virtues, and references from the original submission are not yet present in structured records. Preserve source text exactly when transcribing; do not infer missing text.
 - Religious text and attributions remain user-submitted/unverified until independently reviewed.
-- A resubmitted batch must be a new revision with a diff; it must not overwrite historical content or user-owned state.
-- Seed content and user-owned state are separate. User progress, overrides, favorites, notes, sessions, and ordering must survive seed updates.
+- Resubmitted batches must be new revisions with a diff; never overwrite historical content or user-owned state.
+- Seed content and user-owned state are separate. Progress, overrides, favorites, notes, sessions, and ordering must survive seed updates.
 
 ## What is not complete
 - Full structured and editorially reviewed adhkar database and Excel import.
@@ -69,8 +71,8 @@ Android UI prototype is active; final visual identity and UI remain unapproved. 
 - Keep repository private unless explicitly requested otherwise.
 
 ## Current next steps
-1. Implement typed Kotlin content models matching schema v1.
-2. Add repository loading/validation and keep seed data separate from user state.
+1. Add JSON serialization and runtime validation compatible with schema v1.
+2. Implement local content repository and persistence.
 3. Implement batch revision diff, editorial approval, and rollback.
 4. Transcribe the original first batch fully from its exact source, then integrate approved content.
 5. Migrate UI away from hard-coded sample data.
@@ -81,12 +83,12 @@ Android UI prototype is active; final visual identity and UI remain unapproved. 
 - 2026-12-04: Android Compose prototype, basic Glance widget, version 0.2.0-dev/build 2.
 - 2026-12-04: Verified successful Android Debug CI run #9 on commit 2385bbe (historical).
 - 2026-12-04: Counter/repetition domain rules, JUnit coverage (not run), persisted sample category override UI, item override reset, manual-only build trigger; build 5.
-- 2026-12-04: First content manifest and versioned content schema/lifecycle policy; no app code, build number, or version changed.
+- 2026-12-04: First content manifest, schema v1, lifecycle policy, typed Kotlin models, and model tests authored. No build/test execution; version/build unchanged.
 
 ## NEXT SESSION HANDOVER
-- Review first: `PROJECT_STATE.md`, `docs/HANDOVER.md`, `docs/DECISIONS.md`, `docs/content/CONTENT_SCHEMA_V1.schema.json`, `docs/content/CONTENT_LIFECYCLE.md`, `CounterRules.kt`, and `MainActivity.kt`.
-- Current code still uses hard-coded demonstration content. No runtime content integration is claimed.
-- No build or tests were run for the content lifecycle foundation.
-- Exact next action: implement typed Kotlin content models and repository based on schema v1, then create the batch revision/import diff workflow.
+- Review first: `PROJECT_STATE.md`, `docs/HANDOVER.md`, `docs/DECISIONS.md`, content schema/policy, `ContentModels.kt`, `CounterRules.kt`, and `MainActivity.kt`.
+- Current code still uses hard-coded demonstration content; no runtime content integration is claimed.
+- No build or tests were run for this content foundation.
+- Exact next action: implement JSON serialization/runtime validation and the local repository, then revision-aware import diff/approval/rollback.
 - Never overwrite user-owned counter progress or settings during content refresh.
-- Preserve approval gates: final visual work requires design approval; final project acceptance requires **اعتمد**.
+- Final visual work requires design approval; final project acceptance requires **اعتمد**.
