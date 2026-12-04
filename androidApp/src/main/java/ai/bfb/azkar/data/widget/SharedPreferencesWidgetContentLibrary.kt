@@ -89,6 +89,7 @@ class SharedPreferencesWidgetContentLibrary(
                     .put("createdAtEpochMillis", entry.createdAtEpochMillis)
                     .put("updatedAtEpochMillis", entry.updatedAtEpochMillis)
                     .put("isPinned", entry.isPinned)
+                    .put("sortOrder", entry.sortOrder)
             )
         }
         check(preferences.edit().putString(KEY_ITEMS, array.toString()).commit()) {
