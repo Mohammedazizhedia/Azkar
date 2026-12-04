@@ -97,7 +97,9 @@ jobs:
           test -x "$AAPT"
           "$BUILD_TOOLS" verify --verbose --print-certs androidApp/build/outputs/apk/debug/androidApp-debug.apk
           "$BUILD_TOOLS" verify --verbose --print-certs androidApp/build/outputs/apk/release/androidApp-release.apk
-          "$AAPT" dump badging androidApp/build/outputs/apk/release/androidApp-release.apk | grep -F "package: name='ai.bfb.azkar' versionCode='6' versionName='0.3.0-dev'"
+          VERSION="$(tr -d '\r\n' < VERSION)"
+          BUILD_NUMBER="$(tr -d '\r\n' < BUILD_NUMBER)"
+          "$AAPT" dump badging androidApp/build/outputs/apk/release/androidApp-release.apk | grep -F "package: name='ai.bfb.azkar' versionCode='$BUILD_NUMBER' versionName='$VERSION'"
 
       - name: Prepare versioned APKs and checksums
         shell: bash
