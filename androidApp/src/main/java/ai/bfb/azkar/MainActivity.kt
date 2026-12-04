@@ -6,6 +6,7 @@ import ai.bfb.azkar.domain.content.*
 import android.content.Context
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
@@ -120,6 +121,7 @@ private fun AzkarApp() {
     }
     val palette = palettes[paletteIndex]
     val scope = rememberCoroutineScope()
+    BackHandler(enabled = showContentManagement) { showContentManagement = false }
 
     MaterialTheme(
         colorScheme = lightColorScheme(
@@ -741,6 +743,10 @@ private fun ContentManagementScreen(palette: Palette, onBack: () -> Unit) {
                         minLines = 7,
                         maxLines = 14
                     )
+                    if (errorMessage != null) {
+                        Spacer(Modifier.height(6.dp))
+                        Text(errorMessage!!, color = MaterialTheme.colorScheme.error, fontSize = 11.sp)
+                    }
                 }
             },
             confirmButton = {
