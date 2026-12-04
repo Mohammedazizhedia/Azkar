@@ -238,3 +238,10 @@ The workflow-configuration commit itself has no associated run in the connected 
 - [x] Add current-progress statistics by dhikr and collection; daily/history reports remain future work until completed sessions are recorded.
 - [ ] Add Eyes-free, one-handed controls, completion hide/advance/10-second Undo, and 30-day trash.
 - [ ] Validate focus-session recovery and screen-awake behavior on a real Android device.
+
+## Stage 5 — favorites
+- [x] Add a separate favorites repository keyed by stable placement ID.
+- [x] Add favorite toggle to each dhikr card and a favorites collection filter.
+- [x] Preserve favorites independently from content package revisions and counter progress.
+- [x] Add Android instrumentation tests for add/remove persistence and store isolation (authored; execution pending).
+- [ ] Add favorites migration/merge handling when editorial content changes stable placement identifiers.
