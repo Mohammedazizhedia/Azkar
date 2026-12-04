@@ -14,7 +14,7 @@ enum class DashboardWidgetTheme {
 }
 enum class DashboardWidgetElement {
     ARABIC_WEEKDAY, CLOCK, GREGORIAN_DATE, HIJRI_DATE,
-    PRAYER_TIMES, NEXT_PRAYER, COUNTDOWN, SELECTED_TEXT
+    PRAYER_TIMES, NEXT_PRAYER, COUNTDOWN, SELECTED_TEXT, LINKED_COUNTER
 }
 
 data class DashboardWidgetConfig(
@@ -33,7 +33,8 @@ data class DashboardWidgetConfig(
     val selectedContentIds: List<String> = emptyList(),
     val useArabicDigits: Boolean = true,
     val hijriAdjustmentDays: Int = 0,
-    val showSeconds: Boolean = false
+    val showSeconds: Boolean = false,
+    val linkedDhikrPlacementId: String? = null
 ) {
     init {
         require(appWidgetId >= 0) { "appWidgetId must not be negative" }
@@ -41,6 +42,7 @@ data class DashboardWidgetConfig(
         require(elements.distinct().size == elements.size) { "dashboard elements must be unique" }
         require(selectedContentIds.size <= MAX_SELECTED_CONTENTS)
         require(selectedContentIds.all { it.isNotBlank() })
+        require(linkedDhikrPlacementId == null || linkedDhikrPlacementId.isNotBlank())
         require(hijriAdjustmentDays in -2..2) { "Hijri adjustment must be between -2 and +2 days" }
     }
 
