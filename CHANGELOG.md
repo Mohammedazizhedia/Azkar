@@ -257,3 +257,5 @@
 - Added per-prayer minute corrections (-30 to +30) for Fajr, Dhuhr, Asr, Maghrib, and Isha, persisted and editable in Widget Studio; corrections feed both manual and calculated dashboard schedules.
 - Added Quran/tafsir source governance and prayer-engine accuracy documentation.
 - Not included yet: full Quran text package, Mushaf page assets, tajweed color dataset, tafsir content packages, audio, downloader, or reader UI. Prayer calculation remains unverified against official local timetables.
+
+- Follow-up source review corrected a malformed closing parenthesis in the manual prayer schedule adjustment branch before current-HEAD validation.
