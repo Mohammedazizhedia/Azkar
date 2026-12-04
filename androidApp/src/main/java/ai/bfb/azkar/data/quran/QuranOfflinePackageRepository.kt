@@ -32,14 +32,19 @@ class QuranOfflinePackageRepository(context: Context) {
         check(parent.exists() || parent.mkdirs()) { "Cannot create Quran package directory" }
         val staging = File(parent, "offline-hafs-package.tmp")
         staging.writeBytes(archive)
-        if (packageFile.exists() && !packageFile.delete()) {
+        val backup = File(parent, "offline-hafs-package.bak")
+        if (backup.exists()) backup.delete()
+        val hadPrevious = packageFile.exists()
+        if (hadPrevious && !packageFile.renameTo(backup)) {
             staging.delete()
-            error("Cannot replace the previous Quran package")
+            error("Cannot preserve the previous Quran package")
         }
         if (!staging.renameTo(packageFile)) {
             staging.delete()
+            if (hadPrevious) backup.renameTo(packageFile)
             error("Cannot activate the new Quran package")
         }
+        backup.delete()
         return decoded
     }
 
