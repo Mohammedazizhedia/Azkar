@@ -140,7 +140,8 @@ private data class LinkedDhikrWidgetData(
     val title: String,
     val text: String,
     val count: Int,
-    val target: Int
+    val target: Int,
+    val isUnverified: Boolean
 )
 
 private fun loadLinkedDhikrWidgetData(context: Context, placementId: String?): LinkedDhikrWidgetData? {
@@ -168,7 +169,7 @@ private fun loadLinkedDhikrWidgetData(context: Context, placementId: String?): L
         preferences.getInt("category_target_$categoryId", defaultTarget)
     }.coerceAtLeast(1)
     val count = SharedPreferencesCounterProgressRepository(context).load(placementId)
-    return LinkedDhikrWidgetData(placementId, content.titleAr, content.bodyAr, count, target)
+    return LinkedDhikrWidgetData(placementId, content.titleAr, content.bodyAr, count, target, packageValue.batch.status.name != "APPROVED")
 }
 
 private val linkedPlacementKey = ActionParameters.Key<String>("placementId")
@@ -372,6 +373,9 @@ class AzkarWidget : GlanceAppWidget() {
                             } else {
                                 Text(linkedDhikr.title, style = TextStyle(color = ColorProvider(palette.accent), fontSize = fontSize.sp))
                                 Text(linkedDhikr.text, style = TextStyle(color = ColorProvider(palette.foreground), fontSize = (fontSize + 1).sp))
+                                if (linkedDhikr.isUnverified) {
+                                    Text("محتوى غير معتمد — راجع المصدر", style = TextStyle(color = ColorProvider(palette.muted), fontSize = 8.sp))
+                                }
                                 Text(
                                     "${linkedDhikr.count} / ${linkedDhikr.target}".withArabicDigits(useArabicDigits),
                                     style = TextStyle(color = ColorProvider(palette.foreground), fontSize = (fontSize + 2).sp)
