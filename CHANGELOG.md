@@ -260,3 +260,7 @@
 
 - Follow-up source review corrected a malformed closing parenthesis in the manual prayer schedule adjustment branch before current-HEAD validation.
 - Added the Tanzil candidate-source notice file to the Android assets license directory; no Quran data is bundled yet, and the exact source release notice must be preserved verbatim when the package is added.
+
+
+
+- Added bounded first-worksheet XLSX import alongside CSV and JSON; imported records remain DRAFT and formula/macro content is rejected.
