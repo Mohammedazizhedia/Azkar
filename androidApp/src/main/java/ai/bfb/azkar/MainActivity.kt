@@ -289,7 +289,7 @@ private fun AzkarApp() {
                                 val next = CounterProgress(count.coerceAtLeast(0), target.coerceAtLeast(1))
                                     .decrement().completed
                                 progress = progress + (dhikr.id to next)
-                                prefs.edit().putInt("progress_${dhikr.id}", next).apply()
+                                counterProgressRepository.save(dhikr.id, next)
                             },
                             onSetTarget = { newTarget ->
                                 val updated = CounterProgress(count.coerceAtLeast(0), target.coerceAtLeast(1))
@@ -298,6 +298,7 @@ private fun AzkarApp() {
                                 targets = targets + (dhikr.id to safeTarget)
                                 // Preserve current completed count when target changes.
                                 progress = progress + (dhikr.id to count)
+                                counterProgressRepository.save(dhikr.id, count)
                                 customTargets = customTargets + (dhikr.id to true)
                                 prefs.edit()
                                     .putInt("target_${dhikr.id}", safeTarget)
