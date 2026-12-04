@@ -74,3 +74,14 @@ All listed tests are authored or planned; none are represented as executed until
 
 - Completion behavior: KEEP_VISIBLE retains the card; HIDE_WITH_UNDO hides until next local date and Undo restores visibility/count; ADVANCE_WITH_UNDO scrolls to the next item and Undo restores prior position/count.
 - Completion Undo edge cases: timeout, dismiss, last item in collection, target change while snackbar is open, and app recreation after a hidden completion.
+
+## 7. Widget and launcher validation
+
+- Verify the widget reads the same approved content package and counter progress as the app.
+- Verify widget increment/decrement and app counter stay synchronized; counts never become negative.
+- Verify per-instance configuration is independent while instances for the same placement share canonical progress.
+- Verify widget actions after process death and device reboot, including rapid repeated taps and stale placement IDs.
+- Verify approved package precedence over bundled DRAFT and no private notes appear in widget content.
+- Verify compact/standard/expanded layouts, launcher resizing, Arabic shaping/diacritics, RTL, contrast, font scaling, and accessibility labels on phone and tablet.
+- Verify every visible widget control performs its documented action and opens the app at the matching item where applicable.
+
