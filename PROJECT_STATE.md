@@ -1,133 +1,36 @@
-PROJECT STATE — AZKAR
+# Azkar — Project State
 
-Project: Azkar
-Organization: BFB.AI
-Repository: Mohammedazizhedia/Azkar
-Current Version: 0.1.0
-Build Number: 1
-Project Phase: Bootstrap
-Last Verified: 2026-12-04
+**Last updated:** 2026-12-04  
+**Current release line:** 0.1.0  
+**Build number:** 1  
+**Platform in active scope:** Android only  
+**Repository:** https://github.com/Mohammedazizhedia/Azkar
 
-1. Current Status
+## Current status
+- [x] Android-only scope confirmed for this phase.
+- [x] Initial repository/bootstrap structure prepared.
+- [ ] First successful GitHub Actions build not yet verified.
+- [ ] APK artifact not yet verified.
+- [ ] Final visual identity and screen designs not yet approved.
+- [ ] Core application features not yet implemented.
 
-The project is in its initial bootstrap and specification phase.
-
-The product vision, platform strategy, major features, security requirements, design direction, and continuity rules have been agreed upon.
-
-Important: Documentation and approved requirements do not mean implementation is complete.
-
-2. Platform Strategy
-
-Android
-
-- Kotlin
+## Technical baseline
+- Kotlin 2.0.21
 - Jetpack Compose
-- Glance
+- Android Gradle Plugin 8.7.3
+- Gradle 8.9 (provisioned by GitHub Actions)
+- JDK 17
+- compileSdk 35 / targetSdk 35 / minSdk 26
+- Application ID: `ai.bfb.azkar`
 
-HarmonyOS
+## Product decisions
+- Android first; HarmonyOS deferred.
+- Offline-first Quran and core content.
+- No Google SDK/services in the selected Google Mode A.
+- Device language determines app language.
+- App lock is optional and disabled by default.
+- Do not remove approved requirements without explicit user approval.
+- Do not claim a feature, build, release, or repository push unless verified.
 
-- ArkTS
-- ArkUI
-- Native HAP application
-
-Shared
-
-- Shared business logic where technically appropriate.
-- Shared schemas and compatible tests.
-
-3. Approved Core Requirements
-
-- Offline-first architecture.
-- No Google services or SDKs.
-- Arabic and English support.
-- RTL and LTR layouts.
-- Quran and Adhkar offline support.
-- Prayer times and Qibla.
-- Advanced counters and session recovery.
-- Customizable categories and content.
-- Expandable widgets and Widget Studio.
-- Daily, weekly, monthly, and yearly dashboard.
-- Encrypted backup and synchronization.
-- Optional app lock.
-- Privacy-first architecture.
-
-4. Approved Advanced Features
-
-1. Azkar Intelligence.
-2. Smart Counter Recovery.
-3. Universal Widget Actions.
-4. Content Integrity Center.
-5. Local Design Presets Marketplace.
-6. Device Compatibility Engine.
-
-5. Implementation Status
-
-Component| Status
-Product requirements| Agreed
-Platform architecture| Agreed
-Visual identity direction| Agreed
-Final UI approval| Pending
-Android source code| Not verified
-HarmonyOS source code| Not verified
-Shared modules| Not verified
-Database implementation| Not verified
-Import/export| Not verified
-Synchronization| Not verified
-Security implementation| Not verified
-Automated tests| Not verified
-Android build| Not verified
-HarmonyOS build| Not verified
-
-6. Design Approval Gate
-
-Do not start final production UI implementation before the user approves the visual design.
-
-Required design deliverables:
-
-- At least 16 screen mockups.
-- Light and dark themes.
-- RTL and LTR.
-- Loading, empty, error, and success states.
-- Accessibility and contrast review.
-
-7. Security Requirements
-
-- Encrypted local storage.
-- Android Keystore / HarmonyOS HUKS integration.
-- AES-256-GCM encrypted backups.
-- Secure synchronization.
-- No analytics or advertising trackers.
-- Security documentation and threat modeling.
-- Dependency and source-code security checks.
-
-8. Versioning
-
-- Initial version: 0.1.0
-- Initial build number: 1
-- Semantic Versioning required.
-- Keep Android and HarmonyOS version metadata synchronized.
-- Never reuse a released build number.
-
-9. Current Blockers
-
-- GitHub repository access must be verified.
-- Initial repository files must be committed.
-- Actual source-code structure has not yet been inspected.
-- Implementation and CI status remain unverified.
-
-10. Next Actions
-
-1. Verify repository access and default branch.
-2. Establish project documentation files.
-3. Inspect the repository and latest commit.
-4. Create the initial architecture.
-5. Prepare the visual design preview.
-6. Obtain user approval before final UI implementation.
-
-11. Execution Rule
-
-Update this file after every meaningful implementation batch.
-
-Never mark a feature as completed without evidence from source code, tests, or a verified build.
-
-Source of truth: GitHub repository and verified commit history.
+## Next execution step
+Upload this archive's **contents** to the repository root, run **Actions → Android Build**, then inspect the workflow result and APK artifact. Update this file with the real run URL, commit SHA, and outcome.

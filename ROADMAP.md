@@ -1,97 +1,44 @@
-AZKAR — ROADMAP
+# Roadmap
 
-Phase 0 — Bootstrap
+## Phase 0 — Bootstrap and build verification
+- [x] Android-only scope selected.
+- [x] Gradle/Kotlin/Compose project skeleton.
+- [x] GitHub Actions debug build workflow.
+- [ ] Verify first CI build and APK artifact.
+- [ ] Approve visual direction before final UI implementation.
 
-- [ ] Verify GitHub repository access.
-- [ ] Establish project documentation.
-- [ ] Establish versioning.
-- [ ] Inspect repository structure.
+## Phase 1 — Foundation
+- [ ] Architecture, dependency injection, navigation, design tokens.
+- [ ] RTL/LTR, Light/Dark, accessibility and localization foundations.
+- [ ] Independent settings engine.
+- [ ] Local database and migration strategy.
 
-Phase 1 — Visual Design
+## Phase 2 — Adhkar core
+- [ ] Categories and adhkar data model.
+- [ ] Session counter, saved progress, undo and recovery.
+- [ ] Favorites, notes, reorder, move, rename and customization.
+- [ ] Excel/CSV/JSON import pipeline and validation.
 
-- [ ] Define design system.
-- [ ] Create 16+ screen mockups.
-- [ ] Prepare RTL/LTR layouts.
-- [ ] Prepare Light/Dark themes.
-- [ ] Review accessibility and contrast.
-- [ ] Obtain user approval.
+## Phase 3 — Daily experience
+- [ ] Daily plans and reusable templates.
+- [ ] Daily/weekly/monthly/yearly dashboard.
+- [ ] Local notifications and audio playback.
+- [ ] Widget framework and Widget Studio.
 
-Phase 2 — Architecture
+## Phase 4 — Islamic utilities
+- [ ] Prayer times with selectable calculation method.
+- [ ] Qibla and Hijri calendar.
+- [ ] Offline Quran and optional tafsir packages.
 
-- [ ] Android project foundation.
-- [ ] HarmonyOS project foundation.
-- [ ] Shared module structure.
-- [ ] Database architecture.
-- [ ] Settings engine.
-- [ ] Dependency management.
+## Phase 5 — Data portability and security
+- [ ] Export formats and privacy-safe defaults.
+- [ ] Encrypted backup and restore.
+- [ ] WebDAV/Nextcloud and local-network sync.
+- [ ] Optional user-owned relay; end-to-end encryption design.
 
-Phase 3 — Adhkar Engine
+## Phase 6 — Quality and release
+- [ ] Automated tests, accessibility checks and performance profiling.
+- [ ] Threat model, security review, SBOM and release documentation.
+- [ ] Signed release build, checksums and release notes.
 
-- [ ] Categories and content management.
-- [ ] Counter engine.
-- [ ] Session persistence.
-- [ ] Favorites and notes.
-- [ ] Import and export.
-- [ ] Content integrity checks.
-
-Phase 4 — Quran
-
-- [ ] Offline Quran content.
-- [ ] Search and bookmarks.
-- [ ] Reading progress.
-- [ ] Optional Tafsir downloads.
-- [ ] Audio recitation.
-
-Phase 5 — Prayer
-
-- [ ] Calculation methods.
-- [ ] Location management.
-- [ ] Qibla.
-- [ ] Hijri calendar.
-- [ ] Offline Adhan.
-
-Phase 6 — Widgets
-
-- [ ] Widget library.
-- [ ] Widget Studio.
-- [ ] Custom backgrounds.
-- [ ] Universal widget actions.
-- [ ] Device compatibility engine.
-
-Phase 7 — Dashboard
-
-- [ ] Daily statistics.
-- [ ] Weekly and monthly reports.
-- [ ] Annual dashboard.
-- [ ] Daily plans and templates.
-- [ ] Streaks and progress visualization.
-
-Phase 8 — Synchronization
-
-- [ ] Encrypted backup.
-- [ ] WebDAV / Nextcloud.
-- [ ] Local network synchronization.
-- [ ] QR / NSD discovery.
-- [ ] Optional Cloudflare Worker relay.
-- [ ] Conflict resolution.
-
-Phase 9 — Security
-
-- [ ] Threat model.
-- [ ] Encryption implementation.
-- [ ] Secure key management.
-- [ ] Import security.
-- [ ] Dependency auditing.
-- [ ] SECURITY.md.
-
-Phase 10 — Testing and Release
-
-- [ ] Automated tests.
-- [ ] Android build.
-- [ ] HarmonyOS build.
-- [ ] Accessibility testing.
-- [ ] Security review.
-- [ ] Release documentation.
-- [ ] Checksums and signing.
-
-Rule: Roadmap completion must reflect verified implementation, not estimates.
+HarmonyOS is deferred until the Android phase is sufficiently complete and the user explicitly resumes it.
