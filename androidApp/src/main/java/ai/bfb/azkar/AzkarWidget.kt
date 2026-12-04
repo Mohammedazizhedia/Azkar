@@ -16,6 +16,7 @@ import ai.bfb.azkar.domain.settings.AppearanceMode
 import ai.bfb.azkar.domain.settings.ThemeId
 import ai.bfb.azkar.domain.widget.ArabicDashboardDate
 import ai.bfb.azkar.domain.widget.DashboardWidgetConfig
+import ai.bfb.azkar.domain.widget.DashboardWidgetBackground
 import ai.bfb.azkar.domain.widget.DashboardWidgetElement
 import ai.bfb.azkar.domain.widget.DashboardWidgetLayout
 import ai.bfb.azkar.domain.widget.DashboardWidgetTheme
@@ -282,6 +283,11 @@ class AzkarWidget : GlanceAppWidget() {
             null -> DashboardWidgetTheme.EMERALD_SANCTUARY
         }
         val palette = resolvedTheme.toWidgetPalette()
+        val backgroundAlpha = when (config?.backgroundStyle ?: DashboardWidgetBackground.SOLID) {
+            DashboardWidgetBackground.SOLID -> 1f
+            DashboardWidgetBackground.GLASS -> (config?.backgroundOpacityPercent ?: 78) / 100f
+            DashboardWidgetBackground.TRANSPARENT -> 0f
+        }
         val elements = config?.elements ?: listOf(
             DashboardWidgetElement.ARABIC_WEEKDAY,
             DashboardWidgetElement.CLOCK,
@@ -311,7 +317,7 @@ class AzkarWidget : GlanceAppWidget() {
         provideContent {
             Column(
                 modifier = GlanceModifier.fillMaxSize()
-                    .background(ColorProvider(palette.background))
+                    .background(ColorProvider(palette.background.copy(alpha = backgroundAlpha)))
                     .padding(if (config?.layout == DashboardWidgetLayout.COMPACT) 9.dp else 13.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalAlignment = Alignment.CenterHorizontally
