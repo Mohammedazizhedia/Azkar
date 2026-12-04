@@ -63,3 +63,9 @@ Last updated: 2026-12-04
 - Ayah-share payload now requires the Quran text source name and URL, and translation text requires publisher/edition/source attribution.
 - Documented the official King Fahd Complex Madinah Mushaf digital asset route. The exact source package and notices must be checked before bundling; font files must remain unmodified where their EULA requires it.
 - Latest Quran reader work is still domain/spec only; no full reader screen, data corpus, page assets, or image renderer is present. Tests remain unexecuted.
+
+
+## Final code review correction — 2026-12-04
+- Added the missing MainActivity import for the custom-group selection resolver.
+- Corrected ayah-share caption construction to use the actual Quran package source name and URL rather than assuming Tanzil for every possible source.
+- Static source review only; no Android build or tests have run for this checkpoint.
