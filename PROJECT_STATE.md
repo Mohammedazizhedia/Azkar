@@ -11,7 +11,7 @@
 **Approved platform scope:** Android Native + HarmonyOS Native (parallel, platform-specific)
 
 ## Current phase
-Android UI prototype is active; final visual identity and UI remain unapproved. Current focus is a safe, revision-aware content pipeline, followed by real category/group management and persistent counter sessions. The app still uses hard-coded sample content. Build/signing validation is intentionally deferred while feature development continues.
+Android UI prototype is active; final visual identity and UI remain unapproved. Current focus is a safe, revision-aware content pipeline, followed by real category/group management and persistent counter sessions. The home screen still uses hard-coded sample content; batch 1 is now transcribed into a schema-v1 DRAFT package but is not yet wired into runtime display. User requested a build validation checkpoint; execution status is recorded below.
 
 ## Latest verified repository and CI facts
 - Current HEAD is a content-model/documentation milestone; see the live commit history on `main`.
@@ -38,13 +38,13 @@ Android UI prototype is active; final visual identity and UI remain unapproved. 
 - Typed Kotlin domain models: `androidApp/src/main/java/ai/bfb/azkar/domain/content/ContentModels.kt`.
 - Model tests: `androidApp/src/test/java/ai/bfb/azkar/domain/content/ContentModelsTest.kt` (authored, not executed).
 - Runtime JSON encode/decode, strict dependency-free schema-v1 structural validation before decoding, atomic local staging/current storage, explicit draft-to-review transition, stable-ID diff preview, fingerprint-gated approval, and rollback to approved snapshots are implemented. `ContentRepository` and `LocalContentRepository` isolate storage mechanics. A first Compose content-management screen now supports JSON paste and Android document-picker import, strict validation, draft staging, draft-to-review, diff summary, fingerprint-gated approval, staged-revision selection, approved-revision history, and confirmed rollback. Pending batch pointers survive screen recreation. File reads are bounded to 5 MiB before JSON parsing. The approved package is displayed separately, and sample home-screen content is deliberately unchanged. Validator and codec round-trip/rejection JUnit tests are authored but not executed; Android instrumentation coverage for store lifecycle, immutability, fingerprint freshness, approval, and rollback is authored but not executed.
-- Full Arabic bodies, virtues, and references from the original submission are not yet present in structured records. Preserve source text exactly when transcribing; do not infer missing text.
+- First batch structured package: `docs/content/seed-batch-01.v1.json` — 47 canonical records and 46 placements (24 morning, 22 evening), schema v1, DRAFT revision 1. Repetition variants and the after-Fajr timing note are represented. All records remain user-submitted/unverified; editorial review is pending.
 - Religious text and attributions remain user-submitted/unverified until independently reviewed.
 - Resubmitted batches must be new revisions with a diff; never overwrite historical content or user-owned state.
 - Seed content and user-owned state are separate. Progress, overrides, favorites, notes, sessions, and ordering must survive seed updates.
 
 ## What is not complete
-- Full structured and editorially reviewed adhkar database and Excel import.
+- Full structured and editorially reviewed adhkar database and Excel import; batch 1 is transcribed but not editorially verified.
 - Runtime content repository and safe revision-aware import workflow.
 - Real editable groups/categories and complete global → category → individual repetition inheritance across actual data.
 - Full session persistence/recovery, completion hiding, 10-second undo, 30-day trash, Focus/Eyes-free and related counter requirements.
@@ -77,13 +77,13 @@ Android UI prototype is active; final visual identity and UI remain unapproved. 
 3. Transcribe the original first batch fully from its exact source; do not reconstruct missing text.
 4. Migrate UI away from hard-coded sample data while preserving progress and overrides.
 5. Implement real categories and durable counter sessions.
-6. Keep builds/tests deferred until a user-approved validation checkpoint.
+6. Build validation requested on 2026-12-04; run status and limitations must be recorded accurately. Do not claim success without an actual workflow result.
 
 ## Change history
 - 2026-12-04: Android Compose prototype, basic Glance widget, version 0.2.0-dev/build 2.
 - 2026-12-04: Verified successful Android Debug CI run #9 on commit 2385bbe (historical).
 - 2026-12-04: Counter/repetition domain rules, JUnit coverage (not run), persisted sample category override UI, item override reset, manual-only build trigger; build 5.
-- 2026-12-04: First content manifest, schema v1, lifecycle policy, typed Kotlin models, JSON codec, strict schema-v1 structural validator, atomic local package store, ContentRepository abstraction/adapter, Compose JSON import/review/approval screen, pending-review pointer persistence, stable-ID diff/review fingerprint, approval/rollback, and diff/validator/codec/store tests authored. No build/test execution; version/build unchanged.
+- 2026-12-04: First content manifest, schema v1, lifecycle policy, typed Kotlin models, JSON codec, strict schema-v1 structural validator, atomic local package store, ContentRepository abstraction/adapter, Compose JSON import/review/approval screen, pending-review pointer persistence, stable-ID diff/review fingerprint, approval/rollback, and diff/validator/codec/store tests authored. No build/test execution; version/build unchanged.\n- 2026-12-04: Batch 1 transcribed to `docs/content/seed-batch-01.v1.json` as DRAFT revision 1: 47 canonical records, 46 placements (24 morning, 22 evening), selectable count alternatives, after-Fajr timing, and user-submitted-unverified editorial status. Home screen remains on demo data; runtime integration and editorial review are pending.
 
 ## NEXT SESSION HANDOVER
 - Review first: `PROJECT_STATE.md`, `docs/HANDOVER.md`, `docs/DECISIONS.md`, content schema/policy, `ContentModels.kt`, `CounterRules.kt`, and `MainActivity.kt`.
