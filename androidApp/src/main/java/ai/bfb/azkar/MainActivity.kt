@@ -447,7 +447,7 @@ private fun AzkarApp() {
                 if (selectedDhikrIds.isNotEmpty()) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Checkbox(checked = includePersonalNotesInExport, onCheckedChange = { includePersonalNotesInExport = it })
-                        Text("تضمين ملاحظاتي الشخصية في المشاركة والتصدير", color = palette.muted, fontSize = 10.sp)
+                        Text("تضمين ملاحظاتي في الصيغ النصية وCSV وHTML؛ JSON يحفظ المحتوى فقط", color = palette.muted, fontSize = 10.sp)
                     }
                 }
                 if (exportStatus != null) {
