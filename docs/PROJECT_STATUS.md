@@ -122,3 +122,7 @@ Last updated: 2026-12-04
 - Extended the offline package with an optional complete translation edition, publisher/translator, exact edition, source URL, license name, license URL, and SHA-256. The importer requires all 6,236 ayah translations and rejects duplicate/missing IDs.
 - Share payloads now carry Quran text source and license details plus optional translation source and license links. The image renderer prints these attributions; the share chooser explicitly tells the user when no translation is installed.
 - No translation edition has been imported yet. The Arabic-only share card remains the honest fallback until a licensed translation package is present.
+
+
+## Current-head validation — 2026-12-04
+- Triggering a new full CI pass for the latest reader, word-meaning, translation, share attribution, and offline-package changes. The earlier checkpoint's JVM tests passed, but it predates these final additions. The latest run must pass before the current code can be described as validated.
