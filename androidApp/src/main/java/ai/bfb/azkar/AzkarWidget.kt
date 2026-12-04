@@ -163,10 +163,10 @@ class AzkarWidget : GlanceAppWidget() {
             runCatching { PrayerCountdownCalculator.nextPrayer(now, todaySchedule, tomorrowSchedule) }.getOrNull()
         } else null
         val appSettings = runCatching { SharedPreferencesSettingsRepository(context).load() }.getOrNull()
-        val resolvedTheme = when {
-            config?.theme != null && config.theme != DashboardWidgetTheme.FOLLOW_APP -> config.theme
-            appSettings?.appearanceMode == AppearanceMode.LIGHT -> DashboardWidgetTheme.LIGHT
-            appSettings?.appearanceMode == AppearanceMode.DARK -> DashboardWidgetTheme.DARK
+        val explicitTheme = config?.theme?.takeIf { it != DashboardWidgetTheme.FOLLOW_APP }
+        val resolvedTheme = explicitTheme ?: when (appSettings?.appearanceMode) {
+            AppearanceMode.LIGHT -> DashboardWidgetTheme.LIGHT
+            AppearanceMode.DARK -> DashboardWidgetTheme.DARK
             else -> appSettings?.themeId?.toDashboardTheme() ?: DashboardWidgetTheme.EMERALD_SANCTUARY
         }
         val palette = resolvedTheme.toWidgetPalette()
