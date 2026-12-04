@@ -4,14 +4,15 @@ This format is used by the Android reader's document-picker importer. It is desi
 
 ## ZIP entries
 
-The archive must contain exactly these four files:
+The archive must contain these four required files and may contain one optional word-meaning file:
 
 - `manifest.json`
 - `ayahs.json`
 - `surahs.json`
 - `LICENSE.txt`
+- `word-meanings.json` (optional; required when `includesWordMeanings` is true)
 
-No nested paths, duplicate entries, or extra files are accepted. Limits are 20 MiB compressed archive, 32 MiB per entry, and 48 MiB total expanded data.
+No nested paths, duplicate entries, or other extra files are accepted. Limits are 20 MiB compressed archive, 32 MiB per entry, and 48 MiB total expanded data.
 
 ## manifest.json
 
@@ -28,6 +29,8 @@ The object uses the fields of `QuranPackageManifest` plus `surahsSha256`:
 - `surahCount`: 114
 - `ayahCount`: 6236
 - `includesTajweedMetadata`: boolean
+- `includesWordMeanings`: boolean (defaults to false)
+- `wordMeaningsSha256`: required 64-character SHA-256 of exact raw `word-meanings.json` bytes when included
 
 ## ayahs.json
 
@@ -59,6 +62,33 @@ A UTF-8 JSON array with exactly 114 records:
 ```
 
 Names must be source-attributed and cover surah numbers 1 through 114 exactly once.
+
+
+## Optional word-meanings.json
+
+When included, this UTF-8 JSON array contains source-attributed word glosses:
+
+```json
+[
+  {
+    "surahNumber": 1,
+    "ayahNumber": 1,
+    "wordIndex": 2,
+    "startInclusive": 7,
+    "endExclusive": 19,
+    "exactWord": "EXACT SOURCE SUBSTRING",
+    "meaningArabic": "المعنى",
+    "sourceName": "Named licensed dictionary or glossary",
+    "sourceUrl": "https://example.org/source",
+    "licenseName": "Explicit redistribution license",
+    "licenseUrl": "https://example.org/license",
+    "edition": "Specific edition/version",
+    "isDifficultWord": true
+  }
+]
+```
+
+Offsets are Kotlin/Java UTF-16 string offsets into the exact ayah text. Each span must match the exact substring; spans must be ordered and non-overlapping, and word indexes must be unique and increasing. The app rejects records without source and license provenance. No heuristic meanings are generated. The app highlights only records explicitly marked as difficult.
 
 ## LICENSE.txt
 
