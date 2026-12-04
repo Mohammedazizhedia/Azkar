@@ -642,7 +642,7 @@ private fun DhikrCard(
             }
             IconButton(onClick = { showNoteDialog = true }) {
                 Icon(
-                    Icons.Default.EditNote,
+                    Icons.Default.Edit,
                     contentDescription = "ملاحظتي",
                     tint = if (note.isNotBlank()) palette.accent else palette.muted
                 )
