@@ -382,3 +382,11 @@
 - XLSX import hardening includes duplicate ZIP entry rejection, parent-path traversal rejection, external worksheet relationship rejection, macro-enabled content-type rejection, and support for standard ZIP directory entries. Added regression tests for worksheet traversal/external links.
 - A new full validation run was triggered on commit `7750ae197aa99192886c5b4888c98efd30d949b3`: https://github.com/Mohammedazizhedia/Azkar/actions/runs/47431704859
 - At the last check the run was still in progress during Gradle setup. It has not yet validated the new code; check the run before proceeding to APK delivery.
+
+
+## User request: Mushaf UX benchmark and tablet test APK — 2026-12-04 22:26 UTC
+- User identified Google Play `com.madarsoft.quran` as the desired reading-experience benchmark. Use its Mushaf-style reading flow as a product reference, not a source of copied assets. Extend Azkar's own agreed features: customizable difficult-word colors, tap for meaning, long-press word for Tafsir/Read Aloud, long-press ayah for designed share cards, offline reading, reading position/bookmarks/khatma, recitation and tafsir packages with provenance.
+- Do not overstate current implementation: QuranReaderScreen is still an offline package-import/text-page-group reader, not the full Madinah page-image/page-turning experience. No actual Quran data/page assets, Tajweed ranges, word-gloss corpus, tafsir corpora, translation, or audio are bundled yet.
+- Run `47435914628` failed at Android instrumentation. JVM unit tests passed; APK build, signature verification, and artifact uploads were skipped. Quality report artifact ID `15893829159` exists. Run URL: https://github.com/Mohammedazizhedia/Azkar/actions/runs/47435914628
+- Workflow updated in commit `b5830d4469e8f499c6297683d08039436af58e56`: APK build/signature verification/upload now run after the instrumentation step even if emulator tests fail; the workflow still correctly reports failure if instrumentation fails. This is for a clearly labelled user test candidate, not a release-quality claim.
+- Next: trigger `[build]` run on current main, inspect job steps/artifacts and signature checks. If APKs are generated, provide Debug APK for first tablet trial and Release only after confirming signing and update compatibility. Never ask user for keystore secrets or uninstall the current app.
