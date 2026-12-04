@@ -3,6 +3,7 @@ package ai.bfb.azkar.domain.export
 import ai.bfb.azkar.domain.content.BatchStatus
 import ai.bfb.azkar.domain.content.ContentPackageJsonCodec
 import org.junit.Assert.assertTrue
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
 import org.junit.Test
 
@@ -23,6 +24,7 @@ class DhikrExporterTest {
         assertTrue(json.contains("سُبْحَانَ اللَّهِ"))
         assertTrue(json.contains("\\\"موثق\\\""))
         assertTrue(ContentPackageJsonCodec.decode(json).batch.status == BatchStatus.DRAFT)
+        assertFalse(json.contains("ملاحظة،"))
     }
 
     @Test fun csvQuotesCommasAndQuotes() {
