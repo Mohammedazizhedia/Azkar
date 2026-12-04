@@ -26,3 +26,9 @@
 - Added pure domain diff tests; tests were authored but not executed.
 - Compose UI integration, full JSON Schema validation, and codec/store test coverage remain pending.
 - No build was run; version/build unchanged.
+
+
+## 2026-12-04 — batch-1 home-screen connection (not a release)
+- Bundled the first-batch JSON asset and connected morning/evening home cards to the 46 placements.
+- Added DRAFT preview warning and first-launch local staging; approved local content takes precedence.
+- This is an unbuilt development change, not a release. No APK/build/test result is claimed; version/build remain 0.2.0-dev / 5.
