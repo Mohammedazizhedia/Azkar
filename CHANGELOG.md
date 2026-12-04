@@ -187,3 +187,8 @@
 - Statistics now include all-time session count/duration and today's plus rolling seven-day session/increment summaries.
 - Daily plans, streaks, heatmaps, and monthly/yearly analytics remain unimplemented.
 - Tests are authored but not executed.
+
+## 0.2.0-dev — 2026-12-04 (completion behavior)
+- Added persisted Keep Visible, Hide with Undo, and Advance with Undo options for the home list.
+- Hide/advance provide a 10-second Undo that reverses the completion tap; KEEP_VISIBLE remains the default.
+- Focus Mode remains manually navigated; UI test and build verification are pending.
