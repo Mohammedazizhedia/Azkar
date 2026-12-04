@@ -135,3 +135,9 @@
 - `.github/workflows/build-android.yml` now supports both manual dispatch and a guarded push trigger.
 - A push to `main` runs the build job only when the head commit message contains `[build]`; routine development/documentation commits skip the job.
 - After implementation and tests are complete, make the final version/source commit with `[build]`, then inspect the workflow run and both APK artifacts. No final build has run yet.
+
+## Stage 5 count alternatives picker — 2026-12-04
+- `MainActivity.kt` now carries package count options into the card model and exposes a picker only for `USER_SELECTABLE` definitions with multiple options.
+- Choosing an option reuses the existing target-change handler, saves it as an item override, and preserves current completed progress.
+- Fixed and editorial-review-required options are not exposed.
+- No build or UI test has verified this new Compose interaction yet.
