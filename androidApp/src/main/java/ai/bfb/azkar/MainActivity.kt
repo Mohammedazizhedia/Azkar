@@ -339,7 +339,7 @@ private fun AzkarApp() {
         mutableStateOf(counterProgressRepository.loadAll(allAdhkar.map { it.id }))
     }
     var counterEvents by remember(counterActivityRepository) {
-        mutableStateOf(counterActivityRepository.loadAll())
+        mutableStateOf(runCatching { counterActivityRepository.loadAll() }.getOrDefault(emptyList()))
     }
     LaunchedEffect(counterActivityRepository) {
         runCatching {
@@ -364,8 +364,9 @@ private fun AzkarApp() {
             target = target.coerceAtLeast(1),
             occurredAtEpochMillis = System.currentTimeMillis()
         )
-        counterActivityRepository.record(event)
-        counterEvents = (counterEvents + event).takeLast(SharedPreferencesCounterActivityRepository.MAX_EVENTS)
+        runCatching { counterActivityRepository.record(event) }.onSuccess {
+            counterEvents = (counterEvents + event).takeLast(SharedPreferencesCounterActivityRepository.MAX_EVENTS)
+        }
     }
     val listState = rememberLazyListState()
     val snackbarHostState = remember { SnackbarHostState() }
