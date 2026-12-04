@@ -134,3 +134,9 @@
 - Added JUnit tests for settings defaults and validation; tests are authored but not executed.
 - Added `docs/ARCHITECTURE.md` defining layer boundaries, persistence/migration safeguards, offline/privacy constraints, and Stage 4 implementation sequence.
 - Existing UI/preferences were not migrated; no build/tests were run. Version/build and signing remain unchanged.
+
+## 0.2.0-dev — 2026-12-04 (stage 4 settings persistence adapter)
+- Added a SharedPreferences adapter using the existing preference file, with backward-compatible reads for legacy palette, font scale, and global repetition keys.
+- Added typed preference keys for appearance mode, stable theme ID, accessibility toggles, completion behavior, and Focus Mode screen-awake preference.
+- Added Android instrumentation tests for legacy reads, settings round-trip, and malformed enum fallback; tests remain unexecuted.
+- Compose UI still uses its existing direct preference access; no preference migration or UI behavior change is claimed. No build/tests executed.
