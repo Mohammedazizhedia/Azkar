@@ -96,3 +96,12 @@ Last updated: 2026-12-04
 ## Official Madinah asset source confirmed — 2026-12-04
 - The official KFGQPC digital Mushaf page confirms public digital-use permission for the Hafs Madinah edition across software, websites, media, and related digital uses, with restrictions focused on commercial physical Mushaf printing/import in Saudi Arabia. Official sources and exact hashes for the available Hafs Unicode font and digital packages are recorded in `docs/QURAN_TAFSIR_SOURCES.md`.
 - Asset binaries have not yet been acquired or integrated. Keep the reader empty-state until page assets/font and Quran text package are present and verified.
+
+
+## Offline Quran package import and page navigation — 2026-12-04
+- Added a bounded ZIP package importer requiring manifest, exact ayah JSON, surah names, and the complete source/license notice. It verifies the ayah payload SHA-256 before parsing.
+- Validation requires 114 surahs, 6,236 sequential ayahs, all 604 Madinah page numbers, valid page/juz/hizb ranges, complete surah-name coverage, and exact source/license attribution.
+- The reader can now import a local package through Android's document picker, persist it privately, and navigate the 604 page-number groups while offline. The last-read page is stored locally.
+- Existing installed package is preserved during failed replacement. No network download or external service is required for package import.
+- The importer is ready for a correctly prepared licensed package, but no full Quran data archive has been installed or bundled yet. Page groups are rendered as verse text cards, not the final 15-line page image layout. Tajweed metadata, word glosses, tafsir, translations, audio, and official page assets remain separate.
+- Added package format documentation and structural tests. Current source has not yet been re-run through CI after this increment.
