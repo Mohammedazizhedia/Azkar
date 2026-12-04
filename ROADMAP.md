@@ -41,7 +41,7 @@ All approved requirements remain in scope. A checkbox is marked complete only wh
 - [x] Prevent progress from decreasing when target is lowered below completed count.
 - [x] Persist global repetition default across app launches.
 - [x] Add testable counter and global/category/item repetition inheritance domain rules.
-- [x] Add JUnit tests for counter and inheritance invariants (tests not yet executed).
+- [x] Add JUnit tests for counter and inheritance invariants (not executed yet).
 - [x] Integrate domain counter rules and global default fallback in Compose.
 - [x] Persist and edit category-level repetition override (sample category foundation).
 - [x] Reset category overrides to global inheritance.
@@ -49,11 +49,14 @@ All approved requirements remain in scope. A checkbox is marked complete only wh
 - [x] Make Android build workflow manual-only during feature development.
 - [x] Define versioned seed-content package contract (JSON Schema v1).
 - [x] Define content revision, diff/review, rollback, and user-state preservation policy.
-- [ ] Implement runtime content repository and schema validation.
+- [x] Add typed Kotlin content package/domain models with structural invariants.
+- [x] Add JUnit tests for canonical IDs, shared placements, count alternatives, and invalid references (not executed).
+- [ ] Implement runtime JSON parsing/serialization and schema validation.
+- [ ] Implement local content repository and persistent storage.
 - [ ] Implement revision-aware import preview/diff/approval/rollback.
 - [ ] Transcribe every submitted Arabic body, virtue, source, grading, and timing field into structured records.
 - [ ] Editorially verify Quranic text, hadith wording, references, grading, and virtue descriptions.
-- [ ] Integrate approved seed records into persistent app content without overwriting user customizations.
+- [ ] Integrate approved seed records into the app without overwriting user customizations.
 - [ ] Category/global/per-item repetition inheritance across real editable categories.
 - [ ] Session persistence, recovery, Focus Mode, Eyes-free, one-handed use.
 - [ ] Completion hiding, 10-second Undo, 30-day trash for manual deletion.
@@ -120,10 +123,10 @@ All approved requirements remain in scope. A checkbox is marked complete only wh
 - [ ] Final user acceptance: **اعتمد**.
 
 ## Current execution focus
-The current Android UI still uses hard-coded demonstration data in `MainActivity.kt`. Next implementation work is to introduce the runtime content model/repository and then safely migrate the UI from sample records. After that, implement revision-aware import/diff and durable sessions. APK build/CI validation is deferred until a suitable checkpoint or user request. Do not change package ID or signing identity.
+The Android UI still uses hard-coded demonstration data in `MainActivity.kt`. The domain package models now exist, but runtime parsing, repository persistence, import review, and UI integration do not. Next implement a local content repository and schema-backed serialization, then add revision-aware diff/approval/rollback. After that migrate the UI away from sample data and implement real categories and durable sessions. APK build/CI validation remains deferred until a suitable checkpoint or user request.
 
 ## Content batch 1 intake (2026-12-04)
-- [x] Register 24 morning and 22 evening placements in stable-ID seed manifest.
+- [x] Register 24 morning and 22 evening placements in a stable-ID seed manifest.
 - [ ] Transcribe every Arabic body, virtue, source, grading, and timing field into structured content records.
 - [ ] Editorially verify religious text and attributions.
 - [ ] Integrate approved records into the app without overwriting user customizations.
@@ -131,4 +134,6 @@ The current Android UI still uses hard-coded demonstration data in `MainActivity
 ## Content package contract (2026-12-04)
 - [x] `docs/content/CONTENT_SCHEMA_V1.schema.json` — versioned content package schema.
 - [x] `docs/content/CONTENT_LIFECYCLE.md` — revisioning, import diff, editorial review, rollback, and user-data isolation rules.
-- [ ] Runtime implementation and automated schema/diff tests.
+- [x] `androidApp/src/main/java/ai/bfb/azkar/domain/content/ContentModels.kt` — typed Kotlin domain models.
+- [x] `androidApp/src/test/java/ai/bfb/azkar/domain/content/ContentModelsTest.kt` — model invariant tests authored; execution pending.
+- [ ] Runtime serialization, validation, repository, and import workflow.
