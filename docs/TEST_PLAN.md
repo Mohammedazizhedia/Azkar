@@ -1,0 +1,63 @@
+# Azkar — Verification and Release Test Plan
+
+**Status:** Planned; execution is intentionally deferred until the implementation batch is complete.  
+**Target:** Android Native first; HarmonyOS receives a separate native verification plan when its app exists.
+
+## 1. Automated unit tests
+
+| Area | Required checks | Current source |
+|---|---|---|
+| Counter rules | Increment/decrement bounds, target changes preserve progress, lowered target does not erase completed count | `domain/CounterRulesTest.kt` |
+| Repetition inheritance | Item > category > global precedence; reset restores inheritance; parent changes do not erase overrides | `domain/CounterRulesTest.kt` |
+| Settings model | Defaults, 16 stable theme IDs, font scale bounds, positive repetition default | `domain/settings/AppSettingsTest.kt` |
+| Content models | Unique IDs, placement references, count policies, invalid model rejection | `domain/content/ContentModelsTest.kt` |
+| Content codec/validator | Round-trip, malformed JSON, unsupported schema, invalid field types and references | Content codec/validator tests |
+| Content diff | Added/removed/modified/unchanged classification and stable fingerprint | Content diff tests |
+
+## 2. Android instrumentation tests
+
+| Area | Required checks | Current source |
+|---|---|---|
+| Settings persistence | Legacy key reads, typed round-trip, malformed enum fallback, unrelated keys remain unchanged | `data/settings/SharedPreferencesSettingsRepositoryTest.kt` |
+| Counter progress persistence | Existing `progress_<placementId>` keys load, save isolation, duplicate IDs, negative stored values normalize to zero | `data/counter/SharedPreferencesCounterProgressRepositoryTest.kt` |
+| Content store | Atomic staging/current recovery, immutable revisions, draft-to-review, fingerprint-gated approval, rollback | Content store tests |
+| Migration safety | Existing target/category/item overrides and counter progress survive settings/content updates | To be added |
+
+All listed tests are authored or planned; none are represented as executed until a real test run is recorded.
+
+## 3. Compose and interaction tests
+
+- Home collection switching: morning, evening, after-prayer, general.
+- Approved local package is used exclusively when present; bundled DRAFT appears only when there is no approved package.
+- Repetition picker appears only for `USER_SELECTABLE` options; fixed/editorial-review-required options remain unavailable.
+- Choosing a repetition option preserves the current completed count and survives process restart.
+- Settings changes survive restart and do not mutate counter/content data.
+- Statistics match persisted current progress and do not label it as historical/daily data.
+- Content import/review/approval/rollback never overwrites user-owned progress.
+- Folder/document-picker errors are surfaced without crashing the app.
+
+## 4. Manual device validation
+
+- Install Debug on a clean install and on top of an existing Debug install.
+- Verify no crash on first launch, content management, appearance, settings, collections, and statistics.
+- Verify progress survives force-stop/relaunch and app update.
+- Verify Arabic shaping, diacritics, RTL layout, large text, touch targets, screen reader labels, and tablet layout.
+- Verify offline behavior and absence of Google-dependent services in the selected offline mode.
+- Test low storage, interrupted import, malformed/oversized JSON, and app process recreation.
+
+## 5. Release and signing gate
+
+- Build Debug and signed Release from the same final source commit.
+- Verify package ID, versionCode/versionName, signing certificate continuity, and release install-over-update without uninstalling.
+- Record workflow run URL, artifact names, APK sizes, and SHA-256 checksums.
+- Never expose or commit keystore bytes, passwords, aliases, or tokens.
+- Do not claim release readiness if signing continuity or install-over-update is unverified.
+
+## 6. Exit criteria
+
+1. All implementation stages included in the approved product scope are complete or explicitly documented as platform-limited.
+2. Unit, instrumentation, Compose/UI, and migration tests pass.
+3. No known blocker or data-loss regression remains.
+4. Debug and signed Release builds succeed from the final commit.
+5. Artifacts and checksums are recorded, with a tested update path.
+6. Final user acceptance remains separate from engineering verification.
