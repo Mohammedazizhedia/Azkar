@@ -123,7 +123,7 @@ All approved requirements remain in scope. A checkbox is marked complete only wh
 - [ ] Final user acceptance: **اعتمد**.
 
 ## Current execution focus
-The Android UI still uses hard-coded demonstration data in `MainActivity.kt`. Typed models, a JSON codec, atomic local package storage, stable-ID diff preview, review-fingerprint approval, and approved-snapshot rollback now exist in the domain layer. Next add codec/store tests and audit validator coverage against the complete schema, then connect the repository to Compose without touching user-owned state. The first batch's full Arabic content still needs exact transcription from its original source before it can be loaded. APK build/CI validation remains deferred until a suitable checkpoint or user request.
+The Android UI still uses hard-coded demonstration data in `MainActivity.kt`. Typed models, a JSON codec, atomic local package storage, stable-ID diff preview, review-fingerprint approval, and approved-snapshot rollback now exist in the domain layer. Next audit validator coverage and store recovery edge cases, then build a user-facing import/review flow on the repository boundary without touching user-owned state. The first batch's full Arabic content still needs exact transcription from its original source before it can be loaded. APK build/CI validation remains deferred until a suitable checkpoint or user request.
 
 ## Content batch 1 intake (2026-12-04)
 - [x] Register 24 morning and 22 evening placements in a stable-ID seed manifest.
@@ -144,6 +144,6 @@ The Android UI still uses hard-coded demonstration data in `MainActivity.kt`. Ty
 - [x] Add JUnit tests for content diff classification/fingerprint (authored; execution pending).
 - [x] Add strict schema-v1 structural validation before decoding and validator test coverage (tests authored, not executed).
 - [x] Add JSON codec round-trip and invalid-field JUnit tests (authored, not executed).
-- [ ] Add local content store lifecycle/recovery automated tests.
+- [x] Author Android instrumentation tests for local store staging, revision immutability, draft-to-review, fresh fingerprint approval, and rollback (not executed).
 - [ ] Connect repository content to Compose UI and keep user-owned state separate.
 - [ ] Implement full user-facing import preview/review/approval/rollback flow.
