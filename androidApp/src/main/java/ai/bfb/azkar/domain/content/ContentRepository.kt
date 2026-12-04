@@ -9,6 +9,8 @@ package ai.bfb.azkar.domain.content
 interface ContentRepository {
     fun current(): ContentPackage?
     fun staged(batchId: String, revision: Int): ContentPackage?
+    fun stagedRevisions(): List<ContentPackage>
+    fun approvedRevisions(): List<ContentPackage>
     fun stage(content: ContentPackage)
     fun submitForReview(batchId: String, revision: Int): ContentPackage
     fun previewDiff(batchId: String, revision: Int): ContentPackageDiff
