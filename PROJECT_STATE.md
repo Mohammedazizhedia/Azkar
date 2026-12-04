@@ -11,7 +11,7 @@
 **Approved platform scope:** Android Native + HarmonyOS Native (parallel, platform-specific)
 
 ## Current phase
-Android UI prototype is active; final visual identity and UI remain unapproved. Current focus is a safe, revision-aware content pipeline, followed by real category/group management and persistent counter sessions. The home screen still uses hard-coded sample content; batch 1 is now transcribed into a schema-v1 DRAFT package but is not yet wired into runtime display. User requested a build validation checkpoint; execution status is recorded below.
+Android UI prototype is active; final visual identity and UI remain unapproved. Current focus is a safe, revision-aware content pipeline, followed by real category/group management and persistent counter sessions. The home screen now renders the bundled batch-1 morning/evening placements (24 + 22) as an explicitly labelled unverified DRAFT preview; if a locally approved package exists, that approved package takes precedence. User requested a build validation checkpoint; execution status is recorded below.
 
 ## Latest verified repository and CI facts
 - Current HEAD is a content-model/documentation milestone; see the live commit history on `main`.
@@ -24,7 +24,7 @@ Android UI prototype is active; final visual identity and UI remain unapproved. 
 
 ## Current implementation
 - Android Kotlin + Jetpack Compose; namespace/applicationId `ai.bfb.azkar`; Debug adds `.debug`.
-- Counter domain rules and repetition inheritance foundations exist; current UI still uses one sample category and hard-coded sample adhkar.
+- Counter domain rules and repetition inheritance foundations exist; the home screen maps stable placement IDs to counter state and displays the batch-1 morning/evening collections.
 - Global repetition default, sample category override, item override/reset, and counter progress are persisted using the current prototype's SharedPreferences approach.
 - Four appearance palettes and font scaling controls exist as prototype features.
 - Basic Android Glance widget foundation exists; it is not Widget Studio.
@@ -38,7 +38,7 @@ Android UI prototype is active; final visual identity and UI remain unapproved. 
 - Revision and data-protection policy: `docs/content/CONTENT_LIFECYCLE.md`.
 - Typed Kotlin domain models: `androidApp/src/main/java/ai/bfb/azkar/domain/content/ContentModels.kt`.
 - Model tests: `androidApp/src/test/java/ai/bfb/azkar/domain/content/ContentModelsTest.kt` (authored, not executed).
-- Runtime JSON encode/decode, strict dependency-free schema-v1 structural validation before decoding, atomic local staging/current storage, explicit draft-to-review transition, stable-ID diff preview, fingerprint-gated approval, and rollback to approved snapshots are implemented. `ContentRepository` and `LocalContentRepository` isolate storage mechanics. A first Compose content-management screen now supports JSON paste and Android document-picker import, strict validation, draft staging, draft-to-review, diff summary, fingerprint-gated approval, staged-revision selection, approved-revision history, and confirmed rollback. Pending batch pointers survive screen recreation. File reads are bounded to 5 MiB before JSON parsing. The approved package is displayed separately, and sample home-screen content is deliberately unchanged. Validator and codec round-trip/rejection JUnit tests are authored but not executed; Android instrumentation coverage for store lifecycle, immutability, fingerprint freshness, approval, and rollback is authored but not executed.
+- Runtime JSON encode/decode, strict dependency-free schema-v1 structural validation before decoding, atomic local staging/current storage, explicit draft-to-review transition, stable-ID diff preview, fingerprint-gated approval, and rollback to approved snapshots are implemented. `ContentRepository` and `LocalContentRepository` isolate storage mechanics. A first Compose content-management screen now supports JSON paste and Android document-picker import, strict validation, draft staging, draft-to-review, diff summary, fingerprint-gated approval, staged-revision selection, approved-revision history, and confirmed rollback. Pending batch pointers survive screen recreation. File reads are bounded to 5 MiB before JSON parsing. The approved package is displayed separately. The home screen now reads the locally approved package when present; otherwise it loads the bundled batch-1 DRAFT as a clearly labelled preview and stages that DRAFT locally for the review workflow. Validator and codec round-trip/rejection JUnit tests are authored but not executed; Android instrumentation coverage for store lifecycle, immutability, fingerprint freshness, approval, and rollback is authored but not executed.
 - First batch structured package: `docs/content/seed-batch-01.v1.json` — 47 canonical records and 46 placements (24 morning, 22 evening), schema v1, DRAFT revision 1. Repetition variants and the after-Fajr timing note are represented. All records remain user-submitted/unverified; editorial review is pending.
 - Religious text and attributions remain user-submitted/unverified until independently reviewed.
 - Resubmitted batches must be new revisions with a diff; never overwrite historical content or user-owned state.
@@ -46,7 +46,7 @@ Android UI prototype is active; final visual identity and UI remain unapproved. 
 
 ## What is not complete
 - Full structured and editorially reviewed adhkar database and Excel import; batch 1 is transcribed but not editorially verified.
-- Runtime content repository and safe revision-aware import workflow.
+- Editorial approval of batch 1 and validation of the approved-package runtime switch; current bundled DRAFT display is a preview only.
 - Real editable groups/categories and complete global → category → individual repetition inheritance across actual data.
 - Full session persistence/recovery, completion hiding, 10-second undo, 30-day trash, Focus/Eyes-free and related counter requirements.
 - Final approved brand identity, full theme library, screen designs, and Widget Studio.
@@ -93,3 +93,12 @@ Android UI prototype is active; final visual identity and UI remain unapproved. 
 - Exact next action: add file-based import and staged revision history/rollback controls; then transcribe the exact original user batch before replacing demo content. Keep counters and user overrides isolated.
 - Never overwrite user-owned counter progress or settings during content refresh.
 - Final visual work requires design approval; final project acceptance requires **اعتمد**.
+
+
+## Batch-1 home-screen integration — 2026-12-04
+- Bundled `docs/content/seed-batch-01.v1.json` into `androidApp/src/main/assets/content/seed-batch-01.v1.json`.
+- `MainActivity.kt` maps the 46 stable collection placements to morning/evening cards, showing canonical Arabic text, submitted virtue/reference fields, and initial repetition targets from the package.
+- Local approved content takes precedence. If none exists, the bundled DRAFT is displayed with a persistent warning that its text/virtues/references are user-submitted and unverified; the same DRAFT is staged locally so it appears in content-management revision history.
+- Counter progress and per-item customization keys use placement IDs and remain outside seed content. Existing demo counters are not deleted.
+- Count alternatives are preserved in the package, but the home card currently initializes to the package default/first option; an explicit alternatives picker remains pending.
+- No editorial approval, build, or test execution is claimed. Version/build remain 0.2.0-dev / 5.
