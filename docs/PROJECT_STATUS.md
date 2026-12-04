@@ -126,3 +126,8 @@ Last updated: 2026-12-04
 
 ## Current-head validation — 2026-12-04
 - Triggering a new full CI pass for the latest reader, word-meaning, translation, share attribution, and offline-package changes. The earlier checkpoint's JVM tests passed, but it predates these final additions. The latest run must pass before the current code can be described as validated.
+
+
+## CI correction — 2026-12-04
+- The current-head CI compiled all Android production Kotlin successfully, then failed while compiling one unit test because the translation licenseUrl argument had been duplicated in the test constructor.
+- Removed the duplicate argument. This was a test-source issue, not an Android production-source compilation error. A fresh full validation run is triggered below.
