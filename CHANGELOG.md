@@ -250,3 +250,10 @@
 - Added offline Qibla bearing calculation and a configurable widget display from manually entered coordinates.
 - Expanded Sharesheet sharing to TXT, Markdown, JSON DRAFT package, CSV, and HTML.
 - Direct current-HEAD CI, emulator instrumentation, signature verification, and device acceptance are pending.
+
+## 0.3.0-dev — Quran and prayer foundation checkpoint — 2026-12-04
+- Added Hafs/Uthmani Quran package provenance and completeness contracts, SHA-256 verification, exact-verse model, search-only Arabic normalization, and validated tajweed range metadata.
+- Added optional tafsir package metadata contracts for Ibn Kathir, al-Tabari, al-Sa'di, and al-Muyassar.
+- Added per-prayer minute corrections (-30 to +30) for Fajr, Dhuhr, Asr, Maghrib, and Isha, persisted and editable in Widget Studio; corrections feed both manual and calculated dashboard schedules.
+- Added Quran/tafsir source governance and prayer-engine accuracy documentation.
+- Not included yet: full Quran text package, Mushaf page assets, tajweed color dataset, tafsir content packages, audio, downloader, or reader UI. Prayer calculation remains unverified against official local timetables.
