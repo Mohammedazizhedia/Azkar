@@ -2,6 +2,7 @@ package ai.bfb.azkar
 
 import ai.bfb.azkar.domain.CounterProgress
 import ai.bfb.azkar.domain.content.*
+import ai.bfb.azkar.data.counter.SharedPreferencesCounterProgressRepository
 import ai.bfb.azkar.data.settings.SharedPreferencesSettingsRepository
 import ai.bfb.azkar.domain.settings.AppSettings
 import ai.bfb.azkar.domain.settings.ThemeId
@@ -138,6 +139,9 @@ private fun AzkarApp() {
     val settingsRepository = remember(context) {
         SharedPreferencesSettingsRepository(context.applicationContext)
     }
+    val counterProgressRepository = remember(context) {
+        SharedPreferencesCounterProgressRepository(context.applicationContext)
+    }
     var appSettings by remember(settingsRepository) {
         mutableStateOf(runCatching { settingsRepository.load() }.getOrDefault(AppSettings()))
     }
@@ -199,8 +203,8 @@ private fun AzkarApp() {
             }
         })
     }
-    var progress by remember {
-        mutableStateOf(allAdhkar.associate { it.id to prefs.getInt("progress_${it.id}", 0).coerceAtLeast(0) })
+    var progress by remember(counterProgressRepository, allAdhkar) {
+        mutableStateOf(counterProgressRepository.loadAll(allAdhkar.map { it.id }))
     }
     val palette = palettes[paletteIndex]
     val scope = rememberCoroutineScope()
@@ -269,7 +273,7 @@ private fun AzkarApp() {
                                 val next = CounterProgress(count.coerceAtLeast(0), target.coerceAtLeast(1))
                                     .increment().completed
                                 progress = progress + (dhikr.id to next)
-                                prefs.edit().putInt("progress_${dhikr.id}", next).apply()
+                                counterProgressRepository.save(dhikr.id, next)
                             },
                             onDecrement = {
                                 val next = CounterProgress(count.coerceAtLeast(0), target.coerceAtLeast(1))
@@ -287,7 +291,6 @@ private fun AzkarApp() {
                                 customTargets = customTargets + (dhikr.id to true)
                                 prefs.edit()
                                     .putInt("target_${dhikr.id}", safeTarget)
-                                    .putInt("progress_${dhikr.id}", count)
                                     .putBoolean("custom_${dhikr.id}", true)
                                     .apply()
                             }
