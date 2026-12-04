@@ -130,3 +130,7 @@ All listed tests are authored or planned; none are represented as executed until
 - [ ] Verify share chooser and SAF export/import on a physical Android tablet.
 - [ ] Verify exported CSV opens correctly in Microsoft Excel and LibreOffice; test malicious formula-leading cells.
 - [ ] Validate prayer results against a trusted local authority timetable over several dates and methods before recommending production reliance.
+
+
+## Current-HEAD CI checkpoint — 2026-12-04
+- Trigger current source validation: unit tests, Android lint, Debug APK, and signed Release APK. This run is a development validation checkpoint, not a final release until all device and remaining feature acceptance gates are closed.
