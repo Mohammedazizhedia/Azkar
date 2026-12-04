@@ -1,5 +1,8 @@
 package ai.bfb.azkar.domain.content
 
+import ai.bfb.azkar.domain.export.DhikrExportFormat
+import ai.bfb.azkar.domain.export.DhikrExportRecord
+import ai.bfb.azkar.domain.export.DhikrExporter
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -23,6 +26,28 @@ class AdhkarCsvImporterTest {
         assertEquals("ذكر \"مهم\"", result.dhikr.single().titleAr)
         assertEquals(listOf(3, 5, 7), result.placements.single().repetition.options)
         assertEquals(CountSelectionPolicy.USER_SELECTABLE, result.placements.single().repetition.selectionPolicy)
+    }
+
+    @Test fun exportedCsvCanBeImportedAgainWithoutLosingCanonicalArabicFields() {
+        val csv = DhikrExporter.export(
+            listOf(DhikrExportRecord(
+                id = "morning-roundtrip",
+                groupName = "أذكار الصباح",
+                title = "ذكر الصباح",
+                text = "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ",
+                reference = "مرجع",
+                virtue = "فضل",
+                target = 33,
+                note = "ملاحظة خاصة"
+            )),
+            DhikrExportFormat.CSV
+        )
+        val imported = AdhkarCsvImporter.importDraft(csv, "roundtrip-batch")
+        assertEquals("ذكر الصباح", imported.dhikr.single().titleAr)
+        assertEquals("سُبْحَانَ اللَّهِ وَبِحَمْدِهِ", imported.dhikr.single().bodyAr)
+        assertEquals("مرجع", imported.dhikr.single().referenceText)
+        assertEquals(33, imported.placements.single().repetition.defaultCount)
+        assertEquals(DhikrCollection.MORNING, imported.placements.single().collection)
     }
 
     @Test fun rejectsMissingColumnsAndUnclosedQuotes() {
