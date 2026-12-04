@@ -196,3 +196,9 @@
 ## 2026-12-04 — Widget Studio specification
 - Added `docs/WIDGET_STUDIO_SPEC.md` documenting the real interactive widget scope: Single Dhikr Counter, Daily Collection, Compact Reminder, Focus Counter, three layout families, per-instance configuration, data-integrity/privacy rules, and acceptance tests.
 - Audited the current Glance implementation and recorded that it is still a static hard-coded widget without counter binding or direct actions. No widget functionality or build verification is claimed yet.
+
+## 2026-12-04 — Independent dashboard widget foundation
+- Clarified two widget families: app-linked counters/collections and independent dashboard widgets for user-entered Quranic text, dhikr/reminders, prayer times, and Arabic weekday/date.
+- Added validated widget content domain model and a separate local SharedPreferences library with load/upsert/delete.
+- Preserves Arabic/Quranic body text exactly as entered and isolates independent widget content from canonical content, counters, favorites, and notes.
+- Added unit and instrumentation test sources; not executed. Widget editor and rendering, prayer-time calculation, Arabic date panel, and per-instance configuration remain pending.
