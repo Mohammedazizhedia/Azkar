@@ -292,3 +292,5 @@
 - Batch-sharing correction: `0d525aa0514dfab94eba8b9aa11c0f3f8428c673` adds a pure custom-group selection resolver; `d85abbd93877c61aade4aa8944e01f72fd30e030` adds unit tests; `3209486f9e8e2d765044b63deec024ce62b2a905` wires the resolver into the multi-group selection UI. This fixes custom groups being selectable but omitted from the share/export batch.
 
 - Latest follow-up commits: `a50b05806dd53d7929f49ced77f72b980eb77ad6` tightens word-span overlap validation and requires Quran text source attribution in share payloads; `58484cdebaf7792a6f6e9430cb0f2a7274e011f8` updates the share payload test; `07a5ac6fc671d1603c5dd19e396fc612fb7b1fca` records the official King Fahd Complex digital Mushaf asset source and font-license gate. Latest HEAD at this checkpoint: `07a5ac6fc671d1603c5dd19e396fc612fb7b1fca`.
+
+- Final source review correction: `c6d46050ee7f1d8d469c0e3e5c00c94c8247b68a` adds the missing resolver import to MainActivity; `44e6d66ccdfc3f8d5ebe6959f77367d152c2b288` fixes share-caption source attribution to use the selected Quran package metadata rather than hardcoding Tanzil. These changes have not been compiled or tested.
