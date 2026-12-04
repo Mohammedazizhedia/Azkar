@@ -117,3 +117,9 @@
 - Updated `docs/BRAND_IDENTITY_PROPOSAL.md` to v0.2 and retained all 16 visual theme directions at the user's explicit request.
 - Added requirements for separately tuned Light/Dark variants, semantic color roles, WCAG contrast validation, Arabic RTL, scalable text, and phone/tablet support across all themes.
 - This is a documentation/design-scope update only. Exact palette values and final visual implementation remain subject to review; no app UI or theme code was changed.
+
+
+## 2026-12-04 — Stage 3 design baseline
+- Added `docs/STAGE_03_SCREEN_DESIGN.md` v0.1 with screen, navigation, widget, responsive, accessibility, and UI-state requirements.
+- Recorded the user's selection of the latest bilingual «أذكار» / “Azkar” icon concept. The exact artwork binary is not yet committed; launcher resources remain unchanged.
+- No Android source, theme tokens, app icon resources, version, or signing configuration changed.
