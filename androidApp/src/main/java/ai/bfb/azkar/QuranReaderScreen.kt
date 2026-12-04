@@ -1,11 +1,14 @@
 package ai.bfb.azkar
 
+import ai.bfb.azkar.data.quran.QuranOfflinePackageRepository
 import ai.bfb.azkar.domain.quran.QuranAyahDisplay
 import ai.bfb.azkar.domain.quran.QuranAyahSharePayload
 import ai.bfb.azkar.domain.quran.QuranAyahShareTemplate
 import ai.bfb.azkar.domain.quran.QuranAyahWordMeanings
 import ai.bfb.azkar.domain.quran.QuranWordMeaning
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -17,6 +20,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Book
+import androidx.compose.material.icons.filled.ChevronLeft
+import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.*
@@ -77,6 +82,36 @@ internal fun QuranReaderScreen(
 ) {
     val context = LocalContext.current
     val prefs = remember(context) { context.getSharedPreferences("azkar_quran_reader", android.content.Context.MODE_PRIVATE) }
+    val packageRepository = remember(context) { QuranOfflinePackageRepository(context.applicationContext) }
+    var installedPackage by remember(packageRepository) {
+        mutableStateOf(runCatching { packageRepository.load() }.getOrNull())
+    }
+    var selectedPage by remember {
+        mutableIntStateOf(prefs.getInt("last_read_page", 1).coerceIn(1, 604))
+    }
+    var packageError by remember { mutableStateOf<String?>(null) }
+    val packagePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            runCatching {
+                val input = context.contentResolver.openInputStream(uri) ?: error("تعذر فتح ملف المصحف")
+                packageRepository.install(input)
+            }.onSuccess { pkg ->
+                installedPackage = pkg
+                selectedPage = 1
+                prefs.edit().putInt("last_read_page", 1).apply()
+                Toast.makeText(context, "تم تثبيت حزمة المصحف وحفظها للعمل دون إنترنت.", Toast.LENGTH_LONG).show()
+            }.onFailure { error ->
+                packageError = error.message ?: "تعذر تثبيت حزمة المصحف"
+            }
+        }
+    }
+    val activePackage = installedPackage
+    val displayedPage = page.ifEmpty { activePackage?.page(selectedPage).orEmpty() }
+    val displayedSharePayloads = if (sharePayloads.isNotEmpty()) sharePayloads else {
+        activePackage?.page(selectedPage)?.associate { display ->
+            (display.ayah.surahNumber to display.ayah.ayahNumber) to activePackage.sharePayload(display.ayah)
+        }.orEmpty()
+    }
     var highlightColorIndex by remember { mutableIntStateOf(prefs.getInt("difficult_word_color", 0).coerceIn(difficultWordColors.indices)) }
     var showColorOptions by remember { mutableStateOf(false) }
     var selectedMeaning by remember { mutableStateOf<QuranWordMeaning?>(null) }
@@ -124,7 +159,18 @@ internal fun QuranReaderScreen(
             }
         }
         HorizontalDivider(color = accent.copy(alpha = .25f))
-        if (page.isEmpty()) {
+        if (activePackage != null) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = { if (selectedPage > 1) { selectedPage--; prefs.edit().putInt("last_read_page", selectedPage).apply() } }, enabled = selectedPage > 1) {
+                    Icon(Icons.Default.ChevronRight, contentDescription = "الصفحة السابقة", tint = accent)
+                }
+                Text("صفحة $selectedPage من 604", color = text, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
+                IconButton(onClick = { if (selectedPage < 604) { selectedPage++; prefs.edit().putInt("last_read_page", selectedPage).apply() } }, enabled = selectedPage < 604) {
+                    Icon(Icons.Default.ChevronLeft, contentDescription = "الصفحة التالية", tint = accent)
+                }
+            }
+        }
+        if (displayedPage.isEmpty()) {
             Column(
                 Modifier.fillMaxSize().padding(28.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -139,8 +185,10 @@ internal fun QuranReaderScreen(
                     color = muted, fontSize = 13.sp, lineHeight = 21.sp, textAlign = TextAlign.Center
                 )
                 Spacer(Modifier.height(18.dp))
+                OutlinedButton(onClick = { packagePicker.launch(arrayOf("application/zip", "application/octet-stream")) }) { Text("استيراد حزمة المصحف للعمل دون إنترنت") }
+                Spacer(Modifier.height(8.dp))
                 OutlinedButton(onClick = { showColorOptions = true }) { Text("تخصيص لون الكلمات الصعبة") }
-                Text("سيظهر هنا النص الأصلي بعد التحقق من مصدر الحزمة وترخيصها.", color = muted, fontSize = 10.sp, textAlign = TextAlign.Center)
+                Text("الحزمة المطلوبة يجب أن تحتوي النص العثماني الكامل، بيانات السور، وأرقام صفحات مصحف المدينة، مع بيان المصدر والترخيص وبصمة التحقق.", color = muted, fontSize = 10.sp, lineHeight = 16.sp, textAlign = TextAlign.Center)
             }
         } else {
             LazyColumn(
@@ -148,10 +196,10 @@ internal fun QuranReaderScreen(
                 contentPadding = PaddingValues(vertical = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                items(page) { display ->
+                items(displayedPage) { display ->
                     val key = display.ayah.surahNumber to display.ayah.ayahNumber
                     val meanings = wordMeanings[key]
-                    val payload = sharePayloads[key]
+                    val payload = displayedSharePayloads[key]
                     QuranAyahInteractionCard(
                         display = display,
                         meanings = meanings,
@@ -302,6 +350,9 @@ internal fun QuranReaderScreen(
             dismissButton = { TextButton(onClick = { showTemplates = false }) { Text("إلغاء") } },
             containerColor = surface
         )
+    }
+    packageError?.let { message ->
+        AlertDialog(onDismissRequest = { packageError = null }, title = { Text("تعذر تثبيت المصحف") }, text = { Text(message) }, confirmButton = { TextButton(onClick = { packageError = null }) { Text("حسنًا") } })
     }
     renderMessage?.let { message ->
         AlertDialog(onDismissRequest = { renderMessage = null }, title = { Text("مشاركة الآية") }, text = { Text(message) }, confirmButton = { TextButton(onClick = { renderMessage = null }) { Text("حسنًا") } })
