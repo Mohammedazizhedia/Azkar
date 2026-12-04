@@ -11,8 +11,12 @@ import ai.bfb.azkar.domain.settings.AppSettings
 import ai.bfb.azkar.domain.settings.CompletionBehavior
 import ai.bfb.azkar.domain.settings.ThemeId
 import ai.bfb.azkar.domain.session.FocusSessionState
+import ai.bfb.azkar.domain.export.DhikrExportFormat
+import ai.bfb.azkar.domain.export.DhikrExportRecord
+import ai.bfb.azkar.domain.export.DhikrExporter
 
 import android.content.Context
+import android.content.Intent
 import android.os.Bundle
 import java.io.ByteArrayOutputStream
 import java.io.InputStream
@@ -190,6 +194,24 @@ private fun AzkarApp() {
     var showStatistics by remember { mutableStateOf(false) }
     var showContentManagement by remember { mutableStateOf(false) }
     var showWidgetStudio by remember { mutableStateOf(false) }
+    var selectedDhikrIds by remember { mutableStateOf<Set<String>>(emptySet()) }
+    var showGroupSelection by remember { mutableStateOf(false) }
+    var selectedGroupsForBatch by remember { mutableStateOf<Set<String>>(emptySet()) }
+    var showExportFormats by remember { mutableStateOf(false) }
+    var pendingExportText by remember { mutableStateOf<String?>(null) }
+    val exportDocumentLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        val uri = result.data?.data
+        val content = pendingExportText
+        if (result.resultCode == android.app.Activity.RESULT_OK && uri != null && content != null) {
+            runCatching {
+                context.contentResolver.openOutputStream(uri)?.bufferedWriter(Charsets.UTF_8)?.use { it.write(content) }
+                    ?: error("تعذر فتح ملف التصدير")
+            }
+        }
+        pendingExportText = null
+    }
     var selectedCollection by remember { mutableStateOf("morning") }
     val contentPackages = remember(context) {
         val repository = LocalContentRepository(context.applicationContext)
@@ -320,6 +342,45 @@ private fun AzkarApp() {
                     }
                 }
                 Spacer(Modifier.height(8.dp))
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    OutlinedButton(onClick = { selectedDhikrIds = selectedDhikrIds + visibleAdhkar.map { it.id } }, modifier = Modifier.weight(1f)) {
+                        Text("تحديد المجموعة الحالية", fontSize = 11.sp)
+                    }
+                    OutlinedButton(onClick = { selectedGroupsForBatch = emptySet(); showGroupSelection = true }, modifier = Modifier.weight(1f)) {
+                        Text("اختيار مجموعات", fontSize = 11.sp)
+                    }
+                    if (selectedDhikrIds.isNotEmpty()) TextButton(onClick = { selectedDhikrIds = emptySet() }) { Text("إلغاء") }
+                }
+                if (selectedDhikrIds.isNotEmpty()) {
+                    Surface(color = palette.accent.copy(alpha = .16f), shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
+                        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Text("تم تحديد ${selectedDhikrIds.size} عنصر", color = palette.text, modifier = Modifier.weight(1f))
+                            TextButton(onClick = {
+                                val records = allAdhkar.filter { it.id in selectedDhikrIds }.map { item ->
+                                    DhikrExportRecord(item.id, collectionLabel(item.categoryId), item.title, item.text, item.source, item.virtue, targets[item.id] ?: item.initialTarget, notes[item.id].orEmpty())
+                                }
+                                val shareText = DhikrExporter.export(records, DhikrExportFormat.MARKDOWN)
+                                runCatching {
+                                    val send = Intent(Intent.ACTION_SEND).apply {
+                                        type = "text/plain"
+                                        putExtra(Intent.EXTRA_SUBJECT, "أذكاري")
+                                        putExtra(Intent.EXTRA_TEXT, shareText)
+                                    }
+                                    context.startActivity(Intent.createChooser(send, "مشاركة الأذكار المحددة"))
+                                }
+                            }) {
+                                Icon(Icons.Default.Share, contentDescription = null)
+                                Spacer(Modifier.width(4.dp))
+                                Text("مشاركة")
+                            }
+                            TextButton(onClick = { showExportFormats = true }) {
+                                Icon(Icons.Default.FileDownload, contentDescription = null)
+                                Spacer(Modifier.width(4.dp))
+                                Text("تصدير")
+                            }
+                        }
+                    }
+                }
                 OutlinedButton(
                     onClick = {
                         val saved = focusSession?.takeIf { session ->
@@ -366,6 +427,11 @@ private fun AzkarApp() {
                     items(visibleAdhkar, key = { it.id }) { dhikr ->
                         val target = targets[dhikr.id] ?: dhikr.initialTarget
                         val count = progress[dhikr.id] ?: 0
+                        Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Checkbox(checked = dhikr.id in selectedDhikrIds, onCheckedChange = { checked ->
+                                selectedDhikrIds = if (checked) selectedDhikrIds + dhikr.id else selectedDhikrIds - dhikr.id
+                            }, modifier = Modifier.padding(top = 8.dp))
+                            Column(Modifier.weight(1f)) {
                         DhikrCard(
                             dhikr = dhikr,
                             target = target,
@@ -465,6 +531,8 @@ private fun AzkarApp() {
                                     .apply()
                             }
                         )
+                            }
+                        }
                     }
                 }
                 BottomBar(
@@ -487,6 +555,61 @@ private fun AzkarApp() {
                 ContentManagementScreen(
                     palette = palette,
                     onBack = { showContentManagement = false }
+                )
+            }
+            if (showGroupSelection) {
+                val availableGroups = listOf("morning" to "أذكار الصباح", "evening" to "أذكار المساء", "after_prayer" to "أذكار بعد الصلاة", "general" to "أذكار عامة", "favorites" to "المفضلة")
+                AlertDialog(
+                    onDismissRequest = { showGroupSelection = false },
+                    title = { Text("اختيار عدة مجموعات") },
+                    text = {
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            availableGroups.forEach { (id, label) ->
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Checkbox(checked = id in selectedGroupsForBatch, onCheckedChange = { checked ->
+                                        selectedGroupsForBatch = if (checked) selectedGroupsForBatch + id else selectedGroupsForBatch - id
+                                    })
+                                    Text(label)
+                                }
+                            }
+                        }
+                    },
+                    confirmButton = {
+                        TextButton(onClick = {
+                            val ids = allAdhkar.filter { item ->
+                                selectedGroupsForBatch.any { group -> if (group == "favorites") item.id in favoriteIds else item.categoryId == group }
+                            }.map { it.id }.toSet()
+                            selectedDhikrIds = selectedDhikrIds + ids
+                            showGroupSelection = false
+                        }) { Text("إضافة المحدد") }
+                    },
+                    dismissButton = { TextButton(onClick = { showGroupSelection = false }) { Text("إلغاء") } }
+                )
+            }
+            if (showExportFormats) {
+                AlertDialog(
+                    onDismissRequest = { showExportFormats = false },
+                    title = { Text("تصدير الأذكار المحددة") },
+                    text = {
+                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            DhikrExportFormat.values().forEach { format ->
+                                OutlinedButton(onClick = {
+                                    val records = allAdhkar.filter { it.id in selectedDhikrIds }.map { item ->
+                                        DhikrExportRecord(item.id, collectionLabel(item.categoryId), item.title, item.text, item.source, item.virtue, targets[item.id] ?: item.initialTarget, notes[item.id].orEmpty())
+                                    }
+                                    pendingExportText = DhikrExporter.export(records, format)
+                                    val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+                                        addCategory(Intent.CATEGORY_OPENABLE)
+                                        type = format.mimeType
+                                        putExtra(Intent.EXTRA_TITLE, "Azkar_selected.${format.extension}")
+                                    }
+                                    showExportFormats = false
+                                    exportDocumentLauncher.launch(intent)
+                                }, modifier = Modifier.fillMaxWidth()) { Text(format.labelAr + " (." + format.extension + ")") }
+                            }
+                        }
+                    },
+                    confirmButton = { TextButton(onClick = { showExportFormats = false }) { Text("إغلاق") } }
                 )
             }
             if (showWidgetStudio && !showContentManagement) {
@@ -1685,4 +1808,13 @@ private fun ContentDiffSummary(diff: ContentPackageDiff, palette: Palette) {
         }
         Text("بصمة المراجعة: ${diff.fingerprint.take(16)}…", color = palette.muted, fontSize = 9.sp)
     }
+}
+
+private fun collectionLabel(id: String): String = when (id) {
+    "morning" -> "أذكار الصباح"
+    "evening" -> "أذكار المساء"
+    "after_prayer" -> "أذكار بعد الصلاة"
+    "general" -> "أذكار عامة"
+    "favorites" -> "المفضلة"
+    else -> "أذكار"
 }
