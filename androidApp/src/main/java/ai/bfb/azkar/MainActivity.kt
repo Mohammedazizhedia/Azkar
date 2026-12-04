@@ -1575,7 +1575,13 @@ private fun ContentManagementScreen(palette: Palette, onBack: () -> Unit) {
                     "تعذر فتح الملف المحدد."
                 }
                 val raw = input.use { readUtf8Limited(it, 5 * 1024 * 1024) }
-                stagePackageJson(raw)
+                val mime = context.contentResolver.getType(uri).orEmpty()
+                val displayName = uri.lastPathSegment.orEmpty().substringAfterLast('/')
+                val packageJson = if (mime.contains("csv", ignoreCase = true) || displayName.endsWith(".csv", ignoreCase = true)) {
+                    val batchId = "csv-import-${System.currentTimeMillis()}"
+                    ContentPackageJsonCodec.encode(AdhkarCsvImporter.importDraft(raw, batchId))
+                } else raw
+                stagePackageJson(packageJson)
             }.onFailure {
                 errorMessage = it.message ?: "تعذر استيراد ملف JSON."
             }
@@ -1639,13 +1645,13 @@ private fun ContentManagementScreen(palette: Palette, onBack: () -> Unit) {
                             onClick = {
                                 errorMessage = null
                                 infoMessage = null
-                                jsonFilePicker.launch(arrayOf("application/json", "text/*", "application/octet-stream"))
+                                jsonFilePicker.launch(arrayOf("application/json", "text/csv", "application/csv", "text/*"))
                             },
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Icon(Icons.Default.FolderOpen, contentDescription = null)
                             Spacer(Modifier.width(8.dp))
-                            Text("اختيار ملف JSON", color = palette.text)
+                            Text("اختيار ملف JSON أو CSV من Excel", color = palette.text)
                         }
                     }
                 }
