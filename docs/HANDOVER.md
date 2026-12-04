@@ -51,7 +51,7 @@
 - Counter tests: `androidApp/src/test/java/ai/bfb/azkar/domain/CounterRulesTest.kt`.
 - Current UI and sample content: `androidApp/src/main/java/ai/bfb/azkar/MainActivity.kt`.
 - Build metadata is centralized in root `VERSION` and `BUILD_NUMBER`.
-- Content implementation commits: `d5b49f5b0106fcf4af81c65c1323988155eb50ac` (models), `3d75726f85bd25cff4daa99ecae8f4b316c3f0c8` (model tests), `18c7c2505821d6e52b5ff551c3a8da653bd80211` (JSON codec), `8091582c0d9ec455edcd1dc8de23df288594d91d` (AtomicFile recovery read), `bfc417dd3fcf6fdb9c1c479daf4a2ff7bfe7411c` (diff), `2e66c72a00472178c3907a95b1fc859c0f9d6464` (fingerprint-gated approval), and `ba42babd79e4d475c903e14675d84c4cc4680339` (diff tests).
+- Content implementation commits: `d5b49f5b0106fcf4af81c65c1323988155eb50ac` (models), `3d75726f85bd25cff4daa99ecae8f4b316c3f0c8` (model tests), `18c7c2505821d6e52b5ff551c3a8da653bd80211` (JSON codec), `8091582c0d9ec455edcd1dc8de23df288594d91d` (AtomicFile recovery read), `bfc417dd3fcf6fdb9c1c479daf4a2ff7bfe7411c` (diff), `2e66c72a00472178c3907a95b1fc859c0f9d6464` (fingerprint-gated approval), `ba42babd79e4d475c903e14675d84c4cc4680339` (diff tests), and `7542631c0572874fe8f81626bfea1095b806a37e` (draft-to-review transition).
 
 ## Next execution
 1. Add full JSON Schema validation and automated codec/store tests.
