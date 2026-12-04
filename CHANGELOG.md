@@ -127,3 +127,10 @@
 ## 0.2.0-dev — 2026-12-04 (stage 3 wireframe blueprint)
 - Added `docs/STAGE_03_WIREFRAMES.md` with detailed responsive layout and interaction contracts for core screens, content lifecycle, theme preview, widgets, accessibility, and design review gates.
 - Documentation-only milestone. No app UI, theme tokens, icon resources, version/build metadata, or signing configuration changed. No build or tests were run.
+
+## 0.2.0-dev — 2026-12-04 (stage 4 settings domain foundation)
+- Added platform-neutral typed app settings and repository contract.
+- Added stable identifiers for all 16 retained theme directions, appearance mode, bounded font scale, accessibility toggles, repetition default, completion behavior, and Focus Mode preference.
+- Added JUnit tests for settings defaults and validation; tests are authored but not executed.
+- Added `docs/ARCHITECTURE.md` defining layer boundaries, persistence/migration safeguards, offline/privacy constraints, and Stage 4 implementation sequence.
+- Existing UI/preferences were not migrated; no build/tests were run. Version/build and signing remain unchanged.
