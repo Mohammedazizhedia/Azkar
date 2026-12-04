@@ -67,3 +67,5 @@ All listed tests are authored or planned; none are represented as executed until
 6. Final user acceptance remains separate from engineering verification.
 
 | Favorites | Add/remove persists across app recreation and does not mutate counters/settings/content | `data/user/SharedPreferencesFavoritesRepositoryTest.kt` |
+
+| Personal notes | Save/trim/delete by stable placement ID; verify note does not mutate canonical content | `data/user/SharedPreferencesNotesRepositoryTest.kt` |
