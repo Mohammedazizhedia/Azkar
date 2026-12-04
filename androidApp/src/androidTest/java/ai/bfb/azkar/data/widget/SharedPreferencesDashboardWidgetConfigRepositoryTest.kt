@@ -37,7 +37,8 @@ class SharedPreferencesDashboardWidgetConfigRepositoryTest {
             layout = DashboardWidgetLayout.EXPANDED,
             theme = DashboardWidgetTheme.MIST_AQUA,
             elements = listOf(DashboardWidgetElement.PRAYER_TIMES, DashboardWidgetElement.COUNTDOWN),
-            selectedContentIds = listOf("personal-reminder")
+            selectedContentIds = listOf("personal-reminder"),
+            linkedDhikrPlacementId = "morning-ayat-al-kursi"
         )
         repository.save(first)
         repository.save(second)
