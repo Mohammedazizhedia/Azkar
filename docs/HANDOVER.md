@@ -316,3 +316,8 @@
 - The word menu presents Tafsir and Read Aloud choices, but both remain placeholders until rights-verified tafsir data and offline recitation audio are integrated. No audio is played and no tafsir content is shown yet.
 - Still pending: official Madinah page image/font assets and license verification for the exact package, full offline Quran text/metadata loader, tajweed ranges, licensed difficult-word meanings, tafsir/translation corpora, audio packages/playback, true page-turn UI, and actual device validation.
 - Current build/tests are not yet verified. Preserve the explicit empty state until a complete verified content package is installed.
+
+
+## Official Madinah source update — 2026-12-04
+- Confirmed the official KFGQPC public digital-use route for the Hafs Madinah digital edition and recorded official package/font versions, SHA-256 fingerprints, and source URLs in `docs/QURAN_TAFSIR_SOURCES.md`.
+- The official source route is rights-cleared for relevant digital/software use, but no asset binaries have been downloaded or included yet. Keep the reader's explicit empty state until the page images/font and complete text package are acquired, checksum-verified, and validated.
