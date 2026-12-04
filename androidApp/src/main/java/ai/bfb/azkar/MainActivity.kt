@@ -5,6 +5,8 @@ import ai.bfb.azkar.domain.content.*
 
 import android.content.Context
 import android.os.Bundle
+import java.io.ByteArrayOutputStream
+import java.io.InputStream
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -560,6 +562,21 @@ private fun SettingsDialog(
 }
 
 
+
+private fun readUtf8Limited(input: InputStream, maxBytes: Int): String {
+    val output = ByteArrayOutputStream()
+    val buffer = ByteArray(8 * 1024)
+    var total = 0
+    while (true) {
+        val count = input.read(buffer)
+        if (count < 0) break
+        total += count
+        require(total <= maxBytes) { "حجم ملف JSON يتجاوز الحد المسموح (5 ميجابايت)." }
+        output.write(buffer, 0, count)
+    }
+    return output.toString(Charsets.UTF_8.name())
+}
+
 @Composable
 private fun ContentManagementScreen(palette: Palette, onBack: () -> Unit) {
     val context = LocalContext.current
@@ -606,9 +623,10 @@ private fun ContentManagementScreen(palette: Palette, onBack: () -> Unit) {
     ) { uri ->
         if (uri != null) {
             runCatching {
-                val raw = requireNotNull(context.contentResolver.openInputStream(uri)) {
+                val input = requireNotNull(context.contentResolver.openInputStream(uri)) {
                     "تعذر فتح الملف المحدد."
-                }.bufferedReader(Charsets.UTF_8).use { it.readText() }
+                }
+                val raw = input.use { readUtf8Limited(it, 5 * 1024 * 1024) }
                 stagePackageJson(raw)
             }.onFailure {
                 errorMessage = it.message ?: "تعذر استيراد ملف JSON."
