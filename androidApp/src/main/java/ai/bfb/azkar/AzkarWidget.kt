@@ -25,6 +25,7 @@ import ai.bfb.azkar.domain.widget.PrayerTimeSource
 import ai.bfb.azkar.domain.widget.PrayerTimesDay
 import ai.bfb.azkar.domain.widget.PrayerTimeCalculator
 import ai.bfb.azkar.domain.widget.PrayerCoordinates
+import ai.bfb.azkar.domain.widget.QiblaBearingCalculator
 import ai.bfb.azkar.domain.widget.PrayerName
 import java.time.LocalDate
 import java.time.LocalTime
@@ -367,6 +368,22 @@ class AzkarWidget : GlanceAppWidget() {
                             } ?: "العدّ التنازلي غير متاح",
                             style = TextStyle(color = ColorProvider(palette.foreground), fontSize = fontSize.sp)
                         )
+                        DashboardWidgetElement.QIBLA_BEARING -> {
+                            val latitude = prayerSettings?.latitude
+                            val longitude = prayerSettings?.longitude
+                            if (latitude != null && longitude != null) {
+                                val bearing = QiblaBearingCalculator.bearingFrom(PrayerCoordinates(latitude, longitude))
+                                Text(
+                                    "اتجاه القبلة: ${bearing.toInt()}° من الشمال الحقيقي",
+                                    style = TextStyle(color = ColorProvider(palette.foreground), fontSize = fontSize.sp)
+                                )
+                            } else {
+                                Text(
+                                    "أدخل إحداثيات الموقع في إعدادات الصلاة لعرض اتجاه القبلة",
+                                    style = TextStyle(color = ColorProvider(palette.muted), fontSize = fontSize.sp)
+                                )
+                            }
+                        }
                         DashboardWidgetElement.LINKED_COUNTER -> {
                             if (linkedDhikr == null) {
                                 Text("اختر ذكرًا من إعدادات الويدجت", style = TextStyle(color = ColorProvider(palette.muted), fontSize = fontSize.sp))
