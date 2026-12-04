@@ -11,9 +11,9 @@
 **Approved platform scope:** Android Native + HarmonyOS Native (parallel, platform-specific)
 
 ## Current phase
-Stage 3 — Screen and widget design is active. Baseline: `docs/STAGE_03_SCREEN_DESIGN.md` v0.1. The user selected the latest bilingual ornate icon concept containing «أذكار» and “Azkar”; the exact image asset still needs to be committed and converted into Android adaptive-icon resources. Stage 2's 16 theme directions remain retained; final palettes, fonts, and screen styling remain subject to review. Draft: `docs/BRAND_IDENTITY_PROPOSAL.md` v0.2. It proposes Spiritual Futurism principles, provisional color territory, Arabic/Latin typography candidates, iconography/motion/accessibility foundations, and 16 theme directions. The user explicitly requested retaining all 16 directions. This confirms the breadth of the theme library, not final palette/token approval; the current app theme and UI remain unchanged pending final visual approval.
+Stage 4 — Core architecture and settings is active. The typed settings model, backward-compatible SharedPreferences adapter, and tests have been added. The Compose root now uses the typed repository for the currently exposed four-palette choice, font scale, and global repetition default. This is partial integration; the remaining 12 themes, appearance modes, accessibility/completion controls, navigation extraction, and database/migration strategy are open.
 
-Android UI prototype is active; final visual identity and UI remain unapproved. Current focus is a safe, revision-aware content pipeline, followed by real category/group management and persistent counter sessions. The home screen now renders the bundled batch-1 morning/evening placements (24 + 22) as an explicitly labelled unverified DRAFT preview; if a locally approved package exists, that approved package takes precedence. User requested a build validation checkpoint; execution status is recorded below.
+Stage 3 remains an outstanding dependency: visual mockups, accessibility review, final visual approval, and the exact selected bilingual «أذكار» / “Azkar” icon binary are not yet committed. Preserve all 16 theme directions; do not claim final theme or icon implementation. Stage 5+ product work remains in scope and is not complete.
 
 ## Latest verified repository and CI facts
 - Current HEAD is a content-model/documentation milestone; see the live commit history on `main`.
@@ -21,7 +21,7 @@ Android UI prototype is active; final visual identity and UI remain unapproved. 
 - Earlier Android Build workflow run #9 succeeded on commit `2385bbe3b8b5361cef79218bdcf324c9e8bece49`; artifact SHA-256 reported by GitHub: `94d47266954168cab3ff1a02df6f368604481cecca59df78d20e95362596adbc`.
 - Run URL: https://github.com/Mohammedazizhedia/Azkar/actions/runs/47345148066
 - Run #9 is historical evidence and does not validate current HEAD.
-- No Android Build run is associated with the current batch-1 commit `dcaec006a35b25b54c055a06f139b9b5f63ef736`. The connected GitHub action interface available in this session can inspect workflow runs but cannot dispatch a new `workflow_dispatch` run; therefore no current build result is claimed.
+- No build result is claimed for the current development HEAD. The guarded final-build trigger was added, but the workflow-configuration commit had no associated run in the connected run listing.
 - User previously reported successful installation and launch on Huawei MatePad Air 2023; this is user-reported device evidence.
 
 ## Current implementation
@@ -30,7 +30,7 @@ Android UI prototype is active; final visual identity and UI remain unapproved. 
 - Global repetition default, sample category override, item override/reset, and counter progress are persisted using the current prototype's SharedPreferences approach.
 - Four appearance palettes and font scaling controls exist as prototype features.
 - Basic Android Glance widget foundation exists; it is not Widget Studio.
-- Android build workflow is manual-only (`workflow_dispatch`).
+- Android build workflow supports manual dispatch and a guarded push trigger: the build job runs only when the pushed head commit message contains `[build]`.
 - Release signing is configured but a new signed Release build and update-over-install are not verified.
 - HarmonyOS native app implementation is not present in this Android project.
 
