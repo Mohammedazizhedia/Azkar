@@ -12,7 +12,7 @@ Azkar is an Arabic-first adhkar application under active development. The reposi
 - Approved local content takes precedence; bundled first-batch DRAFT is a clearly labelled fallback. The first batch contains 47 canonical records / 46 placements and remains unverified.
 - Counter progress persistence, selectable repetition alternatives, progress-preserving target changes, Focus Mode recovery, favorites, and local personal notes.
 - Multi-select individual adhkar, current collection, several built-in groups, and reusable custom groups.
-- Android Sharesheet sharing and TXT, Markdown, JSON, CSV, and HTML export. CSV includes UTF-8 BOM and spreadsheet formula-injection mitigation.
+- Multi-format Android Sharesheet sharing and TXT, Markdown, JSON, CSV, and HTML export. CSV includes UTF-8 BOM and spreadsheet formula-injection mitigation.
 - JSON and Excel-compatible CSV import into DRAFT packages. Direct XLSX workbook import is not yet supported.
 - Thirty-day trash with Undo and restore; expired entries remain hidden. Canonical content is not mutated by soft deletion.
 - Local counter event history, daily / 7-day / 30-day analytics, activity bars, and current streak.
