@@ -142,3 +142,10 @@ Last updated: 2026-12-04
 - Reader cards now use the active theme surface instead of a hard-coded white overlay.
 - The 2026-12-04 CI run `47423392875` passed production compilation and JVM unit tests, but instrumentation failed before test execution because Emulator 37.3.10 rejected software CPU emulation on the Ubuntu 26.04 runner. Workflow now sets `ANDROID_I_WANT_MY_TCG=yes`; run `47426305605` is checking that workaround. These CI results predate the most recent UI/share updates and do not validate the current HEAD.
 - The official KFGQPC Hafs font page currently lists font version 3.0 (827.3 KB) with SHA-256 `DB6329E457B912E012160EC1EAA5CF15BD2116F47EA0F466A6C8951EA5F95C29`. Official digital vector listings have separate release fingerprints; no source binary has been downloaded or bundled yet. Exact 604-page visual fidelity, word-position overlays, Tajweed metadata, and official font redistribution verification remain open.
+
+
+## Latest full-validation target — 2026-12-04
+- Current code head includes the Quran reader theme, surah navigation, selected-word Tafsir/Read Aloud context, source/license disclosure, six image templates, image+caption sharing, and long-ayah font fitting.
+- Important limitation: the current reader displays verified imported ayahs in a navigable page grouping; it is not yet a pixel-faithful 604-page Madinah facsimile. The official page-specific assets/font package and word hit-map are still pending acquisition and license verification.
+- The selected-word actions are UI-ready but the tafsir corpora and recitation audio are not bundled. The share image includes a translation only if a complete licensed translation package is imported; none is bundled by default.
+- Triggering a new full CI run against this latest code now. The previous run is still validating the emulator software-CPU workaround on an older commit and does not cover the current HEAD.
