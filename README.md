@@ -59,8 +59,8 @@ Release signing material is supplied through GitHub Secrets/environment variable
 
 ## Version
 
-- Version: 0.2.0-dev
-- Build number / Android versionCode: 5
+- Version: 0.3.0-dev
+- Build number / Android versionCode: 6
 - Application ID: ai.bfb.azkar
 
 
@@ -70,4 +70,4 @@ Release signing material is supplied through GitHub Secrets/environment variable
 
 
 
-**Intermediate validation note:** an earlier checkpoint (build 5 / 0.2.0-dev) passed 59 JVM unit tests, Android lint with 0 errors / 9 warnings, and Debug/signed Release packaging. This does not validate the current build 6 source; the current-HEAD emulator, signature, and device acceptance checks remain pending.
+**Intermediate validation note:** an earlier checkpoint (build 5 / 0.3.0-dev) passed 59 JVM unit tests, Android lint with 0 errors / 9 warnings, and Debug/signed Release packaging. This does not validate the current build 6 source; the current-HEAD emulator, signature, and device acceptance checks remain pending.
