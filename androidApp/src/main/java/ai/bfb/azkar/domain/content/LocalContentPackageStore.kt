@@ -3,7 +3,6 @@ package ai.bfb.azkar.domain.content
 import android.content.Context
 import android.util.AtomicFile
 import java.io.File
-import java.io.FileInputStream
 import java.io.FileOutputStream
 
 /**
@@ -76,7 +75,7 @@ class LocalContentPackageStore(context: Context) {
     private fun readIfExists(file: AtomicFile): ContentPackage? {
         val base = file.baseFile
         if (!base.exists()) return null
-        return FileInputStream(base).bufferedReader(Charsets.UTF_8).use {
+        return file.openRead().bufferedReader(Charsets.UTF_8).use {
             ContentPackageJsonCodec.decode(it.readText())
         }
     }
