@@ -330,3 +330,10 @@
 - QuranReaderScreen now offers a document picker to install a local package and navigate pages 1–604. It builds attributed ayah-share payloads from the installed manifest.
 - This is a text/page-index foundation, not the final Madinah 15-line page image view. The actual source package has not yet been obtained, and no word gloss, tajweed, tafsir, translation, or audio dataset is bundled.
 - Package format: docs/QURAN_OFFLINE_PACKAGE_FORMAT.md. Structural tests are authored; CI for this increment is pending.
+
+
+## Difficult-word package integration — 2026-12-04
+- Extended Quran package manifest with optional includesWordMeanings flag and wordMeaningsSha256.
+- Optional word-meanings.json records are parsed into QuranAyahWordMeanings, grouped by ayah, checksum-checked, and validated against exact unchanged Quran text using UTF-16 offsets and per-record source/license provenance.
+- QuranOfflinePackage exposes the validated word-meaning map, and QuranReaderScreen uses it when present to enable highlighted-word tap/long-press actions.
+- Added structural tests for licensed word meaning attachment. The dataset itself is still absent; no guessed glosses are included.
