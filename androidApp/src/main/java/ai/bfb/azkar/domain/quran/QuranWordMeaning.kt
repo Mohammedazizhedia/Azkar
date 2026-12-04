@@ -62,6 +62,20 @@ data class QuranAyahWordMeanings(
 /** A normal tap on a highlighted word opens its meaning. */
 enum class QuranWordTapAction { SHOW_MEANING }
 
+sealed interface QuranAyahLongPressTarget {
+    data class DifficultWord(val meaning: QuranWordMeaning) : QuranAyahLongPressTarget
+    data object WholeAyah : QuranAyahLongPressTarget
+}
+
+/** Distinguishes the word context menu from the separate ayah share menu by exact text offset. */
+object QuranAyahGestureResolver {
+    fun resolveLongPress(offset: Int, meanings: QuranAyahWordMeanings?): QuranAyahLongPressTarget {
+        val word = meanings?.meaningAtOffset(offset)?.takeIf { it.isDifficultWord }
+        return if (word != null) QuranAyahLongPressTarget.DifficultWord(word)
+        else QuranAyahLongPressTarget.WholeAyah
+    }
+}
+
 /** The long-press menu on a highlighted word contains only the requested word actions. */
 enum class QuranWordLongPressAction { OPEN_TAFSIR, READ_WORD_ALOUD }
 
