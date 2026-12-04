@@ -20,6 +20,12 @@ All approved requirements remain in scope. A checkbox is marked complete only wh
 - [ ] At least 8 approved theme directions/presets.
 - [ ] User approval gate before final visual implementation.
 
+**Work started 2026-12-04:** Draft proposal created at `docs/BRAND_IDENTITY_PROPOSAL.md` (v0.1). It defines brand principles, a provisional mineral-teal/ivory/brass territory, Arabic/Latin typeface candidates, icon/motion principles, accessibility targets, and eight theme directions. This is a proposal only; no theme or final identity is approved and no app UI was changed.
+- [ ] Spiritual Futurism brand system and Azkar-specific identity.
+- [ ] Typography, color, spacing, iconography, motion, accessibility tokens.
+- [ ] At least 8 approved theme directions/presets.
+- [ ] User approval gate before final visual implementation.
+
 ## Stage 3 — Screen and widget design
 - [ ] Screen mockups and responsive phone/tablet layouts.
 - [ ] RTL/LTR and Light/Dark variants.
