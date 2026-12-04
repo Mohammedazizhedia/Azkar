@@ -110,3 +110,9 @@ Last updated: 2026-12-04
 ## CI recheck — offline Quran importer and Android XML compatibility (2026-12-04)
 - The previous CI attempt reached Kotlin compilation but failed on Android-incompatible XMLConstants constants in the XLSX importer. The parser now uses the standard property URI strings while retaining DOCTYPE/external-entity protections.
 - A new full CI run is triggered to validate the reader, share renderer, offline package importer, and current unit tests. No success is assumed until the run finishes.
+
+
+## Licensed difficult-word meanings package — 2026-12-04
+- Extended the offline Quran package format with an optional word-meanings.json dataset and checksum. Each record requires exact UTF-16 offsets, exact word substring, Arabic meaning, edition, source URL, license name, and license URL.
+- The importer rejects missing/extra datasets relative to the manifest, bad checksums, unknown ayah references, invalid offsets, overlaps, and missing provenance. The reader consumes these records to highlight only explicitly marked difficult words and route tap/long-press gestures.
+- No word-meaning dataset has been bundled yet; no meanings are fabricated. The feature becomes active when a rights-verified dataset is supplied in the optional package.
