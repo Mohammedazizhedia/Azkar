@@ -18,7 +18,7 @@ The repository contains substantial implementation increments across the counter
 - Counter progress repository retaining legacy preference keys; selectable repetition alternatives; progress-preserving target changes; list completion policies with Undo; Focus Mode recovery and session history.
 - Favorites and per-dhikr local notes (notes are currently plaintext on-device).
 - Multi-select individual adhkar, select the current collection, select multiple built-in groups and custom groups, save selected adhkar as custom groups, share via Android Sharesheet, and export TXT, Markdown, JSON, CSV, and HTML. CSV includes UTF-8 BOM and spreadsheet formula-injection mitigation.
-- CSV import from Excel-compatible files into DRAFT content packages; JSON import remains supported. Direct XLSX workbook import is not implemented yet.
+- CSV import from Excel-compatible files into DRAFT content packages; JSON import remains supported. Direct XLSX import is implemented for the first worksheet; compatibility validation remains open.
 - Custom dhikr groups in a separate local store.
 - 30-day soft-delete trash with restore, Undo after deletion, and expired-item hiding. Canonical seed content is not mutated.
 - Counter event history, daily/7-day/30-day summaries, 7-day activity bars, and current streak calculation.
@@ -37,7 +37,7 @@ The repository contains substantial implementation increments across the counter
 - Prayer calculation is offline and approximate; it is not a substitute for the user's official local timetable. Coordinates are manually entered. No live location, Adhan, Qibla, or verified local authority feed is implemented.
 - Widget countdown refresh is best effort, not per-minute exact. Launcher resize and device-specific widget layouts have not been tested.
 - App-linked widget actions and per-instance linked-counter configuration are source-implemented but not yet built or device-tested.
-- Direct XLSX import is pending; the current import path accepts JSON and CSV.
+- Direct XLSX import now supports the first worksheet; compatibility validation against real workbooks remains open.
 - Content batch 1 remains DRAFT / unverified. No religious verification or approval is claimed.
 - Notes, counters, custom groups, widget content, and preferences are local-only. Notes are plaintext; encryption, backup, and sync are not implemented.
 - No complete Quran/Hafs, tafsir, recitation, Qibla, or Hijri data package with licensing/source checks is bundled.
@@ -103,3 +103,7 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - Prayer calculation remains an estimate; local authority cross-check, DST boundary tests, optional location integration, Adhan, compass, and Hijri source/convention remain open.
 - No complete Quran corpus, Mushaf page images, tajweed color dataset, tafsir corpus, recitation audio, package installer, or Quran reader UI is included yet. Do not claim Quran/Tafsir completion.
 - Added docs/QURAN_TAFSIR_SOURCES.md and docs/PRAYER_ENGINE.md to record source/license/accuracy gates.
+
+
+
+- Added direct XLSX workbook import for the first worksheet alongside CSV and JSON. It has compressed/uncompressed size limits, entry/path limits, secure XML parser settings, macro-workbook rejection, formula-cell rejection, and converts imported rows into DRAFT / USER_SUBMITTED_UNVERIFIED content packages.
