@@ -27,7 +27,8 @@ object PrayerTimeCalculator {
         coordinates: PrayerCoordinates,
         method: PrayerCalculationMethod,
         asrMethod: AsrJuristicMethod = AsrJuristicMethod.STANDARD,
-        highLatitudeRule: HighLatitudeRule = HighLatitudeRule.MIDDLE_OF_NIGHT
+        highLatitudeRule: HighLatitudeRule = HighLatitudeRule.MIDDLE_OF_NIGHT,
+        adjustments: PrayerMinuteAdjustments = PrayerMinuteAdjustments()
     ): PrayerTimesDay {
         require(method != PrayerCalculationMethod.MANUAL) { "Choose a calculation method" }
         val angles = method.angles()
@@ -65,7 +66,14 @@ object PrayerTimeCalculator {
         val maxIshaLag = nightLength * ishaPortion
         if (ishaHours - solar.sunset > maxIshaLag) ishaHours = solar.sunset + maxIshaLag
 
-        val times = listOf(fajrHours, sunriseHours, dhuhrHours, asrHours, maghribHours, ishaHours)
+        val times = listOf(
+            fajrHours + adjustments.fajr / 60.0,
+            sunriseHours,
+            dhuhrHours + adjustments.dhuhr / 60.0,
+            asrHours + adjustments.asr / 60.0,
+            maghribHours + adjustments.maghrib / 60.0,
+            ishaHours + adjustments.isha / 60.0
+        )
             .map { hour ->
                 val localHour = hour.coerceIn(0.0, 23.9997)
                 LocalTime.ofNanoOfDay((localHour * 3_600_000_000_000.0).roundToLong().coerceIn(0L, 86_399_999_999_999L))
