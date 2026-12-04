@@ -50,7 +50,6 @@ import androidx.glance.layout.Row
 import androidx.glance.layout.Spacer
 import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.fillMaxWidth
-import androidx.glance.layout.defaultWeight
 import androidx.glance.layout.padding
 import androidx.glance.layout.height
 import androidx.glance.text.Text
@@ -244,6 +243,13 @@ private fun PrayerDashboardPreferences.toSchedule(date: LocalDate): PrayerTimesD
     }
 }.getOrNull()
 
+internal suspend fun updateAllAzkarWidgets(context: Context) {
+    val manager = GlanceAppWidgetManager(context)
+    manager.getGlanceIds(AzkarWidgetReceiver::class.java).forEach { glanceId ->
+        AzkarWidget().update(context, glanceId)
+    }
+}
+
 class AzkarWidget : GlanceAppWidget() {
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         WidgetRefreshWorker.ensureScheduled(context)
@@ -340,7 +346,7 @@ class AzkarWidget : GlanceAppWidget() {
                                         group.forEach { name ->
                                             Text(
                                                 "${name.arabicLabel} ${todaySchedule.prayerTime(name).format(prayerTimeFormatter).withArabicDigits(useArabicDigits)}",
-                                                modifier = GlanceModifier.defaultWeight().padding(horizontal = 2.dp),
+                                                modifier = GlanceModifier.padding(horizontal = 2.dp),
                                                 style = TextStyle(color = ColorProvider(palette.foreground), fontSize = (fontSize - 1).coerceAtLeast(8).sp)
                                             )
                                         }
@@ -373,7 +379,7 @@ class AzkarWidget : GlanceAppWidget() {
                                 Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                     Text(
                                         "−",
-                                        modifier = GlanceModifier.defaultWeight().clickable(
+                                        modifier = GlanceModifier.padding(horizontal = 12.dp).clickable(
                                             actionRunCallback<DecrementLinkedWidgetCounterAction>(
                                                 actionParametersOf(linkedPlacementKey to linkedDhikr.placementId, linkedTargetKey to linkedDhikr.target)
                                             )
