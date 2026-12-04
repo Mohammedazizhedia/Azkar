@@ -2,6 +2,9 @@ package ai.bfb.azkar
 
 import ai.bfb.azkar.domain.CounterProgress
 import ai.bfb.azkar.domain.content.*
+import ai.bfb.azkar.data.settings.SharedPreferencesSettingsRepository
+import ai.bfb.azkar.domain.settings.AppSettings
+import ai.bfb.azkar.domain.settings.ThemeId
 
 import android.content.Context
 import android.os.Bundle
@@ -103,6 +106,20 @@ private val palettes = listOf(
     Palette("بنفسجي", Color(0xFF21192B), Color(0xFF35283F), Color(0xFFD5B6E8), Color(0xFFF7F0FA), Color(0xFFC9B8D0))
 )
 
+private fun ThemeId.toLegacyPaletteIndex(): Int = when (this) {
+    ThemeId.MOONLIT_INDIGO -> 1
+    ThemeId.DAWN_SANDSTONE -> 2
+    ThemeId.TWILIGHT_LAVENDER -> 3
+    else -> 0
+}
+
+private fun Int.toThemeId(): ThemeId = when (this.coerceIn(0, 3)) {
+    1 -> ThemeId.MOONLIT_INDIGO
+    2 -> ThemeId.DAWN_SANDSTONE
+    3 -> ThemeId.TWILIGHT_LAVENDER
+    else -> ThemeId.EMERALD_SANCTUARY
+}
+
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -114,8 +131,18 @@ class MainActivity : ComponentActivity() {
 private fun AzkarApp() {
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences("azkar_preferences", Context.MODE_PRIVATE) }
-    var paletteIndex by remember { mutableIntStateOf(prefs.getInt("palette", 0).coerceIn(palettes.indices)) }
-    var fontScale by remember { mutableFloatStateOf(prefs.getFloat("font_scale", 1f).coerceIn(.85f, 1.6f)) }
+    val settingsRepository = remember(context) {
+        SharedPreferencesSettingsRepository(context.applicationContext)
+    }
+    var appSettings by remember(settingsRepository) {
+        mutableStateOf(runCatching { settingsRepository.load() }.getOrDefault(AppSettings()))
+    }
+    var paletteIndex by remember(appSettings.themeId) {
+        mutableIntStateOf(appSettings.themeId.toLegacyPaletteIndex())
+    }
+    var fontScale by remember(appSettings.accessibility.fontScale) {
+        mutableFloatStateOf(appSettings.accessibility.fontScale)
+    }
     var showAppearance by remember { mutableStateOf(false) }
     var showSettings by remember { mutableStateOf(false) }
     var showContentManagement by remember { mutableStateOf(false) }
@@ -146,7 +173,7 @@ private fun AzkarApp() {
     val visibleAdhkar = remember(allAdhkar, selectedTab) {
         allAdhkar.filter { it.categoryId == if (selectedTab == 0) "morning" else "evening" }
     }
-    var globalTarget by remember { mutableIntStateOf(prefs.getInt("global_target", 33).coerceAtLeast(1)) }
+    var globalTarget by remember(appSettings.globalRepetitionDefault) { mutableIntStateOf(appSettings.globalRepetitionDefault) }
     var categoryTargets by remember {
         mutableStateOf(
             allAdhkar.map { it.categoryId }.distinct().mapNotNull { categoryId ->
@@ -288,11 +315,15 @@ private fun AzkarApp() {
                 fontScale = fontScale,
                 onPalette = {
                     paletteIndex = it
-                    prefs.edit().putInt("palette", it).apply()
+                    appSettings = appSettings.copy(themeId = it.toThemeId())
+                    settingsRepository.save(appSettings)
                 },
                 onFont = {
                     fontScale = it
-                    prefs.edit().putFloat("font_scale", it).apply()
+                    appSettings = appSettings.copy(
+                        accessibility = appSettings.accessibility.copy(fontScale = it)
+                    )
+                    settingsRepository.save(appSettings)
                 },
                 onDismiss = { showAppearance = false }
             )
@@ -308,7 +339,8 @@ private fun AzkarApp() {
                 categoryTargets = categoryTargets,
                 onSetGlobal = { newValue ->
                     globalTarget = newValue
-                    prefs.edit().putInt("global_target", newValue).apply()
+                    appSettings = appSettings.copy(globalRepetitionDefault = newValue)
+                    settingsRepository.save(appSettings)
                     allAdhkar.forEach { item ->
                         if (customTargets[item.id] != true && categoryTargets[item.categoryId] == null) {
                             targets = targets + (item.id to newValue)
