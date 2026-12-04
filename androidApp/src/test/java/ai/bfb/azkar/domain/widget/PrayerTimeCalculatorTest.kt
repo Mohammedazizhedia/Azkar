@@ -16,7 +16,7 @@ class PrayerTimeCalculatorTest {
         val times = listOf(day.fajr, day.sunrise, day.dhuhr, day.asr, day.maghrib, day.isha)
         assertEquals(6, times.size)
         assertTrue(times.zipWithNext().all { (a, b) -> a.isBefore(b) })
-        assertEquals("حساب فلكي تقريبي — EGYPTIAN_GENERAL_AUTHORITY", day.sourceLabel)
+        assertEquals("حساب تقريبي • الهيئة المصرية العامة للمساحة", day.sourceLabel)
     }
 
     @Test fun hanafiAsrIsNotEarlierThanStandardAsr() {
