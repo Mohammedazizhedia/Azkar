@@ -120,23 +120,28 @@ private fun AzkarApp() {
     var showSettings by remember { mutableStateOf(false) }
     var showContentManagement by remember { mutableStateOf(false) }
     var selectedTab by remember { mutableIntStateOf(0) }
-    val seedPackage = remember(context) {
-        runCatching {
-            run {
-                val repository = LocalContentRepository(context.applicationContext)
-                repository.current() ?: context.assets.open("content/seed-batch-01.v1.json")
-                    .bufferedReader(Charsets.UTF_8).use { reader ->
-                        ContentPackageJsonCodec.decode(reader.readText()).also { bundled ->
-                            if (bundled.batch.status == BatchStatus.DRAFT) {
-                                repository.stage(bundled)
-                            }
-                        }
-                    }
-            }
+    val contentPackages = remember(context) {
+        val repository = LocalContentRepository(context.applicationContext)
+        val currentPackage = runCatching { repository.current() }.getOrNull()
+        val bundledPackage = runCatching {
+            context.assets.open("content/seed-batch-01.v1.json")
+                .bufferedReader(Charsets.UTF_8).use { reader ->
+                    ContentPackageJsonCodec.decode(reader.readText())
+                }
         }.getOrNull()
+        if (bundledPackage?.batch?.status == BatchStatus.DRAFT) {
+            // Staging is best-effort: the bundled draft remains visible even if
+            // an identical immutable revision was already stored locally.
+            runCatching { repository.stage(bundledPackage) }
+        }
+        listOfNotNull(currentPackage, bundledPackage)
+            .distinctBy { "${it.batch.id}#${it.batch.revision}" }
     }
-    val allAdhkar = remember(seedPackage) {
-        seedPackage?.toDisplayAdhkar()?.takeIf { it.isNotEmpty() } ?: sampleAdhkar
+    val hasUnapprovedContent = contentPackages.any { it.batch.status != BatchStatus.APPROVED }
+    val allAdhkar = remember(contentPackages) {
+        contentPackages.flatMap { it.toDisplayAdhkar() }
+            .distinctBy { it.id }
+            .ifEmpty { sampleAdhkar }
     }
     val visibleAdhkar = remember(allAdhkar, selectedTab) {
         allAdhkar.filter { it.categoryId == if (selectedTab == 0) "morning" else "evening" }
@@ -189,7 +194,7 @@ private fun AzkarApp() {
                 Header(palette, onAppearance = { showAppearance = true }, onSettings = { showSettings = true }, onContentManagement = { showContentManagement = true })
                 Spacer(Modifier.height(18.dp))
                 GreetingPanel(palette, fontScale)
-                if (seedPackage != null && seedPackage.batch.status != BatchStatus.APPROVED) {
+                if (hasUnapprovedContent) {
                     Spacer(Modifier.height(10.dp))
                     Text(
                         "تنبيه: الدفعة الأولى معروضة كإدخال غير مُراجع؛ راجع النصوص والفضائل والتخريجات قبل اعتمادها.",
