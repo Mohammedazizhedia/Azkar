@@ -272,3 +272,9 @@
 - Added unit tests for exact word offsets and share payload fields; not executed yet.
 - Added the detailed reader interaction specification for Madinah page fidelity, difficult-word colors/legend, tafsir, image sharing, and batch group adhkar sharing.
 - Reader UI, verified word glossary, Madinah page/font assets, licensed tafsir/translation packages, image renderer, and CI validation remain pending.
+
+
+## 0.3.0-dev — 2026-12-04 (custom-group batch share fix)
+- Fixed the multi-group picker so selected custom groups expand to their dhikr IDs before sharing/exporting; previously only built-in category/favorites selections were resolved.
+- Added unit tests for custom-group resolution, including overlapping entries and unknown IDs. Not executed yet.
+- Existing Android Sharesheet formats remain TXT, Markdown, JSON DRAFT, CSV, and HTML.
