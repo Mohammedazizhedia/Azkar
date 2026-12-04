@@ -50,3 +50,9 @@ Last updated: 2026-12-04
 - Added unit test source for word-span integrity and share payload composition. Tests have not yet been run.
 - Added `docs/QURAN_READER_INTERACTION_SPEC.md` for Madinah-style page fidelity, difficult-word interaction, tafsir, ayah image sharing, and group adhkar sharing.
 - Not implemented yet: reader UI, official 604-page assets/font/layout, word-gloss corpus, verified translation/tafsir datasets, rendered share-image pipeline, and on-device validation. No claim of a finished Mushaf is made.
+
+
+## Batch sharing correction — 2026-12-04
+- Fixed a selection bug: custom groups could be checked in the multi-group picker but their dhikr IDs were not included in the resulting batch selection. The resolver now expands selected custom groups into stable dhikr IDs while preserving the app's current collection order.
+- Added unit tests for one/multiple custom groups, overlapping IDs, and unknown selections. Tests have not yet been run.
+- Existing in-app sharing remains Android Sharesheet with TXT, Markdown, JSON DRAFT, CSV, and HTML formats; this fix makes custom-group selections participate in that existing flow.
