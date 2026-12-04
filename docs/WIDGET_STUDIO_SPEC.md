@@ -210,3 +210,11 @@ The existing `AzkarWidget.kt` remains a static hard-coded widget. These models a
 
 
 - Added a Qibla-bearing dashboard element. It calculates initial bearing clockwise from true north using manually entered coordinates; no location permission or magnetic compass sensor is used.
+
+## User-requested premium appearance and preset compositions — 2026-12-04
+- The user requires widgets as a first-class feature on Samsung S25 Ultra and Android tablets, with multiple instances, multiple sizes, distinct combinations, and per-instance control of colors, fonts, content, and actions. HarmonyOS 4.2 requires a separate native implementation and validation.
+- Added per-instance background modes: SOLID, GLASS, and TRANSPARENT, plus adjustable opacity (20–100%). GLASS is a translucent color layer, not a live blurred backdrop; launcher rendering of alpha/transparent backgrounds varies and must be device-tested.
+- Added ready-made composition presets in Widget Studio: Time & Date, Prayer Board, Full Daily Dashboard, Texts & Adhkar, Dhikr Counter, and Prayer & Qibla. Each preset remains editable through element selection and reordering.
+- The widget configuration repository reads older records with safe defaults (solid, 78% opacity) and persists new appearance fields per AppWidget ID.
+- New unit and instrumentation assertions cover background mode/opacity; sources are authored only until the current HEAD build and test run completes.
+- Do not claim glass blur, per-minute countdown, resize compatibility, or S25 Ultra/tablet validation until verified on the actual launchers/devices.
