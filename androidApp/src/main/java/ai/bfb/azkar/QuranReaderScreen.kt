@@ -119,6 +119,7 @@ internal fun QuranReaderScreen(
     }
     var highlightColorIndex by remember { mutableIntStateOf(prefs.getInt("difficult_word_color", 0).coerceIn(difficultWordColors.indices)) }
     var showColorOptions by remember { mutableStateOf(false) }
+    var showSurahPicker by remember { mutableStateOf(false) }
     var selectedMeaning by remember { mutableStateOf<QuranWordMeaning?>(null) }
     var selectedWordMenu by remember { mutableStateOf<QuranWordMeaning?>(null) }
     var showTafsirChoices by remember { mutableStateOf(false) }
@@ -162,6 +163,9 @@ internal fun QuranReaderScreen(
             Column(Modifier.weight(1f)) {
                 Text("المصحف الشريف", color = text, fontWeight = FontWeight.Bold, fontSize = 21.sp)
                 Text("حفص عن عاصم • عرض عثماني", color = muted, fontSize = 11.sp)
+            }
+            IconButton(onClick = { showSurahPicker = true }, enabled = activePackage != null) {
+                Icon(Icons.Default.Book, contentDescription = "اختيار السورة", tint = accent)
             }
             IconButton(onClick = { showColorOptions = true }) {
                 Icon(Icons.Default.Palette, contentDescription = "لون الكلمات الصعبة", tint = accent)
@@ -227,6 +231,37 @@ internal fun QuranReaderScreen(
                 }
             }
         }
+    }
+
+    if (showSurahPicker && activePackage != null) {
+        AlertDialog(
+            onDismissRequest = { showSurahPicker = false },
+            title = { Text("اختيار السورة", color = text) },
+            text = {
+                LazyColumn(
+                    modifier = Modifier.heightIn(max = 420.dp),
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                ) {
+                    items(activePackage.surahArabicNames.toSortedMap().toList()) { (number, name) ->
+                        TextButton(
+                            onClick = {
+                                val firstAyah = activePackage.ayahs.firstOrNull { it.surahNumber == number }
+                                if (firstAyah != null) {
+                                    selectedPage = firstAyah.pageNumber
+                                    prefs.edit().putInt("last_read_page", selectedPage).apply()
+                                }
+                                showSurahPicker = false
+                            },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text("$number. $name", color = text, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Right)
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { showSurahPicker = false }) { Text("إغلاق") } },
+            containerColor = surface
+        )
     }
 
     if (showColorOptions) {
