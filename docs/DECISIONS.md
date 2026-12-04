@@ -64,3 +64,11 @@
 
 ## Change control
 Do not delete or materially weaken an approved requirement without explicit user approval. Record new decisions here and update `PROJECT_STATE.md`, `ROADMAP.md`, `CHANGELOG.md`, and `docs/HANDOVER.md` in the same change batch.
+
+## Content-management UI boundary — 2026-12-04
+- The first management UI is a separate full-screen Compose flow opened from the home header.
+- Initial import is JSON paste only and accepts schema-v1 packages in `DRAFT` status; the existing codec validator runs before local staging.
+- Approval is only offered after explicit draft-to-review and diff preview, and uses the exact preview fingerprint.
+- Pending batch ID/revision are stored in UI preferences to restore the review after screen recreation; content itself remains in the atomic repository store.
+- The current approved package is shown independently. The home screen continues to use demonstration records until the original batch is transcribed exactly and migration can preserve all user-owned state.
+- No build or tests were run for this UI milestone.
