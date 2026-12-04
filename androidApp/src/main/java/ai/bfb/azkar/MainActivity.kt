@@ -156,12 +156,12 @@ private fun AzkarApp() {
         mutableStateOf(runCatching { focusSessionRepository.loadActive() }.getOrNull())
     }
     var showFocusMode by remember { mutableStateOf(false) }
+    var appSettings by remember(settingsRepository) {
+        mutableStateOf(runCatching { settingsRepository.load() }.getOrDefault(AppSettings()))
+    }
     DisposableEffect(view, showFocusMode, appSettings.keepScreenOnInFocusMode) {
         view.keepScreenOn = showFocusMode && appSettings.keepScreenOnInFocusMode
         onDispose { view.keepScreenOn = false }
-    }
-    var appSettings by remember(settingsRepository) {
-        mutableStateOf(runCatching { settingsRepository.load() }.getOrDefault(AppSettings()))
     }
     var paletteIndex by remember(appSettings.themeId) {
         mutableIntStateOf(appSettings.themeId.toLegacyPaletteIndex())
@@ -409,7 +409,7 @@ private fun AzkarApp() {
         if (showFocusMode && focusSession != null && !showContentManagement) {
             val session = focusSession!!
             val sessionItems = allAdhkar.filter { it.categoryId == session.collectionId }
-            val currentIndex = sessionItems.indexOfFirst { it.id == session.activePlacementId }.coerceAtLeast(0)
+            val currentIndex = sessionItems.indexOfFirst { it.id == session.activePlacementId }
             val currentDhikr = sessionItems.getOrNull(currentIndex)
             if (currentDhikr != null) {
                 FocusModeDialog(
