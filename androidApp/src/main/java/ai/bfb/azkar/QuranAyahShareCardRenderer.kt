@@ -136,10 +136,26 @@ internal object QuranAyahShareCardRenderer {
             textAlign = Paint.Align.CENTER
             typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.NORMAL)
         }
-        val sourceText = "المصدر: ${payload.quranTextSourceName}"
         val translationMeta = payload.translation?.let { "${it.translatorOrPublisher} • ${it.edition}" }
+        val attributionText = buildString {
+            append("مصدر النص: ").append(payload.quranTextSourceName).append(" • ").append(payload.quranTextSourceUrl)
+            payload.translation?.let {
+                append("\\nمصدر الترجمة: ").append(it.sourceUrl).append(" • ").append(it.licenseName)
+            }
+        }
+        val attributionPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = colors.accent
+            textSize = 17f
+            typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.NORMAL)
+        }
+        val attributionLayout = StaticLayout.Builder.obtain(attributionText, 0, attributionText.length, attributionPaint, contentWidth)
+            .setAlignment(Layout.Alignment.ALIGN_CENTER)
+            .setTextDirection(TextDirectionHeuristics.FIRSTSTRONG_LTR)
+            .setIncludePad(true)
+            .setLineSpacing(4f, 1f)
+            .build()
         val translationHeight = translationLayout?.height ?: 0
-        val reservedFooter = if (translationLayout == null) 120 else 190
+        val reservedFooter = attributionLayout.height + if (translationLayout == null) 95 else 155
         val availableBodyHeight = height - headerY - 130f - translationHeight - reservedFooter
         val bodyTop = headerY + 120f + max(0f, (availableBodyHeight - verseLayout.height) / 2f)
         canvas.save()
@@ -157,7 +173,10 @@ internal object QuranAyahShareCardRenderer {
             canvas.restore()
             translationMeta?.let { canvas.drawText(it, width / 2f, translationTop + layout.height + 42f, sourcePaint) }
         }
-        canvas.drawText(sourceText, width / 2f, height - margin - 42f, sourcePaint)
+        canvas.save()
+        canvas.translate((width - contentWidth) / 2f, height - margin - attributionLayout.height - 28f)
+        attributionLayout.draw(canvas)
+        canvas.restore()
 
         val directory = File(context.cacheDir, "quran-share").apply { mkdirs() }
         val output = File(directory, "ayah-${payload.surahNumber}-${payload.ayahNumber}-${template.name.lowercase()}.png")
