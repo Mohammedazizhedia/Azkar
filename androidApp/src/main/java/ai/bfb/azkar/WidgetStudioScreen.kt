@@ -476,7 +476,7 @@ internal fun WidgetStudioScreen(
                             runCatching {
                                 configs.save(config!!)
                                 message = "تم حفظ إعدادات النسخة ${config!!.appWidgetId}."
-                                scope.launch { runCatching { AzkarWidget().updateAll(context) } }
+                                scope.launch { runCatching { updateAllAzkarWidgets(context) } }
                             }.onFailure { message = it.message ?: "تعذر حفظ إعدادات الويدجت." }
                         },
                         modifier = Modifier.fillMaxWidth()
@@ -507,7 +507,7 @@ internal fun WidgetStudioScreen(
                             IconButton(onClick = {
                                 library.upsert(item.copy(isPinned = !item.isPinned, updatedAtEpochMillis = System.currentTimeMillis()))
                                 refreshItems()
-                                scope.launch { runCatching { AzkarWidget().updateAll(context) } }
+                                scope.launch { runCatching { updateAllAzkarWidgets(context) } }
                             }) { Icon(Icons.Default.PushPin, contentDescription = "تثبيت", tint = if (item.isPinned) accent else muted) }
                             IconButton(onClick = { moveItem(item, -1) }) {
                                 Icon(Icons.Default.ArrowUpward, contentDescription = "لأعلى", tint = accent)
@@ -523,7 +523,7 @@ internal fun WidgetStudioScreen(
                                 config = config?.copy(selectedContentIds = config!!.selectedContentIds - item.id)
                                 config?.let { runCatching { configs.save(it) } }
                                 refreshItems()
-                                scope.launch { runCatching { AzkarWidget().updateAll(context) } }
+                                scope.launch { runCatching { updateAllAzkarWidgets(context) } }
                             }) { Icon(Icons.Default.Delete, contentDescription = "حذف", tint = muted) }
                         }
                     }
@@ -589,7 +589,7 @@ internal fun WidgetStudioScreen(
                                 )
                             )
                             refreshItems()
-                            scope.launch { runCatching { AzkarWidget().updateAll(context) } }
+                            scope.launch { runCatching { updateAllAzkarWidgets(context) } }
                             showEditor = false
                         }.onFailure { message = it.message ?: "تعذر حفظ النص." }
                     }
