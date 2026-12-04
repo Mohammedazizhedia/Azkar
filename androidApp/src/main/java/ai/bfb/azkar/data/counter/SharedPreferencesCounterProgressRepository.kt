@@ -23,9 +23,7 @@ class SharedPreferencesCounterProgressRepository(
     fun save(placementId: String, completed: Int) {
         require(placementId.isNotBlank()) { "placementId must not be blank" }
         require(completed >= 0) { "completed must not be negative" }
-        check(preferences.edit().putInt(progressKey(placementId), completed).commit()) {
-            "Unable to persist counter progress"
-        }
+        preferences.edit().putInt(progressKey(placementId), completed).apply()
     }
 
     private fun progressKey(placementId: String) = "$PROGRESS_PREFIX$placementId"
