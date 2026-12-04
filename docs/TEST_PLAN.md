@@ -198,3 +198,10 @@ All listed tests are authored or planned; none are represented as executed until
 
 - [x] XLSX importer unit tests authored for shared-string Arabic cells, first-sheet relationship lookup, formula rejection, unsafe ZIP path rejection, and archive-size limit.
 - [ ] Execute the XLSX importer tests on current HEAD and test real workbooks produced by Microsoft Excel and LibreOffice, including inline strings, rich text, blank rows, alternate first-sheet paths, and malformed ZIP/XML.
+
+
+## Build 6 follow-up validation — XLSX and widget synchronization
+- [x] Added first-sheet XLSX importer with bounded ZIP/XML parsing, shared/inline strings, Arabic text preservation, macro/formula rejection, path traversal rejection, and size/row/column/cell limits.
+- [x] Added XLSX unit fixtures for Arabic shared strings, formula rejection, unsafe ZIP path, and archive size limit.
+- [x] Linked counter widgets now request refresh across every installed instance after app counter changes and after a linked-widget action.
+- [ ] Execute the new XLSX tests and latest widget sync changes on current HEAD; validate against real Excel and LibreOffice files.
