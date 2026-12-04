@@ -207,3 +207,10 @@ The latest code change is a partial UI integration, not a completed settings eng
 - [ ] Inspect APK artifacts and SHA-256 checksums; validate release signing continuity before claiming install-over-update readiness.
 
 The workflow-configuration commit itself has no associated run in the connected run listing. This is not a build result.
+
+## Stage 5 — user-selectable repetition options
+- [x] Carry count alternatives from the versioned content package into the displayed dhikr model.
+- [x] Show a count picker only for `USER_SELECTABLE` repetition definitions with multiple options.
+- [x] Persist a selected count as an item override while preserving current progress.
+- [ ] UI-test the picker and verify the selected count survives app restart and content revision changes.
+- [ ] Keep `EDITORIAL_REVIEW_REQUIRED` choices hidden until editorial approval changes their policy.
