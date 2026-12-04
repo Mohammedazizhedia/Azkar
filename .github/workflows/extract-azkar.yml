@@ -1,0 +1,64 @@
+
+name: Extract Azkar Project ZIP
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    name: Extract and install project files
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify ZIP archive
+        run: |
+          if [ ! -f "Azkar_Android_0.1.0.zip" ]; then
+            echo "ERROR: Azkar_Android_0.1.0.zip was not found in repository root."
+            exit 1
+          fi
+
+      - name: Extract project archive
+        run: |
+          mkdir -p extracted
+          unzip -q Azkar_Android_0.1.0.zip -d extracted
+
+          PROJECT_DIR="extracted/Azkar_Android_0.1.0"
+
+          if [ ! -d "$PROJECT_DIR" ]; then
+            echo "ERROR: Expected project folder not found."
+            exit 1
+          fi
+
+          cp -a "$PROJECT_DIR/." .
+
+      - name: Verify extracted files
+        run: |
+          test -f settings.gradle.kts
+          test -f build.gradle.kts
+          test -f androidApp/build.gradle.kts
+          test -f PROJECT_STATE.md
+          test -f .github/workflows/build-android.yml
+          echo "All required project files are present."
+
+      - name: Remove uploaded ZIP
+        run: rm -f Azkar_Android_0.1.0.zip
+
+      - name: Commit extracted project
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add -A
+
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "chore: extract Azkar Android project 0.1.0"
+            git push
+          fi
