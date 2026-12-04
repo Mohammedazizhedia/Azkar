@@ -766,6 +766,11 @@ private fun AzkarApp() {
                 palette = palette,
                 selected = paletteIndex,
                 fontScale = fontScale,
+                appearanceMode = appSettings.appearanceMode,
+                onAppearanceMode = { mode ->
+                    appSettings = appSettings.copy(appearanceMode = mode)
+                    settingsRepository.save(appSettings)
+                },
                 onPalette = {
                     paletteIndex = it
                     appSettings = appSettings.copy(themeId = it.toThemeId())
@@ -1192,6 +1197,8 @@ private fun NavigationItem(icon: androidx.compose.ui.graphics.vector.ImageVector
 @Composable
 private fun AppearanceSheet(
     palette: Palette, selected: Int, fontScale: Float,
+    appearanceMode: AppearanceMode,
+    onAppearanceMode: (AppearanceMode) -> Unit,
     onPalette: (Int) -> Unit, onFont: (Float) -> Unit, onDismiss: () -> Unit
 ) {
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = palette.surface) {
@@ -1199,12 +1206,22 @@ private fun AppearanceSheet(
             Text("استوديو المظهر", color = palette.text, fontSize = 22.sp, fontWeight = FontWeight.Bold)
             Text("غيّر الألوان وحجم الخط فورياً من أي شاشة.", color = palette.muted, fontSize = 13.sp)
             Spacer(Modifier.height(20.dp))
-            Text("الثيمات", color = palette.text, fontWeight = FontWeight.Bold)
+            Text("وضع المظهر", color = palette.text, fontWeight = FontWeight.Bold)
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                FilterChip(selected = appearanceMode == AppearanceMode.SYSTEM, onClick = { onAppearanceMode(AppearanceMode.SYSTEM) }, label = { Text("حسب الجهاز") })
+                FilterChip(selected = appearanceMode == AppearanceMode.LIGHT, onClick = { onAppearanceMode(AppearanceMode.LIGHT) }, label = { Text("فاتح") })
+                FilterChip(selected = appearanceMode == AppearanceMode.DARK, onClick = { onAppearanceMode(AppearanceMode.DARK) }, label = { Text("داكن") })
+            }
+            Spacer(Modifier.height(14.dp))
+            Text("الثيمات الـ16", color = palette.text, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(10.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
                 palettes.forEachIndexed { index, item ->
                     Column(
-                        Modifier.weight(1f).clip(RoundedCornerShape(15.dp))
+                        Modifier.width(112.dp).clip(RoundedCornerShape(15.dp))
                             .background(item.background).border(
                                 if (selected == index) 2.dp else 1.dp,
                                 if (selected == index) item.accent else item.accent.copy(alpha = .25f),
