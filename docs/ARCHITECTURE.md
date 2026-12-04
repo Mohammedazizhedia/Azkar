@@ -137,3 +137,13 @@ This contract is not yet wired into the current Compose UI or migrated from exis
 - `CompletionBehavior` is persisted through the typed settings adapter. KEEP_VISIBLE remains the default.
 - Home-list HIDE_WITH_UNDO stores hidden placement IDs under a local-date-scoped preference key; ADVANCE_WITH_UNDO uses the list state to move to the next item. Both offer a 10-second Snackbar Undo that reverses the final increment.
 - Focus Mode is currently manual-navigation and does not consume list completion behavior. Compose tests are required for timeout, day rollover, list boundaries, and state changes while Undo is pending.
+
+
+
+## Additional local stores and exchange boundaries — 2026-12-04
+- Custom groups are stored separately from canonical content in the azkar_custom_groups preferences file. Group membership stores stable placement IDs, not copies of canonical text.
+- Soft-deleted dhikr IDs are tracked in a dedicated 30-day trash store. Restoring only removes the tombstone; expiration moves the ID to a hidden/purged set. The canonical content package is never mutated by this workflow.
+- Counter activity events are stored separately from current counter progress. Current progress remains authoritative for the visible counter; events support daily/weekly/monthly analytics and a future recovery workflow. Event history is local and pruned to one year.
+- Batch share/export reads current app content and current targets. Personal notes are opt-in for text/CSV/HTML exports; JSON export is a DRAFT content package and excludes personal notes. CSV export uses UTF-8 BOM and formula-cell neutralization. JSON and CSV imports always stage DRAFT packages.
+- Widget-linked counter actions use the same SharedPreferencesCounterProgressRepository as the app and append activity events; they do not create a parallel counter store.
+- Prayer calculation is an offline solar approximation. Coordinates and timezone are user-entered. It does not claim to replace local authority timetables, and unavailable sunrise/sunset or Asr geometry fails safely.
