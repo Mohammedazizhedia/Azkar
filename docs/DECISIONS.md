@@ -138,3 +138,12 @@ Do not delete or materially weaken an approved requirement without explicit user
 - Only Emerald Sanctuary, Moonlit Indigo, Dawn Sandstone, and Twilight Lavender map to the current four prototype palettes. Other theme IDs must remain distinct and must not be coerced into an unrelated legacy color set.
 - UI migration is deferred until adapter tests run and current preference behavior is verified.
 - Adapter: `data/settings/SharedPreferencesSettingsRepository.kt`; tests: `androidTest/.../SharedPreferencesSettingsRepositoryTest.kt`.
+
+
+
+## Decision — batch sharing, exports, and private notes (2026-12-04)
+- Users can select individual adhkar, the current collection, multiple built-in collections, and saved custom groups.
+- Sharing opens the Android Sharesheet. Export formats are TXT, Markdown, JSON content package, CSV, and HTML.
+- Personal notes are excluded by default. A user may opt in to include notes in text/CSV/HTML; JSON content-package export excludes notes to keep private user notes outside canonical content.
+- CSV includes UTF-8 BOM and prefixes formula-leading cells to reduce spreadsheet formula injection. Import is currently JSON package or CSV; direct XLSX parsing remains pending.
+- Imported content is always DRAFT / USER_SUBMITTED_UNVERIFIED. Import does not approve or replace the active package.
