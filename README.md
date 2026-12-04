@@ -57,3 +57,5 @@ The release keystore and passwords are supplied through GitHub Secrets/environme
 - Per-dhikr personal notes stored locally in a separate user-notes store; application-level encryption is not yet implemented.
 
 - Focus Mode now records completed session summaries and provides basic today/seven-day activity analytics; streaks, heatmaps, and daily-plan analytics remain future work.
+
+- Configurable list completion behavior: keep visible, hide with 10-second Undo, or advance with 10-second Undo; Focus Mode uses manual navigation.
