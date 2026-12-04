@@ -105,3 +105,8 @@ Last updated: 2026-12-04
 - Existing installed package is preserved during failed replacement. No network download or external service is required for package import.
 - The importer is ready for a correctly prepared licensed package, but no full Quran data archive has been installed or bundled yet. Page groups are rendered as verse text cards, not the final 15-line page image layout. Tajweed metadata, word glosses, tafsir, translations, audio, and official page assets remain separate.
 - Added package format documentation and structural tests. Current source has not yet been re-run through CI after this increment.
+
+
+## CI recheck — offline Quran importer and Android XML compatibility (2026-12-04)
+- The previous CI attempt reached Kotlin compilation but failed on Android-incompatible XMLConstants constants in the XLSX importer. The parser now uses the standard property URI strings while retaining DOCTYPE/external-entity protections.
+- A new full CI run is triggered to validate the reader, share renderer, offline package importer, and current unit tests. No success is assumed until the run finishes.
