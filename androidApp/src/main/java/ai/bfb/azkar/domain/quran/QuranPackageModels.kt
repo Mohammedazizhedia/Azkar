@@ -20,7 +20,8 @@ data class QuranPackageManifest(
     val surahCount: Int,
     val ayahCount: Int,
     val includesTajweedMetadata: Boolean,
-    val includesWordMeanings: Boolean = false
+    val includesWordMeanings: Boolean = false,
+    val includesTranslation: Boolean = false
 ) {
     init {
         require(packageId.isNotBlank() && displayName.isNotBlank())
