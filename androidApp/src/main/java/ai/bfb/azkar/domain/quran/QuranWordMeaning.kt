@@ -50,7 +50,7 @@ data class QuranAyahWordMeanings(
                 it.matches(exactAyahText)
         }) { "Word meaning offsets must match the unchanged Quran ayah text" }
         require(words.map { it.wordIndex }.distinct().size == words.size)
-        require(words.zipWithNext().all { (a, b) -> a.startInclusive < b.startInclusive })
+        require(words.zipWithNext().all { (a, b) -> a.wordIndex < b.wordIndex && a.endExclusive <= b.startInclusive })
     }
 
     fun meaningAtOffset(offset: Int): QuranWordMeaning? =
@@ -81,12 +81,14 @@ data class QuranAyahSharePayload(
     val ayahNumber: Int,
     val exactArabicText: String,
     val translation: QuranTranslationAttribution? = null,
-    val includeTanzilAttribution: Boolean = true
+    val quranTextSourceName: String,
+    val quranTextSourceUrl: String
 ) {
     init {
         require(surahArabicName.isNotBlank())
         require(surahNumber in 1..114 && ayahNumber > 0)
         require(exactArabicText.isNotBlank())
+        require(quranTextSourceName.isNotBlank() && quranTextSourceUrl.startsWith("https://"))
     }
 
     fun caption(): String = buildString {
