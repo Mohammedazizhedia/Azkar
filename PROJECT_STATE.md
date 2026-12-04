@@ -2,8 +2,8 @@
 
 **Last updated:** 2026-12-04  
 **Product version:** 0.2.0-dev  
-**Build number:** 3  
-**Android versionCode:** 3  
+**Build number:** 4  
+**Android versionCode:** 4  
 **Repository:** https://github.com/Mohammedazizhedia/Azkar  
 **Visibility:** Private  
 **Branch:** main  
@@ -11,10 +11,10 @@
 **Approved platform scope:** Android Native + HarmonyOS Native (parallel, platform-specific)
 
 ## Current phase
-Android UI prototype is active; final visual identity and UI remain unapproved. Current execution focus is core counter correctness, persistence, repetition inheritance, and app architecture. Build/signing validation is intentionally deferred while feature development continues.
+Android UI prototype is active; final visual identity and UI remain unapproved. Current execution focus is core counter correctness, persisted global defaults, formalized repetition inheritance, and domain-level test coverage. Build/signing validation is intentionally deferred while feature development continues.
 
 ## Latest verified repository and CI facts
-- Latest implementation commit: `e47bfe05931a6f8d0e534e679313c58d6f5f3fbf` (counter progress protection and persisted global repetition default).
+- Latest implementation commit: `a881e61444bb80d46c25f8df485fd0bae6a3f110` (counter progress protection and persisted global repetition default).
 - Documentation reconciliation commits: `2c42f2e40dacd831a978b69659e15499088344f9` (DECISIONS), `14097563930ae97d118f1033535bff1cb9d91ef5` (ROADMAP), `f4b29077660ec66b260af8a8f3b932727d6caaaa` (CHANGELOG), `89afd8ceeba1698408d3cac2ed1aa51476d2dc37` (HANDOVER).
 - Android Build workflow run #9 on implementation commit `2385bbe...` completed successfully.
 - Artifact: `azkar-debug-apk`, 17,588,373 bytes.
@@ -82,7 +82,7 @@ Android UI prototype is active; final visual identity and UI remain unapproved. 
 - Branch: `main`.
 
 ## Next execution step
-Continue extracting counter/settings logic into testable components; implement category-level repetition inheritance between global and per-item settings. Do not run APK builds until requested or until a validation checkpoint is reached. Run CI and verify the resulting artifacts before reporting completion.
+Continue wiring category and per-item overrides into persisted UI settings using the new domain policy; then run the unit tests at a planned validation checkpoint. Do not run APK builds until requested or until a validation checkpoint is reached. Run CI and verify the resulting artifacts before reporting completion.
 
 ## Change history
 - 2026-12-04: Android Compose prototype, basic Glance widget, version 0.2.0-dev/build 2.
@@ -100,8 +100,14 @@ Continue extracting counter/settings logic into testable components; implement c
 
 
 ## Latest code batch — 2026-12-04
-- Fixed counter increment behavior so reducing a target below completed progress cannot cause the next increment to reduce saved progress.
-- Persisted the global repetition default in SharedPreferences and initialize the settings field from the saved value.
-- Commit: `e47bfe05931a6f8d0e534e679313c58d6f5f3fbf`.
+- Added pure Kotlin domain rules for counter state and repetition inheritance (item override > category override > global default).
+- Added JUnit tests covering target changes, over-target progress, decrement behavior, inheritance precedence, and preserving overrides when the global value changes.
+- Integrated domain counter rules into the Compose screen and made the persisted global default the fallback for items without a stored target.
+- Commits: `bb023589ca20956dbd8eb9bfc52dc87ba051b966`, `884cdd4b67b183361f0838152e13cf3a63e285e7`, `3ef1b395bd5ecc3ac2b316f8155575c0927a37ed`, `a881e61444bb80d46c25f8df485fd0bae6a3f110`.
+- Build number advanced to 4; product version remains 0.2.0-dev.
 - CI/build intentionally not run at the user's request; compile/test validation remains pending.
-- Build number advanced to 3; product version remains 0.2.0-dev.
+
+## Prior code batch — 2026-12-04
+- Fixed counter increment behavior so reducing a target below completed progress cannot cause the next increment to reduce saved progress.
+- Persisted the global repetition default in SharedPreferences.
+- Commit: `e47bfe05931a6f8d0e534e679313c58d6f5f3fbf`.
