@@ -306,3 +306,13 @@
 - Unit tests were updated for the gesture separation, templates, and caption metadata. They are authored but not run; no build verification is claimed.
 - Still pending: Compose reader gestures/UI, licensed word meanings, actual offline recitation audio and playback, verified tafsir/translation packages, share-card image renderer and preview, and Madinah page/font assets.
 - Related commits: `dc8687f48d7afdd9e4bf3b262f50b772bf8734a1`, `805433ca09cdd827f0bae06bc68bdb0b73649422`, `a84856c975ac9aa250a891e3537500c206035ce3`, `e1a9fbd7d05109f5fc60826af23a4a4798f34361`.
+
+
+## Quran reader UI and image sharing implementation checkpoint — 2026-12-04
+- Added `QuranReaderScreen.kt`, connected from Settings. It supports configurable difficult-word highlight color, a page-data-driven ayah text component, tap-to-meaning, word-long-press action menu, and ayah-long-press share chooser. The actual screen currently receives no page data from MainActivity, so it correctly shows an empty-state notice rather than inventing Quran text.
+- Added `QuranAyahShareCardRenderer.kt`: six framed card styles, square/portrait/story dimensions, RTL `StaticLayout` rendering, surah name/number, ayah number, exact ayah text, optional translation and attribution footer, and cache-only FileProvider sharing.
+- Added `quran_share_paths.xml`, FileProvider manifest registration, and AndroidX Core dependency.
+- The preview is generated from the same renderer before the user shares. Share image currently uses Android system serif fallback, not the verified Madinah Mushaf font.
+- The word menu presents Tafsir and Read Aloud choices, but both remain placeholders until rights-verified tafsir data and offline recitation audio are integrated. No audio is played and no tafsir content is shown yet.
+- Still pending: official Madinah page image/font assets and license verification for the exact package, full offline Quran text/metadata loader, tajweed ranges, licensed difficult-word meanings, tafsir/translation corpora, audio packages/playback, true page-turn UI, and actual device validation.
+- Current build/tests are not yet verified. Preserve the explicit empty state until a complete verified content package is installed.
