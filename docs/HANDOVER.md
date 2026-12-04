@@ -410,3 +410,12 @@
 - CI run #565 built Debug and signed Release APKs and verified their signatures, but instrumentation did not start: the hosted runner had 6.94 GB free while the default AVD userdata partition required 7.37 GB. JVM unit tests passed.
 - Workflow now sets the AVD userdata partition to 2 GB before emulator launch. This adjustment and the prayer dashboard still need a fresh CI run before being considered verified.
 - Do not distribute the prior #565 APK as containing the new standalone dashboard; it predates these commits.
+
+
+## Latest continuation checkpoint — 2026-12-05
+- Last verified workflow run #574 (47446467172) failed during emulator startup, not during a test assertion. JVM unit tests passed; Debug and signed Release APK builds, signature verification, and artifact uploads passed. Emulator log showed pre-emulator-launch-script could not find the AVD config because ANDROID_AVD_HOME was unset in that shell; the 2GB setting was therefore never applied, and emulator default userdata required 7.37GB with only 6.94GB available.
+- Fixed workflow AVD path resolution: use ANDROID_AVD_HOME when present, otherwise $HOME/.android/avd, with a fallback find; then set and echo disk.dataPartition.size=2G. This fix is committed but not yet run.
+- Improved file import feedback: empty files are rejected, .xls receives an explicit conversion-to-.xlsx message, and only XLSX/CSV/JSON are accepted with a clear unsupported-format error. The current picker limit is 10MB; the JSON package staging limit remains 5MB. XLSX reads the first worksheet only.
+- Real-device file import with actual user workbooks remains unverified. Do not claim upload fixed until the user tests or an automated fixture covers it.
+- Commits: workflow 2d0429bdde3f68f5400502689ecf4fe75d3595fe; import handling 7047fca4a4218a851bbf53726ee3ec725ce86a7d; status docs updated in the next docs commit.
+- Next: commit a [build] checkpoint after the docs update; inspect emulator boot, instrumentation result, JVM tests, lint, signed Release, artifacts and checksums. If emulator still cannot boot, add preflight diagnostics for the AVD config and use a smaller emulator profile/system image rather than masking instrumentation failure.
