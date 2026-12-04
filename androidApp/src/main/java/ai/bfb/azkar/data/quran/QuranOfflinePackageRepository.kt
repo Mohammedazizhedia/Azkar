@@ -83,7 +83,8 @@ class QuranOfflinePackageRepository(context: Context) {
             sha256 = manifestJson.getString("sha256"),
             surahCount = manifestJson.getInt("surahCount"),
             ayahCount = manifestJson.getInt("ayahCount"),
-            includesTajweedMetadata = manifestJson.optBoolean("includesTajweedMetadata", false)
+            includesTajweedMetadata = manifestJson.optBoolean("includesTajweedMetadata", false),
+            includesWordMeanings = manifestJson.optBoolean("includesWordMeanings", false)
         )
         val licenseNotice = entries.getValue("LICENSE.txt").toString(Charsets.UTF_8)
         require(licenseNotice.isNotBlank()) { "The source license notice is required" }
@@ -116,7 +117,44 @@ class QuranOfflinePackageRepository(context: Context) {
             val number = item.getInt("surahNumber")
             require(names.put(number, item.getString("arabicName")) == null) { "Duplicate surah metadata" }
         }
-        return QuranOfflinePackage(manifest, ayahs, names)
+        val wordMeaningBytes = entries["word-meanings.json"]
+        val wordMeanings = if (manifest.includesWordMeanings) {
+            requireNotNull(wordMeaningBytes) { "Word meanings are marked as included but the data file is missing" }
+            val expectedHash = manifestJson.getString("wordMeaningsSha256")
+            require(expectedHash.matches(Regex("^[a-fA-F0-9]{64}$"))) { "Word-meaning checksum is invalid" }
+            require(QuranPackageIntegrity.sha256(wordMeaningBytes).equals(expectedHash, ignoreCase = true)) { "Word-meaning checksum mismatch" }
+            val ayahByKey = ayahs.associateBy { it.surahNumber to it.ayahNumber }
+            val records = JSONArray(wordMeaningBytes.toString(Charsets.UTF_8))
+            val grouped = linkedMapOf<Pair<Int, Int>, MutableList<QuranWordMeaning>>()
+            for (i in 0 until records.length()) {
+                val item = records.getJSONObject(i)
+                val meaning = QuranWordMeaning(
+                    surahNumber = item.getInt("surahNumber"),
+                    ayahNumber = item.getInt("ayahNumber"),
+                    wordIndex = item.getInt("wordIndex"),
+                    startInclusive = item.getInt("startInclusive"),
+                    endExclusive = item.getInt("endExclusive"),
+                    exactWord = item.getString("exactWord"),
+                    meaningArabic = item.getString("meaningArabic"),
+                    sourceName = item.getString("sourceName"),
+                    sourceUrl = item.getString("sourceUrl"),
+                    licenseName = item.getString("licenseName"),
+                    licenseUrl = item.getString("licenseUrl"),
+                    edition = item.getString("edition"),
+                    isDifficultWord = item.optBoolean("isDifficultWord", true)
+                )
+                require(ayahByKey.containsKey(meaning.surahNumber to meaning.ayahNumber)) { "Word meaning references an unknown ayah" }
+                grouped.getOrPut(meaning.surahNumber to meaning.ayahNumber) { mutableListOf() }.add(meaning)
+            }
+            grouped.mapValues { (key, values) ->
+                val ayah = requireNotNull(ayahByKey[key])
+                QuranAyahWordMeanings(key.first, key.second, ayah.text, values.sortedBy { it.wordIndex })
+            }
+        } else {
+            require(wordMeaningBytes == null) { "Word-meaning data exists but is not declared in the manifest" }
+            emptyMap()
+        }
+        return QuranOfflinePackage(manifest, ayahs, names, wordMeanings)
     }
 
     private fun readBounded(input: InputStream, maxBytes: Int): ByteArray {
@@ -137,6 +175,6 @@ class QuranOfflinePackageRepository(context: Context) {
         const val MAX_ARCHIVE_BYTES = 20 * 1024 * 1024
         const val MAX_ENTRY_BYTES = 32 * 1024 * 1024
         const val MAX_EXPANDED_BYTES = 48 * 1024 * 1024
-        val ALLOWED_ENTRIES = setOf("manifest.json", "ayahs.json", "surahs.json", "LICENSE.txt")
+        val ALLOWED_ENTRIES = setOf("manifest.json", "ayahs.json", "surahs.json", "LICENSE.txt", "word-meanings.json")
     }
 }
