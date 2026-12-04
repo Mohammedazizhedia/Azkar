@@ -108,8 +108,10 @@ internal fun QuranReaderScreen(
     val activePackage = installedPackage
     val displayedPage = page.ifEmpty { activePackage?.page(selectedPage).orEmpty() }
     val displayedSharePayloads = if (sharePayloads.isNotEmpty()) sharePayloads else {
-        activePackage?.page(selectedPage)?.associate { display ->
-            (display.ayah.surahNumber to display.ayah.ayahNumber) to activePackage.sharePayload(display.ayah)
+        activePackage?.let { pkg ->
+            pkg.page(selectedPage).associate { display ->
+                (display.ayah.surahNumber to display.ayah.ayahNumber) to pkg.sharePayload(display.ayah)
+            }
         }.orEmpty()
     }
     var highlightColorIndex by remember { mutableIntStateOf(prefs.getInt("difficult_word_color", 0).coerceIn(difficultWordColors.indices)) }
