@@ -176,3 +176,10 @@ Last updated: 2026-12-04
 - CI run `47435914628` completed with failure: JVM unit tests passed, Android instrumentation step failed; Debug/Release packaging and APK uploads were skipped. Only quality reports artifact `azkar-quality-reports` (ID `15893829159`) was produced.
 - Workflow commit `b5830d4469e8f499c6297683d08039436af58e56` changes delivery behavior: after JVM tests, APK build/signature verification/package/upload will still run even if emulator instrumentation fails, while the overall run remains failed. This allows a clearly labelled installable test candidate for user feedback without misrepresenting failed instrumentation as a pass. Never call such an artifact a validated release.
 - Next action: trigger a fresh `[build]` run on this workflow change, inspect test/build/signature results and artifacts, then provide the Debug APK first for tablet testing. Do not uninstall the currently installed signed app; verify signing compatibility before update install.
+
+
+## 2026-12-04 — واجهة الوصول واستيراد الملفات
+- أظهرنا في الشاشة الرئيسية اختصارات مباشرة إلى استوديو الودجات/إعدادات الصلاة والقبلة، وقارئ المصحف، وإدارة استيراد الملفات؛ كانت هذه الوظائف موجودة خلف الإعدادات فقط ولم تكن واضحة للمستخدم.
+- أصلحنا اختيار الملفات باستخدام مرشح `*/*` وقراءة الاسم الحقيقي للملف من `OpenableColumns.DISPLAY_NAME` بدل الاعتماد على `uri.lastPathSegment`، لأن مزودي الملفات قد يعيدون URI لا يحتوي اسم الملف أو MIME دقيقًا.
+- التغيير في `MainActivity.kt` على commit `02a1474c90a3870e2c72c6d291a963beaaa99783`، وGitHub Actions run `47443700082` قيد التنفيذ عند التوثيق.
+- حدود مهمة لم تُحل بعد: إعدادات الصلاة داخل استوديو الودجات وليست شاشة مواقيت مستقلة كاملة؛ الويدجت لا يُضاف تلقائيًا إلى الشاشة الرئيسية ويجب إضافته من مشغّل الجهاز؛ قارئ المصحف لا يعرض نصًا قبل استيراد حزمة قرآن مرخصة، والحزمة غير مرفقة حاليًا. لا تُقدّم هذه العناصر على أنها مكتملة.
