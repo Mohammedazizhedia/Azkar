@@ -5,6 +5,7 @@ import android.content.SharedPreferences
 import ai.bfb.azkar.domain.widget.AsrJuristicMethod
 import ai.bfb.azkar.domain.widget.PrayerCalculationMethod
 import ai.bfb.azkar.domain.widget.PrayerDashboardPreferences
+import ai.bfb.azkar.domain.widget.HighLatitudeRule
 import ai.bfb.azkar.domain.widget.PrayerTimeSource
 import org.json.JSONObject
 
@@ -32,6 +33,7 @@ class SharedPreferencesPrayerDashboardRepository(
                 source = PrayerTimeSource.valueOf(json.getString("source")),
                 calculationMethod = PrayerCalculationMethod.valueOf(json.getString("calculationMethod")),
                 asrMethod = AsrJuristicMethod.valueOf(json.getString("asrMethod")),
+                highLatitudeRule = HighLatitudeRule.valueOf(json.optString("highLatitudeRule", HighLatitudeRule.MIDDLE_OF_NIGHT.name)),
                 use24HourClock = json.optBoolean("use24HourClock", true),
                 manualFajr = json.optNullableString("manualFajr"),
                 manualSunrise = json.optNullableString("manualSunrise"),
@@ -51,6 +53,7 @@ class SharedPreferencesPrayerDashboardRepository(
             .put("source", preferences.source.name)
             .put("calculationMethod", preferences.calculationMethod.name)
             .put("asrMethod", preferences.asrMethod.name)
+            .put("highLatitudeRule", preferences.highLatitudeRule.name)
             .put("use24HourClock", preferences.use24HourClock)
             .putNullable("manualFajr", preferences.manualFajr)
             .putNullable("manualSunrise", preferences.manualSunrise)
