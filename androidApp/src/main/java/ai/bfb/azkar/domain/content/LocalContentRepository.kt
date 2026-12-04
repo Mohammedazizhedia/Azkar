@@ -14,6 +14,10 @@ class LocalContentRepository(context: Context) : ContentRepository {
     override fun staged(batchId: String, revision: Int): ContentPackage? =
         store.readStaged(batchId, revision)
 
+    override fun stagedRevisions(): List<ContentPackage> = store.listStaged()
+
+    override fun approvedRevisions(): List<ContentPackage> = store.listApproved()
+
     override fun stage(content: ContentPackage) = store.stage(content)
 
     override fun submitForReview(batchId: String, revision: Int): ContentPackage =
