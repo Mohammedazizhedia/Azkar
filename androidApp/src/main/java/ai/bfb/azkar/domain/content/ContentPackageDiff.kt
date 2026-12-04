@@ -36,9 +36,9 @@ object ContentPackageDiffer {
             fields = ::placementFields
         )
         val fingerprintSource = buildString {
-            append(current?.let(ContentPackageJsonCodec::encode) ?: "<no-current-package>")
+            append(current?.toString() ?: "<no-current-package>")
             append("\n--INCOMING--\n")
-            append(ContentPackageJsonCodec.encode(incoming))
+            append(incoming.toString())
         }
         val digest = MessageDigest.getInstance("SHA-256")
             .digest(fingerprintSource.toByteArray(Charsets.UTF_8))
