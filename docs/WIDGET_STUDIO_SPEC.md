@@ -197,3 +197,12 @@ The existing `AzkarWidget.kt` remains a static hard-coded widget. These models a
 
 
 - Follow-app theme resolution, distinct preliminary theme palettes, Arabic digits, 12/24-hour format, seconds, and Hijri adjustment controls are now connected to the Glance renderer. Per-widget config is removed when that widget is deleted; unreadable config is surfaced rather than silently reset.\n- A WorkManager periodic refresh request is scheduled every 15 minutes as best effort, with the provider's 30-minute update interval as fallback. Android can defer work; this is not a precise minute timer.
+
+
+## Implementation increment — 2026-12-04
+- The dashboard renderer now supports the independent date/time/prayer/text dashboard and an optional app-linked counter element.
+- The linked counter selects a stable dhikr placement ID from current app content and its +/− Glance actions use the same persisted counter repository as the app. Activity events are recorded for analytics.
+- Prayer settings support manual timetable or offline calculation from manually entered latitude/longitude, timezone, calculation method, Asr juristic method, and high-latitude rule. Calculations are approximate; no location permission or official local feed is used.
+- Sixteen preliminary app themes now have Light/Dark/System variants; the widget retains its own theme mappings and per-instance layout.
+- WorkManager requests refresh every 15 minutes as best effort, with a 30-minute provider fallback. Android may defer refresh; no minute-accurate countdown is promised.
+- Multi-instance, resize, battery restrictions, process recreation, and physical-device behavior still require testing.
