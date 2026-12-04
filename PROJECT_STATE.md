@@ -2,8 +2,8 @@
 
 **Last updated:** 2026-12-04  
 **Product version:** 0.2.0-dev  
-**Build number:** 2  
-**Android versionCode:** 2  
+**Build number:** 3  
+**Android versionCode:** 3  
 **Repository:** https://github.com/Mohammedazizhedia/Azkar  
 **Visibility:** Private  
 **Branch:** main  
@@ -11,10 +11,10 @@
 **Approved platform scope:** Android Native + HarmonyOS Native (parallel, platform-specific)
 
 ## Current phase
-Stage 0 documentation and technical-baseline reconciliation is complete for this session. Stage 1 Android UI prototype exists, but the design system and final UI have not been approved. Current execution focus is version/About metadata, build variants, signing continuity, and update-over-install safety.
+Android UI prototype is active; final visual identity and UI remain unapproved. Current execution focus is core counter correctness, persistence, repetition inheritance, and app architecture. Build/signing validation is intentionally deferred while feature development continues.
 
 ## Latest verified repository and CI facts
-- Latest implementation commit reviewed before this documentation batch: `2385bbe3b8b5361cef79218bdcf324c9e8bece49`.
+- Latest implementation commit: `e47bfe05931a6f8d0e534e679313c58d6f5f3fbf` (counter progress protection and persisted global repetition default).
 - Documentation reconciliation commits: `2c42f2e40dacd831a978b69659e15499088344f9` (DECISIONS), `14097563930ae97d118f1033535bff1cb9d91ef5` (ROADMAP), `f4b29077660ec66b260af8a8f3b932727d6caaaa` (CHANGELOG), `89afd8ceeba1698408d3cac2ed1aa51476d2dc37` (HANDOVER).
 - Android Build workflow run #9 on implementation commit `2385bbe...` completed successfully.
 - Artifact: `azkar-debug-apk`, 17,588,373 bytes.
@@ -43,9 +43,9 @@ Stage 0 documentation and technical-baseline reconciliation is complete for this
 ## Current Android build configuration facts
 - namespace/applicationId: `ai.bfb.azkar`.
 - Debug adds applicationId suffix `.debug` and versionName suffix `-debug`.
-- Workflow currently builds Debug only and uploads one Debug APK artifact.
+- Current workflow configuration builds Debug and signed Release using repository secrets; the signed Release path has not yet been validated by a new CI run.
 - Release build/signing workflow is not configured.
-- Signing certificate used for the APK installed by the user has not been established. Therefore update-over-install is not yet guaranteed.
+- User has configured repository signing secrets. Release signing has not yet been verified by a CI build; update-over-install is not guaranteed until package/certificate compatibility is tested.
 - Do not change applicationId or signing identity without inspection and appropriate user approval.
 - Do not commit keystores, passwords, or signing secrets.
 
@@ -57,9 +57,9 @@ Stage 0 documentation and technical-baseline reconciliation is complete for this
 - `VERSION` remains `0.2.0-dev`; `BUILD_NUMBER` remains `2`.
 
 ## Known issues / open questions
-1. Display version/build number in the app's About area and artifact naming/metadata.
-2. Build Debug and Release outputs.
-3. Determine installed APK package ID and signing certificate before promising update-over-install.
+1. Continue counter/session correctness and implement category/global/item repetition inheritance.
+2. Add automated tests for counter behavior and persistence.
+3. Run CI and validate signed Release when feature work reaches a suitable checkpoint.
 4. User mentioned three familiar outputs from the HubSync project; their exact intended meaning is still unconfirmed. Ask for a screenshot or identify them before implementing.
 5. Align version metadata from a single source of truth across Android, HarmonyOS, About, artifacts, and release records.
 6. Add automated tests for counter target preservation and repetition inheritance.
@@ -77,12 +77,12 @@ Stage 0 documentation and technical-baseline reconciliation is complete for this
 - Keep repository private unless the user explicitly requests otherwise.
 
 ## Last commit and branch
-- Last implementation commit reviewed: `2385bbe3b8b5361cef79218bdcf324c9e8bece49`.
+- Latest implementation commit: `e47bfe05931a6f8d0e534e679313c58d6f5f3fbf`.
 - Latest documentation commit before this state-file update: `89afd8ceeba1698408d3cac2ed1aa51476d2dc37`.
 - Branch: `main`.
 
 ## Next execution step
-Inspect the actual app source and build configuration for the About/version UI, manifest, signing setup, and workflow. Then implement a safe centralized version/build display and Debug + Release artifact generation without changing the package ID or breaking update compatibility. Run CI and verify the resulting artifacts before reporting completion.
+Continue extracting counter/settings logic into testable components; implement category-level repetition inheritance between global and per-item settings. Do not run APK builds until requested or until a validation checkpoint is reached. Run CI and verify the resulting artifacts before reporting completion.
 
 ## Change history
 - 2026-12-04: Android Compose prototype, basic Glance widget, version 0.2.0-dev/build 2.
@@ -97,3 +97,11 @@ Inspect the actual app source and build configuration for the About/version UI, 
 - **Tests required:** Run Android CI after any code/workflow change; add counter behavior tests; verify Debug/Release application IDs and signing certificate; install/update on device without uninstall only after certificate/package match is proven.
 - **Next exact action:** Inspect source files and signing configuration; design the safe version/About + Debug/Release workflow change.
 - **Warnings:** Current Debug applicationId has `.debug`; Debug-only workflow; no stable signing key verified; do not promise update-over-install yet. Do not change applicationId or commit signing secrets. Final UI requires user approval and final acceptance requires **اعتمد**.
+
+
+## Latest code batch — 2026-12-04
+- Fixed counter increment behavior so reducing a target below completed progress cannot cause the next increment to reduce saved progress.
+- Persisted the global repetition default in SharedPreferences and initialize the settings field from the saved value.
+- Commit: `e47bfe05931a6f8d0e534e679313c58d6f5f3fbf`.
+- CI/build intentionally not run at the user's request; compile/test validation remains pending.
+- Build number advanced to 3; product version remains 0.2.0-dev.
