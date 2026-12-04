@@ -93,3 +93,13 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - This run predates the later Qibla, content-integrity, multi-format share dialog, local smart suggestions, build-6 version bump, and the new emulator/signature-verification workflow steps. It is **not** evidence that current HEAD is validated.
 - Current source version is 0.3.0-dev / build 6. The latest HEAD still needs a fresh full CI run, including emulator instrumentation and apksigner verification.
 - Lint warnings included the missing custom launcher icon resource and dependency/target API notices. The exact bilingual icon selected by the user is still not available as a repository image asset.
+
+
+## Quran and prayer implementation increment — 2026-12-04
+- Added Quran package provenance contract: Hafs 'an Asim, Uthmani script, required source/license/version, 114 surahs, 6,236 ayahs, and SHA-256 metadata. Added SHA-256 verification before a future package loader can expose data.
+- Added exact ayah text model, page/juz/hizb metadata, bounded tajweed ranges, and search-only Arabic normalization. The original ayah string is never mutated by search normalization.
+- Added optional tafsir package metadata contract for Ibn Kathir, al-Tabari, al-Sa'di, and al-Muyassar; exact edition and redistribution licensing must be verified before download/bundling.
+- Added per-prayer corrections (-30 to +30 minutes) for Fajr, Dhuhr, Asr, Maghrib, and Isha. Values persist backward-compatibly and are editable in Widget Studio; applied to manual and calculated widget schedules.
+- Prayer calculation remains an estimate; local authority cross-check, DST boundary tests, optional location integration, Adhan, compass, and Hijri source/convention remain open.
+- No complete Quran corpus, Mushaf page images, tajweed color dataset, tafsir corpus, recitation audio, package installer, or Quran reader UI is included yet. Do not claim Quran/Tafsir completion.
+- Added docs/QURAN_TAFSIR_SOURCES.md and docs/PRAYER_ENGINE.md to record source/license/accuracy gates.
