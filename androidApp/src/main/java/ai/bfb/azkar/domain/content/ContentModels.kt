@@ -1,0 +1,140 @@
+package ai.bfb.azkar.domain.content
+
+/**
+ * Typed in-memory representation of content package schema v1.
+ *
+ * These models intentionally contain seed/editorial data only. Counter progress,
+ * user repetition overrides, favorites, notes, sessions, and custom ordering
+ * belong to user storage and must never be embedded in this package.
+ */
+data class ContentPackage(
+    val schemaVersion: Int,
+    val contentVersion: String,
+    val batch: ContentBatch,
+    val dhikr: List<DhikrContent>,
+    val placements: List<DhikrPlacement>
+) {
+    init {
+        require(schemaVersion == CURRENT_SCHEMA_VERSION) {
+            "Unsupported content schema version: $schemaVersion"
+        }
+        require(contentVersion.isNotBlank()) { "contentVersion must not be blank" }
+        require(dhikr.map { it.id }.distinct().size == dhikr.size) {
+            "Canonical dhikr IDs must be unique within a package"
+        }
+        require(placements.map { it.id }.distinct().size == placements.size) {
+            "Placement IDs must be unique within a package"
+        }
+        val canonicalIds = dhikr.mapTo(mutableSetOf()) { it.id }
+        require(placements.all { it.dhikrId in canonicalIds }) {
+            "Every placement must reference an existing canonical dhikr"
+        }
+    }
+
+    companion object {
+        const val CURRENT_SCHEMA_VERSION = 1
+    }
+}
+
+data class ContentBatch(
+    val id: String,
+    val revision: Int,
+    val status: BatchStatus,
+    val sourceDescription: String,
+    val submittedAt: String? = null,
+    val supersedesRevision: Int? = null,
+    val changeSummary: String? = null
+) {
+    init {
+        require(id.isNotBlank())
+        require(revision >= 1)
+        require(sourceDescription.isNotBlank())
+        require(supersedesRevision == null || supersedesRevision >= 1)
+    }
+}
+
+enum class BatchStatus { DRAFT, REVIEW, APPROVED, SUPERSEDED }
+
+data class DhikrContent(
+    val id: String,
+    val titleAr: String,
+    val bodyAr: String,
+    val virtueAr: String? = null,
+    val referenceText: String? = null,
+    val narrator: String? = null,
+    val hadithGrade: String? = null,
+    val editorialStatus: EditorialStatus = EditorialStatus.USER_SUBMITTED_UNVERIFIED,
+    val provenance: ContentProvenance,
+    val revision: Int = 1,
+    val supersedesId: String? = null
+) {
+    init {
+        require(id.isNotBlank())
+        require(titleAr.isNotBlank())
+        require(bodyAr.isNotBlank())
+        require(revision >= 1)
+    }
+}
+
+enum class EditorialStatus {
+    USER_SUBMITTED_UNVERIFIED,
+    UNDER_REVIEW,
+    VERIFIED,
+    REJECTED
+}
+
+data class ContentProvenance(
+    val kind: ProvenanceKind,
+    val batchId: String,
+    val sourceLocator: String? = null,
+    val submittedAt: String? = null
+) {
+    init {
+        require(batchId.isNotBlank())
+    }
+}
+
+enum class ProvenanceKind { USER_MESSAGE, USER_FILE, EDITORIAL_SOURCE }
+
+data class DhikrPlacement(
+    val id: String,
+    val dhikrId: String,
+    val collection: DhikrCollection,
+    val position: Int,
+    val repetition: RepetitionDefinition,
+    val timingNoteAr: String? = null
+) {
+    init {
+        require(id.isNotBlank())
+        require(dhikrId.isNotBlank())
+        require(position >= 1)
+    }
+}
+
+enum class DhikrCollection { MORNING, EVENING, AFTER_PRAYER, GENERAL }
+
+data class RepetitionDefinition(
+    val defaultCount: Int?,
+    val options: List<Int> = emptyList(),
+    val selectionPolicy: CountSelectionPolicy,
+    val noteAr: String? = null
+) {
+    init {
+        require(defaultCount == null || defaultCount >= 1)
+        require(options.all { it >= 1 })
+        require(options.distinct().size == options.size)
+        require(defaultCount == null || options.isEmpty() || defaultCount in options)
+        require(
+            selectionPolicy != CountSelectionPolicy.FIXED ||
+                (defaultCount != null && options.isEmpty())
+        ) {
+            "A fixed repetition must have exactly one default and no alternatives"
+        }
+    }
+}
+
+enum class CountSelectionPolicy {
+    FIXED,
+    USER_SELECTABLE,
+    EDITORIAL_REVIEW_REQUIRED
+}
