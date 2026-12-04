@@ -537,6 +537,7 @@ private fun AzkarApp() {
                                                     ).decrement().completed
                                                     progress = progress + (dhikr.id to undone)
                                                     counterProgressRepository.save(dhikr.id, undone)
+                                                    recordCounterEvent(dhikr.id, -1, undone, target)
                                                     if (currentIndex >= 0) listState.animateScrollToItem(currentIndex)
                                                 }
                                             }
