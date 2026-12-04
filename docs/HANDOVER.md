@@ -114,3 +114,10 @@
 - This is domain groundwork only. Existing `MainActivity.kt` settings logic and SharedPreferences keys remain unchanged. Next Stage 4 task: implement a backward-compatible adapter and tests before migrating UI state.
 - Stage 3 visual mockups, review, and approval remain outstanding; Stage 4 groundwork does not mark Stage 3 complete.
 - No build/tests executed; no signing, version, icon, or user data changed.
+
+## Stage 4 settings persistence adapter — 2026-12-04
+- Adapter: `androidApp/src/main/java/ai/bfb/azkar/data/settings/SharedPreferencesSettingsRepository.kt`.
+- Instrumentation tests: `androidApp/src/androidTest/java/ai/bfb/azkar/data/settings/SharedPreferencesSettingsRepositoryTest.kt` (authored, not executed).
+- Adapter uses the existing `azkar_preferences` store and reads legacy `palette`, `font_scale`, and `global_target`; it adds typed keys for new settings. It maps only the four legacy palette equivalents and does not coerce other themes.
+- `MainActivity.kt` still reads/writes preferences directly. Do not switch the UI or delete old keys until tests are run and behavior is checked. Next Stage 4 tasks: test/build checkpoint, integrate the adapter, extract navigation/use cases, and decide database migration strategy.
+- No build/test execution is claimed. Stage 3 mockups/review also remain pending.
