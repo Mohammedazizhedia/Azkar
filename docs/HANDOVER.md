@@ -352,3 +352,9 @@
 - Fresh full validation run `47423392875` is in progress. No current Debug APK, signed Release APK, emulator result, or release checksum is available yet.
 - Current code includes the reader route, configurable word highlights, separate word/ayah long-press resolution, Tafsir/Read Aloud UI states, six share-card templates with rendered preview and source/license attributions, and offline Quran package import with optional licensed word-meaning and translation datasets.
 - Still missing: actual official Madinah page/font binaries and exact page-image rendering; actual complete Quran package; Tajweed segment data; licensed word glossary, translation edition, tafsir corpus, and recitation audio. The reader must continue to show its empty state until a verified content package is installed.
+
+
+## Emulator CI fix — 2026-12-04
+- Run `47423392875`: all JVM unit tests passed. Android instrumentation failed before Gradle instrumentation execution because Android Emulator 37.3.10 on the hosted Ubuntu 26.04 runner refused to start with `-accel off`: `Software CPU emulation (-accel off) is not supported`.
+- Updated `.github/workflows/build-android.yml` to set `ANDROID_I_WANT_MY_TCG=yes` for the emulator step, the explicit opt-in required by that emulator version for TCG software CPU mode. This is an infrastructure workaround, not a product-code change.
+- Next CI run must confirm emulator boot, instrumentation tests, debug/release APK builds, signing verification, and artifact upload.
