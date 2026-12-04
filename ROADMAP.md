@@ -259,3 +259,10 @@ The workflow-configuration commit itself has no associated run in the connected 
 - [x] Show all-time completed sessions, recorded elapsed duration, today's sessions/increments, and rolling seven-day sessions/increments.
 - [ ] Add daily completion totals, monthly/yearly views, streaks, heatmap, and goal-vs-completion analytics.
 - [ ] Validate date boundaries, timezone changes, and session history recovery on device.
+
+## Stage 5 — completion behavior
+- [x] Expose Keep Visible, Hide with Undo, and Advance with Undo as persisted settings.
+- [x] Implement hide-until-next-local-day for completed list entries, with a 10-second snackbar Undo that restores visibility and reverses the completing tap.
+- [x] Implement advance-to-next list behavior with a 10-second Undo that returns to the previous item and reverses the completing tap.
+- [x] Keep KEEP_VISIBLE as the default; Focus Mode remains manually navigated and is explicitly documented as separate from list completion behavior.
+- [ ] Add Compose UI tests for completion, undo timeout, list boundaries, target edits while Undo is pending, and day rollover.
