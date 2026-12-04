@@ -50,6 +50,7 @@ import androidx.compose.ui.platform.LocalContext
 
 @Composable
 internal fun WidgetStudioScreen(
+    adhkarOptions: List<Dhikr>,
     background: Color,
     surface: Color,
     accent: Color,
@@ -112,6 +113,7 @@ internal fun WidgetStudioScreen(
     var editorKind by remember { mutableStateOf(WidgetContentKind.DHIKR) }
     var showThemeMenu by remember { mutableStateOf(false) }
     var showWidgetMenu by remember { mutableStateOf(false) }
+    var showDhikrMenu by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<String?>(null) }
 
     fun refreshItems() {
@@ -380,6 +382,29 @@ internal fun WidgetStudioScreen(
                                     }
                                 )
                                 Text(elementLabel(element), color = text, fontSize = 12.sp)
+                            }
+                        }
+                        if (DashboardWidgetElement.LINKED_COUNTER in config!!.elements) {
+                            Spacer(Modifier.height(8.dp))
+                            Box {
+                                OutlinedButton(onClick = { showDhikrMenu = true }, modifier = Modifier.fillMaxWidth()) {
+                                    val selected = adhkarOptions.firstOrNull { it.id == config!!.linkedDhikrPlacementId }
+                                    Text("الذكر المرتبط: ${selected?.title ?: "اختر ذكرًا"}", color = text)
+                                }
+                                DropdownMenu(expanded = showDhikrMenu, onDismissRequest = { showDhikrMenu = false }) {
+                                    adhkarOptions.forEach { item ->
+                                        DropdownMenuItem(
+                                            text = { Text(item.title) },
+                                            onClick = {
+                                                config = config!!.copy(linkedDhikrPlacementId = item.id)
+                                                showDhikrMenu = false
+                                            }
+                                        )
+                                    }
+                                }
+                            }
+                            if (adhkarOptions.isEmpty()) {
+                                Text("لا توجد أذكار متاحة للربط.", color = muted, fontSize = 10.sp)
                             }
                         }
                         Text("الترتيب الحالي", color = accent, fontSize = 12.sp, fontWeight = FontWeight.Bold)
