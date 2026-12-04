@@ -37,7 +37,7 @@ Android UI prototype is active; final visual identity and UI remain unapproved. 
 - Revision and data-protection policy: `docs/content/CONTENT_LIFECYCLE.md`.
 - Typed Kotlin domain models: `androidApp/src/main/java/ai/bfb/azkar/domain/content/ContentModels.kt`.
 - Model tests: `androidApp/src/test/java/ai/bfb/azkar/domain/content/ContentModelsTest.kt` (authored, not executed).
-- Runtime JSON encode/decode, strict dependency-free schema-v1 structural validation before decoding, atomic local staging/current storage, explicit draft-to-review transition, stable-ID diff preview, fingerprint-gated approval, and rollback to approved snapshots are implemented in the domain layer. A `ContentRepository` boundary and `LocalContentRepository` adapter now isolate application code from storage mechanics. Validator and codec round-trip/rejection JUnit tests are authored but not executed; Android instrumentation coverage for store lifecycle, immutability, fingerprint freshness, approval, and rollback is authored but not executed.
+- Runtime JSON encode/decode, strict dependency-free schema-v1 structural validation before decoding, atomic local staging/current storage, explicit draft-to-review transition, stable-ID diff preview, fingerprint-gated approval, and rollback to approved snapshots are implemented. `ContentRepository` and `LocalContentRepository` isolate storage mechanics. A first Compose content-management screen now supports JSON paste/import, validation, draft staging, draft-to-review, diff summary, and fingerprint-gated approval; it persists the pending batch pointer across screen recreation. The approved package is displayed separately, and sample home-screen content is deliberately unchanged. Validator and codec round-trip/rejection JUnit tests are authored but not executed; Android instrumentation coverage for store lifecycle, immutability, fingerprint freshness, approval, and rollback is authored but not executed.
 - Full Arabic bodies, virtues, and references from the original submission are not yet present in structured records. Preserve source text exactly when transcribing; do not infer missing text.
 - Religious text and attributions remain user-submitted/unverified until independently reviewed.
 - Resubmitted batches must be new revisions with a diff; never overwrite historical content or user-owned state.
@@ -72,7 +72,8 @@ Android UI prototype is active; final visual identity and UI remain unapproved. 
 
 ## Current next steps
 1. Audit validator coverage against the complete JSON Schema contract and add local store recovery edge-case tests.
-2. Build a user-facing content import/review flow on the repository boundary, then integrate real content after exact seed transcription.
+2. Add file-based JSON/XLSX import, staged-package discovery/history, detailed diff review and rollback controls.
+3. Transcribe the original batch exactly, then connect approved repository content to the home screen while preserving user-owned state.
 3. Transcribe the original first batch fully from its exact source; do not reconstruct missing text.
 4. Migrate UI away from hard-coded sample data while preserving progress and overrides.
 5. Implement real categories and durable counter sessions.
@@ -82,12 +83,12 @@ Android UI prototype is active; final visual identity and UI remain unapproved. 
 - 2026-12-04: Android Compose prototype, basic Glance widget, version 0.2.0-dev/build 2.
 - 2026-12-04: Verified successful Android Debug CI run #9 on commit 2385bbe (historical).
 - 2026-12-04: Counter/repetition domain rules, JUnit coverage (not run), persisted sample category override UI, item override reset, manual-only build trigger; build 5.
-- 2026-12-04: First content manifest, schema v1, lifecycle policy, typed Kotlin models, JSON codec, strict schema-v1 structural validator, atomic local package store, ContentRepository abstraction/adapter, stable-ID diff/review fingerprint, approval/rollback, and diff/validator/codec/store tests authored. No build/test execution; version/build unchanged.
+- 2026-12-04: First content manifest, schema v1, lifecycle policy, typed Kotlin models, JSON codec, strict schema-v1 structural validator, atomic local package store, ContentRepository abstraction/adapter, Compose JSON import/review/approval screen, pending-review pointer persistence, stable-ID diff/review fingerprint, approval/rollback, and diff/validator/codec/store tests authored. No build/test execution; version/build unchanged.
 
 ## NEXT SESSION HANDOVER
 - Review first: `PROJECT_STATE.md`, `docs/HANDOVER.md`, `docs/DECISIONS.md`, content schema/policy, `ContentModels.kt`, `CounterRules.kt`, and `MainActivity.kt`.
 - Current code still uses hard-coded demonstration content; no runtime content integration is claimed.
 - No build or tests were run for this content foundation.
-- Exact next action: audit schema-validator coverage and store recovery edge cases, then build a reviewable import flow on the repository boundary. Keep demo content until the exact user-submitted batch is transcribed.
+- Exact next action: add file-based import and staged revision history/rollback controls; then transcribe the exact original user batch before replacing demo content. Keep counters and user overrides isolated.
 - Never overwrite user-owned counter progress or settings during content refresh.
 - Final visual work requires design approval; final project acceptance requires **اعتمد**.
