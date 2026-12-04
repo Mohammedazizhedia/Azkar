@@ -89,6 +89,16 @@ enum class PrayerCalculationMethod {
 enum class AsrJuristicMethod { STANDARD, HANAFI }
 enum class HighLatitudeRule { MIDDLE_OF_NIGHT, ONE_SEVENTH, ANGLE_BASED }
 
+data class PrayerMinuteAdjustments(
+    val fajr: Int = 0,
+    val dhuhr: Int = 0,
+    val asr: Int = 0,
+    val maghrib: Int = 0,
+    val isha: Int = 0
+) {
+    init { require(listOf(fajr, dhuhr, asr, maghrib, isha).all { it in -30..30 }) { "Prayer adjustments must be between -30 and +30 minutes" } }
+}
+
 data class PrayerDashboardPreferences(
     val locationLabel: String,
     val timeZoneId: String,
@@ -104,7 +114,8 @@ data class PrayerDashboardPreferences(
     val manualMaghrib: String? = null,
     val manualIsha: String? = null,
     val latitude: Double? = null,
-    val longitude: Double? = null
+    val longitude: Double? = null,
+    val minuteAdjustments: PrayerMinuteAdjustments = PrayerMinuteAdjustments()
 ) {
     init {
         require(locationLabel.isNotBlank())
