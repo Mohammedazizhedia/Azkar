@@ -28,7 +28,21 @@ class QuranWordMeaningTest {
         }
     }
 
-    @Test fun shareCaptionContainsSurahAyahArabicAndAttributedTranslation() {
+    @Test fun wordLongPressOffersTafsirAndReadAloudOnly() {
+        assertEquals(
+            listOf(QuranWordLongPressAction.OPEN_TAFSIR, QuranWordLongPressAction.READ_WORD_ALOUD),
+            QuranWordLongPressAction.values().toList()
+        )
+        assertEquals(QuranWordTapAction.SHOW_MEANING, QuranWordTapAction.values().single())
+    }
+
+    @Test fun ayahLongPressOpensShareChoicesAndTemplatesOfferDifferentLayouts() {
+        assertEquals(QuranAyahLongPressAction.OPEN_SHARE_OPTIONS, QuranAyahLongPressAction.values().single())
+        assertEquals(6, QuranAyahShareTemplate.values().size)
+        assertEquals("9:16", QuranAyahShareTemplate.STORY_VERTICAL.aspectRatio)
+    }
+
+    @Test fun shareCaptionContainsSurahNameNumberAyahArabicAndAttributedTranslation() {
         val payload = QuranAyahSharePayload(
             surahArabicName = "الفاتحة", surahNumber = 1, ayahNumber = 2,
             exactArabicText = "الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ",
@@ -41,9 +55,10 @@ class QuranWordMeaningTest {
             quranTextSourceUrl = "https://tanzil.net/"
         )
         val caption = payload.caption()
-        assertEquals(true, caption.contains("الفاتحة — الآية 2"))
+        assertEquals(true, caption.contains("الفاتحة (1) — الآية 2"))
         assertEquals(true, caption.contains(payload.exactArabicText))
         assertEquals(true, caption.contains("Sample Publisher"))
+        assertEquals(true, caption.contains("https://example.org/translation"))
         assertEquals(true, caption.contains("مصدر النص: Tanzil Project — https://tanzil.net/"))
     }
 
