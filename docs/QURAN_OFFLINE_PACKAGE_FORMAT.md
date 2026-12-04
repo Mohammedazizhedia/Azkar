@@ -1,0 +1,71 @@
+# Azkar Offline Quran Package — v1
+
+This format is used by the Android reader's document-picker importer. It is designed for a complete offline Hafs/Uthmani package with strict provenance and integrity checks.
+
+## ZIP entries
+
+The archive must contain exactly these four files:
+
+- `manifest.json`
+- `ayahs.json`
+- `surahs.json`
+- `LICENSE.txt`
+
+No nested paths, duplicate entries, or extra files are accepted. Limits are 20 MiB compressed archive, 32 MiB per entry, and 48 MiB total expanded data.
+
+## manifest.json
+
+The object uses the fields of `QuranPackageManifest`:
+
+- `packageId`, `displayName`
+- `riwaya`: `HAFS_AN_ASIM`
+- `script`: `UTHMANI`
+- `sourceName`, `sourceUrl`
+- `licenseName`, `licenseUrl`
+- `sourceVersion`
+- `sha256`: lowercase/uppercase 64-character SHA-256 of the exact raw bytes of `ayahs.json`
+- `surahCount`: 114
+- `ayahCount`: 6236
+- `includesTajweedMetadata`: boolean
+
+## ayahs.json
+
+A UTF-8 JSON array of exactly 6,236 entries, sorted by surah and ayah:
+
+```json
+[
+  {
+    "surahNumber": 1,
+    "ayahNumber": 1,
+    "text": "EXACT UTHMANI SOURCE STRING",
+    "pageNumber": 1,
+    "juzNumber": 1,
+    "hizbQuarter": 1
+  }
+]
+```
+
+The text value must be copied exactly from the named source release. Do not normalize Unicode, remove marks, insert line breaks, or change the verse. Page numbers must cover all 604 Madinah pages and be non-decreasing. Each surah must be complete and contiguous, starting at ayah 1.
+
+## surahs.json
+
+A UTF-8 JSON array with exactly 114 records:
+
+```json
+[
+  { "surahNumber": 1, "arabicName": "الفاتحة" }
+]
+```
+
+Names must be source-attributed and cover surah numbers 1 through 114 exactly once.
+
+## LICENSE.txt
+
+The complete, unchanged source notice and redistribution terms must be included. The importer checks that the notice is present and names both the manifest source and license. The notice must also be retained in the app's installed package archive.
+
+## Import and safety behavior
+
+- The importer checks archive size, entry count, allowed entry names, expanded size, source/license metadata, SHA-256, exact ayah count, unique and ordered ayah IDs, all 114 surahs, and all 604 page numbers before activating the package.
+- The previous installed package is backed up during replacement and restored if activation fails.
+- No package is auto-downloaded. The user explicitly chooses a local ZIP file through Android's document picker.
+- Word glosses, tajweed segments, translations, tafsir editions, and audio are separate versioned/licensed resources and are not implied by this base package.
