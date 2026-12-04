@@ -113,6 +113,9 @@ data class PrayerDashboardPreferences(
             require(calculationMethod != PrayerCalculationMethod.MANUAL)
             require(latitude != null && latitude in -90.0..90.0)
             require(longitude != null && longitude in -180.0..180.0)
+        } else if (latitude != null || longitude != null) {
+            require(latitude != null && latitude in -90.0..90.0)
+            require(longitude != null && longitude in -180.0..180.0)
         }
         if (source == PrayerTimeSource.MANUAL) {
             val manualTimes = listOf(manualFajr, manualSunrise, manualDhuhr, manualAsr, manualMaghrib, manualIsha)
