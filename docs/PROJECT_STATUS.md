@@ -69,3 +69,13 @@ Last updated: 2026-12-04
 - Added the missing MainActivity import for the custom-group selection resolver.
 - Corrected ayah-share caption construction to use the actual Quran package source name and URL rather than assuming Tanzil for every possible source.
 - Static source review only; no Android build or tests have run for this checkpoint.
+
+
+## User clarification — distinct Quran gestures and share-card designs (2026-12-04)
+- Corrected the interaction contract to keep word and ayah gestures separate:
+  - Single tap on a highlighted difficult word: show its meaning.
+  - Long press on that highlighted word: show exactly two primary actions, Tafsir and Read Aloud.
+  - Long press on the ayah itself: open the ayah image-sharing options.
+- Added six share-card template identifiers: Madinah classic, ornate frame, minimal square, calm night, warm parchment, and vertical story. The share payload caption now includes surah Arabic name + surah number + ayah number, unchanged Arabic text, and translation/source/license attribution when a licensed translation is selected.
+- Added tests for the action split, template variants, and caption metadata. Test source is authored only; no Android build/test has run for this change.
+- Important implementation boundary: actual audio playback, licensed tafsir/translation packages, Quran reader gestures/UI, and image rendering/export remain to be implemented. The template list is a contract, not a claim that rendered templates are already available.
