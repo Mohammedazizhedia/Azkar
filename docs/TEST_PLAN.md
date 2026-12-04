@@ -155,3 +155,18 @@ All listed tests are authored or planned; none are represented as executed until
 - [x] Content integrity report unit test for unverified records, missing metadata, duplicate body groups, and placement linkage.
 - [ ] Verify Qibla bearing against a trusted reference calculator and physical-device compass before enabling compass guidance.
 - [ ] Verify every Sharesheet MIME type and note opt-in behavior on Android tablet.
+
+## Premium widget appearance and composition checks — 2026-12-04
+- [x] Unit source covers background opacity bounds and SOLID/GLASS/TRANSPARENT configuration choices.
+- [x] Instrumentation source covers persistence of per-instance GLASS mode and custom opacity.
+- [ ] On Samsung One UI and tablet launchers, verify translucent/transparent background alpha, legibility over varied wallpapers, and fallback when the host forces an opaque surface.
+- [ ] Verify the six composition presets (Time & Date, Prayer Board, Full Daily Dashboard, Texts & Adhkar, Dhikr Counter, Prayer & Qibla), then edit element selection/order and confirm independent persistence per AppWidget ID.
+- [ ] Verify compact/standard/expanded sizing and user-driven launcher resize on S25 Ultra and tablet. Do not assume the selected density exactly maps to a fixed launcher grid size.
+- [ ] Confirm actual widget text size, typography, Arabic shaping, and touch target accessibility at each size.
+
+## Batch selection and export acceptance
+- [x] Source supports selecting individual adhkar, all/current collection, multiple built-in collections, and custom groups.
+- [x] Source supports Android Sharesheet plus TXT, Markdown, JSON DRAFT package, CSV, and HTML export.
+- [ ] Run share/export/import round trips with multi-group selections, long Arabic text and diacritics, references, virtues, repetition targets, and optional personal notes.
+- [ ] Verify JSON export imports as DRAFT and never silently replaces the approved package.
+- [ ] Verify CSV in Excel and LibreOffice, including BOM, formula-injection safety, quotes, commas, and newlines.
