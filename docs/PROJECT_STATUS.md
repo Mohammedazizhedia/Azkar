@@ -158,3 +158,7 @@ Last updated: 2026-12-04
 - XLSX importer hardening: duplicate ZIP entry names, unsafe/blank archive paths, macro-enabled content types, external worksheet relationships, and worksheet path traversal are now rejected. Added unit-test cases for traversal and external worksheet targets. These changes are source-authored and await CI execution.
 - Latest source commits include workflow diagnosis, XLSX importer hardening, and new regression tests. Do not claim current-head tests or signed APK build success until a fresh run passes.
 - Remaining XLSX risks: compatibility against real Excel/LibreOffice workbooks and device-level import review remain open; importer currently reads the first worksheet only.
+
+
+## CI retry initiated — 2026-12-04
+- Full validation is triggered for the hardened XLSX importer, regression tests, and API 34 emulator diagnostics. Review the resulting run before treating any test or APK as verified.
