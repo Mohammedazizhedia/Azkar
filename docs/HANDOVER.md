@@ -285,3 +285,6 @@
 - Group adhkar sharing should reuse the existing in-app multi-select + Android Sharesheet/export feature; preserve collection boundaries and selection order.
 - Current code remains a foundation only: no Quran text/page assets, licensed word-gloss corpus, tafsir corpus, translation package, reader UI, or ayah-image renderer is present yet. Do not call the Mushaf complete.
 - The current HEAD must be built/tested before treating new tests or code as verified. Do not change release signing configuration or secrets.
+
+- Follow-up licensing gate: `d6fc15e3ae3b488d133de4d5fe1e0356c8d5f140` records that QUL rights are resource-specific and Quranic Arabic Corpus GPL/non-commercial terms must not be treated as blanket redistribution permission. No word-gloss corpus has been imported.
+- Latest HEAD at this checkpoint: `d6fc15e3ae3b488d133de4d5fe1e0356c8d5f140`. No build/test run has been started for these new Quran-reader commits; test sources remain unexecuted.
