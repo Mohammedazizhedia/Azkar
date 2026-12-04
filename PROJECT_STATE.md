@@ -220,3 +220,13 @@ Stage 4 remains partially open: all 16 theme directions, Light/Dark/System appea
 - Added unit and instrumentation test source for validation, exact Arabic body preservation, CRUD, and storage isolation. Tests are authored, not executed.
 - Not yet implemented: editor UI, pin/reorder UI, selected-text rendered widget, Arabic calendar widget, prayer-time calculation/settings, combined dashboard, per-instance configuration. See `docs/WIDGET_STUDIO_SPEC.md`.
 - Prayer-time implementation must be method/location-aware, opt-in for location, disclose calculation conventions, and support manual fallback. Do not claim prayer-time accuracy until validated.
+
+
+## Multi-instance dashboard widget foundation — 2026-12-04
+- Added `DashboardWidgetConfig` with a stable Android AppWidget ID, independently selected layout (compact/standard/expanded), ordered visible elements, selected independent-content IDs, Arabic-digit preference, Hijri day adjustment, seconds toggle, and per-widget theme selection covering all 16 existing candidate directions plus follow-app/light/dark.
+- Added `SharedPreferencesDashboardWidgetConfigRepository` in a dedicated `azkar_dashboard_widgets` store. Each widget instance has its own configuration; saving/removing one ID does not intentionally mutate another instance.
+- Added prayer dashboard domain contracts: explicit manual/calculated source, calculation method, Asr juristic method, high-latitude rule, timezone, time format, and six manual daily time values. Added a separate local `azkar_prayer_dashboard` settings repository; it never requests or infers device location.
+- Added a validated prayer schedule model and next-prayer countdown calculator. Sunrise is displayed but excluded from the five-salah countdown; after Isha, the next day's Fajr schedule is required.
+- Added Arabic weekday/Gregorian/Hijri formatting helper. Hijri output explicitly uses the Android/JDK Umm al-Qura implementation and supports a bounded -2..+2 day adjustment.
+- Added unit test sources for widget configuration, prayer ordering/countdown, and Arabic dates, plus instrumentation test source for prayer settings persistence. Tests are authored, NOT executed.
+- Important implementation boundary: these are domain and persistence foundations only. The Glance widget is still the old static rendering; there is not yet a visible Widget Studio, AppWidget configuration activity, multi-layout renderer, live clock/countdown refresh, or verified prayer calculation engine. Calculated mode is a contract for a future validated provider and must not display invented times. Manual timetable mode is the only source that can be populated without that provider.
