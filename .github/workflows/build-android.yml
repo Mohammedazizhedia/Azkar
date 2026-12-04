@@ -72,7 +72,7 @@ jobs:
         run: |
           set -euo pipefail
           test -n "$AZKAR_KEY_PASSWORD" || { echo "Missing AZKAR_KEY_PASSWORD"; exit 1; }
-          gradle --no-daemon :androidApp:assembleDebug :androidApp:assembleRelease
+          gradle --no-daemon :androidApp:testDebugUnitTest :androidApp:lintDebug :androidApp:assembleDebug :androidApp:assembleRelease
 
       - name: Prepare versioned APKs and checksums
         shell: bash
@@ -88,6 +88,17 @@ jobs:
             sha256sum ./*.apk > SHA256SUMS.txt
           )
           cat dist/SHA256SUMS.txt
+
+      - name: Upload unit test and lint reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: azkar-quality-reports
+          path: |
+            androidApp/build/reports/tests/testDebugUnitTest/**
+            androidApp/build/reports/lint-results-debug.*
+          if-no-files-found: ignore
+          retention-days: 14
 
       - name: Upload Debug APK
         uses: actions/upload-artifact@v4
