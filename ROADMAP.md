@@ -245,3 +245,10 @@ The workflow-configuration commit itself has no associated run in the connected 
 - [x] Preserve favorites independently from content package revisions and counter progress.
 - [x] Add Android instrumentation tests for add/remove persistence and store isolation (authored; execution pending).
 - [ ] Add favorites migration/merge handling when editorial content changes stable placement identifiers.
+
+## Stage 5 — personal notes
+- [x] Add per-placement notes in a separate local user-notes store.
+- [x] Add a note editor to each dhikr card with save/delete and a 2,000-character limit.
+- [x] Keep notes separate from versioned content and religious text.
+- [x] Add instrumentation coverage for save/trim/delete behavior (authored; execution pending).
+- [ ] Add encrypted notes storage when the application encryption/key-management layer is implemented.
