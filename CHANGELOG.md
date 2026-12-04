@@ -290,3 +290,11 @@
 - Fixed the ayah share caption to show the source name and URL supplied by the Quran package, avoiding an incorrect hardcoded Tanzil credit for other eligible source packages.
 - Added the missing import required by the custom-group batch-share resolver.
 - No current-HEAD build or test result is available.
+
+
+## 2026-12-04 — Quran reader and ayah share implementation
+- Added the first connected Quran reader screen route and configurable difficult-word highlight colors.
+- Added gesture-aware ayah rendering: tap highlighted word for meaning; long press highlighted word for Tafsir/Read Aloud menu; long press non-highlighted ayah text for image-sharing choices.
+- Added six framed share-card designs and image preview/share pipeline with surah/ayah metadata and source attribution.
+- Added FileProvider configuration for secure cache-file sharing.
+- Quran text/page assets, licensed gloss/tafsir/translation/audio packages, final Mushaf font, and device validation remain pending.
