@@ -108,3 +108,9 @@ This contract is not yet wired into the current Compose UI or migrated from exis
 - The adapter maintains the legacy preference keys; counter and content state are intentionally outside this settings migration.
 - All-16 theme presentation, appearance mode, remaining accessibility/completion settings, navigation extraction, test execution, and database selection remain open.
 - This change is not build-verified.
+
+## Counter progress repository and content precedence — 2026-12-04
+- `SharedPreferencesCounterProgressRepository` isolates progress persistence while preserving the legacy `progress_<placementId>` key format. This is a compatibility adapter, not a database migration.
+- The Compose root routes increment, decrement, and target-change progress writes through the adapter. Target and override preference keys are intentionally separate.
+- Approved local content is authoritative at runtime. The bundled DRAFT is used only when there is no approved local package; the two are never merged into one home list.
+- Session history, crash recovery, daily analytics, and durable custom collections still require their own models/repositories before implementation.
