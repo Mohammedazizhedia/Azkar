@@ -344,3 +344,11 @@
 - QuranOfflinePackage validates complete translation coverage and feeds the corresponding translation into ayah share payloads.
 - Share payload and renderer now include Quran text license attribution and, when present, translation source/license links. Share chooser warns when no translation package is installed.
 - No translation content is bundled yet; do not claim translation is available until a rights-verified edition is imported.
+
+
+## Latest continuation checkpoint — 2026-12-04 20:56 UTC
+- Latest implementation/build-trigger commit: `37c3c6d6b58d8585025416fbfc66b307c430fdba`. A later source-documentation-only commit records official KFGQPC digital asset evidence.
+- CI run `47422986173` compiled Android production Kotlin successfully, then failed only at unit-test source compilation because `QuranWordMeaningTest.kt` passed `licenseUrl` twice. The duplicate argument was removed in `c8cc35cf64019c7db9f033287ca658d16ba75f67`.
+- Fresh full validation run `47423392875` is in progress. No current Debug APK, signed Release APK, emulator result, or release checksum is available yet.
+- Current code includes the reader route, configurable word highlights, separate word/ayah long-press resolution, Tafsir/Read Aloud UI states, six share-card templates with rendered preview and source/license attributions, and offline Quran package import with optional licensed word-meaning and translation datasets.
+- Still missing: actual official Madinah page/font binaries and exact page-image rendering; actual complete Quran package; Tajweed segment data; licensed word glossary, translation edition, tafsir corpus, and recitation audio. The reader must continue to show its empty state until a verified content package is installed.
