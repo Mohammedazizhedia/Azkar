@@ -209,7 +209,7 @@ private fun AzkarApp() {
     var showExportFormats by remember { mutableStateOf(false) }
     var pendingExportText by remember { mutableStateOf<String?>(null) }
     val customGroupRepository = remember(context) { SharedPreferencesCustomDhikrGroupRepository(context.applicationContext) }
-    var customGroups by remember(customGroupRepository) { mutableStateOf(customGroupRepository.loadAll()) }
+    var customGroups by remember(customGroupRepository) { mutableStateOf(runCatching { customGroupRepository.loadAll() }.getOrDefault(emptyList())) }
     var showCreateCustomGroup by remember { mutableStateOf(false) }
     var customGroupName by remember { mutableStateOf("") }
     val exportDocumentLauncher = rememberLauncherForActivityResult(
@@ -298,6 +298,12 @@ private fun AzkarApp() {
     }
     var counterEvents by remember(counterActivityRepository) {
         mutableStateOf(counterActivityRepository.loadAll())
+    }
+    LaunchedEffect(counterActivityRepository) {
+        runCatching {
+            counterActivityRepository.prune(System.currentTimeMillis() - 365L * 24 * 60 * 60 * 1000)
+            counterEvents = counterActivityRepository.loadAll()
+        }
     }
     val palette = palettes[paletteIndex]
     val scope = rememberCoroutineScope()
@@ -623,7 +629,7 @@ private fun AzkarApp() {
                                         Text("${group.name} • ${group.dhikrIds.size}", modifier = Modifier.weight(1f))
                                         TextButton(onClick = {
                                             customGroupRepository.delete(group.id)
-                                            customGroups = customGroupRepository.loadAll()
+                                            customGroups = runCatching { customGroupRepository.loadAll() }.getOrDefault(customGroups)
                                             selectedGroupsForBatch = selectedGroupsForBatch - "custom:${group.id}"
                                         }) { Text("حذف") }
                                     }
