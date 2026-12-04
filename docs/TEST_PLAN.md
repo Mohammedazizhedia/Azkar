@@ -142,3 +142,9 @@ All listed tests are authored or planned; none are represented as executed until
 
 
 - Run 47413471143 reached Kotlin compilation but failed because GlanceAppWidgetManager.getGlanceIds expects the GlanceAppWidget provider class, not the receiver class. Updated the call to AzkarWidget::class.java. No tests or APK packaging completed in that run; a fresh validation is required.
+
+
+## Unit-test failures found and fixes — 2026-12-04
+- Run 47413932111 compiled the Kotlin source and executed 59 unit tests; 9 failed. Eight content JSON codec/validator failures were caused by Android's unimplemented org.json stubs on the plain JVM test classpath. Added the real org.json JVM dependency for unit tests.
+- One PrayerDashboardDataTest fixture was not actually out of order (12:00 followed 11:45); changed it to 11:30 so the assertion tests the intended invariant.
+- This run did not reach lint or APK packaging. Re-run the suite on current HEAD after these fixes and the subsequent JSON export change.
