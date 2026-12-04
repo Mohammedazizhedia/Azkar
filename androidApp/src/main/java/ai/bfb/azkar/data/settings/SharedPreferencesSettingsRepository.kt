@@ -1,0 +1,107 @@
+package ai.bfb.azkar.data.settings
+
+import android.content.Context
+import android.content.SharedPreferences
+import ai.bfb.azkar.domain.settings.AccessibilitySettings
+import ai.bfb.azkar.domain.settings.AppSettings
+import ai.bfb.azkar.domain.settings.AppearanceMode
+import ai.bfb.azkar.domain.settings.CompletionBehavior
+import ai.bfb.azkar.domain.settings.SettingsRepository
+import ai.bfb.azkar.domain.settings.ThemeId
+
+/**
+ * Backward-compatible adapter for the current SharedPreferences store.
+ *
+ * Legacy keys (palette, font_scale, global_target) remain readable and are
+ * mirrored when the corresponding setting is supported by the current UI.
+ */
+class SharedPreferencesSettingsRepository(
+    context: Context,
+    private val preferences: SharedPreferences = context.applicationContext
+        .getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
+) : SettingsRepository {
+
+    override fun load(): AppSettings {
+        val appearance = enumOrDefault(
+            preferences.getString(KEY_APPEARANCE_MODE, null),
+            AppearanceMode.SYSTEM
+        )
+        val theme = preferences.getString(KEY_THEME_ID, null)
+            ?.let { value -> runCatching { ThemeId.valueOf(value) }.getOrNull() }
+            ?: legacyTheme(preferences.getInt(KEY_LEGACY_PALETTE, 0))
+
+        val fontScale = preferences.getFloat(KEY_FONT_SCALE, 1.0f)
+            .coerceIn(AccessibilitySettings.MIN_FONT_SCALE, AccessibilitySettings.MAX_FONT_SCALE)
+
+        val accessibility = AccessibilitySettings(
+            fontScale = fontScale,
+            reduceMotion = preferences.getBoolean(KEY_REDUCE_MOTION, false),
+            hapticsEnabled = preferences.getBoolean(KEY_HAPTICS, true),
+            soundEnabled = preferences.getBoolean(KEY_SOUND, false)
+        )
+
+        return AppSettings(
+            appearanceMode = appearance,
+            themeId = theme,
+            accessibility = accessibility,
+            globalRepetitionDefault = preferences.getInt(KEY_GLOBAL_TARGET, 33).coerceAtLeast(1),
+            completionBehavior = enumOrDefault(
+                preferences.getString(KEY_COMPLETION_BEHAVIOR, null),
+                CompletionBehavior.KEEP_VISIBLE
+            ),
+            keepScreenOnInFocusMode = preferences.getBoolean(KEY_KEEP_SCREEN_ON, false)
+        )
+    }
+
+    override fun save(settings: AppSettings) {
+        val editor = preferences.edit()
+            .putString(KEY_APPEARANCE_MODE, settings.appearanceMode.name)
+            .putString(KEY_THEME_ID, settings.themeId.name)
+            .putFloat(KEY_FONT_SCALE, settings.accessibility.fontScale)
+            .putBoolean(KEY_REDUCE_MOTION, settings.accessibility.reduceMotion)
+            .putBoolean(KEY_HAPTICS, settings.accessibility.hapticsEnabled)
+            .putBoolean(KEY_SOUND, settings.accessibility.soundEnabled)
+            .putInt(KEY_GLOBAL_TARGET, settings.globalRepetitionDefault)
+            .putString(KEY_COMPLETION_BEHAVIOR, settings.completionBehavior.name)
+            .putBoolean(KEY_KEEP_SCREEN_ON, settings.keepScreenOnInFocusMode)
+
+        // Keep the legacy four-palette UI selection synchronized only for known
+        // legacy equivalents; never collapse an unrepresented theme into another.
+        legacyPaletteIndex(settings.themeId)?.let { editor.putInt(KEY_LEGACY_PALETTE, it) }
+
+        check(editor.commit()) { "Unable to persist Azkar settings" }
+    }
+
+    private inline fun <reified T : Enum<T>> enumOrDefault(value: String?, default: T): T =
+        value?.let { runCatching { enumValueOf<T>(it) }.getOrNull() } ?: default
+
+    private fun legacyTheme(index: Int): ThemeId = when (index.coerceIn(0, 3)) {
+        1 -> ThemeId.MOONLIT_INDIGO
+        2 -> ThemeId.DAWN_SANDSTONE
+        3 -> ThemeId.TWILIGHT_LAVENDER
+        else -> ThemeId.EMERALD_SANCTUARY
+    }
+
+    private fun legacyPaletteIndex(theme: ThemeId): Int? = when (theme) {
+        ThemeId.EMERALD_SANCTUARY -> 0
+        ThemeId.MOONLIT_INDIGO -> 1
+        ThemeId.DAWN_SANDSTONE -> 2
+        ThemeId.TWILIGHT_LAVENDER -> 3
+        else -> null
+    }
+
+    companion object {
+        const val PREFERENCES_NAME = "azkar_preferences"
+
+        private const val KEY_APPEARANCE_MODE = "appearance_mode"
+        private const val KEY_THEME_ID = "theme_id"
+        private const val KEY_FONT_SCALE = "font_scale"
+        private const val KEY_REDUCE_MOTION = "reduce_motion"
+        private const val KEY_HAPTICS = "haptics_enabled"
+        private const val KEY_SOUND = "sound_enabled"
+        private const val KEY_GLOBAL_TARGET = "global_target"
+        private const val KEY_COMPLETION_BEHAVIOR = "completion_behavior"
+        private const val KEY_KEEP_SCREEN_ON = "keep_screen_on_focus"
+        private const val KEY_LEGACY_PALETTE = "palette"
+    }
+}
