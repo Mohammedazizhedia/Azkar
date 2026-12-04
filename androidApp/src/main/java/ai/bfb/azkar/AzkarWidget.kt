@@ -45,28 +45,58 @@ import androidx.compose.ui.unit.sp
 private data class WidgetPalette(val background: Color, val foreground: Color, val accent: Color, val muted: Color)
 
 private fun DashboardWidgetTheme.toWidgetPalette(): WidgetPalette = when (this) {
-    DashboardWidgetTheme.LIGHT, DashboardWidgetTheme.PEARL_SAGE,
-    DashboardWidgetTheme.SERENE_GRAY, DashboardWidgetTheme.SOFT_BEIGE,
-    DashboardWidgetTheme.SAGE_HARMONY, DashboardWidgetTheme.MIST_AQUA,
-    DashboardWidgetTheme.DAWN_SANDSTONE, DashboardWidgetTheme.DUNE_WARMTH -> WidgetPalette(
-        Color(0xFFF7F4EC), Color(0xFF18211F), Color(0xFF52665E), Color(0xFF59665F)
+    DashboardWidgetTheme.FOLLOW_APP, DashboardWidgetTheme.EMERALD_SANCTUARY -> WidgetPalette(
+        Color(0xFF102A27), Color(0xFFF7F4EC), Color(0xFFD6B779), Color(0xFFB8C8BF)
     )
-    DashboardWidgetTheme.MOONLIT_INDIGO, DashboardWidgetTheme.DESERT_NIGHT,
-    DashboardWidgetTheme.OBSIDIAN_HALO, DashboardWidgetTheme.TWILIGHT_PLUM,
-    DashboardWidgetTheme.TWILIGHT_LAVENDER -> WidgetPalette(
-        Color(0xFF171C2A), Color(0xFFF4F1F7), Color(0xFFB8A1D1), Color(0xFFC5C5D0)
+    DashboardWidgetTheme.LIGHT -> WidgetPalette(
+        Color(0xFFFFFFFF), Color(0xFF18211F), Color(0xFF8C7040), Color(0xFF66736C)
     )
-    DashboardWidgetTheme.EVENING_ROSE, DashboardWidgetTheme.DUSTY_ROSE -> WidgetPalette(
+    DashboardWidgetTheme.DARK, DashboardWidgetTheme.OBSIDIAN_HALO -> WidgetPalette(
+        Color(0xFF111418), Color(0xFFF3F5F4), Color(0xFFB9C5C0), Color(0xFFA5AFAB)
+    )
+    DashboardWidgetTheme.MOONLIT_INDIGO -> WidgetPalette(
+        Color(0xFF101827), Color(0xFFF3F5FA), Color(0xFF9CC7D8), Color(0xFFB8C3D2)
+    )
+    DashboardWidgetTheme.DAWN_SANDSTONE -> WidgetPalette(
+        Color(0xFFF7F1E6), Color(0xFF29291F), Color(0xFF9A7843), Color(0xFF777568)
+    )
+    DashboardWidgetTheme.JADE_HORIZON -> WidgetPalette(
+        Color(0xFF123D36), Color(0xFFF1F8F3), Color(0xFF9DD3B8), Color(0xFFB8D0C3)
+    )
+    DashboardWidgetTheme.PEARL_SAGE -> WidgetPalette(
+        Color(0xFFF6F7F1), Color(0xFF25342D), Color(0xFF78917D), Color(0xFF6F7C73)
+    )
+    DashboardWidgetTheme.TWILIGHT_PLUM -> WidgetPalette(
+        Color(0xFF271D31), Color(0xFFF7F0FA), Color(0xFFD0A9D9), Color(0xFFC9B8D0)
+    )
+    DashboardWidgetTheme.DESERT_NIGHT -> WidgetPalette(
+        Color(0xFF252016), Color(0xFFFFF5DF), Color(0xFFE0B96D), Color(0xFFD2C4A6)
+    )
+    DashboardWidgetTheme.SAGE_HARMONY -> WidgetPalette(
+        Color(0xFFE7EFE5), Color(0xFF25362B), Color(0xFF66866B), Color(0xFF66776A)
+    )
+    DashboardWidgetTheme.EVENING_ROSE -> WidgetPalette(
         Color(0xFF2B2025), Color(0xFFFFF2F1), Color(0xFFE5A9AE), Color(0xFFD5C1C4)
     )
-    DashboardWidgetTheme.JADE_HORIZON, DashboardWidgetTheme.EMERALD_SANCTUARY -> WidgetPalette(
-        Color(0xFF102A27), Color(0xFFF7F4EC), Color(0xFFD6B779), Color(0xFFB8C8BF)
+    DashboardWidgetTheme.SERENE_GRAY -> WidgetPalette(
+        Color(0xFFE7E9EC), Color(0xFF20262C), Color(0xFF657C8B), Color(0xFF606B73)
     )
-    DashboardWidgetTheme.FOLLOW_APP, DashboardWidgetTheme.DARK -> WidgetPalette(
-        Color(0xFF102A27), Color(0xFFF7F4EC), Color(0xFFD6B779), Color(0xFFB8C8BF)
+    DashboardWidgetTheme.SOFT_BEIGE -> WidgetPalette(
+        Color(0xFFF4EBDD), Color(0xFF332D25), Color(0xFF9B7954), Color(0xFF786B5C)
+    )
+    DashboardWidgetTheme.TWILIGHT_LAVENDER -> WidgetPalette(
+        Color(0xFF27213A), Color(0xFFF7F0FA), Color(0xFFD5B6E8), Color(0xFFC9B8D0)
+    )
+    DashboardWidgetTheme.DUSTY_ROSE -> WidgetPalette(
+        Color(0xFFF4E4E4), Color(0xFF3B292D), Color(0xFFB87582), Color(0xFF806B70)
+    )
+    DashboardWidgetTheme.DUNE_WARMTH -> WidgetPalette(
+        Color(0xFFF0E1C7), Color(0xFF382E20), Color(0xFFAA7B3E), Color(0xFF78664F)
+    )
+    DashboardWidgetTheme.MIST_AQUA -> WidgetPalette(
+        Color(0xFFE4F2EF), Color(0xFF1D3836), Color(0xFF438F88), Color(0xFF55736F)
     )
 }
-
 private fun PrayerDashboardPreferences.toSchedule(date: LocalDate): PrayerTimesDay? {
     if (source != PrayerTimeSource.MANUAL) return null
     return runCatching {
