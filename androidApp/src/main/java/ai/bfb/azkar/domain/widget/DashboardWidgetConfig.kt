@@ -5,7 +5,13 @@ package ai.bfb.azkar.domain.widget
  * use different layouts, element order, content selections, and appearance.
  */
 enum class DashboardWidgetLayout { COMPACT, STANDARD, EXPANDED }
-enum class DashboardWidgetTheme { FOLLOW_APP, LIGHT, DARK, EMERALD, SAND, INDIGO }
+enum class DashboardWidgetTheme {
+    FOLLOW_APP, LIGHT, DARK,
+    EMERALD_SANCTUARY, MOONLIT_INDIGO, DAWN_SANDSTONE, JADE_HORIZON,
+    OBSIDIAN_HALO, PEARL_SAGE, TWILIGHT_PLUM, DESERT_NIGHT,
+    SAGE_HARMONY, EVENING_ROSE, SERENE_GRAY, SOFT_BEIGE,
+    TWILIGHT_LAVENDER, DUSTY_ROSE, DUNE_WARMTH, MIST_AQUA
+}
 enum class DashboardWidgetElement {
     ARABIC_WEEKDAY, CLOCK, GREGORIAN_DATE, HIJRI_DATE,
     PRAYER_TIMES, NEXT_PRAYER, COUNTDOWN, SELECTED_TEXT
