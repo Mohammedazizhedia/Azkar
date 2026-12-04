@@ -104,6 +104,19 @@ class QuranOfflinePackageTest {
         }
     }
 
+
+    @Test fun rejectsACompleteCountWithWrongAyahDistributionAcrossSurahs() {
+        val valid = validPackage()
+        val changed = valid.ayahs.filterNot { it.surahNumber == 1 && it.ayahNumber == 7 }.toMutableList()
+        val lastBaqarah = changed.indexOfLast { it.surahNumber == 2 }
+        val previous = changed[lastBaqarah]
+        changed.add(lastBaqarah + 1, QuranAyah(2, 287, "نص اختبار", previous.pageNumber, previous.juzNumber, previous.hizbQuarter))
+        assertEquals(6236, changed.size)
+        assertThrows(IllegalArgumentException::class.java) {
+            valid.copy(ayahs = changed)
+        }
+    }
+
     @Test fun rejectsMissingPageOrSurahCoverage() {
         val valid = validPackage()
         assertThrows(IllegalArgumentException::class.java) {
