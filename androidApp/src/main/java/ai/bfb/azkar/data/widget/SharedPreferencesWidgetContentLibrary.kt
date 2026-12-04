@@ -42,7 +42,7 @@ class SharedPreferencesWidgetContentLibrary(
                 }
             }.sortedWith(compareByDescending<WidgetContentItem> { it.isPinned }
                 .thenByDescending { it.updatedAtEpochMillis })
-        }.getOrElse { emptyList() }
+        }.getOrElse { error("Widget content library is unreadable; refusing to overwrite it: ${it.message}") }
     }
 
     @Synchronized
