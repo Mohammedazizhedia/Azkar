@@ -148,3 +148,11 @@ All [x] entries above mean source implementation exists; they do not imply succe
 - XLSX importer source now rejects duplicate ZIP names, unsafe archive paths, macro-enabled content types, external worksheet relationships, and traversal in worksheet relationship targets; regression test cases were added.
 - Latest run `47426942683` compiled production Kotlin and packaged Debug but failed in Android instrumentation before any test ran (0 tests; instrumentation process crashed). This is not a passing instrumentation run.
 - CI retry configuration now uses Android API 34, explicit emulator memory/no-snapshot options, and failure logcat artifact capture. Current-HEAD unit tests, instrumentation, lint, signed Release packaging, APK signature checks, and device update-installation remain required.
+
+
+## Quran UX reference checkpoint — 2026-12-04
+- [x] User selected Madarsoft Quran (`com.madarsoft.quran`) as the primary Mushaf-reading UX benchmark.
+- [ ] Deliver equivalent-quality page-based Mushaf reading, navigation, reading position, bookmarks/khatma, recitation/tafsir access, and reader controls within Azkar's own visual identity.
+- [ ] Integrate official licensed Madinah page/font assets and a verified offline Quran package; implement page-faithful rendering and page-turn interaction.
+- [ ] Integrate provenance-verified Tajweed/difficult-word metadata, tafsir editions, translations, and offline recitation packages.
+- [ ] Generate an installable test APK for tablet feedback; keep emulator instrumentation status explicit and do not label a candidate build as a validated release.
