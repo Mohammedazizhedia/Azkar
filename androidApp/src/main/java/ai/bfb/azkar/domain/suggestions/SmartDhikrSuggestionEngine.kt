@@ -18,8 +18,8 @@ object SmartDhikrSuggestionEngine {
         maxResults: Int = 3
     ): List<SmartDhikrCandidate> {
         require(maxResults in 1..10)
-        val incomplete = candidates.filter { it.currentCount < it.target.coerceAtLeast(1) }
-        val pool = if (incomplete.isNotEmpty()) incomplete else candidates
+        val pool = candidates.filter { it.currentCount < it.target.coerceAtLeast(1) }
+        if (pool.isEmpty()) return emptyList()
         val preferredCategory = when (now) {
             in LocalTime.of(4, 0)..LocalTime.of(11, 59, 59) -> "morning"
             in LocalTime.of(15, 0)..LocalTime.of(22, 59, 59) -> "evening"
