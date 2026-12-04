@@ -28,18 +28,18 @@
 - HarmonyOS native implementation is not present in the current Android project.
 
 ## Open issues
-1. Version/build information must be visible inside the app (About) and in artifact naming/metadata.
-2. Build both Debug and Release; Release configuration is not yet present in the workflow.
-3. Determine the signing identity of the APK already installed by the user before choosing a stable signing strategy. Do not promise update-over-install until package ID and certificate match.
-4. Confirm whether the user expects the three familiar downloadable outputs to be APK artifacts, Release assets, or other files; do not guess.
-5. Resolve the stale version/build entry in all project documentation (this handover records current values; see decisions and project state).
-6. Add tests for counter target changes and settings inheritance.
+1. Replace the single demonstration category with real editable group/category data and stable IDs.
+2. Persist counter sessions and implement completion hiding, 10-second Undo, 30-day trash for manual deletion, and recovery.
+3. Unit tests have been added but not executed; run them at a planned validation checkpoint.
+4. Signed Release is configured but unvalidated. Do not promise update-over-install until package ID and signing certificate match are proven.
+5. Confirm the exact three HubSync-style outputs only when the delivery stage is reached; do not guess.
+6. Verified adhkar database and Excel import remain pending.
 
 ## Latest code change
 - Added `domain/CounterRules.kt` with a testable counter model and repetition inheritance policy (item > category > global).
 - Added JUnit coverage for progress preservation, target changes, inheritance precedence, and override retention.
 - Wired the Compose counter to the domain model and made saved global default the fallback for item targets.
-- Commits: `bb023589ca20956dbd8eb9bfc52dc87ba051b966`, `884cdd4b67b183361f0838152e13cf3a63e285e7`, `3ef1b395bd5ecc3ac2b316f8155575c0927a37ed`, `a881e61444bb80d46c25f8df485fd0bae6a3f110`.
+- Commits: `bb023589ca20956dbd8eb9bfc52dc87ba051b966`, `884cdd4b67b183361f0838152e13cf3a63e285e7`, `3ef1b395bd5ecc3ac2b316f8155575c0927a37ed`, `a881e61444bb80d46c25f8df485fd0bae6a3f110`, `598137350df6867d360cce6bcb9ffd75da322540`, `b1a1162d7b6689a2d348245a8442f0f6c0778235`.
 - Added category-level override editing for the sample category, reset-to-global behavior, and per-item reset-to-inherited behavior.
 - Android workflow trigger changed to manual-only so ordinary commits do not start builds.
 - Build number 5; version 0.2.0-dev. No build/CI was run per user instruction; validation pending.
@@ -52,10 +52,10 @@
 - No build/CI run was started at the user's request; validation is pending.
 
 ## Next execution
-1. Extract repetition/counter rules into testable domain logic.
-2. Implement global → category → individual repetition inheritance without overwriting explicit custom values.
-3. Add tests for target changes, progress preservation, and inheritance.
-4. Continue feature work before the next requested CI/build checkpoint.
+1. Expand from the current sample category to real editable groups/categories.
+2. Persist counter sessions and implement completion hiding, Undo, trash, and recovery.
+3. Run the existing unit tests at a planned checkpoint; add persistence/integration tests.
+4. Keep APK/CI builds manual-only until the user requests a build.
 
 ## Session rules
 - Read `PROJECT_STATE.md` and this file first.
