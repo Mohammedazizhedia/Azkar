@@ -87,6 +87,18 @@ jobs:
           test -n "$AZKAR_KEY_PASSWORD" || { echo "Missing AZKAR_KEY_PASSWORD"; exit 1; }
           gradle --no-daemon :androidApp:lintDebug :androidApp:assembleDebug :androidApp:assembleRelease
 
+      - name: Verify APK signatures and release metadata
+        shell: bash
+        run: |
+          set -euo pipefail
+          BUILD_TOOLS="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          AAPT="$(dirname "$BUILD_TOOLS")/aapt"
+          test -x "$BUILD_TOOLS"
+          test -x "$AAPT"
+          "$BUILD_TOOLS" verify --verbose --print-certs androidApp/build/outputs/apk/debug/androidApp-debug.apk
+          "$BUILD_TOOLS" verify --verbose --print-certs androidApp/build/outputs/apk/release/androidApp-release.apk
+          "$AAPT" dump badging androidApp/build/outputs/apk/release/androidApp-release.apk | grep -F "package: name='ai.bfb.azkar' versionCode='6' versionName='0.3.0-dev'"
+
       - name: Prepare versioned APKs and checksums
         shell: bash
         run: |
