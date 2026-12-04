@@ -36,7 +36,7 @@
 - Keep progress, count overrides, favorites, notes, sessions, and custom ordering outside seed content.
 
 ## Open issues
-1. Add codec/store automated tests and review validator coverage against the full schema contract.
+1. Add local store lifecycle/recovery tests and review validator coverage against the full schema contract.
 2. Connect the local content repository to Compose without mixing seed content with user-owned counter/settings state.
 3. Transcribe the first batch fully from its exact original source; preserve wording and mark religious attributions unverified until reviewed.
 5. Replace sample category data with real editable groups/categories and stable IDs.
