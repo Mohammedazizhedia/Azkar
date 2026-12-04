@@ -23,3 +23,14 @@ interface CustomDhikrGroupRepository {
     fun upsert(group: CustomDhikrGroup)
     fun delete(id: String)
 }
+
+/** Resolves selected custom-group keys ("custom:<id>") to stable dhikr IDs. */
+object CustomDhikrGroupSelection {
+    fun resolveDhikrIds(
+        groups: List<CustomDhikrGroup>,
+        selectedGroupKeys: Set<String>
+    ): Set<String> = groups.asSequence()
+        .filter { "custom:${it.id}" in selectedGroupKeys }
+        .flatMap { it.dhikrIds.asSequence() }
+        .toSet()
+}
