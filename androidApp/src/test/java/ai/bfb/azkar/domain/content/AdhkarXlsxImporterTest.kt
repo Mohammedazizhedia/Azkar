@@ -34,6 +34,16 @@ class AdhkarXlsxImporterTest {
         }
     }
 
+    @Test fun rejectsWorksheetRelationshipTraversalAndExternalTargets() {
+        val simpleSheet = """<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData><row r="1"><c r="A1" t="inlineStr"><is><t>titleAr</t></is></c></row><row r="2"><c r="A2" t="inlineStr"><is><t>ذكر</t></is></c></row></sheetData></worksheet>"""
+        assertThrows(IllegalArgumentException::class.java) {
+            AdhkarXlsxImporter.importDraft(workbook(null, simpleSheet, worksheetTarget = "worksheets/../../evil.xml"), "traversal-batch")
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            AdhkarXlsxImporter.importDraft(workbook(null, simpleSheet, worksheetTarget = "https://example.com/sheet.xml", externalTarget = true), "external-batch")
+        }
+    }
+
     @Test fun enforcesArchiveSizeLimit() {
         assertThrows(IllegalArgumentException::class.java) {
             AdhkarXlsxImporter.importDraft(ByteArray(10 * 1024 * 1024 + 1), "large-batch")
@@ -43,12 +53,15 @@ class AdhkarXlsxImporterTest {
     private fun workbook(
         sharedStringsXml: String?,
         sheetXml: String,
-        extra: Pair<String, String>? = null
+        extra: Pair<String, String>? = null,
+        worksheetTarget: String = "worksheets/sheet1.xml",
+        externalTarget: Boolean = false
     ): ByteArray {
         val output = ByteArrayOutputStream()
         ZipOutputStream(output).use { zip ->
             zip.put("xl/workbook.xml", """<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Sheet1" sheetId="1" r:id="rId1"/></sheets></workbook>""")
-            zip.put("xl/_rels/workbook.xml.rels", """<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Target="worksheets/sheet1.xml" Type="worksheet"/></Relationships>""")
+            val targetMode = if (externalTarget) """ TargetMode="External"""" else ""
+            zip.put("xl/_rels/workbook.xml.rels", """<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Target="$worksheetTarget" Type="worksheet"$targetMode/></Relationships>""")
             if (sharedStringsXml != null) zip.put("xl/sharedStrings.xml", sharedStringsXml)
             zip.put("xl/worksheets/sheet1.xml", sheetXml)
             if (extra != null) zip.put(extra.first, extra.second)
