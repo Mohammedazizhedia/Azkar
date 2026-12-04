@@ -11,9 +11,9 @@
 **Approved platform scope:** Android Native + HarmonyOS Native (parallel, platform-specific)
 
 ## Current phase
-Stage 4 — Core architecture and settings is active. The typed settings model, backward-compatible SharedPreferences adapter, and tests have been added. The Compose root now uses the typed repository for the currently exposed four-palette choice, font scale, and global repetition default. This is partial integration; the remaining 12 themes, appearance modes, accessibility/completion controls, navigation extraction, and database/migration strategy are open.
+Stage 5 — Adhkar, counter, and Focus Mode is the active implementation focus. The app now supports approved-package-first content, four collection filters, selectable repetition alternatives where permitted, dedicated counter-progress persistence, current-progress statistics, and a resumable Focus Mode session with optional keep-screen-on. These are implementation increments, not yet build-verified.
 
-Stage 3 remains an outstanding dependency: visual mockups, accessibility review, final visual approval, and the exact selected bilingual «أذكار» / “Azkar” icon binary are not yet committed. Preserve all 16 theme directions; do not claim final theme or icon implementation. Stage 5+ product work remains in scope and is not complete.
+Stage 4 remains partially open: all 16 theme directions, Light/Dark/System appearance variants, remaining accessibility settings, navigation/state extraction, and a durable database/migration strategy are incomplete. Stage 3 remains open: visual mockups, accessibility review, final visual approval, and the exact selected bilingual «أذكار» / “Azkar” icon binary are not yet committed. Preserve all 16 directions; do not claim final visual or icon implementation.
 
 ## Latest verified repository and CI facts
 - Current HEAD is a content-model/documentation milestone; see the live commit history on `main`.
@@ -26,9 +26,12 @@ Stage 3 remains an outstanding dependency: visual mockups, accessibility review,
 
 ## Current implementation
 - Android Kotlin + Jetpack Compose; namespace/applicationId `ai.bfb.azkar`; Debug adds `.debug`.
-- Counter domain rules and repetition inheritance foundations exist; the home screen maps stable placement IDs to counter state and displays the batch-1 morning/evening collections.
-- Global repetition default, sample category override, item override/reset, and counter progress are persisted using the current prototype's SharedPreferences approach.
-- Four appearance palettes and font scaling controls exist as prototype features.
+- Home maps stable placement IDs to content and counter state, supports morning/evening/after-prayer/general collections, and uses an approved local package exclusively when available; bundled DRAFT is fallback only.
+- Global/category/item repetition inheritance and reset foundations exist; user-selectable package count alternatives are exposed through a picker.
+- Counter progress uses a dedicated backward-compatible repository retaining the existing progress keys.
+- Basic Focus Mode supports recoverable active sessions, in-collection navigation, count controls, temporary hide/resume, explicit finish, and optional keep-screen-on.
+- Current-progress statistics are shown by dhikr and collection; no daily or historical analytics are claimed.
+- Four legacy appearance palettes and font scaling are wired through the typed settings adapter; the complete 16-theme/Light-Dark-System system remains open.
 - Basic Android Glance widget foundation exists; it is not Widget Studio.
 - Android build workflow supports manual dispatch and a guarded push trigger: the build job runs only when the pushed head commit message contains `[build]`.
 - Release signing is configured but a new signed Release build and update-over-install are not verified.
@@ -50,7 +53,7 @@ Stage 3 remains an outstanding dependency: visual mockups, accessibility review,
 - Full structured and editorially reviewed adhkar database and Excel import; batch 1 is transcribed but not editorially verified.
 - Editorial approval of batch 1 and validation of the approved-package runtime switch; current bundled DRAFT display is a preview only.
 - Real editable groups/categories and complete global → category → individual repetition inheritance across actual data.
-- Full session persistence/recovery, completion hiding, 10-second undo, 30-day trash, Focus/Eyes-free and related counter requirements.
+- Completed-session history, daily analytics, Eyes-free/one-handed interaction, completion hide/advance semantics, 10-second Undo, and 30-day trash.
 - Final approved brand identity, full theme library, screen designs, and Widget Studio.
 - Daily plan, dashboard, prayer times, qibla, Hijri calendar, offline Quran/tafsir/recitation.
 - Backup, sync channels, encryption, professional intelligence additions, security review, and full test suite.
@@ -58,7 +61,7 @@ Stage 3 remains an outstanding dependency: visual mockups, accessibility review,
 
 ## Current Android build configuration facts
 - `VERSION` = `0.2.0-dev`; `BUILD_NUMBER` = `5`; Android versionCode reads BUILD_NUMBER.
-- Android build workflow is manual-only; do not start it during feature development without the user's request.
+- Android build workflow supports manual dispatch and a guarded push trigger; the full build job runs automatically only when the pushed head commit message contains `[build]`.
 - Release signing is configured through environment/repository secrets; do not commit keystores, passwords, or signing secrets.
 - Do not change applicationId or signing identity without inspection and appropriate approval.
 
@@ -74,16 +77,12 @@ Stage 3 remains an outstanding dependency: visual mockups, accessibility review,
 - Keep repository private unless explicitly requested otherwise.
 
 ## Current next steps
-1. Review `docs/BRAND_IDENTITY_PROPOSAL.md` with the user; select or revise the visual direction. Do not implement final tokens or replace app themes before approval.
-2. Prepare comparable sample screens/moodboards for the selected directions, then verify contrast, Arabic shaping, RTL/LTR, phone/tablet and Light/Dark states.
-3. Continue the content crash/seed fixes validation and remaining product work after the design approval gate.
-1. Audit validator coverage against the complete JSON Schema contract and add local store recovery edge-case tests.
-2. Add detailed field-level diff drill-down and improve revision-history ordering/metadata; extend file import to XLSX only after secure parsing is designed.
-3. Transcribe the original batch exactly, then connect approved repository content to the home screen while preserving user-owned state.
-3. Transcribe the original first batch fully from its exact source; do not reconstruct missing text.
-4. Migrate UI away from hard-coded sample data while preserving progress and overrides.
-5. Implement real categories and durable counter sessions.
-6. User requested build validation on 2026-12-04. The current HEAD has no associated workflow run; manual dispatch is not exposed through the connected GitHub action interface. User can start it from Actions → Android Build → Run workflow. Do not claim success without an actual workflow result.
+1. Continue the Stage 5 data model: completed-session history, daily/weekly/monthly analytics, favorites, notes, custom groups, completion rules, undo, and trash.
+2. Complete Stage 4 architecture: settings controls, all theme variants after visual review, navigation/state boundaries, and persistence/migration strategy.
+3. Complete Stage 3 visual mockups and review; obtain the exact selected bilingual icon image file before creating launcher resources.
+4. Finish content revision field-level diff, validate the approved-package runtime path, and design secure Excel import.
+5. Continue Widget Studio, prayer utilities, Quran/recitation, backup/sync/security, professional features, and native HarmonyOS.
+6. After implementation is complete, execute the full test plan, fix failures, and trigger the final Debug + signed Release build using a final commit marked `[build]`.
 
 ## Change history
 - 2026-12-04: Android Compose prototype, basic Glance widget, version 0.2.0-dev/build 2.
@@ -93,9 +92,9 @@ Stage 3 remains an outstanding dependency: visual mockups, accessibility review,
 
 ## NEXT SESSION HANDOVER
 - Review first: `PROJECT_STATE.md`, `docs/HANDOVER.md`, `docs/DECISIONS.md`, content schema/policy, `ContentModels.kt`, `CounterRules.kt`, and `MainActivity.kt`.
-- Current code still uses hard-coded demonstration content; no runtime content integration is claimed.
-- No build or tests were run for this content foundation.
-- Exact next action: add file-based import and staged revision history/rollback controls; then transcribe the exact original user batch before replacing demo content. Keep counters and user overrides isolated.
+- Home uses the bundled batch-1 DRAFT only as an unverified fallback; an approved local package takes precedence exclusively.
+- Current code includes collections, repetition alternatives, progress persistence, statistics, and resumable Focus Mode. Latest changes have not been built or tested.
+- Exact next action: continue Stage 5 session history/completion/favorites/custom groups, then Stage 4 and Stage 3 remaining work. Keep counters and user overrides isolated from content revisions.
 - Never overwrite user-owned counter progress or settings during content refresh.
 - Final visual work requires design approval; final project acceptance requires **اعتمد**.
 
