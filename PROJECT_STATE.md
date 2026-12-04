@@ -37,7 +37,7 @@ Android UI prototype is active; final visual identity and UI remain unapproved. 
 - Revision and data-protection policy: `docs/content/CONTENT_LIFECYCLE.md`.
 - Typed Kotlin domain models: `androidApp/src/main/java/ai/bfb/azkar/domain/content/ContentModels.kt`.
 - Model tests: `androidApp/src/test/java/ai/bfb/azkar/domain/content/ContentModelsTest.kt` (authored, not executed).
-- Runtime JSON encode/decode, strict dependency-free schema-v1 structural validation before decoding, atomic local staging/current storage, explicit draft-to-review transition, stable-ID diff preview, fingerprint-gated approval, and rollback to approved snapshots are implemented. `ContentRepository` and `LocalContentRepository` isolate storage mechanics. A first Compose content-management screen now supports JSON paste/import, validation, draft staging, draft-to-review, diff summary, and fingerprint-gated approval; it persists the pending batch pointer across screen recreation. The approved package is displayed separately, and sample home-screen content is deliberately unchanged. Validator and codec round-trip/rejection JUnit tests are authored but not executed; Android instrumentation coverage for store lifecycle, immutability, fingerprint freshness, approval, and rollback is authored but not executed.
+- Runtime JSON encode/decode, strict dependency-free schema-v1 structural validation before decoding, atomic local staging/current storage, explicit draft-to-review transition, stable-ID diff preview, fingerprint-gated approval, and rollback to approved snapshots are implemented. `ContentRepository` and `LocalContentRepository` isolate storage mechanics. A first Compose content-management screen now supports JSON paste and Android document-picker import, strict validation, draft staging, draft-to-review, diff summary, and fingerprint-gated approval; pending batch pointers survive screen recreation. File reads are bounded to 5 MiB before JSON parsing. The approved package is displayed separately, and sample home-screen content is deliberately unchanged. Validator and codec round-trip/rejection JUnit tests are authored but not executed; Android instrumentation coverage for store lifecycle, immutability, fingerprint freshness, approval, and rollback is authored but not executed.
 - Full Arabic bodies, virtues, and references from the original submission are not yet present in structured records. Preserve source text exactly when transcribing; do not infer missing text.
 - Religious text and attributions remain user-submitted/unverified until independently reviewed.
 - Resubmitted batches must be new revisions with a diff; never overwrite historical content or user-owned state.
@@ -72,7 +72,7 @@ Android UI prototype is active; final visual identity and UI remain unapproved. 
 
 ## Current next steps
 1. Audit validator coverage against the complete JSON Schema contract and add local store recovery edge-case tests.
-2. Add file-based JSON/XLSX import, staged-package discovery/history, detailed diff review and rollback controls.
+2. Add staged-package discovery/history, detailed field-level diff review and rollback controls; extend file import to XLSX after secure parsing is designed.
 3. Transcribe the original batch exactly, then connect approved repository content to the home screen while preserving user-owned state.
 3. Transcribe the original first batch fully from its exact source; do not reconstruct missing text.
 4. Migrate UI away from hard-coded sample data while preserving progress and overrides.
