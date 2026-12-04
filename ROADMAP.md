@@ -76,6 +76,7 @@ Legend: [x] source implemented (current-HEAD verification pending) · [ ] open /
 
 ## Stage 8 — Prayer and spiritual utilities
 - [x] Offline solar calculation engine for Egyptian, Umm al-Qura, MWL, North America, and Karachi methods.
+- [x] Per-prayer minute corrections (-30 to +30) persisted and exposed in Widget Studio for Fajr, Dhuhr, Asr, Maghrib, and Isha.
 - [x] Standard/Hanafi Asr and high-latitude twilight rules.
 - [x] Manual coordinate entry and timezone support; no location permission requested.
 - [ ] Cross-check calculation results against trusted local timetables for multiple seasons/cities.
@@ -84,9 +85,11 @@ Legend: [x] source implemented (current-HEAD verification pending) · [ ] open /
 - [ ] Hijri date source/region disclosure and calendar view.
 
 ## Stage 9 — Quran and recitation
-- [ ] Licensed offline Hafs Quran package with checksums and provenance.
+- [x] Quran/Hafs and optional tafsir package provenance models, metadata validation, exact-text/search-only separation, and SHA-256 integrity verifier.
+- [ ] Licensed offline Hafs Quran data package and page-faithful assets with checksum, source notice, and independent text validation.
 - [ ] Search, bookmarks, reading progress, and khatma.
-- [ ] Licensed tafsir packages and source metadata.
+- [x] Tafsir edition package metadata contract for Ibn Kathir, al-Tabari, al-Sa'di, and optional al-Muyassar.
+- [ ] Verify exact edition/publisher/redistribution license and integrate optional downloadable tafsir packages.
 - [ ] Offline recitation with licensed audio and download controls.
 - [ ] Exact text integrity and editorial verification pipeline.
 
