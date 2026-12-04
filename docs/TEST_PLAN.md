@@ -114,3 +114,19 @@ All listed tests are authored or planned; none are represented as executed until
 
 
 - Verify Follow App theme changes after app theme/appearance changes; test all 16 dashboard palette mappings for contrast. Verify Arabic digit and 12/24-hour settings, seconds toggle, and Hijri adjustment bounds.\n- Delete one launcher widget, open Studio, and verify only its stale config is pruned; corrupt a config record and verify Studio surfaces the error without overwriting it.\n- Verify WorkManager's best-effort refresh across process death, reboot, Doze, battery saver, and launcher restarts; record actual countdown staleness rather than assuming 15-minute execution.
+
+
+## Additional test coverage authored — 2026-12-04
+- [x] Multi-format exporter unit tests: Arabic preservation, JSON escaping, CSV quoting, formula-injection mitigation, HTML escaping, empty-selection rejection.
+- [x] CSV importer unit tests: quoted commas/quotes, Arabic preservation, collection mapping, selectable repetition options, malformed quotes, duplicate IDs, DRAFT status.
+- [x] Prayer calculation unit tests: chronological Cairo times, Hanafi Asr comparison, invalid coordinates, manual-method rejection.
+- [x] Counter analytics unit tests: daily totals, zero days, decrement exclusion, current streak.
+- [x] Custom group instrumentation tests: persistence, update, delete, and invalid members.
+- [x] Trash instrumentation tests: restore, expiry, permanent hidden state.
+- [x] Prayer dashboard repository instrumentation test for calculated coordinates and method.
+- [x] Widget config instrumentation test includes linked counter placement ID.
+- [ ] Execute all new tests on current HEAD; authored tests are not execution evidence.
+- [ ] Add emulator instrumentation coverage for Glance actions, multi-widget instances, resize, process recreation, and prayer countdown freshness.
+- [ ] Verify share chooser and SAF export/import on a physical Android tablet.
+- [ ] Verify exported CSV opens correctly in Microsoft Excel and LibreOffice; test malicious formula-leading cells.
+- [ ] Validate prayer results against a trusted local authority timetable over several dates and methods before recommending production reliance.
