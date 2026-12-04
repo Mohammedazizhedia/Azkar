@@ -16,6 +16,7 @@ class SharedPreferencesFavoritesRepositoryTest {
         SharedPreferencesFavoritesRepository.PREFERENCES_NAME,
         Context.MODE_PRIVATE
     )
+    private val counterPreferences = context.getSharedPreferences("azkar_preferences", Context.MODE_PRIVATE)
     private lateinit var repository: SharedPreferencesFavoritesRepository
 
     @Before
@@ -41,8 +42,8 @@ class SharedPreferencesFavoritesRepositoryTest {
 
     @Test
     fun favoriteChangesDoNotTouchCounterOrSettingsStores() {
-        preferences.edit().putInt("progress_morning-01", 2).commit()
+        counterPreferences.edit().putInt("progress_morning-01", 2).commit()
         repository.setFavorite("morning-01", true)
-        assertEquals(2, preferences.getInt("progress_morning-01", -1))
+        assertEquals(2, counterPreferences.getInt("progress_morning-01", -1))
     }
 }
