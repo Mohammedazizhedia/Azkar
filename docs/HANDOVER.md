@@ -196,3 +196,9 @@
 - The final test/build gate is still pending by design until the implementation scope is complete.
 
 - Latest guarded push run: #47402301250; workflow created, but its Android Build job concluded `skipped` because this was a development/documentation commit without `[build]`. No APK was built.
+
+## Widget Studio handover — 2026-12-04
+- New specification: `docs/WIDGET_STUDIO_SPEC.md`.
+- Verified current baseline: `AzkarWidget.kt` is a static hard-coded Glance widget. Receiver and manifest registration exist, but there is no persisted counter binding, direct increment action, per-instance configuration, or Widget Studio.
+- Do not call the widget complete. Implement Single Dhikr Counter first, reusing the existing stable placement IDs and counter-progress store; then add collection mode, layouts, per-instance configuration, and studio preview.
+- Preserve approved-package precedence, independent user state, and the no-private-notes-on-widget rule. Widget acceptance tests are listed in the spec and must be executed during final validation.
