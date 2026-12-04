@@ -244,7 +244,6 @@ private fun PrayerDashboardPreferences.toSchedule(date: LocalDate): PrayerTimesD
             isha = LocalTime.parse(requireNotNull(manualIsha)),
             sourceLabel = "جدول يدوي"
         ).withAdjustments(minuteAdjustments)
-        )
         PrayerTimeSource.CALCULATED -> PrayerTimeCalculator.calculate(
             date = date,
             zone = ZoneId.of(timeZoneId),
