@@ -176,3 +176,8 @@
 ## 0.2.0-dev — 2026-12-04 (favorites)
 - Added independent favorites persistence, card bookmark toggle, favorites collection filter, and Focus Mode navigation within favorites.
 - Added instrumentation tests for persistence and isolation; execution pending.
+
+## 0.2.0-dev — 2026-12-04 (personal notes)
+- Added local per-dhikr notes with save/delete controls, separate from canonical content.
+- Added instrumentation coverage for note persistence; execution pending.
+- Notes are not application-encrypted yet; do not store secrets until the encryption layer is delivered.
