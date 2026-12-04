@@ -18,7 +18,7 @@
 ## Current implementation facts
 - Android Kotlin + Jetpack Compose project; namespace/applicationId `ai.bfb.azkar`.
 - Debug build adds `.debug` to applicationId and `-debug` to versionName.
-- Android build workflow is manual-only while feature work continues.
+- Android build workflow supports manual dispatch and a guarded push trigger; the final commit message must contain `[build]` to run the full build automatically.
 - Release signing is configured in Gradle/workflow but a new signed Release validation and update-over-install test remain pending.
 - `MainActivity.kt` now renders batch-1 morning/evening cards from the bundled JSON asset. A locally approved package takes precedence; otherwise the bundled DRAFT is displayed with an unverified-content warning and staged locally for review.
 - Four themes exist in the prototype; at least eight and a complete design system are still required.
@@ -56,11 +56,11 @@
 - Content implementation commits: `d5b49f5b0106fcf4af81c65c1323988155eb50ac` (models), `3d75726f85bd25cff4daa99ecae8f4b316c3f0c8` (model tests), `18c7c2505821d6e52b5ff551c3a8da653bd80211` (JSON codec), `8091582c0d9ec455edcd1dc8de23df288594d91d` (AtomicFile recovery read), `bfc417dd3fcf6fdb9c1c479daf4a2ff7bfe7411c` (diff), `2e66c72a00472178c3907a95b1fc859c0f9d6464` (fingerprint-gated approval), `ba42babd79e4d475c903e14675d84c4cc4680339` (diff tests), and `7542631c0572874fe8f81626bfea1095b806a37e` (draft-to-review transition).
 
 ## Next execution
-1. Add automated codec/store tests and review strict validator coverage against the complete JSON Schema contract.
-2. Add file-based JSON/XLSX import, staged revision discovery/history, detailed review, and rollback controls.
-3. Review `docs/content/seed-batch-01.v1.json` against the user's message, create a new revision for corrections, then approve via the content review workflow.
-4. Migrate the UI from hard-coded sample records to approved repository data without overwriting progress or repetition overrides.
-5. Continue with real categories and persistent sessions; keep APK/CI builds manual-only until requested.
+1. Continue Stage 4: complete typed settings controls and extract navigation/state boundaries without deleting legacy keys.
+2. Execute unit and instrumentation tests at the validation checkpoint; the latest settings repository UI integration has not been compiled or tested.
+3. Continue Stage 5: durable sessions, completion behavior, undo/trash, real editable collections, alternatives picker, and content import/review.
+4. Complete remaining stages in the roadmap, including widgets, prayer utilities, Quran/recitation, backup/sync/security, professional additions, HarmonyOS, and quality review.
+5. Once the full application and test suite are complete, create the final version/source commit with `[build]`; inspect the automatic Debug and signed Release build, APK artifacts, and SHA-256 checksums.
 
 ## Session rules
 - Read `PROJECT_STATE.md` and this file first.
