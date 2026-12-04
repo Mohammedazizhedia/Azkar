@@ -12,43 +12,70 @@ class SharedPreferencesDhikrTrashRepository(
     private val preferences: SharedPreferences = context.applicationContext
         .getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
 ) : DhikrTrashRepository {
+    private data class State(val trash: List<TrashEntry>, val purged: Set<String>)
+
     @Synchronized
-    override fun loadAll(): List<TrashEntry> {
-        val raw = preferences.getString(KEY_TRASH, null) ?: return emptyList()
+    private fun readState(): State {
+        val raw = preferences.getString(KEY_TRASH, null) ?: return State(emptyList(), emptySet())
         return runCatching {
-            val array = JSONArray(raw)
-            (0 until array.length()).map { index ->
+            val root = JSONObject(raw)
+            val array = root.optJSONArray("trash") ?: JSONArray()
+            val trash = (0 until array.length()).map { index ->
                 val item = array.getJSONObject(index)
                 TrashEntry(item.getString("dhikrId"), item.getLong("deletedAt"))
-            }.sortedByDescending { it.deletedAtEpochMillis }
+            }
+            val purgedArray = root.optJSONArray("purged") ?: JSONArray()
+            val purged = (0 until purgedArray.length()).map { purgedArray.getString(it) }.toSet()
+            State(trash, purged)
         }.getOrElse { error("Dhikr trash is unreadable: ${it.message}") }
+    }
+
+    @Synchronized
+    override fun loadAll(): List<TrashEntry> = readState().trash.sortedByDescending { it.deletedAtEpochMillis }
+
+    @Synchronized
+    override fun hiddenIds(): Set<String> {
+        val state = readState()
+        return state.trash.map { it.dhikrId }.toSet() + state.purged
     }
 
     @Synchronized
     override fun moveToTrash(dhikrId: String, deletedAtEpochMillis: Long) {
         require(dhikrId.isNotBlank() && deletedAtEpochMillis > 0)
-        persist((loadAll().filterNot { it.dhikrId == dhikrId } + TrashEntry(dhikrId, deletedAtEpochMillis))
-            .takeLast(MAX_ENTRIES))
+        val state = readState()
+        val trash = (state.trash.filterNot { it.dhikrId == dhikrId } + TrashEntry(dhikrId, deletedAtEpochMillis))
+            .sortedByDescending { it.deletedAtEpochMillis }.take(MAX_ENTRIES)
+        persist(State(trash, state.purged - dhikrId))
     }
 
     @Synchronized
-    override fun restore(dhikrId: String) = persist(loadAll().filterNot { it.dhikrId == dhikrId })
+    override fun restore(dhikrId: String) {
+        val state = readState()
+        persist(State(state.trash.filterNot { it.dhikrId == dhikrId }, state.purged - dhikrId))
+    }
 
     @Synchronized
-    override fun permanentlyDelete(dhikrId: String) = persist(loadAll().filterNot { it.dhikrId == dhikrId })
+    override fun permanentlyDelete(dhikrId: String) {
+        val state = readState()
+        persist(State(state.trash.filterNot { it.dhikrId == dhikrId }, state.purged + dhikrId))
+    }
 
     @Synchronized
     override fun pruneExpired(nowEpochMillis: Long): Int {
-        val before = loadAll()
-        val retained = before.filter { nowEpochMillis - it.deletedAtEpochMillis < RETENTION_MILLIS }
-        persist(retained)
-        return before.size - retained.size
+        val state = readState()
+        val retained = state.trash.filter { nowEpochMillis - it.deletedAtEpochMillis < RETENTION_MILLIS }
+        val expired = state.trash.filterNot { it in retained }.map { it.dhikrId }.toSet()
+        persist(State(retained, state.purged + expired))
+        return expired.size
     }
 
-    private fun persist(entries: List<TrashEntry>) {
+    private fun persist(state: State) {
         val array = JSONArray()
-        entries.forEach { array.put(JSONObject().put("dhikrId", it.dhikrId).put("deletedAt", it.deletedAtEpochMillis)) }
-        check(preferences.edit().putString(KEY_TRASH, array.toString()).commit()) { "Unable to persist dhikr trash" }
+        state.trash.forEach { array.put(JSONObject().put("dhikrId", it.dhikrId).put("deletedAt", it.deletedAtEpochMillis)) }
+        val purged = JSONArray()
+        state.purged.forEach(purged::put)
+        val root = JSONObject().put("trash", array).put("purged", purged).put("version", 2)
+        check(preferences.edit().putString(KEY_TRASH, root.toString()).commit()) { "Unable to persist dhikr trash" }
     }
 
     companion object {
