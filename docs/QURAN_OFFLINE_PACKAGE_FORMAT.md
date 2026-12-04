@@ -29,7 +29,7 @@ The object uses the fields of `QuranPackageManifest` plus `surahsSha256`:
 - `surahsSha256`: lowercase/uppercase 64-character SHA-256 of the exact raw bytes of `surahs.json`
 - `surahCount`: 114
 - `ayahCount`: 6236
-- `includesTajweedMetadata`: boolean
+- `includesTajweedMetadata`: must be `false` for this importer version; Tajweed package import is not implemented yet
 - `includesWordMeanings`: boolean (defaults to false)
 - `wordMeaningsSha256`: required 64-character SHA-256 of exact raw `word-meanings.json` bytes when included
 - `includesTranslation`: boolean (defaults to false)
@@ -115,7 +115,7 @@ Offsets are Kotlin/Java UTF-16 string offsets into the exact ayah text. Each spa
 
 ## LICENSE.txt
 
-The complete, unchanged source notice and redistribution terms must be included. The importer checks that the notice is present and names both the manifest source and license. The notice must also be retained in the app's installed package archive.
+The complete, unchanged source notice and redistribution terms must be included. The importer checks that the notice is present and names the manifest source/license. If word meanings or a translation are included, their source/publisher and license names must also appear in this notice. The notice must also be retained in the app's installed package archive.
 
 ## Import and safety behavior
 
