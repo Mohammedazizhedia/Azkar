@@ -133,3 +133,12 @@ Android UI prototype is active; final visual identity and UI remain unapproved. 
 - Added `SharedPreferencesSettingsRepositoryTest.kt` instrumentation coverage for legacy reads, typed round-trip, and malformed enum fallback. Tests are authored but not executed.
 - The current Compose root still uses its existing direct preference access. No UI migration, database migration, or navigation refactor is claimed. Do not remove legacy keys.
 - Stage 4 remains active; no build/tests were run, and version/build/signing remain unchanged.
+
+
+## Stage 4 settings UI integration — 2026-12-04
+- Updated `MainActivity.kt` to load typed `AppSettings` through `SharedPreferencesSettingsRepository`.
+- Appearance selection (the four currently implemented legacy palettes), font scale, and global repetition default now save through the typed repository; its adapter continues mirroring the existing legacy keys for compatibility.
+- Counter progress, category/item overrides, content package storage, and other user-owned keys remain on their existing paths and were not migrated or deleted.
+- This is a partial integration only: the UI still exposes four palettes, and the other 12 theme candidates, System/Light/Dark appearance selection, completion behavior, haptics, sound, reduced motion, and Focus Mode screen-awake controls are not yet wired.
+- No test/build run is associated with this change. Do not claim compile or runtime verification. Signing, applicationId, version/build, and icon assets were not changed.
+- Current next work: finish typed settings UI and state boundaries; then add durable counter sessions, completion/undo/trash behavior, and real collection management. Stage 3 mockups and the exact selected icon binary remain outstanding.
