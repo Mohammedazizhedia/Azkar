@@ -158,7 +158,7 @@ class AzkarWidget : GlanceAppWidget() {
                                     PrayerName.FAJR, PrayerName.SUNRISE, PrayerName.DHUHR,
                                     PrayerName.ASR, PrayerName.MAGHRIB, PrayerName.ISHA
                                 ).chunked(3).forEach { group ->
-                                    Row(modifier = GlanceModifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                                    Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                         group.forEach { name ->
                                             Text(
                                                 "${name.arabicLabel} ${todaySchedule.prayerTime(name).format(DateTimeFormatter.ofPattern("HH:mm"))}",
