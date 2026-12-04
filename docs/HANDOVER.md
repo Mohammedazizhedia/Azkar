@@ -30,16 +30,15 @@
 - `docs/content/CONTENT_LIFECYCLE.md` defines revisioning, diff classification, approval, rollback, and user-state isolation.
 - Typed Kotlin domain models now exist at `androidApp/src/main/java/ai/bfb/azkar/domain/content/ContentModels.kt`.
 - JUnit tests for those models exist at `androidApp/src/test/java/ai/bfb/azkar/domain/content/ContentModelsTest.kt`; they have not been executed.
-- The schema, policy, and models are foundations only. Runtime JSON parsing/serialization, schema validation, repository persistence, import preview, diff approval, rollback, and app integration are not implemented.
+- Runtime foundations now exist: `ContentPackageJsonCodec.kt` for schema-v1 JSON, `LocalContentPackageStore.kt` for atomic staging/current snapshots and rollback, and `ContentPackageDiff.kt` for stable-ID diffing and review fingerprints. Approval requires a fresh matching fingerprint. Full JSON Schema validation, Compose integration, and codec/store automated tests are still pending.
 - The complete Arabic bodies/virtues/references from the original user submission have not yet been transcribed into structured records. Do not reconstruct them from memory or invent omitted text.
 - User resubmissions must create a new batch revision and a reviewable diff; never overwrite historical source material.
 - Keep progress, count overrides, favorites, notes, sessions, and custom ordering outside seed content.
 
 ## Open issues
-1. Implement JSON serialization/parsing and runtime schema validation without weakening the schema contract.
-2. Implement local content repository and persistence.
-3. Implement revision-aware import preview/diff/approval/rollback.
-4. Transcribe the first batch fully from its exact original source; preserve wording and mark religious attributions unverified until reviewed.
+1. Add full JSON Schema validation and automated codec/store tests.
+2. Connect the local content repository to Compose without mixing seed content with user-owned counter/settings state.
+3. Transcribe the first batch fully from its exact original source; preserve wording and mark religious attributions unverified until reviewed.
 5. Replace sample category data with real editable groups/categories and stable IDs.
 6. Persist counter sessions and implement completion hiding, 10-second Undo, 30-day trash for manual deletion, and recovery.
 7. Unit tests exist but have not been executed; run them at a planned validation checkpoint.
@@ -52,13 +51,13 @@
 - Counter tests: `androidApp/src/test/java/ai/bfb/azkar/domain/CounterRulesTest.kt`.
 - Current UI and sample content: `androidApp/src/main/java/ai/bfb/azkar/MainActivity.kt`.
 - Build metadata is centralized in root `VERSION` and `BUILD_NUMBER`.
-- Last implementation commits: `d5b49f5b0106fcf4af81c65c1323988155eb50ac` (content models) and `3d75726f85bd25cff4daa99ecae8f4b316c3f0c8` (model tests).
+- Content implementation commits: `d5b49f5b0106fcf4af81c65c1323988155eb50ac` (models), `3d75726f85bd25cff4daa99ecae8f4b316c3f0c8` (model tests), `18c7c2505821d6e52b5ff551c3a8da653bd80211` (JSON codec), `8091582c0d9ec455edcd1dc8de23df288594d91d` (AtomicFile recovery read), `bfc417dd3fcf6fdb9c1c479daf4a2ff7bfe7411c` (diff), `2e66c72a00472178c3907a95b1fc859c0f9d6464` (fingerprint-gated approval), and `ba42babd79e4d475c903e14675d84c4cc4680339` (diff tests).
 
 ## Next execution
-1. Add a JSON serialization strategy and runtime validation compatible with schema v1.
-2. Implement local content repository and revision-aware import diff/approval/rollback.
-3. Transcribe the exact original first batch and prepare it as a draft content package.
-4. Migrate the UI from hard-coded sample records to repository data.
+1. Add full JSON Schema validation and automated codec/store tests.
+2. Connect the local repository to Compose and add a user-facing review screen for staged revisions.
+3. Transcribe the exact original first batch and prepare it as a draft content package; do not infer missing text.
+4. Migrate the UI from hard-coded sample records to repository data without overwriting progress or repetition overrides.
 5. Continue with real categories and persistent sessions; keep APK/CI builds manual-only until requested.
 
 ## Session rules
