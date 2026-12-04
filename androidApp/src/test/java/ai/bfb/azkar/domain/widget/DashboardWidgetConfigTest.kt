@@ -29,6 +29,18 @@ class DashboardWidgetConfigTest {
         }
     }
 
+    @Test fun linkedCounterRequiresStablePlacementIdWhenProvided() {
+        val linked = DashboardWidgetConfig(
+            appWidgetId = 12,
+            elements = listOf(DashboardWidgetElement.LINKED_COUNTER),
+            linkedDhikrPlacementId = "morning-ayat-al-kursi"
+        )
+        assertEquals("morning-ayat-al-kursi", linked.linkedDhikrPlacementId)
+        assertThrows(IllegalArgumentException::class.java) {
+            DashboardWidgetConfig(appWidgetId = 13, linkedDhikrPlacementId = " ")
+        }
+    }
+
     @Test fun hijriAdjustmentIsBounded() {
         assertThrows(IllegalArgumentException::class.java) {
             DashboardWidgetConfig(appWidgetId = 1, hijriAdjustmentDays = 3)
