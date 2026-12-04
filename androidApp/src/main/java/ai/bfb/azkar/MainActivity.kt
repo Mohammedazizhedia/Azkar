@@ -236,6 +236,7 @@ private fun AzkarApp() {
     var showExportFormats by remember { mutableStateOf(false) }
     var pendingExportText by remember { mutableStateOf<String?>(null) }
     var exportStatus by remember { mutableStateOf<String?>(null) }
+    var includePersonalNotesInExport by remember { mutableStateOf(false) }
     val customGroupRepository = remember(context) { SharedPreferencesCustomDhikrGroupRepository(context.applicationContext) }
     var customGroups by remember(customGroupRepository) { mutableStateOf(runCatching { customGroupRepository.loadAll() }.getOrDefault(emptyList())) }
     var showCreateCustomGroup by remember { mutableStateOf(false) }
@@ -441,6 +442,12 @@ private fun AzkarApp() {
                     if (selectedDhikrIds.isNotEmpty()) {
                         TextButton(onClick = { customGroupName = ""; showCreateCustomGroup = true }) { Text("حفظ كمجموعة") }
                         TextButton(onClick = { selectedDhikrIds = emptySet() }) { Text("إلغاء") }
+                    }
+                }
+                if (selectedDhikrIds.isNotEmpty()) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(checked = includePersonalNotesInExport, onCheckedChange = { includePersonalNotesInExport = it })
+                        Text("تضمين ملاحظاتي الشخصية في المشاركة والتصدير", color = palette.muted, fontSize = 10.sp)
                     }
                 }
                 if (exportStatus != null) {
