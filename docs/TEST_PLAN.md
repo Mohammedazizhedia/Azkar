@@ -134,3 +134,8 @@ All listed tests are authored or planned; none are represented as executed until
 
 ## Current-HEAD CI checkpoint — 2026-12-04
 - Trigger current source validation: unit tests, Android lint, Debug APK, and signed Release APK. This run is a development validation checkpoint, not a final release until all device and remaining feature acceptance gates are closed.
+
+
+## Intermediate CI result and fixes — 2026-12-04
+- Run 47412895887 on commit 1de634b2e10aeae6871a82e97e65720b7b9c64cf failed at Kotlin compilation. The compiler reported unsupported Glance defaultWeight references and calls to a nonexistent Glance updateAll API; no tests or APK packaging completed.
+- Replaced unsupported weight modifiers with supported padding and introduced updateAllAzkarWidgets(context) using GlanceAppWidgetManager.getGlanceIds(...), then updated the worker and Studio call sites. These fixes require a fresh CI run.
