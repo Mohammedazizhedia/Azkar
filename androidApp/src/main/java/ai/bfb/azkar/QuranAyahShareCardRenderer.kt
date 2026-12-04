@@ -139,9 +139,9 @@ internal object QuranAyahShareCardRenderer {
         val translationMeta = payload.translation?.let { "${it.translatorOrPublisher} • ${it.edition}" }
         val attributionText = buildString {
             append("مصدر النص: ").append(payload.quranTextSourceName).append(" • ").append(payload.quranTextSourceUrl)
-            append("\\nترخيص النص: ").append(payload.quranTextLicenseName).append(" • ").append(payload.quranTextLicenseUrl)
+            append("\nترخيص النص: ").append(payload.quranTextLicenseName).append(" • ").append(payload.quranTextLicenseUrl)
             payload.translation?.let {
-                append("\\nمصدر الترجمة: ").append(it.sourceUrl).append(" • ").append(it.licenseName)
+                append("\nمصدر الترجمة: ").append(it.sourceUrl).append(" • ").append(it.licenseName)
             }
         }
         val attributionPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
