@@ -1,0 +1,38 @@
+# Azkar — Project Status
+
+Last updated: 2026-12-04
+
+## Repository
+- Repository: `Mohammedazizhedia/Azkar`
+- Default branch: `main`
+- Android package: `ai.bfb.azkar`
+- Signing: preserve the existing release JKS and the five configured GitHub secrets. Never generate or substitute a signing key.
+
+## Latest fixes
+- `9d3fc7563842e4f5367c4ca79d01aa60e04e9c86` — hardened local content-package reads. Missing files still return null; malformed/unreadable package files are logged and skipped without deleting or overwriting the source file, preventing one damaged revision from crashing content-history reads.
+- `a77bb4208522133fcef38bc104266eb77570ac0b` — load the locally current package and the bundled first seed batch together. The bundled draft is staged best-effort and remains visible alongside existing content; it is not auto-approved. Duplicate batch revisions and duplicate placement IDs are filtered.
+
+## User-reported issues under investigation
+1. Tapping the top folder / Content Management icon closes the app. The user confirmed this is the affected icon. No Android stack trace has been supplied yet; the storage-read hardening is a defensive fix, not a confirmed root-cause diagnosis.
+2. The first seed batch disappeared after an update. The previous loader selected either current local content OR the bundled asset. The loader now includes both sources without replacing the current approved package.
+3. Completed counters remain visible. Existing counter domain logic preserves progress when the target changes, but the UI completion/next-item behavior still needs a deliberate product decision and implementation.
+4. User reports no substantial improvement in core product functionality. The app remains an early implementation; do not describe it as production-complete.
+
+## Content integrity rules
+- Never delete or overwrite current/approved packages to make a seed batch visible.
+- Never silently promote DRAFT or REVIEW content to APPROVED.
+- The first seed batch is 47 canonical records / 46 placements (24 morning, 22 evening) and remains unreviewed. Do not represent it as religiously verified.
+- Preserve counters, per-item overrides, category overrides, and user preferences across content changes.
+
+## Validation status
+- The prior release workflow succeeded on commit `913fb93e60c3a5e95e1b44c895533cf0b491c4aa` (run `47384940173`). This does not validate the current commits.
+- The two fixes above have been committed to `main`; a new Android build/test run for these exact commits is still pending verification.
+- Do not tell the user the fixes are build-verified until a workflow run for the latest commit succeeds.
+
+## Next work
+1. Verify current GitHub Actions run for the latest commit and inspect build/test logs.
+2. Obtain the Android crash stack trace if the folder screen still crashes.
+3. Add automated tests for damaged local package files and current+bundled package coexistence.
+4. Implement content management and Excel import without data loss.
+5. Complete persistent counter progress and explicit completion/next-item behavior.
+6. Implement real widgets and meaningful home-screen functionality; improve UI only alongside working features.
