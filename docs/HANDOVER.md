@@ -4,9 +4,9 @@
 - Repository: https://github.com/Mohammedazizhedia/Azkar
 - Visibility: Private
 - Branch: `main`
-- Latest implementation commit: `e47bfe05931a6f8d0e534e679313c58d6f5f3fbf`
+- Latest implementation commit: `a881e61444bb80d46c25f8df485fd0bae6a3f110`
 - Current version: `0.2.0-dev`
-- Build number / Android versionCode: `3`
+- Build number / Android versionCode: `4`
 
 ## Verified build evidence
 - GitHub Actions workflow: Android Build, run #9.
@@ -36,6 +36,13 @@
 6. Add tests for counter target changes and settings inheritance.
 
 ## Latest code change
+- Added `domain/CounterRules.kt` with a testable counter model and repetition inheritance policy (item > category > global).
+- Added JUnit coverage for progress preservation, target changes, inheritance precedence, and override retention.
+- Wired the Compose counter to the domain model and made saved global default the fallback for item targets.
+- Commits: `bb023589ca20956dbd8eb9bfc52dc87ba051b966`, `884cdd4b67b183361f0838152e13cf3a63e285e7`, `3ef1b395bd5ecc3ac2b316f8155575c0927a37ed`, `a881e61444bb80d46c25f8df485fd0bae6a3f110`.
+- Build number 4; version 0.2.0-dev. No build/CI was run per user instruction; validation pending.
+
+## Previous code change
 - Counter increment now leaves completed progress unchanged when it is already at or above the current target, preventing a lowered target from causing progress loss.
 - Global repetition default is now persisted and restored when settings reopen.
 - Commit: `e47bfe05931a6f8d0e534e679313c58d6f5f3fbf`.
