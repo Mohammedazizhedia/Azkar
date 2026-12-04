@@ -15,6 +15,9 @@ import android.content.Context
 import android.os.Bundle
 import java.io.ByteArrayOutputStream
 import java.io.InputStream
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -962,6 +965,17 @@ private fun StatisticsDialog(
     val totalTarget = adhkar.sumOf { targets[it.id] ?: it.initialTarget }
     val completedSessionIncrements = sessionHistory.sumOf { it.totalIncrements }
     val recordedSessionDuration = sessionHistory.sumOf { it.durationMillis }
+    val today = LocalDate.now()
+    val localZone = ZoneId.systemDefault()
+    val todaySessions = sessionHistory.filter {
+        Instant.ofEpochMilli(it.endedAtEpochMillis).atZone(localZone).toLocalDate() == today
+    }
+    val lastSevenDaysSessions = sessionHistory.filter {
+        val day = Instant.ofEpochMilli(it.endedAtEpochMillis).atZone(localZone).toLocalDate()
+        !day.isBefore(today.minusDays(6)) && !day.isAfter(today)
+    }
+    val todayIncrements = todaySessions.sumOf { it.totalIncrements }
+    val weekIncrements = lastSevenDaysSessions.sumOf { it.totalIncrements }
     val fraction = if (totalTarget > 0) (totalCompleted.toFloat() / totalTarget).coerceIn(0f, 1f) else 0f
     val categoryLabels = mapOf(
         "morning" to "أذكار الصباح",
@@ -983,6 +997,9 @@ private fun StatisticsDialog(
                 Text("جلسات تركيز مكتملة: ${sessionHistory.size}", color = palette.text, fontSize = 12.sp)
                 Text("تكرارات داخل الجلسات: $completedSessionIncrements", color = palette.muted, fontSize = 11.sp)
                 Text("المدة الزمنية المسجلة: ${recordedSessionDuration / 60_000} دقيقة", color = palette.muted, fontSize = 11.sp)
+                Spacer(Modifier.height(8.dp))
+                Text("نشاط اليوم: ${todaySessions.size} جلسة • $todayIncrements تكرار", color = palette.text, fontSize = 12.sp)
+                Text("آخر 7 أيام: ${lastSevenDaysSessions.size} جلسة • $weekIncrements تكرار", color = palette.muted, fontSize = 11.sp)
                 Spacer(Modifier.height(8.dp))
                 LinearProgressIndicator(
                     progress = { fraction },
