@@ -234,6 +234,7 @@ private fun AzkarApp() {
     var showGroupSelection by remember { mutableStateOf(false) }
     var selectedGroupsForBatch by remember { mutableStateOf<Set<String>>(emptySet()) }
     var showExportFormats by remember { mutableStateOf(false) }
+    var showShareFormats by remember { mutableStateOf(false) }
     var pendingExportText by remember { mutableStateOf<String?>(null) }
     var exportStatus by remember { mutableStateOf<String?>(null) }
     var includePersonalNotesInExport by remember { mutableStateOf(false) }
@@ -457,21 +458,7 @@ private fun AzkarApp() {
                     Surface(color = palette.accent.copy(alpha = .16f), shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
                         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                             Text("تم تحديد ${selectedDhikrIds.size} عنصر", color = palette.text, modifier = Modifier.weight(1f))
-                            TextButton(onClick = {
-                                val records = allAdhkar.filter { it.id in selectedDhikrIds }.map { item ->
-                                    DhikrExportRecord(item.id, collectionLabel(item.categoryId), item.title, item.text, item.source, item.virtue, targets[item.id] ?: item.initialTarget, if (includePersonalNotesInExport) notes[item.id].orEmpty() else "")
-                                }
-                                val shareText = DhikrExporter.export(records, DhikrExportFormat.MARKDOWN)
-                                runCatching {
-                                    val send = Intent(Intent.ACTION_SEND).apply {
-                                        type = "text/plain"
-                                        putExtra(Intent.EXTRA_SUBJECT, "أذكاري")
-                                        putExtra(Intent.EXTRA_TEXT, shareText)
-                                    }
-                                    context.startActivity(Intent.createChooser(send, "مشاركة الأذكار المحددة"))
-                                    exportStatus = "تم فتح خيارات المشاركة."
-                                }.onFailure { exportStatus = it.message ?: "تعذرت المشاركة." }
-                            }) {
+                            TextButton(onClick = { showShareFormats = true }) {
                                 Icon(Icons.Default.Share, contentDescription = null)
                                 Spacer(Modifier.width(4.dp))
                                 Text("مشاركة")
@@ -772,6 +759,41 @@ private fun AzkarApp() {
                         }, enabled = customGroupName.isNotBlank() && selectedDhikrIds.isNotEmpty()) { Text("حفظ") }
                     },
                     dismissButton = { TextButton(onClick = { showCreateCustomGroup = false }) { Text("إلغاء") } }
+                )
+            }
+            if (showShareFormats) {
+                AlertDialog(
+                    onDismissRequest = { showShareFormats = false },
+                    title = { Text("اختيار صيغة المشاركة") },
+                    text = {
+                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            DhikrExportFormat.values().forEach { format ->
+                                OutlinedButton(onClick = {
+                                    val records = allAdhkar.filter { it.id in selectedDhikrIds }.map { item ->
+                                        DhikrExportRecord(
+                                            item.id, collectionLabel(item.categoryId), item.title, item.text,
+                                            item.source, item.virtue, targets[item.id] ?: item.initialTarget,
+                                            if (includePersonalNotesInExport && format != DhikrExportFormat.JSON) notes[item.id].orEmpty() else ""
+                                        )
+                                    }
+                                    val shareText = DhikrExporter.export(records, format)
+                                    showShareFormats = false
+                                    runCatching {
+                                        val send = Intent(Intent.ACTION_SEND).apply {
+                                            type = format.mimeType
+                                            putExtra(Intent.EXTRA_SUBJECT, "أذكاري")
+                                            putExtra(Intent.EXTRA_TEXT, shareText)
+                                        }
+                                        context.startActivity(Intent.createChooser(send, "مشاركة الأذكار المحددة"))
+                                        exportStatus = "تم فتح خيارات المشاركة بصيغة ${format.labelAr}."
+                                    }.onFailure { exportStatus = it.message ?: "تعذرت المشاركة." }
+                                }, modifier = Modifier.fillMaxWidth()) {
+                                    Text(format.labelAr + " (." + format.extension + ")")
+                                }
+                            }
+                        }
+                    },
+                    confirmButton = { TextButton(onClick = { showShareFormats = false }) { Text("إغلاق") } }
                 )
             }
             if (showExportFormats) {
