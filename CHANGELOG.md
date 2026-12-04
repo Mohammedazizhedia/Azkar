@@ -298,3 +298,10 @@
 - Added six framed share-card designs and image preview/share pipeline with surah/ayah metadata and source attribution.
 - Added FileProvider configuration for secure cache-file sharing.
 - Quran text/page assets, licensed gloss/tafsir/translation/audio packages, final Mushaf font, and device validation remain pending.
+
+## 2026-12-04 — Quran interaction and offline package expansion
+- Separated highlighted-word long press (Tafsir / Read Aloud) from whole-ayah long press (image-share chooser); added gesture resolver and accessibility actions.
+- Added configurable difficult-word colors, a tafsir edition chooser, and explicit not-installed states for audio/tafsir packages.
+- Added six image-card templates, rendered preview, secure Android Sharesheet image export, surah/ayah labels, and Quran/translation source-license attributions.
+- Added offline Quran ZIP import with strict size/path/checksum/sequence/surah/page validation, optional licensed word-meaning and translation datasets, and preservation of prior installed package on failed replacement.
+- Official KFGQPC digital Mushaf asset rights and source fingerprints are recorded; actual page/font binaries and exact 15-line page rendering are still pending. No Quran text, glosses, tafsir, translation, or audio are fabricated or claimed bundled.
