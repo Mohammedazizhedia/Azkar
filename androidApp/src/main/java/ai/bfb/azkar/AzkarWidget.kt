@@ -16,6 +16,8 @@ import ai.bfb.azkar.domain.widget.PrayerCountdownCalculator
 import ai.bfb.azkar.domain.widget.PrayerDashboardPreferences
 import ai.bfb.azkar.domain.widget.PrayerTimeSource
 import ai.bfb.azkar.domain.widget.PrayerTimesDay
+import ai.bfb.azkar.domain.widget.PrayerTimeCalculator
+import ai.bfb.azkar.domain.widget.PrayerCoordinates
 import ai.bfb.azkar.domain.widget.PrayerName
 import java.time.LocalDate
 import java.time.LocalTime
@@ -127,10 +129,9 @@ private fun String.withArabicDigits(enabled: Boolean): String {
     }.joinToString("")
 }
 
-private fun PrayerDashboardPreferences.toSchedule(date: LocalDate): PrayerTimesDay? {
-    if (source != PrayerTimeSource.MANUAL) return null
-    return runCatching {
-        PrayerTimesDay(
+private fun PrayerDashboardPreferences.toSchedule(date: LocalDate): PrayerTimesDay? = runCatching {
+    when (source) {
+        PrayerTimeSource.MANUAL -> PrayerTimesDay(
             date = date,
             fajr = LocalTime.parse(requireNotNull(manualFajr)),
             sunrise = LocalTime.parse(requireNotNull(manualSunrise)),
@@ -140,8 +141,16 @@ private fun PrayerDashboardPreferences.toSchedule(date: LocalDate): PrayerTimesD
             isha = LocalTime.parse(requireNotNull(manualIsha)),
             sourceLabel = "جدول يدوي"
         )
-    }.getOrNull()
-}
+        PrayerTimeSource.CALCULATED -> PrayerTimeCalculator.calculate(
+            date = date,
+            zone = ZoneId.of(timeZoneId),
+            coordinates = PrayerCoordinates(requireNotNull(latitude), requireNotNull(longitude)),
+            method = calculationMethod,
+            asrMethod = asrMethod,
+            highLatitudeRule = highLatitudeRule
+        )
+    }
+}.getOrNull()
 
 class AzkarWidget : GlanceAppWidget() {
     override suspend fun provideGlance(context: Context, id: GlanceId) {
