@@ -44,7 +44,7 @@
 - Seed updates must not reset completed progress, user repetition overrides, favorites, notes, sessions, or custom ordering.
 - User-submitted religious text/attributions remain unverified until independently reviewed.
 - Contract: `docs/content/CONTENT_SCHEMA_V1.schema.json`; lifecycle rules: `docs/content/CONTENT_LIFECYCLE.md`.
-- Runtime foundations now exist: typed models, schema-v1 JSON codec, strict dependency-free structural validation before decoding, atomic local package staging/current storage, explicit draft-to-review transition, immutable revision snapshots, stable-ID diff classification, review fingerprint, approval, and rollback. Validator tests are authored but unexecuted; codec/store automated tests and Compose UI integration remain pending. Approval must use the fingerprint returned by a fresh diff preview.
+- Runtime foundations now exist: typed models, schema-v1 JSON codec, strict dependency-free structural validation before decoding, atomic local package staging/current storage, explicit draft-to-review transition, immutable revision snapshots, stable-ID diff classification, review fingerprint, approval, and rollback. The application-facing `ContentRepository` interface and `LocalContentRepository` adapter are in place. Validator, codec, and Android store instrumentation tests are authored but unexecuted; Compose UI integration remains pending. Approval must use the fingerprint returned by a fresh diff preview.
 
 ## Visual identity and approval gates
 - Direction: Spiritual Futurism, independent Azkar identity.
