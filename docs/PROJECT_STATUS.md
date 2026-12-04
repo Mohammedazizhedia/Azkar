@@ -149,3 +149,12 @@ Last updated: 2026-12-04
 - Important limitation: the current reader displays verified imported ayahs in a navigable page grouping; it is not yet a pixel-faithful 604-page Madinah facsimile. The official page-specific assets/font package and word hit-map are still pending acquisition and license verification.
 - The selected-word actions are UI-ready but the tafsir corpora and recitation audio are not bundled. The share image includes a translation only if a complete licensed translation package is imported; none is bundled by default.
 - Triggering a new full CI run against this latest code now. The previous run is still validating the emulator software-CPU workaround on an older commit and does not cover the current HEAD.
+
+
+## Current execution checkpoint — 2026-12-04 21:42 UTC
+- The latest full run for commit `f9cc069382f8ea2db13f4013bf75248ec220dad3` completed with failure. Production Kotlin compilation and Debug APK packaging completed; JVM unit-test reports were uploaded. Android instrumentation failed before executing any test: the emulator reported `Process crashed` and the XML report contains 0 tests. Therefore this is not a test assertion failure and no current Release APK was produced.
+- The failed run is `47426942683`: https://github.com/Mohammedazizhedia/Azkar/actions/runs/47426942683
+- CI workflow was adjusted to use an API 34 emulator, explicit 4 GiB memory/no-snapshot options, and upload logcat if instrumentation fails. This is a diagnostic retry configuration, not yet validated.
+- XLSX importer hardening: duplicate ZIP entry names, unsafe/blank archive paths, macro-enabled content types, external worksheet relationships, and worksheet path traversal are now rejected. Added unit-test cases for traversal and external worksheet targets. These changes are source-authored and await CI execution.
+- Latest source commits include workflow diagnosis, XLSX importer hardening, and new regression tests. Do not claim current-head tests or signed APK build success until a fresh run passes.
+- Remaining XLSX risks: compatibility against real Excel/LibreOffice workbooks and device-level import review remain open; importer currently reads the first worksheet only.
