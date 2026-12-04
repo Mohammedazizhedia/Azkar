@@ -81,8 +81,17 @@ internal fun WidgetStudioScreen(
         ).toList().sorted()
     }
     var selectedWidgetId by remember(widgetIds) { mutableStateOf(widgetIds.firstOrNull()) }
+    val initialConfigResult = remember(selectedWidgetId) {
+        selectedWidgetId?.let { id -> runCatching { configs.load(id) } }
+    }
+    var configError by remember(selectedWidgetId) {
+        mutableStateOf(initialConfigResult?.exceptionOrNull()?.message)
+    }
     var config by remember(selectedWidgetId) {
-        mutableStateOf(selectedWidgetId?.let { configs.load(it) ?: DashboardWidgetConfig(appWidgetId = it) })
+        mutableStateOf(
+            if (initialConfigResult?.isFailure == true) null
+            else selectedWidgetId?.let { initialConfigResult?.getOrNull() ?: DashboardWidgetConfig(appWidgetId = it) }
+        )
     }
     var contentItems by remember { mutableStateOf(runCatching { library.loadAll() }.getOrDefault(emptyList())) }
     var showEditor by remember { mutableStateOf(false) }
@@ -164,7 +173,11 @@ internal fun WidgetStudioScreen(
                                         text = { Text("نسخة الويدجت $id") },
                                         onClick = {
                                             selectedWidgetId = id
-                                            config = configs.load(id) ?: DashboardWidgetConfig(appWidgetId = id)
+                                            val loaded = runCatching { configs.load(id) }
+                                            configError = loaded.exceptionOrNull()?.message
+                                            config = if (loaded.isSuccess) {
+                                                loaded.getOrNull() ?: DashboardWidgetConfig(appWidgetId = id)
+                                            } else null
                                             showWidgetMenu = false
                                         }
                                     )
@@ -242,6 +255,15 @@ internal fun WidgetStudioScreen(
                         },
                         modifier = Modifier.fillMaxWidth()
                     ) { Text("حفظ جدول الصلاة اليدوي") }
+                }
+            }
+            if (configError != null) {
+                item {
+                    StudioCard(surface, accent) {
+                        Text("تعذر قراءة إعدادات هذه النسخة", color = text, fontWeight = FontWeight.Bold)
+                        Text(configError.orEmpty(), color = muted, fontSize = 11.sp)
+                        Text("لن نعيد تهيئة الإعدادات تلقائيًا حتى لا نفقد بيانات محفوظة.", color = muted, fontSize = 10.sp)
+                    }
                 }
             }
             if (config != null) {
