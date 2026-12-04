@@ -131,3 +131,10 @@ Do not delete or materially weaken an approved requirement without explicit user
 - Settings remain separate from content packages and counter progress.
 - Existing SharedPreferences keys and current UI behavior must remain intact until a backward-compatible adapter and migration tests are in place.
 - Implementation baseline: `domain/settings/AppSettings.kt`; architecture sequence: `docs/ARCHITECTURE.md`.
+
+## Stage 4 settings persistence adapter — 2026-12-04
+- The first persistence adapter reuses the existing `azkar_preferences` SharedPreferences file to avoid a destructive migration.
+- Legacy `palette`, `font_scale`, and `global_target` remain readable. Typed keys are added for the new settings contract.
+- Only Emerald Sanctuary, Moonlit Indigo, Dawn Sandstone, and Twilight Lavender map to the current four prototype palettes. Other theme IDs must remain distinct and must not be coerced into an unrelated legacy color set.
+- UI migration is deferred until adapter tests run and current preference behavior is verified.
+- Adapter: `data/settings/SharedPreferencesSettingsRepository.kt`; tests: `androidTest/.../SharedPreferencesSettingsRepositoryTest.kt`.
