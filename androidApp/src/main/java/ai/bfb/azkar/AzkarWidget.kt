@@ -145,6 +145,7 @@ private fun PrayerDashboardPreferences.toSchedule(date: LocalDate): PrayerTimesD
 
 class AzkarWidget : GlanceAppWidget() {
     override suspend fun provideGlance(context: Context, id: GlanceId) {
+        WidgetRefreshWorker.ensureScheduled(context)
         val appWidgetId = runCatching { GlanceAppWidgetManager(context).getAppWidgetId(id) }.getOrNull()
         val config = appWidgetId?.let {
             runCatching { SharedPreferencesDashboardWidgetConfigRepository(context).load(it) }.getOrNull()
