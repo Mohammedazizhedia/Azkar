@@ -67,7 +67,11 @@ jobs:
         run: gradle --no-daemon :androidApp:testDebugUnitTest
 
       - name: Run Android instrumentation tests
-        timeout-minutes: 15
+        timeout-minutes: 20
+        env:
+          # Newer Android Emulator builds require this explicit opt-in when
+          # running without KVM on hosted Linux runners.
+          ANDROID_I_WANT_MY_TCG: "yes"
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
