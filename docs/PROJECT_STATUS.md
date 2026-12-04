@@ -162,3 +162,9 @@ Last updated: 2026-12-04
 
 ## CI retry initiated — 2026-12-04
 - Full validation is triggered for the hardened XLSX importer, regression tests, and API 34 emulator diagnostics. Review the resulting run before treating any test or APK as verified.
+
+
+## Prayer adjustment input safety — 2026-12-04
+- The Widget Studio no longer silently converts blank or malformed per-prayer minute offsets to zero. Each offset is parsed explicitly and constrained to -30..+30 before saving; invalid input displays a clear validation error and prevents saving.
+- Added JVM regression cases for -30, 0, +30, blank, malformed, and out-of-range values. These tests await the next CI run.
+- XLSX ZIP path validation was corrected to allow standard directory entries used by ordinary Office ZIP archives while continuing to reject parent-directory traversal. Real-world workbook compatibility remains unverified.
