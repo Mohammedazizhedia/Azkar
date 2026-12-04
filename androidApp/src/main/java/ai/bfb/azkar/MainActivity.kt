@@ -2202,7 +2202,7 @@ private fun ContentIntegrityCard(
 @Composable
 private fun IntegrityMetric(label: String, value: String, palette: Palette) {
     Column(
-        Modifier.weight(1f).clip(RoundedCornerShape(10.dp))
+        Modifier.width(88.dp).clip(RoundedCornerShape(10.dp))
             .background(palette.background.copy(alpha = .7f)).padding(8.dp)
     ) {
         Text(value, color = palette.text, fontWeight = FontWeight.Bold, fontSize = 15.sp)
