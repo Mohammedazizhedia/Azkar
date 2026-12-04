@@ -111,3 +111,6 @@ All listed tests are authored or planned; none are represented as executed until
 
 
 - Test WorkManager refresh scheduling, process recreation, Doze/battery restrictions, and verify countdown staleness is bounded only on a best-effort basis; do not promise exact minute ticks.
+
+
+- Verify Follow App theme changes after app theme/appearance changes; test all 16 dashboard palette mappings for contrast. Verify Arabic digit and 12/24-hour settings, seconds toggle, and Hijri adjustment bounds.\n- Delete one launcher widget and verify only its config is removed; corrupt a config record and verify Studio surfaces the error without overwriting it.\n- Verify WorkManager's best-effort refresh across process death, reboot, Doze, battery saver, and launcher restarts; record actual countdown staleness rather than assuming 15-minute execution.
