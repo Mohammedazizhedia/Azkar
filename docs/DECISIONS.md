@@ -112,3 +112,14 @@ Do not delete or materially weaken an approved requirement without explicit user
 - The 16 candidate directions are listed in `docs/BRAND_IDENTITY_PROPOSAL.md` v0.2: Emerald Sanctuary, Moonlit Indigo, Dawn Sandstone, Jade Horizon, Obsidian Halo, Pearl & Sage, Twilight Plum, Desert Night, Sage Harmony, Evening Rose, Serene Gray, Soft Beige, Twilight Lavender, Dusty Rose, Dune Warmth, and Mist Aqua.
 - Each direction is intended to support separately tuned Light and Dark variants, accessible contrast, Arabic RTL, and phone/tablet layouts.
 - This confirms retention of the full theme scope, not final approval of exact hex values, typography, logo, or implementation. Do not change the app's current theme until the final visual system is explicitly approved.
+
+
+## Selected bilingual app icon concept — 2026-12-04
+- User explicitly selected the latest ornate icon concept containing both «أذكار» and “Azkar”. Treat this as the selected artwork direction and do not revert to the text-free concept.
+- The exact approved image file is not yet present in the repository. Do not recreate/replace it with a different image or claim the Android launcher icon has changed until the exact artwork is available and adaptive icon assets are generated and checked.
+- This icon decision does not approve the remaining screen mockups, exact theme palettes, or font selection.
+
+## Stage 3 screen-design baseline — 2026-12-04
+- `docs/STAGE_03_SCREEN_DESIGN.md` v0.1 defines navigation and screen requirements for Home, Dhikr Card, Focus Mode, Groups/Content Management, Statistics, Settings, and Widget Studio.
+- All 16 theme directions remain in scope, each with Light/Dark variants; contrast, Arabic shaping, RTL/LTR, responsive phone/tablet, and accessible states are required.
+- This is a design specification only. No production UI implementation or theme replacement is approved until the user reviews the screen designs.
