@@ -1755,19 +1755,6 @@ private fun readBytesLimited(input: InputStream, maxBytes: Int): ByteArray {
     return output.toByteArray()
 }
 
-private fun readUtf8Limited(input: InputStream, maxBytes: Int): String {
-    val output = ByteArrayOutputStream()
-    val buffer = ByteArray(8 * 1024)
-    var total = 0
-    while (true) {
-        val count = input.read(buffer)
-        if (count < 0) break
-        total += count
-        require(total <= maxBytes) { "حجم ملف JSON يتجاوز الحد المسموح (5 ميجابايت)." }
-        output.write(buffer, 0, count)
-    }
-    return output.toString(Charsets.UTF_8.name())
-}
 
 @Composable
 private fun ContentManagementScreen(palette: Palette, onBack: () -> Unit) {
