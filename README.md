@@ -55,3 +55,5 @@ The release keystore and passwords are supplied through GitHub Secrets/environme
 - Persistent favorites with a dedicated user-library store and favorites collection filter.
 
 - Per-dhikr personal notes stored locally in a separate user-notes store; application-level encryption is not yet implemented.
+
+- Focus Mode now records completed session summaries and provides basic today/seven-day activity analytics; streaks, heatmaps, and daily-plan analytics remain future work.
