@@ -560,17 +560,21 @@ private fun SettingsDialog(
 private fun ContentManagementScreen(palette: Palette, onBack: () -> Unit) {
     val context = LocalContext.current
     val repository = remember(context) { LocalContentRepository(context.applicationContext) }
+    val screenPrefs = remember(context) { context.getSharedPreferences("azkar_content_ui", Context.MODE_PRIVATE) }
     var current by remember { mutableStateOf(repository.current()) }
-    var staged by remember { mutableStateOf<ContentPackage?>(null) }
+    var staged by remember(repository) {
+        mutableStateOf(
+            screenPrefs.getString("staged_batch_id", null)?.let { batchId ->
+                val revision = screenPrefs.getInt("staged_revision", -1)
+                if (revision > 0) repository.staged(batchId, revision) else null
+            }
+        )
+    }
     var preview by remember { mutableStateOf<ContentPackageDiff?>(null) }
     var showImportDialog by remember { mutableStateOf(false) }
     var packageJson by remember { mutableStateOf("") }
     var errorMessage by remember { mutableStateOf<String?>(null) }
     var infoMessage by remember { mutableStateOf<String?>(null) }
-
-    fun refreshCurrent() {
-        current = repository.current()
-    }
 
     Box(
         Modifier.fillMaxSize()
@@ -680,6 +684,7 @@ private fun ContentManagementScreen(palette: Palette, onBack: () -> Unit) {
                                                         preview!!.fingerprint
                                                     )
                                                     staged = null
+                                                    screenPrefs.edit().remove("staged_batch_id").remove("staged_revision").apply()
                                                     preview = null
                                                     infoMessage = "تم اعتماد الحزمة وحفظ نسختها."
                                                     errorMessage = null
@@ -747,6 +752,10 @@ private fun ContentManagementScreen(palette: Palette, onBack: () -> Unit) {
                         }
                         repository.stage(decoded)
                         staged = repository.staged(decoded.batch.id, decoded.batch.revision)
+                        screenPrefs.edit()
+                            .putString("staged_batch_id", decoded.batch.id)
+                            .putInt("staged_revision", decoded.batch.revision)
+                            .apply()
                         preview = null
                         infoMessage = "تم التحقق من الحزمة وحفظها كمسودة. لم يتغير المحتوى المعتمد."
                         errorMessage = null
