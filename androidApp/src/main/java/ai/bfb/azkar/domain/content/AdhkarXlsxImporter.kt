@@ -6,8 +6,6 @@ import java.util.zip.ZipInputStream
 import javax.xml.XMLConstants
 import javax.xml.parsers.DocumentBuilderFactory
 import org.w3c.dom.Element
-import org.w3c.dom.Node
-import org.w3c.dom.NodeList
 
 /**
  * Bounded, formula-rejecting XLSX reader for simple first-sheet adhkar workbooks.
