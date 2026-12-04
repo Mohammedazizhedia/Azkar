@@ -122,7 +122,9 @@ internal fun QuranReaderScreen(
     var selectedMeaning by remember { mutableStateOf<QuranWordMeaning?>(null) }
     var selectedWordMenu by remember { mutableStateOf<QuranWordMeaning?>(null) }
     var showTafsirChoices by remember { mutableStateOf(false) }
+    var tafsirTargetWord by remember { mutableStateOf<QuranWordMeaning?>(null) }
     var showReadAloudNotice by remember { mutableStateOf(false) }
+    var readAloudTargetWord by remember { mutableStateOf<QuranWordMeaning?>(null) }
     var selectedAyahMenu by remember { mutableStateOf<QuranAyahSharePayload?>(null) }
     var showTemplates by remember { mutableStateOf(false) }
     var selectedPayload by remember { mutableStateOf<QuranAyahSharePayload?>(null) }
@@ -268,6 +270,9 @@ internal fun QuranReaderScreen(
                     Text(meaning.meaningArabic, color = text, fontSize = 17.sp)
                     Spacer(Modifier.height(8.dp))
                     Text("المصدر: ${meaning.sourceName} • ${meaning.edition}", color = muted, fontSize = 10.sp)
+                    Text("رابط المصدر: ${meaning.sourceUrl}", color = muted, fontSize = 9.sp)
+                    Text("الترخيص: ${meaning.licenseName}", color = muted, fontSize = 10.sp)
+                    Text("رابط الترخيص: ${meaning.licenseUrl}", color = muted, fontSize = 9.sp)
                 }
             },
             confirmButton = { TextButton(onClick = { selectedMeaning = null }) { Text("إغلاق") } },
@@ -283,10 +288,12 @@ internal fun QuranReaderScreen(
             confirmButton = {
                 Row {
                     TextButton(onClick = {
+                        tafsirTargetWord = meaning
                         selectedWordMenu = null
                         showTafsirChoices = true
                     }) { Text("التفسير") }
                     TextButton(onClick = {
+                        readAloudTargetWord = meaning
                         selectedWordMenu = null
                         showReadAloudNotice = true
                     }) { Text("اقرأها") }
@@ -303,6 +310,7 @@ internal fun QuranReaderScreen(
             title = { Text("اختيار التفسير", color = text) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    tafsirTargetWord?.let { Text("الكلمة: ${it.exactWord}", color = accent, fontWeight = FontWeight.Bold) }
                     Text("اختر الطبعة التي تريد الرجوع إليها. لا يظهر نص تفسير حتى تُثبت نسخته المرخّصة.", color = muted, fontSize = 12.sp)
                     listOf("تفسير ابن كثير", "تفسير الطبري", "تفسير السعدي", "التفسير الميسر").forEach { edition ->
                         Row(
@@ -315,7 +323,7 @@ internal fun QuranReaderScreen(
                     }
                 }
             },
-            confirmButton = { TextButton(onClick = { showTafsirChoices = false }) { Text("إغلاق") } },
+            confirmButton = { TextButton(onClick = { showTafsirChoices = false; tafsirTargetWord = null }) { Text("إغلاق") } },
             containerColor = surface
         )
     }
@@ -324,8 +332,8 @@ internal fun QuranReaderScreen(
         AlertDialog(
             onDismissRequest = { showReadAloudNotice = false },
             title = { Text("اقرأها", color = text) },
-            text = { Text("ملفات التلاوة الصوتية غير مثبتة بعد. لن أستخدم نطقًا آليًا بديلًا على أنه تلاوة قرآنية.", color = muted) },
-            confirmButton = { TextButton(onClick = { showReadAloudNotice = false }) { Text("حسنًا") } },
+            text = { Column { readAloudTargetWord?.let { Text(it.exactWord, color = accent, fontSize = 20.sp) }; Text("ملفات التلاوة الصوتية غير مثبتة بعد. لن أستخدم نطقًا آليًا بديلًا على أنه تلاوة قرآنية.", color = muted) } },
+            confirmButton = { TextButton(onClick = { showReadAloudNotice = false; readAloudTargetWord = null }) { Text("حسنًا") } },
             containerColor = surface
         )
     }
