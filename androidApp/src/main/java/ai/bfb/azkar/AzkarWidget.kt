@@ -5,6 +5,12 @@ import ai.bfb.azkar.data.widget.SharedPreferencesDashboardWidgetConfigRepository
 import ai.bfb.azkar.data.widget.SharedPreferencesPrayerDashboardRepository
 import ai.bfb.azkar.data.widget.SharedPreferencesWidgetContentLibrary
 import ai.bfb.azkar.data.settings.SharedPreferencesSettingsRepository
+import ai.bfb.azkar.data.counter.SharedPreferencesCounterProgressRepository
+import ai.bfb.azkar.data.analytics.SharedPreferencesCounterActivityRepository
+import ai.bfb.azkar.domain.CounterProgress
+import ai.bfb.azkar.domain.analytics.CounterActivityEvent
+import ai.bfb.azkar.domain.content.LocalContentRepository
+import ai.bfb.azkar.domain.content.ContentPackageJsonCodec
 import ai.bfb.azkar.domain.settings.AppearanceMode
 import ai.bfb.azkar.domain.settings.ThemeId
 import ai.bfb.azkar.domain.widget.ArabicDashboardDate
@@ -25,11 +31,17 @@ import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import java.util.UUID
 import androidx.glance.GlanceId
+import androidx.glance.action.ActionParameters
+import androidx.glance.action.actionParametersOf
+import androidx.glance.action.clickable
 import androidx.glance.GlanceModifier
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.provideContent
+import androidx.glance.appwidget.action.ActionCallback
+import androidx.glance.appwidget.action.actionRunCallback
 import androidx.glance.background
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Column
@@ -121,6 +133,81 @@ private fun DashboardWidgetTheme.toWidgetPalette(): WidgetPalette = when (this) 
         Color(0xFFE4F2EF), Color(0xFF1D3836), Color(0xFF438F88), Color(0xFF55736F)
     )
 }
+private fun elementsSafe(config: DashboardWidgetConfig?): List<DashboardWidgetElement> = config?.elements.orEmpty()
+
+private data class LinkedDhikrWidgetData(
+    val placementId: String,
+    val title: String,
+    val text: String,
+    val count: Int,
+    val target: Int
+)
+
+private fun loadLinkedDhikrWidgetData(context: Context, placementId: String?): LinkedDhikrWidgetData? {
+    if (placementId.isNullOrBlank()) return null
+    val packageValue = runCatching { LocalContentRepository(context).current() }.getOrNull()
+        ?: runCatching {
+            context.assets.open("content/seed-batch-01.v1.json").bufferedReader(Charsets.UTF_8).use {
+                ContentPackageJsonCodec.decode(it.readText())
+            }
+        }.getOrNull()
+        ?: return null
+    val placement = packageValue.placements.firstOrNull { it.id == placementId } ?: return null
+    val content = packageValue.dhikr.firstOrNull { it.id == placement.dhikrId } ?: return null
+    val categoryId = when (placement.collection.name) {
+        "MORNING" -> "morning"
+        "EVENING" -> "evening"
+        "AFTER_PRAYER" -> "after_prayer"
+        else -> "general"
+    }
+    val preferences = context.getSharedPreferences("azkar_preferences", Context.MODE_PRIVATE)
+    val defaultTarget = placement.repetition.defaultCount ?: placement.repetition.options.firstOrNull() ?: 33
+    val target = if (preferences.getBoolean("custom_$placementId", false)) {
+        preferences.getInt("target_$placementId", defaultTarget)
+    } else {
+        preferences.getInt("category_target_$categoryId", defaultTarget)
+    }.coerceAtLeast(1)
+    val count = SharedPreferencesCounterProgressRepository(context).load(placementId)
+    return LinkedDhikrWidgetData(placementId, content.titleAr, content.bodyAr, count, target)
+}
+
+private val linkedPlacementKey = ActionParameters.Key<String>("placementId")
+private val linkedTargetKey = ActionParameters.Key<Int>("target")
+
+class IncrementLinkedWidgetCounterAction : ActionCallback {
+    override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
+        val placementId = parameters[linkedPlacementKey] ?: return
+        val target = parameters[linkedTargetKey] ?: 1
+        val repository = SharedPreferencesCounterProgressRepository(context)
+        val current = repository.load(placementId)
+        val next = CounterProgress(current, target.coerceAtLeast(1)).increment().completed
+        if (next > current) {
+            repository.save(placementId, next)
+            SharedPreferencesCounterActivityRepository(context).record(
+                CounterActivityEvent(UUID.randomUUID().toString(), placementId, 1, next, target, System.currentTimeMillis())
+            )
+        }
+        AzkarWidget().update(context, glanceId)
+    }
+}
+
+class DecrementLinkedWidgetCounterAction : ActionCallback {
+    override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
+        val placementId = parameters[linkedPlacementKey] ?: return
+        val target = parameters[linkedTargetKey] ?: 1
+        val repository = SharedPreferencesCounterProgressRepository(context)
+        val current = repository.load(placementId)
+        val next = CounterProgress(current, target.coerceAtLeast(1)).decrement().completed
+        if (next < current) {
+            repository.save(placementId, next)
+            SharedPreferencesCounterActivityRepository(context).record(
+                CounterActivityEvent(UUID.randomUUID().toString(), placementId, -1, next, target, System.currentTimeMillis())
+            )
+        }
+        AzkarWidget().update(context, glanceId)
+    }
+}
+
 private fun String.withArabicDigits(enabled: Boolean): String {
     if (!enabled) return this
     val arabic = "٠١٢٣٤٥٦٧٨٩"
@@ -203,6 +290,7 @@ class AzkarWidget : GlanceAppWidget() {
         val useArabicDigits = config?.useArabicDigits ?: true
         val selectedTexts = config?.selectedContentIds.orEmpty()
             .mapNotNull { selectedId -> contentItems.firstOrNull { it.id == selectedId } }
+        val linkedDhikr = if (DashboardWidgetElement.LINKED_COUNTER in elementsSafe(config)) loadLinkedDhikrWidgetData(context, config?.linkedDhikrPlacementId) else null
 
         provideContent {
             Column(
@@ -264,6 +352,38 @@ class AzkarWidget : GlanceAppWidget() {
                             } ?: "العدّ التنازلي غير متاح",
                             style = TextStyle(color = ColorProvider(palette.foreground), fontSize = fontSize.sp)
                         )
+                        DashboardWidgetElement.LINKED_COUNTER -> {
+                            if (linkedDhikr == null) {
+                                Text("اختر ذكرًا من إعدادات الويدجت", style = TextStyle(color = ColorProvider(palette.muted), fontSize = fontSize.sp))
+                            } else {
+                                Text(linkedDhikr.title, style = TextStyle(color = ColorProvider(palette.accent), fontSize = fontSize.sp))
+                                Text(linkedDhikr.text, style = TextStyle(color = ColorProvider(palette.foreground), fontSize = (fontSize + 1).sp))
+                                Text(
+                                    "${linkedDhikr.count} / ${linkedDhikr.target}".withArabicDigits(useArabicDigits),
+                                    style = TextStyle(color = ColorProvider(palette.foreground), fontSize = (fontSize + 2).sp)
+                                )
+                                Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                    Text(
+                                        "−",
+                                        modifier = GlanceModifier.defaultWeight().clickable(
+                                            actionRunCallback<DecrementLinkedWidgetCounterAction>(
+                                                actionParametersOf(linkedPlacementKey to linkedDhikr.placementId, linkedTargetKey to linkedDhikr.target)
+                                            )
+                                        ),
+                                        style = TextStyle(color = ColorProvider(palette.accent), fontSize = (fontSize + 4).sp)
+                                    )
+                                    Text(
+                                        "+",
+                                        modifier = GlanceModifier.defaultWeight().clickable(
+                                            actionRunCallback<IncrementLinkedWidgetCounterAction>(
+                                                actionParametersOf(linkedPlacementKey to linkedDhikr.placementId, linkedTargetKey to linkedDhikr.target)
+                                            )
+                                        ),
+                                        style = TextStyle(color = ColorProvider(palette.accent), fontSize = (fontSize + 4).sp)
+                                    )
+                                }
+                            }
+                        }
                         DashboardWidgetElement.SELECTED_TEXT -> {
                             if (selectedTexts.isEmpty()) {
                                 Text("اختر نصًا من استوديو الويدجت", style = TextStyle(color = ColorProvider(palette.muted), fontSize = fontSize.sp))
