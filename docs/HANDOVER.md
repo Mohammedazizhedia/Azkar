@@ -225,3 +225,7 @@
 
 
 - Follow-app theme now resolves through saved app appearance/theme; all 16 dashboard candidate themes have distinct preliminary Glance palette mappings. Clock/prayer times/countdown honor Arabic digits, clock format honors 12/24-hour preference, and Hijri day adjustment is available in Studio.\n- Studio handles system Back and fails safely on unreadable per-widget config. Studio prunes stale configurations for AppWidget IDs no longer installed when it opens.\n- WorkManager requests a best-effort 15-minute refresh; provider metadata remains a 30-minute fallback. Android can defer work, so the countdown is not guaranteed to tick each minute.
+
+## Latest GitHub checkpoint — 2026-12-04 19:25 UTC
+- HEAD: `871bb68b5ccabd4f9169113bf9f86b3b7a4f94a3` (`refactor: simplify follow-app theme resolution`).
+- Associated push workflow run: `47408187132`; conclusion `skipped` because this development commit did not contain the guarded `[build]` marker. No APK was generated and no compile/test result is available for the latest widget work.
