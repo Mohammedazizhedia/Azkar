@@ -85,3 +85,11 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - The widget configuration repository reads older records with safe defaults (solid, 78% opacity) and persists new appearance fields per AppWidget ID.
 - New unit and instrumentation assertions cover background mode/opacity; sources are authored only until the current HEAD build and test run completes.
 - Do not claim glass blur, per-minute countdown, resize compatibility, or S25 Ultra/tablet validation until verified on the actual launchers/devices.
+
+
+
+## CI evidence — intermediate source checkpoint
+- Run 47414578430 succeeded on commit 023bedda7c99d23c8d44f23f4314d6fb3d0fbd6a (build 5 / 0.2.0-dev): 59 JVM unit tests passed, Android lint completed with 0 errors and 9 warnings, Debug APK and signed Release APK packaging succeeded. Release artifact SHA-256 was checked against the workflow checksum file.
+- This run predates the later Qibla, content-integrity, multi-format share dialog, local smart suggestions, build-6 version bump, and the new emulator/signature-verification workflow steps. It is **not** evidence that current HEAD is validated.
+- Current source version is 0.3.0-dev / build 6. The latest HEAD still needs a fresh full CI run, including emulator instrumentation and apksigner verification.
+- Lint warnings included the missing custom launcher icon resource and dependency/target API notices. The exact bilingual icon selected by the user is still not available as a repository image asset.
