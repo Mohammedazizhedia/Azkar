@@ -44,7 +44,7 @@
 - Seed updates must not reset completed progress, user repetition overrides, favorites, notes, sessions, or custom ordering.
 - User-submitted religious text/attributions remain unverified until independently reviewed.
 - Contract: `docs/content/CONTENT_SCHEMA_V1.schema.json`; lifecycle rules: `docs/content/CONTENT_LIFECYCLE.md`.
-- Runtime foundations now exist: typed models, schema-v1 JSON codec, atomic local package staging/current storage, immutable revision snapshots, stable-ID diff classification, review fingerprint, approval, and rollback. Full JSON Schema validation and Compose UI integration remain pending. Approval must use the fingerprint returned by a fresh diff preview.
+- Runtime foundations now exist: typed models, schema-v1 JSON codec, atomic local package staging/current storage, explicit draft-to-review transition, immutable revision snapshots, stable-ID diff classification, review fingerprint, approval, and rollback. Full JSON Schema validation and Compose UI integration remain pending. Approval must use the fingerprint returned by a fresh diff preview.
 
 ## Visual identity and approval gates
 - Direction: Spiritual Futurism, independent Azkar identity.
