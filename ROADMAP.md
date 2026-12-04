@@ -123,7 +123,7 @@ All approved requirements remain in scope. A checkbox is marked complete only wh
 - [ ] Final user acceptance: **اعتمد**.
 
 ## Current execution focus
-The Android UI still uses hard-coded demonstration data in `MainActivity.kt`. The domain package models now exist, but runtime parsing, repository persistence, import review, and UI integration do not. Next implement a local content repository and schema-backed serialization, then add revision-aware diff/approval/rollback. After that migrate the UI away from sample data and implement real categories and durable sessions. APK build/CI validation remains deferred until a suitable checkpoint or user request.
+The Android UI still uses hard-coded demonstration data in `MainActivity.kt`. Typed models, a JSON codec, atomic local package storage, stable-ID diff preview, review-fingerprint approval, and approved-snapshot rollback now exist in the domain layer. Next add full JSON Schema validation and store/codec tests, then connect the repository to Compose without touching user-owned state. The first batch's full Arabic content still needs exact transcription from its original source before it can be loaded. APK build/CI validation remains deferred until a suitable checkpoint or user request.
 
 ## Content batch 1 intake (2026-12-04)
 - [x] Register 24 morning and 22 evening placements in a stable-ID seed manifest.
@@ -136,4 +136,11 @@ The Android UI still uses hard-coded demonstration data in `MainActivity.kt`. Th
 - [x] `docs/content/CONTENT_LIFECYCLE.md` — revisioning, import diff, editorial review, rollback, and user-data isolation rules.
 - [x] `androidApp/src/main/java/ai/bfb/azkar/domain/content/ContentModels.kt` — typed Kotlin domain models.
 - [x] `androidApp/src/test/java/ai/bfb/azkar/domain/content/ContentModelsTest.kt` — model invariant tests authored; execution pending.
-- [ ] Runtime serialization, validation, repository, and import workflow.
+- [x] Add schema-v1 JSON encode/decode adapter.
+- [x] Add atomic local content package staging/current storage.
+- [x] Add stable-ID added/unchanged/modified/removed diff preview.
+- [x] Bind approval to the reviewed diff fingerprint and retain approved snapshots for rollback.
+- [x] Add JUnit tests for content diff classification/fingerprint (authored; execution pending).
+- [ ] Add full JSON Schema validation and automated codec/store tests.
+- [ ] Connect repository content to Compose UI and keep user-owned state separate.
+- [ ] Implement full user-facing import preview/review/approval/rollback flow.
