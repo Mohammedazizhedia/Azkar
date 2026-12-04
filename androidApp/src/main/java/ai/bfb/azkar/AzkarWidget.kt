@@ -388,7 +388,7 @@ class AzkarWidget : GlanceAppWidget() {
                                     )
                                     Text(
                                         "+",
-                                        modifier = GlanceModifier.defaultWeight().clickable(
+                                        modifier = GlanceModifier.padding(horizontal = 12.dp).clickable(
                                             actionRunCallback<IncrementLinkedWidgetCounterAction>(
                                                 actionParametersOf(linkedPlacementKey to linkedDhikr.placementId, linkedTargetKey to linkedDhikr.target)
                                             )
