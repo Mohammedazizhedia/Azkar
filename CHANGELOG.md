@@ -75,3 +75,9 @@
 - Persists the pending batch ID/revision in app preferences so a staged review can be restored after screen recreation.
 - File picker, Excel import, staged revision history/discovery, detailed field-level review, rollback controls, and home-screen content rendering remain future work.
 - No build/tests/CI executed; version remains 0.2.0-dev / build 5.
+
+## 0.2.0-dev — 2026-12-04 (JSON file import)
+- Added Android Storage Access Framework document-picker import for JSON packages alongside paste import.
+- Added bounded streaming file reads with a 5 MiB maximum before JSON parsing.
+- XLSX/Excel import, staged revision discovery/history, field-level change drill-down, and rollback controls remain pending.
+- No build/tests/CI executed; version remains 0.2.0-dev / build 5.
