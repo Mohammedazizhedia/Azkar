@@ -8,7 +8,7 @@
 - Current build number / Android versionCode: `5`
 
 ## Verified build evidence
-- Batch-1 HEAD `dcaec006a35b25b54c055a06f139b9b5f63ef736` has no associated Android Build run. The connected GitHub tools can read Actions but do not expose workflow dispatch in this session; the requested current build has therefore not run.
+- Latest push run #47402093966 completed with conclusion `skipped` because the development commit was not marked `[build]`. This is not a build or test result. The final `[build]` commit is reserved for the end-of-implementation validation checkpoint.
 - Earlier GitHub Actions Android Build run #9 succeeded on commit `2385bbe3b8b5361cef79218bdcf324c9e8bece49`.
 - Artifact: `azkar-debug-apk` (17,588,373 bytes).
 - GitHub-reported artifact SHA-256: `94d47266954168cab3ff1a02df6f368604481cecca59df78d20e95362596adbc`.
@@ -21,7 +21,7 @@
 - Android build workflow supports manual dispatch and a guarded push trigger; the final commit message must contain `[build]` to run the full build automatically.
 - Release signing is configured in Gradle/workflow but a new signed Release validation and update-over-install test remain pending.
 - `MainActivity.kt` now renders batch-1 morning/evening cards from the bundled JSON asset. A locally approved package takes precedence; otherwise the bundled DRAFT is displayed with an unverified-content warning and staged locally for review.
-- Four themes exist in the prototype; at least eight and a complete design system are still required.
+- Four legacy palettes are wired to the UI; all 16 retained theme directions, Light/Dark/System variants, and a complete design system remain open.
 - Glance widget is a basic foundation, not Widget Studio.
 - HarmonyOS native implementation is not present in the current Android project.
 
@@ -41,9 +41,9 @@
 2. Add detailed field-level diff drill-down and improve revision-history ordering/metadata; design secure XLSX parsing before adding spreadsheet import.
 3. Transcribe the first batch fully from its exact original source; preserve wording and mark religious attributions unverified until reviewed.
 4. Complete editorial verification, then use the management screen's draft → review → diff → approval flow; verify approved content is loaded on next app launch without mixing counters/settings with seed content.
-5. Replace sample category data with real editable groups/categories and stable IDs.
-6. Persist counter sessions and implement completion hiding, 10-second Undo, 30-day trash for manual deletion, and recovery.
-7. Unit tests exist but have not been executed; run them at a planned validation checkpoint. Current batch-1 HEAD has no build result; manually start Actions → Android Build → Run workflow.
+5. Add real editable custom groups/categories, ordering/move operations, and 30-day trash for manual deletion.
+6. Complete Eyes-free/one-handed controls, Focus Mode UI tests, completion Undo edge cases, and post-approval live content refresh.
+7. Execute the complete unit/instrumentation/Compose/migration test plan after the implementation batch is complete; tests are currently authored but not executed.
 8. Signed Release is configured but unvalidated. Do not promise update-over-install until package ID and signing certificate match are proven.
 
 ## Latest implementation baseline
@@ -56,18 +56,18 @@
 - Content implementation commits: `d5b49f5b0106fcf4af81c65c1323988155eb50ac` (models), `3d75726f85bd25cff4daa99ecae8f4b316c3f0c8` (model tests), `18c7c2505821d6e52b5ff551c3a8da653bd80211` (JSON codec), `8091582c0d9ec455edcd1dc8de23df288594d91d` (AtomicFile recovery read), `bfc417dd3fcf6fdb9c1c479daf4a2ff7bfe7411c` (diff), `2e66c72a00472178c3907a95b1fc859c0f9d6464` (fingerprint-gated approval), `ba42babd79e4d475c903e14675d84c4cc4680339` (diff tests), and `7542631c0572874fe8f81626bfea1095b806a37e` (draft-to-review transition).
 
 ## Next execution
-1. Continue Stage 4: complete typed settings controls and extract navigation/state boundaries without deleting legacy keys.
-2. Execute unit and instrumentation tests at the validation checkpoint; the latest settings repository UI integration has not been compiled or tested.
-3. Continue Stage 5: durable sessions, completion behavior, undo/trash, real editable collections, alternatives picker, and content import/review.
-4. Complete remaining stages in the roadmap, including widgets, prayer utilities, Quran/recitation, backup/sync/security, professional additions, HarmonyOS, and quality review.
-5. Once the full application and test suite are complete, create the final version/source commit with `[build]`; inspect the automatic Debug and signed Release build, APK artifacts, and SHA-256 checksums.
+1. Continue Stage 5 with editable custom collections, trash, advanced Focus Mode, and favorites/notes migration safety.
+2. Complete Stage 4 navigation/state extraction, data migration strategy, and the full 16-theme/appearance system after visual approval.
+3. Complete Stage 3 mockups and accessibility review; obtain the exact selected bilingual icon binary before applying launcher resources.
+4. Continue Widget Studio, prayer utilities, Quran/recitation, backup/sync/security, professional features, and native HarmonyOS.
+5. After implementation is complete, run the full test plan, fix failures, then create the final commit marked `[build]` and verify Debug + signed Release artifacts, checksums, and update-over-install.
 
 ## Session rules
 - Read `PROJECT_STATE.md` and this file first.
 - Treat code and successful CI/device evidence as truth; roadmap checkboxes are not proof.
 - Preserve every approved requirement. Do not remove scope without explicit user approval.
 - Final visual implementation requires user approval; final project acceptance requires the user to say **اعتمد**.
-- Do not run APK builds/tests until the user requests a validation checkpoint; do not commit signing secrets.
+- The user requested full testing and fixes after implementation is complete; do not run the final validation early. Never commit signing secrets.
 
 
 ## Batch-1 runtime connection — 2026-12-04
@@ -189,3 +189,8 @@
 - List Hide mode uses a local-date-scoped hidden-ID set; list Advance mode scrolls to the next visible item. Both expose a 10-second snackbar Undo that reverses the completion tap.
 - Focus Mode intentionally remains manual navigation and does not apply list hide/advance behavior; the settings screen says so.
 - UI tests for snackbar timing, day rollover, list boundaries, and concurrent target changes are pending.
+
+## Latest execution checkpoint — 2026-12-04
+- The latest workflow run associated with development HEAD was skipped by the guarded workflow because its commit message did not contain `[build]`; no build was performed.
+- Current code now includes Focus Mode/session history, favorites, notes, collection filters, current/today/seven-day statistics, and list completion behavior settings. These changes remain uncompiled and untested.
+- The final test/build gate is still pending by design until the implementation scope is complete.
