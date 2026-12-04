@@ -3,6 +3,7 @@ package ai.bfb.azkar.data.widget
 import android.content.Context
 import android.content.SharedPreferences
 import ai.bfb.azkar.domain.widget.DashboardWidgetConfig
+import ai.bfb.azkar.domain.widget.DashboardWidgetBackground
 import ai.bfb.azkar.domain.widget.DashboardWidgetConfigRepository
 import ai.bfb.azkar.domain.widget.DashboardWidgetElement
 import ai.bfb.azkar.domain.widget.DashboardWidgetLayout
@@ -58,7 +59,9 @@ class SharedPreferencesDashboardWidgetConfigRepository(
                             useArabicDigits = json.optBoolean("useArabicDigits", true),
                             hijriAdjustmentDays = json.optInt("hijriAdjustmentDays", 0),
                             showSeconds = json.optBoolean("showSeconds", false),
-                            linkedDhikrPlacementId = if (json.has("linkedDhikrPlacementId") && !json.isNull("linkedDhikrPlacementId")) json.getString("linkedDhikrPlacementId") else null
+                            linkedDhikrPlacementId = if (json.has("linkedDhikrPlacementId") && !json.isNull("linkedDhikrPlacementId")) json.getString("linkedDhikrPlacementId") else null,
+                            backgroundStyle = runCatching { DashboardWidgetBackground.valueOf(json.optString("backgroundStyle", DashboardWidgetBackground.SOLID.name)) }.getOrDefault(DashboardWidgetBackground.SOLID),
+                            backgroundOpacityPercent = json.optInt("backgroundOpacityPercent", 78).coerceIn(20, 100)
                         )
                     )
                 }
@@ -82,6 +85,8 @@ class SharedPreferencesDashboardWidgetConfigRepository(
                     .put("hijriAdjustmentDays", config.hijriAdjustmentDays)
                     .put("showSeconds", config.showSeconds)
                     .put("linkedDhikrPlacementId", config.linkedDhikrPlacementId ?: JSONObject.NULL)
+                    .put("backgroundStyle", config.backgroundStyle.name)
+                    .put("backgroundOpacityPercent", config.backgroundOpacityPercent)
             )
         }
         check(preferences.edit().putString(KEY_CONFIGS, array.toString()).commit()) {
