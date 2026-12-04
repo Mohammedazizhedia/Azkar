@@ -1,0 +1,178 @@
+package ai.bfb.azkar
+
+import android.content.Context
+import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.LinearGradient
+import android.graphics.Paint
+import android.graphics.RectF
+import android.graphics.Shader
+import android.graphics.Typeface
+import android.text.Layout
+import android.text.StaticLayout
+import android.text.TextDirectionHeuristics
+import android.text.TextPaint
+import androidx.core.content.FileProvider
+import ai.bfb.azkar.domain.quran.QuranAyahSharePayload
+import ai.bfb.azkar.domain.quran.QuranAyahShareTemplate
+import java.io.File
+import java.io.FileOutputStream
+import kotlin.math.max
+
+/**
+ * Creates a framed share card without rewriting or normalizing the Quran text.
+ * A verified Mushaf font can be injected after its redistribution terms are confirmed.
+ */
+internal object QuranAyahShareCardRenderer {
+    private data class Style(
+        val top: Int,
+        val bottom: Int,
+        val ink: Int,
+        val accent: Int,
+        val frame: Int
+    )
+
+    private fun style(template: QuranAyahShareTemplate): Style = when (template) {
+        QuranAyahShareTemplate.MADINAH_CLASSIC ->
+            Style(0xFFF7F4EC.toInt(), 0xFFE9E0CF.toInt(), 0xFF18332D.toInt(), 0xFF9B7B43.toInt(), 0xFFB79A63.toInt())
+        QuranAyahShareTemplate.ORNATE_FRAME ->
+            Style(0xFFFAF1DF.toInt(), 0xFFEAD8B7.toInt(), 0xFF3A2A1B.toInt(), 0xFF946B2D.toInt(), 0xFF9C7134.toInt())
+        QuranAyahShareTemplate.MINIMAL_ELEGANT ->
+            Style(0xFFF4F6F4.toInt(), 0xFFE7ECE9.toInt(), 0xFF1C302B.toInt(), 0xFF3E7162.toInt(), 0xFFB6C8C0.toInt())
+        QuranAyahShareTemplate.NIGHT_SKY ->
+            Style(0xFF14212D.toInt(), 0xFF202F40.toInt(), 0xFFF5F1E8.toInt(), 0xFFD4B779.toInt(), 0xFF8C9BAA.toInt())
+        QuranAyahShareTemplate.WARM_PARCHMENT ->
+            Style(0xFFF1E3C9.toInt(), 0xFFE4D1AE.toInt(), 0xFF392D20.toInt(), 0xFF8C6531.toInt(), 0xFFB28A55.toInt())
+        QuranAyahShareTemplate.STORY_VERTICAL ->
+            Style(0xFF102A27.toInt(), 0xFF24463E.toInt(), 0xFFF7F4EC.toInt(), 0xFFD6B779.toInt(), 0xFF9C875B.toInt())
+    }
+
+    fun render(context: Context, payload: QuranAyahSharePayload, template: QuranAyahShareTemplate): File {
+        val width = 1080
+        val height = when (template) {
+            QuranAyahShareTemplate.MINIMAL_ELEGANT -> 1080
+            QuranAyahShareTemplate.STORY_VERTICAL -> 1920
+            else -> 1350
+        }
+        val colors = style(template)
+        val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            shader = LinearGradient(0f, 0f, width.toFloat(), height.toFloat(), colors.top, colors.bottom, Shader.TileMode.CLAMP)
+        })
+
+        val margin = 74f
+        val frame = RectF(margin, margin, width - margin, height - margin)
+        val framePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = colors.frame
+            style = Paint.Style.STROKE
+            strokeWidth = if (template == QuranAyahShareTemplate.ORNATE_FRAME) 8f else 4f
+        }
+        val radius = if (template == QuranAyahShareTemplate.MINIMAL_ELEGANT) 22f else 34f
+        canvas.drawRoundRect(frame, radius, radius, framePaint)
+        if (template == QuranAyahShareTemplate.ORNATE_FRAME) {
+            val inner = RectF(margin + 22f, margin + 22f, width - margin - 22f, height - margin - 22f)
+            framePaint.strokeWidth = 2f
+            canvas.drawRoundRect(inner, 24f, 24f, framePaint)
+            val ornament = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = colors.accent; style = Paint.Style.STROKE; strokeWidth = 3f }
+            val centerX = width / 2f
+            canvas.drawCircle(centerX, margin + 54f, 15f, ornament)
+            canvas.drawCircle(centerX, height - margin - 54f, 15f, ornament)
+        }
+
+        val titlePaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = colors.accent
+            textSize = 42f
+            typeface = Typeface.create(Typeface.SERIF, Typeface.BOLD)
+            textAlign = Paint.Align.CENTER
+        }
+        val metaPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = colors.ink
+            textSize = 31f
+            typeface = Typeface.create(Typeface.SERIF, Typeface.NORMAL)
+            textAlign = Paint.Align.CENTER
+        }
+        val headerY = margin + if (template == QuranAyahShareTemplate.STORY_VERTICAL) 150f else 118f
+        canvas.drawText(payload.surahArabicName, width / 2f, headerY, titlePaint)
+        canvas.drawText("سورة رقم ${payload.surahNumber}  •  الآية ${payload.ayahNumber}", width / 2f, headerY + 58f, metaPaint)
+
+        val bodySize = when (template) {
+            QuranAyahShareTemplate.MINIMAL_ELEGANT -> 46f
+            QuranAyahShareTemplate.STORY_VERTICAL -> 58f
+            else -> 52f
+        }
+        val bodyPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = colors.ink
+            textSize = bodySize
+            typeface = Typeface.create(Typeface.SERIF, Typeface.NORMAL)
+            textAlign = Paint.Align.RIGHT
+        }
+        val contentWidth = (width - margin * 2 - 100f).toInt()
+        val verseLayout = StaticLayout.Builder.obtain(payload.exactArabicText, 0, payload.exactArabicText.length, bodyPaint, contentWidth)
+            .setAlignment(Layout.Alignment.ALIGN_OPPOSITE)
+            .setTextDirection(TextDirectionHeuristics.RTL)
+            .setIncludePad(true)
+            .setLineSpacing(14f, 1.15f)
+            .build()
+
+        val translationLayout = payload.translation?.let { translation ->
+            val translationPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = colors.ink
+                textSize = 30f
+                typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.NORMAL)
+            }
+            StaticLayout.Builder.obtain(translation.text, 0, translation.text.length, translationPaint, contentWidth)
+                .setAlignment(Layout.Alignment.ALIGN_NORMAL)
+                .setTextDirection(TextDirectionHeuristics.FIRSTSTRONG_LTR)
+                .setIncludePad(true)
+                .setLineSpacing(8f, 1.08f)
+                .build()
+        }
+
+        val sourcePaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = colors.accent
+            textSize = 18f
+            textAlign = Paint.Align.CENTER
+            typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.NORMAL)
+        }
+        val sourceText = "المصدر: ${payload.quranTextSourceName}"
+        val translationMeta = payload.translation?.let { "${it.translatorOrPublisher} • ${it.edition}" }
+        val translationHeight = translationLayout?.height ?: 0
+        val reservedFooter = if (translationLayout == null) 120 else 190
+        val availableBodyHeight = height - headerY - 130f - translationHeight - reservedFooter
+        val bodyTop = headerY + 120f + max(0f, (availableBodyHeight - verseLayout.height) / 2f)
+        canvas.save()
+        canvas.translate((width - contentWidth) / 2f, bodyTop)
+        verseLayout.draw(canvas)
+        canvas.restore()
+
+        translationLayout?.let { layout ->
+            val translationTop = minOf(height - margin - reservedFooter - layout.height - 54f, bodyTop + verseLayout.height + 72f)
+            val dividerPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = colors.accent; strokeWidth = 2f }
+            canvas.drawLine(margin + 110f, translationTop - 30f, width - margin - 110f, translationTop - 30f, dividerPaint)
+            canvas.save()
+            canvas.translate((width - contentWidth) / 2f, translationTop)
+            layout.draw(canvas)
+            canvas.restore()
+            translationMeta?.let { canvas.drawText(it, width / 2f, translationTop + layout.height + 42f, sourcePaint) }
+        }
+        canvas.drawText(sourceText, width / 2f, height - margin - 42f, sourcePaint)
+
+        val directory = File(context.cacheDir, "quran-share").apply { mkdirs() }
+        val output = File(directory, "ayah-${payload.surahNumber}-${payload.ayahNumber}-${template.name.lowercase()}.png")
+        FileOutputStream(output).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        bitmap.recycle()
+        return output
+    }
+
+    fun share(context: Context, file: File, chooserTitle: String = "مشاركة صورة الآية") {
+        val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
+        val send = Intent(Intent.ACTION_SEND).apply {
+            type = "image/png"
+            putExtra(Intent.EXTRA_STREAM, uri)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        context.startActivity(Intent.createChooser(send, chooserTitle))
+    }
+}
