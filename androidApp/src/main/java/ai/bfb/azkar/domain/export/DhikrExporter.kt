@@ -1,5 +1,8 @@
 package ai.bfb.azkar.domain.export
 
+import ai.bfb.azkar.domain.content.AdhkarCsvImporter
+import ai.bfb.azkar.domain.content.ContentPackageJsonCodec
+
 enum class DhikrExportFormat(val extension: String, val mimeType: String, val labelAr: String) {
     PLAIN_TEXT("txt", "text/plain", "نص عادي"),
     MARKDOWN("md", "text/markdown", "Markdown"),
@@ -45,8 +48,21 @@ object DhikrExporter {
                     if (it.note.isNotBlank()) append("- ملاحظتي: ").append(it.note)
                 }
             }
-            DhikrExportFormat.JSON -> records.joinToString(",\n", "[\n", "\n]") { r ->
-                """  {"id":"${r.id.jsonEscape()}","group":"${r.groupName.jsonEscape()}","title":"${r.title.jsonEscape()}","text":"${r.text.jsonEscape()}","reference":"${r.reference.jsonEscape()}","virtue":"${r.virtue.jsonEscape()}","target":${r.target},"note":"${r.note.jsonEscape()}"}"""
+            DhikrExportFormat.JSON -> {
+                val csv = buildString {
+                    appendLine("id,group,title,text,reference,virtue,target,options")
+                    records.forEach { record ->
+                        appendLine(listOf(
+                            record.id, record.groupName, record.title, record.text,
+                            record.reference, record.virtue, record.target.toString(), ""
+                        ).joinToString(",") { it.jsonCsvEscape() })
+                    }
+                }
+                val draft = AdhkarCsvImporter.importDraft(
+                    csv,
+                    batchId = "exported-adhkar-${System.currentTimeMillis()}"
+                )
+                ContentPackageJsonCodec.encode(draft)
             }
             DhikrExportFormat.CSV -> buildString {
                 append("\uFEFF")
@@ -83,6 +99,8 @@ object DhikrExporter {
             else -> if (ch.code < 0x20) append("\\u%04x".format(ch.code)) else append(ch)
         }
     }
+
+    private fun String.jsonCsvEscape(): String = "\"" + replace("\"", "\"\"") + "\""
 
     private fun String.csvEscape(): String {
         val safe = if (trimStart().firstOrNull() in listOf('=', '+', '-', '@')) "'$this" else this
