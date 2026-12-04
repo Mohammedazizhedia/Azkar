@@ -302,7 +302,7 @@ private fun AzkarApp() {
     var hiddenCompletedIds by remember(todayKey) {
         mutableStateOf(prefs.getStringSet(hiddenPreferenceKey, emptySet()).orEmpty().toSet())
     }
-    val visibleAdhkar = remember(allAdhkar, selectedCollection, favoriteIds, hiddenCompletedIds, appSettings.completionBehavior) {
+    val visibleAdhkar = remember(allAdhkar, selectedCollection, favoriteIds, hiddenCompletedIds, hiddenDhikrIds, appSettings.completionBehavior) {
         val selectedItems = if (selectedCollection == "favorites") {
             allAdhkar.filter { it.id in favoriteIds }
         } else {
