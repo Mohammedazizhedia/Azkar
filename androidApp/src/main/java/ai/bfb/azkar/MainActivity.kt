@@ -97,6 +97,7 @@ private fun AzkarApp() {
     var customTargets by remember {
         mutableStateOf(sampleAdhkar.associate { it.id to prefs.getBoolean("custom_${it.id}", false) })
     }
+    var globalTarget by remember { mutableIntStateOf(prefs.getInt("global_target", 33).coerceAtLeast(1)) }
     val palette = palettes[paletteIndex]
     val scope = rememberCoroutineScope()
 
@@ -150,7 +151,8 @@ private fun AzkarApp() {
                             fontScale = fontScale,
                             palette = palette,
                             onIncrement = {
-                                val next = (count + 1).coerceAtMost(target)
+                                // Never reduce saved progress when the target has been lowered.
+                                val next = if (count < target) count + 1 else count
                                 progress = progress + (dhikr.id to next)
                                 prefs.edit().putInt("progress_${dhikr.id}", next).apply()
                             },
@@ -210,7 +212,10 @@ private fun AzkarApp() {
                 fontScale = fontScale,
                 targets = targets,
                 customTargets = customTargets,
+                globalTarget = globalTarget,
                 onSetGlobal = { newValue ->
+                    globalTarget = newValue
+                    prefs.edit().putInt("global_target", newValue).apply()
                     sampleAdhkar.forEach { item ->
                         if (customTargets[item.id] != true) {
                             targets = targets + (item.id to newValue)
@@ -423,9 +428,10 @@ private fun AppearanceSheet(
 @Composable
 private fun SettingsDialog(
     palette: Palette, fontScale: Float, targets: Map<String, Int>, customTargets: Map<String, Boolean>,
+    globalTarget: Int,
     onSetGlobal: (Int) -> Unit, onSetItem: (String, Int) -> Unit, onDismiss: () -> Unit
 ) {
-    var globalText by remember { mutableStateOf("33") }
+    var globalText by remember(globalTarget) { mutableStateOf(globalTarget.toString()) }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("الإعدادات العامة", color = palette.text) },
