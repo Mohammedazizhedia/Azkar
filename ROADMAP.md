@@ -138,6 +138,7 @@ The Android UI still uses hard-coded demonstration data in `MainActivity.kt`. Ty
 - [x] `androidApp/src/test/java/ai/bfb/azkar/domain/content/ContentModelsTest.kt` — model invariant tests authored; execution pending.
 - [x] Add schema-v1 JSON encode/decode adapter.
 - [x] Add atomic local content package staging/current storage.
+- [x] Add explicit draft-to-review lifecycle transition.
 - [x] Add stable-ID added/unchanged/modified/removed diff preview.
 - [x] Bind approval to the reviewed diff fingerprint and retain approved snapshots for rollback.
 - [x] Add JUnit tests for content diff classification/fingerprint (authored; execution pending).
