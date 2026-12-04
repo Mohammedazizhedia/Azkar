@@ -242,3 +242,9 @@
 - App now has sixteen preliminary theme directions with Light/Dark/System variants; accessibility controls include reduce motion and haptics.
 - Current-HEAD tests/build/device validation is still pending. Workflow now runs unit tests and lint before APK packaging when triggered. Do not report success until a current run finishes successfully.
 - Remaining major scope: direct XLSX import, encrypted backup/sync, Quran/recitation/Qibla, HarmonyOS native app/widgets, approved launcher icon binary, final visual/accessibility review, and full device verification.
+
+
+
+- Share format selection now supports TXT, Markdown, JSON DRAFT package, CSV, and HTML through Android Sharesheet. Personal notes are opt-in for text/CSV/HTML and excluded from JSON content packages.
+- Added a basic Content Integrity Report for current and staged content; it surfaces unverified count, missing reference/virtue metadata, duplicate body groups, and unlinked placements. It is a technical check, not religious authentication.
+- Added Qibla bearing calculation and widget element based on manually entered coordinates; it reports degrees from true north and does not use a magnetic compass sensor.
