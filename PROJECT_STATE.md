@@ -193,3 +193,10 @@ Stage 4 remains partially open: all 16 theme directions, Light/Dark/System appea
 - The Statistics screen now shows completed-session count, total recorded elapsed duration, today's session/increment totals, rolling seven-day session/increment totals, and current counter progress by collection.
 - This is local activity analytics, not a cloud-synced or full daily-plan/streak/heatmap system. Duration is wall-clock elapsed time between session start and finish.
 - Unit/instrumentation tests for summary invariants and history persistence are authored but not executed.
+
+## Completion behavior — 2026-12-04
+- Settings now persist three list completion policies: KEEP_VISIBLE (default), HIDE_WITH_UNDO, and ADVANCE_WITH_UNDO.
+- HIDE_WITH_UNDO hides a completed list entry for the current local-date key and offers a 10-second snackbar Undo that restores the item and reverses the completing increment.
+- ADVANCE_WITH_UNDO scrolls to the next list entry and offers a 10-second Undo that returns to the prior item and reverses the completing increment.
+- Focus Mode remains manually navigated; the setting UI explicitly explains that these completion policies apply to the list, not the focused card.
+- Compose behavior, day rollover, and undo edge cases have not been UI-tested or build-verified.
