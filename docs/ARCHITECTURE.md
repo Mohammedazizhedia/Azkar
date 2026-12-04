@@ -94,3 +94,10 @@ This contract is not yet wired into the current Compose UI or migrated from exis
 - No applicationId, signing, secrets, or build workflow changes.
 - No deletion of old preferences or user data.
 - No claim of test/build success until a real run is recorded.
+
+## Stage 4 implementation update — 2026-12-04
+- Added `data/settings/SharedPreferencesSettingsRepository.kt` as a backward-compatible adapter over the existing `azkar_preferences` store.
+- Legacy `palette`, `font_scale`, and `global_target` values remain readable. Typed keys are added for appearance mode, stable theme ID, accessibility toggles, completion behavior, and Focus Mode screen-awake preference.
+- The adapter only mirrors the four theme directions that correspond to the current prototype; it does not collapse the other 12 themes into a false match.
+- Added Android instrumentation tests for legacy preference reads, typed round-trip, and malformed enum fallback. They are authored but not executed.
+- UI wiring, database selection/migrations, navigation extraction, and execution of tests remain open.
