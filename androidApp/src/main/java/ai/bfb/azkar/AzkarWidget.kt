@@ -234,7 +234,7 @@ class AzkarWidget : GlanceAppWidget() {
                         )
                         DashboardWidgetElement.PRAYER_TIMES -> {
                             if (todaySchedule == null) {
-                                Text("أضف جدول الصلاة اليدوي من استوديو الويدجت", style = TextStyle(color = ColorProvider(palette.muted), fontSize = fontSize.sp))
+                                Text("أكمل إعداد أوقات الصلاة من استوديو الويدجت", style = TextStyle(color = ColorProvider(palette.muted), fontSize = fontSize.sp))
                             } else {
                                 listOf(
                                     PrayerName.FAJR, PrayerName.SUNRISE, PrayerName.DHUHR,
