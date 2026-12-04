@@ -116,3 +116,10 @@ All approved requirements remain in scope. A checkbox is marked complete only wh
 ## Current execution focus
 Continue core app development: replace demonstration-only category data with real editable groups, then implement durable sessions, completion handling, Undo, and recovery. APK build/CI validation is deferred until a suitable checkpoint or user request. Do not change package ID or signing identity.
 
+
+
+## Content batch 1 intake (2026-12-04)
+- [x] Register 24 morning and 22 evening entries in a stable-ID seed manifest.
+- [ ] Transcribe every Arabic body, virtue, source, grading, and timing field into structured content records.
+- [ ] Editorially verify Quranic text, hadith wording, references, grading, and virtue descriptions.
+- [ ] Integrate seed records into the app's persistent content repository without overwriting user customizations.
