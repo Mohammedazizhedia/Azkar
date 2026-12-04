@@ -41,6 +41,17 @@ class DashboardWidgetConfigTest {
         }
     }
 
+    @Test fun backgroundOpacityIsBounded() {
+        assertThrows(IllegalArgumentException::class.java) {
+            DashboardWidgetConfig(appWidgetId = 1, backgroundOpacityPercent = 101)
+        }
+    }
+
+    @Test fun widgetBackgroundCanBeGlassOrTransparent() {
+        assertEquals(DashboardWidgetBackground.GLASS, DashboardWidgetConfig(appWidgetId = 2, backgroundStyle = DashboardWidgetBackground.GLASS).backgroundStyle)
+        assertEquals(DashboardWidgetBackground.TRANSPARENT, DashboardWidgetConfig(appWidgetId = 3, backgroundStyle = DashboardWidgetBackground.TRANSPARENT).backgroundStyle)
+    }
+
     @Test fun hijriAdjustmentIsBounded() {
         assertThrows(IllegalArgumentException::class.java) {
             DashboardWidgetConfig(appWidgetId = 1, hijriAdjustmentDays = 3)
