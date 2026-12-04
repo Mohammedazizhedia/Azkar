@@ -105,3 +105,10 @@ Do not delete or materially weaken an approved requirement without explicit user
 - The proposal follows the previously approved Spiritual Futurism direction and explores eight theme directions within one Azkar identity.
 - Mineral teal, warm ivory, antique brass, and the listed font candidates are provisional. Do not lock palette, typeface, logo, app icon, or replace current UI until explicit user approval.
 - Contrast figures are preliminary pair calculations; final component/state contrast and device rendering must be tested before implementation.
+
+
+## Theme library expansion — 2026-12-04
+- The user explicitly chose to retain all 16 visual theme directions as selectable theme candidates; do not reduce the set to a shortlist.
+- The 16 candidate directions are listed in `docs/BRAND_IDENTITY_PROPOSAL.md` v0.2: Emerald Sanctuary, Moonlit Indigo, Dawn Sandstone, Jade Horizon, Obsidian Halo, Pearl & Sage, Twilight Plum, Desert Night, Sage Harmony, Evening Rose, Serene Gray, Soft Beige, Twilight Lavender, Dusty Rose, Dune Warmth, and Mist Aqua.
+- Each direction is intended to support separately tuned Light and Dark variants, accessible contrast, Arabic RTL, and phone/tablet layouts.
+- This confirms retention of the full theme scope, not final approval of exact hex values, typography, logo, or implementation. Do not change the app's current theme until the final visual system is explicitly approved.
