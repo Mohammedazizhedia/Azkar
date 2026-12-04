@@ -147,3 +147,9 @@
 - Existing legacy preference keys remain mirrored for backward compatibility; counter progress and category/item overrides remain untouched.
 - Partial integration only; the remaining theme/accessibility/completion controls are not wired.
 - No build or tests were run for this change.
+
+
+## 0.2.0-dev — 2026-12-04 (final build automation)
+- Retained manual Android build dispatch and added a guarded push trigger for the final commit marked `[build]`.
+- Routine commits skip the build job; final Debug and signed Release APK generation can be triggered by the marked release commit.
+- No build was run by this workflow change.
