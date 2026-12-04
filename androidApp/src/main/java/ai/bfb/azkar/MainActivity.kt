@@ -29,6 +29,7 @@ import java.util.UUID
 
 import android.content.Context
 import android.content.Intent
+import android.provider.OpenableColumns
 import android.view.HapticFeedbackConstants
 import android.os.Bundle
 import java.io.ByteArrayOutputStream
@@ -420,6 +421,17 @@ private fun AzkarApp() {
                 Header(palette, onAppearance = { showAppearance = true }, onSettings = { showSettings = true }, onContentManagement = { showContentManagement = true })
                 Spacer(Modifier.height(18.dp))
                 GreetingPanel(palette, fontScale)
+                Spacer(Modifier.height(12.dp))
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(onClick = { showWidgetStudio = true }, modifier = Modifier.weight(1f)) { Text("الودجات") }
+                        OutlinedButton(onClick = { showWidgetStudio = true }, modifier = Modifier.weight(1f)) { Text("الصلاة والقبلة") }
+                    }
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(onClick = { showQuranReader = true }, modifier = Modifier.weight(1f)) { Text("المصحف") }
+                        OutlinedButton(onClick = { showContentManagement = true }, modifier = Modifier.weight(1f)) { Text("استيراد الملفات") }
+                    }
+                }
                 if (hasUnapprovedContent) {
                     Spacer(Modifier.height(10.dp))
                     Text(
@@ -1847,7 +1859,11 @@ private fun ContentManagementScreen(palette: Palette, onBack: () -> Unit) {
                 }
                 val bytes = input.use { readBytesLimited(it, 10 * 1024 * 1024) }
                 val mime = context.contentResolver.getType(uri).orEmpty()
-                val displayName = uri.lastPathSegment.orEmpty().substringAfterLast('/')
+                val displayName = context.contentResolver.query(
+                    uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null
+                )?.use { cursor ->
+                    if (cursor.moveToFirst()) cursor.getString(0).orEmpty() else ""
+                }.orEmpty().ifBlank { uri.lastPathSegment.orEmpty().substringAfterLast('/') }
                 val batchId = "spreadsheet-import-${System.currentTimeMillis()}"
                 val packageJson = when {
                     mime.contains("spreadsheetml", ignoreCase = true) || displayName.endsWith(".xlsx", ignoreCase = true) ->
@@ -1938,7 +1954,7 @@ private fun ContentManagementScreen(palette: Palette, onBack: () -> Unit) {
                             onClick = {
                                 errorMessage = null
                                 infoMessage = null
-                                jsonFilePicker.launch(arrayOf("application/json", "text/csv", "application/csv", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "text/*"))
+                                jsonFilePicker.launch(arrayOf("*/*"))
                             },
                             modifier = Modifier.fillMaxWidth()
                         ) {
