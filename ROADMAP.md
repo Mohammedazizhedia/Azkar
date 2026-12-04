@@ -54,14 +54,14 @@ All approved requirements remain in scope. A checkbox is marked complete only wh
 - [x] Persist and edit category-level repetition override (sample category foundation).
 - [x] Reset category overrides to global inheritance.
 - [x] Reset item overrides to inherited category/global values.
-- [x] Make Android build workflow manual-only during feature development.
+- [x] Configure guarded final Android build automation: manual dispatch remains available; pushes build only when the commit message contains `[build]`.
 - [x] Define versioned seed-content package contract (JSON Schema v1).
 - [x] Define content revision, diff/review, rollback, and user-state preservation policy.
 - [x] Add typed Kotlin content package/domain models with structural invariants.
 - [x] Add JUnit tests for canonical IDs, shared placements, count alternatives, and invalid references (not executed).
 - [x] Implement runtime JSON parsing/serialization and dependency-free schema-v1 structural validation before decoding.
 - [x] Implement local content repository boundary and adapter over atomic persistent storage.
-- [ ] Implement revision-aware import preview/diff/approval/rollback.
+- [x] Implement revision-aware JSON import preview/diff/approval/rollback; field-level diff drill-down remains open.
 - [x] Transcribe first submitted batch into schema-v1 DRAFT records (47 canonical records / 46 placements; editorial review pending).
 - [ ] Editorially verify Quranic text, hadith wording, references, grading, and virtue descriptions.
 - [x] Connect the bundled first-batch DRAFT to the home screen as a clearly labelled unverified preview; approved local content takes precedence.
@@ -69,14 +69,18 @@ All approved requirements remain in scope. A checkbox is marked complete only wh
 - [x] Connect approved-package runtime loading; approved local content is authoritative and bundled DRAFT is fallback only.
 - [x] Add a count-alternatives picker for USER_SELECTABLE options without overwriting progress; UI/restart verification pending.
 - [ ] Category/global/per-item repetition inheritance across real editable categories; current home cards now use stable placement IDs and package-provided initial targets.
-- [ ] Session persistence, recovery, Focus Mode, Eyes-free, one-handed use.
-- [ ] Completion hiding, 10-second Undo, 30-day trash for manual deletion.
-- [ ] Favorites, notes, rename/reorder/move/custom sections.
+- [x] Active focus-session persistence/recovery and basic Focus Mode.
+- [ ] Completed-session advanced recovery, Eyes-free, one-handed use, and on-device validation.
+- [x] List completion hide/advance behaviors with 10-second Undo.
+- [ ] 30-day trash for manual deletion and Compose edge-case tests.
+- [x] Persistent favorites and per-dhikr local notes.
+- [ ] Rename/reorder/move and custom sections.
 - [ ] Import pipeline for user's Excel workbook and other approved formats.
 
 ## Stage 6 — Daily plan and dashboard
 - [ ] Editable daily plans and reusable templates.
-- [ ] Daily/weekly/monthly/yearly progress.
+- [x] Basic all-time/today/rolling-seven-day focus-session activity summaries.
+- [ ] Daily completion totals and full monthly/yearly progress analytics.
 - [ ] Streaks, heatmap, goal-vs-completion analytics.
 
 ## Stage 7 — Widgets and Widget Studio
@@ -175,7 +179,7 @@ Stage 5 is the active implementation focus. The home screen now uses approved lo
 - [x] Add a platform-neutral typed settings model and repository boundary.
 - [x] Represent all 16 retained theme directions using stable theme IDs.
 - [x] Validate font scale bounds and positive global repetition defaults.
-- [ ] Add backward-compatible persistence adapter and migration tests.
+- [x] Add backward-compatible persistence adapter and instrumentation tests (authored; execution pending).
 - [ ] Extract settings/domain use cases from the Compose root and introduce navigation boundaries.
 - [ ] Decide database technology and document versioned migration plan.
 
@@ -185,8 +189,8 @@ Stage 4 has started in parallel with the remaining Stage 3 visual-review deliver
 - [x] Add backward-compatible SharedPreferences settings adapter.
 - [x] Preserve legacy palette/font-scale/global-target keys while introducing typed settings keys.
 - [x] Add instrumentation tests for legacy reads, typed round-trip, and invalid enum fallback (authored; execution pending).
-- [ ] Wire typed settings into Compose only after verifying legacy behavior and migration tests.
-- [ ] Complete navigation/domain extraction and decide database/migration strategy.
+- [x] Wire the currently exposed palette, font scale, global target, completion behavior, and Focus Mode screen-awake preference through the typed settings adapter (tests pending).
+- [ ] Complete navigation/domain extraction and decide database/migration strategy after data migration tests.
 
 
 ## Stage 4 settings UI integration — 2026-12-04
