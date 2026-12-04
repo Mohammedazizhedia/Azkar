@@ -321,3 +321,12 @@
 ## Official Madinah source update — 2026-12-04
 - Confirmed the official KFGQPC public digital-use route for the Hafs Madinah digital edition and recorded official package/font versions, SHA-256 fingerprints, and source URLs in `docs/QURAN_TAFSIR_SOURCES.md`.
 - The official source route is rights-cleared for relevant digital/software use, but no asset binaries have been downloaded or included yet. Keep the reader's explicit empty state until the page images/font and complete text package are acquired, checksum-verified, and validated.
+
+
+## Offline Quran package import checkpoint — 2026-12-04
+- Added domain/quran/QuranOfflinePackage.kt and data/quran/QuranOfflinePackageRepository.kt.
+- The importer accepts a local ZIP containing manifest.json, ayahs.json, surahs.json, and required LICENSE.txt. It bounds archive/entry/expanded sizes, rejects unexpected/duplicate paths, validates source and license attribution, verifies SHA-256 of exact ayahs.json bytes, and validates 114 surahs, 6,236 ordered ayahs, all 604 Madinah page numbers, and page/juz/hizb bounds.
+- Package replacement stages the new archive and backs up the previous package; if activation fails, the previous archive is restored.
+- QuranReaderScreen now offers a document picker to install a local package and navigate pages 1–604. It builds attributed ayah-share payloads from the installed manifest.
+- This is a text/page-index foundation, not the final Madinah 15-line page image view. The actual source package has not yet been obtained, and no word gloss, tajweed, tafsir, translation, or audio dataset is bundled.
+- Package format: docs/QURAN_OFFLINE_PACKAGE_FORMAT.md. Structural tests are authored; CI for this increment is pending.
