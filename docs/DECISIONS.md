@@ -72,3 +72,8 @@ Do not delete or materially weaken an approved requirement without explicit user
 - Pending batch ID/revision are stored in UI preferences to restore the review after screen recreation; content itself remains in the atomic repository store.
 - The current approved package is shown independently. The home screen continues to use demonstration records until the original batch is transcribed exactly and migration can preserve all user-owned state.
 - No build or tests were run for this UI milestone.
+
+## JSON document import — 2026-12-04
+- The content-management screen supports Android Storage Access Framework document selection for JSON files in addition to paste.
+- File content is read incrementally and rejected above 5 MiB before decoding; package schema validation and DRAFT-only staging remain mandatory.
+- Spreadsheet import is intentionally deferred until archive expansion, parser limits, formula handling, and malformed workbook defenses are specified.
