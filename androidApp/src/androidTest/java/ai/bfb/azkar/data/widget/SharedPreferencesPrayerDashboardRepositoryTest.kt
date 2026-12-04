@@ -1,0 +1,62 @@
+package ai.bfb.azkar.data.widget
+
+import android.content.Context
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import ai.bfb.azkar.domain.widget.AsrJuristicMethod
+import ai.bfb.azkar.domain.widget.PrayerCalculationMethod
+import ai.bfb.azkar.domain.widget.PrayerDashboardPreferences
+import ai.bfb.azkar.domain.widget.PrayerTimeSource
+import org.junit.Assert.assertEquals
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class SharedPreferencesPrayerDashboardRepositoryTest {
+    private lateinit var context: Context
+    private lateinit var repository: SharedPreferencesPrayerDashboardRepository
+
+    @Before fun setUp() {
+        context = ApplicationProvider.getApplicationContext()
+        context.getSharedPreferences(
+            SharedPreferencesPrayerDashboardRepository.PREFERENCES_NAME, Context.MODE_PRIVATE
+        ).edit().clear().commit()
+        repository = SharedPreferencesPrayerDashboardRepository(context)
+    }
+
+    @Test fun manualScheduleRoundTripsWithoutLocationPermission() {
+        val expected = PrayerDashboardPreferences(
+            locationLabel = "Zagazig, Egypt",
+            timeZoneId = "Africa/Cairo",
+            source = PrayerTimeSource.MANUAL,
+            calculationMethod = PrayerCalculationMethod.MANUAL,
+            asrMethod = AsrJuristicMethod.HANAFI,
+            manualFajr = "04:50",
+            manualSunrise = "06:15",
+            manualDhuhr = "11:50",
+            manualAsr = "15:10",
+            manualMaghrib = "17:25",
+            manualIsha = "18:45"
+        )
+        repository.save(expected)
+        assertEquals(expected, repository.load())
+    }
+
+    @Test fun clearRemovesOnlyPrayerDashboardSettings() {
+        repository.save(
+            PrayerDashboardPreferences(
+                locationLabel = "Manual",
+                timeZoneId = "Africa/Cairo",
+                manualFajr = "04:50",
+                manualSunrise = "06:15",
+                manualDhuhr = "11:50",
+                manualAsr = "15:10",
+                manualMaghrib = "17:25",
+                manualIsha = "18:45"
+            )
+        )
+        repository.clear()
+        assertEquals(null, repository.load())
+    }
+}
