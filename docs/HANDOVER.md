@@ -170,3 +170,9 @@
 - Dhikr card bookmark is now interactive; favorites are accessible through the home collection filter.
 - Focus Mode started from favorites navigates only the favorite entries.
 - Android instrumentation tests are authored but not executed. Stable-ID migration when editorial content changes IDs remains open.
+
+## Personal notes
+- Repository: `data/user/SharedPreferencesNotesRepository.kt`, preference store `azkar_user_notes`.
+- Each dhikr card has a personal note editor with save/delete; note content is capped at 2,000 characters and stored separately from canonical text.
+- Notes are local plaintext in the current implementation, not encrypted. Encryption/key management is still pending Stage 10.
+- Instrumentation test is authored but not executed.
