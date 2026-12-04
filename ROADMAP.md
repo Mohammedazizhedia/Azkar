@@ -142,3 +142,9 @@ All [x] entries above mean source implementation exists; they do not imply succe
 
 
 - [x] Direct first-worksheet XLSX import with bounded ZIP/XML parsing, path checks, macro rejection, and formula-cell rejection. (Current source implementation; automated and real Excel compatibility tests still required.)
+
+
+## Validation and security checkpoint — 2026-12-04
+- XLSX importer source now rejects duplicate ZIP names, unsafe archive paths, macro-enabled content types, external worksheet relationships, and traversal in worksheet relationship targets; regression test cases were added.
+- Latest run `47426942683` compiled production Kotlin and packaged Debug but failed in Android instrumentation before any test ran (0 tests; instrumentation process crashed). This is not a passing instrumentation run.
+- CI retry configuration now uses Android API 34, explicit emulator memory/no-snapshot options, and failure logcat artifact capture. Current-HEAD unit tests, instrumentation, lint, signed Release packaging, APK signature checks, and device update-installation remain required.
