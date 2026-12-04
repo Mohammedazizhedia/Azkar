@@ -25,6 +25,7 @@ import ai.bfb.azkar.domain.widget.PrayerDashboardPreferences
 import ai.bfb.azkar.domain.widget.PrayerTimeSource
 import ai.bfb.azkar.domain.widget.PrayerTimesDay
 import ai.bfb.azkar.domain.widget.PrayerTimeCalculator
+import ai.bfb.azkar.domain.widget.PrayerMinuteAdjustments
 import ai.bfb.azkar.domain.widget.PrayerCoordinates
 import ai.bfb.azkar.domain.widget.QiblaBearingCalculator
 import ai.bfb.azkar.domain.widget.PrayerName
@@ -223,6 +224,14 @@ private fun String.withArabicDigits(enabled: Boolean): String {
     }.joinToString("")
 }
 
+private fun PrayerTimesDay.withAdjustments(adjustments: PrayerMinuteAdjustments): PrayerTimesDay = copy(
+    fajr = fajr.plusMinutes(adjustments.fajr.toLong()),
+    dhuhr = dhuhr.plusMinutes(adjustments.dhuhr.toLong()),
+    asr = asr.plusMinutes(adjustments.asr.toLong()),
+    maghrib = maghrib.plusMinutes(adjustments.maghrib.toLong()),
+    isha = isha.plusMinutes(adjustments.isha.toLong())
+)
+
 private fun PrayerDashboardPreferences.toSchedule(date: LocalDate): PrayerTimesDay? = runCatching {
     when (source) {
         PrayerTimeSource.MANUAL -> PrayerTimesDay(
@@ -234,6 +243,7 @@ private fun PrayerDashboardPreferences.toSchedule(date: LocalDate): PrayerTimesD
             maghrib = LocalTime.parse(requireNotNull(manualMaghrib)),
             isha = LocalTime.parse(requireNotNull(manualIsha)),
             sourceLabel = "جدول يدوي"
+        ).withAdjustments(minuteAdjustments)
         )
         PrayerTimeSource.CALCULATED -> PrayerTimeCalculator.calculate(
             date = date,
@@ -241,7 +251,8 @@ private fun PrayerDashboardPreferences.toSchedule(date: LocalDate): PrayerTimesD
             coordinates = PrayerCoordinates(requireNotNull(latitude), requireNotNull(longitude)),
             method = calculationMethod,
             asrMethod = asrMethod,
-            highLatitudeRule = highLatitudeRule
+            highLatitudeRule = highLatitudeRule,
+            adjustments = minuteAdjustments
         )
     }
 }.getOrNull()
