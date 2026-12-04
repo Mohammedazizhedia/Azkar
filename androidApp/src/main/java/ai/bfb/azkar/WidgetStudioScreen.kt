@@ -75,6 +75,10 @@ internal fun WidgetStudioScreen(
     var asrMethod by remember { mutableStateOf(savedPrayerSettings?.asrMethod ?: AsrJuristicMethod.STANDARD) }
     var highLatitudeRule by remember { mutableStateOf(savedPrayerSettings?.highLatitudeRule ?: HighLatitudeRule.MIDDLE_OF_NIGHT) }
     var use24HourClock by remember { mutableStateOf(savedPrayerSettings?.use24HourClock ?: true) }
+    var prayerSource by remember { mutableStateOf(savedPrayerSettings?.source ?: PrayerTimeSource.MANUAL) }
+    var calculationMethod by remember { mutableStateOf(savedPrayerSettings?.calculationMethod ?: PrayerCalculationMethod.EGYPTIAN_GENERAL_AUTHORITY) }
+    var latitudeText by remember { mutableStateOf(savedPrayerSettings?.latitude?.toString().orEmpty()) }
+    var longitudeText by remember { mutableStateOf(savedPrayerSettings?.longitude?.toString().orEmpty()) }
     val widgetIds = remember(context) {
         AppWidgetManager.getInstance(context).getAppWidgetIds(
             ComponentName(context, AzkarWidgetReceiver::class.java)
@@ -197,20 +201,51 @@ internal fun WidgetStudioScreen(
             item {
                 StudioCard(surface, accent) {
                     Text("إعدادات أوقات الصلاة", color = text, fontWeight = FontWeight.Bold)
-                    Text("الإدخال اليدوي متاح الآن دون طلب صلاحية الموقع. هذا جدول ثابت تكتبه بنفسك، ولا يتغير تلقائيًا حسب اليوم.", color = muted, fontSize = 11.sp, lineHeight = 17.sp)
+                    Text("اختر إدخال جدول يدوي أو حسابًا فلكيًا دون خدمات Google. الحساب يعتمد على الإحداثيات وطريقة الحساب والمنطقة الزمنية؛ راجع النتائج مع الجهة المحلية.", color = muted, fontSize = 11.sp, lineHeight = 17.sp)
                     OutlinedTextField(prayerLocation, { prayerLocation = it.take(100) }, label = { Text("المدينة / الموقع اليدوي") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
                     OutlinedTextField(prayerTimeZone, { prayerTimeZone = it.take(80) }, label = { Text("المنطقة الزمنية (مثال: Africa/Cairo)") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedTextField(prayerFajr, { prayerFajr = it.take(5) }, label = { Text("الفجر HH:mm") }, modifier = Modifier.weight(1f), singleLine = true)
-                        OutlinedTextField(prayerSunrise, { prayerSunrise = it.take(5) }, label = { Text("الشروق HH:mm") }, modifier = Modifier.weight(1f), singleLine = true)
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        FilterChip(selected = prayerSource == PrayerTimeSource.MANUAL, onClick = { prayerSource = PrayerTimeSource.MANUAL }, label = { Text("جدول يدوي") })
+                        FilterChip(selected = prayerSource == PrayerTimeSource.CALCULATED, onClick = { prayerSource = PrayerTimeSource.CALCULATED }, label = { Text("حساب تلقائي") })
+                    }
+                    if (prayerSource == PrayerTimeSource.CALCULATED) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            OutlinedTextField(latitudeText, { latitudeText = it.take(16) }, label = { Text("خط العرض") }, modifier = Modifier.weight(1f), singleLine = true)
+                            OutlinedTextField(longitudeText, { longitudeText = it.take(16) }, label = { Text("خط الطول") }, modifier = Modifier.weight(1f), singleLine = true)
+                        }
+                        Text("طريقة الحساب", color = muted, fontSize = 11.sp)
+                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            PrayerCalculationMethod.values().filter { it != PrayerCalculationMethod.MANUAL }.chunked(2).forEach { row ->
+                                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    row.forEach { method ->
+                                        FilterChip(
+                                            selected = calculationMethod == method,
+                                            onClick = { calculationMethod = method },
+                                            label = { Text(when (method) {
+                                                PrayerCalculationMethod.EGYPTIAN_GENERAL_AUTHORITY -> "الهيئة المصرية"
+                                                PrayerCalculationMethod.UMM_AL_QURA -> "أم القرى"
+                                                PrayerCalculationMethod.MUSLIM_WORLD_LEAGUE -> "رابطة العالم الإسلامي"
+                                                PrayerCalculationMethod.NORTH_AMERICA -> "أمريكا الشمالية"
+                                                PrayerCalculationMethod.KARACHI -> "كراتشي"
+                                                PrayerCalculationMethod.MANUAL -> "يدوي"
+                                            }, fontSize = 10.sp) }
+                                        )
+                                    }
+                                }
+                            }
+                        }
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedTextField(prayerDhuhr, { prayerDhuhr = it.take(5) }, label = { Text("الظهر HH:mm") }, modifier = Modifier.weight(1f), singleLine = true)
-                        OutlinedTextField(prayerAsr, { prayerAsr = it.take(5) }, label = { Text("العصر HH:mm") }, modifier = Modifier.weight(1f), singleLine = true)
+                        OutlinedTextField(prayerFajr, { prayerFajr = it.take(5) }, enabled = prayerSource == PrayerTimeSource.MANUAL, label = { Text("الفجر HH:mm") }, modifier = Modifier.weight(1f), singleLine = true)
+                        OutlinedTextField(prayerSunrise, { prayerSunrise = it.take(5) }, enabled = prayerSource == PrayerTimeSource.MANUAL, label = { Text("الشروق HH:mm") }, modifier = Modifier.weight(1f), singleLine = true)
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedTextField(prayerMaghrib, { prayerMaghrib = it.take(5) }, label = { Text("المغرب HH:mm") }, modifier = Modifier.weight(1f), singleLine = true)
-                        OutlinedTextField(prayerIsha, { prayerIsha = it.take(5) }, label = { Text("العشاء HH:mm") }, modifier = Modifier.weight(1f), singleLine = true)
+                        OutlinedTextField(prayerDhuhr, { prayerDhuhr = it.take(5) }, enabled = prayerSource == PrayerTimeSource.MANUAL, label = { Text("الظهر HH:mm") }, modifier = Modifier.weight(1f), singleLine = true)
+                        OutlinedTextField(prayerAsr, { prayerAsr = it.take(5) }, enabled = prayerSource == PrayerTimeSource.MANUAL, label = { Text("العصر HH:mm") }, modifier = Modifier.weight(1f), singleLine = true)
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedTextField(prayerMaghrib, { prayerMaghrib = it.take(5) }, enabled = prayerSource == PrayerTimeSource.MANUAL, label = { Text("المغرب HH:mm") }, modifier = Modifier.weight(1f), singleLine = true)
+                        OutlinedTextField(prayerIsha, { prayerIsha = it.take(5) }, enabled = prayerSource == PrayerTimeSource.MANUAL, label = { Text("العشاء HH:mm") }, modifier = Modifier.weight(1f), singleLine = true)
                     }
                     Text("طريقة العصر", color = muted, fontSize = 11.sp)
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -242,25 +277,27 @@ internal fun WidgetStudioScreen(
                                     PrayerDashboardPreferences(
                                         locationLabel = prayerLocation,
                                         timeZoneId = prayerTimeZone,
-                                        source = PrayerTimeSource.MANUAL,
-                                        calculationMethod = PrayerCalculationMethod.MANUAL,
+                                        source = prayerSource,
+                                        calculationMethod = if (prayerSource == PrayerTimeSource.MANUAL) PrayerCalculationMethod.MANUAL else calculationMethod,
                                         asrMethod = asrMethod,
                                         highLatitudeRule = highLatitudeRule,
                                         use24HourClock = use24HourClock,
-                                        manualFajr = prayerFajr,
-                                        manualSunrise = prayerSunrise,
-                                        manualDhuhr = prayerDhuhr,
-                                        manualAsr = prayerAsr,
-                                        manualMaghrib = prayerMaghrib,
-                                        manualIsha = prayerIsha
+                                        manualFajr = prayerFajr.takeIf { prayerSource == PrayerTimeSource.MANUAL },
+                                        manualSunrise = prayerSunrise.takeIf { prayerSource == PrayerTimeSource.MANUAL },
+                                        manualDhuhr = prayerDhuhr.takeIf { prayerSource == PrayerTimeSource.MANUAL },
+                                        manualAsr = prayerAsr.takeIf { prayerSource == PrayerTimeSource.MANUAL },
+                                        manualMaghrib = prayerMaghrib.takeIf { prayerSource == PrayerTimeSource.MANUAL },
+                                        manualIsha = prayerIsha.takeIf { prayerSource == PrayerTimeSource.MANUAL },
+                                        latitude = latitudeText.toDoubleOrNull().takeIf { prayerSource == PrayerTimeSource.CALCULATED },
+                                        longitude = longitudeText.toDoubleOrNull().takeIf { prayerSource == PrayerTimeSource.CALCULATED }
                                     )
                                 )
-                                message = "تم حفظ جدول الصلاة اليدوي. راجع ترتيب الأوقات والمنطقة الزمنية قبل الاعتماد عليه."
+                                message = if (prayerSource == PrayerTimeSource.MANUAL) "تم حفظ جدول الصلاة اليدوي." else "تم حفظ إعداد الحساب الفلكي. راجع النتائج مع الجهة المحلية."
                                 scope.launch { runCatching { AzkarWidget().updateAll(context) } }
                             }.onFailure { message = it.message ?: "راجع بيانات أوقات الصلاة." }
                         },
                         modifier = Modifier.fillMaxWidth()
-                    ) { Text("حفظ جدول الصلاة اليدوي") }
+                    ) { Text("حفظ إعدادات أوقات الصلاة") }
                 }
             }
             if (configError != null) {
