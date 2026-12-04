@@ -4,6 +4,7 @@ import ai.bfb.azkar.domain.CounterProgress
 import ai.bfb.azkar.domain.content.*
 import ai.bfb.azkar.data.counter.SharedPreferencesCounterProgressRepository
 import ai.bfb.azkar.data.session.SharedPreferencesFocusSessionRepository
+import ai.bfb.azkar.data.user.SharedPreferencesFavoritesRepository
 import ai.bfb.azkar.data.settings.SharedPreferencesSettingsRepository
 import ai.bfb.azkar.domain.settings.AppSettings
 import ai.bfb.azkar.domain.settings.ThemeId
@@ -152,6 +153,9 @@ private fun AzkarApp() {
     val focusSessionRepository = remember(context) {
         SharedPreferencesFocusSessionRepository(context.applicationContext)
     }
+    val favoritesRepository = remember(context) {
+        SharedPreferencesFavoritesRepository(context.applicationContext)
+    }
     var focusSession by remember(focusSessionRepository) {
         mutableStateOf(runCatching { focusSessionRepository.loadActive() }.getOrNull())
     }
@@ -198,8 +202,15 @@ private fun AzkarApp() {
             .distinctBy { it.id }
             .ifEmpty { sampleAdhkar }
     }
-    val visibleAdhkar = remember(allAdhkar, selectedCollection) {
-        allAdhkar.filter { it.categoryId == selectedCollection }
+    var favoriteIds by remember(favoritesRepository) {
+        mutableStateOf(favoritesRepository.loadAll())
+    }
+    val visibleAdhkar = remember(allAdhkar, selectedCollection, favoriteIds) {
+        if (selectedCollection == "favorites") {
+            allAdhkar.filter { it.id in favoriteIds }
+        } else {
+            allAdhkar.filter { it.categoryId == selectedCollection }
+        }
     }
     var globalTarget by remember(appSettings.globalRepetitionDefault) { mutableIntStateOf(appSettings.globalRepetitionDefault) }
     var categoryTargets by remember {
@@ -267,7 +278,8 @@ private fun AzkarApp() {
                         "morning" to "الصباح",
                         "evening" to "المساء",
                         "after_prayer" to "بعد الصلاة",
-                        "general" to "أذكار عامة"
+                        "general" to "أذكار عامة",
+                        "favorites" to "المفضلة"
                     ).forEach { (collectionId, label) ->
                         FilterChip(
                             selected = selectedCollection == collectionId,
@@ -294,11 +306,11 @@ private fun AzkarApp() {
                             focusSession = saved
                             showFocusMode = true
                         } else {
-                            val first = allAdhkar.firstOrNull { it.categoryId == selectedCollection }
+                            val first = visibleAdhkar.firstOrNull()
                             if (first != null) {
                                 val now = System.currentTimeMillis()
                                 val created = FocusSessionState(
-                                    collectionId = selectedCollection,
+                                    collectionId = first.categoryId,
                                     activePlacementId = first.id,
                                     startedAtEpochMillis = now,
                                     lastActivityAtEpochMillis = now
@@ -309,7 +321,7 @@ private fun AzkarApp() {
                             }
                         }
                     },
-                    enabled = allAdhkar.any { it.categoryId == selectedCollection },
+                    enabled = visibleAdhkar.isNotEmpty(),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Icon(Icons.Default.PlayArrow, contentDescription = null)
@@ -330,6 +342,12 @@ private fun AzkarApp() {
                             target = target,
                             count = count,
                             targetOptions = dhikr.targetOptions,
+                            isFavorite = dhikr.id in favoriteIds,
+                            onToggleFavorite = {
+                                val nextFavorite = dhikr.id !in favoriteIds
+                                favoritesRepository.setFavorite(dhikr.id, nextFavorite)
+                                favoriteIds = if (nextFavorite) favoriteIds + dhikr.id else favoriteIds - dhikr.id
+                            },
                             fontScale = fontScale,
                             palette = palette,
                             onIncrement = {
@@ -576,6 +594,7 @@ private fun GreetingPanel(p: Palette, scale: Float) {
 @Composable
 private fun DhikrCard(
     dhikr: Dhikr, target: Int, count: Int, targetOptions: List<Int>,
+    isFavorite: Boolean, onToggleFavorite: () -> Unit,
     fontScale: Float, palette: Palette,
     onIncrement: () -> Unit, onDecrement: () -> Unit, onSetTarget: (Int) -> Unit
 ) {
@@ -593,7 +612,13 @@ private fun DhikrCard(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(dhikr.title, color = palette.accent, fontSize = (13 * fontScale).sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-            Icon(Icons.Default.BookmarkBorder, contentDescription = "حفظ", tint = palette.muted)
+            IconButton(onClick = onToggleFavorite) {
+                Icon(
+                    if (isFavorite) Icons.Default.Bookmark else Icons.Default.BookmarkBorder,
+                    contentDescription = if (isFavorite) "إزالة من المفضلة" else "إضافة للمفضلة",
+                    tint = if (isFavorite) palette.accent else palette.muted
+                )
+            }
             Icon(Icons.Default.MoreHoriz, contentDescription = "المزيد", tint = palette.muted)
         }
         Spacer(Modifier.height(13.dp))
