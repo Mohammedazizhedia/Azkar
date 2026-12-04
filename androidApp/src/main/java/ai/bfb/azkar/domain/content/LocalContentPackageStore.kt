@@ -23,7 +23,9 @@ class LocalContentPackageStore(context: Context) {
     fun readStaged(batchId: String, revision: Int): ContentPackage? =
         readIfExists(AtomicFile(revisionFile(stagedDirectory, batchId, revision)))
 
-    fun listStaged(): List<ContentPackage> = listPackages(stagedDirectory)
+    fun listStaged(): List<ContentPackage> = listPackages(stagedDirectory).filter {
+        it.batch.status == BatchStatus.DRAFT || it.batch.status == BatchStatus.REVIEW
+    }
 
     fun listApproved(): List<ContentPackage> = listPackages(approvedDirectory)
 
@@ -94,6 +96,10 @@ class LocalContentPackageStore(context: Context) {
             writeAtomically(snapshot, ContentPackageJsonCodec.encode(approved))
         }
         writeAtomically(currentFile, ContentPackageJsonCodec.encode(approved))
+        writeAtomically(
+            AtomicFile(revisionFile(stagedDirectory, batchId, revision)),
+            ContentPackageJsonCodec.encode(approved)
+        )
         return approved
     }
 
