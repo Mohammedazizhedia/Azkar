@@ -54,7 +54,7 @@ The repository contains substantial implementation increments across the counter
 ## Immediate validation and remaining work
 1. Run current unit tests, lint, Debug and signed Release CI; fix every failure.
 2. Run instrumentation tests on an emulator and smoke-test on the user's tablet; verify widget add/configure/resize, counter sync, prayer calculation, multi-select/share/export/import, and trash recovery.
-3. Validate CSV import/export round trip, Arabic text/diacritics, references, target alternatives, malformed rows, and large files. Implement direct XLSX import only with safe bounded parsing.
+3. Validate CSV import/export round trip, Arabic text/diacritics, references, target alternatives, malformed rows, and large files. Validate direct XLSX import against real Excel/LibreOffice workbooks and malformed files.
 4. Complete visual mockups, approved launcher icon asset, full contrast/accessibility and tablet review.
 5. Add a proper encrypted backup/restore and sync design; keep user-owned data separate from canonical content.
 6. Complete Quran/recitation/Qibla only with trustworthy, licensed sources and verification.
