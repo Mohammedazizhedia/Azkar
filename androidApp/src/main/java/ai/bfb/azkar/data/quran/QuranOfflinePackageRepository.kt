@@ -84,7 +84,8 @@ class QuranOfflinePackageRepository(context: Context) {
             surahCount = manifestJson.getInt("surahCount"),
             ayahCount = manifestJson.getInt("ayahCount"),
             includesTajweedMetadata = manifestJson.optBoolean("includesTajweedMetadata", false),
-            includesWordMeanings = manifestJson.optBoolean("includesWordMeanings", false)
+            includesWordMeanings = manifestJson.optBoolean("includesWordMeanings", false),
+            includesTranslation = manifestJson.optBoolean("includesTranslation", false)
         )
         val licenseNotice = entries.getValue("LICENSE.txt").toString(Charsets.UTF_8)
         require(licenseNotice.isNotBlank()) { "The source license notice is required" }
@@ -154,7 +155,33 @@ class QuranOfflinePackageRepository(context: Context) {
             require(wordMeaningBytes == null) { "Word-meaning data exists but is not declared in the manifest" }
             emptyMap()
         }
-        return QuranOfflinePackage(manifest, ayahs, names, wordMeanings)
+        val translationBytes = entries["translation.json"]
+        val translation = if (manifest.includesTranslation) {
+            requireNotNull(translationBytes) { "Translation is marked as included but translation.json is missing" }
+            val expectedHash = manifestJson.getString("translationSha256")
+            require(expectedHash.matches(Regex("^[a-fA-F0-9]{64}$"))) { "Translation checksum is invalid" }
+            require(QuranPackageIntegrity.sha256(translationBytes).equals(expectedHash, ignoreCase = true)) { "Translation checksum mismatch" }
+            val root = JSONObject(translationBytes.toString(Charsets.UTF_8))
+            val translationAyahs = root.getJSONArray("ayahs")
+            val texts = linkedMapOf<Pair<Int, Int>, String>()
+            for (i in 0 until translationAyahs.length()) {
+                val item = translationAyahs.getJSONObject(i)
+                val key = item.getInt("surahNumber") to item.getInt("ayahNumber")
+                require(texts.put(key, item.getString("text")) == null) { "Duplicate translation ayah" }
+            }
+            QuranTranslationPackage(
+                translatorOrPublisher = root.getString("translatorOrPublisher"),
+                edition = root.getString("edition"),
+                sourceUrl = root.getString("sourceUrl"),
+                licenseName = root.getString("licenseName"),
+                licenseUrl = root.getString("licenseUrl"),
+                ayahTexts = texts
+            )
+        } else {
+            require(translationBytes == null) { "Translation data exists but is not declared in the manifest" }
+            null
+        }
+        return QuranOfflinePackage(manifest, ayahs, names, wordMeanings, translation)
     }
 
     private fun readBounded(input: InputStream, maxBytes: Int): ByteArray {
@@ -175,6 +202,6 @@ class QuranOfflinePackageRepository(context: Context) {
         const val MAX_ARCHIVE_BYTES = 20 * 1024 * 1024
         const val MAX_ENTRY_BYTES = 32 * 1024 * 1024
         const val MAX_EXPANDED_BYTES = 48 * 1024 * 1024
-        val ALLOWED_ENTRIES = setOf("manifest.json", "ayahs.json", "surahs.json", "LICENSE.txt", "word-meanings.json")
+        val ALLOWED_ENTRIES = setOf("manifest.json", "ayahs.json", "surahs.json", "LICENSE.txt", "word-meanings.json", "translation.json")
     }
 }
