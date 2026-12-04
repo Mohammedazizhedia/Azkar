@@ -55,6 +55,25 @@ class SharedPreferencesWidgetContentLibraryTest {
     }
 
     @Test
+    fun preservesPinnedAndManualSortOrder() {
+        val later = WidgetContentItem(
+            id = "later", kind = WidgetContentKind.DHIKR, title = "لاحق",
+            body = "ذكر لاحق", createdAtEpochMillis = 1L, updatedAtEpochMillis = 2L,
+            sortOrder = 2
+        )
+        val earlier = WidgetContentItem(
+            id = "earlier", kind = WidgetContentKind.FREE_TEXT, title = "سابق",
+            body = "تذكير سابق", createdAtEpochMillis = 1L, updatedAtEpochMillis = 3L,
+            sortOrder = 1, isPinned = true
+        )
+        repository.upsert(later)
+        repository.upsert(earlier)
+        assertEquals(listOf("earlier", "later"), repository.loadAll().map { it.id })
+        repository.delete("earlier")
+        assertEquals(2, repository.loadAll().single().sortOrder)
+    }
+
+    @Test
     fun keepsWidgetContentInItsOwnPreferenceStore() {
         val counterPrefs = context.getSharedPreferences("azkar_preferences", Context.MODE_PRIVATE)
         counterPrefs.edit().putInt("progress_test", 7).commit()
