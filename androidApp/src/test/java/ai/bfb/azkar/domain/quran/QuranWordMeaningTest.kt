@@ -22,6 +22,24 @@ class QuranWordMeaningTest {
         assertNull(index.meaningAtOffset(0))
     }
 
+
+    @Test fun longPressOnHighlightedWordAndOnAyahResolveToDifferentTargets() {
+        val ayah = "بِسْمِ الرَّحْمَٰنِ الرَّحِيمِ"
+        val meanings = QuranAyahWordMeanings(1, 1, ayah, listOf(gloss))
+        assertEquals(
+            QuranAyahLongPressTarget.DifficultWord(gloss),
+            QuranAyahGestureResolver.resolveLongPress(8, meanings)
+        )
+        assertEquals(
+            QuranAyahLongPressTarget.WholeAyah,
+            QuranAyahGestureResolver.resolveLongPress(0, meanings)
+        )
+        assertEquals(
+            QuranAyahLongPressTarget.WholeAyah,
+            QuranAyahGestureResolver.resolveLongPress(0, null)
+        )
+    }
+
     @Test fun rejectsOffsetsThatDoNotMatchTheExactAyah() {
         assertThrows(IllegalArgumentException::class.java) {
             QuranAyahWordMeanings(1, 1, "بِسْمِ الرَّحِيمِ", listOf(gloss))
