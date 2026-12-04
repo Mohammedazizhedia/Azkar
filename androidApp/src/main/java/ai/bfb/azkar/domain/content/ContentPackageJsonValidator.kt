@@ -13,7 +13,7 @@ internal object ContentPackageJsonValidator {
     fun validate(json: String) {
         val root = JSONObject(json)
         objectFields(root, setOf("schemaVersion", "contentVersion", "batch", "dhikr", "placements"), emptySet(), "$")
-        require(root.getInt("schemaVersion") == ContentPackage.CURRENT_SCHEMA_VERSION) { "$.schemaVersion must be 1" }
+        require(integer(root.get("schemaVersion"), "$.schemaVersion") == ContentPackage.CURRENT_SCHEMA_VERSION) { "$.schemaVersion must be integer 1" }
         nonBlank(root.get("contentVersion"), "$.contentVersion")
         validateBatch(root.getJSONObject("batch"))
         validateDhikr(root.getJSONArray("dhikr"))
@@ -121,11 +121,16 @@ internal object ContentPackageJsonValidator {
     private fun optionalNullableString(obj: JSONObject, key: String, path: String) {
         if (obj.has(key) && !obj.isNull(key)) string(obj.get(key), "$path.$key")
     }
-    private fun positiveInt(value: Any, path: String): Int {
+    private fun integer(value: Any, path: String): Int {
         require(value is Int || value is Long) { "$path must be an integer" }
         val number = (value as Number).toLong()
-        require(number in 1..Int.MAX_VALUE.toLong()) { "$path must be a positive integer" }
+        require(number in Int.MIN_VALUE.toLong()..Int.MAX_VALUE.toLong()) { "$path is outside the supported integer range" }
         return number.toInt()
+    }
+    private fun positiveInt(value: Any, path: String): Int {
+        val number = integer(value, path)
+        require(number >= 1) { "$path must be a positive integer" }
+        return number
     }
     private fun optionalNullablePositiveInt(obj: JSONObject, key: String, path: String) {
         if (obj.has(key) && !obj.isNull(key)) positiveInt(obj.get(key), "$path.$key")
