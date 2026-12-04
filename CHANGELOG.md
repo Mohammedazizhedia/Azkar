@@ -11,6 +11,12 @@
 - Artifact: `azkar-debug-apk`; SHA-256: `94d47266954168cab3ff1a02df6f368604481cecca59df78d20e95362596adbc`.
 - Release APK, stable signing, and update-over-install validation remain pending.
 
+## 0.2.0-dev — 2026-12-04 (continued)
+- Fixed counter increments so a target lowered below the completed count cannot reduce saved progress.
+- Persisted the global repetition default between app sessions.
+- Build number advanced to 3. No APK build/CI run was started; validation is pending.
+- Implementation commit: `e47bfe05931a6f8d0e534e679313c58d6f5f3fbf`.
+
 ## Documentation reconciliation
 - Restored the approved Android + HarmonyOS scope and full staged roadmap.
 - Clarified that four prototype themes and the basic Glance widget are foundations, not completion of the final design system or Widget Studio.
