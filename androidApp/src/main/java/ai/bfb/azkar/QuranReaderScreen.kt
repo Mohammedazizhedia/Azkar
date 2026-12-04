@@ -1,0 +1,352 @@
+package ai.bfb.azkar
+
+import ai.bfb.azkar.domain.quran.QuranAyahDisplay
+import ai.bfb.azkar.domain.quran.QuranAyahLongPressAction
+import ai.bfb.azkar.domain.quran.QuranAyahSharePayload
+import ai.bfb.azkar.domain.quran.QuranAyahShareTemplate
+import ai.bfb.azkar.domain.quran.QuranAyahWordMeanings
+import ai.bfb.azkar.domain.quran.QuranWordLongPressAction
+import ai.bfb.azkar.domain.quran.QuranWordMeaning
+import ai.bfb.azkar.domain.quran.QuranWordTapAction
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Book
+import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
+import android.widget.Toast
+import ai.bfb.azkar.domain.quran.QuranWordTapAction
+
+private data class DifficultWordColor(val label: String, val value: Color)
+private val difficultWordColors = listOf(
+    DifficultWordColor("ذهبي", Color(0xFFFFE1A3)),
+    DifficultWordColor("فيروزي", Color(0xFFB8E5DD)),
+    DifficultWordColor("وردي هادئ", Color(0xFFF4C7D0)),
+    DifficultWordColor("بنفسجي", Color(0xFFDCCCF4)),
+    DifficultWordColor("أزرق", Color(0xFFC9DFF7)),
+    DifficultWordColor("أخضر", Color(0xFFCDE8C8))
+)
+
+/**
+ * Reader shell and interaction renderer. Actual ayah content is supplied only by a
+ * verified offline Quran package; the screen never invents sample Quran text.
+ */
+@Composable
+internal fun QuranReaderScreen(
+    background: Color,
+    surface: Color,
+    accent: Color,
+    text: Color,
+    muted: Color,
+    onBack: () -> Unit,
+    page: List<QuranAyahDisplay> = emptyList(),
+    wordMeanings: Map<Pair<Int, Int>, QuranAyahWordMeanings> = emptyMap(),
+    sharePayloads: Map<Pair<Int, Int>, QuranAyahSharePayload> = emptyMap()
+) {
+    val context = LocalContext.current
+    val prefs = remember(context) { context.getSharedPreferences("azkar_quran_reader", android.content.Context.MODE_PRIVATE) }
+    var highlightColorIndex by remember { mutableIntStateOf(prefs.getInt("difficult_word_color", 0).coerceIn(difficultWordColors.indices)) }
+    var showColorOptions by remember { mutableStateOf(false) }
+    var selectedMeaning by remember { mutableStateOf<QuranWordMeaning?>(null) }
+    var selectedWordMenu by remember { mutableStateOf<QuranWordMeaning?>(null) }
+    var selectedAyahMenu by remember { mutableStateOf<QuranAyahSharePayload?>(null) }
+    var showTemplates by remember { mutableStateOf(false) }
+    var selectedPayload by remember { mutableStateOf<QuranAyahSharePayload?>(null) }
+    var selectedTemplate by remember { mutableStateOf(QuranAyahShareTemplate.MADINAH_CLASSIC) }
+    var renderMessage by remember { mutableStateOf<String?>(null) }
+    BackHandler(onBack = onBack)
+
+    Column(Modifier.fillMaxSize().background(background)) {
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, contentDescription = "رجوع", tint = text) }
+            Column(Modifier.weight(1f)) {
+                Text("المصحف الشريف", color = text, fontWeight = FontWeight.Bold, fontSize = 21.sp)
+                Text("حفص عن عاصم • عرض عثماني", color = muted, fontSize = 11.sp)
+            }
+            IconButton(onClick = { showColorOptions = true }) {
+                Icon(Icons.Default.Palette, contentDescription = "لون الكلمات الصعبة", tint = accent)
+            }
+        }
+        HorizontalDivider(color = accent.copy(alpha = .25f))
+        if (page.isEmpty()) {
+            Column(
+                Modifier.fillMaxSize().padding(28.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                Icon(Icons.Default.Book, contentDescription = null, tint = accent, modifier = Modifier.size(58.dp))
+                Spacer(Modifier.height(16.dp))
+                Text("قارئ المصحف جاهز لربط الحزمة المعتمدة", color = text, fontSize = 18.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    "لم تُضف بعد ملفات صفحات مصحف المدينة ونص القرآن وبيانات التجويد المرخّصة. لن أعرض نصًا تجريبيًا على أنه مصحف.",
+                    color = muted, fontSize = 13.sp, lineHeight = 21.sp, textAlign = TextAlign.Center
+                )
+                Spacer(Modifier.height(18.dp))
+                OutlinedButton(onClick = { showColorOptions = true }) { Text("تخصيص لون الكلمات الصعبة") }
+                Text("سيظهر هنا النص الأصلي بعد التحقق من مصدر الحزمة وترخيصها.", color = muted, fontSize = 10.sp, textAlign = TextAlign.Center)
+            }
+        } else {
+            LazyColumn(
+                Modifier.fillMaxSize().padding(horizontal = 14.dp),
+                contentPadding = PaddingValues(vertical = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                items(page.size) { display ->
+                    val key = display.ayah.surahNumber to display.ayah.ayahNumber
+                    val meanings = wordMeanings[key]
+                    val payload = sharePayloads[key]
+                    QuranAyahInteractionCard(
+                        display = display,
+                        meanings = meanings,
+                        highlightColor = difficultWordColors[highlightColorIndex].value,
+                        textColor = text,
+                        accent = accent,
+                        onMeaning = { selectedMeaning = it },
+                        onWordLongPress = { selectedWordMenu = it },
+                        onAyahLongPress = { if (payload != null) selectedAyahMenu = payload },
+                        onAyahTap = {}
+                    )
+                }
+            }
+        }
+    }
+
+    if (showColorOptions) {
+        AlertDialog(
+            onDismissRequest = { showColorOptions = false },
+            title = { Text("لون الكلمات الصعبة", color = text) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text("اختار لونًا واضحًا ومريحًا. اللون طبقة عرض فقط ولا يغيّر نص القرآن.", color = muted, fontSize = 12.sp)
+                    difficultWordColors.forEachIndexed { index, item ->
+                        Row(
+                            Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+                                .background(surface).clickable {
+                                    highlightColorIndex = index
+                                    prefs.edit().putInt("difficult_word_color", index).apply()
+                                }.padding(10.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Box(Modifier.size(28.dp).clip(RoundedCornerShape(8.dp)).background(item.value).border(1.dp, accent.copy(alpha = .4f), RoundedCornerShape(8.dp)))
+                            Spacer(Modifier.width(10.dp))
+                            Text(item.label, color = text, modifier = Modifier.weight(1f))
+                            RadioButton(selected = highlightColorIndex == index, onClick = {
+                                highlightColorIndex = index
+                                prefs.edit().putInt("difficult_word_color", index).apply()
+                            })
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { showColorOptions = false }) { Text("تم") } },
+            containerColor = surface
+        )
+    }
+
+    selectedMeaning?.let { meaning ->
+        AlertDialog(
+            onDismissRequest = { selectedMeaning = null },
+            title = { Text(meaning.exactWord, color = text, textAlign = TextAlign.Right) },
+            text = {
+                Column {
+                    Text(meaning.meaningArabic, color = text, fontSize = 17.sp)
+                    Spacer(Modifier.height(8.dp))
+                    Text("المصدر: ${meaning.sourceName} • ${meaning.edition}", color = muted, fontSize = 10.sp)
+                }
+            },
+            confirmButton = { TextButton(onClick = { selectedMeaning = null }) { Text("إغلاق") } },
+            containerColor = surface
+        )
+    }
+
+    selectedWordMenu?.let { meaning ->
+        AlertDialog(
+            onDismissRequest = { selectedWordMenu = null },
+            title = { Text("خيارات الكلمة", color = text) },
+            text = { Text(meaning.exactWord, color = accent, fontSize = 20.sp) },
+            confirmButton = {
+                Row {
+                    TextButton(onClick = {
+                        selectedWordMenu = null
+                        Toast.makeText(context, "سيُفتح تفسير الآية عند تثبيت حزمة التفسير المرخّصة.", Toast.LENGTH_LONG).show()
+                    }) { Text("التفسير") }
+                    TextButton(onClick = {
+                        selectedWordMenu = null
+                        Toast.makeText(context, "التلاوة الصوتية ستتاح بعد إضافة حزمة صوتية مرخّصة.", Toast.LENGTH_LONG).show()
+                    }) { Text("اقرأها") }
+                }
+            },
+            dismissButton = { TextButton(onClick = { selectedWordMenu = null }) { Text("إلغاء") } },
+            containerColor = surface
+        )
+    }
+
+    selectedAyahMenu?.let { payload ->
+        AlertDialog(
+            onDismissRequest = { selectedAyahMenu = null },
+            title = { Text("مشاركة الآية", color = text) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("${payload.surahArabicName} • الآية ${payload.ayahNumber}", color = accent, fontWeight = FontWeight.Bold)
+                    Text("اختر شكل الصورة والإطار قبل المشاركة.", color = muted, fontSize = 12.sp)
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    selectedPayload = payload
+                    selectedAyahMenu = null
+                    showTemplates = true
+                }) { Text("اختيار تصميم الصورة") }
+            },
+            dismissButton = { TextButton(onClick = { selectedAyahMenu = null }) { Text("إغلاق") } },
+            containerColor = surface
+        )
+    }
+
+    if (showTemplates && selectedPayload != null) {
+        AlertDialog(
+            onDismissRequest = { showTemplates = false },
+            title = { Text("تصميم صورة الآية", color = text) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    QuranAyahShareTemplate.values().forEach { template ->
+                        Row(
+                            Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp))
+                                .background(if (selectedTemplate == template) accent.copy(alpha = .12f) else surface)
+                                .clickable { selectedTemplate = template }.padding(horizontal = 8.dp, vertical = 5.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            RadioButton(selected = selectedTemplate == template, onClick = { selectedTemplate = template })
+                            Column(Modifier.weight(1f)) {
+                                Text(template.arabicName, color = text)
+                                Text(template.aspectRatio, color = muted, fontSize = 10.sp)
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    val payload = selectedPayload
+                    if (payload != null) {
+                        runCatching {
+                            val file = QuranAyahShareCardRenderer.render(context, payload, selectedTemplate)
+                            QuranAyahShareCardRenderer.share(context, file)
+                        }.onFailure {
+                            renderMessage = it.message ?: "تعذر إنشاء صورة المشاركة"
+                        }
+                    }
+                    showTemplates = false
+                }) { Text("إنشاء ومشاركة الصورة") }
+            },
+            dismissButton = { TextButton(onClick = { showTemplates = false }) { Text("إلغاء") } },
+            containerColor = surface
+        )
+    }
+    renderMessage?.let { message ->
+        AlertDialog(onDismissRequest = { renderMessage = null }, title = { Text("مشاركة الآية") }, text = { Text(message) }, confirmButton = { TextButton(onClick = { renderMessage = null }) { Text("حسنًا") } })
+    }
+}
+
+@Composable
+private fun QuranAyahInteractionCard(
+    display: QuranAyahDisplay,
+    meanings: QuranAyahWordMeanings?,
+    highlightColor: Color,
+    textColor: Color,
+    accent: Color,
+    onMeaning: (QuranWordMeaning) -> Unit,
+    onWordLongPress: (QuranWordMeaning) -> Unit,
+    onAyahLongPress: () -> Unit,
+    onAyahTap: () -> Unit
+) {
+    var layoutResult by remember { mutableStateOf<TextLayoutResult?>(null) }
+    val annotated = remember(display.ayah.text, meanings, highlightColor) {
+        buildAnnotatedString {
+            append(display.ayah.text)
+            meanings?.words?.filter { it.isDifficultWord }?.forEach { word ->
+                addStyle(
+                    SpanStyle(background = highlightColor, color = Color(0xFF1C2925), fontWeight = FontWeight.SemiBold),
+                    word.startInclusive,
+                    word.endExclusive
+                )
+            }
+        }
+    }
+    val meaningAt = { offset: Int -> meanings?.meaningAtOffset(offset)?.takeIf { it.isDifficultWord } }
+    Column(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
+            .background(Color.White.copy(alpha = .72f))
+            .border(1.dp, accent.copy(alpha = .24f), RoundedCornerShape(18.dp))
+            .padding(16.dp)
+    ) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text("سورة ${display.ayah.surahNumber} • آية ${display.ayah.ayahNumber}", color = accent, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.weight(1f))
+            Icon(Icons.Default.Share, contentDescription = "مشاركة الآية بالضغط المطول", tint = accent, modifier = Modifier.size(18.dp))
+        }
+        Spacer(Modifier.height(10.dp))
+        Text(
+            text = annotated,
+            modifier = Modifier.fillMaxWidth()
+                .pointerInput(display.ayah, meanings) {
+                    detectTapGestures(
+                        onTap = { position ->
+                            val offset = layoutResult?.getOffsetForPosition(position)
+                            val meaning = offset?.let(meaningAt)
+                            if (meaning != null) onMeaning(meaning) else onAyahTap()
+                        },
+                        onLongPress = { position ->
+                            val offset = layoutResult?.getOffsetForPosition(position)
+                            val meaning = offset?.let(meaningAt)
+                            if (meaning != null) onWordLongPress(meaning) else onAyahLongPress()
+                        }
+                    )
+                }
+                .semantics {
+                    customActions = listOf(
+                        CustomAccessibilityAction("مشاركة الآية") { onAyahLongPress(); true }
+                    )
+                },
+            color = textColor,
+            fontSize = 27.sp,
+            lineHeight = 48.sp,
+            textAlign = TextAlign.Justify,
+            style = androidx.compose.ui.text.TextStyle(textDirection = TextDirection.Rtl),
+            onTextLayout = { layoutResult = it }
+        )
+        Spacer(Modifier.height(8.dp))
+        Text("اضغط على الكلمة الملوّنة لمعناها، واضغط مطولًا عليها لخياراتها. اضغط مطولًا على بقية الآية للمشاركة.", color = accent, fontSize = 10.sp, lineHeight = 15.sp)
+    }
+}
