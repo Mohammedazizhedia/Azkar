@@ -19,6 +19,7 @@ import ai.bfb.azkar.domain.widget.WidgetContentItem
 import ai.bfb.azkar.domain.widget.WidgetContentKind
 import java.util.UUID
 import java.time.ZoneId
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -58,6 +59,7 @@ internal fun WidgetStudioScreen(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    BackHandler(onBack = onBack)
     val library = remember(context) { SharedPreferencesWidgetContentLibrary(context.applicationContext) }
     val configs = remember(context) { SharedPreferencesDashboardWidgetConfigRepository(context.applicationContext) }
     val prayerRepository = remember(context) { SharedPreferencesPrayerDashboardRepository(context.applicationContext) }
@@ -429,6 +431,7 @@ internal fun WidgetStudioScreen(
                             IconButton(onClick = {
                                 library.delete(item.id)
                                 config = config?.copy(selectedContentIds = config!!.selectedContentIds - item.id)
+                                config?.let { runCatching { configs.save(it) } }
                                 refreshItems()
                                 scope.launch { runCatching { AzkarWidget().updateAll(context) } }
                             }) { Icon(Icons.Default.Delete, contentDescription = "حذف", tint = muted) }
