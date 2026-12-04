@@ -39,11 +39,28 @@ class LocalContentPackageStore(context: Context) {
         writeAtomically(target, ContentPackageJsonCodec.encode(packageToStage))
     }
 
-    fun approve(batchId: String, revision: Int): ContentPackage {
+    fun previewDiff(batchId: String, revision: Int): ContentPackageDiff {
+        val staged = readStaged(batchId, revision)
+            ?: error("Staged content revision was not found")
+        require(staged.batch.status == BatchStatus.REVIEW) {
+            "Only review-stage revisions can be previewed for approval"
+        }
+        return ContentPackageDiffer.compare(readCurrent(), staged)
+    }
+
+    fun approve(
+        batchId: String,
+        revision: Int,
+        reviewedDiffFingerprint: String
+    ): ContentPackage {
         val staged = readStaged(batchId, revision)
             ?: error("Staged content revision was not found")
         require(staged.batch.status == BatchStatus.REVIEW) {
             "A revision must enter review before approval"
+        }
+        val currentDiff = ContentPackageDiffer.compare(readCurrent(), staged)
+        require(currentDiff.fingerprint == reviewedDiffFingerprint) {
+            "The content changed after preview; review the updated diff before approval"
         }
         val approved = staged.copy(batch = staged.batch.copy(status = BatchStatus.APPROVED))
         val snapshot = AtomicFile(revisionFile(approvedDirectory, batchId, revision))
@@ -73,19 +90,22 @@ class LocalContentPackageStore(context: Context) {
     }
 
     private fun readIfExists(file: AtomicFile): ContentPackage? {
-        val base = file.baseFile
-        if (!base.exists()) return null
-        return file.openRead().bufferedReader(Charsets.UTF_8).use {
-            ContentPackageJsonCodec.decode(it.readText())
+        return try {
+            file.openRead().bufferedReader(Charsets.UTF_8).use {
+                ContentPackageJsonCodec.decode(it.readText())
+            }
+        } catch (_: java.io.FileNotFoundException) {
+            null
         }
     }
 
     private fun writeAtomically(file: AtomicFile, content: String) {
         var stream: FileOutputStream? = null
         try {
-            stream = file.startWrite()
-            stream.write(content.toByteArray(Charsets.UTF_8))
-            file.finishWrite(stream)
+            val output = file.startWrite()
+            stream = output
+            output.write(content.toByteArray(Charsets.UTF_8))
+            file.finishWrite(output)
         } catch (failure: Exception) {
             if (stream != null) file.failWrite(stream)
             throw failure
