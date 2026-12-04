@@ -232,6 +232,7 @@ private fun AzkarApp() {
     var selectedGroupsForBatch by remember { mutableStateOf<Set<String>>(emptySet()) }
     var showExportFormats by remember { mutableStateOf(false) }
     var pendingExportText by remember { mutableStateOf<String?>(null) }
+    var exportStatus by remember { mutableStateOf<String?>(null) }
     val customGroupRepository = remember(context) { SharedPreferencesCustomDhikrGroupRepository(context.applicationContext) }
     var customGroups by remember(customGroupRepository) { mutableStateOf(runCatching { customGroupRepository.loadAll() }.getOrDefault(emptyList())) }
     var showCreateCustomGroup by remember { mutableStateOf(false) }
@@ -245,7 +246,10 @@ private fun AzkarApp() {
             runCatching {
                 context.contentResolver.openOutputStream(uri)?.bufferedWriter(Charsets.UTF_8)?.use { it.write(content) }
                     ?: error("تعذر فتح ملف التصدير")
-            }
+            }.onSuccess { exportStatus = "تم حفظ ملف التصدير." }
+                .onFailure { exportStatus = it.message ?: "تعذر حفظ ملف التصدير." }
+        } else if (result.resultCode != android.app.Activity.RESULT_OK) {
+            exportStatus = "تم إلغاء التصدير."
         }
         pendingExportText = null
     }
@@ -424,6 +428,9 @@ private fun AzkarApp() {
                         TextButton(onClick = { selectedDhikrIds = emptySet() }) { Text("إلغاء") }
                     }
                 }
+                if (exportStatus != null) {
+                    Text(exportStatus.orEmpty(), color = palette.muted, fontSize = 11.sp, modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp))
+                }
                 if (selectedDhikrIds.isNotEmpty()) {
                     Surface(color = palette.accent.copy(alpha = .16f), shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
                         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -440,7 +447,8 @@ private fun AzkarApp() {
                                         putExtra(Intent.EXTRA_TEXT, shareText)
                                     }
                                     context.startActivity(Intent.createChooser(send, "مشاركة الأذكار المحددة"))
-                                }
+                                    exportStatus = "تم فتح خيارات المشاركة."
+                                }.onFailure { exportStatus = it.message ?: "تعذرت المشاركة." }
                             }) {
                                 Icon(Icons.Default.Share, contentDescription = null)
                                 Spacer(Modifier.width(4.dp))
