@@ -63,6 +63,19 @@ jobs:
           keytool -list -keystore "$AZKAR_KEYSTORE_PATH" -storepass "$AZKAR_KEYSTORE_PASSWORD" -alias "$AZKAR_KEY_ALIAS" >/dev/null
           echo "Release keystore file, store password, and alias validated."
 
+      - name: Run JVM unit tests
+        run: gradle --no-daemon :androidApp:testDebugUnitTest
+
+      - name: Run Android instrumentation tests
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          disable-animations: true
+          script: gradle --no-daemon :androidApp:connectedDebugAndroidTest
+
       - name: Build Debug and signed Release APKs
         env:
           AZKAR_KEYSTORE_PATH: ${{ runner.temp }}/azkar-release.jks
@@ -72,7 +85,7 @@ jobs:
         run: |
           set -euo pipefail
           test -n "$AZKAR_KEY_PASSWORD" || { echo "Missing AZKAR_KEY_PASSWORD"; exit 1; }
-          gradle --no-daemon :androidApp:testDebugUnitTest :androidApp:lintDebug :androidApp:assembleDebug :androidApp:assembleRelease
+          gradle --no-daemon :androidApp:lintDebug :androidApp:assembleDebug :androidApp:assembleRelease
 
       - name: Prepare versioned APKs and checksums
         shell: bash
@@ -97,6 +110,8 @@ jobs:
           path: |
             androidApp/build/reports/tests/testDebugUnitTest/**
             androidApp/build/reports/lint-results-debug.*
+            androidApp/build/reports/androidTests/connected/**
+            androidApp/build/outputs/androidTest-results/connected/**
           if-no-files-found: ignore
           retention-days: 14
 
