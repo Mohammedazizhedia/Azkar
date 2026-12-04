@@ -48,3 +48,9 @@
 - No build or tests were run. Version remains 0.2.0-dev / build 5.
 
 - Added explicit draft → review transition without changing revision content or ID.
+
+## 0.2.0-dev — 2026-12-04 (strict content validation)
+- Added dependency-free schema-v1 structural validation before JSON package decoding.
+- Rejects missing/unknown fields, invalid identifiers/enums/types, invalid positive integers, duplicate repetition options, and invalid fixed/selectable repetition combinations.
+- Added validator JUnit tests for valid packages and representative malformed inputs; tests have not been executed.
+- No build or tests were run. Version remains 0.2.0-dev / build 5.
