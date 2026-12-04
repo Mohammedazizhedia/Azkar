@@ -398,7 +398,46 @@ internal fun WidgetStudioScreen(
                 item {
                     StudioCard(surface, accent) {
                         Text("عناصر اللوحة وترتيبها", color = text, fontWeight = FontWeight.Bold)
-                        Text("فعّل العناصر التي تريد ظهورها في هذه النسخة.", color = muted, fontSize = 11.sp)
+                        Text("ابدأ بتركيبة جاهزة ثم عدّل العناصر والترتيب كما تحب.", color = muted, fontSize = 11.sp)
+                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                FilterChip(
+                                    selected = false,
+                                    onClick = { config = config!!.copy(elements = listOf(DashboardWidgetElement.ARABIC_WEEKDAY, DashboardWidgetElement.CLOCK, DashboardWidgetElement.GREGORIAN_DATE, DashboardWidgetElement.HIJRI_DATE)) },
+                                    label = { Text("الوقت والتاريخ", fontSize = 10.sp) }
+                                )
+                                FilterChip(
+                                    selected = false,
+                                    onClick = { config = config!!.copy(elements = listOf(DashboardWidgetElement.PRAYER_TIMES, DashboardWidgetElement.NEXT_PRAYER, DashboardWidgetElement.COUNTDOWN)) },
+                                    label = { Text("لوحة الصلاة", fontSize = 10.sp) }
+                                )
+                            }
+                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                FilterChip(
+                                    selected = false,
+                                    onClick = { config = config!!.copy(elements = listOf(DashboardWidgetElement.ARABIC_WEEKDAY, DashboardWidgetElement.CLOCK, DashboardWidgetElement.GREGORIAN_DATE, DashboardWidgetElement.HIJRI_DATE, DashboardWidgetElement.PRAYER_TIMES, DashboardWidgetElement.NEXT_PRAYER, DashboardWidgetElement.COUNTDOWN, DashboardWidgetElement.SELECTED_TEXT)) },
+                                    label = { Text("لوحة اليوم الشاملة", fontSize = 10.sp) }
+                                )
+                                FilterChip(
+                                    selected = false,
+                                    onClick = { config = config!!.copy(elements = listOf(DashboardWidgetElement.SELECTED_TEXT, DashboardWidgetElement.ARABIC_WEEKDAY, DashboardWidgetElement.GREGORIAN_DATE)) },
+                                    label = { Text("النصوص والأذكار", fontSize = 10.sp) }
+                                )
+                            }
+                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                FilterChip(
+                                    selected = false,
+                                    onClick = { config = config!!.copy(elements = listOf(DashboardWidgetElement.LINKED_COUNTER, DashboardWidgetElement.ARABIC_WEEKDAY)) },
+                                    label = { Text("عداد ذكر", fontSize = 10.sp) }
+                                )
+                                FilterChip(
+                                    selected = false,
+                                    onClick = { config = config!!.copy(elements = listOf(DashboardWidgetElement.QIBLA_BEARING, DashboardWidgetElement.PRAYER_TIMES, DashboardWidgetElement.NEXT_PRAYER)) },
+                                    label = { Text("الصلاة والقبلة", fontSize = 10.sp) }
+                                )
+                            }
+                        }
+                        Spacer(Modifier.height(8.dp))
                         DashboardWidgetElement.values().forEach { element ->
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Checkbox(
