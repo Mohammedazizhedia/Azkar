@@ -505,7 +505,7 @@ private fun AzkarApp() {
             )
         }
 
-        if (showAppearance && !showContentManagement) {
+        if (showAppearance && !showContentManagement && !showWidgetStudio) {
             AppearanceSheet(
                 palette = palette,
                 selected = paletteIndex,
@@ -526,7 +526,7 @@ private fun AzkarApp() {
             )
         }
 
-        if (showFocusMode && focusSession != null && !showContentManagement) {
+        if (showFocusMode && focusSession != null && !showContentManagement && !showWidgetStudio) {
             val session = focusSession!!
             val sessionItems = if (session.collectionId == "favorites") {
                 allAdhkar.filter { it.id in favoriteIds }
@@ -596,7 +596,7 @@ private fun AzkarApp() {
             }
         }
 
-        if (showStatistics && !showContentManagement) {
+        if (showStatistics && !showContentManagement && !showWidgetStudio) {
             StatisticsDialog(
                 palette = palette,
                 adhkar = allAdhkar,
@@ -607,7 +607,7 @@ private fun AzkarApp() {
             )
         }
 
-        if (showSettings && !showContentManagement) {
+        if (showSettings && !showContentManagement && !showWidgetStudio) {
             SettingsDialog(
                 palette = palette,
                 fontScale = fontScale,
