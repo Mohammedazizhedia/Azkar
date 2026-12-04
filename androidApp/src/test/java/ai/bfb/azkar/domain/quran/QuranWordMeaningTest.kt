@@ -8,7 +8,7 @@ import org.junit.Test
 class QuranWordMeaningTest {
     private val gloss = QuranWordMeaning(
         surahNumber = 1, ayahNumber = 1, wordIndex = 2,
-        startInclusive = 5, endExclusive = 10,
+        startInclusive = 7, endExclusive = 19,
         exactWord = "الرَّحْمَٰنِ", meaningArabic = "واسع الرحمة",
         sourceName = "معجم معاني ألفاظ القرآن", sourceUrl = "https://example.org/words",
         licenseName = "Verified redistribution terms", licenseUrl = "https://example.org/license",
@@ -18,7 +18,7 @@ class QuranWordMeaningTest {
     @Test fun validatesExactVerseOffsetsAndFindsMeaningByTapOffset() {
         val ayah = "بِسْمِ الرَّحْمَٰنِ الرَّحِيمِ"
         val index = QuranAyahWordMeanings(1, 1, ayah, listOf(gloss))
-        assertEquals(gloss, index.meaningAtOffset(6))
+        assertEquals(gloss, index.meaningAtOffset(8))
         assertNull(index.meaningAtOffset(0))
     }
 
