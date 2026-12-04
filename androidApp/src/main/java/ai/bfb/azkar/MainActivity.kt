@@ -8,6 +8,7 @@ import ai.bfb.azkar.data.user.SharedPreferencesFavoritesRepository
 import ai.bfb.azkar.data.user.SharedPreferencesNotesRepository
 import ai.bfb.azkar.data.settings.SharedPreferencesSettingsRepository
 import ai.bfb.azkar.domain.settings.AppSettings
+import ai.bfb.azkar.domain.settings.CompletionBehavior
 import ai.bfb.azkar.domain.settings.ThemeId
 import ai.bfb.azkar.domain.session.FocusSessionState
 
@@ -32,6 +33,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -218,12 +220,20 @@ private fun AzkarApp() {
     var notes by remember(notesRepository) {
         mutableStateOf(notesRepository.loadAll())
     }
-    val visibleAdhkar = remember(allAdhkar, selectedCollection, favoriteIds) {
-        if (selectedCollection == "favorites") {
+    val todayKey = LocalDate.now().toString()
+    val hiddenPreferenceKey = "hidden_completed_$todayKey"
+    var hiddenCompletedIds by remember(todayKey) {
+        mutableStateOf(prefs.getStringSet(hiddenPreferenceKey, emptySet()).orEmpty().toSet())
+    }
+    val visibleAdhkar = remember(allAdhkar, selectedCollection, favoriteIds, hiddenCompletedIds, appSettings.completionBehavior) {
+        val selectedItems = if (selectedCollection == "favorites") {
             allAdhkar.filter { it.id in favoriteIds }
         } else {
             allAdhkar.filter { it.categoryId == selectedCollection }
         }
+        if (appSettings.completionBehavior == CompletionBehavior.HIDE_WITH_UNDO) {
+            selectedItems.filterNot { it.id in hiddenCompletedIds }
+        } else selectedItems
     }
     var globalTarget by remember(appSettings.globalRepetitionDefault) { mutableIntStateOf(appSettings.globalRepetitionDefault) }
     var categoryTargets by remember {
@@ -252,6 +262,8 @@ private fun AzkarApp() {
     }
     val palette = palettes[paletteIndex]
     val scope = rememberCoroutineScope()
+    val listState = rememberLazyListState()
+    val snackbarHostState = remember { SnackbarHostState() }
     BackHandler(enabled = showContentManagement) { showContentManagement = false }
 
     MaterialTheme(
@@ -345,6 +357,7 @@ private fun AzkarApp() {
                 }
                 Spacer(Modifier.height(10.dp))
                 LazyColumn(
+                    state = listState,
                     modifier = Modifier.weight(1f),
                     verticalArrangement = Arrangement.spacedBy(14.dp),
                     contentPadding = PaddingValues(bottom = 18.dp)
@@ -538,6 +551,11 @@ private fun AzkarApp() {
                 customTargets = customTargets,
                 globalTarget = globalTarget,
                 categoryTargets = categoryTargets,
+                completionBehavior = appSettings.completionBehavior,
+                onSetCompletionBehavior = { behavior ->
+                    appSettings = appSettings.copy(completionBehavior = behavior)
+                    settingsRepository.save(appSettings)
+                },
                 onSetGlobal = { newValue ->
                     globalTarget = newValue
                     appSettings = appSettings.copy(globalRepetitionDefault = newValue)
@@ -1045,6 +1063,8 @@ private fun StatisticsDialog(
 private fun SettingsDialog(
     palette: Palette,
     fontScale: Float,
+    completionBehavior: CompletionBehavior,
+    onSetCompletionBehavior: (CompletionBehavior) -> Unit,
     keepScreenOnInFocusMode: Boolean,
     onSetKeepScreenOnInFocusMode: (Boolean) -> Unit,
     targets: Map<String, Int>,
@@ -1076,6 +1096,24 @@ private fun SettingsDialog(
                         checked = keepScreenOnInFocusMode,
                         onCheckedChange = onSetKeepScreenOnInFocusMode
                     )
+                }
+                Spacer(Modifier.height(16.dp))
+                Text("عند اكتمال عدّ الذكر", color = palette.text, fontWeight = FontWeight.Bold)
+                listOf(
+                    CompletionBehavior.KEEP_VISIBLE to "إبقاء الذكر ظاهرًا",
+                    CompletionBehavior.HIDE_WITH_UNDO to "إخفاؤه مع إمكانية التراجع لمدة 10 ثوانٍ",
+                    CompletionBehavior.ADVANCE_WITH_UNDO to "الانتقال للذكر التالي مع إمكانية التراجع"
+                ).forEach { (behavior, label) ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth().clickable { onSetCompletionBehavior(behavior) },
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        RadioButton(
+                            selected = completionBehavior == behavior,
+                            onClick = { onSetCompletionBehavior(behavior) }
+                        )
+                        Text(label, color = palette.text, fontSize = 11.sp)
+                    }
                 }
                 Spacer(Modifier.height(16.dp))
                 Text("تخصيص المجموعات", color = palette.text, fontWeight = FontWeight.Bold)
