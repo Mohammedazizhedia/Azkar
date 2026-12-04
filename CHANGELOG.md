@@ -235,3 +235,10 @@
 - Added multi-format Sharesheet sharing in TXT, Markdown, JSON DRAFT package, CSV, and HTML.
 - Added basic content integrity indicators for draft/approved packages, with an explicit disclaimer that they do not establish religious authenticity.
 - Added offline Qibla bearing calculation and a widget element using manually entered coordinates (true-north degrees; no compass sensor).
+
+## 0.2.0-dev — 2026-12-04 (widget customization checkpoint)
+- Added per-widget SOLID / GLASS / TRANSPARENT background selection and adjustable opacity (20–100%). GLASS is a translucent overlay, not a live blur effect.
+- Added six editable widget composition presets: Time & Date, Prayer Board, Full Daily Dashboard, Texts & Adhkar, Dhikr Counter, and Prayer & Qibla.
+- Preserved per-AppWidget-ID configuration and backward-compatible defaults for existing widget records.
+- Batch selection/sharing/export remains available for individual adhkar and multiple collections/groups in TXT, Markdown, JSON DRAFT package, CSV, and HTML.
+- Validation note: source and tests are committed; the new current-HEAD CI run must complete before these additions are treated as compiled or tested.
