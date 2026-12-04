@@ -22,6 +22,7 @@ class DhikrExporterTest {
         val json = DhikrExporter.export(listOf(sample), DhikrExportFormat.JSON)
         assertTrue(json.contains("سُبْحَانَ اللَّهِ"))
         assertTrue(json.contains("\\\"موثق\\\""))
+        assertTrue(ContentPackageJsonCodec.decode(json).batch.status == BatchStatus.DRAFT)
     }
 
     @Test fun csvQuotesCommasAndQuotes() {
