@@ -109,10 +109,11 @@ data class PrayerDashboardPreferences(
         require(runCatching { ZoneId.of(timeZoneId) }.isSuccess) { "invalid time zone" }
         if (source == PrayerTimeSource.MANUAL) {
             val manualTimes = listOf(manualFajr, manualSunrise, manualDhuhr, manualAsr, manualMaghrib, manualIsha)
-            require(manualTimes.all { it != null && runCatching { LocalTime.parse(it) }.isSuccess }) {
-                "manual prayer schedule must provide six valid HH:mm times"
+            val parsedTimes = manualTimes.map { value ->
+                LocalTime.parse(requireNotNull(value) {
+                    "manual prayer schedule must provide six valid HH:mm times"
+                })
             }
-            val parsedTimes = manualTimes.map { LocalTime.parse(requireNotNull(it)) }
             require(parsedTimes.zipWithNext().all { (first, second) -> first < second }) {
                 "manual prayer times must be in chronological order"
             }
