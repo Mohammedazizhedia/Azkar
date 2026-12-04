@@ -5,7 +5,7 @@ All approved requirements remain in scope. A checkbox is marked complete only wh
 ## Stage 0 — Requirements and technical baseline
 - [x] Private GitHub repository exists and is accessible.
 - [x] Android project baseline and continuity documents exist.
-- [x] Version/build baseline currently recorded as 0.2.0-dev / 2.
+- [x] Version/build baseline currently recorded as 0.2.0-dev / 3.
 - [ ] Reconcile all repository documentation and centralize version metadata.
 - [ ] Confirm final application identity with the user.
 - [ ] Confirm Android/HarmonyOS build strategy and shared-module boundaries.
@@ -38,6 +38,8 @@ All approved requirements remain in scope. A checkbox is marked complete only wh
 - [x] Initial Arabic Compose demonstration screen and sample dhikr cards.
 - [x] Basic increment/decrement and target editing.
 - [x] Preserve current progress when changing target in the prototype.
+- [x] Prevent progress from decreasing when the target is lowered below the completed count.
+- [x] Persist the global repetition default across app launches.
 - [ ] Verified content database with text, source, virtue, and hadith grading where available.
 - [ ] Category/global/per-item repetition inheritance.
 - [ ] Session persistence, recovery, Focus Mode, Eyes-free, one-handed use.
@@ -105,4 +107,5 @@ All approved requirements remain in scope. A checkbox is marked complete only wh
 - [ ] Final user acceptance: **اعتمد**.
 
 ## Current execution focus
-Reconcile version/state documentation, then fix app version display and build variants/signing safely before expanding features. Do not change the package ID or signing identity without checking the installed package and obtaining approval where needed.
+Continue core app development: extract counter and repetition settings into testable domain logic, then implement global → category → individual inheritance while preserving user customizations. APK build/CI validation is deferred until a suitable checkpoint or user request. Do not change package ID or signing identity.
+
