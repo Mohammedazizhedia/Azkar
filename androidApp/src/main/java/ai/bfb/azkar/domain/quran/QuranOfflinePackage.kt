@@ -40,6 +40,8 @@ data class QuranOfflinePackage(
             ayahNumber = ayah.ayahNumber,
             exactArabicText = ayah.text,
             quranTextSourceName = manifest.sourceName,
-            quranTextSourceUrl = manifest.sourceUrl
+            quranTextSourceUrl = manifest.sourceUrl,
+            quranTextLicenseName = manifest.licenseName,
+            quranTextLicenseUrl = manifest.licenseUrl
         )
 }
