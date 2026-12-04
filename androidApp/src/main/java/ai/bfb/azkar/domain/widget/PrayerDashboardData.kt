@@ -102,11 +102,18 @@ data class PrayerDashboardPreferences(
     val manualDhuhr: String? = null,
     val manualAsr: String? = null,
     val manualMaghrib: String? = null,
-    val manualIsha: String? = null
+    val manualIsha: String? = null,
+    val latitude: Double? = null,
+    val longitude: Double? = null
 ) {
     init {
         require(locationLabel.isNotBlank())
         require(runCatching { ZoneId.of(timeZoneId) }.isSuccess) { "invalid time zone" }
+        if (source == PrayerTimeSource.CALCULATED) {
+            require(calculationMethod != PrayerCalculationMethod.MANUAL)
+            require(latitude != null && latitude in -90.0..90.0)
+            require(longitude != null && longitude in -180.0..180.0)
+        }
         if (source == PrayerTimeSource.MANUAL) {
             val manualTimes = listOf(manualFajr, manualSunrise, manualDhuhr, manualAsr, manualMaghrib, manualIsha)
             val parsedTimes = manualTimes.map { value ->
