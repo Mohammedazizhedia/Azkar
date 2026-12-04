@@ -37,7 +37,7 @@ Android UI prototype is active; final visual identity and UI remain unapproved. 
 - Revision and data-protection policy: `docs/content/CONTENT_LIFECYCLE.md`.
 - Typed Kotlin domain models: `androidApp/src/main/java/ai/bfb/azkar/domain/content/ContentModels.kt`.
 - Model tests: `androidApp/src/test/java/ai/bfb/azkar/domain/content/ContentModelsTest.kt` (authored, not executed).
-- Runtime JSON encode/decode, atomic local staging/current storage, explicit draft-to-review transition, stable-ID diff preview, fingerprint-gated approval, and rollback to approved snapshots are implemented in the domain layer. Full JSON Schema validation, codec/store automated tests, and Compose UI integration remain unimplemented.
+- Runtime JSON encode/decode, strict dependency-free schema-v1 structural validation before decoding, atomic local staging/current storage, explicit draft-to-review transition, stable-ID diff preview, fingerprint-gated approval, and rollback to approved snapshots are implemented in the domain layer. Validator JUnit tests are authored but not executed; codec/store automated tests and Compose UI integration remain unimplemented.
 - Full Arabic bodies, virtues, and references from the original submission are not yet present in structured records. Preserve source text exactly when transcribing; do not infer missing text.
 - Religious text and attributions remain user-submitted/unverified until independently reviewed.
 - Resubmitted batches must be new revisions with a diff; never overwrite historical content or user-owned state.
@@ -71,7 +71,7 @@ Android UI prototype is active; final visual identity and UI remain unapproved. 
 - Keep repository private unless explicitly requested otherwise.
 
 ## Current next steps
-1. Add full JSON Schema validation and automated codec/store tests.
+1. Add codec/store automated tests and review the schema validator against the complete JSON Schema contract.
 2. Connect the local content repository to Compose and implement a user-facing revision review flow.
 3. Transcribe the original first batch fully from its exact source; do not reconstruct missing text.
 4. Migrate UI away from hard-coded sample data while preserving progress and overrides.
@@ -82,12 +82,12 @@ Android UI prototype is active; final visual identity and UI remain unapproved. 
 - 2026-12-04: Android Compose prototype, basic Glance widget, version 0.2.0-dev/build 2.
 - 2026-12-04: Verified successful Android Debug CI run #9 on commit 2385bbe (historical).
 - 2026-12-04: Counter/repetition domain rules, JUnit coverage (not run), persisted sample category override UI, item override reset, manual-only build trigger; build 5.
-- 2026-12-04: First content manifest, schema v1, lifecycle policy, typed Kotlin models, JSON codec, atomic local package store, stable-ID diff/review fingerprint, approval/rollback, and diff tests authored. No build/test execution; version/build unchanged.
+- 2026-12-04: First content manifest, schema v1, lifecycle policy, typed Kotlin models, JSON codec, strict schema-v1 structural validator, atomic local package store, stable-ID diff/review fingerprint, approval/rollback, and diff/validator tests authored. No build/test execution; version/build unchanged.
 
 ## NEXT SESSION HANDOVER
 - Review first: `PROJECT_STATE.md`, `docs/HANDOVER.md`, `docs/DECISIONS.md`, content schema/policy, `ContentModels.kt`, `CounterRules.kt`, and `MainActivity.kt`.
 - Current code still uses hard-coded demonstration content; no runtime content integration is claimed.
 - No build or tests were run for this content foundation.
-- Exact next action: implement full JSON Schema validation and codec/store tests, then connect the local repository to Compose with a reviewable import flow.
+- Exact next action: add codec/store automated tests and validate schema-validator coverage, then connect the local repository to Compose with a reviewable import flow.
 - Never overwrite user-owned counter progress or settings during content refresh.
 - Final visual work requires design approval; final project acceptance requires **اعتمد**.
