@@ -4,12 +4,18 @@ name: Android Build
 # This prevents every documentation/source commit from consuming CI minutes.
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
 
 permissions:
   contents: read
 
 jobs:
   build:
+    # Keep routine commits cheap; add [build] to the final release commit to
+    # trigger the full signed APK build automatically. Manual runs remain available.
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[build]')
     name: Build Debug and Release APKs
     runs-on: ubuntu-latest
 
