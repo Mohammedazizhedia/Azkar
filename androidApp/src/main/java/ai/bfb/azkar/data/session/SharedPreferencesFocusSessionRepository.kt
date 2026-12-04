@@ -31,16 +31,14 @@ class SharedPreferencesFocusSessionRepository(
     }
 
     override fun saveActive(session: FocusSessionState) {
-        check(
-            preferences.edit()
-                .putBoolean(KEY_ACTIVE, true)
-                .putString(KEY_COLLECTION, session.collectionId)
-                .putString(KEY_PLACEMENT, session.activePlacementId)
-                .putLong(KEY_STARTED_AT, session.startedAtEpochMillis)
-                .putLong(KEY_LAST_ACTIVITY_AT, session.lastActivityAtEpochMillis)
-                .putInt(KEY_TOTAL_INCREMENTS, session.totalIncrements)
-                .commit()
-        ) { "Unable to persist focus session" }
+        preferences.edit()
+            .putBoolean(KEY_ACTIVE, true)
+            .putString(KEY_COLLECTION, session.collectionId)
+            .putString(KEY_PLACEMENT, session.activePlacementId)
+            .putLong(KEY_STARTED_AT, session.startedAtEpochMillis)
+            .putLong(KEY_LAST_ACTIVITY_AT, session.lastActivityAtEpochMillis)
+            .putInt(KEY_TOTAL_INCREMENTS, session.totalIncrements)
+            .apply()
     }
 
     override fun clearActive() {
