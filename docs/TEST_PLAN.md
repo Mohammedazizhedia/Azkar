@@ -193,3 +193,8 @@ All listed tests are authored or planned; none are represented as executed until
 - [ ] Verify exact license and publisher for each chosen digital tafsir edition before downloading or redistributing it.
 - [ ] Verify tajweed color ranges against a trusted licensed dataset; never derive color rules from heuristic character scanning.
 - [ ] Cross-check prayer outputs against official local timetables in Zagazig, Cairo, Alexandria, and other latitudes; include DST and seasonal boundaries.
+
+
+
+- [x] XLSX importer unit tests authored for shared-string Arabic cells, first-sheet relationship lookup, formula rejection, unsafe ZIP path rejection, and archive-size limit.
+- [ ] Execute the XLSX importer tests on current HEAD and test real workbooks produced by Microsoft Excel and LibreOffice, including inline strings, rich text, blank rows, alternate first-sheet paths, and malformed ZIP/XML.
