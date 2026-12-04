@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import ai.bfb.azkar.domain.widget.DashboardWidgetConfig
+import ai.bfb.azkar.domain.widget.DashboardWidgetBackground
 import ai.bfb.azkar.domain.widget.DashboardWidgetElement
 import ai.bfb.azkar.domain.widget.DashboardWidgetLayout
 import ai.bfb.azkar.domain.widget.DashboardWidgetTheme
@@ -38,7 +39,9 @@ class SharedPreferencesDashboardWidgetConfigRepositoryTest {
             theme = DashboardWidgetTheme.MIST_AQUA,
             elements = listOf(DashboardWidgetElement.PRAYER_TIMES, DashboardWidgetElement.COUNTDOWN),
             selectedContentIds = listOf("personal-reminder"),
-            linkedDhikrPlacementId = "morning-ayat-al-kursi"
+            linkedDhikrPlacementId = "morning-ayat-al-kursi",
+            backgroundStyle = DashboardWidgetBackground.GLASS,
+            backgroundOpacityPercent = 64
         )
         repository.save(first)
         repository.save(second)
