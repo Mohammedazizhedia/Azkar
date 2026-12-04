@@ -7,6 +7,7 @@ import ai.bfb.azkar.data.widget.SharedPreferencesDashboardWidgetConfigRepository
 import ai.bfb.azkar.data.widget.SharedPreferencesPrayerDashboardRepository
 import ai.bfb.azkar.data.widget.SharedPreferencesWidgetContentLibrary
 import ai.bfb.azkar.domain.widget.DashboardWidgetConfig
+import ai.bfb.azkar.domain.widget.DashboardWidgetBackground
 import ai.bfb.azkar.domain.widget.DashboardWidgetElement
 import ai.bfb.azkar.domain.widget.DashboardWidgetLayout
 import ai.bfb.azkar.domain.widget.DashboardWidgetTheme
@@ -330,6 +331,32 @@ internal fun WidgetStudioScreen(
                                     }) }
                                 )
                             }
+                        }
+                        Spacer(Modifier.height(10.dp))
+                        Text("شفافية وخلفية الويدجت", color = muted, fontSize = 11.sp)
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            DashboardWidgetBackground.values().forEach { style ->
+                                FilterChip(
+                                    selected = config!!.backgroundStyle == style,
+                                    onClick = { config = config!!.copy(backgroundStyle = style) },
+                                    label = { Text(when (style) {
+                                        DashboardWidgetBackground.SOLID -> "مصمتة"
+                                        DashboardWidgetBackground.GLASS -> "زجاجية"
+                                        DashboardWidgetBackground.TRANSPARENT -> "شفافة"
+                                    }, fontSize = 10.sp) }
+                                )
+                            }
+                        }
+                        if (config!!.backgroundStyle != DashboardWidgetBackground.SOLID) {
+                            Text("درجة ظهور الخلفية: ${config!!.backgroundOpacityPercent}%", color = text, fontSize = 11.sp)
+                            Slider(
+                                value = config!!.backgroundOpacityPercent.toFloat(),
+                                onValueChange = { value ->
+                                    config = config!!.copy(backgroundOpacityPercent = value.toInt().coerceIn(20, 100))
+                                },
+                                valueRange = 20f..100f
+                            )
+                            Text("قد يختلف تأثير الشفافية حسب مشغّل الشاشة الرئيسية. تأثير الزجاج هنا طبقة لونية شبه شفافة وليس تمويهًا حيًا للخلفية.", color = muted, fontSize = 10.sp, lineHeight = 15.sp)
                         }
                         Spacer(Modifier.height(8.dp))
                         Box {
