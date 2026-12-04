@@ -337,3 +337,10 @@
 - Optional word-meanings.json records are parsed into QuranAyahWordMeanings, grouped by ayah, checksum-checked, and validated against exact unchanged Quran text using UTF-16 offsets and per-record source/license provenance.
 - QuranOfflinePackage exposes the validated word-meaning map, and QuranReaderScreen uses it when present to enable highlighted-word tap/long-press actions.
 - Added structural tests for licensed word meaning attachment. The dataset itself is still absent; no guessed glosses are included.
+
+
+## Translation package and share attribution — 2026-12-04
+- Added optional translation.json support to the offline Quran package. It carries one complete 6,236-ayah edition plus publisher/translator, edition, source URL, license name, license URL, and a payload SHA-256.
+- QuranOfflinePackage validates complete translation coverage and feeds the corresponding translation into ayah share payloads.
+- Share payload and renderer now include Quran text license attribution and, when present, translation source/license links. Share chooser warns when no translation package is installed.
+- No translation content is bundled yet; do not claim translation is available until a rights-verified edition is imported.
