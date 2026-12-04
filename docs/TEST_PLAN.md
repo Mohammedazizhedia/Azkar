@@ -148,3 +148,10 @@ All listed tests are authored or planned; none are represented as executed until
 - Run 47413932111 compiled the Kotlin source and executed 59 unit tests; 9 failed. Eight content JSON codec/validator failures were caused by Android's unimplemented org.json stubs on the plain JVM test classpath. Added the real org.json JVM dependency for unit tests.
 - One PrayerDashboardDataTest fixture was not actually out of order (12:00 followed 11:45); changed it to 11:30 so the assertion tests the intended invariant.
 - This run did not reach lint or APK packaging. Re-run the suite on current HEAD after these fixes and the subsequent JSON export change.
+
+
+
+- [x] Qibla bearing unit tests for Cairo direction and normalized range.
+- [x] Content integrity report unit test for unverified records, missing metadata, duplicate body groups, and placement linkage.
+- [ ] Verify Qibla bearing against a trusted reference calculator and physical-device compass before enabling compass guidance.
+- [ ] Verify every Sharesheet MIME type and note opt-in behavior on Android tablet.
