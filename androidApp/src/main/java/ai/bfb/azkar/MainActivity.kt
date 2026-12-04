@@ -7,6 +7,8 @@ import android.content.Context
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.setContent
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
@@ -578,6 +580,42 @@ private fun ContentManagementScreen(palette: Palette, onBack: () -> Unit) {
     var errorMessage by remember { mutableStateOf<String?>(null) }
     var infoMessage by remember { mutableStateOf<String?>(null) }
 
+    fun stagePackageJson(rawJson: String) {
+        require(rawJson.toByteArray(Charsets.UTF_8).size <= 5 * 1024 * 1024) {
+            "حجم ملف JSON يتجاوز الحد المسموح (5 ميجابايت)."
+        }
+        val decoded = ContentPackageJsonCodec.decode(rawJson)
+        require(decoded.batch.status == BatchStatus.DRAFT) {
+            "يجب استيراد الحزمة بحالة draft حتى تبدأ دورة المراجعة من البداية."
+        }
+        repository.stage(decoded)
+        staged = repository.staged(decoded.batch.id, decoded.batch.revision)
+        screenPrefs.edit()
+            .putString("staged_batch_id", decoded.batch.id)
+            .putInt("staged_revision", decoded.batch.revision)
+            .apply()
+        preview = null
+        infoMessage = "تم التحقق من الحزمة وحفظها كمسودة. لم يتغير المحتوى المعتمد."
+        errorMessage = null
+        showImportDialog = false
+        packageJson = ""
+    }
+
+    val jsonFilePicker = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) {
+            runCatching {
+                val raw = requireNotNull(context.contentResolver.openInputStream(uri)) {
+                    "تعذر فتح الملف المحدد."
+                }.bufferedReader(Charsets.UTF_8).use { it.readText() }
+                stagePackageJson(raw)
+            }.onFailure {
+                errorMessage = it.message ?: "تعذر استيراد ملف JSON."
+            }
+        }
+    }
+
     Box(
         Modifier.fillMaxSize()
             .background(Brush.linearGradient(listOf(palette.background, palette.surface, palette.background)))
@@ -629,6 +667,19 @@ private fun ContentManagementScreen(palette: Palette, onBack: () -> Unit) {
                             Icon(Icons.Default.FileOpen, contentDescription = null)
                             Spacer(Modifier.width(8.dp))
                             Text("لصق حزمة JSON")
+                        }
+                        Spacer(Modifier.height(8.dp))
+                        OutlinedButton(
+                            onClick = {
+                                errorMessage = null
+                                infoMessage = null
+                                jsonFilePicker.launch(arrayOf("application/json", "text/*", "application/octet-stream"))
+                            },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Icon(Icons.Default.FolderOpen, contentDescription = null)
+                            Spacer(Modifier.width(8.dp))
+                            Text("اختيار ملف JSON", color = palette.text)
                         }
                     }
                 }
@@ -752,21 +803,7 @@ private fun ContentManagementScreen(palette: Palette, onBack: () -> Unit) {
             confirmButton = {
                 TextButton(onClick = {
                     runCatching {
-                        val decoded = ContentPackageJsonCodec.decode(packageJson)
-                        require(decoded.batch.status == BatchStatus.DRAFT) {
-                            "يجب استيراد الحزمة بحالة draft حتى تبدأ دورة المراجعة من البداية."
-                        }
-                        repository.stage(decoded)
-                        staged = repository.staged(decoded.batch.id, decoded.batch.revision)
-                        screenPrefs.edit()
-                            .putString("staged_batch_id", decoded.batch.id)
-                            .putInt("staged_revision", decoded.batch.revision)
-                            .apply()
-                        preview = null
-                        infoMessage = "تم التحقق من الحزمة وحفظها كمسودة. لم يتغير المحتوى المعتمد."
-                        errorMessage = null
-                        showImportDialog = false
-                        packageJson = ""
+                        stagePackageJson(packageJson)
                     }.onFailure {
                         errorMessage = it.message ?: "الحزمة غير صالحة أو تعذر حفظها."
                     }
