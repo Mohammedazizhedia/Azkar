@@ -56,6 +56,28 @@ class QuranOfflinePackageTest {
         assertEquals("Test source", payload.quranTextSourceName)
     }
 
+
+    @Test fun validatesLicensedWordMeaningsAgainstExactAyahText() {
+        val base = validPackage()
+        val gloss = QuranWordMeaning(
+            surahNumber = 1, ayahNumber = 1, wordIndex = 1,
+            startInclusive = 0, endExclusive = 2,
+            exactWord = "نص", meaningArabic = "لفظ للتجربة",
+            sourceName = "Test glossary", sourceUrl = "https://example.org/glossary",
+            licenseName = "Test redistribution license", licenseUrl = "https://example.org/license",
+            edition = "Test edition"
+        )
+        val index = QuranAyahWordMeanings(1, 1, "نص اختبار", listOf(gloss))
+        val packageWithMeanings = base.copy(
+            manifest = base.manifest.copy(includesWordMeanings = true),
+            wordMeanings = mapOf((1 to 1) to index)
+        )
+        assertEquals(gloss, packageWithMeanings.wordMeanings[1 to 1]?.meaningAtOffset(1))
+        assertThrows(IllegalArgumentException::class.java) {
+            base.copy(wordMeanings = mapOf((1 to 1) to index))
+        }
+    }
+
     @Test fun rejectsMissingPageOrSurahCoverage() {
         val valid = validPackage()
         assertThrows(IllegalArgumentException::class.java) {
