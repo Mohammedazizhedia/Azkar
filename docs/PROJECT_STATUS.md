@@ -116,3 +116,9 @@ Last updated: 2026-12-04
 - Extended the offline Quran package format with an optional word-meanings.json dataset and checksum. Each record requires exact UTF-16 offsets, exact word substring, Arabic meaning, edition, source URL, license name, and license URL.
 - The importer rejects missing/extra datasets relative to the manifest, bad checksums, unknown ayah references, invalid offsets, overlaps, and missing provenance. The reader consumes these records to highlight only explicitly marked difficult words and route tap/long-press gestures.
 - No word-meaning dataset has been bundled yet; no meanings are fabricated. The feature becomes active when a rights-verified dataset is supplied in the optional package.
+
+
+## Attributed translation package support — 2026-12-04
+- Extended the offline package with an optional complete translation edition, publisher/translator, exact edition, source URL, license name, license URL, and SHA-256. The importer requires all 6,236 ayah translations and rejects duplicate/missing IDs.
+- Share payloads now carry Quran text source and license details plus optional translation source and license links. The image renderer prints these attributions; the share chooser explicitly tells the user when no translation is installed.
+- No translation edition has been imported yet. The Arabic-only share card remains the honest fallback until a licensed translation package is present.
