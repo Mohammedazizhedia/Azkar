@@ -1,12 +1,12 @@
 # Widget Studio — Product and Engineering Specification
 
-Status: planned / not implemented
-Version: 0.1
+Status: partial implementation — UI and Glance rendering added; calculation accuracy, refresh cadence, and device validation pending
+Version: 0.2
 Date: 2026-12-04
 
 ## Current verified baseline
 
-The Android app currently registers a single Jetpack Glance widget through `AzkarWidgetReceiver`, `AzkarWidget.kt`, and `res/xml/azkar_widget_info.xml`. The widget is static: it renders a hard-coded Arabic dhikr and a prompt to open the app. It does not read the approved content package, display persisted counter progress, expose counter actions, provide per-instance configuration, or offer multiple layouts. This document does not claim those capabilities exist.
+The Android app registers a Jetpack Glance widget through `AzkarWidgetReceiver`, `AzkarWidget.kt`, and `res/xml/azkar_widget_info.xml`. The independent dashboard renderer now reads per-instance configuration, selected independent text, Arabic weekday, clock, Gregorian/Hijri date, and a manually entered prayer timetable. The old app-linked counter modes are still not implemented. Per-instance configuration and content editing UI are present, but live countdown freshness is limited by Android's 30-minute widget update interval; no minute-accurate refresh is claimed. Calculated prayer times are not implemented; manual times only. Launcher resizing is enabled in metadata but has not been device-validated.
 
 ## Product goal
 
@@ -191,3 +191,4 @@ The user requires multiple dashboard widgets on the launcher at the same time. E
 
 ### Not yet implemented / important limitation
 The existing `AzkarWidget.kt` remains a static hard-coded widget. These models and stores are not yet connected to a visible editor or Glance rendering. There is no verified astronomical prayer-time calculation provider yet, no live countdown refresh loop, and no proof that multiple layouts resize correctly on a launcher. Until a provider is integrated and checked against a documented method and location, the app must not fabricate or label prayer times as calculated. Manual schedule entry remains the safe fallback.
+\n\n## Current implementation update — 2026-12-04\n- Added the in-app Widget Studio entry from Settings. It discovers installed widget IDs and stores independent per-instance composition, order, size family, theme, selected text, Arabic digits, and seconds preferences.\n- Added independent text editor for Quranic text, dhikr, and free text, including add/edit/delete, pin/unpin, move up/down, reference, and approximate preview. Text remains in its separate local store and Quranic text is preserved exactly as entered.\n- Glance renderer now reads the selected instance configuration and renders Arabic weekday, clock, Gregorian date, Umm al-Qura Hijri date, manual prayer timetable, next prayer/countdown, and selected user text. The 16 dashboard theme candidates map to distinct preliminary color palettes.\n- Widget provider refresh interval is 30 minutes (Android's periodic widget update floor). Save operations also request immediate Glance updates. Therefore countdown text can be stale between refreshes; minute-level accuracy is not claimed.\n- Prayer times currently support manual fixed daily values only. There is no astronomical calculation provider, dynamic date-specific schedule, or location integration. The UI does not request location permission.\n- Compact/standard/expanded modes change density/font sizing; Android resize metadata is enabled, but launcher-specific resizing and accessibility remain untested.\n- No build or test execution is claimed for these changes.
