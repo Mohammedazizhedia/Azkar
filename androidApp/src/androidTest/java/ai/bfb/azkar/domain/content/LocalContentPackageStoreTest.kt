@@ -1,0 +1,146 @@
+package ai.bfb.azkar.domain.content
+
+import android.content.Context
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import java.io.File
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class LocalContentPackageStoreTest {
+    private lateinit var context: Context
+    private lateinit var store: LocalContentPackageStore
+
+    @Before
+    fun setUp() {
+        context = ApplicationProvider.getApplicationContext()
+        File(context.filesDir, "azkar_content").deleteRecursively()
+        store = LocalContentPackageStore(context)
+    }
+
+    @After
+    fun tearDown() {
+        File(context.filesDir, "azkar_content").deleteRecursively()
+    }
+
+    private fun draft(
+        batchId: String = "batch-a",
+        revision: Int = 1,
+        text: String = "النص الأصلي"
+    ) = ContentPackage(
+        schemaVersion = 1,
+        contentVersion = "1.$revision.0",
+        batch = ContentBatch(
+            id = batchId,
+            revision = revision,
+            status = BatchStatus.DRAFT,
+            sourceDescription = "Store instrumentation fixture"
+        ),
+        dhikr = listOf(
+            DhikrContent(
+                id = "dhikr-a",
+                titleAr = "ذكر تجريبي",
+                bodyAr = text,
+                provenance = ContentProvenance(ProvenanceKind.USER_MESSAGE, batchId),
+                revision = revision
+            )
+        ),
+        placements = listOf(
+            DhikrPlacement(
+                id = "morning-a",
+                dhikrId = "dhikr-a",
+                collection = DhikrCollection.MORNING,
+                position = 1,
+                repetition = RepetitionDefinition(
+                    10,
+                    selectionPolicy = CountSelectionPolicy.FIXED
+                )
+            )
+        )
+    )
+
+    private fun stageForReview(value: ContentPackage): ContentPackage {
+        store.stage(value)
+        return store.submitForReview(value.batch.id, value.batch.revision)
+    }
+
+    private fun approve(value: ContentPackage): ContentPackage {
+        val review = stageForReview(value)
+        val diff = store.previewDiff(review.batch.id, review.batch.revision)
+        return store.approve(review.batch.id, review.batch.revision, diff.fingerprint)
+    }
+
+    @Test
+    fun stageAndReadDraftWithoutChangingItsContent() {
+        val value = draft()
+        store.stage(value)
+        assertEquals(value, store.readStaged("batch-a", 1))
+        assertNull(store.readCurrent())
+    }
+
+    @Test
+    fun rejectsDifferentContentForAnExistingRevision() {
+        store.stage(draft())
+        assertThrows(IllegalArgumentException::class.java) {
+            store.stage(draft(text = "محاولة استبدال نفس المراجعة"))
+        }
+    }
+
+    @Test
+    fun draftMustEnterReviewBeforeDiffAndApproval() {
+        store.stage(draft())
+        assertThrows(IllegalArgumentException::class.java) {
+            store.previewDiff("batch-a", 1)
+        }
+        val review = store.submitForReview("batch-a", 1)
+        assertEquals(BatchStatus.REVIEW, review.batch.status)
+        assertEquals("النص الأصلي", review.dhikr.single().bodyAr)
+        assertEquals(BatchStatus.REVIEW, store.readStaged("batch-a", 1)?.batch?.status)
+    }
+
+    @Test
+    fun approvalRequiresCurrentPreviewFingerprintAndPersistsSnapshot() {
+        val approved = approve(draft())
+        assertEquals(BatchStatus.APPROVED, approved.batch.status)
+        assertEquals(approved, store.readCurrent())
+    }
+
+    @Test
+    fun stalePreviewCannotApproveAfterCurrentContentChanges() {
+        approve(draft(batchId = "batch-a", text = "الإصدار الأول"))
+
+        val pending = stageForReview(draft(batchId = "batch-b", text = "الإصدار الثاني"))
+        val staleFingerprint = store.previewDiff(pending.batch.id, pending.batch.revision).fingerprint
+
+        approve(draft(batchId = "batch-c", text = "الإصدار الثالث"))
+
+        assertNotEquals(
+            staleFingerprint,
+            store.previewDiff(pending.batch.id, pending.batch.revision).fingerprint
+        )
+        assertThrows(IllegalArgumentException::class.java) {
+            store.approve(pending.batch.id, pending.batch.revision, staleFingerprint)
+        }
+        assertEquals("الإصدار الثالث", store.readCurrent()?.dhikr?.single()?.bodyAr)
+    }
+
+    @Test
+    fun rollbackRestoresPreviouslyApprovedSnapshot() {
+        val first = approve(draft(batchId = "batch-a", text = "الإصدار الأول"))
+        approve(draft(batchId = "batch-b", text = "الإصدار الثاني"))
+
+        val restored = store.rollbackTo(first.batch.id, first.batch.revision)
+
+        assertEquals(first, restored)
+        assertEquals(first, store.readCurrent())
+        assertTrue(File(context.filesDir, "azkar_content/approved/batch-a-r1.json").exists())
+    }
+}
