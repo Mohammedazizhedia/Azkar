@@ -1,0 +1,114 @@
+package ai.bfb.azkar.domain.quran
+
+/**
+ * Immutable provenance contract for a distributable Quran text package.
+ * The loader must verify SHA-256 before exposing any verse to the UI.
+ */
+data class QuranPackageManifest(
+    val packageId: String,
+    val displayName: String,
+    val riwaya: QuranRiwaya,
+    val script: QuranScript,
+    val sourceName: String,
+    val sourceUrl: String,
+    val licenseName: String,
+    val licenseUrl: String,
+    val sourceVersion: String,
+    val sha256: String,
+    val surahCount: Int,
+    val ayahCount: Int,
+    val includesTajweedMetadata: Boolean
+) {
+    init {
+        require(packageId.isNotBlank() && displayName.isNotBlank())
+        require(sourceName.isNotBlank() && sourceUrl.startsWith("https://"))
+        require(licenseName.isNotBlank() && licenseUrl.startsWith("https://"))
+        require(sourceVersion.isNotBlank())
+        require(sha256.matches(Regex("^[a-fA-F0-9]{64}$"))) { "A 64-character SHA-256 is required" }
+        require(surahCount == 114) { "A complete Mushaf package must contain 114 surahs" }
+        require(ayahCount == 6236) { "Hafs Mushaf package must contain 6236 ayahs" }
+    }
+}
+
+enum class QuranRiwaya { HAFS_AN_ASIM }
+enum class QuranScript { UTHMANI }
+
+data class QuranAyah(
+    val surahNumber: Int,
+    val ayahNumber: Int,
+    /** Exact source string: do not normalize, autocorrect, or remove Quranic marks. */
+    val text: String,
+    val pageNumber: Int,
+    val juzNumber: Int,
+    val hizbQuarter: Int
+) {
+    init {
+        require(surahNumber in 1..114)
+        require(ayahNumber > 0)
+        require(text.isNotBlank())
+        require(pageNumber in 1..604)
+        require(juzNumber in 1..30)
+        require(hizbQuarter in 1..240)
+    }
+}
+
+data class TajweedRange(
+    val startInclusive: Int,
+    val endExclusive: Int,
+    val rule: TajweedRule
+) {
+    init {
+        require(startInclusive >= 0 && endExclusive > startInclusive)
+    }
+}
+
+enum class TajweedRule {
+    GHUNNAH, IDGHAM, IQLAB, IKHFA, QALQALAH, MADD, LAFZ_JALALAH, OTHER
+}
+
+data class QuranAyahDisplay(
+    val ayah: QuranAyah,
+    val tajweedRanges: List<TajweedRange> = emptyList()
+) {
+    init {
+        require(tajweedRanges.all { it.endExclusive <= ayah.text.length })
+        require(tajweedRanges.zipWithNext().all { (a, b) -> a.startInclusive <= b.startInclusive })
+    }
+}
+
+object QuranSearchNormalizer {
+    /** Search-only normalization. Never use this value as display or export text. */
+    fun normalizeForSearch(value: String): String {
+        val withoutMarks = value.replace(Regex("[\\u064B-\\u065F\\u0670\\u06D6-\\u06ED]"), "")
+        return withoutMarks.replace('أ', 'ا').replace('إ', 'ا').replace('آ', 'ا')
+            .replace('ى', 'ي').replace('ؤ', 'و').replace('ئ', 'ي')
+            .replace(Regex("\\s+"), " ").trim()
+    }
+}
+
+enum class TafsirEdition {
+    IBN_KATHIR, AT_TABARI, AS_SA_DI, AL_MUYASSAR
+}
+
+data class TafsirPackageManifest(
+    val packageId: String,
+    val edition: TafsirEdition,
+    val authorOrPublisher: String,
+    val sourceName: String,
+    val sourceUrl: String,
+    val licenseName: String,
+    val licenseUrl: String,
+    val version: String,
+    val sha256: String,
+    val languageTag: String = "ar",
+    val isOptionalDownload: Boolean = true
+) {
+    init {
+        require(packageId.isNotBlank() && authorOrPublisher.isNotBlank())
+        require(sourceName.isNotBlank() && sourceUrl.startsWith("https://"))
+        require(licenseName.isNotBlank() && licenseUrl.startsWith("https://"))
+        require(version.isNotBlank())
+        require(sha256.matches(Regex("^[a-fA-F0-9]{64}$")))
+        require(languageTag.isNotBlank())
+    }
+}
