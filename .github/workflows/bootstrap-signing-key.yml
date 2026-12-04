@@ -1,0 +1,52 @@
+name: Bootstrap Android Release Signing Key
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  create-signing-key:
+    name: Create one-time persistent Release keystore
+    runs-on: ubuntu-latest
+    steps:
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Generate keystore and private GitHub Secrets bundle
+        shell: bash
+        run: |
+          set -euo pipefail
+          STORE_PASSWORD="$(openssl rand -hex 24)"
+          KEY_PASSWORD="$(openssl rand -hex 24)"
+          KEY_ALIAS="azkar-release"
+          mkdir -p signing-output
+          keytool -genkeypair -noprompt \
+            -keystore signing-output/azkar-release.jks \
+            -storetype JKS \
+            -storepass "$STORE_PASSWORD" \
+            -keypass "$KEY_PASSWORD" \
+            -alias "$KEY_ALIAS" \
+            -keyalg RSA -keysize 3072 -validity 10000 \
+            -dname "CN=BFB.AI Azkar, OU=Android, O=BFB.AI, L=Unknown, ST=Unknown, C=EG"
+          KEYSTORE_BASE64="$(base64 -w 0 signing-output/azkar-release.jks)"
+          {
+            printf 'AZKAR_KEYSTORE_BASE64=%s\n' "$KEYSTORE_BASE64"
+            printf 'AZKAR_KEYSTORE_PASSWORD=%s\n' "$STORE_PASSWORD"
+            printf 'AZKAR_KEY_ALIAS=%s\n' "$KEY_ALIAS"
+            printf 'AZKAR_KEY_PASSWORD=%s\n' "$KEY_PASSWORD"
+          } > signing-output/GITHUB_SECRETS.txt
+          chmod 600 signing-output/azkar-release.jks signing-output/GITHUB_SECRETS.txt
+          unset STORE_PASSWORD KEY_PASSWORD KEYSTORE_BASE64
+
+      - name: Upload private signing bundle (one-time download)
+        uses: actions/upload-artifact@v4
+        with:
+          name: azkar-private-signing-setup
+          path: signing-output/GITHUB_SECRETS.txt
+          if-no-files-found: error
+          retention-days: 1
