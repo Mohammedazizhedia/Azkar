@@ -5,6 +5,7 @@ import ai.bfb.azkar.domain.content.*
 import ai.bfb.azkar.data.counter.SharedPreferencesCounterProgressRepository
 import ai.bfb.azkar.data.session.SharedPreferencesFocusSessionRepository
 import ai.bfb.azkar.data.user.SharedPreferencesFavoritesRepository
+import ai.bfb.azkar.data.user.SharedPreferencesNotesRepository
 import ai.bfb.azkar.data.settings.SharedPreferencesSettingsRepository
 import ai.bfb.azkar.domain.settings.AppSettings
 import ai.bfb.azkar.domain.settings.ThemeId
@@ -156,6 +157,9 @@ private fun AzkarApp() {
     val favoritesRepository = remember(context) {
         SharedPreferencesFavoritesRepository(context.applicationContext)
     }
+    val notesRepository = remember(context) {
+        SharedPreferencesNotesRepository(context.applicationContext)
+    }
     var focusSession by remember(focusSessionRepository) {
         mutableStateOf(runCatching { focusSessionRepository.loadActive() }.getOrNull())
     }
@@ -204,6 +208,9 @@ private fun AzkarApp() {
     }
     var favoriteIds by remember(favoritesRepository) {
         mutableStateOf(favoritesRepository.loadAll())
+    }
+    var notes by remember(notesRepository) {
+        mutableStateOf(notesRepository.loadAll())
     }
     val visibleAdhkar = remember(allAdhkar, selectedCollection, favoriteIds) {
         if (selectedCollection == "favorites") {
@@ -345,6 +352,11 @@ private fun AzkarApp() {
                             count = count,
                             targetOptions = dhikr.targetOptions,
                             isFavorite = dhikr.id in favoriteIds,
+                            note = notes[dhikr.id].orEmpty(),
+                            onSaveNote = { note ->
+                                notesRepository.save(dhikr.id, note)
+                                notes = notesRepository.loadAll()
+                            },
                             onToggleFavorite = {
                                 val nextFavorite = dhikr.id !in favoriteIds
                                 favoritesRepository.setFavorite(dhikr.id, nextFavorite)
@@ -601,11 +613,14 @@ private fun GreetingPanel(p: Palette, scale: Float) {
 private fun DhikrCard(
     dhikr: Dhikr, target: Int, count: Int, targetOptions: List<Int>,
     isFavorite: Boolean, onToggleFavorite: () -> Unit,
+    note: String, onSaveNote: (String) -> Unit,
     fontScale: Float, palette: Palette,
     onIncrement: () -> Unit, onDecrement: () -> Unit, onSetTarget: (Int) -> Unit
 ) {
     var editTarget by remember(dhikr.id) { mutableStateOf(false) }
     var showCountOptions by remember(dhikr.id) { mutableStateOf(false) }
+    var showNoteDialog by remember(dhikr.id) { mutableStateOf(false) }
+    var noteText by remember(dhikr.id, note) { mutableStateOf(note) }
     var targetText by remember(target) { mutableStateOf(target.toString()) }
     val fraction = if (target > 0) (count.toFloat() / target).coerceIn(0f, 1f) else 0f
 
@@ -625,7 +640,13 @@ private fun DhikrCard(
                     tint = if (isFavorite) palette.accent else palette.muted
                 )
             }
-            Icon(Icons.Default.MoreHoriz, contentDescription = "المزيد", tint = palette.muted)
+            IconButton(onClick = { showNoteDialog = true }) {
+                Icon(
+                    Icons.Default.EditNote,
+                    contentDescription = "ملاحظتي",
+                    tint = if (note.isNotBlank()) palette.accent else palette.muted
+                )
+            }
         }
         Spacer(Modifier.height(13.dp))
         Text(
@@ -679,6 +700,46 @@ private fun DhikrCard(
         ) {
             Text(if (count >= target) "اكتمل الورد" else "اضغط للتسبيح", fontSize = (13 * fontScale).sp)
         }
+    }
+
+    if (showNoteDialog) {
+        AlertDialog(
+            onDismissRequest = { showNoteDialog = false },
+            title = { Text("ملاحظتي على هذا الذكر", color = palette.text) },
+            text = {
+                Column {
+                    OutlinedTextField(
+                        value = noteText,
+                        onValueChange = { noteText = it.take(2000) },
+                        modifier = Modifier.fillMaxWidth(),
+                        minLines = 4,
+                        maxLines = 7,
+                        label = { Text("ملاحظة شخصية") }
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    Text("تُحفظ الملاحظة محليًا على هذا الجهاز، ولا تُضاف إلى نص الذكر.", color = palette.muted, fontSize = 10.sp)
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    onSaveNote(noteText)
+                    showNoteDialog = false
+                }) { Text("حفظ") }
+            },
+            dismissButton = {
+                Row {
+                    if (note.isNotBlank()) {
+                        TextButton(onClick = {
+                            noteText = ""
+                            onSaveNote("")
+                            showNoteDialog = false
+                        }) { Text("حذف") }
+                    }
+                    TextButton(onClick = { showNoteDialog = false }) { Text("إلغاء") }
+                }
+            },
+            containerColor = palette.surface
+        )
     }
 
     if (showCountOptions) {
