@@ -214,6 +214,7 @@ internal fun QuranReaderScreen(
                         display = display,
                         meanings = meanings,
                         highlightColor = difficultWordColors[highlightColorIndex].value,
+                        surfaceColor = surface,
                         textColor = text,
                         accent = accent,
                         onMeaning = { selectedMeaning = it },
@@ -412,6 +413,7 @@ private fun QuranAyahInteractionCard(
     display: QuranAyahDisplay,
     meanings: QuranAyahWordMeanings?,
     highlightColor: Color,
+    surfaceColor: Color,
     textColor: Color,
     accent: Color,
     onMeaning: (QuranWordMeaning) -> Unit,
@@ -435,7 +437,7 @@ private fun QuranAyahInteractionCard(
     val meaningAt = { offset: Int -> meanings?.meaningAtOffset(offset)?.takeIf { it.isDifficultWord } }
     Column(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
-            .background(Color.White.copy(alpha = .72f))
+            .background(surfaceColor.copy(alpha = .96f))
             .border(1.dp, accent.copy(alpha = .24f), RoundedCornerShape(18.dp))
             .padding(16.dp)
     ) {
