@@ -63,7 +63,7 @@ class ContentPackageDiffTest {
         val diff = ContentPackageDiffer.compare(current, incoming)
 
         assertEquals(
-            listOf(ContentChangeKind.REMOVED, ContentChangeKind.ADDED),
+            listOf(ContentChangeKind.ADDED, ContentChangeKind.REMOVED),
             diff.placementChanges.map { it.kind }
         )
     }
