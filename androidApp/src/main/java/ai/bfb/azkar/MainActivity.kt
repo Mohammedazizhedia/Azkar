@@ -459,7 +459,7 @@ private fun AzkarApp() {
                             Text("تم تحديد ${selectedDhikrIds.size} عنصر", color = palette.text, modifier = Modifier.weight(1f))
                             TextButton(onClick = {
                                 val records = allAdhkar.filter { it.id in selectedDhikrIds }.map { item ->
-                                    DhikrExportRecord(item.id, collectionLabel(item.categoryId), item.title, item.text, item.source, item.virtue, targets[item.id] ?: item.initialTarget, notes[item.id].orEmpty())
+                                    DhikrExportRecord(item.id, collectionLabel(item.categoryId), item.title, item.text, item.source, item.virtue, targets[item.id] ?: item.initialTarget, if (includePersonalNotesInExport) notes[item.id].orEmpty() else "")
                                 }
                                 val shareText = DhikrExporter.export(records, DhikrExportFormat.MARKDOWN)
                                 runCatching {
@@ -783,7 +783,7 @@ private fun AzkarApp() {
                             DhikrExportFormat.values().forEach { format ->
                                 OutlinedButton(onClick = {
                                     val records = allAdhkar.filter { it.id in selectedDhikrIds }.map { item ->
-                                        DhikrExportRecord(item.id, collectionLabel(item.categoryId), item.title, item.text, item.source, item.virtue, targets[item.id] ?: item.initialTarget, notes[item.id].orEmpty())
+                                        DhikrExportRecord(item.id, collectionLabel(item.categoryId), item.title, item.text, item.source, item.virtue, targets[item.id] ?: item.initialTarget, if (includePersonalNotesInExport) notes[item.id].orEmpty() else "")
                                     }
                                     pendingExportText = DhikrExporter.export(records, format)
                                     val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
