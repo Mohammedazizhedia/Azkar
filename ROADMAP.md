@@ -17,10 +17,10 @@ All approved requirements remain in scope. A checkbox is marked complete only wh
 ## Stage 2 — Brand identity
 - [ ] Spiritual Futurism brand system and Azkar-specific identity.
 - [ ] Typography, color, spacing, iconography, motion, accessibility tokens.
-- [ ] At least 8 approved theme directions/presets.
+- [ ] All 16 retained theme directions refined and implemented as selectable presets (user explicitly chose to retain all 16; exact palettes remain provisional).
 - [ ] User approval gate before final visual implementation.
 
-**Work started 2026-12-04:** Draft proposal created at `docs/BRAND_IDENTITY_PROPOSAL.md` (v0.1). It defines brand principles, a provisional mineral-teal/ivory/brass territory, Arabic/Latin typeface candidates, icon/motion principles, accessibility targets, and eight theme directions. This is a proposal only; no theme or final identity is approved and no app UI was changed.
+**Work started 2026-12-04:** Draft proposal created at `docs/BRAND_IDENTITY_PROPOSAL.md` (v0.1). It defines brand principles, a provisional mineral-teal/ivory/brass territory, Arabic/Latin typeface candidates, icon/motion principles, accessibility targets, and 16 theme directions. This is a proposal only; no theme or final identity is approved and no app UI was changed.
 - [ ] Spiritual Futurism brand system and Azkar-specific identity.
 - [ ] Typography, color, spacing, iconography, motion, accessibility tokens.
 - [ ] At least 8 approved theme directions/presets.
@@ -160,3 +160,6 @@ The Android UI still uses hard-coded demonstration data in `MainActivity.kt`. Ty
 - [ ] Add secure XLSX/Excel import after parser and archive-safety design.
 - [ ] Connect approved repository content to home-screen Compose UI and keep user-owned state separate.
 - [ ] Complete user-facing import preview/review/approval/rollback flow with file import, revision history, detailed field changes, and rollback controls.
+
+
+**User decision 2026-12-04:** Retain all 16 directions shown in the brand explorations: Emerald Sanctuary, Moonlit Indigo, Dawn Sandstone, Jade Horizon, Obsidian Halo, Pearl & Sage, Twilight Plum, Desert Night, Sage Harmony, Evening Rose, Serene Gray, Soft Beige, Twilight Lavender, Dusty Rose, Dune Warmth, and Mist Aqua. Every direction is expected to support Light/Dark variants and accessible Arabic-first layouts. This does not yet approve final exact colors or authorize replacing the current app theme.
