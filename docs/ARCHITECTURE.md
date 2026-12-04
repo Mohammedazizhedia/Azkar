@@ -123,3 +123,7 @@ This contract is not yet wired into the current Compose UI or migrated from exis
 ## User favorites store — 2026-12-04
 - Favorite placement IDs are stored independently in `azkar_user_library` through `SharedPreferencesFavoritesRepository`.
 - Favorites do not mutate versioned content packages, counter progress, or settings. Stable placement IDs are the key; migration policy for future editorial ID changes remains open.
+
+## Personal notes storage
+- Per-placement notes are stored in `azkar_user_notes` through `SharedPreferencesNotesRepository`, separate from canonical content, favorites, counters, and settings.
+- The current adapter stores local plaintext. Application-level encryption and key management are explicitly deferred to the security stage; the UI must not claim notes are encrypted.
