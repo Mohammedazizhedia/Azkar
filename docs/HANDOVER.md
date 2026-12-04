@@ -176,3 +176,10 @@
 - Each dhikr card has a personal note editor with save/delete; note content is capped at 2,000 characters and stored separately from canonical text.
 - Notes are local plaintext in the current implementation, not encrypted. Encryption/key management is still pending Stage 10.
 - Instrumentation test is authored but not executed.
+
+## Completed session history and analytics
+- Added `FocusSessionSummary` and completed-session history in `SharedPreferencesFocusSessionRepository`; history is stored in the `azkar_sessions` file and bounded to the latest 500 entries.
+- Finishing a focus session archives its start/end time, collection, and Focus Mode increment count, then clears active state.
+- Statistics now show all-time session count/elapsed duration, today's sessions and increments, rolling seven-day sessions and increments, plus current counter progress by collection.
+- Duration is wall-clock elapsed time; daily/week grouping uses the device's current system timezone. Full daily plan, streaks, heatmap, monthly/yearly breakdowns remain open.
+- Session model and repository tests are authored but not executed.
