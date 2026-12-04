@@ -74,13 +74,21 @@ jobs:
           ANDROID_I_WANT_MY_TCG: "yes"
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 35
+          api-level: 34
           target: google_apis
           arch: x86_64
           profile: pixel_2
           disable-animations: true
+          emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot -memory 4096
           emulator-boot-timeout: 600
-          script: gradle --no-daemon :androidApp:connectedDebugAndroidTest
+          script: |
+            set -o pipefail
+            adb logcat -c
+            gradle --no-daemon :androidApp:connectedDebugAndroidTest || {
+              echo "Android instrumentation failed; collecting emulator logcat for diagnosis."
+              adb logcat -d -v threadtime > "$RUNNER_TEMP/azkar-instrumentation-logcat.txt"
+              exit 1
+            }
 
       - name: Build Debug and signed Release APKs
         env:
@@ -121,6 +129,15 @@ jobs:
             sha256sum ./*.apk > SHA256SUMS.txt
           )
           cat dist/SHA256SUMS.txt
+
+      - name: Upload instrumentation diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: azkar-instrumentation-diagnostics
+          path: ${{ runner.temp }}/azkar-instrumentation-logcat.txt
+          if-no-files-found: ignore
+          retention-days: 14
 
       - name: Upload unit test and lint reports
         if: always()
