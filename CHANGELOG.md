@@ -46,3 +46,5 @@
 - Added JUnit tests for added/removed/modified/unchanged diff behavior and review fingerprint changes; tests remain unexecuted.
 - Compose UI remains on demonstration content; no first-batch text was fabricated or integrated.
 - No build or tests were run. Version remains 0.2.0-dev / build 5.
+
+- Added explicit draft → review transition without changing revision content or ID.
