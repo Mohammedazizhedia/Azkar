@@ -131,3 +131,14 @@ Last updated: 2026-12-04
 ## CI correction — 2026-12-04
 - The current-head CI compiled all Android production Kotlin successfully, then failed while compiling one unit test because the translation licenseUrl argument had been duplicated in the test constructor.
 - Removed the duplicate argument. This was a test-source issue, not an Android production-source compilation error. A fresh full validation run is triggered below.
+
+
+## Quran reader/share implementation checkpoint — 2026-12-04
+- `QuranReaderScreen` is integrated into the Android navigation. It loads only an imported offline Hafs/عثماني package, remembers the last-read page, supports 604-page navigation and surah selection, and keeps the user's difficult-word color preference across restarts.
+- Tapping a verified difficult-word span opens its Arabic meaning. Long-pressing that span opens the word menu (Tafsir / Read Aloud); long-pressing outside a difficult-word span opens the ayah share menu. Accessibility custom actions expose the same actions.
+- The word meaning sheet now displays edition, source URL, license name, and license URL. Tafsir/read-aloud screens retain the selected word, but actual tafsir editions and recitation audio are not bundled yet and must not be presented as available.
+- Six framed share-card templates have rendered previews. The exported PNG includes surah name/number and ayah number; if an attributed translation is installed it also includes the translation and edition/source/license details. Android Sharesheet now receives both the image and a text caption carrying the exact ayah and source/license attributions.
+- FileProvider is configured for the share-card cache directory. Ayah text is passed through unchanged.
+- Reader cards now use the active theme surface instead of a hard-coded white overlay.
+- The 2026-12-04 CI run `47423392875` passed production compilation and JVM unit tests, but instrumentation failed before test execution because Emulator 37.3.10 rejected software CPU emulation on the Ubuntu 26.04 runner. Workflow now sets `ANDROID_I_WANT_MY_TCG=yes`; run `47426305605` is checking that workaround. These CI results predate the most recent UI/share updates and do not validate the current HEAD.
+- The official KFGQPC Hafs font page currently lists font version 3.0 (827.3 KB) with SHA-256 `DB6329E457B912E012160EC1EAA5CF15BD2116F47EA0F466A6C8951EA5F95C29`. Official digital vector listings have separate release fingerprints; no source binary has been downloaded or bundled yet. Exact 604-page visual fidelity, word-position overlays, Tajweed metadata, and official font redistribution verification remain open.
