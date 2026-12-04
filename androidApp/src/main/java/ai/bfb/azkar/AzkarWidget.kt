@@ -4,6 +4,9 @@ import android.content.Context
 import ai.bfb.azkar.data.widget.SharedPreferencesDashboardWidgetConfigRepository
 import ai.bfb.azkar.data.widget.SharedPreferencesPrayerDashboardRepository
 import ai.bfb.azkar.data.widget.SharedPreferencesWidgetContentLibrary
+import ai.bfb.azkar.data.settings.SharedPreferencesSettingsRepository
+import ai.bfb.azkar.domain.settings.AppearanceMode
+import ai.bfb.azkar.domain.settings.ThemeId
 import ai.bfb.azkar.domain.widget.ArabicDashboardDate
 import ai.bfb.azkar.domain.widget.DashboardWidgetConfig
 import ai.bfb.azkar.domain.widget.DashboardWidgetElement
@@ -43,6 +46,25 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 private data class WidgetPalette(val background: Color, val foreground: Color, val accent: Color, val muted: Color)
+
+private fun ThemeId.toDashboardTheme(): DashboardWidgetTheme = when (this) {
+    ThemeId.EMERALD_SANCTUARY -> DashboardWidgetTheme.EMERALD_SANCTUARY
+    ThemeId.MOONLIT_INDIGO -> DashboardWidgetTheme.MOONLIT_INDIGO
+    ThemeId.DAWN_SANDSTONE -> DashboardWidgetTheme.DAWN_SANDSTONE
+    ThemeId.JADE_HORIZON -> DashboardWidgetTheme.JADE_HORIZON
+    ThemeId.OBSIDIAN_HALO -> DashboardWidgetTheme.OBSIDIAN_HALO
+    ThemeId.PEARL_AND_SAGE -> DashboardWidgetTheme.PEARL_SAGE
+    ThemeId.TWILIGHT_PLUM -> DashboardWidgetTheme.TWILIGHT_PLUM
+    ThemeId.DESERT_NIGHT -> DashboardWidgetTheme.DESERT_NIGHT
+    ThemeId.SAGE_HARMONY -> DashboardWidgetTheme.SAGE_HARMONY
+    ThemeId.EVENING_ROSE -> DashboardWidgetTheme.EVENING_ROSE
+    ThemeId.SERENE_GRAY -> DashboardWidgetTheme.SERENE_GRAY
+    ThemeId.SOFT_BEIGE -> DashboardWidgetTheme.SOFT_BEIGE
+    ThemeId.TWILIGHT_LAVENDER -> DashboardWidgetTheme.TWILIGHT_LAVENDER
+    ThemeId.DUSTY_ROSE -> DashboardWidgetTheme.DUSTY_ROSE
+    ThemeId.DUNE_WARMTH -> DashboardWidgetTheme.DUNE_WARMTH
+    ThemeId.MIST_AQUA -> DashboardWidgetTheme.MIST_AQUA
+}
 
 private fun DashboardWidgetTheme.toWidgetPalette(): WidgetPalette = when (this) {
     DashboardWidgetTheme.FOLLOW_APP, DashboardWidgetTheme.EMERALD_SANCTUARY -> WidgetPalette(
@@ -131,7 +153,14 @@ class AzkarWidget : GlanceAppWidget() {
         val nextPrayer = if (todaySchedule != null && tomorrowSchedule != null) {
             runCatching { PrayerCountdownCalculator.nextPrayer(now, todaySchedule, tomorrowSchedule) }.getOrNull()
         } else null
-        val palette = (config?.theme ?: DashboardWidgetTheme.FOLLOW_APP).toWidgetPalette()
+        val appSettings = runCatching { SharedPreferencesSettingsRepository(context).load() }.getOrNull()
+        val resolvedTheme = when {
+            config?.theme != null && config.theme != DashboardWidgetTheme.FOLLOW_APP -> config.theme
+            appSettings?.appearanceMode == AppearanceMode.LIGHT -> DashboardWidgetTheme.LIGHT
+            appSettings?.appearanceMode == AppearanceMode.DARK -> DashboardWidgetTheme.DARK
+            else -> appSettings?.themeId?.toDashboardTheme() ?: DashboardWidgetTheme.EMERALD_SANCTUARY
+        }
+        val palette = resolvedTheme.toWidgetPalette()
         val elements = config?.elements ?: listOf(
             DashboardWidgetElement.ARABIC_WEEKDAY,
             DashboardWidgetElement.CLOCK,
