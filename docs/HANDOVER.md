@@ -263,3 +263,13 @@
 - Successful historical checkpoint: Run 47414578430 on commit 023bedda7c99d23c8d44f23f4314d6fb3d0fbd6a. 59 JVM unit tests passed; lint had 0 errors / 9 warnings; Debug and signed Release APK packaging succeeded; release checksum matched.
 - That checkpoint predates the later Qibla, content integrity, multi-format share, smart suggestion, and version 0.3.0-dev build 6 changes. Do not use it to claim current HEAD passes.
 - Current version files are 0.3.0-dev / build 6. Workflow now includes emulator instrumentation and apksigner/version metadata verification; run these on current HEAD before claiming completion.
+
+
+## 2026-12-04 — Quran and prayer handover
+- New domain package: `domain/quran/QuranPackageModels.kt`; test: `domain/quran/QuranPackageManifestTest.kt`.
+- Package model enforces Hafs/Uthmani metadata, 114 surahs, 6,236 ayahs, source/license URLs, and 64-character SHA-256; `QuranPackageIntegrity.verify` compares package bytes before loading.
+- QuranAyah preserves exact text; QuranSearchNormalizer is search-only. Tajweed ranges are bounds-checked. Tafsir manifests cover Ibn Kathir, al-Tabari, al-Sa'di, and al-Muyassar.
+- PrayerMinuteAdjustments model and persistence are wired; Widget Studio exposes five per-prayer correction fields. Widget schedule applies corrections to manual and calculated data.
+- New prayer unit test covers offsets; instrumentation source covers preference round-trip. Tests are not yet executed on current HEAD.
+- Tanzil Uthmani 1.1 is a candidate source under verbatim-only terms; keep its exact notice and attribution. Do not normalize its displayed text. Tajweed segment metadata, page assets, tafsir digital editions, and recitation audio each require separate provenance/license verification.
+- Current implementation is foundation only: no full Mushaf, tafsir content, recitation, downloader, or reader UI yet.
