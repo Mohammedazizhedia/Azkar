@@ -126,3 +126,10 @@ Android UI prototype is active; final visual identity and UI remain unapproved. 
 - Added `AppSettingsTest.kt` covering defaults, all 16 theme IDs, font-scale bounds, finite values, and positive repetition default. Tests are authored but have not been executed.
 - Existing Compose settings and SharedPreferences keys were not changed; no migration or UI integration is claimed.
 - Stage 4 is active in parallel with outstanding Stage 3 mockups/review. No build, tests, version change, signing change, or app icon change.
+
+## Stage 4 settings persistence adapter — 2026-12-04
+- Added `data/settings/SharedPreferencesSettingsRepository.kt` over the existing `azkar_preferences` file. It reads legacy `palette`, `font_scale`, and `global_target` values and adds typed keys for appearance mode, all 16 theme IDs, accessibility toggles, completion behavior, and Focus Mode screen-awake preference.
+- Legacy palette mapping is explicit for the four prototype palettes only; other theme IDs are not silently mapped to unrelated legacy palettes.
+- Added `SharedPreferencesSettingsRepositoryTest.kt` instrumentation coverage for legacy reads, typed round-trip, and malformed enum fallback. Tests are authored but not executed.
+- The current Compose root still uses its existing direct preference access. No UI migration, database migration, or navigation refactor is claimed. Do not remove legacy keys.
+- Stage 4 remains active; no build/tests were run, and version/build/signing remain unchanged.
