@@ -60,3 +60,10 @@
 - Added a decode rejection test for unknown fields.
 - Tests remain authored but unexecuted; local store tests remain pending.
 - No build or tests were run. Version remains 0.2.0-dev / build 5.
+
+## 0.2.0-dev — 2026-12-04 (local content repository boundary)
+- Added Android instrumentation tests for local package staging, immutable revisions, draft-to-review transition, fresh review fingerprints, approval, and rollback to approved snapshots.
+- Configured the Android instrumentation runner and AndroidX test dependencies; no tests or builds were executed.
+- Added the `ContentRepository` application boundary and `LocalContentRepository` adapter over the atomic local store.
+- Content remains separate from user-owned counter and preference state; Compose is not yet connected to the repository.
+- No version/build number change: 0.2.0-dev / 5.
