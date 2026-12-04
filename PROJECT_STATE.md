@@ -11,7 +11,7 @@
 **Approved platform scope:** Android Native + HarmonyOS Native (parallel, platform-specific)
 
 ## Current phase
-Android UI prototype is active; final visual identity and UI remain unapproved. Current execution focus is core counter correctness, persisted global defaults, formalized repetition inheritance, and domain-level test coverage. Build/signing validation is intentionally deferred while feature development continues.
+Android UI prototype is active; final visual identity and UI remain unapproved. Current execution focus is real category/group management, persistent counter sessions, and safe completion/undo/recovery. Counter and repetition inheritance foundations are implemented, but UI currently demonstrates only one sample category. Build/signing validation is intentionally deferred while feature development continues.
 
 ## Latest verified repository and CI facts
 - Latest implementation commit: `b1a1162d7b6689a2d348245a8442f0f6c0778235` (counter progress protection and persisted global repetition default).
@@ -44,25 +44,24 @@ Android UI prototype is active; final visual identity and UI remain unapproved. 
 - namespace/applicationId: `ai.bfb.azkar`.
 - Debug adds applicationId suffix `.debug` and versionName suffix `-debug`.
 - Android build workflow is manual-only (`workflow_dispatch`) while feature development continues. It builds Debug and signed Release using repository secrets when explicitly started; signed Release has not yet been validated by a new CI run.
-- Release build/signing workflow is not configured.
+- Release build/signing is configured in Gradle and GitHub Actions, but a signed Release artifact has not yet been validated by CI.
 - User has configured repository signing secrets. Release signing has not yet been verified by a CI build; update-over-install is not guaranteed until package/certificate compatibility is tested.
 - Do not change applicationId or signing identity without inspection and appropriate user approval.
 - Do not commit keystores, passwords, or signing secrets.
 
-## Files updated in the documentation reconciliation batch
-- Modified: `docs/DECISIONS.md`, `ROADMAP.md`, `CHANGELOG.md`, `docs/HANDOVER.md`, `PROJECT_STATE.md`.
-- No application source code or workflow file changed in this batch.
-- No files deleted.
-- No product version or build-number increment; this was documentation-only.
-- `VERSION` remains `0.2.0-dev`; `BUILD_NUMBER` remains `2`.
+## Latest repository synchronization
+- Updated: `PROJECT_STATE.md`, `docs/HANDOVER.md`, `ROADMAP.md`, `CHANGELOG.md`, `docs/DECISIONS.md`, `docs/RELEASE_HISTORY.md`, and `BUILD_NUMBER`.
+- Application code and Android build workflow were changed in this development batch.
+- No files deleted; no secrets or keystore files committed.
+- Product version remains `0.2.0-dev`; build number / Android versionCode is `5`.
+- Android build workflow is manual-only; no build or test run was started for the latest changes.
 
 ## Known issues / open questions
-1. Continue counter/session correctness and implement category/global/item repetition inheritance.
-2. Add automated tests for counter behavior and persistence.
-3. Run CI and validate signed Release when feature work reaches a suitable checkpoint.
-4. User mentioned three familiar outputs from the HubSync project; their exact intended meaning is still unconfirmed. Ask for a screenshot or identify them before implementing.
-5. Align version metadata from a single source of truth across Android, HarmonyOS, About, artifacts, and release records.
-6. Add automated tests for counter target preservation and repetition inheritance.
+1. Replace the single demonstration category with actual editable groups/categories and stable category IDs.
+2. Persist counter sessions and implement completion hiding, 10-second Undo, 30-day trash for manual deletion, and recovery.
+3. Expand unit tests to cover settings persistence and category/item inheritance integration; execute tests at a planned checkpoint.
+4. Validate signed Release and update-over-install only after user requests a build and package/certificate compatibility is established.
+5. Clarify the three expected downloadable outputs from the earlier HubSync comparison when that delivery stage is reached.
 7. Review repository history and workflow permissions before any future code/workflow change.
 
 ## User-approved product and engineering constraints
@@ -82,20 +81,20 @@ Android UI prototype is active; final visual identity and UI remain unapproved. 
 - Branch: `main`.
 
 ## Next execution step
-Expand category management beyond the current demonstration category, connect real groups/content data, and add session-level counter persistence/recovery. Run unit tests at a planned checkpoint; do not start APK builds until requested. Do not run APK builds until requested or until a validation checkpoint is reached. Run CI and verify the resulting artifacts before reporting completion.
+Implement real editable category/group data and persistent counter sessions. Keep Android builds manual-only and do not start them until the user requests a build or approves a validation checkpoint.
 
 ## Change history
 - 2026-12-04: Android Compose prototype, basic Glance widget, version 0.2.0-dev/build 2.
 - 2026-12-04: Verified successful Android Debug CI run #9 on commit 2385bbe.
-- 2026-12-04: Reconciled decisions, full roadmap, changelog, and handover with the approved master scope. Documentation-only; no version/build increment.
+- 2026-12-04: Added counter/repetition domain rules, JUnit test coverage, persisted sample category override UI, item override reset, and manual-only build trigger. Build number 5; build/test validation deferred.
 
 ## NEXT SESSION HANDOVER
 - **Last point reached:** GitHub private repository access is working; the master execution prompt is now reflected in the project records.
-- **Last batch completed:** Verified latest Debug CI artifact and synchronized DECISIONS, ROADMAP, CHANGELOG, HANDOVER, and this PROJECT_STATE.
-- **Not completed:** Release build, stable signing continuity, About/version display, exact identification of the three HubSync-style outputs, design approval, and the wider product roadmap.
-- **Review first:** `PROJECT_STATE.md`, `docs/HANDOVER.md`, `androidApp/build.gradle.kts`, app manifest, About/MainActivity source, and `.github/workflows/build-android.yml`.
-- **Tests required:** Run Android CI after any code/workflow change; add counter behavior tests; verify Debug/Release application IDs and signing certificate; install/update on device without uninstall only after certificate/package match is proven.
-- **Next exact action:** Inspect source files and signing configuration; design the safe version/About + Debug/Release workflow change.
+- **Last batch completed:** Implemented counter/repetition domain rules, persisted sample-category override UI, per-item reset-to-inherited behavior, and disabled automatic build triggers; synchronized project documentation.
+- **Not completed:** Real group/category management, persistent sessions/recovery, full undo/trash, verified content database/Excel import, final design approval, signed Release validation, HarmonyOS native app, and wider product roadmap.
+- **Review first:** `PROJECT_STATE.md`, `docs/HANDOVER.md`, `CounterRules.kt`, `CounterRulesTest.kt`, `MainActivity.kt`, and `.github/workflows/build-android.yml`.
+- **Tests required:** Unit tests exist but have not been executed; run them at a planned checkpoint. Do not start APK build unless requested.
+- **Next exact action:** Implement editable group/category data and persistent counter sessions before moving to completion/undo/recovery.low change.
 - **Warnings:** Current Debug applicationId has `.debug`; Debug-only workflow; no stable signing key verified; do not promise update-over-install yet. Do not change applicationId or commit signing secrets. Final UI requires user approval and final acceptance requires **اعتمد**.
 
 
