@@ -35,6 +35,7 @@ object AdhkarXlsxImporter {
 
     private fun readEntries(bytes: ByteArray): Map<String, ByteArray> {
         val result = linkedMapOf<String, ByteArray>()
+        val seenNames = mutableSetOf<String>()
         var total = 0
         var count = 0
         ZipInputStream(ByteArrayInputStream(bytes)).use { zip ->
@@ -48,6 +49,7 @@ object AdhkarXlsxImporter {
                 val keep = !entry.isDirectory && (name == "xl/workbook.xml" ||
                     name == "xl/_rels/workbook.xml.rels" ||
                     name == "xl/sharedStrings.xml" ||
+                    name == "[Content_Types].xml" ||
                     name.startsWith("xl/worksheets/") && name.endsWith(".xml"))
                 val output = if (keep) ByteArrayOutputStream() else null
                 val buffer = ByteArray(8192)
@@ -65,6 +67,10 @@ object AdhkarXlsxImporter {
         require("xl/workbook.xml" in result && "xl/_rels/workbook.xml.rels" in result) {
             "File is not a supported XLSX workbook"
         }
+        val contentTypes = result["[Content_Types].xml"]?.toString(Charsets.UTF_8).orEmpty()
+        require(!contentTypes.contains("macroEnabled", ignoreCase = true)) {
+            "Macro-enabled workbooks are not accepted"
+        }
         return result
     }
 
@@ -78,10 +84,27 @@ object AdhkarXlsxImporter {
         require(relationId.isNotBlank()) { "First worksheet relationship is missing" }
         val relationships = parseXml(entries.getValue("xl/_rels/workbook.xml.rels"))
         val relation = relationships.getElementsByTagName("Relationship")
-        val target = (0 until relation.length).mapNotNull { relation.item(it) as? Element }
-            .firstOrNull { it.getAttribute("Id") == relationId }?.getAttribute("Target")
+        val worksheetRelation = (0 until relation.length).mapNotNull { relation.item(it) as? Element }
+            .firstOrNull { it.getAttribute("Id") == relationId }
             ?: error("First worksheet target is missing")
-        val normalized = if (target.startsWith("/")) target.removePrefix("/") else "xl/" + target.removePrefix("./")
+        require(!worksheetRelation.getAttribute("TargetMode").equals("External", ignoreCase = true)) {
+            "External worksheet relationships are not accepted"
+        }
+        val target = worksheetRelation.getAttribute("Target").replace('\\\\', '/')
+        require(target.isNotBlank()) { "First worksheet target is empty" }
+        val rawSegments = (if (target.startsWith("/")) target.removePrefix("/") else "xl/$target").split('/')
+        val normalizedSegments = mutableListOf<String>()
+        rawSegments.forEach { segment ->
+            when (segment) {
+                "", "." -> Unit
+                ".." -> {
+                    require(normalizedSegments.isNotEmpty()) { "Worksheet relationship escapes the workbook" }
+                    normalizedSegments.removeAt(normalizedSegments.lastIndex)
+                }
+                else -> normalizedSegments += segment
+            }
+        }
+        val normalized = normalizedSegments.joinToString("/")
         require(normalized.startsWith("xl/worksheets/") && normalized.endsWith(".xml")) {
             "Unsupported worksheet target"
         }
