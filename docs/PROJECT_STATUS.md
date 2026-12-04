@@ -79,3 +79,11 @@ Last updated: 2026-12-04
 - Added six share-card template identifiers: Madinah classic, ornate frame, minimal square, calm night, warm parchment, and vertical story. The share payload caption now includes surah Arabic name + surah number + ayah number, unchanged Arabic text, and translation/source/license attribution when a licensed translation is selected.
 - Added tests for the action split, template variants, and caption metadata. Test source is authored only; no Android build/test has run for this change.
 - Important implementation boundary: actual audio playback, licensed tafsir/translation packages, Quran reader gestures/UI, and image rendering/export remain to be implemented. The template list is a contract, not a claim that rendered templates are already available.
+
+
+## Quran reader UI and ayah share renderer — 2026-12-04
+- Added an Android Compose Quran-reader entry point from Settings, a dedicated reader shell, saved difficult-word highlight color choices, and a reusable ayah text renderer. The renderer uses validated word offsets: a tap on a highlighted word opens its meaning; a long press on a highlighted word opens Tafsir / Read Aloud options; a long press elsewhere on the ayah opens the ayah-share flow.
+- Added six share-card templates with 1:1, 4:5, and 9:16 outputs, RTL-aware text layout, surah name/number and ayah number, optional attributed translation, and source/rights footer. Added preview generation and Android Sharesheet image sharing through a cache-only FileProvider.
+- Added secure FileProvider path configuration and AndroidX Core dependency. The share renderer does not mutate Quran source text.
+- Important limitations: the actual verified offline Quran text, Madinah 604-page assets/font, tajweed dataset, word-meaning corpus, licensed tafsir/translation packages, and recitation audio are not yet bundled. The reader therefore displays an explicit empty state rather than fabricated Quran content. Tafsir and Read Aloud are currently menu placeholders pending their licensed data/audio integrations. The share renderer currently uses Android system serif fallback; final Mushaf typography requires the verified licensed KFGQPC font and device validation.
+- Build and tests have not yet run for this increment. Do not claim the UI or image export is compile/device verified until CI and device checks pass.
