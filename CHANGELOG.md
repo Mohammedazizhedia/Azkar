@@ -140,3 +140,10 @@
 - Added typed preference keys for appearance mode, stable theme ID, accessibility toggles, completion behavior, and Focus Mode screen-awake preference.
 - Added Android instrumentation tests for legacy reads, settings round-trip, and malformed enum fallback; tests remain unexecuted.
 - Compose UI still uses its existing direct preference access; no preference migration or UI behavior change is claimed. No build/tests executed.
+
+
+## 0.2.0-dev — 2026-12-04 (settings repository UI wiring)
+- The Compose root now reads/writes the currently exposed palette, font scale, and global repetition default through the typed settings repository.
+- Existing legacy preference keys remain mirrored for backward compatibility; counter progress and category/item overrides remain untouched.
+- Partial integration only; the remaining theme/accessibility/completion controls are not wired.
+- No build or tests were run for this change.
