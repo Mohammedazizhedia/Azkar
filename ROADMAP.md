@@ -54,7 +54,7 @@ All approved requirements remain in scope. A checkbox is marked complete only wh
 - [x] Implement runtime JSON parsing/serialization and dependency-free schema-v1 structural validation before decoding.
 - [x] Implement local content repository boundary and adapter over atomic persistent storage.
 - [ ] Implement revision-aware import preview/diff/approval/rollback.
-- [ ] Transcribe every submitted Arabic body, virtue, source, grading, and timing field into structured records.
+- [x] Transcribe first submitted batch into schema-v1 DRAFT records (47 canonical records / 46 placements; editorial review pending).
 - [ ] Editorially verify Quranic text, hadith wording, references, grading, and virtue descriptions.
 - [ ] Integrate approved seed records into the app without overwriting user customizations.
 - [ ] Category/global/per-item repetition inheritance across real editable categories.
@@ -123,11 +123,11 @@ All approved requirements remain in scope. A checkbox is marked complete only wh
 - [ ] Final user acceptance: **اعتمد**.
 
 ## Current execution focus
-The Android UI still uses hard-coded demonstration data in `MainActivity.kt`. Typed models, a JSON codec, atomic local package storage, stable-ID diff preview, review-fingerprint approval, and approved-snapshot rollback now exist in the domain layer. Initial Compose JSON paste and bounded document-picker import/review/approval UI, staged/approved revision history, and rollback controls are now present; next add field-level diff drill-down, then connect approved content to the home screen only after exact seed transcription. The first batch's full Arabic content still needs exact transcription from its original source before it can be loaded. APK build/CI validation remains deferred until a suitable checkpoint or user request.
+The Android UI still uses hard-coded demonstration data in `MainActivity.kt`. Typed models, a JSON codec, atomic local package storage, stable-ID diff preview, review-fingerprint approval, and approved-snapshot rollback now exist in the domain layer. Initial Compose JSON paste and bounded document-picker import/review/approval UI, staged/approved revision history, and rollback controls are now present; next add field-level diff drill-down, then connect approved content to the home screen only after exact seed transcription. Batch 1 is now transcribed into `docs/content/seed-batch-01.v1.json` as DRAFT; all religious claims remain unverified and the home screen still uses demonstration data. APK build/CI validation remains deferred until a suitable checkpoint or user request.
 
 ## Content batch 1 intake (2026-12-04)
 - [x] Register 24 morning and 22 evening placements in a stable-ID seed manifest.
-- [ ] Transcribe every Arabic body, virtue, source, grading, and timing field into structured content records.
+- [x] Transcribe batch 1 Arabic content, virtues, references, counts, and timing into schema-v1 structured records (DRAFT; editorial verification pending).
 - [ ] Editorially verify religious text and attributions.
 - [ ] Integrate approved records into the app without overwriting user customizations.
 
