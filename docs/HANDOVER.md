@@ -77,3 +77,10 @@
 - Approved local content takes precedence over the bundled asset. With no approved current package, the bundled DRAFT is displayed only as a clearly warned, unverified preview and is staged locally for management/review.
 - Alternatives picker, after-prayer/general collection navigation, and post-approval live refresh without relaunch remain follow-up work.
 - No build or tests have been executed for this integration. Current HEAD has no validated APK.
+
+
+## Brand identity phase started — 2026-12-04
+- Active phase: Stage 2 — Brand identity proposal and review.
+- Draft: `docs/BRAND_IDENTITY_PROPOSAL.md` v0.1. It includes brand principles, provisional core palette, Arabic/Latin typography candidates, iconography/motion principles, accessibility foundations, and eight theme directions.
+- Proposal is not approved. Do not replace the current app theme, lock the logo/typeface, or change app icon/assets before the user explicitly approves.
+- Next: review proposal with user, select/revise direction, then create comparative sample screens/moodboards and validate Arabic shaping, contrast, RTL/LTR, Light/Dark, and tablet layouts.
