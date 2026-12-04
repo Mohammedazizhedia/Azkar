@@ -11,6 +11,8 @@
 **Approved platform scope:** Android Native + HarmonyOS Native (parallel, platform-specific)
 
 ## Current phase
+Stage 2 — Brand identity is now active as a proposal/review phase. Draft: `docs/BRAND_IDENTITY_PROPOSAL.md` v0.1. It proposes Spiritual Futurism principles, provisional color territory, Arabic/Latin typography candidates, iconography/motion/accessibility foundations, and eight theme directions. Nothing is approved yet; the current app theme and UI remain unchanged pending explicit user approval.
+
 Android UI prototype is active; final visual identity and UI remain unapproved. Current focus is a safe, revision-aware content pipeline, followed by real category/group management and persistent counter sessions. The home screen now renders the bundled batch-1 morning/evening placements (24 + 22) as an explicitly labelled unverified DRAFT preview; if a locally approved package exists, that approved package takes precedence. User requested a build validation checkpoint; execution status is recorded below.
 
 ## Latest verified repository and CI facts
@@ -72,6 +74,9 @@ Android UI prototype is active; final visual identity and UI remain unapproved. 
 - Keep repository private unless explicitly requested otherwise.
 
 ## Current next steps
+1. Review `docs/BRAND_IDENTITY_PROPOSAL.md` with the user; select or revise the visual direction. Do not implement final tokens or replace app themes before approval.
+2. Prepare comparable sample screens/moodboards for the selected directions, then verify contrast, Arabic shaping, RTL/LTR, phone/tablet and Light/Dark states.
+3. Continue the content crash/seed fixes validation and remaining product work after the design approval gate.
 1. Audit validator coverage against the complete JSON Schema contract and add local store recovery edge-case tests.
 2. Add detailed field-level diff drill-down and improve revision-history ordering/metadata; extend file import to XLSX only after secure parsing is designed.
 3. Transcribe the original batch exactly, then connect approved repository content to the home screen while preserving user-owned state.
