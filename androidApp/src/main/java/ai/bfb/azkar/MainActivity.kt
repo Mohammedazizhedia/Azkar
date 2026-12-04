@@ -16,6 +16,9 @@ import ai.bfb.azkar.domain.export.DhikrExportRecord
 import ai.bfb.azkar.domain.export.DhikrExporter
 import ai.bfb.azkar.data.groups.SharedPreferencesCustomDhikrGroupRepository
 import ai.bfb.azkar.domain.groups.CustomDhikrGroup
+import ai.bfb.azkar.data.analytics.SharedPreferencesCounterActivityRepository
+import ai.bfb.azkar.domain.analytics.CounterActivityEvent
+import ai.bfb.azkar.domain.analytics.CounterAnalytics
 import java.util.UUID
 
 import android.content.Context
@@ -163,6 +166,9 @@ private fun AzkarApp() {
     val counterProgressRepository = remember(context) {
         SharedPreferencesCounterProgressRepository(context.applicationContext)
     }
+    val counterActivityRepository = remember(context) {
+        SharedPreferencesCounterActivityRepository(context.applicationContext)
+    }
     val focusSessionRepository = remember(context) {
         SharedPreferencesFocusSessionRepository(context.applicationContext)
     }
@@ -290,8 +296,24 @@ private fun AzkarApp() {
     var progress by remember(counterProgressRepository, allAdhkar) {
         mutableStateOf(counterProgressRepository.loadAll(allAdhkar.map { it.id }))
     }
+    var counterEvents by remember(counterActivityRepository) {
+        mutableStateOf(counterActivityRepository.loadAll())
+    }
     val palette = palettes[paletteIndex]
     val scope = rememberCoroutineScope()
+    fun recordCounterEvent(dhikrId: String, delta: Int, resultingCount: Int, target: Int) {
+        if (delta == 0) return
+        val event = CounterActivityEvent(
+            id = UUID.randomUUID().toString(),
+            dhikrId = dhikrId,
+            delta = delta.coerceIn(-1, 1),
+            resultingCount = resultingCount.coerceAtLeast(0),
+            target = target.coerceAtLeast(1),
+            occurredAtEpochMillis = System.currentTimeMillis()
+        )
+        counterActivityRepository.record(event)
+        counterEvents = (counterEvents + event).takeLast(SharedPreferencesCounterActivityRepository.MAX_EVENTS)
+    }
     val listState = rememberLazyListState()
     val snackbarHostState = remember { SnackbarHostState() }
     BackHandler(enabled = showContentManagement) { showContentManagement = false }
