@@ -62,3 +62,8 @@ Release signing material is supplied through GitHub Secrets/environment variable
 - Version: 0.2.0-dev
 - Build number / Android versionCode: 5
 - Application ID: ai.bfb.azkar
+
+
+
+- Multi-format share and export: TXT, Markdown, JSON DRAFT content package, CSV, and HTML.
+- Technical content-integrity indicators and offline Qibla bearing widget element (true-north degrees only).
