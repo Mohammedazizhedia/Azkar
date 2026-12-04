@@ -119,3 +119,7 @@ This contract is not yet wired into the current Compose UI or migrated from exis
 - Active Focus Mode state is represented by `FocusSessionState` and stored through `SharedPreferencesFocusSessionRepository` in the separate `azkar_sessions` preferences file.
 - The active session stores only collection ID, stable placement ID, timestamps, and session increment count. Counter progress remains in `azkar_preferences`; content remains in the content repository.
 - Session state can be restored after app recreation. This is active-session recovery only; a durable completed-session history and daily analytics model are not implemented.
+
+## User favorites store — 2026-12-04
+- Favorite placement IDs are stored independently in `azkar_user_library` through `SharedPreferencesFavoritesRepository`.
+- Favorites do not mutate versioned content packages, counter progress, or settings. Stable placement IDs are the key; migration policy for future editorial ID changes remains open.
