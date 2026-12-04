@@ -163,6 +163,9 @@ private fun AzkarApp() {
     var focusSession by remember(focusSessionRepository) {
         mutableStateOf(runCatching { focusSessionRepository.loadActive() }.getOrNull())
     }
+    var sessionHistory by remember(focusSessionRepository) {
+        mutableStateOf(runCatching { focusSessionRepository.history() }.getOrDefault(emptyList()))
+    }
     var showFocusMode by remember { mutableStateOf(false) }
     var appSettings by remember(settingsRepository) {
         mutableStateOf(runCatching { settingsRepository.load() }.getOrDefault(AppSettings()))
@@ -495,7 +498,8 @@ private fun AzkarApp() {
                     },
                     onDismiss = { showFocusMode = false },
                     onFinish = {
-                        focusSessionRepository.clearActive()
+                        focusSessionRepository.finishActive(System.currentTimeMillis())
+                        sessionHistory = focusSessionRepository.history()
                         focusSession = null
                         showFocusMode = false
                     }
@@ -513,6 +517,7 @@ private fun AzkarApp() {
                 adhkar = allAdhkar,
                 targets = targets,
                 progress = progress,
+                sessionHistory = sessionHistory,
                 onDismiss = { showStatistics = false }
             )
         }
@@ -946,6 +951,7 @@ private fun StatisticsDialog(
     adhkar: List<Dhikr>,
     targets: Map<String, Int>,
     progress: Map<String, Int>,
+    sessionHistory: List<ai.bfb.azkar.domain.session.FocusSessionSummary>,
     onDismiss: () -> Unit
 ) {
     val completedItems = adhkar.count { item ->
@@ -954,6 +960,8 @@ private fun StatisticsDialog(
     val totalItems = adhkar.size
     val totalCompleted = adhkar.sumOf { progress[it.id] ?: 0 }
     val totalTarget = adhkar.sumOf { targets[it.id] ?: it.initialTarget }
+    val completedSessionIncrements = sessionHistory.sumOf { it.totalIncrements }
+    val recordedSessionDuration = sessionHistory.sumOf { it.durationMillis }
     val fraction = if (totalTarget > 0) (totalCompleted.toFloat() / totalTarget).coerceIn(0f, 1f) else 0f
     val categoryLabels = mapOf(
         "morning" to "أذكار الصباح",
@@ -971,6 +979,10 @@ private fun StatisticsDialog(
                 Spacer(Modifier.height(8.dp))
                 Text("$completedItems من $totalItems ذكر مكتمل", color = palette.text)
                 Text("$totalCompleted من $totalTarget تكرارًا", color = palette.muted, fontSize = 12.sp)
+                Spacer(Modifier.height(8.dp))
+                Text("جلسات تركيز مكتملة: ${sessionHistory.size}", color = palette.text, fontSize = 12.sp)
+                Text("تكرارات داخل الجلسات: $completedSessionIncrements", color = palette.muted, fontSize = 11.sp)
+                Text("المدة الزمنية المسجلة: ${recordedSessionDuration / 60_000} دقيقة", color = palette.muted, fontSize = 11.sp)
                 Spacer(Modifier.height(8.dp))
                 LinearProgressIndicator(
                     progress = { fraction },
@@ -1000,7 +1012,7 @@ private fun StatisticsDialog(
                 }
                 Spacer(Modifier.height(10.dp))
                 Text(
-                    "تعرض هذه الشاشة حالة التقدم المحفوظة حاليًا. سجل الإنجاز اليومي والتاريخي سيُضاف مع نظام الجلسات.",
+                    "تعرض هذه الشاشة التقدم الحالي وسجل جلسات التركيز المكتملة المحفوظ. التحليلات اليومية والأسبوعية المفصلة ما زالت قيد التطوير.",
                     color = palette.muted,
                     fontSize = 11.sp,
                     lineHeight = 17.sp
