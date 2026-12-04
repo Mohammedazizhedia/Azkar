@@ -36,7 +36,7 @@ class QuranPackageManifestTest {
     @Test fun searchNormalizationDoesNotMutateDisplayText() {
         val original = "الرَّحْمَٰنِ"
         val normalized = QuranSearchNormalizer.normalizeForSearch(original)
-        assertEquals("الرحمان", normalized)
+        assertEquals("الرحمن", normalized)
         assertEquals("الرَّحْمَٰنِ", original)
         assertNotEquals(original, normalized)
     }
