@@ -15,7 +15,7 @@ Azkar is an Arabic-first adhkar application under active development. The reposi
 - Multi-format Android Sharesheet sharing and TXT, Markdown, JSON, CSV, and HTML export. CSV includes UTF-8 BOM and spreadsheet formula-injection mitigation.
 - JSON and Excel-compatible CSV import into DRAFT packages. Direct XLSX import supports the first worksheet with bounded ZIP/XML parsing; real-workbook compatibility tests remain open.
 - Thirty-day trash with Undo and restore; expired entries remain hidden. Canonical content is not mutated by soft deletion.
-- Local counter event history, daily / 7-day / 30-day analytics, activity bars, and current streak.
+- Local counter event history, daily / 7-day / 30-day analytics, activity bars, current streak, and privacy-first time-aware suggestions for unfinished adhkar.
 - Widget Studio with multiple independent widget instances, configurable layouts, sixteen preliminary theme directions, independent text content, and Arabic date/time.
 - Dashboard widget with Hijri/Gregorian dates, weekday, prayer times, next prayer, countdown, independent text, and an app-linked counter element using the canonical counter repository.
 - Offline prayer-time calculation methods with manual coordinates, timezone, Asr method, and high-latitude rules. Calculations are estimates and must be checked against a trusted local timetable.
