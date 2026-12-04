@@ -1,0 +1,129 @@
+package ai.bfb.azkar.data.quran
+
+import android.content.Context
+import ai.bfb.azkar.domain.quran.*
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
+import java.io.File
+import java.io.InputStream
+import java.util.zip.ZipInputStream
+
+/**
+ * Installs a signed-by-checksum, offline Quran package from the Android document picker.
+ *
+ * ZIP format:
+ * - manifest.json: QuranPackageManifest fields; sha256 is the SHA-256 of ayahs.json bytes.
+ * - ayahs.json: JSON array with exact source strings and Madinah page/juz/hizb mapping.
+ * - surahs.json: JSON array of {surahNumber, arabicName}.
+ */
+class QuranOfflinePackageRepository(context: Context) {
+    private val packageFile = File(context.filesDir, "quran/offline-hafs-package.zip")
+
+    fun load(): QuranOfflinePackage? =
+        if (!packageFile.isFile) null else decode(packageFile.readBytes())
+
+    @Synchronized
+    fun install(input: InputStream): QuranOfflinePackage {
+        val archive = input.use { readBounded(it, MAX_ARCHIVE_BYTES) }
+        val decoded = decode(archive)
+        val parent = packageFile.parentFile ?: error("Quran package directory is unavailable")
+        check(parent.exists() || parent.mkdirs()) { "Cannot create Quran package directory" }
+        val staging = File(parent, "offline-hafs-package.tmp")
+        staging.writeBytes(archive)
+        if (packageFile.exists() && !packageFile.delete()) {
+            staging.delete()
+            error("Cannot replace the previous Quran package")
+        }
+        if (!staging.renameTo(packageFile)) {
+            staging.delete()
+            error("Cannot activate the new Quran package")
+        }
+        return decoded
+    }
+
+    private fun decode(archive: ByteArray): QuranOfflinePackage {
+        require(archive.isNotEmpty() && archive.size <= MAX_ARCHIVE_BYTES)
+        val entries = linkedMapOf<String, ByteArray>()
+        var totalExpanded = 0
+        ZipInputStream(ByteArrayInputStream(archive)).use { zip ->
+            while (true) {
+                val entry = zip.nextEntry ?: break
+                require(!entry.isDirectory) { "Directory entries are not allowed" }
+                require(entry.name in ALLOWED_ENTRIES) { "Unexpected Quran package entry" }
+                require(!entries.containsKey(entry.name)) { "Duplicate Quran package entry" }
+                val bytes = readBounded(zip, MAX_ENTRY_BYTES)
+                totalExpanded += bytes.size
+                require(totalExpanded <= MAX_EXPANDED_BYTES) { "Quran package expands beyond the allowed size" }
+                entries[entry.name] = bytes
+                zip.closeEntry()
+                require(entries.size <= ALLOWED_ENTRIES.size)
+            }
+        }
+        require(entries.keys.containsAll(setOf("manifest.json", "ayahs.json", "surahs.json"))) {
+            "The package must contain manifest.json, ayahs.json, and surahs.json"
+        }
+        val manifestJson = JSONObject(entries.getValue("manifest.json").toString(Charsets.UTF_8))
+        val manifest = QuranPackageManifest(
+            packageId = manifestJson.getString("packageId"),
+            displayName = manifestJson.getString("displayName"),
+            riwaya = QuranRiwaya.valueOf(manifestJson.getString("riwaya")),
+            script = QuranScript.valueOf(manifestJson.getString("script")),
+            sourceName = manifestJson.getString("sourceName"),
+            sourceUrl = manifestJson.getString("sourceUrl"),
+            licenseName = manifestJson.getString("licenseName"),
+            licenseUrl = manifestJson.getString("licenseUrl"),
+            sourceVersion = manifestJson.getString("sourceVersion"),
+            sha256 = manifestJson.getString("sha256"),
+            surahCount = manifestJson.getInt("surahCount"),
+            ayahCount = manifestJson.getInt("ayahCount"),
+            includesTajweedMetadata = manifestJson.optBoolean("includesTajweedMetadata", false)
+        )
+        val ayahBytes = entries.getValue("ayahs.json")
+        require(QuranPackageIntegrity.verify(ayahBytes, manifest)) { "Quran text checksum mismatch" }
+        val ayahArray = JSONArray(ayahBytes.toString(Charsets.UTF_8))
+        require(ayahArray.length() == manifest.ayahCount) { "Unexpected number of ayahs" }
+        val ayahs = ArrayList<QuranAyah>(ayahArray.length())
+        for (i in 0 until ayahArray.length()) {
+            val item = ayahArray.getJSONObject(i)
+            ayahs += QuranAyah(
+                surahNumber = item.getInt("surahNumber"),
+                ayahNumber = item.getInt("ayahNumber"),
+                text = item.getString("text"),
+                pageNumber = item.getInt("pageNumber"),
+                juzNumber = item.getInt("juzNumber"),
+                hizbQuarter = item.getInt("hizbQuarter")
+            )
+        }
+        val surahArray = JSONArray(entries.getValue("surahs.json").toString(Charsets.UTF_8))
+        val names = linkedMapOf<Int, String>()
+        for (i in 0 until surahArray.length()) {
+            val item = surahArray.getJSONObject(i)
+            val number = item.getInt("surahNumber")
+            require(names.put(number, item.getString("arabicName")) == null) { "Duplicate surah metadata" }
+        }
+        return QuranOfflinePackage(manifest, ayahs, names)
+    }
+
+    private fun readBounded(input: InputStream, maxBytes: Int): ByteArray {
+        val output = ByteArrayOutputStream()
+        val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+        var total = 0
+        while (true) {
+            val count = input.read(buffer)
+            if (count < 0) break
+            total += count
+            require(total <= maxBytes) { "Quran package exceeds the allowed size" }
+            output.write(buffer, 0, count)
+        }
+        return output.toByteArray()
+    }
+
+    private companion object {
+        const val MAX_ARCHIVE_BYTES = 20 * 1024 * 1024
+        const val MAX_ENTRY_BYTES = 32 * 1024 * 1024
+        const val MAX_EXPANDED_BYTES = 48 * 1024 * 1024
+        val ALLOWED_ENTRIES = setOf("manifest.json", "ayahs.json", "surahs.json", "LICENSE.txt")
+    }
+}
