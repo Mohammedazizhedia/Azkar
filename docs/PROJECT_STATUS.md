@@ -183,3 +183,14 @@ Last updated: 2026-12-04
 - أصلحنا اختيار الملفات باستخدام مرشح `*/*` وقراءة الاسم الحقيقي للملف من `OpenableColumns.DISPLAY_NAME` بدل الاعتماد على `uri.lastPathSegment`، لأن مزودي الملفات قد يعيدون URI لا يحتوي اسم الملف أو MIME دقيقًا.
 - التغيير في `MainActivity.kt` على commit `02a1474c90a3870e2c72c6d291a963beaaa99783`، وGitHub Actions run `47443700082` قيد التنفيذ عند التوثيق.
 - حدود مهمة لم تُحل بعد: إعدادات الصلاة داخل استوديو الودجات وليست شاشة مواقيت مستقلة كاملة؛ الويدجت لا يُضاف تلقائيًا إلى الشاشة الرئيسية ويجب إضافته من مشغّل الجهاز؛ قارئ المصحف لا يعرض نصًا قبل استيراد حزمة قرآن مرخصة، والحزمة غير مرفقة حاليًا. لا تُقدّم هذه العناصر على أنها مكتملة.
+
+
+## Prayer dashboard and CI emulator correction — 2026-12-05
+- Added a standalone home entry and screen for prayer times and Qibla; it is no longer routed to Widget Studio.
+- The dashboard reads the existing local prayer preferences, displays Arabic weekday/Gregorian/Hijri date, the six configured times, next obligatory prayer countdown, and Qibla true bearing when coordinates exist.
+- Supports the existing offline calculator or explicitly entered manual timetable. Calculated times are clearly labelled estimates and require comparison with the local authority. No location permission or inferred coordinates are used.
+- The setup/edit action currently opens Widget Studio's existing prayer settings section; a dedicated settings form and compass sensor UI remain open.
+- Latest CI run #565 failed only because the hosted emulator could not allocate its default 7.37 GB userdata partition when only 6.94 GB was free. JVM unit tests, Debug/Release APK builds, signing verification, and artifact uploads succeeded.
+- Updated the emulator pre-launch configuration to cap the AVD data partition at 2 GB. This CI fix is committed but has not yet been run.
+- New standalone dashboard and navigation changes are committed but not yet compile-verified. Do not distribute a new APK until the next build confirms compilation and signing.
+- Next validation: rerun CI, verify the emulator boots and instrumentation tests execute; then test the dashboard on a physical tablet with manually configured coordinates/times and exercise JSON/CSV/XLSX import with real files.
