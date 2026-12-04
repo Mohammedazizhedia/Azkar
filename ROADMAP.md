@@ -284,3 +284,17 @@ The workflow-configuration commit itself has no associated run in the connected 
 - [ ] Execute widget tests for process death, reboot, rapid taps, multiple instances, stale content IDs, approved/DRAFT precedence, RTL, and accessibility.
 
 Current status: only a static hard-coded Glance widget exists. The checked items above document scope and baseline only; interactive widget functionality is still pending.
+
+## Stage 7 — Widget Studio expanded scope
+- [x] Separate app-linked widgets from independent dashboard widgets in the product specification.
+- [x] Add validated independent widget content item model for Quranic text, dhikr, and free text.
+- [x] Add a dedicated local widget content library with CRUD persistence isolated from counter and canonical content stores.
+- [x] Add unit/instrumentation test sources for exact text preservation, validation, CRUD, and data-store isolation (authored; execution pending).
+- [ ] Build the independent content editor: add/edit/delete, pin/unpin, reorder, reference metadata, and preview.
+- [ ] Render selected independent text in a Glance widget without requiring a dhikr placement or counter.
+- [ ] Render Arabic weekday names and Gregorian date; add optional Hijri date with disclosed convention/source.
+- [ ] Add prayer-time preferences: opt-in location, manual location/timetable, calculation method, Asr method, high-latitude rule, timezone/time format.
+- [ ] Integrate a validated prayer-time calculation/provider and verify against documented local method; do not claim precision before validation.
+- [ ] Build configurable combined dashboard layouts and per-instance settings.
+- [ ] Implement app-linked counter/collection widgets using the existing canonical progress store.
+- [ ] Verify lifecycle, data integrity, privacy, RTL, contrast, resizing, phone/tablet, and launcher compatibility.
