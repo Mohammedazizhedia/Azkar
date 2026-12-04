@@ -214,3 +214,17 @@ The workflow-configuration commit itself has no associated run in the connected 
 - [x] Persist a selected count as an item override while preserving current progress.
 - [ ] UI-test the picker and verify the selected count survives app restart and content revision changes.
 - [ ] Keep `EDITORIAL_REVIEW_REQUIRED` choices hidden until editorial approval changes their policy.
+
+## Stage 5 implementation increment — collections, statistics, and progress storage
+- [x] Add a dedicated counter-progress repository while retaining the legacy `progress_<placementId>` keys.
+- [x] Add Android instrumentation tests for legacy progress reads, save isolation from target/category preferences, and invalid negative stored values (authored; execution pending).
+- [x] Route increment, decrement, and target-change progress writes through the progress repository.
+- [x] Add home collection navigation for morning, evening, after-prayer, and general content.
+- [x] Ensure an approved local content package is authoritative; use bundled DRAFT only when no approved package exists (prevents mixing approved content with draft content).
+- [x] Add a current-progress summary by dhikr and collection; clearly distinguish it from daily/historical analytics.
+- [ ] Add durable focus-session lifecycle and crash recovery.
+- [ ] Add Focus Mode, Eyes-free and one-handed interaction.
+- [ ] Implement completion behavior only with an explicit, consistent product rule; keep KEEP_VISIBLE as the safe default until hide/advance semantics are fully implemented.
+- [ ] Add undo and 30-day trash for manual deletion.
+- [ ] Add persistent favorites, notes, and custom collection ordering.
+- [ ] Execute unit and instrumentation tests after the implementation batch is complete.
