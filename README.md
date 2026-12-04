@@ -31,3 +31,8 @@ gradle :androidApp:assembleDebug
 
 ## Important
 This is the project bootstrap only. Prayer times, Quran, adhkar database, widgets, synchronization, encryption, import/export, and the full design system remain planned work and must not be represented as implemented.
+
+## Active design documents
+- Screen and widget specification: [`docs/STAGE_03_SCREEN_DESIGN.md`](docs/STAGE_03_SCREEN_DESIGN.md)
+- Detailed responsive wireframes and interaction blueprint: [`docs/STAGE_03_WIREFRAMES.md`](docs/STAGE_03_WIREFRAMES.md)
+- Brand proposal and 16 retained theme directions: [`docs/BRAND_IDENTITY_PROPOSAL.md`](docs/BRAND_IDENTITY_PROPOSAL.md)
