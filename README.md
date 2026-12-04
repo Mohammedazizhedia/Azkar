@@ -53,3 +53,5 @@ The release keystore and passwords are supplied through GitHub Secrets/environme
 - Application ID: ai.bfb.azkar
 
 - Persistent favorites with a dedicated user-library store and favorites collection filter.
+
+- Per-dhikr personal notes stored locally in a separate user-notes store; application-level encryption is not yet implemented.
