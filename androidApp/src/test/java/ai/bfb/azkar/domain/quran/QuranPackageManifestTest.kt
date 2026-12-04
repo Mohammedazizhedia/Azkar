@@ -33,6 +33,15 @@ class QuranPackageManifestTest {
         }
     }
 
+    @Test fun packageChecksumMustMatchBeforeDisplay() {
+        val bytes = "azkar-quran-package-test".toByteArray()
+        val manifest = QuranPackageManifest("q", "Quran", QuranRiwaya.HAFS_AN_ASIM, QuranScript.UTHMANI,
+            "source", "https://example.org", "license", "https://example.org/license", "1",
+            "b2bf4d61401117834e4830e18bd84fe78e7f218d560d7a0fddf8e20f8a4db54b", 114, 6236, false)
+        assertEquals(true, QuranPackageIntegrity.verify(bytes, manifest))
+        assertEquals(false, QuranPackageIntegrity.verify("tampered".toByteArray(), manifest))
+    }
+
     @Test fun searchNormalizationDoesNotMutateDisplayText() {
         val original = "الرَّحْمَٰنِ"
         val normalized = QuranSearchNormalizer.normalizeForSearch(original)
