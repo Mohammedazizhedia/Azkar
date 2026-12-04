@@ -172,3 +172,7 @@
 - Added Focus Mode with previous/next navigation, counter controls, resume/finish actions, and optional keep-screen-on behavior.
 - Added unit and instrumentation test coverage for session models and persistence; execution pending.
 - No build or on-device verification is claimed.
+
+## 0.2.0-dev — 2026-12-04 (favorites)
+- Added independent favorites persistence, card bookmark toggle, favorites collection filter, and Focus Mode navigation within favorites.
+- Added instrumentation tests for persistence and isolation; execution pending.
