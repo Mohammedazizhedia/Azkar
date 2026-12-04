@@ -259,3 +259,4 @@
 - Not included yet: full Quran text package, Mushaf page assets, tajweed color dataset, tafsir content packages, audio, downloader, or reader UI. Prayer calculation remains unverified against official local timetables.
 
 - Follow-up source review corrected a malformed closing parenthesis in the manual prayer schedule adjustment branch before current-HEAD validation.
+- Added the Tanzil candidate-source notice file to the Android assets license directory; no Quran data is bundled yet, and the exact source release notice must be preserved verbatim when the package is added.
