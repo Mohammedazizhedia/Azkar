@@ -30,6 +30,20 @@ class PrayerDashboardDataTest {
         assertTrue(next.at.toLocalDate().isEqual(date.plusDays(1)))
     }
 
+    @Test fun parsesValidPrayerMinuteAdjustments() {
+        assertEquals(-30, parsePrayerMinuteAdjustment("-30"))
+        assertEquals(0, parsePrayerMinuteAdjustment("0"))
+        assertEquals(30, parsePrayerMinuteAdjustment("30"))
+    }
+
+    @Test fun rejectsBlankMalformedAndOutOfRangePrayerMinuteAdjustments() {
+        listOf("", "-", "abc", "-31", "31").forEach { value ->
+            org.junit.Assert.assertThrows(IllegalArgumentException::class.java) {
+                parsePrayerMinuteAdjustment(value)
+            }
+        }
+    }
+
     @Test fun rejectsOutOfOrderPrayerTimes() {
         org.junit.Assert.assertThrows(IllegalArgumentException::class.java) {
             today.copy(asr = LocalTime.of(11, 30))
