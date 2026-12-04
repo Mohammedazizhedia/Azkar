@@ -14,6 +14,7 @@ import ai.bfb.azkar.domain.widget.DashboardWidgetTheme
 import ai.bfb.azkar.domain.widget.AsrJuristicMethod
 import ai.bfb.azkar.domain.widget.HighLatitudeRule
 import ai.bfb.azkar.domain.widget.PrayerDashboardPreferences
+import ai.bfb.azkar.domain.widget.PrayerMinuteAdjustments
 import ai.bfb.azkar.domain.widget.PrayerCalculationMethod
 import ai.bfb.azkar.domain.widget.PrayerTimeSource
 import ai.bfb.azkar.domain.widget.WidgetContentItem
@@ -81,6 +82,11 @@ internal fun WidgetStudioScreen(
     var calculationMethod by remember { mutableStateOf(savedPrayerSettings?.calculationMethod ?: PrayerCalculationMethod.EGYPTIAN_GENERAL_AUTHORITY) }
     var latitudeText by remember { mutableStateOf(savedPrayerSettings?.latitude?.toString().orEmpty()) }
     var longitudeText by remember { mutableStateOf(savedPrayerSettings?.longitude?.toString().orEmpty()) }
+    var adjustFajr by remember { mutableStateOf(savedPrayerSettings?.minuteAdjustments?.fajr?.toString() ?: "0") }
+    var adjustDhuhr by remember { mutableStateOf(savedPrayerSettings?.minuteAdjustments?.dhuhr?.toString() ?: "0") }
+    var adjustAsr by remember { mutableStateOf(savedPrayerSettings?.minuteAdjustments?.asr?.toString() ?: "0") }
+    var adjustMaghrib by remember { mutableStateOf(savedPrayerSettings?.minuteAdjustments?.maghrib?.toString() ?: "0") }
+    var adjustIsha by remember { mutableStateOf(savedPrayerSettings?.minuteAdjustments?.isha?.toString() ?: "0") }
     val widgetIds = remember(context) {
         AppWidgetManager.getInstance(context).getAppWidgetIds(
             ComponentName(context, AzkarWidgetReceiver::class.java)
@@ -270,6 +276,16 @@ internal fun WidgetStudioScreen(
                             )
                         }
                     }
+                    Text("تصحيح دقائق كل صلاة (من -30 إلى +30)", color = muted, fontSize = 11.sp)
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        OutlinedTextField(adjustFajr, { adjustFajr = it.filter { ch -> ch == '-' || ch.isDigit() }.take(3) }, label = { Text("الفجر") }, modifier = Modifier.weight(1f), singleLine = true)
+                        OutlinedTextField(adjustDhuhr, { adjustDhuhr = it.filter { ch -> ch == '-' || ch.isDigit() }.take(3) }, label = { Text("الظهر") }, modifier = Modifier.weight(1f), singleLine = true)
+                        OutlinedTextField(adjustAsr, { adjustAsr = it.filter { ch -> ch == '-' || ch.isDigit() }.take(3) }, label = { Text("العصر") }, modifier = Modifier.weight(1f), singleLine = true)
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        OutlinedTextField(adjustMaghrib, { adjustMaghrib = it.filter { ch -> ch == '-' || ch.isDigit() }.take(3) }, label = { Text("المغرب") }, modifier = Modifier.weight(1f), singleLine = true)
+                        OutlinedTextField(adjustIsha, { adjustIsha = it.filter { ch -> ch == '-' || ch.isDigit() }.take(3) }, label = { Text("العشاء") }, modifier = Modifier.weight(1f), singleLine = true)
+                    }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Checkbox(use24HourClock, { use24HourClock = it })
                         Text("استخدام نظام 24 ساعة", color = text, fontSize = 12.sp)
@@ -293,7 +309,14 @@ internal fun WidgetStudioScreen(
                                         manualMaghrib = prayerMaghrib.takeIf { prayerSource == PrayerTimeSource.MANUAL },
                                         manualIsha = prayerIsha.takeIf { prayerSource == PrayerTimeSource.MANUAL },
                                         latitude = latitudeText.toDoubleOrNull(),
-                                        longitude = longitudeText.toDoubleOrNull()
+                                        longitude = longitudeText.toDoubleOrNull(),
+                                        minuteAdjustments = PrayerMinuteAdjustments(
+                                            fajr = adjustFajr.toIntOrNull() ?: 0,
+                                            dhuhr = adjustDhuhr.toIntOrNull() ?: 0,
+                                            asr = adjustAsr.toIntOrNull() ?: 0,
+                                            maghrib = adjustMaghrib.toIntOrNull() ?: 0,
+                                            isha = adjustIsha.toIntOrNull() ?: 0
+                                        )
                                     )
                                 )
                                 message = if (prayerSource == PrayerTimeSource.MANUAL) "تم حفظ جدول الصلاة اليدوي." else "تم حفظ إعداد الحساب الفلكي. راجع النتائج مع الجهة المحلية."
