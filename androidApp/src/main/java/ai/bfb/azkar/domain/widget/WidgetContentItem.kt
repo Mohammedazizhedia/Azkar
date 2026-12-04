@@ -15,7 +15,8 @@ data class WidgetContentItem(
     val sourceOrReference: String? = null,
     val createdAtEpochMillis: Long,
     val updatedAtEpochMillis: Long,
-    val isPinned: Boolean = false
+    val isPinned: Boolean = false,
+    val sortOrder: Int = 0
 ) {
     init {
         require(id.isNotBlank()) { "id must not be blank" }
@@ -26,6 +27,7 @@ data class WidgetContentItem(
             "sourceOrReference is too long"
         }
         require(createdAtEpochMillis >= 0L) { "createdAtEpochMillis must not be negative" }
+        require(sortOrder >= 0) { "sortOrder must not be negative" }
         require(updatedAtEpochMillis >= createdAtEpochMillis) {
             "updatedAtEpochMillis cannot be earlier than creation"
         }
