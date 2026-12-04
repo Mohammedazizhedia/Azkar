@@ -11,6 +11,7 @@ import org.json.JSONObject
  */
 object ContentPackageJsonCodec {
     fun decode(json: String): ContentPackage {
+        ContentPackageJsonValidator.validate(json)
         val root = JSONObject(json)
         require(root.getInt("schemaVersion") == ContentPackage.CURRENT_SCHEMA_VERSION) {
             "Unsupported content schema version"
