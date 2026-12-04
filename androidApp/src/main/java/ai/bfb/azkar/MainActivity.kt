@@ -821,6 +821,7 @@ private fun AzkarApp() {
                 targets = targets,
                 progress = progress,
                 sessionHistory = sessionHistory,
+                counterEvents = counterEvents,
                 onDismiss = { showStatistics = false }
             )
         }
@@ -1264,6 +1265,7 @@ private fun StatisticsDialog(
     targets: Map<String, Int>,
     progress: Map<String, Int>,
     sessionHistory: List<ai.bfb.azkar.domain.session.FocusSessionSummary>,
+    counterEvents: List<CounterActivityEvent>,
     onDismiss: () -> Unit
 ) {
     val completedItems = adhkar.count { item ->
@@ -1284,7 +1286,11 @@ private fun StatisticsDialog(
         !day.isBefore(today.minusDays(6)) && !day.isAfter(today)
     }
     val todayIncrements = todaySessions.sumOf { it.totalIncrements }
-    val weekIncrements = lastSevenDaysSessions.sumOf { it.totalIncrements }
+    val dailyTotals = CounterAnalytics.dailyTotals(counterEvents, today, localZone, 30)
+    val todayCounterIncrements = dailyTotals.lastOrNull()?.increments ?: 0
+    val weekIncrements = dailyTotals.takeLast(7).sumOf { it.increments }
+    val monthIncrements = dailyTotals.sumOf { it.increments }
+    val currentStreak = CounterAnalytics.currentStreak(counterEvents, today, localZone)
     val fraction = if (totalTarget > 0) (totalCompleted.toFloat() / totalTarget).coerceIn(0f, 1f) else 0f
     val categoryLabels = mapOf(
         "morning" to "أذكار الصباح",
@@ -1307,8 +1313,24 @@ private fun StatisticsDialog(
                 Text("تكرارات داخل الجلسات: $completedSessionIncrements", color = palette.muted, fontSize = 11.sp)
                 Text("المدة الزمنية المسجلة: ${recordedSessionDuration / 60_000} دقيقة", color = palette.muted, fontSize = 11.sp)
                 Spacer(Modifier.height(8.dp))
-                Text("نشاط اليوم: ${todaySessions.size} جلسة • $todayIncrements تكرار", color = palette.text, fontSize = 12.sp)
-                Text("آخر 7 أيام: ${lastSevenDaysSessions.size} جلسة • $weekIncrements تكرار", color = palette.muted, fontSize = 11.sp)
+                Text("نشاط اليوم: $todayCounterIncrements تكرار • ${todaySessions.size} جلسة تركيز", color = palette.text, fontSize = 12.sp)
+                Text("آخر 7 أيام: $weekIncrements تكرار • آخر 30 يومًا: $monthIncrements", color = palette.muted, fontSize = 11.sp)
+                Text("الاستمرارية الحالية: $currentStreak يوم", color = palette.accent, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                Text("نشاط آخر 7 أيام", color = palette.muted, fontSize = 11.sp)
+                val lastWeek = dailyTotals.takeLast(7)
+                val maxDaily = lastWeek.maxOfOrNull { it.increments }?.coerceAtLeast(1) ?: 1
+                lastWeek.forEach { day ->
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(day.date.dayOfMonth.toString(), color = palette.muted, fontSize = 10.sp, modifier = Modifier.width(24.dp))
+                        LinearProgressIndicator(
+                            progress = { day.increments.toFloat() / maxDaily },
+                            modifier = Modifier.weight(1f).height(5.dp).clip(CircleShape),
+                            color = palette.accent,
+                            trackColor = palette.accent.copy(alpha = .12f)
+                        )
+                        Text(day.increments.toString(), color = palette.muted, fontSize = 10.sp, modifier = Modifier.width(28.dp), textAlign = TextAlign.End)
+                    }
+                }
                 Spacer(Modifier.height(8.dp))
                 LinearProgressIndicator(
                     progress = { fraction },
@@ -1338,7 +1360,7 @@ private fun StatisticsDialog(
                 }
                 Spacer(Modifier.height(10.dp))
                 Text(
-                    "تعرض هذه الشاشة التقدم الحالي وسجل جلسات التركيز المكتملة المحفوظ. التحليلات اليومية والأسبوعية المفصلة ما زالت قيد التطوير.",
+                    "تعرض التحليلات التكرارات المسجلة على هذا الجهاز فقط. حذف بيانات التطبيق أو إعادة ضبطه قد يزيل السجل المحلي؛ لا توجد مزامنة سحابية حتى الآن.",
                     color = palette.muted,
                     fontSize = 11.sp,
                     lineHeight = 17.sp
