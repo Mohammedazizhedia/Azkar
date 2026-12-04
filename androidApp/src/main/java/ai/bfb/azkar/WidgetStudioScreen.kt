@@ -196,7 +196,7 @@ internal fun WidgetStudioScreen(
                     }
                     Text("قاعدة خطوط العرض العالية", color = muted, fontSize = 11.sp)
                     Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        HighLatitudeRule.entries.forEach { rule ->
+                        HighLatitudeRule.values().forEach { rule ->
                             FilterChip(
                                 selected = highLatitudeRule == rule,
                                 onClick = { highLatitudeRule = rule },
@@ -246,7 +246,7 @@ internal fun WidgetStudioScreen(
                         Spacer(Modifier.height(8.dp))
                         Text("اختر مساحة العرض", color = muted, fontSize = 11.sp)
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            DashboardWidgetLayout.entries.forEach { layout ->
+                            DashboardWidgetLayout.values().forEach { layout ->
                                 FilterChip(
                                     selected = config!!.layout == layout,
                                     onClick = { config = config!!.copy(layout = layout) },
@@ -264,7 +264,7 @@ internal fun WidgetStudioScreen(
                                 Text("المظهر: ${config!!.theme.name.replace('_', ' ')}", color = text)
                             }
                             DropdownMenu(expanded = showThemeMenu, onDismissRequest = { showThemeMenu = false }) {
-                                DashboardWidgetTheme.entries.forEach { theme ->
+                                DashboardWidgetTheme.values().forEach { theme ->
                                     DropdownMenuItem(
                                         text = { Text(theme.name.replace('_', ' ')) },
                                         onClick = {
@@ -288,7 +288,7 @@ internal fun WidgetStudioScreen(
                     StudioCard(surface, accent) {
                         Text("عناصر اللوحة وترتيبها", color = text, fontWeight = FontWeight.Bold)
                         Text("فعّل العناصر التي تريد ظهورها في هذه النسخة.", color = muted, fontSize = 11.sp)
-                        DashboardWidgetElement.entries.forEach { element ->
+                        DashboardWidgetElement.values().forEach { element ->
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Checkbox(
                                     checked = element in config!!.elements,
@@ -437,7 +437,7 @@ internal fun WidgetStudioScreen(
             text = {
                 Column(Modifier.heightIn(max = 480.dp).widthIn(max = 520.dp)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        WidgetContentKind.entries.forEach { kind ->
+                        WidgetContentKind.values().forEach { kind ->
                             FilterChip(
                                 selected = editorKind == kind,
                                 onClick = { editorKind = kind },
