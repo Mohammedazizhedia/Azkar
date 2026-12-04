@@ -30,14 +30,14 @@
 - `docs/content/CONTENT_LIFECYCLE.md` defines revisioning, diff classification, approval, rollback, and user-state isolation.
 - Typed Kotlin domain models now exist at `androidApp/src/main/java/ai/bfb/azkar/domain/content/ContentModels.kt`.
 - JUnit tests for those models exist at `androidApp/src/test/java/ai/bfb/azkar/domain/content/ContentModelsTest.kt`; they have not been executed.
-- Runtime foundations now exist: `ContentPackageJsonCodec.kt` for schema-v1 JSON, `LocalContentPackageStore.kt` for atomic staging/current snapshots, explicit draft-to-review transition, approval, and rollback, and `ContentPackageDiff.kt` for stable-ID diffing and review fingerprints, and `ContentPackageJsonValidator.kt` for strict structural validation before decoding. Approval requires a fresh matching fingerprint. Strict dependency-free schema-v1 structural validation now runs before JSON decoding via `ContentPackageJsonValidator.kt`; validator tests are authored but not executed. Codec/store automated tests and Compose integration remain pending.
+- Runtime foundations now exist: `ContentPackageJsonCodec.kt` for schema-v1 JSON, `LocalContentPackageStore.kt` for atomic staging/current snapshots, explicit draft-to-review transition, approval, and rollback, and `ContentPackageDiff.kt` for stable-ID diffing and review fingerprints, and `ContentPackageJsonValidator.kt` for strict structural validation before decoding, `ContentRepository.kt` for the application boundary, and `LocalContentRepository.kt` for the local adapter. Approval requires a fresh matching fingerprint. Strict dependency-free schema-v1 structural validation now runs before JSON decoding via `ContentPackageJsonValidator.kt`; validator tests are authored but not executed. Codec/store automated tests and Compose integration remain pending.
 - The complete Arabic bodies/virtues/references from the original user submission have not yet been transcribed into structured records. Do not reconstruct them from memory or invent omitted text.
 - User resubmissions must create a new batch revision and a reviewable diff; never overwrite historical source material.
 - Keep progress, count overrides, favorites, notes, sessions, and custom ordering outside seed content.
 
 ## Open issues
-1. Add local store lifecycle/recovery tests and review validator coverage against the full schema contract.
-2. Connect the local content repository to Compose without mixing seed content with user-owned counter/settings state.
+1. Audit schema-validator coverage and add store recovery edge-case tests.
+2. Build a user-facing import/review flow on `ContentRepository` without mixing seed content with user-owned counter/settings state.
 3. Transcribe the first batch fully from its exact original source; preserve wording and mark religious attributions unverified until reviewed.
 5. Replace sample category data with real editable groups/categories and stable IDs.
 6. Persist counter sessions and implement completion hiding, 10-second Undo, 30-day trash for manual deletion, and recovery.
