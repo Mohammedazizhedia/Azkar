@@ -4,6 +4,10 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
+// Single source of truth: repository-root VERSION and BUILD_NUMBER files.
+val appVersion = rootProject.file("VERSION").readText().trim()
+val appBuildNumber = rootProject.file("BUILD_NUMBER").readText().trim().toInt()
+
 android {
     namespace = "ai.bfb.azkar"
     compileSdk = 35
@@ -12,12 +16,19 @@ android {
         applicationId = "ai.bfb.azkar"
         minSdk = 26
         targetSdk = 35
-        versionCode = 2
-        versionName = "0.2.0-dev"
+        versionCode = appBuildNumber
+        versionName = appVersion
+        buildConfigField("String", "APP_VERSION", "\"$appVersion\"")
+        buildConfigField("int", "APP_BUILD_NUMBER", appBuildNumber.toString())
+    }
+
+    buildFeatures {
+        buildConfig = true
     }
 
     buildTypes {
         debug {
+            // Keep Debug isolated from Release until signing continuity is verified.
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-debug"
         }
