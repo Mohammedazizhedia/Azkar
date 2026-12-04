@@ -154,6 +154,7 @@ private fun AzkarApp() {
     }
     var showAppearance by remember { mutableStateOf(false) }
     var showSettings by remember { mutableStateOf(false) }
+    var showStatistics by remember { mutableStateOf(false) }
     var showContentManagement by remember { mutableStateOf(false) }
     var selectedCollection by remember { mutableStateOf("morning") }
     val contentPackages = remember(context) {
@@ -308,7 +309,12 @@ private fun AzkarApp() {
                         )
                     }
                 }
-                BottomBar(palette, onAppearance = { showAppearance = true }, onSettings = { showSettings = true })
+                BottomBar(
+                    palette,
+                    onStatistics = { showStatistics = true },
+                    onAppearance = { showAppearance = true },
+                    onSettings = { showSettings = true }
+                )
                 Spacer(Modifier.height(6.dp))
                 Text(
                     text = "الإصدار ${BuildConfig.APP_VERSION}  •  البناء ${BuildConfig.APP_BUILD_NUMBER}",
@@ -345,6 +351,16 @@ private fun AzkarApp() {
                     settingsRepository.save(appSettings)
                 },
                 onDismiss = { showAppearance = false }
+            )
+        }
+
+        if (showStatistics && !showContentManagement) {
+            StatisticsDialog(
+                palette = palette,
+                adhkar = allAdhkar,
+                targets = targets,
+                progress = progress,
+                onDismiss = { showStatistics = false }
             )
         }
 
@@ -565,7 +581,12 @@ private fun DhikrCard(
 }
 
 @Composable
-private fun BottomBar(p: Palette, onAppearance: () -> Unit, onSettings: () -> Unit) {
+private fun BottomBar(
+    p: Palette,
+    onStatistics: () -> Unit,
+    onAppearance: () -> Unit,
+    onSettings: () -> Unit
+) {
     Row(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
             .background(p.surface.copy(alpha = .85f))
@@ -575,7 +596,7 @@ private fun BottomBar(p: Palette, onAppearance: () -> Unit, onSettings: () -> Un
         verticalAlignment = Alignment.CenterVertically
     ) {
         NavigationItem(Icons.Default.Home, "الرئيسية", p)
-        NavigationItem(Icons.Default.Widgets, "الويدجت", p)
+        NavigationItem(Icons.Default.BarChart, "الإحصائيات", p, onStatistics)
         NavigationItem(Icons.Default.Palette, "المظهر", p, onAppearance)
         NavigationItem(Icons.Default.Settings, "الإعدادات", p, onSettings)
     }
@@ -629,6 +650,78 @@ private fun AppearanceSheet(
             Text("معاينة فورية لحجم النص", color = palette.muted, fontSize = (14 * fontScale).sp)
         }
     }
+}
+
+@Composable
+private fun StatisticsDialog(
+    palette: Palette,
+    adhkar: List<Dhikr>,
+    targets: Map<String, Int>,
+    progress: Map<String, Int>,
+    onDismiss: () -> Unit
+) {
+    val completedItems = adhkar.count { item ->
+        (progress[item.id] ?: 0) >= (targets[item.id] ?: item.initialTarget)
+    }
+    val totalItems = adhkar.size
+    val totalCompleted = adhkar.sumOf { progress[it.id] ?: 0 }
+    val totalTarget = adhkar.sumOf { targets[it.id] ?: it.initialTarget }
+    val fraction = if (totalTarget > 0) (totalCompleted.toFloat() / totalTarget).coerceIn(0f, 1f) else 0f
+    val categoryLabels = mapOf(
+        "morning" to "أذكار الصباح",
+        "evening" to "أذكار المساء",
+        "after_prayer" to "أذكار بعد الصلاة",
+        "general" to "أذكار عامة"
+    )
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("إحصائيات التقدم", color = palette.text) },
+        text = {
+            Column(Modifier.heightIn(max = 420.dp)) {
+                Text("الإنجاز الحالي", color = palette.accent, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.height(8.dp))
+                Text("$completedItems من $totalItems ذكر مكتمل", color = palette.text)
+                Text("$totalCompleted من $totalTarget تكرارًا", color = palette.muted, fontSize = 12.sp)
+                Spacer(Modifier.height(8.dp))
+                LinearProgressIndicator(
+                    progress = { fraction },
+                    modifier = Modifier.fillMaxWidth().height(8.dp).clip(CircleShape),
+                    color = palette.accent,
+                    trackColor = palette.accent.copy(alpha = .16f)
+                )
+                Spacer(Modifier.height(16.dp))
+                Text("التقدم حسب المجموعة", color = palette.accent, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.height(6.dp))
+                adhkar.groupBy { it.categoryId }.forEach { (categoryId, items) ->
+                    val done = items.count { item ->
+                        (progress[item.id] ?: 0) >= (targets[item.id] ?: item.initialTarget)
+                    }
+                    Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(categoryLabels[categoryId] ?: categoryId, color = palette.text, modifier = Modifier.weight(1f))
+                            Text("$done / ${items.size}", color = palette.muted, fontSize = 12.sp)
+                        }
+                        LinearProgressIndicator(
+                            progress = { if (items.isEmpty()) 0f else done.toFloat() / items.size },
+                            modifier = Modifier.fillMaxWidth().height(5.dp).clip(CircleShape),
+                            color = palette.accent,
+                            trackColor = palette.accent.copy(alpha = .14f)
+                        )
+                    }
+                }
+                Spacer(Modifier.height(10.dp))
+                Text(
+                    "تعرض هذه الشاشة حالة التقدم المحفوظة حاليًا. سجل الإنجاز اليومي والتاريخي سيُضاف مع نظام الجلسات.",
+                    color = palette.muted,
+                    fontSize = 11.sp,
+                    lineHeight = 17.sp
+                )
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text("إغلاق") } },
+        containerColor = palette.surface
+    )
 }
 
 @Composable
