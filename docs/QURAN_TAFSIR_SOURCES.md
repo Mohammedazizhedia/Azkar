@@ -42,3 +42,10 @@ Current code contains Quran/Tafsir provenance models and validation tests only. 
 - Quranic Arabic Corpus morphology is a separate candidate only for linguistic annotations. Its FAQ describes GNU GPL terms and non-commercial research use; do not include it in a distributable commercial app without written permission/compatible licensing review.
 - Do not synthesize an Arabic word meaning from an English gloss or machine translation and present it as a verified tafsir. If no vetted Arabic source is available, show no gloss rather than a guessed meaning.
 - Word-level spans must be validated against the exact source ayah string. The app's visual "difficult word" flag is editorial metadata, not a claim that the word is objectively difficult for every reader.
+
+
+## Madinah Mushaf page assets and fonts
+- The King Fahd Complex's official technical guide describes a complete digital Madinah Mushaf made available as Illustrator artwork, PDF, high-quality images, and TrueType font, and states broad permission for personal/commercial software and publishing uses. The exact downloaded package and its accompanying usage notice must still be retained and checked before bundling.
+- Official reference: https://qurancomplex.gov.sa/wp-content/uploads/isdarat/booklets/complextechguide.pdf (see the section on providing a digital copy for public use).
+- KFGQPC font EULAs may prohibit modification or alteration of the font software. Bundle the original font file unmodified with its exact license notice; do not subset, convert, rename, or modify it unless the specific license explicitly allows that operation.
+- Prefer official page images or the official page/font data package for faithful page rendering. Tanzil Uthmani text and page metadata can support searchable verse content and page mapping, but text alone is not a substitute for page artwork or a page-faithful font/layout package.
