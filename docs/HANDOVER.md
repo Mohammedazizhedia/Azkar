@@ -367,3 +367,11 @@
 - `d5ca0e28` adds surah selection/navigation based on the imported package's verified surah/page map.
 - `091ab7d4` shrinks long ayah text to fit the selected share-card frame more safely.
 - These changes were committed after CI run `47426305605` started, so they still require a fresh CI run. The in-flight run is testing the emulator TCG workaround on an earlier commit.
+
+
+## Current handover update — 2026-12-04 21:42 UTC
+- Latest verified HEAD at this checkpoint includes commits after `f9cc069`; check the current `main` branch before continuing.
+- Run `47426942683` failed after production Kotlin compilation and Debug packaging. JVM report artifact exists; Android instrumentation crashed before running tests (0 tests). Do not distribute an APK from this run as a validated release; no signed Release artifact was generated.
+- Workflow retry settings now target API 34, allocate 4 GiB emulator memory, disable snapshots, and preserve logcat on instrumentation failure. Wait for the next full build run to determine whether this resolves the crash.
+- XLSX import is implemented for the first worksheet with bounded ZIP/XML parsing and formula rejection. New source hardening rejects duplicate ZIP entries, path traversal, external worksheet relationships, and macro-enabled content types. Regression tests were added but are not yet executed.
+- No user action is required for these changes. Continue from current `main`; preserve release signing secrets/JKS and never ask for secret values.
