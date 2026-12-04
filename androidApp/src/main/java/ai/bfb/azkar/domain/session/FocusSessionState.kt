@@ -25,5 +25,7 @@ data class FocusSessionState(
 interface FocusSessionRepository {
     fun loadActive(): FocusSessionState?
     fun saveActive(session: FocusSessionState)
+    fun history(): List<FocusSessionSummary>
+    fun finishActive(endedAtEpochMillis: Long): FocusSessionSummary?
     fun clearActive()
 }
