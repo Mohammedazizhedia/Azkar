@@ -67,6 +67,7 @@ jobs:
         run: gradle --no-daemon :androidApp:testDebugUnitTest
 
       - name: Run Android instrumentation tests
+        id: android_instrumentation
         timeout-minutes: 20
         env:
           # Newer Android Emulator builds require this explicit opt-in when
@@ -91,6 +92,8 @@ jobs:
             fi
 
       - name: Build Debug and signed Release APKs
+        id: build_apks
+        if: always() && !cancelled()
         env:
           AZKAR_KEYSTORE_PATH: ${{ runner.temp }}/azkar-release.jks
           AZKAR_KEYSTORE_PASSWORD: ${{ secrets.AZKAR_KEYSTORE_PASSWORD }}
@@ -102,6 +105,8 @@ jobs:
           gradle --no-daemon :androidApp:lintDebug :androidApp:assembleDebug :androidApp:assembleRelease
 
       - name: Verify APK signatures and release metadata
+        id: verify_apks
+        if: always() && steps.build_apks.outcome == 'success'
         shell: bash
         run: |
           set -euo pipefail
@@ -116,6 +121,8 @@ jobs:
           "$AAPT" dump badging androidApp/build/outputs/apk/release/androidApp-release.apk | grep -F "package: name='ai.bfb.azkar' versionCode='$BUILD_NUMBER' versionName='$VERSION'"
 
       - name: Prepare versioned APKs and checksums
+        id: prepare_apks
+        if: always() && steps.verify_apks.outcome == 'success'
         shell: bash
         run: |
           set -euo pipefail
@@ -153,6 +160,7 @@ jobs:
           retention-days: 14
 
       - name: Upload Debug APK
+        if: always() && steps.prepare_apks.outcome == 'success'
         uses: actions/upload-artifact@v4
         with:
           name: azkar-debug-apk
@@ -161,6 +169,7 @@ jobs:
           retention-days: 14
 
       - name: Upload signed Release APK
+        if: always() && steps.prepare_apks.outcome == 'success'
         uses: actions/upload-artifact@v4
         with:
           name: azkar-release-apk
@@ -169,6 +178,7 @@ jobs:
           retention-days: 14
 
       - name: Upload checksums and build manifest
+        if: always() && steps.prepare_apks.outcome == 'success'
         uses: actions/upload-artifact@v4
         with:
           name: azkar-build-checksums
