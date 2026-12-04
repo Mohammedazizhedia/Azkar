@@ -417,9 +417,13 @@ private fun QuranAyahInteractionCard(
                     )
                 }
                 .semantics {
-                    customActions = listOf(
-                        CustomAccessibilityAction("مشاركة الآية") { onAyahLongPress(); true }
-                    )
+                    customActions = buildList {
+                        meanings?.words?.filter { it.isDifficultWord }?.forEach { word ->
+                            add(CustomAccessibilityAction("معنى ${word.exactWord}") { onMeaning(word); true })
+                            add(CustomAccessibilityAction("خيارات ${word.exactWord}") { onWordLongPress(word); true })
+                        }
+                        add(CustomAccessibilityAction("مشاركة الآية") { onAyahLongPress(); true })
+                    }
                 },
             color = textColor,
             fontSize = 27.sp,
