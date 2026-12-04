@@ -141,3 +141,12 @@
 - Choosing an option reuses the existing target-change handler, saves it as an item override, and preserves current completed progress.
 - Fixed and editorial-review-required options are not exposed.
 - No build or UI test has verified this new Compose interaction yet.
+
+## Latest Stage 5 implementation increment — 2026-12-04
+- Counter progress is now accessed through `SharedPreferencesCounterProgressRepository`, preserving the legacy `progress_<placementId>` keys. Increment, decrement, and target-change writes use this adapter; target/custom/category keys remain unchanged.
+- Instrumentation tests cover legacy progress reads, save isolation from other preference keys, duplicate IDs, and normalization of negative values. Authored, not executed.
+- Home has four collection filters: morning, evening, after-prayer, and general.
+- Approved local content now takes precedence exclusively. The bundled DRAFT is only a fallback when no approved package exists; this fixes the previous merge behavior that could show a DRAFT beside approved content.
+- A current-progress summary by collection and dhikr is available. It is not a daily or historical report.
+- Remaining Stage 5: persistent focus sessions/recovery, Focus Mode, completion semantics, undo/trash, favorites/notes/custom ordering, and Excel import.
+- No build or tests have been run for this increment.
