@@ -69,7 +69,7 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.foundation.isSystemInDarkTheme
 import kotlinx.coroutines.launch
 
-private data class Dhikr(
+internal data class Dhikr(
     val id: String,
     val title: String,
     val text: String,
@@ -794,6 +794,7 @@ private fun AzkarApp() {
             }
             if (showWidgetStudio && !showContentManagement) {
                 WidgetStudioScreen(
+                    adhkarOptions = allAdhkar,
                     background = palette.background,
                     surface = palette.surface,
                     accent = palette.accent,
