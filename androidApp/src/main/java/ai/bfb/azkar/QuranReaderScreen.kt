@@ -1,19 +1,17 @@
 package ai.bfb.azkar
 
 import ai.bfb.azkar.domain.quran.QuranAyahDisplay
-import ai.bfb.azkar.domain.quran.QuranAyahLongPressAction
 import ai.bfb.azkar.domain.quran.QuranAyahSharePayload
 import ai.bfb.azkar.domain.quran.QuranAyahShareTemplate
 import ai.bfb.azkar.domain.quran.QuranAyahWordMeanings
-import ai.bfb.azkar.domain.quran.QuranWordLongPressAction
 import ai.bfb.azkar.domain.quran.QuranWordMeaning
-import ai.bfb.azkar.domain.quran.QuranWordTapAction
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -42,7 +40,6 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import android.widget.Toast
-import ai.bfb.azkar.domain.quran.QuranWordTapAction
 
 private data class DifficultWordColor(val label: String, val value: Color)
 private val difficultWordColors = listOf(
