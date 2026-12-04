@@ -80,6 +80,12 @@ internal fun WidgetStudioScreen(
             ComponentName(context, AzkarWidgetReceiver::class.java)
         ).toList().sorted()
     }
+    LaunchedEffect(widgetIds) {
+        runCatching {
+            configs.loadAll().filterNot { it.appWidgetId in widgetIds }
+                .forEach { configs.delete(it.appWidgetId) }
+        }
+    }
     var selectedWidgetId by remember(widgetIds) { mutableStateOf(widgetIds.firstOrNull()) }
     val initialConfigResult = remember(selectedWidgetId) {
         selectedWidgetId?.let { id -> runCatching { configs.load(id) } }
