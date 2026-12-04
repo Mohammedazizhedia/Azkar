@@ -28,6 +28,13 @@ class DhikrExporterTest {
         assertTrue(csv.contains("\"مرجع \"\"موثق\"\"\""))
     }
 
+    @Test fun csvNeutralizesSpreadsheetFormulaCells() {
+        val risky = sample.copy(title = "=HYPERLINK(\"https://bad\",\"click\")")
+        val csv = DhikrExporter.export(listOf(risky), DhikrExportFormat.CSV)
+        assertTrue(csv.contains("'=HYPERLINK"))
+        assertTrue(csv.startsWith("\uFEFF"))
+    }
+
     @Test fun htmlEscapesUserText() {
         val html = DhikrExporter.export(listOf(sample), DhikrExportFormat.HTML)
         assertTrue(html.contains("&amp; &lt;test&gt;"))
