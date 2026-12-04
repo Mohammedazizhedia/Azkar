@@ -175,6 +175,14 @@ private fun AzkarApp() {
                     }
                 }
                 BottomBar(palette, onAppearance = { showAppearance = true }, onSettings = { showSettings = true })
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    text = "الإصدار ${BuildConfig.APP_VERSION}  •  البناء ${BuildConfig.APP_BUILD_NUMBER}",
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp),
+                    color = palette.muted,
+                    fontSize = 10.sp,
+                    textAlign = TextAlign.Center
+                )
                 Spacer(Modifier.height(8.dp))
             }
         }
