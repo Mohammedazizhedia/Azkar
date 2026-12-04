@@ -40,7 +40,9 @@ class SharedPreferencesPrayerDashboardRepository(
                 manualDhuhr = json.optNullableString("manualDhuhr"),
                 manualAsr = json.optNullableString("manualAsr"),
                 manualMaghrib = json.optNullableString("manualMaghrib"),
-                manualIsha = json.optNullableString("manualIsha")
+                manualIsha = json.optNullableString("manualIsha"),
+                latitude = if (json.has("latitude") && !json.isNull("latitude")) json.getDouble("latitude") else null,
+                longitude = if (json.has("longitude") && !json.isNull("longitude")) json.getDouble("longitude") else null
             )
         }.getOrElse { error("Prayer dashboard settings are unreadable: ${it.message}") }
     }
@@ -61,6 +63,8 @@ class SharedPreferencesPrayerDashboardRepository(
             .putNullable("manualAsr", preferences.manualAsr)
             .putNullable("manualMaghrib", preferences.manualMaghrib)
             .putNullable("manualIsha", preferences.manualIsha)
+            .put("latitude", preferences.latitude ?: JSONObject.NULL)
+            .put("longitude", preferences.longitude ?: JSONObject.NULL)
         check(this.preferences.edit().putString(KEY_SETTINGS, json.toString()).commit()) {
             "Unable to persist prayer dashboard settings"
         }
