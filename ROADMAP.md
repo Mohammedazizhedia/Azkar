@@ -143,6 +143,7 @@ The Android UI still uses hard-coded demonstration data in `MainActivity.kt`. Ty
 - [x] Bind approval to the reviewed diff fingerprint and retain approved snapshots for rollback.
 - [x] Add JUnit tests for content diff classification/fingerprint (authored; execution pending).
 - [x] Add strict schema-v1 structural validation before decoding and validator test coverage (tests authored, not executed).
-- [ ] Add automated codec/store tests.
+- [x] Add JSON codec round-trip and invalid-field JUnit tests (authored, not executed).
+- [ ] Add local content store lifecycle/recovery automated tests.
 - [ ] Connect repository content to Compose UI and keep user-owned state separate.
 - [ ] Implement full user-facing import preview/review/approval/rollback flow.
