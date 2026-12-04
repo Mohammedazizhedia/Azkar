@@ -47,21 +47,21 @@ object AdhkarXlsxImporter {
                 require(count <= MAX_ENTRIES) { "XLSX contains too many ZIP entries" }
                 val name = entry.name.replace('\\', '/')
                 require(!name.startsWith("/") && name.split('/').none { it == ".." }) { "Unsafe ZIP entry path" }
-                if (!entry.isDirectory && (name == "xl/workbook.xml" ||
-                        name == "xl/_rels/workbook.xml.rels" ||
-                        name == "xl/sharedStrings.xml" ||
-                        name.startsWith("xl/worksheets/") && name.endsWith(".xml"))) {
-                    val output = ByteArrayOutputStream()
-                    val buffer = ByteArray(8192)
-                    while (true) {
-                        val read = zip.read(buffer)
-                        if (read < 0) break
-                        total += read
-                        require(total <= MAX_UNCOMPRESSED_BYTES) { "XLSX expands beyond 30 MiB" }
-                        output.write(buffer, 0, read)
-                    }
-                    result[name] = output.toByteArray()
+                require(!name.contains("vbaProject", ignoreCase = true)) { "Macro-enabled workbooks are not accepted" }
+                val keep = !entry.isDirectory && (name == "xl/workbook.xml" ||
+                    name == "xl/_rels/workbook.xml.rels" ||
+                    name == "xl/sharedStrings.xml" ||
+                    name.startsWith("xl/worksheets/") && name.endsWith(".xml"))
+                val output = if (keep) ByteArrayOutputStream() else null
+                val buffer = ByteArray(8192)
+                while (true) {
+                    val read = zip.read(buffer)
+                    if (read < 0) break
+                    total += read
+                    require(total <= MAX_UNCOMPRESSED_BYTES) { "XLSX expands beyond 30 MiB" }
+                    output?.write(buffer, 0, read)
                 }
+                if (output != null) result[name] = output.toByteArray()
                 zip.closeEntry()
             }
         }
