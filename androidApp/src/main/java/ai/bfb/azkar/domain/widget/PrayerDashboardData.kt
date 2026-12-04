@@ -99,6 +99,15 @@ data class PrayerMinuteAdjustments(
     init { require(listOf(fajr, dhuhr, asr, maghrib, isha).all { it in -30..30 }) { "Prayer adjustments must be between -30 and +30 minutes" } }
 }
 
+
+/** Parse a user-entered minute offset without silently converting invalid input to zero. */
+fun parsePrayerMinuteAdjustment(value: String): Int {
+    val parsed = value.toIntOrNull()
+        ?: throw IllegalArgumentException("أدخل رقمًا صحيحًا لتصحيح وقت الصلاة.")
+    require(parsed in -30..30) { "تصحيح كل صلاة يجب أن يكون بين -30 و+30 دقيقة." }
+    return parsed
+}
+
 data class PrayerDashboardPreferences(
     val locationLabel: String,
     val timeZoneId: String,
