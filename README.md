@@ -20,7 +20,7 @@ Azkar is an Arabic-first adhkar application under active development. The reposi
 
 - The 47 canonical records / 46 placements in batch 1 remain unverified DRAFT content; religious wording, virtues, references, and grading require editorial review.
 - The full 16-theme library, Light/Dark/System appearance variants, final visual identity, and selected bilingual launcher icon asset are not yet implemented/approved.
-- Durable focus sessions, Focus Mode, completion hide/advance/undo, 30-day trash, favorites, notes, custom collections, and Excel import remain open.
+- A basic resumable Focus Mode and active-session persistence are implemented. Eyes-free/one-handed interaction, completion hide/advance/undo, 30-day trash, favorites, notes, custom collections, and Excel import remain open.
 - Daily/historical analytics, widget studio, prayer utilities, offline Quran/recitation, backup/sync/encryption, and native HarmonyOS app are not complete.
 - Automated tests are authored in several areas but have not yet been executed for the latest implementation. Do not treat earlier CI runs as proof for current HEAD.
 
