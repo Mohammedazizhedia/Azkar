@@ -2,6 +2,7 @@ package ai.bfb.azkar
 
 import android.content.Context
 import android.content.Intent
+import android.content.ClipData
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.LinearGradient
@@ -186,11 +187,13 @@ internal object QuranAyahShareCardRenderer {
         return output
     }
 
-    fun share(context: Context, file: File, chooserTitle: String = "مشاركة صورة الآية") {
+    fun share(context: Context, file: File, caption: String, chooserTitle: String = "مشاركة صورة الآية") {
         val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
         val send = Intent(Intent.ACTION_SEND).apply {
             type = "image/png"
             putExtra(Intent.EXTRA_STREAM, uri)
+            putExtra(Intent.EXTRA_TEXT, caption)
+            clipData = ClipData.newUri(context.contentResolver, "صورة الآية", uri)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
         context.startActivity(Intent.createChooser(send, chooserTitle))
