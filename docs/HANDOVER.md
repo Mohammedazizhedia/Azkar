@@ -84,3 +84,10 @@
 - Draft: `docs/BRAND_IDENTITY_PROPOSAL.md` v0.1. It includes brand principles, provisional core palette, Arabic/Latin typography candidates, iconography/motion principles, accessibility foundations, and eight theme directions.
 - Proposal is not approved. Do not replace the current app theme, lock the logo/typeface, or change app icon/assets before the user explicitly approves.
 - Next: review proposal with user, select/revise direction, then create comparative sample screens/moodboards and validate Arabic shaping, contrast, RTL/LTR, Light/Dark, and tablet layouts.
+
+
+## Brand identity and theme library update — 2026-12-04
+- Updated proposal: `docs/BRAND_IDENTITY_PROPOSAL.md` v0.2.
+- User explicitly requested retaining all 16 theme directions: Emerald Sanctuary, Moonlit Indigo, Dawn Sandstone, Jade Horizon, Obsidian Halo, Pearl & Sage, Twilight Plum, Desert Night, Sage Harmony, Evening Rose, Serene Gray, Soft Beige, Twilight Lavender, Dusty Rose, Dune Warmth, and Mist Aqua.
+- All 16 are planned as selectable themes with separately tuned Light and Dark variants, contrast validation, Arabic RTL, scalable text, and phone/tablet support.
+- The user's choice retains the full set; it does not finalize exact hex values, font, logo, or authorize replacing the current application UI. Keep the visual implementation approval gate.
