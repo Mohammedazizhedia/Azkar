@@ -60,6 +60,27 @@ class SharedPreferencesFocusSessionRepositoryTest {
     }
 
     @Test
+    fun finishingSessionAddsHistoryAndClearsActiveState() {
+        repository.saveActive(
+            FocusSessionState(
+                collectionId = "evening",
+                activePlacementId = "evening-02",
+                startedAtEpochMillis = 1_000L,
+                lastActivityAtEpochMillis = 2_000L,
+                totalIncrements = 9
+            )
+        )
+
+        val summary = repository.finishActive(3_000L)
+
+        assertEquals("evening", summary?.collectionId)
+        assertEquals(2_000L, summary?.durationMillis)
+        assertEquals(9, summary?.totalIncrements)
+        assertNull(repository.loadActive())
+        assertEquals(listOf(summary), repository.history())
+    }
+
+    @Test
     fun invalidStoredSessionIsNotRestored() {
         preferences.edit()
             .putBoolean("focus_active", true)
