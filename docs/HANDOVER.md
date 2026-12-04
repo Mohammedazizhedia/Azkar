@@ -8,6 +8,7 @@
 - Current build number / Android versionCode: `5`
 
 ## Verified build evidence
+- Batch-1 HEAD `dcaec006a35b25b54c055a06f139b9b5f63ef736` has no associated Android Build run. The connected GitHub tools can read Actions but do not expose workflow dispatch in this session; the requested current build has therefore not run.
 - Earlier GitHub Actions Android Build run #9 succeeded on commit `2385bbe3b8b5361cef79218bdcf324c9e8bece49`.
 - Artifact: `azkar-debug-apk` (17,588,373 bytes).
 - GitHub-reported artifact SHA-256: `94d47266954168cab3ff1a02df6f368604481cecca59df78d20e95362596adbc`.
@@ -42,7 +43,7 @@
 4. Connect approved package records to the home screen without mixing counters/settings with seed content.
 5. Replace sample category data with real editable groups/categories and stable IDs.
 6. Persist counter sessions and implement completion hiding, 10-second Undo, 30-day trash for manual deletion, and recovery.
-7. Unit tests exist but have not been executed; run them at a planned validation checkpoint.
+7. Unit tests exist but have not been executed; run them at a planned validation checkpoint. Current batch-1 HEAD has no build result; manually start Actions → Android Build → Run workflow.
 8. Signed Release is configured but unvalidated. Do not promise update-over-install until package ID and signing certificate match are proven.
 
 ## Latest implementation baseline
