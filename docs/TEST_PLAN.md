@@ -71,3 +71,6 @@ All listed tests are authored or planned; none are represented as executed until
 | Personal notes | Save/trim/delete by stable placement ID; verify note does not mutate canonical content | `data/user/SharedPreferencesNotesRepositoryTest.kt` |
 
 - Focus session history: finishing atomically archives a valid summary and clears active state; malformed history is safely ignored; daily/seven-day aggregation respects device timezone boundaries.
+
+- Completion behavior: KEEP_VISIBLE retains the card; HIDE_WITH_UNDO hides until next local date and Undo restores visibility/count; ADVANCE_WITH_UNDO scrolls to the next item and Undo restores prior position/count.
+- Completion Undo edge cases: timeout, dismiss, last item in collection, target change while snackbar is open, and app recreation after a hidden completion.
