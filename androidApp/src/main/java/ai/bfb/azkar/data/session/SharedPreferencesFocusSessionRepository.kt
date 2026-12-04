@@ -2,8 +2,11 @@ package ai.bfb.azkar.data.session
 
 import android.content.Context
 import android.content.SharedPreferences
+import org.json.JSONArray
+import org.json.JSONObject
 import ai.bfb.azkar.domain.session.FocusSessionRepository
 import ai.bfb.azkar.domain.session.FocusSessionState
+import ai.bfb.azkar.domain.session.FocusSessionSummary
 
 /** Persists one recoverable focus session without touching counter or content keys. */
 class SharedPreferencesFocusSessionRepository(
@@ -41,17 +44,60 @@ class SharedPreferencesFocusSessionRepository(
             .apply()
     }
 
+    override fun history(): List<FocusSessionSummary> {
+        val raw = preferences.getString(KEY_HISTORY, "[]") ?: "[]"
+        val array = runCatching { JSONArray(raw) }.getOrNull() ?: return emptyList()
+        return (0 until array.length()).mapNotNull { index ->
+            runCatching {
+                val item = array.getJSONObject(index)
+                FocusSessionSummary(
+                    collectionId = item.getString(FIELD_COLLECTION),
+                    startedAtEpochMillis = item.getLong(FIELD_STARTED_AT),
+                    endedAtEpochMillis = item.getLong(FIELD_ENDED_AT),
+                    totalIncrements = item.getInt(FIELD_TOTAL_INCREMENTS)
+                )
+            }.getOrNull()
+        }
+    }
+
+    override fun finishActive(endedAtEpochMillis: Long): FocusSessionSummary? {
+        val active = loadActive() ?: return null
+        val summary = FocusSessionSummary(
+            collectionId = active.collectionId,
+            startedAtEpochMillis = active.startedAtEpochMillis,
+            endedAtEpochMillis = endedAtEpochMillis,
+            totalIncrements = active.totalIncrements
+        )
+        val updatedHistory = (history() + summary).takeLast(MAX_HISTORY_ENTRIES)
+        val array = JSONArray()
+        updatedHistory.forEach { item ->
+            array.put(
+                JSONObject()
+                    .put(FIELD_COLLECTION, item.collectionId)
+                    .put(FIELD_STARTED_AT, item.startedAtEpochMillis)
+                    .put(FIELD_ENDED_AT, item.endedAtEpochMillis)
+                    .put(FIELD_TOTAL_INCREMENTS, item.totalIncrements)
+            )
+        }
+        val editor = preferences.edit().putString(KEY_HISTORY, array.toString())
+        clearActiveKeys(editor)
+        check(editor.commit()) { "Unable to finish focus session" }
+        return summary
+    }
+
     override fun clearActive() {
-        check(
-            preferences.edit()
-                .remove(KEY_ACTIVE)
-                .remove(KEY_COLLECTION)
-                .remove(KEY_PLACEMENT)
-                .remove(KEY_STARTED_AT)
-                .remove(KEY_LAST_ACTIVITY_AT)
-                .remove(KEY_TOTAL_INCREMENTS)
-                .commit()
-        ) { "Unable to clear focus session" }
+        val editor = preferences.edit()
+        clearActiveKeys(editor)
+        check(editor.commit()) { "Unable to clear focus session" }
+    }
+
+    private fun clearActiveKeys(editor: SharedPreferences.Editor) {
+        editor.remove(KEY_ACTIVE)
+            .remove(KEY_COLLECTION)
+            .remove(KEY_PLACEMENT)
+            .remove(KEY_STARTED_AT)
+            .remove(KEY_LAST_ACTIVITY_AT)
+            .remove(KEY_TOTAL_INCREMENTS)
     }
 
     companion object {
@@ -62,5 +108,11 @@ class SharedPreferencesFocusSessionRepository(
         private const val KEY_STARTED_AT = "focus_started_at"
         private const val KEY_LAST_ACTIVITY_AT = "focus_last_activity_at"
         private const val KEY_TOTAL_INCREMENTS = "focus_total_increments"
+        private const val KEY_HISTORY = "focus_session_history_v1"
+        private const val MAX_HISTORY_ENTRIES = 500
+        private const val FIELD_COLLECTION = "collection"
+        private const val FIELD_STARTED_AT = "startedAt"
+        private const val FIELD_ENDED_AT = "endedAt"
+        private const val FIELD_TOTAL_INCREMENTS = "totalIncrements"
     }
 }
