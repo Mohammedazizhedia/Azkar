@@ -85,3 +85,15 @@ All listed tests are authored or planned; none are represented as executed until
 - Verify compact/standard/expanded layouts, launcher resizing, Arabic shaping/diacritics, RTL, contrast, font scaling, and accessibility labels on phone and tablet.
 - Verify every visible widget control performs its documented action and opens the app at the matching item where applicable.
 
+## 8. Independent widget content and prayer/calendar validation
+
+- Add, edit, pin, reorder, and delete Quranic text, dhikr, and free-text items; verify app restart persistence.
+- Verify Arabic body text (including diacritics and Quranic marks) is preserved byte-for-byte/string-for-string by the content model and storage codec.
+- Verify optional source/reference metadata is retained and never represented as independently verified.
+- Verify independent widget content is isolated from canonical dhikr packages, notes, favorites, counter progress, and focus sessions.
+- Verify unreadable/corrupt library storage is surfaced safely and is never silently overwritten as an empty library.
+- Verify each widget instance can select its own text item/layout/theme without changing another instance.
+- Verify Arabic weekday labels remain Arabic when selected, including locale changes and week-boundary transitions.
+- Verify prayer-time output against a documented calculation method, location, Asr method, timezone, and reference timetable; test DST/timezone changes and manual overrides.
+- Verify location permission is requested only after explicit prayer-time feature activation; verify manual location/timetable mode without location permission.
+- Verify optional Hijri date clearly identifies its convention and handles regional one-day differences without presenting it as universally definitive.
