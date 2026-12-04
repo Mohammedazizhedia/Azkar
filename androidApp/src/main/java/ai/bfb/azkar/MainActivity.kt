@@ -1870,23 +1870,29 @@ private fun ContentManagementScreen(palette: Palette, onBack: () -> Unit) {
                     "تعذر فتح الملف المحدد."
                 }
                 val bytes = input.use { readBytesLimited(it, 10 * 1024 * 1024) }
+                require(bytes.isNotEmpty()) { "الملف المحدد فارغ." }
                 val mime = context.contentResolver.getType(uri).orEmpty()
                 val displayName = context.contentResolver.query(
                     uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null
                 )?.use { cursor ->
                     if (cursor.moveToFirst()) cursor.getString(0).orEmpty() else ""
                 }.orEmpty().ifBlank { uri.lastPathSegment.orEmpty().substringAfterLast('/') }
+                val normalizedName = displayName.lowercase()
                 val batchId = "spreadsheet-import-${System.currentTimeMillis()}"
                 val packageJson = when {
-                    mime.contains("spreadsheetml", ignoreCase = true) || displayName.endsWith(".xlsx", ignoreCase = true) ->
+                    normalizedName.endsWith(".xls") ->
+                        error("ملفات Excel القديمة بصيغة .xls غير مدعومة. افتح الملف واحفظ نسخة بصيغة .xlsx ثم أعد الاستيراد.")
+                    mime.contains("spreadsheetml", ignoreCase = true) || normalizedName.endsWith(".xlsx") ->
                         ContentPackageJsonCodec.encode(AdhkarXlsxImporter.importDraft(bytes, batchId))
-                    mime.contains("csv", ignoreCase = true) || displayName.endsWith(".csv", ignoreCase = true) ->
+                    mime.contains("csv", ignoreCase = true) || normalizedName.endsWith(".csv") ->
                         ContentPackageJsonCodec.encode(AdhkarCsvImporter.importDraft(bytes.toString(Charsets.UTF_8), batchId))
-                    else -> bytes.toString(Charsets.UTF_8)
+                    normalizedName.endsWith(".json") || mime.contains("json", ignoreCase = true) ->
+                        bytes.toString(Charsets.UTF_8)
+                    else -> error("صيغة الملف غير معروفة. الصيغ المدعومة: XLSX وCSV وJSON. حجم الملف الأقصى 10 ميجابايت.")
                 }
                 stagePackageJson(packageJson)
             }.onFailure {
-                errorMessage = it.message ?: "تعذر استيراد ملف JSON."
+                errorMessage = it.message ?: "تعذر استيراد الملف المحدد."
             }
         }
     }
