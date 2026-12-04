@@ -60,7 +60,7 @@ class AdhkarXlsxImporterTest {
         val output = ByteArrayOutputStream()
         ZipOutputStream(output).use { zip ->
             zip.put("xl/workbook.xml", """<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Sheet1" sheetId="1" r:id="rId1"/></sheets></workbook>""")
-            val targetMode = if (externalTarget) """ TargetMode="External"""" else ""
+            val targetMode = if (externalTarget) " TargetMode=\"External\"" else ""
             zip.put("xl/_rels/workbook.xml.rels", """<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Target="$worksheetTarget" Type="worksheet"$targetMode/></Relationships>""")
             if (sharedStringsXml != null) zip.put("xl/sharedStrings.xml", sharedStringsXml)
             zip.put("xl/worksheets/sheet1.xml", sheetXml)
