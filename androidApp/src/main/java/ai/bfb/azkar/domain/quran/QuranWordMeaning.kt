@@ -137,5 +137,6 @@ data class QuranAyahSharePayload(
             append(" — ").append(it.licenseName)
         }
         append("\n\nمصدر النص: ").append(quranTextSourceName).append(" — ").append(quranTextSourceUrl)
+        append("\nترخيص النص: ").append(quranTextLicenseName).append(" — ").append(quranTextLicenseUrl)
     }
 }
