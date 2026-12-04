@@ -48,7 +48,9 @@ object PrayerTimeCalculator {
         var fajrHours = solar.noon - (fajrAngle ?: (nightLength * fajrPortion))
         var sunriseHours = solar.noon - (sunriseAngle ?: nightLength * 0.25)
         var dhuhrHours = solar.noon + DHUHR_SAFETY_MINUTES / 60.0
-        var asrHours = solar.noon + (asrAngle ?: 0.25)
+        var asrHours = solar.noon + requireNotNull(asrAngle) {
+            "Asr time cannot be calculated for this location and date; enter a verified manual timetable."
+        }
         var maghribHours = solar.noon + (sunsetAngle ?: 0.25) + MAGHRIB_SAFETY_MINUTES / 60.0
         var ishaHours = if (angles.ishaMinutes != null) {
             maghribHours + angles.ishaMinutes / 60.0
