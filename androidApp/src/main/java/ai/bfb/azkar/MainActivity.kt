@@ -8,6 +8,7 @@ import ai.bfb.azkar.data.user.SharedPreferencesFavoritesRepository
 import ai.bfb.azkar.data.user.SharedPreferencesNotesRepository
 import ai.bfb.azkar.data.settings.SharedPreferencesSettingsRepository
 import ai.bfb.azkar.domain.settings.AppSettings
+import ai.bfb.azkar.domain.settings.AppearanceMode
 import ai.bfb.azkar.domain.settings.CompletionBehavior
 import ai.bfb.azkar.domain.settings.ThemeId
 import ai.bfb.azkar.domain.session.FocusSessionState
@@ -62,6 +63,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.foundation.isSystemInDarkTheme
 import kotlinx.coroutines.launch
 
 private data class Dhikr(
@@ -128,25 +130,46 @@ private data class Palette(
 )
 
 private val palettes = listOf(
-    Palette("زمردي", Color(0xFF071E1A), Color(0xFF12332C), Color(0xFFD6B779), Color(0xFFF4F0E7), Color(0xFFB8C8BF)),
-    Palette("ليلي", Color(0xFF101827), Color(0xFF202D42), Color(0xFF9CC7D8), Color(0xFFF3F5FA), Color(0xFFB8C3D2)),
-    Palette("عاجي", Color(0xFFF3EFE5), Color(0xFFFFFCF5), Color(0xFF9A7843), Color(0xFF29291F), Color(0xFF777568)),
-    Palette("بنفسجي", Color(0xFF21192B), Color(0xFF35283F), Color(0xFFD5B6E8), Color(0xFFF7F0FA), Color(0xFFC9B8D0))
+    Palette("ملاذ الزمرد", Color(0xFFF1F6F1), Color(0xFFFFFFFF), Color(0xFF286451), Color(0xFF182923), Color(0xFF52665E)),
+    Palette("نيلي قمري", Color(0xFFF0F3FA), Color(0xFFFFFFFF), Color(0xFF405A91), Color(0xFF1B2638), Color(0xFF59677D)),
+    Palette("رمال الفجر", Color(0xFFF7F1E6), Color(0xFFFFFCF5), Color(0xFF8A6838), Color(0xFF29291F), Color(0xFF777568)),
+    Palette("أفق اليشم", Color(0xFFEDF6F0), Color(0xFFFFFFFF), Color(0xFF28745B), Color(0xFF18352B), Color(0xFF526D60)),
+    Palette("هالة السبج", Color(0xFFF0F1F2), Color(0xFFFFFFFF), Color(0xFF4A5862), Color(0xFF20262B), Color(0xFF5D6870)),
+    Palette("لؤلؤ ومريمية", Color(0xFFF3F5EF), Color(0xFFFFFFFF), Color(0xFF617D67), Color(0xFF25342D), Color(0xFF65766B)),
+    Palette("برقوق الشفق", Color(0xFFF6F0F7), Color(0xFFFFFFFF), Color(0xFF80528A), Color(0xFF34243A), Color(0xFF766A7A)),
+    Palette("ليل الصحراء", Color(0xFFF6F0E3), Color(0xFFFFFCF5), Color(0xFF8A6A35), Color(0xFF302819), Color(0xFF75684F)),
+    Palette("تناغم المريمية", Color(0xFFEAF1E8), Color(0xFFFFFFFF), Color(0xFF527458), Color(0xFF25362B), Color(0xFF66776A)),
+    Palette("وردة المساء", Color(0xFFF8EFF0), Color(0xFFFFFFFF), Color(0xFF985B67), Color(0xFF3B292D), Color(0xFF806B70)),
+    Palette("رمادي هادئ", Color(0xFFEFF1F3), Color(0xFFFFFFFF), Color(0xFF526C7B), Color(0xFF20262C), Color(0xFF606B73)),
+    Palette("بيج ناعم", Color(0xFFF4EBDD), Color(0xFFFFFCF6), Color(0xFF8A6945), Color(0xFF332D25), Color(0xFF786B5C)),
+    Palette("لافندر الشفق", Color(0xFFF3EFF8), Color(0xFFFFFFFF), Color(0xFF745A91), Color(0xFF30263F), Color(0xFF756A84)),
+    Palette("وردي غباري", Color(0xFFF4E8E8), Color(0xFFFFFBFB), Color(0xFF9C5D69), Color(0xFF3B292D), Color(0xFF806B70)),
+    Palette("دفء الكثبان", Color(0xFFF0E5D2), Color(0xFFFFFAF0), Color(0xFF8C6531), Color(0xFF382E20), Color(0xFF78664F)),
+    Palette("ضباب مائي", Color(0xFFE7F3F1), Color(0xFFFFFFFF), Color(0xFF347B74), Color(0xFF1D3836), Color(0xFF55736F))
 )
 
-private fun ThemeId.toLegacyPaletteIndex(): Int = when (this) {
-    ThemeId.MOONLIT_INDIGO -> 1
-    ThemeId.DAWN_SANDSTONE -> 2
-    ThemeId.TWILIGHT_LAVENDER -> 3
-    else -> 0
-}
+private val darkPalettes = listOf(
+    Palette("ملاذ الزمرد", Color(0xFF102A27), Color(0xFF1B3933), Color(0xFFD6B779), Color(0xFFF7F4EC), Color(0xFFB8C8BF)),
+    Palette("نيلي قمري", Color(0xFF101827), Color(0xFF202D42), Color(0xFF9CC7D8), Color(0xFFF3F5FA), Color(0xFFB8C3D2)),
+    Palette("رمال الفجر", Color(0xFF29251E), Color(0xFF3B3429), Color(0xFFE0BD80), Color(0xFFFFF7E9), Color(0xFFD1C3AA)),
+    Palette("أفق اليشم", Color(0xFF123D36), Color(0xFF1D4C42), Color(0xFF9DD3B8), Color(0xFFF1F8F3), Color(0xFFB8D0C3)),
+    Palette("هالة السبج", Color(0xFF111418), Color(0xFF242A30), Color(0xFFB9C5C0), Color(0xFFF3F5F4), Color(0xFFA5AFAB)),
+    Palette("لؤلؤ ومريمية", Color(0xFF202B25), Color(0xFF2D3A32), Color(0xFFB2C7A9), Color(0xFFF6F7F1), Color(0xFFC3CEC4)),
+    Palette("برقوق الشفق", Color(0xFF271D31), Color(0xFF392B43), Color(0xFFD0A9D9), Color(0xFFF7F0FA), Color(0xFFC9B8D0)),
+    Palette("ليل الصحراء", Color(0xFF252016), Color(0xFF3A3020), Color(0xFFE0B96D), Color(0xFFFFF5DF), Color(0xFFD2C4A6)),
+    Palette("تناغم المريمية", Color(0xFF1F3025), Color(0xFF304535), Color(0xFFA8C6A5), Color(0xFFE7EFE5), Color(0xFFB9C9BA)),
+    Palette("وردة المساء", Color(0xFF2B2025), Color(0xFF403038), Color(0xFFE5A9AE), Color(0xFFFFF2F1), Color(0xFFD5C1C4)),
+    Palette("رمادي هادئ", Color(0xFF20262C), Color(0xFF303941), Color(0xFFA9C1D0), Color(0xFFF0F2F4), Color(0xFFC0C9CE)),
+    Palette("بيج ناعم", Color(0xFF302A22), Color(0xFF42392E), Color(0xFFD1B28A), Color(0xFFF4EBDD), Color(0xFFCFC2B0)),
+    Palette("لافندر الشفق", Color(0xFF27213A), Color(0xFF39314F), Color(0xFFD5B6E8), Color(0xFFF7F0FA), Color(0xFFC9B8D0)),
+    Palette("وردي غباري", Color(0xFF34262B), Color(0xFF49353C), Color(0xFFE0A0AA), Color(0xFFFFF1F2), Color(0xFFD6BEC2)),
+    Palette("دفء الكثبان", Color(0xFF382E20), Color(0xFF4A3C29), Color(0xFFE0B77A), Color(0xFFF0E1C7), Color(0xFFD0C0A5)),
+    Palette("ضباب مائي", Color(0xFF1D3836), Color(0xFF294A46), Color(0xFF8FC8C0), Color(0xFFE4F2EF), Color(0xFFB5D0CC))
+)
 
-private fun Int.toThemeId(): ThemeId = when (this.coerceIn(0, 3)) {
-    1 -> ThemeId.MOONLIT_INDIGO
-    2 -> ThemeId.DAWN_SANDSTONE
-    3 -> ThemeId.TWILIGHT_LAVENDER
-    else -> ThemeId.EMERALD_SANCTUARY
-}
+private fun ThemeId.toLegacyPaletteIndex(): Int = ordinal
+
+private fun Int.toThemeId(): ThemeId = ThemeId.values()[coerceIn(0, ThemeId.values().lastIndex)]
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -193,7 +216,7 @@ private fun AzkarApp() {
         onDispose { view.keepScreenOn = false }
     }
     var paletteIndex by remember(appSettings.themeId) {
-        mutableIntStateOf(appSettings.themeId.toLegacyPaletteIndex())
+        mutableIntStateOf(appSettings.themeId.ordinal)
     }
     var fontScale by remember(appSettings.accessibility.fontScale) {
         mutableFloatStateOf(appSettings.accessibility.fontScale)
@@ -305,7 +328,12 @@ private fun AzkarApp() {
             counterEvents = counterActivityRepository.loadAll()
         }
     }
-    val palette = palettes[paletteIndex]
+    val isDarkAppearance = when (appSettings.appearanceMode) {
+        AppearanceMode.LIGHT -> false
+        AppearanceMode.DARK -> true
+        AppearanceMode.SYSTEM -> isSystemInDarkTheme()
+    }
+    val palette = if (isDarkAppearance) darkPalettes[paletteIndex] else palettes[paletteIndex]
     val scope = rememberCoroutineScope()
     fun recordCounterEvent(dhikrId: String, delta: Int, resultingCount: Int, target: Int) {
         if (delta == 0) return
@@ -325,7 +353,13 @@ private fun AzkarApp() {
     BackHandler(enabled = showContentManagement) { showContentManagement = false }
 
     MaterialTheme(
-        colorScheme = lightColorScheme(
+        colorScheme = if (isDarkAppearance) darkColorScheme(
+            primary = palette.accent,
+            background = palette.background,
+            surface = palette.surface,
+            onSurface = palette.text,
+            onBackground = palette.text
+        ) else lightColorScheme(
             primary = palette.accent,
             background = palette.background,
             surface = palette.surface,
