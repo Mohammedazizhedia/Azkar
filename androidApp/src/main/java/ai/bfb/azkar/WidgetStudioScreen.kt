@@ -1,0 +1,430 @@
+package ai.bfb.azkar
+
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
+import android.content.Context
+import ai.bfb.azkar.data.widget.SharedPreferencesDashboardWidgetConfigRepository
+import ai.bfb.azkar.data.widget.SharedPreferencesWidgetContentLibrary
+import ai.bfb.azkar.domain.widget.DashboardWidgetConfig
+import ai.bfb.azkar.domain.widget.DashboardWidgetElement
+import ai.bfb.azkar.domain.widget.DashboardWidgetLayout
+import ai.bfb.azkar.domain.widget.DashboardWidgetTheme
+import ai.bfb.azkar.domain.widget.WidgetContentItem
+import ai.bfb.azkar.domain.widget.WidgetContentKind
+import java.util.UUID
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.ArrowDownward
+import androidx.compose.material.icons.filled.ArrowUpward
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.PushPin
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.LocalContext
+
+@Composable
+internal fun WidgetStudioScreen(
+    background: Color,
+    surface: Color,
+    accent: Color,
+    text: Color,
+    muted: Color,
+    onBack: () -> Unit
+) {
+    val context = LocalContext.current
+    val library = remember(context) { SharedPreferencesWidgetContentLibrary(context.applicationContext) }
+    val configs = remember(context) { SharedPreferencesDashboardWidgetConfigRepository(context.applicationContext) }
+    val widgetIds = remember(context) {
+        AppWidgetManager.getInstance(context).getAppWidgetIds(
+            ComponentName(context, AzkarWidgetReceiver::class.java)
+        ).toList().sorted()
+    }
+    var selectedWidgetId by remember(widgetIds) { mutableStateOf(widgetIds.firstOrNull()) }
+    var config by remember(selectedWidgetId) {
+        mutableStateOf(selectedWidgetId?.let { configs.load(it) ?: DashboardWidgetConfig(appWidgetId = it) })
+    }
+    var contentItems by remember { mutableStateOf(runCatching { library.loadAll() }.getOrDefault(emptyList())) }
+    var showEditor by remember { mutableStateOf(false) }
+    var editingItem by remember { mutableStateOf<WidgetContentItem?>(null) }
+    var editorTitle by remember { mutableStateOf("") }
+    var editorBody by remember { mutableStateOf("") }
+    var editorReference by remember { mutableStateOf("") }
+    var editorKind by remember { mutableStateOf(WidgetContentKind.DHIKR) }
+    var showThemeMenu by remember { mutableStateOf(false) }
+    var showWidgetMenu by remember { mutableStateOf(false) }
+    var message by remember { mutableStateOf<String?>(null) }
+
+    fun refreshItems() {
+        contentItems = runCatching { library.loadAll() }.getOrElse {
+            message = it.message ?: "تعذر قراءة مكتبة المحتوى"
+            emptyList()
+        }
+    }
+
+    fun openEditor(item: WidgetContentItem?) {
+        editingItem = item
+        editorTitle = item?.title.orEmpty()
+        editorBody = item?.body.orEmpty()
+        editorReference = item?.sourceOrReference.orEmpty()
+        editorKind = item?.kind ?: WidgetContentKind.DHIKR
+        showEditor = true
+    }
+
+    fun moveItem(item: WidgetContentItem, delta: Int) {
+        val ordered = contentItems.sortedWith(compareByDescending<WidgetContentItem> { it.isPinned }
+            .thenBy { it.sortOrder }.thenByDescending { it.updatedAtEpochMillis }).toMutableList()
+        val from = ordered.indexOfFirst { it.id == item.id }
+        val to = from + delta
+        if (from !in ordered.indices || to !in ordered.indices) return
+        val moving = ordered.removeAt(from)
+        ordered.add(to, moving)
+        val now = System.currentTimeMillis()
+        ordered.forEachIndexed { index, value ->
+            library.upsert(value.copy(sortOrder = index, updatedAtEpochMillis = now))
+        }
+        refreshItems()
+    }
+
+    Column(
+        Modifier.fillMaxSize().background(background).padding(horizontal = 16.dp)
+    ) {
+        Spacer(Modifier.height(12.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = onBack) {
+                Icon(Icons.Default.ArrowBack, contentDescription = "رجوع", tint = text)
+            }
+            Column(Modifier.weight(1f)) {
+                Text("استوديو الويدجت", color = text, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                Text("محتوى مستقل ولوحات متعددة قابلة للتخصيص", color = muted, fontSize = 11.sp)
+            }
+        }
+        LazyColumn(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            contentPadding = PaddingValues(bottom = 28.dp)
+        ) {
+            item {
+                StudioCard(surface, accent) {
+                    Text("نسخ الويدجت المثبتة", color = text, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.height(6.dp))
+                    if (widgetIds.isEmpty()) {
+                        Text(
+                            "لم يتم إضافة ويدجت أذكار إلى الشاشة الرئيسية بعد. أضف الويدجت من قائمة الويدجت في مشغّل الهاتف، ثم ارجع هنا لتخصيص كل نسخة.",
+                            color = muted, fontSize = 12.sp, lineHeight = 19.sp
+                        )
+                    } else {
+                        Box {
+                            OutlinedButton(onClick = { showWidgetMenu = true }) {
+                                Text("معرّف النسخة: ${selectedWidgetId ?: "-"}", color = text)
+                            }
+                            DropdownMenu(expanded = showWidgetMenu, onDismissRequest = { showWidgetMenu = false }) {
+                                widgetIds.forEach { id ->
+                                    DropdownMenuItem(
+                                        text = { Text("نسخة الويدجت $id") },
+                                        onClick = {
+                                            selectedWidgetId = id
+                                            config = configs.load(id) ?: DashboardWidgetConfig(appWidgetId = id)
+                                            showWidgetMenu = false
+                                        }
+                                    )
+                                }
+                            }
+                        }
+                        Text("كل نسخة لها إعداداتها وتجميعتها الخاصة.", color = muted, fontSize = 11.sp)
+                    }
+                }
+            }
+            if (config != null) {
+                item {
+                    StudioCard(surface, accent) {
+                        Text("التصميم والحجم", color = text, fontWeight = FontWeight.Bold)
+                        Spacer(Modifier.height(8.dp))
+                        Text("اختر مساحة العرض", color = muted, fontSize = 11.sp)
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            DashboardWidgetLayout.entries.forEach { layout ->
+                                FilterChip(
+                                    selected = config!!.layout == layout,
+                                    onClick = { config = config!!.copy(layout = layout) },
+                                    label = { Text(when (layout) {
+                                        DashboardWidgetLayout.COMPACT -> "مصغّر"
+                                        DashboardWidgetLayout.STANDARD -> "متوسط"
+                                        DashboardWidgetLayout.EXPANDED -> "موسّع"
+                                    }) }
+                                )
+                            }
+                        }
+                        Spacer(Modifier.height(8.dp))
+                        Box {
+                            OutlinedButton(onClick = { showThemeMenu = true }) {
+                                Text("المظهر: ${config!!.theme.name.replace('_', ' ')}", color = text)
+                            }
+                            DropdownMenu(expanded = showThemeMenu, onDismissRequest = { showThemeMenu = false }) {
+                                DashboardWidgetTheme.entries.forEach { theme ->
+                                    DropdownMenuItem(
+                                        text = { Text(theme.name.replace('_', ' ')) },
+                                        onClick = {
+                                            config = config!!.copy(theme = theme)
+                                            showThemeMenu = false
+                                        }
+                                    )
+                                }
+                            }
+                        }
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Checkbox(config!!.useArabicDigits, { config = config!!.copy(useArabicDigits = it) })
+                            Text("الأرقام العربية", color = text, fontSize = 12.sp)
+                            Spacer(Modifier.width(12.dp))
+                            Checkbox(config!!.showSeconds, { config = config!!.copy(showSeconds = it) })
+                            Text("إظهار الثواني", color = text, fontSize = 12.sp)
+                        }
+                    }
+                }
+                item {
+                    StudioCard(surface, accent) {
+                        Text("عناصر اللوحة وترتيبها", color = text, fontWeight = FontWeight.Bold)
+                        Text("فعّل العناصر التي تريد ظهورها في هذه النسخة.", color = muted, fontSize = 11.sp)
+                        DashboardWidgetElement.entries.forEach { element ->
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Checkbox(
+                                    checked = element in config!!.elements,
+                                    onCheckedChange = { checked ->
+                                        val updated = if (checked) config!!.elements + element
+                                            else config!!.elements - element
+                                        if (updated.isNotEmpty()) config = config!!.copy(elements = updated)
+                                    }
+                                )
+                                Text(elementLabel(element), color = text, fontSize = 12.sp)
+                            }
+                        }
+                        Text("الترتيب الحالي", color = accent, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        config!!.elements.forEachIndexed { index, element ->
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(elementLabel(element), color = text, modifier = Modifier.weight(1f), fontSize = 12.sp)
+                                IconButton(onClick = {
+                                    if (index > 0) {
+                                        val list = config!!.elements.toMutableList()
+                                        val value = list.removeAt(index)
+                                        list.add(index - 1, value)
+                                        config = config!!.copy(elements = list)
+                                    }
+                                }, enabled = index > 0) {
+                                    Icon(Icons.Default.ArrowUpward, contentDescription = "تحريك لأعلى", tint = accent)
+                                }
+                                IconButton(onClick = {
+                                    if (index < config!!.elements.lastIndex) {
+                                        val list = config!!.elements.toMutableList()
+                                        val value = list.removeAt(index)
+                                        list.add(index + 1, value)
+                                        config = config!!.copy(elements = list)
+                                    }
+                                }, enabled = index < config!!.elements.lastIndex) {
+                                    Icon(Icons.Default.ArrowDownward, contentDescription = "تحريك لأسفل", tint = accent)
+                                }
+                            }
+                        }
+                    }
+                }
+                item {
+                    StudioCard(surface, accent) {
+                        Text("النصوص المختارة", color = text, fontWeight = FontWeight.Bold)
+                        if (contentItems.isEmpty()) {
+                            Text("أضف آية أو ذكرًا أو نص تذكير مستقلًا من القسم التالي.", color = muted, fontSize = 11.sp)
+                        }
+                        contentItems.forEach { item ->
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Checkbox(
+                                    checked = item.id in config!!.selectedContentIds,
+                                    onCheckedChange = { checked ->
+                                        val selected = if (checked) config!!.selectedContentIds + item.id
+                                            else config!!.selectedContentIds - item.id
+                                        config = config!!.copy(selectedContentIds = selected.distinct().take(8))
+                                    }
+                                )
+                                Column(Modifier.weight(1f)) {
+                                    Text(item.title.ifBlank { kindLabel(item.kind) }, color = text, fontSize = 12.sp)
+                                    Text(item.body, color = muted, fontSize = 10.sp, maxLines = 2)
+                                }
+                            }
+                        }
+                    }
+                }
+                item {
+                    StudioCard(surface, accent) {
+                        Text("معاينة تقريبية", color = text, fontWeight = FontWeight.Bold)
+                        Text("اليوم • ١٢:٣٠", color = accent, fontSize = 12.sp)
+                        Text("التاريخ الميلادي والهجري", color = text, fontSize = 11.sp)
+                        Text("الصلاة القادمة • المتبقي", color = text, fontSize = 11.sp)
+                        config!!.selectedContentIds.mapNotNull { id -> contentItems.firstOrNull { it.id == id } }
+                            .forEach { Text(it.body, color = text, fontSize = 15.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) }
+                        Text("هذه معاينة لعناصر التصميم وليست عرضًا حيًا من مشغّل الهاتف.", color = muted, fontSize = 10.sp)
+                    }
+                }
+                item {
+                    Button(
+                        onClick = {
+                            runCatching {
+                                configs.save(config!!)
+                                message = "تم حفظ إعدادات النسخة ${config!!.appWidgetId}."
+                            }.onFailure { message = it.message ?: "تعذر حفظ إعدادات الويدجت." }
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) { Text("حفظ إعدادات هذه النسخة") }
+                    Text(
+                        "تنبيه تطويري: حفظ الإعدادات مستقل لكل نسخة؛ ربط هذه الإعدادات بالرسم الفعلي للويدجت وتحديث الساعة والعدّ التنازلي ما زال قيد التنفيذ.",
+                        color = muted, fontSize = 10.sp, lineHeight = 16.sp
+                    )
+                }
+            }
+            item {
+                StudioCard(surface, accent) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("مكتبة النصوص المستقلة", color = text, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                        IconButton(onClick = { openEditor(null) }) {
+                            Icon(Icons.Default.Add, contentDescription = "إضافة نص", tint = accent)
+                        }
+                    }
+                    Text("آيات ونصوص وأذكار شخصية؛ لا تُغيّر مكتبة الأذكار أو العداد.", color = muted, fontSize = 11.sp)
+                    contentItems.forEach { item ->
+                        HorizontalDivider(color = accent.copy(alpha = .16f))
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f).padding(vertical = 6.dp)) {
+                                Text(item.title.ifBlank { kindLabel(item.kind) }, color = text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                                Text(item.body, color = muted, fontSize = 11.sp, maxLines = 3)
+                                item.sourceOrReference?.let { Text(it, color = accent, fontSize = 10.sp) }
+                            }
+                            IconButton(onClick = {
+                                library.upsert(item.copy(isPinned = !item.isPinned, updatedAtEpochMillis = System.currentTimeMillis()))
+                                refreshItems()
+                            }) { Icon(Icons.Default.PushPin, contentDescription = "تثبيت", tint = if (item.isPinned) accent else muted) }
+                            IconButton(onClick = { moveItem(item, -1) }) {
+                                Icon(Icons.Default.ArrowUpward, contentDescription = "لأعلى", tint = accent)
+                            }
+                            IconButton(onClick = { moveItem(item, 1) }) {
+                                Icon(Icons.Default.ArrowDownward, contentDescription = "لأسفل", tint = accent)
+                            }
+                            IconButton(onClick = { openEditor(item) }) {
+                                Icon(Icons.Default.Edit, contentDescription = "تعديل", tint = accent)
+                            }
+                            IconButton(onClick = {
+                                library.delete(item.id)
+                                config = config?.copy(selectedContentIds = config!!.selectedContentIds - item.id)
+                                refreshItems()
+                            }) { Icon(Icons.Default.Delete, contentDescription = "حذف", tint = muted) }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if (message != null) {
+        AlertDialog(
+            onDismissRequest = { message = null },
+            confirmButton = { TextButton(onClick = { message = null }) { Text("حسنًا") } },
+            text = { Text(message.orEmpty()) }
+        )
+    }
+
+    if (showEditor) {
+        AlertDialog(
+            onDismissRequest = { showEditor = false },
+            title = { Text(if (editingItem == null) "إضافة نص مستقل" else "تعديل النص") },
+            text = {
+                Column(Modifier.heightIn(max = 480.dp).widthIn(max = 520.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        WidgetContentKind.entries.forEach { kind ->
+                            FilterChip(
+                                selected = editorKind == kind,
+                                onClick = { editorKind = kind },
+                                label = { Text(kindLabel(kind), fontSize = 10.sp) }
+                            )
+                        }
+                    }
+                    OutlinedTextField(editorTitle, { editorTitle = it.take(120) }, label = { Text("العنوان (اختياري)") }, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(
+                        editorBody, { editorBody = it.take(10_000) },
+                        label = { Text("النص كما تريد عرضه") },
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 120.dp),
+                        minLines = 4
+                    )
+                    OutlinedTextField(editorReference, { editorReference = it.take(500) }, label = { Text("المصدر أو المرجع (اختياري)") }, modifier = Modifier.fillMaxWidth())
+                    if (editorKind == WidgetContentKind.QURAN_VERSE) {
+                        Text("النص القرآني يُحفظ كما أدخلته دون تصحيح أو تغيير، ولا يُعدّ موثّقًا تلقائيًا.", color = muted, fontSize = 10.sp)
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = editorBody.isNotBlank(),
+                    onClick = {
+                        val old = editingItem
+                        val now = System.currentTimeMillis()
+                        runCatching {
+                            library.upsert(
+                                WidgetContentItem(
+                                    id = old?.id ?: UUID.randomUUID().toString(),
+                                    kind = editorKind,
+                                    title = editorTitle.trim(),
+                                    body = editorBody,
+                                    sourceOrReference = editorReference.takeIf { it.isNotBlank() },
+                                    createdAtEpochMillis = old?.createdAtEpochMillis ?: now,
+                                    updatedAtEpochMillis = now,
+                                    isPinned = old?.isPinned ?: false,
+                                    sortOrder = old?.sortOrder ?: contentItems.size
+                                )
+                            )
+                            refreshItems()
+                            showEditor = false
+                        }.onFailure { message = it.message ?: "تعذر حفظ النص." }
+                    }
+                ) { Text("حفظ") }
+            },
+            dismissButton = { TextButton(onClick = { showEditor = false }) { Text("إلغاء") } }
+        )
+    }
+}
+
+@Composable
+private fun StudioCard(surface: Color, accent: Color, content: @Composable ColumnScope.() -> Unit) {
+    Column(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
+            .background(surface.copy(alpha = .94f))
+            .border(1.dp, accent.copy(alpha = .22f), RoundedCornerShape(18.dp))
+            .padding(14.dp),
+        content = content
+    )
+}
+
+private fun elementLabel(element: DashboardWidgetElement): String = when (element) {
+    DashboardWidgetElement.ARABIC_WEEKDAY -> "اليوم باللغة العربية"
+    DashboardWidgetElement.CLOCK -> "الساعة"
+    DashboardWidgetElement.GREGORIAN_DATE -> "التاريخ الميلادي"
+    DashboardWidgetElement.HIJRI_DATE -> "التاريخ الهجري"
+    DashboardWidgetElement.PRAYER_TIMES -> "أوقات الصلاة"
+    DashboardWidgetElement.NEXT_PRAYER -> "الصلاة القادمة"
+    DashboardWidgetElement.COUNTDOWN -> "الوقت المتبقي للصلاة"
+    DashboardWidgetElement.SELECTED_TEXT -> "النصوص المختارة"
+}
+
+private fun kindLabel(kind: WidgetContentKind): String = when (kind) {
+    WidgetContentKind.QURAN_VERSE -> "آية / قرآن"
+    WidgetContentKind.DHIKR -> "ذكر"
+    WidgetContentKind.FREE_TEXT -> "تذكير"
+}
