@@ -704,7 +704,10 @@ private fun DhikrCard(
 
     if (showNoteDialog) {
         AlertDialog(
-            onDismissRequest = { showNoteDialog = false },
+            onDismissRequest = {
+                noteText = note
+                showNoteDialog = false
+            },
             title = { Text("ملاحظتي على هذا الذكر", color = palette.text) },
             text = {
                 Column {
@@ -735,7 +738,10 @@ private fun DhikrCard(
                             showNoteDialog = false
                         }) { Text("حذف") }
                     }
-                    TextButton(onClick = { showNoteDialog = false }) { Text("إلغاء") }
+                    TextButton(onClick = {
+                        noteText = note
+                        showNoteDialog = false
+                    }) { Text("إلغاء") }
                 }
             },
             containerColor = palette.surface
