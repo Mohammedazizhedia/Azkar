@@ -30,13 +30,13 @@
 - `docs/content/CONTENT_LIFECYCLE.md` defines revisioning, diff classification, approval, rollback, and user-state isolation.
 - Typed Kotlin domain models now exist at `androidApp/src/main/java/ai/bfb/azkar/domain/content/ContentModels.kt`.
 - JUnit tests for those models exist at `androidApp/src/test/java/ai/bfb/azkar/domain/content/ContentModelsTest.kt`; they have not been executed.
-- Runtime foundations now exist: `ContentPackageJsonCodec.kt` for schema-v1 JSON, `LocalContentPackageStore.kt` for atomic staging/current snapshots, explicit draft-to-review transition, approval, and rollback, and `ContentPackageDiff.kt` for stable-ID diffing and review fingerprints. Approval requires a fresh matching fingerprint. Full JSON Schema validation, Compose integration, and codec/store automated tests are still pending.
+- Runtime foundations now exist: `ContentPackageJsonCodec.kt` for schema-v1 JSON, `LocalContentPackageStore.kt` for atomic staging/current snapshots, explicit draft-to-review transition, approval, and rollback, and `ContentPackageDiff.kt` for stable-ID diffing and review fingerprints, and `ContentPackageJsonValidator.kt` for strict structural validation before decoding. Approval requires a fresh matching fingerprint. Strict dependency-free schema-v1 structural validation now runs before JSON decoding via `ContentPackageJsonValidator.kt`; validator tests are authored but not executed. Codec/store automated tests and Compose integration remain pending.
 - The complete Arabic bodies/virtues/references from the original user submission have not yet been transcribed into structured records. Do not reconstruct them from memory or invent omitted text.
 - User resubmissions must create a new batch revision and a reviewable diff; never overwrite historical source material.
 - Keep progress, count overrides, favorites, notes, sessions, and custom ordering outside seed content.
 
 ## Open issues
-1. Add full JSON Schema validation and automated codec/store tests.
+1. Add codec/store automated tests and review validator coverage against the full schema contract.
 2. Connect the local content repository to Compose without mixing seed content with user-owned counter/settings state.
 3. Transcribe the first batch fully from its exact original source; preserve wording and mark religious attributions unverified until reviewed.
 5. Replace sample category data with real editable groups/categories and stable IDs.
@@ -54,7 +54,7 @@
 - Content implementation commits: `d5b49f5b0106fcf4af81c65c1323988155eb50ac` (models), `3d75726f85bd25cff4daa99ecae8f4b316c3f0c8` (model tests), `18c7c2505821d6e52b5ff551c3a8da653bd80211` (JSON codec), `8091582c0d9ec455edcd1dc8de23df288594d91d` (AtomicFile recovery read), `bfc417dd3fcf6fdb9c1c479daf4a2ff7bfe7411c` (diff), `2e66c72a00472178c3907a95b1fc859c0f9d6464` (fingerprint-gated approval), `ba42babd79e4d475c903e14675d84c4cc4680339` (diff tests), and `7542631c0572874fe8f81626bfea1095b806a37e` (draft-to-review transition).
 
 ## Next execution
-1. Add full JSON Schema validation and automated codec/store tests.
+1. Add automated codec/store tests and review strict validator coverage against the complete JSON Schema contract.
 2. Connect the local repository to Compose and add a user-facing review screen for staged revisions.
 3. Transcribe the exact original first batch and prepare it as a draft content package; do not infer missing text.
 4. Migrate the UI from hard-coded sample records to repository data without overwriting progress or repetition overrides.
