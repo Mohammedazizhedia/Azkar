@@ -1,29 +1,13 @@
-# Conversation Handover
+# Handover — Azkar
 
-## Project
-Azkar — BFB.AI — Android-first Islamic utility application.
+The source ZIP was `Azkar-main.zip` from the user's Library.
 
-## Repository
-https://github.com/Mohammedazizhedia/Azkar
+This development pass introduces the first actual UI layer:
+- `MainActivity.kt`: Arabic home, sample dhikr cards, target/progress, appearance sheet, settings dialog.
+- `AzkarWidget.kt` and `AzkarWidgetReceiver.kt`: initial Glance widget.
+- `res/xml/azkar_widget_info.xml`: launcher widget metadata.
+- `res/values/strings.xml`: app/widget strings.
 
-## Current checkpoint
-- Version `0.1.0`, build number `1`.
-- Android only; HarmonyOS deferred.
-- This archive is the initial buildable scaffold, not the finished app.
-- No GitHub push or CI build has been performed by this handover.
+Important: this is a development package, not a verified release. Run the Android Build workflow first. If it fails, use the exact compiler output to fix the code before installation.
 
-## Immediate next action
-1. Upload the archive contents to the root of the private GitHub repository.
-2. Open **Actions** and run **Android Build** (or push to `main`/`master`).
-3. Download the `azkar-debug-apk` artifact after a successful run.
-4. Bring the workflow URL/log or APK back into the conversation for verification.
-
-## Continuity rule
-At the end of every implementation batch, update:
-- `PROJECT_STATE.md`
-- `CHANGELOG.md`
-- `ROADMAP.md`
-- `docs/HANDOVER.md`
-- `VERSION` and `BUILD_NUMBER` only when version/build policy requires it.
-
-Record changed files, tests, build status, commit SHA, push status, open issues, and the next exact action. Never invent a commit, push, CI result, or artifact.
+Device targets: Samsung S25 Ultra and Android tablet. HarmonyOS native widget implementation remains a separate ArkTS/ArkUI task.

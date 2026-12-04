@@ -1,44 +1,29 @@
-# Roadmap
+# Azkar Roadmap
 
-## Phase 0 — Bootstrap and build verification
-- [x] Android-only scope selected.
-- [x] Gradle/Kotlin/Compose project skeleton.
-- [x] GitHub Actions debug build workflow.
-- [ ] Verify first CI build and APK artifact.
-- [ ] Approve visual direction before final UI implementation.
+## Stage 1 — First usable Android UI
+- [x] Arabic home screen and sample dhikr cards
+- [x] Counter and target editor
+- [x] Preserve progress when target changes
+- [x] Initial appearance controls and themes
+- [x] Basic home-screen widget foundation
+- [ ] Verify GitHub Actions build
+- [ ] Test Samsung S25 Ultra and tablet layouts
 
-## Phase 1 — Foundation
-- [ ] Architecture, dependency injection, navigation, design tokens.
-- [ ] RTL/LTR, Light/Dark, accessibility and localization foundations.
-- [ ] Independent settings engine.
-- [ ] Local database and migration strategy.
+## Stage 2 — Real content and data
+- [ ] Excel/XLSX import with per-dhikr repetition defaults
+- [ ] Category-level repetition defaults
+- [ ] Verified sources, virtues, hadith grading, and content integrity
+- [ ] Local database and migration strategy
+- [ ] Backup/export and undo flows
 
-## Phase 2 — Adhkar core
-- [ ] Categories and adhkar data model.
-- [ ] Session counter, saved progress, undo and recovery.
-- [ ] Favorites, notes, reorder, move, rename and customization.
-- [ ] Excel/CSV/JSON import pipeline and validation.
+## Stage 3 — Widget Studio
+- [ ] Multiple widget layouts and sizes
+- [ ] Dynamic selected dhikr and category
+- [ ] Tap actions, counter actions, and deep links
+- [ ] Background, transparency, typography, and color customization
+- [ ] Widget preview/configuration screen
 
-## Phase 3 — Daily experience
-- [ ] Daily plans and reusable templates.
-- [ ] Daily/weekly/monthly/yearly dashboard.
-- [ ] Local notifications and audio playback.
-- [ ] Widget framework and Widget Studio.
-
-## Phase 4 — Islamic utilities
-- [ ] Prayer times with selectable calculation method.
-- [ ] Qibla and Hijri calendar.
-- [ ] Offline Quran and optional tafsir packages.
-
-## Phase 5 — Data portability and security
-- [ ] Export formats and privacy-safe defaults.
-- [ ] Encrypted backup and restore.
-- [ ] WebDAV/Nextcloud and local-network sync.
-- [ ] Optional user-owned relay; end-to-end encryption design.
-
-## Phase 6 — Quality and release
-- [ ] Automated tests, accessibility checks and performance profiling.
-- [ ] Threat model, security review, SBOM and release documentation.
-- [ ] Signed release build, checksums and release notes.
-
-HarmonyOS is deferred until the Android phase is sufficiently complete and the user explicitly resumes it.
+## Stage 4 — Platform and product expansion
+- [ ] Adaptive phone/tablet/foldable UI
+- [ ] Native HarmonyOS widgets in ArkTS/ArkUI
+- [ ] Prayer times, qibla, Quran, analytics, sync, and security modules

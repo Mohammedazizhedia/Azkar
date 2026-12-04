@@ -1,36 +1,31 @@
 # Azkar — Project State
 
-**Last updated:** 2026-12-04  
-**Current release line:** 0.1.0  
-**Build number:** 1  
-**Platform in active scope:** Android only  
+**Updated:** 2026-12-04  
+**Version:** 0.2.0-dev  
+**Build number:** 2  
+**Active platform:** Android (phone + tablet)  
 **Repository:** https://github.com/Mohammedazizhedia/Azkar
 
-## Current status
-- [x] Android-only scope confirmed for this phase.
-- [x] Initial repository/bootstrap structure prepared.
-- [ ] First successful GitHub Actions build not yet verified.
-- [ ] APK artifact not yet verified.
-- [ ] Final visual identity and screen designs not yet approved.
-- [ ] Core application features not yet implemented.
+## Implemented in this development package
+- Replaced the placeholder landing screen with an Arabic Compose home screen.
+- Added sample dhikr cards with text, virtue, source, progress, increment/decrement, and target editing.
+- Added target editing that preserves the current count when the target changes (clamped only if the new target is lower).
+- Added global default target and per-dhikr target settings.
+- Added four appearance palettes and live font scaling controls.
+- Added Android Glance home-screen widget foundation and receiver declaration.
+- Preferences are currently stored locally using SharedPreferences.
 
-## Technical baseline
-- Kotlin 2.0.21
-- Jetpack Compose
-- Android Gradle Plugin 8.7.3
-- Gradle 8.9 (provisioned by GitHub Actions)
-- JDK 17
-- compileSdk 35 / targetSdk 35 / minSdk 26
-- Application ID: `ai.bfb.azkar`
+## Important limitations
+- Sample adhkar are demonstration content, not the final verified Excel-imported database.
+- The current global target applies to entries not marked as individually customized; category-level inheritance and Excel import are not implemented yet.
+- The widget is a first foundation widget, not the complete Widget Studio. Interactive widget actions, configuration, multiple sizes/designs, and dynamic content are still pending.
+- HarmonyOS native widgets require a separate ArkTS/ArkUI implementation. Android APK compatibility on Huawei devices must be tested on-device.
+- This package has not been built or tested in GitHub Actions yet. Do not claim build success until workflow evidence is available.
 
-## Product decisions
-- Android first; HarmonyOS deferred.
-- Offline-first Quran and core content.
-- No Google SDK/services in the selected Google Mode A.
-- Device language determines app language.
-- App lock is optional and disabled by default.
-- Do not remove approved requirements without explicit user approval.
-- Do not claim a feature, build, release, or repository push unless verified.
-
-## Next execution step
-Upload this archive's **contents** to the repository root, run **Actions → Android Build**, then inspect the workflow result and APK artifact. Update this file with the real run URL, commit SHA, and outcome.
+## Next
+1. Run Android Build and resolve compiler/dependency issues.
+2. Install on Samsung S25 Ultra and tablet; review adaptive layouts.
+3. Implement category-level target inheritance and Excel import mapping.
+4. Expand Widget Studio and widget actions.
+5. Add persistent theme/font settings for every future screen through a shared design system.
+6. Add automated tests for counter preservation and settings inheritance.
