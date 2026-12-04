@@ -87,6 +87,7 @@ enum class PrayerCalculationMethod {
     NORTH_AMERICA, KARACHI, MANUAL
 }
 enum class AsrJuristicMethod { STANDARD, HANAFI }
+enum class HighLatitudeRule { MIDDLE_OF_NIGHT, ONE_SEVENTH, ANGLE_BASED }
 
 data class PrayerDashboardPreferences(
     val locationLabel: String,
@@ -94,6 +95,7 @@ data class PrayerDashboardPreferences(
     val source: PrayerTimeSource = PrayerTimeSource.MANUAL,
     val calculationMethod: PrayerCalculationMethod = PrayerCalculationMethod.MANUAL,
     val asrMethod: AsrJuristicMethod = AsrJuristicMethod.STANDARD,
+    val highLatitudeRule: HighLatitudeRule = HighLatitudeRule.MIDDLE_OF_NIGHT,
     val use24HourClock: Boolean = true,
     val manualFajr: String? = null,
     val manualSunrise: String? = null,
