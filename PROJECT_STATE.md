@@ -142,3 +142,10 @@ Android UI prototype is active; final visual identity and UI remain unapproved. 
 - This is a partial integration only: the UI still exposes four palettes, and the other 12 theme candidates, System/Light/Dark appearance selection, completion behavior, haptics, sound, reduced motion, and Focus Mode screen-awake controls are not yet wired.
 - No test/build run is associated with this change. Do not claim compile or runtime verification. Signing, applicationId, version/build, and icon assets were not changed.
 - Current next work: finish typed settings UI and state boundaries; then add durable counter sessions, completion/undo/trash behavior, and real collection management. Stage 3 mockups and the exact selected icon binary remain outstanding.
+
+
+## Final-build automation — 2026-12-04
+- Updated `.github/workflows/build-android.yml`: manual `workflow_dispatch` remains available, and pushes to `main` now evaluate a guarded build job.
+- Routine commits do not build. The full Debug + signed Release APK job runs automatically only when the pushed head commit message contains `[build]` (or when manually dispatched).
+- This enables the final source/version commit to trigger the requested build without spending CI minutes on every development commit.
+- No workflow run was returned for the workflow-configuration commit; no build result is claimed. Final build still pending.
