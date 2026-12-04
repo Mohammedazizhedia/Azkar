@@ -181,3 +181,15 @@ All listed tests are authored or planned; none are represented as executed until
 
 ## Build 6 full validation request — 2026-12-04
 - Validate current HEAD for version 0.3.0-dev / build 6: JVM unit tests, API 35 emulator instrumentation, Android lint, Debug and signed Release APK builds, apksigner verification, package/version metadata, and checksums.
+
+
+## Quran and prayer gates added — 2026-12-04
+- [x] Quran package manifest validation: Hafs/Uthmani, source/license, 114 surahs, 6,236 ayahs, SHA-256 format.
+- [x] SHA-256 package-byte verification test, exact ayah text model, search-only normalization, and tajweed range bounds test.
+- [x] Tafsir edition metadata validation for the four requested Arabic editions.
+- [x] Prayer per-prayer correction bounds and calculation tests; persistence round-trip source for all five corrections.
+- [ ] Run these new tests on current HEAD.
+- [ ] Obtain and verify the official Tanzil text file, preserve its copyright notice, compute checksum from the exact downloaded bytes, and perform ayah-count/content integrity checks.
+- [ ] Verify exact license and publisher for each chosen digital tafsir edition before downloading or redistributing it.
+- [ ] Verify tajweed color ranges against a trusted licensed dataset; never derive color rules from heuristic character scanning.
+- [ ] Cross-check prayer outputs against official local timetables in Zagazig, Cairo, Alexandria, and other latitudes; include DST and seasonal boundaries.
