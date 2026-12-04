@@ -235,6 +235,7 @@ private fun AzkarApp() {
     var showTrashDialog by remember { mutableStateOf(false) }
     var showContentManagement by remember { mutableStateOf(false) }
     var showWidgetStudio by remember { mutableStateOf(false) }
+    var showPrayerDashboard by remember { mutableStateOf(false) }
     var showQuranReader by remember { mutableStateOf(false) }
     var selectedDhikrIds by remember { mutableStateOf<Set<String>>(emptySet()) }
     var showGroupSelection by remember { mutableStateOf(false) }
@@ -425,7 +426,7 @@ private fun AzkarApp() {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedButton(onClick = { showWidgetStudio = true }, modifier = Modifier.weight(1f)) { Text("الودجات") }
-                        OutlinedButton(onClick = { showWidgetStudio = true }, modifier = Modifier.weight(1f)) { Text("الصلاة والقبلة") }
+                        OutlinedButton(onClick = { showPrayerDashboard = true }, modifier = Modifier.weight(1f)) { Text("الصلاة والقبلة") }
                     }
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedButton(onClick = { showQuranReader = true }, modifier = Modifier.weight(1f)) { Text("المصحف") }
@@ -896,7 +897,18 @@ private fun AzkarApp() {
                     confirmButton = { TextButton(onClick = { showExportFormats = false }) { Text("إغلاق") } }
                 )
             }
-            if (showQuranReader && !showContentManagement) {
+            if (showPrayerDashboard && !showContentManagement && !showQuranReader) {
+                PrayerDashboardScreen(
+                    background = palette.background,
+                    surface = palette.surface,
+                    accent = palette.accent,
+                    text = palette.text,
+                    muted = palette.muted,
+                    onBack = { showPrayerDashboard = false },
+                    onOpenSetup = { showPrayerDashboard = false; showWidgetStudio = true }
+                )
+            }
+            if (showQuranReader && !showContentManagement && !showPrayerDashboard) {
                 QuranReaderScreen(
                     background = palette.background,
                     surface = palette.surface,
@@ -906,7 +918,7 @@ private fun AzkarApp() {
                     onBack = { showQuranReader = false }
                 )
             }
-            if (showWidgetStudio && !showContentManagement && !showQuranReader) {
+            if (showWidgetStudio && !showContentManagement && !showQuranReader && !showPrayerDashboard) {
                 WidgetStudioScreen(
                     adhkarOptions = allAdhkar,
                     background = palette.background,
@@ -923,7 +935,7 @@ private fun AzkarApp() {
             )
         }
 
-        if (showAppearance && !showContentManagement && !showWidgetStudio && !showQuranReader) {
+        if (showAppearance && !showContentManagement && !showWidgetStudio && !showQuranReader && !showPrayerDashboard) {
             AppearanceSheet(
                 palette = palette,
                 selected = paletteIndex,
