@@ -70,7 +70,9 @@ class QuranWordMeaningTest {
                 sourceUrl = "https://example.org/translation", licenseName = "Verified license"
             ),
             quranTextSourceName = "Tanzil Project",
-            quranTextSourceUrl = "https://tanzil.net/"
+            quranTextSourceUrl = "https://tanzil.net/",
+            quranTextLicenseName = "CC BY 3.0",
+            quranTextLicenseUrl = "https://creativecommons.org/licenses/by/3.0/"
         )
         val caption = payload.caption()
         assertEquals(true, caption.contains("الفاتحة (1) — الآية 2"))
@@ -78,6 +80,7 @@ class QuranWordMeaningTest {
         assertEquals(true, caption.contains("Sample Publisher"))
         assertEquals(true, caption.contains("https://example.org/translation"))
         assertEquals(true, caption.contains("مصدر النص: Tanzil Project — https://tanzil.net/"))
+        assertEquals(true, caption.contains("ترخيص النص: CC BY 3.0"))
     }
 
     @Test fun translationCannotBeAddedWithoutAttribution() {
