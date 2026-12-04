@@ -165,3 +165,11 @@ Stage 3 remains an outstanding dependency: visual mockups, accessibility review,
 - Added a current-progress statistics screen by item and collection. It reports saved current progress only; it does not claim daily streaks or historical analytics because session history is not implemented.
 - Focus sessions, crash recovery, completion hide/advance/undo, 30-day trash, favorites, notes, custom groups, and Excel import remain open.
 - No build or test execution is claimed for this increment.
+
+## Focus sessions and Focus Mode — 2026-12-04
+- Added `FocusSessionState` and `FocusSessionRepository` domain contracts plus `SharedPreferencesFocusSessionRepository` in a separate `azkar_sessions` store.
+- Main UI can start or resume a session, navigate within its collection, increment/decrement the active dhikr, temporarily hide Focus Mode while preserving the active session, and explicitly finish/clear it.
+- Session state records collection, stable placement ID, start/last-activity timestamps, and increments performed inside Focus Mode. It is independent from content revisions and counter progress.
+- The Focus Mode preference for keeping the screen awake is now wired to the Android view while the dialog is active; default remains off.
+- Added unit tests for session invariants and Android instrumentation tests for session round-trip, clear isolation, and invalid stored data. Tests are authored but not executed.
+- No build, Compose UI test, or on-device session-recovery check has been run for this increment.
