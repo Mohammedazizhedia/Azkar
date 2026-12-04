@@ -298,3 +298,17 @@ Current status: only a static hard-coded Glance widget exists. The checked items
 - [ ] Build configurable combined dashboard layouts and per-instance settings.
 - [ ] Implement app-linked counter/collection widgets using the existing canonical progress store.
 - [ ] Verify lifecycle, data integrity, privacy, RTL, contrast, resizing, phone/tablet, and launcher compatibility.
+
+
+## Stage 7 — multi-instance prayer/calendar dashboard increment
+- [x] Model independent widget instances by Android AppWidget ID, with compact/standard/expanded layout selection, ordered dashboard elements, selected text IDs, per-widget appearance, Arabic digits, seconds, and Hijri adjustment.
+- [x] Persist each instance independently in a dedicated local dashboard-widget configuration store.
+- [x] Model prayer-time source/method, Asr method, high-latitude rule, timezone, 12/24-hour preference, and manual timetable fallback in a separate local store.
+- [x] Add prayer schedule validation and next-salah countdown domain logic (Sunrise excluded; next-day Fajr required after Isha).
+- [x] Add Arabic weekday, Gregorian date, and disclosed Android/JDK Umm al-Qura Hijri formatter.
+- [x] Add unit/instrumentation test sources (authored only; execution pending).
+- [ ] Build the in-app multi-widget studio to add/configure/preview/manage several widget instances independently.
+- [ ] Render all dashboard elements in Glance and support actual compact/standard/expanded responsive layouts.
+- [ ] Implement validated prayer calculation provider and manual per-date correction; do not show calculated times until source/method/location are explicit.
+- [ ] Implement time/date boundary refresh, next-prayer countdown refresh, reboot/timezone handling, and widget update lifecycle.
+- [ ] Verify several different dashboard designs and sizes on phone and tablet launchers.
