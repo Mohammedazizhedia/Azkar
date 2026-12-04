@@ -57,7 +57,8 @@ class SharedPreferencesDashboardWidgetConfigRepository(
                             selectedContentIds = (0 until selected.length()).map { selected.getString(it) },
                             useArabicDigits = json.optBoolean("useArabicDigits", true),
                             hijriAdjustmentDays = json.optInt("hijriAdjustmentDays", 0),
-                            showSeconds = json.optBoolean("showSeconds", false)
+                            showSeconds = json.optBoolean("showSeconds", false),
+                            linkedDhikrPlacementId = json.optString("linkedDhikrPlacementId").takeIf { it.isNotBlank() }
                         )
                     )
                 }
@@ -80,6 +81,7 @@ class SharedPreferencesDashboardWidgetConfigRepository(
                     .put("useArabicDigits", config.useArabicDigits)
                     .put("hijriAdjustmentDays", config.hijriAdjustmentDays)
                     .put("showSeconds", config.showSeconds)
+                    .put("linkedDhikrPlacementId", config.linkedDhikrPlacementId ?: JSONObject.NULL)
             )
         }
         check(preferences.edit().putString(KEY_CONFIGS, array.toString()).commit()) {
