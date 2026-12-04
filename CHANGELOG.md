@@ -89,3 +89,12 @@
 - Added explicit confirmation before rolling the current content pointer back to a selected approved snapshot; newer snapshots remain preserved.
 - Approval now marks the staged copy as approved so it leaves the pending-review queue while the approved snapshot remains in history.
 - No build/tests/CI executed; version remains 0.2.0-dev / build 5.
+
+
+## 0.2.0-dev — 2026-12-04 (first adhkar batch transcription)
+- Added `docs/content/seed-batch-01.v1.json` as schema-v1 DRAFT revision 1.
+- Transcribed 24 morning and 22 evening placements (46 total) across 47 canonical records, keeping morning/evening wording and metadata separate where they differ.
+- Preserved selectable count variants (morning: 1/10/100 as submitted; evening: 10/100), and the after-Fajr timing note.
+- All religious text, virtues, and references remain marked user-submitted/unverified; no editorial authentication is claimed.
+- Home screen still uses demonstration data; runtime integration, review/approval, and editorial verification remain pending.
+- Build execution has not yet been confirmed in this changelog entry; no APK success is claimed.
