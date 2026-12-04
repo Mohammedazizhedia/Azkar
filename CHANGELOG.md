@@ -166,3 +166,9 @@
 - Made approved local content authoritative; bundled draft content is only a fallback.
 - Added current-progress statistics by collection and dhikr, without presenting them as daily or historical analytics.
 - Added Android instrumentation test coverage for the counter-progress adapter; execution pending.
+
+## 0.2.0-dev — 2026-12-04 (Focus Mode and session recovery)
+- Added a recoverable active focus-session model and dedicated persistence store.
+- Added Focus Mode with previous/next navigation, counter controls, resume/finish actions, and optional keep-screen-on behavior.
+- Added unit and instrumentation test coverage for session models and persistence; execution pending.
+- No build or on-device verification is claimed.
