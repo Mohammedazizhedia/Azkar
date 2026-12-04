@@ -105,7 +105,11 @@ class QuranOfflinePackageRepository(context: Context) {
                 hizbQuarter = item.getInt("hizbQuarter")
             )
         }
-        val surahArray = JSONArray(entries.getValue("surahs.json").toString(Charsets.UTF_8))
+        val surahBytes = entries.getValue("surahs.json")
+        val surahsSha256 = manifestJson.getString("surahsSha256")
+        require(surahsSha256.matches(Regex("^[a-fA-F0-9]{64}$"))) { "Surah metadata checksum is invalid" }
+        require(QuranPackageIntegrity.sha256(surahBytes).equals(surahsSha256, ignoreCase = true)) { "Surah metadata checksum mismatch" }
+        val surahArray = JSONArray(surahBytes.toString(Charsets.UTF_8))
         val names = linkedMapOf<Int, String>()
         for (i in 0 until surahArray.length()) {
             val item = surahArray.getJSONObject(i)
