@@ -150,3 +150,12 @@
 - A current-progress summary by collection and dhikr is available. It is not a daily or historical report.
 - Remaining Stage 5: persistent focus sessions/recovery, Focus Mode, completion semantics, undo/trash, favorites/notes/custom ordering, and Excel import.
 - No build or tests have been run for this increment.
+
+## Focus Mode and session recovery — 2026-12-04
+- Domain model: `domain/session/FocusSessionState.kt`.
+- Repository: `data/session/SharedPreferencesFocusSessionRepository.kt`; store name is `azkar_sessions`, separate from counter and content storage.
+- Main UI can start/resume a session, navigate through the selected collection, count up/down, temporarily hide the focus dialog, and finish the session.
+- Keep-screen-on in Focus Mode is controlled by typed setting `keepScreenOnInFocusMode`; it is off by default and only applies while Focus Mode is visible.
+- Tests: `FocusSessionStateTest.kt` and `SharedPreferencesFocusSessionRepositoryTest.kt`; authored, not executed.
+- Remaining: device validation, Eyes-free/one-handed controls, session history for daily analytics, completion behavior/Undo/trash, and Compose interaction tests.
+- No build or runtime verification is claimed.
