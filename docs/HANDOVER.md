@@ -273,3 +273,7 @@
 - New prayer unit test covers offsets; instrumentation source covers preference round-trip. Tests are not yet executed on current HEAD.
 - Tanzil Uthmani 1.1 is a candidate source under verbatim-only terms; keep its exact notice and attribution. Do not normalize its displayed text. Tajweed segment metadata, page assets, tafsir digital editions, and recitation audio each require separate provenance/license verification.
 - Current implementation is foundation only: no full Mushaf, tafsir content, recitation, downloader, or reader UI yet.
+
+
+
+- Direct XLSX import has now been added for the first worksheet. It is bounded to 10 MiB archive / 30 MiB expanded content, limits entries/rows/columns/cell length, rejects path traversal, macro workbooks, and formula cells, and stages as DRAFT. Validate against real Microsoft Excel and LibreOffice workbooks before treating broad XLSX compatibility as complete.
