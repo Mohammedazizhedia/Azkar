@@ -401,3 +401,12 @@
 - أصلحنا اختيار الملفات باستخدام مرشح `*/*` وقراءة الاسم الحقيقي للملف من `OpenableColumns.DISPLAY_NAME` بدل الاعتماد على `uri.lastPathSegment`، لأن مزودي الملفات قد يعيدون URI لا يحتوي اسم الملف أو MIME دقيقًا.
 - التغيير في `MainActivity.kt` على commit `02a1474c90a3870e2c72c6d291a963beaaa99783`، وGitHub Actions run `47443700082` قيد التنفيذ عند التوثيق.
 - حدود مهمة لم تُحل بعد: إعدادات الصلاة داخل استوديو الودجات وليست شاشة مواقيت مستقلة كاملة؛ الويدجت لا يُضاف تلقائيًا إلى الشاشة الرئيسية ويجب إضافته من مشغّل الجهاز؛ قارئ المصحف لا يعرض نصًا قبل استيراد حزمة قرآن مرخصة، والحزمة غير مرفقة حاليًا. لا تُقدّم هذه العناصر على أنها مكتملة.
+
+
+## 2026-12-05 continuation
+- Added `PrayerDashboardScreen.kt` and connected the home-screen “الصلاة والقبلة” entry to a standalone dashboard (instead of opening Widget Studio).
+- Dashboard reads local prayer preferences and displays date, prayer timetable, live next-prayer countdown, and Qibla bearing if manual/calculated coordinates are configured. It does not request location permission or invent a location.
+- The settings CTA currently routes to the existing Widget Studio prayer configuration section. Dedicated settings UI, sensor compass, and real-device validation remain pending.
+- CI run #565 built Debug and signed Release APKs and verified their signatures, but instrumentation did not start: the hosted runner had 6.94 GB free while the default AVD userdata partition required 7.37 GB. JVM unit tests passed.
+- Workflow now sets the AVD userdata partition to 2 GB before emulator launch. This adjustment and the prayer dashboard still need a fresh CI run before being considered verified.
+- Do not distribute the prior #565 APK as containing the new standalone dashboard; it predates these commits.
