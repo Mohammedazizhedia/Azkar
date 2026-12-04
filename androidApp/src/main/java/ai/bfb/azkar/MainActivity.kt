@@ -47,6 +47,7 @@ private data class Dhikr(
     val virtue: String,
     val source: String,
     val initialTarget: Int,
+    val targetOptions: List<Int> = emptyList(),
     val categoryId: String = "sample"
 )
 
@@ -80,6 +81,9 @@ private fun ContentPackage.toDisplayAdhkar(): List<Dhikr> {
                 source = item.referenceText ?: "لم يُدرج مصدر لهذا الذكر في الحزمة.",
                 initialTarget = placement.repetition.defaultCount
                     ?: placement.repetition.options.firstOrNull() ?: 33,
+                targetOptions = if (placement.repetition.selectionPolicy == CountSelectionPolicy.USER_SELECTABLE) {
+                    placement.repetition.options.distinct().sorted()
+                } else emptyList(),
                 categoryId = when (placement.collection) {
                     DhikrCollection.MORNING -> "morning"
                     DhikrCollection.EVENING -> "evening"
@@ -258,6 +262,7 @@ private fun AzkarApp() {
                             dhikr = dhikr,
                             target = target,
                             count = count,
+                            targetOptions = dhikr.targetOptions,
                             fontScale = fontScale,
                             palette = palette,
                             onIncrement = {
@@ -418,10 +423,12 @@ private fun GreetingPanel(p: Palette, scale: Float) {
 
 @Composable
 private fun DhikrCard(
-    dhikr: Dhikr, target: Int, count: Int, fontScale: Float, palette: Palette,
+    dhikr: Dhikr, target: Int, count: Int, targetOptions: List<Int>,
+    fontScale: Float, palette: Palette,
     onIncrement: () -> Unit, onDecrement: () -> Unit, onSetTarget: (Int) -> Unit
 ) {
     var editTarget by remember(dhikr.id) { mutableStateOf(false) }
+    var showCountOptions by remember(dhikr.id) { mutableStateOf(false) }
     var targetText by remember(target) { mutableStateOf(target.toString()) }
     val fraction = if (target > 0) (count.toFloat() / target).coerceIn(0f, 1f) else 0f
 
@@ -469,6 +476,11 @@ private fun DhikrCard(
                 Icon(Icons.Default.Edit, contentDescription = "تعديل العدد", tint = palette.muted)
             }
         }
+        if (targetOptions.size > 1) {
+            TextButton(onClick = { showCountOptions = true }) {
+                Text("اختيار عدد التكرار من الخيارات الواردة")
+            }
+        }
         LinearProgressIndicator(
             progress = { fraction },
             modifier = Modifier.fillMaxWidth().height(6.dp).clip(CircleShape),
@@ -484,6 +496,37 @@ private fun DhikrCard(
         ) {
             Text(if (count >= target) "اكتمل الورد" else "اضغط للتسبيح", fontSize = (13 * fontScale).sp)
         }
+    }
+
+    if (showCountOptions) {
+        AlertDialog(
+            onDismissRequest = { showCountOptions = false },
+            title = { Text("اختيار عدد التكرار", color = palette.text) },
+            text = {
+                Column {
+                    targetOptions.forEach { option ->
+                        TextButton(
+                            onClick = {
+                                // The existing target update path stores an item override
+                                // while preserving the completed count.
+                                onSetTarget(option)
+                                showCountOptions = false
+                            },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(
+                                if (option == target) "$option — العدد الحالي" else option.toString(),
+                                color = palette.text
+                            )
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showCountOptions = false }) { Text("إغلاق") }
+            },
+            containerColor = palette.surface
+        )
     }
 
     if (editTarget) {
