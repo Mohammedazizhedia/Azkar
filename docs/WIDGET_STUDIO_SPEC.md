@@ -92,3 +92,82 @@ A dedicated in-app Widget Studio should allow:
 ## Current status
 
 Only the static Glance widget foundation is present. All modes, actions, per-instance configuration, Widget Studio, and acceptance tests above remain pending. No build or runtime verification is claimed.
+
+## Product clarification — independent dashboard widgets (2026-12-04)
+
+The widget system has two distinct families. They must not be forced into one data model or one interaction model.
+
+### A. App-linked widgets
+
+These read the app's approved dhikr content and existing counter progress:
+- Single Dhikr Counter
+- Daily Collection
+- Focus Counter
+- Favorites/selected collection views
+
+They use stable placement IDs and the existing counter store. They can offer direct increment/decrement and deep links into the matching app screen.
+
+### B. Independent dashboard widgets
+
+These are presentation widgets and do not need to be connected to the app's dhikr list or counter:
+- **Quran / selected text card:** display a user-selected Quranic passage or a personal selection of text.
+- **Personal Dhikr card:** display a user-added dhikr or reminder, optionally without a counter.
+- **Prayer-times panel:** show Fajr, Sunrise, Dhuhr, Asr, Maghrib, and Isha with a clear current/next prayer indication.
+- **Arabic week/date panel:** show the weekday names in Arabic (الأحد، الاثنين، الثلاثاء، الأربعاء، الخميس، الجمعة، السبت), the current Gregorian date, and an optional Hijri date only when a reliable date source/calculation is selected.
+- **Combined spiritual dashboard:** a user-arranged composition of prayer times, Arabic date/day, and one or more selected text cards, subject to launcher size limits.
+
+### Independent content library and editor
+
+A user-owned library must allow the user to:
+- Add, edit, pin/unpin, reorder, and delete a text item.
+- Choose the item kind: Quranic text, dhikr, or free text/reminder.
+- Enter a title, exact body text, and optional source/reference.
+- Select which item appears in each independent text widget.
+- Preview the widget before saving.
+- Keep independent content separate from canonical app dhikr packages, favorites, notes, and counter progress.
+
+Quranic text integrity:
+- Preserve the body exactly as entered. Never silently normalize, autocorrect, paraphrase, add/remove diacritics, or claim verification.
+- Keep optional surah/ayah or source/reference metadata as entered.
+- Make it clear that user-entered content is not automatically authenticated or checked against a Quran source.
+- A future trusted Quran source integration must be separately licensed/verified and must not silently replace the user's own text.
+
+### Prayer times and calendar requirements
+
+- Prayer times require an explicit location choice and a documented calculation method. Provide opt-in device location, manual city/location selection, and manual timetable fallback.
+- Expose calculation method, Asr juristic method, high-latitude rule where applicable, and time format/timezone in settings.
+- Do not request location until the user enables prayer-time widgets or prayer-time features.
+- Clearly label calculation-based times as calculated; allow manual correction/override where appropriate.
+- Refresh at local date/time boundaries and after location/method changes without excessive background polling.
+- Arabic weekday labels must remain Arabic regardless of the device's display language when the user selects Arabic widget language.
+- Hijri date is optional and must disclose its calendar convention/source because dates can differ by method/region. Gregorian day/date remains the reliable baseline.
+
+### Per-widget configuration
+
+Every widget instance independently chooses:
+- family: app-linked or independent dashboard;
+- content mode: counter, selected text, prayer times, Arabic date/day, or combined dashboard;
+- selected user-library item(s), collection/placement if app-linked;
+- layout size and density;
+- language preference (Arabic first; mixed Arabic/English only when chosen);
+- theme: follow app / light / dark / supported palette;
+- prayer location and calculation settings when prayer times are enabled.
+
+### Foundation implemented in this increment
+
+- Added `domain/widget/WidgetContentItem.kt`: validated user-owned content item model with Quranic text, dhikr, and free-text kinds.
+- Added `data/widget/SharedPreferencesWidgetContentLibrary.kt`: a separate local persistence store supporting load, upsert, and delete, with a bounded 500-item library.
+- Added unit and Android instrumentation test sources for exact Arabic body preservation, validation, CRUD persistence, and isolation from counter preferences.
+- Corrupt/unreadable widget content storage now fails safely instead of being interpreted as an empty library and overwritten.
+- These are persistence/domain foundations only. No editor screen, widget configuration activity, prayer-time calculation, or new rendered widget mode is claimed as implemented.
+
+### Revised implementation order
+
+1. Complete independent content library management UI (add/edit/delete/pin/reorder, reference field, preview).
+2. Implement independent selected-text widget, reading the independent library only.
+3. Implement Arabic weekday/Gregorian date panel.
+4. Implement prayer-time settings and a verified calculation/provider strategy with manual fallback.
+5. Compose configurable independent dashboard layouts.
+6. Implement app-linked counter widgets against the canonical app progress store.
+7. Add per-instance configuration, previews, refresh orchestration, and widget management.
+8. Run all acceptance tests on phone/tablet launchers and verify lifecycle, offline, privacy, and date/location edge cases.
