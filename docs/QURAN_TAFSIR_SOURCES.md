@@ -34,3 +34,11 @@ Each edition is a separate optional downloadable package, with author/editor/pub
 ## Implementation boundary
 
 Current code contains Quran/Tafsir provenance models and validation tests only. No full Quran text, page images, tajweed dataset, tafsir corpus, recitation audio, package installer, or reading UI is included yet. This document is a data-governance gate, not a claim that the Mushaf is complete.
+
+
+## Word-level meanings and difficult-word glossary — source gate
+- Candidate provider for Arabic word-level meaning data: Quranic Universal Library (QUL) / Tarteel. QUL states that resources may have different rights and that each resource's own licensing must be checked; a general statement that QUL data can be used in commercial projects is not a blanket license for every resource.
+- Before importing any Arabic gloss/word-meaning dataset, pin the exact QUL resource ID, language, author/publisher, version, source checksum, redistribution terms, and required attribution. Keep the source wording and its meaning type (lexical gloss, contextual meaning, or explanatory note) distinct.
+- Quranic Arabic Corpus morphology is a separate candidate only for linguistic annotations. Its FAQ describes GNU GPL terms and non-commercial research use; do not include it in a distributable commercial app without written permission/compatible licensing review.
+- Do not synthesize an Arabic word meaning from an English gloss or machine translation and present it as a verified tafsir. If no vetted Arabic source is available, show no gloss rather than a guessed meaning.
+- Word-level spans must be validated against the exact source ayah string. The app's visual "difficult word" flag is editorial metadata, not a claim that the word is objectively difficult for every reader.
