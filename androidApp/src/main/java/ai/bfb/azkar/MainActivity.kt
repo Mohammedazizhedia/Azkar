@@ -64,6 +64,28 @@ private val sampleAdhkar = listOf(
         "صحيح البخاري وصحيح مسلم.", 10
     )
 )
+private fun ContentPackage.toDisplayAdhkar(): List<Dhikr> {
+    val byId = dhikr.associateBy { it.id }
+    return placements.sortedWith(compareBy<DhikrPlacement>({ it.collection.ordinal }, { it.position }))
+        .mapNotNull { placement ->
+            val item = byId[placement.dhikrId] ?: return@mapNotNull null
+            Dhikr(
+                id = placement.id,
+                title = item.titleAr,
+                text = item.bodyAr,
+                virtue = item.virtueAr.orEmpty(),
+                source = item.referenceText ?: "لم يُدرج مصدر لهذا الذكر في الحزمة.",
+                initialTarget = placement.repetition.defaultCount
+                    ?: placement.repetition.options.firstOrNull() ?: 33,
+                categoryId = when (placement.collection) {
+                    DhikrCollection.MORNING -> "morning"
+                    DhikrCollection.EVENING -> "evening"
+                    DhikrCollection.AFTER_PRAYER -> "after_prayer"
+                    DhikrCollection.GENERAL -> "general"
+                }
+            )
+        }
+}
 
 private data class Palette(
     val name: String,
@@ -98,10 +120,23 @@ private fun AzkarApp() {
     var showSettings by remember { mutableStateOf(false) }
     var showContentManagement by remember { mutableStateOf(false) }
     var selectedTab by remember { mutableIntStateOf(0) }
+    val seedPackage = remember(context) {
+        runCatching {
+            LocalContentRepository(context.applicationContext).current()
+                ?: context.assets.open("content/seed-batch-01.v1.json")
+                    .bufferedReader(Charsets.UTF_8).use { ContentPackageJsonCodec.decode(it.readText()) }
+        }.getOrNull()
+    }
+    val allAdhkar = remember(seedPackage) {
+        seedPackage?.toDisplayAdhkar()?.takeIf { it.isNotEmpty() } ?: sampleAdhkar
+    }
+    val visibleAdhkar = remember(allAdhkar, selectedTab) {
+        allAdhkar.filter { it.categoryId == if (selectedTab == 0) "morning" else "evening" }
+    }
     var globalTarget by remember { mutableIntStateOf(prefs.getInt("global_target", 33).coerceAtLeast(1)) }
     var categoryTargets by remember {
         mutableStateOf(
-            sampleAdhkar.map { it.categoryId }.distinct().mapNotNull { categoryId ->
+            allAdhkar.map { it.categoryId }.distinct().mapNotNull { categoryId ->
                 if (prefs.contains("category_target_$categoryId")) {
                     categoryId to prefs.getInt("category_target_$categoryId", globalTarget).coerceAtLeast(1)
                 } else null
@@ -109,10 +144,10 @@ private fun AzkarApp() {
         )
     }
     var customTargets by remember {
-        mutableStateOf(sampleAdhkar.associate { it.id to prefs.getBoolean("custom_${it.id}", false) })
+        mutableStateOf(allAdhkar.associate { it.id to prefs.getBoolean("custom_${it.id}", false) })
     }
     var targets by remember {
-        mutableStateOf(sampleAdhkar.associate { item ->
+        mutableStateOf(allAdhkar.associate { item ->
             item.id to if (customTargets[item.id] == true) {
                 prefs.getInt("target_${item.id}", item.initialTarget).coerceAtLeast(1)
             } else {
@@ -121,7 +156,7 @@ private fun AzkarApp() {
         })
     }
     var progress by remember {
-        mutableStateOf(sampleAdhkar.associate { it.id to prefs.getInt("progress_${it.id}", 0).coerceAtLeast(0) })
+        mutableStateOf(allAdhkar.associate { it.id to prefs.getInt("progress_${it.id}", 0).coerceAtLeast(0) })
     }
     val palette = palettes[paletteIndex]
     val scope = rememberCoroutineScope()
@@ -146,9 +181,18 @@ private fun AzkarApp() {
                 Header(palette, onAppearance = { showAppearance = true }, onSettings = { showSettings = true }, onContentManagement = { showContentManagement = true })
                 Spacer(Modifier.height(18.dp))
                 GreetingPanel(palette, fontScale)
+                if (seedPackage != null && seedPackage.batch.status != BatchStatus.APPROVED) {
+                    Spacer(Modifier.height(10.dp))
+                    Text(
+                        "تنبيه: الدفعة الأولى معروضة كإدخال غير مُراجع؛ راجع النصوص والفضائل والتخريجات قبل اعتمادها.",
+                        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
+                            .background(Color(0xFF8A5A16).copy(alpha = .18f)).padding(12.dp),
+                        color = palette.text, fontSize = 11.sp, lineHeight = 17.sp
+                    )
+                }
                 Spacer(Modifier.height(18.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf("أذكار اليوم", "المجموعات", "المفضلة").forEachIndexed { index, label ->
+                    listOf("أذكار الصباح", "أذكار المساء").forEachIndexed { index, label ->
                         FilterChip(
                             selected = selectedTab == index,
                             onClick = { selectedTab = index },
@@ -167,7 +211,7 @@ private fun AzkarApp() {
                     verticalArrangement = Arrangement.spacedBy(14.dp),
                     contentPadding = PaddingValues(bottom = 18.dp)
                 ) {
-                    items(sampleAdhkar, key = { it.id }) { dhikr ->
+                    items(visibleAdhkar, key = { it.id }) { dhikr ->
                         val target = targets[dhikr.id] ?: dhikr.initialTarget
                         val count = progress[dhikr.id] ?: 0
                         DhikrCard(
@@ -252,7 +296,7 @@ private fun AzkarApp() {
                 onSetGlobal = { newValue ->
                     globalTarget = newValue
                     prefs.edit().putInt("global_target", newValue).apply()
-                    sampleAdhkar.forEach { item ->
+                    allAdhkar.forEach { item ->
                         if (customTargets[item.id] != true && categoryTargets[item.categoryId] == null) {
                             targets = targets + (item.id to newValue)
                         }
@@ -268,7 +312,7 @@ private fun AzkarApp() {
                         prefs.edit().putInt("category_target_$categoryId", value).apply()
                     }
                     categoryTargets = updated
-                    sampleAdhkar.filter { it.categoryId == categoryId && customTargets[it.id] != true }.forEach { item ->
+                    allAdhkar.filter { it.categoryId == categoryId && customTargets[it.id] != true }.forEach { item ->
                         targets = targets + (item.id to (value ?: globalTarget))
                     }
                 },
@@ -278,12 +322,13 @@ private fun AzkarApp() {
                     prefs.edit().putInt("target_${id}", value).putBoolean("custom_${id}", true).apply()
                 },
                 onResetItem = { id ->
-                    val item = sampleAdhkar.first { it.id == id }
+                    val item = allAdhkar.first { it.id == id }
                     val inherited = categoryTargets[item.categoryId] ?: globalTarget
                     targets = targets + (id to inherited)
                     customTargets = customTargets + (id to false)
                     prefs.edit().remove("target_${id}").putBoolean("custom_${id}", false).apply()
                 },
+                adhkar = allAdhkar,
                 onDismiss = { showSettings = false }
             )
         }
@@ -492,6 +537,7 @@ private fun SettingsDialog(
     onSetCategory: (String, Int?) -> Unit,
     onSetItem: (String, Int) -> Unit,
     onResetItem: (String) -> Unit,
+    adhkar: List<Dhikr>,
     onDismiss: () -> Unit
 ) {
     var globalText by remember(globalTarget) { mutableStateOf(globalTarget.toString()) }
@@ -505,7 +551,7 @@ private fun SettingsDialog(
                 OutlinedTextField(globalText, { globalText = it.filter(Char::isDigit).take(5) }, label = { Text("العدد الافتراضي") }, singleLine = true)
                 Spacer(Modifier.height(16.dp))
                 Text("تخصيص المجموعات", color = palette.text, fontWeight = FontWeight.Bold)
-                sampleAdhkar.map { it.categoryId }.distinct().forEach { categoryId ->
+                adhkar.map { it.categoryId }.distinct().forEach { categoryId ->
                     var categoryText by remember(categoryId, categoryTargets[categoryId]) {
                         mutableStateOf((categoryTargets[categoryId] ?: globalTarget).toString())
                     }
@@ -525,7 +571,7 @@ private fun SettingsDialog(
                 }
                 Spacer(Modifier.height(12.dp))
                 Text("تخصيص كل ذكر", color = palette.text, fontWeight = FontWeight.Bold)
-                sampleAdhkar.forEach { item ->
+                adhkar.forEach { item ->
                     var value by remember(item.id, targets[item.id]) { mutableStateOf((targets[item.id] ?: item.initialTarget).toString()) }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
