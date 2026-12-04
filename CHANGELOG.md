@@ -54,3 +54,9 @@
 - Rejects missing/unknown fields, invalid identifiers/enums/types, invalid positive integers, duplicate repetition options, and invalid fixed/selectable repetition combinations.
 - Added validator JUnit tests for valid packages and representative malformed inputs; tests have not been executed.
 - No build or tests were run. Version remains 0.2.0-dev / build 5.
+
+## 0.2.0-dev — 2026-12-04 (content codec tests)
+- Added JSON codec round-trip tests covering package metadata, provenance, editorial fields, shared canonical records, morning/evening placements, timing, and selectable count options.
+- Added a decode rejection test for unknown fields.
+- Tests remain authored but unexecuted; local store tests remain pending.
+- No build or tests were run. Version remains 0.2.0-dev / build 5.
