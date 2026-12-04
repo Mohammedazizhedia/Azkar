@@ -186,3 +186,15 @@ Stage 4 has started in parallel with the remaining Stage 3 visual-review deliver
 - [x] Add instrumentation tests for legacy reads, typed round-trip, and invalid enum fallback (authored; execution pending).
 - [ ] Wire typed settings into Compose only after verifying legacy behavior and migration tests.
 - [ ] Complete navigation/domain extraction and decide database/migration strategy.
+
+
+## Stage 4 settings UI integration — 2026-12-04
+- [x] Wire the typed settings repository into the Compose root for the existing four-palette selection, font scale, and global repetition default.
+- [x] Preserve the legacy `palette`, `font_scale`, and `global_target` keys through the adapter.
+- [ ] Wire all 16 theme candidates and System/Light/Dark mode with separately tuned Light/Dark palettes.
+- [ ] Wire completion behavior, reduced motion, haptics, sound, and Focus Mode screen-awake settings.
+- [ ] Extract navigation and settings state/use cases from `MainActivity.kt`.
+- [ ] Execute unit/instrumentation tests and validate existing stored preferences on-device.
+- [ ] Select database technology only after mapping current counter/content persistence and migration requirements.
+
+The latest code change is a partial UI integration, not a completed settings engine. Counter/category/item keys and content storage were deliberately left untouched. No build or tests have run for this commit.
