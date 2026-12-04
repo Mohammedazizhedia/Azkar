@@ -91,3 +91,11 @@
 - User explicitly requested retaining all 16 theme directions: Emerald Sanctuary, Moonlit Indigo, Dawn Sandstone, Jade Horizon, Obsidian Halo, Pearl & Sage, Twilight Plum, Desert Night, Sage Harmony, Evening Rose, Serene Gray, Soft Beige, Twilight Lavender, Dusty Rose, Dune Warmth, and Mist Aqua.
 - All 16 are planned as selectable themes with separately tuned Light and Dark variants, contrast validation, Arabic RTL, scalable text, and phone/tablet support.
 - The user's choice retains the full set; it does not finalize exact hex values, font, logo, or authorize replacing the current application UI. Keep the visual implementation approval gate.
+
+
+## Stage 3 design and selected icon — 2026-12-04
+- Current phase: Stage 3 — Screen and widget design; baseline is `docs/STAGE_03_SCREEN_DESIGN.md` v0.1.
+- User selected the latest ornate bilingual icon concept with «أذكار» and “Azkar”. This is the selected artwork direction. The exact image binary is not yet in the repository; do not substitute a new variant or claim the launcher icon has been applied.
+- Next design work: prepare comparable screen mockups for Home (phone/tablet), Dhikr Card (incomplete/completed), Focus Mode, Settings appearance preview (all 16 themes, Light/Dark), and Widget Studio; then obtain user review before final UI implementation.
+- Keep all 16 theme directions. Do not lock exact palettes/fonts or modify app UI before the review gate.
+- The Stage 3 document is a specification, not a completed design approval or build artifact. No Android source, version, signing, or launcher resources were changed in this milestone.
