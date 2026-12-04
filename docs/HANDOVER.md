@@ -31,7 +31,7 @@
 - Typed Kotlin domain models now exist at `androidApp/src/main/java/ai/bfb/azkar/domain/content/ContentModels.kt`.
 - JUnit tests for those models exist at `androidApp/src/test/java/ai/bfb/azkar/domain/content/ContentModelsTest.kt`; they have not been executed.
 - Runtime foundations now exist: `ContentPackageJsonCodec.kt` for schema-v1 JSON, `LocalContentPackageStore.kt` for atomic staging/current snapshots, explicit draft-to-review transition, approval, and rollback, and `ContentPackageDiff.kt` for stable-ID diffing and review fingerprints, and `ContentPackageJsonValidator.kt` for strict structural validation before decoding, `ContentRepository.kt` for the application boundary, and `LocalContentRepository.kt` for the local adapter. Approval requires a fresh matching fingerprint. Strict dependency-free schema-v1 structural validation now runs before JSON decoding via `ContentPackageJsonValidator.kt`; validator tests are authored but not executed. Codec/store automated tests remain authored but unexecuted. A first Compose content-management screen now supports JSON paste and Android document-picker import, strict decode validation, local draft staging, draft-to-review, diff summary, and fingerprint-gated approval. The document picker reads JSON only and enforces a 5 MiB input limit while streaming. The repository now exposes staged and approved revision listings; the UI can reopen saved drafts/reviews, show approved history, and confirm rollback to a selected approved snapshot. Approval moves the staged entry out of the pending queue while retaining its immutable approved snapshot. Pending batch ID/revision are persisted in UI preferences so the review can be reopened after screen recreation. It does not yet load approved package records into the home screen.
-- The complete Arabic bodies/virtues/references from the original user submission have not yet been transcribed into structured records. Do not reconstruct them from memory or invent omitted text.
+- The first user batch is now transcribed into `docs/content/seed-batch-01.v1.json` as DRAFT revision 1: 47 canonical records and 46 placements (24 morning, 22 evening). Repetition variants and the after-Fajr note are included. All records remain `user_submitted_unverified`; editorial review and approval are pending.
 - User resubmissions must create a new batch revision and a reviewable diff; never overwrite historical source material.
 - Keep progress, count overrides, favorites, notes, sessions, and custom ordering outside seed content.
 
@@ -57,8 +57,8 @@
 ## Next execution
 1. Add automated codec/store tests and review strict validator coverage against the complete JSON Schema contract.
 2. Add file-based JSON/XLSX import, staged revision discovery/history, detailed review, and rollback controls.
-3. Transcribe the exact original first batch and prepare it as a draft content package; do not infer missing text.
-4. Migrate the UI from hard-coded sample records to repository data without overwriting progress or repetition overrides.
+3. Review `docs/content/seed-batch-01.v1.json` against the user's message, create a new revision for corrections, then approve via the content review workflow.
+4. Migrate the UI from hard-coded sample records to approved repository data without overwriting progress or repetition overrides.
 5. Continue with real categories and persistent sessions; keep APK/CI builds manual-only until requested.
 
 ## Session rules
