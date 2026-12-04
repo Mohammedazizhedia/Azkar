@@ -17,6 +17,13 @@
 - Build number advanced to 3. No APK build/CI run was started; validation is pending.
 - Implementation commit: `e47bfe05931a6f8d0e534e679313c58d6f5f3fbf`.
 
+## 0.2.0-dev — 2026-12-04 (domain rules)
+- Added pure Kotlin counter and repetition inheritance rules (item override > category override > global default).
+- Added JUnit tests for counter progress preservation, target lowering, decrement, inheritance precedence, and retaining overrides after global changes.
+- Integrated the domain counter model into the Android Compose screen; persisted global default now supplies the fallback target for items without a saved value.
+- Build number advanced to 4. CI/build was intentionally not run; compile/test validation remains pending.
+- Commits: `bb023589ca20956dbd8eb9bfc52dc87ba051b966`, `884cdd4b67b183361f0838152e13cf3a63e285e7`, `3ef1b395bd5ecc3ac2b316f8155575c0927a37ed`, `a881e61444bb80d46c25f8df485fd0bae6a3f110`.
+
 ## Documentation reconciliation
 - Restored the approved Android + HarmonyOS scope and full staged roadmap.
 - Clarified that four prototype themes and the basic Glance widget are foundations, not completion of the final design system or Widget Studio.
