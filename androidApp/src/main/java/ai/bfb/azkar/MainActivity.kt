@@ -234,6 +234,7 @@ private fun AzkarApp() {
     var showTrashDialog by remember { mutableStateOf(false) }
     var showContentManagement by remember { mutableStateOf(false) }
     var showWidgetStudio by remember { mutableStateOf(false) }
+    var showQuranReader by remember { mutableStateOf(false) }
     var selectedDhikrIds by remember { mutableStateOf<Set<String>>(emptySet()) }
     var showGroupSelection by remember { mutableStateOf(false) }
     var selectedGroupsForBatch by remember { mutableStateOf<Set<String>>(emptySet()) }
@@ -883,7 +884,17 @@ private fun AzkarApp() {
                     confirmButton = { TextButton(onClick = { showExportFormats = false }) { Text("إغلاق") } }
                 )
             }
-            if (showWidgetStudio && !showContentManagement) {
+            if (showQuranReader && !showContentManagement) {
+                QuranReaderScreen(
+                    background = palette.background,
+                    surface = palette.surface,
+                    accent = palette.accent,
+                    text = palette.text,
+                    muted = palette.muted,
+                    onBack = { showQuranReader = false }
+                )
+            }
+            if (showWidgetStudio && !showContentManagement && !showQuranReader) {
                 WidgetStudioScreen(
                     adhkarOptions = allAdhkar,
                     background = palette.background,
@@ -900,7 +911,7 @@ private fun AzkarApp() {
             )
         }
 
-        if (showAppearance && !showContentManagement && !showWidgetStudio) {
+        if (showAppearance && !showContentManagement && !showWidgetStudio && !showQuranReader) {
             AppearanceSheet(
                 palette = palette,
                 selected = paletteIndex,
@@ -1036,7 +1047,7 @@ private fun AzkarApp() {
             )
         }
 
-        if (showSettings && !showContentManagement && !showWidgetStudio) {
+        if (showSettings && !showContentManagement && !showWidgetStudio && !showQuranReader) {
             SettingsDialog(
                 palette = palette,
                 fontScale = fontScale,
@@ -1094,6 +1105,10 @@ private fun AzkarApp() {
                 onOpenWidgetStudio = {
                     showSettings = false
                     showWidgetStudio = true
+                },
+                onOpenQuranReader = {
+                    showSettings = false
+                    showQuranReader = true
                 },
                 onDismiss = { showSettings = false }
             )
@@ -1634,6 +1649,7 @@ private fun SettingsDialog(
     onResetItem: (String) -> Unit,
     adhkar: List<Dhikr>,
     onOpenWidgetStudio: () -> Unit,
+    onOpenQuranReader: () -> Unit,
     onDismiss: () -> Unit
 ) {
     var globalText by remember(globalTarget) { mutableStateOf(globalTarget.toString()) }
@@ -1644,6 +1660,10 @@ private fun SettingsDialog(
             Column {
                 OutlinedButton(onClick = onOpenWidgetStudio, modifier = Modifier.fillMaxWidth()) {
                     Text("استوديو الويدجت: النصوص ولوحة الصلاة", color = palette.text)
+                }
+                Spacer(Modifier.height(8.dp))
+                OutlinedButton(onClick = onOpenQuranReader, modifier = Modifier.fillMaxWidth()) {
+                    Text("المصحف الشريف والتفسير", color = palette.text)
                 }
                 Spacer(Modifier.height(10.dp))
                 Text("العدد الافتراضي للأذكار التي لا تملك عدداً مخصصاً.", color = palette.muted, fontSize = 12.sp)
