@@ -26,9 +26,10 @@ object AdhkarCsvImporter {
         val usedIds = mutableSetOf<String>()
         val positions = mutableMapOf<DhikrCollection, Int>()
         rows.drop(1).forEachIndexed { rowIndex, row ->
-            fun cell(index: Int?): String = index?.let { row.getOrNull(it)?.trim().orEmpty() }.orEmpty()
+            fun rawCell(index: Int?): String = index?.let { row.getOrNull(it).orEmpty() }.orEmpty()
+            fun cell(index: Int?): String = rawCell(index).trim()
             val title = cell(titleIndex)
-            val body = cell(textIndex)
+            val body = rawCell(textIndex)
             if (title.isBlank() && body.isBlank()) return@forEachIndexed
             require(title.isNotBlank() && body.isNotBlank()) { "CSV row ${rowIndex + 2}: title and text are required" }
             val proposedId = slug(cell(idIndex).ifBlank { "imported-dhikr-${rowIndex + 1}" })
