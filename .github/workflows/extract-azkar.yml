@@ -21,88 +21,74 @@ jobs:
           fetch-depth: 0
 
       - name: Find Azkar ZIP
-        id: find_zip
         shell: bash
         run: |
           shopt -s nullglob
           files=(Azkar_Android_*.zip)
 
           if [ ${#files[@]} -eq 0 ]; then
-            echo "ERROR: No Azkar ZIP file found."
+            echo "ERROR: No Azkar ZIP found."
             exit 1
           fi
 
           if [ ${#files[@]} -gt 1 ]; then
-            echo "ERROR: More than one Azkar ZIP file found:"
+            echo "ERROR: Multiple ZIP files found."
             printf '%s\n' "${files[@]}"
             exit 1
           fi
 
-          ZIP_FILE="${files[0]}"
-          echo "ZIP_FILE=$ZIP_FILE" >> "$GITHUB_ENV"
-          echo "Found: $ZIP_FILE"
+          echo "ZIP_FILE=${files[0]}" >> "$GITHUB_ENV"
 
       - name: Extract project
         shell: bash
         run: |
-          rm -rf extracted
           mkdir -p extracted
-
           unzip -q "$ZIP_FILE" -d extracted
 
           PROJECT_DIR=$(find extracted -mindepth 1 -maxdepth 1 -type d | head -n 1)
 
           if [ -z "$PROJECT_DIR" ]; then
-            echo "ERROR: Project folder not found inside ZIP."
+            echo "ERROR: Project directory not found."
             exit 1
           fi
 
           echo "Project directory: $PROJECT_DIR"
 
-          if [ ! -f "$PROJECT_DIR/settings.gradle.kts" ]; then
-            echo "ERROR: settings.gradle.kts not found."
-            exit 1
-          fi
+          test -f "$PROJECT_DIR/settings.gradle.kts"
+          test -f "$PROJECT_DIR/androidApp/build.gradle.kts"
+          test -f "$PROJECT_DIR/androidApp/src/main/AndroidManifest.xml"
 
-          if [ ! -f "$PROJECT_DIR/androidApp/build.gradle.kts" ]; then
-            echo "ERROR: androidApp/build.gradle.kts not found."
-            exit 1
-          fi
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
 
-          if [ ! -f "$PROJECT_DIR/androidApp/src/main/AndroidManifest.xml" ]; then
-            echo "ERROR: AndroidManifest.xml not found."
-            exit 1
-          fi
-
-          rsync -a --delete \
-            --exclude='.git/' \
-            --exclude='.github/workflows/extract-azkar.yml' \
+      - name: Copy project files
+        shell: bash
+        run: |
+          rsync -a \
+            --exclude='.github/workflows/' \
             "$PROJECT_DIR/" ./
 
-      - name: Verify extracted project
+      - name: Verify project
         shell: bash
         run: |
           test -f settings.gradle.kts
           test -f androidApp/build.gradle.kts
           test -f androidApp/src/main/AndroidManifest.xml
 
-          echo "Project extraction verified successfully."
+          echo "Project verification successful."
 
-      - name: Commit and push project
+      - name: Commit and push
         shell: bash
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
           git add -A
-
-          git reset -- .github/workflows/extract-azkar.yml
+          git reset -- .github/workflows/
 
           if git diff --cached --quiet; then
-            echo "No project changes to commit."
+            echo "No changes to commit."
             exit 0
           fi
 
           git commit -m "chore: update Azkar Android project"
-
           git push origin HEAD:main
