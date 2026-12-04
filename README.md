@@ -1,61 +1,64 @@
 # Azkar — Android
 
-**BFB.AI | Android Native foundation**
+**BFB.AI · Arabic-first native application**
 
-Azkar is an Arabic-first adhkar application under active development. The repository contains a working Android foundation and selected content/counter workflows; it is **not yet the complete product**. Engineering status and remaining scope are tracked in the project documents below.
+Azkar is an Arabic-first adhkar application under active development. The repository contains implemented Android workflows for adhkar, counters, content review, custom groups, multi-item sharing/export, analytics, and configurable widgets. The current development source still requires build, automated test, and physical-device validation before it can be called release-ready.
 
-## Current implementation
+## Implemented source capabilities
 
 - Kotlin + Jetpack Compose Android app; application ID: ai.bfb.azkar.
-- Arabic-first RTL home with morning, evening, after-prayer, and general collection filters.
-- Versioned JSON content package flow: draft staging, review, diff preview, approval, approved history, and rollback.
-- Approved local content takes precedence; bundled first-batch DRAFT is a clearly labelled fallback until an approved package exists.
-- Repetition inheritance foundation (global/category/item), editable targets, and user-selectable count alternatives where the package policy permits.
-- Counter progress persisted through a backward-compatible repository using existing preference keys.
-- Current-progress statistics by dhikr and collection.
-- Typed settings model and backward-compatible SharedPreferences adapter; only the currently exposed subset is wired to the UI.
-- Basic Android Glance widget foundation; full Widget Studio is not implemented.
+- Arabic-first RTL home with morning, evening, after-prayer, general, and favorites filters.
+- Versioned JSON content packages with draft staging, review, diff, approval, history, and rollback.
+- Approved local content takes precedence; bundled first-batch DRAFT is a clearly labelled fallback. The first batch contains 47 canonical records / 46 placements and remains unverified.
+- Counter progress persistence, selectable repetition alternatives, progress-preserving target changes, Focus Mode recovery, favorites, and local personal notes.
+- Multi-select individual adhkar, current collection, several built-in groups, and reusable custom groups.
+- Android Sharesheet sharing and TXT, Markdown, JSON, CSV, and HTML export. CSV includes UTF-8 BOM and spreadsheet formula-injection mitigation.
+- JSON and Excel-compatible CSV import into DRAFT packages. Direct XLSX workbook import is not yet supported.
+- Thirty-day trash with Undo and restore; expired entries remain hidden. Canonical content is not mutated by soft deletion.
+- Local counter event history, daily / 7-day / 30-day analytics, activity bars, and current streak.
+- Widget Studio with multiple independent widget instances, configurable layouts, sixteen preliminary theme directions, independent text content, and Arabic date/time.
+- Dashboard widget with Hijri/Gregorian dates, weekday, prayer times, next prayer, countdown, independent text, and an app-linked counter element using the canonical counter repository.
+- Offline prayer-time calculation methods with manual coordinates, timezone, Asr method, and high-latitude rules. Calculations are estimates and must be checked against a trusted local timetable.
+- System / Light / Dark appearance, sixteen preliminary app palettes, font scaling, reduced motion, and counter haptics.
 
-## Current limitations
+## Known limitations — do not treat as completed
 
-- The 47 canonical records / 46 placements in batch 1 remain unverified DRAFT content; religious wording, virtues, references, and grading require editorial review.
-- The full 16-theme library, Light/Dark/System appearance variants, final visual identity, and selected bilingual launcher icon asset are not yet implemented/approved.
-- A basic resumable Focus Mode and active-session persistence are implemented. Eyes-free/one-handed interaction, completion hide/advance/undo, 30-day trash, favorites, notes, custom collections, and Excel import remain open.
-- Daily/historical analytics, widget studio, prayer utilities, offline Quran/recitation, backup/sync/encryption, and native HarmonyOS app are not complete.
-- Automated tests are authored in several areas but have not yet been executed for the latest implementation. Do not treat earlier CI runs as proof for current HEAD.
+- The exact bilingual Arabic/English launcher icon selected by the user has not yet been obtained as an image file and committed.
+- Final visual mockups, user design approval, Arabic typography/diacritics review, full accessibility audit, and phone/tablet UI verification remain open.
+- Prayer calculations are approximate; no automatic location permission, official local timetable feed, Adhan, Qibla, or verified city database is implemented.
+- Android may defer widget refresh. Countdown updates are best-effort, not minute-accurate. Widget resizing and multi-instance behavior need physical-device testing.
+- Direct XLSX import is pending; CSV and JSON import are supported in source.
+- Content batch 1 is still DRAFT and unverified. No religious text or attribution is claimed to be editorially approved.
+- Personal notes are stored locally in plaintext. Encrypted backup/restore, sync, and full security review are not implemented.
+- A complete licensed Quran/Hafs, tafsir, recitation package, and native HarmonyOS application/widgets are not yet present.
+- Professional additions such as Azkar Intelligence, Smart Counter Recovery, Content Integrity Center, design preset marketplace, and compatibility diagnostics remain open.
 
 ## Project status and continuity
 
-- [PROJECT_STATE.md](PROJECT_STATE.md) — current implementation facts and open issues.
+- [PROJECT_STATE.md](PROJECT_STATE.md) — current implementation facts, limitations, and handover.
 - [ROADMAP.md](ROADMAP.md) — staged product plan and acceptance gates.
 - [docs/HANDOVER.md](docs/HANDOVER.md) — continuation instructions and latest implementation baseline.
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — architecture and persistence boundaries.
 - [docs/TEST_PLAN.md](docs/TEST_PLAN.md) — unit, instrumentation, UI, migration, device, and release verification plan.
+- [docs/WIDGET_STUDIO_SPEC.md](docs/WIDGET_STUDIO_SPEC.md) — widget modes, configuration, and constraints.
 - [docs/DECISIONS.md](docs/DECISIONS.md) — product and engineering decisions.
-- [docs/STAGE_03_SCREEN_DESIGN.md](docs/STAGE_03_SCREEN_DESIGN.md) and [docs/STAGE_03_WIREFRAMES.md](docs/STAGE_03_WIREFRAMES.md) — screen and widget design baseline.
-- [docs/BRAND_IDENTITY_PROPOSAL.md](docs/BRAND_IDENTITY_PROPOSAL.md) — Spiritual Futurism proposal and all 16 retained theme directions.
+- [docs/BRAND_IDENTITY_PROPOSAL.md](docs/BRAND_IDENTITY_PROPOSAL.md) — Spiritual Futurism proposal and retained theme directions.
 
 ## Build and release
 
-GitHub Actions → **Android Build** provides the Debug and signed Release build workflow. The final build is gated to the final commit message containing [build]; manual dispatch remains configured.
+GitHub Actions → **Android Build** runs unit tests, Android lint, Debug packaging, and signed Release packaging when triggered. Push builds are gated by a commit message containing [build]; manual workflow dispatch is also configured in GitHub.
 
-Local prerequisites:
+Prerequisites for local development:
 - JDK 17
 - Android SDK 35
-- Gradle wrapper in the repository
+- Gradle 8.9
 
-The release keystore and passwords are supplied through GitHub Secrets/environment variables. Never commit signing material. Do not uninstall the existing app to work around a signing mismatch; verify certificate continuity and update-over-install first.
+Release signing material is supplied through GitHub Secrets/environment variables. Never commit keystores, passwords, API tokens, or signing material. Do not uninstall the existing app to work around a signing mismatch; verify certificate continuity and update-over-install first.
+
+**Validation status:** the latest development changes are not yet built or tested on current HEAD. Historical CI success on earlier commits is not proof of the current source state.
 
 ## Version
 
 - Version: 0.2.0-dev
 - Build number / Android versionCode: 5
 - Application ID: ai.bfb.azkar
-
-- Persistent favorites with a dedicated user-library store and favorites collection filter.
-
-- Per-dhikr personal notes stored locally in a separate user-notes store; application-level encryption is not yet implemented.
-
-- Focus Mode now records completed session summaries and provides basic today/seven-day activity analytics; streaks, heatmaps, and daily-plan analytics remain future work.
-
-- Configurable list completion behavior: keep visible, hide with 10-second Undo, or advance with 10-second Undo; Focus Mode uses manual navigation.
