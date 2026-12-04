@@ -165,3 +165,7 @@ The Android UI still uses hard-coded demonstration data in `MainActivity.kt`. Ty
 
 
 **User decision 2026-12-04:** Retain all 16 directions shown in the brand explorations: Emerald Sanctuary, Moonlit Indigo, Dawn Sandstone, Jade Horizon, Obsidian Halo, Pearl & Sage, Twilight Plum, Desert Night, Sage Harmony, Evening Rose, Serene Gray, Soft Beige, Twilight Lavender, Dusty Rose, Dune Warmth, and Mist Aqua. Every direction is expected to support Light/Dark variants and accessible Arabic-first layouts. This does not yet approve final exact colors or authorize replacing the current app theme.
+
+## Stage 3 wireframe blueprint — 2026-12-04
+- [x] Convert screen requirements into concrete layout and interaction contracts.
+- Added `docs/STAGE_03_WIREFRAMES.md` v0.1. This is a design deliverable only; visual mockups, user review, accessibility validation, and final UI approval remain open. No production UI changes were made.
