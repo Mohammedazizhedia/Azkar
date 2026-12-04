@@ -119,6 +119,14 @@ private fun DashboardWidgetTheme.toWidgetPalette(): WidgetPalette = when (this) 
         Color(0xFFE4F2EF), Color(0xFF1D3836), Color(0xFF438F88), Color(0xFF55736F)
     )
 }
+private fun String.withArabicDigits(enabled: Boolean): String {
+    if (!enabled) return this
+    val arabic = "٠١٢٣٤٥٦٧٨٩"
+    return map { character ->
+        if (character in '0'..'9') arabic[character - '0'] else character
+    }.joinToString("")
+}
+
 private fun PrayerDashboardPreferences.toSchedule(date: LocalDate): PrayerTimesDay? {
     if (source != PrayerTimeSource.MANUAL) return null
     return runCatching {
@@ -178,6 +186,11 @@ class AzkarWidget : GlanceAppWidget() {
             else -> "HH:mm"
         }
         val clockFormatter = DateTimeFormatter.ofPattern(clockPattern, Locale("ar", "EG"))
+        val prayerTimeFormatter = DateTimeFormatter.ofPattern(
+            if (prayerSettings?.use24HourClock != false) "HH:mm" else "h:mm a",
+            Locale("ar", "EG")
+        )
+        val useArabicDigits = config?.useArabicDigits ?: true
         val selectedTexts = config?.selectedContentIds.orEmpty()
             .mapNotNull { selectedId -> contentItems.firstOrNull { it.id == selectedId } }
 
@@ -196,7 +209,7 @@ class AzkarWidget : GlanceAppWidget() {
                             style = TextStyle(color = ColorProvider(palette.accent), fontSize = (fontSize + 1).sp)
                         )
                         DashboardWidgetElement.CLOCK -> Text(
-                            clockFormatter.format(now),
+                            clockFormatter.format(now).withArabicDigits(useArabicDigits),
                             style = TextStyle(color = ColorProvider(palette.foreground), fontSize = (fontSize + 7).sp)
                         )
                         DashboardWidgetElement.GREGORIAN_DATE -> Text(
@@ -220,7 +233,7 @@ class AzkarWidget : GlanceAppWidget() {
                                     Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                         group.forEach { name ->
                                             Text(
-                                                "${name.arabicLabel} ${todaySchedule.prayerTime(name).format(DateTimeFormatter.ofPattern("HH:mm"))}",
+                                                "${name.arabicLabel} ${todaySchedule.prayerTime(name).format(prayerTimeFormatter).withArabicDigits(useArabicDigits)}",
                                                 modifier = GlanceModifier.defaultWeight().padding(horizontal = 2.dp),
                                                 style = TextStyle(color = ColorProvider(palette.foreground), fontSize = (fontSize - 1).coerceAtLeast(8).sp)
                                             )
@@ -237,7 +250,7 @@ class AzkarWidget : GlanceAppWidget() {
                         DashboardWidgetElement.COUNTDOWN -> Text(
                             nextPrayer?.let {
                                 val totalMinutes = it.remaining.toMinutes().coerceAtLeast(0)
-                                "المتبقي: ${totalMinutes / 60} س ${totalMinutes % 60} د"
+                                "المتبقي: ${(totalMinutes / 60).toString().withArabicDigits(useArabicDigits)} س ${(totalMinutes % 60).toString().withArabicDigits(useArabicDigits)} د"
                             } ?: "العدّ التنازلي غير متاح",
                             style = TextStyle(color = ColorProvider(palette.foreground), fontSize = fontSize.sp)
                         )
