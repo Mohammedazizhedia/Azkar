@@ -56,8 +56,10 @@ All approved requirements remain in scope. A checkbox is marked complete only wh
 - [ ] Implement revision-aware import preview/diff/approval/rollback.
 - [x] Transcribe first submitted batch into schema-v1 DRAFT records (47 canonical records / 46 placements; editorial review pending).
 - [ ] Editorially verify Quranic text, hadith wording, references, grading, and virtue descriptions.
-- [ ] Integrate approved seed records into the app without overwriting user customizations.
-- [ ] Category/global/per-item repetition inheritance across real editable categories.
+- [x] Connect the bundled first-batch DRAFT to the home screen as a clearly labelled unverified preview; approved local content takes precedence.
+- [ ] Complete editorial review and approve batch 1 through the revision workflow.
+- [ ] Verify approved-package runtime loading and add a count-alternatives picker without overwriting user customizations.
+- [ ] Category/global/per-item repetition inheritance across real editable categories; current home cards now use stable placement IDs and package-provided initial targets.
 - [ ] Session persistence, recovery, Focus Mode, Eyes-free, one-handed use.
 - [ ] Completion hiding, 10-second Undo, 30-day trash for manual deletion.
 - [ ] Favorites, notes, rename/reorder/move/custom sections.
