@@ -5,6 +5,7 @@ package ai.bfb.azkar.domain.widget
  * use different layouts, element order, content selections, and appearance.
  */
 enum class DashboardWidgetLayout { COMPACT, STANDARD, EXPANDED }
+enum class DashboardWidgetBackground { SOLID, GLASS, TRANSPARENT }
 enum class DashboardWidgetTheme {
     FOLLOW_APP, LIGHT, DARK,
     EMERALD_SANCTUARY, MOONLIT_INDIGO, DAWN_SANDSTONE, JADE_HORIZON,
@@ -34,7 +35,9 @@ data class DashboardWidgetConfig(
     val useArabicDigits: Boolean = true,
     val hijriAdjustmentDays: Int = 0,
     val showSeconds: Boolean = false,
-    val linkedDhikrPlacementId: String? = null
+    val linkedDhikrPlacementId: String? = null,
+    val backgroundStyle: DashboardWidgetBackground = DashboardWidgetBackground.SOLID,
+    val backgroundOpacityPercent: Int = 78
 ) {
     init {
         require(appWidgetId >= 0) { "appWidgetId must not be negative" }
@@ -43,6 +46,7 @@ data class DashboardWidgetConfig(
         require(selectedContentIds.size <= MAX_SELECTED_CONTENTS)
         require(selectedContentIds.all { it.isNotBlank() })
         require(linkedDhikrPlacementId == null || linkedDhikrPlacementId.isNotBlank())
+        require(backgroundOpacityPercent in 20..100) { "background opacity must be between 20 and 100 percent" }
         require(hijriAdjustmentDays in -2..2) { "Hijri adjustment must be between -2 and +2 days" }
     }
 
