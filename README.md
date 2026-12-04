@@ -51,3 +51,5 @@ The release keystore and passwords are supplied through GitHub Secrets/environme
 - Version: 0.2.0-dev
 - Build number / Android versionCode: 5
 - Application ID: ai.bfb.azkar
+
+- Persistent favorites with a dedicated user-library store and favorites collection filter.
