@@ -358,3 +358,12 @@
 - Run `47423392875`: all JVM unit tests passed. Android instrumentation failed before Gradle instrumentation execution because Android Emulator 37.3.10 on the hosted Ubuntu 26.04 runner refused to start with `-accel off`: `Software CPU emulation (-accel off) is not supported`.
 - Updated `.github/workflows/build-android.yml` to set `ANDROID_I_WANT_MY_TCG=yes` for the emulator step, the explicit opt-in required by that emulator version for TCG software CPU mode. This is an infrastructure workaround, not a product-code change.
 - Next CI run must confirm emulator boot, instrumentation tests, debug/release APK builds, signing verification, and artifact upload.
+
+
+## Follow-on UI and share-card refinements — 2026-12-04
+- `b16ac722` makes Quran ayah surfaces follow the active theme instead of hard-coded translucent white.
+- `06a5b28d` retains the selected difficult word when opening Tafsir/Read Aloud choices and exposes the glossary source URL, edition, license, and license URL in the meaning sheet.
+- `13982d27` / `cec15e45` add an attributed text caption to the image Sharesheet alongside the PNG, with ClipData URI grant handling.
+- `d5ca0e28` adds surah selection/navigation based on the imported package's verified surah/page map.
+- `091ab7d4` shrinks long ayah text to fit the selected share-card frame more safely.
+- These changes were committed after CI run `47426305605` started, so they still require a fresh CI run. The in-flight run is testing the emulator TCG workaround on an earlier commit.
