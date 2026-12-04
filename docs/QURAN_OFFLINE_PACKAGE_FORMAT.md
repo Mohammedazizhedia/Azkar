@@ -15,7 +15,7 @@ No nested paths, duplicate entries, or extra files are accepted. Limits are 20 M
 
 ## manifest.json
 
-The object uses the fields of `QuranPackageManifest`:
+The object uses the fields of `QuranPackageManifest` plus `surahsSha256`:
 
 - `packageId`, `displayName`
 - `riwaya`: `HAFS_AN_ASIM`
@@ -24,6 +24,7 @@ The object uses the fields of `QuranPackageManifest`:
 - `licenseName`, `licenseUrl`
 - `sourceVersion`
 - `sha256`: lowercase/uppercase 64-character SHA-256 of the exact raw bytes of `ayahs.json`
+- `surahsSha256`: lowercase/uppercase 64-character SHA-256 of the exact raw bytes of `surahs.json`
 - `surahCount`: 114
 - `ayahCount`: 6236
 - `includesTajweedMetadata`: boolean
