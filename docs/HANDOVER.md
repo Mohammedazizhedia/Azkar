@@ -375,3 +375,10 @@
 - Workflow retry settings now target API 34, allocate 4 GiB emulator memory, disable snapshots, and preserve logcat on instrumentation failure. Wait for the next full build run to determine whether this resolves the crash.
 - XLSX import is implemented for the first worksheet with bounded ZIP/XML parsing and formula rejection. New source hardening rejects duplicate ZIP entries, path traversal, external worksheet relationships, and macro-enabled content types. Regression tests were added but are not yet executed.
 - No user action is required for these changes. Continue from current `main`; preserve release signing secrets/JKS and never ask for secret values.
+
+
+## Follow-up work after the CI diagnosis — 2026-12-04
+- Prayer-time minute correction inputs now reject empty, malformed, and out-of-range values instead of silently saving them as zero. Added unit tests for valid boundaries and invalid inputs.
+- XLSX import hardening includes duplicate ZIP entry rejection, parent-path traversal rejection, external worksheet relationship rejection, macro-enabled content-type rejection, and support for standard ZIP directory entries. Added regression tests for worksheet traversal/external links.
+- A new full validation run was triggered on commit `7750ae197aa99192886c5b4888c98efd30d949b3`: https://github.com/Mohammedazizhedia/Azkar/actions/runs/47431704859
+- At the last check the run was still in progress during Gradle setup. It has not yet validated the new code; check the run before proceeding to APK delivery.
