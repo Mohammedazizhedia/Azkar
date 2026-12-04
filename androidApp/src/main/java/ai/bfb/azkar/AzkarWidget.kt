@@ -193,7 +193,7 @@ class IncrementLinkedWidgetCounterAction : ActionCallback {
                 )
             }
         }
-        AzkarWidget().update(context, glanceId)
+        updateAllAzkarWidgets(context)
     }
 }
 
@@ -212,7 +212,7 @@ class DecrementLinkedWidgetCounterAction : ActionCallback {
                 )
             }
         }
-        AzkarWidget().update(context, glanceId)
+        updateAllAzkarWidgets(context)
     }
 }
 
@@ -259,7 +259,7 @@ private fun PrayerDashboardPreferences.toSchedule(date: LocalDate): PrayerTimesD
 internal suspend fun updateAllAzkarWidgets(context: Context) {
     val manager = GlanceAppWidgetManager(context)
     manager.getGlanceIds(AzkarWidget::class.java).forEach { glanceId ->
-        AzkarWidget().update(context, glanceId)
+        updateAllAzkarWidgets(context)
     }
 }
 
