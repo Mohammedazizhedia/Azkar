@@ -82,3 +82,11 @@ Do not delete or materially weaken an approved requirement without explicit user
 - The local repository exposes lists of staged (draft/review) and approved revisions for management screens.
 - Approved revisions are removed from the pending queue by updating the staged lifecycle copy to APPROVED; immutable approved snapshots remain under the approved store.
 - The UI supports reopening staged revisions and requires explicit confirmation before making an older approved snapshot current again. Rollback does not delete newer snapshots or touch user-owned counters/settings.
+
+
+## First adhkar batch transcription — 2026-12-04
+- The user's first batch is stored at `docs/content/seed-batch-01.v1.json` as batch `seed-batch-01`, revision 1, status `draft`.
+- It contains 24 morning placements and 22 evening placements (46 total) across 47 canonical records. Separate canonical records preserve session-specific wording/virtue/reference differences.
+- The submitted repetition alternatives are represented explicitly: morning placement 14 offers 1/10/100 as stated by the user; evening placement 13 offers 10/100. The after-Fajr timing note is retained.
+- Every canonical record is marked `user_submitted_unverified`. This is transcription, not hadith authentication or editorial approval.
+- Do not load the draft into the home screen. First review its exact text and references through the revision-aware workflow, then approve and integrate while keeping user-owned state separate.
