@@ -172,3 +172,10 @@ Stage 4 remains partially open: all 16 theme directions, Light/Dark/System appea
 - The Focus Mode preference for keeping the screen awake is now wired to the Android view while the dialog is active; default remains off.
 - Added unit tests for session invariants and Android instrumentation tests for session round-trip, clear isolation, and invalid stored data. Tests are authored but not executed.
 - No build, Compose UI test, or on-device session-recovery check has been run for this increment.
+
+## Favorites — 2026-12-04
+- Added `SharedPreferencesFavoritesRepository` in the separate `azkar_user_library` preference store.
+- Dhikr cards now have a working favorite toggle and the home collection row includes a favorites filter.
+- Focus Mode started from favorites retains the favorites collection when moving between entries.
+- Favorite IDs use stable placement IDs and are independent from content package revisions and counter progress.
+- Instrumentation tests cover add/remove persistence and isolation from the counter preference store; authored, not executed.
