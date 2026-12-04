@@ -37,7 +37,7 @@ Android UI prototype is active; final visual identity and UI remain unapproved. 
 - Revision and data-protection policy: `docs/content/CONTENT_LIFECYCLE.md`.
 - Typed Kotlin domain models: `androidApp/src/main/java/ai/bfb/azkar/domain/content/ContentModels.kt`.
 - Model tests: `androidApp/src/test/java/ai/bfb/azkar/domain/content/ContentModelsTest.kt` (authored, not executed).
-- Runtime JSON encode/decode, atomic local staging/current storage, stable-ID diff preview, fingerprint-gated approval, and rollback to approved snapshots are implemented in the domain layer. Full JSON Schema validation, codec/store automated tests, and Compose UI integration remain unimplemented.
+- Runtime JSON encode/decode, atomic local staging/current storage, explicit draft-to-review transition, stable-ID diff preview, fingerprint-gated approval, and rollback to approved snapshots are implemented in the domain layer. Full JSON Schema validation, codec/store automated tests, and Compose UI integration remain unimplemented.
 - Full Arabic bodies, virtues, and references from the original submission are not yet present in structured records. Preserve source text exactly when transcribing; do not infer missing text.
 - Religious text and attributions remain user-submitted/unverified until independently reviewed.
 - Resubmitted batches must be new revisions with a diff; never overwrite historical content or user-owned state.
