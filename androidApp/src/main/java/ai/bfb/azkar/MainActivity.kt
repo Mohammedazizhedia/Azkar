@@ -122,9 +122,17 @@ private fun AzkarApp() {
     var selectedTab by remember { mutableIntStateOf(0) }
     val seedPackage = remember(context) {
         runCatching {
-            LocalContentRepository(context.applicationContext).current()
-                ?: context.assets.open("content/seed-batch-01.v1.json")
-                    .bufferedReader(Charsets.UTF_8).use { ContentPackageJsonCodec.decode(it.readText()) }
+            run {
+                val repository = LocalContentRepository(context.applicationContext)
+                repository.current() ?: context.assets.open("content/seed-batch-01.v1.json")
+                    .bufferedReader(Charsets.UTF_8).use { reader ->
+                        ContentPackageJsonCodec.decode(reader.readText()).also { bundled ->
+                            if (bundled.batch.status == BatchStatus.DRAFT) {
+                                repository.stage(bundled)
+                            }
+                        }
+                    }
+            }
         }.getOrNull()
     }
     val allAdhkar = remember(seedPackage) {
@@ -151,7 +159,7 @@ private fun AzkarApp() {
             item.id to if (customTargets[item.id] == true) {
                 prefs.getInt("target_${item.id}", item.initialTarget).coerceAtLeast(1)
             } else {
-                (categoryTargets[item.categoryId] ?: globalTarget).coerceAtLeast(1)
+                (categoryTargets[item.categoryId] ?: item.initialTarget).coerceAtLeast(1)
             }
         })
     }
@@ -323,7 +331,7 @@ private fun AzkarApp() {
                 },
                 onResetItem = { id ->
                     val item = allAdhkar.first { it.id == id }
-                    val inherited = categoryTargets[item.categoryId] ?: globalTarget
+                    val inherited = categoryTargets[item.categoryId] ?: item.initialTarget
                     targets = targets + (id to inherited)
                     customTargets = customTargets + (id to false)
                     prefs.edit().remove("target_${id}").putBoolean("custom_${id}", false).apply()
@@ -553,11 +561,19 @@ private fun SettingsDialog(
                 Text("تخصيص المجموعات", color = palette.text, fontWeight = FontWeight.Bold)
                 adhkar.map { it.categoryId }.distinct().forEach { categoryId ->
                     var categoryText by remember(categoryId, categoryTargets[categoryId]) {
-                        mutableStateOf((categoryTargets[categoryId] ?: globalTarget).toString())
+                        mutableStateOf((categoryTargets[categoryId] ?: adhkar.first { it.categoryId == categoryId }.initialTarget).toString())
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
-                            Text("أذكار تجريبية", color = palette.text, fontSize = 13.sp)
+                            Text(
+                                when (categoryId) {
+                                    "morning" -> "أذكار الصباح"
+                                    "evening" -> "أذكار المساء"
+                                    "after_prayer" -> "أذكار بعد الصلاة"
+                                    else -> "أذكار عامة"
+                                },
+                                color = palette.text, fontSize = 13.sp
+                            )
                             Text(if (categoryTargets[categoryId] == null) "تتبع العدد العام" else "عدد مخصص للمجموعة", color = palette.muted, fontSize = 10.sp)
                         }
                         OutlinedTextField(categoryText, { categoryText = it.filter(Char::isDigit).take(5) }, modifier = Modifier.width(86.dp), singleLine = true)
