@@ -264,12 +264,12 @@ internal fun WidgetStudioScreen(
                         Spacer(Modifier.height(8.dp))
                         Box {
                             OutlinedButton(onClick = { showThemeMenu = true }) {
-                                Text("المظهر: ${config!!.theme.name.replace('_', ' ')}", color = text)
+                                Text("المظهر: ${themeLabel(config!!.theme)}", color = text)
                             }
                             DropdownMenu(expanded = showThemeMenu, onDismissRequest = { showThemeMenu = false }) {
                                 DashboardWidgetTheme.values().forEach { theme ->
                                     DropdownMenuItem(
-                                        text = { Text(theme.name.replace('_', ' ')) },
+                                        text = { Text(themeLabel(theme)) },
                                         onClick = {
                                             config = config!!.copy(theme = theme)
                                             showThemeMenu = false
@@ -277,6 +277,17 @@ internal fun WidgetStudioScreen(
                                     )
                                 }
                             }
+                        }
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text("ضبط التاريخ الهجري: ${config!!.hijriAdjustmentDays} يوم", color = text, fontSize = 11.sp, modifier = Modifier.weight(1f))
+                            TextButton(
+                                onClick = { config = config!!.copy(hijriAdjustmentDays = (config!!.hijriAdjustmentDays - 1).coerceAtLeast(-2)) },
+                                enabled = config!!.hijriAdjustmentDays > -2
+                            ) { Text("-") }
+                            TextButton(
+                                onClick = { config = config!!.copy(hijriAdjustmentDays = (config!!.hijriAdjustmentDays + 1).coerceAtMost(2)) },
+                                enabled = config!!.hijriAdjustmentDays < 2
+                            ) { Text("+") }
                         }
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Checkbox(config!!.useArabicDigits, { config = config!!.copy(useArabicDigits = it) })
@@ -522,4 +533,26 @@ private fun kindLabel(kind: WidgetContentKind): String = when (kind) {
     WidgetContentKind.QURAN_VERSE -> "آية / قرآن"
     WidgetContentKind.DHIKR -> "ذكر"
     WidgetContentKind.FREE_TEXT -> "تذكير"
+}
+
+private fun themeLabel(theme: DashboardWidgetTheme): String = when (theme) {
+    DashboardWidgetTheme.FOLLOW_APP -> "اتباع مظهر التطبيق"
+    DashboardWidgetTheme.LIGHT -> "فاتح"
+    DashboardWidgetTheme.DARK -> "داكن"
+    DashboardWidgetTheme.EMERALD_SANCTUARY -> "ملاذ الزمرد"
+    DashboardWidgetTheme.MOONLIT_INDIGO -> "نيلي قمري"
+    DashboardWidgetTheme.DAWN_SANDSTONE -> "رمال الفجر"
+    DashboardWidgetTheme.JADE_HORIZON -> "أفق اليشم"
+    DashboardWidgetTheme.OBSIDIAN_HALO -> "هالة السبج"
+    DashboardWidgetTheme.PEARL_SAGE -> "لؤلؤ ومريمية"
+    DashboardWidgetTheme.TWILIGHT_PLUM -> "برقوق الشفق"
+    DashboardWidgetTheme.DESERT_NIGHT -> "ليل الصحراء"
+    DashboardWidgetTheme.SAGE_HARMONY -> "تناغم المريمية"
+    DashboardWidgetTheme.EVENING_ROSE -> "وردة المساء"
+    DashboardWidgetTheme.SERENE_GRAY -> "رمادي هادئ"
+    DashboardWidgetTheme.SOFT_BEIGE -> "بيج ناعم"
+    DashboardWidgetTheme.TWILIGHT_LAVENDER -> "لافندر الشفق"
+    DashboardWidgetTheme.DUSTY_ROSE -> "وردي غباري"
+    DashboardWidgetTheme.DUNE_WARMTH -> "دفء الكثبان"
+    DashboardWidgetTheme.MIST_AQUA -> "ضباب مائي"
 }
