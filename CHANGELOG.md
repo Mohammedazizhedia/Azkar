@@ -216,3 +216,16 @@
 
 
 - Follow-app appearance now follows the saved app theme; the 16 widget theme candidates have distinct preliminary palettes. Added Arabic-digit formatting, 12/24-hour display, seconds option, and Hijri day adjustment.\n- Added stale per-widget configuration cleanup when Studio opens and safe handling of unreadable configuration. Added best-effort 15-minute WorkManager refresh; countdown remains subject to Android background scheduling and is not minute-accurate.
+
+
+## 0.2.0-dev — 2026-12-04 (selection, export, prayer, analytics, and widget increments)
+- Added multi-select adhkar, current-collection selection, multi-group selection, and reusable custom groups.
+- Added Android Sharesheet sharing and TXT / Markdown / JSON / CSV / HTML export; CSV uses UTF-8 BOM and spreadsheet formula-injection mitigation.
+- Added CSV import into review-only DRAFT content packages alongside JSON import.
+- Added thirty-day trash with Undo and restore; expired items remain hidden without mutating canonical content.
+- Added local counter event history, daily/7-day/30-day totals, activity bars, and streak calculations.
+- Added offline prayer calculation methods with manually entered coordinates, Asr method and high-latitude rules; results are estimates and require local verification.
+- Added app-linked widget counter actions backed by the canonical counter repository.
+- Added sixteen preliminary app theme palettes with Light/Dark/System appearance, reduce-motion and haptic controls.
+- Expanded CI to run unit tests and Android lint before APK packaging.
+- All current-HEAD build, tests, device validation, and release checks remain pending.
