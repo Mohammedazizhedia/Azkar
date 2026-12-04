@@ -5,6 +5,7 @@ import android.content.SharedPreferences
 import ai.bfb.azkar.domain.widget.AsrJuristicMethod
 import ai.bfb.azkar.domain.widget.PrayerCalculationMethod
 import ai.bfb.azkar.domain.widget.PrayerDashboardPreferences
+import ai.bfb.azkar.domain.widget.PrayerMinuteAdjustments
 import ai.bfb.azkar.domain.widget.HighLatitudeRule
 import ai.bfb.azkar.domain.widget.PrayerTimeSource
 import org.json.JSONObject
@@ -42,7 +43,12 @@ class SharedPreferencesPrayerDashboardRepository(
                 manualMaghrib = json.optNullableString("manualMaghrib"),
                 manualIsha = json.optNullableString("manualIsha"),
                 latitude = if (json.has("latitude") && !json.isNull("latitude")) json.getDouble("latitude") else null,
-                longitude = if (json.has("longitude") && !json.isNull("longitude")) json.getDouble("longitude") else null
+                longitude = if (json.has("longitude") && !json.isNull("longitude")) json.getDouble("longitude") else null,
+                minuteAdjustments = PrayerMinuteAdjustments(
+                    fajr = json.optInt("adjustFajr", 0), dhuhr = json.optInt("adjustDhuhr", 0),
+                    asr = json.optInt("adjustAsr", 0), maghrib = json.optInt("adjustMaghrib", 0),
+                    isha = json.optInt("adjustIsha", 0)
+                )
             )
         }.getOrElse { error("Prayer dashboard settings are unreadable: ${it.message}") }
     }
@@ -65,6 +71,11 @@ class SharedPreferencesPrayerDashboardRepository(
             .putNullable("manualIsha", preferences.manualIsha)
             .put("latitude", preferences.latitude ?: JSONObject.NULL)
             .put("longitude", preferences.longitude ?: JSONObject.NULL)
+            .put("adjustFajr", preferences.minuteAdjustments.fajr)
+            .put("adjustDhuhr", preferences.minuteAdjustments.dhuhr)
+            .put("adjustAsr", preferences.minuteAdjustments.asr)
+            .put("adjustMaghrib", preferences.minuteAdjustments.maghrib)
+            .put("adjustIsha", preferences.minuteAdjustments.isha)
         check(this.preferences.edit().putString(KEY_SETTINGS, json.toString()).commit()) {
             "Unable to persist prayer dashboard settings"
         }
