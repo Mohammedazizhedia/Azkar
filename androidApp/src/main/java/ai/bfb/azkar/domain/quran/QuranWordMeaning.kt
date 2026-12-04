@@ -99,6 +99,6 @@ data class QuranAyahSharePayload(
             append("\nالترجمة: ").append(it.translatorOrPublisher)
             append(" — ").append(it.edition)
         }
-        if (includeTanzilAttribution) append("\n\nالنص القرآني: مشروع تنزيل — tanzil.net")
+        append("\n\nمصدر النص: ").append(quranTextSourceName).append(" — ").append(quranTextSourceUrl)
     }
 }
