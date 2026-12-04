@@ -98,3 +98,10 @@ Do not delete or materially weaken an approved requirement without explicit user
 - A locally approved package takes precedence over the bundled DRAFT. The normal content-management lifecycle remains the only approval route.
 - Stable placement IDs are used as counter-progress and per-item-override keys; seed content remains separate from user-owned state.
 - Repetition alternatives stay intact in the package. Until an alternatives selector is implemented, the UI initializes from the declared default, then the first option, then 33 as fallback.
+
+
+## Brand identity proposal — 2026-12-04
+- `docs/BRAND_IDENTITY_PROPOSAL.md` v0.1 is a proposal for user review, not an approved design decision.
+- The proposal follows the previously approved Spiritual Futurism direction and explores eight theme directions within one Azkar identity.
+- Mineral teal, warm ivory, antique brass, and the listed font candidates are provisional. Do not lock palette, typeface, logo, app icon, or replace current UI until explicit user approval.
+- Contrast figures are preliminary pair calculations; final component/state contrast and device rendering must be tested before implementation.
