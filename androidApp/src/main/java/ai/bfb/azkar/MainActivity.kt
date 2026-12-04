@@ -44,6 +44,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import kotlinx.coroutines.launch
 
 private data class Dhikr(
@@ -140,6 +141,7 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun AzkarApp() {
     val context = LocalContext.current
+    val view = LocalView.current
     val prefs = remember { context.getSharedPreferences("azkar_preferences", Context.MODE_PRIVATE) }
     val settingsRepository = remember(context) {
         SharedPreferencesSettingsRepository(context.applicationContext)
@@ -154,6 +156,10 @@ private fun AzkarApp() {
         mutableStateOf(runCatching { focusSessionRepository.loadActive() }.getOrNull())
     }
     var showFocusMode by remember { mutableStateOf(false) }
+    DisposableEffect(view, showFocusMode, appSettings.keepScreenOnInFocusMode) {
+        view.keepScreenOn = showFocusMode && appSettings.keepScreenOnInFocusMode
+        onDispose { view.keepScreenOn = false }
+    }
     var appSettings by remember(settingsRepository) {
         mutableStateOf(runCatching { settingsRepository.load() }.getOrDefault(AppSettings()))
     }
@@ -479,6 +485,11 @@ private fun AzkarApp() {
             SettingsDialog(
                 palette = palette,
                 fontScale = fontScale,
+                keepScreenOnInFocusMode = appSettings.keepScreenOnInFocusMode,
+                onSetKeepScreenOnInFocusMode = { enabled ->
+                    appSettings = appSettings.copy(keepScreenOnInFocusMode = enabled)
+                    settingsRepository.save(appSettings)
+                },
                 targets = targets,
                 customTargets = customTargets,
                 globalTarget = globalTarget,
@@ -905,7 +916,12 @@ private fun StatisticsDialog(
 
 @Composable
 private fun SettingsDialog(
-    palette: Palette, fontScale: Float, targets: Map<String, Int>, customTargets: Map<String, Boolean>,
+    palette: Palette,
+    fontScale: Float,
+    keepScreenOnInFocusMode: Boolean,
+    onSetKeepScreenOnInFocusMode: (Boolean) -> Unit,
+    targets: Map<String, Int>,
+    customTargets: Map<String, Boolean>,
     globalTarget: Int, categoryTargets: Map<String, Int>,
     onSetGlobal: (Int) -> Unit,
     onSetCategory: (String, Int?) -> Unit,
@@ -923,6 +939,17 @@ private fun SettingsDialog(
                 Text("العدد الافتراضي للأذكار التي لا تملك عدداً مخصصاً.", color = palette.muted, fontSize = 12.sp)
                 Spacer(Modifier.height(8.dp))
                 OutlinedTextField(globalText, { globalText = it.filter(Char::isDigit).take(5) }, label = { Text("العدد الافتراضي") }, singleLine = true)
+                Spacer(Modifier.height(12.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("إبقاء الشاشة مضاءة في وضع التركيز", color = palette.text, fontSize = 12.sp)
+                        Text("يمنع إطفاء الشاشة أثناء جلسة التركيز فقط.", color = palette.muted, fontSize = 10.sp)
+                    }
+                    Switch(
+                        checked = keepScreenOnInFocusMode,
+                        onCheckedChange = onSetKeepScreenOnInFocusMode
+                    )
+                }
                 Spacer(Modifier.height(16.dp))
                 Text("تخصيص المجموعات", color = palette.text, fontWeight = FontWeight.Bold)
                 adhkar.map { it.categoryId }.distinct().forEach { categoryId ->
