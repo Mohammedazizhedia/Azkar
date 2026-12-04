@@ -278,3 +278,9 @@
 - Fixed the multi-group picker so selected custom groups expand to their dhikr IDs before sharing/exporting; previously only built-in category/favorites selections were resolved.
 - Added unit tests for custom-group resolution, including overlapping entries and unknown IDs. Not executed yet.
 - Existing Android Sharesheet formats remain TXT, Markdown, JSON DRAFT, CSV, and HTML.
+
+
+## 0.3.0-dev — 2026-12-04 (Quran share provenance and Madinah assets)
+- Tightened word-gloss validation to reject overlapping word spans and required explicit Quran text source attribution in ayah-share payloads.
+- Documented the King Fahd Complex official digital Madinah Mushaf asset source and the requirement to preserve font files and their exact EULA terms.
+- Unit tests updated but remain unexecuted. No Quran page assets or reader UI have been integrated.
