@@ -6,6 +6,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import ai.bfb.azkar.domain.widget.AsrJuristicMethod
 import ai.bfb.azkar.domain.widget.PrayerCalculationMethod
 import ai.bfb.azkar.domain.widget.PrayerDashboardPreferences
+import ai.bfb.azkar.domain.widget.HighLatitudeRule
 import ai.bfb.azkar.domain.widget.PrayerTimeSource
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -32,6 +33,7 @@ class SharedPreferencesPrayerDashboardRepositoryTest {
             source = PrayerTimeSource.MANUAL,
             calculationMethod = PrayerCalculationMethod.MANUAL,
             asrMethod = AsrJuristicMethod.HANAFI,
+            highLatitudeRule = HighLatitudeRule.ONE_SEVENTH,
             manualFajr = "04:50",
             manualSunrise = "06:15",
             manualDhuhr = "11:50",
