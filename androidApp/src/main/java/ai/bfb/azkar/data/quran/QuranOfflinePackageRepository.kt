@@ -11,7 +11,8 @@ import java.io.InputStream
 import java.util.zip.ZipInputStream
 
 /**
- * Installs a signed-by-checksum, offline Quran package from the Android document picker.
+ * Installs a checksum-checked offline Quran package from the Android document picker.
+ * The embedded checksums detect corruption; they are not a publisher digital signature.
  *
  * ZIP format:
  * - manifest.json: QuranPackageManifest fields; sha256 is the SHA-256 of ayahs.json bytes.
@@ -87,6 +88,7 @@ class QuranOfflinePackageRepository(context: Context) {
             includesWordMeanings = manifestJson.optBoolean("includesWordMeanings", false),
             includesTranslation = manifestJson.optBoolean("includesTranslation", false)
         )
+        require(!manifest.includesTajweedMetadata) { "Tajweed metadata packages are not supported by this importer yet" }
         val licenseNotice = entries.getValue("LICENSE.txt").toString(Charsets.UTF_8)
         require(licenseNotice.isNotBlank()) { "The source license notice is required" }
         require(licenseNotice.contains(manifest.sourceName, ignoreCase = true)) { "The source attribution is missing from LICENSE.txt" }
@@ -155,6 +157,10 @@ class QuranOfflinePackageRepository(context: Context) {
             require(wordMeaningBytes == null) { "Word-meaning data exists but is not declared in the manifest" }
             emptyMap()
         }
+        wordMeanings.values.flatMap { it.words }.forEach { meaning ->
+            require(licenseNotice.contains(meaning.sourceName, ignoreCase = true)) { "Word-meaning source is missing from LICENSE.txt" }
+            require(licenseNotice.contains(meaning.licenseName, ignoreCase = true)) { "Word-meaning license is missing from LICENSE.txt" }
+        }
         val translationBytes = entries["translation.json"]
         val translation = if (manifest.includesTranslation) {
             requireNotNull(translationBytes) { "Translation is marked as included but translation.json is missing" }
@@ -180,6 +186,10 @@ class QuranOfflinePackageRepository(context: Context) {
         } else {
             require(translationBytes == null) { "Translation data exists but is not declared in the manifest" }
             null
+        }
+        translation?.let {
+            require(licenseNotice.contains(it.translatorOrPublisher, ignoreCase = true)) { "Translation publisher is missing from LICENSE.txt" }
+            require(licenseNotice.contains(it.licenseName, ignoreCase = true)) { "Translation license is missing from LICENSE.txt" }
         }
         return QuranOfflinePackage(manifest, ayahs, names, wordMeanings, translation)
     }
