@@ -18,7 +18,7 @@ class AdhkarCsvImporterTest {
 
     @Test fun supportsSelectableRepetitionOptionsAndEscapedQuotes() {
         val csv = "titleAr,bodyAr,group,target,options\n" +
-            "\"ذكر \"\"مهم\"\"",\"نص\",evening,3,\"3;5;7\"\n"
+            "\"ذكر \"\"مهم\"\"\",\"نص\",evening,3,\"3;5;7\"\n"
         val result = AdhkarCsvImporter.importDraft(csv, "batch-csv-2")
         assertEquals("ذكر \"مهم\"", result.dhikr.single().titleAr)
         assertEquals(listOf(3, 5, 7), result.placements.single().repetition.options)
