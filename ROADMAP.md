@@ -270,3 +270,17 @@ The workflow-configuration commit itself has no associated run in the connected 
 - [x] Implement advance-to-next list behavior with a 10-second Undo that returns to the previous item and reverses the completing tap.
 - [x] Keep KEEP_VISIBLE as the default; Focus Mode remains manually navigated and is explicitly documented as separate from list completion behavior.
 - [ ] Add Compose UI tests for completion, undo timeout, list boundaries, target edits while Undo is pending, and day rollover.
+
+## Stage 7 — Widget Studio (scope and baseline)
+- [x] Inspect and record the existing Glance widget baseline.
+- [x] Add `docs/WIDGET_STUDIO_SPEC.md` with modes, layout families, interaction rules, data integrity, accessibility/privacy, implementation sequence, and acceptance tests.
+- [ ] Build a shared widget-facing state/action boundary over approved content and the existing counter-progress repository.
+- [ ] Implement Single Dhikr Counter with per-instance selection and direct increment action.
+- [ ] Add safe decrement, progress display, and targeted refresh after counter changes.
+- [ ] Add Daily Collection mode and deep links to the matching app item.
+- [ ] Add compact/standard/expanded layouts and verify resize behavior on phone/tablet launchers.
+- [ ] Add per-instance Widget Studio configuration and preview.
+- [ ] Add Focus Counter and Compact Reminder only after session/lifecycle behavior is specified and tested.
+- [ ] Execute widget tests for process death, reboot, rapid taps, multiple instances, stale content IDs, approved/DRAFT precedence, RTL, and accessibility.
+
+Current status: only a static hard-coded Glance widget exists. The checked items above document scope and baseline only; interactive widget functionality is still pending.
