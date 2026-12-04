@@ -123,3 +123,11 @@ Do not delete or materially weaken an approved requirement without explicit user
 - `docs/STAGE_03_SCREEN_DESIGN.md` v0.1 defines navigation and screen requirements for Home, Dhikr Card, Focus Mode, Groups/Content Management, Statistics, Settings, and Widget Studio.
 - All 16 theme directions remain in scope, each with Light/Dark variants; contrast, Arabic shaping, RTL/LTR, responsive phone/tablet, and accessible states are required.
 - This is a design specification only. No production UI implementation or theme replacement is approved until the user reviews the screen designs.
+
+## Stage 4 settings domain contract — 2026-12-04
+- Introduce a platform-neutral settings model before wiring new UI or persistence. Stable theme IDs retain all 16 user-requested directions.
+- Default appearance follows the system. Font scale is constrained to 0.85–1.60. Global repetition default must be positive.
+- Completion behavior defaults to KEEP_VISIBLE; HIDE_WITH_UNDO and ADVANCE_WITH_UNDO are modeled but not activated without user choice.
+- Settings remain separate from content packages and counter progress.
+- Existing SharedPreferences keys and current UI behavior must remain intact until a backward-compatible adapter and migration tests are in place.
+- Implementation baseline: `domain/settings/AppSettings.kt`; architecture sequence: `docs/ARCHITECTURE.md`.
