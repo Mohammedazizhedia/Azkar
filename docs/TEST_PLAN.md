@@ -65,3 +65,5 @@ All listed tests are authored or planned; none are represented as executed until
 4. Debug and signed Release builds succeed from the final commit.
 5. Artifacts and checksums are recorded, with a tested update path.
 6. Final user acceptance remains separate from engineering verification.
+
+| Favorites | Add/remove persists across app recreation and does not mutate counters/settings/content | `data/user/SharedPreferencesFavoritesRepositoryTest.kt` |
