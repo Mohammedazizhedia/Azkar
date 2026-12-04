@@ -210,3 +210,13 @@ Stage 4 remains partially open: all 16 theme directions, Light/Dark/System appea
 - Required behavior: direct counter action using the existing stable placement ID/progress store, safe update of all relevant widget instances, deep-link to the matching app item, per-instance configuration, RTL/theme/accessibility, and safe handling of stale content IDs.
 - The widget must obey approved-package precedence and must not display private notes. Widget Studio and interactive actions remain NOT IMPLEMENTED; no build or runtime verification is claimed.
 - Next widget implementation step: add a shared widget-facing state/action boundary over the existing content and counter repositories, then implement and test the Single Dhikr Counter before expanding modes.
+
+## Independent Widget content foundation — 2026-12-04
+- Product requirement clarified: Azkar has two widget families, app-linked counter/collection widgets and independent dashboard widgets that do not depend on the app's dhikr list or counter.
+- Independent dashboard scope includes user-selected Quranic text, user-added dhikr/reminders, prayer times, Arabic weekday/Gregorian date, optional Hijri date with disclosed convention, and combined layouts.
+- Added `domain/widget/WidgetContentItem.kt` with Quranic-text, dhikr, and free-text item kinds. Body text is preserved exactly; validation does not rewrite Arabic text.
+- Added `data/widget/SharedPreferencesWidgetContentLibrary.kt`, a separate local store for add/update/delete operations, bounded to 500 items and isolated from counter/content/favorites/notes stores.
+- Corrupt widget content storage fails safely instead of being silently treated as empty and overwritten.
+- Added unit and instrumentation test source for validation, exact Arabic body preservation, CRUD, and storage isolation. Tests are authored, not executed.
+- Not yet implemented: editor UI, pin/reorder UI, selected-text rendered widget, Arabic calendar widget, prayer-time calculation/settings, combined dashboard, per-instance configuration. See `docs/WIDGET_STUDIO_SPEC.md`.
+- Prayer-time implementation must be method/location-aware, opt-in for location, disclose calculation conventions, and support manual fallback. Do not claim prayer-time accuracy until validated.
