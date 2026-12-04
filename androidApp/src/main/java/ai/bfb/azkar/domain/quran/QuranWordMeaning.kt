@@ -50,15 +50,33 @@ data class QuranAyahWordMeanings(
                 it.matches(exactAyahText)
         }) { "Word meaning offsets must match the unchanged Quran ayah text" }
         require(words.map { it.wordIndex }.distinct().size == words.size)
-        require(words.zipWithNext().all { (a, b) -> a.wordIndex < b.wordIndex && a.endExclusive <= b.startInclusive })
+        require(words.zipWithNext().all { (a, b) ->
+            a.wordIndex < b.wordIndex && a.endExclusive <= b.startInclusive
+        })
     }
 
     fun meaningAtOffset(offset: Int): QuranWordMeaning? =
         words.firstOrNull { offset in it.startInclusive until it.endExclusive }
 }
 
+/** A normal tap on a highlighted word opens its meaning. */
 enum class QuranWordTapAction { SHOW_MEANING }
-enum class QuranWordLongPressAction { OPEN_TAFSIR, SHARE_AYAH, COPY_WORD, BOOKMARK_AYAH }
+
+/** The long-press menu on a highlighted word contains only the requested word actions. */
+enum class QuranWordLongPressAction { OPEN_TAFSIR, READ_WORD_ALOUD }
+
+/** Long-pressing an ayah opens its dedicated sharing choices. */
+enum class QuranAyahLongPressAction { OPEN_SHARE_OPTIONS }
+
+/** Share-card templates; the renderer must preserve the source ayah string exactly. */
+enum class QuranAyahShareTemplate(val arabicName: String, val aspectRatio: String) {
+    MADINAH_CLASSIC("مصحفي كلاسيكي", "4:5"),
+    ORNATE_FRAME("إطار زخرفي", "4:5"),
+    MINIMAL_ELEGANT("بسيط وأنيق", "1:1"),
+    NIGHT_SKY("ليلي هادئ", "4:5"),
+    WARM_PARCHMENT("ورق دافئ", "4:5"),
+    STORY_VERTICAL("قصة عمودية", "9:16")
+}
 
 data class QuranTranslationAttribution(
     val text: String,
@@ -92,12 +110,14 @@ data class QuranAyahSharePayload(
     }
 
     fun caption(): String = buildString {
-        append(surahArabicName).append(" — الآية ").append(ayahNumber)
+        append(surahArabicName).append(" (").append(surahNumber).append(") — الآية ").append(ayahNumber)
         append("\n").append(exactArabicText)
         translation?.let {
             append("\n\n").append(it.text)
             append("\nالترجمة: ").append(it.translatorOrPublisher)
             append(" — ").append(it.edition)
+            append("\nمصدر الترجمة: ").append(it.sourceUrl)
+            append(" — ").append(it.licenseName)
         }
         append("\n\nمصدر النص: ").append(quranTextSourceName).append(" — ").append(quranTextSourceUrl)
     }
