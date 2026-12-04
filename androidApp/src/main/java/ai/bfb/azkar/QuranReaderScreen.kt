@@ -108,6 +108,7 @@ internal fun QuranReaderScreen(
         }
     }
     val activePackage = installedPackage
+    val activeWordMeanings = if (wordMeanings.isNotEmpty()) wordMeanings else activePackage?.wordMeanings.orEmpty()
     val displayedPage = page.ifEmpty { activePackage?.page(selectedPage).orEmpty() }
     val displayedSharePayloads = if (sharePayloads.isNotEmpty()) sharePayloads else {
         activePackage?.let { pkg ->
@@ -175,7 +176,7 @@ internal fun QuranReaderScreen(
                     Icon(Icons.Default.ChevronLeft, contentDescription = "الصفحة التالية", tint = accent)
                 }
             }
-            if (wordMeanings.isEmpty()) {
+            if (activeWordMeanings.isEmpty()) {
                 Text("تمييز الكلمات الصعبة ومعانيها والتفسير والتلاوة تحتاج حزمًا مستقلة موثقة لم تُثبت بعد.", color = muted, fontSize = 10.sp, modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 4.dp), textAlign = TextAlign.Center)
             }
         }
@@ -207,7 +208,7 @@ internal fun QuranReaderScreen(
             ) {
                 items(displayedPage) { display ->
                     val key = display.ayah.surahNumber to display.ayah.ayahNumber
-                    val meanings = wordMeanings[key]
+                    val meanings = activeWordMeanings[key]
                     val payload = displayedSharePayloads[key]
                     QuranAyahInteractionCard(
                         display = display,
