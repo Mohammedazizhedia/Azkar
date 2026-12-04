@@ -20,6 +20,8 @@ import ai.bfb.azkar.domain.groups.CustomDhikrGroup
 import ai.bfb.azkar.data.analytics.SharedPreferencesCounterActivityRepository
 import ai.bfb.azkar.domain.analytics.CounterActivityEvent
 import ai.bfb.azkar.domain.analytics.CounterAnalytics
+import ai.bfb.azkar.data.trash.SharedPreferencesDhikrTrashRepository
+import ai.bfb.azkar.domain.trash.TrashEntry
 import java.util.UUID
 
 import android.content.Context
@@ -225,6 +227,7 @@ private fun AzkarApp() {
     var showAppearance by remember { mutableStateOf(false) }
     var showSettings by remember { mutableStateOf(false) }
     var showStatistics by remember { mutableStateOf(false) }
+    var showTrashDialog by remember { mutableStateOf(false) }
     var showContentManagement by remember { mutableStateOf(false) }
     var showWidgetStudio by remember { mutableStateOf(false) }
     var selectedDhikrIds by remember { mutableStateOf<Set<String>>(emptySet()) }
@@ -281,6 +284,16 @@ private fun AzkarApp() {
     var favoriteIds by remember(favoritesRepository) {
         mutableStateOf(favoritesRepository.loadAll())
     }
+    val trashRepository = remember(context) { SharedPreferencesDhikrTrashRepository(context.applicationContext) }
+    var trashEntries by remember(trashRepository) { mutableStateOf(runCatching { trashRepository.loadAll() }.getOrDefault(emptyList())) }
+    var hiddenDhikrIds by remember(trashRepository) { mutableStateOf(runCatching { trashRepository.hiddenIds() }.getOrDefault(emptySet())) }
+    LaunchedEffect(trashRepository) {
+        runCatching {
+            trashRepository.pruneExpired(System.currentTimeMillis())
+            trashEntries = trashRepository.loadAll()
+            hiddenDhikrIds = trashRepository.hiddenIds()
+        }
+    }
     var notes by remember(notesRepository) {
         mutableStateOf(notesRepository.loadAll())
     }
@@ -295,9 +308,10 @@ private fun AzkarApp() {
         } else {
             allAdhkar.filter { it.categoryId == selectedCollection }
         }
+        val notTrashed = selectedItems.filterNot { it.id in hiddenDhikrIds }
         if (appSettings.completionBehavior == CompletionBehavior.HIDE_WITH_UNDO) {
-            selectedItems.filterNot { it.id in hiddenCompletedIds }
-        } else selectedItems
+            notTrashed.filterNot { it.id in hiddenCompletedIds }
+        } else notTrashed
     }
     var globalTarget by remember(appSettings.globalRepetitionDefault) { mutableIntStateOf(appSettings.globalRepetitionDefault) }
     var categoryTargets by remember {
@@ -520,6 +534,26 @@ private fun AzkarApp() {
                             targetOptions = dhikr.targetOptions,
                             isFavorite = dhikr.id in favoriteIds,
                             note = notes[dhikr.id].orEmpty(),
+                            onMoveToTrash = {
+                                val now = System.currentTimeMillis()
+                                trashRepository.moveToTrash(dhikr.id, now)
+                                trashEntries = trashRepository.loadAll()
+                                hiddenDhikrIds = trashRepository.hiddenIds()
+                                selectedDhikrIds = selectedDhikrIds - dhikr.id
+                                scope.launch {
+                                    val result = snackbarHostState.showSnackbar(
+                                        message = "تم نقل الذكر إلى سلة المحذوفات لمدة 30 يومًا",
+                                        actionLabel = "تراجع",
+                                        withDismissAction = true,
+                                        duration = SnackbarDuration.Long
+                                    )
+                                    if (result == SnackbarResult.ActionPerformed) {
+                                        trashRepository.restore(dhikr.id)
+                                        trashEntries = trashRepository.loadAll()
+                                        hiddenDhikrIds = trashRepository.hiddenIds()
+                                    }
+                                }
+                            },
                             onSaveNote = { note ->
                                 notesRepository.save(dhikr.id, note)
                                 notes = notesRepository.loadAll()
@@ -627,7 +661,8 @@ private fun AzkarApp() {
                     palette,
                     onStatistics = { showStatistics = true },
                     onAppearance = { showAppearance = true },
-                    onSettings = { showSettings = true }
+                    onSettings = { showSettings = true },
+                    onTrash = { showTrashDialog = true }
                 )
                 Spacer(Modifier.height(6.dp))
                 Text(
@@ -881,6 +916,20 @@ private fun AzkarApp() {
             }
         }
 
+        if (showTrashDialog && !showContentManagement && !showWidgetStudio) {
+            TrashDialog(
+                palette = palette,
+                entries = trashEntries,
+                adhkar = allAdhkar,
+                onRestore = { id ->
+                    trashRepository.restore(id)
+                    trashEntries = trashRepository.loadAll()
+                    hiddenDhikrIds = trashRepository.hiddenIds()
+                },
+                onDismiss = { showTrashDialog = false }
+            )
+        }
+
         if (showStatistics && !showContentManagement && !showWidgetStudio) {
             StatisticsDialog(
                 palette = palette,
@@ -999,12 +1048,14 @@ private fun DhikrCard(
     dhikr: Dhikr, target: Int, count: Int, targetOptions: List<Int>,
     isFavorite: Boolean, onToggleFavorite: () -> Unit,
     note: String, onSaveNote: (String) -> Unit,
+    onMoveToTrash: () -> Unit,
     fontScale: Float, reduceMotion: Boolean, palette: Palette,
     onIncrement: () -> Unit, onDecrement: () -> Unit, onSetTarget: (Int) -> Unit
 ) {
     var editTarget by remember(dhikr.id) { mutableStateOf(false) }
     var showCountOptions by remember(dhikr.id) { mutableStateOf(false) }
     var showNoteDialog by remember(dhikr.id) { mutableStateOf(false) }
+    var showTrashConfirm by remember(dhikr.id) { mutableStateOf(false) }
     var noteText by remember(dhikr.id, note) { mutableStateOf(note) }
     var targetText by remember(target) { mutableStateOf(target.toString()) }
     val fraction = if (target > 0) (count.toFloat() / target).coerceIn(0f, 1f) else 0f
@@ -1026,11 +1077,10 @@ private fun DhikrCard(
                 )
             }
             IconButton(onClick = { showNoteDialog = true }) {
-                Icon(
-                    Icons.Default.Edit,
-                    contentDescription = "ملاحظتي",
-                    tint = if (note.isNotBlank()) palette.accent else palette.muted
-                )
+                Icon(Icons.Default.Edit, contentDescription = "ملاحظتي", tint = if (note.isNotBlank()) palette.accent else palette.muted)
+            }
+            IconButton(onClick = { showTrashConfirm = true }) {
+                Icon(Icons.Default.DeleteOutline, contentDescription = "نقل إلى سلة المحذوفات", tint = palette.muted)
             }
         }
         Spacer(Modifier.height(13.dp))
@@ -1133,6 +1183,17 @@ private fun DhikrCard(
         )
     }
 
+    if (showTrashConfirm) {
+        AlertDialog(
+            onDismissRequest = { showTrashConfirm = false },
+            title = { Text("نقل الذكر إلى سلة المحذوفات؟", color = palette.text) },
+            text = { Text("سيختفي من القوائم، ويمكنك استعادته خلال 30 يومًا من سلة المحذوفات. لن يُحذف النص الأصلي من حزمة المحتوى.", color = palette.muted) },
+            confirmButton = { TextButton(onClick = { onMoveToTrash(); showTrashConfirm = false }) { Text("نقل إلى السلة") } },
+            dismissButton = { TextButton(onClick = { showTrashConfirm = false }) { Text("إلغاء") } },
+            containerColor = palette.surface
+        )
+    }
+
     if (showCountOptions) {
         AlertDialog(
             onDismissRequest = { showCountOptions = false },
@@ -1190,7 +1251,8 @@ private fun BottomBar(
     p: Palette,
     onStatistics: () -> Unit,
     onAppearance: () -> Unit,
-    onSettings: () -> Unit
+    onSettings: () -> Unit,
+    onTrash: () -> Unit
 ) {
     Row(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
@@ -1204,6 +1266,7 @@ private fun BottomBar(
         NavigationItem(Icons.Default.BarChart, "الإحصائيات", p, onStatistics)
         NavigationItem(Icons.Default.Palette, "المظهر", p, onAppearance)
         NavigationItem(Icons.Default.Settings, "الإعدادات", p, onSettings)
+        NavigationItem(Icons.Default.DeleteOutline, "المحذوفات", p, onTrash)
     }
 }
 
@@ -2028,4 +2091,46 @@ private fun collectionLabel(id: String): String = when (id) {
     "general" -> "أذكار عامة"
     "favorites" -> "المفضلة"
     else -> "أذكار"
+}
+
+@Composable
+private fun TrashDialog(
+    palette: Palette,
+    entries: List<TrashEntry>,
+    adhkar: List<Dhikr>,
+    onRestore: (String) -> Unit,
+    onDismiss: () -> Unit
+) {
+    val byId = adhkar.associateBy { it.id }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("سلة المحذوفات • 30 يومًا", color = palette.text) },
+        text = {
+            Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState())) {
+                if (entries.isEmpty()) {
+                    Text("لا توجد أذكار في سلة المحذوفات.", color = palette.muted)
+                } else {
+                    entries.forEach { entry ->
+                        val item = byId[entry.dhikrId]
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text(item?.title ?: entry.dhikrId, color = palette.text, fontWeight = FontWeight.SemiBold)
+                                Text(
+                                    "الحذف: " + java.time.Instant.ofEpochMilli(entry.deletedAtEpochMillis)
+                                        .atZone(ZoneId.systemDefault()).toLocalDate().toString(),
+                                    color = palette.muted, fontSize = 10.sp
+                                )
+                            }
+                            TextButton(onClick = { onRestore(entry.dhikrId) }, enabled = item != null) { Text("استعادة") }
+                        }
+                        HorizontalDivider(color = palette.accent.copy(alpha = .15f))
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
+                Text("بعد 30 يومًا تُزال إمكانية الاستعادة، ويظل الذكر مخفيًا عن القوائم.", color = palette.muted, fontSize = 10.sp)
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text("إغلاق") } },
+        containerColor = palette.surface
+    )
 }
