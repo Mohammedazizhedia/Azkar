@@ -30,9 +30,21 @@
 - Increment actions must not clamp an already-completed count down to a newly lowered target.
 - Global repetition default is persisted. Domain resolution is implemented as item override > category override > global default.
 - Changing a parent default must not overwrite explicit category or item overrides. Null overrides restore inheritance.
-- Category override editing is now persisted for the current demonstration category; reset returns to the global default.
+- Category override editing is persisted for the current demonstration category; reset returns to the global default.
 - Per-item override editing is persisted; reset returns to the category override or global default.
-- Current UI demonstrates a single sample category only. Real user-defined group/category management remains in progress.
+- Current UI demonstrates sample data only. Real user-defined group/category management remains in progress.
+
+## Content lifecycle (approved engineering policy)
+- Seed content is versioned and replaceable; user-owned state is stored separately.
+- Stable IDs identify canonical dhikr records and collection placements. Morning/evening placements may reference the same canonical record.
+- Every batch revision is preserved; a resubmission creates a new revision and a diff, never a silent overwrite.
+- Import changes are classified as added, unchanged, modified, or proposed removal.
+- Text/reference/virtue/grading changes and removals require editorial review before publication.
+- Count alternatives remain explicit options; never collapse alternatives such as 10/100 to an arbitrary number.
+- Seed updates must not reset completed progress, user repetition overrides, favorites, notes, sessions, or custom ordering.
+- User-submitted religious text/attributions remain unverified until independently reviewed.
+- Contract: `docs/content/CONTENT_SCHEMA_V1.schema.json`; lifecycle rules: `docs/content/CONTENT_LIFECYCLE.md`.
+- This schema/policy is implemented as a repository contract only. Runtime import, diff approval, rollback, and persistent content repository are not yet implemented.
 
 ## Visual identity and approval gates
 - Direction: Spiritual Futurism, independent Azkar identity.
@@ -43,12 +55,12 @@
 
 ## Current observed technical facts (not final product decisions)
 - Current repository version: `0.2.0-dev`.
-- Current build number / Android versionCode: `2`.
+- Current build number / Android versionCode: `5` (root `BUILD_NUMBER`).
 - Current Android applicationId: `ai.bfb.azkar`.
 - Debug build currently appends `.debug` to applicationId and `-debug` to versionName.
-- Current GitHub workflow builds Debug only. Release build/signing is not yet configured.
-- Do not commit signing keys or secrets. Stable update-over-install behavior requires a stable signing identity and matching application ID.
+- Android build workflow is manual-only (`workflow_dispatch`) during feature development.
+- Release signing is configured in Gradle/workflow but signed Release and update-over-install remain unvalidated by a new CI run.
+- Do not commit signing keys or secrets. Do not change applicationId or signing identity without inspection and appropriate approval.
 
 ## Change control
 Do not delete or materially weaken an approved requirement without explicit user approval. Record new decisions here and update `PROJECT_STATE.md`, `ROADMAP.md`, `CHANGELOG.md`, and `docs/HANDOVER.md` in the same change batch.
-
