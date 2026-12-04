@@ -487,6 +487,7 @@ private fun AzkarApp() {
                                     .increment().completed
                                 progress = progress + (dhikr.id to next)
                                 counterProgressRepository.save(dhikr.id, next)
+                                recordCounterEvent(dhikr.id, 1, next, target)
                                 if (next > count && next >= target) {
                                     when (appSettings.completionBehavior) {
                                         CompletionBehavior.KEEP_VISIBLE -> Unit
@@ -513,6 +514,7 @@ private fun AzkarApp() {
                                                     ).decrement().completed
                                                     progress = progress + (dhikr.id to undone)
                                                     counterProgressRepository.save(dhikr.id, undone)
+                                                    recordCounterEvent(dhikr.id, -1, undone, target)
                                                 }
                                             }
                                         }
@@ -547,6 +549,7 @@ private fun AzkarApp() {
                                     .decrement().completed
                                 progress = progress + (dhikr.id to next)
                                 counterProgressRepository.save(dhikr.id, next)
+                                recordCounterEvent(dhikr.id, -1, next, target)
                             },
                             onSetTarget = { newTarget ->
                                 val updated = CounterProgress(count.coerceAtLeast(0), target.coerceAtLeast(1))
@@ -760,6 +763,7 @@ private fun AzkarApp() {
                         val next = CounterProgress(current.coerceAtLeast(0), target.coerceAtLeast(1)).increment().completed
                         progress = progress + (currentDhikr.id to next)
                         counterProgressRepository.save(currentDhikr.id, next)
+                        recordCounterEvent(currentDhikr.id, if (next > current) 1 else 0, next, target)
                         val now = System.currentTimeMillis()
                         focusSession = session.copy(
                             lastActivityAtEpochMillis = now,
@@ -772,6 +776,7 @@ private fun AzkarApp() {
                         val next = CounterProgress(current.coerceAtLeast(0), target.coerceAtLeast(1)).decrement().completed
                         progress = progress + (currentDhikr.id to next)
                         counterProgressRepository.save(currentDhikr.id, next)
+                        recordCounterEvent(currentDhikr.id, if (next < current) -1 else 0, next, target)
                         focusSession = session.copy(lastActivityAtEpochMillis = System.currentTimeMillis())
                             .also(focusSessionRepository::saveActive)
                     },
