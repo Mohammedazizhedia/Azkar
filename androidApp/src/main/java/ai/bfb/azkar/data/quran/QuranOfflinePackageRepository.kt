@@ -66,7 +66,7 @@ class QuranOfflinePackageRepository(context: Context) {
                 require(entries.size <= ALLOWED_ENTRIES.size)
             }
         }
-        require(entries.keys.containsAll(setOf("manifest.json", "ayahs.json", "surahs.json"))) {
+        require(entries.keys.containsAll(setOf("manifest.json", "ayahs.json", "surahs.json", "LICENSE.txt"))) {
             "The package must contain manifest.json, ayahs.json, and surahs.json"
         }
         val manifestJson = JSONObject(entries.getValue("manifest.json").toString(Charsets.UTF_8))
@@ -85,6 +85,10 @@ class QuranOfflinePackageRepository(context: Context) {
             ayahCount = manifestJson.getInt("ayahCount"),
             includesTajweedMetadata = manifestJson.optBoolean("includesTajweedMetadata", false)
         )
+        val licenseNotice = entries.getValue("LICENSE.txt").toString(Charsets.UTF_8)
+        require(licenseNotice.isNotBlank()) { "The source license notice is required" }
+        require(licenseNotice.contains(manifest.sourceName, ignoreCase = true)) { "The source attribution is missing from LICENSE.txt" }
+        require(licenseNotice.contains(manifest.licenseName, ignoreCase = true)) { "The license name is missing from LICENSE.txt" }
         val ayahBytes = entries.getValue("ayahs.json")
         require(QuranPackageIntegrity.verify(ayahBytes, manifest)) { "Quran text checksum mismatch" }
         val ayahArray = JSONArray(ayahBytes.toString(Charsets.UTF_8))
