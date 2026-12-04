@@ -102,7 +102,7 @@ Legend: [x] source implemented (current-HEAD verification pending) · [ ] open /
 - [ ] Security/privacy documentation and permission minimization.
 
 ## Stage 11 — Professional features and differentiation
-- [ ] Azkar Intelligence (local-first, transparent recommendations).
+- [x] Basic local time-aware adhkar suggestions using unfinished progress and favorites, without network access.\n- [ ] Advanced Azkar Intelligence with user-controlled routines, explainable recommendations, and privacy settings.
 - [ ] Smart Counter Recovery and conflict detection.
 - [ ] Universal Widget Actions.
 - [x] Basic Content Integrity Report for technical metadata, missing fields, and duplicate-body indicators.\n- [ ] Full source/revision/provenance drill-down and editorial verification workflow.
