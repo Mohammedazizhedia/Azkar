@@ -22,7 +22,7 @@
 
 ## 2026-12-04 — local content repository milestone (not a release)
 - Added schema-v1 JSON codec and atomic local package storage.
-- Added staged revision storage, stable-ID diff preview, review-fingerprint approval, retained approved snapshots, and rollback.
+- Added staged revision storage, explicit draft-to-review transition, stable-ID diff preview, review-fingerprint approval, retained approved snapshots, and rollback.
 - Added pure domain diff tests; tests were authored but not executed.
 - Compose UI integration, full JSON Schema validation, and codec/store test coverage remain pending.
 - No build was run; version/build unchanged.
