@@ -192,3 +192,7 @@
 - Added persisted Keep Visible, Hide with Undo, and Advance with Undo options for the home list.
 - Hide/advance provide a 10-second Undo that reverses the completion tap; KEEP_VISIBLE remains the default.
 - Focus Mode remains manually navigated; UI test and build verification are pending.
+
+## 2026-12-04 — Widget Studio specification
+- Added `docs/WIDGET_STUDIO_SPEC.md` documenting the real interactive widget scope: Single Dhikr Counter, Daily Collection, Compact Reminder, Focus Counter, three layout families, per-instance configuration, data-integrity/privacy rules, and acceptance tests.
+- Audited the current Glance implementation and recorded that it is still a static hard-coded widget without counter binding or direct actions. No widget functionality or build verification is claimed yet.
