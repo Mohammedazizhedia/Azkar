@@ -39,6 +39,24 @@ class LocalContentPackageStore(context: Context) {
         writeAtomically(target, ContentPackageJsonCodec.encode(packageToStage))
     }
 
+    /**
+     * Explicitly advances an immutable draft's lifecycle state to review.
+     * Content fields and revision number remain unchanged.
+     */
+    fun submitForReview(batchId: String, revision: Int): ContentPackage {
+        val draft = readStaged(batchId, revision)
+            ?: error("Staged content revision was not found")
+        require(draft.batch.status == BatchStatus.DRAFT) {
+            "Only a draft revision can be submitted for review"
+        }
+        val review = draft.copy(batch = draft.batch.copy(status = BatchStatus.REVIEW))
+        writeAtomically(
+            AtomicFile(revisionFile(stagedDirectory, batchId, revision)),
+            ContentPackageJsonCodec.encode(review)
+        )
+        return review
+    }
+
     fun previewDiff(batchId: String, revision: Int): ContentPackageDiff {
         val staged = readStaged(batchId, revision)
             ?: error("Staged content revision was not found")
