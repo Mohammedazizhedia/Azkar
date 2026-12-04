@@ -101,3 +101,10 @@ This contract is not yet wired into the current Compose UI or migrated from exis
 - The adapter only mirrors the four theme directions that correspond to the current prototype; it does not collapse the other 12 themes into a false match.
 - Added Android instrumentation tests for legacy preference reads, typed round-trip, and malformed enum fallback. They are authored but not executed.
 - UI wiring, database selection/migrations, navigation extraction, and execution of tests remain open.
+
+
+## Stage 4 UI integration update — 2026-12-04
+- The Compose root now uses the typed settings repository for its existing four palette choices, font scale, and global repetition default.
+- The adapter maintains the legacy preference keys; counter and content state are intentionally outside this settings migration.
+- All-16 theme presentation, appearance mode, remaining accessibility/completion settings, navigation extraction, test execution, and database selection remain open.
+- This change is not build-verified.
