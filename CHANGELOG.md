@@ -284,3 +284,9 @@
 - Tightened word-gloss validation to reject overlapping word spans and required explicit Quran text source attribution in ayah-share payloads.
 - Documented the King Fahd Complex official digital Madinah Mushaf asset source and the requirement to preserve font files and their exact EULA terms.
 - Unit tests updated but remain unexecuted. No Quran page assets or reader UI have been integrated.
+
+
+## 0.3.0-dev — 2026-12-04 (Quran source attribution correction)
+- Fixed the ayah share caption to show the source name and URL supplied by the Quran package, avoiding an incorrect hardcoded Tanzil credit for other eligible source packages.
+- Added the missing import required by the custom-group batch-share resolver.
+- No current-HEAD build or test result is available.
