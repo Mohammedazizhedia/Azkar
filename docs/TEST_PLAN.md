@@ -170,3 +170,10 @@ All listed tests are authored or planned; none are represented as executed until
 - [ ] Run share/export/import round trips with multi-group selections, long Arabic text and diacritics, references, virtues, repetition targets, and optional personal notes.
 - [ ] Verify JSON export imports as DRAFT and never silently replaces the approved package.
 - [ ] Verify CSV in Excel and LibreOffice, including BOM, formula-injection safety, quotes, commas, and newlines.
+
+
+
+## Intermediate successful CI checkpoint
+- Run 47414578430 on commit 023bedda7c99d23c8d44f23f4314d6fb3d0fbd6a: 59/59 JVM unit tests passed; Android lint reported 0 errors and 9 warnings; Debug APK and signed Release APK tasks completed successfully; release SHA-256 matched the workflow checksum artifact.
+- This was build 5 / 0.2.0-dev and predates subsequent code changes. It does not validate current HEAD.
+- Workflow has since been extended to run connected Android instrumentation tests on an API 35 emulator and verify Debug/Release APK signatures and release version metadata. These new steps have not yet been executed.
