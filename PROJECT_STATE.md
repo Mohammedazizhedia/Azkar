@@ -149,3 +149,9 @@ Stage 3 remains an outstanding dependency: visual mockups, accessibility review,
 - Routine commits do not build. The full Debug + signed Release APK job runs automatically only when the pushed head commit message contains `[build]` (or when manually dispatched).
 - This enables the final source/version commit to trigger the requested build without spending CI minutes on every development commit.
 - No workflow run was returned for the workflow-configuration commit; no build result is claimed. Final build still pending.
+
+## Stage 5 repetition alternatives picker — 2026-12-04
+- Dhikr display mapping now carries package repetition options only when `selectionPolicy == USER_SELECTABLE`.
+- Cards expose a picker when multiple user-selectable counts exist. Choosing an option uses the existing item-target persistence path and preserves the completed count; the choice is stored as an explicit user override.
+- Fixed counts and `EDITORIAL_REVIEW_REQUIRED` alternatives are not exposed as user-selectable options.
+- Existing counter domain tests cover target changes preserving completed progress, but the new Compose picker has not been compiled or UI-tested.
