@@ -41,3 +41,12 @@ Last updated: 2026-12-04
 - Stage 2 is active as a design proposal/review phase. Draft: `docs/BRAND_IDENTITY_PROPOSAL.md` v0.1.
 - Eight visual directions and provisional tokens are documented; none is approved and the app UI has not been changed.
 - Next: user review, select/revise direction, create comparable screens, then accessibility and Arabic rendering validation.
+
+
+## Quran reader interaction work — 2026-12-04
+- Added a validated word-meaning model with source/edition/license provenance and exact UTF-16 span matching against the unchanged ayah string.
+- Added interaction contracts for tap-to-meaning and long-press actions (tafsir, share ayah, copy, bookmark).
+- Added an attributed ayah-share payload contract containing surah name/number, ayah number, exact Arabic text, and optional rights-attributed translation.
+- Added unit test source for word-span integrity and share payload composition. Tests have not yet been run.
+- Added `docs/QURAN_READER_INTERACTION_SPEC.md` for Madinah-style page fidelity, difficult-word interaction, tafsir, ayah image sharing, and group adhkar sharing.
+- Not implemented yet: reader UI, official 604-page assets/font/layout, word-gloss corpus, verified translation/tafsir datasets, rendered share-image pipeline, and on-device validation. No claim of a finished Mushaf is made.
