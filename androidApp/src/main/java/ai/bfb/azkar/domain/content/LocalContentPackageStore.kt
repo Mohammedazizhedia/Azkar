@@ -23,6 +23,10 @@ class LocalContentPackageStore(context: Context) {
     fun readStaged(batchId: String, revision: Int): ContentPackage? =
         readIfExists(AtomicFile(revisionFile(stagedDirectory, batchId, revision)))
 
+    fun listStaged(): List<ContentPackage> = listPackages(stagedDirectory)
+
+    fun listApproved(): List<ContentPackage> = listPackages(approvedDirectory)
+
     fun stage(packageToStage: ContentPackage) {
         require(packageToStage.batch.status == BatchStatus.DRAFT ||
             packageToStage.batch.status == BatchStatus.REVIEW) {
@@ -106,6 +110,12 @@ class LocalContentPackageStore(context: Context) {
         require(revision >= 1) { "Revision must be positive" }
         return File(directory, "$batchId-r$revision.json")
     }
+
+    private fun listPackages(directory: File): List<ContentPackage> =
+        directory.listFiles { file -> file.isFile && file.name.endsWith(".json") }
+            .orEmpty()
+            .mapNotNull { file -> readIfExists(AtomicFile(file)) }
+            .sortedWith(compareBy<ContentPackage>({ it.batch.id }, { it.batch.revision }))
 
     private fun readIfExists(file: AtomicFile): ContentPackage? {
         return try {
