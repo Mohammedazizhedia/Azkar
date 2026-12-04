@@ -1,6 +1,7 @@
 package ai.bfb.azkar
 
 import ai.bfb.azkar.domain.CounterProgress
+import ai.bfb.azkar.domain.content.*
 
 import android.content.Context
 import android.os.Bundle
@@ -90,6 +91,7 @@ private fun AzkarApp() {
     var fontScale by remember { mutableFloatStateOf(prefs.getFloat("font_scale", 1f).coerceIn(.85f, 1.6f)) }
     var showAppearance by remember { mutableStateOf(false) }
     var showSettings by remember { mutableStateOf(false) }
+    var showContentManagement by remember { mutableStateOf(false) }
     var selectedTab by remember { mutableIntStateOf(0) }
     var globalTarget by remember { mutableIntStateOf(prefs.getInt("global_target", 33).coerceAtLeast(1)) }
     var categoryTargets by remember {
@@ -135,7 +137,7 @@ private fun AzkarApp() {
         ) {
             Column(Modifier.fillMaxSize().padding(horizontal = 18.dp)) {
                 Spacer(Modifier.height(18.dp))
-                Header(palette, onAppearance = { showAppearance = true }, onSettings = { showSettings = true })
+                Header(palette, onAppearance = { showAppearance = true }, onSettings = { showSettings = true }, onContentManagement = { showContentManagement = true })
                 Spacer(Modifier.height(18.dp))
                 GreetingPanel(palette, fontScale)
                 Spacer(Modifier.height(18.dp))
@@ -208,9 +210,15 @@ private fun AzkarApp() {
                 )
                 Spacer(Modifier.height(8.dp))
             }
+            if (showContentManagement) {
+                ContentManagementScreen(
+                    palette = palette,
+                    onBack = { showContentManagement = false }
+                )
+            }
         }
 
-        if (showAppearance) {
+        if (showAppearance && !showContentManagement) {
             AppearanceSheet(
                 palette = palette,
                 selected = paletteIndex,
@@ -227,7 +235,7 @@ private fun AzkarApp() {
             )
         }
 
-        if (showSettings) {
+        if (showSettings && !showContentManagement) {
             SettingsDialog(
                 palette = palette,
                 fontScale = fontScale,
@@ -277,7 +285,7 @@ private fun AzkarApp() {
 }
 
 @Composable
-private fun Header(p: Palette, onAppearance: () -> Unit, onSettings: () -> Unit) {
+private fun Header(p: Palette, onAppearance: () -> Unit, onSettings: () -> Unit, onContentManagement: () -> Unit) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text("أذكار", color = p.text, fontSize = 27.sp, fontWeight = FontWeight.Bold)
@@ -285,6 +293,9 @@ private fun Header(p: Palette, onAppearance: () -> Unit, onSettings: () -> Unit)
         }
         IconButton(onClick = onAppearance) {
             Icon(Icons.Default.Palette, contentDescription = "المظهر", tint = p.accent)
+        }
+        IconButton(onClick = onContentManagement) {
+            Icon(Icons.Default.FolderOpen, contentDescription = "إدارة المحتوى", tint = p.accent)
         }
         IconButton(onClick = onSettings) {
             Icon(Icons.Default.Settings, contentDescription = "الإعدادات", tint = p.text)
@@ -542,4 +553,263 @@ private fun SettingsDialog(
         dismissButton = { TextButton(onClick = onDismiss) { Text("إغلاق") } },
         containerColor = palette.surface
     )
+}
+
+
+@Composable
+private fun ContentManagementScreen(palette: Palette, onBack: () -> Unit) {
+    val context = LocalContext.current
+    val repository = remember(context) { LocalContentRepository(context.applicationContext) }
+    var current by remember { mutableStateOf(repository.current()) }
+    var staged by remember { mutableStateOf<ContentPackage?>(null) }
+    var preview by remember { mutableStateOf<ContentPackageDiff?>(null) }
+    var showImportDialog by remember { mutableStateOf(false) }
+    var packageJson by remember { mutableStateOf("") }
+    var errorMessage by remember { mutableStateOf<String?>(null) }
+    var infoMessage by remember { mutableStateOf<String?>(null) }
+
+    fun refreshCurrent() {
+        current = repository.current()
+    }
+
+    Box(
+        Modifier.fillMaxSize()
+            .background(Brush.linearGradient(listOf(palette.background, palette.surface, palette.background)))
+    ) {
+        Column(Modifier.fillMaxSize().padding(horizontal = 18.dp)) {
+            Spacer(Modifier.height(14.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = onBack) {
+                    Icon(Icons.Default.ArrowBack, contentDescription = "رجوع", tint = palette.text)
+                }
+                Column(Modifier.weight(1f)) {
+                    Text("إدارة المحتوى", color = palette.text, fontSize = 23.sp, fontWeight = FontWeight.Bold)
+                    Text("استيراد ومراجعة إصدارات الأذكار قبل اعتمادها", color = palette.muted, fontSize = 11.sp)
+                }
+            }
+            Spacer(Modifier.height(12.dp))
+            LazyColumn(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                contentPadding = PaddingValues(bottom = 24.dp)
+            ) {
+                item {
+                    ContentStatusCard(
+                        title = "الإصدار المعتمد حالياً",
+                        packageValue = current,
+                        emptyText = "لا توجد حزمة محتوى معتمدة بعد. بيانات الشاشة الرئيسية ما زالت تجريبية.",
+                        palette = palette
+                    )
+                }
+                item {
+                    Column(
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
+                            .background(palette.surface.copy(alpha = .82f))
+                            .border(1.dp, palette.accent.copy(alpha = .24f), RoundedCornerShape(20.dp))
+                            .padding(16.dp)
+                    ) {
+                        Text("إضافة حزمة محتوى", color = palette.text, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            "الصق حزمة JSON بالإصدار الأول. ستُفحص بنيتها ثم تُحفظ كمسودة دون استبدال المحتوى المعتمد.",
+                            color = palette.muted, fontSize = 12.sp, lineHeight = 19.sp
+                        )
+                        Spacer(Modifier.height(12.dp))
+                        Button(
+                            onClick = { errorMessage = null; infoMessage = null; showImportDialog = true },
+                            modifier = Modifier.fillMaxWidth(),
+                            colors = ButtonDefaults.buttonColors(containerColor = palette.accent, contentColor = palette.background)
+                        ) {
+                            Icon(Icons.Default.FileOpen, contentDescription = null)
+                            Spacer(Modifier.width(8.dp))
+                            Text("لصق حزمة JSON")
+                        }
+                    }
+                }
+                if (staged != null) {
+                    item {
+                        Column(
+                            Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
+                                .background(palette.surface.copy(alpha = .82f))
+                                .border(1.dp, palette.accent.copy(alpha = .24f), RoundedCornerShape(20.dp))
+                                .padding(16.dp)
+                        ) {
+                            Text("الحزمة قيد المراجعة", color = palette.text, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                            Text(
+                                "المعرّف: ${staged!!.batch.id}  •  المراجعة: ${staged!!.batch.revision}",
+                                color = palette.muted, fontSize = 11.sp
+                            )
+                            Text(
+                                "السجلات: ${staged!!.dhikr.size}  •  مواضع العرض: ${staged!!.placements.size}",
+                                color = palette.muted, fontSize = 11.sp
+                            )
+                            Spacer(Modifier.height(10.dp))
+                            when (staged!!.batch.status) {
+                                BatchStatus.DRAFT -> Button(
+                                    onClick = {
+                                        runCatching {
+                                            staged = repository.submitForReview(staged!!.batch.id, staged!!.batch.revision)
+                                            preview = null
+                                            infoMessage = "تم نقل المسودة إلى مرحلة المراجعة."
+                                            errorMessage = null
+                                        }.onFailure { errorMessage = it.message ?: "تعذر إرسال المسودة للمراجعة." }
+                                    },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    colors = ButtonDefaults.buttonColors(containerColor = palette.accent, contentColor = palette.background)
+                                ) { Text("إرسال للمراجعة") }
+                                BatchStatus.REVIEW -> {
+                                    OutlinedButton(
+                                        onClick = {
+                                            runCatching {
+                                                preview = repository.previewDiff(staged!!.batch.id, staged!!.batch.revision)
+                                                errorMessage = null
+                                            }.onFailure { errorMessage = it.message ?: "تعذر إنشاء المقارنة." }
+                                        },
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) { Text("معاينة الفروقات", color = palette.text) }
+                                    if (preview != null) {
+                                        Spacer(Modifier.height(8.dp))
+                                        ContentDiffSummary(preview!!, palette)
+                                        Spacer(Modifier.height(8.dp))
+                                        Button(
+                                            onClick = {
+                                                runCatching {
+                                                    current = repository.approve(
+                                                        staged!!.batch.id,
+                                                        staged!!.batch.revision,
+                                                        preview!!.fingerprint
+                                                    )
+                                                    staged = null
+                                                    preview = null
+                                                    infoMessage = "تم اعتماد الحزمة وحفظ نسختها."
+                                                    errorMessage = null
+                                                }.onFailure { errorMessage = it.message ?: "تعذر اعتماد الحزمة. أعد معاينة الفروقات." }
+                                            },
+                                            modifier = Modifier.fillMaxWidth(),
+                                            colors = ButtonDefaults.buttonColors(containerColor = palette.accent, contentColor = palette.background)
+                                        ) { Text("اعتماد هذه النسخة") }
+                                    }
+                                }
+                                else -> Text("هذه الحزمة ليست في حالة تسمح بالمراجعة.", color = palette.muted, fontSize = 12.sp)
+                            }
+                        }
+                    }
+                }
+                if (infoMessage != null) {
+                    item { Text(infoMessage!!, color = palette.accent, fontSize = 12.sp) }
+                }
+                if (errorMessage != null) {
+                    item {
+                        Text(
+                            errorMessage!!,
+                            color = MaterialTheme.colorScheme.error,
+                            fontSize = 12.sp,
+                            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+                                .background(MaterialTheme.colorScheme.error.copy(alpha = .08f)).padding(12.dp)
+                        )
+                    }
+                }
+                item {
+                    Text(
+                        "ملاحظة: هذه شاشة إدارة أولية لحزم JSON. لم يتم بعد ربطها بملفات Excel أو استبدال بيانات العرض التجريبية.",
+                        color = palette.muted, fontSize = 11.sp, lineHeight = 17.sp
+                    )
+                }
+            }
+        }
+    }
+
+    if (showImportDialog) {
+        AlertDialog(
+            onDismissRequest = { showImportDialog = false },
+            title = { Text("استيراد حزمة JSON") },
+            text = {
+                Column {
+                    Text("يجب أن تكون الحزمة بحالة draft ومتوافقة مع schemaVersion = 1.", color = palette.muted, fontSize = 12.sp)
+                    Spacer(Modifier.height(8.dp))
+                    OutlinedTextField(
+                        value = packageJson,
+                        onValueChange = { packageJson = it },
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 180.dp, max = 360.dp),
+                        label = { Text("محتوى JSON") },
+                        placeholder = { Text("{ ... }") },
+                        minLines = 7,
+                        maxLines = 14
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    runCatching {
+                        val decoded = ContentPackageJsonCodec.decode(packageJson)
+                        require(decoded.batch.status == BatchStatus.DRAFT) {
+                            "يجب استيراد الحزمة بحالة draft حتى تبدأ دورة المراجعة من البداية."
+                        }
+                        repository.stage(decoded)
+                        staged = repository.staged(decoded.batch.id, decoded.batch.revision)
+                        preview = null
+                        infoMessage = "تم التحقق من الحزمة وحفظها كمسودة. لم يتغير المحتوى المعتمد."
+                        errorMessage = null
+                        showImportDialog = false
+                        packageJson = ""
+                    }.onFailure {
+                        errorMessage = it.message ?: "الحزمة غير صالحة أو تعذر حفظها."
+                    }
+                }) { Text("تحقق واحفظ كمسودة") }
+            },
+            dismissButton = { TextButton(onClick = { showImportDialog = false }) { Text("إلغاء") } },
+            containerColor = palette.surface
+        )
+    }
+}
+
+@Composable
+private fun ContentStatusCard(
+    title: String,
+    packageValue: ContentPackage?,
+    emptyText: String,
+    palette: Palette
+) {
+    Column(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
+            .background(palette.surface.copy(alpha = .82f))
+            .border(1.dp, palette.accent.copy(alpha = .24f), RoundedCornerShape(20.dp))
+            .padding(16.dp)
+    ) {
+        Text(title, color = palette.text, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.height(7.dp))
+        if (packageValue == null) {
+            Text(emptyText, color = palette.muted, fontSize = 12.sp, lineHeight = 19.sp)
+        } else {
+            Text("الحزمة: ${packageValue.batch.id}", color = palette.text, fontSize = 13.sp)
+            Text("الإصدار: ${packageValue.batch.revision}  •  الحالة: ${packageValue.batch.status}", color = palette.muted, fontSize = 11.sp)
+            Text("الأذكار: ${packageValue.dhikr.size}  •  مواضع العرض: ${packageValue.placements.size}", color = palette.muted, fontSize = 11.sp)
+        }
+    }
+}
+
+@Composable
+private fun ContentDiffSummary(diff: ContentPackageDiff, palette: Palette) {
+    val changes = diff.canonicalChanges + diff.placementChanges
+    val added = changes.count { it.kind == ContentChangeKind.ADDED }
+    val modified = changes.count { it.kind == ContentChangeKind.MODIFIED }
+    val removed = changes.count { it.kind == ContentChangeKind.REMOVED }
+    val unchanged = changes.count { it.kind == ContentChangeKind.UNCHANGED }
+    Column(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
+            .background(palette.background.copy(alpha = .55f)).padding(12.dp)
+    ) {
+        Text("ملخص الفروقات", color = palette.text, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+        Text("جديد: $added  •  معدل: $modified  •  محذوف: $removed  •  دون تغيير: $unchanged", color = palette.muted, fontSize = 11.sp)
+        Spacer(Modifier.height(8.dp))
+        (diff.canonicalChanges.map { "ذكر ${it.recordId}: ${it.kind}" } +
+            diff.placementChanges.map { "موضع ${it.recordId}: ${it.kind}" })
+            .take(12).forEach { line ->
+                Text(line, color = palette.text, fontSize = 10.sp)
+            }
+        if (changes.size > 12) {
+            Text("و${changes.size - 12} تغييرات أخرى…", color = palette.muted, fontSize = 10.sp)
+        }
+        Text("بصمة المراجعة: ${diff.fingerprint.take(16)}…", color = palette.muted, fontSize = 9.sp)
+    }
 }
