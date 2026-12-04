@@ -56,3 +56,10 @@ Last updated: 2026-12-04
 - Fixed a selection bug: custom groups could be checked in the multi-group picker but their dhikr IDs were not included in the resulting batch selection. The resolver now expands selected custom groups into stable dhikr IDs while preserving the app's current collection order.
 - Added unit tests for one/multiple custom groups, overlapping IDs, and unknown selections. Tests have not yet been run.
 - Existing in-app sharing remains Android Sharesheet with TXT, Markdown, JSON DRAFT, CSV, and HTML formats; this fix makes custom-group selections participate in that existing flow.
+
+
+## Latest Quran reader scope update — 2026-12-04
+- Added source-attributed word gloss records, exact-offset validation, and tap/long-press action contracts. Overlapping spans are rejected.
+- Ayah-share payload now requires the Quran text source name and URL, and translation text requires publisher/edition/source attribution.
+- Documented the official King Fahd Complex Madinah Mushaf digital asset route. The exact source package and notices must be checked before bundling; font files must remain unmodified where their EULA requires it.
+- Latest Quran reader work is still domain/spec only; no full reader screen, data corpus, page assets, or image renderer is present. Tests remain unexecuted.
