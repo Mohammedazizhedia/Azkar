@@ -20,6 +20,8 @@
 |---|---|---|
 | Settings persistence | Legacy key reads, typed round-trip, malformed enum fallback, unrelated keys remain unchanged | `data/settings/SharedPreferencesSettingsRepositoryTest.kt` |
 | Counter progress persistence | Existing `progress_<placementId>` keys load, save isolation, duplicate IDs, negative stored values normalize to zero | `data/counter/SharedPreferencesCounterProgressRepositoryTest.kt` |
+| Focus session persistence | Active session round-trip, clear isolation, invalid stored state is not restored | `data/session/SharedPreferencesFocusSessionRepositoryTest.kt` |
+| Focus session model | Valid timestamp ordering and nonnegative increment count | `domain/session/FocusSessionStateTest.kt` |
 | Content store | Atomic staging/current recovery, immutable revisions, draft-to-review, fingerprint-gated approval, rollback | Content store tests |
 | Migration safety | Existing target/category/item overrides and counter progress survive settings/content updates | To be added |
 
@@ -33,6 +35,8 @@ All listed tests are authored or planned; none are represented as executed until
 - Choosing a repetition option preserves the current completed count and survives process restart.
 - Settings changes survive restart and do not mutate counter/content data.
 - Statistics match persisted current progress and do not label it as historical/daily data.
+- Focus Mode can start, resume after process recreation, navigate within its collection, preserve counter progress, temporarily hide, and finish.
+- Keep-screen-on only activates while Focus Mode is visible and the setting is enabled.
 - Content import/review/approval/rollback never overwrites user-owned progress.
 - Folder/document-picker errors are surfaced without crashing the app.
 
