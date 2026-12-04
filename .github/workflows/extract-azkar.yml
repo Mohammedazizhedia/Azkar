@@ -1,7 +1,11 @@
 
-name: Extract Azkar Project ZIP
+name: Extract Azkar Project
 
 on:
+  push:
+    paths:
+      - 'Azkar_Android_*.zip'
+      - '.github/workflows/extract-azkar.yml'
   workflow_dispatch:
 
 permissions:
@@ -9,44 +13,64 @@ permissions:
 
 jobs:
   extract:
+    name: Extract Android Project
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
+      - name: Checkout
         uses: actions/checkout@v4
-        with:
-          token: ${{ secrets.AZKAR_PUSH_TOKEN }}
 
-      - name: Verify ZIP
+      - name: Find Azkar ZIP
+        id: find_zip
+        shell: bash
         run: |
-          test -f Azkar_Android_0.1.0.zip
+          mapfile -t FILES < <(find . -maxdepth 1 -type f -name 'Azkar_Android_*.zip' -printf '%f\n' | sort)
+
+          if [ "${#FILES[@]}" -eq 0 ]; then
+            echo "No Azkar Android ZIP found."
+            exit 1
+          fi
+
+          if [ "${#FILES[@]}" -gt 1 ]; then
+            echo "More than one Azkar ZIP found:"
+            printf '%s\n' "${FILES[@]}"
+            exit 1
+          fi
+
+          echo "file=${FILES[0]}" >> "$GITHUB_OUTPUT"
+          echo "Found: ${FILES[0]}"
 
       - name: Extract project
+        shell: bash
         run: |
-          mkdir -p extracted
-          unzip -q Azkar_Android_0.1.0.zip -d extracted
-          PROJECT_DIR="extracted/Azkar_Android_0.1.0"
-          test -d "$PROJECT_DIR"
-          cp -a "$PROJECT_DIR/." .
-          rm -rf extracted
-          rm -f Azkar_Android_0.1.0.zip
+          ZIP_FILE="${{ steps.find_zip.outputs.file }}"
 
-      - name: Verify files
+          mkdir -p extracted
+          unzip -o "$ZIP_FILE" -d extracted
+
+          PROJECT_DIR="$(find extracted -mindepth 1 -maxdepth 1 -type d | head -n 1)"
+
+          if [ -z "$PROJECT_DIR" ]; then
+            echo "Project folder not found inside ZIP."
+            exit 1
+          fi
+
+          cp -a "$PROJECT_DIR"/. .
+
+          echo "Project extracted successfully."
+
+      - name: Verify project files
         run: |
           test -f settings.gradle.kts
           test -f androidApp/build.gradle.kts
-          test -f PROJECT_STATE.md
-          test -f .github/workflows/build-android.yml
-          test ! -d extracted
+          test -f androidApp/src/main/AndroidManifest.xml
+          echo "Project verification passed."
 
-      - name: Commit and push
+      - name: Commit extracted project
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
           git add -A
-          if ! git diff --cached --quiet; then
-            git commit -m "chore: extract Azkar Android project 0.1.0"
-            git push origin HEAD:main
-          else
-            echo "No changes to commit"
-          fi
+          git commit -m "chore: extract Azkar Android project" || echo "No changes to commit"
+          git push
