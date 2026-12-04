@@ -114,3 +114,8 @@ Android UI prototype is active; final visual identity and UI remain unapproved. 
 - Full list and behavior requirements are recorded in `docs/BRAND_IDENTITY_PROPOSAL.md` v0.2.
 - All 16 are planned to support Light and Dark variants, accessible contrast, Arabic RTL, and responsive phone/tablet layouts.
 - This is not permission to replace the current app UI yet; final palette refinement and implementation remain behind the explicit visual approval gate.
+
+## Stage 3 wireframe blueprint — 2026-12-04
+- Added `docs/STAGE_03_WIREFRAMES.md` v0.1, translating the screen specification into concrete phone/tablet layout contracts, incomplete/completed card behavior, Focus Mode, collections/content review, statistics, settings, Widget Studio, interaction states, accessibility gates, and explicit dependencies.
+- This remains a review artifact, not a user-approved final design. No Android UI, theme tokens, icon resources, version, signing, or user data were changed.
+- Stage 3 remains active. Next: create visual mockups for review, then obtain explicit approval before final UI implementation. The original selected bilingual icon binary is still outstanding.
