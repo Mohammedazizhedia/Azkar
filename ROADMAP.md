@@ -252,3 +252,10 @@ The workflow-configuration commit itself has no associated run in the connected 
 - [x] Keep notes separate from versioned content and religious text.
 - [x] Add instrumentation coverage for save/trim/delete behavior (authored; execution pending).
 - [ ] Add encrypted notes storage when the application encryption/key-management layer is implemented.
+
+## Stage 6 — session history and basic activity analytics
+- [x] Record completed focus sessions separately from active-session recovery.
+- [x] Preserve up to 500 completed session summaries locally (collection, start/end time, focus-mode increments).
+- [x] Show all-time completed sessions, recorded elapsed duration, today's sessions/increments, and rolling seven-day sessions/increments.
+- [ ] Add daily completion totals, monthly/yearly views, streaks, heatmap, and goal-vs-completion analytics.
+- [ ] Validate date boundaries, timezone changes, and session history recovery on device.
