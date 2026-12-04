@@ -1,29 +1,108 @@
 # Azkar Roadmap
 
-## Stage 1 — First usable Android UI
-- [x] Arabic home screen and sample dhikr cards
-- [x] Counter and target editor
-- [x] Preserve progress when target changes
-- [x] Initial appearance controls and themes
-- [x] Basic home-screen widget foundation
-- [ ] Verify GitHub Actions build
-- [ ] Test Samsung S25 Ultra and tablet layouts
+All approved requirements remain in scope. A checkbox is marked complete only when supported by code and/or test evidence. Reordering or deferring a feature does not remove it.
 
-## Stage 2 — Real content and data
-- [ ] Excel/XLSX import with per-dhikr repetition defaults
-- [ ] Category-level repetition defaults
-- [ ] Verified sources, virtues, hadith grading, and content integrity
-- [ ] Local database and migration strategy
-- [ ] Backup/export and undo flows
+## Stage 0 — Requirements and technical baseline
+- [x] Private GitHub repository exists and is accessible.
+- [x] Android project baseline and continuity documents exist.
+- [x] Version/build baseline currently recorded as 0.2.0-dev / 2.
+- [ ] Reconcile all repository documentation and centralize version metadata.
+- [ ] Confirm final application identity with the user.
+- [ ] Confirm Android/HarmonyOS build strategy and shared-module boundaries.
 
-## Stage 3 — Widget Studio
-- [ ] Multiple widget layouts and sizes
-- [ ] Dynamic selected dhikr and category
-- [ ] Tap actions, counter actions, and deep links
-- [ ] Background, transparency, typography, and color customization
-- [ ] Widget preview/configuration screen
+## Stage 1 — Research and prioritization
+- [ ] Competitor and feature research.
+- [ ] Prioritized delivery plan with dependencies and acceptance criteria.
 
-## Stage 4 — Platform and product expansion
-- [ ] Adaptive phone/tablet/foldable UI
-- [ ] Native HarmonyOS widgets in ArkTS/ArkUI
-- [ ] Prayer times, qibla, Quran, analytics, sync, and security modules
+## Stage 2 — Brand identity
+- [ ] Spiritual Futurism brand system and Azkar-specific identity.
+- [ ] Typography, color, spacing, iconography, motion, accessibility tokens.
+- [ ] At least 8 approved theme directions/presets.
+- [ ] User approval gate before final visual implementation.
+
+## Stage 3 — Screen and widget design
+- [ ] Screen mockups and responsive phone/tablet layouts.
+- [ ] RTL/LTR and Light/Dark variants.
+- [ ] Loading, Empty, Error, Success states.
+- [ ] Appearance preview and Widget Studio preview.
+- [ ] User approval gate before final UI implementation.
+
+## Stage 4 — Core architecture and settings
+- [ ] Layered architecture, navigation, dependency strategy.
+- [ ] Independent settings engine and persistence.
+- [ ] Database schema, migrations, repository layer.
+- [ ] Localization and accessibility foundations.
+- [ ] Theme/font changes apply immediately without restart.
+
+## Stage 5 — Adhkar and counter
+- [x] Initial Arabic Compose demonstration screen and sample dhikr cards.
+- [x] Basic increment/decrement and target editing.
+- [x] Preserve current progress when changing target in the prototype.
+- [ ] Verified content database with text, source, virtue, and hadith grading where available.
+- [ ] Category/global/per-item repetition inheritance.
+- [ ] Session persistence, recovery, Focus Mode, Eyes-free, one-handed use.
+- [ ] Completion hiding, 10-second Undo, 30-day trash for manual deletion.
+- [ ] Favorites, notes, rename/reorder/move/custom sections.
+- [ ] Import pipeline for the user's Excel workbook and other approved formats.
+
+## Stage 6 — Daily plan and dashboard
+- [ ] Editable daily plans and reusable templates.
+- [ ] Daily/weekly/monthly/yearly progress.
+- [ ] Streaks, heatmap, goal-vs-completion analytics.
+
+## Stage 7 — Widgets and Widget Studio
+- [x] Basic Android Glance widget foundation only.
+- [ ] Expandable template library; no fixed 30-template cap.
+- [ ] Multiple sizes/layouts and dynamic content.
+- [ ] Universal Widget Actions and interactive controls.
+- [ ] Backgrounds, transparency, gradients, typography, colors, presets.
+- [ ] Save/import/export widget configurations.
+- [ ] Native HarmonyOS widgets implemented separately in ArkTS/ArkUI.
+
+## Stage 8 — Prayer utilities
+- [ ] Prayer times and selectable calculation methods.
+- [ ] Qibla and Hijri calendar.
+- [ ] Offline Adhan, DST, and location/city selection without Google services.
+
+## Stage 9 — Quran and recitation
+- [ ] Offline Quran (Hafs).
+- [ ] Search, bookmarks, reading progress, khatma.
+- [ ] Optional tafsir packages with license and checksum validation.
+- [ ] Offline recitation.
+
+## Stage 10 — Sync, backup, and security
+- [ ] Encrypted backup/restore.
+- [ ] WebDAV/Nextcloud.
+- [ ] Local-network QR/NSD sync.
+- [ ] Optional user-owned Cloudflare Worker relay.
+- [ ] Conflict-safe synchronization and E2EE design.
+- [ ] SQLCipher/AES-256-GCM and platform keystore integration.
+- [ ] Threat model, privacy/security documentation.
+
+## Stage 11 — Professional intelligence and expansion
+- [ ] Azkar Intelligence.
+- [ ] Smart Counter Recovery.
+- [ ] Universal Widget Actions.
+- [ ] Content Integrity Center.
+- [ ] Local Design Presets Marketplace.
+- [ ] Device Compatibility Engine.
+- [ ] Ramadan, tasbih, child mode, encrypted dua journal, profiles, shortcuts, wearables where supported.
+
+## Stage 12 — Quality, compatibility, and security
+- [ ] Unit, integration, UI, migration, and import/export tests.
+- [ ] Samsung S25 Ultra and Android tablet validation.
+- [ ] HarmonyOS native compatibility validation.
+- [ ] Accessibility, performance, SAST, dependency review, SBOM, MobSF.
+- [ ] Verify no Google SDK/services in Mode A.
+
+## Stage 13 — Build, release, and delivery
+- [x] Debug APK build workflow succeeds on current HEAD (run #9, commit 2385bbe).
+- [ ] Release APK build.
+- [ ] Stable signing strategy approved and configured through secrets.
+- [ ] Verify update-over-install without uninstalling.
+- [ ] Version/About/build metadata consistency.
+- [ ] SHA256, release notes, README Arabic/English, privacy and permissions docs.
+- [ ] Final user acceptance: **اعتمد**.
+
+## Current execution focus
+Reconcile version/state documentation, then fix app version display and build variants/signing safely before expanding features. Do not change the package ID or signing identity without checking the installed package and obtaining approval where needed.
