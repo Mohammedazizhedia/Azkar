@@ -206,3 +206,7 @@ The existing `AzkarWidget.kt` remains a static hard-coded widget. These models a
 - Sixteen preliminary app themes now have Light/Dark/System variants; the widget retains its own theme mappings and per-instance layout.
 - WorkManager requests refresh every 15 minutes as best effort, with a 30-minute provider fallback. Android may defer refresh; no minute-accurate countdown is promised.
 - Multi-instance, resize, battery restrictions, process recreation, and physical-device behavior still require testing.
+
+
+
+- Added a Qibla-bearing dashboard element. It calculates initial bearing clockwise from true north using manually entered coordinates; no location permission or magnetic compass sensor is used.
