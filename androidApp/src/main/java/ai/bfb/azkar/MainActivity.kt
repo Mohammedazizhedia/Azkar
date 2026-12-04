@@ -37,7 +37,8 @@ private data class Dhikr(
     val text: String,
     val virtue: String,
     val source: String,
-    val initialTarget: Int
+    val initialTarget: Int,
+    val categoryId: String = "sample"
 )
 
 private val sampleAdhkar = listOf(
@@ -91,14 +92,29 @@ private fun AzkarApp() {
     var showSettings by remember { mutableStateOf(false) }
     var selectedTab by remember { mutableIntStateOf(0) }
     var globalTarget by remember { mutableIntStateOf(prefs.getInt("global_target", 33).coerceAtLeast(1)) }
-    var targets by remember {
-        mutableStateOf(sampleAdhkar.associate { it.id to prefs.getInt("target_${it.id}", globalTarget).coerceAtLeast(1) })
-    }
-    var progress by remember {
-        mutableStateOf(sampleAdhkar.associate { it.id to prefs.getInt("progress_${it.id}", 0) })
+    var categoryTargets by remember {
+        mutableStateOf(
+            sampleAdhkar.map { it.categoryId }.distinct().mapNotNull { categoryId ->
+                if (prefs.contains("category_target_$categoryId")) {
+                    categoryId to prefs.getInt("category_target_$categoryId", globalTarget).coerceAtLeast(1)
+                } else null
+            }.toMap()
+        )
     }
     var customTargets by remember {
         mutableStateOf(sampleAdhkar.associate { it.id to prefs.getBoolean("custom_${it.id}", false) })
+    }
+    var targets by remember {
+        mutableStateOf(sampleAdhkar.associate { item ->
+            item.id to if (customTargets[item.id] == true) {
+                prefs.getInt("target_${item.id}", item.initialTarget).coerceAtLeast(1)
+            } else {
+                (categoryTargets[item.categoryId] ?: globalTarget).coerceAtLeast(1)
+            }
+        })
+    }
+    var progress by remember {
+        mutableStateOf(sampleAdhkar.associate { it.id to prefs.getInt("progress_${it.id}", 0).coerceAtLeast(0) })
     }
     val palette = palettes[paletteIndex]
     val scope = rememberCoroutineScope()
@@ -218,14 +234,28 @@ private fun AzkarApp() {
                 targets = targets,
                 customTargets = customTargets,
                 globalTarget = globalTarget,
+                categoryTargets = categoryTargets,
                 onSetGlobal = { newValue ->
                     globalTarget = newValue
                     prefs.edit().putInt("global_target", newValue).apply()
                     sampleAdhkar.forEach { item ->
-                        if (customTargets[item.id] != true) {
+                        if (customTargets[item.id] != true && categoryTargets[item.categoryId] == null) {
                             targets = targets + (item.id to newValue)
-                            prefs.edit().putInt("target_${item.id}", newValue).apply()
                         }
+                    }
+                },
+                onSetCategory = { categoryId, value ->
+                    val updated = categoryTargets.toMutableMap()
+                    if (value == null) {
+                        updated.remove(categoryId)
+                        prefs.edit().remove("category_target_$categoryId").apply()
+                    } else {
+                        updated[categoryId] = value
+                        prefs.edit().putInt("category_target_$categoryId", value).apply()
+                    }
+                    categoryTargets = updated
+                    sampleAdhkar.filter { it.categoryId == categoryId && customTargets[it.id] != true }.forEach { item ->
+                        targets = targets + (item.id to (value ?: globalTarget))
                     }
                 },
                 onSetItem = { id, value ->
@@ -433,8 +463,10 @@ private fun AppearanceSheet(
 @Composable
 private fun SettingsDialog(
     palette: Palette, fontScale: Float, targets: Map<String, Int>, customTargets: Map<String, Boolean>,
-    globalTarget: Int,
-    onSetGlobal: (Int) -> Unit, onSetItem: (String, Int) -> Unit, onDismiss: () -> Unit
+    globalTarget: Int, categoryTargets: Map<String, Int>,
+    onSetGlobal: (Int) -> Unit,
+    onSetCategory: (String, Int?) -> Unit,
+    onSetItem: (String, Int) -> Unit, onDismiss: () -> Unit
 ) {
     var globalText by remember(globalTarget) { mutableStateOf(globalTarget.toString()) }
     AlertDialog(
@@ -445,6 +477,26 @@ private fun SettingsDialog(
                 Text("العدد الافتراضي للأذكار التي لا تملك عدداً مخصصاً.", color = palette.muted, fontSize = 12.sp)
                 Spacer(Modifier.height(8.dp))
                 OutlinedTextField(globalText, { globalText = it.filter(Char::isDigit).take(5) }, label = { Text("العدد الافتراضي") }, singleLine = true)
+                Spacer(Modifier.height(16.dp))
+                Text("تخصيص المجموعات", color = palette.text, fontWeight = FontWeight.Bold)
+                sampleAdhkar.map { it.categoryId }.distinct().forEach { categoryId ->
+                    var categoryText by remember(categoryId, categoryTargets[categoryId]) {
+                        mutableStateOf((categoryTargets[categoryId] ?: globalTarget).toString())
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text("أذكار تجريبية", color = palette.text, fontSize = 13.sp)
+                            Text(if (categoryTargets[categoryId] == null) "تتبع العدد العام" else "عدد مخصص للمجموعة", color = palette.muted, fontSize = 10.sp)
+                        }
+                        OutlinedTextField(categoryText, { categoryText = it.filter(Char::isDigit).take(5) }, modifier = Modifier.width(86.dp), singleLine = true)
+                        IconButton(onClick = { categoryText.toIntOrNull()?.takeIf { it > 0 }?.let { onSetCategory(categoryId, it) } }) {
+                            Icon(Icons.Default.Check, contentDescription = "حفظ عدد المجموعة", tint = palette.accent)
+                        }
+                        IconButton(onClick = { onSetCategory(categoryId, null) }, enabled = categoryTargets[categoryId] != null) {
+                            Icon(Icons.Default.Refresh, contentDescription = "إعادة للعدد العام", tint = palette.muted)
+                        }
+                    }
+                }
                 Spacer(Modifier.height(12.dp))
                 Text("تخصيص كل ذكر", color = palette.text, fontWeight = FontWeight.Bold)
                 sampleAdhkar.forEach { item ->
