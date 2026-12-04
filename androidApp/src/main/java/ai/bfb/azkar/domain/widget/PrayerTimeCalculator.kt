@@ -117,7 +117,9 @@ object PrayerTimeCalculator {
         val noon = 12.0 - equationMinutes / 60.0 - point.longitude / 15.0 + offset
         val latitudeRad = Math.toRadians(point.latitude)
         val declinationDeg = Math.toDegrees(declination)
-        val sunriseAngle = hourAngleForAltitude(point.latitude, declinationDeg, SUNRISE_ALTITUDE_DEGREES) ?: 6.0
+        val sunriseAngle = requireNotNull(hourAngleForAltitude(point.latitude, declinationDeg, SUNRISE_ALTITUDE_DEGREES)) {
+            "Sunrise/sunset cannot be calculated for this location and date; enter a verified manual timetable."
+        }
         return SolarDay(noon, noon - sunriseAngle, noon + sunriseAngle, declinationDeg)
     }
 
