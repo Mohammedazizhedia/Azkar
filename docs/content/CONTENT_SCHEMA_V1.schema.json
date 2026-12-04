@@ -1,0 +1,256 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bfb.ai/schemas/azkar-content-v1.schema.json",
+  "title": "Azkar Content Package",
+  "description": "Versioned, replaceable seed content. User progress and overrides MUST be stored separately.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "contentVersion",
+    "batch",
+    "dhikr",
+    "placements"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "contentVersion": {
+      "type": "string",
+      "minLength": 1
+    },
+    "batch": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "revision",
+        "status",
+        "sourceDescription"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]*$"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "status": {
+          "enum": [
+            "draft",
+            "review",
+            "approved",
+            "superseded"
+          ]
+        },
+        "sourceDescription": {
+          "type": "string",
+          "minLength": 1
+        },
+        "submittedAt": {
+          "type": "string"
+        },
+        "supersedesRevision": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "changeSummary": {
+          "type": "string"
+        }
+      }
+    },
+    "dhikr": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/dhikr"
+      }
+    },
+    "placements": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/placement"
+      }
+    }
+  },
+  "$defs": {
+    "dhikr": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "titleAr",
+        "bodyAr",
+        "editorialStatus",
+        "provenance"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]*$"
+        },
+        "titleAr": {
+          "type": "string"
+        },
+        "bodyAr": {
+          "type": "string"
+        },
+        "virtueAr": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "referenceText": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "narrator": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "hadithGrade": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "editorialStatus": {
+          "enum": [
+            "user_submitted_unverified",
+            "under_review",
+            "verified",
+            "rejected"
+          ]
+        },
+        "provenance": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "batchId"
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                "user_message",
+                "user_file",
+                "editorial_source"
+              ]
+            },
+            "batchId": {
+              "type": "string"
+            },
+            "sourceLocator": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "submittedAt": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "supersedesId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "placement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "dhikrId",
+        "collection",
+        "position",
+        "repetition"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]*$"
+        },
+        "dhikrId": {
+          "type": "string"
+        },
+        "collection": {
+          "enum": [
+            "morning",
+            "evening",
+            "after_prayer",
+            "general"
+          ]
+        },
+        "position": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "timingNoteAr": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "repetition": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "default",
+            "options"
+          ],
+          "properties": {
+            "default": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1
+            },
+            "options": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "uniqueItems": true
+            },
+            "selectionPolicy": {
+              "enum": [
+                "fixed",
+                "user_selectable",
+                "editorial_review_required"
+              ]
+            },
+            "noteAr": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}
