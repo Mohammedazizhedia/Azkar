@@ -388,6 +388,7 @@ private fun AzkarApp() {
             counterEvents = (counterEvents + event).takeLast(SharedPreferencesCounterActivityRepository.MAX_EVENTS)
         }
     }
+    fun refreshLinkedWidgets() { scope.launch { runCatching { updateAllAzkarWidgets(context) } } }
     val listState = rememberLazyListState()
     val snackbarHostState = remember { SnackbarHostState() }
     BackHandler(enabled = showContentManagement) { showContentManagement = false }
@@ -611,6 +612,7 @@ private fun AzkarApp() {
                                     .increment().completed
                                 progress = progress + (dhikr.id to next)
                                 counterProgressRepository.save(dhikr.id, next)
+                                refreshLinkedWidgets()
                                 recordCounterEvent(dhikr.id, if (next > count) 1 else 0, next, target)
                                 if (next > count && next >= target) {
                                     when (appSettings.completionBehavior) {
@@ -638,6 +640,7 @@ private fun AzkarApp() {
                                                     ).decrement().completed
                                                     progress = progress + (dhikr.id to undone)
                                                     counterProgressRepository.save(dhikr.id, undone)
+                                refreshLinkedWidgets()
                                                     recordCounterEvent(dhikr.id, -1, undone, target)
                                                 }
                                             }
@@ -661,6 +664,7 @@ private fun AzkarApp() {
                                                     ).decrement().completed
                                                     progress = progress + (dhikr.id to undone)
                                                     counterProgressRepository.save(dhikr.id, undone)
+                                refreshLinkedWidgets()
                                                     recordCounterEvent(dhikr.id, -1, undone, target)
                                                     if (currentIndex >= 0) listState.animateScrollToItem(currentIndex)
                                                 }
@@ -675,6 +679,7 @@ private fun AzkarApp() {
                                     .decrement().completed
                                 progress = progress + (dhikr.id to next)
                                 counterProgressRepository.save(dhikr.id, next)
+                                refreshLinkedWidgets()
                                 recordCounterEvent(dhikr.id, if (next < count) -1 else 0, next, target)
                             },
                             onSetTarget = { newTarget ->
@@ -685,6 +690,7 @@ private fun AzkarApp() {
                                 // Preserve current completed count when target changes.
                                 progress = progress + (dhikr.id to count)
                                 counterProgressRepository.save(dhikr.id, count)
+                                refreshLinkedWidgets()
                                 customTargets = customTargets + (dhikr.id to true)
                                 prefs.edit()
                                     .putInt("target_${dhikr.id}", safeTarget)
@@ -941,6 +947,7 @@ private fun AzkarApp() {
                         val next = CounterProgress(current.coerceAtLeast(0), target.coerceAtLeast(1)).increment().completed
                         progress = progress + (currentDhikr.id to next)
                         counterProgressRepository.save(currentDhikr.id, next)
+                                refreshLinkedWidgets()
                         recordCounterEvent(currentDhikr.id, if (next > current) 1 else 0, next, target)
                         val now = System.currentTimeMillis()
                         focusSession = session.copy(
@@ -954,6 +961,7 @@ private fun AzkarApp() {
                         val next = CounterProgress(current.coerceAtLeast(0), target.coerceAtLeast(1)).decrement().completed
                         progress = progress + (currentDhikr.id to next)
                         counterProgressRepository.save(currentDhikr.id, next)
+                                refreshLinkedWidgets()
                         recordCounterEvent(currentDhikr.id, if (next < current) -1 else 0, next, target)
                         focusSession = session.copy(lastActivityAtEpochMillis = System.currentTimeMillis())
                             .also(focusSessionRepository::saveActive)
