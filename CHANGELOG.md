@@ -229,3 +229,9 @@
 - Added sixteen preliminary app theme palettes with Light/Dark/System appearance, reduce-motion and haptic controls.
 - Expanded CI to run unit tests and Android lint before APK packaging.
 - All current-HEAD build, tests, device validation, and release checks remain pending.
+
+
+
+- Added multi-format Sharesheet sharing in TXT, Markdown, JSON DRAFT package, CSV, and HTML.
+- Added basic content integrity indicators for draft/approved packages, with an explicit disclaimer that they do not establish religious authenticity.
+- Added offline Qibla bearing calculation and a widget element using manually entered coordinates (true-north degrees; no compass sensor).
