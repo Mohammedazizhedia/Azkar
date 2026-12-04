@@ -198,3 +198,12 @@ Stage 4 has started in parallel with the remaining Stage 3 visual-review deliver
 - [ ] Select database technology only after mapping current counter/content persistence and migration requirements.
 
 The latest code change is a partial UI integration, not a completed settings engine. Counter/category/item keys and content storage were deliberately left untouched. No build or tests have run for this commit.
+
+
+## Final build automation — 2026-12-04
+- [x] Keep manual workflow dispatch available.
+- [x] Add a guarded push trigger that runs the Debug + signed Release build only when the final commit message contains `[build]`.
+- [ ] Trigger and verify the final build after all implementation, tests, security checks, and version metadata are complete.
+- [ ] Inspect APK artifacts and SHA-256 checksums; validate release signing continuity before claiming install-over-update readiness.
+
+The workflow-configuration commit itself has no associated run in the connected run listing. This is not a build result.
