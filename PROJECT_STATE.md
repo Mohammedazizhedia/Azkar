@@ -155,3 +155,13 @@ Stage 3 remains an outstanding dependency: visual mockups, accessibility review,
 - Cards expose a picker when multiple user-selectable counts exist. Choosing an option uses the existing item-target persistence path and preserves the completed count; the choice is stored as an explicit user override.
 - Fixed counts and `EDITORIAL_REVIEW_REQUIRED` alternatives are not exposed as user-selectable options.
 - Existing counter domain tests cover target changes preserving completed progress, but the new Compose picker has not been compiled or UI-tested.
+
+## Stage 5 implementation increment — 2026-12-04
+- Added `SharedPreferencesCounterProgressRepository` as a dedicated persistence boundary for counter progress. It intentionally reads/writes the existing `progress_<placementId>` keys, preserving existing installations.
+- Main Compose UI now routes counter increment, decrement, and target-change progress writes through this repository. Counter target and custom override keys remain untouched.
+- Added instrumentation tests for legacy progress reads, save isolation from target/category overrides, duplicate IDs, and normalization of negative stored values. Tests are authored but not executed.
+- Home collection navigation now includes morning, evening, after-prayer, and general collections.
+- Fixed package precedence: an approved local package is now the sole home content source; the bundled DRAFT is used only when no approved local package exists. This avoids mixing approved and unapproved revisions.
+- Added a current-progress statistics screen by item and collection. It reports saved current progress only; it does not claim daily streaks or historical analytics because session history is not implemented.
+- Focus sessions, crash recovery, completion hide/advance/undo, 30-day trash, favorites, notes, custom groups, and Excel import remain open.
+- No build or test execution is claimed for this increment.
