@@ -159,3 +159,10 @@
 - Selected counts persist through the existing item override path without resetting completed progress.
 - Editorial-review-required alternatives remain unavailable to prevent presenting unreviewed options as approved choices.
 - Build and UI validation remain pending.
+
+## 0.2.0-dev — 2026-12-04 (collections, progress storage, statistics)
+- Added a dedicated counter-progress persistence adapter using the existing preference keys.
+- Added four home collection filters: morning, evening, after-prayer, and general.
+- Made approved local content authoritative; bundled draft content is only a fallback.
+- Added current-progress statistics by collection and dhikr, without presenting them as daily or historical analytics.
+- Added Android instrumentation test coverage for the counter-progress adapter; execution pending.
