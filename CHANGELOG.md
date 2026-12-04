@@ -67,3 +67,11 @@
 - Added the `ContentRepository` application boundary and `LocalContentRepository` adapter over the atomic local store.
 - Content remains separate from user-owned counter and preference state; Compose is not yet connected to the repository.
 - No version/build number change: 0.2.0-dev / 5.
+
+## 0.2.0-dev — 2026-12-04 (content management UI foundation)
+- Added a Compose content-management screen reachable from the home header.
+- Supports pasting schema-v1 JSON, strict validation through the existing codec, local draft staging, draft-to-review transition, stable-ID diff summary, and fingerprint-gated approval.
+- Displays the current approved package separately from staged content; demo home-screen content remains unchanged.
+- Persists the pending batch ID/revision in app preferences so a staged review can be restored after screen recreation.
+- File picker, Excel import, staged revision history/discovery, detailed field-level review, rollback controls, and home-screen content rendering remain future work.
+- No build/tests/CI executed; version remains 0.2.0-dev / build 5.
