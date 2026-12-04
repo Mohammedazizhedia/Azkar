@@ -40,6 +40,14 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import android.widget.Toast
+import android.graphics.BitmapFactory
+import java.io.File
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import androidx.compose.foundation.Image
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 
 private data class DifficultWordColor(val label: String, val value: Color)
 private val difficultWordColors = listOf(
@@ -78,6 +86,27 @@ internal fun QuranReaderScreen(
     var selectedPayload by remember { mutableStateOf<QuranAyahSharePayload?>(null) }
     var selectedTemplate by remember { mutableStateOf(QuranAyahShareTemplate.MADINAH_CLASSIC) }
     var renderMessage by remember { mutableStateOf<String?>(null) }
+    var previewFile by remember { mutableStateOf<File?>(null) }
+    var previewImage by remember { mutableStateOf<ImageBitmap?>(null) }
+    LaunchedEffect(showTemplates, selectedPayload, selectedTemplate) {
+        val payload = selectedPayload
+        if (showTemplates && payload != null) {
+            runCatching {
+                withContext(Dispatchers.IO) {
+                    val file = QuranAyahShareCardRenderer.render(context, payload, selectedTemplate)
+                    val bitmap = BitmapFactory.decodeFile(file.absolutePath)?.asImageBitmap()
+                        ?: error("تعذر تجهيز معاينة الصورة")
+                    file to bitmap
+                }
+            }.onSuccess { (file, bitmap) ->
+                previewFile = file
+                previewImage = bitmap
+            }.onFailure { renderMessage = it.message ?: "تعذر تجهيز المعاينة" }
+        } else {
+            previewFile = null
+            previewImage = null
+        }
+    }
     BackHandler(onBack = onBack)
 
     Column(Modifier.fillMaxSize().background(background)) {
@@ -237,6 +266,9 @@ internal fun QuranReaderScreen(
             title = { Text("تصميم صورة الآية", color = text) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    previewImage?.let { image ->
+                        Image(image, contentDescription = "معاينة تصميم صورة الآية", modifier = Modifier.fillMaxWidth().heightIn(max = 250.dp), contentScale = ContentScale.Fit)
+                    }
                     QuranAyahShareTemplate.values().forEach { template ->
                         Row(
                             Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp))
@@ -258,7 +290,7 @@ internal fun QuranReaderScreen(
                     val payload = selectedPayload
                     if (payload != null) {
                         runCatching {
-                            val file = QuranAyahShareCardRenderer.render(context, payload, selectedTemplate)
+                            val file = previewFile ?: QuranAyahShareCardRenderer.render(context, payload, selectedTemplate)
                             QuranAyahShareCardRenderer.share(context, file)
                         }.onFailure {
                             renderMessage = it.message ?: "تعذر إنشاء صورة المشاركة"
