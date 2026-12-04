@@ -3,9 +3,11 @@ package ai.bfb.azkar
 import ai.bfb.azkar.domain.CounterProgress
 import ai.bfb.azkar.domain.content.*
 import ai.bfb.azkar.data.counter.SharedPreferencesCounterProgressRepository
+import ai.bfb.azkar.data.session.SharedPreferencesFocusSessionRepository
 import ai.bfb.azkar.data.settings.SharedPreferencesSettingsRepository
 import ai.bfb.azkar.domain.settings.AppSettings
 import ai.bfb.azkar.domain.settings.ThemeId
+import ai.bfb.azkar.domain.session.FocusSessionState
 
 import android.content.Context
 import android.os.Bundle
@@ -145,6 +147,13 @@ private fun AzkarApp() {
     val counterProgressRepository = remember(context) {
         SharedPreferencesCounterProgressRepository(context.applicationContext)
     }
+    val focusSessionRepository = remember(context) {
+        SharedPreferencesFocusSessionRepository(context.applicationContext)
+    }
+    var focusSession by remember(focusSessionRepository) {
+        mutableStateOf(runCatching { focusSessionRepository.loadActive() }.getOrNull())
+    }
+    var showFocusMode by remember { mutableStateOf(false) }
     var appSettings by remember(settingsRepository) {
         mutableStateOf(runCatching { settingsRepository.load() }.getOrDefault(AppSettings()))
     }
@@ -266,6 +275,40 @@ private fun AzkarApp() {
                         )
                     }
                 }
+                Spacer(Modifier.height(8.dp))
+                OutlinedButton(
+                    onClick = {
+                        val saved = focusSession?.takeIf { session ->
+                            allAdhkar.any { it.id == session.activePlacementId } &&
+                                allAdhkar.any { it.categoryId == session.collectionId }
+                        }
+                        if (saved != null) {
+                            selectedCollection = saved.collectionId
+                            focusSession = saved
+                            showFocusMode = true
+                        } else {
+                            val first = allAdhkar.firstOrNull { it.categoryId == selectedCollection }
+                            if (first != null) {
+                                val now = System.currentTimeMillis()
+                                val created = FocusSessionState(
+                                    collectionId = selectedCollection,
+                                    activePlacementId = first.id,
+                                    startedAtEpochMillis = now,
+                                    lastActivityAtEpochMillis = now
+                                )
+                                focusSessionRepository.saveActive(created)
+                                focusSession = created
+                                showFocusMode = true
+                            }
+                        }
+                    },
+                    enabled = allAdhkar.any { it.categoryId == selectedCollection },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Icon(Icons.Default.CenterFocusStrong, contentDescription = null)
+                    Spacer(Modifier.width(8.dp))
+                    Text(if (focusSession == null) "بدء جلسة تركيز" else "استئناف جلسة التركيز")
+                }
                 Spacer(Modifier.height(10.dp))
                 LazyColumn(
                     modifier = Modifier.weight(1f),
@@ -354,6 +397,71 @@ private fun AzkarApp() {
                 },
                 onDismiss = { showAppearance = false }
             )
+        }
+
+        if (showFocusMode && focusSession != null && !showContentManagement) {
+            val session = focusSession!!
+            val sessionItems = allAdhkar.filter { it.categoryId == session.collectionId }
+            val currentIndex = sessionItems.indexOfFirst { it.id == session.activePlacementId }.coerceAtLeast(0)
+            val currentDhikr = sessionItems.getOrNull(currentIndex)
+            if (currentDhikr != null) {
+                FocusModeDialog(
+                    palette = palette,
+                    dhikr = currentDhikr,
+                    target = targets[currentDhikr.id] ?: currentDhikr.initialTarget,
+                    count = progress[currentDhikr.id] ?: 0,
+                    totalIncrements = session.totalIncrements,
+                    onIncrement = {
+                        val target = targets[currentDhikr.id] ?: currentDhikr.initialTarget
+                        val current = progress[currentDhikr.id] ?: 0
+                        val next = CounterProgress(current.coerceAtLeast(0), target.coerceAtLeast(1)).increment().completed
+                        progress = progress + (currentDhikr.id to next)
+                        counterProgressRepository.save(currentDhikr.id, next)
+                        val now = System.currentTimeMillis()
+                        focusSession = session.copy(
+                            lastActivityAtEpochMillis = now,
+                            totalIncrements = session.totalIncrements + if (next > current) 1 else 0
+                        ).also(focusSessionRepository::saveActive)
+                    },
+                    onDecrement = {
+                        val target = targets[currentDhikr.id] ?: currentDhikr.initialTarget
+                        val current = progress[currentDhikr.id] ?: 0
+                        val next = CounterProgress(current.coerceAtLeast(0), target.coerceAtLeast(1)).decrement().completed
+                        progress = progress + (currentDhikr.id to next)
+                        counterProgressRepository.save(currentDhikr.id, next)
+                        focusSession = session.copy(lastActivityAtEpochMillis = System.currentTimeMillis())
+                            .also(focusSessionRepository::saveActive)
+                    },
+                    onPrevious = {
+                        val previous = sessionItems.getOrNull((currentIndex - 1).coerceAtLeast(0))
+                        if (previous != null) {
+                            focusSession = session.copy(
+                                activePlacementId = previous.id,
+                                lastActivityAtEpochMillis = System.currentTimeMillis()
+                            ).also(focusSessionRepository::saveActive)
+                        }
+                    },
+                    onNext = {
+                        val next = sessionItems.getOrNull((currentIndex + 1).coerceAtMost(sessionItems.lastIndex))
+                        if (next != null) {
+                            focusSession = session.copy(
+                                activePlacementId = next.id,
+                                lastActivityAtEpochMillis = System.currentTimeMillis()
+                            ).also(focusSessionRepository::saveActive)
+                        }
+                    },
+                    onDismiss = { showFocusMode = false },
+                    onFinish = {
+                        focusSessionRepository.clearActive()
+                        focusSession = null
+                        showFocusMode = false
+                    }
+                )
+            } else {
+                focusSessionRepository.clearActive()
+                focusSession = null
+                showFocusMode = false
+            }
         }
 
         if (showStatistics && !showContentManagement) {
@@ -652,6 +760,74 @@ private fun AppearanceSheet(
             Text("معاينة فورية لحجم النص", color = palette.muted, fontSize = (14 * fontScale).sp)
         }
     }
+}
+
+@Composable
+private fun FocusModeDialog(
+    palette: Palette,
+    dhikr: Dhikr,
+    target: Int,
+    count: Int,
+    totalIncrements: Int,
+    onIncrement: () -> Unit,
+    onDecrement: () -> Unit,
+    onPrevious: () -> Unit,
+    onNext: () -> Unit,
+    onDismiss: () -> Unit,
+    onFinish: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Column {
+                Text("وضع التركيز", color = palette.text, fontWeight = FontWeight.Bold)
+                Text("إجمالي ضغطات الجلسة: $totalIncrements", color = palette.muted, fontSize = 11.sp)
+            }
+        },
+        text = {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(dhikr.title, color = palette.accent, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.height(14.dp))
+                Text(
+                    dhikr.text,
+                    color = palette.text,
+                    fontSize = 25.sp,
+                    lineHeight = 43.sp,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp)
+                )
+                Spacer(Modifier.height(12.dp))
+                Text("$count / $target", color = palette.text, fontSize = 25.sp, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.height(8.dp))
+                LinearProgressIndicator(
+                    progress = { if (target > 0) (count.toFloat() / target).coerceIn(0f, 1f) else 0f },
+                    modifier = Modifier.fillMaxWidth().height(8.dp).clip(CircleShape),
+                    color = palette.accent,
+                    trackColor = palette.accent.copy(alpha = .16f)
+                )
+                Spacer(Modifier.height(12.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(onClick = onDecrement) {
+                        Icon(Icons.Default.RemoveCircleOutline, contentDescription = "إنقاص", tint = palette.accent)
+                    }
+                    Button(onClick = onIncrement) {
+                        Text(if (count >= target) "مكتمل" else "تسبيح")
+                    }
+                    IconButton(onClick = onIncrement) {
+                        Icon(Icons.Default.AddCircle, contentDescription = "زيادة", tint = palette.accent)
+                    }
+                }
+                Spacer(Modifier.height(6.dp))
+                Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
+                    TextButton(onClick = onPrevious) { Text("السابق") }
+                    TextButton(onClick = onNext) { Text("التالي") }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onFinish) { Text("إنهاء الجلسة") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("إخفاء مؤقتًا") } },
+        containerColor = palette.surface
+    )
 }
 
 @Composable
