@@ -75,6 +75,14 @@ class SharedPreferencesSettingsRepositoryTest {
     }
 
     @Test
+    fun everyCompletionBehaviorRoundTrips() {
+        CompletionBehavior.values().forEach { behavior ->
+            repository.save(AppSettings(completionBehavior = behavior))
+            assertEquals(behavior, repository.load().completionBehavior)
+        }
+    }
+
+    @Test
     fun malformedEnumValuesFallBackSafely() {
         preferences.edit()
             .putString("appearance_mode", "NOT_A_MODE")
