@@ -179,3 +179,10 @@ The Android UI still uses hard-coded demonstration data in `MainActivity.kt`. Ty
 - [ ] Decide database technology and document versioned migration plan.
 
 Stage 4 has started in parallel with the remaining Stage 3 visual-review deliverables. This does not mark Stage 3 complete: visual mockups, accessibility validation, and user review remain pending. See `docs/ARCHITECTURE.md` and `domain/settings/AppSettings.kt`. The new settings contract is not yet wired to the UI; existing SharedPreferences keys remain untouched.
+
+## Stage 4 settings persistence adapter — 2026-12-04
+- [x] Add backward-compatible SharedPreferences settings adapter.
+- [x] Preserve legacy palette/font-scale/global-target keys while introducing typed settings keys.
+- [x] Add instrumentation tests for legacy reads, typed round-trip, and invalid enum fallback (authored; execution pending).
+- [ ] Wire typed settings into Compose only after verifying legacy behavior and migration tests.
+- [ ] Complete navigation/domain extraction and decide database/migration strategy.
