@@ -169,3 +169,13 @@ The Android UI still uses hard-coded demonstration data in `MainActivity.kt`. Ty
 ## Stage 3 wireframe blueprint — 2026-12-04
 - [x] Convert screen requirements into concrete layout and interaction contracts.
 - Added `docs/STAGE_03_WIREFRAMES.md` v0.1. This is a design deliverable only; visual mockups, user review, accessibility validation, and final UI approval remain open. No production UI changes were made.
+
+## Stage 4 architecture foundation — 2026-12-04
+- [x] Add a platform-neutral typed settings model and repository boundary.
+- [x] Represent all 16 retained theme directions using stable theme IDs.
+- [x] Validate font scale bounds and positive global repetition defaults.
+- [ ] Add backward-compatible persistence adapter and migration tests.
+- [ ] Extract settings/domain use cases from the Compose root and introduce navigation boundaries.
+- [ ] Decide database technology and document versioned migration plan.
+
+Stage 4 has started in parallel with the remaining Stage 3 visual-review deliverables. This does not mark Stage 3 complete: visual mockups, accessibility validation, and user review remain pending. See `docs/ARCHITECTURE.md` and `domain/settings/AppSettings.kt`. The new settings contract is not yet wired to the UI; existing SharedPreferences keys remain untouched.
