@@ -20,7 +20,7 @@
 - Debug build adds `.debug` to applicationId and `-debug` to versionName.
 - Android build workflow is manual-only while feature work continues.
 - Release signing is configured in Gradle/workflow but a new signed Release validation and update-over-install test remain pending.
-- The UI still uses hard-coded demonstration adhkar in `MainActivity.kt`; it is not yet loading the user's content package.
+- `MainActivity.kt` now renders batch-1 morning/evening cards from the bundled JSON asset. A locally approved package takes precedence; otherwise the bundled DRAFT is displayed with an unverified-content warning and staged locally for review.
 - Four themes exist in the prototype; at least eight and a complete design system are still required.
 - Glance widget is a basic foundation, not Widget Studio.
 - HarmonyOS native implementation is not present in the current Android project.
@@ -31,7 +31,7 @@
 - `docs/content/CONTENT_LIFECYCLE.md` defines revisioning, diff classification, approval, rollback, and user-state isolation.
 - Typed Kotlin domain models now exist at `androidApp/src/main/java/ai/bfb/azkar/domain/content/ContentModels.kt`.
 - JUnit tests for those models exist at `androidApp/src/test/java/ai/bfb/azkar/domain/content/ContentModelsTest.kt`; they have not been executed.
-- Runtime foundations now exist: `ContentPackageJsonCodec.kt` for schema-v1 JSON, `LocalContentPackageStore.kt` for atomic staging/current snapshots, explicit draft-to-review transition, approval, and rollback, and `ContentPackageDiff.kt` for stable-ID diffing and review fingerprints, and `ContentPackageJsonValidator.kt` for strict structural validation before decoding, `ContentRepository.kt` for the application boundary, and `LocalContentRepository.kt` for the local adapter. Approval requires a fresh matching fingerprint. Strict dependency-free schema-v1 structural validation now runs before JSON decoding via `ContentPackageJsonValidator.kt`; validator tests are authored but not executed. Codec/store automated tests remain authored but unexecuted. A first Compose content-management screen now supports JSON paste and Android document-picker import, strict decode validation, local draft staging, draft-to-review, diff summary, and fingerprint-gated approval. The document picker reads JSON only and enforces a 5 MiB input limit while streaming. The repository now exposes staged and approved revision listings; the UI can reopen saved drafts/reviews, show approved history, and confirm rollback to a selected approved snapshot. Approval moves the staged entry out of the pending queue while retaining its immutable approved snapshot. Pending batch ID/revision are persisted in UI preferences so the review can be reopened after screen recreation. It does not yet load approved package records into the home screen.
+- Runtime foundations now exist: `ContentPackageJsonCodec.kt` for schema-v1 JSON, `LocalContentPackageStore.kt` for atomic staging/current snapshots, explicit draft-to-review transition, approval, and rollback, and `ContentPackageDiff.kt` for stable-ID diffing and review fingerprints, and `ContentPackageJsonValidator.kt` for strict structural validation before decoding, `ContentRepository.kt` for the application boundary, and `LocalContentRepository.kt` for the local adapter. Approval requires a fresh matching fingerprint. Strict dependency-free schema-v1 structural validation now runs before JSON decoding via `ContentPackageJsonValidator.kt`; validator tests are authored but not executed. Codec/store automated tests remain authored but unexecuted. A first Compose content-management screen now supports JSON paste and Android document-picker import, strict decode validation, local draft staging, draft-to-review, diff summary, and fingerprint-gated approval. The document picker reads JSON only and enforces a 5 MiB input limit while streaming. The repository now exposes staged and approved revision listings; the UI can reopen saved drafts/reviews, show approved history, and confirm rollback to a selected approved snapshot. Approval moves the staged entry out of the pending queue while retaining its immutable approved snapshot. Pending batch ID/revision are persisted in UI preferences so the review can be reopened after screen recreation. Home-screen integration now reads the approved local package first; if none exists, it displays the bundled DRAFT as an explicitly unverified preview. The DRAFT is staged locally on first launch so it appears in revision history. Count alternatives remain preserved in the data package, but the card does not yet provide an alternatives picker.
 - The first user batch is now transcribed into `docs/content/seed-batch-01.v1.json` as DRAFT revision 1: 47 canonical records and 46 placements (24 morning, 22 evening). Repetition variants and the after-Fajr note are included. All records remain `user_submitted_unverified`; editorial review and approval are pending.
 - User resubmissions must create a new batch revision and a reviewable diff; never overwrite historical source material.
 - Keep progress, count overrides, favorites, notes, sessions, and custom ordering outside seed content.
@@ -40,7 +40,7 @@
 1. Audit schema-validator coverage and add store recovery edge-case tests.
 2. Add detailed field-level diff drill-down and improve revision-history ordering/metadata; design secure XLSX parsing before adding spreadsheet import.
 3. Transcribe the first batch fully from its exact original source; preserve wording and mark religious attributions unverified until reviewed.
-4. Connect approved package records to the home screen without mixing counters/settings with seed content.
+4. Complete editorial verification, then use the management screen's draft → review → diff → approval flow; verify approved content is loaded on next app launch without mixing counters/settings with seed content.
 5. Replace sample category data with real editable groups/categories and stable IDs.
 6. Persist counter sessions and implement completion hiding, 10-second Undo, 30-day trash for manual deletion, and recovery.
 7. Unit tests exist but have not been executed; run them at a planned validation checkpoint. Current batch-1 HEAD has no build result; manually start Actions → Android Build → Run workflow.
@@ -68,3 +68,12 @@
 - Preserve every approved requirement. Do not remove scope without explicit user approval.
 - Final visual implementation requires user approval; final project acceptance requires the user to say **اعتمد**.
 - Do not run APK builds/tests until the user requests a validation checkpoint; do not commit signing secrets.
+
+
+## Batch-1 runtime connection — 2026-12-04
+- Bundled asset: `androidApp/src/main/assets/content/seed-batch-01.v1.json` (same 40,580-character JSON as the docs package at time of integration).
+- Home list is now driven by the 24 morning and 22 evening placements and their canonical records, not the three demo cards when the package is available.
+- Initial targets come from each placement's default, otherwise its first selectable option, otherwise 33. Stable placement IDs key persisted counter progress and item overrides.
+- Approved local content takes precedence over the bundled asset. With no approved current package, the bundled DRAFT is displayed only as a clearly warned, unverified preview and is staged locally for management/review.
+- Alternatives picker, after-prayer/general collection navigation, and post-approval live refresh without relaunch remain follow-up work.
+- No build or tests have been executed for this integration. Current HEAD has no validated APK.
