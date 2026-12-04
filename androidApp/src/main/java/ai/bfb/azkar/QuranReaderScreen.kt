@@ -301,6 +301,11 @@ internal fun QuranReaderScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("${payload.surahArabicName} • الآية ${payload.ayahNumber}", color = accent, fontWeight = FontWeight.Bold)
                     Text("اختر شكل الصورة والإطار قبل المشاركة.", color = muted, fontSize = 12.sp)
+                    Text(
+                        if (payload.translation == null) "لا توجد ترجمة مرخّصة مثبتة لهذه الآية حاليًا؛ ستظهر الصورة بالنص العربي ومصدره وترخيصه فقط."
+                        else "ستظهر الترجمة مع اسم الناشر والطبعة والمصدر والترخيص.",
+                        color = muted, fontSize = 11.sp, lineHeight = 16.sp
+                    )
                 }
             },
             confirmButton = {
