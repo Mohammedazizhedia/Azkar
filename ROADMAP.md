@@ -123,7 +123,7 @@ All approved requirements remain in scope. A checkbox is marked complete only wh
 - [ ] Final user acceptance: **اعتمد**.
 
 ## Current execution focus
-The Android UI still uses hard-coded demonstration data in `MainActivity.kt`. Typed models, a JSON codec, atomic local package storage, stable-ID diff preview, review-fingerprint approval, and approved-snapshot rollback now exist in the domain layer. Initial Compose JSON paste/review/approval UI is now present; next add file-based import, revision history/discovery and rollback controls, then connect approved content to the home screen only after exact seed transcription. The first batch's full Arabic content still needs exact transcription from its original source before it can be loaded. APK build/CI validation remains deferred until a suitable checkpoint or user request.
+The Android UI still uses hard-coded demonstration data in `MainActivity.kt`. Typed models, a JSON codec, atomic local package storage, stable-ID diff preview, review-fingerprint approval, and approved-snapshot rollback now exist in the domain layer. Initial Compose JSON paste and bounded document-picker import/review/approval UI is now present; next add revision history/discovery and rollback controls, then connect approved content to the home screen only after exact seed transcription. The first batch's full Arabic content still needs exact transcription from its original source before it can be loaded. APK build/CI validation remains deferred until a suitable checkpoint or user request.
 
 ## Content batch 1 intake (2026-12-04)
 - [x] Register 24 morning and 22 evening placements in a stable-ID seed manifest.
@@ -146,6 +146,8 @@ The Android UI still uses hard-coded demonstration data in `MainActivity.kt`. Ty
 - [x] Add JSON codec round-trip and invalid-field JUnit tests (authored, not executed).
 - [x] Author Android instrumentation tests for local store staging, revision immutability, draft-to-review, fresh fingerprint approval, and rollback (not executed).
 - [x] Add initial Compose content-management screen with JSON paste, validation, staging, review, diff summary, and approval; keep home-screen sample content unchanged.
-- [ ] Add document-picker JSON/XLSX import, staged revision history/discovery, detailed review and rollback controls.
+- [x] Add Android document-picker JSON import with bounded 5 MiB streaming reads.
+- [ ] Add staged revision history/discovery, detailed review and rollback controls.
+- [ ] Add secure XLSX/Excel import after parser and archive-safety design.
 - [ ] Connect approved repository content to home-screen Compose UI and keep user-owned state separate.
 - [ ] Complete user-facing import preview/review/approval/rollback flow with file import, revision history, detailed field changes, and rollback controls.
