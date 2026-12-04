@@ -4,9 +4,9 @@
 - Repository: https://github.com/Mohammedazizhedia/Azkar
 - Visibility: Private
 - Branch: `main`
-- Latest implementation commit: `a881e61444bb80d46c25f8df485fd0bae6a3f110`
+- Latest implementation commit: `b1a1162d7b6689a2d348245a8442f0f6c0778235`
 - Current version: `0.2.0-dev`
-- Build number / Android versionCode: `4`
+- Build number / Android versionCode: `5`
 
 ## Verified build evidence
 - GitHub Actions workflow: Android Build, run #9.
@@ -20,7 +20,7 @@
 - Android Kotlin + Jetpack Compose project.
 - Current applicationId: `ai.bfb.azkar`.
 - Debug build currently changes the ID to `ai.bfb.azkar.debug` and appends `-debug` to versionName.
-- Current workflow is configured for Debug and signed Release using repository signing secrets; signed Release has not yet been validated by a new CI run.
+- Android build workflow is manual-only while feature work continues; when started, it builds Debug and signed Release using repository secrets. Signed Release remains unvalidated by a new CI run.
 - The user reported that an APK installed and ran on Huawei MatePad Air 2023. Samsung S25 Ultra and tablet layout validation remain open.
 - The UI contains demonstration adhkar only; it is not the final verified content database.
 - Four themes exist in the prototype; at least eight and a complete design system are still required.
@@ -40,7 +40,9 @@
 - Added JUnit coverage for progress preservation, target changes, inheritance precedence, and override retention.
 - Wired the Compose counter to the domain model and made saved global default the fallback for item targets.
 - Commits: `bb023589ca20956dbd8eb9bfc52dc87ba051b966`, `884cdd4b67b183361f0838152e13cf3a63e285e7`, `3ef1b395bd5ecc3ac2b316f8155575c0927a37ed`, `a881e61444bb80d46c25f8df485fd0bae6a3f110`.
-- Build number 4; version 0.2.0-dev. No build/CI was run per user instruction; validation pending.
+- Added category-level override editing for the sample category, reset-to-global behavior, and per-item reset-to-inherited behavior.
+- Android workflow trigger changed to manual-only so ordinary commits do not start builds.
+- Build number 5; version 0.2.0-dev. No build/CI was run per user instruction; validation pending.
 
 ## Previous code change
 - Counter increment now leaves completed progress unchanged when it is already at or above the current target, preventing a lowered target from causing progress loss.
