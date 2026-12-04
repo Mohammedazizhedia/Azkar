@@ -129,3 +129,9 @@
 - This change has not been compiled or tested. Do not infer build success from prior historical runs.
 - Remaining: all-16 theme UI, Light/Dark/System mode, completion behavior and accessibility controls, navigation/use-case extraction, test execution, and database/migration decision.
 - Continue to preserve existing preference keys and the selected bilingual icon direction. The original icon binary still needs to be attached/committed.
+
+
+## Final build trigger
+- `.github/workflows/build-android.yml` now supports both manual dispatch and a guarded push trigger.
+- A push to `main` runs the build job only when the head commit message contains `[build]`; routine development/documentation commits skip the job.
+- After implementation and tests are complete, make the final version/source commit with `[build]`, then inspect the workflow run and both APK artifacts. No final build has run yet.
