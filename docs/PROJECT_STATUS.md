@@ -196,3 +196,11 @@ Last updated: 2026-12-04
 - Next validation: rerun CI, verify the emulator boots and instrumentation tests execute; then test the dashboard on a physical tablet with manually configured coordinates/times and exercise JSON/CSV/XLSX import with real files.
 
 - CI validation trigger: this checkpoint commit includes `[build]` to compile the new dashboard and confirm the reduced emulator userdata partition allows instrumentation to start.
+
+
+## 2026-12-05 — إصلاح مسار المحاكي والتحقق من استيراد الملفات
+- فشل تشغيل المحاكي في Run #574 ليس بسبب مساحة القسم فقط: سجل التشغيل أثبت أن سكربت ما قبل التشغيل لم يجد ملف AVD لأن ANDROID_AVD_HOME لم يكن مضبوطًا في ذلك السياق، ففشل test -f ولم يُطبّق إعداد 2GB. بعد ذلك حاول المحاكي إنشاء قسم بيانات افتراضي بحجم 7.37GB بينما المتاح 6.94GB.
+- تم إصلاح السكربت ليحل مسار AVD من ANDROID_AVD_HOME أو من $HOME/.android/avd، ويتحقق من تطبيق disk.dataPartition.size=2G قبل تشغيل المحاكي. لم يتم التحقق من هذا الإصلاح بعد؛ يحتاج Run جديدًا.
+- تم تحسين استيراد الملفات: رفض الملف الفارغ، ورسالة صريحة لملفات Excel القديمة .xls غير المدعومة، وقبول XLSX/CSV/JSON فقط مع رسالة واضحة للصيغ الأخرى. الحد الحالي 10MB، وحزمة JSON الناتجة تخضع أيضًا لحد التحقق الداخلي 5MB.
+- لم يتم اختبار الاستيراد على ملف فعلي من جهاز المستخدم بعد. XLSX يقرأ ورقة العمل الأولى فقط، ويجب التحقق من عناوين الأعمدة/البيانات قبل اعتماد أي محتوى.
+- التغييرات البرمجية في هذا checkpoint: workflow commit 2d0429bdde3f68f5400502689ecf4fe75d3595fe، واستيراد الملفات commit 7047fca4a4218a851bbf53726ee3ec725ce86a7d. البناء والاختبارات لم تُشغّل بعد على هذين التعديلين.
