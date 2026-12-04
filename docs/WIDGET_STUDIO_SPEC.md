@@ -171,3 +171,23 @@ Every widget instance independently chooses:
 6. Implement app-linked counter widgets against the canonical app progress store.
 7. Add per-instance configuration, previews, refresh orchestration, and widget management.
 8. Run all acceptance tests on phone/tablet launchers and verify lifecycle, offline, privacy, and date/location edge cases.
+
+
+## Multi-instance prayer and calendar dashboard — implementation foundation (2026-12-04)
+
+The user requires multiple dashboard widgets on the launcher at the same time. Each instance must be configurable independently, including a different combination of visible elements, theme, and size. Supported dashboard elements are Arabic weekday, clock, Gregorian date, Hijri date, prayer schedule, next prayer, remaining countdown, and one or more selected independent text items.
+
+### Per-instance model and persistence added
+- `domain/widget/DashboardWidgetConfig.kt` defines a configuration keyed by Android AppWidget ID. It stores layout family (compact/standard/expanded), ordered visible elements, selected content IDs, theme, Arabic-digit preference, seconds visibility, and a bounded Hijri adjustment.
+- The theme model retains all 16 project palette candidates in addition to follow-app/light/dark choices.
+- `data/widget/SharedPreferencesDashboardWidgetConfigRepository.kt` stores configurations separately in `azkar_dashboard_widgets`.
+
+### Prayer/calendar domain foundation added
+- Prayer preferences support explicit MANUAL or CALCULATED source, calculation method, Asr juristic method, high-latitude rule, timezone, 12/24-hour clock, and six manual time values.
+- `SharedPreferencesPrayerDashboardRepository` persists these settings in its own local store. It does not request or infer device location.
+- `PrayerTimesDay` validates chronological Fajr, Sunrise, Dhuhr, Asr, Maghrib, and Isha values. `PrayerCountdownCalculator` counts only Fajr, Dhuhr, Asr, Maghrib, and Isha; after Isha it requires tomorrow's Fajr schedule.
+- `ArabicDashboardDate` formats Arabic weekday and Gregorian date and exposes Hijri formatting through the Android/JDK Umm al-Qura implementation, with an explicit -2..+2 day adjustment.
+- Unit and instrumentation tests have been authored but are not executed.
+
+### Not yet implemented / important limitation
+The existing `AzkarWidget.kt` remains a static hard-coded widget. These models and stores are not yet connected to a visible editor or Glance rendering. There is no verified astronomical prayer-time calculation provider yet, no live countdown refresh loop, and no proof that multiple layouts resize correctly on a launcher. Until a provider is integrated and checked against a documented method and location, the app must not fabricate or label prayer times as calculated. Manual schedule entry remains the safe fallback.
