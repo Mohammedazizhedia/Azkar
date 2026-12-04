@@ -171,6 +171,9 @@ internal fun QuranReaderScreen(
                     Icon(Icons.Default.ChevronLeft, contentDescription = "الصفحة التالية", tint = accent)
                 }
             }
+            if (wordMeanings.isEmpty()) {
+                Text("تمييز الكلمات الصعبة ومعانيها والتفسير والتلاوة تحتاج حزمًا مستقلة موثقة لم تُثبت بعد.", color = muted, fontSize = 10.sp, modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 4.dp), textAlign = TextAlign.Center)
+            }
         }
         if (displayedPage.isEmpty()) {
             Column(
