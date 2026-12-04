@@ -80,7 +80,7 @@ Legend: [x] source implemented (current-HEAD verification pending) · [ ] open /
 - [x] Manual coordinate entry and timezone support; no location permission requested.
 - [ ] Cross-check calculation results against trusted local timetables for multiple seasons/cities.
 - [ ] Optional opt-in location provider and verified city database.
-- [ ] Qibla bearing/compass, Adhan notifications, DST, offline schedule cache.
+- [x] Offline Qibla bearing calculation and widget display from manually entered coordinates.\n- [ ] Magnetic compass sensor/calibration, Adhan notifications, DST edge tests, and offline schedule cache.
 - [ ] Hijri date source/region disclosure and calendar view.
 
 ## Stage 9 — Quran and recitation
@@ -102,7 +102,7 @@ Legend: [x] source implemented (current-HEAD verification pending) · [ ] open /
 - [ ] Azkar Intelligence (local-first, transparent recommendations).
 - [ ] Smart Counter Recovery and conflict detection.
 - [ ] Universal Widget Actions.
-- [ ] Content Integrity Center with source, revision, and verification status.
+- [x] Basic Content Integrity Report for technical metadata, missing fields, and duplicate-body indicators.\n- [ ] Full source/revision/provenance drill-down and editorial verification workflow.
 - [ ] Local Design Presets Marketplace / importable presets.
 - [ ] Device Compatibility Engine and widget layout diagnostics.
 - [ ] Ramadan mode, child mode, encrypted dua journal, profiles, shortcuts, wearables where supported.
