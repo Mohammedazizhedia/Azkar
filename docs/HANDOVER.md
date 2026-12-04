@@ -210,3 +210,12 @@
 - Tests added: `WidgetContentItemTest.kt` and `SharedPreferencesWidgetContentLibraryTest.kt`; authored, not executed.
 - Current static Glance widget remains unchanged. No editor UI or new widget rendering has been implemented yet.
 - Next: editor UI (add/edit/delete/pin/reorder/preview), selected-text widget, Arabic weekday/Gregorian date, prayer-time settings/provider/manual fallback, then app-linked counter widget. Full requirements are in `docs/WIDGET_STUDIO_SPEC.md`.
+
+
+## Multi-instance prayer and calendar dashboard foundation — 2026-12-04
+- User requirement: allow multiple independent dashboard widgets, each with its own composition, design, and resizable layout. The composition can include Arabic weekday, clock, Gregorian date, Hijri date, prayer times, next prayer, countdown, and selected independent text.
+- Added `domain/widget/DashboardWidgetConfig.kt` and `data/widget/SharedPreferencesDashboardWidgetConfigRepository.kt`. Per-instance configuration is keyed by Android AppWidget ID; layout, ordered elements, theme, selected text IDs, Arabic digits, seconds, and Hijri adjustment are stored separately for each instance. Theme candidates include all 16 directions already retained in project requirements.
+- Added prayer schedule/preferences domain models and local repository. Settings include manual/calculated source, calculation method, Asr method, high-latitude rule, timezone, time format, and manual Fajr/Sunrise/Dhuhr/Asr/Maghrib/Isha values. No location permission is requested by this foundation.
+- Added `PrayerCountdownCalculator`: five obligatory prayers are considered for the next-prayer countdown; Sunrise is shown as a schedule landmark but not counted as salah. Tomorrow's schedule is needed after Isha.
+- Added Arabic weekday/Gregorian date and Android/JDK Umm al-Qura Hijri formatter with explicit bounded day adjustment.
+- Tests were added but not executed. This does NOT yet render a dashboard or provide verified calculated prayer times. `AzkarWidget.kt` remains static. Next: build the configuration/editor UI, then a Glance renderer that consumes per-instance config, implement reliable prayer calculation/provider with documented local settings and manual override, and schedule conservative time/date refreshes. Do not claim widget resizing/multiple rendered designs until tested on launchers.
