@@ -27,6 +27,22 @@ class PrayerTimeCalculatorTest {
         assertTrue(!hanafi.asr.isBefore(standard.asr))
     }
 
+    @Test fun perPrayerMinuteAdjustmentsAreAppliedAndBounded() {
+        val date = LocalDate.of(2026, 12, 4)
+        val zone = ZoneId.of("Africa/Cairo")
+        val point = PrayerCoordinates(30.0444, 31.2357)
+        val base = PrayerTimeCalculator.calculate(date, zone, point, PrayerCalculationMethod.EGYPTIAN_GENERAL_AUTHORITY)
+        val adjusted = PrayerTimeCalculator.calculate(date, zone, point, PrayerCalculationMethod.EGYPTIAN_GENERAL_AUTHORITY,
+            adjustments = PrayerMinuteAdjustments(fajr = 5, dhuhr = -2, asr = 3, maghrib = 1, isha = -4))
+        assertEquals(base.fajr.plusMinutes(5), adjusted.fajr)
+        assertEquals(base.sunrise, adjusted.sunrise)
+        assertEquals(base.dhuhr.minusMinutes(2), adjusted.dhuhr)
+        assertEquals(base.asr.plusMinutes(3), adjusted.asr)
+        assertEquals(base.maghrib.plusMinutes(1), adjusted.maghrib)
+        assertEquals(base.isha.minusMinutes(4), adjusted.isha)
+        org.junit.Assert.assertThrows(IllegalArgumentException::class.java) { PrayerMinuteAdjustments(fajr = 31) }
+    }
+
     @Test fun rejectsInvalidCoordinatesAndManualMethod() {
         org.junit.Assert.assertThrows(IllegalArgumentException::class.java) { PrayerCoordinates(100.0, 0.0) }
         org.junit.Assert.assertThrows(IllegalArgumentException::class.java) {
