@@ -80,12 +80,21 @@ object PrayerTimeCalculator {
             asr = ordered[3],
             maghrib = ordered[4],
             isha = ordered[5],
-            sourceLabel = "حساب فلكي تقريبي — ${method.name}"
+            sourceLabel = "حساب تقريبي • ${method.arabicLabel()}"
         )
     }
 
     private data class Angles(val fajr: Double, val ishaAngle: Double?, val ishaMinutes: Double?)
     private data class SolarDay(val noon: Double, val sunrise: Double, val sunset: Double, val declination: Double)
+
+    private fun PrayerCalculationMethod.arabicLabel(): String = when (this) {
+        PrayerCalculationMethod.EGYPTIAN_GENERAL_AUTHORITY -> "الهيئة المصرية العامة للمساحة"
+        PrayerCalculationMethod.UMM_AL_QURA -> "أم القرى"
+        PrayerCalculationMethod.MUSLIM_WORLD_LEAGUE -> "رابطة العالم الإسلامي"
+        PrayerCalculationMethod.NORTH_AMERICA -> "أمريكا الشمالية"
+        PrayerCalculationMethod.KARACHI -> "كراتشي"
+        PrayerCalculationMethod.MANUAL -> "يدوي"
+    }
 
     private fun PrayerCalculationMethod.angles(): Angles = when (this) {
         PrayerCalculationMethod.EGYPTIAN_GENERAL_AUTHORITY -> Angles(19.5, 17.5, null)
