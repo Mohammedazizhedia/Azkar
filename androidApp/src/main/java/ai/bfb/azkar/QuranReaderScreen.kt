@@ -396,7 +396,7 @@ internal fun QuranReaderScreen(
                     if (payload != null) {
                         runCatching {
                             val file = previewFile ?: QuranAyahShareCardRenderer.render(context, payload, selectedTemplate)
-                            QuranAyahShareCardRenderer.share(context, file)
+                            QuranAyahShareCardRenderer.share(context, file, payload.caption())
                         }.onFailure {
                             renderMessage = it.message ?: "تعذر إنشاء صورة المشاركة"
                         }
