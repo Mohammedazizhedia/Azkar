@@ -40,8 +40,22 @@ jobs:
         run: |
           set -euo pipefail
           test -n "$AZKAR_KEYSTORE_BASE64" || { echo "Missing AZKAR_KEYSTORE_BASE64 repository secret"; exit 1; }
-          echo "$AZKAR_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/azkar-release.jks"
+          printf '%s' "$AZKAR_KEYSTORE_BASE64" | tr -d '\r\n ' | base64 --decode > "$RUNNER_TEMP/azkar-release.jks"
+          test -s "$RUNNER_TEMP/azkar-release.jks" || { echo "Decoded keystore is empty"; exit 1; }
           chmod 600 "$RUNNER_TEMP/azkar-release.jks"
+
+      - name: Validate Release signing keystore
+        shell: bash
+        env:
+          AZKAR_KEYSTORE_PATH: ${{ runner.temp }}/azkar-release.jks
+          AZKAR_KEYSTORE_PASSWORD: ${{ secrets.AZKAR_KEYSTORE_PASSWORD }}
+          AZKAR_KEY_ALIAS: ${{ secrets.AZKAR_KEY_ALIAS }}
+        run: |
+          set -euo pipefail
+          test -n "$AZKAR_KEYSTORE_PASSWORD" || { echo "Missing AZKAR_KEYSTORE_PASSWORD"; exit 1; }
+          test -n "$AZKAR_KEY_ALIAS" || { echo "Missing AZKAR_KEY_ALIAS"; exit 1; }
+          keytool -list -keystore "$AZKAR_KEYSTORE_PATH" -storepass "$AZKAR_KEYSTORE_PASSWORD" -alias "$AZKAR_KEY_ALIAS" >/dev/null
+          echo "Release keystore file, store password, and alias validated."
 
       - name: Build Debug and signed Release APKs
         env:
@@ -50,9 +64,8 @@ jobs:
           AZKAR_KEY_ALIAS: ${{ secrets.AZKAR_KEY_ALIAS }}
           AZKAR_KEY_PASSWORD: ${{ secrets.AZKAR_KEY_PASSWORD }}
         run: |
-          test -n "$AZKAR_KEYSTORE_PASSWORD"
-          test -n "$AZKAR_KEY_ALIAS"
-          test -n "$AZKAR_KEY_PASSWORD"
+          set -euo pipefail
+          test -n "$AZKAR_KEY_PASSWORD" || { echo "Missing AZKAR_KEY_PASSWORD"; exit 1; }
           gradle --no-daemon :androidApp:assembleDebug :androidApp:assembleRelease
 
       - name: Prepare versioned APKs and checksums
