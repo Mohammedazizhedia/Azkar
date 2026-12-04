@@ -105,3 +105,12 @@
 - Stage 3 is still active; do not mark screen design complete. Visual mockups and user approval are still required before production UI changes.
 - Exact selected bilingual icon image is not yet available as a repository binary. The user also supplied a Gemini share link, but its contents were not accessible; request an image attachment before using or editing that artwork.
 - No Android source, build metadata, signing configuration, icon resources, or user data changed in this milestone.
+
+## Stage 4 architecture foundation — 2026-12-04
+- New architecture baseline: `docs/ARCHITECTURE.md` v0.1.
+- New typed settings domain contract: `androidApp/src/main/java/ai/bfb/azkar/domain/settings/AppSettings.kt`.
+- New settings tests: `androidApp/src/test/java/ai/bfb/azkar/domain/settings/AppSettingsTest.kt` (authored, not executed).
+- Stable IDs exist for all 16 retained theme directions; font scale is bounded 0.85–1.60; completion behavior defaults to KEEP_VISIBLE; global repetition default must be positive.
+- This is domain groundwork only. Existing `MainActivity.kt` settings logic and SharedPreferences keys remain unchanged. Next Stage 4 task: implement a backward-compatible adapter and tests before migrating UI state.
+- Stage 3 visual mockups, review, and approval remain outstanding; Stage 4 groundwork does not mark Stage 3 complete.
+- No build/tests executed; no signing, version, icon, or user data changed.
