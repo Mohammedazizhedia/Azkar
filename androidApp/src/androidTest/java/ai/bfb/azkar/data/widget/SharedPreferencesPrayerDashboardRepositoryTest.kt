@@ -45,6 +45,21 @@ class SharedPreferencesPrayerDashboardRepositoryTest {
         assertEquals(expected, repository.load())
     }
 
+    @Test fun calculatedScheduleRoundTripsCoordinatesAndMethod() {
+        val expected = PrayerDashboardPreferences(
+            locationLabel = "Cairo",
+            timeZoneId = "Africa/Cairo",
+            source = PrayerTimeSource.CALCULATED,
+            calculationMethod = PrayerCalculationMethod.EGYPTIAN_GENERAL_AUTHORITY,
+            asrMethod = AsrJuristicMethod.STANDARD,
+            highLatitudeRule = HighLatitudeRule.MIDDLE_OF_NIGHT,
+            latitude = 30.0444,
+            longitude = 31.2357
+        )
+        repository.save(expected)
+        assertEquals(expected, repository.load())
+    }
+
     @Test fun clearRemovesOnlyPrayerDashboardSettings() {
         repository.save(
             PrayerDashboardPreferences(
