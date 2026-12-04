@@ -26,6 +26,15 @@ android {
         buildConfig = true
     }
 
+    signingConfigs {
+        create("release") {
+            storeFile = rootProject.file(System.getenv("AZKAR_KEYSTORE_PATH") ?: "azkar-release.jks")
+            storePassword = System.getenv("AZKAR_KEYSTORE_PASSWORD") ?: ""
+            keyAlias = System.getenv("AZKAR_KEY_ALIAS") ?: ""
+            keyPassword = System.getenv("AZKAR_KEY_PASSWORD") ?: ""
+        }
+    }
+
     buildTypes {
         debug {
             // Keep Debug isolated from Release until signing continuity is verified.
@@ -33,6 +42,7 @@ android {
             versionNameSuffix = "-debug"
         }
         release {
+            signingConfig = signingConfigs.getByName("release")
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
