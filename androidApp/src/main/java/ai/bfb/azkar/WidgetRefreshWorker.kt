@@ -1,0 +1,38 @@
+package ai.bfb.azkar
+
+import android.content.Context
+import androidx.work.CoroutineWorker
+import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.PeriodicWorkRequestBuilder
+import androidx.work.WorkManager
+import androidx.work.WorkerParameters
+import java.util.concurrent.TimeUnit
+
+/** Best-effort refresh for clock and prayer countdown; Android may defer execution. */
+class WidgetRefreshWorker(
+    appContext: Context,
+    params: WorkerParameters
+) : CoroutineWorker(appContext, params) {
+
+    override suspend fun doWork(): Result = runCatching {
+        AzkarWidget().updateAll(applicationContext)
+        Result.success()
+    }.getOrElse {
+        Result.retry()
+    }
+
+    companion object {
+        private const val UNIQUE_WORK_NAME = "azkar_dashboard_widget_refresh_v1"
+
+        fun ensureScheduled(context: Context) {
+            val request = PeriodicWorkRequestBuilder<WidgetRefreshWorker>(
+                15, TimeUnit.MINUTES
+            ).build()
+            WorkManager.getInstance(context.applicationContext).enqueueUniquePeriodicWork(
+                UNIQUE_WORK_NAME,
+                ExistingPeriodicWorkPolicy.KEEP,
+                request
+            )
+        }
+    }
+}
