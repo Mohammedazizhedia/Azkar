@@ -108,3 +108,6 @@ All listed tests are authored or planned; none are represented as executed until
 - Verify manual schedule validation and source labels. Verify no location permission is requested until an explicit opt-in location feature is activated.
 - Verify calculated prayer times only after the chosen provider/method/location has been integrated and cross-checked against a documented reference timetable; test Asr method and high-latitude rule.
 - Current added unit/instrumentation test sources are authored but NOT executed. These checks remain release-gate items.
+
+
+- Test WorkManager refresh scheduling, process recreation, Doze/battery restrictions, and verify countdown staleness is bounded only on a best-effort basis; do not promise exact minute ticks.
