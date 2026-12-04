@@ -71,3 +71,9 @@ The repository contains substantial implementation increments across the counter
 
 ## Next-session handover
 Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET_STUDIO_SPEC.md before editing. Start by checking the latest CI run for current HEAD. Continue from the active source state above; do not rely on historical CI runs.
+
+
+
+- Sharing now offers the same five formats as export (TXT, Markdown, JSON content package, CSV, HTML) through Android Sharesheet. Personal notes are excluded by default; the optional note switch applies to TXT/Markdown/CSV/HTML, while JSON remains a canonical-content DRAFT package.
+- Added a technical Content Integrity Report for current/staged packages: unverified record count, missing references/virtues, duplicate-body groups, and unlinked placements. It explicitly does not claim religious verification.
+- Added offline Qibla bearing calculation and a configurable widget element. It uses manually entered coordinates and true-north bearing only; no magnetic compass sensor is implemented.
