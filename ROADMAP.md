@@ -5,8 +5,8 @@ All approved requirements remain in scope. A checkbox is marked complete only wh
 ## Stage 0 — Requirements and technical baseline
 - [x] Private GitHub repository exists and is accessible.
 - [x] Android project baseline and continuity documents exist.
-- [x] Version/build baseline currently recorded as 0.2.0-dev / 5.
-- [ ] Reconcile all repository documentation and centralize version metadata.
+- [x] Version/build baseline recorded as 0.2.0-dev / 5.
+- [x] Reconcile current project documentation and correct stale build metadata.
 - [ ] Confirm final application identity with the user.
 - [ ] Confirm Android/HarmonyOS build strategy and shared-module boundaries.
 
@@ -38,21 +38,27 @@ All approved requirements remain in scope. A checkbox is marked complete only wh
 - [x] Initial Arabic Compose demonstration screen and sample dhikr cards.
 - [x] Basic increment/decrement and target editing.
 - [x] Preserve current progress when changing target in the prototype.
-- [x] Prevent progress from decreasing when the target is lowered below the completed count.
-- [x] Persist the global repetition default across app launches.
+- [x] Prevent progress from decreasing when target is lowered below completed count.
+- [x] Persist global repetition default across app launches.
 - [x] Add testable counter and global/category/item repetition inheritance domain rules.
-- [x] Add JUnit tests for counter and inheritance invariants.
-- [x] Integrate domain counter rules and global default fallback in the Compose screen.
+- [x] Add JUnit tests for counter and inheritance invariants (tests not yet executed).
+- [x] Integrate domain counter rules and global default fallback in Compose.
 - [x] Persist and edit category-level repetition override (sample category foundation).
 - [x] Reset category overrides to global inheritance.
 - [x] Reset item overrides to inherited category/global values.
 - [x] Make Android build workflow manual-only during feature development.
-- [ ] Verified content database with text, source, virtue, and hadith grading where available.
-- [ ] Category/global/per-item repetition inheritance.
+- [x] Define versioned seed-content package contract (JSON Schema v1).
+- [x] Define content revision, diff/review, rollback, and user-state preservation policy.
+- [ ] Implement runtime content repository and schema validation.
+- [ ] Implement revision-aware import preview/diff/approval/rollback.
+- [ ] Transcribe every submitted Arabic body, virtue, source, grading, and timing field into structured records.
+- [ ] Editorially verify Quranic text, hadith wording, references, grading, and virtue descriptions.
+- [ ] Integrate approved seed records into persistent app content without overwriting user customizations.
+- [ ] Category/global/per-item repetition inheritance across real editable categories.
 - [ ] Session persistence, recovery, Focus Mode, Eyes-free, one-handed use.
 - [ ] Completion hiding, 10-second Undo, 30-day trash for manual deletion.
 - [ ] Favorites, notes, rename/reorder/move/custom sections.
-- [ ] Import pipeline for the user's Excel workbook and other approved formats.
+- [ ] Import pipeline for user's Excel workbook and other approved formats.
 
 ## Stage 6 — Daily plan and dashboard
 - [ ] Editable daily plans and reusable templates.
@@ -105,7 +111,7 @@ All approved requirements remain in scope. A checkbox is marked complete only wh
 - [ ] Verify no Google SDK/services in Mode A.
 
 ## Stage 13 — Build, release, and delivery
-- [x] Debug APK build workflow succeeds on current HEAD (run #9, commit 2385bbe).
+- [x] Debug APK build workflow succeeded on an earlier verified commit (run #9, commit 2385bbe).
 - [ ] Release APK build.
 - [ ] Stable signing strategy approved and configured through secrets.
 - [ ] Verify update-over-install without uninstalling.
@@ -114,12 +120,15 @@ All approved requirements remain in scope. A checkbox is marked complete only wh
 - [ ] Final user acceptance: **اعتمد**.
 
 ## Current execution focus
-Continue core app development: replace demonstration-only category data with real editable groups, then implement durable sessions, completion handling, Undo, and recovery. APK build/CI validation is deferred until a suitable checkpoint or user request. Do not change package ID or signing identity.
-
-
+The current Android UI still uses hard-coded demonstration data in `MainActivity.kt`. Next implementation work is to introduce the runtime content model/repository and then safely migrate the UI from sample records. After that, implement revision-aware import/diff and durable sessions. APK build/CI validation is deferred until a suitable checkpoint or user request. Do not change package ID or signing identity.
 
 ## Content batch 1 intake (2026-12-04)
-- [x] Register 24 morning and 22 evening entries in a stable-ID seed manifest.
+- [x] Register 24 morning and 22 evening placements in stable-ID seed manifest.
 - [ ] Transcribe every Arabic body, virtue, source, grading, and timing field into structured content records.
-- [ ] Editorially verify Quranic text, hadith wording, references, grading, and virtue descriptions.
-- [ ] Integrate seed records into the app's persistent content repository without overwriting user customizations.
+- [ ] Editorially verify religious text and attributions.
+- [ ] Integrate approved records into the app without overwriting user customizations.
+
+## Content package contract (2026-12-04)
+- [x] `docs/content/CONTENT_SCHEMA_V1.schema.json` — versioned content package schema.
+- [x] `docs/content/CONTENT_LIFECYCLE.md` — revisioning, import diff, editorial review, rollback, and user-data isolation rules.
+- [ ] Runtime implementation and automated schema/diff tests.
