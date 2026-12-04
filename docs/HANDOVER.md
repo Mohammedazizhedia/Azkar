@@ -63,3 +63,10 @@
 - Preserve every approved requirement. Do not remove scope without explicit user approval.
 - Final visual implementation requires user approval; final project acceptance requires the user to say **اعتمد**.
 
+
+
+## Content intake — 2026-12-04
+- Added `docs/content/SEED_BATCH_01.md`, a stable-ID manifest for 24 morning and 22 evening entries supplied by the user.
+- Counts include multi-target alternatives and the post-Fajr timing note.
+- Full text/virtue/source transcription into structured app data is still pending; submitted religious attributions remain unverified pending editorial review.
+- No build or tests were run; no runtime integration is claimed.
