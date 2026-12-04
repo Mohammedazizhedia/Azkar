@@ -91,3 +91,8 @@ Last updated: 2026-12-04
 ## CI checkpoint — Quran reader integration (2026-12-04)
 - A full validation run is triggered for the first connected reader/share implementation. Review JVM tests, emulator instrumentation, lint, Debug APK, and signed Release APK before distributing any build.
 - This checkpoint does not mean the Quran content packages or reader feature set are complete; see the limitations above.
+
+
+## Official Madinah asset source confirmed — 2026-12-04
+- The official KFGQPC digital Mushaf page confirms public digital-use permission for the Hafs Madinah edition across software, websites, media, and related digital uses, with restrictions focused on commercial physical Mushaf printing/import in Saudi Arabia. Official sources and exact hashes for the available Hafs Unicode font and digital packages are recorded in `docs/QURAN_TAFSIR_SOURCES.md`.
+- Asset binaries have not yet been acquired or integrated. Keep the reader empty-state until page assets/font and Quran text package are present and verified.
