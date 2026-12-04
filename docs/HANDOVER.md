@@ -4,9 +4,9 @@
 - Repository: https://github.com/Mohammedazizhedia/Azkar
 - Visibility: Private
 - Branch: `main`
-- Latest implementation commit reviewed: `2385bbe3b8b5361cef79218bdcf324c9e8bece49`
+- Latest implementation commit: `e47bfe05931a6f8d0e534e679313c58d6f5f3fbf`
 - Current version: `0.2.0-dev`
-- Build number / Android versionCode: `2`
+- Build number / Android versionCode: `3`
 
 ## Verified build evidence
 - GitHub Actions workflow: Android Build, run #9.
@@ -20,7 +20,7 @@
 - Android Kotlin + Jetpack Compose project.
 - Current applicationId: `ai.bfb.azkar`.
 - Debug build currently changes the ID to `ai.bfb.azkar.debug` and appends `-debug` to versionName.
-- Workflow builds Debug only and uploads one Debug APK artifact.
+- Current workflow is configured for Debug and signed Release using repository signing secrets; signed Release has not yet been validated by a new CI run.
 - The user reported that an APK installed and ran on Huawei MatePad Air 2023. Samsung S25 Ultra and tablet layout validation remain open.
 - The UI contains demonstration adhkar only; it is not the final verified content database.
 - Four themes exist in the prototype; at least eight and a complete design system are still required.
@@ -35,15 +35,22 @@
 5. Resolve the stale version/build entry in all project documentation (this handover records current values; see decisions and project state).
 6. Add tests for counter target changes and settings inheritance.
 
+## Latest code change
+- Counter increment now leaves completed progress unchanged when it is already at or above the current target, preventing a lowered target from causing progress loss.
+- Global repetition default is now persisted and restored when settings reopen.
+- Commit: `e47bfe05931a6f8d0e534e679313c58d6f5f3fbf`.
+- Build number is 3; product version remains 0.2.0-dev.
+- No build/CI run was started at the user's request; validation is pending.
+
 ## Next execution
-1. Inspect the root Gradle files, manifest, app About/version UI, and workflow configuration.
-2. Verify applicationId for debug/release and identify the signing configuration used by the installed APK.
-3. Implement centralized version/build metadata and About display without changing package ID or signing identity.
-4. Update workflow to produce Debug and Release outputs safely; do not add secrets or private signing material to Git.
-5. Run CI and verify both artifacts, then test installation/update behavior on the user's device.
+1. Extract repetition/counter rules into testable domain logic.
+2. Implement global → category → individual repetition inheritance without overwriting explicit custom values.
+3. Add tests for target changes, progress preservation, and inheritance.
+4. Continue feature work before the next requested CI/build checkpoint.
 
 ## Session rules
 - Read `PROJECT_STATE.md` and this file first.
 - Treat code and successful CI/device evidence as truth; roadmap checkboxes are not proof.
 - Preserve every approved requirement. Do not remove scope without explicit user approval.
 - Final visual implementation requires user approval; final project acceptance requires the user to say **اعتمد**.
+
