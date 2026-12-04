@@ -99,3 +99,9 @@
 - Next design work: prepare comparable screen mockups for Home (phone/tablet), Dhikr Card (incomplete/completed), Focus Mode, Settings appearance preview (all 16 themes, Light/Dark), and Widget Studio; then obtain user review before final UI implementation.
 - Keep all 16 theme directions. Do not lock exact palettes/fonts or modify app UI before the review gate.
 - The Stage 3 document is a specification, not a completed design approval or build artifact. No Android source, version, signing, or launcher resources were changed in this milestone.
+
+## Stage 3 wireframe blueprint — 2026-12-04
+- Added `docs/STAGE_03_WIREFRAMES.md` v0.1 with concrete phone/tablet layouts and interaction contracts for Home, Dhikr cards, Focus Mode, Collections/content management, Statistics, Settings, and Widget Studio.
+- Stage 3 is still active; do not mark screen design complete. Visual mockups and user approval are still required before production UI changes.
+- Exact selected bilingual icon image is not yet available as a repository binary. The user also supplied a Gemini share link, but its contents were not accessible; request an image attachment before using or editing that artwork.
+- No Android source, build metadata, signing configuration, icon resources, or user data changed in this milestone.
