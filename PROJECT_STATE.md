@@ -1,9 +1,9 @@
 # Azkar — Project State
 
 **Last updated:** 2026-12-04  
-**Product version:** 0.2.0-dev  
-**Build number:** 5  
-**Android versionCode:** 5  
+**Product version:** 0.3.0-dev  
+**Build number:** 6  
+**Android versionCode:** 6  
 **Repository:** https://github.com/Mohammedazizhedia/Azkar  
 **Visibility:** Private · **Branch:** main  
 **Current native implementation:** Android Kotlin + Jetpack Compose + Glance  
@@ -89,7 +89,7 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 
 
 ## CI evidence — intermediate source checkpoint
-- Run 47414578430 succeeded on commit 023bedda7c99d23c8d44f23f4314d6fb3d0fbd6a (build 5 / 0.2.0-dev): 59 JVM unit tests passed, Android lint completed with 0 errors and 9 warnings, Debug APK and signed Release APK packaging succeeded. Release artifact SHA-256 was checked against the workflow checksum file.
+- Run 47414578430 succeeded on commit 023bedda7c99d23c8d44f23f4314d6fb3d0fbd6a (build 5 / 0.3.0-dev): 59 JVM unit tests passed, Android lint completed with 0 errors and 9 warnings, Debug APK and signed Release APK packaging succeeded. Release artifact SHA-256 was checked against the workflow checksum file.
 - This run predates the later Qibla, content-integrity, multi-format share dialog, local smart suggestions, build-6 version bump, and the new emulator/signature-verification workflow steps. It is **not** evidence that current HEAD is validated.
 - Current source version is 0.3.0-dev / build 6. The latest HEAD still needs a fresh full CI run, including emulator instrumentation and apksigner verification.
 - Lint warnings included the missing custom launcher icon resource and dependency/target API notices. The exact bilingual icon selected by the user is still not available as a repository image asset.
