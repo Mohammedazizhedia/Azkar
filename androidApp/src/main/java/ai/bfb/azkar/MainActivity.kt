@@ -487,7 +487,7 @@ private fun AzkarApp() {
                                     .increment().completed
                                 progress = progress + (dhikr.id to next)
                                 counterProgressRepository.save(dhikr.id, next)
-                                recordCounterEvent(dhikr.id, 1, next, target)
+                                recordCounterEvent(dhikr.id, if (next > count) 1 else 0, next, target)
                                 if (next > count && next >= target) {
                                     when (appSettings.completionBehavior) {
                                         CompletionBehavior.KEEP_VISIBLE -> Unit
@@ -550,7 +550,7 @@ private fun AzkarApp() {
                                     .decrement().completed
                                 progress = progress + (dhikr.id to next)
                                 counterProgressRepository.save(dhikr.id, next)
-                                recordCounterEvent(dhikr.id, -1, next, target)
+                                recordCounterEvent(dhikr.id, if (next < count) -1 else 0, next, target)
                             },
                             onSetTarget = { newTarget ->
                                 val updated = CounterProgress(count.coerceAtLeast(0), target.coerceAtLeast(1))
@@ -1281,11 +1281,6 @@ private fun StatisticsDialog(
     val todaySessions = sessionHistory.filter {
         Instant.ofEpochMilli(it.endedAtEpochMillis).atZone(localZone).toLocalDate() == today
     }
-    val lastSevenDaysSessions = sessionHistory.filter {
-        val day = Instant.ofEpochMilli(it.endedAtEpochMillis).atZone(localZone).toLocalDate()
-        !day.isBefore(today.minusDays(6)) && !day.isAfter(today)
-    }
-    val todayIncrements = todaySessions.sumOf { it.totalIncrements }
     val dailyTotals = CounterAnalytics.dailyTotals(counterEvents, today, localZone, 30)
     val todayCounterIncrements = dailyTotals.lastOrNull()?.increments ?: 0
     val weekIncrements = dailyTotals.takeLast(7).sumOf { it.increments }
