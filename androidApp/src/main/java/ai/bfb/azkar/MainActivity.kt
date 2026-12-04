@@ -189,6 +189,7 @@ private fun AzkarApp() {
     var showSettings by remember { mutableStateOf(false) }
     var showStatistics by remember { mutableStateOf(false) }
     var showContentManagement by remember { mutableStateOf(false) }
+    var showWidgetStudio by remember { mutableStateOf(false) }
     var selectedCollection by remember { mutableStateOf("morning") }
     val contentPackages = remember(context) {
         val repository = LocalContentRepository(context.applicationContext)
@@ -488,6 +489,16 @@ private fun AzkarApp() {
                     onBack = { showContentManagement = false }
                 )
             }
+            if (showWidgetStudio && !showContentManagement) {
+                WidgetStudioScreen(
+                    background = palette.background,
+                    surface = palette.surface,
+                    accent = palette.accent,
+                    text = palette.text,
+                    muted = palette.muted,
+                    onBack = { showWidgetStudio = false }
+                )
+            }
             SnackbarHost(
                 hostState = snackbarHostState,
                 modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 76.dp)
@@ -651,6 +662,10 @@ private fun AzkarApp() {
                     prefs.edit().remove("target_${id}").putBoolean("custom_${id}", false).apply()
                 },
                 adhkar = allAdhkar,
+                onOpenWidgetStudio = {
+                    showSettings = false
+                    showWidgetStudio = true
+                },
                 onDismiss = { showSettings = false }
             )
         }
@@ -1133,6 +1148,7 @@ private fun SettingsDialog(
     onSetItem: (String, Int) -> Unit,
     onResetItem: (String) -> Unit,
     adhkar: List<Dhikr>,
+    onOpenWidgetStudio: () -> Unit,
     onDismiss: () -> Unit
 ) {
     var globalText by remember(globalTarget) { mutableStateOf(globalTarget.toString()) }
@@ -1141,6 +1157,10 @@ private fun SettingsDialog(
         title = { Text("الإعدادات العامة", color = palette.text) },
         text = {
             Column {
+                OutlinedButton(onClick = onOpenWidgetStudio, modifier = Modifier.fillMaxWidth()) {
+                    Text("استوديو الويدجت: النصوص ولوحة الصلاة", color = palette.text)
+                }
+                Spacer(Modifier.height(10.dp))
                 Text("العدد الافتراضي للأذكار التي لا تملك عدداً مخصصاً.", color = palette.muted, fontSize = 12.sp)
                 Spacer(Modifier.height(8.dp))
                 OutlinedTextField(globalText, { globalText = it.filter(Char::isDigit).take(5) }, label = { Text("العدد الافتراضي") }, singleLine = true)
