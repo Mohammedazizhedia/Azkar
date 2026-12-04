@@ -37,3 +37,12 @@
 - Added JUnit tests for shared canonical records/placements, count alternatives, duplicate IDs, and invalid references; tests have not been run.
 - Runtime JSON parsing, repository persistence, import preview/diff/approval, and UI integration remain pending.
 - No build or tests were run. Version remains 0.2.0-dev / build 5.
+
+## 0.2.0-dev — 2026-12-04 (content runtime foundation)
+- Added schema-v1 JSON encoding/decoding for content packages.
+- Added atomic local staging/current storage, immutable approved snapshots, and rollback.
+- Added stable-ID diff classification for canonical records and placements.
+- Approval now requires the fingerprint from a fresh diff preview; stale previews are rejected.
+- Added JUnit tests for added/removed/modified/unchanged diff behavior and review fingerprint changes; tests remain unexecuted.
+- Compose UI remains on demonstration content; no first-batch text was fabricated or integrated.
+- No build or tests were run. Version remains 0.2.0-dev / build 5.
