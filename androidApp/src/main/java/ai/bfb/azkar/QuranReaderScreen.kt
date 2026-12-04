@@ -2,6 +2,8 @@ package ai.bfb.azkar
 
 import ai.bfb.azkar.data.quran.QuranOfflinePackageRepository
 import ai.bfb.azkar.domain.quran.QuranAyahDisplay
+import ai.bfb.azkar.domain.quran.QuranAyahGestureResolver
+import ai.bfb.azkar.domain.quran.QuranAyahLongPressTarget
 import ai.bfb.azkar.domain.quran.QuranAyahSharePayload
 import ai.bfb.azkar.domain.quran.QuranAyahShareTemplate
 import ai.bfb.azkar.domain.quran.QuranAyahWordMeanings
@@ -413,9 +415,11 @@ private fun QuranAyahInteractionCard(
                             if (meaning != null) onMeaning(meaning) else onAyahTap()
                         },
                         onLongPress = { position ->
-                            val offset = layoutResult?.getOffsetForPosition(position)
-                            val meaning = offset?.let(meaningAt)
-                            if (meaning != null) onWordLongPress(meaning) else onAyahLongPress()
+                            val offset = layoutResult?.getOffsetForPosition(position) ?: -1
+                            when (val target = QuranAyahGestureResolver.resolveLongPress(offset, meanings)) {
+                                is QuranAyahLongPressTarget.DifficultWord -> onWordLongPress(target.meaning)
+                                QuranAyahLongPressTarget.WholeAyah -> onAyahLongPress()
+                            }
                         }
                     )
                 }
