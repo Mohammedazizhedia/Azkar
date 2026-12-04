@@ -202,3 +202,11 @@ Stage 4 remains partially open: all 16 theme directions, Light/Dark/System appea
 - Compose behavior, day rollover, and undo edge cases have not been UI-tested or build-verified.
 
 - Latest guarded push run: #47402301250; workflow created, but its Android Build job concluded `skipped` because this was a development/documentation commit without `[build]`. No APK was built.
+
+## Widget Studio scope update — 2026-12-04
+- Added `docs/WIDGET_STUDIO_SPEC.md` as the implementation contract for a real interactive Glance Widget Studio.
+- Verified the current `AzkarWidget.kt` is static and hard-coded: it does not read approved content or persisted counter progress and has no counter action or per-instance configuration.
+- Planned widget modes: Single Dhikr Counter, Daily Collection, Compact Reminder, and Focus Counter; layouts: compact, standard, expanded.
+- Required behavior: direct counter action using the existing stable placement ID/progress store, safe update of all relevant widget instances, deep-link to the matching app item, per-instance configuration, RTL/theme/accessibility, and safe handling of stale content IDs.
+- The widget must obey approved-package precedence and must not display private notes. Widget Studio and interactive actions remain NOT IMPLEMENTED; no build or runtime verification is claimed.
+- Next widget implementation step: add a shared widget-facing state/action boundary over the existing content and counter repositories, then implement and test the Single Dhikr Counter before expanding modes.
