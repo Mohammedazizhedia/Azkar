@@ -139,3 +139,6 @@ All listed tests are authored or planned; none are represented as executed until
 ## Intermediate CI result and fixes — 2026-12-04
 - Run 47412895887 on commit 1de634b2e10aeae6871a82e97e65720b7b9c64cf failed at Kotlin compilation. The compiler reported unsupported Glance defaultWeight references and calls to a nonexistent Glance updateAll API; no tests or APK packaging completed.
 - Replaced unsupported weight modifiers with supported padding and introduced updateAllAzkarWidgets(context) using GlanceAppWidgetManager.getGlanceIds(...), then updated the worker and Studio call sites. These fixes require a fresh CI run.
+
+
+- Run 47413471143 reached Kotlin compilation but failed because GlanceAppWidgetManager.getGlanceIds expects the GlanceAppWidget provider class, not the receiver class. Updated the call to AzkarWidget::class.java. No tests or APK packaging completed in that run; a fresh validation is required.
