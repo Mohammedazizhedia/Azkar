@@ -153,3 +153,9 @@
 - Retained manual Android build dispatch and added a guarded push trigger for the final commit marked `[build]`.
 - Routine commits skip the build job; final Debug and signed Release APK generation can be triggered by the marked release commit.
 - No build was run by this workflow change.
+
+## 0.2.0-dev — 2026-12-04 (repetition alternatives)
+- Added a per-dhikr repetition options picker for package entries explicitly marked `USER_SELECTABLE`.
+- Selected counts persist through the existing item override path without resetting completed progress.
+- Editorial-review-required alternatives remain unavailable to prevent presenting unreviewed options as approved choices.
+- Build and UI validation remain pending.
