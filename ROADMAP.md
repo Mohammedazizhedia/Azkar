@@ -66,7 +66,8 @@ All approved requirements remain in scope. A checkbox is marked complete only wh
 - [ ] Editorially verify Quranic text, hadith wording, references, grading, and virtue descriptions.
 - [x] Connect the bundled first-batch DRAFT to the home screen as a clearly labelled unverified preview; approved local content takes precedence.
 - [ ] Complete editorial review and approve batch 1 through the revision workflow.
-- [ ] Verify approved-package runtime loading and add a count-alternatives picker without overwriting user customizations.
+- [x] Connect approved-package runtime loading; approved local content is authoritative and bundled DRAFT is fallback only.
+- [x] Add a count-alternatives picker for USER_SELECTABLE options without overwriting progress; UI/restart verification pending.
 - [ ] Category/global/per-item repetition inheritance across real editable categories; current home cards now use stable placement IDs and package-provided initial targets.
 - [ ] Session persistence, recovery, Focus Mode, Eyes-free, one-handed use.
 - [ ] Completion hiding, 10-second Undo, 30-day trash for manual deletion.
@@ -228,3 +229,12 @@ The workflow-configuration commit itself has no associated run in the connected 
 - [ ] Add undo and 30-day trash for manual deletion.
 - [ ] Add persistent favorites, notes, and custom collection ordering.
 - [ ] Execute unit and instrumentation tests after the implementation batch is complete.
+
+## Stage 5 — focus sessions and progress reporting
+- [x] Add a recoverable active focus-session model and persistence adapter in a separate session preference store.
+- [x] Add Focus Mode dialog with previous/next navigation, increment/decrement, resume after app relaunch, and explicit finish/temporary-hide actions.
+- [x] Wire optional keep-screen-on behavior to the Focus Mode setting.
+- [x] Add unit and Android instrumentation tests for session invariants and persistence (authored; execution pending).
+- [x] Add current-progress statistics by dhikr and collection; daily/history reports remain future work until completed sessions are recorded.
+- [ ] Add Eyes-free, one-handed controls, completion hide/advance/10-second Undo, and 30-day trash.
+- [ ] Validate focus-session recovery and screen-awake behavior on a real Android device.
