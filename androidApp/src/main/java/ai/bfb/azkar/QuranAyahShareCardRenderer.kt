@@ -110,12 +110,16 @@ internal object QuranAyahShareCardRenderer {
             textAlign = Paint.Align.RIGHT
         }
         val contentWidth = (width - margin * 2 - 100f).toInt()
-        val verseLayout = StaticLayout.Builder.obtain(payload.exactArabicText, 0, payload.exactArabicText.length, bodyPaint, contentWidth)
-            .setAlignment(Layout.Alignment.ALIGN_OPPOSITE)
-            .setTextDirection(TextDirectionHeuristics.RTL)
-            .setIncludePad(true)
-            .setLineSpacing(14f, 1.15f)
-            .build()
+        fun createVerseLayout(size: Float): StaticLayout {
+            bodyPaint.textSize = size
+            return StaticLayout.Builder.obtain(payload.exactArabicText, 0, payload.exactArabicText.length, bodyPaint, contentWidth)
+                .setAlignment(Layout.Alignment.ALIGN_OPPOSITE)
+                .setTextDirection(TextDirectionHeuristics.RTL)
+                .setIncludePad(true)
+                .setLineSpacing(14f, 1.15f)
+                .build()
+        }
+        var verseLayout = createVerseLayout(bodySize)
 
         val translationLayout = payload.translation?.let { translation ->
             val translationPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -158,7 +162,12 @@ internal object QuranAyahShareCardRenderer {
             .build()
         val translationHeight = translationLayout?.height ?: 0
         val reservedFooter = attributionLayout.height + if (translationLayout == null) 95 else 155
-        val availableBodyHeight = height - headerY - 130f - translationHeight - reservedFooter
+        val availableBodyHeight = (height - headerY - 130f - translationHeight - reservedFooter).coerceAtLeast(180f)
+        var resolvedBodySize = bodySize
+        while (verseLayout.height > availableBodyHeight && resolvedBodySize > 24f) {
+            resolvedBodySize = (resolvedBodySize - 2f).coerceAtLeast(24f)
+            verseLayout = createVerseLayout(resolvedBodySize)
+        }
         val bodyTop = headerY + 120f + max(0f, (availableBodyHeight - verseLayout.height) / 2f)
         canvas.save()
         canvas.translate((width - contentWidth) / 2f, bodyTop)
