@@ -296,3 +296,13 @@
 - Final source review correction: `c6d46050ee7f1d8d469c0e3e5c00c94c8247b68a` adds the missing resolver import to MainActivity; `44e6d66ccdfc3f8d5ebe6959f77367d152c2b288` fixes share-caption source attribution to use the selected Quran package metadata rather than hardcoding Tanzil. These changes have not been compiled or tested.
 
 - Current continuation HEAD after the final documentation checkpoint: `2418f0dad8648c7b2470b49fd6b59cb3bfeca09e` (the handover update immediately following this entry will become the new HEAD). GitHub Actions has no run associated with this commit; no build/test success is claimed.
+
+
+## Quran gesture clarification checkpoint — 2026-12-04
+- User clarified two separate long-press targets. Long-pressing a highlighted difficult word offers **Tafsir** and **Read Aloud**; a normal tap on that word shows its meaning.
+- Long-pressing the ayah itself opens the ayah-sharing chooser, with multiple visual templates and aspect ratios. It is not the same menu as the word menu.
+- Domain contract updated in `QuranWordMeaning.kt`: `QuranWordLongPressAction`, `QuranAyahLongPressAction`, and six `QuranAyahShareTemplate` variants.
+- Share caption now contains surah Arabic name and number, ayah number, exact Arabic text, and optional translation publisher/edition/source/license attribution.
+- Unit tests were updated for the gesture separation, templates, and caption metadata. They are authored but not run; no build verification is claimed.
+- Still pending: Compose reader gestures/UI, licensed word meanings, actual offline recitation audio and playback, verified tafsir/translation packages, share-card image renderer and preview, and Madinah page/font assets.
+- Related commits: `dc8687f48d7afdd9e4bf3b262f50b772bf8734a1`, `805433ca09cdd827f0bae06bc68bdb0b73649422`, `a84856c975ac9aa250a891e3537500c206035ce3`, `e1a9fbd7d05109f5fc60826af23a4a4798f34361`.
