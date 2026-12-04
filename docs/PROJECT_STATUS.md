@@ -87,3 +87,7 @@ Last updated: 2026-12-04
 - Added secure FileProvider path configuration and AndroidX Core dependency. The share renderer does not mutate Quran source text.
 - Important limitations: the actual verified offline Quran text, Madinah 604-page assets/font, tajweed dataset, word-meaning corpus, licensed tafsir/translation packages, and recitation audio are not yet bundled. The reader therefore displays an explicit empty state rather than fabricated Quran content. Tafsir and Read Aloud are currently menu placeholders pending their licensed data/audio integrations. The share renderer currently uses Android system serif fallback; final Mushaf typography requires the verified licensed KFGQPC font and device validation.
 - Build and tests have not yet run for this increment. Do not claim the UI or image export is compile/device verified until CI and device checks pass.
+
+## CI checkpoint — Quran reader integration (2026-12-04)
+- A full validation run is triggered for the first connected reader/share implementation. Review JVM tests, emulator instrumentation, lint, Debug APK, and signed Release APK before distributing any build.
+- This checkpoint does not mean the Quran content packages or reader feature set are complete; see the limitations above.
