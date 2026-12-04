@@ -77,3 +77,8 @@ Do not delete or materially weaken an approved requirement without explicit user
 - The content-management screen supports Android Storage Access Framework document selection for JSON files in addition to paste.
 - File content is read incrementally and rejected above 5 MiB before decoding; package schema validation and DRAFT-only staging remain mandatory.
 - Spreadsheet import is intentionally deferred until archive expansion, parser limits, formula handling, and malformed workbook defenses are specified.
+
+## Revision history and rollback UI — 2026-12-04
+- The local repository exposes lists of staged (draft/review) and approved revisions for management screens.
+- Approved revisions are removed from the pending queue by updating the staged lifecycle copy to APPROVED; immutable approved snapshots remain under the approved store.
+- The UI supports reopening staged revisions and requires explicit confirmation before making an older approved snapshot current again. Rollback does not delete newer snapshots or touch user-owned counters/settings.
