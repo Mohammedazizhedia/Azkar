@@ -1,31 +1,99 @@
 # Azkar — Project State
 
-**Updated:** 2026-12-04  
-**Version:** 0.2.0-dev  
+**Last updated:** 2026-12-04  
+**Product version:** 0.2.0-dev  
 **Build number:** 2  
-**Active platform:** Android (phone + tablet)  
-**Repository:** https://github.com/Mohammedazizhedia/Azkar
+**Android versionCode:** 2  
+**Repository:** https://github.com/Mohammedazizhedia/Azkar  
+**Visibility:** Private  
+**Branch:** main  
+**Current platform implementation:** Android  
+**Approved platform scope:** Android Native + HarmonyOS Native (parallel, platform-specific)
 
-## Implemented in this development package
-- Replaced the placeholder landing screen with an Arabic Compose home screen.
-- Added sample dhikr cards with text, virtue, source, progress, increment/decrement, and target editing.
-- Added target editing that preserves the current count when the target changes (clamped only if the new target is lower).
-- Added global default target and per-dhikr target settings.
-- Added four appearance palettes and live font scaling controls.
-- Added Android Glance home-screen widget foundation and receiver declaration.
-- Preferences are currently stored locally using SharedPreferences.
+## Current phase
+Stage 0 documentation and technical-baseline reconciliation is complete for this session. Stage 1 Android UI prototype exists, but the design system and final UI have not been approved. Current execution focus is version/About metadata, build variants, signing continuity, and update-over-install safety.
 
-## Important limitations
-- Sample adhkar are demonstration content, not the final verified Excel-imported database.
-- The current global target applies to entries not marked as individually customized; category-level inheritance and Excel import are not implemented yet.
-- The widget is a first foundation widget, not the complete Widget Studio. Interactive widget actions, configuration, multiple sizes/designs, and dynamic content are still pending.
-- HarmonyOS native widgets require a separate ArkTS/ArkUI implementation. Android APK compatibility on Huawei devices must be tested on-device.
-- This package has not been built or tested in GitHub Actions yet. Do not claim build success until workflow evidence is available.
+## Latest verified repository and CI facts
+- Latest implementation commit reviewed before this documentation batch: `2385bbe3b8b5361cef79218bdcf324c9e8bece49`.
+- Documentation reconciliation commits: `2c42f2e40dacd831a978b69659e15499088344f9` (DECISIONS), `14097563930ae97d118f1033535bff1cb9d91ef5` (ROADMAP), `f4b29077660ec66b260af8a8f3b932727d6caaaa` (CHANGELOG), `89afd8ceeba1698408d3cac2ed1aa51476d2dc37` (HANDOVER).
+- Android Build workflow run #9 on implementation commit `2385bbe...` completed successfully.
+- Artifact: `azkar-debug-apk`, 17,588,373 bytes.
+- GitHub-reported artifact SHA-256: `94d47266954168cab3ff1a02df6f368604481cecca59df78d20e95362596adbc`.
+- CI run: https://github.com/Mohammedazizhedia/Azkar/actions/runs/47345148066
+- User previously reported successful installation and launch on Huawei MatePad Air 2023. This is user-reported device evidence; no Samsung S25 Ultra test has been verified in this repository session.
 
-## Next
-1. Run Android Build and resolve compiler/dependency issues.
-2. Install on Samsung S25 Ultra and tablet; review adaptive layouts.
-3. Implement category-level target inheritance and Excel import mapping.
-4. Expand Widget Studio and widget actions.
-5. Add persistent theme/font settings for every future screen through a shared design system.
-6. Add automated tests for counter preservation and settings inheritance.
+## Last completed implementation work
+- Arabic Jetpack Compose demonstration home screen.
+- Sample dhikr cards with text, virtue/source placeholders, progress, increment/decrement, and target editing.
+- Prototype behavior preserves completed count when the target changes.
+- Global default repetition and per-dhikr override prototype.
+- Four appearance palettes and font scaling controls.
+- Basic Android Glance widget receiver and content.
+
+## What is not complete
+- Final approved brand identity and screen designs; current four themes are prototype presets, not the required final theme library.
+- Full verified adhkar database and user Excel import.
+- Complete global → category → individual repetition inheritance.
+- Full session persistence/recovery, undo/trash, Focus/Eyes-free and related counter requirements.
+- Widget Studio, expandable widget template library, Universal Widget Actions, and native HarmonyOS widgets.
+- Daily plan, dashboard, prayer times, qibla, Hijri calendar, offline Quran/tafsir/recitation.
+- Backup, sync channels, encryption, professional intelligence additions, security review, and full test suite.
+- HarmonyOS native app implementation is not present in the current Android project.
+
+## Current Android build configuration facts
+- namespace/applicationId: `ai.bfb.azkar`.
+- Debug adds applicationId suffix `.debug` and versionName suffix `-debug`.
+- Workflow currently builds Debug only and uploads one Debug APK artifact.
+- Release build/signing workflow is not configured.
+- Signing certificate used for the APK installed by the user has not been established. Therefore update-over-install is not yet guaranteed.
+- Do not change applicationId or signing identity without inspection and appropriate user approval.
+- Do not commit keystores, passwords, or signing secrets.
+
+## Files updated in the documentation reconciliation batch
+- Modified: `docs/DECISIONS.md`, `ROADMAP.md`, `CHANGELOG.md`, `docs/HANDOVER.md`, `PROJECT_STATE.md`.
+- No application source code or workflow file changed in this batch.
+- No files deleted.
+- No product version or build-number increment; this was documentation-only.
+- `VERSION` remains `0.2.0-dev`; `BUILD_NUMBER` remains `2`.
+
+## Known issues / open questions
+1. Display version/build number in the app's About area and artifact naming/metadata.
+2. Build Debug and Release outputs.
+3. Determine installed APK package ID and signing certificate before promising update-over-install.
+4. User mentioned three familiar outputs from the HubSync project; their exact intended meaning is still unconfirmed. Ask for a screenshot or identify them before implementing.
+5. Align version metadata from a single source of truth across Android, HarmonyOS, About, artifacts, and release records.
+6. Add automated tests for counter target preservation and repetition inheritance.
+7. Review repository history and workflow permissions before any future code/workflow change.
+
+## User-approved product and engineering constraints
+- Preserve all requirements from the master execution prompt and previously approved v5.0 scope; do not drop features to simplify delivery.
+- Android and HarmonyOS are both in scope and should be developed in parallel with native platform implementations.
+- Mode A: no Google Services/SDK in the app.
+- Spiritual Futurism; Azkar identity independent of SuperHub; no DejaVu Sans.
+- Do not begin final visual implementation before user design approval.
+- Final acceptance only after the user says **اعتمد**.
+- Preserve counter progress when target changes.
+- All six professional additions remain in scope: Azkar Intelligence, Smart Counter Recovery, Universal Widget Actions, Content Integrity Center, local Design Presets Marketplace, Device Compatibility Engine.
+- Keep repository private unless the user explicitly requests otherwise.
+
+## Last commit and branch
+- Last implementation commit reviewed: `2385bbe3b8b5361cef79218bdcf324c9e8bece49`.
+- Latest documentation commit before this state-file update: `89afd8ceeba1698408d3cac2ed1aa51476d2dc37`.
+- Branch: `main`.
+
+## Next execution step
+Inspect the actual app source and build configuration for the About/version UI, manifest, signing setup, and workflow. Then implement a safe centralized version/build display and Debug + Release artifact generation without changing the package ID or breaking update compatibility. Run CI and verify the resulting artifacts before reporting completion.
+
+## Change history
+- 2026-12-04: Android Compose prototype, basic Glance widget, version 0.2.0-dev/build 2.
+- 2026-12-04: Verified successful Android Debug CI run #9 on commit 2385bbe.
+- 2026-12-04: Reconciled decisions, full roadmap, changelog, and handover with the approved master scope. Documentation-only; no version/build increment.
+
+## NEXT SESSION HANDOVER
+- **Last point reached:** GitHub private repository access is working; the master execution prompt is now reflected in the project records.
+- **Last batch completed:** Verified latest Debug CI artifact and synchronized DECISIONS, ROADMAP, CHANGELOG, HANDOVER, and this PROJECT_STATE.
+- **Not completed:** Release build, stable signing continuity, About/version display, exact identification of the three HubSync-style outputs, design approval, and the wider product roadmap.
+- **Review first:** `PROJECT_STATE.md`, `docs/HANDOVER.md`, `androidApp/build.gradle.kts`, app manifest, About/MainActivity source, and `.github/workflows/build-android.yml`.
+- **Tests required:** Run Android CI after any code/workflow change; add counter behavior tests; verify Debug/Release application IDs and signing certificate; install/update on device without uninstall only after certificate/package match is proven.
+- **Next exact action:** Inspect source files and signing configuration; design the safe version/About + Debug/Release workflow change.
+- **Warnings:** Current Debug applicationId has `.debug`; Debug-only workflow; no stable signing key verified; do not promise update-over-install yet. Do not change applicationId or commit signing secrets. Final UI requires user approval and final acceptance requires **اعتمد**.
