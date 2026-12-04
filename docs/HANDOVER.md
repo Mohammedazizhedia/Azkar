@@ -28,33 +28,38 @@
 - `docs/content/SEED_BATCH_01.md` inventories 24 morning and 22 evening placements with stable placement IDs and initial targets.
 - `docs/content/CONTENT_SCHEMA_V1.schema.json` defines the versioned package shape, canonical dhikr records, collection placements, count options, provenance, and editorial status.
 - `docs/content/CONTENT_LIFECYCLE.md` defines revisioning, diff classification, approval, rollback, and user-state isolation.
-- The schema and policy are repository documentation/contracts only. Runtime loading, validation, import preview, diff approval, rollback, and app integration are not implemented.
+- Typed Kotlin domain models now exist at `androidApp/src/main/java/ai/bfb/azkar/domain/content/ContentModels.kt`.
+- JUnit tests for those models exist at `androidApp/src/test/java/ai/bfb/azkar/domain/content/ContentModelsTest.kt`; they have not been executed.
+- The schema, policy, and models are foundations only. Runtime JSON parsing/serialization, schema validation, repository persistence, import preview, diff approval, rollback, and app integration are not implemented.
 - The complete Arabic bodies/virtues/references from the original user submission have not yet been transcribed into structured records. Do not reconstruct them from memory or invent omitted text.
 - User resubmissions must create a new batch revision and a reviewable diff; never overwrite historical source material.
 - Keep progress, count overrides, favorites, notes, sessions, and custom ordering outside seed content.
 
 ## Open issues
-1. Implement runtime content models, repository, and schema validation.
-2. Transcribe the user's first batch fully from its original message/source; preserve exact wording and mark religious attributions unverified until reviewed.
-3. Implement revision-aware import preview/diff/approval/rollback and preserve user-owned state.
-4. Replace sample category data with real editable groups/categories and stable IDs.
-5. Persist counter sessions and implement completion hiding, 10-second Undo, 30-day trash for manual deletion, and recovery.
-6. Unit tests exist but have not been executed; run them at a planned validation checkpoint.
-7. Signed Release is configured but unvalidated. Do not promise update-over-install until package ID and signing certificate match are proven.
+1. Implement JSON serialization/parsing and runtime schema validation without weakening the schema contract.
+2. Implement local content repository and persistence.
+3. Implement revision-aware import preview/diff/approval/rollback.
+4. Transcribe the first batch fully from its exact original source; preserve wording and mark religious attributions unverified until reviewed.
+5. Replace sample category data with real editable groups/categories and stable IDs.
+6. Persist counter sessions and implement completion hiding, 10-second Undo, 30-day trash for manual deletion, and recovery.
+7. Unit tests exist but have not been executed; run them at a planned validation checkpoint.
+8. Signed Release is configured but unvalidated. Do not promise update-over-install until package ID and signing certificate match are proven.
 
 ## Latest implementation baseline
-- Counter rules live in `androidApp/src/main/java/ai/bfb/azkar/domain/CounterRules.kt`.
-- Counter and repetition inheritance tests live in `androidApp/src/test/java/ai/bfb/azkar/domain/CounterRulesTest.kt`.
-- Current UI and sample content are in `androidApp/src/main/java/ai/bfb/azkar/MainActivity.kt`.
+- Counter rules: `androidApp/src/main/java/ai/bfb/azkar/domain/CounterRules.kt`.
+- Content models: `androidApp/src/main/java/ai/bfb/azkar/domain/content/ContentModels.kt`.
+- Content model tests: `androidApp/src/test/java/ai/bfb/azkar/domain/content/ContentModelsTest.kt`.
+- Counter tests: `androidApp/src/test/java/ai/bfb/azkar/domain/CounterRulesTest.kt`.
+- Current UI and sample content: `androidApp/src/main/java/ai/bfb/azkar/MainActivity.kt`.
 - Build metadata is centralized in root `VERSION` and `BUILD_NUMBER`.
-- The last implementation milestone remains commit `b1a1162d7b6689a2d348245a8442f0f6c0778235`; subsequent commits in this batch are documentation/content-contract commits.
+- Last implementation commits: `d5b49f5b0106fcf4af81c65c1323988155eb50ac` (content models) and `3d75726f85bd25cff4daa99ecae8f4b316c3f0c8` (model tests).
 
 ## Next execution
-1. Implement typed Kotlin content models that mirror schema v1, with explicit count options and source provenance.
-2. Add a local content repository and safe content/user-data separation.
-3. Add revision-aware diff/approval/rollback before allowing resubmissions to update published content.
-4. Then migrate the UI from hard-coded sample records to repository data.
-5. Continue with real categories and persistent sessions; keep APK/CI builds manual-only until the user requests a checkpoint.
+1. Add a JSON serialization strategy and runtime validation compatible with schema v1.
+2. Implement local content repository and revision-aware import diff/approval/rollback.
+3. Transcribe the exact original first batch and prepare it as a draft content package.
+4. Migrate the UI from hard-coded sample records to repository data.
+5. Continue with real categories and persistent sessions; keep APK/CI builds manual-only until requested.
 
 ## Session rules
 - Read `PROJECT_STATE.md` and this file first.
