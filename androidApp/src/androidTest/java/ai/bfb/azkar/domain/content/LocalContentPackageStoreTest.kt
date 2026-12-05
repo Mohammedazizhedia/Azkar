@@ -110,6 +110,38 @@ class LocalContentPackageStoreTest {
     }
 
     @Test
+    fun editorialReviewCreatesNewImmutableRevisionAndSupersedesOldOne() {
+        val original = draft()
+        store.stage(original)
+        val verifiedRecords = original.dhikr.map {
+            it.copy(editorialStatus = EditorialStatus.VERIFIED)
+        }
+
+        val revised = store.reviseStaged(original.batch.id, original.batch.revision, verifiedRecords)
+
+        assertEquals(2, revised.batch.revision)
+        assertEquals(1, revised.batch.supersedesRevision)
+        assertEquals(BatchStatus.DRAFT, revised.batch.status)
+        assertEquals(EditorialStatus.VERIFIED, revised.dhikr.single().editorialStatus)
+        assertEquals(BatchStatus.SUPERSEDED, store.readStaged("batch-a", 1)?.batch?.status)
+        assertEquals(listOf(2), store.listStaged().map { it.batch.revision })
+        assertEquals(original.dhikr.single().bodyAr, revised.dhikr.single().bodyAr)
+    }
+
+    @Test
+    fun editorialReviewCannotChangeTextOrSourceFields() {
+        val original = draft()
+        store.stage(original)
+        val invalid = original.dhikr.map {
+            it.copy(bodyAr = "نص مختلف", editorialStatus = EditorialStatus.VERIFIED)
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            store.reviseStaged(original.batch.id, original.batch.revision, invalid)
+        }
+        assertEquals(original, store.readStaged("batch-a", 1))
+    }
+
+    @Test
     fun approvalRejectsAnyRecordThatHasNotBeenIndividuallyVerified() {
         val review = stageForReview(draft())
         val diff = store.previewDiff(review.batch.id, review.batch.revision)
