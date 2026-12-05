@@ -479,7 +479,7 @@ private fun QuranAyahInteractionCard(
     }
     val meaningAt = { offset: Int -> meanings?.meaningAtOffset(offset)?.takeIf { it.isDifficultWord } }
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(AzkarDesignTokens.STANDARD_CARD_RADIUS_DP.dp))
             .background(surfaceColor.copy(alpha = .96f))
             .border(1.dp, accent.copy(alpha = .24f), RoundedCornerShape(18.dp))
             .padding(16.dp)
