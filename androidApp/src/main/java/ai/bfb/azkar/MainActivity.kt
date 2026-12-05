@@ -3159,6 +3159,13 @@ private fun SettingsDialog(
     var customGroups by remember(customGroupRepository) {
         mutableStateOf(initialCustomGroupLoad.getOrDefault(emptyList()))
     }
+    val customGroupOrderPrefs = remember(context) { context.getSharedPreferences("azkar_custom_group_order", Context.MODE_PRIVATE) }
+    var customGroupOrderRevision by remember { mutableIntStateOf(0) }
+    val orderedCustomGroups = remember(customGroups, customGroupOrderRevision) {
+        val savedOrder = customGroupOrderPrefs.getString("order", null)?.split("|").orEmpty()
+        val rank = savedOrder.withIndex().associate { it.value to it.index }
+        customGroups.sortedBy { rank[it.id] ?: Int.MAX_VALUE }
+    }
     var groupLoadError by remember(customGroupRepository) {
         mutableStateOf(initialCustomGroupLoad.exceptionOrNull()?.message)
     }
@@ -3179,6 +3186,17 @@ private fun SettingsDialog(
         groupDhikrIds = group?.dhikrIds?.toSet().orEmpty()
         groupSearch = ""
         groupEditorOpen = true
+    }
+
+    fun moveCustomGroup(groupId: String, delta: Int) {
+        val order = orderedCustomGroups.map { it.id }.toMutableList()
+        val fromIndex = order.indexOf(groupId)
+        val toIndex = fromIndex + delta
+        if (fromIndex < 0 || toIndex !in order.indices) return
+        val moving = order.removeAt(fromIndex)
+        order.add(toIndex, moving)
+        customGroupOrderPrefs.edit().putString("order", order.joinToString("|")).apply()
+        customGroupOrderRevision++
     }
     val settingsSections = listOf("general" to "عام", "prayer" to "الصلاة", "groups" to "المجموعات", "items" to "كل ذكر")
     AlertDialog(
@@ -3418,7 +3436,7 @@ private fun SettingsDialog(
                         } else if (customGroups.isEmpty()) {
                             Text("لسه ما أنشأتش مجموعات مخصصة. ابدأ بمجموعة تجمع الأذكار التي تحبها.", color = palette.muted, fontSize = 11.sp, lineHeight = 17.sp)
                         } else {
-                            customGroups.forEach { group ->
+                            orderedCustomGroups.forEachIndexed { index, group ->
                                 val groupTint = runCatching { Color(android.graphics.Color.parseColor(group.colorHex)) }.getOrDefault(palette.accent)
                                 Row(
                                     Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
@@ -3433,6 +3451,14 @@ private fun SettingsDialog(
                                         Text(group.name, color = palette.text, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                                         if (group.description.isNotBlank()) Text(group.description, color = palette.muted, fontSize = 10.sp, maxLines = 2, lineHeight = 14.sp)
                                         Text("${group.dhikrIds.size} ذكر • لون مخصص", color = groupTint, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+                                    }
+                                    Column {
+                                        IconButton(enabled = index > 0, onClick = { moveCustomGroup(group.id, -1) }, modifier = Modifier.size(28.dp)) {
+                                            Icon(Icons.Default.ArrowUpward, contentDescription = "تحريك المجموعة لأعلى", tint = palette.muted, modifier = Modifier.size(15.dp))
+                                        }
+                                        IconButton(enabled = index < orderedCustomGroups.lastIndex, onClick = { moveCustomGroup(group.id, 1) }, modifier = Modifier.size(28.dp)) {
+                                            Icon(Icons.Default.ArrowDownward, contentDescription = "تحريك المجموعة لأسفل", tint = palette.muted, modifier = Modifier.size(15.dp))
+                                        }
                                     }
                                     IconButton(onClick = { openGroupEditor(group) }) {
                                         Icon(Icons.Default.Edit, contentDescription = "تعديل ${group.name}", tint = palette.accent)
