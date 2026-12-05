@@ -18,6 +18,7 @@ The repository contains substantial implementation increments across the counter
 - Counter progress repository retaining legacy preference keys; selectable repetition alternatives; progress-preserving target changes; list completion policies with Undo; Focus Mode recovery and session history.
 - Favorites and per-dhikr local notes (notes are currently plaintext on-device).
 - Multi-select individual adhkar, select the current collection, select multiple built-in groups and custom groups, save selected adhkar as custom groups, share via Android Sharesheet, and export TXT, Markdown, JSON, CSV, and HTML. CSV includes UTF-8 BOM and spreadsheet formula-injection mitigation.
+- Reading-screen selection mode now exposes Save as Group, Export, and Share directly in a compact action panel, alongside Select All and Clear; batch actions are disabled when nothing is selected. Completed dhikr cards show a small completion indicator beside the title when the personal counter reaches its target. These are presentation/usability changes only.
 - CSV import from Excel-compatible files into DRAFT content packages; JSON import remains supported. Direct XLSX import is implemented for the first worksheet; compatibility validation remains open.
 - Custom dhikr groups in a separate local store.
 - 30-day soft-delete trash with restore, Undo after deletion, and expired-item hiding. Canonical seed content is not mutated.
