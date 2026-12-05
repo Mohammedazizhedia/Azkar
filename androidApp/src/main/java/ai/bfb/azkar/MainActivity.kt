@@ -313,8 +313,29 @@ private fun AzkarApp() {
                 showFocusMode = false
             }
     }
+    val initialAppSettingsLoad = remember(settingsRepository) { runCatching { settingsRepository.load() } }
     var appSettings by remember(settingsRepository) {
-        mutableStateOf(runCatching { settingsRepository.load() }.getOrDefault(AppSettings()))
+        mutableStateOf(initialAppSettingsLoad.getOrDefault(AppSettings()))
+    }
+    var appSettingsLoadError by remember(settingsRepository) {
+        mutableStateOf(initialAppSettingsLoad.exceptionOrNull()?.let { it.message ?: "تعذر قراءة إعدادات التطبيق" })
+    }
+    fun reloadAppSettings() {
+        runCatching { settingsRepository.load() }
+            .onSuccess {
+                appSettings = it
+                appSettingsLoadError = null
+            }
+            .onFailure {
+                appSettingsLoadError = it.message ?: "تعذر قراءة إعدادات التطبيق"
+            }
+    }
+    fun persistAppSettings(settings: AppSettings) {
+        if (appSettingsLoadError != null) return
+        runCatching { settingsRepository.save(settings) }
+            .onFailure {
+                appSettingsLoadError = it.message ?: "تعذر حفظ إعدادات التطبيق"
+            }
     }
     DisposableEffect(view, showFocusMode, appSettings.keepScreenOnInFocusMode) {
         view.keepScreenOn = showFocusMode && appSettings.keepScreenOnInFocusMode
@@ -692,6 +713,22 @@ private fun AzkarApp() {
                         Text("${visibleAdhkar.size} ذكر", color = palette.muted, fontSize = 10.sp)
                     }
                     IconButton(onClick = { showAppearance = true }) { Icon(Icons.Default.Palette, contentDescription = "المظهر", tint = palette.accent) }
+                }
+                if (appSettingsLoadError != null) {
+                    Row(
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+                            .background(MaterialTheme.colorScheme.error.copy(alpha = .08f))
+                            .padding(10.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(Modifier.weight(1f)) {
+                            Text("تعذر قراءة إعدادات التطبيق المحفوظة", color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                            Text("لن نكتب الإعدادات الافتراضية فوق بياناتك. أعد المحاولة لاسترجاع القيم المحفوظة.", color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp)
+                        }
+                        IconButton(onClick = { reloadAppSettings() }) {
+                            Icon(Icons.Default.Refresh, contentDescription = "إعادة قراءة الإعدادات", tint = palette.accent)
+                        }
+                    }
                 }
                 if (focusSessionStorageError != null) {
                     Row(
@@ -1193,47 +1230,47 @@ private fun AzkarApp() {
                 hapticsEnabled = appSettings.accessibility.hapticsEnabled,
                 onReduceMotion = { enabled ->
                     appSettings = appSettings.copy(accessibility = appSettings.accessibility.copy(reduceMotion = enabled))
-                    settingsRepository.save(appSettings)
+                    persistAppSettings(appSettings)
                 },
                 onHaptics = { enabled ->
                     appSettings = appSettings.copy(accessibility = appSettings.accessibility.copy(hapticsEnabled = enabled))
-                    settingsRepository.save(appSettings)
+                    persistAppSettings(appSettings)
                 },
                 onAppearanceMode = { mode ->
                     appSettings = appSettings.copy(appearanceMode = mode)
-                    settingsRepository.save(appSettings)
+                    persistAppSettings(appSettings)
                 },
                 onPalette = {
                     paletteIndex = it
                     appSettings = appSettings.copy(themeId = it.toThemeId())
-                    settingsRepository.save(appSettings)
+                    persistAppSettings(appSettings)
                 },
                 onFontFamily = { choice ->
                     appSettings = appSettings.copy(accessibility = appSettings.accessibility.copy(fontFamily = choice))
-                    settingsRepository.save(appSettings)
+                    persistAppSettings(appSettings)
                 },
                 onLineSpacing = { value ->
                     appSettings = appSettings.copy(accessibility = appSettings.accessibility.copy(lineSpacing = value))
-                    settingsRepository.save(appSettings)
+                    persistAppSettings(appSettings)
                 },
                 onCardCornerRadius = { value ->
                     appSettings = appSettings.copy(accessibility = appSettings.accessibility.copy(cardCornerRadius = value))
-                    settingsRepository.save(appSettings)
+                    persistAppSettings(appSettings)
                 },
                 onCustomAccent = { value ->
                     appSettings = appSettings.copy(accessibility = appSettings.accessibility.copy(customAccentHex = value))
-                    settingsRepository.save(appSettings)
+                    persistAppSettings(appSettings)
                 },
                 onCustomBackground = { value ->
                     appSettings = appSettings.copy(accessibility = appSettings.accessibility.copy(customBackgroundHex = value))
-                    settingsRepository.save(appSettings)
+                    persistAppSettings(appSettings)
                 },
                 onFont = {
                     fontScale = it
                     appSettings = appSettings.copy(
                         accessibility = appSettings.accessibility.copy(fontScale = it)
                     )
-                    settingsRepository.save(appSettings)
+                    persistAppSettings(appSettings)
                 },
                 onDismiss = { showAppearance = false }
             )
@@ -1350,7 +1387,7 @@ private fun AzkarApp() {
                 keepScreenOnInFocusMode = appSettings.keepScreenOnInFocusMode,
                 onSetKeepScreenOnInFocusMode = { enabled ->
                     appSettings = appSettings.copy(keepScreenOnInFocusMode = enabled)
-                    settingsRepository.save(appSettings)
+                    persistAppSettings(appSettings)
                 },
                 targets = targets,
                 customTargets = customTargets,
@@ -1359,12 +1396,12 @@ private fun AzkarApp() {
                 completionBehavior = appSettings.completionBehavior,
                 onSetCompletionBehavior = { behavior ->
                     appSettings = appSettings.copy(completionBehavior = behavior)
-                    settingsRepository.save(appSettings)
+                    persistAppSettings(appSettings)
                 },
                 onSetGlobal = { newValue ->
                     globalTarget = newValue
                     appSettings = appSettings.copy(globalRepetitionDefault = newValue)
-                    settingsRepository.save(appSettings)
+                    persistAppSettings(appSettings)
                     allAdhkar.forEach { item ->
                         if (customTargets[item.id] != true && categoryTargets[item.categoryId] == null) {
                             targets = targets + (item.id to newValue)
