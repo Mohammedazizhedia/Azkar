@@ -2279,8 +2279,8 @@ private fun DhikrCard(
         }
         Text(
             dhikr.text, color = palette.text, fontSize = (25 * fontScale).sp,
-            lineHeight = (41 * fontScale * lineSpacing).sp, letterSpacing = (letterSpacing * fontScale).sp, fontWeight = if (fontFamilyChoice == FontFamilyChoice.SERIF) FontWeight.Bold else FontWeight.SemiBold, textAlign = TextAlign.Center,
-            fontFamily = when (fontFamilyChoice) { FontFamilyChoice.SANS, FontFamilyChoice.SYSTEM -> uiFont; FontFamilyChoice.SERIF -> AzkarFonts.amiriQuran(fontContext); FontFamilyChoice.MONOSPACE -> androidx.compose.ui.text.font.FontFamily.Monospace },
+            lineHeight = (41 * fontScale * lineSpacing).sp, letterSpacing = (letterSpacing * fontScale).sp, fontWeight = if (fontFamilyChoice == FontFamilyChoice.AMIRI_QURAN) FontWeight.Bold else FontWeight.SemiBold, textAlign = TextAlign.Center,
+            fontFamily = when (fontFamilyChoice) { FontFamilyChoice.SANS, FontFamilyChoice.SYSTEM -> uiFont; FontFamilyChoice.SERIF -> androidx.compose.ui.text.font.FontFamily.Serif; FontFamilyChoice.MONOSPACE -> androidx.compose.ui.text.font.FontFamily.Monospace; FontFamilyChoice.AMIRI_QURAN -> AzkarFonts.amiriQuran(fontContext) },
             modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
                 .pointerInput(dhikr.id) { detectTapGestures(onLongPress = { onLongPressSelect() }) }
         )
@@ -2711,7 +2711,7 @@ private fun AppearanceSheet(
                         Text("عائلة الخط", color = palette.text, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                        listOf(FontFamilyChoice.SYSTEM to "افتراضي", FontFamilyChoice.SANS to "حديث", FontFamilyChoice.SERIF to "أميري قرآني", FontFamilyChoice.MONOSPACE to "ثابت").forEach { (choice, label) ->
+                        listOf(FontFamilyChoice.SYSTEM to "افتراضي", FontFamilyChoice.SANS to "حديث", FontFamilyChoice.SERIF to "نسخي", FontFamilyChoice.MONOSPACE to "ثابت", FontFamilyChoice.AMIRI_QURAN to "أميري قرآني عريض").forEach { (choice, label) ->
                             FilterChip(selected = fontFamily == choice, onClick = { onFontFamily(choice) }, label = { Text(label, fontSize = 10.sp) })
                         }
                     }
@@ -2754,7 +2754,7 @@ private fun AppearanceSheet(
                             Text("معاينة مباشرة", color = palette.muted, fontSize = 10.sp, modifier = Modifier.weight(1f))
                             Text("${(fontScale * 100).toInt()}%", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 16.sp)
                         }
-                        Text("سُبْحَانَ اللَّهِ وَبِحَمْدِهِ", color = palette.text, fontSize = (18 * fontScale).sp, lineHeight = (31 * fontScale * lineSpacing).sp, fontFamily = when (fontFamily) { FontFamilyChoice.SYSTEM -> androidx.compose.ui.text.font.FontFamily.Default; FontFamilyChoice.SANS -> androidx.compose.ui.text.font.FontFamily.SansSerif; FontFamilyChoice.SERIF -> AzkarFonts.amiriQuran(previewContext); FontFamilyChoice.MONOSPACE -> androidx.compose.ui.text.font.FontFamily.Monospace }, fontWeight = if (fontFamily == FontFamilyChoice.SERIF) FontWeight.Bold else FontWeight.Medium, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+                        Text("سُبْحَانَ اللَّهِ وَبِحَمْدِهِ", color = palette.text, fontSize = (18 * fontScale).sp, lineHeight = (31 * fontScale * lineSpacing).sp, fontFamily = when (fontFamily) { FontFamilyChoice.SYSTEM -> androidx.compose.ui.text.font.FontFamily.Default; FontFamilyChoice.SANS -> androidx.compose.ui.text.font.FontFamily.SansSerif; FontFamilyChoice.SERIF -> androidx.compose.ui.text.font.FontFamily.Serif; FontFamilyChoice.MONOSPACE -> androidx.compose.ui.text.font.FontFamily.Monospace; FontFamilyChoice.AMIRI_QURAN -> AzkarFonts.amiriQuran(previewContext) }, fontWeight = if (fontFamily == FontFamilyChoice.AMIRI_QURAN) FontWeight.Bold else FontWeight.Medium, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
                         Text("ذكر تجريبي لمعاينة وضوح القراءة.", color = palette.muted, fontSize = (10 * fontScale).sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
