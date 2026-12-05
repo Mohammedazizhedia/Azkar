@@ -1924,8 +1924,16 @@ private fun ContentManagementScreen(
                         ContentPackageJsonCodec.encode(AdhkarXlsxImporter.importDraft(bytes, batchId))
                     mime.contains("csv", ignoreCase = true) || normalizedName.endsWith(".csv") ->
                         ContentPackageJsonCodec.encode(AdhkarCsvImporter.importDraft(bytes.toString(Charsets.UTF_8), batchId))
-                    normalizedName.endsWith(".json") || mime.contains("json", ignoreCase = true) ->
-                        bytes.toString(Charsets.UTF_8)
+                    normalizedName.endsWith(".json") || mime.contains("json", ignoreCase = true) -> {
+                        val jsonText = bytes.toString(Charsets.UTF_8)
+                        if (AzkarEncyclopediaJsonImporter.isSourceFormat(jsonText)) {
+                            ContentPackageJsonCodec.encode(
+                                AzkarEncyclopediaJsonImporter.importDraft(jsonText, batchId)
+                            )
+                        } else {
+                            jsonText
+                        }
+                    }
                     else -> error("صيغة الملف غير معروفة. الصيغ المدعومة: XLSX وCSV وJSON. حجم الملف الأقصى 10 ميجابايت.")
                 }
                 stagePackageJson(packageJson)
