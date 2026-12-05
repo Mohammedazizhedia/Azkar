@@ -1239,7 +1239,7 @@ private fun AzkarApp() {
                                 selectedDhikrIds = selectedDhikrIds + dhikr.id
                             },
                             fontScale = fontScale,
-                            fontFamilyChoice = appSettings.accessibility.fontFamily,
+                            fontFamilyChoice = appSettings.accessibility.adhkarFontFamily,
                             focusMode = focusMode,
                             lineSpacing = appSettings.accessibility.lineSpacing,
                             cardCornerRadius = appSettings.accessibility.cardCornerRadius,
@@ -1728,6 +1728,7 @@ private fun AzkarApp() {
                 fontScale = fontScale,
                 quranFontScale = appSettings.accessibility.quranFontScale,
                 fontFamily = appSettings.accessibility.fontFamily,
+                adhkarFontFamily = appSettings.accessibility.adhkarFontFamily,
                 lineSpacing = appSettings.accessibility.lineSpacing,
                 cardCornerRadius = appSettings.accessibility.cardCornerRadius,
                 customAccentHex = appSettings.accessibility.customAccentHex,
@@ -1788,6 +1789,10 @@ private fun AzkarApp() {
                 },
                 onFontFamily = { choice ->
                     appSettings = appSettings.copy(accessibility = appSettings.accessibility.copy(fontFamily = choice))
+                    persistAppSettings(appSettings)
+                },
+                onAdhkarFontFamily = { choice ->
+                    appSettings = appSettings.copy(accessibility = appSettings.accessibility.copy(adhkarFontFamily = choice))
                     persistAppSettings(appSettings)
                 },
                 onLineSpacing = { value ->
@@ -2367,12 +2372,14 @@ private fun NavigationItem(icon: androidx.compose.ui.graphics.vector.ImageVector
 private fun AppearanceSheet(
     palette: Palette, selected: Int, fontScale: Float, quranFontScale: Float,
     fontFamily: FontFamilyChoice,
+    adhkarFontFamily: FontFamilyChoice,
     lineSpacing: Float,
     cardCornerRadius: Float,
     customAccentHex: String,
     customBackgroundHex: String,
     onQuranFont: (Float) -> Unit,
     onFontFamily: (FontFamilyChoice) -> Unit,
+    onAdhkarFontFamily: (FontFamilyChoice) -> Unit,
     onLineSpacing: (Float) -> Unit,
     onCardCornerRadius: (Float) -> Unit,
     onCustomAccent: (String) -> Unit,
@@ -2526,6 +2533,13 @@ private fun AppearanceSheet(
                     Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                         listOf(FontFamilyChoice.SYSTEM to "افتراضي", FontFamilyChoice.SANS to "حديث", FontFamilyChoice.SERIF to "نسخي", FontFamilyChoice.MONOSPACE to "ثابت").forEach { (choice, label) ->
                             FilterChip(selected = fontFamily == choice, onClick = { onFontFamily(choice) }, label = { Text(label, fontSize = 10.sp) })
+                        }
+                    }
+                    Text("خط الأذكار بشكل مستقل", color = palette.text, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                    Text("يغيّر نصوص الأذكار فقط دون تغيير خط القوائم والإعدادات.", color = palette.muted, fontSize = 10.sp)
+                    Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                        listOf(FontFamilyChoice.SYSTEM to "افتراضي", FontFamilyChoice.SANS to "حديث", FontFamilyChoice.SERIF to "نسخي", FontFamilyChoice.MONOSPACE to "ثابت").forEach { (choice, label) ->
+                            FilterChip(selected = adhkarFontFamily == choice, onClick = { onAdhkarFontFamily(choice) }, label = { Text(label, fontSize = 10.sp) })
                         }
                     }
                     Text("أنماط قراءة الأذكار", color = palette.text, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
