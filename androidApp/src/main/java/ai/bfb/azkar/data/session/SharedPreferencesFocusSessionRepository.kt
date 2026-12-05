@@ -17,8 +17,12 @@ class SharedPreferencesFocusSessionRepository(
 
     override fun loadActive(): FocusSessionState? {
         if (!preferences.getBoolean(KEY_ACTIVE, false)) return null
-        val collectionId = preferences.getString(KEY_COLLECTION, null) ?: return null
-        val placementId = preferences.getString(KEY_PLACEMENT, null) ?: return null
+        val collectionId = requireNotNull(preferences.getString(KEY_COLLECTION, null)) {
+            "Active focus session is missing its collection ID"
+        }
+        val placementId = requireNotNull(preferences.getString(KEY_PLACEMENT, null)) {
+            "Active focus session is missing its placement ID"
+        }
         val startedAt = preferences.getLong(KEY_STARTED_AT, 0L)
         val lastActivityAt = preferences.getLong(KEY_LAST_ACTIVITY_AT, 0L)
         val increments = preferences.getInt(KEY_TOTAL_INCREMENTS, 0)
@@ -30,7 +34,7 @@ class SharedPreferencesFocusSessionRepository(
                 lastActivityAtEpochMillis = lastActivityAt,
                 totalIncrements = increments
             )
-        }.getOrNull()
+        }.getOrElse { error("Active focus session is unreadable: ${it.message}") }
     }
 
     override fun saveActive(session: FocusSessionState) {
@@ -46,9 +50,9 @@ class SharedPreferencesFocusSessionRepository(
 
     override fun history(): List<FocusSessionSummary> {
         val raw = preferences.getString(KEY_HISTORY, "[]") ?: "[]"
-        val array = runCatching { JSONArray(raw) }.getOrNull() ?: return emptyList()
-        return (0 until array.length()).mapNotNull { index ->
-            runCatching {
+        return runCatching {
+            val array = JSONArray(raw)
+            (0 until array.length()).map { index ->
                 val item = array.getJSONObject(index)
                 FocusSessionSummary(
                     collectionId = item.getString(FIELD_COLLECTION),
@@ -56,8 +60,8 @@ class SharedPreferencesFocusSessionRepository(
                     endedAtEpochMillis = item.getLong(FIELD_ENDED_AT),
                     totalIncrements = item.getInt(FIELD_TOTAL_INCREMENTS)
                 )
-            }.getOrNull()
-        }
+            }
+        }.getOrElse { error("Focus session history is unreadable: ${it.message}") }
     }
 
     override fun finishActive(endedAtEpochMillis: Long): FocusSessionSummary? {
