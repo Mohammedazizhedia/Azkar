@@ -106,7 +106,7 @@ internal fun PrayerDashboardScreen(
     )
     var showMonthlyTimetable by remember { mutableStateOf(false) }
     Column(
-        with(AzkarVisualTokens) { Modifier.fillMaxSize().auroraBackground(isDarkAppearance) }
+        with(AzkarVisualTokens) { Modifier.fillMaxSize().auroraBackground(isDarkAppearance, background) }
             .padding(horizontal = AzkarDesignTokens.SCREEN_HORIZONTAL_PADDING_DP.dp)
     ) {
         Spacer(Modifier.height(12.dp))
