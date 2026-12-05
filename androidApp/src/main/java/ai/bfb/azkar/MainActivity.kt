@@ -1042,6 +1042,7 @@ private fun AzkarApp() {
                             },
                             onDecrement = {
                                 if (appSettings.accessibility.hapticsEnabled) view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                                if (appSettings.accessibility.soundEnabled) view.playSoundEffect(SoundEffectConstants.CLICK)
                                 val next = CounterProgress(count.coerceAtLeast(0), target.coerceAtLeast(1))
                                     .decrement().completed
                                 progress = progress + (dhikr.id to next)
