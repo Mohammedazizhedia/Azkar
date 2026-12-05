@@ -47,6 +47,53 @@ class LocalContentPackageStore(context: Context) {
     }
 
     /**
+     * Creates a new immutable revision containing only editorial-status changes.
+     * Text, source, virtue, IDs, and ordering remain unchanged during review.
+     */
+    fun reviseStaged(
+        batchId: String,
+        revision: Int,
+        updatedDhikr: List<DhikrContent>
+    ): ContentPackage {
+        val current = readStaged(batchId, revision)
+            ?: error("Staged content revision was not found")
+        require(current.batch.status == BatchStatus.DRAFT || current.batch.status == BatchStatus.REVIEW) {
+            "Only a draft or review revision can be edited"
+        }
+        require(updatedDhikr.map { it.id } == current.dhikr.map { it.id }) {
+            "Editorial review cannot add, remove, reorder, or rename records"
+        }
+        val currentById = current.dhikr.associateBy { it.id }
+        require(updatedDhikr.all { updated ->
+            val original = currentById[updated.id] ?: return@all false
+            updated.copy(editorialStatus = original.editorialStatus) == original
+        }) {
+            "Editorial review may change only each record's review status"
+        }
+
+        val nextRevision = revision + 1
+        val next = current.copy(
+            batch = current.batch.copy(
+                revision = nextRevision,
+                status = BatchStatus.DRAFT,
+                supersedesRevision = revision,
+                changeSummary = "مراجعة تحريرية للسجلات؛ تم تحديث حالات التحقق دون تعديل النصوص أو المصادر."
+            ),
+            dhikr = updatedDhikr
+        )
+        stage(next)
+
+        val superseded = current.copy(
+            batch = current.batch.copy(status = BatchStatus.SUPERSEDED)
+        )
+        writeAtomically(
+            AtomicFile(revisionFile(stagedDirectory, batchId, revision)),
+            ContentPackageJsonCodec.encode(superseded)
+        )
+        return next
+    }
+
+    /**
      * Explicitly advances an immutable draft's lifecycle state to review.
      * Content fields and revision number remain unchanged.
      */
