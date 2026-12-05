@@ -15,8 +15,9 @@ Legend: [x] source implemented (current-HEAD verification pending) · [ ] open /
 
 ## Stage 2 — Brand identity
 - [x] Retain all 16 selected theme directions.
-- [x] Preliminary Light / Dark / System palettes in the app.
-- [x] Preliminary 16-theme widget palettes.
+- [x] Four legacy palettes are wired into the current UI; the 16 directions remain candidates, not 16 fully implemented theme systems.
+- [ ] Complete and validate all 16 Light / Dark / System theme variants across every screen.
+- [x] Preliminary 16-theme widget palette mappings exist; visual contrast and launcher validation remain open.
 - [ ] Final visual design approval, Arabic typography and diacritics review.
 - [ ] Contrast audit for every palette and component.
 - [ ] Obtain and integrate the user's exact bilingual Arabic/English launcher icon asset.
@@ -113,8 +114,9 @@ Legend: [x] source implemented (current-HEAD verification pending) · [ ] open /
 ## Stage 12 — Quality, compatibility, and security validation
 - [x] Unit tests authored for core models, content validation, export, CSV import, analytics, prayer calculation, and widget config.
 - [x] Instrumentation tests authored for preference repositories, groups, trash, widget settings, and persistence.
-- [ ] Execute all unit tests and Android lint on current HEAD.
-- [ ] Execute instrumentation tests on emulator and user tablet.
+- [x] Execute JVM unit tests and Android lint on commit `791bb47127cb8e915cfe5850e0f847c36843083a`: 104 tests passed, lint 0 errors / 10 warnings.
+- [ ] Resolve Android instrumentation failure on emulator (run #661 attempt 1); retry attempt 2 is in progress.
+- [ ] Execute instrumentation tests on the user's tablet.
 - [ ] Accessibility, performance, migration, security, dependency review, SAST, SBOM, and MobSF.
 - [ ] Verify Mode A contains no Google SDK/services.
 - [ ] Native HarmonyOS application/widget implementation and validation.
