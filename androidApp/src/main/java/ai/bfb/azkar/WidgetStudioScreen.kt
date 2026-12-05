@@ -165,7 +165,13 @@ internal fun WidgetStudioScreen(
             else selectedWidgetId?.let { initialConfigResult?.getOrNull() ?: DashboardWidgetConfig(appWidgetId = it) }
         )
     }
-    var contentItems by remember { mutableStateOf(runCatching { library.loadAll() }.getOrDefault(emptyList())) }
+    val initialContentLoad = remember(library) { runCatching { library.loadAll() } }
+    var contentItems by remember(library) {
+        mutableStateOf(initialContentLoad.getOrDefault(emptyList()))
+    }
+    var contentLoadError by remember(library) {
+        mutableStateOf(initialContentLoad.exceptionOrNull()?.message)
+    }
     var showEditor by remember { mutableStateOf(false) }
     var editingItem by remember { mutableStateOf<WidgetContentItem?>(null) }
     var editorTitle by remember { mutableStateOf("") }
@@ -175,13 +181,18 @@ internal fun WidgetStudioScreen(
     var showThemeMenu by remember { mutableStateOf(false) }
     var showWidgetMenu by remember { mutableStateOf(false) }
     var showDhikrMenu by remember { mutableStateOf(false) }
-    var message by remember { mutableStateOf<String?>(null) }
+    var message by remember(library) { mutableStateOf(initialContentLoad.exceptionOrNull()?.message) }
 
     fun refreshItems() {
-        contentItems = runCatching { library.loadAll() }.getOrElse {
-            message = it.message ?: "تعذر قراءة مكتبة المحتوى"
-            emptyList()
-        }
+        runCatching { library.loadAll() }
+            .onSuccess {
+                contentItems = it
+                contentLoadError = null
+            }
+            .onFailure {
+                contentLoadError = it.message ?: "تعذر قراءة مكتبة المحتوى"
+                message = contentLoadError
+            }
     }
 
     fun openEditor(item: WidgetContentItem?) {
@@ -669,11 +680,19 @@ internal fun WidgetStudioScreen(
                 StudioCard(surface, accent) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text("مكتبة النصوص المستقلة", color = text, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                        IconButton(onClick = { openEditor(null) }) {
-                            Icon(Icons.Default.Add, contentDescription = "إضافة نص", tint = accent)
+                        IconButton(onClick = { openEditor(null) }, enabled = contentLoadError == null) {
+                            Icon(Icons.Default.Add, contentDescription = "إضافة نص", tint = if (contentLoadError == null) accent else muted)
                         }
                     }
                     Text("آيات ونصوص وأذكار شخصية؛ لا تُغيّر مكتبة الأذكار أو العداد.", color = muted, fontSize = 11.sp)
+                    if (contentLoadError != null) {
+                        Text("تعذر قراءة المكتبة المحفوظة. لم نحذف أي بيانات؛ أعد المحاولة قبل تعديل المحتوى.", color = MaterialTheme.colorScheme.error, fontSize = 11.sp)
+                        OutlinedButton(onClick = { refreshItems() }, modifier = Modifier.fillMaxWidth()) {
+                            Icon(Icons.Default.Refresh, contentDescription = null)
+                            Spacer(Modifier.width(6.dp))
+                            Text("إعادة قراءة المكتبة")
+                        }
+                    }
                     contentItems.forEach { item ->
                         HorizontalDivider(color = accent.copy(alpha = .16f))
                         Row(verticalAlignment = Alignment.CenterVertically) {
