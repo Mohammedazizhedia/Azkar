@@ -763,7 +763,10 @@ private fun AzkarApp() {
                     onDismissRequest = { showGroupSelection = false },
                     title = { Text("اختيار عدة مجموعات") },
                     text = {
-                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Column(
+                            Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState()),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
                             availableGroups.forEach { (id, label) ->
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Checkbox(checked = id in selectedGroupsForBatch, onCheckedChange = { checked ->
