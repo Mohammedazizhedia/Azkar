@@ -1060,7 +1060,20 @@ private fun AzkarApp() {
                                 .map { (id, entries) -> Triple(id, entries.first().subgroupLabel.orEmpty(), entries.size) }
                                 .sortedBy { it.second }
                             Surface(
-                                modifier = Modifier.fillMaxWidth().animateContentSize(),
+                                modifier = Modifier.fillMaxWidth().animateContentSize().pointerInput(categoryId, expandedCategoryIds) {
+                                    var horizontalDrag = 0f
+                                    detectHorizontalDragGestures(
+                                        onHorizontalDrag = { _, delta -> horizontalDrag += delta },
+                                        onDragEnd = {
+                                            if (horizontalDrag < -56f && subgroups.isNotEmpty()) {
+                                                expandedCategoryIds = expandedCategoryIds + categoryId
+                                            } else if (horizontalDrag > 56f) {
+                                                expandedCategoryIds = expandedCategoryIds - categoryId
+                                            }
+                                            horizontalDrag = 0f
+                                        }
+                                    )
+                                },
                                 shape = RoundedCornerShape(16.dp),
                                 color = palette.surface,
                                 border = androidx.compose.foundation.BorderStroke(1.dp, palette.accent.copy(alpha = .13f)),
