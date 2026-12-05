@@ -9,7 +9,7 @@ on:
       - main
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build:
@@ -68,18 +68,15 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Generate and commit approved launcher icon assets
+      - name: Generate and verify approved launcher icon assets
         shell: bash
         run: |
           set -euo pipefail
           python3 -m pip install --disable-pip-version-check --quiet Pillow
           python3 scripts/prepare-launcher-icon.py
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add brand/icon/azkar-launcher-original.png androidApp/src/main/res/mipmap-* androidApp/src/main/res/values/colors.xml
-          if ! git diff --cached --quiet; then
-            git commit -m "chore: add approved bilingual launcher icon assets"
-            git push origin HEAD:main
+          if ! git diff --exit-code -- brand/icon/azkar-launcher-original.png androidApp/src/main/res/mipmap-* androidApp/src/main/res/values/colors.xml; then
+            echo "Generated launcher resources differ from the committed assets. Regenerate them locally and commit the reviewed changes."
+            exit 1
           fi
 
       - name: Run JVM unit tests
