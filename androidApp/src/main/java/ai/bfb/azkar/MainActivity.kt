@@ -1455,6 +1455,7 @@ private fun AzkarApp() {
                     glassGlow = palette.glassGlow,
                     glassIconScale = appSettings.accessibility.glassIconScale,
                     isDarkAppearance = isDarkAppearance,
+                    counterEvents = counterEvents,
                     morningProgress = allAdhkar.filter { it.categoryId == "morning" }.let { items -> if (items.isEmpty()) 0f else items.count { (progress[it.id] ?: 0) >= (targets[it.id] ?: it.initialTarget) }.toFloat() / items.size },
                     eveningProgress = allAdhkar.filter { it.categoryId == "evening" }.let { items -> if (items.isEmpty()) 0f else items.count { (progress[it.id] ?: 0) >= (targets[it.id] ?: it.initialTarget) }.toFloat() / items.size },
                     streakDays = remember(counterEvents) {
@@ -4354,6 +4355,7 @@ private fun HomeDashboardScreen(
     glassGlow: Float,
     glassIconScale: Float,
     isDarkAppearance: Boolean,
+    counterEvents: List<CounterActivityEvent>,
     morningProgress: Float,
     eveningProgress: Float,
     streakDays: Int,
@@ -4367,7 +4369,26 @@ private fun HomeDashboardScreen(
     onOpenSettings: () -> Unit
 ) {
     val context = LocalContext.current
-    val tokens = AzkarVisualTokens.colors(isDarkAppearance)
+    val tokens = AzkarVisualTokens.Colors(
+        background = background,
+        surface = surface,
+        surface2 = surface.copy(alpha = if (isDarkAppearance) .72f else .78f),
+        line = accent.copy(alpha = .20f),
+        text = text,
+        muted = muted,
+        primary = accent,
+        secondary = accent.copy(alpha = .82f),
+        gold = accent
+    )
+    val weeklyActivity = remember(counterEvents) {
+        val today = LocalDate.now()
+        (6 downTo 0).map { offset ->
+            val date = today.minusDays(offset.toLong())
+            counterEvents.filter { event ->
+                Instant.ofEpochMilli(event.occurredAtEpochMillis).atZone(ZoneId.systemDefault()).toLocalDate() == date
+            }.sumOf { event -> event.delta.coerceAtLeast(0) }
+        }
+    }
     val prayerRepository = remember(context) { SharedPreferencesPrayerDashboardRepository(context.applicationContext) }
     val prayerSettings = remember(prayerRepository) { runCatching { prayerRepository.load() }.getOrNull() }
     var clock by remember { mutableLongStateOf(System.currentTimeMillis()) }
@@ -4436,11 +4457,11 @@ private fun HomeDashboardScreen(
             Surface(
                 onClick = onOpenPrayer,
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(AzkarVisualTokens.CARD_RADIUS_DP.dp),
+                shape = RoundedCornerShape(18.dp),
                 color = Color.Transparent
             ) {
                 Box(
-                    Modifier.fillMaxWidth().background(AzkarVisualTokens.primaryGradient(isDarkAppearance))
+                    Modifier.fillMaxWidth().background(Brush.linearGradient(listOf(accent, accent.copy(alpha = .78f))))
                         .padding(horizontal = 20.dp, vertical = 18.dp)
                 ) {
                     Column(
@@ -4509,16 +4530,20 @@ private fun HomeDashboardScreen(
                     color = tokens.surface
                 ) {
                     Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text("سلسلة المواظبة", color = tokens.text, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                            repeat(7) { day ->
-                                Box(
-                                    Modifier.weight(1f).height(22.dp).clip(RoundedCornerShape(7.dp))
-                                        .background(if (day == 6) tokens.primary.copy(alpha = .24f) else tokens.surface2)
-                                )
+                        Text("نشاط آخر 7 أيام", color = tokens.text, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        val maxActivity = weeklyActivity.maxOrNull()?.coerceAtLeast(1) ?: 1
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.Bottom) {
+                            weeklyActivity.forEachIndexed { index, value ->
+                                Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                    Box(Modifier.fillMaxWidth().height(38.dp), contentAlignment = Alignment.BottomCenter) {
+                                        Box(Modifier.fillMaxWidth(.72f).fillMaxHeight().clip(RoundedCornerShape(4.dp)).background(tokens.surface2))
+                                        Box(Modifier.fillMaxWidth(.72f).fillMaxHeight(value.toFloat() / maxActivity).clip(RoundedCornerShape(4.dp)).background(tokens.primary))
+                                    }
+                                    Text(LocalDate.now().minusDays((6 - index).toLong()).dayOfWeek.getDisplayName(java.time.format.TextStyle.SHORT, Locale("ar", "EG")), color = tokens.muted, fontSize = 7.sp)
+                                }
                             }
                         }
-                        Text("مواظبتك الحالية: $streakDays يوم", color = tokens.muted, fontSize = 10.sp)
+                        Text("مواظبتك الحالية: $streakDays يوم", color = tokens.muted, fontSize = 9.sp)
                     }
                 }
                 Surface(
@@ -4592,7 +4617,7 @@ private fun AuroraFeatureCard(
 ) {
     Surface(
         onClick = onClick,
-        modifier = modifier.heightIn(min = 104.dp),
+        modifier = modifier.heightIn(min = 92.dp),
         shape = RoundedCornerShape(AzkarVisualTokens.CARD_RADIUS_DP.dp),
         color = colors.surface
     ) {
