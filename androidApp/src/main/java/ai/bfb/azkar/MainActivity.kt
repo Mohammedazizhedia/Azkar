@@ -2546,9 +2546,10 @@ private fun ContentIntegrityCard(
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             IntegrityMetric("فضائل ناقصة", report.missingVirtues.toString(), palette)
-            IntegrityMetric("نصوص متشابهة", report.duplicateBodyGroups.toString(), palette)
+            IntegrityMetric("نصوص مكررة", report.duplicateBodyGroups.toString(), palette)
             IntegrityMetric("روابط مفقودة", report.unlinkedPlacements.toString(), palette)
         }
+        Text("قد يتكرر الذكر في أكثر من قسم لسياق مختلف؛ لا يُحذف التكرار تلقائيًا.", color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp)
     }
 }
 
