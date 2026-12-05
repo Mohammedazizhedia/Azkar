@@ -35,6 +35,30 @@ internal object AzkarVisualTokens {
         val gold: Color
     )
 
+    val aLight = Colors(
+        background = Color(0xFFEEF3F8),
+        surface = Color(0xFFFFFFFF),
+        surface2 = Color(0xFFF3F6FA),
+        line = Color(0xFFDCE4EE),
+        text = Color(0xFF0E1A2B),
+        muted = Color(0xFF64748B),
+        primary = Color(0xFF0E9F8E),
+        secondary = Color(0xFF2F7BF0),
+        gold = Color(0xFFB7892F)
+    )
+
+    val aDark = Colors(
+        background = Color(0xFF060B14),
+        surface = Color(0xFF0E1626),
+        surface2 = Color(0xFF131D31),
+        line = Color(0xFF1E2B44),
+        text = Color(0xFFE8EEF8),
+        muted = Color(0xFF8A9AB5),
+        primary = Color(0xFF2DD4BF),
+        secondary = Color(0xFF4C9AFF),
+        gold = Color(0xFFE6C175)
+    )
+
     val light = Colors(
         background = Color(0xFFF6F3FB),
         surface = Color(0xFFFFFFFF),
@@ -60,6 +84,7 @@ internal object AzkarVisualTokens {
     )
 
     fun colors(isDark: Boolean): Colors = if (isDark) dark else light
+    fun colorsA(isDark: Boolean): Colors = if (isDark) aDark else aLight
 
     fun palette(isDark: Boolean): Palette {
         val c = colors(isDark)
