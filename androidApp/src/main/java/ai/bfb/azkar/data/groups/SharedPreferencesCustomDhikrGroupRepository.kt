@@ -17,7 +17,7 @@ class SharedPreferencesCustomDhikrGroupRepository(
         val raw = preferences.getString(KEY_GROUPS, null) ?: return emptyList()
         return runCatching {
             val array = JSONArray(raw)
-            (0 until array.length()).map { index ->
+            val groups = (0 until array.length()).map { index ->
                 val item = array.getJSONObject(index)
                 val ids = item.getJSONArray("dhikrIds")
                 CustomDhikrGroup(
@@ -30,6 +30,10 @@ class SharedPreferencesCustomDhikrGroupRepository(
                     colorHex = item.optString("colorHex", "#2F8F78")
                 )
             }
+            require(groups.map { it.id }.distinct().size == groups.size) {
+                "Duplicate custom group IDs"
+            }
+            groups
         }.getOrElse { error("Custom groups are unreadable: ${it.message}") }
     }
 
@@ -43,6 +47,27 @@ class SharedPreferencesCustomDhikrGroupRepository(
             existing + group
         }
         require(groups.size <= MAX_GROUPS) { "Maximum custom group count reached" }
+        persist(groups)
+    }
+
+    @Synchronized
+    override fun reorder(ids: List<String>) {
+        val current = loadAll()
+        require(ids.size == current.size && ids.toSet() == current.map { it.id }.toSet()) {
+            "Reorder must contain every existing group exactly once"
+        }
+        val byId = current.associateBy { it.id }
+        val ordered = ids.map { requireNotNull(byId[it]) }
+        persist(ordered)
+    }
+
+    @Synchronized
+    override fun delete(id: String) {
+        val groups = loadAll().filterNot { it.id == id }
+        persist(groups)
+    }
+
+    private fun persist(groups: List<CustomDhikrGroup>) {
         val json = JSONArray()
         groups.forEach { value ->
             json.put(JSONObject()
@@ -56,49 +81,6 @@ class SharedPreferencesCustomDhikrGroupRepository(
         }
         check(preferences.edit().putString(KEY_GROUPS, json.toString()).commit()) {
             "Unable to persist custom groups"
-        }
-    }
-
-    @Synchronized
-    override fun reorder(ids: List<String>) {
-        val current = loadAll()
-        require(ids.size == current.size && ids.toSet() == current.map { it.id }.toSet()) {
-            "Reorder must contain every existing group exactly once"
-        }
-        val byId = current.associateBy { it.id }
-        val ordered = ids.map { requireNotNull(byId[it]) }
-        val json = JSONArray()
-        ordered.forEach { value ->
-            json.put(JSONObject()
-                .put("id", value.id)
-                .put("name", value.name)
-                .put("dhikrIds", JSONArray(value.dhikrIds))
-                .put("createdAt", value.createdAtEpochMillis)
-                .put("updatedAt", value.updatedAtEpochMillis)
-                .put("description", value.description)
-                .put("colorHex", value.colorHex))
-        }
-        check(preferences.edit().putString(KEY_GROUPS, json.toString()).commit()) {
-            "Unable to persist custom group order"
-        }
-    }
-
-    @Synchronized
-    override fun delete(id: String) {
-        val groups = loadAll().filterNot { it.id == id }
-        val json = JSONArray()
-        groups.forEach { value ->
-            json.put(JSONObject()
-                .put("id", value.id)
-                .put("name", value.name)
-                .put("dhikrIds", JSONArray(value.dhikrIds))
-                .put("createdAt", value.createdAtEpochMillis)
-                .put("updatedAt", value.updatedAtEpochMillis)
-                .put("description", value.description)
-                .put("colorHex", value.colorHex))
-        }
-        check(preferences.edit().putString(KEY_GROUPS, json.toString()).commit()) {
-            "Unable to persist custom group deletion"
         }
     }
 
