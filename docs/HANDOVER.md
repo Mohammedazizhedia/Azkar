@@ -36,3 +36,9 @@
 2. Check the latest Actions run for the exact current `main` SHA.
 3. Fix any test, lint, instrumentation, compile, signing, or artifact issue before giving the user an APK.
 4. Continue device testing only with a verified artifact and preserve update-over-install signing continuity.
+
+
+## Current validation run — 2026-12-05
+- Latest current-HEAD run: `47488459882`, commit `ece61ff76a1b4772039bfc820b428aa158ae865f`. It has started and was in Gradle setup at the last check.
+- This run includes the pre-emulator `:androidApp:compileDebugAndroidTestKotlin` gate and the latest focus-session/settings/group/widget-storage safeguards.
+- Previous run `47488346325` targets the earlier source `a70c7549`; it predates the workflow compile gate. Do not use its result as validation of the latest HEAD.
