@@ -94,6 +94,7 @@ internal fun PrayerDashboardScreen(
     val formatter = DateTimeFormatter.ofPattern(
         if (settings?.use24HourClock == false) "hh:mm a" else "HH:mm", Locale("ar", "EG")
     )
+    var showMonthlyTimetable by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().background(background).padding(horizontal = AzkarDesignTokens.SCREEN_HORIZONTAL_PADDING_DP.dp)) {
         Spacer(Modifier.height(12.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -147,6 +148,70 @@ internal fun PrayerDashboardScreen(
                                 }
                                 if (prayer != PrayerName.ISHA) HorizontalDivider(color = muted.copy(alpha = .16f))
                             }
+                        }
+                    }
+                }
+                item {
+                    val timetableStart = if (showMonthlyTimetable) {
+                        now.toLocalDate().withDayOfMonth(1)
+                    } else {
+                        now.toLocalDate().minusDays(((now.dayOfWeek.value + 1) % 7).toLong())
+                    }
+                    val timetableDates = if (showMonthlyTimetable) {
+                        List(now.toLocalDate().lengthOfMonth()) { timetableStart.plusDays(it.toLong()) }
+                    } else {
+                        List(7) { timetableStart.plusDays(it.toLong()) }
+                    }
+                    Card(colors = CardDefaults.cardColors(containerColor = surface), shape = RoundedCornerShape(AzkarDesignTokens.STANDARD_CARD_RADIUS_DP.dp)) {
+                        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Text("جدول المواقيت", color = text, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                TextButton(onClick = { showMonthlyTimetable = false }) {
+                                    Text("الأسبوع", color = if (!showMonthlyTimetable) accent else muted, fontWeight = if (!showMonthlyTimetable) FontWeight.Bold else FontWeight.Normal)
+                                }
+                                TextButton(onClick = { showMonthlyTimetable = true }) {
+                                    Text("الشهر", color = if (showMonthlyTimetable) accent else muted, fontWeight = if (showMonthlyTimetable) FontWeight.Bold else FontWeight.Normal)
+                                }
+                            }
+                            Text(
+                                if (showMonthlyTimetable) ArabicDashboardDate.gregorian(timetableStart).takeLast(7)
+                                else "من السبت إلى الجمعة",
+                                color = muted, fontSize = 11.sp
+                            )
+                            timetableDates.forEachIndexed { index, date ->
+                                val day = runCatching { prayerTimesFor(requireNotNull(settings), date) }.getOrNull()
+                                if (day != null) {
+                                    Column(Modifier.fillMaxWidth().padding(vertical = 3.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                        Text(
+                                            ArabicDashboardDate.weekday(date) + " • " + date.format(DateTimeFormatter.ofPattern("dd/MM", Locale("ar", "EG"))) +
+                                                if (date == now.toLocalDate()) " • اليوم" else "",
+                                            color = if (date == now.toLocalDate()) accent else text,
+                                            fontWeight = FontWeight.SemiBold, fontSize = 12.sp
+                                        )
+                                        listOf(
+                                            listOf(PrayerName.FAJR, PrayerName.SUNRISE, PrayerName.DHUHR),
+                                            listOf(PrayerName.ASR, PrayerName.MAGHRIB, PrayerName.ISHA)
+                                        ).forEach { group ->
+                                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                                group.forEach { prayer ->
+                                                    Column(Modifier.weight(1f)) {
+                                                        Text(prayer.arabicLabel, color = muted, fontSize = 9.sp)
+                                                        Text(day.prayerTime(prayer).format(formatter), color = text, fontSize = 11.sp, fontWeight = FontWeight.Medium)
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                    if (index != timetableDates.lastIndex) HorizontalDivider(color = muted.copy(alpha = .14f))
+                                } else {
+                                    Text("تعذر حساب مواقيت " + date.toString(), color = muted, fontSize = 11.sp)
+                                }
+                            }
+                            Text(
+                                if (settings?.source == PrayerTimeSource.CALCULATED) "الأوقات تقديرية وتحتاج مراجعة الجهة الرسمية المحلية."
+                                else "الأوقات من الجدول اليدوي المحفوظ.",
+                                color = muted, fontSize = 10.sp
+                            )
                         }
                     }
                 }
