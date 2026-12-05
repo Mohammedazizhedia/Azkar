@@ -2033,7 +2033,14 @@ private fun AzkarApp() {
                         scope.launch {
                             delay(220)
                             val targetIndex = visibleAdhkar.indexOfFirst { it.id == dhikrId }
-                            if (targetIndex >= 0) listState.animateScrollToItem(targetIndex)
+                            if (targetIndex >= 0) {
+                                if (focusMode) {
+                                    focusIndex = targetIndex
+                                    listState.scrollToItem(0)
+                                } else {
+                                    listState.animateScrollToItem(targetIndex)
+                                }
+                            }
                         }
                     }
                 },
