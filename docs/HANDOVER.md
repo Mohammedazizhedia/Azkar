@@ -50,3 +50,11 @@
 - The test now expects 33 widget theme entries and their actual enum positions. No production code changed in this correction.
 - New current-HEAD Actions run `47548711615` was queued for the fix commit at handover. Check its result before relying on the correction or distributing its APK artifacts.
 - Continue Stage 3 visual acceptance using `docs/USER_ACCEPTANCE_REWORK_2026-12-05.md`: the user-facing issues (crowded home, incomplete group management, dense settings, missing daily-plan dashboard, absent automatic prayer location, and tablet widget discovery) are release blockers. Do not claim the launcher icon is updated; the exact user-selected original image must be supplied for resource replacement.
+
+
+## Reading-toolbar selection improvement — 2026-12-05
+- Added a visible checklist action to the dhikr reading toolbar so users can enter/exit selection mode without opening the navigation drawer.
+- Exiting selection mode clears only the temporary selection set; it does not modify saved groups, content, favorites, or counter progress.
+- Existing group manager already supports rename, group ordering, and member ordering; these remain part of the user acceptance path and must be exercised on device.
+- Implementation commit: `7f52382b0e18fb7ba7606ea7ab952fb39063e788`.
+- Request a full current-HEAD validation including JVM tests, instrumentation, lint, Debug and signed Release packaging, and APK signature verification. Physical tablet acceptance remains separate.
