@@ -35,7 +35,13 @@ class SharedPreferencesCustomDhikrGroupRepository(
 
     @Synchronized
     override fun upsert(group: CustomDhikrGroup) {
-        val groups = loadAll().filterNot { it.id == group.id } + group
+        val existing = loadAll()
+        val existingIndex = existing.indexOfFirst { it.id == group.id }
+        val groups = if (existingIndex >= 0) {
+            existing.toMutableList().apply { this[existingIndex] = group }
+        } else {
+            existing + group
+        }
         require(groups.size <= MAX_GROUPS) { "Maximum custom group count reached" }
         val json = JSONArray()
         groups.forEach { value ->
