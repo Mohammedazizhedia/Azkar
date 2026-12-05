@@ -516,7 +516,7 @@ private fun AzkarApp() {
                 Spacer(Modifier.height(8.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically) {
                     TextButton(onClick = { selectedDhikrIds = selectedDhikrIds + visibleAdhkar.map { it.id } }, contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp)) { Text("تحديد الكل", fontSize = 10.sp) }
-                    TextButton(onClick = { selectedDhikrIds = selectedDhikrIds - visibleAdhkar.map { it.id }.toSet() }, contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp)) { Text("مسح التحديد", fontSize = 10.sp) }
+                    TextButton(onClick = { selectedDhikrIds = emptySet() }, contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp)) { Text("مسح كل التحديد", fontSize = 10.sp) }
                     TextButton(onClick = { selectedGroupsForBatch = emptySet(); showGroupSelection = true }, contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp)) { Text("المجموعات", fontSize = 10.sp) }
                     if (selectedDhikrIds.isNotEmpty()) TextButton(onClick = { customGroupName = ""; showCreateCustomGroup = true }, contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp)) { Text("حفظ", fontSize = 10.sp) }
                 }
