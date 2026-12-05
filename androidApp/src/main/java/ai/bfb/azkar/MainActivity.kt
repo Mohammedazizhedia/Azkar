@@ -389,6 +389,8 @@ private fun AzkarApp() {
     var contentRevision by remember { mutableIntStateOf(0) }
     var showWidgetStudio by remember { mutableStateOf(false) }
     var returnToPrayerAfterWidgetStudio by remember { mutableStateOf(false) }
+    var returnToSettingsAfterWidgetStudio by remember { mutableStateOf(false) }
+    var returnToSettingsAfterPrayerDashboard by remember { mutableStateOf(false) }
     var showPrayerDashboard by remember { mutableStateOf(false) }
     var showHomeDashboard by remember { mutableStateOf(true) }
     var showQuranReader by remember { mutableStateOf(false) }
@@ -1340,8 +1342,8 @@ private fun AzkarApp() {
                         accent = palette.accent,
                         text = palette.text,
                         muted = palette.muted,
-                        onBack = { showPrayerDashboard = false; showHomeDashboard = true },
-                        onOpenSetup = { returnToPrayerAfterWidgetStudio = true; showPrayerDashboard = false; showWidgetStudio = true },
+                        onBack = { showPrayerDashboard = false; if (returnToSettingsAfterPrayerDashboard) { returnToSettingsAfterPrayerDashboard = false; showSettings = true } else showHomeDashboard = true },
+                        onOpenSetup = { returnToSettingsAfterPrayerDashboard = false; returnToPrayerAfterWidgetStudio = true; showPrayerDashboard = false; showWidgetStudio = true },
                         cardCornerRadius = appSettings.accessibility.cardCornerRadius,
                         glassOpacity = palette.surface.alpha,
                         glassGlow = palette.glassGlow
@@ -1379,7 +1381,7 @@ private fun AzkarApp() {
                         accent = palette.accent,
                         text = palette.text,
                         muted = palette.muted,
-                        onBack = { showWidgetStudio = false; if (returnToPrayerAfterWidgetStudio) { returnToPrayerAfterWidgetStudio = false; showPrayerDashboard = true } else showHomeDashboard = true }
+                        onBack = { showWidgetStudio = false; when { returnToPrayerAfterWidgetStudio -> { returnToPrayerAfterWidgetStudio = false; showPrayerDashboard = true }; returnToSettingsAfterWidgetStudio -> { returnToSettingsAfterWidgetStudio = false; showSettings = true }; else -> showHomeDashboard = true } }
                     )
                 }
             }
@@ -1651,10 +1653,12 @@ private fun AzkarApp() {
                 onOpenWidgetStudio = {
                     showSettings = false
                     returnToPrayerAfterWidgetStudio = false
+                    returnToSettingsAfterWidgetStudio = true
                     showWidgetStudio = true
                 },
                 onOpenPrayerDashboard = {
                     showSettings = false
+                    returnToSettingsAfterPrayerDashboard = true
                     showPrayerDashboard = true
                 },
                 onOpenQuranReader = {
