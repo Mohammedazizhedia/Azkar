@@ -45,8 +45,9 @@ internal fun PrayerDashboardScreen(
         }
     }
     val now = remember(settings, clock) {
-        settings?.let { config ->
-            runCatching { Instant.ofEpochMilli(clock).atZone(ZoneId.of(config.timeZoneId)) }.getOrNull()
+        settings?.let {
+            // Prayer calculations follow the device time zone, including DST and travel changes.
+            runCatching { Instant.ofEpochMilli(clock).atZone(ZoneId.systemDefault()) }.getOrNull()
         }
     }
     val scheduleResult = remember(settings, now?.toLocalDate()) {
@@ -93,6 +94,7 @@ internal fun PrayerDashboardScreen(
                     Card(colors = CardDefaults.cardColors(containerColor = surface), shape = RoundedCornerShape(AzkarDesignTokens.STANDARD_CARD_RADIUS_DP.dp)) {
                         Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text(settings?.locationLabel.orEmpty(), color = muted, fontSize = 12.sp)
+                            Text("التوقيت المحلي للجهاز: " + now.zone.id, color = muted, fontSize = 11.sp)
                             Text(ArabicDashboardDate.weekday(now.toLocalDate()), color = text, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
                             Text(ArabicDashboardDate.gregorian(now.toLocalDate()), color = text, fontSize = 16.sp)
                             Text("هـ " + ArabicDashboardDate.hijriUmmAlQura(now.toLocalDate()), color = muted, fontSize = 13.sp)
@@ -127,7 +129,13 @@ internal fun PrayerDashboardScreen(
                             val config = settings
                             val coords = if (config?.latitude != null && config.longitude != null) PrayerCoordinates(config.latitude, config.longitude) else null
                             if (coords == null) Text("أضف إحداثيات موقعك يدويًا من إعدادات المواقيت لحساب اتجاه القبلة.", color = muted, fontSize = 13.sp)
-                            else Text("اتجاه القبلة " + String.format(Locale.US, "%.1f", QiblaBearingCalculator.bearingFrom(coords)) + "° من الشمال الحقيقي", color = accent, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+                            else QiblaCompass(
+                                qiblaBearing = QiblaBearingCalculator.bearingFrom(coords),
+                                coordinates = coords,
+                                accent = accent,
+                                text = text,
+                                muted = muted
+                            )
                         }
                     }
                 }
