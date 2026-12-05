@@ -64,8 +64,8 @@ data class AccessibilitySettings(
     val glassIconScale: Float = 1.0f
 ) {
     init {
-        require(fontScale.isFinite() && fontScale in MIN_FONT_SCALE..MAX_FONT_SCALE) {
-            "fontScale must be between $MIN_FONT_SCALE and $MAX_FONT_SCALE"
+        if (!fontScale.isFinite() || fontScale < MIN_FONT_SCALE || fontScale > MAX_FONT_SCALE) {
+            throw IllegalArgumentException("fontScale must be between $MIN_FONT_SCALE and $MAX_FONT_SCALE")
         }
         require(lineSpacing.isFinite() && lineSpacing in 0.85f..1.6f) { "lineSpacing out of range" }
         require(cardCornerRadius.isFinite() && cardCornerRadius in 8f..30f) { "cardCornerRadius out of range" }
