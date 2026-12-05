@@ -7,6 +7,7 @@ import ai.bfb.azkar.domain.settings.AccessibilitySettings
 import ai.bfb.azkar.domain.settings.AppSettings
 import ai.bfb.azkar.domain.settings.AppearanceMode
 import ai.bfb.azkar.domain.settings.CompletionBehavior
+import ai.bfb.azkar.domain.settings.GlassMaterial
 import ai.bfb.azkar.domain.settings.ThemeId
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -54,9 +55,13 @@ class SharedPreferencesSettingsRepositoryTest {
     fun savesAndReloadsTypedSettings() {
         val expected = AppSettings(
             appearanceMode = AppearanceMode.DARK,
-            themeId = ThemeId.MIST_AQUA,
+            themeId = ThemeId.SMOKE_GLASS,
             accessibility = AccessibilitySettings(
                 fontScale = 1.35f,
+                glassEnabled = true,
+                glassOpacity = 0.64f,
+                glassGlow = 0.82f,
+                glassMaterial = GlassMaterial.CRYSTAL,
                 reduceMotion = true,
                 hapticsEnabled = false,
                 soundEnabled = true
@@ -72,6 +77,16 @@ class SharedPreferencesSettingsRepositoryTest {
         // A theme not represented by the current four-palette UI must not be
         // silently mapped onto an unrelated legacy palette index.
         assertEquals(0, preferences.getInt("palette", 0))
+    }
+
+    @Test
+    fun newGlassThemesAndMaterialPreferencesRoundTrip() {
+        val expected = AppSettings(
+            themeId = ThemeId.SKY_GLASS,
+            accessibility = AccessibilitySettings(glassOpacity = 0.58f, glassGlow = 0.91f, glassMaterial = GlassMaterial.LIQUID)
+        )
+        repository.save(expected)
+        assertEquals(expected, repository.load())
     }
 
     @Test
