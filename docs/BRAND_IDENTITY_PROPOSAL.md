@@ -141,3 +141,25 @@ The user explicitly requested that every direction be retained. These are 16 sel
 - [ ] Brand mark direction is approved.
 - [ ] Design tokens and component-state catalog are ready for implementation.
 - [ ] User explicitly approves before final visual implementation.
+
+
+## 10. User review correction — 2026-12-05 (not approved)
+The user explicitly rejected the current app themes as visually poor and not harmonious with the selected bilingual launcher icon, and asked where the promised 16 themes and customization are.
+
+Important implementation truth:
+- The 16 names above are retained design directions only. They are NOT currently implemented as 16 selectable, complete app themes.
+- The current application UI is still wired to only four legacy palettes. The typed ThemeId model and preliminary widget mappings do not make the 16 app themes available to the user.
+- Full in-app theme customization is NOT implemented. A theme enum or stored preference is not a customization UI.
+- The current launcher icon is still old because the selected image file has not been imported into repository resources.
+
+### Revised visual acceptance requirements
+1. Obtain and inspect the exact selected bilingual Arabic/English icon before locking the brand palette. Use its actual dominant colors and visual character as the brand anchor; do not invent an unrelated palette or redraw/replace the selected mark.
+2. Rework all 16 retained directions as coordinated variations of the same icon-led brand system. Each direction must visibly harmonize with the icon rather than behaving like an unrelated template.
+3. Implement both Light and Dark variants for every direction, with independently designed surfaces, text, borders, accents, and semantic colors.
+4. Add a real Theme Gallery in Settings: 16 named previews, Light/Dark/System mode, live preview before Apply, restore previous theme, and persist selection after process death.
+5. Add practical customization controls: app background/surface/accent selection within safe palettes, Arabic text family and size, reading line-height, card density, corner radius, spacing, counter appearance, and separate widget appearance. Offer reset-to-theme-default.
+6. Keep advanced custom colors optional; enforce readable foreground/background pairs and never permit low-contrast combinations for essential text/actions. Validate small text at 4.5:1 and large text/non-text UI at 3:1 as applicable.
+7. Build comparable screenshots for all 16 directions on the same home and dhikr-reading screens, with icon shown alongside, before asking the user to approve.
+8. Do not mark Stage 2 complete until all 16 are selectable, their Light/Dark variants work across the app, customization persists, and the user approves the visual result.
+
+The Android Material 3 guidance supports role-based tonal palettes, coherent surface hierarchy, and accessible contrast; see https://developer.android.com/develop/ui/compose/designsystems/material3 and https://developer.android.com/codelabs/m3-design-theming?hl=en.
