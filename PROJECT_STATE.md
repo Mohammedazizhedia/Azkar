@@ -174,3 +174,14 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - Refactored custom-group serialization into one persistence helper and added duplicate stored group-ID detection. The UI now shows a safe read error rather than treating unreadable data as an empty collection.
 - The Android build workflow now has `contents: read` permission and verifies already-committed launcher assets. It no longer downloads the icon during builds or pushes generated commits to `main`.
 - Added `dist/`, APK, AAB, and APKS output patterns to `.gitignore`.
+
+
+## Repository hardening — final pre-validation checkpoint
+- Removed the obsolete 0.1.0 nested project snapshot, stale 0.2.0 ZIP, one-time signing bootstrap workflow, and ZIP extraction workflow. The repository now has one active Android build workflow and one root Gradle project.
+- Exact blob scan after cleanup: no duplicated current Kotlin source files. Retained only intentional duplicate assets (documentation/runtime seed JSON; separate square/round Android launcher resource names).
+- Custom group repository serialization is centralized in one helper. Duplicate stored group IDs fail closed without clearing data. Edits preserve existing group order; UI surfaces read errors with retry and disables create until storage is readable; color targets are 44dp.
+- Added Android instrumentation tests for group appearance persistence, edit-order preservation, legacy metadata defaults, and duplicate stored IDs not erasing preferences.
+- Build is now reproducible and least-privilege: Android workflow uses `contents: read`, verifies committed icon assets without network access or generated commits, and no longer runs obsolete bootstrap/extract flows.
+- Added `dist/`, APK, AAB, and APKS outputs to `.gitignore`.
+- The older run `47487319337` targets pre-hardening commit `b3f4677`; JVM tests passed there, emulator instrumentation was still running. It does not validate the latest workflow or persistence refactor.
+- This commit is the current-HEAD validation trigger. Inspect all test, emulator, lint, build, signing, and artifact steps before reporting a verified result.
