@@ -445,21 +445,14 @@ private fun AzkarApp() {
                 Brush.linearGradient(listOf(palette.background, palette.surface, palette.background))
             )
         ) {
-            Column(Modifier.fillMaxSize().padding(horizontal = 18.dp)) {
-                Spacer(Modifier.height(18.dp))
+            Column(Modifier.fillMaxSize().padding(horizontal = 12.dp)) {
+                Spacer(Modifier.height(4.dp))
                 Header(palette, onAppearance = { showAppearance = true }, onSettings = { showSettings = true }, onContentManagement = { showContentManagement = true })
-                Spacer(Modifier.height(18.dp))
-                GreetingPanel(palette, fontScale)
-                Spacer(Modifier.height(12.dp))
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedButton(onClick = { showWidgetStudio = true }, modifier = Modifier.weight(1f)) { Text("الودجات") }
-                        OutlinedButton(onClick = { showPrayerDashboard = true }, modifier = Modifier.weight(1f)) { Text("الصلاة والقبلة") }
-                    }
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedButton(onClick = { showQuranReader = true }, modifier = Modifier.weight(1f)) { Text("المصحف") }
-                        OutlinedButton(onClick = { showContentManagement = true }, modifier = Modifier.weight(1f)) { Text("استيراد الملفات") }
-                    }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    TextButton(onClick = { showWidgetStudio = true }, contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp)) { Text("الودجات", fontSize = 11.sp) }
+                    TextButton(onClick = { showPrayerDashboard = true }, contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp)) { Text("الصلاة", fontSize = 11.sp) }
+                    TextButton(onClick = { showQuranReader = true }, contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp)) { Text("المصحف", fontSize = 11.sp) }
+                    TextButton(onClick = { showContentManagement = true }, contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp)) { Text("إدارة المحتوى", fontSize = 11.sp) }
                 }
                 if (hasUnapprovedContent) {
                     Spacer(Modifier.height(10.dp))
@@ -470,7 +463,7 @@ private fun AzkarApp() {
                         color = palette.text, fontSize = 11.sp, lineHeight = 17.sp
                     )
                 }
-                Spacer(Modifier.height(18.dp))
+                Spacer(Modifier.height(4.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
