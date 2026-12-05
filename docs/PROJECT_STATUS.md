@@ -352,3 +352,7 @@ The user's direct tablet feedback is now treated as the controlling acceptance r
 - Widget receiver/provider and Glance loading layout exist, but actual widget discovery, pinning, resize, update and multiple instances still need physical verification.
 - Crash/freezing reports are not yet reproduced; moving JSON parsing off the main thread only addresses one identified startup risk.
 - Do not distribute any APK until the newest source commit passes build/signature verification and the target tablet is checked.
+
+
+- `c7f5d5d`: selected adhkar cards now receive a visible accent outline while selection mode is used, so tap-to-select has visual feedback.
+- Latest validation trigger: commit `b7ca53e` queued workflow #698 before the final selection-outline refinement. A final build is triggered after this refinement; no APK from these latest changes is approved until its build and signature checks pass.
