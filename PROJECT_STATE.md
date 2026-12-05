@@ -288,3 +288,5 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - Validation: current-head GitHub Actions build and unit tests are pending. Physical tablet verification is also pending; DND policy access, exact-alarm access, notification permission, reboot/time-zone recovery, and automatic restoration must be verified on the actual tablet before enabling Smart Quiet Mode for daily use.
 
 - Scheduler refinement: prayer-time notification and quiet-mode entry now share one exact event per prayer (rather than competing alarms at the same timestamp), with a separate pre-prayer reminder and a separate quiet-mode restore event. This reduces same-minute alarm contention. The dashboard no longer reschedules repeatedly while the user drags a settings slider; scheduling occurs on screen entry, explicit save, and system recovery broadcasts.
+
+- Final compile-readiness review added the missing Android `Context` import used by the prayer dashboard's permission-state checks. The current build run below is for the full feature checkpoint; a later tiny import-only fix is included in the follow-up build trigger.
