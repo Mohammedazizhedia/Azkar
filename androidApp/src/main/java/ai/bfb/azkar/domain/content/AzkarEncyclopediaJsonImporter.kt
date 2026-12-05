@@ -138,12 +138,12 @@ object AzkarEncyclopediaJsonImporter {
 
         return ContentPackage(
             schemaVersion = ContentPackage.CURRENT_SCHEMA_VERSION,
-            contentVersion = "encyclopedia-draft-2.0.0",
+            contentVersion = if (declaredTotal > 235) "encyclopedia-draft-2.0.0" else "encyclopedia-draft-1.0.0",
             batch = ContentBatch(
                 id = batchId,
                 revision = 1,
                 status = BatchStatus.DRAFT,
-                sourceDescription = "الموسوعة المرسلة من المستخدم؛ محفوظة كما وردت، وغير معتمدة دينيًا.",
+                sourceDescription = if (declaredTotal > 235) "الموسوعة المرسلة من المستخدم؛ محفوظة كما وردت، وغير معتمدة دينيًا." else "الموسوعة المرسلة من المستخدم عبر Dropbox؛ محفوظة كما وردت، وغير معتمدة دينيًا.",
                 submittedAt = "2026-12-05",
                 changeSummary = "تحويل ${canonical.size} عنصرًا إلى نموذج التطبيق مع حفظ الأقسام والتقسيمات الفرعية ونصوص التكرار الأصلية دون دمج المواضع المتشابهة."
             ),
