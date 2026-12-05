@@ -13,7 +13,7 @@ Status: first implementation increment committed; current-HEAD build and device 
 ## Explicit limitations
 - Root/lemma search is not implemented. It requires a separately sourced, licensed Arabic morphology dataset; substring matching must not be described as root search.
 - Search history and bookmarks are local-only; no account sync, cloud backup, or cross-device sync is implemented.
-- Search currently navigates to the matching page, not an exact highlighted word/ayah scroll position.
+- Search currently navigates to the matching page, not an exact highlighted word/ayah scroll position. A separate page-number jump is available from the current-page label.
 - Page/juz/surah filter controls, page-number jump, bookmark labels/notes/folders, and reading-history timeline remain follow-up work.
 - No Quran text is embedded by this feature. Search is available only after the user installs a complete verified offline Quran package.
 
