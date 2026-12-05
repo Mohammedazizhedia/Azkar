@@ -23,13 +23,14 @@ class AzkarEncyclopediaJsonImporterTest {
 
         val imported = AzkarEncyclopediaJsonImporter.importDraft(
             sourceText,
-            "azkar-encyclopedia-import-test"
+            "azkar-encyclopedia-2026-12-05"
         )
         val bundled = ContentPackageJsonCodec.decode(
             File("src/main/assets/content/azkar-encyclopedia-draft.v1.json")
                 .readText(Charsets.UTF_8)
         )
 
+        assertEquals(bundled, imported)
         assertEquals(235, imported.dhikr.size)
         assertEquals(235, imported.placements.size)
         assertEquals(BatchStatus.DRAFT, imported.batch.status)
