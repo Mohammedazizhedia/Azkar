@@ -52,6 +52,12 @@
 - Continue Stage 3 visual acceptance using `docs/USER_ACCEPTANCE_REWORK_2026-12-05.md`: the user-facing issues (crowded home, incomplete group management, dense settings, missing daily-plan dashboard, absent automatic prayer location, and tablet widget discovery) are release blockers. Do not claim the launcher icon is updated; the exact user-selected original image must be supplied for resource replacement.
 
 
+### Reading usability follow-up — 2026-12-05
+- Selection mode now presents Save as Group, Export, and Share directly inside the reading screen, alongside Select All and Clear. Batch actions are disabled for an empty selection; the drawer actions remain available as before.
+- Dhikr cards show a compact “مكتمل” indicator beside the title when the personal counter reaches its target. No counter, target, or completion-behavior logic was changed.
+- Implementation commit: `2092d1256f3a1c5ae8c9d8270de1394a16cee3c8`.
+- A new current-HEAD build is required; earlier runs cannot validate this follow-up.
+
 ## Reading-toolbar selection improvement — 2026-12-05
 - Added a visible checklist action to the dhikr reading toolbar so users can enter/exit selection mode without opening the navigation drawer.
 - Exiting selection mode clears only the temporary selection set; it does not modify saved groups, content, favorites, or counter progress.
