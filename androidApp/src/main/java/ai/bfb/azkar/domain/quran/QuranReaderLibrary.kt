@@ -65,7 +65,7 @@ object QuranSearchEngine {
             }
             .filter { ayah ->
                 val normalized = QuranSearchNormalizer.normalizeForSearch(ayah.text)
-                terms.all(normalized::contains)
+                terms.all { term -> normalized.contains(term) }
             }
             .take(limit)
             .map { ayah ->
