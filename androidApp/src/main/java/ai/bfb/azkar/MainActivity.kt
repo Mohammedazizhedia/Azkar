@@ -59,6 +59,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
@@ -565,7 +566,7 @@ private fun AzkarApp() {
         AppearanceMode.DARK -> true
         AppearanceMode.SYSTEM -> isSystemInDarkTheme()
     }
-    val basePalette = if (isDarkAppearance) darkPalettes[paletteIndex] else palettes[paletteIndex]
+    val basePalette = AzkarVisualTokens.palette(isDarkAppearance)
     val customBackground = appSettings.accessibility.customBackgroundHex.takeIf { it.isNotBlank() }
         ?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() }
     val customSurface = customBackground?.let { backgroundColor ->
@@ -608,6 +609,9 @@ private fun AzkarApp() {
     val scope = rememberCoroutineScope()
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     var selectionMode by remember { mutableStateOf(false) }
+    var focusMode by remember { mutableStateOf(false) }
+    var focusIndex by remember { mutableIntStateOf(0) }
+    LaunchedEffect(selectedCollection, selectedSubgroupId, visibleAdhkar.size) { focusIndex = 0 }
     fun recordCounterEvent(dhikrId: String, delta: Int, resultingCount: Int, target: Int) {
         if (delta == 0) return
         val event = CounterActivityEvent(
@@ -777,9 +781,7 @@ private fun AzkarApp() {
             }
         ) {
         Box(
-            Modifier.fillMaxSize().background(
-                Brush.linearGradient(listOf(palette.background, palette.surface, palette.background))
-            )
+            with(AzkarVisualTokens) { Modifier.fillMaxSize().auroraBackground(isDarkAppearance) }
         ) {
             Column(Modifier.fillMaxSize().padding(horizontal = 12.dp)) {
                 Row(
@@ -794,25 +796,9 @@ private fun AzkarApp() {
                         Text("${visibleAdhkar.size} ذكر", color = palette.muted, fontSize = 10.sp)
                     }
                     IconButton(onClick = { showAppearance = true }) { Icon(Icons.Default.Palette, contentDescription = "المظهر", tint = palette.accent) }
-                }
-                Row(
-                    modifier = Modifier.fillMaxWidth()
-                        .horizontalScroll(rememberScrollState())
-                        .padding(bottom = 8.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    HomeQuickAction("الأذكار", Icons.Default.AutoStories, palette) {
-                        scope.launch { drawerState.open() }
+                    IconButton(onClick = { focusMode = !focusMode; focusIndex = 0 }) {
+                        Icon(Icons.Default.CenterFocusStrong, contentDescription = if (focusMode) "إنهاء وضع التركيز" else "وضع التركيز", tint = if (focusMode) palette.accent else palette.muted)
                     }
-                    HomeQuickAction("المصحف", Icons.Default.MenuBook, palette) { showQuranReader = true }
-                    HomeQuickAction("الصلاة", Icons.Default.Mosque, palette) { showPrayerDashboard = true }
-                    HomeQuickAction("الودجات", Icons.Default.Widgets, palette) { returnToPrayerAfterWidgetStudio = false; showWidgetStudio = true }
-                    HomeQuickAction("الخطة اليومية", Icons.Default.Insights, palette) { showStatistics = true }
-                    HomeQuickAction("مجموعاتي", Icons.Default.FolderSpecial, palette) {
-                        selectedGroupsForBatch = emptySet()
-                        showGroupSelection = true
-                    }
-                    HomeQuickAction("الإعدادات", Icons.Default.Settings, palette) { showSettings = true }
                 }
                 Surface(
                     modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
@@ -889,11 +875,24 @@ private fun AzkarApp() {
                         TextButton(onClick = { selectedDhikrIds = emptySet() }) { Text("مسح") }
                     }
                 }
+                val renderedAdhkar = if (focusMode) visibleAdhkar.getOrNull(focusIndex)?.let(::listOf).orEmpty() else visibleAdhkar
                 LazyColumn(
                     state = listState,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).pointerInput(focusMode, focusIndex, visibleAdhkar.size) {
+                        if (focusMode) {
+                            var drag = 0f
+                            detectHorizontalDragGestures(
+                                onHorizontalDrag = { _, amount -> drag += amount },
+                                onDragEnd = {
+                                    if (drag > 52f) focusIndex = (focusIndex - 1).coerceAtLeast(0)
+                                    else if (drag < -52f) focusIndex = (focusIndex + 1).coerceAtMost((visibleAdhkar.size - 1).coerceAtLeast(0))
+                                    drag = 0f
+                                }
+                            )
+                        }
+                    },
                     verticalArrangement = Arrangement.spacedBy(8.dp),
-                    contentPadding = PaddingValues(bottom = 18.dp)
+                    contentPadding = PaddingValues(bottom = 110.dp)
                 ) {
                     if (visibleAdhkar.isEmpty()) {
                         item {
@@ -929,7 +928,7 @@ private fun AzkarApp() {
                             }
                         }
                     }
-                    items(visibleAdhkar, key = { it.id }) { dhikr ->
+                    items(renderedAdhkar, key = { it.id }) { dhikr ->
                         val target = targets[dhikr.id] ?: dhikr.initialTarget
                         val count = progress[dhikr.id] ?: 0
                         Column(
@@ -979,6 +978,7 @@ private fun AzkarApp() {
                             },
                             fontScale = fontScale,
                             fontFamilyChoice = appSettings.accessibility.fontFamily,
+                            focusMode = focusMode,
                             lineSpacing = appSettings.accessibility.lineSpacing,
                             cardCornerRadius = appSettings.accessibility.cardCornerRadius,
                             reduceMotion = appSettings.accessibility.reduceMotion,
@@ -1080,6 +1080,24 @@ private fun AzkarApp() {
                         }
                     }
                 }
+                if (focusMode && visibleAdhkar.isNotEmpty()) {
+                    Row(
+                        Modifier.fillMaxWidth().padding(vertical = 5.dp),
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text("${focusIndex + 1} / ${visibleAdhkar.size}", color = palette.muted, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                        Spacer(Modifier.width(12.dp))
+                        val firstDot = (focusIndex - 3).coerceAtLeast(0)
+                        val lastDot = (focusIndex + 3).coerceAtMost(visibleAdhkar.lastIndex)
+                        (firstDot..lastDot).forEach { index ->
+                            Box(
+                                Modifier.padding(horizontal = 3.dp).size(if (index == focusIndex) 9.dp else 6.dp)
+                                    .clip(CircleShape).background(if (index == focusIndex) palette.accent else palette.muted.copy(alpha = .45f))
+                            )
+                        }
+                    }
+                }
             }
             if (showHomeDashboard) {
                 HomeDashboardScreen(
@@ -1090,6 +1108,9 @@ private fun AzkarApp() {
                     muted = palette.muted,
                     glassGlow = palette.glassGlow,
                     glassIconScale = appSettings.accessibility.glassIconScale,
+                    isDarkAppearance = isDarkAppearance,
+                    morningProgress = allAdhkar.filter { it.categoryId == "morning" }.let { items -> if (items.isEmpty()) 0f else items.count { (progress[it.id] ?: 0) >= (targets[it.id] ?: it.initialTarget) }.toFloat() / items.size },
+                    eveningProgress = allAdhkar.filter { it.categoryId == "evening" }.let { items -> if (items.isEmpty()) 0f else items.count { (progress[it.id] ?: 0) >= (targets[it.id] ?: it.initialTarget) }.toFloat() / items.size },
                     onOpenMorning = { showHomeDashboard = false; selectedCollection = "morning"; selectedSubgroupId = null },
                     onOpenEvening = { showHomeDashboard = false; selectedCollection = "evening"; selectedSubgroupId = null },
                     onOpenAfterPrayer = { showHomeDashboard = false; selectedCollection = "after_prayer"; selectedSubgroupId = null },
@@ -1402,8 +1423,25 @@ private fun AzkarApp() {
             }
             SnackbarHost(
                 hostState = snackbarHostState,
-                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 76.dp)
+                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 84.dp)
             )
+            if (!showSettings && !showWidgetStudio && !showContentManagement) {
+                AzkarBottomNavigation(
+                    selected = when {
+                        showHomeDashboard -> AzkarNavDestination.HOME
+                        showPrayerDashboard -> AzkarNavDestination.PRAYER
+                        showQuranReader -> AzkarNavDestination.QURAN
+                        else -> AzkarNavDestination.ADHKAR
+                    },
+                    palette = palette,
+                    modifier = Modifier.align(Alignment.BottomCenter),
+                    onHome = { showHomeDashboard = true; showPrayerDashboard = false; showQuranReader = false; focusMode = false },
+                    onAdhkar = { showHomeDashboard = false; showPrayerDashboard = false; showQuranReader = false; showSettings = false },
+                    onPrayer = { showHomeDashboard = false; showPrayerDashboard = true; showQuranReader = false },
+                    onQuran = { showHomeDashboard = false; showQuranReader = true; showPrayerDashboard = false },
+                    onSettings = { showHomeDashboard = false; showSettings = true; showPrayerDashboard = false; showQuranReader = false }
+                )
+            }
         }
 
         if (showAppearance && !showContentManagement && !showWidgetStudio && !showQuranReader && !showPrayerDashboard) {
