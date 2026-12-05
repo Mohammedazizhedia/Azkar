@@ -556,3 +556,9 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - A fresh full build is requested; the previous run is not considered a successful build.
 
 - Build verification request #2: run unit tests, lint, instrumentation compilation, Debug APK, and signed Release APK after the CI #1034 compiler fixes.
+
+
+## Quran unit-test fixture correction — 2026-12-05
+- The latest CI run compiled the redesigned app successfully, but the JVM test stage failed because the Quran test fixture labels its sample ayah as Juz 1 while the assertion filtered Juz 2. The query term itself was corrected earlier; the filter was now aligned to the fixture's stored Juz 1 metadata.
+- This is test-fixture metadata only; no Quran search behavior or app logic was changed.
+- A new full CI run is requested with this correction included.
