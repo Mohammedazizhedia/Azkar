@@ -2480,11 +2480,23 @@ private fun AppearanceSheet(
                             FilterChip(selected = glassMaterial == kind, onClick = { onGlassMaterial(kind) }, label = { Text(label, fontSize = 10.sp) }, enabled = glassEnabled)
                         }
                     }
-                    Text("الشفافية ${(glassOpacity * 100).toInt()}%", color = palette.text, fontSize = 11.sp)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Default.Opacity, contentDescription = null, tint = palette.accent, modifier = Modifier.size(17.dp))
+                        Spacer(Modifier.width(7.dp))
+                        Text("الشفافية ${(glassOpacity * 100).toInt()}%", color = palette.text, fontSize = 11.sp)
+                    }
                     Slider(value = glassOpacity, onValueChange = onGlassOpacity, valueRange = .35f..0.95f, enabled = glassEnabled)
-                    Text("الإضاءة ${(glassGlow * 100).toInt()}%", color = palette.text, fontSize = 11.sp)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Default.WbSunny, contentDescription = null, tint = palette.accent, modifier = Modifier.size(17.dp))
+                        Spacer(Modifier.width(7.dp))
+                        Text("الإضاءة ${(glassGlow * 100).toInt()}%", color = palette.text, fontSize = 11.sp)
+                    }
                     Slider(value = glassGlow, onValueChange = onGlassGlow, valueRange = 0f..1f, enabled = glassEnabled)
-                    Text("حجم الأيقونات ${(glassIconScale * 100).toInt()}%", color = palette.text, fontSize = 11.sp)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Default.PhotoSizeSelectLarge, contentDescription = null, tint = palette.accent, modifier = Modifier.size(17.dp))
+                        Spacer(Modifier.width(7.dp))
+                        Text("حجم الأيقونات ${(glassIconScale * 100).toInt()}%", color = palette.text, fontSize = 11.sp)
+                    }
                     Slider(value = glassIconScale, onValueChange = onGlassIconScale, valueRange = .8f..1.4f, enabled = glassEnabled)
                 }
             }
@@ -2562,13 +2574,28 @@ private fun AppearanceSheet(
                 if ("accessibility" in expandedStudioSections) {
                     var accentInput by remember(customAccentHex) { mutableStateOf(customAccentHex) }
                     var backgroundInput by remember(customBackgroundHex) { mutableStateOf(customBackgroundHex) }
-                    OutlinedTextField(value = accentInput, onValueChange = { accentInput = it.take(7); if (accentInput.isEmpty() || accentInput.matches(Regex("^#[0-9A-Fa-f]{6}$"))) onCustomAccent(accentInput) }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("لون التمييز — HEX") })
-                    OutlinedTextField(value = backgroundInput, onValueChange = { backgroundInput = it.take(7); if (backgroundInput.isEmpty() || backgroundInput.matches(Regex("^#[0-9A-Fa-f]{6}$"))) onCustomBackground(backgroundInput) }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("لون الخلفية — HEX") })
+                    OutlinedTextField(value = accentInput, onValueChange = { accentInput = it.take(7); if (accentInput.isEmpty() || accentInput.matches(Regex("^#[0-9A-Fa-f]{6}$"))) onCustomAccent(accentInput) }, modifier = Modifier.fillMaxWidth(), singleLine = true, leadingIcon = { Icon(Icons.Default.ColorLens, contentDescription = null) }, label = { Text("لون التمييز — HEX") })
+                    OutlinedTextField(value = backgroundInput, onValueChange = { backgroundInput = it.take(7); if (backgroundInput.isEmpty() || backgroundInput.matches(Regex("^#[0-9A-Fa-f]{6}$"))) onCustomBackground(backgroundInput) }, modifier = Modifier.fillMaxWidth(), singleLine = true, leadingIcon = { Icon(Icons.Default.FormatColorFill, contentDescription = null) }, label = { Text("لون الخلفية — HEX") })
                     TextButton(onClick = { onCustomAccent(""); onCustomBackground("") }) { Text("استعادة ألوان الثيم الأصلي") }
                     HorizontalDivider(color = palette.accent.copy(alpha = .14f))
-                    Row(verticalAlignment = Alignment.CenterVertically) { Checkbox(checked = reduceMotion, onCheckedChange = onReduceMotion); Text("تقليل الحركة والانتقالات", color = palette.text, fontSize = 12.sp) }
-                    Row(verticalAlignment = Alignment.CenterVertically) { Checkbox(checked = hapticsEnabled, onCheckedChange = onHaptics); Text("الاهتزاز عند الضغط على العداد", color = palette.text, fontSize = 12.sp) }
-                    Row(verticalAlignment = Alignment.CenterVertically) { Checkbox(checked = soundEnabled, onCheckedChange = onSound); Text("صوت خفيف عند الضغط على العداد", color = palette.text, fontSize = 12.sp) }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Default.MotionPhotosOff, contentDescription = null, tint = palette.accent, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Checkbox(checked = reduceMotion, onCheckedChange = onReduceMotion)
+                        Text("تقليل الحركة والانتقالات", color = palette.text, fontSize = 12.sp)
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Default.Vibration, contentDescription = null, tint = palette.accent, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Checkbox(checked = hapticsEnabled, onCheckedChange = onHaptics)
+                        Text("الاهتزاز عند الضغط على العداد", color = palette.text, fontSize = 12.sp)
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Default.VolumeUp, contentDescription = null, tint = palette.accent, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Checkbox(checked = soundEnabled, onCheckedChange = onSound)
+                        Text("صوت خفيف عند الضغط على العداد", color = palette.text, fontSize = 12.sp)
+                    }
                 }
             }
             Spacer(Modifier.height(12.dp))
