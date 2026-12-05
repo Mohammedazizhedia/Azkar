@@ -516,17 +516,11 @@ private fun AzkarApp() {
                     }
                 }
                 Spacer(Modifier.height(8.dp))
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    OutlinedButton(onClick = { selectedDhikrIds = selectedDhikrIds + visibleAdhkar.map { it.id } }, modifier = Modifier.weight(1f)) {
-                        Text("تحديد المجموعة الحالية", fontSize = 11.sp)
-                    }
-                    OutlinedButton(onClick = { selectedGroupsForBatch = emptySet(); showGroupSelection = true }, modifier = Modifier.weight(1f)) {
-                        Text("اختيار مجموعات", fontSize = 11.sp)
-                    }
-                    if (selectedDhikrIds.isNotEmpty()) {
-                        TextButton(onClick = { customGroupName = ""; showCreateCustomGroup = true }) { Text("حفظ كمجموعة") }
-                        TextButton(onClick = { selectedDhikrIds = emptySet() }) { Text("إلغاء") }
-                    }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically) {
+                    TextButton(onClick = { selectedDhikrIds = selectedDhikrIds + visibleAdhkar.map { it.id } }, contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp)) { Text("تحديد الكل", fontSize = 10.sp) }
+                    TextButton(onClick = { selectedDhikrIds = selectedDhikrIds - visibleAdhkar.map { it.id }.toSet() }, contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp)) { Text("مسح التحديد", fontSize = 10.sp) }
+                    TextButton(onClick = { selectedGroupsForBatch = emptySet(); showGroupSelection = true }, contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp)) { Text("المجموعات", fontSize = 10.sp) }
+                    if (selectedDhikrIds.isNotEmpty()) TextButton(onClick = { customGroupName = ""; showCreateCustomGroup = true }, contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp)) { Text("حفظ", fontSize = 10.sp) }
                 }
                 if (selectedDhikrIds.isNotEmpty()) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -626,11 +620,9 @@ private fun AzkarApp() {
                     items(visibleAdhkar, key = { it.id }) { dhikr ->
                         val target = targets[dhikr.id] ?: dhikr.initialTarget
                         val count = progress[dhikr.id] ?: 0
-                        Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Checkbox(checked = dhikr.id in selectedDhikrIds, onCheckedChange = { checked ->
-                                selectedDhikrIds = if (checked) selectedDhikrIds + dhikr.id else selectedDhikrIds - dhikr.id
-                            }, modifier = Modifier.padding(top = 8.dp))
-                            Column(Modifier.weight(1f)) {
+                        Column(Modifier.fillMaxWidth().clickable {
+                            selectedDhikrIds = if (dhikr.id in selectedDhikrIds) selectedDhikrIds - dhikr.id else selectedDhikrIds + dhikr.id
+                        }) {
                         DhikrCard(
                             dhikr = dhikr,
                             target = target,
@@ -762,7 +754,6 @@ private fun AzkarApp() {
                                     .apply()
                             }
                         )
-                            }
                         }
                     }
                 }
