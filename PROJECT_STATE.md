@@ -246,3 +246,10 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - Validation status: source committed; no build/test result is claimed for this checkpoint until a fresh GitHub Actions run completes against this commit.
 - CI trigger: a full current-HEAD validation run is requested by the following documentation-only commit marked `[build]`; inspect the resulting run before treating this UI pass as build-verified.
 
+## Home quick actions — follow-up — 2026-12-05
+- Commit: `6871844ce76132c568d43dc114ebd38a7e7a564f`.
+- Added a dedicated `الأذكار` shortcut that opens the existing navigation drawer so the user can choose the available dhikr collections.
+- Added a dedicated `الإعدادات` shortcut wired to the existing settings screen.
+- Both actions use the shared palette-aware quick-action component; no storage schema or dhikr/counter data was changed.
+- Build/test status remains pending until the current CI run for the latest source revision completes.
+
