@@ -501,6 +501,24 @@ private fun AzkarApp() {
             .ifEmpty { sampleAdhkar }
             .map(personalizationRepository::apply)
     }
+    var adhkarCategoryOrder by remember(context) {
+        mutableStateOf(prefs.getString("adhkar_category_order", null)?.split("|")?.filter { it.isNotBlank() }.orEmpty())
+    }
+    val drawerCategories = remember(allAdhkar, adhkarCategoryOrder) {
+        val categories = allAdhkar.map { it.categoryId to it.categoryLabel }.distinctBy { it.first } + ("favorites" to "المفضلة")
+        val rank = adhkarCategoryOrder.withIndex().associate { it.value to it.index }
+        categories.sortedBy { pair -> rank[pair.first] ?: Int.MAX_VALUE }
+    }
+    fun moveDrawerCategory(categoryId: String, delta: Int) {
+        val order = drawerCategories.map { it.first }.toMutableList()
+        val fromIndex = order.indexOf(categoryId)
+        val toIndex = fromIndex + delta
+        if (fromIndex < 0 || toIndex !in order.indices) return
+        val moving = order.removeAt(fromIndex)
+        order.add(toIndex, moving)
+        adhkarCategoryOrder = order
+        prefs.edit().putString("adhkar_category_order", order.joinToString("|")).apply()
+    }
     LaunchedEffect(contentPackages) {
         selectedSubgroupId = null
         adhkarBrowseLevel = 0
