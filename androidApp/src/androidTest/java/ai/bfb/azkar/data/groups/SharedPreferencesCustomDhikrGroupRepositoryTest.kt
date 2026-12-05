@@ -42,6 +42,48 @@ class SharedPreferencesCustomDhikrGroupRepositoryTest {
         assertEquals(listOf("g2", "g1"), repository.loadAll().map { it.id })
     }
 
+    @Test fun editingGroupPreservesItsPositionAndPersistsAppearance() {
+        val now = System.currentTimeMillis()
+        repository.upsert(CustomDhikrGroup("g1", "الأولى", listOf("d1"), now, now))
+        repository.upsert(CustomDhikrGroup("g2", "الثانية", listOf("d2"), now, now))
+        repository.upsert(CustomDhikrGroup("g3", "الثالثة", listOf("d3"), now, now))
+
+        repository.upsert(
+            CustomDhikrGroup(
+                id = "g2",
+                name = "الثانية المعدلة",
+                dhikrIds = listOf("d2", "d4"),
+                createdAtEpochMillis = now,
+                updatedAtEpochMillis = now + 1,
+                description = "وصف المجموعة",
+                colorHex = "#3976B8"
+            )
+        )
+
+        val groups = repository.loadAll()
+        assertEquals(listOf("g1", "g2", "g3"), groups.map { it.id })
+        assertEquals("وصف المجموعة", groups[1].description)
+        assertEquals("#3976B8", groups[1].colorHex)
+    }
+
+    @Test fun loadsLegacyGroupsWithDefaultAppearance() {
+        val now = System.currentTimeMillis()
+        val legacy = org.json.JSONArray().put(
+            org.json.JSONObject()
+                .put("id", "legacy")
+                .put("name", "مجموعة قديمة")
+                .put("dhikrIds", org.json.JSONArray().put("d1"))
+                .put("createdAt", now)
+                .put("updatedAt", now)
+        )
+        context.getSharedPreferences(SharedPreferencesCustomDhikrGroupRepository.PREFERENCES_NAME, Context.MODE_PRIVATE)
+            .edit().putString("custom_dhikr_groups_v1", legacy.toString()).commit()
+
+        val loaded = repository.loadAll().single()
+        assertEquals("", loaded.description)
+        assertEquals("#2F8F78", loaded.colorHex)
+    }
+
     @Test fun rejectsDuplicateMembersAndEmptyGroups() {
         val now = System.currentTimeMillis()
         org.junit.Assert.assertThrows(IllegalArgumentException::class.java) {
