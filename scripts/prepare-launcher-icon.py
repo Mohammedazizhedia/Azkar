@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
-"""Fetch the user-approved Azkar icon and generate Android launcher resources."""
+"""Generate Android launcher resources from the committed, approved PNG source."""
 from pathlib import Path
-from urllib.request import Request, urlopen
 from PIL import Image, ImageChops, ImageDraw
 import io
 
@@ -10,13 +9,11 @@ ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "brand" / "icon" / "azkar-launcher-original.png"
 RES = ROOT / "androidApp" / "src" / "main" / "res"
 
-req = Request(URL, headers={"User-Agent": "Azkar-Android-Build/1.0"})
-with urlopen(req, timeout=60) as response:
-    payload = response.read()
+if not SOURCE.is_file():
+    raise SystemExit(f"Approved launcher source is missing: {SOURCE}")
+payload = SOURCE.read_bytes()
 if not payload.startswith(b"\x89PNG\r\n\x1a\n"):
-    raise SystemExit("Dropbox did not return the expected original PNG bytes.")
-SOURCE.parent.mkdir(parents=True, exist_ok=True)
-SOURCE.write_bytes(payload)
+    raise SystemExit("Committed launcher source is not a valid PNG.")
 
 image = Image.open(io.BytesIO(payload)).convert("RGBA")
 # Remove only the external white canvas; preserve the gold rounded-square artwork.
