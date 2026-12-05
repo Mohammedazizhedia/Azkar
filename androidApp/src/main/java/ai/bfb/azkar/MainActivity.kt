@@ -853,7 +853,10 @@ private fun AzkarApp() {
                                                 selectedGroupsForBatch = if (checked) selectedGroupsForBatch + key else selectedGroupsForBatch - key
                                             }
                                         )
-                                        Text("${group.name} • ${group.dhikrIds.size}", modifier = Modifier.weight(1f))
+                                        val groupTint = runCatching { Color(android.graphics.Color.parseColor(group.colorHex)) }.getOrDefault(palette.accent)
+                                        Box(Modifier.size(9.dp).clip(CircleShape).background(groupTint))
+                                        Spacer(Modifier.width(7.dp))
+                                        Text("${group.name} • ${group.dhikrIds.size}", modifier = Modifier.weight(1f), color = palette.text)
                                         TextButton(onClick = {
                                             editingCustomGroupId = group.id
                                             customGroupName = group.name
@@ -2051,7 +2054,7 @@ private fun SettingsDialog(
                                 Text("مجموعاتي المخصصة", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                                 Text("أنشئ مجموعاتك، خصص ألوانها، وعدّل محتواها وقتما تشاء.", color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp)
                             }
-                            Text("\${customGroups.size}/100", color = palette.muted, fontSize = 10.sp)
+                            Text("${customGroups.size}/100", color = palette.muted, fontSize = 10.sp)
                         }
                         Button(
                             onClick = { openGroupEditor(null) },
@@ -2080,13 +2083,13 @@ private fun SettingsDialog(
                                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                         Text(group.name, color = palette.text, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                                         if (group.description.isNotBlank()) Text(group.description, color = palette.muted, fontSize = 10.sp, maxLines = 2, lineHeight = 14.sp)
-                                        Text("\${group.dhikrIds.size} ذكر • لون مخصص", color = groupTint, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+                                        Text("${group.dhikrIds.size} ذكر • لون مخصص", color = groupTint, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
                                     }
                                     IconButton(onClick = { openGroupEditor(group) }) {
-                                        Icon(Icons.Default.Edit, contentDescription = "تعديل \${group.name}", tint = palette.accent)
+                                        Icon(Icons.Default.Edit, contentDescription = "تعديل ${group.name}", tint = palette.accent)
                                     }
                                     IconButton(onClick = { pendingGroupDelete = group }) {
-                                        Icon(Icons.Default.DeleteOutline, contentDescription = "حذف \${group.name}", tint = Color(0xFFCB6262))
+                                        Icon(Icons.Default.DeleteOutline, contentDescription = "حذف ${group.name}", tint = Color(0xFFCB6262))
                                     }
                                 }
                             }
@@ -2161,7 +2164,7 @@ private fun SettingsDialog(
                                     Spacer(Modifier.width(8.dp))
                                     Text(groupName.ifBlank { "معاينة اسم المجموعة" }, color = palette.text, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                                     Spacer(Modifier.weight(1f))
-                                    Text("\${groupDhikrIds.size} ذكر", color = palette.muted, fontSize = 10.sp)
+                                    Text("${groupDhikrIds.size} ذكر", color = palette.muted, fontSize = 10.sp)
                                 }
                                 HorizontalDivider(color = palette.accent.copy(alpha = .18f))
                                 Text("اختيار الأذكار داخل المجموعة", color = palette.text, fontWeight = FontWeight.Bold, fontSize = 12.sp)
@@ -2177,7 +2180,7 @@ private fun SettingsDialog(
                                     val q = groupSearch.trim()
                                     if (q.isBlank()) adhkar.take(100) else adhkar.filter { it.title.contains(q, true) || it.text.contains(q, true) }.take(100)
                                 }
-                                Text(if (groupSearch.isBlank()) "أول 100 ذكر • استخدم البحث لبقية الأذكار" else "\${groupMatches.size} نتيجة", color = palette.muted, fontSize = 10.sp)
+                                Text(if (groupSearch.isBlank()) "أول 100 ذكر • استخدم البحث لبقية الأذكار" else "${groupMatches.size} نتيجة", color = palette.muted, fontSize = 10.sp)
                                 Column(Modifier.heightIn(max = 190.dp).verticalScroll(rememberScrollState())) {
                                     groupMatches.forEach { item ->
                                         Row(
@@ -2233,7 +2236,7 @@ private fun SettingsDialog(
                     AlertDialog(
                         onDismissRequest = { pendingGroupDelete = null },
                         title = { Text("حذف المجموعة؟", color = palette.text, fontWeight = FontWeight.Bold) },
-                        text = { Text("سيتم حذف «\${targetGroup.name}» من مجموعاتك فقط. الأذكار الأصلية وسجل العدّ لن يتأثرا.", color = palette.muted) },
+                        text = { Text("سيتم حذف «${targetGroup.name}» من مجموعاتك فقط. الأذكار الأصلية وسجل العدّ لن يتأثرا.", color = palette.muted) },
                         confirmButton = {
                             TextButton(onClick = {
                                 runCatching {
