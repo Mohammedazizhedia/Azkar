@@ -113,3 +113,9 @@
 - Added an Arabic live-preview typography panel with direct percentage readout and quick presets at 80, 100, 120, 150, 175, and 200 percent.
 - Added a direct General-tab entry to Appearance Studio; it is no longer discoverable only from the Prayer section.
 - Commits: c855185dbb6fe3e3eea4bd4ac6679f3df0fc007b, 3a44ad3cc4349071c5d11c31e732a0d652ae3523. This remains a partial Settings Studio increment; CI and device acceptance are pending.
+
+
+## Settings Studio — collapsible groups — 2026-12-05
+- Commit 21c46ecee201a721095ba7c219c69075e4f87d2a reorganizes Appearance Studio into four collapsible groups: theme/colors, glass surfaces, typography/reading, and accessibility/custom colors. Theme and typography are expanded initially; less-used glass/accessibility controls are collapsed.
+- Existing controls and theme families are retained, including font family, 80–200% scale presets, line spacing, card radius, custom colors, reduced motion, haptics, sound, and reset confirmation.
+- Current-HEAD CI: https://github.com/Mohammedazizhedia/Azkar/actions/runs/47560991316 (queued at checkpoint). Device acceptance remains open.
