@@ -81,6 +81,37 @@ object PrayerCountdownCalculator {
     private fun Duration.coerceAtLeastZero(): Duration = if (isNegative) Duration.ZERO else this
 }
 
+data class EgyptPrayerCity(val name: String, val latitude: Double, val longitude: Double, val timeZoneId: String = "Africa/Cairo")
+
+/** Curated city-centre coordinates for offline setup; users can still edit coordinates manually. */
+object EgyptPrayerCities {
+    val all = listOf(
+        EgyptPrayerCity("القاهرة", 30.0444, 31.2357),
+        EgyptPrayerCity("الجيزة", 30.0131, 31.2089),
+        EgyptPrayerCity("الإسكندرية", 31.2001, 29.9187),
+        EgyptPrayerCity("طنطا", 30.7865, 31.0004),
+        EgyptPrayerCity("المنصورة", 31.0409, 31.3785),
+        EgyptPrayerCity("الزقازيق", 30.5877, 31.5020),
+        EgyptPrayerCity("الإسماعيلية", 30.5965, 32.2715),
+        EgyptPrayerCity("السويس", 29.9668, 32.5498),
+        EgyptPrayerCity("بورسعيد", 31.2653, 32.3019),
+        EgyptPrayerCity("دمياط", 31.4175, 31.8144),
+        EgyptPrayerCity("دمنهور", 31.0341, 30.4682),
+        EgyptPrayerCity("الفيوم", 29.3084, 30.8428),
+        EgyptPrayerCity("بني سويف", 29.0661, 31.0994),
+        EgyptPrayerCity("المنيا", 28.1099, 30.7503),
+        EgyptPrayerCity("أسيوط", 27.1809, 31.1837),
+        EgyptPrayerCity("سوهاج", 26.5569, 31.6948),
+        EgyptPrayerCity("قنا", 26.1551, 32.7160),
+        EgyptPrayerCity("الأقصر", 25.6872, 32.6396),
+        EgyptPrayerCity("أسوان", 24.0889, 32.8998),
+        EgyptPrayerCity("الغردقة", 27.2579, 33.8116),
+        EgyptPrayerCity("شرم الشيخ", 27.9158, 34.3299),
+        EgyptPrayerCity("مرسى مطروح", 31.3543, 27.2373),
+        EgyptPrayerCity("العريش", 31.1321, 33.8033)
+    )
+}
+
 enum class PrayerTimeSource { MANUAL, CALCULATED }
 enum class PrayerCalculationMethod {
     EGYPTIAN_GENERAL_AUTHORITY, UMM_AL_QURA, MUSLIM_WORLD_LEAGUE,
