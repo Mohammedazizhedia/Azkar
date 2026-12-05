@@ -292,3 +292,16 @@ Last updated: 2026-12-04
 - Added `scripts/prepare-launcher-icon.py` to fetch the exact Dropbox PNG, validate its PNG signature, preserve the original in `brand/icon/azkar-launcher-original.png`, and generate legacy density and Android adaptive launcher resources.
 - Added launcher icon references to `AndroidManifest.xml` and updated the workflow to run the asset generator and commit generated binary resources to `main` before testing/building. This requires the hosted runner to retrieve the shared Dropbox file successfully.
 - This is an implementation path committed to source, **not yet a verified launcher update**. The next build workflow must prove download, resource generation, compilation, APK signature verification, and artifact upload.
+
+
+# CI checkpoint — 2026-12-05 04:57 UTC
+
+- Latest workflow run: #677, run ID `47479807059`, source commit `59382ac4b718fbc065401f6cc0620e7e09db67d8`.
+- Approved bilingual emerald/gold launcher icon: download from the user's supplied Dropbox share, PNG validation, original asset commit, adaptive/legacy resource generation, and manifest wiring all completed successfully before the build.
+- JVM unit tests: **passed**.
+- Android instrumentation: **failed before tests could execute**. The Android 34 x86_64 AVD was created, but the emulator did not finish booting within the configured 600-second timeout on a Linux hosted runner without hardware acceleration. This is an emulator infrastructure/boot failure, not an assertion failure from the app's instrumentation tests.
+- Debug APK build: **passed**. Signed Release APK build: **passed**. APK signature and package/version metadata verification: **passed**. Versioned APKs, checksums, and quality reports were uploaded.
+- Artifacts for this exact source commit: `azkar-debug-apk` ID `15916451117`; `azkar-release-apk` ID `15915374908`; `azkar-build-checksums` ID `15916570817`; `azkar-quality-reports` ID `15915896878`. They expire 2026-12-19.
+- Overall workflow conclusion remains **failure** because instrumentation did not run to completion. Do not describe CI as green or claim device stability from APK packaging.
+- Run page: https://github.com/Mohammedazizhedia/Azkar/actions/runs/47479807059
+- Next validation: improve the emulator boot strategy or move instrumentation to a runner with supported acceleration; independently install and test the signed APK on the user's tablet. Continue Theme Studio implementation separately; 16 palette IDs are not equivalent to a finished gallery/customization experience.
