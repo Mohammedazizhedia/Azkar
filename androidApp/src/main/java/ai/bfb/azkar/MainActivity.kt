@@ -2834,7 +2834,27 @@ private fun SettingsDialog(
             }
         },
         text = {
-            Column(Modifier.fillMaxWidth().heightIn(min = 340.dp, max = 780.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(
+                Modifier.fillMaxWidth().heightIn(min = 340.dp, max = 780.dp)
+                    .animateContentSize()
+                    .pointerInput(selectedSection) {
+                        var horizontalDrag = 0f
+                        detectHorizontalDragGestures(
+                            onHorizontalDrag = { _, amount -> horizontalDrag += amount },
+                            onDragEnd = {
+                                val currentIndex = settingsSections.indexOfFirst { it.first == selectedSection }
+                                if (horizontalDrag < -64f && currentIndex < settingsSections.lastIndex) {
+                                    selectedSection = settingsSections[currentIndex + 1].first
+                                } else if (horizontalDrag > 64f && currentIndex > 0) {
+                                    selectedSection = settingsSections[currentIndex - 1].first
+                                }
+                                horizontalDrag = 0f
+                            }
+                        )
+                    }
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
                 Row(
                     Modifier.fillMaxWidth()
                         .clip(RoundedCornerShape(16.dp))
