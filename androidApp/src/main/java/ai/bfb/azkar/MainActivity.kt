@@ -1801,116 +1801,96 @@ private fun SettingsDialog(
     onDismiss: () -> Unit
 ) {
     var globalText by remember(globalTarget) { mutableStateOf(globalTarget.toString()) }
+    var selectedSection by remember { mutableStateOf("general") }
+    var itemSearch by remember { mutableStateOf("") }
+    val settingsSections = listOf("general" to "عام", "groups" to "المجموعات", "items" to "كل ذكر")
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("الإعدادات العامة", color = palette.text) },
+        title = {
+            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text("الإعدادات", color = palette.text, fontWeight = FontWeight.Bold)
+                Text("تحكم في تجربة القراءة والعدّ والمحتوى", color = palette.muted, fontSize = 11.sp)
+            }
+        },
         text = {
-            Column(
-                Modifier.heightIn(max = 520.dp).verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                OutlinedButton(onClick = onOpenWidgetStudio, modifier = Modifier.fillMaxWidth()) {
-                    Text("استوديو الويدجت: النصوص ولوحة الصلاة", color = palette.text)
-                }
-                Spacer(Modifier.height(8.dp))
-                OutlinedButton(onClick = onOpenQuranReader, modifier = Modifier.fillMaxWidth()) {
-                    Text("المصحف الشريف والتفسير", color = palette.text)
-                }
-                Spacer(Modifier.height(10.dp))
-                Text("العدد الافتراضي للأذكار التي لا تملك عدداً مخصصاً.", color = palette.muted, fontSize = 12.sp)
-                Spacer(Modifier.height(8.dp))
-                OutlinedTextField(globalText, { globalText = it.filter(Char::isDigit).take(5) }, label = { Text("العدد الافتراضي") }, singleLine = true)
-                Spacer(Modifier.height(12.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text("إبقاء الشاشة مضاءة في وضع التركيز", color = palette.text, fontSize = 12.sp)
-                        Text("يمنع إطفاء الشاشة أثناء جلسة التركيز فقط.", color = palette.muted, fontSize = 10.sp)
-                    }
-                    Switch(
-                        checked = keepScreenOnInFocusMode,
-                        onCheckedChange = onSetKeepScreenOnInFocusMode
-                    )
-                }
-                Spacer(Modifier.height(16.dp))
-                Text("عند اكتمال عدّ الذكر في القائمة", color = palette.text, fontWeight = FontWeight.Bold)
-                listOf(
-                    CompletionBehavior.KEEP_VISIBLE to "إبقاء الذكر ظاهرًا",
-                    CompletionBehavior.HIDE_WITH_UNDO to "إخفاؤه مع إمكانية التراجع لمدة 10 ثوانٍ",
-                    CompletionBehavior.ADVANCE_WITH_UNDO to "الانتقال للذكر التالي مع إمكانية التراجع"
-                ).forEach { (behavior, label) ->
-                    Row(
-                        modifier = Modifier.fillMaxWidth().clickable { onSetCompletionBehavior(behavior) },
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        RadioButton(
-                            selected = completionBehavior == behavior,
-                            onClick = { onSetCompletionBehavior(behavior) }
-                        )
-                        Text(label, color = palette.text, fontSize = 11.sp)
-                    }
-                }
-                Text(
-                    "يطبق الإخفاء أو الانتقال على قائمة الأذكار؛ وضع التركيز يظل على الذكر الحالي حتى تختار السابق أو التالي.",
-                    color = palette.muted,
-                    fontSize = 10.sp,
-                    lineHeight = 15.sp
-                )
-                Spacer(Modifier.height(16.dp))
-                Text("تخصيص المجموعات", color = palette.text, fontWeight = FontWeight.Bold)
-                adhkar.map { it.categoryId }.distinct().forEach { categoryId ->
-                    var categoryText by remember(categoryId, categoryTargets[categoryId]) {
-                        mutableStateOf((categoryTargets[categoryId] ?: adhkar.first { it.categoryId == categoryId }.initialTarget).toString())
-                    }
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            Text(
-                                adhkar.firstOrNull { it.categoryId == categoryId }?.categoryLabel ?: collectionLabel(categoryId),
-                                color = palette.text, fontSize = 13.sp
-                            )
-                            Text(if (categoryTargets[categoryId] == null) "تتبع العدد العام" else "عدد مخصص للمجموعة", color = palette.muted, fontSize = 10.sp)
-                        }
-                        OutlinedTextField(categoryText, { categoryText = it.filter(Char::isDigit).take(5) }, modifier = Modifier.width(86.dp), singleLine = true)
-                        IconButton(onClick = { categoryText.toIntOrNull()?.takeIf { it > 0 }?.let { onSetCategory(categoryId, it) } }) {
-                            Icon(Icons.Default.Check, contentDescription = "حفظ عدد المجموعة", tint = palette.accent)
-                        }
-                        IconButton(onClick = { onSetCategory(categoryId, null) }, enabled = categoryTargets[categoryId] != null) {
-                            Icon(Icons.Default.Refresh, contentDescription = "إعادة للعدد العام", tint = palette.muted)
+            Column(Modifier.fillMaxWidth().heightIn(max = 540.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(palette.background.copy(alpha = .7f)).padding(4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    settingsSections.forEach { (key, label) ->
+                        val selected = selectedSection == key
+                        Surface(modifier = Modifier.weight(1f).clip(RoundedCornerShape(10.dp)).clickable { selectedSection = key }, color = if (selected) palette.accent.copy(alpha = .2f) else Color.Transparent, shape = RoundedCornerShape(10.dp)) {
+                            Text(label, modifier = Modifier.padding(vertical = 10.dp), color = if (selected) palette.accent else palette.muted, fontSize = 12.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium, textAlign = TextAlign.Center)
                         }
                     }
                 }
-                Spacer(Modifier.height(12.dp))
-                Text("تخصيص كل ذكر", color = palette.text, fontWeight = FontWeight.Bold)
-                adhkar.forEach { item ->
-                    var value by remember(item.id, targets[item.id]) { mutableStateOf((targets[item.id] ?: item.initialTarget).toString()) }
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            Text(item.title, color = palette.text, fontSize = 13.sp)
-                            Text(
-                                when {
-                                    customTargets[item.id] == true -> "عدد مخصص"
-                                    categoryTargets[item.categoryId] != null -> "يتبع المجموعة"
-                                    else -> "يتبع العدد العام"
-                                },
-                                color = palette.muted, fontSize = 10.sp
-                            )
+                if (selectedSection == "general") {
+                    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(palette.background.copy(alpha = .48f)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                        Text("أدوات التطبيق", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        OutlinedButton(onClick = onOpenWidgetStudio, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Default.Widgets, contentDescription = null); Spacer(Modifier.width(8.dp)); Text("الودجات وإعدادات الصلاة", color = palette.text) }
+                        OutlinedButton(onClick = onOpenQuranReader, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Default.MenuBook, contentDescription = null); Spacer(Modifier.width(8.dp)); Text("المصحف الشريف والتفسير", color = palette.text) }
+                    }
+                    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(palette.background.copy(alpha = .48f)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("إعدادات العدّ الافتراضية", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        Text("يُطبّق العدد على الأذكار التي لا تملك تخصيصًا مستقلًا.", color = palette.muted, fontSize = 11.sp)
+                        OutlinedTextField(value = globalText, onValueChange = { globalText = it.filter(Char::isDigit).take(5) }, modifier = Modifier.fillMaxWidth(), label = { Text("العدد الافتراضي") }, singleLine = true)
+                    }
+                    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(palette.background.copy(alpha = .48f)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("تجربة الاستخدام", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) { Text("إبقاء الشاشة مضاءة في وضع التركيز", color = palette.text, fontSize = 12.sp); Text("يمنع إطفاء الشاشة أثناء جلسة التركيز فقط.", color = palette.muted, fontSize = 10.sp) }
+                            Switch(checked = keepScreenOnInFocusMode, onCheckedChange = onSetKeepScreenOnInFocusMode)
                         }
-                        OutlinedTextField(value, { value = it.filter(Char::isDigit).take(5) }, modifier = Modifier.width(86.dp), singleLine = true)
-                        IconButton(onClick = { value.toIntOrNull()?.takeIf { it > 0 }?.let { onSetItem(item.id, it) } }) {
-                            Icon(Icons.Default.Check, contentDescription = "حفظ العدد", tint = palette.accent)
+                        HorizontalDivider(color = palette.accent.copy(alpha = .15f))
+                        Text("عند اكتمال عدّ الذكر", color = palette.text, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                        listOf(CompletionBehavior.KEEP_VISIBLE to "إبقاء الذكر ظاهرًا", CompletionBehavior.HIDE_WITH_UNDO to "إخفاؤه مع التراجع لمدة 10 ثوانٍ", CompletionBehavior.ADVANCE_WITH_UNDO to "الانتقال للتالي مع إمكانية التراجع").forEach { (behavior, label) ->
+                            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(9.dp)).clickable { onSetCompletionBehavior(behavior) }.padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                                RadioButton(selected = completionBehavior == behavior, onClick = { onSetCompletionBehavior(behavior) }); Text(label, color = palette.text, fontSize = 11.sp)
+                            }
                         }
-                        IconButton(onClick = { onResetItem(item.id) }, enabled = customTargets[item.id] == true) {
-                            Icon(Icons.Default.Refresh, contentDescription = "إلغاء تخصيص الذكر", tint = palette.muted)
+                        Text("يؤثر الإخفاء أو الانتقال على القائمة فقط؛ جلسة التركيز لا تنتقل تلقائيًا.", color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp)
+                    }
+                }
+                if (selectedSection == "groups") {
+                    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(palette.background.copy(alpha = .48f)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("تكرار كل مجموعة", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        Text("حدد عددًا افتراضيًا للمجموعة أو أعدها لتتبع العدد العام.", color = palette.muted, fontSize = 11.sp)
+                        adhkar.map { it.categoryId }.distinct().forEach { categoryId ->
+                            var categoryText by remember(categoryId, categoryTargets[categoryId]) { mutableStateOf((categoryTargets[categoryId] ?: adhkar.first { it.categoryId == categoryId }.initialTarget).toString()) }
+                            Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Column(Modifier.weight(1f)) { Text(adhkar.firstOrNull { it.categoryId == categoryId }?.categoryLabel ?: collectionLabel(categoryId), color = palette.text, fontSize = 12.sp); Text(if (categoryTargets[categoryId] == null) "يتبع العدد العام" else "عدد مخصص", color = palette.muted, fontSize = 10.sp) }
+                                OutlinedTextField(categoryText, { categoryText = it.filter(Char::isDigit).take(5) }, modifier = Modifier.width(76.dp), singleLine = true)
+                                IconButton(onClick = { categoryText.toIntOrNull()?.takeIf { it > 0 }?.let { onSetCategory(categoryId, it) } }) { Icon(Icons.Default.Check, contentDescription = "حفظ عدد المجموعة", tint = palette.accent) }
+                                IconButton(onClick = { onSetCategory(categoryId, null) }, enabled = categoryTargets[categoryId] != null) { Icon(Icons.Default.Refresh, contentDescription = "إعادة للعدد العام", tint = palette.muted) }
+                            }
+                            HorizontalDivider(color = palette.accent.copy(alpha = .1f))
+                        }
+                    }
+                }
+                if (selectedSection == "items") {
+                    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(palette.background.copy(alpha = .48f)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("تخصيص ذكر بعينه", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        Text("ابحث باسم الذكر لعرضه وتغيير عدده بدل تحميل القائمة كاملة.", color = palette.muted, fontSize = 11.sp)
+                        OutlinedTextField(value = itemSearch, onValueChange = { itemSearch = it.take(80) }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("ابحث عن ذكر") }, leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) }, trailingIcon = { if (itemSearch.isNotBlank()) IconButton(onClick = { itemSearch = "" }) { Icon(Icons.Default.Close, contentDescription = "مسح البحث") } })
+                        val matches = remember(adhkar, itemSearch) { if (itemSearch.isBlank()) emptyList() else adhkar.filter { it.title.contains(itemSearch.trim(), ignoreCase = true) || it.text.contains(itemSearch.trim(), ignoreCase = true) }.take(60) }
+                        if (itemSearch.isBlank()) Text("اكتب كلمة من عنوان الذكر أو نصه لعرض النتائج.", color = palette.muted, fontSize = 11.sp)
+                        else if (matches.isEmpty()) Text("لا توجد نتائج مطابقة.", color = palette.muted, fontSize = 11.sp)
+                        else {
+                            Text("عدد النتائج المعروضة: " + matches.size, color = palette.muted, fontSize = 10.sp)
+                            matches.forEach { item ->
+                                var value by remember(item.id, targets[item.id]) { mutableStateOf((targets[item.id] ?: item.initialTarget).toString()) }
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Column(Modifier.weight(1f)) { Text(item.title, color = palette.text, fontSize = 12.sp); Text(when { customTargets[item.id] == true -> "عدد مخصص"; categoryTargets[item.categoryId] != null -> "يتبع المجموعة"; else -> "يتبع العدد العام" }, color = palette.muted, fontSize = 10.sp) }
+                                    OutlinedTextField(value, { value = it.filter(Char::isDigit).take(5) }, modifier = Modifier.width(72.dp), singleLine = true)
+                                    IconButton(onClick = { value.toIntOrNull()?.takeIf { it > 0 }?.let { onSetItem(item.id, it) } }) { Icon(Icons.Default.Check, contentDescription = "حفظ العدد", tint = palette.accent) }
+                                    IconButton(onClick = { onResetItem(item.id) }, enabled = customTargets[item.id] == true) { Icon(Icons.Default.Refresh, contentDescription = "إلغاء تخصيص الذكر", tint = palette.muted) }
+                                }
+                                HorizontalDivider(color = palette.accent.copy(alpha = .1f))
+                            }
                         }
                     }
                 }
             }
         },
-        confirmButton = {
-            TextButton(onClick = {
-                globalText.toIntOrNull()?.takeIf { it > 0 }?.let(onSetGlobal)
-                onDismiss()
-            }) { Text("تطبيق العدد العام") }
-        },
+        confirmButton = { TextButton(onClick = { globalText.toIntOrNull()?.takeIf { it > 0 }?.let(onSetGlobal); onDismiss() }) { Text("حفظ وإغلاق") } },
         dismissButton = { TextButton(onClick = onDismiss) { Text("إغلاق") } },
         containerColor = palette.surface
     )
