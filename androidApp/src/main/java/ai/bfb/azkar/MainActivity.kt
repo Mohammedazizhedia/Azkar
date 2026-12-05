@@ -82,7 +82,10 @@ internal data class Dhikr(
     val source: String,
     val initialTarget: Int,
     val targetOptions: List<Int> = emptyList(),
-    val categoryId: String = "sample"
+    val categoryId: String = "sample",
+    val categoryLabel: String = "أذكار",
+    val subgroupLabel: String? = null,
+    val repetitionDescription: String? = null
 )
 
 private val sampleAdhkar = listOf(
@@ -118,12 +121,20 @@ private fun ContentPackage.toDisplayAdhkar(): List<Dhikr> {
                 targetOptions = if (placement.repetition.selectionPolicy == CountSelectionPolicy.USER_SELECTABLE) {
                     placement.repetition.options.distinct().sorted()
                 } else emptyList(),
-                categoryId = when (placement.collection) {
+                categoryId = placement.sectionId ?: when (placement.collection) {
                     DhikrCollection.MORNING -> "morning"
                     DhikrCollection.EVENING -> "evening"
                     DhikrCollection.AFTER_PRAYER -> "after_prayer"
                     DhikrCollection.GENERAL -> "general"
-                }
+                },
+                categoryLabel = placement.sectionTitleAr ?: collectionLabel(when (placement.collection) {
+                    DhikrCollection.MORNING -> "morning"
+                    DhikrCollection.EVENING -> "evening"
+                    DhikrCollection.AFTER_PRAYER -> "after_prayer"
+                    DhikrCollection.GENERAL -> "general"
+                }),
+                subgroupLabel = placement.subgroupTitleAr,
+                repetitionDescription = placement.repetition.sourceTextAr ?: placement.repetition.noteAr
             )
         }
 }
@@ -269,6 +280,15 @@ private fun AzkarApp() {
     val contentPackages = remember(context) {
         val repository = LocalContentRepository(context.applicationContext)
         val currentPackage = runCatching { repository.current() }.getOrNull()
+        val encyclopediaPackage = runCatching {
+            context.assets.open("content/azkar-encyclopedia-draft.v1.json")
+                .bufferedReader(Charsets.UTF_8).use { reader ->
+                    ContentPackageJsonCodec.decode(reader.readText())
+                }
+        }.getOrNull()
+        if (encyclopediaPackage?.batch?.status == BatchStatus.DRAFT) {
+            runCatching { repository.stage(encyclopediaPackage) }
+        }
         val bundledPackage = runCatching {
             context.assets.open("content/seed-batch-01.v1.json")
                 .bufferedReader(Charsets.UTF_8).use { reader ->
@@ -282,7 +302,7 @@ private fun AzkarApp() {
         }
         // An approved local package is authoritative. The bundled draft is only
         // a first-run fallback and must never be merged into approved content.
-        if (currentPackage != null) listOf(currentPackage) else listOfNotNull(bundledPackage)
+        if (currentPackage != null) listOf(currentPackage) else listOfNotNull(encyclopediaPackage, bundledPackage)
     }
     val hasUnapprovedContent = contentPackages.any { it.batch.status != BatchStatus.APPROVED }
     val allAdhkar = remember(contentPackages) {
@@ -447,13 +467,8 @@ private fun AzkarApp() {
                     modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    listOf(
-                        "morning" to "الصباح",
-                        "evening" to "المساء",
-                        "after_prayer" to "بعد الصلاة",
-                        "general" to "أذكار عامة",
-                        "favorites" to "المفضلة"
-                    ).forEach { (collectionId, label) ->
+                    (allAdhkar.map { it.categoryId to it.categoryLabel }.distinctBy { it.first } + ("favorites" to "المفضلة"))
+                        .forEach { (collectionId, label) ->
                         FilterChip(
                             selected = selectedCollection == collectionId,
                             onClick = { selectedCollection = collectionId },
@@ -741,7 +756,7 @@ private fun AzkarApp() {
                 )
             }
             if (showGroupSelection) {
-                val availableGroups = listOf("morning" to "أذكار الصباح", "evening" to "أذكار المساء", "after_prayer" to "أذكار بعد الصلاة", "general" to "أذكار عامة", "favorites" to "المفضلة")
+                val availableGroups = allAdhkar.map { it.categoryId to it.categoryLabel }.distinctBy { it.first } + ("favorites" to "المفضلة")
                 AlertDialog(
                     onDismissRequest = { showGroupSelection = false },
                     title = { Text("اختيار عدة مجموعات") },
@@ -1235,8 +1250,12 @@ private fun DhikrCard(
             }
         }
         Spacer(Modifier.height(14.dp))
+        dhikr.repetitionDescription?.takeIf { it.isNotBlank() }?.let {
+            Text("التكرار كما ورد في المصدر: $it", color = palette.muted, fontSize = (10 * fontScale).sp, lineHeight = (16 * fontScale).sp)
+            Spacer(Modifier.height(6.dp))
+        }
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("التكرار", color = palette.muted, fontSize = (12 * fontScale).sp, modifier = Modifier.weight(1f))
+            Text("العداد الشخصي", color = palette.muted, fontSize = (12 * fontScale).sp, modifier = Modifier.weight(1f))
             IconButton(onClick = onDecrement, modifier = Modifier.size(34.dp)) {
                 Icon(Icons.Default.RemoveCircleOutline, contentDescription = "إنقاص", tint = palette.accent)
             }
@@ -1737,12 +1756,7 @@ private fun SettingsDialog(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text(
-                                when (categoryId) {
-                                    "morning" -> "أذكار الصباح"
-                                    "evening" -> "أذكار المساء"
-                                    "after_prayer" -> "أذكار بعد الصلاة"
-                                    else -> "أذكار عامة"
-                                },
+                                adhkar.firstOrNull { it.categoryId == categoryId }?.categoryLabel ?: collectionLabel(categoryId),
                                 color = palette.text, fontSize = 13.sp
                             )
                             Text(if (categoryTargets[categoryId] == null) "تتبع العدد العام" else "عدد مخصص للمجموعة", color = palette.muted, fontSize = 10.sp)
