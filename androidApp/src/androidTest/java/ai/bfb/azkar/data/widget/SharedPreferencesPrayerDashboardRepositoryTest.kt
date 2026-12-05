@@ -62,6 +62,20 @@ class SharedPreferencesPrayerDashboardRepositoryTest {
         assertEquals(expected, repository.load())
     }
 
+    @Test fun unreadableSettingsAreNotSilentlyClearedOrReplaced() {
+        val raw = """{"locationLabel":"Saved","source":"INVALID"}"""
+        val prefs = context.getSharedPreferences(
+            SharedPreferencesPrayerDashboardRepository.PREFERENCES_NAME,
+            Context.MODE_PRIVATE
+        )
+        prefs.edit().putString("prayer_dashboard_settings_v1", raw).commit()
+
+        org.junit.Assert.assertThrows(IllegalStateException::class.java) {
+            repository.load()
+        }
+        assertEquals(raw, prefs.getString("prayer_dashboard_settings_v1", null))
+    }
+
     @Test fun clearRemovesOnlyPrayerDashboardSettings() {
         repository.save(
             PrayerDashboardPreferences(
