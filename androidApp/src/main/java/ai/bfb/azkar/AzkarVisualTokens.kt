@@ -1,0 +1,86 @@
+package ai.bfb.azkar
+
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+
+/**
+ * Single source of truth for the Aurora Bento visual language.
+ * Keep UI colors, spacing, radii, and motion timings here rather than inside screens.
+ */
+internal object AzkarVisualTokens {
+    const val CARD_RADIUS_DP = 26
+    const val BUTTON_RADIUS_DP = 16
+    const val ICON_TOUCH_TARGET_DP = 44
+    const val SCREEN_HORIZONTAL_PADDING_DP = 18
+    const val SECTION_GAP_DP = 16
+    const val CARD_GAP_DP = 12
+    const val CONTENT_MAX_WIDTH_DP = 720
+    const val MOTION_DURATION_MS = 200
+    const val QURAN_FONT_SIZE_SP = 22
+    const val QURAN_LINE_HEIGHT_SP = 45
+
+    data class Colors(
+        val background: Color,
+        val surface: Color,
+        val surface2: Color,
+        val line: Color,
+        val text: Color,
+        val muted: Color,
+        val primary: Color,
+        val secondary: Color,
+        val gold: Color
+    )
+
+    val light = Colors(
+        background = Color(0xFFF6F3FB),
+        surface = Color(0xFFFFFFFF),
+        surface2 = Color(0xFFEFEAF8),
+        line = Color(0xFFE0D8F0),
+        text = Color(0xFF1B1433),
+        muted = Color(0xFF625A7F),
+        primary = Color(0xFF6D4AFF),
+        secondary = Color(0xFFC026D3),
+        gold = Color(0xFF8B6500)
+    )
+
+    val dark = Colors(
+        background = Color(0xFF07050F),
+        surface = Color(0xFF120E24),
+        surface2 = Color(0xFF1B1535),
+        line = Color(0xFF2A2150),
+        text = Color(0xFFF2EEFF),
+        muted = Color(0xFFB5ACD6),
+        primary = Color(0xFF8B6CFF),
+        secondary = Color(0xFFE879F9),
+        gold = Color(0xFFF5C55A)
+    )
+
+    fun colors(isDark: Boolean): Colors = if (isDark) dark else light
+
+    fun palette(isDark: Boolean): Palette {
+        val c = colors(isDark)
+        return Palette(
+            name = "Aurora Bento",
+            background = c.background,
+            surface = c.surface,
+            accent = c.primary,
+            text = c.text,
+            muted = c.muted,
+            glassGlow = 0.12f
+        )
+    }
+
+    fun primaryGradient(isDark: Boolean): Brush {
+        val c = colors(isDark)
+        return Brush.linearGradient(listOf(c.primary, c.secondary))
+    }
+
+    fun screenGlow(isDark: Boolean): Brush {
+        val c = colors(isDark)
+        return Brush.linearGradient(
+            0.0f to c.primary.copy(alpha = if (isDark) 0.18f else 0.11f),
+            0.45f to c.background,
+            1.0f to c.secondary.copy(alpha = if (isDark) 0.10f else 0.07f)
+        )
+    }
+}
