@@ -4444,12 +4444,11 @@ private fun HomeDashboardScreen(
     val remainingMinutes = (remainingSeconds % 3600) / 60
 
     Column(
-        with(AzkarVisualTokens) {
-            Modifier.fillMaxSize().auroraBackground(isDarkAppearance, background)
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = AzkarVisualTokens.SCREEN_HORIZONTAL_PADDING_DP.dp, vertical = 16.dp)
-                .padding(bottom = 104.dp)
-        },
+        Modifier.fillMaxSize()
+            .background(Brush.linearGradient(listOf(background, accent.copy(alpha = .055f), background)))
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = AzkarVisualTokens.SCREEN_HORIZONTAL_PADDING_DP.dp, vertical = 16.dp)
+            .padding(bottom = 104.dp),
         verticalArrangement = Arrangement.spacedBy(AzkarVisualTokens.SECTION_GAP_DP.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
