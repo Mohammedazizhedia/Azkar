@@ -194,6 +194,49 @@ private val darkPalettes = listOf(
     Palette("ضباب مائي", Color(0xFF1D3836), Color(0xFF294A46), Color(0xFF8FC8C0), Color(0xFFE4F2EF), Color(0xFFB5D0CC))
 )
 
+private fun colorLuminance(color: Color): Double {
+    fun linear(channel: Float): Double {
+        val value = channel.toDouble()
+        return if (value <= 0.04045) value / 12.92 else Math.pow((value + 0.055) / 1.055, 2.4)
+    }
+    return 0.2126 * linear(color.red) + 0.7152 * linear(color.green) + 0.0722 * linear(color.blue)
+}
+
+private fun contrastRatio(first: Color, second: Color): Double {
+    val a = colorLuminance(first)
+    val b = colorLuminance(second)
+    return (maxOf(a, b) + 0.05) / (minOf(a, b) + 0.05)
+}
+
+/** Adjusts a foreground only as far as needed to meet WCAG AA on every supplied surface. */
+private fun ensureContrast(foreground: Color, backgrounds: List<Color>, minimum: Double = 4.5): Color {
+    if (backgrounds.all { contrastRatio(foreground, it) >= minimum }) return foreground
+    val towardWhite = backgrounds.all { colorLuminance(it) < 0.5 }
+    for (step in 1..50) {
+        val amount = step / 50f
+        val candidate = if (towardWhite) {
+            Color(
+                red = foreground.red + (1f - foreground.red) * amount,
+                green = foreground.green + (1f - foreground.green) * amount,
+                blue = foreground.blue + (1f - foreground.blue) * amount,
+                alpha = foreground.alpha
+            )
+        } else {
+            Color(
+                red = foreground.red * (1f - amount),
+                green = foreground.green * (1f - amount),
+                blue = foreground.blue * (1f - amount),
+                alpha = foreground.alpha
+            )
+        }
+        if (backgrounds.all { contrastRatio(candidate, it) >= minimum }) return candidate
+    }
+    return if (towardWhite) Color.White else Color.Black
+}
+
+private fun bestOnColor(background: Color): Color =
+    if (contrastRatio(Color.White, background) >= contrastRatio(Color.Black, background)) Color.White else Color.Black
+
 private fun isColorDark(color: Color): Boolean {
     val luminance = 0.2126 * color.red + 0.7152 * color.green + 0.0722 * color.blue
     return luminance < 0.48
@@ -410,11 +453,16 @@ private fun AzkarApp() {
         AppearanceMode.SYSTEM -> isSystemInDarkTheme()
     }
     val basePalette = if (isDarkAppearance) darkPalettes[paletteIndex] else palettes[paletteIndex]
-    val palette = basePalette.copy(
+    val requestedPalette = basePalette.copy(
         accent = appSettings.accessibility.customAccentHex.takeIf { it.isNotBlank() }
             ?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: basePalette.accent,
         background = appSettings.accessibility.customBackgroundHex.takeIf { it.isNotBlank() }
             ?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: basePalette.background
+    )
+    // One safe foreground is used across the page and its cards, including custom HEX backgrounds.
+    val palette = requestedPalette.copy(
+        accent = ensureContrast(requestedPalette.accent, listOf(requestedPalette.background, requestedPalette.surface)),
+        muted = ensureContrast(requestedPalette.muted, listOf(requestedPalette.background, requestedPalette.surface))
     )
     val scope = rememberCoroutineScope()
     val drawerState = rememberDrawerState(DrawerValue.Closed)
@@ -449,13 +497,13 @@ private fun AzkarApp() {
         colorScheme = if (isDarkAppearance) darkColorScheme(
             primary = palette.accent,
             secondary = palette.muted,
-            tertiary = palette.accent.copy(alpha = .78f),
+            tertiary = palette.accent,
             background = palette.background,
             surface = palette.surface,
             surfaceVariant = palette.background,
-            onPrimary = palette.background,
-            onSecondary = palette.text,
-            onTertiary = palette.background,
+            onPrimary = bestOnColor(palette.accent),
+            onSecondary = bestOnColor(palette.muted),
+            onTertiary = bestOnColor(palette.accent),
             onSurface = palette.text,
             onSurfaceVariant = palette.muted,
             onBackground = palette.text,
@@ -467,9 +515,9 @@ private fun AzkarApp() {
             background = palette.background,
             surface = palette.surface,
             surfaceVariant = palette.background,
-            onPrimary = Color.White,
-            onSecondary = Color.White,
-            onTertiary = Color.White,
+            onPrimary = bestOnColor(palette.accent),
+            onSecondary = bestOnColor(palette.muted),
+            onTertiary = bestOnColor(palette.accent),
             onSurface = palette.text,
             onSurfaceVariant = palette.muted,
             onBackground = palette.text,
