@@ -1124,6 +1124,16 @@ private fun AzkarApp() {
                     isDarkAppearance = isDarkAppearance,
                     morningProgress = allAdhkar.filter { it.categoryId == "morning" }.let { items -> if (items.isEmpty()) 0f else items.count { (progress[it.id] ?: 0) >= (targets[it.id] ?: it.initialTarget) }.toFloat() / items.size },
                     eveningProgress = allAdhkar.filter { it.categoryId == "evening" }.let { items -> if (items.isEmpty()) 0f else items.count { (progress[it.id] ?: 0) >= (targets[it.id] ?: it.initialTarget) }.toFloat() / items.size },
+                    streakDays = remember(counterEvents) {
+                        val activeDays = counterEvents.filter { it.delta > 0 }.map {
+                            Instant.ofEpochMilli(it.occurredAtEpochMillis).atZone(ZoneId.systemDefault()).toLocalDate()
+                        }.toSet()
+                        var day = LocalDate.now()
+                        if (day !in activeDays) day = day.minusDays(1)
+                        var streak = 0
+                        while (day in activeDays && streak < 365) { streak++; day = day.minusDays(1) }
+                        streak
+                    },
                     onOpenMorning = { showHomeDashboard = false; selectedCollection = "morning"; selectedSubgroupId = null },
                     onOpenEvening = { showHomeDashboard = false; selectedCollection = "evening"; selectedSubgroupId = null },
                     onOpenAfterPrayer = { showHomeDashboard = false; selectedCollection = "after_prayer"; selectedSubgroupId = null },
@@ -3628,6 +3638,7 @@ private fun HomeDashboardScreen(
     isDarkAppearance: Boolean,
     morningProgress: Float,
     eveningProgress: Float,
+    streakDays: Int,
     onOpenMorning: () -> Unit,
     onOpenEvening: () -> Unit,
     onOpenAfterPrayer: () -> Unit,
@@ -3662,6 +3673,9 @@ private fun HomeDashboardScreen(
     }
     val formatter = remember { DateTimeFormatter.ofPattern("HH:mm", Locale("ar", "EG")) }
     val date = now?.toLocalDate() ?: LocalDate.now()
+    val lastReadPage = remember(context) {
+        context.getSharedPreferences("azkar_quran_reader", Context.MODE_PRIVATE).getInt("last_read_page", 1).coerceIn(1, 604)
+    }
     val remainingSeconds = nextPrayer?.remaining?.seconds?.coerceAtLeast(0) ?: 0
     val remainingHours = remainingSeconds / 3600
     val remainingMinutes = (remainingSeconds % 3600) / 60
@@ -3787,7 +3801,7 @@ private fun HomeDashboardScreen(
                                 )
                             }
                         }
-                        Text("ابدأ يومك بخطوة ثابتة", color = tokens.muted, fontSize = 10.sp)
+                        Text("مواظبتك الحالية: $streakDays يوم", color = tokens.muted, fontSize = 10.sp)
                     }
                 }
                 Surface(
@@ -3800,6 +3814,7 @@ private fun HomeDashboardScreen(
                         Icon(Icons.Default.MenuBook, contentDescription = null, tint = tokens.secondary, modifier = Modifier.size(26.dp))
                         Text("القرآن الكريم", color = tokens.text, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                         Text("أكمل من حيث توقفت", color = tokens.muted, fontSize = 10.sp)
+                        Text("آخر موضع: صفحة $lastReadPage", color = tokens.muted, fontSize = 10.sp)
                         Text("فتح المصحف ←", color = tokens.primary, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                     }
                 }
