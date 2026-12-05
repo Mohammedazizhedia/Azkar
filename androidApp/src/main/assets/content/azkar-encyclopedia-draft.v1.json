@@ -4975,9 +4975,9 @@
       "collection": "general",
       "position": 3,
       "repetition": {
-        "default": 1,
+        "default": null,
         "options": [],
-        "selectionPolicy": "fixed",
+        "selectionPolicy": "editorial_review_required",
         "noteAr": "مَرَّةً وَاحِدَةً أَوْ يُكَرِّرُهَا",
         "sourceTextAr": "مَرَّةً وَاحِدَةً أَوْ يُكَرِّرُهَا"
       },
@@ -5342,9 +5342,9 @@
       "collection": "general",
       "position": 22,
       "repetition": {
-        "default": 1,
+        "default": null,
         "options": [],
-        "selectionPolicy": "fixed",
+        "selectionPolicy": "editorial_review_required",
         "noteAr": "مَرَّةً وَاحِدَةً أَوْ يُكَرِّرُهَا",
         "sourceTextAr": "مَرَّةً وَاحِدَةً أَوْ يُكَرِّرُهَا"
       },
@@ -5558,9 +5558,9 @@
       "collection": "general",
       "position": 11,
       "repetition": {
-        "default": 3,
+        "default": null,
         "options": [],
-        "selectionPolicy": "fixed",
+        "selectionPolicy": "editorial_review_required",
         "noteAr": "ثَلَاثَ مَرَّاتٍ أَوْ يُكَرِّرُهَا",
         "sourceTextAr": "ثَلَاثَ مَرَّاتٍ أَوْ يُكَرِّرُهَا"
       },
