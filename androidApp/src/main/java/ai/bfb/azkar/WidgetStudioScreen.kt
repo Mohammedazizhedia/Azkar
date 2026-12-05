@@ -417,6 +417,7 @@ internal fun WidgetStudioScreen(
                                         )
                                     )
                                 )
+                                PrayerAlarmScheduler.scheduleUpcoming(context.applicationContext)
                                 message = if (prayerSource == PrayerTimeSource.MANUAL) "تم حفظ جدول الصلاة اليدوي." else "تم حفظ إعداد الحساب الفلكي. راجع النتائج مع الجهة المحلية."
                                 scope.launch { runCatching { updateAllAzkarWidgets(context) } }
                             }.onFailure { message = it.message ?: "راجع بيانات أوقات الصلاة." }
