@@ -87,6 +87,7 @@ internal fun QuranReaderScreen(
     lineSpacing: Float,
     glassOpacity: Float = 0.76f,
     glassGlow: Float = 0.24f,
+    isDarkAppearance: Boolean = false,
     page: List<QuranAyahDisplay> = emptyList(),
     wordMeanings: Map<Pair<Int, Int>, QuranAyahWordMeanings> = emptyMap(),
     sharePayloads: Map<Pair<Int, Int>, QuranAyahSharePayload> = emptyMap()
@@ -197,7 +198,7 @@ internal fun QuranReaderScreen(
     }
     BackHandler(onBack = onBack)
 
-    Column(Modifier.fillMaxSize().background(background)) {
+    Column(with(AzkarVisualTokens) { Modifier.fillMaxSize().auroraBackground(isDarkAppearance) }) {
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically
@@ -267,7 +268,7 @@ internal fun QuranReaderScreen(
         } else {
             LazyColumn(
                 Modifier.fillMaxSize().padding(horizontal = 14.dp),
-                contentPadding = PaddingValues(vertical = 16.dp),
+                contentPadding = PaddingValues(top = 16.dp, bottom = 112.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 items(displayedPage) { display ->
