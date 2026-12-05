@@ -375,3 +375,12 @@ The user's direct tablet feedback is now treated as the controlling acceptance r
 - Group repetition settings remain available under their own section.
 - Individual dhikr repetition is now search-first and displays at most 60 matching results instead of eagerly composing the entire encyclopedia inside the settings dialog. This also reduces the risk of UI stalls when the content library is large.
 - The dialog preserves the existing callbacks and persistence paths. Build validation and visual verification on the tablet are pending.
+
+
+# Reading-first home and swipe navigation — 2026-12-05
+
+- `b13e604`: moved section navigation, subcategory filters, favorites, selection, group management, statistics, appearance, settings, prayer/widgets, Quran, content management, trash, and focus-session entry into a vertically scrollable Material 3 modal navigation drawer. The drawer opens from the hamburger and supports edge-swipe gestures.
+- The home reading screen now shows a compact title/count row, the necessary unapproved-content notice, optional selection controls only while selection mode is active, and the adhkar list. Removed the stacked navigation links, inline category/subcategory chip rows, smart-suggestion panel, focus CTA, bottom navigation bar, and build footer from the reading surface.
+- Tap-to-select is now gated behind explicit selection mode, so ordinary card interaction is reserved for reading and counting. Selection, select-all, clear, save group, export, and share remain available from the drawer while selection mode is active.
+- `edf3e6d`: added a direct appearance/theme/font shortcut within General settings and corrected the per-item reset inheritance to use the category target or the current global default, rather than the item's bundled initial count.
+- This is source-level implementation. The latest drawer and settings changes still require CI compilation, APK signature verification, and visual/gesture testing on the Android tablet. Existing settings sections remain General, Groups, and Individual Dhikr; appearance controls are provided by the linked Appearance Studio. Do not claim that every device-specific option or prayer/widget behavior has been physically validated.
