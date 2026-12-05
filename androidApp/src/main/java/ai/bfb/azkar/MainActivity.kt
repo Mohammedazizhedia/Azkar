@@ -1881,7 +1881,14 @@ private fun ContentManagementScreen(
         require(rawJson.toByteArray(Charsets.UTF_8).size <= 5 * 1024 * 1024) {
             "حجم ملف JSON يتجاوز الحد المسموح (5 ميجابايت)."
         }
-        val decoded = ContentPackageJsonCodec.decode(rawJson)
+        val decoded = if (AzkarEncyclopediaJsonImporter.isSourceFormat(rawJson)) {
+            AzkarEncyclopediaJsonImporter.importDraft(
+                rawJson,
+                "encyclopedia-import-${System.currentTimeMillis()}"
+            )
+        } else {
+            ContentPackageJsonCodec.decode(rawJson)
+        }
         require(decoded.batch.status == BatchStatus.DRAFT) {
             "يجب استيراد الحزمة بحالة draft حتى تبدأ دورة المراجعة من البداية."
         }
@@ -2000,7 +2007,7 @@ private fun ContentManagementScreen(
                         Text("إضافة حزمة محتوى", color = palette.text, fontSize = 17.sp, fontWeight = FontWeight.Bold)
                         Spacer(Modifier.height(6.dp))
                         Text(
-                            "الصق حزمة JSON بالإصدار الأول. ستُفحص بنيتها ثم تُحفظ كمسودة دون استبدال المحتوى المعتمد.",
+                            "يمكنك لصق حزمة التطبيق أو ملف موسوعة الأذكار الأصلي JSON. ستُفحص البيانات وتُحفظ كمسودة دون استبدال المحتوى المعتمد.",
                             color = palette.muted, fontSize = 12.sp, lineHeight = 19.sp
                         )
                         Spacer(Modifier.height(12.dp))
