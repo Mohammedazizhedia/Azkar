@@ -2452,11 +2452,30 @@ private fun SettingsDialog(
         },
         text = {
             Column(Modifier.fillMaxWidth().heightIn(max = 540.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(palette.background.copy(alpha = .7f)).padding(4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                Row(
+                    Modifier.fillMaxWidth()
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(palette.background.copy(alpha = .62f))
+                        .horizontalScroll(rememberScrollState())
+                        .padding(5.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
                     settingsSections.forEach { (key, label) ->
                         val selected = selectedSection == key
-                        Surface(modifier = Modifier.weight(1f).clip(RoundedCornerShape(10.dp)).clickable { selectedSection = key }, color = if (selected) palette.accent.copy(alpha = .2f) else Color.Transparent, shape = RoundedCornerShape(10.dp)) {
-                            Text(label, modifier = Modifier.padding(vertical = 10.dp), color = if (selected) palette.accent else palette.muted, fontSize = 12.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium, textAlign = TextAlign.Center)
+                        Surface(
+                            modifier = Modifier.clip(RoundedCornerShape(12.dp))
+                                .clickable { selectedSection = key },
+                            color = if (selected) palette.accent.copy(alpha = .17f) else Color.Transparent,
+                            shape = RoundedCornerShape(12.dp)
+                        ) {
+                            Text(
+                                label,
+                                modifier = Modifier.widthIn(min = 82.dp).padding(horizontal = 13.dp, vertical = 12.dp),
+                                color = if (selected) palette.accent else palette.muted,
+                                fontSize = 12.sp,
+                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                textAlign = TextAlign.Center
+                            )
                         }
                     }
                 }
