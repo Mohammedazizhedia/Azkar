@@ -1,6 +1,5 @@
 package ai.bfb.azkar.domain.content
 
-import org.json.JSONArray
 import org.json.JSONObject
 
 /**
@@ -186,7 +185,7 @@ object AzkarEncyclopediaJsonImporter {
         val matches = patterns.flatMap { (token, value) ->
             Regex(Regex.escape(token)).findAll(sourceText).map { CountToken(it.range.first, value) }.toList()
         }.sortedBy { it.index }
-            .filterIndexed { index, token ->
+            .filter { token ->
                 !(token.value == 1 && matchesHundredBefore(sourceText, token.index))
             }
         val values = matches.map { it.value }.distinct()
