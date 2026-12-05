@@ -259,6 +259,17 @@ internal fun PrayerDashboardScreen(
                                     }
                                 }
                             }
+                            Text("صوت إشعار كل صلاة", color = muted, fontSize = 12.sp)
+                            Text("افتح إعدادات قناة الصلاة لاختيار الصوت والاهتزاز من أندرويد. لكل صلاة قناة مستقلة؛ وقد تختلف الخيارات حسب إصدار الجهاز.", color = muted, fontSize = 11.sp, lineHeight = 16.sp)
+                            prayerChoices.forEach { prayer ->
+                                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                    Text(prayer.arabicLabel, color = text, modifier = Modifier.weight(1f), fontSize = 12.sp)
+                                    TextButton(onClick = {
+                                        runCatching { PrayerAlarmReceiver.openPrayerChannelSettings(context, prayer) }
+                                            .onFailure { automationMessage = "تعذر فتح إعدادات صوت ${prayer.arabicLabel}." }
+                                    }) { Text("إعداد الصوت") }
+                                }
+                            }
                             Text("التنبيه قبل الصلاة: " + automation.reminderMinutesBefore + " دقيقة", color = text, fontSize = 12.sp)
                             Slider(value = automation.reminderMinutesBefore.toFloat(), onValueChange = {
                                 automation = automation.copy(reminderMinutesBefore = (it / 5f).toInt() * 5)
