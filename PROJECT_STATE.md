@@ -466,3 +466,20 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - Clarified the classic theme group label. The Appearance Studio exposes all 28 approved palettes (16 classic + 6 Modern Islamic Digital + 6 Soft Glass Digital), with light/dark variants, appearance mode, glass material/opacity/glow/icon scale, typography, spacing, card radius, custom colors, motion, haptics, sound, and reset-to-default controls.
 - Settings/theme source checkpoint committed. Next action is the requested Android CI build: unit tests, instrumentation tests, lint, debug APK, signed release APK, and signature/version checks. Build result and APK artifacts must be checked before calling the build successful.
 - Important limitation: true live backdrop blur/refraction and complete tablet/device visual verification remain outstanding; current glass treatment is layered translucent surfaces, highlights, borders, and shadows.
+
+
+## Quran reader implementation increment — 2026-12-05
+- Added offline Arabic search over the verified installed Quran package. Search ignores diacritics through the existing search-only normalizer, supports multiple terms, and returns the unchanged original ayah text. The domain search engine supports optional surah/page/juz filters; the current UI exposes free-text search and recent queries.
+- Added a local search history capped at 20 entries and a local ayah bookmark store. The reader now exposes search and bookmark panels, and each ayah card can add/remove its bookmark.
+- Added JVM unit coverage for diacritic-insensitive search, multi-term matching, filters, empty queries, result limits, and exact source text preservation.
+- No root/lemma search is claimed; it requires a separately licensed Arabic morphology dataset. Search currently navigates to the result's page, not an exact word/ayah scroll offset. Filter controls, page jump, bookmark notes/folders, and reading-history timeline remain open.
+- Search and bookmarks are local-only. No sync or cloud backup is implemented.
+- The current Quran source remains user-installed through the offline package picker; no complete Quran, Madinah page art/font, tajweed, tafsir corpus, or recitation is bundled.
+- See docs/QURAN_SEARCH_BOOKMARKS_SPEC.md and the updated docs/QURAN_READER_INTERACTION_SPEC.md.
+- Changes after the settings build checkpoint have not yet been built or tested on device. Do not claim current HEAD is validated.
+
+## Android CI run #953 — 2026-12-05
+- Run 47513411347 on commit 7fface894c8b385708b88264b3093a55a86ef0db completed with overall failure because the hosted Android emulator did not boot before timeout (adb connection refused on emulator port 5554).
+- JDK/Gradle/Android SDK setup, release keystore validation, launcher asset checks, JVM unit tests, Android test compilation, Debug/Release APK build, APK signature verification, version metadata verification, checksum preparation, and APK artifact uploads completed successfully.
+- The emulator instrumentation test step did not execute to completion; no instrumentation pass is claimed. This run predates the Quran search/bookmark changes above.
+- Current HEAD therefore still requires a fresh build, lint, JVM tests, emulator instrumentation, and real-device review.
