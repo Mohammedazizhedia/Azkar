@@ -1063,6 +1063,7 @@ private fun AzkarApp() {
                     text = palette.text,
                     muted = palette.muted,
                     glassGlow = palette.glassGlow,
+                    glassIconScale = appSettings.accessibility.glassIconScale,
                     onOpenMorning = { showHomeDashboard = false; selectedCollection = "morning"; selectedSubgroupId = null },
                     onOpenEvening = { showHomeDashboard = false; selectedCollection = "evening"; selectedSubgroupId = null },
                     onOpenAfterPrayer = { showHomeDashboard = false; selectedCollection = "after_prayer"; selectedSubgroupId = null },
@@ -1395,6 +1396,7 @@ private fun AzkarApp() {
                 glassEnabled = appSettings.accessibility.glassEnabled,
                 glassOpacity = appSettings.accessibility.glassOpacity,
                 glassGlow = appSettings.accessibility.glassGlow,
+                glassIconScale = appSettings.accessibility.glassIconScale,
                 glassMaterial = appSettings.accessibility.glassMaterial,
                 onGlassEnabled = { enabled ->
                     appSettings = appSettings.copy(accessibility = appSettings.accessibility.copy(glassEnabled = enabled))
@@ -1406,6 +1408,10 @@ private fun AzkarApp() {
                 },
                 onGlassGlow = { value ->
                     appSettings = appSettings.copy(accessibility = appSettings.accessibility.copy(glassGlow = value))
+                    persistAppSettings(appSettings)
+                },
+                onGlassIconScale = { value ->
+                    appSettings = appSettings.copy(accessibility = appSettings.accessibility.copy(glassIconScale = value))
                     persistAppSettings(appSettings)
                 },
                 onGlassMaterial = { value ->
@@ -1935,10 +1941,12 @@ private fun AppearanceSheet(
     glassEnabled: Boolean,
     glassOpacity: Float,
     glassGlow: Float,
+    glassIconScale: Float,
     glassMaterial: GlassMaterial,
     onGlassEnabled: (Boolean) -> Unit,
     onGlassOpacity: (Float) -> Unit,
     onGlassGlow: (Float) -> Unit,
+    onGlassIconScale: (Float) -> Unit,
     onGlassMaterial: (GlassMaterial) -> Unit,
     onReduceMotion: (Boolean) -> Unit,
     onHaptics: (Boolean) -> Unit,
@@ -1975,6 +1983,8 @@ private fun AppearanceSheet(
             Slider(value = glassOpacity, onValueChange = onGlassOpacity, valueRange = .35f..0.95f, enabled = glassEnabled)
             Text("قوة الإضاءة والحواف: ${(glassGlow * 100).toInt()}%", color = palette.text, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
             Slider(value = glassGlow, onValueChange = onGlassGlow, valueRange = 0f..1f, enabled = glassEnabled)
+            Text("حجم الأيقونات: ${(glassIconScale * 100).toInt()}%", color = palette.text, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+            Slider(value = glassIconScale, onValueChange = onGlassIconScale, valueRange = 0.8f..1.4f, enabled = glassEnabled)
             Spacer(Modifier.height(8.dp))
             Text("التصميمات السابقة • 16", color = palette.text, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(10.dp))
@@ -3318,6 +3328,7 @@ private fun HomeDashboardScreen(
     text: Color,
     muted: Color,
     glassGlow: Float,
+    glassIconScale: Float,
     onOpenMorning: () -> Unit,
     onOpenEvening: () -> Unit,
     onOpenAfterPrayer: () -> Unit,
@@ -3361,7 +3372,7 @@ private fun HomeDashboardScreen(
         Text("العبادات اليومية", color = text, fontSize = 17.sp, fontWeight = FontWeight.Bold)
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             HomeDashboardTile("أذكار الصباح", "ابدأ ورد الصباح", Icons.Default.WbSunny, accent, surface, text, glassGlow, Modifier.weight(1f), onOpenMorning)
-            HomeDashboardTile("أذكار المساء", "ورد المساء", Icons.Default.DarkMode, accent, surface, text, 0.24f, Modifier.weight(1f), onOpenEvening)
+            HomeDashboardTile("أذكار المساء", "ورد المساء", Icons.Default.DarkMode, accent, surface, text, glassGlow, glassIconScale, Modifier.weight(1f), onOpenEvening)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             HomeDashboardTile("أذكار الصلاة", "ما بعد الصلاة", Icons.Default.Mosque, accent, surface, text, 0.24f, Modifier.weight(1f), onOpenAfterPrayer)
@@ -3389,6 +3400,7 @@ private fun HomeDashboardTile(
     surface: Color,
     text: Color,
     glassGlow: Float,
+    glassIconScale: Float,
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
@@ -3409,8 +3421,8 @@ private fun HomeDashboardTile(
             cornerRadius = 20.dp
         ) {
             Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                AzkarGlassIconTile(modifier = Modifier.size(38.dp), accent = accent, glow = glassGlow) {
-                    Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(21.dp))
+                AzkarGlassIconTile(modifier = Modifier.size((38f * glassIconScale).dp), accent = accent, glow = glassGlow) {
+                    Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size((21f * glassIconScale).dp))
                 }
                 Text(title, color = text, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                 Text(subtitle, color = text.copy(alpha = .72f), fontSize = 10.sp, maxLines = 2)
