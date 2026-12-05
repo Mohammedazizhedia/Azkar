@@ -1773,8 +1773,10 @@ private fun DhikrCard(
     onMoveToTrash: () -> Unit,
     fontScale: Float, fontFamilyChoice: FontFamilyChoice, lineSpacing: Float, cardCornerRadius: Float, reduceMotion: Boolean, palette: Palette,
     onLongPressSelect: () -> Unit,
-    onIncrement: () -> Unit, onDecrement: () -> Unit, onSetTarget: (Int) -> Unit
+    onIncrement: () -> Unit, onDecrement: () -> Unit, onSetTarget: (Int) -> Unit,
+    focusMode: Boolean = false
 ) {
+    val uiFont = AzkarFonts.readexPro(LocalContext.current)
     var editTarget by remember(dhikr.id) { mutableStateOf(false) }
     var showCountOptions by remember(dhikr.id) { mutableStateOf(false) }
     var showNoteDialog by remember(dhikr.id) { mutableStateOf(false) }
@@ -1815,7 +1817,7 @@ private fun DhikrCard(
         Text(
             dhikr.text, color = palette.text, fontSize = (25 * fontScale).sp,
             lineHeight = (41 * fontScale * lineSpacing).sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center,
-            fontFamily = when (fontFamilyChoice) { FontFamilyChoice.SANS -> androidx.compose.ui.text.font.FontFamily.SansSerif; FontFamilyChoice.SERIF -> androidx.compose.ui.text.font.FontFamily.Serif; FontFamilyChoice.MONOSPACE -> androidx.compose.ui.text.font.FontFamily.Monospace; else -> androidx.compose.ui.text.font.FontFamily.Default },
+            fontFamily = when (fontFamilyChoice) { FontFamilyChoice.SANS, FontFamilyChoice.SYSTEM -> uiFont; FontFamilyChoice.SERIF -> androidx.compose.ui.text.font.FontFamily.Serif; FontFamilyChoice.MONOSPACE -> androidx.compose.ui.text.font.FontFamily.Monospace },
             modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
                 .pointerInput(dhikr.id) { detectTapGestures(onLongPress = { onLongPressSelect() }) }
         )
@@ -1833,17 +1835,52 @@ private fun DhikrCard(
                 if (dhikr.repetitionNeedsReview) Text("العدد يحتاج مراجعة؛ القيمة الحالية للعداد الشخصي وليست اعتمادًا للعدد.", color = Color(0xFF9A6419), fontSize = (10 * fontScale).sp, lineHeight = (15 * fontScale).sp)
             }
         }
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("العداد الشخصي", color = palette.muted, fontSize = (12 * fontScale).sp, modifier = Modifier.weight(1f))
-            IconButton(onClick = onDecrement, modifier = Modifier.size(34.dp)) {
-                Icon(Icons.Default.RemoveCircleOutline, contentDescription = "إنقاص", tint = palette.accent)
+        if (focusMode) {
+            Column(
+                Modifier.fillMaxWidth().padding(vertical = 12.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Box(
+                    Modifier.size(190.dp).clickable(onClick = onIncrement),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CircularProgressIndicator(
+                        progress = { fraction },
+                        modifier = Modifier.fillMaxSize(),
+                        strokeWidth = 11.dp,
+                        color = palette.accent,
+                        trackColor = palette.accent.copy(alpha = .18f)
+                    )
+                    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text("$count", color = palette.text, fontSize = 36.sp, fontWeight = FontWeight.Bold)
+                        Text("من $target", color = palette.muted, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                        Text("اضغط للتسبيح", color = palette.accent, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                    }
+                }
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(18.dp)) {
+                    IconButton(onClick = onDecrement, modifier = Modifier.size(48.dp)) {
+                        Icon(Icons.Default.Replay, contentDescription = "تراجع عن العدّ", tint = palette.muted)
+                    }
+                    Text("العداد الشخصي", color = palette.muted, fontSize = 12.sp)
+                    IconButton(onClick = { editTarget = true }, modifier = Modifier.size(48.dp)) {
+                        Icon(Icons.Default.Tune, contentDescription = "تعديل العدد", tint = palette.accent)
+                    }
+                }
             }
-            Text("$count / $target", color = palette.text, fontSize = (17 * fontScale).sp, fontWeight = FontWeight.Bold)
-            IconButton(onClick = onIncrement, modifier = Modifier.size(34.dp)) {
-                Icon(Icons.Default.AddCircle, contentDescription = "زيادة", tint = palette.accent)
-            }
-            IconButton(onClick = { editTarget = true }, modifier = Modifier.size(34.dp)) {
-                Icon(Icons.Default.Edit, contentDescription = "تعديل العدد", tint = palette.muted)
+        } else {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("العداد الشخصي", color = palette.muted, fontSize = (12 * fontScale).sp, modifier = Modifier.weight(1f))
+                IconButton(onClick = onDecrement, modifier = Modifier.size(34.dp)) {
+                    Icon(Icons.Default.RemoveCircleOutline, contentDescription = "إنقاص", tint = palette.accent)
+                }
+                Text("$count / $target", color = palette.text, fontSize = (17 * fontScale).sp, fontWeight = FontWeight.Bold)
+                IconButton(onClick = onIncrement, modifier = Modifier.size(34.dp)) {
+                    Icon(Icons.Default.AddCircle, contentDescription = "زيادة", tint = palette.accent)
+                }
+                IconButton(onClick = { editTarget = true }, modifier = Modifier.size(34.dp)) {
+                    Icon(Icons.Default.Edit, contentDescription = "تعديل العدد", tint = palette.muted)
+                }
             }
         }
         if (targetOptions.size > 1) {
@@ -1851,20 +1888,22 @@ private fun DhikrCard(
                 Text("اختيار عدد التكرار من الخيارات الواردة")
             }
         }
-        LinearProgressIndicator(
-            progress = { fraction },
-            modifier = Modifier.fillMaxWidth().height(6.dp).clip(CircleShape),
-            color = palette.accent,
-            trackColor = palette.accent.copy(alpha = .16f)
-        )
-        Spacer(Modifier.height(6.dp))
-        Button(
-            onClick = onIncrement,
-            modifier = Modifier.fillMaxWidth().height(42.dp),
-            shape = RoundedCornerShape(15.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = palette.accent.copy(alpha = .18f), contentColor = palette.text)
-        ) {
-            Text(if (count >= target) "اكتمل الورد" else "اضغط للتسبيح", fontSize = (13 * fontScale).sp)
+        if (!focusMode) {
+            LinearProgressIndicator(
+                progress = { fraction },
+                modifier = Modifier.fillMaxWidth().height(6.dp).clip(CircleShape),
+                color = palette.accent,
+                trackColor = palette.accent.copy(alpha = .16f)
+            )
+            Spacer(Modifier.height(6.dp))
+            Button(
+                onClick = onIncrement,
+                modifier = Modifier.fillMaxWidth().height(44.dp),
+                shape = RoundedCornerShape(AzkarVisualTokens.BUTTON_RADIUS_DP.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = palette.accent.copy(alpha = .18f), contentColor = palette.text)
+            ) {
+                Text(if (count >= target) "اكتمل الورد" else "اضغط للتسبيح", fontSize = (13 * fontScale).sp)
+            }
         }
     }
 
