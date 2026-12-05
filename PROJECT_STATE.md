@@ -320,3 +320,10 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - Validation: source changes require a new current-HEAD CI run. No APK or physical tablet verification is claimed yet.
 
 - Current-HEAD validation trigger: the following [build] commit requests JVM tests, Android instrumentation compilation/execution, Debug and signed Release APK builds, APK signature verification, and artifact upload for the weekly/monthly timetable UI and the preceding Iqama UI correction. Check the new run before reporting results.
+
+
+## Prayer notification sound controls — 2026-12-05
+- Replaced the single shared Android prayer-notification channel with five independent channels, one for each of Fajr, Dhuhr, Asr, Maghrib, and Isha. Prayer alerts, pre-prayer reminders, and Iqama reminders for a prayer use that prayer's channel.
+- Added a per-prayer "إعداد الصوت" action in the dashboard. It opens Android's channel notification settings so the user can select the available notification sound and vibration behavior separately for each prayer. The channel is created before its settings screen is opened.
+- Android owns notification-channel sound configuration after channel creation; the app does not claim to bundle or play a licensed Adhan recording. Existing users may need to configure the new channels once in Android settings.
+- This is a source implementation checkpoint. It still needs current-HEAD CI validation and physical-device verification across Android versions/OEM settings screens. The previous run built and signature-verified Debug/Release APKs but its hosted emulator did not boot, so instrumentation execution was unavailable.
