@@ -1,0 +1,42 @@
+# Azkar — Execution Roadmap
+
+> **Live interactive checklist:** [Open the master roadmap issue](https://github.com/Mohammedazizhedia/Azkar/issues/1)  
+> GitHub Issue checkboxes are the authoritative interactive progress tracker. Update them as work is completed.
+
+## Execution contract
+1. Work strictly in phase order. Do not start a later phase while the current phase has open exit criteria.
+2. Each implementation step must include code review, focused tests, and a GitHub commit.
+3. After each step, update Issue #1, this file, `PROJECT_STATE.md`, and `docs/HANDOVER.md` with the commit/build/result.
+4. Application changes require current-HEAD CI: JVM tests, lint, instrumentation, Debug and signed Release APKs, signature/metadata verification, and artifact upload.
+5. CI success is not device acceptance. Never claim physical-device validation without user testing.
+6. Preserve all user data and the existing Release signing identity.
+
+## Current execution position
+
+| Field | Current value |
+|---|---|
+| Active phase | 0 — Baseline and current build validation |
+| Next phase | 1 — Reading and counter experience |
+| Current build | [Android Build #1059](https://github.com/Mohammedazizhedia/Azkar/actions/runs/47549837793) |
+| Build source | `41ea68ccf2ed9cb4a9ed448901d20df6c12ff1f9` |
+| Roadmap tracker | [Issue #1](https://github.com/Mohammedazizhedia/Azkar/issues/1) |
+
+## Phase sequence
+
+0. **Baseline and validation** — close current CI, verify signed artifacts, record exact SHA and test results.
+1. **Reading and counter** — visual acceptance, focus mode, progress preservation, selection, groups/export/share, favorites, notes, trash.
+2. **Home and daily plan** — simplify dashboard, preserve date/progress/prayer, deliver a truthful daily-plan view.
+3. **Content and groups** — complete custom-group lifecycle, safe import/export, DRAFT/review/approval/rollback safeguards.
+4. **Settings, themes, accessibility** — reorganize settings, validate repetition defaults, theme contrast, RTL and accessibility.
+5. **Prayer and widgets** — opt-in location, prayer-time accuracy disclosures, independent widgets, resize/refresh and tablet acceptance.
+6. **Quran and supporting features** — last-position recovery, licensed content, explicit scope for incomplete features.
+7. **Quality, security and performance** — permissions, local data, lifecycle, performance, accessibility and error handling.
+8. **Release and handoff** — versioning, signed APK verification, upgrade/data-retention test, device acceptance, release notes and tag.
+
+## Current work log
+
+| Date | Work | Commit / build | Status |
+|---|---|---|---|
+| 2026-12-05 | Reading selection actions and completed-state indicator | `2092d125`; #1059 validates later documentation checkpoint | CI pending |
+
+**Rule:** This file is a concise status mirror. The detailed interactive checklist, completion boxes, and phase gates live in [Issue #1](https://github.com/Mohammedazizhedia/Azkar/issues/1).
