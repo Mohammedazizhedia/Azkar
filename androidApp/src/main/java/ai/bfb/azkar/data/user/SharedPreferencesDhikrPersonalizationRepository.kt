@@ -6,7 +6,7 @@ import ai.bfb.azkar.Dhikr
 /**
  * Stores user-only edits and ordering. Canonical, sourced content packages remain untouched.
  */
-class SharedPreferencesDhikrPersonalizationRepository(context: Context) {
+internal class SharedPreferencesDhikrPersonalizationRepository(context: Context) {
     private val prefs = context.getSharedPreferences("azkar_dhikr_personalization", Context.MODE_PRIVATE)
 
     fun apply(item: Dhikr): Dhikr {
