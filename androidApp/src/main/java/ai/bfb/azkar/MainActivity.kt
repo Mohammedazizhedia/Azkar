@@ -403,6 +403,7 @@ private fun AzkarApp() {
     var fontScale by remember(appSettings.accessibility.fontScale) {
         mutableFloatStateOf(appSettings.accessibility.fontScale)
     }
+    var showUnverifiedContentWarning by remember { mutableStateOf(prefs.getBoolean("show_unverified_content_warning", true)) }
     var showAppearance by remember { mutableStateOf(false) }
     var showSettings by remember { mutableStateOf(false) }
     var showStatistics by remember { mutableStateOf(false) }
@@ -935,7 +936,7 @@ private fun AzkarApp() {
                         }
                     }
                 }
-                if (hasUnapprovedContent) {
+                if (hasUnapprovedContent && showUnverifiedContentWarning) {
                     Text(
                         "تنبيه: توجد أذكار ومسودات غير معتمدة دينيًا؛ راجع النصوص والفضائل والتخريجات قبل اعتمادها.",
                         modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp).clip(RoundedCornerShape(12.dp))
@@ -1999,6 +2000,11 @@ private fun AzkarApp() {
                     appSettings = appSettings.copy(keepScreenOnInFocusMode = enabled)
                     persistAppSettings(appSettings)
                 },
+                showUnverifiedContentWarning = showUnverifiedContentWarning,
+                onSetUnverifiedContentWarning = { enabled ->
+                    showUnverifiedContentWarning = enabled
+                    prefs.edit().putBoolean("show_unverified_content_warning", enabled).apply()
+                },
                 targets = targets,
                 customTargets = customTargets,
                 globalTarget = globalTarget,
@@ -3043,6 +3049,8 @@ private fun SettingsDialog(
     onSetCompletionBehavior: (CompletionBehavior) -> Unit,
     keepScreenOnInFocusMode: Boolean,
     onSetKeepScreenOnInFocusMode: (Boolean) -> Unit,
+    showUnverifiedContentWarning: Boolean,
+    onSetUnverifiedContentWarning: (Boolean) -> Unit,
     targets: Map<String, Int>,
     customTargets: Map<String, Boolean>,
     globalTarget: Int, categoryTargets: Map<String, Int>,
@@ -3209,6 +3217,14 @@ private fun SettingsDialog(
                     }
                     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(palette.background.copy(alpha = .48f)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text("تجربة الاستخدام", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text("إظهار تنبيه المحتوى غير المراجع", color = palette.text, fontSize = 12.sp)
+                                Text("إخفاء التنبيه لا يغيّر حالة المراجعة أو اعتماد المحتوى.", color = palette.muted, fontSize = 10.sp)
+                            }
+                            Switch(checked = showUnverifiedContentWarning, onCheckedChange = onSetUnverifiedContentWarning)
+                        }
+                        HorizontalDivider(color = palette.accent.copy(alpha = .15f))
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) { Text("إبقاء الشاشة مضاءة في وضع التركيز", color = palette.text, fontSize = 12.sp); Text("يمنع إطفاء الشاشة أثناء جلسة التركيز فقط.", color = palette.muted, fontSize = 10.sp) }
                             Switch(checked = keepScreenOnInFocusMode, onCheckedChange = onSetKeepScreenOnInFocusMode)
