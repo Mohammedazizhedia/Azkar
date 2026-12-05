@@ -123,9 +123,9 @@ internal object AzkarVisualTokens {
         return Brush.linearGradient(listOf(c.background, c.surface, c.background))
     }
 
-    fun Modifier.auroraBackground(isDark: Boolean): Modifier {
+    fun Modifier.auroraBackground(isDark: Boolean, baseBackground: Color? = null): Modifier {
         val c = colors(isDark)
-        return background(c.background).drawBehind {
+        return background(baseBackground ?: c.background).drawBehind {
             drawRect(
                 Brush.radialGradient(
                     colors = listOf(c.primary.copy(alpha = if (isDark) 0.28f else 0.16f), Color.Transparent),
