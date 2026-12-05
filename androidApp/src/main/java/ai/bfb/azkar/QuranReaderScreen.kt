@@ -85,6 +85,7 @@ internal fun QuranReaderScreen(
     onBack: () -> Unit,
     cardCornerRadius: Float,
     lineSpacing: Float,
+    quranFontScale: Float = 1.0f,
     glassOpacity: Float = 0.76f,
     glassGlow: Float = 0.24f,
     isDarkAppearance: Boolean = false,
@@ -755,7 +756,7 @@ private fun QuranAyahInteractionCard(
                     }
                 },
             color = textColor,
-            fontSize = AzkarVisualTokens.QURAN_FONT_SIZE_SP.sp,
+            fontSize = (AzkarVisualTokens.QURAN_FONT_SIZE_SP * quranFontScale).sp,
             lineHeight = AzkarVisualTokens.QURAN_LINE_HEIGHT_SP.sp * lineSpacing.coerceIn(0.85f, 1.6f),
             fontFamily = quranFont,
             textAlign = TextAlign.Center,
