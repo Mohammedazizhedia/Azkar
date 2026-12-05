@@ -198,7 +198,7 @@ internal fun QuranReaderScreen(
     }
     BackHandler(onBack = onBack)
 
-    Column(with(AzkarVisualTokens) { Modifier.fillMaxSize().auroraBackground(isDarkAppearance) }) {
+    Column(with(AzkarVisualTokens) { Modifier.fillMaxSize().auroraBackground(isDarkAppearance, background) }) {
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically
