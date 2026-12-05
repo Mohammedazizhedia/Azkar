@@ -318,3 +318,5 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - The view respects the device-local date/time zone and the existing 12/24-hour display preference. Manual schedules remain manual; calculated schedules remain estimates and are explicitly labeled as requiring local-authority verification.
 - This is a presentation layer over the existing prayer calculation engine; it does not add a new official timetable source, GPS auto-detection, or claim Egypt's official timetable has been independently validated.
 - Validation: source changes require a new current-HEAD CI run. No APK or physical tablet verification is claimed yet.
+
+- Current-HEAD validation trigger: the following [build] commit requests JVM tests, Android instrumentation compilation/execution, Debug and signed Release APK builds, APK signature verification, and artifact upload for the weekly/monthly timetable UI and the preceding Iqama UI correction. Check the new run before reporting results.
