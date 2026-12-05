@@ -39,6 +39,8 @@ class SharedPreferencesSettingsRepository(
             fontFamily = enumOrDefault(preferences.getString(KEY_FONT_FAMILY, null), FontFamilyChoice.SYSTEM),
             lineSpacing = preferences.getFloat(KEY_LINE_SPACING, 1.0f).coerceIn(0.85f, 1.6f),
             cardCornerRadius = preferences.getFloat(KEY_CARD_RADIUS, 18f).coerceIn(8f, 30f),
+            customAccentHex = preferences.getString(KEY_CUSTOM_ACCENT, "").orEmpty(),
+            customBackgroundHex = preferences.getString(KEY_CUSTOM_BACKGROUND, "").orEmpty(),
             reduceMotion = preferences.getBoolean(KEY_REDUCE_MOTION, false),
             hapticsEnabled = preferences.getBoolean(KEY_HAPTICS, true),
             soundEnabled = preferences.getBoolean(KEY_SOUND, false)
@@ -65,6 +67,8 @@ class SharedPreferencesSettingsRepository(
             .putString(KEY_FONT_FAMILY, settings.accessibility.fontFamily.name)
             .putFloat(KEY_LINE_SPACING, settings.accessibility.lineSpacing)
             .putFloat(KEY_CARD_RADIUS, settings.accessibility.cardCornerRadius)
+            .putString(KEY_CUSTOM_ACCENT, settings.accessibility.customAccentHex)
+            .putString(KEY_CUSTOM_BACKGROUND, settings.accessibility.customBackgroundHex)
             .putBoolean(KEY_REDUCE_MOTION, settings.accessibility.reduceMotion)
             .putBoolean(KEY_HAPTICS, settings.accessibility.hapticsEnabled)
             .putBoolean(KEY_SOUND, settings.accessibility.soundEnabled)
@@ -103,6 +107,8 @@ class SharedPreferencesSettingsRepository(
         private const val KEY_APPEARANCE_MODE = "appearance_mode"
         private const val KEY_THEME_ID = "theme_id"
         private const val KEY_FONT_SCALE = "font_scale"\n        private const val KEY_FONT_FAMILY = "font_family"\n        private const val KEY_LINE_SPACING = "line_spacing"\n        private const val KEY_CARD_RADIUS = "card_corner_radius"
+        private const val KEY_CUSTOM_ACCENT = "custom_accent_hex"
+        private const val KEY_CUSTOM_BACKGROUND = "custom_background_hex"
         private const val KEY_REDUCE_MOTION = "reduce_motion"
         private const val KEY_HAPTICS = "haptics_enabled"
         private const val KEY_SOUND = "sound_enabled"
