@@ -83,6 +83,16 @@ class SharedPreferencesSettingsRepositoryTest {
     }
 
     @Test
+    fun wrongStoredTypeFailsWithoutReplacingExistingPreference() {
+        preferences.edit().putString("global_target", "not-an-integer").commit()
+
+        org.junit.Assert.assertThrows(ClassCastException::class.java) {
+            repository.load()
+        }
+        assertEquals("not-an-integer", preferences.getString("global_target", null))
+    }
+
+    @Test
     fun malformedEnumValuesFallBackSafely() {
         preferences.edit()
             .putString("appearance_mode", "NOT_A_MODE")
