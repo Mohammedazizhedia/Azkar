@@ -173,3 +173,8 @@ All [x] entries above mean source implementation exists; they do not imply succe
 ## Settings Studio typography increment — 2026-12-05
 - Font scaling now supports 80–200% with six quick presets and a live Arabic preview; General settings now links directly to Appearance Studio.
 - Source commits: c855185, 3a44ad3. This is an initial slice only; full settings IA, collapsible sections, and device acceptance remain open.
+
+
+## Settings Studio layout increment — 2026-12-05
+- Appearance Studio now uses four expandable groups: theme/colors, glass surfaces, typography/reading, and accessibility/custom colors. Theme and typography are initially expanded to expose the most-used controls.
+- Commit 21c46ece; current-head build #1100 is queued. Full device acceptance remains open.
