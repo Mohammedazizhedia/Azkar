@@ -1410,7 +1410,7 @@ private fun AzkarApp() {
                     showSettings = false
                     showQuranReader = true
                 },
-                onDismiss = { showSettings = false }
+                onDismiss = { showSettings = false; reloadCustomGroups() }
             )
         }
         }
