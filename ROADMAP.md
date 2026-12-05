@@ -1,6 +1,6 @@
 # Azkar — Product & Engineering Roadmap
 
-Last updated: 2026-12-04  
+Last updated: 2026-12-05  
 Repository: https://github.com/Mohammedazizhedia/Azkar
 
 Legend: [x] source implemented (current-HEAD verification pending) · [ ] open / not yet implemented or validated.
@@ -24,13 +24,13 @@ Legend: [x] source implemented (current-HEAD verification pending) · [ ] open /
 
 ## Stage 3 — Screens and interaction design
 - [x] Initial screen design and wireframe specifications.
-- [x] Home, collection filters, statistics, settings, content management, and Widget Studio foundations.
+- [x] Initial Home, collection filters, statistics dialog, settings dialog, content management, and Widget Studio source foundations (not accepted as finished UI).
 - [ ] Final visual mockups and user review.
 - [ ] Full responsive phone/tablet validation, RTL/LTR, font scaling, screen readers, and touch-target audit.
 
 ## Stage 4 — Architecture, settings, accessibility
 - [x] Typed settings model and backward-compatible SharedPreferences adapter.
-- [x] Appearance mode System/Light/Dark and sixteen theme selection.
+- [ ] Fully usable appearance settings UI: all 16 palettes, Light/Dark/System, typography, density, and per-screen preview. Typed model exists; current UI does not expose complete customization.
 - [x] Font scaling, reduce motion, counter haptics, Focus Mode keep-screen-on.
 - [ ] Durable database selection/migration and repository/state extraction from MainActivity.
 - [ ] Sound settings and full accessibility implementation/audit.
@@ -49,14 +49,16 @@ Legend: [x] source implemented (current-HEAD verification pending) · [ ] open /
 - [x] Thirty-day trash with restore and Undo; expired entries remain hidden.
 - [ ] Real-workbook XLSX compatibility testing (bounded ZIP/XML parser is source-implemented).
 - [ ] Import/export round-trip and large-file/device tests.
-- [ ] User-managed group rename/reorder, cross-group placement, and richer group management.
+- [ ] User-managed group creation/editing/rename/reorder, item reorder and membership editing; current picker exposes delete but not the required management workflow.
+- [ ] Tap-card selection mode, explicit Select all / Clear all for the current filtered list, and selection UX without relying on a small checkbox.
 - [ ] Complete content library search, tags, filters, and editorial source drill-down.
 
 ## Stage 6 — Analytics and daily planning
 - [x] Counter activity event log.
 - [x] Daily, rolling 7-day, rolling 30-day totals and current streak.
 - [x] Session history and duration summaries.
-- [ ] Daily plans, goals, reusable templates, and reminder schedules.
+- [ ] Daily plans, goals, reusable templates, and reminder schedules (including adhkar groups/free text and Quran surah/juz/hizb/page ranges once verified page mapping is installed).
+- [ ] Full-screen analytics dashboard with planned-vs-completed percentages, per-task progress, weekly/monthly charts, plan history, and tomorrow-plan creation/copy/edit.
 - [ ] Month/year reports, heatmaps, goal-vs-completion, timezone/DST edge tests.
 - [ ] Smart Counter Recovery from validated activity snapshots.
 
@@ -71,6 +73,7 @@ Legend: [x] source implemented (current-HEAD verification pending) · [ ] open /
 - [x] Sixteen preliminary widget theme mappings.
 - [x] Best-effort WorkManager refresh request.
 - [ ] Minute-level countdown freshness (subject to Android scheduling constraints; do not promise exact ticks).
+- [ ] Confirm launcher widget discovery/add flow on a physical tablet; user currently reports no widget visible.
 - [ ] Launcher resize, responsive layout, battery restrictions, process recreation, and multi-instance device validation.
 - [ ] Save/import/export widget presets and templates.
 - [ ] Universal widget actions and richer tap targets/actions.
@@ -81,7 +84,7 @@ Legend: [x] source implemented (current-HEAD verification pending) · [ ] open /
 - [x] Standard/Hanafi Asr and high-latitude twilight rules.
 - [x] Manual coordinate entry and timezone support; no location permission requested.
 - [ ] Cross-check calculation results against trusted local timetables for multiple seasons/cities.
-- [ ] Optional opt-in location provider and verified city database.
+- [ ] Optional opt-in automatic device location provider and verified city database; current prayer dashboard requires manual coordinates.
 - [x] Offline Qibla bearing calculation and widget display from manually entered coordinates.\n- [ ] Magnetic compass sensor/calibration, Adhan notifications, DST edge tests, and offline schedule cache.
 - [ ] Hijri date source/region disclosure and calendar view.
 
@@ -115,7 +118,7 @@ Legend: [x] source implemented (current-HEAD verification pending) · [ ] open /
 - [x] Unit tests authored for core models, content validation, export, CSV import, analytics, prayer calculation, and widget config.
 - [x] Instrumentation tests authored for preference repositories, groups, trash, widget settings, and persistence.
 - [x] Execute JVM unit tests and Android lint on commit `791bb47127cb8e915cfe5850e0f847c36843083a`: 104 tests passed, lint 0 errors / 10 warnings.
-- [ ] Resolve Android instrumentation failure on emulator (run #661 attempt 1); retry attempt 2 is in progress.
+- [ ] Resolve Android instrumentation failure on emulator (run #661 attempt 2 also failed); JVM unit tests passed and Debug/signed Release packaging plus signature verification succeeded, but this is not a fully passing CI run.
 - [ ] Execute instrumentation tests on the user's tablet.
 - [ ] Accessibility, performance, migration, security, dependency review, SAST, SBOM, and MobSF.
 - [ ] Verify Mode A contains no Google SDK/services.
@@ -131,7 +134,7 @@ Legend: [x] source implemented (current-HEAD verification pending) · [ ] open /
 - [ ] Final user acceptance: **اعتمد**.
 
 ## Current validation state
-All [x] entries above mean source implementation exists; they do not imply successful compilation, tests, or on-device behavior on the latest commit. The latest development changes still require current-HEAD CI and device verification. The first religious content batch remains DRAFT and unverified.
+All [x] entries above mean source implementation exists; they do not imply successful compilation, tests, or on-device behavior on the latest commit. The user reported on 2026-12-05 that the current UI is not acceptable: home reading area is crowded out, group management/selection is incomplete, settings are inadequate, analytics lacks daily plans/dashboard, automatic prayer location is absent, widgets are not visible on their tablet, the launcher icon is still old, and the app freezes/exits. These are release-blocking acceptance gaps. See docs/USER_ACCEPTANCE_REWORK_2026-12-05.md. The latest development changes still require current-HEAD CI and device verification. The first religious content batch remains DRAFT and unverified.
 
 
 
