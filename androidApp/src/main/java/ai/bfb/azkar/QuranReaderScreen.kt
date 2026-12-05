@@ -692,6 +692,7 @@ private fun QuranAyahInteractionCard(
     onBookmark: () -> Unit,
     onAyahTap: () -> Unit
 ) {
+    val quranFont = AzkarFonts.amiriQuran(LocalContext.current)
     var layoutResult by remember { mutableStateOf<TextLayoutResult?>(null) }
     val annotated = remember(display.ayah.text, meanings, highlightColor) {
         buildAnnotatedString {
@@ -753,9 +754,10 @@ private fun QuranAyahInteractionCard(
                     }
                 },
             color = textColor,
-            fontSize = 27.sp,
-            lineHeight = 48.sp * lineSpacing.coerceIn(0.85f, 1.6f),
-            textAlign = TextAlign.Justify,
+            fontSize = AzkarVisualTokens.QURAN_FONT_SIZE_SP.sp,
+            lineHeight = AzkarVisualTokens.QURAN_LINE_HEIGHT_SP.sp * lineSpacing.coerceIn(0.85f, 1.6f),
+            fontFamily = quranFont,
+            textAlign = TextAlign.Center,
             style = androidx.compose.ui.text.TextStyle(textDirection = TextDirection.Rtl),
             onTextLayout = { layoutResult = it }
         )
