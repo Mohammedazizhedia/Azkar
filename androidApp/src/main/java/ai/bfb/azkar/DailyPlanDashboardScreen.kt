@@ -115,7 +115,7 @@ internal fun DailyPlanDashboardScreen(
                 } else notice = "اختر خطة الغد أولاً لنسخ خطة اليوم إليها"
             }) { Icon(Icons.Default.ContentCopy, contentDescription = null); Text("نسخ اليوم") }
         }
-        Surface(color = palette.surface, shape = RoundedCornerShape(20.dp), modifier = Modifier.fillMaxWidth()) {
+        AzkarGlassSurface(modifier = Modifier.fillMaxWidth(), tint = palette.surface.copy(alpha = 1f), accent = palette.accent, opacity = palette.surface.alpha, glow = palette.glassGlow, cornerRadius = (20.dp)) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
@@ -130,7 +130,7 @@ internal fun DailyPlanDashboardScreen(
             }
         }
         Spacer(Modifier.height(10.dp))
-        Surface(color = palette.surface, shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()) {
+        AzkarGlassSurface(modifier = Modifier.fillMaxWidth(), tint = palette.surface.copy(alpha = 1f), accent = palette.accent, opacity = palette.surface.alpha, glow = palette.glassGlow, cornerRadius = (16.dp)) {
             Column(Modifier.padding(12.dp)) {
                 Text("مخطط إنجاز آخر 7 أيام", color = palette.text, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                 Spacer(Modifier.height(8.dp))
@@ -158,7 +158,7 @@ internal fun DailyPlanDashboardScreen(
         } else {
             LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(bottom = 14.dp)) {
                 items(tasks, key = { it.id }) { task ->
-                    Surface(color = palette.surface, shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()) {
+                    AzkarGlassSurface(modifier = Modifier.fillMaxWidth(), tint = palette.surface.copy(alpha = 1f), accent = palette.accent, opacity = palette.surface.alpha, glow = palette.glassGlow, cornerRadius = (16.dp)) {
                         Row(Modifier.padding(horizontal = 10.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                             Checkbox(checked = task.completed, onCheckedChange = { checked ->
                                 save(tasks.map { if (it.id == task.id) it.copy(completed = checked) else it })
