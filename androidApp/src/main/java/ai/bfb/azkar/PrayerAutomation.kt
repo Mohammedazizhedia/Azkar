@@ -1,0 +1,184 @@
+package ai.bfb.azkar
+
+import android.app.AlarmManager
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
+import ai.bfb.azkar.data.widget.SharedPreferencesPrayerDashboardRepository
+import ai.bfb.azkar.domain.widget.PrayerDashboardPreferences
+import ai.bfb.azkar.domain.widget.PrayerName
+import ai.bfb.azkar.domain.widget.PrayerTimeSource
+import ai.bfb.azkar.domain.widget.PrayerTimeCalculator
+import ai.bfb.azkar.domain.widget.PrayerCoordinates
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.ZonedDateTime
+
+internal data class PrayerAutomationPreferences(
+    val enabledPrayers: Set<PrayerName> = setOf(PrayerName.FAJR, PrayerName.DHUHR, PrayerName.ASR, PrayerName.MAGHRIB, PrayerName.ISHA),
+    val prayerNotifications: Boolean = true,
+    val smartSilentMode: Boolean = false,
+    val silentDurationMinutes: Int = 15,
+    val reminderMinutesBefore: Int = 10
+) {
+    init { require(silentDurationMinutes in 5..120); require(reminderMinutesBefore in 0..60) }
+}
+
+internal class PrayerAutomationRepository(context: Context) {
+    private val prefs = context.applicationContext.getSharedPreferences("azkar_prayer_automation", Context.MODE_PRIVATE)
+    fun load(): PrayerAutomationPreferences {
+        val names = prefs.getStringSet("enabled_prayers", null)
+        return PrayerAutomationPreferences(
+            enabledPrayers = names?.mapNotNull { runCatching { PrayerName.valueOf(it) }.getOrNull() }?.toSet() ?: PrayerAutomationPreferences().enabledPrayers,
+            prayerNotifications = prefs.getBoolean("prayer_notifications", true),
+            smartSilentMode = prefs.getBoolean("smart_silent_mode", false),
+            silentDurationMinutes = prefs.getInt("silent_duration_minutes", 15).coerceIn(5, 120),
+            reminderMinutesBefore = prefs.getInt("reminder_minutes_before", 10).coerceIn(0, 60)
+        )
+    }
+    fun save(value: PrayerAutomationPreferences) {
+        check(prefs.edit().putStringSet("enabled_prayers", value.enabledPrayers.map { it.name }.toSet())
+            .putBoolean("prayer_notifications", value.prayerNotifications)
+            .putBoolean("smart_silent_mode", value.smartSilentMode)
+            .putInt("silent_duration_minutes", value.silentDurationMinutes)
+            .putInt("reminder_minutes_before", value.reminderMinutesBefore).commit()) { "تعذر حفظ إعدادات تنبيهات الصلاة" }
+    }
+}
+
+/** Schedules the next eight local days; exact alarms are used when Android grants access. */
+internal object PrayerAlarmScheduler {
+    private const val ACTION_ALERT = "ai.bfb.azkar.PRAYER_ALERT"
+    private const val ACTION_QUIET_START = "ai.bfb.azkar.PRAYER_QUIET_START"
+    private const val ACTION_QUIET_END = "ai.bfb.azkar.PRAYER_QUIET_END"
+    private const val CHANNEL_ID = "azkar_prayer_alerts"
+    private const val TRACKING_PREFS = "azkar_prayer_alarm_ids"
+
+    fun scheduleUpcoming(context: Context) {
+        val prayerSettings = runCatching { SharedPreferencesPrayerDashboardRepository(context).load() }.getOrNull() ?: return
+        val automation = PrayerAutomationRepository(context).load()
+        val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        cancelPreviouslyScheduled(context, alarmManager)
+        if (automation.enabledPrayers.isEmpty()) return
+        val zone = ZoneId.systemDefault()
+        val now = ZonedDateTime.now(zone)
+        val ids = mutableSetOf<String>()
+        for (offset in 0..7) {
+            val date = LocalDate.now(zone).plusDays(offset.toLong())
+            val day = runCatching { calculateDay(prayerSettings, date, zone) }.getOrNull() ?: continue
+            for (prayer in listOf(PrayerName.FAJR, PrayerName.DHUHR, PrayerName.ASR, PrayerName.MAGHRIB, PrayerName.ISHA)) {
+                if (prayer !in automation.enabledPrayers) continue
+                val prayerAt = ZonedDateTime.of(date, day.prayerTime(prayer), zone)
+                if (!prayerAt.isAfter(now)) continue
+                if (automation.prayerNotifications) {
+                    val alertAt = prayerAt.minusMinutes(automation.reminderMinutesBefore.toLong())
+                    schedule(context, alarmManager, if (alertAt.isAfter(now)) alertAt.toInstant().toEpochMilli() else prayerAt.toInstant().toEpochMilli(), ACTION_ALERT, prayer, 0, ids)
+                }
+                if (automation.smartSilentMode) {
+                    schedule(context, alarmManager, prayerAt.toInstant().toEpochMilli(), ACTION_QUIET_START, prayer, automation.silentDurationMinutes, ids)
+                    schedule(context, alarmManager, prayerAt.plusMinutes(automation.silentDurationMinutes.toLong()).toInstant().toEpochMilli(), ACTION_QUIET_END, prayer, 0, ids)
+                }
+            }
+        }
+        context.getSharedPreferences(TRACKING_PREFS, Context.MODE_PRIVATE).edit().putStringSet("ids", ids).apply()
+    }
+
+    private fun calculateDay(settings: PrayerDashboardPreferences, date: LocalDate, zone: ZoneId) =
+        if (settings.source == PrayerTimeSource.CALCULATED) {
+            PrayerTimeCalculator.calculate(date, zone, PrayerCoordinates(requireNotNull(settings.latitude), requireNotNull(settings.longitude)),
+                settings.calculationMethod, settings.asrMethod, settings.highLatitudeRule, settings.minuteAdjustments)
+        } else {
+            ai.bfb.azkar.domain.widget.PrayerTimesDay(date, java.time.LocalTime.parse(requireNotNull(settings.manualFajr)),
+                java.time.LocalTime.parse(requireNotNull(settings.manualSunrise)), java.time.LocalTime.parse(requireNotNull(settings.manualDhuhr)),
+                java.time.LocalTime.parse(requireNotNull(settings.manualAsr)), java.time.LocalTime.parse(requireNotNull(settings.manualMaghrib)),
+                java.time.LocalTime.parse(requireNotNull(settings.manualIsha)), "جدول يدوي • " + settings.locationLabel)
+        }
+
+    private fun schedule(context: Context, manager: AlarmManager, atMillis: Long, action: String, prayer: PrayerName, duration: Int, ids: MutableSet<String>) {
+        val requestCode = (("${prayer.name}:$action:$atMillis").hashCode() and 0x7fffffff)
+        val intent = Intent(context, PrayerAlarmReceiver::class.java).setAction(action)
+            .putExtra("prayer_name", prayer.name).putExtra("duration_minutes", duration)
+        val pending = PendingIntent.getBroadcast(context, requestCode, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && manager.canScheduleExactAlarms()) {
+            manager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, atMillis, pending)
+        } else {
+            manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, atMillis, pending)
+        }
+        ids += requestCode.toString()
+    }
+
+    private fun cancelPreviouslyScheduled(context: Context, manager: AlarmManager) {
+        val prefs = context.getSharedPreferences(TRACKING_PREFS, Context.MODE_PRIVATE)
+        prefs.getStringSet("ids", emptySet()).orEmpty().forEach { raw ->
+            val id = raw.toIntOrNull() ?: return@forEach
+            val pending = PendingIntent.getBroadcast(context, id, Intent(context, PrayerAlarmReceiver::class.java),
+                PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE)
+            if (pending != null) { manager.cancel(pending); pending.cancel() }
+        }
+        prefs.edit().remove("ids").apply()
+    }
+
+    internal fun reschedule(context: Context) = scheduleUpcoming(context)
+
+    internal fun openExactAlarmSettings(context: Context) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            context.startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:${context.packageName}")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        }
+    }
+}
+
+internal class PrayerAlarmReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        val prayer = runCatching { PrayerName.valueOf(intent.getStringExtra("prayer_name").orEmpty()) }.getOrNull() ?: return
+        when (intent.action) {
+            "ai.bfb.azkar.PRAYER_ALERT" -> showPrayerNotification(context, prayer)
+            "ai.bfb.azkar.PRAYER_QUIET_START" -> enterQuietMode(context)
+            "ai.bfb.azkar.PRAYER_QUIET_END" -> restoreAudioMode(context)
+        }
+    }
+
+    private fun showPrayerNotification(context: Context, prayer: PrayerName) {
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) manager.createNotificationChannel(
+            NotificationChannel(CHANNEL_ID, "تنبيهات الصلاة", NotificationManager.IMPORTANCE_HIGH))
+        val launch = context.packageManager.getLaunchIntentForPackage(context.packageName)
+        val contentIntent = launch?.let { PendingIntent.getActivity(context, 9100, it, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE) }
+        val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) Notification.Builder(context, CHANNEL_ID) else Notification.Builder(context)
+        builder.setSmallIcon(R.mipmap.ic_launcher).setContentTitle("حان وقت صلاة ${prayer.arabicLabel}")
+            .setContentText("حيّ على الصلاة • افتح أذكار لمتابعة مواقيت اليوم").setAutoCancel(true)
+            .setCategory(Notification.CATEGORY_ALARM).setContentIntent(contentIntent).setPriority(Notification.PRIORITY_HIGH)
+        manager.notify(9101 + prayer.ordinal, builder.build())
+    }
+
+    private fun enterQuietMode(context: Context) {
+        if (!PrayerAutomationRepository(context).load().smartSilentMode) return
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        if (!manager.isNotificationPolicyAccessGranted) return
+        val prefs = context.getSharedPreferences("azkar_prayer_quiet_restore", Context.MODE_PRIVATE)
+        if (!prefs.contains("previous_filter")) prefs.edit().putInt("previous_filter", manager.currentInterruptionFilter).apply()
+        runCatching { manager.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_NONE) }
+    }
+
+    private fun restoreAudioMode(context: Context) {
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        val prefs = context.getSharedPreferences("azkar_prayer_quiet_restore", Context.MODE_PRIVATE)
+        if (!prefs.contains("previous_filter") || !manager.isNotificationPolicyAccessGranted) return
+        val previous = prefs.getInt("previous_filter", NotificationManager.INTERRUPTION_FILTER_ALL)
+        runCatching { manager.setInterruptionFilter(previous) }.onSuccess { prefs.edit().remove("previous_filter").apply() }
+    }
+
+    companion object { private const val CHANNEL_ID = "azkar_prayer_alerts" }
+}
+
+internal class PrayerBootReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action in setOf(Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED,
+                AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED)) PrayerAlarmScheduler.reschedule(context)
+    }
+}
