@@ -119,3 +119,10 @@
 - Commit 21c46ecee201a721095ba7c219c69075e4f87d2a reorganizes Appearance Studio into four collapsible groups: theme/colors, glass surfaces, typography/reading, and accessibility/custom colors. Theme and typography are expanded initially; less-used glass/accessibility controls are collapsed.
 - Existing controls and theme families are retained, including font family, 80–200% scale presets, line spacing, card radius, custom colors, reduced motion, haptics, sound, and reset confirmation.
 - Current-HEAD CI: https://github.com/Mohammedazizhedia/Azkar/actions/runs/47560991316 (queued at checkpoint). Device acceptance remains open.
+
+
+## RTL and Settings Studio icon update — 2026-12-05
+- Diagnosed CI #1100: JVM tests failed only because AppSettingsTest retained old font-scale bounds; Debug and signed Release APK build, signature verification, and artifacts succeeded on that commit.
+- Updated the test to validate the 80–200% scale bounds (f7deef47ec4344d9bbda8d98cda976e0b941912e).
+- Enforced RTL at the root Compose composition using LayoutDirection.Rtl; Android manifest already declares supportsRtl. Added meaningful icons to all four Appearance Studio section headers and the key appearance/glass/typography controls (d6f25d9dbdb93cd6726e02ddec0bdb9d12734c3a).
+- Current-head CI run: https://github.com/Mohammedazizhedia/Azkar/actions/runs/47562107494. Tablet acceptance pending.
