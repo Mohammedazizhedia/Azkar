@@ -23,7 +23,7 @@ import java.time.ZonedDateTime
 
 internal data class PrayerAutomationPreferences(
     val enabledPrayers: Set<PrayerName> = setOf(PrayerName.FAJR, PrayerName.DHUHR, PrayerName.ASR, PrayerName.MAGHRIB, PrayerName.ISHA),
-    val prayerNotifications: Boolean = true,
+    val prayerNotifications: Boolean = false,
     val smartSilentMode: Boolean = false,
     val silentDurationMinutes: Int = 15,
     val reminderMinutesBefore: Int = 10
@@ -37,7 +37,7 @@ internal class PrayerAutomationRepository(context: Context) {
         val names = prefs.getStringSet("enabled_prayers", null)
         return PrayerAutomationPreferences(
             enabledPrayers = names?.mapNotNull { runCatching { PrayerName.valueOf(it) }.getOrNull() }?.toSet() ?: PrayerAutomationPreferences().enabledPrayers,
-            prayerNotifications = prefs.getBoolean("prayer_notifications", true),
+            prayerNotifications = prefs.getBoolean("prayer_notifications", false),
             smartSilentMode = prefs.getBoolean("smart_silent_mode", false),
             silentDurationMinutes = prefs.getInt("silent_duration_minutes", 15).coerceIn(5, 120),
             reminderMinutesBefore = prefs.getInt("reminder_minutes_before", 10).coerceIn(0, 60)
@@ -69,7 +69,7 @@ internal object PrayerAlarmScheduler {
         val zone = ZoneId.systemDefault()
         val now = ZonedDateTime.now(zone)
         val ids = mutableSetOf<String>()
-        for (offset in 0..7) {
+        for (offset in 0..30) {
             val date = LocalDate.now(zone).plusDays(offset.toLong())
             val day = runCatching { calculateDay(prayerSettings, date, zone) }.getOrNull() ?: continue
             for (prayer in listOf(PrayerName.FAJR, PrayerName.DHUHR, PrayerName.ASR, PrayerName.MAGHRIB, PrayerName.ISHA)) {
@@ -110,14 +110,16 @@ internal object PrayerAlarmScheduler {
         } else {
             manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, atMillis, pending)
         }
-        ids += requestCode.toString()
+        ids += requestCode.toString() + "|" + action
     }
 
     private fun cancelPreviouslyScheduled(context: Context, manager: AlarmManager) {
         val prefs = context.getSharedPreferences(TRACKING_PREFS, Context.MODE_PRIVATE)
         prefs.getStringSet("ids", emptySet()).orEmpty().forEach { raw ->
-            val id = raw.toIntOrNull() ?: return@forEach
-            val pending = PendingIntent.getBroadcast(context, id, Intent(context, PrayerAlarmReceiver::class.java),
+            val parts = raw.split("|", limit = 2)
+            val id = parts.firstOrNull()?.toIntOrNull() ?: return@forEach
+            val action = parts.getOrNull(1) ?: return@forEach
+            val pending = PendingIntent.getBroadcast(context, id, Intent(context, PrayerAlarmReceiver::class.java).setAction(action),
                 PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE)
             if (pending != null) { manager.cancel(pending); pending.cancel() }
         }
@@ -169,8 +171,9 @@ internal class PrayerAlarmReceiver : BroadcastReceiver() {
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         val prefs = context.getSharedPreferences("azkar_prayer_quiet_restore", Context.MODE_PRIVATE)
         if (!prefs.contains("previous_filter") || !manager.isNotificationPolicyAccessGranted) return
+        if (prefs.getLong("quiet_until", 0L) > System.currentTimeMillis()) return
         val previous = prefs.getInt("previous_filter", NotificationManager.INTERRUPTION_FILTER_ALL)
-        runCatching { manager.setInterruptionFilter(previous) }.onSuccess { prefs.edit().remove("previous_filter").apply() }
+        runCatching { manager.setInterruptionFilter(previous) }.onSuccess { prefs.edit().remove("previous_filter").remove("quiet_until").apply() }
     }
 
     companion object { private const val CHANNEL_ID = "azkar_prayer_alerts" }
