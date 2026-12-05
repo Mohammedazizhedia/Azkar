@@ -1415,7 +1415,8 @@ private fun AzkarApp() {
                         cardCornerRadius = appSettings.accessibility.cardCornerRadius,
                         lineSpacing = appSettings.accessibility.lineSpacing,
                         glassOpacity = palette.surface.alpha,
-                        glassGlow = palette.glassGlow
+                        glassGlow = palette.glassGlow,
+                        isDarkAppearance = isDarkAppearance
                     )
                 }
             }
