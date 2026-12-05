@@ -73,6 +73,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.foundation.isSystemInDarkTheme
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 internal data class Dhikr(
     val id: String,
@@ -285,32 +287,26 @@ private fun AzkarApp() {
     }
     var selectedCollection by remember { mutableStateOf("morning") }
     var selectedSubgroupId by remember { mutableStateOf<String?>(null) }
-    val contentPackages = remember(context, contentRevision) {
-        val repository = LocalContentRepository(context.applicationContext)
-        val currentPackage = runCatching { repository.current() }.getOrNull()
-        val encyclopediaPackage = runCatching {
-            context.assets.open("content/azkar-encyclopedia-draft.v1.json")
-                .bufferedReader(Charsets.UTF_8).use { reader ->
-                    ContentPackageJsonCodec.decode(reader.readText())
-                }
-        }.getOrNull()
-        if (encyclopediaPackage?.batch?.status == BatchStatus.DRAFT) {
-            runCatching { repository.stage(encyclopediaPackage) }
+    var contentPackages by remember(context) { mutableStateOf<List<ContentPackage>>(emptyList()) }
+    var contentLoading by remember { mutableStateOf(true) }
+    LaunchedEffect(context, contentRevision) {
+        contentLoading = true
+        contentPackages = withContext(Dispatchers.IO) {
+            val repository = LocalContentRepository(context.applicationContext)
+            val currentPackage = runCatching { repository.current() }.getOrNull()
+            val encyclopediaPackage = runCatching {
+                context.assets.open("content/azkar-encyclopedia-draft.v1.json")
+                    .bufferedReader(Charsets.UTF_8).use { reader -> ContentPackageJsonCodec.decode(reader.readText()) }
+            }.getOrNull()
+            if (encyclopediaPackage?.batch?.status == BatchStatus.DRAFT) runCatching { repository.stage(encyclopediaPackage) }
+            val bundledPackage = runCatching {
+                context.assets.open("content/seed-batch-01.v1.json")
+                    .bufferedReader(Charsets.UTF_8).use { reader -> ContentPackageJsonCodec.decode(reader.readText()) }
+            }.getOrNull()
+            if (bundledPackage?.batch?.status == BatchStatus.DRAFT) runCatching { repository.stage(bundledPackage) }
+            listOfNotNull(currentPackage ?: encyclopediaPackage ?: bundledPackage)
         }
-        val bundledPackage = runCatching {
-            context.assets.open("content/seed-batch-01.v1.json")
-                .bufferedReader(Charsets.UTF_8).use { reader ->
-                    ContentPackageJsonCodec.decode(reader.readText())
-                }
-        }.getOrNull()
-        if (bundledPackage?.batch?.status == BatchStatus.DRAFT) {
-            // Staging is best-effort: the bundled draft remains visible even if
-            // an identical immutable revision was already stored locally.
-            runCatching { repository.stage(bundledPackage) }
-        }
-        // An approved local package is authoritative. The bundled draft is only
-        // a first-run fallback and must never be merged into approved content.
-        listOfNotNull(currentPackage ?: encyclopediaPackage ?: bundledPackage)
+        contentLoading = false
     }
     val hasUnapprovedContent = contentPackages.any { it.batch.status != BatchStatus.APPROVED }
     val allAdhkar = remember(contentPackages) {
