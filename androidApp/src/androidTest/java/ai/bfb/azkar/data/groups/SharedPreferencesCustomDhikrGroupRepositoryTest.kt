@@ -34,6 +34,14 @@ class SharedPreferencesCustomDhikrGroupRepositoryTest {
         assertTrue(repository.loadAll().isEmpty())
     }
 
+    @Test fun preservesCustomGroupOrderAndReordersIt() {
+        val now = System.currentTimeMillis()
+        repository.upsert(CustomDhikrGroup("g1", "الأولى", listOf("d1"), now, now))
+        repository.upsert(CustomDhikrGroup("g2", "الثانية", listOf("d2"), now, now))
+        repository.reorder(listOf("g2", "g1"))
+        assertEquals(listOf("g2", "g1"), repository.loadAll().map { it.id })
+    }
+
     @Test fun rejectsDuplicateMembersAndEmptyGroups() {
         val now = System.currentTimeMillis()
         org.junit.Assert.assertThrows(IllegalArgumentException::class.java) {
