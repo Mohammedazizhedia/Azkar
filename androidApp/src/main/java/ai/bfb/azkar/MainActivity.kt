@@ -2261,7 +2261,7 @@ private fun ContentManagementScreen(
                     )
                     Text("تم التحقق: " + reviewCheckedIds.size + " / " + reviewPackage.dhikr.size, color = palette.accent, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                     LazyColumn(
-                        Modifier.fillMaxWidth().heightIn(max = 420.dp),
+                        Modifier.fillMaxWidth().heightIn(max = 320.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         items(reviewPackage.dhikr, key = { it.id }) { record ->
