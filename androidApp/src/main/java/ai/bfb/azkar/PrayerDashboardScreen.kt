@@ -105,7 +105,10 @@ internal fun PrayerDashboardScreen(
         if (settings?.use24HourClock == false) "hh:mm a" else "HH:mm", Locale("ar", "EG")
     )
     var showMonthlyTimetable by remember { mutableStateOf(false) }
-    Column(Modifier.fillMaxSize().background(background).padding(horizontal = AzkarDesignTokens.SCREEN_HORIZONTAL_PADDING_DP.dp)) {
+    Column(
+        with(AzkarVisualTokens) { Modifier.fillMaxSize().auroraBackground(isDarkAppearance) }
+            .padding(horizontal = AzkarDesignTokens.SCREEN_HORIZONTAL_PADDING_DP.dp)
+    ) {
         Spacer(Modifier.height(12.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, contentDescription = "رجوع", tint = text) }
@@ -114,7 +117,7 @@ internal fun PrayerDashboardScreen(
                 Text("لوحة يومية مستقلة لمواقيت الصلاة", color = muted, fontSize = 12.sp)
             }
         }
-        LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(bottom = 28.dp)) {
+        LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(bottom = 112.dp)) {
             if (settings == null || current == null) {
                 item {
                     AzkarGlassSurface(modifier = Modifier.fillMaxWidth(), tint = surface.copy(alpha = 1f), accent = accent, opacity = glassOpacity, glow = glassGlow, cornerRadius = cardCornerRadius.coerceIn(8f, 30f).dp) {
