@@ -73,7 +73,10 @@ class LocalContentPackageStoreTest {
     }
 
     private fun approve(value: ContentPackage): ContentPackage {
-        val review = stageForReview(value)
+        val verified = value.copy(
+            dhikr = value.dhikr.map { it.copy(editorialStatus = EditorialStatus.VERIFIED) }
+        )
+        val review = stageForReview(verified)
         val diff = store.previewDiff(review.batch.id, review.batch.revision)
         return store.approve(review.batch.id, review.batch.revision, diff.fingerprint)
     }
@@ -104,6 +107,16 @@ class LocalContentPackageStoreTest {
         assertEquals(BatchStatus.REVIEW, review.batch.status)
         assertEquals("النص الأصلي", review.dhikr.single().bodyAr)
         assertEquals(BatchStatus.REVIEW, store.readStaged("batch-a", 1)?.batch?.status)
+    }
+
+    @Test
+    fun approvalRejectsAnyRecordThatHasNotBeenIndividuallyVerified() {
+        val review = stageForReview(draft())
+        val diff = store.previewDiff(review.batch.id, review.batch.revision)
+        assertThrows(IllegalArgumentException::class.java) {
+            store.approve(review.batch.id, review.batch.revision, diff.fingerprint)
+        }
+        assertNull(store.readCurrent())
     }
 
     @Test
