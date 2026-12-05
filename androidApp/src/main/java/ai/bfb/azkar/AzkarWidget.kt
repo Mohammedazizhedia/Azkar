@@ -309,11 +309,12 @@ class AzkarWidget : GlanceAppWidget() {
             DashboardWidgetElement.CLOCK,
             DashboardWidgetElement.GREGORIAN_DATE
         )
-        val fontSize = when (config?.layout ?: DashboardWidgetLayout.STANDARD) {
+        val widgetFontScale = appSettings?.accessibility?.fontScale ?: 1f
+        val fontSize = (when (config?.layout ?: DashboardWidgetLayout.STANDARD) {
             DashboardWidgetLayout.COMPACT -> 10
             DashboardWidgetLayout.STANDARD -> 12
             DashboardWidgetLayout.EXPANDED -> 14
-        }
+        } * widgetFontScale).toInt().coerceAtLeast(8)
         val clockPattern = when {
             config?.showSeconds == true && prayerSettings?.use24HourClock != false -> "HH:mm:ss"
             config?.showSeconds == true -> "h:mm:ss a"
