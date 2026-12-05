@@ -167,3 +167,4 @@ All [x] entries above mean source implementation exists; they do not imply succe
 - Prayer dashboard secondary sections collapse and expand by tap/swipe: `66df05a`.
 - Settings tabs support horizontal swipe navigation: `1dd9758`.
 - Current-HEAD CI is still required; phone/tablet acceptance and full Issue #2 completion remain open.
+- Navigation polish commit `577db3a` fixes the root title when returning from favorites; latest current-HEAD CI run #1080 is still running.
