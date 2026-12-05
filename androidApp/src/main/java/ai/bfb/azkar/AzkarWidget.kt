@@ -349,7 +349,7 @@ class AzkarWidget : GlanceAppWidget() {
             val density = context.resources.displayMetrics.density
             runCatching {
                 WidgetTemplateCanvasRenderer.renderBackground(
-                    context, themeForCanvas, isDarkTheme,
+                    themeForCanvas, isDarkTheme,
                     (widgetSizeDp * density).toInt(),
                     (widgetHeightDp * density).toInt(),
                     backgroundAlpha
