@@ -247,8 +247,48 @@
                 "string",
                 "null"
               ]
+            },
+            "sourceTextAr": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Exact source repetition wording preserved verbatim."
             }
           }
+        },
+        "sectionId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-z0-9][a-z0-9._-]*$"
+        },
+        "sectionTitleAr": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "subgroupId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-z0-9][a-z0-9._-]*$"
+        },
+        "subgroupTitleAr": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sourceItemId": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
         }
       }
     }
