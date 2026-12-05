@@ -586,7 +586,7 @@ private fun AzkarApp() {
                 LazyColumn(
                     state = listState,
                     modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
                     contentPadding = PaddingValues(bottom = 18.dp)
                 ) {
                     if (smartSuggestions.isNotEmpty()) {
@@ -1252,8 +1252,7 @@ private fun AzkarApp() {
 private fun Header(p: Palette, onAppearance: () -> Unit, onSettings: () -> Unit, onContentManagement: () -> Unit) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            Text("أذكار", color = p.text, fontSize = 27.sp, fontWeight = FontWeight.Bold)
-            Text("رفيقك اليومي للطمأنينة", color = p.muted, fontSize = 12.sp)
+            Text("أذكار", color = p.text, fontSize = 23.sp, fontWeight = FontWeight.Bold)
         }
         IconButton(onClick = onAppearance) {
             Icon(Icons.Default.Palette, contentDescription = "المظهر", tint = p.accent)
@@ -1306,8 +1305,9 @@ private fun DhikrCard(
             .clip(RoundedCornerShape(24.dp))
             .background(palette.surface.copy(alpha = .78f))
             .border(1.dp, palette.accent.copy(alpha = .22f), RoundedCornerShape(24.dp))
-            .padding(17.dp)
+            .padding(horizontal = 12.dp, vertical = 9.dp)
     ) {
+        var showDetails by remember(dhikr.id) { mutableStateOf(false) }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(dhikr.title, color = palette.accent, fontSize = (13 * fontScale).sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
             IconButton(onClick = onToggleFavorite) {
@@ -1324,36 +1324,29 @@ private fun DhikrCard(
                 Icon(Icons.Default.DeleteOutline, contentDescription = "نقل إلى سلة المحذوفات", tint = palette.muted)
             }
         }
-        Spacer(Modifier.height(13.dp))
+        Spacer(Modifier.height(5.dp))
         dhikr.subgroupLabel?.takeIf { it.isNotBlank() }?.let {
             Text(it, color = palette.muted, fontSize = (10 * fontScale).sp, lineHeight = (15 * fontScale).sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
             Spacer(Modifier.height(5.dp))
         }
         Text(
-            dhikr.text, color = palette.text, fontSize = (23 * fontScale).sp,
-            lineHeight = (39 * fontScale).sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center,
+            dhikr.text, color = palette.text, fontSize = (25 * fontScale).sp,
+            lineHeight = (41 * fontScale).sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
         )
-        Spacer(Modifier.height(13.dp))
-        HorizontalDivider(color = palette.accent.copy(alpha = .18f))
-        Spacer(Modifier.height(12.dp))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
+        Spacer(Modifier.height(6.dp))
+        TextButton(onClick = { showDetails = !showDetails }, contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp), modifier = Modifier.align(Alignment.Start).heightIn(min = 32.dp)) {
+            Text(if (showDetails) "إخفاء الفائدة والمصدر" else "عرض الفائدة والمصدر", fontSize = 11.sp)
+            Icon(if (showDetails) Icons.Default.ExpandLess else Icons.Default.ExpandMore, contentDescription = null)
+        }
+        if (showDetails) {
+            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(palette.background.copy(alpha = .55f)).padding(10.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                 Text("الفائدة والفضل", color = palette.accent, fontSize = (12 * fontScale).sp, fontWeight = FontWeight.Bold)
-                Spacer(Modifier.height(4.dp))
-                Text(dhikr.virtue, color = palette.text, fontSize = (12 * fontScale).sp, lineHeight = (20 * fontScale).sp)
-                Spacer(Modifier.height(5.dp))
-                Text("المصدر: ${dhikr.source}", color = palette.muted, fontSize = (10 * fontScale).sp, lineHeight = (16 * fontScale).sp)
+                Text(dhikr.virtue, color = palette.text, fontSize = (12 * fontScale).sp, lineHeight = (19 * fontScale).sp)
+                Text("المصدر: ${dhikr.source}", color = palette.muted, fontSize = (10 * fontScale).sp, lineHeight = (15 * fontScale).sp)
+                dhikr.repetitionDescription?.takeIf { it.isNotBlank() }?.let { Text("وصف التكرار في المصدر: $it", color = palette.muted, fontSize = (10 * fontScale).sp, lineHeight = (15 * fontScale).sp) }
+                if (dhikr.repetitionNeedsReview) Text("العدد يحتاج مراجعة؛ القيمة الحالية للعداد الشخصي وليست اعتمادًا للعدد.", color = Color(0xFF9A6419), fontSize = (10 * fontScale).sp, lineHeight = (15 * fontScale).sp)
             }
-        }
-        Spacer(Modifier.height(14.dp))
-        dhikr.repetitionDescription?.takeIf { it.isNotBlank() }?.let {
-            Text("وصف التكرار في المصدر: $it", color = palette.muted, fontSize = (10 * fontScale).sp, lineHeight = (16 * fontScale).sp)
-            Spacer(Modifier.height(4.dp))
-        }
-        if (dhikr.repetitionNeedsReview) {
-            Text("العدد مركب أو مفتوح ويحتاج مراجعة؛ القيمة الحالية بداية للعداد الشخصي وليست اعتمادًا للعدد.", color = Color(0xFF9A6419), fontSize = (10 * fontScale).sp, lineHeight = (15 * fontScale).sp)
-            Spacer(Modifier.height(6.dp))
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("العداد الشخصي", color = palette.muted, fontSize = (12 * fontScale).sp, modifier = Modifier.weight(1f))
@@ -1379,10 +1372,10 @@ private fun DhikrCard(
             color = palette.accent,
             trackColor = palette.accent.copy(alpha = .16f)
         )
-        Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(6.dp))
         Button(
             onClick = onIncrement,
-            modifier = Modifier.fillMaxWidth().height(46.dp),
+            modifier = Modifier.fillMaxWidth().height(42.dp),
             shape = RoundedCornerShape(15.dp),
             colors = ButtonDefaults.buttonColors(containerColor = palette.accent.copy(alpha = .18f), contentColor = palette.text)
         ) {
