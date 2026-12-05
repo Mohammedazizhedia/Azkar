@@ -178,3 +178,8 @@ All [x] entries above mean source implementation exists; they do not imply succe
 ## Settings Studio layout increment — 2026-12-05
 - Appearance Studio now uses four expandable groups: theme/colors, glass surfaces, typography/reading, and accessibility/custom colors. Theme and typography are initially expanded to expose the most-used controls.
 - Commit 21c46ece; current-head build #1100 is queued. Full device acceptance remains open.
+
+
+## RTL + settings icons — 2026-12-05
+- Root Compose direction explicitly set to RTL; settings section headings and key controls now include meaningful icons.
+- Corrected stale unit-test bounds to match 80–200% font scale. Current-head CI run #1101 pending; no new APK distributed yet.
