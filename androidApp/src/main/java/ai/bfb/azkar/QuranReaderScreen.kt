@@ -225,6 +225,8 @@ internal fun QuranReaderScreen(
                         surfaceColor = surface,
                         textColor = text,
                         accent = accent,
+                        cardCornerRadius = cardCornerRadius,
+                        lineSpacing = lineSpacing,
                         onMeaning = { selectedMeaning = it },
                         onWordLongPress = { selectedWordMenu = it },
                         onAyahLongPress = { if (payload != null) selectedAyahMenu = payload },
@@ -461,6 +463,8 @@ private fun QuranAyahInteractionCard(
     surfaceColor: Color,
     textColor: Color,
     accent: Color,
+    cardCornerRadius: Float,
+    lineSpacing: Float,
     onMeaning: (QuranWordMeaning) -> Unit,
     onWordLongPress: (QuranWordMeaning) -> Unit,
     onAyahLongPress: () -> Unit,
@@ -483,7 +487,7 @@ private fun QuranAyahInteractionCard(
     Column(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(cardCornerRadius.coerceIn(8f, 30f).dp))
             .background(surfaceColor.copy(alpha = .96f))
-            .border(1.dp, accent.copy(alpha = .24f), RoundedCornerShape(18.dp))
+            .border(1.dp, accent.copy(alpha = .24f), RoundedCornerShape(cardCornerRadius.coerceIn(8f, 30f).dp))
             .padding(16.dp)
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
