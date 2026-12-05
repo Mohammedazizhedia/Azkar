@@ -112,5 +112,5 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 ## Appearance and reading preferences — 2026-12-05
 - Added persisted font-family choice (system, sans-serif, serif, monospace), font scaling, line-spacing control, and card-corner-radius preference to the settings model.
 - Added editable custom HEX accent and background colors; valid values are persisted locally and applied to the active palette while preserving all sixteen built-in themes. Clearing either field restores the selected theme's original color.
-- The main dhikr reading text now applies the selected font family and line-spacing multiplier. Other screens may still use their existing typography styles; broader typography consistency and physical-device review remain pending.
+- The main dhikr reading cards now apply the selected font family, line-spacing multiplier, and adjustable corner radius. Other screens may still use their existing typography styles; broader typography consistency and physical-device review remain pending.
 - These changes are source edits only until the current GitHub Actions build and tests complete. No APK is being represented as verified yet.
