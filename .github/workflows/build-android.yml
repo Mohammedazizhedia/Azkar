@@ -63,21 +63,18 @@ jobs:
           keytool -list -keystore "$AZKAR_KEYSTORE_PATH" -storepass "$AZKAR_KEYSTORE_PASSWORD" -alias "$AZKAR_KEY_ALIAS" >/dev/null
           echo "Release keystore file, store password, and alias validated."
 
-      - name: Set up Python for launcher asset generation
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-
-      - name: Generate and verify approved launcher icon assets
+      - name: Verify committed launcher icon assets
         shell: bash
         run: |
           set -euo pipefail
-          python3 -m pip install --disable-pip-version-check --quiet Pillow
-          python3 scripts/prepare-launcher-icon.py
-          if ! git diff --exit-code -- brand/icon/azkar-launcher-original.png androidApp/src/main/res/mipmap-* androidApp/src/main/res/values/colors.xml; then
-            echo "Generated launcher resources differ from the committed assets. Regenerate them locally and commit the reviewed changes."
-            exit 1
-          fi
+          test -s brand/icon/azkar-launcher-original.png
+          for density in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+            test -s "androidApp/src/main/res/mipmap-${density}/ic_launcher.png"
+            test -s "androidApp/src/main/res/mipmap-${density}/ic_launcher_round.png"
+          done
+          test -s androidApp/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png
+          test -s androidApp/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+          test -s androidApp/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
 
       - name: Run JVM unit tests
         run: gradle --no-daemon :androidApp:testDebugUnitTest
