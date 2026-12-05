@@ -47,9 +47,15 @@ class ContentPackageJsonCodecTest {
                     defaultCount = 10,
                     options = listOf(10, 100),
                     selectionPolicy = CountSelectionPolicy.USER_SELECTABLE,
-                    noteAr = "اختيار العدد حسب المصدر"
+                    noteAr = "اختيار العدد حسب المصدر",
+                    sourceTextAr = "عَشْرَ مَرَّاتٍ أَوْ مِائَةَ مَرَّةٍ"
                 ),
-                timingNoteAr = "بعد الفجر"
+                timingNoteAr = "بعد الفجر",
+                sectionId = "morning",
+                sectionTitleAr = "أذكار الصباح",
+                subgroupId = null,
+                subgroupTitleAr = null,
+                sourceItemId = 1
             ),
             DhikrPlacement(
                 id = "evening-placement",
@@ -81,6 +87,24 @@ class ContentPackageJsonCodecTest {
         assertThrows(IllegalArgumentException::class.java) {
             ContentPackageJsonCodec.decode(invalid)
         }
+    }
+
+    @Test
+    fun encyclopediaDraftAssetPreservesAllSectionsAndRecords() {
+        val asset = java.io.File("src/main/assets/content/azkar-encyclopedia-draft.v1.json")
+        assertEquals(true, asset.isFile)
+        val decoded = ContentPackageJsonCodec.decode(asset.readText(Charsets.UTF_8))
+        assertEquals(235, decoded.dhikr.size)
+        assertEquals(235, decoded.placements.size)
+        assertEquals(
+            setOf("morning", "evening", "after_prayer", "sleep", "occasions", "ruqyah", "daily_awrad", "hijab_verses"),
+            decoded.placements.mapNotNull { it.sectionId }.toSet()
+        )
+        assertEquals(9, decoded.placements.filter { it.sectionId == "daily_awrad" }.mapNotNull { it.subgroupId }.distinct().size)
+        assertEquals(4, decoded.placements.filter { it.sectionId == "hijab_verses" }.mapNotNull { it.subgroupId }.distinct().size)
+        assertEquals(5, decoded.placements.filter { it.sectionId == "ruqyah" }.mapNotNull { it.subgroupId }.distinct().size)
+        assertEquals(235, decoded.dhikr.count { it.editorialStatus == EditorialStatus.USER_SUBMITTED_UNVERIFIED })
+        assertEquals("مَرَّةً وَاحِدَةً", decoded.placements.first().repetition.sourceTextAr)
     }
 
     @Test
