@@ -1043,36 +1043,54 @@ private fun AzkarApp() {
                 )
             }
             if (showPrayerDashboard && !showContentManagement && !showQuranReader) {
-                PrayerDashboardScreen(
-                    background = palette.background,
-                    surface = palette.surface,
-                    accent = palette.accent,
-                    text = palette.text,
-                    muted = palette.muted,
-                    onBack = { showPrayerDashboard = false },
-                    onOpenSetup = { showPrayerDashboard = false; showWidgetStudio = true }
-                )
+                AzkarAppearanceProvider(
+                    fontScale = appSettings.accessibility.fontScale,
+                    fontFamilyChoice = appSettings.accessibility.fontFamily
+                ) {
+                    PrayerDashboardScreen(
+                        background = palette.background,
+                        surface = palette.surface,
+                        accent = palette.accent,
+                        text = palette.text,
+                        muted = palette.muted,
+                        onBack = { showPrayerDashboard = false },
+                        onOpenSetup = { showPrayerDashboard = false; showWidgetStudio = true },
+                        cardCornerRadius = appSettings.accessibility.cardCornerRadius
+                    )
+                }
             }
             if (showQuranReader && !showContentManagement && !showPrayerDashboard) {
-                QuranReaderScreen(
-                    background = palette.background,
-                    surface = palette.surface,
-                    accent = palette.accent,
-                    text = palette.text,
-                    muted = palette.muted,
-                    onBack = { showQuranReader = false }
-                )
+                AzkarAppearanceProvider(
+                    fontScale = appSettings.accessibility.fontScale,
+                    fontFamilyChoice = appSettings.accessibility.fontFamily
+                ) {
+                    QuranReaderScreen(
+                        background = palette.background,
+                        surface = palette.surface,
+                        accent = palette.accent,
+                        text = palette.text,
+                        muted = palette.muted,
+                        onBack = { showQuranReader = false },
+                        cardCornerRadius = appSettings.accessibility.cardCornerRadius,
+                        lineSpacing = appSettings.accessibility.lineSpacing
+                    )
+                }
             }
             if (showWidgetStudio && !showContentManagement && !showQuranReader && !showPrayerDashboard) {
-                WidgetStudioScreen(
-                    adhkarOptions = allAdhkar,
-                    background = palette.background,
-                    surface = palette.surface,
-                    accent = palette.accent,
-                    text = palette.text,
-                    muted = palette.muted,
-                    onBack = { showWidgetStudio = false }
-                )
+                AzkarAppearanceProvider(
+                    fontScale = appSettings.accessibility.fontScale,
+                    fontFamilyChoice = appSettings.accessibility.fontFamily
+                ) {
+                    WidgetStudioScreen(
+                        adhkarOptions = allAdhkar,
+                        background = palette.background,
+                        surface = palette.surface,
+                        accent = palette.accent,
+                        text = palette.text,
+                        muted = palette.muted,
+                        onBack = { showWidgetStudio = false }
+                    )
+                }
             }
             SnackbarHost(
                 hostState = snackbarHostState,
