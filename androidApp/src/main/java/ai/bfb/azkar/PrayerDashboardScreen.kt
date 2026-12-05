@@ -156,7 +156,7 @@ internal fun PrayerDashboardScreen(
 private fun prayerTimesFor(config: PrayerDashboardPreferences, date: LocalDate): PrayerTimesDay {
     if (config.source == PrayerTimeSource.CALCULATED) {
         return PrayerTimeCalculator.calculate(
-            date, ZoneId.of(config.timeZoneId),
+            date, ZoneId.systemDefault(),
             PrayerCoordinates(requireNotNull(config.latitude), requireNotNull(config.longitude)),
             config.calculationMethod, config.asrMethod, config.highLatitudeRule, config.minuteAdjustments
         )
