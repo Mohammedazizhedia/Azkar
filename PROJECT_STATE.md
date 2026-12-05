@@ -138,3 +138,13 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - GitHub main branch includes the contrast audit and cross-screen unification changes described above.
 - Fixed two compiler errors reported by CI run 47485022495: system bars now use the Activity window obtained from LocalView context; Quran ayah cards now receive the shared card-radius and line-spacing parameters from QuranReaderScreen.
 - Next validation: rerun CI with [build], inspect all Kotlin/test failures, then verify debug/release APK generation and signing. Physical-device visual review remains outstanding.
+
+
+## Custom group studio — 2026-12-05
+- Added custom-group metadata for an optional description and an individually selected six-digit HEX color. Existing saved groups remain readable through backward-compatible defaults (`#2F8F78`).
+- Added a dedicated manager under Settings → Groups: create a group, edit its name/description/color/membership, search adhkar while selecting members, preview the selected color, and delete only the group after confirmation.
+- Added a ten-color curated palette, group count limit display (100), empty state, and colored group markers in the group picker.
+- Deleting a custom group removes only its grouping record; original adhkar, counters, favorites, and other user data remain untouched.
+- The older drawer-based group editor remains available for membership/order management. Color and description are editable in the new Settings studio.
+- Source changes are committed in `fb8d333`, `5b0d54b`, `88120e9`, and `ce8cb39`.
+- Current validation: Android CI was started for the Settings studio commit (`47486389886`) and was still in Gradle setup at handover. The final interpolation/color-marker follow-up is newer than that run; a fresh build is required for the exact latest HEAD. No APK or device validation is claimed.
