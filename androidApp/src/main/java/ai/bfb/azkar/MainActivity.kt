@@ -1308,7 +1308,9 @@ private fun AzkarApp() {
                         muted = palette.muted,
                         onBack = { showPrayerDashboard = false; showHomeDashboard = true },
                         onOpenSetup = { showPrayerDashboard = false; showWidgetStudio = true },
-                        cardCornerRadius = appSettings.accessibility.cardCornerRadius
+                        cardCornerRadius = appSettings.accessibility.cardCornerRadius,
+                        glassOpacity = appSettings.accessibility.glassOpacity,
+                        glassGlow = appSettings.accessibility.glassGlow
                     )
                 }
             }
@@ -1325,7 +1327,9 @@ private fun AzkarApp() {
                         muted = palette.muted,
                         onBack = { showQuranReader = false; showHomeDashboard = true },
                         cardCornerRadius = appSettings.accessibility.cardCornerRadius,
-                        lineSpacing = appSettings.accessibility.lineSpacing
+                        lineSpacing = appSettings.accessibility.lineSpacing,
+                        glassOpacity = appSettings.accessibility.glassOpacity,
+                        glassGlow = appSettings.accessibility.glassGlow
                     )
                 }
             }
