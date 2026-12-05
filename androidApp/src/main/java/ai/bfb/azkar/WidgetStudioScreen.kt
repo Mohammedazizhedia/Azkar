@@ -800,13 +800,16 @@ internal fun WidgetStudioScreen(
 
 @Composable
 private fun StudioCard(surface: Color, accent: Color, content: @Composable ColumnScope.() -> Unit) {
-    Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
-            .background(surface.copy(alpha = .94f))
-            .border(1.dp, accent.copy(alpha = .22f), RoundedCornerShape(18.dp))
-            .padding(14.dp),
-        content = content
-    )
+    AzkarGlassSurface(
+        modifier = Modifier.fillMaxWidth(),
+        tint = surface.copy(alpha = 1f),
+        accent = accent,
+        opacity = surface.alpha.coerceIn(0.35f, 0.95f),
+        glow = 0.24f,
+        cornerRadius = 18.dp
+    ) {
+        Column(Modifier.fillMaxWidth().padding(14.dp), content = content)
+    }
 }
 
 private fun elementLabel(element: DashboardWidgetElement): String = when (element) {
