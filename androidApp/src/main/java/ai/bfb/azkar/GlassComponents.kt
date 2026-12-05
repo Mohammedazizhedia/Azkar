@@ -30,7 +30,7 @@ internal fun AzkarGlassSurface(
     content: @androidx.compose.runtime.Composable BoxScope.() -> Unit
 ) {
     val shape = RoundedCornerShape(cornerRadius)
-    val safeOpacity = opacity.coerceIn(0.35f, 0.95f)
+    val safeOpacity = opacity.coerceIn(0f, 1f)
     val safeGlow = glow.coerceIn(0f, 1f)
     val glassActive = safeOpacity < 0.999f || safeGlow > 0f
     Box(
