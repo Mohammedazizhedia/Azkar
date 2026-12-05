@@ -296,6 +296,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             androidx.compose.runtime.CompositionLocalProvider(
+                androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Rtl,
                 androidx.compose.material3.LocalTextStyle provides androidx.compose.ui.text.TextStyle(
                     fontFamily = AzkarFonts.readexPro(this@MainActivity),
                     fontFeatureSettings = "tnum"
@@ -2402,6 +2403,8 @@ private fun AppearanceSheet(
             Spacer(Modifier.height(12.dp))
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(17.dp)).background(palette.background.copy(alpha = .45f)).border(1.dp, palette.accent.copy(alpha = .16f), RoundedCornerShape(17.dp)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                 Row(Modifier.fillMaxWidth().clickable { toggleStudioSection("theme") }, verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Default.Palette, contentDescription = null, tint = palette.accent, modifier = Modifier.size(22.dp))
+                    Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1f)) {
                         Text("الثيم والألوان", color = palette.text, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                         Text("وضع فاتح أو داكن ومجموعة الثيمات", color = palette.muted, fontSize = 10.sp)
@@ -2409,6 +2412,11 @@ private fun AppearanceSheet(
                     Icon(if ("theme" in expandedStudioSections) Icons.Default.ExpandLess else Icons.Default.ExpandMore, contentDescription = null, tint = palette.accent)
                 }
                 if ("theme" in expandedStudioSections) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Default.Brightness6, contentDescription = null, tint = palette.accent, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(7.dp))
+                        Text("وضع العرض", color = palette.text, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                    }
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         FilterChip(selected = appearanceMode == AppearanceMode.SYSTEM, onClick = { onAppearanceMode(AppearanceMode.SYSTEM) }, label = { Text("حسب الجهاز") })
                         FilterChip(selected = appearanceMode == AppearanceMode.LIGHT, onClick = { onAppearanceMode(AppearanceMode.LIGHT) }, label = { Text("فاتح") })
@@ -2446,6 +2454,8 @@ private fun AppearanceSheet(
             }
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(17.dp)).background(palette.background.copy(alpha = .45f)).border(1.dp, palette.accent.copy(alpha = .16f), RoundedCornerShape(17.dp)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                 Row(Modifier.fillMaxWidth().clickable { toggleStudioSection("glass") }, verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Default.Layers, contentDescription = null, tint = palette.accent, modifier = Modifier.size(22.dp))
+                    Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1f)) {
                         Text("الأسطح الزجاجية", color = palette.text, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                         Text("الخامة والشفافية والإضاءة", color = palette.muted, fontSize = 10.sp)
@@ -2459,6 +2469,11 @@ private fun AppearanceSheet(
                             Text("شفافية البطاقات والأسطح المشتركة", color = palette.muted, fontSize = 10.sp)
                         }
                         Switch(checked = glassEnabled, onCheckedChange = onGlassEnabled)
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Default.BlurOn, contentDescription = null, tint = palette.accent, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(7.dp))
+                        Text("خامة الزجاج", color = palette.text, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                         listOf(GlassMaterial.FROSTED to "ضبابي", GlassMaterial.CRYSTAL to "بلوري", GlassMaterial.LIQUID to "سائل", GlassMaterial.CLEAR to "شفاف").forEach { (kind, label) ->
@@ -2475,6 +2490,8 @@ private fun AppearanceSheet(
             }
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(17.dp)).background(palette.background.copy(alpha = .45f)).border(1.dp, palette.accent.copy(alpha = .16f), RoundedCornerShape(17.dp)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                 Row(Modifier.fillMaxWidth().clickable { toggleStudioSection("typography") }, verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Default.TextFields, contentDescription = null, tint = palette.accent, modifier = Modifier.size(22.dp))
+                    Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1f)) {
                         Text("الخط والقراءة", color = palette.text, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                         Text("نوع الخط والحجم وتباعد السطور", color = palette.muted, fontSize = 10.sp)
@@ -2482,6 +2499,11 @@ private fun AppearanceSheet(
                     Icon(if ("typography" in expandedStudioSections) Icons.Default.ExpandLess else Icons.Default.ExpandMore, contentDescription = null, tint = palette.accent)
                 }
                 if ("typography" in expandedStudioSections) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Default.FontDownload, contentDescription = null, tint = palette.accent, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(7.dp))
+                        Text("عائلة الخط", color = palette.text, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                    }
                     Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                         listOf(FontFamilyChoice.SYSTEM to "افتراضي", FontFamilyChoice.SANS to "حديث", FontFamilyChoice.SERIF to "نسخي", FontFamilyChoice.MONOSPACE to "ثابت").forEach { (choice, label) ->
                             FilterChip(selected = fontFamily == choice, onClick = { onFontFamily(choice) }, label = { Text(label, fontSize = 10.sp) })
@@ -2495,7 +2517,11 @@ private fun AppearanceSheet(
                         Text("سُبْحَانَ اللَّهِ وَبِحَمْدِهِ", color = palette.text, fontSize = (18 * fontScale).sp, lineHeight = (31 * fontScale * lineSpacing).sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
                         Text("ذكر تجريبي لمعاينة وضوح القراءة.", color = palette.muted, fontSize = (10 * fontScale).sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
                     }
-                    Text("حجم الخط", color = palette.text, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Default.FormatSize, contentDescription = null, tint = palette.accent, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(7.dp))
+                        Text("حجم الخط", color = palette.text, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                    }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text("أ", color = palette.text, fontSize = 13.sp)
                         Slider(value = fontScale, onValueChange = onFont, valueRange = .8f..2.0f, modifier = Modifier.weight(1f))
@@ -2509,14 +2535,24 @@ private fun AppearanceSheet(
                             }
                         }
                     }
-                    Text("تباعد السطور ${(lineSpacing * 100).toInt()}%", color = palette.text, fontSize = 11.sp)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Default.FormatLineSpacing, contentDescription = null, tint = palette.accent, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(7.dp))
+                        Text("تباعد السطور ${(lineSpacing * 100).toInt()}%", color = palette.text, fontSize = 11.sp)
+                    }
                     Slider(value = lineSpacing, onValueChange = onLineSpacing, valueRange = .85f..1.6f)
-                    Text("استدارة البطاقات ${cardCornerRadius.toInt()}", color = palette.text, fontSize = 11.sp)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Default.RoundedCorner, contentDescription = null, tint = palette.accent, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(7.dp))
+                        Text("استدارة البطاقات ${cardCornerRadius.toInt()}", color = palette.text, fontSize = 11.sp)
+                    }
                     Slider(value = cardCornerRadius, onValueChange = onCardCornerRadius, valueRange = 8f..30f)
                 }
             }
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(17.dp)).background(palette.background.copy(alpha = .45f)).border(1.dp, palette.accent.copy(alpha = .16f), RoundedCornerShape(17.dp)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(Modifier.fillMaxWidth().clickable { toggleStudioSection("accessibility") }, verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Default.AccessibilityNew, contentDescription = null, tint = palette.accent, modifier = Modifier.size(22.dp))
+                    Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1f)) {
                         Text("سهولة الاستخدام والألوان المخصصة", color = palette.text, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                         Text("الحركة والاهتزاز والصوت والألوان", color = palette.muted, fontSize = 10.sp)
