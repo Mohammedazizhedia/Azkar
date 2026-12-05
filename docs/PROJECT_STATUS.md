@@ -329,3 +329,26 @@ The user's direct tablet feedback is now treated as the controlling acceptance r
 - Crash/freezing reports have not been reproduced or fixed. No physical 30-minute stability run has passed.
 - Widget source/receiver/provider exist, but visibility, adding, resizing, updates, and multiple instances are not yet verified on the tablet.
 - Emulator boot failed in workflow #677 before instrumentation tests could run. The above commits require a new build and test run before distribution.
+
+
+# User feedback implementation pass — 2026-12-05 05:10 UTC
+
+## Additional source changes now on main
+
+- `f0f60d1`: the existing custom-group editor now includes membership toggles for adding/removing adhkar as well as ordering controls. The full list is scrollable; a searchable picker is still a usability improvement to make.
+- `f71f1c9`: changed the 16-theme selector from a horizontal strip to a scrollable two-column gallery. Each tile previews the light and dark accent colors. Manual custom color editing and font-family controls are not implemented yet.
+- `e8a9af6`, `fca757c`, `f79c292`: added a persistent daily plan dashboard in place of the statistics popup. It supports today's plan and tomorrow's independent plan, copying today's tasks to tomorrow, morning/evening adhkar, adhkar collections, free dhikr, Quran surah/juz/hizb/page-range task labels, per-task completion, plan percentage, and a seven-day planned-completion chart. Quran ranges are user-entered labels; this does not claim verified Quran page mapping or bundled Quran data. Reminders and partial numeric progress are not implemented.
+- `442cc6b`, `ac7a7f0`: declared coarse/fine Android location permissions and added an opt-in device-location action in prayer setup. It requests permission, obtains a device location, fills coordinates, switches to calculated timings, and asks the user to save. Local timetable accuracy still needs comparison with trusted Egyptian schedules.
+- `40511fd`: moved decoding/staging of the bundled adhkar JSON packages off the Compose main thread to reduce startup blocking risk. This is a mitigation, not proof that all freezes/crashes are fixed.
+- `27df152`: made the long settings dialog vertically scrollable so its existing controls are no longer clipped. A proper categorized settings hub and full personalization remain incomplete.
+
+## Current limits / honest acceptance state
+
+- The approved bilingual icon is now actually referenced by the launcher manifest; the exact icon still needs to be verified after installing a newly built signed APK on the tablet.
+- Home layout is more compact, but tablet visual acceptance remains pending.
+- Group name, group order, member order, membership add/remove, tap selection, select all and clear-current-filter are implemented in source; persistence and interaction still require tests.
+- Daily plan is a first functional version, not the full requested planner: no reminder scheduling, no automatic Quran package/page-map validation, and completion is task-level.
+- Prayer location is now permission-gated and opt-in; verify grant/denial and actual local times on-device.
+- Widget receiver/provider and Glance loading layout exist, but actual widget discovery, pinning, resize, update and multiple instances still need physical verification.
+- Crash/freezing reports are not yet reproduced; moving JSON parsing off the main thread only addresses one identified startup risk.
+- Do not distribute any APK until the newest source commit passes build/signature verification and the target tablet is checked.
