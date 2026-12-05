@@ -106,7 +106,10 @@ class SharedPreferencesSettingsRepository(
 
         private const val KEY_APPEARANCE_MODE = "appearance_mode"
         private const val KEY_THEME_ID = "theme_id"
-        private const val KEY_FONT_SCALE = "font_scale"\n        private const val KEY_FONT_FAMILY = "font_family"\n        private const val KEY_LINE_SPACING = "line_spacing"\n        private const val KEY_CARD_RADIUS = "card_corner_radius"
+        private const val KEY_FONT_SCALE = "font_scale"
+        private const val KEY_FONT_FAMILY = "font_family"
+        private const val KEY_LINE_SPACING = "line_spacing"
+        private const val KEY_CARD_RADIUS = "card_corner_radius"
         private const val KEY_CUSTOM_ACCENT = "custom_accent_hex"
         private const val KEY_CUSTOM_BACKGROUND = "custom_background_hex"
         private const val KEY_REDUCE_MOTION = "reduce_motion"
