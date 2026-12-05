@@ -599,3 +599,9 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - Source commit c855185dbb6fe3e3eea4bd4ac6679f3df0fc007b expands the persisted accessibility font-scale contract from 85–160% to 80–200%; existing saved values remain valid and repository clamping now uses the updated model constants.
 - Source commit 3a44ad3cc4349071c5d11c31e732a0d652ae3523 adds a dedicated typography control card in the appearance studio: 80–200% slider, one-tap 80/100/120/150/175/200% presets, live Arabic dhikr preview, and current percentage. It also surfaces Appearance Studio directly from the General settings section instead of burying it under Prayer.
 - This is the first Settings Studio vertical slice, not completion: section accordions/IA, live preview of all controls, font-role separation, and phone/tablet acceptance remain open. Current-HEAD CI must pass before distributing a build.
+
+
+## Settings Studio — collapsible information architecture — 2026-12-05
+- Source commit 21c46ecee201a721095ba7c219c69075e4f87d2a reorganizes Appearance Studio into four progressive-disclosure groups: theme/colors, glass surfaces, typography/reading, and accessibility/custom colors. Theme and typography are open initially; glass and accessibility stay collapsed until requested.
+- Preserves the approved theme palette families, appearance mode, glass material/opacity/glow/icon scale, font family, 80–200% size presets, line spacing, card radius, custom colors, motion/haptics/sound controls, and reset confirmation.
+- Current-HEAD CI run https://github.com/Mohammedazizhedia/Azkar/actions/runs/47560991316 is queued. This is still a first Studio pass; test the layout on the user's tablet before marking acceptance complete.
