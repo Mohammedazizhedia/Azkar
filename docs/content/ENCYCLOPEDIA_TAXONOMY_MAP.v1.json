@@ -1,0 +1,296 @@
+{
+  "version": 1,
+  "sourceFile": "azkar_encyclopedia.source.v1.json",
+  "totalItems": 235,
+  "sections": [
+    {
+      "id": "morning",
+      "titleAr": "أذكار الصباح",
+      "expectedCount": 24,
+      "subgroups": [],
+      "note": "The source lists items under the main section only; no explicit subgroup field is supplied."
+    },
+    {
+      "id": "evening",
+      "titleAr": "أذكار المساء",
+      "expectedCount": 22,
+      "subgroups": [],
+      "note": "The source lists items under the main section only; no explicit subgroup field is supplied."
+    },
+    {
+      "id": "after_prayer",
+      "titleAr": "أذكار الصلاة",
+      "expectedCount": 12,
+      "subgroups": [],
+      "note": "The source lists items under the main section only; no explicit subgroup field is supplied."
+    },
+    {
+      "id": "sleep",
+      "titleAr": "أذكار النوم",
+      "expectedCount": 15,
+      "subgroups": [],
+      "note": "The source lists items under the main section only; no explicit subgroup field is supplied."
+    },
+    {
+      "id": "occasions",
+      "titleAr": "أذكار الأحوال والمناسبات",
+      "expectedCount": 22,
+      "subgroups": [],
+      "note": "The source lists the 22 items under the main section only; no explicit subgroup field is supplied."
+    },
+    {
+      "id": "ruqyah",
+      "titleAr": "رقية العين والحسد والسحر",
+      "expectedCount": 33,
+      "subgroups": [
+        {
+          "id": "ruqyah_quranic_passages",
+          "titleAr": "سور وآيات الرقية",
+          "from": 1,
+          "to": 9,
+          "assignmentBasis": "previously supplied project taxonomy"
+        },
+        {
+          "id": "ruqyah_praise_and_reliance",
+          "titleAr": "الحمد والاستغفار والتفويض",
+          "from": 10,
+          "to": 13,
+          "assignmentBasis": "previously supplied project taxonomy"
+        },
+        {
+          "id": "ruqyah_prophetic_duas",
+          "titleAr": "الرقى النبوية والتعويذ والدعاء للمريض",
+          "from": 14,
+          "to": 20,
+          "assignmentBasis": "previously supplied project taxonomy"
+        },
+        {
+          "id": "ruqyah_magic_nullification",
+          "titleAr": "آيات إبطال السحر",
+          "from": 21,
+          "to": 24,
+          "assignmentBasis": "previously supplied project taxonomy"
+        },
+        {
+          "id": "ruqyah_protection_and_healing",
+          "titleAr": "التحصين والاستعاذة والشفاء",
+          "from": 25,
+          "to": 33,
+          "assignmentBasis": "previously supplied project taxonomy"
+        }
+      ]
+    },
+    {
+      "id": "daily_awrad",
+      "titleAr": "الأوراد اليومية",
+      "expectedCount": 53,
+      "subgroups": [
+        {
+          "id": "daily_awrad_group_1",
+          "titleAr": "أَوَّلًا: الْآيَاتُ الْقُرْآنِيَّةُ — (1) آيَاتُ الْحِجَابِ وَالسِّتْرِ",
+          "itemIds": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "assignmentBasis": "explicit in submitted JSON"
+        },
+        {
+          "id": "daily_awrad_group_2",
+          "titleAr": "أَوَّلًا: الْآيَاتُ الْقُرْآنِيَّةُ — (2) آيَاتُ الْإِخْفَاءِ وَصَرْفِ الْأَبْصَارِ",
+          "itemIds": [
+            6,
+            7,
+            8
+          ],
+          "assignmentBasis": "explicit in submitted JSON"
+        },
+        {
+          "id": "daily_awrad_group_3",
+          "titleAr": "أَوَّلًا: الْآيَاتُ الْقُرْآنِيَّةُ — (3) آيَاتُ الْحِفْظِ وَالتَّحْصِينِ وَالْكِفَايَةِ",
+          "itemIds": [
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20
+          ],
+          "assignmentBasis": "explicit in submitted JSON"
+        },
+        {
+          "id": "daily_awrad_group_4",
+          "titleAr": "أَوَّلًا: الْآيَاتُ الْقُرْآنِيَّةُ — (4) آيَاتُ الدِّفَاعِ وَالنَّصْرِ وَالتَّأْيِيدِ",
+          "itemIds": [
+            21,
+            22,
+            23,
+            24,
+            25
+          ],
+          "assignmentBasis": "explicit in submitted JSON"
+        },
+        {
+          "id": "daily_awrad_group_5",
+          "titleAr": "أَوَّلًا: الْآيَاتُ الْقُرْآنِيَّةُ — (5) آيَاتُ الطَّمْسِ وَالصُّمِّ وَالْبُكْمِ وَالْخَتْمِ عَلَى الْمُعْتَدِينَ",
+          "itemIds": [
+            26,
+            27,
+            28,
+            29
+          ],
+          "assignmentBasis": "explicit in submitted JSON"
+        },
+        {
+          "id": "daily_awrad_group_6",
+          "titleAr": "أَوَّلًا: الْآيَاتُ الْقُرْآنِيَّةُ — (6) آيَاتُ الْقُوَّةِ وَالْعِزَّةِ وَالتَّمْكِينِ",
+          "itemIds": [
+            30,
+            31,
+            32,
+            33,
+            34,
+            35
+          ],
+          "assignmentBasis": "explicit in submitted JSON"
+        },
+        {
+          "id": "daily_awrad_group_7",
+          "titleAr": "أَوَّلًا: الْآيَاتُ الْقُرْآنِيَّةُ — (7) آيَاتُ الْمَكْرِ وَرَدِّ الْكَيْدِ وَإِبْطَالِهِ",
+          "itemIds": [
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "assignmentBasis": "explicit in submitted JSON"
+        },
+        {
+          "id": "daily_awrad_group_8",
+          "titleAr": "ثَانِيًا: أَذْكَارُ الْحَمْدِ وَالشُّكْرِ وَالِاسْتِغْفَارِ وَالْإِنَابَةِ إِلَى اللَّهِ",
+          "itemIds": [
+            44,
+            45,
+            46,
+            47,
+            48
+          ],
+          "assignmentBasis": "explicit in submitted JSON"
+        },
+        {
+          "id": "daily_awrad_group_9",
+          "titleAr": "ثَالِثًا: أَذْكَارُ التَّحْصِينِ مِنَ السِّحْرِ وَالْمَسِّ وَالْعَيْنِ وَالْحَسَدِ",
+          "itemIds": [
+            49,
+            50,
+            51,
+            52,
+            53
+          ],
+          "assignmentBasis": "explicit in submitted JSON"
+        }
+      ]
+    },
+    {
+      "id": "hijab_verses",
+      "titleAr": "أذكار وآيات الحجب",
+      "expectedCount": 54,
+      "subgroups": [
+        {
+          "id": "hijab_verses_group_1",
+          "titleAr": "أَوَّلًا: آيَاتُ الْحَجْبِ وَالسِّتْرِ وَالصَّرْفِ (مُرَتَّبَةٌ بِتَرْتِيبِ الْمُصْحَفِ الشَّرِيفِ)",
+          "itemIds": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ],
+          "assignmentBasis": "explicit in submitted JSON"
+        },
+        {
+          "id": "hijab_verses_group_2",
+          "titleAr": "ثَانِيًا: آيَاتُ الطَّمْسِ وَالصَّرْفِ وَالْكَفِّ (مُرَتَّبَةٌ بِتَرْتِيبِ الْمُصْحَفِ الشَّرِيفِ، ثُمَّ الدُّعَاءُ النَّبَوِيُّ)",
+          "itemIds": [
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22
+          ],
+          "assignmentBasis": "explicit in submitted JSON"
+        },
+        {
+          "id": "hijab_verses_group_3",
+          "titleAr": "ثَالِثًا: أَذْكَارُ التَّحْصِينِ وَالِاسْتِعَاذَةِ النَّبَوِيَّةِ الصَّحِيحَةِ",
+          "itemIds": [
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32
+          ],
+          "assignmentBasis": "explicit in submitted JSON"
+        },
+        {
+          "id": "hijab_verses_group_4",
+          "titleAr": "رَابِعًا: الْأَذْكَارُ الْحُرَّةُ (الصَّلَاةُ عَلَى النَّبِيِّ ﷺ وَالْبَاقِيَاتُ الصَّالِحَاتُ وَالْأَذْكَارُ الْجَامِعَةُ — عَدَدٌ مَفْتُوحٌ)",
+          "itemIds": [
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54
+          ],
+          "assignmentBasis": "explicit in submitted JSON"
+        }
+      ]
+    }
+  ]
+}
