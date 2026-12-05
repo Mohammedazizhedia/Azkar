@@ -612,3 +612,6 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - Test expectations updated to reject 0.79 and 2.01, matching the documented 0.80–2.00 range (commit f7deef47ec4344d9bbda8d98cda976e0b941912e).
 - Commit d6f25d9dbdb93cd6726e02ddec0bdb9d12734c3a sets Compose root LayoutDirection.Rtl for the complete app, and adds dedicated icons to all four Appearance Studio section headers plus key controls (appearance mode, glass material, font family, font size, line spacing, card radius). Manifest already had supportsRtl=true.
 - Current-head validation: https://github.com/Mohammedazizhedia/Azkar/actions/runs/47562107494. Do not share a new APK until unit tests pass and RTL is reviewed on the tablet.
+
+
+- Follow-up commit bfabf133533c16ed8a34cb01b05f8adaa3e04112 extends the icon treatment to remaining Appearance Studio controls: glass opacity/glow/icon scale, custom accent/background color inputs, reduced motion, haptics, and sound. Current CI run is triggered by this latest source commit; check latest run before distribution.
