@@ -3376,16 +3376,16 @@ private fun HomeDashboardScreen(
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             HomeDashboardTile("أذكار الصلاة", "ما بعد الصلاة", Icons.Default.Mosque, accent, surface, text, glassGlow, glassIconScale, Modifier.weight(1f), onOpenAfterPrayer)
-            HomeDashboardTile("المفضلة", "أذكارك المختارة", Icons.Default.Favorite, accent, surface, text, 0.24f, Modifier.weight(1f), onOpenFavorites)
+            HomeDashboardTile("المفضلة", "أذكارك المختارة", Icons.Default.Favorite, accent, surface, text, glassGlow, glassIconScale, Modifier.weight(1f), onOpenFavorites)
         }
         Text("المكتبة والأدوات", color = text, fontSize = 17.sp, fontWeight = FontWeight.Bold)
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            HomeDashboardTile("القرآن الكريم", "فتح المصحف", Icons.Default.MenuBook, accent, surface, text, 0.24f, Modifier.weight(1f), onOpenQuran)
-            HomeDashboardTile("مواقيت الصلاة", "المواقيت والتنبيهات", Icons.Default.AccessTime, accent, surface, text, 0.24f, Modifier.weight(1f), onOpenPrayer)
+            HomeDashboardTile("القرآن الكريم", "فتح المصحف", Icons.Default.MenuBook, accent, surface, text, glassGlow, glassIconScale, Modifier.weight(1f), onOpenQuran)
+            HomeDashboardTile("مواقيت الصلاة", "المواقيت والتنبيهات", Icons.Default.AccessTime, accent, surface, text, glassGlow, glassIconScale, Modifier.weight(1f), onOpenPrayer)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            HomeDashboardTile("الودجات", "تخصيص أدوات الشاشة", Icons.Default.Widgets, accent, surface, text, 0.24f, Modifier.weight(1f), onOpenWidgets)
-            HomeDashboardTile("الإعدادات", "المظهر والتفضيلات", Icons.Default.Settings, accent, surface, text, 0.24f, Modifier.weight(1f), onOpenSettings)
+            HomeDashboardTile("الودجات", "تخصيص أدوات الشاشة", Icons.Default.Widgets, accent, surface, text, glassGlow, glassIconScale, Modifier.weight(1f), onOpenWidgets)
+            HomeDashboardTile("الإعدادات", "المظهر والتفضيلات", Icons.Default.Settings, accent, surface, text, glassGlow, glassIconScale, Modifier.weight(1f), onOpenSettings)
         }
         Text("كل بيانات الأذكار الحالية محفوظة؛ اختر القسم للمتابعة.", color = muted, fontSize = 10.sp)
     }
