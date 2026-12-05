@@ -299,3 +299,5 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - The reminder is a configurable elapsed-time notification after prayer time; it is not a live mosque timetable or a claim about a particular mosque's actual Iqama time. Users must set a suitable delay for their locality.
 - No Adhan audio playback or licensed audio package is included in this checkpoint.
 - Validation: JVM unit tests passed on the preceding source checkpoint. Android instrumentation execution failed in the hosted workflow; APK packaging was still running at the time of this update. This new Iqama source change requires a fresh current-HEAD build before it can be considered build-verified.
+
+- CI trigger for the Iqama reminder implementation: current source checkpoint is requested for full build/test validation by the following [build] documentation commit. Inspect instrumentation, Debug/Release packaging, signature verification, and APK artifacts before reporting the result.
