@@ -27,6 +27,13 @@ import ai.bfb.azkar.domain.suggestions.SmartDhikrCandidate
 import ai.bfb.azkar.domain.suggestions.SmartDhikrSuggestionEngine
 import ai.bfb.azkar.data.trash.SharedPreferencesDhikrTrashRepository
 import ai.bfb.azkar.domain.trash.TrashEntry
+import ai.bfb.azkar.data.widget.SharedPreferencesPrayerDashboardRepository
+import ai.bfb.azkar.domain.widget.PrayerDashboardPreferences
+import ai.bfb.azkar.domain.widget.PrayerTimeSource
+import ai.bfb.azkar.domain.widget.PrayerTimeCalculator
+import ai.bfb.azkar.domain.widget.PrayerCoordinates
+import ai.bfb.azkar.domain.widget.PrayerTimesDay
+import ai.bfb.azkar.domain.widget.PrayerName
 import java.util.UUID
 
 import android.content.Context
@@ -2307,6 +2314,33 @@ private fun SettingsDialog(
     var selectedSection by remember { mutableStateOf("general") }
     var itemSearch by remember { mutableStateOf("") }
     val context = LocalContext.current
+    val prayerRepository = remember(context) { SharedPreferencesPrayerDashboardRepository(context.applicationContext) }
+    var prayerSettings by remember(prayerRepository) { mutableStateOf(runCatching { prayerRepository.load() }.getOrNull()) }
+    var prayerSettingsError by remember(prayerRepository) { mutableStateOf(runCatching { prayerRepository.load() }.exceptionOrNull()?.message) }
+    val prayerToday = remember(prayerSettings) {
+        runCatching {
+            val config = requireNotNull(prayerSettings) { "لم يتم إعداد مواقيت الصلاة بعد." }
+            val date = java.time.Instant.now().atZone(ZoneId.of(config.timeZoneId)).toLocalDate()
+            if (config.source == PrayerTimeSource.CALCULATED) {
+                PrayerTimeCalculator.calculate(
+                    date, ZoneId.of(config.timeZoneId),
+                    PrayerCoordinates(requireNotNull(config.latitude), requireNotNull(config.longitude)),
+                    config.calculationMethod, config.asrMethod, config.highLatitudeRule, config.minuteAdjustments
+                )
+            } else {
+                PrayerTimesDay(
+                    date,
+                    LocalTime.parse(requireNotNull(config.manualFajr)),
+                    LocalTime.parse(requireNotNull(config.manualSunrise)),
+                    LocalTime.parse(requireNotNull(config.manualDhuhr)),
+                    LocalTime.parse(requireNotNull(config.manualAsr)),
+                    LocalTime.parse(requireNotNull(config.manualMaghrib)),
+                    LocalTime.parse(requireNotNull(config.manualIsha)),
+                    "جدول يدوي • ${config.locationLabel}"
+                )
+            }
+        }
+    }
     val customGroupRepository = remember(context) { SharedPreferencesCustomDhikrGroupRepository(context.applicationContext) }
     val initialCustomGroupLoad = remember(customGroupRepository) { runCatching { customGroupRepository.loadAll() } }
     var customGroups by remember(customGroupRepository) {
@@ -2354,9 +2388,64 @@ private fun SettingsDialog(
                 }
                 if (selectedSection == "general") {
                     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(palette.background.copy(alpha = .48f)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                        Text("مواقيت الصلاة المحفوظة", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        if (prayerSettings == null || prayerToday.isFailure) {
+                            Text(
+                                prayerSettingsError ?: prayerToday.exceptionOrNull()?.message ?: "لم يتم إعداد جدول مواقيت الصلاة بعد.",
+                                color = palette.muted, fontSize = 11.sp, lineHeight = 16.sp
+                            )
+                        } else {
+                            val config = requireNotNull(prayerSettings)
+                            val day = prayerToday.getOrThrow()
+                            Text(
+                                "${config.locationLabel} • ${day.date} • " +
+                                    if (config.source == PrayerTimeSource.CALCULATED) "حساب تقديري" else "جدول يدوي",
+                                color = palette.muted, fontSize = 10.sp
+                            )
+                            val formatter = java.time.format.DateTimeFormatter.ofPattern(
+                                if (config.use24HourClock) "HH:mm" else "hh:mm a", java.util.Locale("ar", "EG")
+                            )
+                            listOf(
+                                PrayerName.FAJR to day.fajr,
+                                PrayerName.SUNRISE to day.sunrise,
+                                PrayerName.DHUHR to day.dhuhr,
+                                PrayerName.ASR to day.asr,
+                                PrayerName.MAGHRIB to day.maghrib,
+                                PrayerName.ISHA to day.isha
+                            ).chunked(3).forEach { row ->
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    row.forEach { (name, time) ->
+                                        Column(
+                                            Modifier.weight(1f).clip(RoundedCornerShape(10.dp))
+                                                .background(palette.surface.copy(alpha = .72f)).padding(8.dp),
+                                            horizontalAlignment = Alignment.CenterHorizontally
+                                        ) {
+                                            Text(name.arabicLabel, color = palette.muted, fontSize = 10.sp)
+                                            Text(time.format(formatter), color = palette.text, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                                        }
+                                    }
+                                }
+                            }
+                            if (config.source == PrayerTimeSource.CALCULATED) {
+                                Text("المواقيت محسوبة وليست نشرة رسمية؛ راجع الجهة المحلية.", color = palette.muted, fontSize = 10.sp)
+                            }
+                        }
+                        OutlinedButton(
+                            onClick = {
+                                runCatching { prayerRepository.load() }
+                                    .onSuccess { prayerSettings = it; prayerSettingsError = null }
+                                    .onFailure { prayerSettingsError = it.message ?: "تعذر قراءة إعدادات الصلاة." }
+                            },
+                            modifier = Modifier.fillMaxWidth()
+                        ) { Icon(Icons.Default.Refresh, contentDescription = null); Spacer(Modifier.width(6.dp)); Text("تحديث عرض المواقيت") }
+                        OutlinedButton(
+                            onClick = onOpenWidgetStudio,
+                            modifier = Modifier.fillMaxWidth()
+                        ) { Icon(Icons.Default.Mosque, contentDescription = null); Spacer(Modifier.width(8.dp)); Text("إعدادات أوقات الصلاة والموقع والتنبيهات", color = palette.text) }
+                        HorizontalDivider(color = palette.accent.copy(alpha = .14f))
                         Text("أدوات التطبيق", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                         OutlinedButton(onClick = onOpenAppearance, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Default.Palette, contentDescription = null); Spacer(Modifier.width(8.dp)); Text("المظهر والألوان وحجم الخط", color = palette.text) }
-                        OutlinedButton(onClick = onOpenWidgetStudio, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Default.Widgets, contentDescription = null); Spacer(Modifier.width(8.dp)); Text("الودجات وإعدادات الصلاة", color = palette.text) }
+                        OutlinedButton(onClick = onOpenWidgetStudio, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Default.Widgets, contentDescription = null); Spacer(Modifier.width(8.dp)); Text("استوديو الودجات", color = palette.text) }
                         OutlinedButton(onClick = onOpenQuranReader, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Default.MenuBook, contentDescription = null); Spacer(Modifier.width(8.dp)); Text("المصحف الشريف والتفسير", color = palette.text) }
                     }
                     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(palette.background.copy(alpha = .48f)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
