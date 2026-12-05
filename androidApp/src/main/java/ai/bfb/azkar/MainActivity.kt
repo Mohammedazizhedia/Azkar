@@ -66,6 +66,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -192,6 +193,11 @@ private val darkPalettes = listOf(
     Palette("دفء الكثبان", Color(0xFF382E20), Color(0xFF4A3C29), Color(0xFFE0B77A), Color(0xFFF0E1C7), Color(0xFFD0C0A5)),
     Palette("ضباب مائي", Color(0xFF1D3836), Color(0xFF294A46), Color(0xFF8FC8C0), Color(0xFFE4F2EF), Color(0xFFB5D0CC))
 )
+
+private fun isColorDark(color: Color): Boolean {
+    val luminance = 0.2126 * color.red + 0.7152 * color.green + 0.0722 * color.blue
+    return luminance < 0.48
+}
 
 private fun ThemeId.toLegacyPaletteIndex(): Int = ordinal
 
@@ -432,19 +438,42 @@ private fun AzkarApp() {
     val snackbarHostState = remember { SnackbarHostState() }
     BackHandler(enabled = showContentManagement) { showContentManagement = false }
 
+    SideEffect {
+        window.statusBarColor = palette.background.toArgb()
+        window.navigationBarColor = palette.background.toArgb()
+        @Suppress("DEPRECATION")
+        window.decorView.systemUiVisibility = if (isDarkAppearance) 0 else
+            (android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR)
+    }
     MaterialTheme(
         colorScheme = if (isDarkAppearance) darkColorScheme(
             primary = palette.accent,
+            secondary = palette.muted,
+            tertiary = palette.accent.copy(alpha = .78f),
             background = palette.background,
             surface = palette.surface,
+            surfaceVariant = palette.background,
+            onPrimary = palette.background,
+            onSecondary = palette.text,
+            onTertiary = palette.background,
             onSurface = palette.text,
-            onBackground = palette.text
+            onSurfaceVariant = palette.muted,
+            onBackground = palette.text,
+            outline = palette.muted.copy(alpha = .55f)
         ) else lightColorScheme(
             primary = palette.accent,
+            secondary = palette.muted,
+            tertiary = palette.accent.copy(alpha = .78f),
             background = palette.background,
             surface = palette.surface,
+            surfaceVariant = palette.background,
+            onPrimary = Color.White,
+            onSecondary = Color.White,
+            onTertiary = Color.White,
             onSurface = palette.text,
-            onBackground = palette.text
+            onSurfaceVariant = palette.muted,
+            onBackground = palette.text,
+            outline = palette.muted.copy(alpha = .55f)
         )
     ) {
         ModalNavigationDrawer(
@@ -1549,17 +1578,47 @@ private fun AppearanceSheet(
                                     ).clickable { onPalette(index) }.padding(10.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally
                             ) {
-                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                                    Box(Modifier.size(24.dp).clip(CircleShape).background(item.accent))
-                                    Box(Modifier.size(24.dp).clip(CircleShape).background(darkPalettes[index].accent))
+                                Row(Modifier.fillMaxWidth().height(42.dp).clip(RoundedCornerShape(9.dp)).background(item.surface).padding(6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                                    Text("أذكار", color = item.text, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                    Box(Modifier.size(20.dp).clip(CircleShape).background(item.accent))
                                 }
                                 Spacer(Modifier.height(5.dp))
-                                Text(item.name, color = item.text, fontSize = 11.sp)
-                                Text("فاتح • داكن", color = item.muted, fontSize = 9.sp)
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                                    Text(item.name, color = item.text, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                                    if (selected == index) Icon(Icons.Default.CheckCircle, contentDescription = "الثيم المختار", tint = item.accent, modifier = Modifier.size(17.dp))
+                                }
+                                Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    Box(Modifier.weight(1f).height(5.dp).clip(CircleShape).background(item.accent))
+                                    Box(Modifier.weight(1f).height(5.dp).clip(CircleShape).background(darkPalettes[index].accent))
+                                    Text("فاتح / داكن", color = item.muted, fontSize = 9.sp)
+                                }
                             }
                         }
                         if (rowItems.size == 1) Spacer(Modifier.weight(1f))
                     }
+                }
+            }
+            Spacer(Modifier.height(14.dp))
+            Text("معاينة الهوية الحالية", color = palette.text, fontWeight = FontWeight.Bold)
+            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(palette.background).border(1.dp, palette.accent.copy(alpha = .28f), RoundedCornerShape(18.dp)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Box(Modifier.size(34.dp).clip(RoundedCornerShape(11.dp)).background(palette.accent), contentAlignment = Alignment.Center) {
+                        Icon(Icons.Default.AutoAwesome, contentDescription = null, tint = if (isColorDark(palette.accent)) Color.White else palette.background)
+                    }
+                    Column(Modifier.weight(1f)) {
+                        Text("أذكار", color = palette.text, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                        Text("معاينة الخط والألوان", color = palette.muted, fontSize = 10.sp)
+                    }
+                    Text("١٢ / ٣٣", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                }
+                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(cardCornerRadius.dp)).background(palette.surface).padding(12.dp)) {
+                    Text("سُبْحَانَ اللَّهِ وَبِحَمْدِهِ", color = palette.text, fontSize = (18 * fontScale).sp, lineHeight = (31 * fontScale * lineSpacing).sp, textAlign = TextAlign.Center)
+                    Text("ذكر تجريبي لمعاينة وضوح القراءة.", color = palette.muted, fontSize = 10.sp, modifier = Modifier.align(Alignment.End))
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Box(Modifier.weight(1f).height(7.dp).clip(CircleShape).background(palette.accent))
+                    Box(Modifier.weight(1f).height(7.dp).clip(CircleShape).background(palette.muted))
+                    Box(Modifier.weight(1f).height(7.dp).clip(CircleShape).background(palette.background).border(1.dp, palette.muted.copy(alpha = .3f), CircleShape))
                 }
             }
             Spacer(Modifier.height(16.dp))
