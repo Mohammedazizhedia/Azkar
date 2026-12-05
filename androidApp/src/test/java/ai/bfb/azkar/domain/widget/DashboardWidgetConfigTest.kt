@@ -5,6 +5,14 @@ import org.junit.Assert.assertThrows
 import org.junit.Test
 
 class DashboardWidgetConfigTest {
+    @Test fun widgetThemeContractIncludesAllTwelveDigitalAndGlassPresets() {
+        assertEquals(31, DashboardWidgetTheme.entries.size)
+        assertEquals(DashboardWidgetTheme.EMERALD_DIGITAL, DashboardWidgetTheme.entries[19])
+        assertEquals(DashboardWidgetTheme.NIGHT_DIGITAL, DashboardWidgetTheme.entries[24])
+        assertEquals(DashboardWidgetTheme.MINT_GLASS, DashboardWidgetTheme.entries[25])
+        assertEquals(DashboardWidgetTheme.SMOKE_GLASS, DashboardWidgetTheme.entries[30])
+    }
+
     @Test fun independentInstancesCanHaveDifferentLayoutsAndElements() {
         val compact = DashboardWidgetConfig(
             appWidgetId = 10,
