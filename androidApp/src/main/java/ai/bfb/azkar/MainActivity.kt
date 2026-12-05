@@ -490,9 +490,10 @@ private fun AzkarApp() {
             .distinctBy { it.id }
             .ifEmpty { sampleAdhkar }
     }
-    LaunchedEffect(selectedCollection, allAdhkar) {
+    LaunchedEffect(allAdhkar) {
         selectedSubgroupId = null
-        if (adhkarBrowseLevel == 2) adhkarBrowseLevel = 1
+        adhkarBrowseLevel = 0
+        expandedCategoryIds = emptySet()
     }
     var favoriteIds by remember(favoritesRepository) {
         mutableStateOf(favoritesRepository.loadAll())
@@ -854,7 +855,7 @@ private fun AzkarApp() {
                         )
                     }
                     IconButton(onClick = { showAppearance = true }) { Icon(Icons.Default.Palette, contentDescription = "المظهر", tint = palette.accent) }
-                    IconButton(onClick = { focusMode = !focusMode; focusIndex = 0 }) {
+                    IconButton(enabled = adhkarBrowseLevel == 2, onClick = { focusMode = !focusMode; focusIndex = 0 }) {
                         Icon(Icons.Default.CenterFocusStrong, contentDescription = if (focusMode) "إنهاء وضع التركيز" else "وضع التركيز", tint = if (focusMode) palette.accent else palette.muted)
                     }
                 }
@@ -987,14 +988,14 @@ private fun AzkarApp() {
                     }
                 }
                 val renderedAdhkar = if (focusMode) visibleAdhkar.getOrNull(focusIndex)?.let(::listOf).orEmpty() else visibleAdhkar
-                val rootCategories = remember(allAdhkar, hiddenDhikrIds) {
-                    allAdhkar.filterNot { it.id in hiddenDhikrIds }
+                val rootCategories = remember(allAdhkar, hiddenDhikrIds, hiddenCompletedIds, appSettings.completionBehavior) {
+                    allAdhkar.filterNot { it.id in hiddenDhikrIds || (appSettings.completionBehavior == CompletionBehavior.HIDE_WITH_UNDO && it.id in hiddenCompletedIds) }
                         .groupBy { it.categoryId }
                         .map { (id, entries) -> Triple(id, entries.first().categoryLabel, entries.size) }
                         .sortedBy { it.second }
                 }
-                val currentSubgroups = remember(allAdhkar, selectedCollection, hiddenDhikrIds) {
-                    allAdhkar.filter { it.categoryId == selectedCollection && it.subgroupId != null && it.subgroupLabel != null && it.id !in hiddenDhikrIds }
+                val currentSubgroups = remember(allAdhkar, selectedCollection, hiddenDhikrIds, hiddenCompletedIds, appSettings.completionBehavior) {
+                    allAdhkar.filter { it.categoryId == selectedCollection && it.subgroupId != null && it.subgroupLabel != null && it.id !in hiddenDhikrIds && !(appSettings.completionBehavior == CompletionBehavior.HIDE_WITH_UNDO && it.id in hiddenCompletedIds) }
                         .groupBy { it.subgroupId!! }
                         .map { (id, entries) -> Triple(id, entries.first().subgroupLabel.orEmpty(), entries.size) }
                         .sortedBy { it.second }
@@ -1368,10 +1369,10 @@ private fun AzkarApp() {
                         while (day in activeDays && streak < 365) { streak++; day = day.minusDays(1) }
                         streak
                     },
-                    onOpenMorning = { showHomeDashboard = false; selectedCollection = "morning"; selectedSubgroupId = null },
-                    onOpenEvening = { showHomeDashboard = false; selectedCollection = "evening"; selectedSubgroupId = null },
-                    onOpenAfterPrayer = { showHomeDashboard = false; selectedCollection = "after_prayer"; selectedSubgroupId = null },
-                    onOpenFavorites = { showHomeDashboard = false; selectedCollection = "favorites"; selectedSubgroupId = null },
+                    onOpenMorning = { showHomeDashboard = false; selectedCollection = "morning"; selectedSubgroupId = null; adhkarBrowseLevel = 1 },
+                    onOpenEvening = { showHomeDashboard = false; selectedCollection = "evening"; selectedSubgroupId = null; adhkarBrowseLevel = 1 },
+                    onOpenAfterPrayer = { showHomeDashboard = false; selectedCollection = "after_prayer"; selectedSubgroupId = null; adhkarBrowseLevel = 1 },
+                    onOpenFavorites = { showHomeDashboard = false; selectedCollection = "favorites"; selectedSubgroupId = null; adhkarBrowseLevel = 2 },
                     onOpenQuran = { showHomeDashboard = false; showQuranReader = true },
                     onOpenPrayer = { showHomeDashboard = false; showPrayerDashboard = true },
                     onOpenWidgets = { returnToPrayerAfterWidgetStudio = false; showHomeDashboard = false; showWidgetStudio = true },
