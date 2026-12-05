@@ -121,3 +121,4 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - The Android status and navigation bars now follow the active light/dark palette, including matching system icon contrast.
 - Theme tiles now preview a miniature sample surface and typography, plus both light/dark accent colors and a selected-state marker; the appearance studio includes a live reading-card preview using the current font scale, line spacing, and card radius.
 - These are source-level visual refinements. Device screenshots, contrast checks across all dialogs/screens, widget theme parity, and CI verification are still required before calling the visual identity complete.
+- Follow-up build corrections: fixed malformed preference-key declarations and removed unsupported `enabled` arguments from Material 3 navigation drawer items, preserving guarded click behavior.
