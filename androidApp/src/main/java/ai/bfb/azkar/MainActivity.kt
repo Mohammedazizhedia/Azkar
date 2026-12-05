@@ -553,7 +553,18 @@ private fun AzkarApp() {
             runCatching { counterActivityRepository.record(event) }
         }
     }
-    fun refreshLinkedWidgets() { scope.launch { runCatching { updateAllAzkarWidgets(context) } } }
+    var widgetRefreshJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
+    fun refreshLinkedWidgets() {
+        // A tap should never wait for Glance to rebuild every installed widget.
+        // Coalesce rapid taps into one background refresh.
+        widgetRefreshJob?.cancel()
+        widgetRefreshJob = scope.launch {
+            kotlinx.coroutines.delay(400)
+            withContext(Dispatchers.IO) {
+                runCatching { updateAllAzkarWidgets(context) }
+            }
+        }
+    }
     val listState = rememberLazyListState()
     val snackbarHostState = remember { SnackbarHostState() }
     BackHandler(enabled = showContentManagement) { showContentManagement = false }
