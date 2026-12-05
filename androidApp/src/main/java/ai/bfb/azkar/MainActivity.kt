@@ -3129,20 +3129,19 @@ private fun HomeQuickAction(
 ) {
     Surface(
         onClick = onClick,
-        modifier = Modifier.width(82.dp).height(66.dp),
-        shape = RoundedCornerShape(16.dp),
+        modifier = Modifier.height(42.dp),
+        shape = RoundedCornerShape(14.dp),
         color = palette.surface,
         contentColor = palette.text,
-        border = androidx.compose.foundation.BorderStroke(1.dp, palette.accent.copy(alpha = .14f)),
+        border = androidx.compose.foundation.BorderStroke(1.dp, palette.accent.copy(alpha = .16f)),
         shadowElevation = 1.dp
     ) {
-        Column(
-            modifier = Modifier.fillMaxSize().padding(horizontal = 6.dp, vertical = 7.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
+        Row(
+            modifier = Modifier.padding(horizontal = 11.dp, vertical = 7.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(icon, contentDescription = label, tint = palette.accent, modifier = Modifier.size(21.dp))
-            Spacer(Modifier.height(4.dp))
+            Icon(icon, contentDescription = label, tint = palette.accent, modifier = Modifier.size(17.dp))
             Text(label, color = palette.text, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
         }
     }
