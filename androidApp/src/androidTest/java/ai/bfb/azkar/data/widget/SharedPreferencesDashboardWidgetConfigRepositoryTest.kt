@@ -36,7 +36,7 @@ class SharedPreferencesDashboardWidgetConfigRepositoryTest {
         val second = DashboardWidgetConfig(
             appWidgetId = 202,
             layout = DashboardWidgetLayout.EXPANDED,
-            theme = DashboardWidgetTheme.MIST_AQUA,
+            theme = DashboardWidgetTheme.SMOKE_GLASS,
             elements = listOf(DashboardWidgetElement.PRAYER_TIMES, DashboardWidgetElement.COUNTDOWN),
             selectedContentIds = listOf("personal-reminder"),
             linkedDhikrPlacementId = "morning-ayat-al-kursi",
