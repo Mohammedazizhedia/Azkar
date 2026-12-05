@@ -100,6 +100,12 @@ internal fun QuranReaderScreen(
     var showBookmarksDialog by remember { mutableStateOf(false) }
     var searchQuery by remember { mutableStateOf("") }
     var searchResults by remember { mutableStateOf(emptyList<QuranSearchHit>()) }
+    var searchSurahFilter by remember { mutableStateOf("") }
+    var searchPageFilter by remember { mutableStateOf("") }
+    var searchJuzFilter by remember { mutableStateOf("") }
+    var searchFilterError by remember { mutableStateOf<String?>(null) }
+    var showPageJumpDialog by remember { mutableStateOf(false) }
+    var pageJumpText by remember { mutableStateOf("") }
     var installedPackage by remember(packageRepository) {
         mutableStateOf(runCatching { packageRepository.load() }.getOrNull())
     }
@@ -123,6 +129,27 @@ internal fun QuranReaderScreen(
         }
     }
     val activePackage = installedPackage
+    fun performQuranSearch(query: String = searchQuery) {
+        val surah = searchSurahFilter.toIntOrNull()
+        val pageNumber = searchPageFilter.toIntOrNull()
+        val juz = searchJuzFilter.toIntOrNull()
+        val invalid = (searchSurahFilter.isNotBlank() && (surah == null || surah !in 1..114)) ||
+            (searchPageFilter.isNotBlank() && (pageNumber == null || pageNumber !in 1..604)) ||
+            (searchJuzFilter.isNotBlank() && (juz == null || juz !in 1..30))
+        if (invalid) {
+            searchFilterError = "رقم السورة من 1 إلى 114، والصفحة من 1 إلى 604، والجزء من 1 إلى 30."
+            searchResults = emptyList()
+            return
+        }
+        searchFilterError = null
+        searchResults = activePackage?.let {
+            QuranSearchEngine.search(
+                it.ayahs,
+                query,
+                ai.bfb.azkar.domain.quran.QuranSearchFilter(surah, pageNumber, juz)
+            )
+        }.orEmpty()
+    }
     val activeWordMeanings = if (wordMeanings.isNotEmpty()) wordMeanings else activePackage?.wordMeanings.orEmpty()
     val displayedPage = page.ifEmpty { activePackage?.page(selectedPage).orEmpty() }
     val displayedSharePayloads = if (sharePayloads.isNotEmpty()) sharePayloads else {
@@ -198,7 +225,16 @@ internal fun QuranReaderScreen(
                 IconButton(onClick = { if (selectedPage > 1) { selectedPage--; prefs.edit().putInt("last_read_page", selectedPage).apply() } }, enabled = selectedPage > 1) {
                     Icon(Icons.Default.ChevronRight, contentDescription = "الصفحة السابقة", tint = accent)
                 }
-                Text("صفحة $selectedPage من 604", color = text, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
+                Text(
+                    "صفحة $selectedPage من 604",
+                    color = text,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.weight(1f).clickable {
+                        pageJumpText = selectedPage.toString()
+                        showPageJumpDialog = true
+                    },
+                    textAlign = TextAlign.Center
+                )
                 IconButton(onClick = { if (selectedPage < 604) { selectedPage++; prefs.edit().putInt("last_read_page", selectedPage).apply() } }, enabled = selectedPage < 604) {
                     Icon(Icons.Default.ChevronLeft, contentDescription = "الصفحة التالية", tint = accent)
                 }
@@ -278,20 +314,42 @@ internal fun QuranReaderScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(
                         value = searchQuery,
-                        onValueChange = { value ->
-                            searchQuery = value
-                            searchResults = QuranSearchEngine.search(activePackage.ayahs, value)
-                        },
+                        onValueChange = { value -> searchQuery = value },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
                         label = { Text("اكتب كلمة أو عبارة") }
                     )
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        OutlinedTextField(
+                            value = searchSurahFilter,
+                            onValueChange = { searchSurahFilter = it.filter(Char::isDigit).take(3) },
+                            modifier = Modifier.weight(1f),
+                            singleLine = true,
+                            label = { Text("سورة") }
+                        )
+                        OutlinedTextField(
+                            value = searchPageFilter,
+                            onValueChange = { searchPageFilter = it.filter(Char::isDigit).take(3) },
+                            modifier = Modifier.weight(1f),
+                            singleLine = true,
+                            label = { Text("صفحة") }
+                        )
+                        OutlinedTextField(
+                            value = searchJuzFilter,
+                            onValueChange = { searchJuzFilter = it.filter(Char::isDigit).take(2) },
+                            modifier = Modifier.weight(1f),
+                            singleLine = true,
+                            label = { Text("جزء") }
+                        )
+                    }
+                    Button(onClick = { performQuranSearch() }, modifier = Modifier.fillMaxWidth()) { Text("بحث") }
+                    searchFilterError?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 11.sp) }
                     if (searchQuery.isBlank() && libraryStore.searchHistory().isNotEmpty()) {
                         Text("عمليات البحث الأخيرة", color = muted, fontSize = 11.sp)
                         libraryStore.searchHistory().take(8).forEach { recent ->
                             TextButton(onClick = {
                                 searchQuery = recent
-                                searchResults = QuranSearchEngine.search(activePackage.ayahs, recent)
+                                performQuranSearch(recent)
                             }) { Text(recent, color = text) }
                         }
                     }
@@ -355,6 +413,35 @@ internal fun QuranReaderScreen(
                 }
             },
             confirmButton = { TextButton(onClick = { showBookmarksDialog = false }) { Text("إغلاق") } },
+            containerColor = surface
+        )
+    }
+
+    if (showPageJumpDialog) {
+        AlertDialog(
+            onDismissRequest = { showPageJumpDialog = false },
+            title = { Text("الانتقال إلى صفحة", color = text) },
+            text = {
+                OutlinedTextField(
+                    value = pageJumpText,
+                    onValueChange = { pageJumpText = it.filter(Char::isDigit).take(3) },
+                    singleLine = true,
+                    label = { Text("رقم الصفحة من 1 إلى 604") }
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    val requested = pageJumpText.toIntOrNull()
+                    if (requested in 1..604) {
+                        selectedPage = requested!!
+                        prefs.edit().putInt("last_read_page", selectedPage).apply()
+                        showPageJumpDialog = false
+                    } else {
+                        packageError = "أدخل رقم صفحة صحيحًا من 1 إلى 604."
+                    }
+                }) { Text("انتقال") }
+            },
+            dismissButton = { TextButton(onClick = { showPageJumpDialog = false }) { Text("إلغاء") } },
             containerColor = surface
         )
     }
