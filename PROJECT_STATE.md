@@ -253,3 +253,6 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - Both actions use the shared palette-aware quick-action component; no storage schema or dhikr/counter data was changed.
 - Build/test status remains pending until the current CI run for the latest source revision completes.
 
+## Home navigation refinement — 2026-12-05
+- The seven Home quick actions remain available in a horizontally scrollable row, now rendered as compact 42dp icon-and-label chips instead of 82×66dp tiles. This returns vertical space to the primary adhkar list and counter without removing any shortcut.
+- This is a source change only until the current-HEAD CI run completes and the screen is reviewed on the user's tablet.
