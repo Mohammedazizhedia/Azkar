@@ -48,7 +48,8 @@ class SharedPreferencesSettingsRepository(
             glassEnabled = preferences.getBoolean(KEY_GLASS_ENABLED, true),
             glassOpacity = preferences.getFloat(KEY_GLASS_OPACITY, 0.76f).coerceIn(0.35f, 0.95f),
             glassGlow = preferences.getFloat(KEY_GLASS_GLOW, 0.24f).coerceIn(0f, 1f),
-            glassMaterial = enumOrDefault(preferences.getString(KEY_GLASS_MATERIAL, null), GlassMaterial.FROSTED)
+            glassMaterial = enumOrDefault(preferences.getString(KEY_GLASS_MATERIAL, null), GlassMaterial.FROSTED),
+            glassIconScale = preferences.getFloat(KEY_GLASS_ICON_SCALE, 1.0f).coerceIn(0.8f, 1.4f)
         )
 
         return AppSettings(
@@ -81,6 +82,7 @@ class SharedPreferencesSettingsRepository(
             .putFloat(KEY_GLASS_OPACITY, settings.accessibility.glassOpacity)
             .putFloat(KEY_GLASS_GLOW, settings.accessibility.glassGlow)
             .putString(KEY_GLASS_MATERIAL, settings.accessibility.glassMaterial.name)
+            .putFloat(KEY_GLASS_ICON_SCALE, settings.accessibility.glassIconScale)
             .putInt(KEY_GLOBAL_TARGET, settings.globalRepetitionDefault)
             .putString(KEY_COMPLETION_BEHAVIOR, settings.completionBehavior.name)
             .putBoolean(KEY_KEEP_SCREEN_ON, settings.keepScreenOnInFocusMode)
@@ -128,6 +130,7 @@ class SharedPreferencesSettingsRepository(
         private const val KEY_GLASS_OPACITY = "glass_opacity"
         private const val KEY_GLASS_GLOW = "glass_glow"
         private const val KEY_GLASS_MATERIAL = "glass_material"
+        private const val KEY_GLASS_ICON_SCALE = "glass_icon_scale"
         private const val KEY_GLOBAL_TARGET = "global_target"
         private const val KEY_COMPLETION_BEHAVIOR = "completion_behavior"
         private const val KEY_KEEP_SCREEN_ON = "keep_screen_on_focus"
