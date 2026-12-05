@@ -84,6 +84,30 @@ class SharedPreferencesCustomDhikrGroupRepositoryTest {
         assertEquals("#2F8F78", loaded.colorHex)
     }
 
+    @Test fun rejectsDuplicateStoredGroupIdsWithoutClearingData() {
+        val now = System.currentTimeMillis()
+        fun legacyGroup(id: String) = org.json.JSONObject()
+            .put("id", id)
+            .put("name", "مجموعة")
+            .put("dhikrIds", org.json.JSONArray().put("d1"))
+            .put("createdAt", now)
+            .put("updatedAt", now)
+        val raw = org.json.JSONArray()
+            .put(legacyGroup("duplicate"))
+            .put(legacyGroup("duplicate"))
+            .toString()
+        val prefs = context.getSharedPreferences(
+            SharedPreferencesCustomDhikrGroupRepository.PREFERENCES_NAME,
+            Context.MODE_PRIVATE
+        )
+        prefs.edit().putString("custom_dhikr_groups_v1", raw).commit()
+
+        org.junit.Assert.assertThrows(IllegalStateException::class.java) {
+            repository.loadAll()
+        }
+        assertEquals(raw, prefs.getString("custom_dhikr_groups_v1", null))
+    }
+
     @Test fun rejectsDuplicateMembersAndEmptyGroups() {
         val now = System.currentTimeMillis()
         org.junit.Assert.assertThrows(IllegalArgumentException::class.java) {
