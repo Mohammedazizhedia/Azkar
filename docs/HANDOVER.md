@@ -126,3 +126,6 @@
 - Updated the test to validate the 80–200% scale bounds (f7deef47ec4344d9bbda8d98cda976e0b941912e).
 - Enforced RTL at the root Compose composition using LayoutDirection.Rtl; Android manifest already declares supportsRtl. Added meaningful icons to all four Appearance Studio section headers and the key appearance/glass/typography controls (d6f25d9dbdb93cd6726e02ddec0bdb9d12734c3a).
 - Current-head CI run: https://github.com/Mohammedazizhedia/Azkar/actions/runs/47562107494. Tablet acceptance pending.
+
+
+- Follow-up `bfabf133533c16ed8a34cb01b05f8adaa3e04112` adds matching icons beside the remaining appearance controls (glass opacity/glow/icon size, custom colors, reduced motion, haptics, and sound). Latest source commit triggers a fresh CI run; check it before distribution.
