@@ -809,6 +809,18 @@ private fun AzkarApp() {
                         Text(if (selectedCollection == "favorites") "الأذكار المفضلة" else allAdhkar.firstOrNull { it.categoryId == selectedCollection }?.categoryLabel ?: "الأذكار", color = palette.text, fontSize = 19.sp, fontWeight = FontWeight.Bold)
                         Text("${visibleAdhkar.size} ذكر", color = palette.muted, fontSize = 10.sp)
                     }
+                    IconButton(
+                        onClick = {
+                            selectionMode = !selectionMode
+                            if (!selectionMode) selectedDhikrIds = emptySet()
+                        }
+                    ) {
+                        Icon(
+                            Icons.Default.Checklist,
+                            contentDescription = if (selectionMode) "إنهاء تحديد الأذكار" else "تحديد الأذكار",
+                            tint = if (selectionMode) palette.accent else palette.muted
+                        )
+                    }
                     IconButton(onClick = { showAppearance = true }) { Icon(Icons.Default.Palette, contentDescription = "المظهر", tint = palette.accent) }
                     IconButton(onClick = { focusMode = !focusMode; focusIndex = 0 }) {
                         Icon(Icons.Default.CenterFocusStrong, contentDescription = if (focusMode) "إنهاء وضع التركيز" else "وضع التركيز", tint = if (focusMode) palette.accent else palette.muted)
