@@ -69,6 +69,30 @@ class ContentPackageDiffTest {
     }
 
     @Test
+    fun reportsSectionAndSubgroupChangesInPlacementDiff() {
+        val current = basePackage()
+        val incoming = current.copy(
+            batch = current.batch.copy(revision = 2, status = BatchStatus.REVIEW),
+            placements = current.placements.map {
+                it.copy(
+                    sectionId = "daily_awrad",
+                    sectionTitleAr = "الأوراد اليومية",
+                    subgroupId = "daily_awrad_group_1",
+                    subgroupTitleAr = "آيات الحجاب والستر",
+                    sourceItemId = 1
+                )
+            }
+        )
+
+        val diff = ContentPackageDiffer.compare(current, incoming)
+
+        assertEquals(ContentChangeKind.MODIFIED, diff.placementChanges.single().kind)
+        assertTrue(diff.placementChanges.single().changedFields.containsAll(
+            listOf("sectionId", "sectionTitleAr", "subgroupId", "subgroupTitleAr", "sourceItemId")
+        ))
+    }
+
+    @Test
     fun fingerprintChangesWhenCurrentOrIncomingContentChanges() {
         val current = basePackage()
         val incoming = current.copy(batch = current.batch.copy(revision = 2, status = BatchStatus.REVIEW))
