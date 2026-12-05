@@ -106,3 +106,10 @@
 - Prayer dashboard follow-up `66df05a48a691d1524ea065ddef6e843ad4dc75d`: solar path, weekly/monthly timetable, and notification/smart-silent controls are collapsed by default and can be expanded by tap or horizontal swipe; primary prayer summary and daily prayer times remain visible.
 - Settings follow-up `1dd97581d1b3b94af04d5fe681043d10988913cb`: horizontal swipe moves between the four existing settings tabs; visible tab controls remain available. Current-HEAD CI is pending; do not claim validation or APK readiness.
 - Navigation polish `577db3a83e5f69f4699c0b46c71145d76872d0d6` corrects the root title when returning from Favorites. Current-HEAD CI run [#1080](https://github.com/Mohammedazizhedia/Azkar/actions/runs/47559137871) remains in progress; do not distribute an APK until the run is green and artifacts are verified.
+
+
+## Settings Studio — first implementation increment — 2026-12-05
+- Expanded the persisted font-scale range to 80–200% (model constants updated; the existing SharedPreferences adapter already clamps through those constants, so legacy values are retained).
+- Added an Arabic live-preview typography panel with direct percentage readout and quick presets at 80, 100, 120, 150, 175, and 200 percent.
+- Added a direct General-tab entry to Appearance Studio; it is no longer discoverable only from the Prayer section.
+- Commits: c855185dbb6fe3e3eea4bd4ac6679f3df0fc007b, 3a44ad3cc4349071c5d11c31e732a0d652ae3523. This remains a partial Settings Studio increment; CI and device acceptance are pending.
