@@ -78,9 +78,15 @@ object ContentPackageJsonCodec {
                             options = options,
                             selectionPolicy = repetitionJson.optString("selectionPolicy", "fixed")
                                 .let(::countPolicyFromJson),
-                            noteAr = repetitionJson.nullableString("noteAr")
+                            noteAr = repetitionJson.nullableString("noteAr"),
+                            sourceTextAr = repetitionJson.nullableString("sourceTextAr")
                         ),
-                        timingNoteAr = item.nullableString("timingNoteAr")
+                        timingNoteAr = item.nullableString("timingNoteAr"),
+                        sectionId = item.nullableString("sectionId"),
+                        sectionTitleAr = item.nullableString("sectionTitleAr"),
+                        subgroupId = item.nullableString("subgroupId"),
+                        subgroupTitleAr = item.nullableString("subgroupTitleAr"),
+                        sourceItemId = item.nullableInt("sourceItemId")
                     )
                 )
             }
@@ -135,6 +141,7 @@ object ContentPackageJsonCodec {
                 .put("options", JSONArray(item.repetition.options))
                 .put("selectionPolicy", item.repetition.selectionPolicy.toJson())
                 .putNullable("noteAr", item.repetition.noteAr)
+                .putNullable("sourceTextAr", item.repetition.sourceTextAr)
             placements.put(
                 JSONObject()
                     .put("id", item.id)
@@ -142,6 +149,11 @@ object ContentPackageJsonCodec {
                     .put("collection", item.collection.toJson())
                     .put("position", item.position)
                     .putNullable("timingNoteAr", item.timingNoteAr)
+                    .putNullable("sectionId", item.sectionId)
+                    .putNullable("sectionTitleAr", item.sectionTitleAr)
+                    .putNullable("subgroupId", item.subgroupId)
+                    .putNullable("subgroupTitleAr", item.subgroupTitleAr)
+                    .putNullable("sourceItemId", item.sourceItemId)
                     .put("repetition", repetition)
             )
         }
