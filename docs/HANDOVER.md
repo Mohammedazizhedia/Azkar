@@ -69,3 +69,10 @@
 - Source change: `2092d1256f3a1c5ae8c9d8270de1394a16cee3c8`; project-state documentation: `7c95aa61505569146e834f2c54f719cb81b13e3c`.
 - This checkpoint requires a fresh full build, emulator instrumentation, lint, Debug and signed Release APK packaging, signature/metadata verification, and checksum/artifact upload.
 - The previous run `47549383513` targets the earlier source commit and must not be treated as validation for this checkpoint.
+
+## Canonical execution roadmap — 2026-12-05
+- Interactive master checklist: https://github.com/Mohammedazizhedia/Azkar/issues/1
+- Concise repository mirror: `docs/ROADMAP.md`
+- Mandatory execution order: phase 0 baseline/CI validation → phase 1 reading and counter → phase 2 home and daily plan → phase 3 content/groups → phase 4 settings/themes/accessibility → phase 5 prayer/widgets → phase 6 Quran/supporting features → phase 7 quality/security/performance → phase 8 release/handoff.
+- Update the issue checkboxes, roadmap mirror, `PROJECT_STATE.md`, and this handover after each completed implementation step. Do not start the next phase before the active phase's exit gate is satisfied.
+- Current active phase: 0. Current build #1059 targets `41ea68ccf2ed9cb4a9ed448901d20df6c12ff1f9`; check https://github.com/Mohammedazizhedia/Azkar/actions/runs/47549837793 before proceeding.
