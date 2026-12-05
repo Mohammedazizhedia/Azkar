@@ -46,3 +46,12 @@ Status: interaction contract / implementation in progress; this document does no
 - Share card includes surah name and number, ayah number, unchanged Arabic text, and optional attributed translation.
 - Template preview verifies frame, RTL, diacritics, Quranic marks, font fallback, large text, dark mode, and image export on phone and tablet.
 - No unlicensed word meanings, tafsir, translation, font, page image, or audio is bundled.
+
+
+## Offline search and personal reading library — implementation checkpoint
+- The reader now searches the installed verified package without network access. Matching ignores Quranic diacritics and uses search-only normalization; the exact source string is always returned for display.
+- Multi-term phrase search is implemented, and the domain engine accepts surah, page, and juz filters. The current UI exposes free-text search and recent queries; visible filter controls and root/lemma search are not yet implemented.
+- Search history stores up to 20 recent queries locally.
+- Ayah bookmarks can be toggled from the verse card and revisited from a local bookmarks panel.
+- Search/bookmark persistence is local-only. Cloud sync, exact ayah scroll targeting, notes/folders, and reading-history timeline remain open.
+- See `docs/QURAN_SEARCH_BOOKMARKS_SPEC.md` for acceptance criteria and remaining work.
