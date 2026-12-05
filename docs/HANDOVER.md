@@ -129,3 +129,11 @@
 
 
 - Follow-up `bfabf133533c16ed8a34cb01b05f8adaa3e04112` adds matching icons beside the remaining appearance controls (glass opacity/glow/icon size, custom colors, reduced motion, haptics, and sound). Latest source commit triggers a fresh CI run; check it before distribution.
+
+
+## Settings Studio — independent Quran typography — 2026-12-05
+- Added a separate Quran font scale preference from 80% to 200%, default 100%, stored under `quran_font_scale` and validated in `AccessibilitySettings`.
+- Added a dedicated slider and six quick presets in Appearance Studio, with clear Arabic copy explaining that this affects Quran text only.
+- Passed the setting into `QuranReaderScreen`; the verified Quran text size now scales independently. Existing adhkar scale remains unchanged.
+- Commits: `aa4e700`, `67a4482`, `a0e9af0`, `a930df4`, `2fdb9ff`.
+- Current-head CI #1122: https://github.com/Mohammedazizhedia/Azkar/actions/runs/47563393190. Await result and tablet acceptance before considering this increment validated.
