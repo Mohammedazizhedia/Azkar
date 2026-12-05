@@ -1548,7 +1548,7 @@ private fun AppearanceSheet(
     onPalette: (Int) -> Unit, onFont: (Float) -> Unit, onDismiss: () -> Unit
 ) {
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = palette.surface) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 22.dp).padding(bottom = 30.dp)) {
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 22.dp).padding(bottom = 30.dp)) {
             Text("استوديو المظهر", color = palette.text, fontSize = 22.sp, fontWeight = FontWeight.Bold)
             Text("غيّر الألوان وحجم الخط فورياً من أي شاشة.", color = palette.muted, fontSize = 13.sp)
             Spacer(Modifier.height(20.dp))
@@ -1561,23 +1561,30 @@ private fun AppearanceSheet(
             Spacer(Modifier.height(14.dp))
             Text("الثيمات الـ16", color = palette.text, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(10.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                palettes.forEachIndexed { index, item ->
-                    Column(
-                        Modifier.width(112.dp).clip(RoundedCornerShape(15.dp))
-                            .background(item.background).border(
-                                if (selected == index) 2.dp else 1.dp,
-                                if (selected == index) item.accent else item.accent.copy(alpha = .25f),
-                                RoundedCornerShape(15.dp)
-                            ).clickable { onPalette(index) }.padding(9.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Box(Modifier.size(25.dp).clip(CircleShape).background(item.accent))
-                        Spacer(Modifier.height(5.dp))
-                        Text(item.name, color = item.text, fontSize = 11.sp)
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                palettes.chunked(2).forEachIndexed { rowIndex, rowItems ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        rowItems.forEachIndexed { columnIndex, item ->
+                            val index = rowIndex * 2 + columnIndex
+                            Column(
+                                Modifier.weight(1f).clip(RoundedCornerShape(15.dp))
+                                    .background(item.background).border(
+                                        if (selected == index) 2.dp else 1.dp,
+                                        if (selected == index) item.accent else item.accent.copy(alpha = .25f),
+                                        RoundedCornerShape(15.dp)
+                                    ).clickable { onPalette(index) }.padding(10.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    Box(Modifier.size(24.dp).clip(CircleShape).background(item.accent))
+                                    Box(Modifier.size(24.dp).clip(CircleShape).background(darkPalettes[index].accent))
+                                }
+                                Spacer(Modifier.height(5.dp))
+                                Text(item.name, color = item.text, fontSize = 11.sp)
+                                Text("فاتح • داكن", color = item.muted, fontSize = 9.sp)
+                            }
+                        }
+                        if (rowItems.size == 1) Spacer(Modifier.weight(1f))
                     }
                 }
             }
