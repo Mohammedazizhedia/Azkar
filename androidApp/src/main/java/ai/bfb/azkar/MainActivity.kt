@@ -546,7 +546,7 @@ private fun AzkarApp() {
                         }
                     }
                 }
-                OutlinedButton(
+                TextButton(
                     onClick = {
                         val saved = focusSession?.takeIf { session ->
                             allAdhkar.any {
@@ -576,13 +576,12 @@ private fun AzkarApp() {
                         }
                     },
                     enabled = visibleAdhkar.isNotEmpty(),
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.height(34.dp)
                 ) {
                     Icon(Icons.Default.PlayArrow, contentDescription = null)
                     Spacer(Modifier.width(8.dp))
                     Text(if (focusSession == null) "بدء جلسة تركيز" else "استئناف جلسة التركيز")
                 }
-                Spacer(Modifier.height(10.dp))
                 LazyColumn(
                     state = listState,
                     modifier = Modifier.weight(1f),
