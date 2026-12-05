@@ -443,7 +443,7 @@ internal fun PrayerDashboardScreen(
     }
 }
 
-private fun prayerTimesFor(config: PrayerDashboardPreferences, date: LocalDate): PrayerTimesDay {
+internal fun prayerTimesFor(config: PrayerDashboardPreferences, date: LocalDate): PrayerTimesDay {
     if (config.source == PrayerTimeSource.CALCULATED) {
         return PrayerTimeCalculator.calculate(
             date, ZoneId.of(config.timeZoneId),
