@@ -310,3 +310,11 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - Android's official alarm guidance notes that inexact idle-compatible alarms can be delayed by Doze/battery restrictions; exact scheduling requires the user's special Alarms & reminders access on supported Android versions. The app therefore continues to disclose the inexact fallback rather than promise exact delivery when permission is unavailable.
 
 - Current-HEAD validation trigger: the follow-up [build] commit requests JVM tests, Android instrumentation compilation/execution, Debug and signed Release APK packaging, signature checks, and artifact upload for the Iqama UI/scheduling correction above. Inspect the run and artifacts before reporting validation.
+
+
+## Prayer phase 2 — weekly and monthly timetable UI — 2026-12-05
+- Added an in-dashboard timetable with a weekly view (Saturday through Friday) and a monthly view covering every date in the current local calendar month.
+- Each day displays Fajr, Sunrise, Dhuhr, Asr, Maghrib, and Isha using the same saved prayer-time source and calculation settings as the daily dashboard. The current date is visually distinguished.
+- The view respects the device-local date/time zone and the existing 12/24-hour display preference. Manual schedules remain manual; calculated schedules remain estimates and are explicitly labeled as requiring local-authority verification.
+- This is a presentation layer over the existing prayer calculation engine; it does not add a new official timetable source, GPS auto-detection, or claim Egypt's official timetable has been independently validated.
+- Validation: source changes require a new current-HEAD CI run. No APK or physical tablet verification is claimed yet.
