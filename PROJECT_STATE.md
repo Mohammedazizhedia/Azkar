@@ -256,3 +256,11 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 ## Home navigation refinement — 2026-12-05
 - The seven Home quick actions remain available in a horizontally scrollable row, now rendered as compact 42dp icon-and-label chips instead of 82×66dp tiles. This returns vertical space to the primary adhkar list and counter without removing any shortcut.
 - This is a source change only until the current-HEAD CI run completes and the screen is reviewed on the user's tablet.
+
+## Home screen completion pass — 2026-12-05
+- Commit: `5b1df72a6c32ca610bee2dc28e7c5361dce55986`.
+- Kept all seven palette-aware quick actions and the compact horizontal chip treatment.
+- Added a compact collection-progress panel with completed/total dhikr and a progress indicator. The total is computed from the selected collection (including completed-but-hidden items) while excluding trashed entries, so the completion behavior does not distort the progress denominator.
+- Added a designed empty state for an empty favorites list or a collection with no currently visible adhkar, including a direct route back to section browsing.
+- No counter values, repetition targets, saved notes, favorites, custom groups, or content records are rewritten by this UI pass.
+- CI validation is required against this exact source commit; device visual acceptance remains pending on the user's tablet.
