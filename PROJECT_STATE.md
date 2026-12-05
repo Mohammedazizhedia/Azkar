@@ -26,13 +26,13 @@ The repository contains substantial implementation increments across the counter
 - Dashboard widget: Arabic weekday, clock, Gregorian date, Umm al-Qura Hijri date, prayer timetable, next prayer, remaining time, selected independent text, and per-instance theme/layout choices.
 - Offline solar prayer-time calculation options: Egyptian General Authority, Umm al-Qura, Muslim World League, North America, and Karachi; Standard/Hanafi Asr and high-latitude twilight rules. Coordinates are manually entered; no location permission is requested. Calculated values are estimates and require local verification. Polar sunrise/sunset cases fail safely instead of fabricating values.
 - App-linked widget counter element with +/− actions reading/writing the canonical counter repository and recording counter activity.
-- Sixteen app theme directions with preliminary Light/Dark/System palettes; Widget Studio includes distinct preliminary mappings for the sixteen directions.
+- Sixteen named app theme directions are available in a two-column selector, each with Light and Dark palette variants and System/Light/Dark appearance modes. Widget Studio has corresponding preliminary theme mappings. Palette contrast, color consistency across every screen, and tablet rendering still require a full visual review.
 - Accessibility controls for font scaling, reduce motion, and counter haptics. Full accessibility audit remains pending.
 - WorkManager best-effort widget refresh request every 15 minutes, plus the provider's 30-minute periodic fallback. Android may defer work; countdown is not minute-accurate.
 
 ## Important boundaries and known limitations
-- The selected bilingual launcher icon image has not been obtained as an actual image file or committed. Do not replace it with a generated substitute.
-- Stage 3 final screen mockups, accessibility review, and user visual approval remain open.
+- The approved bilingual launcher artwork is present at `brand/icon/azkar-launcher-original.png`; generated density-specific launcher PNGs and adaptive/round launcher resources are committed. `AndroidManifest.xml` references both `@mipmap/ic_launcher` and `@mipmap/ic_launcher_round`. The artwork currently in the repository was recovered from the previously shared Dropbox copy; it has not been verified byte-for-byte against the separate Google Drive file.
+- Stage 3 final screen mockups, accessibility review, and final on-device visual approval remain open.
 - App theme palettes are preliminary; contrast, RTL, typography, tablet layouts, and real device rendering require validation.
 - Prayer calculation is offline and approximate; it is not a substitute for the user's official local timetable. Coordinates are manually entered. No live location, Adhan, Qibla, or verified local authority feed is implemented.
 - Widget countdown refresh is best effort, not per-minute exact. Launcher resize and device-specific widget layouts have not been tested.
