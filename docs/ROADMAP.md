@@ -70,3 +70,6 @@ A dedicated UX/UI redesign issue now governs the app-wide usability correction b
 
 
 - Follow-up `bfabf133` completes the icon pass for the remaining Appearance Studio controls (glass tuning, custom colors, motion, haptics, sound). Latest-head CI pending.
+
+
+- Settings Studio typography increment: Quran text now has an independent persisted 80–200% size control and six presets, separate from adhkar and general UI scaling (`aa4e700`–`2fdb9ff`). Latest-head CI #1122 pending; tablet acceptance remains open.
