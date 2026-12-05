@@ -398,3 +398,8 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - Applied a safe opaque fallback to shared Compose glass surfaces and icon tiles when the global glass switch is off. Prayer and Quran screens now consume the effective resolved glass state rather than bypassing the master switch. Widget Studio panels and Daily Plan cards preserve full-width layout inside the shared glass component.
 - Latest source changes include icon-scale preference/persistence, all eight Home tile wiring, new widget theme enum and exhaustive mappings, app widget follow-app alpha, and global glass-off fallback fixes.
 - Validation caveat: run 47507307309 was triggered before these latest follow-up commits and does not validate them. The next [build] documentation commit requests a fresh CI run for the complete current HEAD; no APK or successful build is claimed yet.
+
+## Home shell glass polish — 2026-12-05
+- Extended the reusable glass system to the Home welcome panel and all bottom-navigation icons. Bottom-navigation glyphs now sit inside centered glass icon tiles; all eight Home destination tiles use the persisted icon scale and glow consistently.
+- Corrected the global glass-off fallback: shared surfaces now accept fully opaque alpha=1.0 without clamping it back into the translucent range, and the shared icon tile can render a non-glass fallback. Prayer/Quran receive the resolved palette opacity/glow; Widget Studio cards also respect the global off state.
+- Current-HEAD CI run 47507501949 was triggered before this final Home shell polish and therefore does not validate the latest change. A new build checkpoint is required.
