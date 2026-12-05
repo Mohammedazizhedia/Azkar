@@ -23,9 +23,9 @@ Azkar is an Arabic-first adhkar application under active development. The reposi
 
 ## Known limitations — do not treat as completed
 
-- The exact bilingual Arabic/English launcher icon selected by the user has not yet been obtained as an image file and committed.
+- The selected bilingual Arabic/English launcher artwork is stored at `brand/icon/azkar-launcher-original.png`; Android density and adaptive icon resources are generated from it. The repository artwork was recovered from the previously shared Dropbox copy and has not been verified byte-for-byte against the separate Google Drive file.
 - Final visual mockups, user design approval, Arabic typography/diacritics review, full accessibility audit, and phone/tablet UI verification remain open.
-- Prayer calculations are approximate; no automatic location permission, official local timetable feed, Adhan, Qibla, or verified city database is implemented.
+- Prayer location is opt-in from Widget Studio: the user can grant coarse/fine location permission to fill coordinates, or enter them manually. Calculated prayer times are estimates; no official local timetable feed or Adhan scheduling is implemented.
 - Android may defer widget refresh. Countdown updates are best-effort, not minute-accurate. Widget resizing and multi-instance behavior need physical-device testing.
 - Direct XLSX import is source-implemented for the first worksheet; real Excel/LibreOffice compatibility validation remains open.
 - Content batch 1 is still DRAFT and unverified. No religious text or attribution is claimed to be editorially approved.
@@ -55,7 +55,7 @@ Prerequisites for local development:
 
 Release signing material is supplied through GitHub Secrets/environment variables. Never commit keystores, passwords, API tokens, or signing material. Do not uninstall the existing app to work around a signing mismatch; verify certificate continuity and update-over-install first.
 
-**Validation status:** the latest development changes are not yet built or tested on current HEAD. Historical CI success on earlier commits is not proof of the current source state.
+**Validation status:** JVM unit tests passed on the preceding code checkpoint; emulator instrumentation was still running at the last check. Subsequent group-safety and repository-cleanup changes require a fresh current-HEAD build, lint, instrumentation, and signed APK verification. Do not treat an older artifact as validating the latest source.
 
 ## Version
 
@@ -75,3 +75,8 @@ Release signing material is supplied through GitHub Secrets/environment variable
 
 
 - Import accepts JSON content packages, Excel-compatible CSV, and bounded first-worksheet XLSX workbooks. XLSX compatibility still requires testing with real Excel/LibreOffice files; imports remain DRAFT until review.
+
+
+## Repository hygiene
+- The obsolete nested 0.1.0 project snapshot and 0.2.0-dev ZIP archive were removed from the active tree; the current root Gradle project is the single build source.
+- The identical seed JSON in `docs/content` and Android assets is intentional: one is the review/source copy and one is the packaged runtime asset. Launcher round/square resource pairs are also retained because Android references them independently.
