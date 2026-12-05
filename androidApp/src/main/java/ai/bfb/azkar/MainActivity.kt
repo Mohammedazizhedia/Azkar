@@ -2528,8 +2528,8 @@ private fun AppearanceSheet(
                             FilterChip(selected = fontFamily == choice, onClick = { onFontFamily(choice) }, label = { Text(label, fontSize = 10.sp) })
                         }
                     }
-                    Text("أنماط قراءة جاهزة", color = palette.text, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
-                    Text("تضبط حجم الذكر والقرآن وتباعد السطور معًا، ويمكنك تعديل كل قيمة بعدها.", color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp)
+                    Text("أنماط قراءة الأذكار", color = palette.text, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                    Text("تضبط حجم نص الذكر وتباعد السطور فقط. حجم القرآن مستقل ويمكن ضبطه في القسم التالي.", color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp)
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         listOf(
                             Triple("متوازن", 1.0f, 1.0f),
@@ -2539,12 +2539,10 @@ private fun AppearanceSheet(
                             Surface(
                                 modifier = Modifier.weight(1f).clip(RoundedCornerShape(10.dp)).clickable {
                                     onFont(preset.second)
-                                    onQuranFont(preset.second)
                                     onLineSpacing(preset.third)
                                     onFontFamily(if (preset.first == "متوازن") FontFamilyChoice.SYSTEM else FontFamilyChoice.SERIF)
                                 },
                                 color = if (kotlin.math.abs(fontScale - preset.second) < .025f &&
-                                    kotlin.math.abs(quranFontScale - preset.second) < .025f &&
                                     kotlin.math.abs(lineSpacing - preset.third) < .025f) palette.accent.copy(alpha = .18f) else palette.surface,
                                 shape = RoundedCornerShape(10.dp)
                             ) {
