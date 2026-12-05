@@ -79,6 +79,9 @@ jobs:
       - name: Run JVM unit tests
         run: gradle --no-daemon :androidApp:testDebugUnitTest
 
+      - name: Compile Android instrumentation tests
+        run: gradle --no-daemon :androidApp:compileDebugAndroidTestKotlin
+
       - name: Run Android instrumentation tests
         id: android_instrumentation
         timeout-minutes: 20
