@@ -99,78 +99,26 @@ private fun widgetSafeForeground(foreground: Color, background: Color, minimum: 
 
 private data class WidgetPalette(val background: Color, val foreground: Color, val accent: Color, val muted: Color)
 
-private fun ThemeId.toDashboardTheme(): DashboardWidgetTheme = when (this) {
-    ThemeId.EMERALD_SANCTUARY -> DashboardWidgetTheme.EMERALD_SANCTUARY
-    ThemeId.MOONLIT_INDIGO -> DashboardWidgetTheme.MOONLIT_INDIGO
-    ThemeId.DAWN_SANDSTONE -> DashboardWidgetTheme.DAWN_SANDSTONE
-    ThemeId.JADE_HORIZON -> DashboardWidgetTheme.JADE_HORIZON
-    ThemeId.OBSIDIAN_HALO -> DashboardWidgetTheme.OBSIDIAN_HALO
-    ThemeId.PEARL_AND_SAGE -> DashboardWidgetTheme.PEARL_SAGE
-    ThemeId.TWILIGHT_PLUM -> DashboardWidgetTheme.TWILIGHT_PLUM
-    ThemeId.DESERT_NIGHT -> DashboardWidgetTheme.DESERT_NIGHT
-    ThemeId.SAGE_HARMONY -> DashboardWidgetTheme.SAGE_HARMONY
-    ThemeId.EVENING_ROSE -> DashboardWidgetTheme.EVENING_ROSE
-    ThemeId.SERENE_GRAY -> DashboardWidgetTheme.SERENE_GRAY
-    ThemeId.SOFT_BEIGE -> DashboardWidgetTheme.SOFT_BEIGE
-    ThemeId.TWILIGHT_LAVENDER -> DashboardWidgetTheme.TWILIGHT_LAVENDER
-    ThemeId.DUSTY_ROSE -> DashboardWidgetTheme.DUSTY_ROSE
-    ThemeId.DUNE_WARMTH -> DashboardWidgetTheme.DUNE_WARMTH
-    ThemeId.MIST_AQUA -> DashboardWidgetTheme.MIST_AQUA
+private fun DashboardWidgetTheme.toThemeId(): ThemeId? = when (this) {
+    DashboardWidgetTheme.FOLLOW_APP, DashboardWidgetTheme.LIGHT, DashboardWidgetTheme.DARK -> null
+    DashboardWidgetTheme.EMERALD_SANCTUARY -> ThemeId.EMERALD_SANCTUARY
+    DashboardWidgetTheme.MOONLIT_INDIGO -> ThemeId.MOONLIT_INDIGO
+    DashboardWidgetTheme.DAWN_SANDSTONE -> ThemeId.DAWN_SANDSTONE
+    DashboardWidgetTheme.JADE_HORIZON -> ThemeId.JADE_HORIZON
+    DashboardWidgetTheme.OBSIDIAN_HALO -> ThemeId.OBSIDIAN_HALO
+    DashboardWidgetTheme.PEARL_SAGE -> ThemeId.PEARL_AND_SAGE
+    DashboardWidgetTheme.TWILIGHT_PLUM -> ThemeId.TWILIGHT_PLUM
+    DashboardWidgetTheme.DESERT_NIGHT -> ThemeId.DESERT_NIGHT
+    DashboardWidgetTheme.SAGE_HARMONY -> ThemeId.SAGE_HARMONY
+    DashboardWidgetTheme.EVENING_ROSE -> ThemeId.EVENING_ROSE
+    DashboardWidgetTheme.SERENE_GRAY -> ThemeId.SERENE_GRAY
+    DashboardWidgetTheme.SOFT_BEIGE -> ThemeId.SOFT_BEIGE
+    DashboardWidgetTheme.TWILIGHT_LAVENDER -> ThemeId.TWILIGHT_LAVENDER
+    DashboardWidgetTheme.DUSTY_ROSE -> ThemeId.DUSTY_ROSE
+    DashboardWidgetTheme.DUNE_WARMTH -> ThemeId.DUNE_WARMTH
+    DashboardWidgetTheme.MIST_AQUA -> ThemeId.MIST_AQUA
 }
 
-private fun DashboardWidgetTheme.toWidgetPalette(): WidgetPalette = when (this) {
-    DashboardWidgetTheme.FOLLOW_APP, DashboardWidgetTheme.EMERALD_SANCTUARY -> WidgetPalette(
-        Color(0xFF102A27), Color(0xFFF7F4EC), Color(0xFFD6B779), Color(0xFFB8C8BF)
-    )
-    DashboardWidgetTheme.LIGHT -> WidgetPalette(
-        Color(0xFFFFFFFF), Color(0xFF18211F), Color(0xFF8C7040), Color(0xFF66736C)
-    )
-    DashboardWidgetTheme.DARK, DashboardWidgetTheme.OBSIDIAN_HALO -> WidgetPalette(
-        Color(0xFF111418), Color(0xFFF3F5F4), Color(0xFFB9C5C0), Color(0xFFA5AFAB)
-    )
-    DashboardWidgetTheme.MOONLIT_INDIGO -> WidgetPalette(
-        Color(0xFF101827), Color(0xFFF3F5FA), Color(0xFF9CC7D8), Color(0xFFB8C3D2)
-    )
-    DashboardWidgetTheme.DAWN_SANDSTONE -> WidgetPalette(
-        Color(0xFFF7F1E6), Color(0xFF29291F), Color(0xFF9A7843), Color(0xFF777568)
-    )
-    DashboardWidgetTheme.JADE_HORIZON -> WidgetPalette(
-        Color(0xFF123D36), Color(0xFFF1F8F3), Color(0xFF9DD3B8), Color(0xFFB8D0C3)
-    )
-    DashboardWidgetTheme.PEARL_SAGE -> WidgetPalette(
-        Color(0xFFF6F7F1), Color(0xFF25342D), Color(0xFF78917D), Color(0xFF6F7C73)
-    )
-    DashboardWidgetTheme.TWILIGHT_PLUM -> WidgetPalette(
-        Color(0xFF271D31), Color(0xFFF7F0FA), Color(0xFFD0A9D9), Color(0xFFC9B8D0)
-    )
-    DashboardWidgetTheme.DESERT_NIGHT -> WidgetPalette(
-        Color(0xFF252016), Color(0xFFFFF5DF), Color(0xFFE0B96D), Color(0xFFD2C4A6)
-    )
-    DashboardWidgetTheme.SAGE_HARMONY -> WidgetPalette(
-        Color(0xFFE7EFE5), Color(0xFF25362B), Color(0xFF66866B), Color(0xFF66776A)
-    )
-    DashboardWidgetTheme.EVENING_ROSE -> WidgetPalette(
-        Color(0xFF2B2025), Color(0xFFFFF2F1), Color(0xFFE5A9AE), Color(0xFFD5C1C4)
-    )
-    DashboardWidgetTheme.SERENE_GRAY -> WidgetPalette(
-        Color(0xFFE7E9EC), Color(0xFF20262C), Color(0xFF657C8B), Color(0xFF606B73)
-    )
-    DashboardWidgetTheme.SOFT_BEIGE -> WidgetPalette(
-        Color(0xFFF4EBDD), Color(0xFF332D25), Color(0xFF9B7954), Color(0xFF786B5C)
-    )
-    DashboardWidgetTheme.TWILIGHT_LAVENDER -> WidgetPalette(
-        Color(0xFF27213A), Color(0xFFF7F0FA), Color(0xFFD5B6E8), Color(0xFFC9B8D0)
-    )
-    DashboardWidgetTheme.DUSTY_ROSE -> WidgetPalette(
-        Color(0xFFF4E4E4), Color(0xFF3B292D), Color(0xFFB87582), Color(0xFF806B70)
-    )
-    DashboardWidgetTheme.DUNE_WARMTH -> WidgetPalette(
-        Color(0xFFF0E1C7), Color(0xFF382E20), Color(0xFFAA7B3E), Color(0xFF78664F)
-    )
-    DashboardWidgetTheme.MIST_AQUA -> WidgetPalette(
-        Color(0xFFE4F2EF), Color(0xFF1D3836), Color(0xFF438F88), Color(0xFF55736F)
-    )
-}
 private fun elementsSafe(config: DashboardWidgetConfig?): List<DashboardWidgetElement> = config?.elements.orEmpty()
 
 private data class LinkedDhikrWidgetData(
@@ -293,8 +241,9 @@ private fun PrayerDashboardPreferences.toSchedule(date: LocalDate): PrayerTimesD
 
 internal suspend fun updateAllAzkarWidgets(context: Context) {
     val manager = GlanceAppWidgetManager(context)
+    val widget = AzkarWidget()
     manager.getGlanceIds(AzkarWidget::class.java).forEach { glanceId ->
-        updateAllAzkarWidgets(context)
+        widget.update(context, glanceId)
     }
 }
 
@@ -318,17 +267,33 @@ class AzkarWidget : GlanceAppWidget() {
             runCatching { PrayerCountdownCalculator.nextPrayer(now, todaySchedule, tomorrowSchedule) }.getOrNull()
         } else null
         val appSettings = runCatching { SharedPreferencesSettingsRepository(context).load() }.getOrNull()
-        val explicitTheme = config?.theme?.takeIf { it != DashboardWidgetTheme.FOLLOW_APP }
+        val selectedWidgetTheme = config?.theme ?: DashboardWidgetTheme.FOLLOW_APP
         val systemIsDark = (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
-        val resolvedTheme = explicitTheme ?: when (appSettings?.appearanceMode) {
-            AppearanceMode.LIGHT -> DashboardWidgetTheme.LIGHT
-            AppearanceMode.DARK -> DashboardWidgetTheme.DARK
-            AppearanceMode.SYSTEM -> if (systemIsDark) DashboardWidgetTheme.DARK
-                else appSettings.themeId.toDashboardTheme()
-            null -> DashboardWidgetTheme.EMERALD_SANCTUARY
+        val isDarkTheme = when (selectedWidgetTheme) {
+            DashboardWidgetTheme.DARK -> true
+            DashboardWidgetTheme.LIGHT -> false
+            else -> when (appSettings?.appearanceMode) {
+                AppearanceMode.LIGHT -> false
+                AppearanceMode.DARK -> true
+                AppearanceMode.SYSTEM, null -> systemIsDark
+            }
         }
-        val rawPalette = resolvedTheme.toWidgetPalette()
-        // Widget text/accent retain each preset's hue while meeting WCAG AA on its opaque base.
+        val selectedThemeId = selectedWidgetTheme.toThemeId() ?: appSettings?.themeId ?: ThemeId.EMERALD_SANCTUARY
+        val sharedPalette = (if (isDarkTheme) darkPalettes else palettes)[selectedThemeId.ordinal]
+        val followsApp = selectedWidgetTheme == DashboardWidgetTheme.FOLLOW_APP
+        val requestedBackground = if (followsApp) appSettings?.accessibility?.customBackgroundHex
+            ?.takeIf { it.isNotBlank() }?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() }
+            ?: sharedPalette.background else sharedPalette.background
+        val requestedAccent = if (followsApp) appSettings?.accessibility?.customAccentHex
+            ?.takeIf { it.isNotBlank() }?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() }
+            ?: sharedPalette.accent else sharedPalette.accent
+        val rawPalette = WidgetPalette(
+            background = requestedBackground,
+            foreground = sharedPalette.text,
+            accent = requestedAccent,
+            muted = sharedPalette.muted
+        )
+        // The widget consumes the same 16 light/dark palettes and custom HEX values as the app.
         val palette = rawPalette.copy(
             foreground = widgetSafeForeground(rawPalette.foreground, rawPalette.background),
             accent = widgetSafeForeground(rawPalette.accent, rawPalette.background),
