@@ -827,8 +827,8 @@ private fun AzkarApp() {
                     Column(Modifier.weight(1f)) {
                         Text(
                             when {
-                                selectedCollection == "favorites" -> "الأذكار المفضلة"
                                 adhkarBrowseLevel == 0 -> "الأذكار"
+                                selectedCollection == "favorites" -> "الأذكار المفضلة"
                                 else -> allAdhkar.firstOrNull { it.categoryId == selectedCollection }?.categoryLabel ?: "الأذكار"
                             },
                             color = palette.text, fontSize = 18.sp, fontWeight = FontWeight.Bold
