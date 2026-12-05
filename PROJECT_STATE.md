@@ -5,7 +5,9 @@
 **Build number:** 6  
 **Android versionCode:** 6  
 **Repository:** https://github.com/Mohammedazizhedia/Azkar  
-**Visibility:** Private · **Branch:** main  
+**Visibility:** Private · **Branch:** main
+**Interactive execution roadmap:** https://github.com/Mohammedazizhedia/Azkar/issues/1
+**Roadmap mirror:** `docs/ROADMAP.md` · **Active phase:** 0 — baseline and current build validation  
 **Current native implementation:** Android Kotlin + Jetpack Compose + Glance  
 **Approved platform scope:** Android Native + HarmonyOS Native (separate implementation)
 
