@@ -308,7 +308,7 @@ private fun AzkarApp() {
         }
         // An approved local package is authoritative. The bundled draft is only
         // a first-run fallback and must never be merged into approved content.
-        if (currentPackage != null) listOf(currentPackage) else listOfNotNull(encyclopediaPackage, bundledPackage)
+        listOfNotNull(currentPackage ?: encyclopediaPackage ?: bundledPackage)
     }
     val hasUnapprovedContent = contentPackages.any { it.batch.status != BatchStatus.APPROVED }
     val allAdhkar = remember(contentPackages) {
