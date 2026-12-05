@@ -358,3 +358,11 @@ The user's direct tablet feedback is now treated as the controlling acceptance r
 - Latest validation trigger: commit `b7ca53e` queued workflow #698 before the final selection-outline refinement. A final build is triggered after this refinement; no APK from these latest changes is approved until its build and signature checks pass.
 
 - `cf112a9`: the clear-selection action now clears the entire selection across all filters, not only the visible category.
+
+
+# Home reading-space refinement — 2026-12-05 05:16 UTC
+
+- `48fb003`: compacted the dhikr card's outer padding and vertical gaps, increased the Arabic body text slightly, and moved virtue/source/repetition notes behind an explicit expand/collapse control. The reading text and counter remain immediately available; secondary reference details are still accessible on demand.
+- `dbeb2ec`: reduced the focus-session action from a full-width outlined button to a compact text action, reclaiming another vertical band for the adhkar list.
+- The list's inter-card spacing is reduced and the home title is smaller. This is source-level work only; tablet visual acceptance and CI compilation are still pending.
+- Acceptance check after installing a fresh APK: verify Arabic text wrapping and readability at the user's display/font scale, card height with long adhkar, counter tap targets, and the number of visible adhkar without scrolling.
