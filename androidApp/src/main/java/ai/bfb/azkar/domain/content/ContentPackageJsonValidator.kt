@@ -61,16 +61,21 @@ internal object ContentPackageJsonValidator {
         for (i in 0 until items.length()) {
             val path = "$.placements[$i]"
             val item = items.getJSONObject(i)
-            objectFields(item, setOf("id", "dhikrId", "collection", "position", "repetition"), setOf("timingNoteAr"), path)
+            objectFields(item, setOf("id", "dhikrId", "collection", "position", "repetition"), setOf("timingNoteAr", "sectionId", "sectionTitleAr", "subgroupId", "subgroupTitleAr", "sourceItemId"), path)
             identifier(item.get("id"), "$path.id")
             string(item.get("dhikrId"), "$path.dhikrId")
             enum(item.get("collection"), setOf("morning", "evening", "after_prayer", "general"), "$path.collection")
             positiveInt(item.get("position"), "$path.position")
             optionalNullableString(item, "timingNoteAr", path)
+            optionalNullableIdentifier(item, "sectionId", path)
+            optionalNullableString(item, "sectionTitleAr", path)
+            optionalNullableIdentifier(item, "subgroupId", path)
+            optionalNullableString(item, "subgroupTitleAr", path)
+            optionalNullablePositiveInt(item, "sourceItemId", path)
 
             val repetition = item.getJSONObject("repetition")
             val repPath = "$path.repetition"
-            objectFields(repetition, setOf("default", "options"), setOf("selectionPolicy", "noteAr"), repPath)
+            objectFields(repetition, setOf("default", "options"), setOf("selectionPolicy", "noteAr", "sourceTextAr"), repPath)
             optionalNullablePositiveInt(repetition, "default", repPath)
             val options = repetition.getJSONArray("options")
             val seen = mutableSetOf<Int>()
@@ -84,6 +89,7 @@ internal object ContentPackageJsonValidator {
                     setOf("fixed", "user_selectable", "editorial_review_required"), "$repPath.selectionPolicy")
             }
             optionalNullableString(repetition, "noteAr", repPath)
+            optionalNullableString(repetition, "sourceTextAr", repPath)
             val policy = repetition.optString("selectionPolicy", "fixed")
             val defaultCount = if (repetition.isNull("default")) null else positiveInt(repetition.get("default"), "$repPath.default")
             if (policy == "fixed") require(defaultCount != null && options.length() == 0) {
@@ -134,6 +140,9 @@ internal object ContentPackageJsonValidator {
     }
     private fun optionalNullablePositiveInt(obj: JSONObject, key: String, path: String) {
         if (obj.has(key) && !obj.isNull(key)) positiveInt(obj.get(key), "$path.$key")
+    }
+    private fun optionalNullableIdentifier(obj: JSONObject, key: String, path: String) {
+        if (obj.has(key) && !obj.isNull(key)) identifier(obj.get(key), "$path.$key")
     }
     private fun enum(value: Any, allowed: Set<String>, path: String) {
         val token = string(value, path)
