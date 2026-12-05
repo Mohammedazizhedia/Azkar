@@ -2585,6 +2585,31 @@ private fun AppearanceSheet(
                         Text("تباعد السطور ${(lineSpacing * 100).toInt()}%", color = palette.text, fontSize = 11.sp)
                     }
                     Slider(value = lineSpacing, onValueChange = onLineSpacing, valueRange = .85f..1.6f)
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                        listOf(
+                            "مضغوط" to .9f,
+                            "متوازن" to 1.0f,
+                            "مريح" to 1.2f,
+                            "واسع" to 1.4f
+                        ).forEach { (label, value) ->
+                            val active = kotlin.math.abs(lineSpacing - value) < .025f
+                            Surface(
+                                Modifier.weight(1f).clip(RoundedCornerShape(9.dp)).clickable { onLineSpacing(value) },
+                                color = if (active) palette.accent.copy(alpha = .18f) else palette.surface,
+                                shape = RoundedCornerShape(9.dp)
+                            ) {
+                                Text(
+                                    label,
+                                    modifier = Modifier.padding(vertical = 8.dp, horizontal = 2.dp),
+                                    color = if (active) palette.accent else palette.muted,
+                                    fontSize = 9.sp,
+                                    fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
+                                    textAlign = TextAlign.Center,
+                                    maxLines = 1
+                                )
+                            }
+                        }
+                    }
                     HorizontalDivider(color = palette.accent.copy(alpha = .14f))
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Default.MenuBook, contentDescription = null, tint = palette.accent, modifier = Modifier.size(18.dp))
