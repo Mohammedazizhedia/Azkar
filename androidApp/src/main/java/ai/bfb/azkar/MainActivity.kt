@@ -58,6 +58,8 @@ import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -638,6 +640,11 @@ private fun AzkarApp() {
     val listState = rememberLazyListState()
     val snackbarHostState = remember { SnackbarHostState() }
     BackHandler(enabled = showContentManagement) { showContentManagement = false }
+    BackHandler(enabled = !showHomeDashboard && !showQuranReader && !showPrayerDashboard && !showWidgetStudio && !showSettings && !showContentManagement) {
+        selectionMode = false
+        selectedDhikrIds = emptySet()
+        showHomeDashboard = true
+    }
 
     SideEffect {
         activityWindow?.let { window ->
@@ -965,6 +972,10 @@ private fun AzkarApp() {
                                 val nextFavorite = dhikr.id !in favoriteIds
                                 favoritesRepository.setFavorite(dhikr.id, nextFavorite)
                                 favoriteIds = if (nextFavorite) favoriteIds + dhikr.id else favoriteIds - dhikr.id
+                            },
+                            onLongPressSelect = {
+                                selectionMode = true
+                                selectedDhikrIds = selectedDhikrIds + dhikr.id
                             },
                             fontScale = fontScale,
                             fontFamilyChoice = appSettings.accessibility.fontFamily,
@@ -1723,6 +1734,7 @@ private fun DhikrCard(
     note: String, onSaveNote: (String) -> Unit,
     onMoveToTrash: () -> Unit,
     fontScale: Float, fontFamilyChoice: FontFamilyChoice, lineSpacing: Float, cardCornerRadius: Float, reduceMotion: Boolean, palette: Palette,
+    onLongPressSelect: () -> Unit,
     onIncrement: () -> Unit, onDecrement: () -> Unit, onSetTarget: (Int) -> Unit
 ) {
     var editTarget by remember(dhikr.id) { mutableStateOf(false) }
@@ -1767,6 +1779,7 @@ private fun DhikrCard(
             lineHeight = (41 * fontScale * lineSpacing).sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center,
             fontFamily = when (fontFamilyChoice) { FontFamilyChoice.SANS -> androidx.compose.ui.text.font.FontFamily.SansSerif; FontFamilyChoice.SERIF -> androidx.compose.ui.text.font.FontFamily.Serif; FontFamilyChoice.MONOSPACE -> androidx.compose.ui.text.font.FontFamily.Monospace; else -> androidx.compose.ui.text.font.FontFamily.Default },
             modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
+                .pointerInput(dhikr.id) { detectTapGestures(onLongPress = { onLongPressSelect() }) }
         )
         Spacer(Modifier.height(6.dp))
         TextButton(onClick = { showDetails = !showDetails }, contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp), modifier = Modifier.align(Alignment.Start).heightIn(min = 32.dp)) {
