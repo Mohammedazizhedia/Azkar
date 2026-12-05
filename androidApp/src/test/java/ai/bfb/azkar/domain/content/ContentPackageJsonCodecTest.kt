@@ -105,6 +105,23 @@ class ContentPackageJsonCodecTest {
         assertEquals(5, decoded.placements.filter { it.sectionId == "ruqyah" }.mapNotNull { it.subgroupId }.distinct().size)
         assertEquals(235, decoded.dhikr.count { it.editorialStatus == EditorialStatus.USER_SUBMITTED_UNVERIFIED })
         assertEquals("مَرَّةً وَاحِدَةً", decoded.placements.first().repetition.sourceTextAr)
+        assertEquals(40, decoded.placements.count { it.repetition.selectionPolicy == CountSelectionPolicy.USER_SELECTABLE })
+        assertEquals(32, decoded.placements.count { it.repetition.selectionPolicy == CountSelectionPolicy.EDITORIAL_REVIEW_REQUIRED })
+        val threeWay = decoded.placements.first { it.id == "encyclopedia-ruqyah-001" }.repetition
+        assertEquals(listOf(1, 3, 7), threeWay.options)
+        assertEquals(1, threeWay.defaultCount)
+        val mixed = decoded.placements.first { it.id == "encyclopedia-after_prayer-003" }.repetition
+        assertEquals(null, mixed.defaultCount)
+        assertEquals(CountSelectionPolicy.EDITORIAL_REVIEW_REQUIRED, mixed.selectionPolicy)
+    }
+
+    @Test
+    fun legacySeedPackageStillDecodesWithoutNewOptionalFields() {
+        val asset = java.io.File("src/main/assets/content/seed-batch-01.v1.json")
+        val decoded = ContentPackageJsonCodec.decode(asset.readText(Charsets.UTF_8))
+        assertEquals(47, decoded.dhikr.size)
+        assertEquals(null, decoded.placements.first().sectionId)
+        assertEquals(null, decoded.placements.first().repetition.sourceTextAr)
     }
 
     @Test
