@@ -12,6 +12,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
@@ -44,7 +45,7 @@ internal fun AzkarGlassSurface(
                         tint.copy(alpha = safeOpacity),
                         accent.copy(alpha = (0.035f + safeGlow * 0.07f).coerceIn(0.035f, 0.105f))
                     )
-                ) else Brush.solidColor(tint.copy(alpha = 1f))
+                ) else SolidColor(tint.copy(alpha = 1f))
             )
             .border(
                 BorderStroke(
