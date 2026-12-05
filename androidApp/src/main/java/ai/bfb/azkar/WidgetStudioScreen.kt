@@ -78,7 +78,11 @@ internal fun WidgetStudioScreen(
     val library = remember(context) { SharedPreferencesWidgetContentLibrary(context.applicationContext) }
     val configs = remember(context) { SharedPreferencesDashboardWidgetConfigRepository(context.applicationContext) }
     val prayerRepository = remember(context) { SharedPreferencesPrayerDashboardRepository(context.applicationContext) }
-    val savedPrayerSettings = remember(prayerRepository) { runCatching { prayerRepository.load() }.getOrNull() }
+    val initialPrayerSettingsLoad = remember(prayerRepository) { runCatching { prayerRepository.load() } }
+    val savedPrayerSettings = initialPrayerSettingsLoad.getOrNull()
+    var prayerSettingsLoadError by remember(prayerRepository) {
+        mutableStateOf(initialPrayerSettingsLoad.exceptionOrNull()?.message)
+    }
     var prayerLocation by remember { mutableStateOf(savedPrayerSettings?.locationLabel.orEmpty()) }
     var prayerTimeZone by remember { mutableStateOf(savedPrayerSettings?.timeZoneId ?: ZoneId.systemDefault().id) }
     var prayerFajr by remember { mutableStateOf(savedPrayerSettings?.manualFajr.orEmpty()) }
@@ -112,6 +116,30 @@ internal fun WidgetStudioScreen(
     var adjustAsr by remember { mutableStateOf(savedPrayerSettings?.minuteAdjustments?.asr?.toString() ?: "0") }
     var adjustMaghrib by remember { mutableStateOf(savedPrayerSettings?.minuteAdjustments?.maghrib?.toString() ?: "0") }
     var adjustIsha by remember { mutableStateOf(savedPrayerSettings?.minuteAdjustments?.isha?.toString() ?: "0") }
+
+    fun applyPrayerSettings(settings: PrayerDashboardPreferences?) {
+        prayerLocation = settings?.locationLabel.orEmpty()
+        prayerTimeZone = settings?.timeZoneId ?: ZoneId.systemDefault().id
+        prayerFajr = settings?.manualFajr.orEmpty()
+        prayerSunrise = settings?.manualSunrise.orEmpty()
+        prayerDhuhr = settings?.manualDhuhr.orEmpty()
+        prayerAsr = settings?.manualAsr.orEmpty()
+        prayerMaghrib = settings?.manualMaghrib.orEmpty()
+        prayerIsha = settings?.manualIsha.orEmpty()
+        asrMethod = settings?.asrMethod ?: AsrJuristicMethod.STANDARD
+        highLatitudeRule = settings?.highLatitudeRule ?: HighLatitudeRule.MIDDLE_OF_NIGHT
+        use24HourClock = settings?.use24HourClock ?: true
+        prayerSource = settings?.source ?: PrayerTimeSource.MANUAL
+        calculationMethod = settings?.calculationMethod ?: PrayerCalculationMethod.EGYPTIAN_GENERAL_AUTHORITY
+        latitudeText = settings?.latitude?.toString().orEmpty()
+        longitudeText = settings?.longitude?.toString().orEmpty()
+        adjustFajr = settings?.minuteAdjustments?.fajr?.toString() ?: "0"
+        adjustDhuhr = settings?.minuteAdjustments?.dhuhr?.toString() ?: "0"
+        adjustAsr = settings?.minuteAdjustments?.asr?.toString() ?: "0"
+        adjustMaghrib = settings?.minuteAdjustments?.maghrib?.toString() ?: "0"
+        adjustIsha = settings?.minuteAdjustments?.isha?.toString() ?: "0"
+        locationMessage = null
+    }
     val widgetIds = remember(context) {
         AppWidgetManager.getInstance(context).getAppWidgetIds(
             ComponentName(context, AzkarWidgetReceiver::class.java)
@@ -236,6 +264,23 @@ internal fun WidgetStudioScreen(
                 StudioCard(surface, accent) {
                     Text("إعدادات أوقات الصلاة", color = text, fontWeight = FontWeight.Bold)
                     Text("يمكنك إدخال جدول يدوي أو حساب الأوقات دون خدمات Google باستخدام الإحداثيات. الحساب تقريبي وقد يختلف عن تقويم الجهة الرسمية؛ راجع النتائج محليًا.", color = muted, fontSize = 11.sp, lineHeight = 17.sp)
+                    if (prayerSettingsLoadError != null) {
+                        Text(
+                            "تعذر قراءة إعدادات الصلاة المحفوظة. لن نسمح بحفظ إعدادات افتراضية فوق البيانات الحالية.",
+                            color = MaterialTheme.colorScheme.error, fontSize = 11.sp, lineHeight = 16.sp
+                        )
+                        OutlinedButton(
+                            onClick = {
+                                runCatching { prayerRepository.load() }
+                                    .onSuccess { settings ->
+                                        applyPrayerSettings(settings)
+                                        prayerSettingsLoadError = null
+                                    }
+                                    .onFailure { prayerSettingsLoadError = it.message ?: "تعذر قراءة إعدادات الصلاة" }
+                            },
+                            modifier = Modifier.fillMaxWidth()
+                        ) { Icon(Icons.Default.Refresh, contentDescription = null); Spacer(Modifier.width(6.dp)); Text("إعادة قراءة الإعدادات") }
+                    }
                     OutlinedTextField(prayerLocation, { prayerLocation = it.take(100) }, label = { Text("المدينة / الموقع اليدوي") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
                     OutlinedTextField(prayerTimeZone, { prayerTimeZone = it.take(80) }, label = { Text("المنطقة الزمنية (مثال: Africa/Cairo)") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -364,7 +409,8 @@ internal fun WidgetStudioScreen(
                                 scope.launch { runCatching { updateAllAzkarWidgets(context) } }
                             }.onFailure { message = it.message ?: "راجع بيانات أوقات الصلاة." }
                         },
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth(),
+                        enabled = prayerSettingsLoadError == null
                     ) { Text("حفظ إعدادات أوقات الصلاة") }
                 }
             }
