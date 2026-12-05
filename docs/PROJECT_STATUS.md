@@ -1,3 +1,20 @@
+# Verified build checkpoint — 2026-12-05 00:58 UTC
+
+- Source commit built: `791bb47127cb8e915cfe5850e0f847c36843083a`.
+- JVM unit tests: **104 passed, 0 failed** (from uploaded report).
+- Android lint: **0 errors, 10 warnings**. Warnings include missing explicit launcher icon, target/API/dependency update notices. The selected bilingual icon file has not been provided as a usable repository asset; do not silently replace it with unrelated artwork.
+- Debug and signed Release APK builds: **passed**.
+- Release signature and package metadata verification: **passed in GitHub Actions**.
+- Release artifact: `azkar-release-apk`, artifact ID `15905725729`; Debug artifact ID `15905551152`; checksums artifact ID `15905386384`; quality reports artifact ID `15905366480`.
+- Release APK: `Azkar_v0.3.0-dev_build6_release.apk`; SHA-256 `09d184acd3749223b0e98a321613baf504d10ae5f695a8809a4be6d64efa55cf`.
+- APK ZIP integrity and embedded encyclopedia asset were independently checked after artifact download.
+- Android instrumentation on emulator **failed** on run #661 attempt 1. The job log download returned a missing log blob, and the diagnostic logcat artifact was not present, so the exact failure cause is not established. The failed job was re-run; attempt 2 is currently in progress. Do not report the workflow as fully green.
+- The encyclopedia source-to-app comparison has zero field mismatches across all 235 records; the content remains DRAFT / unverified.
+- Outstanding release blockers remain: emulator instrumentation, real-device regression checks, exact user-approved launcher icon asset, full 16-theme implementation/contrast audit, licensed Quran datasets and page-faithful assets, source-by-source religious review, backup/encryption/sync, and native HarmonyOS implementation.
+- Do not call the application complete or error-free based only on successful APK assembly.
+
+---
+
 # Current execution checkpoint — 2026-12-05 00:46 UTC
 
 > This checkpoint supersedes any older status statements below when they conflict.
