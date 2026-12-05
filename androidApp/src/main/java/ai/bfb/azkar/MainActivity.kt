@@ -974,7 +974,9 @@ private fun AzkarApp() {
                                         name = customGroupName.trim(),
                                         dhikrIds = orderedMembers,
                                         createdAtEpochMillis = existing?.createdAtEpochMillis ?: now,
-                                        updatedAtEpochMillis = now
+                                        updatedAtEpochMillis = now,
+                                        description = existing?.description.orEmpty(),
+                                        colorHex = existing?.colorHex ?: "#2F8F78"
                                     )
                                 )
                                 customGroups = customGroupRepository.loadAll()
