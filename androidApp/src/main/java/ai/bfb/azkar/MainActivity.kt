@@ -11,6 +11,7 @@ import ai.bfb.azkar.domain.settings.AppSettings
 import ai.bfb.azkar.domain.settings.AppearanceMode
 import ai.bfb.azkar.domain.settings.CompletionBehavior
 import ai.bfb.azkar.domain.settings.ThemeId
+import ai.bfb.azkar.domain.settings.FontFamilyChoice
 import ai.bfb.azkar.domain.session.FocusSessionState
 import ai.bfb.azkar.domain.export.DhikrExportFormat
 import ai.bfb.azkar.domain.export.DhikrExportRecord
@@ -402,7 +403,13 @@ private fun AzkarApp() {
         AppearanceMode.DARK -> true
         AppearanceMode.SYSTEM -> isSystemInDarkTheme()
     }
-    val palette = if (isDarkAppearance) darkPalettes[paletteIndex] else palettes[paletteIndex]
+    val basePalette = if (isDarkAppearance) darkPalettes[paletteIndex] else palettes[paletteIndex]
+    val palette = basePalette.copy(
+        accent = appSettings.accessibility.customAccentHex.takeIf { it.isNotBlank() }
+            ?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: basePalette.accent,
+        background = appSettings.accessibility.customBackgroundHex.takeIf { it.isNotBlank() }
+            ?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: basePalette.background
+    )
     val scope = rememberCoroutineScope()
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     var selectionMode by remember { mutableStateOf(false) }
@@ -986,6 +993,11 @@ private fun AzkarApp() {
                 palette = palette,
                 selected = paletteIndex,
                 fontScale = fontScale,
+                fontFamily = appSettings.accessibility.fontFamily,
+                lineSpacing = appSettings.accessibility.lineSpacing,
+                cardCornerRadius = appSettings.accessibility.cardCornerRadius,
+                customAccentHex = appSettings.accessibility.customAccentHex,
+                customBackgroundHex = appSettings.accessibility.customBackgroundHex,
                 appearanceMode = appSettings.appearanceMode,
                 reduceMotion = appSettings.accessibility.reduceMotion,
                 hapticsEnabled = appSettings.accessibility.hapticsEnabled,
@@ -1004,6 +1016,26 @@ private fun AzkarApp() {
                 onPalette = {
                     paletteIndex = it
                     appSettings = appSettings.copy(themeId = it.toThemeId())
+                    settingsRepository.save(appSettings)
+                },
+                onFontFamily = { choice ->
+                    appSettings = appSettings.copy(accessibility = appSettings.accessibility.copy(fontFamily = choice))
+                    settingsRepository.save(appSettings)
+                },
+                onLineSpacing = { value ->
+                    appSettings = appSettings.copy(accessibility = appSettings.accessibility.copy(lineSpacing = value))
+                    settingsRepository.save(appSettings)
+                },
+                onCardCornerRadius = { value ->
+                    appSettings = appSettings.copy(accessibility = appSettings.accessibility.copy(cardCornerRadius = value))
+                    settingsRepository.save(appSettings)
+                },
+                onCustomAccent = { value ->
+                    appSettings = appSettings.copy(accessibility = appSettings.accessibility.copy(customAccentHex = value))
+                    settingsRepository.save(appSettings)
+                },
+                onCustomBackground = { value ->
+                    appSettings = appSettings.copy(accessibility = appSettings.accessibility.copy(customBackgroundHex = value))
                     settingsRepository.save(appSettings)
                 },
                 onFont = {
@@ -1270,7 +1302,8 @@ private fun DhikrCard(
         }
         Text(
             dhikr.text, color = palette.text, fontSize = (25 * fontScale).sp,
-            lineHeight = (41 * fontScale).sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center,
+            lineHeight = (41 * fontScale * appSettings.accessibility.lineSpacing).sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center,
+            fontFamily = when (appSettings.accessibility.fontFamily) { FontFamilyChoice.SANS -> androidx.compose.ui.text.font.FontFamily.SansSerif; FontFamilyChoice.SERIF -> androidx.compose.ui.text.font.FontFamily.Serif; FontFamilyChoice.MONOSPACE -> androidx.compose.ui.text.font.FontFamily.Monospace; else -> androidx.compose.ui.text.font.FontFamily.Default },
             modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
         )
         Spacer(Modifier.height(6.dp))
@@ -1467,6 +1500,16 @@ private fun NavigationItem(icon: androidx.compose.ui.graphics.vector.ImageVector
 @Composable
 private fun AppearanceSheet(
     palette: Palette, selected: Int, fontScale: Float,
+    fontFamily: FontFamilyChoice,
+    lineSpacing: Float,
+    cardCornerRadius: Float,
+    customAccentHex: String,
+    customBackgroundHex: String,
+    onFontFamily: (FontFamilyChoice) -> Unit,
+    onLineSpacing: (Float) -> Unit,
+    onCardCornerRadius: (Float) -> Unit,
+    onCustomAccent: (String) -> Unit,
+    onCustomBackground: (String) -> Unit,
     appearanceMode: AppearanceMode,
     reduceMotion: Boolean,
     hapticsEnabled: Boolean,
@@ -1517,6 +1560,28 @@ private fun AppearanceSheet(
                 }
             }
             Spacer(Modifier.height(16.dp))
+            Text("نوع الخط", color = palette.text, fontWeight = FontWeight.Bold)
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                listOf(FontFamilyChoice.SYSTEM to "افتراضي", FontFamilyChoice.SANS to "حديث", FontFamilyChoice.SERIF to "نسخي", FontFamilyChoice.MONOSPACE to "ثابت").forEach { (choice, label) ->
+                    FilterChip(selected = fontFamily == choice, onClick = { onFontFamily(choice) }, label = { Text(label, fontSize = 11.sp) })
+                }
+            }
+            Text("تباعد السطور", color = palette.text, fontWeight = FontWeight.Bold)
+            Slider(value = lineSpacing, onValueChange = onLineSpacing, valueRange = .85f..1.6f)
+            Text("استدارة بطاقات الأذكار", color = palette.text, fontWeight = FontWeight.Bold)
+            Slider(value = cardCornerRadius, onValueChange = onCardCornerRadius, valueRange = 8f..30f)
+            Text("لون مخصص — اكتب كود HEX مثل #286451", color = palette.text, fontWeight = FontWeight.Bold)
+            var accentInput by remember(customAccentHex) { mutableStateOf(customAccentHex) }
+            OutlinedTextField(value = accentInput, onValueChange = { value ->
+                accentInput = value.take(7)
+                if (accentInput.isEmpty() || accentInput.matches(Regex("^#[0-9A-Fa-f]{6}$"))) onCustomAccent(accentInput)
+            }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("لون التمييز") })
+            var backgroundInput by remember(customBackgroundHex) { mutableStateOf(customBackgroundHex) }
+            OutlinedTextField(value = backgroundInput, onValueChange = { value ->
+                backgroundInput = value.take(7)
+                if (backgroundInput.isEmpty() || backgroundInput.matches(Regex("^#[0-9A-Fa-f]{6}$"))) onCustomBackground(backgroundInput)
+            }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("لون الخلفية") })
+            TextButton(onClick = { onCustomAccent(""); onCustomBackground("") }) { Text("استعادة ألوان الثيم الأصلي") }
             Text("سهولة الاستخدام", color = palette.text, fontWeight = FontWeight.Bold)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Checkbox(checked = reduceMotion, onCheckedChange = onReduceMotion)
