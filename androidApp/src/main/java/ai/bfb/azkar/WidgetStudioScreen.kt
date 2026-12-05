@@ -90,6 +90,7 @@ internal fun WidgetStudioScreen(
     val widgetTemplates = remember(context) { runCatching { WidgetTemplateCatalog.load(context) }.getOrDefault(emptyList()) }
     var selectedTemplateCategory by remember { mutableStateOf("all") }
     var selectedTemplateId by remember { mutableStateOf<String?>(null) }
+    var widgetThemeVariant by remember { mutableStateOf(DashboardWidgetTheme.AURORA_B) }
     val prayerRepository = remember(context) { SharedPreferencesPrayerDashboardRepository(context.applicationContext) }
     val initialPrayerSettingsLoad = remember(prayerRepository) { runCatching { prayerRepository.load() } }
     val savedPrayerSettings = initialPrayerSettingsLoad.getOrNull()
@@ -271,6 +272,10 @@ internal fun WidgetStudioScreen(
                             )
                         }
                     }
+                    Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                        FilterChip(selected = widgetThemeVariant == DashboardWidgetTheme.AURORA_A, onClick = { widgetThemeVariant = DashboardWidgetTheme.AURORA_A }, label = { Text("Aurora A") })
+                        FilterChip(selected = widgetThemeVariant == DashboardWidgetTheme.AURORA_B, onClick = { widgetThemeVariant = DashboardWidgetTheme.AURORA_B }, label = { Text("Aurora B") })
+                    }
                     val filteredTemplates = widgetTemplates.filter { selectedTemplateCategory == "all" || it.category == selectedTemplateCategory }
                     filteredTemplates.chunked(2).forEach { pair ->
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -282,7 +287,7 @@ internal fun WidgetStudioScreen(
                                         val current = config
                                         if (current != null) {
                                             runCatching {
-                                                val updated = template.applyTo(current)
+                                                val updated = template.applyTo(current, widgetThemeVariant)
                                                 configs.save(updated)
                                                 config = updated
                                                 scope.launch { runCatching { updateAllAzkarWidgets(context) } }
@@ -1009,6 +1014,8 @@ private fun themeLabel(theme: DashboardWidgetTheme): String = when (theme) {
     DashboardWidgetTheme.FOLLOW_APP -> "اتباع مظهر التطبيق"
     DashboardWidgetTheme.LIGHT -> "فاتح"
     DashboardWidgetTheme.DARK -> "داكن"
+    DashboardWidgetTheme.AURORA_A -> "Aurora A"
+    DashboardWidgetTheme.AURORA_B -> "Aurora B"
     DashboardWidgetTheme.EMERALD_SANCTUARY -> "ملاذ الزمرد"
     DashboardWidgetTheme.MOONLIT_INDIGO -> "نيلي قمري"
     DashboardWidgetTheme.DAWN_SANDSTONE -> "رمال الفجر"
