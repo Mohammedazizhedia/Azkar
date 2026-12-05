@@ -106,13 +106,14 @@ class ContentPackageJsonCodecTest {
         assertEquals(235, decoded.dhikr.count { it.editorialStatus == EditorialStatus.USER_SUBMITTED_UNVERIFIED })
         assertEquals("مَرَّةً وَاحِدَةً", decoded.placements.first().repetition.sourceTextAr)
         assertEquals(40, decoded.placements.count { it.repetition.selectionPolicy == CountSelectionPolicy.USER_SELECTABLE })
-        assertEquals(32, decoded.placements.count { it.repetition.selectionPolicy == CountSelectionPolicy.EDITORIAL_REVIEW_REQUIRED })
+        assertEquals(35, decoded.placements.count { it.repetition.selectionPolicy == CountSelectionPolicy.EDITORIAL_REVIEW_REQUIRED })
         val threeWay = decoded.placements.first { it.id == "encyclopedia-ruqyah-001" }.repetition
         assertEquals(listOf(1, 3, 7), threeWay.options)
         assertEquals(1, threeWay.defaultCount)
         val mixed = decoded.placements.first { it.id == "encyclopedia-after_prayer-003" }.repetition
         assertEquals(null, mixed.defaultCount)
         assertEquals(CountSelectionPolicy.EDITORIAL_REVIEW_REQUIRED, mixed.selectionPolicy)
+        assertEquals(3, decoded.placements.count { it.repetition.selectionPolicy == CountSelectionPolicy.EDITORIAL_REVIEW_REQUIRED && it.repetition.sourceTextAr?.contains("يُكَرِّرُهَا") == true })
     }
 
     @Test
