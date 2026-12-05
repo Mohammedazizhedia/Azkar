@@ -175,7 +175,19 @@ internal val palettes = listOf(
     Palette("لافندر الشفق", Color(0xFFF3EFF8), Color(0xFFFFFFFF), Color(0xFF745A91), Color(0xFF30263F), Color(0xFF756A84)),
     Palette("وردي غباري", Color(0xFFF4E8E8), Color(0xFFFFFBFB), Color(0xFF9C5D69), Color(0xFF3B292D), Color(0xFF806B70)),
     Palette("دفء الكثبان", Color(0xFFF0E5D2), Color(0xFFFFFAF0), Color(0xFF8C6531), Color(0xFF382E20), Color(0xFF78664F)),
-    Palette("ضباب مائي", Color(0xFFE7F3F1), Color(0xFFFFFFFF), Color(0xFF347B74), Color(0xFF1D3836), Color(0xFF55736F))
+    Palette("ضباب مائي", Color(0xFFE7F3F1), Color(0xFFFFFFFF), Color(0xFF347B74), Color(0xFF1D3836), Color(0xFF55736F)),
+    Palette("زمرد رقمي", Color(0xFFE9F5F0), Color(0xFFFFFFFF), Color(0xFF087F68), Color(0xFF12352D), Color(0xFF52766B)),
+    Palette("سماء رقمية", Color(0xFFECF5FA), Color(0xFFFFFFFF), Color(0xFF2479A7), Color(0xFF173247), Color(0xFF587589)),
+    Palette("ذهب رقمي", Color(0xFFF8F2E5), Color(0xFFFFFCF5), Color(0xFF9A702C), Color(0xFF382D1C), Color(0xFF796B50)),
+    Palette("بنفسج رقمي", Color(0xFFF3EFF9), Color(0xFFFFFFFF), Color(0xFF7654A6), Color(0xFF302442), Color(0xFF756887)),
+    Palette("طبيعة رقمية", Color(0xFFEEF4E9), Color(0xFFFFFFFF), Color(0xFF557C42), Color(0xFF283A25), Color(0xFF697B62)),
+    Palette("ليل رقمي", Color(0xFFECEFF6), Color(0xFFFFFFFF), Color(0xFF465B8D), Color(0xFF222B43), Color(0xFF66738D)),
+    Palette("زجاج النعناع", Color(0xFFEAF5F1), Color(0xFFFFFFFF), Color(0xFF55988A), Color(0xFF24443D), Color(0xFF718E87)),
+    Palette("زجاج السماء", Color(0xFFEDF5F8), Color(0xFFFFFFFF), Color(0xFF6798B0), Color(0xFF263F4C), Color(0xFF718A96)),
+    Palette("زجاج اللافندر", Color(0xFFF2F0F7), Color(0xFFFFFFFF), Color(0xFF8877A7), Color(0xFF393248), Color(0xFF81798D)),
+    Palette("زجاج اللؤلؤ", Color(0xFFF5F4F0), Color(0xFFFFFFFF), Color(0xFF9A9A91), Color(0xFF3D3E3A), Color(0xFF81827B)),
+    Palette("زجاج المريمية", Color(0xFFF0F3EC), Color(0xFFFFFFFF), Color(0xFF81957C), Color(0xFF344334), Color(0xFF788675)),
+    Palette("زجاج الدخان", Color(0xFFEFF1F3), Color(0xFFFFFFFF), Color(0xFF788692), Color(0xFF303A43), Color(0xFF75808A))
 )
 
 internal val darkPalettes = listOf(
@@ -194,7 +206,19 @@ internal val darkPalettes = listOf(
     Palette("لافندر الشفق", Color(0xFF27213A), Color(0xFF39314F), Color(0xFFD5B6E8), Color(0xFFF7F0FA), Color(0xFFC9B8D0)),
     Palette("وردي غباري", Color(0xFF34262B), Color(0xFF49353C), Color(0xFFE0A0AA), Color(0xFFFFF1F2), Color(0xFFD6BEC2)),
     Palette("دفء الكثبان", Color(0xFF382E20), Color(0xFF4A3C29), Color(0xFFE0B77A), Color(0xFFF0E1C7), Color(0xFFD0C0A5)),
-    Palette("ضباب مائي", Color(0xFF1D3836), Color(0xFF294A46), Color(0xFF8FC8C0), Color(0xFFE4F2EF), Color(0xFFB5D0CC))
+    Palette("ضباب مائي", Color(0xFF1D3836), Color(0xFF294A46), Color(0xFF8FC8C0), Color(0xFFE4F2EF), Color(0xFFB5D0CC)),
+    Palette("زمرد رقمي", Color(0xFF102D29), Color(0xFF1B4039), Color(0xFF73D4B5), Color(0xFFE7F7F1), Color(0xFFB3CEC3)),
+    Palette("سماء رقمية", Color(0xFF142B3C), Color(0xFF203F54), Color(0xFF8ED5F2), Color(0xFFEAF6FC), Color(0xFFB7D0DC)),
+    Palette("ذهب رقمي", Color(0xFF302719), Color(0xFF473922), Color(0xFFE6C17D), Color(0xFFFFF6E6), Color(0xFFD5C4A5)),
+    Palette("بنفسج رقمي", Color(0xFF292039), Color(0xFF3B2F50), Color(0xFFC5A8F0), Color(0xFFF5F0FC), Color(0xFFC9BBD8)),
+    Palette("طبيعة رقمية", Color(0xFF202F25), Color(0xFF304536), Color(0xFFB2D49A), Color(0xFFF0F7EB), Color(0xFFC1D0B6)),
+    Palette("ليل رقمي", Color(0xFF172138), Color(0xFF263552), Color(0xFFA8C4F5), Color(0xFFF0F4FF), Color(0xFFBAC6DF)),
+    Palette("زجاج النعناع", Color(0xFF203A36), Color(0xFF2D4C46), Color(0xFF9BD9CA), Color(0xFFEAF8F4), Color(0xFFBED4CE)),
+    Palette("زجاج السماء", Color(0xFF203746), Color(0xFF304C5D), Color(0xFFA8D7E8), Color(0xFFEDF7FB), Color(0xFFC1D5DE)),
+    Palette("زجاج اللافندر", Color(0xFF302A3C), Color(0xFF433B52), Color(0xFFCAB9E6), Color(0xFFF5F0FB), Color(0xFFD0C5DD)),
+    Palette("زجاج اللؤلؤ", Color(0xFF343638), Color(0xFF484B4D), Color(0xFFD1D0C7), Color(0xFFF7F6F1), Color(0xFFD0D0CA)),
+    Palette("زجاج المريمية", Color(0xFF29372D), Color(0xFF3A4A3D), Color(0xFFB8CBB1), Color(0xFFF1F6EF), Color(0xFFC9D4C4)),
+    Palette("زجاج الدخان", Color(0xFF242D35), Color(0xFF36414B), Color(0xFFB5C3CE), Color(0xFFF0F4F7), Color(0xFFC2CCD3))
 )
 
 private fun colorLuminance(color: Color): Double {
@@ -1952,10 +1976,12 @@ private fun AppearanceSheet(
             Text("قوة الإضاءة والحواف: ${(glassGlow * 100).toInt()}%", color = palette.text, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
             Slider(value = glassGlow, onValueChange = onGlassGlow, valueRange = 0f..1f, enabled = glassEnabled)
             Spacer(Modifier.height(8.dp))
-            Text("الثيمات الـ16", color = palette.text, fontWeight = FontWeight.Bold)
+            Text("التصميمات السابقة • 16", color = palette.text, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(10.dp))
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 palettes.chunked(2).forEachIndexed { rowIndex, rowItems ->
+                    if (rowIndex == 8) Text("Modern Islamic Digital • ستة تصميمات رقمية", color = palette.text, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                    if (rowIndex == 11) Text("Soft Glass Digital • ستة تصميمات زجاجية هادئة", color = palette.text, fontWeight = FontWeight.Bold, fontSize = 15.sp)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         rowItems.forEachIndexed { columnIndex, item ->
                             val index = rowIndex * 2 + columnIndex
@@ -1989,7 +2015,7 @@ private fun AppearanceSheet(
                 }
             }
             Spacer(Modifier.height(14.dp))
-            Text("معاينة الهوية الحالية", color = palette.text, fontWeight = FontWeight.Bold)
+            Text("معاينة الهوية الزجاجية الحالية", color = palette.text, fontWeight = FontWeight.Bold)
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(palette.background).border(1.dp, palette.accent.copy(alpha = .28f), RoundedCornerShape(18.dp)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Box(Modifier.size(34.dp).clip(RoundedCornerShape(11.dp)).background(palette.accent), contentAlignment = Alignment.Center) {
