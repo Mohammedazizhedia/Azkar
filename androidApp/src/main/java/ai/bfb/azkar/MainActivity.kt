@@ -1240,6 +1240,7 @@ private fun AzkarApp() {
                             },
                             fontScale = fontScale,
                             fontFamilyChoice = appSettings.accessibility.adhkarFontFamily,
+                            letterSpacing = appSettings.accessibility.adhkarLetterSpacing,
                             focusMode = focusMode,
                             lineSpacing = appSettings.accessibility.lineSpacing,
                             cardCornerRadius = appSettings.accessibility.cardCornerRadius,
@@ -1729,6 +1730,7 @@ private fun AzkarApp() {
                 quranFontScale = appSettings.accessibility.quranFontScale,
                 fontFamily = appSettings.accessibility.fontFamily,
                 adhkarFontFamily = appSettings.accessibility.adhkarFontFamily,
+                adhkarLetterSpacing = appSettings.accessibility.adhkarLetterSpacing,
                 lineSpacing = appSettings.accessibility.lineSpacing,
                 cardCornerRadius = appSettings.accessibility.cardCornerRadius,
                 customAccentHex = appSettings.accessibility.customAccentHex,
@@ -1793,6 +1795,10 @@ private fun AzkarApp() {
                 },
                 onAdhkarFontFamily = { choice ->
                     appSettings = appSettings.copy(accessibility = appSettings.accessibility.copy(adhkarFontFamily = choice))
+                    persistAppSettings(appSettings)
+                },
+                onAdhkarLetterSpacing = { value ->
+                    appSettings = appSettings.copy(accessibility = appSettings.accessibility.copy(adhkarLetterSpacing = value))
                     persistAppSettings(appSettings)
                 },
                 onLineSpacing = { value ->
@@ -2058,7 +2064,7 @@ private fun DhikrCard(
     isFavorite: Boolean, onToggleFavorite: () -> Unit,
     note: String, onSaveNote: (String) -> Unit,
     onMoveToTrash: () -> Unit,
-    fontScale: Float, fontFamilyChoice: FontFamilyChoice, lineSpacing: Float, cardCornerRadius: Float, reduceMotion: Boolean, palette: Palette,
+    fontScale: Float, fontFamilyChoice: FontFamilyChoice, letterSpacing: Float, lineSpacing: Float, cardCornerRadius: Float, reduceMotion: Boolean, palette: Palette,
     onLongPressSelect: () -> Unit,
     onIncrement: () -> Unit, onDecrement: () -> Unit, onSetTarget: (Int) -> Unit,
     focusMode: Boolean = false
@@ -2128,7 +2134,7 @@ private fun DhikrCard(
         }
         Text(
             dhikr.text, color = palette.text, fontSize = (25 * fontScale).sp,
-            lineHeight = (41 * fontScale * lineSpacing).sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center,
+            lineHeight = (41 * fontScale * lineSpacing).sp, letterSpacing = (letterSpacing * fontScale).sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center,
             fontFamily = when (fontFamilyChoice) { FontFamilyChoice.SANS, FontFamilyChoice.SYSTEM -> uiFont; FontFamilyChoice.SERIF -> androidx.compose.ui.text.font.FontFamily.Serif; FontFamilyChoice.MONOSPACE -> androidx.compose.ui.text.font.FontFamily.Monospace },
             modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
                 .pointerInput(dhikr.id) { detectTapGestures(onLongPress = { onLongPressSelect() }) }
@@ -2373,6 +2379,7 @@ private fun AppearanceSheet(
     palette: Palette, selected: Int, fontScale: Float, quranFontScale: Float,
     fontFamily: FontFamilyChoice,
     adhkarFontFamily: FontFamilyChoice,
+    adhkarLetterSpacing: Float,
     lineSpacing: Float,
     cardCornerRadius: Float,
     customAccentHex: String,
@@ -2380,6 +2387,7 @@ private fun AppearanceSheet(
     onQuranFont: (Float) -> Unit,
     onFontFamily: (FontFamilyChoice) -> Unit,
     onAdhkarFontFamily: (FontFamilyChoice) -> Unit,
+    onAdhkarLetterSpacing: (Float) -> Unit,
     onLineSpacing: (Float) -> Unit,
     onCardCornerRadius: (Float) -> Unit,
     onCustomAccent: (String) -> Unit,
@@ -2535,6 +2543,8 @@ private fun AppearanceSheet(
                             FilterChip(selected = fontFamily == choice, onClick = { onFontFamily(choice) }, label = { Text(label, fontSize = 10.sp) })
                         }
                     }
+                    Text("تباعد حروف الذكر ${(adhkarLetterSpacing * 100).toInt()}%", color = palette.text, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                    Slider(value = adhkarLetterSpacing, onValueChange = onAdhkarLetterSpacing, valueRange = 0f..2f)
                     Text("خط الأذكار بشكل مستقل", color = palette.text, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
                     Text("يغيّر نصوص الأذكار فقط دون تغيير خط القوائم والإعدادات.", color = palette.muted, fontSize = 10.sp)
                     Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
