@@ -1387,7 +1387,8 @@ private fun AzkarApp() {
                         onOpenSetup = { returnToPrayerAfterWidgetStudio = true; showPrayerDashboard = false; showWidgetStudio = true },
                         cardCornerRadius = appSettings.accessibility.cardCornerRadius,
                         glassOpacity = palette.surface.alpha,
-                        glassGlow = palette.glassGlow
+                        glassGlow = palette.glassGlow,
+                        isDarkAppearance = isDarkAppearance
                     )
                 }
             }
