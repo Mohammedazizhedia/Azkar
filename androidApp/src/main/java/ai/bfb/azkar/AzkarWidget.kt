@@ -59,6 +59,7 @@ import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -352,6 +353,18 @@ class AzkarWidget : GlanceAppWidget() {
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 elements.forEach { element ->
+                    Column(
+                        modifier = GlanceModifier.fillMaxWidth()
+                            .background(
+                                ColorProvider(palette.foreground.copy(alpha = 0.045f)),
+                                RoundedCornerShape(12.dp)
+                            )
+                            .padding(
+                                horizontal = if (config?.layout == DashboardWidgetLayout.COMPACT) 7.dp else 10.dp,
+                                vertical = if (config?.layout == DashboardWidgetLayout.COMPACT) 5.dp else 8.dp
+                            ),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
                     when (element) {
                         DashboardWidgetElement.ARABIC_WEEKDAY -> Text(
                             ArabicDashboardDate.weekday(today),
@@ -475,7 +488,8 @@ class AzkarWidget : GlanceAppWidget() {
                             }
                         }
                     }
-                    Spacer(GlanceModifier.height(4.dp))
+                    }
+                    Spacer(GlanceModifier.height(if (config?.layout == DashboardWidgetLayout.COMPACT) 3.dp else 6.dp))
                 }
                 if (config == null) {
                     Text("افتح استوديو الويدجت لتخصيص هذه اللوحة", style = TextStyle(color = ColorProvider(palette.muted), fontSize = 9.sp))
