@@ -55,7 +55,7 @@ Prerequisites for local development:
 
 Release signing material is supplied through GitHub Secrets/environment variables. Never commit keystores, passwords, API tokens, or signing material. Do not uninstall the existing app to work around a signing mismatch; verify certificate continuity and update-over-install first.
 
-**Validation status:** JVM unit tests passed on the preceding code checkpoint; emulator instrumentation was still running at the last check. Subsequent group-safety and repository-cleanup changes require a fresh current-HEAD build, lint, instrumentation, and signed APK verification. Do not treat an older artifact as validating the latest source.
+**Validation status:** current-HEAD GitHub Actions run `47488459882` is in progress. It must complete JVM tests, compile instrumentation tests, emulator instrumentation, Android lint, Debug/Release packaging, and signing verification before the latest source can be considered validated. Do not treat an older artifact as validating the latest source.
 
 ## Version
 
