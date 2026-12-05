@@ -882,7 +882,27 @@ private fun AzkarApp() {
                     title = { Text(if (editingCustomGroupId == null) "حفظ التحديد كمجموعة" else "تعديل المجموعة") },
                     text = {
                         Column {
-                            Text(if (editingCustomGroupId == null) "سيتم حفظ ${selectedDhikrIds.size} ذكرًا في مجموعة مستقلة يمكنك اختيارها لاحقًا." else "تم تعديل الاسم والأذكار المحددة. ترتيب الأذكار داخل المجموعة محفوظ حسب القائمة الحالية.", color = palette.muted)
+                            Text(if (editingCustomGroupId == null) "سيتم حفظ ${selectedDhikrIds.size} ذكرًا في مجموعة مستقلة يمكنك اختيارها لاحقًا." else "رتّب الأذكار داخل المجموعة بالأسهم أو أزل ذكرًا منها.", color = palette.muted)
+                            if (editingCustomGroupId != null) {
+                                editingGroupMemberOrder.forEachIndexed { index, id ->
+                                    val item = allAdhkar.firstOrNull { it.id == id }
+                                    if (item != null && id in selectedDhikrIds) {
+                                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                            Text(item.title, color = palette.text, modifier = Modifier.weight(1f), fontSize = 12.sp)
+                                            IconButton(onClick = {
+                                                if (index > 0) editingGroupMemberOrder = editingGroupMemberOrder.toMutableList().also { java.util.Collections.swap(it, index, index - 1) }
+                                            }, enabled = index > 0) { Icon(Icons.Default.ArrowUpward, contentDescription = "رفع الذكر") }
+                                            IconButton(onClick = {
+                                                if (index < editingGroupMemberOrder.lastIndex) editingGroupMemberOrder = editingGroupMemberOrder.toMutableList().also { java.util.Collections.swap(it, index, index + 1) }
+                                            }, enabled = index < editingGroupMemberOrder.lastIndex) { Icon(Icons.Default.ArrowDownward, contentDescription = "خفض الذكر") }
+                                            IconButton(onClick = { selectedDhikrIds = selectedDhikrIds - id }, modifier = Modifier.size(36.dp)) { Icon(Icons.Default.Close, contentDescription = "إزالة الذكر") }
+                                        }
+                                    }
+                                }
+                                TextButton(onClick = {
+                                    editingGroupMemberOrder = editingGroupMemberOrder + (selectedDhikrIds - editingGroupMemberOrder.toSet()).toList()
+                                }) { Text("إضافة الأذكار المحددة") }
+                            }
                             OutlinedTextField(
                                 value = customGroupName,
                                 onValueChange = { customGroupName = it.take(80) },
