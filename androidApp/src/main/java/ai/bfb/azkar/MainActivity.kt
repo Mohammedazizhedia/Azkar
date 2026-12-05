@@ -490,6 +490,20 @@ private fun AzkarApp() {
     var progress by remember(counterProgressRepository, allAdhkar) {
         mutableStateOf(counterProgressRepository.loadAll(allAdhkar.map { it.id }))
     }
+    val collectionItemsForProgress = remember(allAdhkar, selectedCollection, selectedSubgroupId, favoriteIds, hiddenDhikrIds) {
+        val selectedItems = if (selectedCollection == "favorites") {
+            allAdhkar.filter { it.id in favoriteIds }
+        } else {
+            allAdhkar.filter { it.categoryId == selectedCollection &&
+                (selectedSubgroupId == null || it.subgroupId == selectedSubgroupId) }
+        }
+        selectedItems.filterNot { it.id in hiddenDhikrIds }
+    }
+    val completedDhikrCount = collectionItemsForProgress.count { item ->
+        (progress[item.id] ?: 0) >= (targets[item.id] ?: item.initialTarget).coerceAtLeast(1)
+    }
+    val collectionProgress = if (collectionItemsForProgress.isEmpty()) 0f
+        else completedDhikrCount.toFloat() / collectionItemsForProgress.size.toFloat()
     var counterEvents by remember(counterActivityRepository) {
         mutableStateOf(emptyList<CounterActivityEvent>())
     }
@@ -737,6 +751,34 @@ private fun AzkarApp() {
                     }
                     HomeQuickAction("الإعدادات", Icons.Default.Settings, palette) { showSettings = true }
                 }
+                Surface(
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+                    shape = RoundedCornerShape(16.dp),
+                    color = palette.accent.copy(alpha = if (isDarkAppearance) .12f else .07f),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, palette.accent.copy(alpha = .16f)),
+                    shadowElevation = 0.dp
+                ) {
+                    Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 9.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Default.AutoAwesome, contentDescription = null, tint = palette.accent, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(7.dp))
+                            Text("تقدم وردك", color = palette.text, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            Spacer(Modifier.weight(1f))
+                            Text(
+                                if (collectionItemsForProgress.isEmpty()) "لا توجد أذكار"
+                                else "$"+"completedDhikrCount من "+"$"+"{collectionItemsForProgress.size} مكتمل",
+                                color = palette.muted, fontSize = 10.sp, fontWeight = FontWeight.Medium
+                            )
+                        }
+                        Spacer(Modifier.height(7.dp))
+                        LinearProgressIndicator(
+                            progress = { collectionProgress },
+                            modifier = Modifier.fillMaxWidth().height(5.dp).clip(CircleShape),
+                            color = palette.accent,
+                            trackColor = palette.accent.copy(alpha = .16f)
+                        )
+                    }
+                }
                 if (appSettingsLoadError != null) {
                     Row(
                         Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
@@ -790,6 +832,40 @@ private fun AzkarApp() {
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                     contentPadding = PaddingValues(bottom = 18.dp)
                 ) {
+                    if (visibleAdhkar.isEmpty()) {
+                        item {
+                            Surface(
+                                modifier = Modifier.fillMaxWidth().padding(top = 18.dp),
+                                shape = RoundedCornerShape(22.dp),
+                                color = palette.surface,
+                                border = androidx.compose.foundation.BorderStroke(1.dp, palette.accent.copy(alpha = .14f))
+                            ) {
+                                Column(
+                                    modifier = Modifier.fillMaxWidth().padding(horizontal = 22.dp, vertical = 28.dp),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy(9.dp)
+                                ) {
+                                    Icon(
+                                        if (selectedCollection == "favorites") Icons.Default.FavoriteBorder else Icons.Default.AutoStories,
+                                        contentDescription = null,
+                                        tint = palette.accent,
+                                        modifier = Modifier.size(34.dp)
+                                    )
+                                    Text(
+                                        if (selectedCollection == "favorites") "لم تضف أذكارًا للمفضلة بعد" else "لا توجد أذكار للعرض حاليًا",
+                                        color = palette.text, fontSize = 14.sp, fontWeight = FontWeight.Bold
+                                    )
+                                    Text(
+                                        if (selectedCollection == "favorites") "استخدم علامة القلب على أي ذكر ليظهر هنا." else "اختر قسمًا آخر من قائمة الأذكار.",
+                                        color = palette.muted, fontSize = 11.sp
+                                    )
+                                    TextButton(onClick = { scope.launch { drawerState.open() } }) {
+                                        Text("استعراض الأقسام", color = palette.accent)
+                                    }
+                                }
+                            }
+                        }
+                    }
                     items(visibleAdhkar, key = { it.id }) { dhikr ->
                         val target = targets[dhikr.id] ?: dhikr.initialTarget
                         val count = progress[dhikr.id] ?: 0
