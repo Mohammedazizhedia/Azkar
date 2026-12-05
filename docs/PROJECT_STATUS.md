@@ -305,3 +305,27 @@ Last updated: 2026-12-04
 - Overall workflow conclusion remains **failure** because instrumentation did not run to completion. Do not describe CI as green or claim device stability from APK packaging.
 - Run page: https://github.com/Mohammedazizhedia/Azkar/actions/runs/47479807059
 - Next validation: improve the emulator boot strategy or move instrumentation to a runner with supported acceleration; independently install and test the signed APK on the user's tablet. Continue Theme Studio implementation separately; 16 palette IDs are not equivalent to a finished gallery/customization experience.
+
+
+# UI correction sprint — 2026-12-05 05:00 UTC
+
+The user's direct tablet feedback is now treated as the controlling acceptance report. The earlier source-presence check was not a usability pass.
+
+## Changes committed after workflow #677
+
+- `dc7c1f6`: fixed the Android launcher manifest. The current `AndroidManifest.xml` previously had **no** `android:icon` or `android:roundIcon` attributes, which explains why the generated artwork resources were not actually selected by Android. It now points to `@mipmap/ic_launcher` and `@mipmap/ic_launcher_round`. The exact approved bilingual artwork recovered from Dropbox is in `brand/icon/azkar-launcher-original.png` and generated density resources are present. Still needs a fresh signed APK install to verify the icon on the tablet. The earlier Google Drive asset ID recorded in acceptance notes is `1etRbqG3IFllQd7PW4q8LuzUkJuEElLk3`; direct Drive retrieval is unavailable through the currently connected tools, so do not claim byte-for-byte comparison against that Drive file.
+- `1818c86`: removed the oversized greeting and two rows of large navigation buttons from the home screen; replaced them with compact navigation links to reclaim vertical space for the adhkar list.
+- `ee3f570`: added tap-on-card selection and explicit select-all / clear-current-filter actions.
+- `7950bbc`, `f3aa60f`, `8c22342`: added a persistent custom-group ordering contract, stopped alphabetically sorting groups on every save, and added a repository ordering test.
+- `f5b027c`: added group rename and up/down ordering controls to the group picker; save updates the existing group ID rather than creating a duplicate.
+- `69f95d9`: added UI controls to reorder/remove members in an existing custom group. Adding brand-new members during editing still needs a proper searchable membership picker and is not yet accepted as complete.
+- `73fb5d4`: replaced the generic Android simple-list initial layout in the Glance widget provider with the Glance loading layout. The widget still requires fresh APK build and physical launcher verification.
+
+## Still not implemented / not verified
+
+- The dashboard remains an AlertDialog; daily plan creation, tomorrow planning, Quran range targets, reminders, and planned-vs-completed charts are not implemented.
+- Settings remain a dense dialog; a categorized settings hub, full theme gallery/custom colors, font family, layout density and reset controls remain outstanding.
+- Automatic location permission/resolution and automatic local prayer times remain outstanding; current prayer configuration is manual/calculated from manually entered coordinates.
+- Crash/freezing reports have not been reproduced or fixed. No physical 30-minute stability run has passed.
+- Widget source/receiver/provider exist, but visibility, adding, resizing, updates, and multiple instances are not yet verified on the tablet.
+- Emulator boot failed in workflow #677 before instrumentation tests could run. The above commits require a new build and test run before distribution.
