@@ -289,7 +289,7 @@ private fun AzkarApp() {
     }
     var showFocusMode by remember { mutableStateOf(false) }
     var focusSessionStorageError by remember(focusSessionRepository) {
-        mutableStateOf(initialFocusStorageLoad.exceptionOrNull()?.message)
+        mutableStateOf(initialFocusStorageLoad.exceptionOrNull()?.let { it.message ?: "تعذر قراءة جلسة التركيز المحفوظة" })
     }
     fun reloadFocusSessionStorage() {
         runCatching { focusSessionRepository.loadActive() to focusSessionRepository.history() }
@@ -344,7 +344,23 @@ private fun AzkarApp() {
     var exportStatus by remember { mutableStateOf<String?>(null) }
     var includePersonalNotesInExport by remember { mutableStateOf(false) }
     val customGroupRepository = remember(context) { SharedPreferencesCustomDhikrGroupRepository(context.applicationContext) }
-    var customGroups by remember(customGroupRepository) { mutableStateOf(runCatching { customGroupRepository.loadAll() }.getOrDefault(emptyList())) }
+    val initialCustomGroupsLoad = remember(customGroupRepository) { runCatching { customGroupRepository.loadAll() } }
+    var customGroups by remember(customGroupRepository) {
+        mutableStateOf(initialCustomGroupsLoad.getOrDefault(emptyList()))
+    }
+    var customGroupsLoadError by remember(customGroupRepository) {
+        mutableStateOf(initialCustomGroupsLoad.exceptionOrNull()?.let { it.message ?: "تعذر قراءة المجموعات المحفوظة" })
+    }
+    fun reloadCustomGroups() {
+        runCatching { customGroupRepository.loadAll() }
+            .onSuccess {
+                customGroups = it
+                customGroupsLoadError = null
+            }
+            .onFailure {
+                customGroupsLoadError = it.message ?: "تعذر قراءة المجموعات المحفوظة"
+            }
+    }
     var showCreateCustomGroup by remember { mutableStateOf(false) }
     var customGroupName by remember { mutableStateOf("") }
     var editingCustomGroupId by remember { mutableStateOf<String?>(null) }
@@ -881,6 +897,14 @@ private fun AzkarApp() {
                             Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState()),
                             verticalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
+                            if (customGroupsLoadError != null) {
+                                Text("تعذر قراءة مجموعاتك المخصصة؛ لم يتم حذفها أو استبدالها.", color = MaterialTheme.colorScheme.error, fontSize = 11.sp)
+                                OutlinedButton(onClick = { reloadCustomGroups() }, modifier = Modifier.fillMaxWidth()) {
+                                    Icon(Icons.Default.Refresh, contentDescription = null)
+                                    Spacer(Modifier.width(6.dp))
+                                    Text("إعادة قراءة المجموعات")
+                                }
+                            }
                             availableGroups.forEach { (id, label) ->
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Checkbox(checked = id in selectedGroupsForBatch, onCheckedChange = { checked ->
