@@ -249,42 +249,7 @@ internal fun WidgetStudioScreen(
         ) {
             item {
                 StudioCard(surface, accent) {
-                    Text("نسخ الويدجت المثبتة", color = text, fontWeight = FontWeight.Bold)
-                    Spacer(Modifier.height(6.dp))
-                    if (widgetIds.isEmpty()) {
-                        Text(
-                            "لم يتم إضافة ويدجت أذكار إلى الشاشة الرئيسية بعد. أضف الويدجت من قائمة الويدجت في مشغّل الهاتف، ثم ارجع هنا لتخصيص كل نسخة.",
-                            color = muted, fontSize = 12.sp, lineHeight = 19.sp
-                        )
-                    } else {
-                        Box {
-                            OutlinedButton(onClick = { showWidgetMenu = true }) {
-                                Text("معرّف النسخة: ${selectedWidgetId ?: "-"}", color = text)
-                            }
-                            DropdownMenu(expanded = showWidgetMenu, onDismissRequest = { showWidgetMenu = false }) {
-                                widgetIds.forEach { id ->
-                                    DropdownMenuItem(
-                                        text = { Text("نسخة الويدجت $id") },
-                                        onClick = {
-                                            selectedWidgetId = id
-                                            val loaded = runCatching { configs.load(id) }
-                                            configError = loaded.exceptionOrNull()?.message
-                                            config = if (loaded.isSuccess) {
-                                                loaded.getOrNull() ?: DashboardWidgetConfig(appWidgetId = id)
-                                            } else null
-                                            showWidgetMenu = false
-                                        }
-                                    )
-                                }
-                            }
-                        }
-                        Text("كل نسخة لها إعداداتها وتجميعتها الخاصة.", color = muted, fontSize = 11.sp)
-                    }
-                }
-            }
-            item {
-                StudioCard(surface, accent) {
-                    Text("إعدادات أوقات الصلاة", color = text, fontWeight = FontWeight.Bold)
+                    Text("إعدادات مواقيت الصلاة", color = text, fontWeight = FontWeight.Bold)
                     Text("يمكنك إدخال جدول يدوي أو حساب الأوقات دون خدمات Google باستخدام الإحداثيات. الحساب تقريبي وقد يختلف عن تقويم الجهة الرسمية؛ راجع النتائج محليًا.", color = muted, fontSize = 11.sp, lineHeight = 17.sp)
                     if (prayerSettingsLoadError != null) {
                         Text(
@@ -530,6 +495,41 @@ internal fun WidgetStudioScreen(
                         modifier = Modifier.fillMaxWidth(),
                         enabled = prayerSettingsLoadError == null
                     ) { Text("حفظ إعدادات أوقات الصلاة") }
+                }
+            }
+            item {
+                StudioCard(surface, accent) {
+                    Text("نسخ الويدجت المثبتة", color = text, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.height(6.dp))
+                    if (widgetIds.isEmpty()) {
+                        Text(
+                            "لم يتم إضافة ويدجت أذكار إلى الشاشة الرئيسية بعد. أضف الويدجت من قائمة الويدجت في مشغّل الهاتف، ثم ارجع هنا لتخصيص كل نسخة.",
+                            color = muted, fontSize = 12.sp, lineHeight = 19.sp
+                        )
+                    } else {
+                        Box {
+                            OutlinedButton(onClick = { showWidgetMenu = true }) {
+                                Text("معرّف النسخة: ${selectedWidgetId ?: "-"}", color = text)
+                            }
+                            DropdownMenu(expanded = showWidgetMenu, onDismissRequest = { showWidgetMenu = false }) {
+                                widgetIds.forEach { id ->
+                                    DropdownMenuItem(
+                                        text = { Text("نسخة الويدجت $id") },
+                                        onClick = {
+                                            selectedWidgetId = id
+                                            val loaded = runCatching { configs.load(id) }
+                                            configError = loaded.exceptionOrNull()?.message
+                                            config = if (loaded.isSuccess) {
+                                                loaded.getOrNull() ?: DashboardWidgetConfig(appWidgetId = id)
+                                            } else null
+                                            showWidgetMenu = false
+                                        }
+                                    )
+                                }
+                            }
+                        }
+                        Text("كل نسخة لها إعداداتها وتجميعتها الخاصة.", color = muted, fontSize = 11.sp)
+                    }
                 }
             }
             if (configError != null) {
