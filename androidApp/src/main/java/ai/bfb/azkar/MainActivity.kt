@@ -294,7 +294,15 @@ private fun Int.toThemeId(): ThemeId = ThemeId.values()[coerceIn(0, ThemeId.valu
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { AzkarApp() }
+        setContent {
+            androidx.compose.runtime.CompositionLocalProvider(
+                androidx.compose.material3.LocalTextStyle provides androidx.compose.ui.text.TextStyle(
+                    fontFamily = AzkarFonts.readexPro(this@MainActivity)
+                )
+            ) {
+                AzkarApp()
+            }
+        }
     }
 }
 
