@@ -164,6 +164,17 @@ internal fun PrayerDashboardScreen(
                             }
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Column(Modifier.weight(1f)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Column(Modifier.weight(1f)) {
+                                    Text("تذكير الإقامة", color = text, fontWeight = FontWeight.SemiBold)
+                                    Text("تنبيه مستقل بعد دخول وقت الصلاة", color = muted, fontSize = 11.sp)
+                                }
+                                Switch(checked = automation.iqamaReminder, onCheckedChange = { automation = automation.copy(iqamaReminder = it) })
+                            }
+                            Text("موعد تذكير الإقامة: بعد " + automation.iqamaDelayMinutes + " دقيقة", color = text, fontSize = 12.sp)
+                            Slider(value = automation.iqamaDelayMinutes.toFloat(), onValueChange = {
+                                automation = automation.copy(iqamaDelayMinutes = (it / 5f).toInt() * 5)
+                            }, valueRange = 5f..60f, steps = 10, enabled = automation.iqamaReminder)
                                     Text("الصامت الذكي", color = text, fontWeight = FontWeight.SemiBold)
                                     Text("يستخدم عدم الإزعاج؛ يتطلب إذن الوصول الخاص", color = muted, fontSize = 11.sp)
                                 }
