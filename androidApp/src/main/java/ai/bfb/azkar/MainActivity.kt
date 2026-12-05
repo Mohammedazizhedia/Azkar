@@ -380,6 +380,7 @@ private fun AzkarApp() {
     var showContentManagement by remember { mutableStateOf(false) }
     var contentRevision by remember { mutableIntStateOf(0) }
     var showWidgetStudio by remember { mutableStateOf(false) }
+    var returnToPrayerAfterWidgetStudio by remember { mutableStateOf(false) }
     var showPrayerDashboard by remember { mutableStateOf(false) }
     var showHomeDashboard by remember { mutableStateOf(true) }
     var showQuranReader by remember { mutableStateOf(false) }
@@ -735,7 +736,7 @@ private fun AzkarApp() {
                         NavigationDrawerItem(label = { Text("المظهر والخط") }, selected = false, onClick = { showAppearance = true; scope.launch { drawerState.close() } }, icon = { Icon(Icons.Default.Palette, contentDescription = null) })
                         NavigationDrawerItem(label = { Text("الإعدادات") }, selected = false, onClick = { showSettings = true; scope.launch { drawerState.close() } }, icon = { Icon(Icons.Default.Settings, contentDescription = null) })
                         NavigationDrawerItem(label = { Text("مواقيت الصلاة") }, selected = false, onClick = { showPrayerDashboard = true; scope.launch { drawerState.close() } }, icon = { Icon(Icons.Default.Mosque, contentDescription = null) })
-                        NavigationDrawerItem(label = { Text("الصلاة والودجات") }, selected = false, onClick = { showWidgetStudio = true; scope.launch { drawerState.close() } }, icon = { Icon(Icons.Default.Widgets, contentDescription = null) })
+                        NavigationDrawerItem(label = { Text("الصلاة والودجات") }, selected = false, onClick = { returnToPrayerAfterWidgetStudio = false; showWidgetStudio = true; scope.launch { drawerState.close() } }, icon = { Icon(Icons.Default.Widgets, contentDescription = null) })
                         NavigationDrawerItem(label = { Text("المصحف الشريف") }, selected = false, onClick = { showQuranReader = true; scope.launch { drawerState.close() } }, icon = { Icon(Icons.Default.MenuBook, contentDescription = null) })
                         NavigationDrawerItem(label = { Text("إدارة المحتوى") }, selected = false, onClick = { showContentManagement = true; scope.launch { drawerState.close() } }, icon = { Icon(Icons.Default.FolderOpen, contentDescription = null) })
                         NavigationDrawerItem(label = { Text("سلة المحذوفات") }, selected = false, onClick = { showTrashDialog = true; scope.launch { drawerState.close() } }, icon = { Icon(Icons.Default.DeleteOutline, contentDescription = null) })
@@ -786,7 +787,7 @@ private fun AzkarApp() {
                     }
                     HomeQuickAction("المصحف", Icons.Default.MenuBook, palette) { showQuranReader = true }
                     HomeQuickAction("الصلاة", Icons.Default.Mosque, palette) { showPrayerDashboard = true }
-                    HomeQuickAction("الودجات", Icons.Default.Widgets, palette) { showWidgetStudio = true }
+                    HomeQuickAction("الودجات", Icons.Default.Widgets, palette) { returnToPrayerAfterWidgetStudio = false; showWidgetStudio = true }
                     HomeQuickAction("الخطة اليومية", Icons.Default.Insights, palette) { showStatistics = true }
                     HomeQuickAction("مجموعاتي", Icons.Default.FolderSpecial, palette) {
                         selectedGroupsForBatch = emptySet()
@@ -1070,7 +1071,7 @@ private fun AzkarApp() {
                     onOpenFavorites = { showHomeDashboard = false; selectedCollection = "favorites"; selectedSubgroupId = null },
                     onOpenQuran = { showHomeDashboard = false; showQuranReader = true },
                     onOpenPrayer = { showHomeDashboard = false; showPrayerDashboard = true },
-                    onOpenWidgets = { showHomeDashboard = false; showWidgetStudio = true },
+                    onOpenWidgets = { returnToPrayerAfterWidgetStudio = false; showHomeDashboard = false; showWidgetStudio = true },
                     onOpenSettings = { showHomeDashboard = false; showSettings = true }
                 )
             }
@@ -1332,7 +1333,7 @@ private fun AzkarApp() {
                         text = palette.text,
                         muted = palette.muted,
                         onBack = { showPrayerDashboard = false; showHomeDashboard = true },
-                        onOpenSetup = { showPrayerDashboard = false; showWidgetStudio = true },
+                        onOpenSetup = { returnToPrayerAfterWidgetStudio = true; showPrayerDashboard = false; showWidgetStudio = true },
                         cardCornerRadius = appSettings.accessibility.cardCornerRadius,
                         glassOpacity = palette.surface.alpha,
                         glassGlow = palette.glassGlow
@@ -1370,7 +1371,7 @@ private fun AzkarApp() {
                         accent = palette.accent,
                         text = palette.text,
                         muted = palette.muted,
-                        onBack = { showWidgetStudio = false; showHomeDashboard = true }
+                        onBack = { showWidgetStudio = false; if (returnToPrayerAfterWidgetStudio) { returnToPrayerAfterWidgetStudio = false; showPrayerDashboard = true } else showHomeDashboard = true }
                     )
                 }
             }
@@ -1631,7 +1632,8 @@ private fun AzkarApp() {
                 },
                 onOpenWidgetStudio = {
                     showSettings = false
-                    showWidgetStudio = true
+                    returnToPrayerAfterWidgetStudio = false
+                     showWidgetStudio = true
                 },
                 onOpenQuranReader = {
                     showSettings = false
