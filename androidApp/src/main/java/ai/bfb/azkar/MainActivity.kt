@@ -3379,21 +3379,21 @@ private fun HomeDashboardScreen(
         }
         Text("العبادات اليومية", color = text, fontSize = 17.sp, fontWeight = FontWeight.Bold)
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            HomeDashboardTile("أذكار الصباح", "ابدأ ورد الصباح", Icons.Default.WbSunny, accent, surface, text, glassGlow, glassIconScale, Modifier.weight(1f), onOpenMorning)
-            HomeDashboardTile("أذكار المساء", "ورد المساء", Icons.Default.DarkMode, accent, surface, text, glassGlow, glassIconScale, Modifier.weight(1f), onOpenEvening)
+            HomeDashboardTile("أذكار الصباح", "ابدأ ورد الصباح", AzkarIconKind.MORNING, accent, surface, text, glassGlow, glassIconScale, Modifier.weight(1f), onOpenMorning)
+            HomeDashboardTile("أذكار المساء", "ورد المساء", AzkarIconKind.EVENING, accent, surface, text, glassGlow, glassIconScale, Modifier.weight(1f), onOpenEvening)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            HomeDashboardTile("أذكار الصلاة", "ما بعد الصلاة", Icons.Default.Mosque, accent, surface, text, glassGlow, glassIconScale, Modifier.weight(1f), onOpenAfterPrayer)
-            HomeDashboardTile("المفضلة", "أذكارك المختارة", Icons.Default.Favorite, accent, surface, text, glassGlow, glassIconScale, Modifier.weight(1f), onOpenFavorites)
+            HomeDashboardTile("أذكار الصلاة", "ما بعد الصلاة", AzkarIconKind.PRAYER, accent, surface, text, glassGlow, glassIconScale, Modifier.weight(1f), onOpenAfterPrayer)
+            HomeDashboardTile("المفضلة", "أذكارك المختارة", AzkarIconKind.FAVORITES, accent, surface, text, glassGlow, glassIconScale, Modifier.weight(1f), onOpenFavorites)
         }
         Text("المكتبة والأدوات", color = text, fontSize = 17.sp, fontWeight = FontWeight.Bold)
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            HomeDashboardTile("القرآن الكريم", "فتح المصحف", Icons.Default.MenuBook, accent, surface, text, glassGlow, glassIconScale, Modifier.weight(1f), onOpenQuran)
-            HomeDashboardTile("مواقيت الصلاة", "المواقيت والتنبيهات", Icons.Default.AccessTime, accent, surface, text, glassGlow, glassIconScale, Modifier.weight(1f), onOpenPrayer)
+            HomeDashboardTile("القرآن الكريم", "فتح المصحف", AzkarIconKind.QURAN, accent, surface, text, glassGlow, glassIconScale, Modifier.weight(1f), onOpenQuran)
+            HomeDashboardTile("مواقيت الصلاة", "المواقيت والتنبيهات", AzkarIconKind.TIMES, accent, surface, text, glassGlow, glassIconScale, Modifier.weight(1f), onOpenPrayer)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            HomeDashboardTile("الودجات", "تخصيص أدوات الشاشة", Icons.Default.Widgets, accent, surface, text, glassGlow, glassIconScale, Modifier.weight(1f), onOpenWidgets)
-            HomeDashboardTile("الإعدادات", "المظهر والتفضيلات", Icons.Default.Settings, accent, surface, text, glassGlow, glassIconScale, Modifier.weight(1f), onOpenSettings)
+            HomeDashboardTile("الودجات", "تخصيص أدوات الشاشة", AzkarIconKind.WIDGETS, accent, surface, text, glassGlow, glassIconScale, Modifier.weight(1f), onOpenWidgets)
+            HomeDashboardTile("الإعدادات", "المظهر والتفضيلات", AzkarIconKind.SETTINGS, accent, surface, text, glassGlow, glassIconScale, Modifier.weight(1f), onOpenSettings)
         }
         Text("كل بيانات الأذكار الحالية محفوظة؛ اختر القسم للمتابعة.", color = muted, fontSize = 10.sp)
     }
@@ -3403,7 +3403,7 @@ private fun HomeDashboardScreen(
 private fun HomeDashboardTile(
     title: String,
     subtitle: String,
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    icon: AzkarIconKind,
     accent: Color,
     surface: Color,
     text: Color,
@@ -3430,7 +3430,7 @@ private fun HomeDashboardTile(
         ) {
             Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                 AzkarGlassIconTile(modifier = Modifier.size((38f * glassIconScale).dp), accent = accent, glow = glassGlow, enabled = surface.alpha < 0.999f || glassGlow > 0f) {
-                    Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size((21f * glassIconScale).dp))
+                    AzkarSemanticIcon(icon, tint = accent, modifier = Modifier.size((25f * glassIconScale).dp))
                 }
                 Text(title, color = text, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                 Text(subtitle, color = text.copy(alpha = .72f), fontSize = 10.sp, maxLines = 2)
