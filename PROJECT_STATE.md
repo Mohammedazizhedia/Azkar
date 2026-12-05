@@ -265,3 +265,11 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - No counter values, repetition targets, saved notes, favorites, custom groups, or content records are rewritten by this UI pass.
 - CI validation is required against this exact source commit; device visual acceptance remains pending on the user's tablet.
 - Follow-up source correction: progress summary now interpolates both completed and total counts correctly (commit `5e6646fc9ff2af0fb0c0230bfcfecabf465af3e1`).
+
+
+## Prayer phase 2 — live timezone and sensor compass checkpoint — 2026-12-05
+- Added `QiblaCompass.kt`: uses Android's rotation-vector sensor, converts magnetic heading to true-north heading using the local geomagnetic declination, and rotates the Qibla needle relative to the live device heading. Shows sensor availability, heading, and accuracy/calibration guidance; falls back to the numeric true-north bearing when the sensor is unavailable.
+- Updated `PrayerDashboardScreen.kt` to calculate and display the schedule using `ZoneId.systemDefault()` rather than the saved time-zone string. The current device zone ID is visible in the prayer header; this follows device timezone/DST changes instead of silently using an outdated saved zone.
+- Existing location selection and Egypt calculation method remain available through the existing prayer settings panel in Widget Studio. Existing stored coordinates, manual schedule, offsets, and user preferences are not reset.
+- This is a source implementation checkpoint, not completion of all prayer requirements. Individual Adhan/Iqama alarms, notification channels/permissions, weekly/monthly timetable, saved cities, location-derived timezone resolution, official Egyptian timetable cross-check, and physical sensor/device validation remain open. Prayer calculations remain estimates until independently checked against a trusted local authority.
+- Build/test/device status: pending a fresh current-HEAD GitHub Actions run and physical tablet verification. Do not claim the compass has been calibrated or that prayer times are officially accurate.
