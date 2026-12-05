@@ -81,7 +81,7 @@ class SharedPreferencesFocusSessionRepositoryTest {
     }
 
     @Test
-    fun invalidStoredSessionIsNotRestored() {
+    fun invalidStoredSessionFailsClosedWithoutClearingItsKeys() {
         preferences.edit()
             .putBoolean("focus_active", true)
             .putString("focus_collection", "morning")
@@ -91,6 +91,25 @@ class SharedPreferencesFocusSessionRepositoryTest {
             .putInt("focus_total_increments", 0)
             .commit()
 
-        assertNull(repository.loadActive())
+        org.junit.Assert.assertThrows(IllegalStateException::class.java) {
+            repository.loadActive()
+        }
+        assertEquals("morning", preferences.getString("focus_collection", null))
+        assertEquals(true, preferences.getBoolean("focus_active", false))
+    }
+
+    @Test
+    fun malformedHistoryDoesNotGetReplacedWhenFinishingSession() {
+        val raw = """[{"collection":"broken"}"""
+        preferences.edit().putString("focus_session_history_v1", raw).commit()
+        repository.saveActive(
+            FocusSessionState("morning", "morning-01", 1_000L, 1_000L, 2)
+        )
+
+        org.junit.Assert.assertThrows(IllegalStateException::class.java) {
+            repository.finishActive(2_000L)
+        }
+        assertEquals(raw, preferences.getString("focus_session_history_v1", null))
+        assertEquals("morning", repository.loadActive()?.collectionId)
     }
 }
