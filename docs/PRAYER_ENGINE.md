@@ -38,3 +38,10 @@ Last reviewed: 2026-12-04
 - Adhan notification scheduling, audio controls, Doze/reboot rescheduling.
 - Magnetic compass sensor, declination handling, and calibration.
 - Hijri calendar convention/source and regional disclosure.
+
+
+## City presets and timezone consistency — 2026-12-05
+- Added offline Egypt city-centre presets to the prayer setup selector; selecting a city fills its coordinates, IANA timezone, Egypt calculation method, and calculated mode. These are approximate city-centre coordinates, not the user's exact location.
+- The prayer dashboard and 31-day alarm scheduler now use the saved prayer timezone rather than always forcing the device timezone. This keeps displayed times, countdown targets, and scheduled alarms aligned with the selected city across travel and timezone differences.
+- Remaining before acceptance: verify all city presets against official local timetables; add boundary tests for DST/timezone changes, alarm rescheduling after edits and device time changes, notification permissions and DND restoration; validate on the actual tablet.
+- No official timetable feed or independently verified authority data has been added. The Egyptian method remains an offline astronomical calculation estimate.
