@@ -116,7 +116,7 @@ internal fun DailyPlanDashboardScreen(
     val completedCount = tasks.count { it.completed }
     val percent = if (tasks.isEmpty()) 0 else completedCount * 100 / tasks.size
     val dateLabel = selectedDate.format(DateTimeFormatter.ofPattern("EEEE d MMMM", Locale("ar", "EG")))
-    val weeklyPlans = remember(selectedDate) {
+    val weeklyPlans = remember(selectedDate, tasks) {
         (6 downTo 0).map { offset ->
             val date = selectedDate.minusDays(offset.toLong())
             val dayTasks = store.load(date)
@@ -279,7 +279,9 @@ internal fun DailyPlanDashboardScreen(
                 adhkarOptions = adhkarOptions,
                 onDismiss = { showAdd = false },
                 onAdd = { newTasks ->
-                    save(tasks + newTasks)
+                    val existingDhikrIds = tasks.mapNotNull { it.dhikrId }.toSet()
+                    val uniqueTasks = newTasks.filter { it.dhikrId == null || it.dhikrId !in existingDhikrIds }
+                    save(tasks + uniqueTasks)
                     showAdd = false
                 }
             )
