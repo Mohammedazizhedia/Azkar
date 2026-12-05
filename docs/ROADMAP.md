@@ -44,3 +44,9 @@ A dedicated UX/UI redesign issue now governs the app-wide usability correction b
 | 2026-12-05 | Reading selection actions and completed-state indicator | `2092d125`; #1059 / `41ea68c` | JVM tests + instrumentation-test compilation passed; emulator instrumentation failed; APK build still in progress at 18:05 UTC; no artifacts available yet |
 
 **Rule:** This file is a concise status mirror. The detailed interactive checklist, completion boxes, and phase gates live in [Issue #1](https://github.com/Mohammedazizhedia/Azkar/issues/1).
+
+## Additional UX acceptance criteria — 2026-12-05
+- Adhkar navigation is hierarchical and progressive: root → main groups → expandable subgroups → adhkar. The catalogue must not appear as one huge default list.
+- Dense prayer/settings/adhkar surfaces use compact content-first layouts, progressive disclosure, and accessible expand/collapse controls; swipe is supplementary and must not conflict with scroll or counter gestures.
+- Visual hierarchy, spacing, and effective use of screen area are functional acceptance criteria.
+- Detailed checklist: [Issue #2](https://github.com/Mohammedazizhedia/Azkar/issues/2).
