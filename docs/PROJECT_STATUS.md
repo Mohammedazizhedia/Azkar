@@ -1,4 +1,15 @@
-# Verified build checkpoint — 2026-12-05 00:58 UTC
+# Verification and audit checkpoints
+
+## Latest repository hygiene and group-safety audit — 2026-12-05
+
+- Removed 24 obsolete tracked files: the nested 0.1.0 source snapshot and stale 0.2.0-dev ZIP archive. The root Gradle project remains the single build source.
+- Exact blob audit found no duplicated current Kotlin source files. Intentional duplicates retained: documentation/runtime copies of the seed JSON and separate Android launcher resource names for square/round variants.
+- Group repository now preserves a group's position when editing it. UI surfaces storage read errors and does not silently present unreadable storage as an empty collection. Color choices use 44dp hit targets.
+- Added instrumentation tests for edit-order preservation, appearance metadata persistence, and legacy records without optional appearance fields.
+- CI run `47486463943` for source checkpoint `b281d891`: JVM unit tests passed; emulator instrumentation was still running at the last check. It predates the latest group-safety changes and repository cleanup.
+- No current-HEAD APK, lint, instrumentation, or signed-release result is claimed yet.
+
+## Earlier verified checkpoints (historical)
 
 - Source commit built: `791bb47127cb8e915cfe5850e0f847c36843083a`.
 - JVM unit tests: **104 passed, 0 failed** (from uploaded report).
