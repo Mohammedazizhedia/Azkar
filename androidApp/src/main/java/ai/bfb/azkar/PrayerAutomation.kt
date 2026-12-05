@@ -55,6 +55,7 @@ internal class PrayerAutomationRepository(context: Context) {
 /** Schedules the next eight local days; exact alarms are used when Android grants access. */
 internal object PrayerAlarmScheduler {
     private const val ACTION_ALERT = "ai.bfb.azkar.PRAYER_ALERT"
+    private const val ACTION_REMINDER = "ai.bfb.azkar.PRAYER_REMINDER"
     private const val ACTION_QUIET_START = "ai.bfb.azkar.PRAYER_QUIET_START"
     private const val ACTION_QUIET_END = "ai.bfb.azkar.PRAYER_QUIET_END"
     private const val CHANNEL_ID = "azkar_prayer_alerts"
@@ -69,6 +70,11 @@ internal object PrayerAlarmScheduler {
         val zone = ZoneId.systemDefault()
         val now = ZonedDateTime.now(zone)
         val ids = mutableSetOf<String>()
+        val quietState = context.getSharedPreferences("azkar_prayer_quiet_restore", Context.MODE_PRIVATE)
+        val activeQuietUntil = quietState.getLong("quiet_until", 0L)
+        if (quietState.contains("previous_filter") && activeQuietUntil > System.currentTimeMillis()) {
+            schedule(context, alarmManager, activeQuietUntil, ACTION_QUIET_END, PrayerName.ISHA, 0, ids)
+        }
         for (offset in 0..30) {
             val date = LocalDate.now(zone).plusDays(offset.toLong())
             val day = runCatching { calculateDay(prayerSettings, date, zone) }.getOrNull() ?: continue
@@ -77,8 +83,11 @@ internal object PrayerAlarmScheduler {
                 val prayerAt = ZonedDateTime.of(date, day.prayerTime(prayer), zone)
                 if (!prayerAt.isAfter(now)) continue
                 if (automation.prayerNotifications) {
-                    val alertAt = prayerAt.minusMinutes(automation.reminderMinutesBefore.toLong())
-                    schedule(context, alarmManager, if (alertAt.isAfter(now)) alertAt.toInstant().toEpochMilli() else prayerAt.toInstant().toEpochMilli(), ACTION_ALERT, prayer, 0, ids)
+                    if (automation.reminderMinutesBefore > 0) {
+                        val reminderAt = prayerAt.minusMinutes(automation.reminderMinutesBefore.toLong())
+                        if (reminderAt.isAfter(now)) schedule(context, alarmManager, reminderAt.toInstant().toEpochMilli(), ACTION_REMINDER, prayer, 0, ids)
+                    }
+                    schedule(context, alarmManager, prayerAt.toInstant().toEpochMilli(), ACTION_ALERT, prayer, 0, ids)
                 }
                 if (automation.smartSilentMode) {
                     schedule(context, alarmManager, prayerAt.toInstant().toEpochMilli(), ACTION_QUIET_START, prayer, automation.silentDurationMinutes, ids)
@@ -139,21 +148,25 @@ internal class PrayerAlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val prayer = runCatching { PrayerName.valueOf(intent.getStringExtra("prayer_name").orEmpty()) }.getOrNull() ?: return
         when (intent.action) {
-            "ai.bfb.azkar.PRAYER_ALERT" -> showPrayerNotification(context, prayer)
+            "ai.bfb.azkar.PRAYER_ALERT" -> showPrayerNotification(context, prayer, false)
+            "ai.bfb.azkar.PRAYER_REMINDER" -> showPrayerNotification(context, prayer, true)
             "ai.bfb.azkar.PRAYER_QUIET_START" -> enterQuietMode(context, intent.getIntExtra("duration_minutes", 15))
             "ai.bfb.azkar.PRAYER_QUIET_END" -> restoreAudioMode(context)
         }
     }
 
-    private fun showPrayerNotification(context: Context, prayer: PrayerName) {
+    private fun showPrayerNotification(context: Context, prayer: PrayerName, reminder: Boolean) {
+        if (Build.VERSION.SDK_INT >= 33 && context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) return
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) manager.createNotificationChannel(
             NotificationChannel(CHANNEL_ID, "تنبيهات الصلاة", NotificationManager.IMPORTANCE_HIGH))
         val launch = context.packageManager.getLaunchIntentForPackage(context.packageName)
         val contentIntent = launch?.let { PendingIntent.getActivity(context, 9100, it, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE) }
         val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) Notification.Builder(context, CHANNEL_ID) else Notification.Builder(context)
-        builder.setSmallIcon(R.mipmap.ic_launcher).setContentTitle("حان وقت صلاة ${prayer.arabicLabel}")
-            .setContentText("حيّ على الصلاة • افتح أذكار لمتابعة مواقيت اليوم").setAutoCancel(true)
+        builder.setSmallIcon(R.mipmap.ic_launcher)
+            .setContentTitle(if (reminder) "اقترب موعد صلاة ${prayer.arabicLabel}" else "حان وقت صلاة ${prayer.arabicLabel}")
+            .setContentText(if (reminder) "استعد للصلاة • افتح أذكار لمتابعة المواقيت" else "حيّ على الصلاة • تقبّل الله طاعتكم")
+            .setAutoCancel(true)
             .setCategory(Notification.CATEGORY_ALARM).setContentIntent(contentIntent).setPriority(Notification.PRIORITY_HIGH)
         manager.notify(9101 + prayer.ordinal, builder.build())
     }
