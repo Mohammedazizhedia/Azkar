@@ -899,9 +899,19 @@ private fun AzkarApp() {
                                         }
                                     }
                                 }
-                                TextButton(onClick = {
-                                    editingGroupMemberOrder = editingGroupMemberOrder + (selectedDhikrIds - editingGroupMemberOrder.toSet()).toList()
-                                }) { Text("إضافة الأذكار المحددة") }
+                                Text("قائمة الأذكار المتاحة", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                allAdhkar.forEach { item ->
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Checkbox(
+                                            checked = item.id in selectedDhikrIds,
+                                            onCheckedChange = { checked ->
+                                                selectedDhikrIds = if (checked) selectedDhikrIds + item.id else selectedDhikrIds - item.id
+                                                editingGroupMemberOrder = if (checked) editingGroupMemberOrder + item.id else editingGroupMemberOrder - item.id
+                                            }
+                                        )
+                                        Text(item.title, color = palette.text, fontSize = 12.sp)
+                                    }
+                                }
                             }
                             OutlinedTextField(
                                 value = customGroupName,
