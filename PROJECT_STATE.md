@@ -403,3 +403,8 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - Extended the reusable glass system to the Home welcome panel and all bottom-navigation icons. Bottom-navigation glyphs now sit inside centered glass icon tiles; all eight Home destination tiles use the persisted icon scale and glow consistently.
 - Corrected the global glass-off fallback: shared surfaces now accept fully opaque alpha=1.0 without clamping it back into the translucent range, and the shared icon tile can render a non-glass fallback. Prayer/Quran receive the resolved palette opacity/glow; Widget Studio cards also respect the global off state.
 - Current-HEAD CI run 47507501949 was triggered before this final Home shell polish and therefore does not validate the latest change. A new build checkpoint is required.
+
+## CI correction — glass fallback brush — 2026-12-05
+- CI for the previous checkpoint identified a Compose API mismatch in the opaque fallback: Brush.solidColor was unresolved. Replaced those calls with the supported SolidColor brush implementation in GlassComponents.kt.
+- The earlier run 47507501949 therefore failed during Kotlin compilation before unit tests/instrumentation/build artifacts could validate the redesign. This was a compile-time API issue, not a runtime or data migration failure.
+- A fresh [build] checkpoint is required for the correction and all current source changes; do not treat prior CI as passing.
