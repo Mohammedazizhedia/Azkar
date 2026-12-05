@@ -1343,7 +1343,7 @@ private fun AzkarApp() {
                         text = palette.text,
                         muted = palette.muted,
                         onBack = { showPrayerDashboard = false; if (returnToSettingsAfterPrayerDashboard) { returnToSettingsAfterPrayerDashboard = false; showSettings = true } else showHomeDashboard = true },
-                        onOpenSetup = { returnToSettingsAfterPrayerDashboard = false; returnToPrayerAfterWidgetStudio = true; showPrayerDashboard = false; showWidgetStudio = true },
+                        onOpenSetup = { returnToPrayerAfterWidgetStudio = true; showPrayerDashboard = false; showWidgetStudio = true },
                         cardCornerRadius = appSettings.accessibility.cardCornerRadius,
                         glassOpacity = palette.surface.alpha,
                         glassGlow = palette.glassGlow
@@ -2126,7 +2126,7 @@ private fun AppearanceSheet(
             Text("معاينة فورية لحجم النص", color = palette.muted, fontSize = (14 * fontScale).sp)
             Spacer(Modifier.height(12.dp))
             OutlinedButton(onClick = { showResetConfirmation = true }, modifier = Modifier.fillMaxWidth()) {
-                Icon(Icons.Default.RestartAlt, contentDescription = null)
+                Icon(Icons.Default.Refresh, contentDescription = null)
                 Spacer(Modifier.width(7.dp))
                 Text("استعادة جميع إعدادات المظهر الافتراضية")
             }
