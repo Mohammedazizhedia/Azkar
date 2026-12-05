@@ -2538,6 +2538,9 @@ private fun SettingsDialog(
     }
     val settingsSections = listOf("general" to "عام", "prayer" to "الصلاة", "groups" to "المجموعات", "items" to "كل ذكر")
     AlertDialog(
+        modifier = Modifier.fillMaxWidth().widthIn(max = AzkarVisualTokens.CONTENT_MAX_WIDTH_DP.dp)
+            .fillMaxHeight(0.94f),
+        properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
         onDismissRequest = onDismiss,
         title = {
             Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
