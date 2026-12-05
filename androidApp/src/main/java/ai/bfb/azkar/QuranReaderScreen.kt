@@ -106,6 +106,7 @@ internal fun QuranReaderScreen(
     var searchFilterError by remember { mutableStateOf<String?>(null) }
     var showPageJumpDialog by remember { mutableStateOf(false) }
     var pageJumpText by remember { mutableStateOf("") }
+    var pageJumpError by remember { mutableStateOf<String?>(null) }
     var installedPackage by remember(packageRepository) {
         mutableStateOf(runCatching { packageRepository.load() }.getOrNull())
     }
@@ -422,22 +423,26 @@ internal fun QuranReaderScreen(
             onDismissRequest = { showPageJumpDialog = false },
             title = { Text("الانتقال إلى صفحة", color = text) },
             text = {
-                OutlinedTextField(
-                    value = pageJumpText,
-                    onValueChange = { pageJumpText = it.filter(Char::isDigit).take(3) },
-                    singleLine = true,
-                    label = { Text("رقم الصفحة من 1 إلى 604") }
-                )
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    OutlinedTextField(
+                        value = pageJumpText,
+                        onValueChange = { pageJumpText = it.filter(Char::isDigit).take(3); pageJumpError = null },
+                        singleLine = true,
+                        label = { Text("رقم الصفحة من 1 إلى 604") }
+                    )
+                    pageJumpError?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 11.sp) }
+                }
             },
             confirmButton = {
                 TextButton(onClick = {
                     val requested = pageJumpText.toIntOrNull()
-                    if (requested in 1..604) {
-                        selectedPage = requested!!
+                    if (requested != null && requested in 1..604) {
+                        selectedPage = requested
                         prefs.edit().putInt("last_read_page", selectedPage).apply()
+                        pageJumpError = null
                         showPageJumpDialog = false
                     } else {
-                        packageError = "أدخل رقم صفحة صحيحًا من 1 إلى 604."
+                        pageJumpError = "أدخل رقم صفحة صحيحًا من 1 إلى 604."
                     }
                 }) { Text("انتقال") }
             },
