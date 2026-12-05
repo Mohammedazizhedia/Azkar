@@ -3729,8 +3729,7 @@ private fun HomeDashboardScreen(
                 onClick = onOpenPrayer,
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(AzkarVisualTokens.CARD_RADIUS_DP.dp),
-                color = Color.Transparent,
-                shadowElevation = 0.dp
+                color = Color.Transparent
             ) {
                 Box(
                     Modifier.fillMaxWidth().background(AzkarVisualTokens.primaryGradient(isDarkAppearance))
