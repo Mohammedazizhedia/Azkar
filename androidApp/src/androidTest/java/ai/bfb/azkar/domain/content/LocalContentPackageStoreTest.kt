@@ -130,7 +130,12 @@ class LocalContentPackageStoreTest {
     fun stalePreviewCannotApproveAfterCurrentContentChanges() {
         approve(draft(batchId = "batch-a", text = "الإصدار الأول"))
 
-        val pending = stageForReview(draft(batchId = "batch-b", text = "الإصدار الثاني"))
+        val pendingDraft = draft(batchId = "batch-b", text = "الإصدار الثاني").copy(
+            dhikr = draft(batchId = "batch-b", text = "الإصدار الثاني").dhikr.map {
+                it.copy(editorialStatus = EditorialStatus.VERIFIED)
+            }
+        )
+        val pending = stageForReview(pendingDraft)
         val staleFingerprint = store.previewDiff(pending.batch.id, pending.batch.revision).fingerprint
 
         approve(draft(batchId = "batch-c", text = "الإصدار الثالث"))
