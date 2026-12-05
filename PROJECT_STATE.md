@@ -185,3 +185,11 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - Added `dist/`, APK, AAB, and APKS outputs to `.gitignore`.
 - The older run `47487319337` targets pre-hardening commit `b3f4677`; JVM tests passed there, emulator instrumentation was still running. It does not validate the latest workflow or persistence refactor.
 - This commit is the current-HEAD validation trigger. Inspect all test, emulator, lint, build, signing, and artifact steps before reporting a verified result.
+
+
+## Storage-failure safety follow-up — 2026-12-05
+- Widget Studio no longer silently treats unreadable prayer settings as defaults: it displays a warning, blocks save, and provides a retry that restores the persisted form values.
+- Widget Studio's independent text library now surfaces initial read errors, disables adding new content until a successful reload, and provides a retry action. Failed refreshes remain non-destructive.
+- Added an instrumentation test proving malformed prayer settings remain stored after a failed read.
+- Prayer repository documentation now accurately describes user-initiated location selection in Widget Studio.
+- These latest changes post-date the queued run `47487662284`; a new current-HEAD build is required after this commit.
