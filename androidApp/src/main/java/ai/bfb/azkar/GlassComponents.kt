@@ -55,7 +55,7 @@ internal fun AzkarGlassSurface(
                             Color.White.copy(alpha = (0.24f + safeGlow * 0.32f).coerceIn(0.24f, 0.56f)),
                             accent.copy(alpha = (0.12f + safeGlow * 0.28f).coerceIn(0.12f, 0.40f))
                         )
-                    ) else Brush.solidColor(accent.copy(alpha = 0.10f))
+                    ) else SolidColor(accent.copy(alpha = 0.10f))
                 ),
                 shape
             ),
@@ -87,18 +87,94 @@ internal fun AzkarGlassIconTile(
                         accent.copy(alpha = if (selected) 0.26f else 0.12f),
                         Color.White.copy(alpha = 0.035f)
                     )
-                ) else Brush.solidColor(accent.copy(alpha = 0.08f))
+                ) else SolidColor(accent.copy(alpha = 0.08f))
             )
             .border(
                 BorderStroke(
                     1.dp,
                     if (enabled) Brush.linearGradient(
                         listOf(Color.White.copy(alpha = 0.58f), accent.copy(alpha = 0.44f))
-                    ) else Brush.solidColor(accent.copy(alpha = 0.16f))
+                    ) else SolidColor(accent.copy(alpha = 0.16f))
                 ),
                 shape
             ),
         contentAlignment = Alignment.Center,
         content = content
     )
+}
+
+
+/** Bespoke semantic symbols used by the Azkar glass icon family. */
+internal enum class AzkarIconKind {
+    MORNING, EVENING, PRAYER, FAVORITES, QURAN, TIMES, WIDGETS, SETTINGS
+}
+
+@androidx.compose.runtime.Composable
+internal fun AzkarSemanticIcon(
+    kind: AzkarIconKind,
+    tint: Color,
+    modifier: Modifier = Modifier
+) {
+    androidx.compose.foundation.Canvas(modifier = modifier) {
+        val s = size.minDimension / 48f
+        val c = tint
+        fun p(x: Float, y: Float) = androidx.compose.ui.geometry.Offset(x * s, y * s)
+        val w = 2.5f * s
+        when (kind) {
+            AzkarIconKind.MORNING -> {
+                drawCircle(c, 7f*s, p(24f,24f), style=androidx.compose.ui.graphics.drawscope.Stroke(w))
+                for (a in 0..7) {
+                    val angle = a * Math.PI / 4.0
+                    drawLine(c, p((24+13*kotlin.math.cos(angle)).toFloat(), (24+13*kotlin.math.sin(angle)).toFloat()),
+                        p((24+18*kotlin.math.cos(angle)).toFloat(), (24+18*kotlin.math.sin(angle)).toFloat()), w, cap=androidx.compose.ui.graphics.StrokeCap.Round)
+                }
+            }
+            AzkarIconKind.EVENING -> {
+                drawCircle(c, 15f*s, p(21f,22f))
+                drawCircle(Color(0xFF101827), 13f*s, p(29f,16f))
+                drawCircle(c, 1.6f*s, p(34f,32f))
+                drawCircle(c, 1.2f*s, p(13f,13f))
+            }
+            AzkarIconKind.PRAYER -> {
+                drawLine(c,p(10f,39f),p(38f,39f),w)
+                drawLine(c,p(14f,36f),p(14f,27f),w)
+                drawLine(c,p(34f,36f),p(34f,27f),w)
+                drawArc(c,180f,180f,false,topLeft=p(14f,12f),size=androidx.compose.ui.geometry.Size(20f*s,20f*s),style=androidx.compose.ui.graphics.drawscope.Stroke(w))
+                drawLine(c,p(24f,12f),p(24f,7f),w)
+                drawCircle(c,2f*s,p(24f,6f))
+            }
+            AzkarIconKind.FAVORITES -> {
+                val path=androidx.compose.ui.graphics.Path().apply {
+                    moveTo(24f*s,39f*s); cubicTo(20f*s,35f*s,8f*s,26f*s,8f*s,17f*s)
+                    cubicTo(8f*s,7f*s,21f*s,5f*s,24f*s,16f*s)
+                    cubicTo(29f*s,5f*s,40f*s,8f*s,40f*s,17f*s)
+                    cubicTo(40f*s,26f*s,29f*s,35f*s,24f*s,39f*s); close()
+                }
+                drawPath(path,c,style=androidx.compose.ui.graphics.drawscope.Stroke(w))
+            }
+            AzkarIconKind.QURAN -> {
+                drawLine(c,p(24f,12f),p(24f,39f),w)
+                drawLine(c,p(22f,14f),p(10f,10f),w); drawLine(c,p(10f,10f),p(10f,35f),w)
+                drawLine(c,p(10f,35f),p(22f,39f),w)
+                drawLine(c,p(26f,14f),p(38f,10f),w); drawLine(c,p(38f,10f),p(38f,35f),w)
+                drawLine(c,p(38f,35f),p(26f,39f),w)
+                for(y in listOf(18f,24f,30f)){drawLine(c,p(13f,y),p(20f,y+2f),1.5f*s);drawLine(c,p(28f,y+2f),p(35f,y),1.5f*s)}
+            }
+            AzkarIconKind.TIMES -> {
+                drawCircle(c,17f*s,p(24f,24f),style=androidx.compose.ui.graphics.drawscope.Stroke(w))
+                drawLine(c,p(24f,13f),p(24f,24f),w,cap=androidx.compose.ui.graphics.StrokeCap.Round)
+                drawLine(c,p(24f,24f),p(32f,29f),w,cap=androidx.compose.ui.graphics.StrokeCap.Round)
+                drawCircle(c,2f*s,p(24f,24f))
+            }
+            AzkarIconKind.WIDGETS -> {
+                for(x in listOf(10f,26f)) for(y in listOf(10f,26f))
+                    drawRoundRect(c,topLeft=p(x,y),size=androidx.compose.ui.geometry.Size(12f*s,12f*s),cornerRadius=androidx.compose.ui.geometry.CornerRadius(3f*s),style=androidx.compose.ui.graphics.drawscope.Stroke(w))
+            }
+            AzkarIconKind.SETTINGS -> {
+                drawCircle(c,13f*s,p(24f,24f),style=androidx.compose.ui.graphics.drawscope.Stroke(w))
+                drawCircle(c,4f*s,p(24f,24f),style=androidx.compose.ui.graphics.drawscope.Stroke(w))
+                for(a in 0..7){val ang=a*Math.PI/4.0; drawLine(c,p((24+15*kotlin.math.cos(ang)).toFloat(),(24+15*kotlin.math.sin(ang)).toFloat()),p((24+19*kotlin.math.cos(ang)).toFloat(),(24+19*kotlin.math.sin(ang)).toFloat()),w,cap=androidx.compose.ui.graphics.StrokeCap.Round)}
+            }
+        }
+    }
 }
