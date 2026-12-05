@@ -61,7 +61,8 @@ class SharedPreferencesDashboardWidgetConfigRepository(
                             showSeconds = json.optBoolean("showSeconds", false),
                             linkedDhikrPlacementId = if (json.has("linkedDhikrPlacementId") && !json.isNull("linkedDhikrPlacementId")) json.getString("linkedDhikrPlacementId") else null,
                             backgroundStyle = runCatching { DashboardWidgetBackground.valueOf(json.optString("backgroundStyle", DashboardWidgetBackground.SOLID.name)) }.getOrDefault(DashboardWidgetBackground.SOLID),
-                            backgroundOpacityPercent = json.optInt("backgroundOpacityPercent", 78).coerceIn(20, 100)
+                            backgroundOpacityPercent = json.optInt("backgroundOpacityPercent", 78).coerceIn(20, 100),
+                            templateId = json.optString("templateId").takeIf { it.isNotBlank() && it != "null" }
                         )
                     )
                 }
@@ -87,6 +88,7 @@ class SharedPreferencesDashboardWidgetConfigRepository(
                     .put("linkedDhikrPlacementId", config.linkedDhikrPlacementId ?: JSONObject.NULL)
                     .put("backgroundStyle", config.backgroundStyle.name)
                     .put("backgroundOpacityPercent", config.backgroundOpacityPercent)
+                    .put("templateId", config.templateId ?: JSONObject.NULL)
             )
         }
         check(preferences.edit().putString(KEY_CONFIGS, array.toString()).commit()) {
