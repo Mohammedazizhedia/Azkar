@@ -301,3 +301,10 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - Validation: JVM unit tests passed on the preceding source checkpoint. Android instrumentation execution failed in the hosted workflow; APK packaging was still running at the time of this update. This new Iqama source change requires a fresh current-HEAD build before it can be considered build-verified.
 
 - CI trigger for the Iqama reminder implementation: current source checkpoint is requested for full build/test validation by the following [build] documentation commit. Inspect instrumentation, Debug/Release packaging, signature verification, and APK artifacts before reporting the result.
+
+
+## Prayer phase 2 — Iqama settings UI correction — 2026-12-05
+- Corrected the prayer dashboard layout so the Iqama reminder switch and delay slider are presented as their own controls, separate from Smart Quiet Mode. The prior nesting placed the Iqama controls inside the quiet-mode row and could produce confusing alignment on narrow screens.
+- Corrected the dashboard's initial scheduling guard to include Iqama-only configurations. Previously, a user who enabled only Iqama reminders could save and schedule them, but the screen-entry refresh condition did not include that setting.
+- This is a source correction only. The current CI run for the earlier Iqama checkpoint does not include this correction; a new build is required. No device-level UI or alarm-delivery verification is claimed.
+- Android's official alarm guidance notes that inexact idle-compatible alarms can be delayed by Doze/battery restrictions; exact scheduling requires the user's special Alarms & reminders access on supported Android versions. The app therefore continues to disclose the inexact fallback rather than promise exact delivery when permission is unavailable.
