@@ -355,6 +355,7 @@ private fun AzkarApp() {
     var contentRevision by remember { mutableIntStateOf(0) }
     var showWidgetStudio by remember { mutableStateOf(false) }
     var showPrayerDashboard by remember { mutableStateOf(false) }
+    var showHomeDashboard by remember { mutableStateOf(true) }
     var showQuranReader by remember { mutableStateOf(false) }
     var selectedDhikrIds by remember { mutableStateOf<Set<String>>(emptySet()) }
     var showGroupSelection by remember { mutableStateOf(false) }
@@ -1012,6 +1013,23 @@ private fun AzkarApp() {
                     }
                 }
             }
+            if (showHomeDashboard) {
+                HomeDashboardScreen(
+                    background = palette.background,
+                    surface = palette.surface,
+                    accent = palette.accent,
+                    text = palette.text,
+                    muted = palette.muted,
+                    onOpenMorning = { showHomeDashboard = false; selectedCollection = "morning"; selectedSubgroupId = null },
+                    onOpenEvening = { showHomeDashboard = false; selectedCollection = "evening"; selectedSubgroupId = null },
+                    onOpenAfterPrayer = { showHomeDashboard = false; selectedCollection = "after_prayer"; selectedSubgroupId = null },
+                    onOpenFavorites = { showHomeDashboard = false; selectedCollection = "favorites"; selectedSubgroupId = null },
+                    onOpenQuran = { showHomeDashboard = false; showQuranReader = true },
+                    onOpenPrayer = { showHomeDashboard = false; showPrayerDashboard = true },
+                    onOpenWidgets = { showHomeDashboard = false; showWidgetStudio = true },
+                    onOpenSettings = { showHomeDashboard = false; showSettings = true }
+                )
+            }
             if (showContentManagement) {
                 ContentManagementScreen(
                     palette = palette,
@@ -1269,7 +1287,7 @@ private fun AzkarApp() {
                         accent = palette.accent,
                         text = palette.text,
                         muted = palette.muted,
-                        onBack = { showPrayerDashboard = false },
+                        onBack = { showPrayerDashboard = false; showHomeDashboard = true },
                         onOpenSetup = { showPrayerDashboard = false; showWidgetStudio = true },
                         cardCornerRadius = appSettings.accessibility.cardCornerRadius
                     )
@@ -1286,7 +1304,7 @@ private fun AzkarApp() {
                         accent = palette.accent,
                         text = palette.text,
                         muted = palette.muted,
-                        onBack = { showQuranReader = false },
+                        onBack = { showQuranReader = false; showHomeDashboard = true },
                         cardCornerRadius = appSettings.accessibility.cardCornerRadius,
                         lineSpacing = appSettings.accessibility.lineSpacing
                     )
@@ -1304,7 +1322,7 @@ private fun AzkarApp() {
                         accent = palette.accent,
                         text = palette.text,
                         muted = palette.muted,
-                        onBack = { showWidgetStudio = false }
+                        onBack = { showWidgetStudio = false; showHomeDashboard = true }
                     )
                 }
             }
@@ -3193,6 +3211,103 @@ private fun IntegrityMetric(label: String, value: String, palette: Palette) {
     ) {
         Text(value, color = palette.text, fontWeight = FontWeight.Bold, fontSize = 15.sp)
         Text(label, color = palette.muted, fontSize = 9.sp)
+    }
+}
+
+@Composable
+private fun HomeDashboardScreen(
+    background: Color,
+    surface: Color,
+    accent: Color,
+    text: Color,
+    muted: Color,
+    onOpenMorning: () -> Unit,
+    onOpenEvening: () -> Unit,
+    onOpenAfterPrayer: () -> Unit,
+    onOpenFavorites: () -> Unit,
+    onOpenQuran: () -> Unit,
+    onOpenPrayer: () -> Unit,
+    onOpenWidgets: () -> Unit,
+    onOpenSettings: () -> Unit
+) {
+    Column(
+        Modifier.fillMaxSize().background(background).verticalScroll(rememberScrollState())
+            .padding(horizontal = 20.dp, vertical = 18.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text("أذكار", color = accent, fontSize = 27.sp, fontWeight = FontWeight.ExtraBold)
+                Text("مساحة يومية للذكر والقرآن والعبادة", color = muted, fontSize = 12.sp)
+            }
+            IconButton(onClick = onOpenSettings) {
+                Icon(Icons.Default.Settings, contentDescription = "الإعدادات", tint = accent)
+            }
+        }
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(26.dp),
+            color = surface,
+            border = androidx.compose.foundation.BorderStroke(1.dp, accent.copy(alpha = .2f)),
+            shadowElevation = 2.dp
+        ) {
+            Column(Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("السلام عليكم ورحمة الله", color = text, fontSize = 21.sp, fontWeight = FontWeight.Bold)
+                Text("ابدأ يومك بذكر الله، وتابع صلاتك ووردك من مكان واحد.", color = muted, fontSize = 13.sp, lineHeight = 21.sp)
+                Button(onClick = onOpenMorning, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(15.dp)) {
+                    Icon(Icons.Default.WbSunny, contentDescription = null)
+                    Spacer(Modifier.width(8.dp))
+                    Text("ابدأ أذكار الصباح")
+                }
+            }
+        }
+        Text("العبادات اليومية", color = text, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            HomeDashboardTile("أذكار الصباح", "ابدأ ورد الصباح", Icons.Default.WbSunny, accent, surface, text, Modifier.weight(1f), onOpenMorning)
+            HomeDashboardTile("أذكار المساء", "ورد المساء", Icons.Default.DarkMode, accent, surface, text, Modifier.weight(1f), onOpenEvening)
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            HomeDashboardTile("أذكار الصلاة", "ما بعد الصلاة", Icons.Default.Mosque, accent, surface, text, Modifier.weight(1f), onOpenAfterPrayer)
+            HomeDashboardTile("المفضلة", "أذكارك المختارة", Icons.Default.Favorite, accent, surface, text, Modifier.weight(1f), onOpenFavorites)
+        }
+        Text("المكتبة والأدوات", color = text, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            HomeDashboardTile("القرآن الكريم", "فتح المصحف", Icons.Default.MenuBook, accent, surface, text, Modifier.weight(1f), onOpenQuran)
+            HomeDashboardTile("مواقيت الصلاة", "المواقيت والتنبيهات", Icons.Default.AccessTime, accent, surface, text, Modifier.weight(1f), onOpenPrayer)
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            HomeDashboardTile("الودجات", "تخصيص أدوات الشاشة", Icons.Default.Widgets, accent, surface, text, Modifier.weight(1f), onOpenWidgets)
+            HomeDashboardTile("الإعدادات", "المظهر والتفضيلات", Icons.Default.Settings, accent, surface, text, Modifier.weight(1f), onOpenSettings)
+        }
+        Text("كل بيانات الأذكار الحالية محفوظة؛ اختر القسم للمتابعة.", color = muted, fontSize = 10.sp)
+    }
+}
+
+@Composable
+private fun HomeDashboardTile(
+    title: String,
+    subtitle: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    accent: Color,
+    surface: Color,
+    text: Color,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
+) {
+    Surface(
+        onClick = onClick,
+        modifier = modifier.heightIn(min = 112.dp),
+        shape = RoundedCornerShape(20.dp),
+        color = surface,
+        contentColor = text,
+        border = androidx.compose.foundation.BorderStroke(1.dp, accent.copy(alpha = .18f)),
+        shadowElevation = 1.dp
+    ) {
+        Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+            Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(23.dp))
+            Text(title, color = text, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+            Text(subtitle, color = text.copy(alpha = .72f), fontSize = 10.sp, maxLines = 2)
+        }
     }
 }
 
