@@ -562,3 +562,10 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - The latest CI run compiled the redesigned app successfully, but the JVM test stage failed because the Quran test fixture labels its sample ayah as Juz 1 while the assertion filtered Juz 2. The query term itself was corrected earlier; the filter was now aligned to the fixture's stored Juz 1 metadata.
 - This is test-fixture metadata only; no Quran search behavior or app logic was changed.
 - A new full CI run is requested with this correction included.
+
+
+## Widget theme contract test correction — 2026-12-05
+- Latest run `47542457257` on `720cc69c738bfe4f2b8913ac12d2060cbe7a166f` executed 113 JVM tests; 112 passed and one failed because `DashboardWidgetConfigTest` expected 31 widget themes and outdated enum indexes while the current enum contains 33 entries.
+- Corrected the test contract to assert 33 entries and the actual positions of `EMERALD_DIGITAL`, `NIGHT_DIGITAL`, `MINT_GLASS`, and `SMOKE_GLASS`. No production widget behavior was changed.
+- Fix commit: `abd7dd05192508f9ebb87a7f3b30201d63e396e5`.
+- Current-HEAD validation run `47548711615` is queued for that commit. Do not claim the fix is verified until the run completes; emulator instrumentation and physical-device acceptance remain open.
