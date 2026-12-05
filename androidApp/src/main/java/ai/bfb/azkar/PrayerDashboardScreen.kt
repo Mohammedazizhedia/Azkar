@@ -40,7 +40,8 @@ import androidx.compose.ui.platform.LocalContext
 @Composable
 internal fun PrayerDashboardScreen(
     background: Color, surface: Color, accent: Color, text: Color, muted: Color,
-    onBack: () -> Unit, onOpenSetup: () -> Unit, cardCornerRadius: Float
+    onBack: () -> Unit, onOpenSetup: () -> Unit, cardCornerRadius: Float,
+    glassOpacity: Float = 0.76f, glassGlow: Float = 0.24f
 ) {
     val context = LocalContext.current
     val repository = remember(context) { SharedPreferencesPrayerDashboardRepository(context.applicationContext) }
@@ -120,7 +121,7 @@ internal fun PrayerDashboardScreen(
                 val today = current.second
                 val next = current.third
                 item {
-                    Card(colors = CardDefaults.cardColors(containerColor = surface), shape = RoundedCornerShape(AzkarDesignTokens.STANDARD_CARD_RADIUS_DP.dp)) {
+                    AzkarGlassSurface(modifier = Modifier.fillMaxWidth(), tint = surface.copy(alpha = 1f), accent = accent, opacity = glassOpacity, glow = glassGlow, cornerRadius = (AzkarDesignTokens.STANDARD_CARD_RADIUS_DP.dp)) {
                         Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text(settings?.locationLabel.orEmpty(), color = muted, fontSize = 12.sp)
                             Text("التوقيت المحلي للجهاز: " + now.zone.id, color = muted, fontSize = 11.sp)
@@ -138,7 +139,7 @@ internal fun PrayerDashboardScreen(
                     }
                 }
                 item {
-                    Card(colors = CardDefaults.cardColors(containerColor = surface), shape = RoundedCornerShape(AzkarDesignTokens.STANDARD_CARD_RADIUS_DP.dp)) {
+                    AzkarGlassSurface(modifier = Modifier.fillMaxWidth(), tint = surface.copy(alpha = 1f), accent = accent, opacity = glassOpacity, glow = glassGlow, cornerRadius = (AzkarDesignTokens.STANDARD_CARD_RADIUS_DP.dp)) {
                         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Text("مواقيت اليوم", color = text, fontWeight = FontWeight.Bold, fontSize = 17.sp)
                             PrayerName.values().forEach { prayer ->
@@ -162,7 +163,7 @@ internal fun PrayerDashboardScreen(
                     } else {
                         List(7) { timetableStart.plusDays(it.toLong()) }
                     }
-                    Card(colors = CardDefaults.cardColors(containerColor = surface), shape = RoundedCornerShape(AzkarDesignTokens.STANDARD_CARD_RADIUS_DP.dp)) {
+                    AzkarGlassSurface(modifier = Modifier.fillMaxWidth(), tint = surface.copy(alpha = 1f), accent = accent, opacity = glassOpacity, glow = glassGlow, cornerRadius = (AzkarDesignTokens.STANDARD_CARD_RADIUS_DP.dp)) {
                         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             Text("جدول المواقيت", color = text, fontWeight = FontWeight.Bold, fontSize = 17.sp)
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -216,7 +217,7 @@ internal fun PrayerDashboardScreen(
                     }
                 }
                 item {
-                    Card(colors = CardDefaults.cardColors(containerColor = surface), shape = RoundedCornerShape(AzkarDesignTokens.STANDARD_CARD_RADIUS_DP.dp)) {
+                    AzkarGlassSurface(modifier = Modifier.fillMaxWidth(), tint = surface.copy(alpha = 1f), accent = accent, opacity = glassOpacity, glow = glassGlow, cornerRadius = (AzkarDesignTokens.STANDARD_CARD_RADIUS_DP.dp)) {
                         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             Text("التنبيهات والصامت الذكي", color = text, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                             Text("تنبيه قبل الصلاة، ثم تفعيل وضع عدم الإزعاج وقت الصلاة وإرجاع وضع الهاتف السابق تلقائيًا بعد المدة التي تحددها.", color = muted, fontSize = 12.sp, lineHeight = 18.sp)
@@ -312,7 +313,7 @@ internal fun PrayerDashboardScreen(
                     }
                 }
                 item {
-                    Card(colors = CardDefaults.cardColors(containerColor = surface), shape = RoundedCornerShape(AzkarDesignTokens.STANDARD_CARD_RADIUS_DP.dp)) {
+                    AzkarGlassSurface(modifier = Modifier.fillMaxWidth(), tint = surface.copy(alpha = 1f), accent = accent, opacity = glassOpacity, glow = glassGlow, cornerRadius = (AzkarDesignTokens.STANDARD_CARD_RADIUS_DP.dp)) {
                         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text("اتجاه القبلة", color = text, fontSize = 17.sp, fontWeight = FontWeight.Bold)
                             val config = settings
