@@ -3693,7 +3693,7 @@ private fun HomeDashboardScreen(
 
     Column(
         with(AzkarVisualTokens) {
-            Modifier.fillMaxSize().auroraBackground(isDarkAppearance)
+            Modifier.fillMaxSize().auroraBackground(isDarkAppearance, background)
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = AzkarVisualTokens.SCREEN_HORIZONTAL_PADDING_DP.dp, vertical = 16.dp)
                 .padding(bottom = 104.dp)
