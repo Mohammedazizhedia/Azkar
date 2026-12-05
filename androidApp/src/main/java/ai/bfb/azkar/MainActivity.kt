@@ -724,6 +724,9 @@ private fun AzkarApp() {
                         .padding(bottom = 8.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
+                    HomeQuickAction("الأذكار", Icons.Default.AutoStories, palette) {
+                        scope.launch { drawerState.open() }
+                    }
                     HomeQuickAction("المصحف", Icons.Default.MenuBook, palette) { showQuranReader = true }
                     HomeQuickAction("الصلاة", Icons.Default.Mosque, palette) { showPrayerDashboard = true }
                     HomeQuickAction("الودجات", Icons.Default.Widgets, palette) { showWidgetStudio = true }
@@ -732,6 +735,7 @@ private fun AzkarApp() {
                         selectedGroupsForBatch = emptySet()
                         showGroupSelection = true
                     }
+                    HomeQuickAction("الإعدادات", Icons.Default.Settings, palette) { showSettings = true }
                 }
                 if (appSettingsLoadError != null) {
                     Row(
