@@ -1,6 +1,7 @@
 package ai.bfb.azkar
 
 import ai.bfb.azkar.data.quran.QuranOfflinePackageRepository
+import ai.bfb.azkar.data.quran.QuranReaderLibraryStore
 import ai.bfb.azkar.domain.quran.QuranAyahDisplay
 import ai.bfb.azkar.domain.quran.QuranAyahGestureResolver
 import ai.bfb.azkar.domain.quran.QuranAyahLongPressTarget
@@ -8,6 +9,9 @@ import ai.bfb.azkar.domain.quran.QuranAyahSharePayload
 import ai.bfb.azkar.domain.quran.QuranAyahShareTemplate
 import ai.bfb.azkar.domain.quran.QuranAyahWordMeanings
 import ai.bfb.azkar.domain.quran.QuranWordMeaning
+import ai.bfb.azkar.domain.quran.QuranBookmark
+import ai.bfb.azkar.domain.quran.QuranSearchEngine
+import ai.bfb.azkar.domain.quran.QuranSearchHit
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -25,6 +29,7 @@ import androidx.compose.material.icons.filled.Book
 import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -89,6 +94,12 @@ internal fun QuranReaderScreen(
     val context = LocalContext.current
     val prefs = remember(context) { context.getSharedPreferences("azkar_quran_reader", android.content.Context.MODE_PRIVATE) }
     val packageRepository = remember(context) { QuranOfflinePackageRepository(context.applicationContext) }
+    val libraryStore = remember(context) { QuranReaderLibraryStore(context.applicationContext) }
+    var libraryBookmarks by remember(libraryStore) { mutableStateOf(libraryStore.bookmarks()) }
+    var showSearchDialog by remember { mutableStateOf(false) }
+    var showBookmarksDialog by remember { mutableStateOf(false) }
+    var searchQuery by remember { mutableStateOf("") }
+    var searchResults by remember { mutableStateOf(emptyList<QuranSearchHit>()) }
     var installedPackage by remember(packageRepository) {
         mutableStateOf(runCatching { packageRepository.load() }.getOrNull())
     }
@@ -168,6 +179,12 @@ internal fun QuranReaderScreen(
                 Text("المصحف الشريف", color = text, fontWeight = FontWeight.Bold, fontSize = 21.sp)
                 Text("حفص عن عاصم • عرض عثماني", color = muted, fontSize = 11.sp)
             }
+            IconButton(onClick = { showSearchDialog = true }, enabled = activePackage != null) {
+                Icon(Icons.Default.Search, contentDescription = "البحث في القرآن", tint = accent)
+            }
+            IconButton(onClick = { showBookmarksDialog = true }, enabled = activePackage != null) {
+                Icon(Icons.Default.Book, contentDescription = "العلامات المرجعية", tint = accent)
+            }
             IconButton(onClick = { showSurahPicker = true }, enabled = activePackage != null) {
                 Icon(Icons.Default.Book, contentDescription = "اختيار السورة", tint = accent)
             }
@@ -234,11 +251,112 @@ internal fun QuranReaderScreen(
                         onMeaning = { selectedMeaning = it },
                         onWordLongPress = { selectedWordMenu = it },
                         onAyahLongPress = { if (payload != null) selectedAyahMenu = payload },
+                        isBookmarked = libraryBookmarks.any { it.key == "${display.ayah.surahNumber}:${display.ayah.ayahNumber}" },
+                        onBookmark = {
+                            libraryStore.toggleBookmark(
+                                QuranBookmark(
+                                    surahNumber = display.ayah.surahNumber,
+                                    ayahNumber = display.ayah.ayahNumber,
+                                    pageNumber = display.ayah.pageNumber,
+                                    createdAtEpochMillis = System.currentTimeMillis()
+                                )
+                            )
+                            libraryBookmarks = libraryStore.bookmarks()
+                        },
                         onAyahTap = {}
                     )
                 }
             }
         }
+    }
+
+    if (showSearchDialog && activePackage != null) {
+        AlertDialog(
+            onDismissRequest = { showSearchDialog = false },
+            title = { Text("البحث في القرآن", color = text) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(
+                        value = searchQuery,
+                        onValueChange = { value ->
+                            searchQuery = value
+                            searchResults = QuranSearchEngine.search(activePackage.ayahs, value)
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                        label = { Text("اكتب كلمة أو عبارة") }
+                    )
+                    if (searchQuery.isBlank() && libraryStore.searchHistory().isNotEmpty()) {
+                        Text("عمليات البحث الأخيرة", color = muted, fontSize = 11.sp)
+                        libraryStore.searchHistory().take(8).forEach { recent ->
+                            TextButton(onClick = {
+                                searchQuery = recent
+                                searchResults = QuranSearchEngine.search(activePackage.ayahs, recent)
+                            }) { Text(recent, color = text) }
+                        }
+                    }
+                    if (searchQuery.isNotBlank()) {
+                        Text("النتائج: ${searchResults.size}", color = muted, fontSize = 11.sp)
+                        LazyColumn(modifier = Modifier.heightIn(max = 320.dp)) {
+                            items(searchResults) { hit ->
+                                TextButton(
+                                    onClick = {
+                                        libraryStore.recordSearch(searchQuery)
+                                        selectedPage = hit.pageNumber
+                                        prefs.edit().putInt("last_read_page", selectedPage).apply()
+                                        showSearchDialog = false
+                                    },
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Column(Modifier.fillMaxWidth()) {
+                                        Text("سورة ${activePackage.surahArabicNames[hit.surahNumber].orEmpty()} • آية ${hit.ayahNumber} • صفحة ${hit.pageNumber}", color = accent, textAlign = TextAlign.Right)
+                                        Text(hit.exactArabicText, color = text, maxLines = 2, textAlign = TextAlign.Right)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { showSearchDialog = false }) { Text("إغلاق") } },
+            containerColor = surface
+        )
+    }
+
+    if (showBookmarksDialog && activePackage != null) {
+        AlertDialog(
+            onDismissRequest = { showBookmarksDialog = false },
+            title = { Text("علاماتي المرجعية", color = text) },
+            text = {
+                if (libraryBookmarks.isEmpty()) {
+                    Text("لم تحفظ أي موضع بعد. استخدم زر «حفظ» بجوار الآية لإضافتها هنا.", color = muted)
+                } else {
+                    LazyColumn(modifier = Modifier.heightIn(max = 420.dp)) {
+                        items(libraryBookmarks) { bookmark ->
+                            TextButton(
+                                onClick = {
+                                    selectedPage = bookmark.pageNumber
+                                    prefs.edit().putInt("last_read_page", selectedPage).apply()
+                                    showBookmarksDialog = false
+                                },
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Column(Modifier.fillMaxWidth()) {
+                                    Text(
+                                        "سورة ${activePackage.surahArabicNames[bookmark.surahNumber].orEmpty()} • آية ${bookmark.ayahNumber}",
+                                        color = text,
+                                        textAlign = TextAlign.Right
+                                    )
+                                    Text("صفحة ${bookmark.pageNumber}", color = muted, fontSize = 10.sp, textAlign = TextAlign.Right)
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { showBookmarksDialog = false }) { Text("إغلاق") } },
+            containerColor = surface
+        )
     }
 
     if (showSurahPicker && activePackage != null) {
@@ -474,6 +592,8 @@ private fun QuranAyahInteractionCard(
     onMeaning: (QuranWordMeaning) -> Unit,
     onWordLongPress: (QuranWordMeaning) -> Unit,
     onAyahLongPress: () -> Unit,
+    isBookmarked: Boolean,
+    onBookmark: () -> Unit,
     onAyahTap: () -> Unit
 ) {
     var layoutResult by remember { mutableStateOf<TextLayoutResult?>(null) }
@@ -502,6 +622,9 @@ private fun QuranAyahInteractionCard(
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text("سورة ${display.ayah.surahNumber} • آية ${display.ayah.ayahNumber}", color = accent, fontSize = 11.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.weight(1f))
+            TextButton(onClick = onBookmark, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)) {
+                Text(if (isBookmarked) "محفوظة" else "حفظ", color = accent, fontSize = 10.sp)
+            }
             Icon(Icons.Default.Share, contentDescription = "مشاركة الآية بالضغط المطول", tint = accent, modifier = Modifier.size(18.dp))
         }
         Spacer(Modifier.height(10.dp))
