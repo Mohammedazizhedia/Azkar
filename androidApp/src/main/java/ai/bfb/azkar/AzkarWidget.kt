@@ -37,6 +37,7 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 import java.util.UUID
 import androidx.glance.GlanceId
+import androidx.glance.ImageProvider
 import androidx.glance.action.ActionParameters
 import androidx.glance.action.actionParametersOf
 import androidx.glance.action.clickable
@@ -51,6 +52,7 @@ import androidx.glance.layout.Alignment
 import androidx.glance.layout.Column
 import androidx.glance.layout.Row
 import androidx.glance.layout.Spacer
+import androidx.glance.layout.ContentScale
 import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.padding
@@ -326,6 +328,34 @@ class AzkarWidget : GlanceAppWidget() {
             DashboardWidgetElement.CLOCK,
             DashboardWidgetElement.GREGORIAN_DATE
         )
+        val widgetSizeDp = when (config?.layout ?: DashboardWidgetLayout.STANDARD) {
+            DashboardWidgetLayout.COMPACT -> 112
+            DashboardWidgetLayout.STANDARD -> 250
+            DashboardWidgetLayout.EXPANDED -> 250
+        }
+        val widgetHeightDp = when (config?.layout ?: DashboardWidgetLayout.STANDARD) {
+            DashboardWidgetLayout.COMPACT -> 112
+            DashboardWidgetLayout.STANDARD -> 112
+            DashboardWidgetLayout.EXPANDED -> 250
+        }
+        val widgetBackgroundBitmap = if (
+            backgroundAlpha > 0f && selectedWidgetTheme in setOf(
+                DashboardWidgetTheme.FOLLOW_APP,
+                DashboardWidgetTheme.AURORA_A,
+                DashboardWidgetTheme.AURORA_B
+            )
+        ) {
+            val themeForCanvas = if (selectedWidgetTheme == DashboardWidgetTheme.AURORA_A) DashboardWidgetTheme.AURORA_A else DashboardWidgetTheme.AURORA_B
+            val density = context.resources.displayMetrics.density
+            runCatching {
+                WidgetTemplateCanvasRenderer.renderBackground(
+                    context, themeForCanvas, isDarkTheme,
+                    (widgetSizeDp * density).toInt(),
+                    (widgetHeightDp * density).toInt(),
+                    backgroundAlpha
+                )
+            }.getOrNull()
+        } else null
         val widgetFontScale = appSettings?.accessibility?.fontScale ?: 1f
         val fontSize = (when (config?.layout ?: DashboardWidgetLayout.STANDARD) {
             DashboardWidgetLayout.COMPACT -> 10
@@ -350,9 +380,15 @@ class AzkarWidget : GlanceAppWidget() {
 
         provideContent {
             Column(
-                modifier = GlanceModifier.fillMaxSize()
-                    .background(ColorProvider(palette.background.copy(alpha = backgroundAlpha)))
-                    .padding(if (config?.layout == DashboardWidgetLayout.COMPACT) 9.dp else 13.dp),
+                modifier = if (widgetBackgroundBitmap != null) {
+                    GlanceModifier.fillMaxSize()
+                        .background(ImageProvider(widgetBackgroundBitmap), ContentScale.FillBounds)
+                        .padding(if (config?.layout == DashboardWidgetLayout.COMPACT) 9.dp else 13.dp)
+                } else {
+                    GlanceModifier.fillMaxSize()
+                        .background(ColorProvider(palette.background.copy(alpha = backgroundAlpha)))
+                        .padding(if (config?.layout == DashboardWidgetLayout.COMPACT) 9.dp else 13.dp)
+                },
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
