@@ -57,7 +57,7 @@ internal fun AzkarGlassSurface(
                 ),
                 shape
             ),
-        contentAlignment = Alignment.Center,
+        contentAlignment = Alignment.TopStart,
         content = content
     )
 }
@@ -95,6 +95,7 @@ internal fun AzkarGlassIconTile(
                 ),
                 shape
             ),
+        contentAlignment = Alignment.Center,
         content = content
     )
 }
