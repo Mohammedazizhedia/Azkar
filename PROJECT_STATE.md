@@ -605,3 +605,10 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - Source commit 21c46ecee201a721095ba7c219c69075e4f87d2a reorganizes Appearance Studio into four progressive-disclosure groups: theme/colors, glass surfaces, typography/reading, and accessibility/custom colors. Theme and typography are open initially; glass and accessibility stay collapsed until requested.
 - Preserves the approved theme palette families, appearance mode, glass material/opacity/glow/icon scale, font family, 80–200% size presets, line spacing, card radius, custom colors, motion/haptics/sound controls, and reset confirmation.
 - Current-HEAD CI run https://github.com/Mohammedazizhedia/Azkar/actions/runs/47560991316 is queued. This is still a first Studio pass; test the layout on the user's tablet before marking acceptance complete.
+
+
+## RTL + Settings Studio icon pass — 2026-12-05
+- CI run 47560991316 failed at JVM unit tests only: AppSettingsTest.fontScaleRejectsValuesOutsideBoundsAndNonFiniteValues still asserted the old 0.85–1.60 limits. Both Debug and signed Release APK build/signature/artifact steps succeeded on that SHA; do not describe the run as fully green.
+- Test expectations updated to reject 0.79 and 2.01, matching the documented 0.80–2.00 range (commit f7deef47ec4344d9bbda8d98cda976e0b941912e).
+- Commit d6f25d9dbdb93cd6726e02ddec0bdb9d12734c3a sets Compose root LayoutDirection.Rtl for the complete app, and adds dedicated icons to all four Appearance Studio section headers plus key controls (appearance mode, glass material, font family, font size, line spacing, card radius). Manifest already had supportsRtl=true.
+- Current-head validation: https://github.com/Mohammedazizhedia/Azkar/actions/runs/47562107494. Do not share a new APK until unit tests pass and RTL is reviewed on the tablet.
