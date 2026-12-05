@@ -275,3 +275,14 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - Build/test/device status: pending a fresh current-HEAD GitHub Actions run and physical tablet verification. Do not claim the compass has been calibrated or that prayer times are officially accurate.
 
 - Follow-up correction before CI: both the dashboard clock/date and the calculation engine now use `ZoneId.systemDefault()`; previously the clock had been corrected but the calculated schedule still read the saved zone ID. This ensures one consistent device-local zone in both display and astronomical calculation.
+
+
+## Prayer experience — Athanotify-inspired implementation checkpoint — 2026-12-05
+- Added opt-in prayer automation preferences in `PrayerAutomation.kt`: per-prayer selection for Fajr/Dhuhr/Asr/Maghrib/Isha, pre-prayer reminder offset (0–60 minutes), prayer-time notification, smart quiet-mode toggle, and quiet duration (5–120 minutes).
+- Added Android alarm scheduling for the next 31 local days. It uses exact-and-idle alarms when Android grants exact-alarm access and an inexact idle-compatible fallback otherwise. Alarms are refreshed after prayer schedule changes and after boot, device time/time-zone changes, app updates, or exact-alarm access changes.
+- Added a pre-prayer reminder notification and a separate notification at the actual prayer time, plus a dedicated monochrome notification icon and Android 13+ notification permission flow.
+- Added optional Smart Quiet Mode. With the user's special Notification Policy access, it applies Android Do Not Disturb (interruption filter NONE) at the configured prayer time and attempts to restore the previously active interruption filter after the selected duration. It preserves an active quiet-until deadline while schedules are refreshed. This is Android Do Not Disturb, not a guarantee that every OEM's ringer/media/alarm channels become fully silent.
+- Added explicit in-app controls and permission links in the prayer dashboard. Alerts and quiet mode are OFF by default; no sound-mode change or notification is enabled until the user opts in and saves.
+- Updated Widget Studio's prayer schedule save path to refresh prayer alarms after schedule/location/calculation settings change.
+- No custom Adhan audio download/selection, Iqama countdown/reminder, Friday/Taraweeh schedule, flip-to-silence gesture, per-prayer sound profiles, weekly/monthly timetable UI, or Egypt official timetable validation is complete yet.
+- Validation: current-head GitHub Actions build and unit tests are pending. Physical tablet verification is also pending; DND policy access, exact-alarm access, notification permission, reboot/time-zone recovery, and automatic restoration must be verified on the actual tablet before enabling Smart Quiet Mode for daily use.
