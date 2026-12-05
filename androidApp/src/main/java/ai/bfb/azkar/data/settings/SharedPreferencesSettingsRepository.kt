@@ -40,6 +40,7 @@ class SharedPreferencesSettingsRepository(
             quranFontScale = preferences.getFloat(KEY_QURAN_FONT_SCALE, 1.0f).coerceIn(AccessibilitySettings.MIN_FONT_SCALE, AccessibilitySettings.MAX_FONT_SCALE),
             fontFamily = enumOrDefault(preferences.getString(KEY_FONT_FAMILY, null), FontFamilyChoice.SYSTEM),
             adhkarFontFamily = enumOrDefault(preferences.getString(KEY_ADHKAR_FONT_FAMILY, null), FontFamilyChoice.SERIF),
+            adhkarLetterSpacing = preferences.getFloat(KEY_ADHKAR_LETTER_SPACING, 0f).coerceIn(0f, 2f),
             lineSpacing = preferences.getFloat(KEY_LINE_SPACING, 1.0f).coerceIn(0.85f, 1.6f),
             cardCornerRadius = preferences.getFloat(KEY_CARD_RADIUS, 18f).coerceIn(8f, 30f),
             customAccentHex = preferences.getString(KEY_CUSTOM_ACCENT, "").orEmpty(),
@@ -75,6 +76,7 @@ class SharedPreferencesSettingsRepository(
             .putFloat(KEY_QURAN_FONT_SCALE, settings.accessibility.quranFontScale)
             .putString(KEY_FONT_FAMILY, settings.accessibility.fontFamily.name)
             .putString(KEY_ADHKAR_FONT_FAMILY, settings.accessibility.adhkarFontFamily.name)
+            .putFloat(KEY_ADHKAR_LETTER_SPACING, settings.accessibility.adhkarLetterSpacing)
             .putFloat(KEY_LINE_SPACING, settings.accessibility.lineSpacing)
             .putFloat(KEY_CARD_RADIUS, settings.accessibility.cardCornerRadius)
             .putString(KEY_CUSTOM_ACCENT, settings.accessibility.customAccentHex)
@@ -125,6 +127,7 @@ class SharedPreferencesSettingsRepository(
         private const val KEY_QURAN_FONT_SCALE = "quran_font_scale"
         private const val KEY_FONT_FAMILY = "font_family"
         private const val KEY_ADHKAR_FONT_FAMILY = "adhkar_font_family"
+        private const val KEY_ADHKAR_LETTER_SPACING = "adhkar_letter_spacing"
         private const val KEY_LINE_SPACING = "line_spacing"
         private const val KEY_CARD_RADIUS = "card_corner_radius"
         private const val KEY_CUSTOM_ACCENT = "custom_accent_hex"
