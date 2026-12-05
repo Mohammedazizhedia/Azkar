@@ -718,6 +718,21 @@ private fun AzkarApp() {
                     }
                     IconButton(onClick = { showAppearance = true }) { Icon(Icons.Default.Palette, contentDescription = "المظهر", tint = palette.accent) }
                 }
+                Row(
+                    modifier = Modifier.fillMaxWidth()
+                        .horizontalScroll(rememberScrollState())
+                        .padding(bottom = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    HomeQuickAction("المصحف", Icons.Default.MenuBook, palette) { showQuranReader = true }
+                    HomeQuickAction("الصلاة", Icons.Default.Mosque, palette) { showPrayerDashboard = true }
+                    HomeQuickAction("الودجات", Icons.Default.Widgets, palette) { showWidgetStudio = true }
+                    HomeQuickAction("الخطة اليومية", Icons.Default.Insights, palette) { showStatistics = true }
+                    HomeQuickAction("مجموعاتي", Icons.Default.FolderSpecial, palette) {
+                        selectedGroupsForBatch = emptySet()
+                        showGroupSelection = true
+                    }
+                }
                 if (appSettingsLoadError != null) {
                     Row(
                         Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
@@ -3100,3 +3115,32 @@ private fun IntegrityMetric(label: String, value: String, palette: Palette) {
         Text(label, color = palette.muted, fontSize = 9.sp)
     }
 }
+
+@Composable
+private fun HomeQuickAction(
+    label: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    palette: Palette,
+    onClick: () -> Unit
+) {
+    Surface(
+        onClick = onClick,
+        modifier = Modifier.width(82.dp).height(66.dp),
+        shape = RoundedCornerShape(16.dp),
+        color = palette.surface,
+        contentColor = palette.text,
+        border = androidx.compose.foundation.BorderStroke(1.dp, palette.accent.copy(alpha = .14f)),
+        shadowElevation = 1.dp
+    ) {
+        Column(
+            modifier = Modifier.fillMaxSize().padding(horizontal = 6.dp, vertical = 7.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Icon(icon, contentDescription = label, tint = palette.accent, modifier = Modifier.size(21.dp))
+            Spacer(Modifier.height(4.dp))
+            Text(label, color = palette.text, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+        }
+    }
+}
+
