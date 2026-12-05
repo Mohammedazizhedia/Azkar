@@ -366,3 +366,12 @@ The user's direct tablet feedback is now treated as the controlling acceptance r
 - `dbeb2ec`: reduced the focus-session action from a full-width outlined button to a compact text action, reclaiming another vertical band for the adhkar list.
 - The list's inter-card spacing is reduced and the home title is smaller. This is source-level work only; tablet visual acceptance and CI compilation are still pending.
 - Acceptance check after installing a fresh APK: verify Arabic text wrapping and readability at the user's display/font scale, card height with long adhkar, counter tap targets, and the number of visible adhkar without scrolling.
+
+
+# Settings redesign — 2026-12-05
+
+- `f38da79`: redesigned the settings dialog into three focused sections: General, Groups, and Individual Dhikr.
+- General groups app tools, default repetition count, focus screen behavior, and completion behavior into distinct visual cards.
+- Group repetition settings remain available under their own section.
+- Individual dhikr repetition is now search-first and displays at most 60 matching results instead of eagerly composing the entire encyclopedia inside the settings dialog. This also reduces the risk of UI stalls when the content library is large.
+- The dialog preserves the existing callbacks and persistence paths. Build validation and visual verification on the tablet are pending.
