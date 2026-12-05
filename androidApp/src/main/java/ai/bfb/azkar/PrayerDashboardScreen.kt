@@ -483,3 +483,31 @@ internal fun prayerTimesFor(config: PrayerDashboardPreferences, date: LocalDate)
         LocalTime.parse(requireNotNull(config.manualIsha)), "جدول يدوي • " + config.locationLabel
     )
 }
+
+
+@Composable
+private fun SolarArc(
+    progress: Float,
+    primary: Color,
+    secondary: Color,
+    track: Color
+) {
+    Canvas(Modifier.fillMaxWidth().height(122.dp)) {
+        val left = 16.dp.toPx()
+        val right = size.width - left
+        val base = size.height - 12.dp.toPx()
+        val peak = 12.dp.toPx()
+        val curve = Path().apply {
+            moveTo(left, base)
+            quadraticTo(size.width / 2f, peak, right, base)
+        }
+        drawPath(curve, track, style = Stroke(width = 6.dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round))
+        val t = progress.coerceIn(0f, 1f)
+        val x = left + (right - left) * t
+        val oneMinus = 1f - t
+        val y = oneMinus * oneMinus * base + 2f * oneMinus * t * peak + t * t * base
+        drawCircle(primary.copy(alpha = .20f), radius = 17.dp.toPx(), center = Offset(x, y))
+        drawCircle(secondary, radius = 9.dp.toPx(), center = Offset(x, y))
+        drawCircle(Color.White.copy(alpha = .92f), radius = 3.dp.toPx(), center = Offset(x, y))
+    }
+}
