@@ -1,0 +1,2175 @@
+{
+  "schemaVersion": 1,
+  "renderer": "android-canvas",
+  "templates": [
+    {
+      "id": "prayer-next",
+      "name_ar": "الصلاة القادمة",
+      "name_en": "Next Prayer",
+      "category": "prayer",
+      "sizes": [
+        "2x2"
+      ],
+      "background": {
+        "type": "gradient",
+        "colors": [
+          "$surface",
+          "$primary",
+          "$secondary"
+        ],
+        "angle": 140,
+        "opacity": 0.92,
+        "radius": 26,
+        "border": {
+          "w": 1,
+          "color": "$line"
+        }
+      },
+      "elements": [
+        {
+          "type": "prayer_next",
+          "x": 4,
+          "y": 4,
+          "w": 92,
+          "h": 42,
+          "font": "Readex Pro",
+          "size": 14,
+          "weight": 500,
+          "color": "$text",
+          "align": "center",
+          "digits": "arabic",
+          "lang": "ar",
+          "action": "none"
+        },
+        {
+          "type": "countdown",
+          "x": 4,
+          "y": 48,
+          "w": 92,
+          "h": 42,
+          "font": "Readex Pro",
+          "size": 14,
+          "weight": 500,
+          "color": "$text",
+          "align": "center",
+          "digits": "arabic",
+          "lang": "ar",
+          "action": "none"
+        }
+      ],
+      "locale_variants": {
+        "ar": {
+          "name": "الصلاة القادمة",
+          "dir": "rtl"
+        },
+        "en": {
+          "name": "Next Prayer",
+          "dir": "ltr"
+        }
+      },
+      "theme_variants": {
+        "A": {
+          "primary": "#2DD4BF",
+          "secondary": "#4C9AFF",
+          "surface": "#0E1626",
+          "text": "#E8EEF8"
+        },
+        "B": {
+          "primary": "#8B6CFF",
+          "secondary": "#E879F9",
+          "surface": "#120E24",
+          "text": "#F2EEFF"
+        }
+      },
+      "appearance": "system"
+    },
+    {
+      "id": "tasbih-tap",
+      "name_ar": "سبحة بلمسة",
+      "name_en": "Tap Tasbih",
+      "category": "tasbih",
+      "sizes": [
+        "2x2"
+      ],
+      "background": {
+        "type": "glass",
+        "colors": [
+          "$surface",
+          "$primary",
+          "$secondary"
+        ],
+        "angle": 140,
+        "opacity": 0.92,
+        "radius": 26,
+        "border": {
+          "w": 1,
+          "color": "$line"
+        }
+      },
+      "elements": [
+        {
+          "type": "counter",
+          "x": 4,
+          "y": 4,
+          "w": 92,
+          "h": 42,
+          "font": "Readex Pro",
+          "size": 14,
+          "weight": 500,
+          "color": "$text",
+          "align": "center",
+          "digits": "arabic",
+          "lang": "ar",
+          "action": "count"
+        },
+        {
+          "type": "ring",
+          "x": 4,
+          "y": 48,
+          "w": 92,
+          "h": 42,
+          "font": "Readex Pro",
+          "size": 14,
+          "weight": 500,
+          "color": "$text",
+          "align": "center",
+          "digits": "arabic",
+          "lang": "ar",
+          "action": "count"
+        }
+      ],
+      "locale_variants": {
+        "ar": {
+          "name": "سبحة بلمسة",
+          "dir": "rtl"
+        },
+        "en": {
+          "name": "Tap Tasbih",
+          "dir": "ltr"
+        }
+      },
+      "theme_variants": {
+        "A": {
+          "primary": "#2DD4BF",
+          "secondary": "#4C9AFF",
+          "surface": "#0E1626",
+          "text": "#E8EEF8"
+        },
+        "B": {
+          "primary": "#8B6CFF",
+          "secondary": "#E879F9",
+          "surface": "#120E24",
+          "text": "#F2EEFF"
+        }
+      },
+      "appearance": "system"
+    },
+    {
+      "id": "daily-progress",
+      "name_ar": "تقدم اليوم",
+      "name_en": "Daily Progress",
+      "category": "progress",
+      "sizes": [
+        "2x2"
+      ],
+      "background": {
+        "type": "solid",
+        "colors": [
+          "$surface",
+          "$primary",
+          "$secondary"
+        ],
+        "angle": 140,
+        "opacity": 0.92,
+        "radius": 26,
+        "border": {
+          "w": 1,
+          "color": "$line"
+        }
+      },
+      "elements": [
+        {
+          "type": "progress_bar",
+          "x": 4,
+          "y": 4,
+          "w": 92,
+          "h": 42,
+          "font": "Readex Pro",
+          "size": 14,
+          "weight": 500,
+          "color": "$text",
+          "align": "center",
+          "digits": "arabic",
+          "lang": "ar",
+          "action": "none"
+        },
+        {
+          "type": "streak_dots",
+          "x": 4,
+          "y": 48,
+          "w": 92,
+          "h": 42,
+          "font": "Readex Pro",
+          "size": 14,
+          "weight": 500,
+          "color": "$text",
+          "align": "center",
+          "digits": "arabic",
+          "lang": "ar",
+          "action": "none"
+        }
+      ],
+      "locale_variants": {
+        "ar": {
+          "name": "تقدم اليوم",
+          "dir": "rtl"
+        },
+        "en": {
+          "name": "Daily Progress",
+          "dir": "ltr"
+        }
+      },
+      "theme_variants": {
+        "A": {
+          "primary": "#2DD4BF",
+          "secondary": "#4C9AFF",
+          "surface": "#0E1626",
+          "text": "#E8EEF8"
+        },
+        "B": {
+          "primary": "#8B6CFF",
+          "secondary": "#E879F9",
+          "surface": "#120E24",
+          "text": "#F2EEFF"
+        }
+      },
+      "appearance": "system"
+    },
+    {
+      "id": "digital-clock",
+      "name_ar": "ساعة رقمية",
+      "name_en": "Digital Clock",
+      "category": "clock",
+      "sizes": [
+        "2x2"
+      ],
+      "background": {
+        "type": "solid",
+        "colors": [
+          "$surface",
+          "$primary",
+          "$secondary"
+        ],
+        "angle": 140,
+        "opacity": 0.92,
+        "radius": 26,
+        "border": {
+          "w": 1,
+          "color": "$line"
+        }
+      },
+      "elements": [
+        {
+          "type": "time",
+          "x": 4,
+          "y": 4,
+          "w": 92,
+          "h": 42,
+          "font": "Readex Pro",
+          "size": 28,
+          "weight": 700,
+          "color": "$text",
+          "align": "center",
+          "digits": "arabic",
+          "lang": "ar",
+          "action": "none"
+        },
+        {
+          "type": "date",
+          "x": 4,
+          "y": 48,
+          "w": 92,
+          "h": 42,
+          "font": "Readex Pro",
+          "size": 14,
+          "weight": 500,
+          "color": "$text",
+          "align": "center",
+          "digits": "arabic",
+          "lang": "ar",
+          "action": "none"
+        }
+      ],
+      "locale_variants": {
+        "ar": {
+          "name": "ساعة رقمية",
+          "dir": "rtl"
+        },
+        "en": {
+          "name": "Digital Clock",
+          "dir": "ltr"
+        }
+      },
+      "theme_variants": {
+        "A": {
+          "primary": "#2DD4BF",
+          "secondary": "#4C9AFF",
+          "surface": "#0E1626",
+          "text": "#E8EEF8"
+        },
+        "B": {
+          "primary": "#8B6CFF",
+          "secondary": "#E879F9",
+          "surface": "#120E24",
+          "text": "#F2EEFF"
+        }
+      },
+      "appearance": "system"
+    },
+    {
+      "id": "hijri-date",
+      "name_ar": "التاريخ الهجري",
+      "name_en": "Hijri Date",
+      "category": "date",
+      "sizes": [
+        "2x2"
+      ],
+      "background": {
+        "type": "gradient",
+        "colors": [
+          "$surface",
+          "$primary",
+          "$secondary"
+        ],
+        "angle": 140,
+        "opacity": 0.92,
+        "radius": 26,
+        "border": {
+          "w": 1,
+          "color": "$line"
+        }
+      },
+      "elements": [
+        {
+          "type": "hijri",
+          "x": 4,
+          "y": 4,
+          "w": 92,
+          "h": 42,
+          "font": "Readex Pro",
+          "size": 14,
+          "weight": 500,
+          "color": "$text",
+          "align": "center",
+          "digits": "arabic",
+          "lang": "ar",
+          "action": "none"
+        },
+        {
+          "type": "date",
+          "x": 4,
+          "y": 48,
+          "w": 92,
+          "h": 42,
+          "font": "Readex Pro",
+          "size": 14,
+          "weight": 500,
+          "color": "$text",
+          "align": "center",
+          "digits": "arabic",
+          "lang": "ar",
+          "action": "none"
+        }
+      ],
+      "locale_variants": {
+        "ar": {
+          "name": "التاريخ الهجري",
+          "dir": "rtl"
+        },
+        "en": {
+          "name": "Hijri Date",
+          "dir": "ltr"
+        }
+      },
+      "theme_variants": {
+        "A": {
+          "primary": "#2DD4BF",
+          "secondary": "#4C9AFF",
+          "surface": "#0E1626",
+          "text": "#E8EEF8"
+        },
+        "B": {
+          "primary": "#8B6CFF",
+          "secondary": "#E879F9",
+          "surface": "#120E24",
+          "text": "#F2EEFF"
+        }
+      },
+      "appearance": "system"
+    },
+    {
+      "id": "dhikr-prayer",
+      "name_ar": "ذكر والصلاة القادمة",
+      "name_en": "Dhikr & Next Prayer",
+      "category": "dhikr",
+      "sizes": [
+        "4x2"
+      ],
+      "background": {
+        "type": "glass",
+        "colors": [
+          "$surface",
+          "$primary",
+          "$secondary"
+        ],
+        "angle": 140,
+        "opacity": 0.92,
+        "radius": 26,
+        "border": {
+          "w": 1,
+          "color": "$line"
+        }
+      },
+      "elements": [
+        {
+          "type": "dhikr_text",
+          "x": 4,
+          "y": 4,
+          "w": 92,
+          "h": 42,
+          "font": "Readex Pro",
+          "size": 14,
+          "weight": 500,
+          "color": "$text",
+          "align": "center",
+          "digits": "arabic",
+          "lang": "ar",
+          "action": "none"
+        },
+        {
+          "type": "prayer_next",
+          "x": 4,
+          "y": 48,
+          "w": 92,
+          "h": 42,
+          "font": "Readex Pro",
+          "size": 14,
+          "weight": 500,
+          "color": "$text",
+          "align": "center",
+          "digits": "arabic",
+          "lang": "ar",
+          "action": "none"
+        }
+      ],
+      "locale_variants": {
+        "ar": {
+          "name": "ذكر والصلاة القادمة",
+          "dir": "rtl"
+        },
+        "en": {
+          "name": "Dhikr & Next Prayer",
+          "dir": "ltr"
+        }
+      },
+      "theme_variants": {
+        "A": {
+          "primary": "#2DD4BF",
+          "secondary": "#4C9AFF",
+          "surface": "#0E1626",
+          "text": "#E8EEF8"
+        },
+        "B": {
+          "primary": "#8B6CFF",
+          "secondary": "#E879F9",
+          "surface": "#120E24",
+          "text": "#F2EEFF"
+        }
+      },
+      "appearance": "system"
+    },
+    {
+      "id": "prayer-strip",
+      "name_ar": "شريط المواقيت",
+      "name_en": "Prayer Strip",
+      "category": "prayer",
+      "sizes": [
+        "4x2"
+      ],
+      "background": {
+        "type": "solid",
+        "colors": [
+          "$surface",
+          "$primary",
+          "$secondary"
+        ],
+        "angle": 140,
+        "opacity": 0.92,
+        "radius": 26,
+        "border": {
+          "w": 1,
+          "color": "$line"
+        }
+      },
+      "elements": [
+        {
+          "type": "prayer_row",
+          "x": 4,
+          "y": 4,
+          "w": 92,
+          "h": 84,
+          "font": "Readex Pro",
+          "size": 14,
+          "weight": 500,
+          "color": "$text",
+          "align": "center",
+          "digits": "arabic",
+          "lang": "ar",
+          "action": "none"
+        }
+      ],
+      "locale_variants": {
+        "ar": {
+          "name": "شريط المواقيت",
+          "dir": "rtl"
+        },
+        "en": {
+          "name": "Prayer Strip",
+          "dir": "ltr"
+        }
+      },
+      "theme_variants": {
+        "A": {
+          "primary": "#2DD4BF",
+          "secondary": "#4C9AFF",
+          "surface": "#0E1626",
+          "text": "#E8EEF8"
+        },
+        "B": {
+          "primary": "#8B6CFF",
+          "secondary": "#E879F9",
+          "surface": "#120E24",
+          "text": "#F2EEFF"
+        }
+      },
+      "appearance": "system"
+    },
+    {
+      "id": "ayah-day",
+      "name_ar": "آية اليوم",
+      "name_en": "Ayah of the Day",
+      "category": "dhikr",
+      "sizes": [
+        "4x2"
+      ],
+      "background": {
+        "type": "solid",
+        "colors": [
+          "$surface",
+          "$primary",
+          "$secondary"
+        ],
+        "angle": 140,
+        "opacity": 0.92,
+        "radius": 26,
+        "border": {
+          "w": 1,
+          "color": "$line"
+        }
+      },
+      "elements": [
+        {
+          "type": "ayah",
+          "x": 4,
+          "y": 4,
+          "w": 92,
+          "h": 84,
+          "font": "Amiri Quran",
+          "size": 22,
+          "weight": 500,
+          "color": "$text",
+          "align": "center",
+          "digits": "arabic",
+          "lang": "ar",
+          "action": "none"
+        }
+      ],
+      "locale_variants": {
+        "ar": {
+          "name": "آية اليوم",
+          "dir": "rtl"
+        },
+        "en": {
+          "name": "Ayah of the Day",
+          "dir": "ltr"
+        }
+      },
+      "theme_variants": {
+        "A": {
+          "primary": "#2DD4BF",
+          "secondary": "#4C9AFF",
+          "surface": "#0E1626",
+          "text": "#E8EEF8"
+        },
+        "B": {
+          "primary": "#8B6CFF",
+          "secondary": "#E879F9",
+          "surface": "#120E24",
+          "text": "#F2EEFF"
+        }
+      },
+      "appearance": "system"
+    },
+    {
+      "id": "custom-dhikr",
+      "name_ar": "ذكر مخصص",
+      "name_en": "Custom Dhikr",
+      "category": "dhikr",
+      "sizes": [
+        "4x2"
+      ],
+      "background": {
+        "type": "gradient",
+        "colors": [
+          "$surface",
+          "$primary",
+          "$secondary"
+        ],
+        "angle": 140,
+        "opacity": 0.92,
+        "radius": 26,
+        "border": {
+          "w": 1,
+          "color": "$line"
+        }
+      },
+      "elements": [
+        {
+          "type": "custom_text",
+          "x": 4,
+          "y": 4,
+          "w": 92,
+          "h": 84,
+          "font": "Readex Pro",
+          "size": 14,
+          "weight": 500,
+          "color": "$text",
+          "align": "center",
+          "digits": "arabic",
+          "lang": "ar",
+          "action": "none"
+        }
+      ],
+      "locale_variants": {
+        "ar": {
+          "name": "ذكر مخصص",
+          "dir": "rtl"
+        },
+        "en": {
+          "name": "Custom Dhikr",
+          "dir": "ltr"
+        }
+      },
+      "theme_variants": {
+        "A": {
+          "primary": "#2DD4BF",
+          "secondary": "#4C9AFF",
+          "surface": "#0E1626",
+          "text": "#E8EEF8"
+        },
+        "B": {
+          "primary": "#8B6CFF",
+          "secondary": "#E879F9",
+          "surface": "#120E24",
+          "text": "#F2EEFF"
+        }
+      },
+      "appearance": "system"
+    },
+    {
+      "id": "clock-hijri",
+      "name_ar": "ساعة وهجري",
+      "name_en": "Clock & Hijri",
+      "category": "clock",
+      "sizes": [
+        "4x2"
+      ],
+      "background": {
+        "type": "glass",
+        "colors": [
+          "$surface",
+          "$primary",
+          "$secondary"
+        ],
+        "angle": 140,
+        "opacity": 0.92,
+        "radius": 26,
+        "border": {
+          "w": 1,
+          "color": "$line"
+        }
+      },
+      "elements": [
+        {
+          "type": "time",
+          "x": 4,
+          "y": 4,
+          "w": 92,
+          "h": 28,
+          "font": "Readex Pro",
+          "size": 28,
+          "weight": 700,
+          "color": "$text",
+          "align": "center",
+          "digits": "arabic",
+          "lang": "ar",
+          "action": "none"
+        },
+        {
+          "type": "date",
+          "x": 4,
+          "y": 33.33333333333333,
+          "w": 92,
+          "h": 28,
+          "font": "Readex Pro",
+          "size": 14,
+          "weight": 500,
+          "color": "$text",
+          "align": "center",
+          "digits": "arabic",
+          "lang": "ar",
+          "action": "none"
+        },
+        {
+          "type": "hijri",
+          "x": 4,
+          "y": 62.666666666666664,
+          "w": 92,
+          "h": 28,
+          "font": "Readex Pro",
+          "size": 14,
+          "weight": 500,
+          "color": "$text",
+          "align": "center",
+          "digits": "arabic",
+          "lang": "ar",
+          "action": "none"
+        }
+      ],
+      "locale_variants": {
+        "ar": {
+          "name": "ساعة وهجري",
+          "dir": "rtl"
+        },
+        "en": {
+          "name": "Clock & Hijri",
+          "dir": "ltr"
+        }
+      },
+      "theme_variants": {
+        "A": {
+          "primary": "#2DD4BF",
+          "secondary": "#4C9AFF",
+          "surface": "#0E1626",
+          "text": "#E8EEF8"
+        },
+        "B": {
+          "primary": "#8B6CFF",
+          "secondary": "#E879F9",
+          "surface": "#120E24",
+          "text": "#F2EEFF"
+        }
+      },
+      "appearance": "system"
+    },
+    {
+      "id": "beads",
+      "name_ar": "سبحة بالخرز",
+      "name_en": "Beads Tasbih",
+      "category": "tasbih",
+      "sizes": [
+        "4x2"
+      ],
+      "background": {
+        "type": "solid",
+        "colors": [
+          "$surface",
+          "$primary",
+          "$secondary"
+        ],
+        "angle": 140,
+        "opacity": 0.92,
+        "radius": 26,
+        "border": {
+          "w": 1,
+          "color": "$line"
+        }
+      },
+      "elements": [
+        {
+          "type": "counter",
+          "x": 4,
+          "y": 4,
+          "w": 92,
+          "h": 28,
+          "font": "Readex Pro",
+          "size": 14,
+          "weight": 500,
+          "color": "$text",
+          "align": "center",
+          "digits": "arabic",
+          "lang": "ar",
+          "action": "count"
+        },
+        {
+          "type": "ring",
+          "x": 4,
+          "y": 33.33333333333333,
+          "w": 92,
+          "h": 28,
+          "font": "Readex Pro",
+          "size": 14,
+          "weight": 500,
+          "color": "$text",
+          "align": "center",
+          "digits": "arabic",
+          "lang": "ar",
+          "action": "count"
+        },
+        {
+          "type": "progress_bar",
+          "x": 4,
+          "y": 62.666666666666664,
+          "w": 92,
+          "h": 28,
+          "font": "Readex Pro",
+          "size": 14,
+          "weight": 500,
+          "color": "$text",
+          "align": "center",
+          "digits": "arabic",
+          "lang": "ar",
+          "action": "none"
+        }
+      ],
+      "locale_variants": {
+        "ar": {
+          "name": "سبحة بالخرز",
+          "dir": "rtl"
+        },
+        "en": {
+          "name": "Beads Tasbih",
+          "dir": "ltr"
+        }
+      },
+      "theme_variants": {
+        "A": {
+          "primary": "#2DD4BF",
+          "secondary": "#4C9AFF",
+          "surface": "#0E1626",
+          "text": "#E8EEF8"
+        },
+        "B": {
+          "primary": "#8B6CFF",
+          "secondary": "#E879F9",
+          "surface": "#120E24",
+          "text": "#F2EEFF"
+        }
+      },
+      "appearance": "system"
+    },
+    {
+      "id": "after-prayer",
+      "name_ar": "أذكار بعد الصلاة",
+      "name_en": "After Prayer",
+      "category": "dhikr",
+      "sizes": [
+        "4x2"
+      ],
+      "background": {
+        "type": "solid",
+        "colors": [
+          "$surface",
+          "$primary",
+          "$secondary"
+        ],
+        "angle": 140,
+        "opacity": 0.92,
+        "radius": 26,
+        "border": {
+          "w": 1,
+          "color": "$line"
+        }
+      },
+      "elements": [
+        {
+          "type": "dhikr_text",
+          "x": 4,
+          "y": 4,
+          "w": 92,
+          "h": 42,
+          "font": "Readex Pro",
+          "size": 14,
+          "weight": 500,
+          "color": "$text",
+          "align": "center",
+          "digits": "arabic",
+          "lang": "ar",
+          "action": "none"
+        },
+        {
+          "type": "counter",
+          "x": 4,
+          "y": 48,
+          "w": 92,
+          "h": 42,
+          "font": "Readex Pro",
+          "size": 14,
+          "weight": 500,
+          "color": "$text",
+          "align": "center",
+          "digits": "arabic",
+          "lang": "ar",
+          "action": "count"
+        }
+      ],
+      "locale_variants": {
+        "ar": {
+          "name": "أذكار بعد الصلاة",
+          "dir": "rtl"
+        },
+        "en": {
+          "name": "After Prayer",
+          "dir": "ltr"
+        }
+      },
+      "theme_variants": {
+        "A": {
+          "primary": "#2DD4BF",
+          "secondary": "#4C9AFF",
+          "surface": "#0E1626",
+          "text": "#E8EEF8"
+        },
+        "B": {
+          "primary": "#8B6CFF",
+          "secondary": "#E879F9",
+          "surface": "#120E24",
+          "text": "#F2EEFF"
+        }
+      },
+      "appearance": "system"
+    },
+    {
+      "id": "prayer-countdown",
+      "name_ar": "العد التنازلي للصلاة",
+      "name_en": "Prayer Countdown",
+      "category": "prayer",
+      "sizes": [
+        "4x2"
+      ],
+      "background": {
+        "type": "gradient",
+        "colors": [
+          "$surface",
+          "$primary",
+          "$secondary"
+        ],
+        "angle": 140,
+        "opacity": 0.92,
+        "radius": 26,
+        "border": {
+          "w": 1,
+          "color": "$line"
+        }
+      },
+      "elements": [
+        {
+          "type": "prayer_next",
+          "x": 4,
+          "y": 4,
+          "w": 92,
+          "h": 28,
+          "font": "Readex Pro",
+          "size": 14,
+          "weight": 500,
+          "color": "$text",
+          "align": "center",
+          "digits": "arabic",
+          "lang": "ar",
+          "action": "none"
+        },
+        {
+          "type": "countdown",
+          "x": 4,
+          "y": 33.33333333333333,
+          "w": 92,
+          "h": 28,
+          "font": "Readex Pro",
+          "size": 14,
+          "weight": 500,
+          "color": "$text",
+          "align": "center",
+          "digits": "arabic",
+          "lang": "ar",
+          "action": "none"
+        },
+        {
+          "type": "date",
+          "x": 4,
+          "y": 62.666666666666664,
+          "w": 92,
+          "h": 28,
+          "font": "Readex Pro",
+          "size": 14,
+          "weight": 500,
+          "color": "$text",
+          "align": "center",
+          "digits": "arabic",
+          "lang": "ar",
+          "action": "none"
+        }
+      ],
+      "locale_variants": {
+        "ar": {
+          "name": "العد التنازلي للصلاة",
+          "dir": "rtl"
+        },
+        "en": {
+          "name": "Prayer Countdown",
+          "dir": "ltr"
+        }
+      },
+      "theme_variants": {
+        "A": {
+          "primary": "#2DD4BF",
+          "secondary": "#4C9AFF",
+          "surface": "#0E1626",
+          "text": "#E8EEF8"
+        },
+        "B": {
+          "primary": "#8B6CFF",
+          "secondary": "#E879F9",
+          "surface": "#120E24",
+          "text": "#F2EEFF"
+        }
+      },
+      "appearance": "system"
+    },
+    {
+      "id": "week-prayers",
+      "name_ar": "مواقيت الأسبوع",
+      "name_en": "Weekly Prayers",
+      "category": "prayer",
+      "sizes": [
+        "4x2"
+      ],
+      "background": {
+        "type": "glass",
+        "colors": [
+          "$surface",
+          "$primary",
+          "$secondary"
+        ],
+        "angle": 140,
+        "opacity": 0.92,
+        "radius": 26,
+        "border": {
+          "w": 1,
+          "color": "$line"
+        }
+      },
+      "elements": [
+        {
+          "type": "prayer_list",
+          "x": 4,
+          "y": 4,
+          "w": 92,
+          "h": 42,
+          "font": "Readex Pro",
+          "size": 14,
+          "weight": 500,
+          "color": "$text",
+          "align": "center",
+          "digits": "arabic",
+          "lang": "ar",
+          "action": "none"
+        },
+        {
+          "type": "date",
+          "x": 4,
+          "y": 48,
+          "w": 92,
+          "h": 42,
+          "font": "Readex Pro",
+          "size": 14,
+          "weight": 500,
+          "color": "$text",
+          "align": "center",
+          "digits": "arabic",
+          "lang": "ar",
+          "action": "none"
+        }
+      ],
+      "locale_variants": {
+        "ar": {
+          "name": "مواقيت الأسبوع",
+          "dir": "rtl"
+        },
+        "en": {
+          "name": "Weekly Prayers",
+          "dir": "ltr"
+        }
+      },
+      "theme_variants": {
+        "A": {
+          "primary": "#2DD4BF",
+          "secondary": "#4C9AFF",
+          "surface": "#0E1626",
+          "text": "#E8EEF8"
+        },
+        "B": {
+          "primary": "#8B6CFF",
+          "secondary": "#E879F9",
+          "surface": "#120E24",
+          "text": "#F2EEFF"
+        }
+      },
+      "appearance": "system"
+    },
+    {
+      "id": "qibla-prayer",
+      "name_ar": "الصلاة والقبلة",
+      "name_en": "Prayer & Qibla",
+      "category": "prayer",
+      "sizes": [
+        "4x2"
+      ],
+      "background": {
+        "type": "solid",
+        "colors": [
+          "$surface",
+          "$primary",
+          "$secondary"
+        ],
+        "angle": 140,
+        "opacity": 0.92,
+        "radius": 26,
+        "border": {
+          "w": 1,
+          "color": "$line"
+        }
+      },
+      "elements": [
+        {
+          "type": "qibla",
+          "x": 4,
+          "y": 4,
+          "w": 92,
+          "h": 42,
+          "font": "Readex Pro",
+          "size": 14,
+          "weight": 500,
+          "color": "$text",
+          "align": "center",
+          "digits": "arabic",
+          "lang": "ar",
+          "action": "none"
+        },
+        {
+          "type": "prayer_next",
+          "x": 4,
+          "y": 48,
+          "w": 92,
+          "h": 42,
+          "font": "Readex Pro",
+          "size": 14,
+          "weight": 500,
+          "color": "$text",
+          "align": "center",
+          "digits": "arabic",
+          "lang": "ar",
+          "action": "none"
+        }
+      ],
+      "locale_variants": {
+        "ar": {
+          "name": "الصلاة والقبلة",
+          "dir": "rtl"
+        },
+        "en": {
+          "name": "Prayer & Qibla",
+          "dir": "ltr"
+        }
+      },
+      "theme_variants": {
+        "A": {
+          "primary": "#2DD4BF",
+          "secondary": "#4C9AFF",
+          "surface": "#0E1626",
+          "text": "#E8EEF8"
+        },
+        "B": {
+          "primary": "#8B6CFF",
+          "secondary": "#E879F9",
+          "surface": "#120E24",
+          "text": "#F2EEFF"
+        }
+      },
+      "appearance": "system"
+    },
+    {
+      "id": "morning-evening",
+      "name_ar": "الصباح والمساء",
+      "name_en": "Morning & Evening",
+      "category": "dhikr",
+      "sizes": [
+        "4x2"
+      ],
+      "background": {
+        "type": "solid",
+        "colors": [
+          "$surface",
+          "$primary",
+          "$secondary"
+        ],
+        "angle": 140,
+        "opacity": 0.92,
+        "radius": 26,
+        "border": {
+          "w": 1,
+          "color": "$line"
+        }
+      },
+      "elements": [
+        {
+          "type": "dhikr_text",
+          "x": 4,
+          "y": 4,
+          "w": 92,
+          "h": 42,
+          "font": "Readex Pro",
+          "size": 14,
+          "weight": 500,
+          "color": "$text",
+          "align": "center",
+          "digits": "arabic",
+          "lang": "ar",
+          "action": "none"
+        },
+        {
+          "type": "progress_bar",
+          "x": 4,
+          "y": 48,
+          "w": 92,
+          "h": 42,
+          "font": "Readex Pro",
+          "size": 14,
+          "weight": 500,
+          "color": "$text",
+          "align": "center",
+          "digits": "arabic",
+          "lang": "ar",
+          "action": "none"
+        }
+      ],
+      "locale_variants": {
+        "ar": {
+          "name": "الصباح والمساء",
+          "dir": "rtl"
+        },
+        "en": {
+          "name": "Morning & Evening",
+          "dir": "ltr"
+        }
+      },
+      "theme_variants": {
+        "A": {
+          "primary": "#2DD4BF",
+          "secondary": "#4C9AFF",
+          "surface": "#0E1626",
+          "text": "#E8EEF8"
+        },
+        "B": {
+          "primary": "#8B6CFF",
+          "secondary": "#E879F9",
+          "surface": "#120E24",
+          "text": "#F2EEFF"
+        }
+      },
+      "appearance": "system"
+    },
+    {
+      "id": "streak-week",
+      "name_ar": "سلسلة الأسبوع",
+      "name_en": "Weekly Streak",
+      "category": "progress",
+      "sizes": [
+        "4x2"
+      ],
+      "background": {
+        "type": "gradient",
+        "colors": [
+          "$surface",
+          "$primary",
+          "$secondary"
+        ],
+        "angle": 140,
+        "opacity": 0.92,
+        "radius": 26,
+        "border": {
+          "w": 1,
+          "color": "$line"
+        }
+      },
+      "elements": [
+        {
+          "type": "streak_dots",
+          "x": 4,
+          "y": 4,
+          "w": 92,
+          "h": 28,
+          "font": "Readex Pro",
+          "size": 14,
+          "weight": 500,
+          "color": "$text",
+          "align": "center",
+          "digits": "arabic",
+          "lang": "ar",
+          "action": "none"
+        },
+        {
+          "type": "progress_bar",
+          "x": 4,
+          "y": 33.33333333333333,
+          "w": 92,
+          "h": 28,
+          "font": "Readex Pro",
+          "size": 14,
+          "weight": 500,
+          "color": "$text",
+          "align": "center",
+          "digits": "arabic",
+          "lang": "ar",
+          "action": "none"
+        },
+        {
+          "type": "date",
+          "x": 4,
+          "y": 62.666666666666664,
+          "w": 92,
+          "h": 28,
+          "font": "Readex Pro",
+          "size": 14,
+          "weight": 500,
+          "color": "$text",
+          "align": "center",
+          "digits": "arabic",
+          "lang": "ar",
+          "action": "none"
+        }
+      ],
+      "locale_variants": {
+        "ar": {
+          "name": "سلسلة الأسبوع",
+          "dir": "rtl"
+        },
+        "en": {
+          "name": "Weekly Streak",
+          "dir": "ltr"
+        }
+      },
+      "theme_variants": {
+        "A": {
+          "primary": "#2DD4BF",
+          "secondary": "#4C9AFF",
+          "surface": "#0E1626",
+          "text": "#E8EEF8"
+        },
+        "B": {
+          "primary": "#8B6CFF",
+          "secondary": "#E879F9",
+          "surface": "#120E24",
+          "text": "#F2EEFF"
+        }
+      },
+      "appearance": "system"
+    },
+    {
+      "id": "battery-clock",
+      "name_ar": "ساعة وحالة الجهاز",
+      "name_en": "Clock & Device",
+      "category": "clock",
+      "sizes": [
+        "4x2"
+      ],
+      "background": {
+        "type": "glass",
+        "colors": [
+          "$surface",
+          "$primary",
+          "$secondary"
+        ],
+        "angle": 140,
+        "opacity": 0.92,
+        "radius": 26,
+        "border": {
+          "w": 1,
+          "color": "$line"
+        }
+      },
+      "elements": [
+        {
+          "type": "time",
+          "x": 4,
+          "y": 4,
+          "w": 92,
+          "h": 28,
+          "font": "Readex Pro",
+          "size": 28,
+          "weight": 700,
+          "color": "$text",
+          "align": "center",
+          "digits": "arabic",
+          "lang": "ar",
+          "action": "none"
+        },
+        {
+          "type": "date",
+          "x": 4,
+          "y": 33.33333333333333,
+          "w": 92,
+          "h": 28,
+          "font": "Readex Pro",
+          "size": 14,
+          "weight": 500,
+          "color": "$text",
+          "align": "center",
+          "digits": "arabic",
+          "lang": "ar",
+          "action": "none"
+        },
+        {
+          "type": "battery",
+          "x": 4,
+          "y": 62.666666666666664,
+          "w": 92,
+          "h": 28,
+          "font": "Readex Pro",
+          "size": 14,
+          "weight": 500,
+          "color": "$text",
+          "align": "center",
+          "digits": "arabic",
+          "lang": "ar",
+          "action": "none"
+        }
+      ],
+      "locale_variants": {
+        "ar": {
+          "name": "ساعة وحالة الجهاز",
+          "dir": "rtl"
+        },
+        "en": {
+          "name": "Clock & Device",
+          "dir": "ltr"
+        }
+      },
+      "theme_variants": {
+        "A": {
+          "primary": "#2DD4BF",
+          "secondary": "#4C9AFF",
+          "surface": "#0E1626",
+          "text": "#E8EEF8"
+        },
+        "B": {
+          "primary": "#8B6CFF",
+          "secondary": "#E879F9",
+          "surface": "#120E24",
+          "text": "#F2EEFF"
+        }
+      },
+      "appearance": "system"
+    },
+    {
+      "id": "today-board",
+      "name_ar": "لوحة اليوم",
+      "name_en": "Today Board",
+      "category": "progress",
+      "sizes": [
+        "4x4"
+      ],
+      "background": {
+        "type": "solid",
+        "colors": [
+          "$surface",
+          "$primary",
+          "$secondary"
+        ],
+        "angle": 140,
+        "opacity": 0.92,
+        "radius": 26,
+        "border": {
+          "w": 1,
+          "color": "$line"
+        }
+      },
+      "elements": [
+        {
+          "type": "time",
+          "x": 4,
+          "y": 4,
+          "w": 92,
+          "h": 14,
+          "font": "Readex Pro",
+          "size": 28,
+          "weight": 700,
+          "color": "$text",
+          "align": "center",
+          "digits": "arabic",
+          "lang": "ar",
+          "action": "none"
+        },
+        {
+          "type": "date",
+          "x": 4,
+          "y": 18.666666666666664,
+          "w": 92,
+          "h": 14,
+          "font": "Readex Pro",
+          "size": 14,
+          "weight": 500,
+          "color": "$text",
+          "align": "center",
+          "digits": "arabic",
+          "lang": "ar",
+          "action": "none"
+        },
+        {
+          "type": "hijri",
+          "x": 4,
+          "y": 33.33333333333333,
+          "w": 92,
+          "h": 14,
+          "font": "Readex Pro",
+          "size": 14,
+          "weight": 500,
+          "color": "$text",
+          "align": "center",
+          "digits": "arabic",
+          "lang": "ar",
+          "action": "none"
+        },
+        {
+          "type": "prayer_list",
+          "x": 4,
+          "y": 48,
+          "w": 92,
+          "h": 14,
+          "font": "Readex Pro",
+          "size": 14,
+          "weight": 500,
+          "color": "$text",
+          "align": "center",
+          "digits": "arabic",
+          "lang": "ar",
+          "action": "none"
+        },
+        {
+          "type": "progress_bar",
+          "x": 4,
+          "y": 62.666666666666664,
+          "w": 92,
+          "h": 14,
+          "font": "Readex Pro",
+          "size": 14,
+          "weight": 500,
+          "color": "$text",
+          "align": "center",
+          "digits": "arabic",
+          "lang": "ar",
+          "action": "none"
+        },
+        {
+          "type": "ayah",
+          "x": 4,
+          "y": 77.33333333333333,
+          "w": 92,
+          "h": 14,
+          "font": "Amiri Quran",
+          "size": 22,
+          "weight": 500,
+          "color": "$text",
+          "align": "center",
+          "digits": "arabic",
+          "lang": "ar",
+          "action": "none"
+        }
+      ],
+      "locale_variants": {
+        "ar": {
+          "name": "لوحة اليوم",
+          "dir": "rtl"
+        },
+        "en": {
+          "name": "Today Board",
+          "dir": "ltr"
+        }
+      },
+      "theme_variants": {
+        "A": {
+          "primary": "#2DD4BF",
+          "secondary": "#4C9AFF",
+          "surface": "#0E1626",
+          "text": "#E8EEF8"
+        },
+        "B": {
+          "primary": "#8B6CFF",
+          "secondary": "#E879F9",
+          "surface": "#120E24",
+          "text": "#F2EEFF"
+        }
+      },
+      "appearance": "system"
+    },
+    {
+      "id": "calendar-month",
+      "name_ar": "التقويم الهجري والميلادي",
+      "name_en": "Hijri & Gregorian Calendar",
+      "category": "date",
+      "sizes": [
+        "4x4"
+      ],
+      "background": {
+        "type": "solid",
+        "colors": [
+          "$surface",
+          "$primary",
+          "$secondary"
+        ],
+        "angle": 140,
+        "opacity": 0.92,
+        "radius": 26,
+        "border": {
+          "w": 1,
+          "color": "$line"
+        }
+      },
+      "elements": [
+        {
+          "type": "date",
+          "x": 4,
+          "y": 4,
+          "w": 92,
+          "h": 28,
+          "font": "Readex Pro",
+          "size": 14,
+          "weight": 500,
+          "color": "$text",
+          "align": "center",
+          "digits": "arabic",
+          "lang": "ar",
+          "action": "none"
+        },
+        {
+          "type": "hijri",
+          "x": 4,
+          "y": 33.33333333333333,
+          "w": 92,
+          "h": 28,
+          "font": "Readex Pro",
+          "size": 14,
+          "weight": 500,
+          "color": "$text",
+          "align": "center",
+          "digits": "arabic",
+          "lang": "ar",
+          "action": "none"
+        },
+        {
+          "type": "custom_text",
+          "x": 4,
+          "y": 62.666666666666664,
+          "w": 92,
+          "h": 28,
+          "font": "Readex Pro",
+          "size": 14,
+          "weight": 500,
+          "color": "$text",
+          "align": "center",
+          "digits": "arabic",
+          "lang": "ar",
+          "action": "none"
+        }
+      ],
+      "locale_variants": {
+        "ar": {
+          "name": "التقويم الهجري والميلادي",
+          "dir": "rtl"
+        },
+        "en": {
+          "name": "Hijri & Gregorian Calendar",
+          "dir": "ltr"
+        }
+      },
+      "theme_variants": {
+        "A": {
+          "primary": "#2DD4BF",
+          "secondary": "#4C9AFF",
+          "surface": "#0E1626",
+          "text": "#E8EEF8"
+        },
+        "B": {
+          "primary": "#8B6CFF",
+          "secondary": "#E879F9",
+          "surface": "#120E24",
+          "text": "#F2EEFF"
+        }
+      },
+      "appearance": "system"
+    },
+    {
+      "id": "full-tasbih",
+      "name_ar": "سبحة كاملة وسجل",
+      "name_en": "Full Tasbih & History",
+      "category": "tasbih",
+      "sizes": [
+        "4x4"
+      ],
+      "background": {
+        "type": "gradient",
+        "colors": [
+          "$surface",
+          "$primary",
+          "$secondary"
+        ],
+        "angle": 140,
+        "opacity": 0.92,
+        "radius": 26,
+        "border": {
+          "w": 1,
+          "color": "$line"
+        }
+      },
+      "elements": [
+        {
+          "type": "counter",
+          "x": 4,
+          "y": 4,
+          "w": 92,
+          "h": 21,
+          "font": "Readex Pro",
+          "size": 14,
+          "weight": 500,
+          "color": "$text",
+          "align": "center",
+          "digits": "arabic",
+          "lang": "ar",
+          "action": "count"
+        },
+        {
+          "type": "ring",
+          "x": 4,
+          "y": 26,
+          "w": 92,
+          "h": 21,
+          "font": "Readex Pro",
+          "size": 14,
+          "weight": 500,
+          "color": "$text",
+          "align": "center",
+          "digits": "arabic",
+          "lang": "ar",
+          "action": "count"
+        },
+        {
+          "type": "progress_bar",
+          "x": 4,
+          "y": 48,
+          "w": 92,
+          "h": 21,
+          "font": "Readex Pro",
+          "size": 14,
+          "weight": 500,
+          "color": "$text",
+          "align": "center",
+          "digits": "arabic",
+          "lang": "ar",
+          "action": "none"
+        },
+        {
+          "type": "streak_dots",
+          "x": 4,
+          "y": 70,
+          "w": 92,
+          "h": 21,
+          "font": "Readex Pro",
+          "size": 14,
+          "weight": 500,
+          "color": "$text",
+          "align": "center",
+          "digits": "arabic",
+          "lang": "ar",
+          "action": "none"
+        }
+      ],
+      "locale_variants": {
+        "ar": {
+          "name": "سبحة كاملة وسجل",
+          "dir": "rtl"
+        },
+        "en": {
+          "name": "Full Tasbih & History",
+          "dir": "ltr"
+        }
+      },
+      "theme_variants": {
+        "A": {
+          "primary": "#2DD4BF",
+          "secondary": "#4C9AFF",
+          "surface": "#0E1626",
+          "text": "#E8EEF8"
+        },
+        "B": {
+          "primary": "#8B6CFF",
+          "secondary": "#E879F9",
+          "surface": "#120E24",
+          "text": "#F2EEFF"
+        }
+      },
+      "appearance": "system"
+    },
+    {
+      "id": "prayer-week",
+      "name_ar": "لوحة الصلاة الأسبوعية",
+      "name_en": "Weekly Prayer Board",
+      "category": "prayer",
+      "sizes": [
+        "4x4"
+      ],
+      "background": {
+        "type": "glass",
+        "colors": [
+          "$surface",
+          "$primary",
+          "$secondary"
+        ],
+        "angle": 140,
+        "opacity": 0.92,
+        "radius": 26,
+        "border": {
+          "w": 1,
+          "color": "$line"
+        }
+      },
+      "elements": [
+        {
+          "type": "prayer_next",
+          "x": 4,
+          "y": 4,
+          "w": 92,
+          "h": 21,
+          "font": "Readex Pro",
+          "size": 14,
+          "weight": 500,
+          "color": "$text",
+          "align": "center",
+          "digits": "arabic",
+          "lang": "ar",
+          "action": "none"
+        },
+        {
+          "type": "countdown",
+          "x": 4,
+          "y": 26,
+          "w": 92,
+          "h": 21,
+          "font": "Readex Pro",
+          "size": 14,
+          "weight": 500,
+          "color": "$text",
+          "align": "center",
+          "digits": "arabic",
+          "lang": "ar",
+          "action": "none"
+        },
+        {
+          "type": "prayer_list",
+          "x": 4,
+          "y": 48,
+          "w": 92,
+          "h": 21,
+          "font": "Readex Pro",
+          "size": 14,
+          "weight": 500,
+          "color": "$text",
+          "align": "center",
+          "digits": "arabic",
+          "lang": "ar",
+          "action": "none"
+        },
+        {
+          "type": "qibla",
+          "x": 4,
+          "y": 70,
+          "w": 92,
+          "h": 21,
+          "font": "Readex Pro",
+          "size": 14,
+          "weight": 500,
+          "color": "$text",
+          "align": "center",
+          "digits": "arabic",
+          "lang": "ar",
+          "action": "none"
+        }
+      ],
+      "locale_variants": {
+        "ar": {
+          "name": "لوحة الصلاة الأسبوعية",
+          "dir": "rtl"
+        },
+        "en": {
+          "name": "Weekly Prayer Board",
+          "dir": "ltr"
+        }
+      },
+      "theme_variants": {
+        "A": {
+          "primary": "#2DD4BF",
+          "secondary": "#4C9AFF",
+          "surface": "#0E1626",
+          "text": "#E8EEF8"
+        },
+        "B": {
+          "primary": "#8B6CFF",
+          "secondary": "#E879F9",
+          "surface": "#120E24",
+          "text": "#F2EEFF"
+        }
+      },
+      "appearance": "system"
+    },
+    {
+      "id": "dhikr-library",
+      "name_ar": "مكتبة الذكر",
+      "name_en": "Dhikr Library",
+      "category": "dhikr",
+      "sizes": [
+        "4x4"
+      ],
+      "background": {
+        "type": "solid",
+        "colors": [
+          "$surface",
+          "$primary",
+          "$secondary"
+        ],
+        "angle": 140,
+        "opacity": 0.92,
+        "radius": 26,
+        "border": {
+          "w": 1,
+          "color": "$line"
+        }
+      },
+      "elements": [
+        {
+          "type": "dhikr_text",
+          "x": 4,
+          "y": 4,
+          "w": 92,
+          "h": 28,
+          "font": "Readex Pro",
+          "size": 14,
+          "weight": 500,
+          "color": "$text",
+          "align": "center",
+          "digits": "arabic",
+          "lang": "ar",
+          "action": "none"
+        },
+        {
+          "type": "ayah",
+          "x": 4,
+          "y": 33.33333333333333,
+          "w": 92,
+          "h": 28,
+          "font": "Amiri Quran",
+          "size": 22,
+          "weight": 500,
+          "color": "$text",
+          "align": "center",
+          "digits": "arabic",
+          "lang": "ar",
+          "action": "none"
+        },
+        {
+          "type": "progress_bar",
+          "x": 4,
+          "y": 62.666666666666664,
+          "w": 92,
+          "h": 28,
+          "font": "Readex Pro",
+          "size": 14,
+          "weight": 500,
+          "color": "$text",
+          "align": "center",
+          "digits": "arabic",
+          "lang": "ar",
+          "action": "none"
+        }
+      ],
+      "locale_variants": {
+        "ar": {
+          "name": "مكتبة الذكر",
+          "dir": "rtl"
+        },
+        "en": {
+          "name": "Dhikr Library",
+          "dir": "ltr"
+        }
+      },
+      "theme_variants": {
+        "A": {
+          "primary": "#2DD4BF",
+          "secondary": "#4C9AFF",
+          "surface": "#0E1626",
+          "text": "#E8EEF8"
+        },
+        "B": {
+          "primary": "#8B6CFF",
+          "secondary": "#E879F9",
+          "surface": "#120E24",
+          "text": "#F2EEFF"
+        }
+      },
+      "appearance": "system"
+    },
+    {
+      "id": "worship-hub",
+      "name_ar": "مركز العبادات",
+      "name_en": "Worship Hub",
+      "category": "progress",
+      "sizes": [
+        "4x4"
+      ],
+      "background": {
+        "type": "solid",
+        "colors": [
+          "$surface",
+          "$primary",
+          "$secondary"
+        ],
+        "angle": 140,
+        "opacity": 0.92,
+        "radius": 26,
+        "border": {
+          "w": 1,
+          "color": "$line"
+        }
+      },
+      "elements": [
+        {
+          "type": "prayer_next",
+          "x": 4,
+          "y": 4,
+          "w": 92,
+          "h": 16,
+          "font": "Readex Pro",
+          "size": 14,
+          "weight": 500,
+          "color": "$text",
+          "align": "center",
+          "digits": "arabic",
+          "lang": "ar",
+          "action": "none"
+        },
+        {
+          "type": "prayer_list",
+          "x": 4,
+          "y": 21.6,
+          "w": 92,
+          "h": 16,
+          "font": "Readex Pro",
+          "size": 14,
+          "weight": 500,
+          "color": "$text",
+          "align": "center",
+          "digits": "arabic",
+          "lang": "ar",
+          "action": "none"
+        },
+        {
+          "type": "progress_bar",
+          "x": 4,
+          "y": 39.2,
+          "w": 92,
+          "h": 16,
+          "font": "Readex Pro",
+          "size": 14,
+          "weight": 500,
+          "color": "$text",
+          "align": "center",
+          "digits": "arabic",
+          "lang": "ar",
+          "action": "none"
+        },
+        {
+          "type": "streak_dots",
+          "x": 4,
+          "y": 56.800000000000004,
+          "w": 92,
+          "h": 16,
+          "font": "Readex Pro",
+          "size": 14,
+          "weight": 500,
+          "color": "$text",
+          "align": "center",
+          "digits": "arabic",
+          "lang": "ar",
+          "action": "none"
+        },
+        {
+          "type": "ayah",
+          "x": 4,
+          "y": 74.4,
+          "w": 92,
+          "h": 16,
+          "font": "Amiri Quran",
+          "size": 22,
+          "weight": 500,
+          "color": "$text",
+          "align": "center",
+          "digits": "arabic",
+          "lang": "ar",
+          "action": "none"
+        }
+      ],
+      "locale_variants": {
+        "ar": {
+          "name": "مركز العبادات",
+          "dir": "rtl"
+        },
+        "en": {
+          "name": "Worship Hub",
+          "dir": "ltr"
+        }
+      },
+      "theme_variants": {
+        "A": {
+          "primary": "#2DD4BF",
+          "secondary": "#4C9AFF",
+          "surface": "#0E1626",
+          "text": "#E8EEF8"
+        },
+        "B": {
+          "primary": "#8B6CFF",
+          "secondary": "#E879F9",
+          "surface": "#120E24",
+          "text": "#F2EEFF"
+        }
+      },
+      "appearance": "system"
+    }
+  ]
+}
