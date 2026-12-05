@@ -265,6 +265,8 @@ private fun AzkarApp() {
     var customGroups by remember(customGroupRepository) { mutableStateOf(runCatching { customGroupRepository.loadAll() }.getOrDefault(emptyList())) }
     var showCreateCustomGroup by remember { mutableStateOf(false) }
     var customGroupName by remember { mutableStateOf("") }
+    var editingCustomGroupId by remember { mutableStateOf<String?>(null) }
+    var editingGroupMemberOrder by remember { mutableStateOf<List<String>>(emptyList()) }
     val exportDocumentLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
@@ -817,10 +819,35 @@ private fun AzkarApp() {
                                         )
                                         Text("${group.name} • ${group.dhikrIds.size}", modifier = Modifier.weight(1f))
                                         TextButton(onClick = {
+                                            editingCustomGroupId = group.id
+                                            customGroupName = group.name
+                                            editingGroupMemberOrder = group.dhikrIds
+                                            selectedDhikrIds = group.dhikrIds.toSet()
+                                            showCreateCustomGroup = true
+                                        }, contentPadding = PaddingValues(horizontal = 2.dp)) { Text("تعديل", fontSize = 10.sp) }
+                                        IconButton(onClick = {
+                                            val ids = customGroups.map { it.id }.toMutableList()
+                                            val index = ids.indexOf(group.id)
+                                            if (index > 0) {
+                                                java.util.Collections.swap(ids, index, index - 1)
+                                                customGroupRepository.reorder(ids)
+                                                customGroups = customGroupRepository.loadAll()
+                                            }
+                                        }, enabled = customGroups.indexOfFirst { it.id == group.id } > 0) { Icon(Icons.Default.ArrowUpward, contentDescription = "رفع المجموعة") }
+                                        IconButton(onClick = {
+                                            val ids = customGroups.map { it.id }.toMutableList()
+                                            val index = ids.indexOf(group.id)
+                                            if (index >= 0 && index < ids.lastIndex) {
+                                                java.util.Collections.swap(ids, index, index + 1)
+                                                customGroupRepository.reorder(ids)
+                                                customGroups = customGroupRepository.loadAll()
+                                            }
+                                        }, enabled = customGroups.indexOfFirst { it.id == group.id } in 0 until (customGroups.size - 1)) { Icon(Icons.Default.ArrowDownward, contentDescription = "خفض المجموعة") }
+                                        TextButton(onClick = {
                                             customGroupRepository.delete(group.id)
                                             customGroups = runCatching { customGroupRepository.loadAll() }.getOrDefault(customGroups)
                                             selectedGroupsForBatch = selectedGroupsForBatch - "custom:${group.id}"
-                                        }) { Text("حذف") }
+                                        }, contentPadding = PaddingValues(horizontal = 2.dp)) { Text("حذف", fontSize = 10.sp) }
                                     }
                                 }
                             }
@@ -852,10 +879,10 @@ private fun AzkarApp() {
             if (showCreateCustomGroup) {
                 AlertDialog(
                     onDismissRequest = { showCreateCustomGroup = false },
-                    title = { Text("حفظ التحديد كمجموعة") },
+                    title = { Text(if (editingCustomGroupId == null) "حفظ التحديد كمجموعة" else "تعديل المجموعة") },
                     text = {
                         Column {
-                            Text("سيتم حفظ ${selectedDhikrIds.size} ذكرًا في مجموعة مستقلة يمكنك اختيارها لاحقًا.", color = palette.muted)
+                            Text(if (editingCustomGroupId == null) "سيتم حفظ ${selectedDhikrIds.size} ذكرًا في مجموعة مستقلة يمكنك اختيارها لاحقًا." else "تم تعديل الاسم والأذكار المحددة. ترتيب الأذكار داخل المجموعة محفوظ حسب القائمة الحالية.", color = palette.muted)
                             OutlinedTextField(
                                 value = customGroupName,
                                 onValueChange = { customGroupName = it.take(80) },
@@ -868,16 +895,22 @@ private fun AzkarApp() {
                         TextButton(onClick = {
                             runCatching {
                                 val now = System.currentTimeMillis()
+                                val existing = editingCustomGroupId?.let { id -> customGroups.firstOrNull { it.id == id } }
+                                val orderedMembers = if (existing != null) {
+                                    editingGroupMemberOrder.filter { it in selectedDhikrIds } + (selectedDhikrIds - editingGroupMemberOrder.toSet()).toList()
+                                } else selectedDhikrIds.toList()
                                 customGroupRepository.upsert(
                                     CustomDhikrGroup(
-                                        id = UUID.randomUUID().toString(),
+                                        id = existing?.id ?: UUID.randomUUID().toString(),
                                         name = customGroupName.trim(),
-                                        dhikrIds = selectedDhikrIds.toList(),
-                                        createdAtEpochMillis = now,
+                                        dhikrIds = orderedMembers,
+                                        createdAtEpochMillis = existing?.createdAtEpochMillis ?: now,
                                         updatedAtEpochMillis = now
                                     )
                                 )
                                 customGroups = customGroupRepository.loadAll()
+                                editingCustomGroupId = null
+                                editingGroupMemberOrder = emptyList()
                                 showCreateCustomGroup = false
                             }
                         }, enabled = customGroupName.isNotBlank() && selectedDhikrIds.isNotEmpty()) { Text("حفظ") }
