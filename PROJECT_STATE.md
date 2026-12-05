@@ -449,3 +449,12 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - Preserved navigation context: entering prayer settings from the Settings dialog returns to Settings; entering the prayer dashboard from Settings and then opening its setup returns through the dashboard to Settings.
 - Added a confirmation-protected reset-all-appearance action as the next general settings increment. It resets appearance only and preserves prayer settings and user content/counters.
 - Still not built or compiler-verified; the tablet review remains a prerequisite before the final build as requested.
+
+
+## Prayer settings visibility and next settings increment — 2026-12-05
+- Moved the complete prayer setup card to the top of Widget Studio so city, timezone, calculation method, and the live six-time preview are visible before widget configuration. Updated the heading to “إعدادات مواقيت الصلاة”.
+- Added a dedicated “الصلاة” tab in the main Settings dialog. It shows the six saved times, date, location, and source, refreshes its date/time calculation every minute, and links directly to location/calculation setup and prayer notification controls. The settings dialog reads the same persisted prayer record as the dashboard.
+- The Settings -> prayer setup route preserves and returns to the Settings dialog. The prayer dashboard -> setup route still returns to the dashboard.
+- Continued the next appearance/accessibility setting: the previously persisted but unused soundEnabled preference now has a visible toggle in Appearance Studio and plays the Android click sound on counter increment and decrement when enabled. It follows Android's system sound-effects policy. Haptics remain independently controlled.
+- Added a default-off assertion for the sound preference; the existing repository round-trip test already covers persistence of soundEnabled.
+- No build or tests have been executed for these latest edits. Tablet review remains before final build as requested.
