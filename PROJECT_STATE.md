@@ -10,7 +10,7 @@
 **Approved platform scope:** Android Native + HarmonyOS Native (separate implementation)
 
 ## Current truth
-The repository contains substantial implementation increments across the counter, content lifecycle, widget studio, prayer calculation, batch selection/export, analytics, themes, and user data. **The latest changes have not yet been compiled, tested, or installed.** Do not describe this source state as a verified release.
+The repository contains substantial implementation increments across the counter, content lifecycle, widget studio, prayer calculation, batch selection/export, analytics, themes, and user data. JVM unit tests passed on the immediately preceding code checkpoint, but the newest group-safety fixes and repository cleanup still require a fresh current-HEAD build, lint, instrumentation, signed APK verification, and device testing. Do not describe this source state as a verified release.
 
 ## Implemented source features (not yet validated on the current HEAD)
 - Content schema v1, JSON codec/validator, revision staging, review, fingerprint-gated approval, approved snapshots, rollback, and bundled DRAFT fallback.
@@ -24,7 +24,7 @@ The repository contains substantial implementation increments across the counter
 - Counter event history, daily/7-day/30-day summaries, 7-day activity bars, and current streak calculation.
 - Widget Studio with multiple independent AppWidget IDs, per-instance layouts/elements/theme/text selections, text editor, pinning, ordering, preview, Arabic date/clock, Hijri date adjustment, and manual/calculated prayer schedule settings.
 - Dashboard widget: Arabic weekday, clock, Gregorian date, Umm al-Qura Hijri date, prayer timetable, next prayer, remaining time, selected independent text, and per-instance theme/layout choices.
-- Offline solar prayer-time calculation options: Egyptian General Authority, Umm al-Qura, Muslim World League, North America, and Karachi; Standard/Hanafi Asr and high-latitude twilight rules. Coordinates are manually entered; no location permission is requested. Calculated values are estimates and require local verification. Polar sunrise/sunset cases fail safely instead of fabricating values.
+- Offline solar prayer-time calculation options: Egyptian General Authority, Umm al-Qura, Muslim World League, North America, and Karachi; Standard/Hanafi Asr and high-latitude twilight rules. Widget Studio can request coarse/fine location permission only after the user taps its location action; manual coordinate entry remains available. Calculated values are estimates and require local verification. Polar sunrise/sunset cases fail safely instead of fabricating values.
 - App-linked widget counter element with +/− actions reading/writing the canonical counter repository and recording counter activity.
 - Sixteen named app theme directions are available in a two-column selector, each with Light and Dark palette variants and System/Light/Dark appearance modes. Widget Studio has corresponding preliminary theme mappings. Palette contrast, color consistency across every screen, and tablet rendering still require a full visual review.
 - Accessibility controls for font scaling, reduce motion, and counter haptics. Full accessibility audit remains pending.
@@ -34,7 +34,7 @@ The repository contains substantial implementation increments across the counter
 - The approved bilingual launcher artwork is present at `brand/icon/azkar-launcher-original.png`; generated density-specific launcher PNGs and adaptive/round launcher resources are committed. `AndroidManifest.xml` references both `@mipmap/ic_launcher` and `@mipmap/ic_launcher_round`. The artwork currently in the repository was recovered from the previously shared Dropbox copy; it has not been verified byte-for-byte against the separate Google Drive file.
 - Stage 3 final screen mockups, accessibility review, and final on-device visual approval remain open.
 - App theme palettes are preliminary; contrast, RTL, typography, tablet layouts, and real device rendering require validation.
-- Prayer calculation is offline and approximate; it is not a substitute for the user's official local timetable. Coordinates are manually entered. No live location, Adhan, Qibla, or verified local authority feed is implemented.
+- Prayer calculation is offline and approximate; it is not a substitute for the user's official local timetable. Location is opt-in from Widget Studio and only used to fill coordinates after a user action; manual entry is also supported. No background location tracking, Adhan scheduling, or verified local authority feed is implemented.
 - Widget countdown refresh is best effort, not per-minute exact. Launcher resize and device-specific widget layouts have not been tested.
 - App-linked widget actions and per-instance linked-counter configuration are source-implemented but not yet built or device-tested.
 - Direct XLSX import now supports the first worksheet; compatibility validation against real workbooks remains open.
@@ -151,3 +151,13 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 
 - Compatibility follow-up: the legacy drawer editor now preserves the saved description and color when changing group names or membership. This prevents older edit flows from resetting the new appearance metadata.
 - Exact latest source after that compatibility fix: `aaf6fd5`. A new CI run is required for this exact HEAD; earlier in-progress runs target earlier commits.
+
+
+## Repository and group safety audit — 2026-12-05
+- Removed 24 obsolete tracked files in commit `f951cc2`: the entire nested `extracted/Azkar_Android_0.1.0` project snapshot and the stale `Azkar_Android_0.2.0-dev.zip` archive. Neither is part of the root Gradle build; the current root project is the only active Android source.
+- Exact duplicate blob audit found no duplicated current Kotlin source files. The duplicate seed JSON is intentionally retained as documentation/source and packaged runtime asset. Identical launcher square/round PNGs and adaptive XMLs are retained as separate Android resource names.
+- Custom group edits now replace the existing item in-place rather than moving it to the end of the user's custom order.
+- Group storage read failures are now surfaced explicitly with a retry action; creation is blocked while storage cannot be read, rather than silently presenting corrupted/unreadable data as an empty list.
+- Color swatch tap targets were increased to 44dp.
+- Added Android instrumentation coverage for editing without reordering, description/color persistence, and backward-compatible defaults for legacy groups.
+- Latest source changes need a fresh CI run; earlier JVM test success applies to the earlier source checkpoint only.
