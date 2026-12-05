@@ -93,6 +93,21 @@ class ContentPackageDiffTest {
     }
 
     @Test
+    fun editorialVerificationStatusIsIncludedInReviewDiffAndFingerprint() {
+        val current = basePackage()
+        val incoming = current.copy(
+            batch = current.batch.copy(revision = 2, status = BatchStatus.REVIEW),
+            dhikr = current.dhikr.map { it.copy(editorialStatus = EditorialStatus.VERIFIED) }
+        )
+
+        val diff = ContentPackageDiffer.compare(current, incoming)
+
+        assertEquals(ContentChangeKind.MODIFIED, diff.canonicalChanges.single().kind)
+        assertTrue(diff.canonicalChanges.single().changedFields.contains("editorialStatus"))
+        assertTrue(diff.fingerprint.isNotBlank())
+    }
+
+    @Test
     fun fingerprintChangesWhenCurrentOrIncomingContentChanges() {
         val current = basePackage()
         val incoming = current.copy(batch = current.batch.copy(revision = 2, status = BatchStatus.REVIEW))
