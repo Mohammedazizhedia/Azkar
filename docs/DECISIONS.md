@@ -116,7 +116,7 @@ Do not delete or materially weaken an approved requirement without explicit user
 
 ## Selected bilingual app icon concept — 2026-12-04
 - User explicitly selected the latest ornate icon concept containing both «أذكار» and “Azkar”. Treat this as the selected artwork direction and do not revert to the text-free concept.
-- The exact approved image file is not yet present in the repository. Do not recreate/replace it with a different image or claim the Android launcher icon has changed until the exact artwork is available and adaptive icon assets are generated and checked.
+- At the time of this decision (2026-12-04), the exact approved image file was not yet present. Superseding update (2026-12-05): bilingual artwork is now stored at `brand/icon/azkar-launcher-original.png` and Android launcher assets are committed. Its byte-for-byte identity against the separate Google Drive file remains unverified.
 - This icon decision does not approve the remaining screen mockups, exact theme palettes, or font selection.
 
 ## Stage 3 screen-design baseline — 2026-12-04
