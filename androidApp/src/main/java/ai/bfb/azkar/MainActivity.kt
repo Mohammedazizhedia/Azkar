@@ -534,9 +534,9 @@ private fun AzkarApp() {
                         if (selectionMode) {
                             NavigationDrawerItem(label = { Text("تحديد الكل في القائمة") }, selected = false, onClick = { selectedDhikrIds = selectedDhikrIds + visibleAdhkar.map { it.id }; scope.launch { drawerState.close() } })
                             NavigationDrawerItem(label = { Text("مسح التحديد") }, selected = false, onClick = { selectedDhikrIds = emptySet(); scope.launch { drawerState.close() } })
-                            NavigationDrawerItem(label = { Text("حفظ كمجموعة") }, selected = false, onClick = { customGroupName = ""; showCreateCustomGroup = true; scope.launch { drawerState.close() } }, enabled = selectedDhikrIds.isNotEmpty())
-                            NavigationDrawerItem(label = { Text("تصدير المحدد") }, selected = false, onClick = { showExportFormats = true; scope.launch { drawerState.close() } }, enabled = selectedDhikrIds.isNotEmpty())
-                            NavigationDrawerItem(label = { Text("مشاركة المحدد") }, selected = false, onClick = { showShareFormats = true; scope.launch { drawerState.close() } }, enabled = selectedDhikrIds.isNotEmpty())
+                            NavigationDrawerItem(label = { Text("حفظ كمجموعة") }, selected = false, onClick = { if (selectedDhikrIds.isNotEmpty()) { customGroupName = ""; showCreateCustomGroup = true }; scope.launch { drawerState.close() } })
+                            NavigationDrawerItem(label = { Text("تصدير المحدد") }, selected = false, onClick = { if (selectedDhikrIds.isNotEmpty()) showExportFormats = true; scope.launch { drawerState.close() } })
+                            NavigationDrawerItem(label = { Text("مشاركة المحدد") }, selected = false, onClick = { if (selectedDhikrIds.isNotEmpty()) showShareFormats = true; scope.launch { drawerState.close() } })
                         }
                         NavigationDrawerItem(label = { Text("إدارة المجموعات المخصصة") }, selected = false, onClick = { selectedGroupsForBatch = emptySet(); showGroupSelection = true; scope.launch { drawerState.close() } }, icon = { Icon(Icons.Default.FolderSpecial, contentDescription = null) })
                         HorizontalDivider(color = palette.accent.copy(alpha = .2f))
@@ -557,7 +557,7 @@ private fun AzkarApp() {
                                 FocusSessionState(selectedCollection, first.id, now, now).also { focusSessionRepository.saveActive(it); focusSession = it; showFocusMode = true }
                             }
                             scope.launch { drawerState.close() }
-                        }, icon = { Icon(Icons.Default.PlayCircleOutline, contentDescription = null) }, enabled = visibleAdhkar.isNotEmpty())
+                        }, icon = { Icon(Icons.Default.PlayCircleOutline, contentDescription = null) })
                         Text("الإصدار ${BuildConfig.APP_VERSION} • البناء ${BuildConfig.APP_BUILD_NUMBER}", color = palette.muted, fontSize = 10.sp, modifier = Modifier.padding(top = 8.dp))
                     }
                 }
