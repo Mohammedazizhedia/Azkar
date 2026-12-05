@@ -85,6 +85,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.foundation.isSystemInDarkTheme
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -2360,8 +2361,10 @@ private fun SettingsDialog(
     val context = LocalContext.current
     val prayerRepository = remember(context) { SharedPreferencesPrayerDashboardRepository(context.applicationContext) }
     var prayerSettings by remember(prayerRepository) { mutableStateOf(runCatching { prayerRepository.load() }.getOrNull()) }
+    var prayerClock by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(Unit) { while (true) { delay(60_000); prayerClock = System.currentTimeMillis() } }
     var prayerSettingsError by remember(prayerRepository) { mutableStateOf(runCatching { prayerRepository.load() }.exceptionOrNull()?.message) }
-    val prayerToday = remember(prayerSettings) {
+    val prayerToday = remember(prayerSettings, prayerClock) {
         runCatching {
             val config = requireNotNull(prayerSettings) { "لم يتم إعداد مواقيت الصلاة بعد." }
             val date = java.time.Instant.now().atZone(ZoneId.of(config.timeZoneId)).toLocalDate()
@@ -2411,7 +2414,7 @@ private fun SettingsDialog(
         groupSearch = ""
         groupEditorOpen = true
     }
-    val settingsSections = listOf("general" to "عام", "groups" to "المجموعات", "items" to "كل ذكر")
+    val settingsSections = listOf("general" to "عام", "prayer" to "الصلاة", "groups" to "المجموعات", "items" to "كل ذكر")
     AlertDialog(
         onDismissRequest = onDismiss,
         title = {
@@ -2431,6 +2434,28 @@ private fun SettingsDialog(
                     }
                 }
                 if (selectedSection == "general") {
+                    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(palette.background.copy(alpha = .48f)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("إعدادات العدّ الافتراضية", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        Text("يُطبّق العدد على الأذكار التي لا تملك تخصيصًا مستقلًا.", color = palette.muted, fontSize = 11.sp)
+                        OutlinedTextField(value = globalText, onValueChange = { globalText = it.filter(Char::isDigit).take(5) }, modifier = Modifier.fillMaxWidth(), label = { Text("العدد الافتراضي") }, singleLine = true)
+                    }
+                    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(palette.background.copy(alpha = .48f)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("تجربة الاستخدام", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) { Text("إبقاء الشاشة مضاءة في وضع التركيز", color = palette.text, fontSize = 12.sp); Text("يمنع إطفاء الشاشة أثناء جلسة التركيز فقط.", color = palette.muted, fontSize = 10.sp) }
+                            Switch(checked = keepScreenOnInFocusMode, onCheckedChange = onSetKeepScreenOnInFocusMode)
+                        }
+                        HorizontalDivider(color = palette.accent.copy(alpha = .15f))
+                        Text("عند اكتمال عدّ الذكر", color = palette.text, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                        listOf(CompletionBehavior.KEEP_VISIBLE to "إبقاء الذكر ظاهرًا", CompletionBehavior.HIDE_WITH_UNDO to "إخفاؤه مع التراجع لمدة 10 ثوانٍ", CompletionBehavior.ADVANCE_WITH_UNDO to "الانتقال للتالي مع إمكانية التراجع").forEach { (behavior, label) ->
+                            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(9.dp)).clickable { onSetCompletionBehavior(behavior) }.padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                                RadioButton(selected = completionBehavior == behavior, onClick = { onSetCompletionBehavior(behavior) }); Text(label, color = palette.text, fontSize = 11.sp)
+                            }
+                        }
+                        Text("يؤثر الإخفاء أو الانتقال على القائمة فقط؛ جلسة التركيز لا تنتقل تلقائيًا.", color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp)
+                    }
+                }
+                if (selectedSection == "prayer") {
                     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(palette.background.copy(alpha = .48f)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                         Text("مواقيت الصلاة المحفوظة", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                         if (prayerSettings == null || prayerToday.isFailure) {
@@ -2495,26 +2520,6 @@ private fun SettingsDialog(
                         OutlinedButton(onClick = onOpenAppearance, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Default.Palette, contentDescription = null); Spacer(Modifier.width(8.dp)); Text("المظهر والألوان وحجم الخط", color = palette.text) }
                         OutlinedButton(onClick = onOpenWidgetStudio, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Default.Widgets, contentDescription = null); Spacer(Modifier.width(8.dp)); Text("استوديو الودجات", color = palette.text) }
                         OutlinedButton(onClick = onOpenQuranReader, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Default.MenuBook, contentDescription = null); Spacer(Modifier.width(8.dp)); Text("المصحف الشريف والتفسير", color = palette.text) }
-                    }
-                    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(palette.background.copy(alpha = .48f)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("إعدادات العدّ الافتراضية", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                        Text("يُطبّق العدد على الأذكار التي لا تملك تخصيصًا مستقلًا.", color = palette.muted, fontSize = 11.sp)
-                        OutlinedTextField(value = globalText, onValueChange = { globalText = it.filter(Char::isDigit).take(5) }, modifier = Modifier.fillMaxWidth(), label = { Text("العدد الافتراضي") }, singleLine = true)
-                    }
-                    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(palette.background.copy(alpha = .48f)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("تجربة الاستخدام", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Column(Modifier.weight(1f)) { Text("إبقاء الشاشة مضاءة في وضع التركيز", color = palette.text, fontSize = 12.sp); Text("يمنع إطفاء الشاشة أثناء جلسة التركيز فقط.", color = palette.muted, fontSize = 10.sp) }
-                            Switch(checked = keepScreenOnInFocusMode, onCheckedChange = onSetKeepScreenOnInFocusMode)
-                        }
-                        HorizontalDivider(color = palette.accent.copy(alpha = .15f))
-                        Text("عند اكتمال عدّ الذكر", color = palette.text, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
-                        listOf(CompletionBehavior.KEEP_VISIBLE to "إبقاء الذكر ظاهرًا", CompletionBehavior.HIDE_WITH_UNDO to "إخفاؤه مع التراجع لمدة 10 ثوانٍ", CompletionBehavior.ADVANCE_WITH_UNDO to "الانتقال للتالي مع إمكانية التراجع").forEach { (behavior, label) ->
-                            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(9.dp)).clickable { onSetCompletionBehavior(behavior) }.padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-                                RadioButton(selected = completionBehavior == behavior, onClick = { onSetCompletionBehavior(behavior) }); Text(label, color = palette.text, fontSize = 11.sp)
-                            }
-                        }
-                        Text("يؤثر الإخفاء أو الانتقال على القائمة فقط؛ جلسة التركيز لا تنتقل تلقائيًا.", color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp)
                     }
                 }
                 if (selectedSection == "groups") {
