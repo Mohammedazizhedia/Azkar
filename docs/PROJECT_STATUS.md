@@ -400,3 +400,9 @@ The user's direct tablet feedback is now treated as the controlling acceptance r
 
 - Additional hardening: obsolete bootstrap-signing and ZIP-extraction workflows removed; Android build workflow reduced to read-only permissions and no longer downloads or commits generated launcher artwork. Build outputs are ignored by Git.
 - Custom-group persistence serialization consolidated into one helper; duplicate stored group IDs are rejected without clearing preferences.
+
+
+## Current-HEAD validation — 2026-12-05
+- Run `47488459882` targets `ece61ff76a1b4772039bfc820b428aa158ae865f` and is in progress.
+- The workflow now compiles Android instrumentation sources before starting the emulator. The current run must still complete JVM tests, instrumentation compilation, emulator tests, lint, Debug/Release packaging, and signature verification.
+- No APK from an earlier commit should be described as the current audited build.
