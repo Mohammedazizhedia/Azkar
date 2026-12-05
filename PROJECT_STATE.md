@@ -588,6 +588,6 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - Tracked in [UX/UI Rework Issue #2](https://github.com/Mohammedazizhedia/Azkar/issues/2). These are requirements only; no implementation is claimed by this documentation update.
 
 ## Progressive adhkar browser — implementation checkpoint
-- Source commit `3d235f3c78ef625f97cdea3705d69090bef73d2b` adds a hierarchical browsing flow: initial main-group index, expandable subgroup previews, subgroup-to-adhkar navigation, explicit back navigation, and a compact favorites entry. The full adhkar list is no longer the default screen.
+- Source commit `a28492922f01158488620c3bf7e6fdbb65a92475` adds a hierarchical browsing flow: initial main-group index, swipe- and arrow-expandable subgroup previews, subgroup-to-adhkar navigation, explicit back navigation, and a compact favorites entry. The full adhkar list is no longer the default screen.
 - Existing dhikr cards, counter repository, favorites, notes, completion policy, and trash filtering remain the content path for the opened subgroup; this change does not rewrite religious text or user counter storage.
 - CI run [#1074](https://github.com/Mohammedazizhedia/Azkar/actions/runs/47558734853) is validating this commit. Do not mark the UX issue complete or distribute an APK until build/tests/artifacts are verified and the user tests the interface on-device.
