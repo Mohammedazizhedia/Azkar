@@ -186,3 +186,6 @@ All [x] entries above mean source implementation exists; they do not imply succe
 
 
 - Commit `bfabf133` extends meaningful icons to all remaining Appearance Studio controls. Latest-head CI pending.
+
+
+- Settings Studio typography increment: Quran text now has an independent persisted 80–200% size control and six presets, separate from adhkar and general UI scaling (`aa4e700`–`2fdb9ff`). Latest-head CI #1122 pending; tablet acceptance remains open.
