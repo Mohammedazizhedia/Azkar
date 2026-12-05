@@ -2606,8 +2606,9 @@ private fun AppearanceSheet(
                         Text(
                             "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
                             color = palette.text,
+                            fontFamily = AzkarFonts.amiriQuran(LocalContext.current),
                             fontSize = (20 * quranFontScale).sp,
-                            lineHeight = (36 * quranFontScale).sp,
+                            lineHeight = (40 * quranFontScale).sp,
                             textAlign = TextAlign.Center,
                             modifier = Modifier.fillMaxWidth()
                         )
