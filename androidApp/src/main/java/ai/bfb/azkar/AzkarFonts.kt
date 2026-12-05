@@ -13,19 +13,29 @@ import java.io.File
 internal object AzkarFonts {
     @Volatile private var readexFamily: FontFamily? = null
     @Volatile private var amiriFamily: FontFamily? = null
+    @Volatile private var readexTypeface: Typeface? = null
+    @Volatile private var amiriTypeface: Typeface? = null
 
     fun readexPro(context: Context): FontFamily =
         readexFamily ?: synchronized(this) {
-            readexFamily ?: load(context, "fonts/readex-pro.ttf.base64", "readex-pro.ttf")
-                .let { FontFamily(Typeface.createFromFile(it)) }
-                .also { readexFamily = it }
+            readexFamily ?: FontFamily(readexTypeface(context)).also { readexFamily = it }
         }
 
     fun amiriQuran(context: Context): FontFamily =
         amiriFamily ?: synchronized(this) {
-            amiriFamily ?: load(context, "fonts/amiri-quran.ttf.base64", "amiri-quran.ttf")
-                .let { FontFamily(Typeface.createFromFile(it)) }
-                .also { amiriFamily = it }
+            amiriFamily ?: FontFamily(amiriQuranTypeface(context)).also { amiriFamily = it }
+        }
+
+    fun readexTypeface(context: Context): Typeface =
+        readexTypeface ?: synchronized(this) {
+            readexTypeface ?: Typeface.createFromFile(load(context, "fonts/readex-pro.ttf.base64", "readex-pro.ttf"))
+                .also { readexTypeface = it }
+        }
+
+    fun amiriQuranTypeface(context: Context): Typeface =
+        amiriTypeface ?: synchronized(this) {
+            amiriTypeface ?: Typeface.createFromFile(load(context, "fonts/amiri-quran.ttf.base64", "amiri-quran.ttf"))
+                .also { amiriTypeface = it }
         }
 
     private fun load(context: Context, assetName: String, fileName: String): File {
