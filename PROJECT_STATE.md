@@ -572,3 +572,11 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - Corrected the test contract to assert 33 entries and the actual positions of `EMERALD_DIGITAL`, `NIGHT_DIGITAL`, `MINT_GLASS`, and `SMOKE_GLASS`. No production widget behavior was changed.
 - Fix commit: `abd7dd05192508f9ebb87a7f3b30201d63e396e5`.
 - Current-HEAD validation run `47548711615` is queued for that commit. Do not claim the fix is verified until the run completes; emulator instrumentation and physical-device acceptance remain open.
+
+
+## User-directed UX/UI redesign — 2026-12-05
+- User feedback after installing the build: visual design improved substantially, but overall organization and usability remain poor; prayer screen is still traditional-looking, spacing and margins are too large, typography controls are missing from the user experience, settings are weak, and adhkar cannot be edited/reordered.
+- Created the implementation/acceptance tracker: [Issue #2 — UX/UI Rework](https://github.com/Mohammedazizhedia/Azkar/issues/2), linked from master roadmap Issue #1.
+- Required design direction: Spiritual Futurism, restrained glass, contemporary Islamic geometry, calm gradients, compact content-first layouts, responsive RTL, offline Arabic fonts; preserve all approved calm theme directions and existing user data.
+- Audit finding: PrayerDashboardScreen currently stacks several large vertical cards, horizontally scrolls the prayer-time tiles, and expands a long weekly/monthly timetable. AppSettings has some underlying font-scale/family/line-spacing fields, but user-facing typography customization remains insufficient. Content schema separates canonical dhikr from placements, which should permit editing/order management without resetting counter state.
+- No UI source changes are claimed in this checkpoint. The dedicated issue is the execution contract; implementation must be committed and validated in focused increments.
