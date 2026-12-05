@@ -60,7 +60,7 @@ internal fun PrayerDashboardScreen(
     val quietPermissionGranted = notificationManager.isNotificationPolicyAccessGranted
     val exactAlarmsGranted = Build.VERSION.SDK_INT < 31 || alarmManager.canScheduleExactAlarms()
     LaunchedEffect(settings) {
-        if (settings != null && (automation.prayerNotifications || automation.smartSilentMode)) {
+        if (settings != null && (automation.prayerNotifications || automation.iqamaReminder || automation.smartSilentMode)) {
             PrayerAlarmScheduler.scheduleUpcoming(context.applicationContext)
         }
     }
@@ -164,8 +164,6 @@ internal fun PrayerDashboardScreen(
                             }
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Column(Modifier.weight(1f)) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Column(Modifier.weight(1f)) {
                                     Text("تذكير الإقامة", color = text, fontWeight = FontWeight.SemiBold)
                                     Text("تنبيه مستقل بعد دخول وقت الصلاة", color = muted, fontSize = 11.sp)
                                 }
@@ -175,6 +173,8 @@ internal fun PrayerDashboardScreen(
                             Slider(value = automation.iqamaDelayMinutes.toFloat(), onValueChange = {
                                 automation = automation.copy(iqamaDelayMinutes = (it / 5f).toInt() * 5)
                             }, valueRange = 5f..60f, steps = 10, enabled = automation.iqamaReminder)
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Column(Modifier.weight(1f)) {
                                     Text("الصامت الذكي", color = text, fontWeight = FontWeight.SemiBold)
                                     Text("يستخدم عدم الإزعاج؛ يتطلب إذن الوصول الخاص", color = muted, fontSize = 11.sp)
                                 }
