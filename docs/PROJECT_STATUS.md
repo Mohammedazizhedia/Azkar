@@ -356,3 +356,5 @@ The user's direct tablet feedback is now treated as the controlling acceptance r
 
 - `c7f5d5d`: selected adhkar cards now receive a visible accent outline while selection mode is used, so tap-to-select has visual feedback.
 - Latest validation trigger: commit `b7ca53e` queued workflow #698 before the final selection-outline refinement. A final build is triggered after this refinement; no APK from these latest changes is approved until its build and signature checks pass.
+
+- `cf112a9`: the clear-selection action now clears the entire selection across all filters, not only the visible category.
