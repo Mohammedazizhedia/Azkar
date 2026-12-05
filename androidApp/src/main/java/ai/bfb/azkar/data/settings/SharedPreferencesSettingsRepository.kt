@@ -6,6 +6,7 @@ import ai.bfb.azkar.domain.settings.AccessibilitySettings
 import ai.bfb.azkar.domain.settings.AppSettings
 import ai.bfb.azkar.domain.settings.AppearanceMode
 import ai.bfb.azkar.domain.settings.FontFamilyChoice
+import ai.bfb.azkar.domain.settings.GlassMaterial
 import ai.bfb.azkar.domain.settings.CompletionBehavior
 import ai.bfb.azkar.domain.settings.SettingsRepository
 import ai.bfb.azkar.domain.settings.ThemeId
@@ -43,7 +44,11 @@ class SharedPreferencesSettingsRepository(
             customBackgroundHex = preferences.getString(KEY_CUSTOM_BACKGROUND, "").orEmpty(),
             reduceMotion = preferences.getBoolean(KEY_REDUCE_MOTION, false),
             hapticsEnabled = preferences.getBoolean(KEY_HAPTICS, true),
-            soundEnabled = preferences.getBoolean(KEY_SOUND, false)
+            soundEnabled = preferences.getBoolean(KEY_SOUND, false),
+            glassEnabled = preferences.getBoolean(KEY_GLASS_ENABLED, true),
+            glassOpacity = preferences.getFloat(KEY_GLASS_OPACITY, 0.76f).coerceIn(0.35f, 0.95f),
+            glassGlow = preferences.getFloat(KEY_GLASS_GLOW, 0.24f).coerceIn(0f, 1f),
+            glassMaterial = enumOrDefault(preferences.getString(KEY_GLASS_MATERIAL, null), GlassMaterial.FROSTED)
         )
 
         return AppSettings(
@@ -72,6 +77,10 @@ class SharedPreferencesSettingsRepository(
             .putBoolean(KEY_REDUCE_MOTION, settings.accessibility.reduceMotion)
             .putBoolean(KEY_HAPTICS, settings.accessibility.hapticsEnabled)
             .putBoolean(KEY_SOUND, settings.accessibility.soundEnabled)
+            .putBoolean(KEY_GLASS_ENABLED, settings.accessibility.glassEnabled)
+            .putFloat(KEY_GLASS_OPACITY, settings.accessibility.glassOpacity)
+            .putFloat(KEY_GLASS_GLOW, settings.accessibility.glassGlow)
+            .putString(KEY_GLASS_MATERIAL, settings.accessibility.glassMaterial.name)
             .putInt(KEY_GLOBAL_TARGET, settings.globalRepetitionDefault)
             .putString(KEY_COMPLETION_BEHAVIOR, settings.completionBehavior.name)
             .putBoolean(KEY_KEEP_SCREEN_ON, settings.keepScreenOnInFocusMode)
@@ -115,6 +124,10 @@ class SharedPreferencesSettingsRepository(
         private const val KEY_REDUCE_MOTION = "reduce_motion"
         private const val KEY_HAPTICS = "haptics_enabled"
         private const val KEY_SOUND = "sound_enabled"
+        private const val KEY_GLASS_ENABLED = "glass_enabled"
+        private const val KEY_GLASS_OPACITY = "glass_opacity"
+        private const val KEY_GLASS_GLOW = "glass_glow"
+        private const val KEY_GLASS_MATERIAL = "glass_material"
         private const val KEY_GLOBAL_TARGET = "global_target"
         private const val KEY_COMPLETION_BEHAVIOR = "completion_behavior"
         private const val KEY_KEEP_SCREEN_ON = "keep_screen_on_focus"
