@@ -100,7 +100,8 @@ private fun widgetSafeForeground(foreground: Color, background: Color, minimum: 
 private data class WidgetPalette(val background: Color, val foreground: Color, val accent: Color, val muted: Color)
 
 private fun DashboardWidgetTheme.toThemeId(): ThemeId? = when (this) {
-    DashboardWidgetTheme.FOLLOW_APP, DashboardWidgetTheme.LIGHT, DashboardWidgetTheme.DARK -> null
+    DashboardWidgetTheme.FOLLOW_APP, DashboardWidgetTheme.LIGHT, DashboardWidgetTheme.DARK,
+    DashboardWidgetTheme.AURORA_A, DashboardWidgetTheme.AURORA_B -> null
     DashboardWidgetTheme.EMERALD_SANCTUARY -> ThemeId.EMERALD_SANCTUARY
     DashboardWidgetTheme.MOONLIT_INDIGO -> ThemeId.MOONLIT_INDIGO
     DashboardWidgetTheme.DAWN_SANDSTONE -> ThemeId.DAWN_SANDSTONE
@@ -291,8 +292,12 @@ class AzkarWidget : GlanceAppWidget() {
             }
         }
         val selectedThemeId = selectedWidgetTheme.toThemeId() ?: appSettings?.themeId ?: ThemeId.EMERALD_SANCTUARY
-        val sharedPalette = (if (isDarkTheme) darkPalettes else palettes)[selectedThemeId.ordinal]
         val followsApp = selectedWidgetTheme == DashboardWidgetTheme.FOLLOW_APP
+        val sharedPalette = when (selectedWidgetTheme) {
+            DashboardWidgetTheme.AURORA_A -> AzkarVisualTokens.run { paletteA(isDarkTheme) }
+            DashboardWidgetTheme.AURORA_B, DashboardWidgetTheme.FOLLOW_APP -> AzkarVisualTokens.palette(isDarkTheme)
+            else -> (if (isDarkTheme) darkPalettes else palettes)[selectedThemeId.ordinal]
+        }
         val requestedBackground = if (followsApp) appSettings?.accessibility?.customBackgroundHex
             ?.takeIf { it.isNotBlank() }?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() }
             ?: sharedPalette.background else sharedPalette.background
