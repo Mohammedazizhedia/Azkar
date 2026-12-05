@@ -42,3 +42,11 @@
 - Latest current-HEAD run: `47488459882`, commit `ece61ff76a1b4772039bfc820b428aa158ae865f`. It has started and was in Gradle setup at the last check.
 - This run includes the pre-emulator `:androidApp:compileDebugAndroidTestKotlin` gate and the latest focus-session/settings/group/widget-storage safeguards.
 - Previous run `47488346325` targets the earlier source `a70c7549`; it predates the workflow compile gate. Do not use its result as validation of the latest HEAD.
+
+
+## Latest continuation checkpoint — 2026-12-05
+- Current `main` fix commit: `abd7dd05192508f9ebb87a7f3b30201d63e396e5` (`[build] fix widget theme contract test for 33 presets`).
+- Previous run `47542457257` built and signed Debug/Release APKs and passed APK signature/metadata verification, but overall failed because 1 of 113 JVM tests asserted an obsolete 31-theme count and stale enum indexes. Instrumentation was skipped after the test failure.
+- The test now expects 33 widget theme entries and their actual enum positions. No production code changed in this correction.
+- New current-HEAD Actions run `47548711615` was queued for the fix commit at handover. Check its result before relying on the correction or distributing its APK artifacts.
+- Continue Stage 3 visual acceptance using `docs/USER_ACCEPTANCE_REWORK_2026-12-05.md`: the user-facing issues (crowded home, incomplete group management, dense settings, missing daily-plan dashboard, absent automatic prayer location, and tablet widget discovery) are release blockers. Do not claim the launcher icon is updated; the exact user-selected original image must be supplied for resource replacement.
