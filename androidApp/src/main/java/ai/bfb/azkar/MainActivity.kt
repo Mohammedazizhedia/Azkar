@@ -1234,6 +1234,10 @@ private fun DhikrCard(
             }
         }
         Spacer(Modifier.height(13.dp))
+        dhikr.subgroupLabel?.takeIf { it.isNotBlank() }?.let {
+            Text(it, color = palette.muted, fontSize = (10 * fontScale).sp, lineHeight = (15 * fontScale).sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+            Spacer(Modifier.height(5.dp))
+        }
         Text(
             dhikr.text, color = palette.text, fontSize = (23 * fontScale).sp,
             lineHeight = (39 * fontScale).sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center,
