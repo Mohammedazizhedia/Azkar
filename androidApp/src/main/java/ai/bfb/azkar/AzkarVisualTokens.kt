@@ -2,6 +2,10 @@ package ai.bfb.azkar
 
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.drawscope.drawRect
 
 /**
  * Single source of truth for the Aurora Bento visual language.
@@ -77,10 +81,26 @@ internal object AzkarVisualTokens {
 
     fun screenGlow(isDark: Boolean): Brush {
         val c = colors(isDark)
-        return Brush.linearGradient(
-            0.0f to c.primary.copy(alpha = if (isDark) 0.18f else 0.11f),
-            0.45f to c.background,
-            1.0f to c.secondary.copy(alpha = if (isDark) 0.10f else 0.07f)
-        )
+        return Brush.linearGradient(listOf(c.background, c.surface, c.background))
+    }
+
+    fun Modifier.auroraBackground(isDark: Boolean): Modifier {
+        val c = colors(isDark)
+        return background(c.background).drawBehind {
+            drawRect(
+                Brush.radialGradient(
+                    colors = listOf(c.primary.copy(alpha = if (isDark) 0.28f else 0.16f), Color.Transparent),
+                    center = Offset(0f, 0f),
+                    radius = size.maxDimension * 0.92f
+                )
+            )
+            drawRect(
+                Brush.radialGradient(
+                    colors = listOf(c.secondary.copy(alpha = if (isDark) 0.16f else 0.09f), Color.Transparent),
+                    center = Offset(size.width, size.height),
+                    radius = size.maxDimension * 0.82f
+                )
+            )
+        }
     }
 }
