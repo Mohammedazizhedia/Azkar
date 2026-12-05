@@ -206,3 +206,6 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 
 - CI now compiles `:androidApp:compileDebugAndroidTestKotlin` before emulator startup, so instrumentation source errors are caught even if the hosted emulator later times out.
 - Current-HEAD validation run `47488346325` targets source `a70c7549`; it began JVM tests after setup/signing/icon checks. The workflow-only follow-up adds the pre-emulator test compilation gate and triggers a new run.
+
+
+- Current latest-HEAD workflow run: `47488459882` for `ece61ff76a1b4772039bfc820b428aa158ae865f`; in progress at Gradle setup on last check. It includes the new instrumentation-test compile gate before emulator startup.
