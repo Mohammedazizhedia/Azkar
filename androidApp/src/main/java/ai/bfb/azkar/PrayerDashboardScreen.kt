@@ -29,7 +29,7 @@ import androidx.compose.ui.platform.LocalContext
 @Composable
 internal fun PrayerDashboardScreen(
     background: Color, surface: Color, accent: Color, text: Color, muted: Color,
-    onBack: () -> Unit, onOpenSetup: () -> Unit
+    onBack: () -> Unit, onOpenSetup: () -> Unit, cardCornerRadius: Float
 ) {
     val context = LocalContext.current
     val repository = remember(context) { SharedPreferencesPrayerDashboardRepository(context.applicationContext) }
@@ -77,7 +77,7 @@ internal fun PrayerDashboardScreen(
         LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(bottom = 28.dp)) {
             if (settings == null || current == null) {
                 item {
-                    Card(colors = CardDefaults.cardColors(containerColor = surface), shape = RoundedCornerShape(AzkarDesignTokens.STANDARD_CARD_RADIUS_DP.dp)) {
+                    Card(colors = CardDefaults.cardColors(containerColor = surface), shape = RoundedCornerShape(cardCornerRadius.coerceIn(8f, 30f).dp)) {
                         Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             Text("ابدأ بإعداد مواقيت الصلاة", color = text, fontSize = 19.sp, fontWeight = FontWeight.Bold)
                             Text(settingsError ?: scheduleResult.exceptionOrNull()?.message ?: "اختر جدولًا يدويًا أو أدخل إحداثيات الموقع وطريقة الحساب.", color = muted, fontSize = 13.sp)
