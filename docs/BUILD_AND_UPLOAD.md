@@ -1,20 +1,27 @@
-# Upload and Build Instructions
+# Build and Download Azkar
 
-## Upload to GitHub from a tablet or phone
-1. Download and extract `Azkar_Android_0.1.0.zip`.
-2. Open the repository: https://github.com/Mohammedazizhedia/Azkar
-3. Choose **Add file → Upload files**.
-4. Select the files and folders *inside* the extracted `Azkar_Android_0.1.0` folder. Do not upload only the outer folder.
-5. Commit the files to the default branch.
+## Source of truth
+- The active Android project is already in the repository root: `settings.gradle.kts`, `build.gradle.kts`, and `androidApp/`.
+- Do not upload or extract an old ZIP snapshot into the repository.
+- Repository: https://github.com/Mohammedazizhedia/Azkar
 
-## Run the build
+## Run a verified build
 1. Open the repository's **Actions** tab.
 2. Select **Android Build**.
-3. Press **Run workflow** if it did not start automatically.
-4. Wait for the job to finish.
-5. Open the successful run and download the `azkar-debug-apk` artifact.
+3. Press **Run workflow** for a manual build, or push a reviewed commit whose message includes `[build]`.
+4. Wait for all required steps to finish. A successful JVM test step alone is not a successful release.
+5. Inspect the emulator instrumentation, Android lint, Debug and signed Release packaging, APK signature/package metadata checks, and checksums.
+6. Download the artifacts `azkar-debug-apk`, `azkar-release-apk`, and `azkar-build-checksums` from the successful run.
+
+## Release signing and data safety
+- Release signing uses the existing GitHub repository secrets. Preserve the current keystore identity; do not generate a replacement as a troubleshooting shortcut.
+- Never upload a keystore, passwords, API tokens, or signing secrets into the repository or chat.
+- Do not uninstall an existing app to work around a signature mismatch. Verify signing-certificate continuity and update-over-install first.
+- Debug builds use the `.debug` application ID suffix and are installed alongside the regular app.
 
 ## If the workflow fails
-Open the failed job, copy the first meaningful error and share it. Do not change toolchain versions randomly; diagnose the actual failure first.
-
-The APK produced by this workflow is a debug APK for validation, not a signed production release.
+1. Open the failed job and inspect the first failing step.
+2. Capture the actual compiler/test/lint/emulator error and relevant logs.
+3. Fix the root cause; do not randomly change Gradle, Kotlin, Android SDK, or dependency versions.
+4. Re-run the workflow against the exact latest `main` commit.
+5. Do not distribute an APK from an older commit as if it contained the latest changes.
