@@ -312,7 +312,7 @@ class AzkarWidget : GlanceAppWidget() {
             muted = widgetSafeForeground(rawPalette.muted, rawPalette.background)
         )
         val backgroundAlpha = when (config?.backgroundStyle ?: DashboardWidgetBackground.SOLID) {
-            DashboardWidgetBackground.SOLID -> 1f
+            DashboardWidgetBackground.SOLID -> if (followsApp && appSettings?.accessibility?.glassEnabled == true) appSettings.accessibility.glassOpacity else 1f
             DashboardWidgetBackground.GLASS -> (config?.backgroundOpacityPercent ?: 78) / 100f
             DashboardWidgetBackground.TRANSPARENT -> 0f
         }
