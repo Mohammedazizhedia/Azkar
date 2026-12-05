@@ -211,4 +211,16 @@ class LocalContentPackageStoreTest {
         assertEquals(first, store.readCurrent())
         assertTrue(File(context.filesDir, "azkar_content/approved/batch-a-r1.json").exists())
     }
+    @Test
+    fun activateDraftForPersonalUseMakesItCurrentWithoutApprovingIt() {
+        val value = draft()
+        store.stage(value)
+
+        val active = store.activateDraftForPersonalUse("batch-a", 1)
+
+        assertEquals(value, active)
+        assertEquals(value, store.readCurrent())
+        assertEquals(BatchStatus.DRAFT, store.readCurrent()?.batch?.status)
+    }
+
 }
