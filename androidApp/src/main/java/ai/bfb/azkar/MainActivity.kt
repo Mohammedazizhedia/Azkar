@@ -2020,7 +2020,27 @@ private fun AzkarApp() {
             DailyPlanDashboardScreen(
                 palette = palette,
                 adhkarOptions = allAdhkar,
-                onBack = { showStatistics = false }
+                onBack = { showStatistics = false },
+                onOpenDhikr = { dhikrId ->
+                    val targetDhikr = allAdhkar.firstOrNull { it.id == dhikrId }
+                    if (targetDhikr != null) {
+                        showStatistics = false
+                        showHomeDashboard = false
+                        selectedCollection = targetDhikr.categoryId
+                        selectedSubgroupId = targetDhikr.subgroupId
+                        adhkarBrowseLevel = if (targetDhikr.subgroupId == null) 1 else 2
+                        scope.launch {
+                            delay(220)
+                            val targetIndex = visibleAdhkar.indexOfFirst { it.id == dhikrId }
+                            if (targetIndex >= 0) listState.animateScrollToItem(targetIndex)
+                        }
+                    }
+                },
+                onOpenQuran = {
+                    showStatistics = false
+                    showHomeDashboard = false
+                    showQuranReader = true
+                }
             )
         }
 
