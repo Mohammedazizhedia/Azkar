@@ -1807,6 +1807,7 @@ private fun DhikrCard(
     var showCountOptions by remember(dhikr.id) { mutableStateOf(false) }
     var showNoteDialog by remember(dhikr.id) { mutableStateOf(false) }
     var showTrashConfirm by remember(dhikr.id) { mutableStateOf(false) }
+    var showMoreMenu by remember(dhikr.id) { mutableStateOf(false) }
     var noteText by remember(dhikr.id, note) { mutableStateOf(note) }
     var targetText by remember(target) { mutableStateOf(target.toString()) }
     val fraction = if (target > 0) (count.toFloat() / target).coerceIn(0f, 1f) else 0f
@@ -1831,8 +1832,17 @@ private fun DhikrCard(
             IconButton(onClick = { showNoteDialog = true }) {
                 Icon(Icons.Default.Edit, contentDescription = "ملاحظتي", tint = if (note.isNotBlank()) palette.accent else palette.muted)
             }
-            IconButton(onClick = { showTrashConfirm = true }) {
-                Icon(Icons.Default.DeleteOutline, contentDescription = "نقل إلى سلة المحذوفات", tint = palette.muted)
+            Box {
+                IconButton(onClick = { showMoreMenu = true }) {
+                    Icon(Icons.Default.MoreVert, contentDescription = "المزيد", tint = palette.muted)
+                }
+                DropdownMenu(expanded = showMoreMenu, onDismissRequest = { showMoreMenu = false }) {
+                    DropdownMenuItem(
+                        text = { Text("نقل إلى سلة المحذوفات") },
+                        leadingIcon = { Icon(Icons.Default.DeleteOutline, contentDescription = null) },
+                        onClick = { showMoreMenu = false; showTrashConfirm = true }
+                    )
+                }
             }
         }
         Spacer(Modifier.height(5.dp))
