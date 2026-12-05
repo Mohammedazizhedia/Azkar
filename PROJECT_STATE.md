@@ -512,3 +512,13 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - Quran interaction now opens the contextual word-action menu when the user taps a highlighted difficult word. The menu exposes “معنى الكلمة”, “التفسير”, and “استمع للكلمة”; the long-press route remains available. The word meaning action opens its verified source/licence details.
 - Important: these are source changes only. No compile, unit test, APK, or device validation has yet been run for these commits. The next build must verify compilation and regression behavior before the patch is called complete.
 - Still open: professional redesign of the daily plan, prayer dashboard, adhkar card hierarchy, settings navigation, responsive widget families, and full Home composition. The plan and acceptance criteria are in docs/DESIGN_RECOVERY_AND_EXPERIENCE_OVERHAUL.md.
+
+
+## Widget, settings, and prayer experience refinement — 2026-12-05
+- Reworked the prayer dashboard's next-prayer hero: location and Gregorian/Hijri date metadata are separated from the main prayer focus; the next prayer name and time are emphasized; a live hours/minutes/seconds countdown is shown in a compact accent surface.
+- Reworked today's prayer list into distinct, comfortable rows. The next prayer is highlighted with an accent marker and a clear "القادمة" label. The source note remains visible so calculated schedules are not mistaken for an official timetable.
+- Reworked settings section navigation into horizontally scrollable tabs with a minimum comfortable touch width, preventing four Arabic labels from being squeezed into narrow equal-width slots.
+- Improved Widget Studio cards with more consistent inner spacing, reduced glow, and a calmer rounded surface treatment.
+- Improved Glance widget composition by giving each selected content module a quiet independent surface and making its inner padding/gaps respond to Compact versus Standard/Expanded layout. Existing content selection, order, themes, prayer calculations, and linked counter callbacks remain in place.
+- CI run #975 built Debug and signed Release APKs and uploaded the artifacts, but its unit-test step failed on one Quran search test: the test searched for "المتقين" although the stored ayah token is "لِلْمُتَّقِينَ" (the extra prefixed lam means that exact substring is not present). The test query was changed to "هدى", which is present in the same Juz 2 fixture; a new workflow run must confirm the correction.
+- These UI refinements have been committed to main. Compilation, unit tests, APK installation, widget pinning/resizing, and visual review on the user's tablet are not yet verified for this refinement round.
