@@ -3790,13 +3790,9 @@
       "collection": "morning",
       "position": 14,
       "repetition": {
-        "default": 1,
-        "options": [
-          1,
-          10,
-          100
-        ],
-        "selectionPolicy": "user_selectable",
+        "default": 100,
+        "options": [],
+        "selectionPolicy": "fixed",
         "noteAr": "عَشْرَ مَرَّاتٍ أَوْ مِائَةَ مَرَّةٍ (أَوْ مَرَّةً عِنْدَ الْكَسَلِ)",
         "sourceTextAr": "عَشْرَ مَرَّاتٍ أَوْ مِائَةَ مَرَّةٍ (أَوْ مَرَّةً عِنْدَ الْكَسَلِ)"
       },
@@ -3813,9 +3809,9 @@
       "collection": "morning",
       "position": 15,
       "repetition": {
-        "default": null,
+        "default": 100,
         "options": [],
-        "selectionPolicy": "editorial_review_required",
+        "selectionPolicy": "fixed",
         "noteAr": "مِائَةَ مَرَّةٍ",
         "sourceTextAr": "مِائَةَ مَرَّةٍ"
       },
@@ -3832,9 +3828,9 @@
       "collection": "morning",
       "position": 16,
       "repetition": {
-        "default": null,
+        "default": 100,
         "options": [],
-        "selectionPolicy": "editorial_review_required",
+        "selectionPolicy": "fixed",
         "noteAr": "مِائَةَ مَرَّةٍ فِي الْيَوْمِ",
         "sourceTextAr": "مِائَةَ مَرَّةٍ فِي الْيَوْمِ"
       },
@@ -4231,13 +4227,9 @@
       "collection": "evening",
       "position": 13,
       "repetition": {
-        "default": 1,
-        "options": [
-          1,
-          10,
-          100
-        ],
-        "selectionPolicy": "user_selectable",
+        "default": 100,
+        "options": [],
+        "selectionPolicy": "fixed",
         "noteAr": "عَشْرَ مَرَّاتٍ أَوْ مِائَةَ مَرَّةٍ",
         "sourceTextAr": "عَشْرَ مَرَّاتٍ أَوْ مِائَةَ مَرَّةٍ"
       },
@@ -4254,9 +4246,9 @@
       "collection": "evening",
       "position": 14,
       "repetition": {
-        "default": null,
+        "default": 100,
         "options": [],
-        "selectionPolicy": "editorial_review_required",
+        "selectionPolicy": "fixed",
         "noteAr": "مِائَةَ مَرَّةٍ",
         "sourceTextAr": "مِائَةَ مَرَّةٍ"
       },
@@ -4520,9 +4512,9 @@
       "collection": "after_prayer",
       "position": 6,
       "repetition": {
-        "default": null,
+        "default": 100,
         "options": [],
-        "selectionPolicy": "editorial_review_required",
+        "selectionPolicy": "fixed",
         "noteAr": "مِائَةُ مَرَّةٍ إِجْمَالًا دُبُرَ كُلِّ صَلَاةٍ",
         "sourceTextAr": "مِائَةُ مَرَّةٍ إِجْمَالًا دُبُرَ كُلِّ صَلَاةٍ"
       },
@@ -4748,9 +4740,9 @@
       "collection": "general",
       "position": 6,
       "repetition": {
-        "default": null,
+        "default": 100,
         "options": [],
-        "selectionPolicy": "editorial_review_required",
+        "selectionPolicy": "fixed",
         "noteAr": "مِائَةُ مَرَّةٍ إِجْمَالًا عِنْدَ أَخْذِ الْمَضْجَعِ",
         "sourceTextAr": "مِائَةُ مَرَّةٍ إِجْمَالًا عِنْدَ أَخْذِ الْمَضْجَعِ"
       },
@@ -5242,10 +5234,10 @@
       "collection": "general",
       "position": 17,
       "repetition": {
-        "default": 1,
+        "default": 3,
         "options": [
-          1,
-          3
+          3,
+          1
         ],
         "selectionPolicy": "user_selectable",
         "noteAr": "مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا",
@@ -5264,10 +5256,10 @@
       "collection": "general",
       "position": 18,
       "repetition": {
-        "default": 1,
+        "default": 3,
         "options": [
-          1,
-          3
+          3,
+          1
         ],
         "selectionPolicy": "user_selectable",
         "noteAr": "مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا",
@@ -5362,11 +5354,11 @@
       "collection": "general",
       "position": 1,
       "repetition": {
-        "default": 1,
+        "default": 3,
         "options": [
-          1,
           3,
-          7
+          7,
+          1
         ],
         "selectionPolicy": "user_selectable",
         "noteAr": "مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا أَوْ سَبْعًا",
@@ -5385,10 +5377,10 @@
       "collection": "general",
       "position": 2,
       "repetition": {
-        "default": 1,
+        "default": 3,
         "options": [
-          1,
-          3
+          3,
+          1
         ],
         "selectionPolicy": "user_selectable",
         "noteAr": "مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا",
@@ -5834,9 +5826,9 @@
       "collection": "general",
       "position": 25,
       "repetition": {
-        "default": null,
+        "default": 100,
         "options": [],
-        "selectionPolicy": "editorial_review_required",
+        "selectionPolicy": "fixed",
         "noteAr": "مِائَةَ مَرَّةٍ فِي الْيَوْمِ",
         "sourceTextAr": "مِائَةَ مَرَّةٍ فِي الْيَوْمِ"
       },
@@ -5853,12 +5845,9 @@
       "collection": "general",
       "position": 26,
       "repetition": {
-        "default": 1,
-        "options": [
-          1,
-          100
-        ],
-        "selectionPolicy": "user_selectable",
+        "default": null,
+        "options": [],
+        "selectionPolicy": "editorial_review_required",
         "noteAr": "يُكْثِرُ مِنْهَا (مِائَةَ مَرَّةٍ أَوْ أَكْثَرَ)",
         "sourceTextAr": "يُكْثِرُ مِنْهَا (مِائَةَ مَرَّةٍ أَوْ أَكْثَرَ)"
       },
@@ -6008,10 +5997,10 @@
       "collection": "general",
       "position": 1,
       "repetition": {
-        "default": 1,
+        "default": 3,
         "options": [
-          1,
-          3
+          3,
+          1
         ],
         "selectionPolicy": "user_selectable",
         "noteAr": "مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا",
@@ -6087,10 +6076,10 @@
       "collection": "general",
       "position": 5,
       "repetition": {
-        "default": 1,
+        "default": 3,
         "options": [
-          1,
-          3
+          3,
+          1
         ],
         "selectionPolicy": "user_selectable",
         "noteAr": "مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا",
@@ -6169,10 +6158,10 @@
       "collection": "general",
       "position": 9,
       "repetition": {
-        "default": 1,
+        "default": 7,
         "options": [
-          1,
-          7
+          7,
+          1
         ],
         "selectionPolicy": "user_selectable",
         "noteAr": "مَرَّةً وَاحِدَةً أَوْ سَبْعًا",
@@ -6213,10 +6202,10 @@
       "collection": "general",
       "position": 11,
       "repetition": {
-        "default": 1,
+        "default": 3,
         "options": [
-          1,
-          3
+          3,
+          1
         ],
         "selectionPolicy": "user_selectable",
         "noteAr": "مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا",
@@ -6254,10 +6243,10 @@
       "collection": "general",
       "position": 13,
       "repetition": {
-        "default": 1,
+        "default": 3,
         "options": [
-          1,
-          3
+          3,
+          1
         ],
         "selectionPolicy": "user_selectable",
         "noteAr": "مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا",
@@ -6317,10 +6306,10 @@
       "collection": "general",
       "position": 16,
       "repetition": {
-        "default": 1,
+        "default": 3,
         "options": [
-          1,
-          3
+          3,
+          1
         ],
         "selectionPolicy": "user_selectable",
         "noteAr": "مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا",
@@ -6377,10 +6366,10 @@
       "collection": "general",
       "position": 19,
       "repetition": {
-        "default": 1,
+        "default": 3,
         "options": [
-          1,
-          3
+          3,
+          1
         ],
         "selectionPolicy": "user_selectable",
         "noteAr": "مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا",
@@ -6437,10 +6426,10 @@
       "collection": "general",
       "position": 22,
       "repetition": {
-        "default": 1,
+        "default": 3,
         "options": [
-          1,
-          3
+          3,
+          1
         ],
         "selectionPolicy": "user_selectable",
         "noteAr": "مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا",
@@ -6497,10 +6486,10 @@
       "collection": "general",
       "position": 25,
       "repetition": {
-        "default": 1,
+        "default": 3,
         "options": [
-          1,
-          3
+          3,
+          1
         ],
         "selectionPolicy": "user_selectable",
         "noteAr": "مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا",
@@ -6538,10 +6527,10 @@
       "collection": "general",
       "position": 27,
       "repetition": {
-        "default": 1,
+        "default": 3,
         "options": [
-          1,
-          3
+          3,
+          1
         ],
         "selectionPolicy": "user_selectable",
         "noteAr": "مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا",
@@ -6617,10 +6606,10 @@
       "collection": "general",
       "position": 31,
       "repetition": {
-        "default": 1,
+        "default": 3,
         "options": [
-          1,
-          3
+          3,
+          1
         ],
         "selectionPolicy": "user_selectable",
         "noteAr": "مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا",
@@ -6639,10 +6628,10 @@
       "collection": "general",
       "position": 32,
       "repetition": {
-        "default": 1,
+        "default": 3,
         "options": [
-          1,
-          3
+          3,
+          1
         ],
         "selectionPolicy": "user_selectable",
         "noteAr": "مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا",
@@ -6661,10 +6650,10 @@
       "collection": "general",
       "position": 33,
       "repetition": {
-        "default": 1,
+        "default": 3,
         "options": [
-          1,
-          3
+          3,
+          1
         ],
         "selectionPolicy": "user_selectable",
         "noteAr": "مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا",
@@ -6683,10 +6672,10 @@
       "collection": "general",
       "position": 34,
       "repetition": {
-        "default": 1,
+        "default": 3,
         "options": [
-          1,
-          3
+          3,
+          1
         ],
         "selectionPolicy": "user_selectable",
         "noteAr": "مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا",
@@ -6743,10 +6732,10 @@
       "collection": "general",
       "position": 37,
       "repetition": {
-        "default": 1,
+        "default": 3,
         "options": [
-          1,
-          3
+          3,
+          1
         ],
         "selectionPolicy": "user_selectable",
         "noteAr": "مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا",
@@ -6879,9 +6868,9 @@
       "collection": "general",
       "position": 44,
       "repetition": {
-        "default": null,
+        "default": 100,
         "options": [],
-        "selectionPolicy": "editorial_review_required",
+        "selectionPolicy": "fixed",
         "noteAr": "مِائَةَ مَرَّةٍ فِي الْوِرْدِ الْيَوْمِيِّ",
         "sourceTextAr": "مِائَةَ مَرَّةٍ فِي الْوِرْدِ الْيَوْمِيِّ"
       },
@@ -6898,9 +6887,9 @@
       "collection": "general",
       "position": 45,
       "repetition": {
-        "default": null,
+        "default": 100,
         "options": [],
-        "selectionPolicy": "editorial_review_required",
+        "selectionPolicy": "fixed",
         "noteAr": "مِائَةَ مَرَّةٍ فِي الْيَوْمِ",
         "sourceTextAr": "مِائَةَ مَرَّةٍ فِي الْيَوْمِ"
       },
@@ -6917,9 +6906,9 @@
       "collection": "general",
       "position": 46,
       "repetition": {
-        "default": null,
+        "default": 100,
         "options": [],
-        "selectionPolicy": "editorial_review_required",
+        "selectionPolicy": "fixed",
         "noteAr": "مِائَةَ مَرَّةٍ فِي الْيَوْمِ",
         "sourceTextAr": "مِائَةَ مَرَّةٍ فِي الْيَوْمِ"
       },
@@ -6936,9 +6925,9 @@
       "collection": "general",
       "position": 47,
       "repetition": {
-        "default": null,
+        "default": 100,
         "options": [],
-        "selectionPolicy": "editorial_review_required",
+        "selectionPolicy": "fixed",
         "noteAr": "مِائَةَ مَرَّةٍ فِي الْمَجْلِسِ",
         "sourceTextAr": "مِائَةَ مَرَّةٍ فِي الْمَجْلِسِ"
       },
@@ -7069,10 +7058,10 @@
       "collection": "general",
       "position": 1,
       "repetition": {
-        "default": 1,
+        "default": 3,
         "options": [
-          1,
-          3
+          3,
+          1
         ],
         "selectionPolicy": "user_selectable",
         "noteAr": "مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا",
@@ -7091,10 +7080,10 @@
       "collection": "general",
       "position": 2,
       "repetition": {
-        "default": 1,
+        "default": 3,
         "options": [
-          1,
-          3
+          3,
+          1
         ],
         "selectionPolicy": "user_selectable",
         "noteAr": "مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا",
@@ -7132,10 +7121,10 @@
       "collection": "general",
       "position": 4,
       "repetition": {
-        "default": 1,
+        "default": 3,
         "options": [
-          1,
-          3
+          3,
+          1
         ],
         "selectionPolicy": "user_selectable",
         "noteAr": "مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا",
@@ -7154,10 +7143,10 @@
       "collection": "general",
       "position": 5,
       "repetition": {
-        "default": 1,
+        "default": 3,
         "options": [
-          1,
-          3
+          3,
+          1
         ],
         "selectionPolicy": "user_selectable",
         "noteAr": "مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا",
@@ -7176,10 +7165,10 @@
       "collection": "general",
       "position": 6,
       "repetition": {
-        "default": 1,
+        "default": 3,
         "options": [
-          1,
-          3
+          3,
+          1
         ],
         "selectionPolicy": "user_selectable",
         "noteAr": "مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا",
@@ -7258,10 +7247,10 @@
       "collection": "general",
       "position": 10,
       "repetition": {
-        "default": 1,
+        "default": 3,
         "options": [
-          1,
-          3
+          3,
+          1
         ],
         "selectionPolicy": "user_selectable",
         "noteAr": "مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا",
@@ -7280,10 +7269,10 @@
       "collection": "general",
       "position": 11,
       "repetition": {
-        "default": 1,
+        "default": 3,
         "options": [
-          1,
-          3
+          3,
+          1
         ],
         "selectionPolicy": "user_selectable",
         "noteAr": "مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا",
@@ -7362,10 +7351,10 @@
       "collection": "general",
       "position": 15,
       "repetition": {
-        "default": 1,
+        "default": 3,
         "options": [
-          1,
-          3
+          3,
+          1
         ],
         "selectionPolicy": "user_selectable",
         "noteAr": "مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا",
@@ -7422,10 +7411,10 @@
       "collection": "general",
       "position": 18,
       "repetition": {
-        "default": 1,
+        "default": 3,
         "options": [
-          1,
-          3
+          3,
+          1
         ],
         "selectionPolicy": "user_selectable",
         "noteAr": "مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا",
@@ -7444,10 +7433,10 @@
       "collection": "general",
       "position": 19,
       "repetition": {
-        "default": 1,
+        "default": 3,
         "options": [
-          1,
-          3
+          3,
+          1
         ],
         "selectionPolicy": "user_selectable",
         "noteAr": "مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا",
@@ -7656,10 +7645,10 @@
       "collection": "general",
       "position": 30,
       "repetition": {
-        "default": 1,
+        "default": 3,
         "options": [
-          1,
-          3
+          3,
+          1
         ],
         "selectionPolicy": "user_selectable",
         "noteAr": "مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا",
