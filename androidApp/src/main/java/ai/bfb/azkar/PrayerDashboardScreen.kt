@@ -8,6 +8,16 @@ import java.time.LocalTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import android.Manifest
+import android.app.AlarmManager
+import android.app.NotificationManager
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
+import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
 import kotlinx.coroutines.delay
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -36,6 +46,23 @@ internal fun PrayerDashboardScreen(
     val settingsResult = remember(repository) { runCatching { repository.load() } }
     val settings = settingsResult.getOrNull()
     val settingsError = settingsResult.exceptionOrNull()?.message
+    val automationRepository = remember(context) { PrayerAutomationRepository(context.applicationContext) }
+    var automation by remember(automationRepository) { mutableStateOf(automationRepository.load()) }
+    var automationMessage by remember { mutableStateOf<String?>(null) }
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        automationMessage = if (granted) "تم السماح بتنبيهات الصلاة." else "إذن الإشعارات غير متاح؛ يمكنك تغييره من إعدادات النظام."
+    }
+    val notificationManager = remember(context) { context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager }
+    val alarmManager = remember(context) { context.getSystemService(Context.ALARM_SERVICE) as AlarmManager }
+    val notificationsGranted = Build.VERSION.SDK_INT < 33 ||
+        ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+    val quietPermissionGranted = notificationManager.isNotificationPolicyAccessGranted
+    val exactAlarmsGranted = Build.VERSION.SDK_INT < 31 || alarmManager.canScheduleExactAlarms()
+    LaunchedEffect(settings, automation) {
+        if (settings != null && (automation.prayerNotifications || automation.smartSilentMode)) {
+            PrayerAlarmScheduler.scheduleUpcoming(context.applicationContext)
+        }
+    }
     var clock by remember { mutableLongStateOf(System.currentTimeMillis()) }
     BackHandler(onBack = onBack)
     LaunchedEffect(Unit) {
@@ -119,6 +146,80 @@ internal fun PrayerDashboardScreen(
                                 }
                                 if (prayer != PrayerName.ISHA) HorizontalDivider(color = muted.copy(alpha = .16f))
                             }
+                        }
+                    }
+                }
+                item {
+                    Card(colors = CardDefaults.cardColors(containerColor = surface), shape = RoundedCornerShape(AzkarDesignTokens.STANDARD_CARD_RADIUS_DP.dp)) {
+                        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Text("التنبيهات والصامت الذكي", color = text, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                            Text("تنبيه قبل الصلاة، ثم تفعيل وضع عدم الإزعاج وقت الصلاة وإرجاع وضع الهاتف السابق تلقائيًا بعد المدة التي تحددها.", color = muted, fontSize = 12.sp, lineHeight = 18.sp)
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Column(Modifier.weight(1f)) {
+                                    Text("تنبيهات الصلاة", color = text, fontWeight = FontWeight.SemiBold)
+                                    Text("إشعار قبل الأذان بمدة تختارها", color = muted, fontSize = 11.sp)
+                                }
+                                Switch(checked = automation.prayerNotifications, onCheckedChange = { automation = automation.copy(prayerNotifications = it) })
+                            }
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Column(Modifier.weight(1f)) {
+                                    Text("الصامت الذكي", color = text, fontWeight = FontWeight.SemiBold)
+                                    Text("يستخدم عدم الإزعاج؛ يتطلب إذن الوصول الخاص", color = muted, fontSize = 11.sp)
+                                }
+                                Switch(checked = automation.smartSilentMode, onCheckedChange = { automation = automation.copy(smartSilentMode = it) })
+                            }
+                            Text("الصلاة التي تريد تفعيل التنبيه والصامت لها", color = muted, fontSize = 12.sp)
+                            val prayerChoices = listOf(PrayerName.FAJR, PrayerName.DHUHR, PrayerName.ASR, PrayerName.MAGHRIB, PrayerName.ISHA)
+                            prayerChoices.chunked(2).forEach { group ->
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    group.forEach { prayer ->
+                                        Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+                                            Checkbox(checked = prayer in automation.enabledPrayers, onCheckedChange = { checked ->
+                                                automation = automation.copy(enabledPrayers = if (checked) automation.enabledPrayers + prayer else automation.enabledPrayers - prayer)
+                                            })
+                                            Text(prayer.arabicLabel, color = text, fontSize = 12.sp)
+                                        }
+                                    }
+                                }
+                            }
+                            Text("التنبيه قبل الصلاة: " + automation.reminderMinutesBefore + " دقيقة", color = text, fontSize = 12.sp)
+                            Slider(value = automation.reminderMinutesBefore.toFloat(), onValueChange = {
+                                automation = automation.copy(reminderMinutesBefore = (it / 5f).toInt() * 5)
+                            }, valueRange = 0f..60f, steps = 11, enabled = automation.prayerNotifications)
+                            Text("مدة وضع عدم الإزعاج: " + automation.silentDurationMinutes + " دقيقة", color = text, fontSize = 12.sp)
+                            Slider(value = automation.silentDurationMinutes.toFloat(), onValueChange = {
+                                automation = automation.copy(silentDurationMinutes = ((it / 5f).toInt() * 5).coerceIn(5, 120))
+                            }, valueRange = 5f..120f, steps = 22, enabled = automation.smartSilentMode)
+                            HorizontalDivider(color = muted.copy(alpha = .18f))
+                            Text("صلاحيات أندرويد المطلوبة", color = text, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(if (notificationsGranted) "الإشعارات مفعّلة" else "إذن الإشعارات مطلوب", color = if (notificationsGranted) accent else muted, modifier = Modifier.weight(1f), fontSize = 11.sp)
+                                if (!notificationsGranted) TextButton(onClick = {
+                                    if (Build.VERSION.SDK_INT >= 33) notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                                }) { Text("السماح") }
+                            }
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(if (quietPermissionGranted) "صلاحية عدم الإزعاج متاحة" else "يلزم السماح لـ Azkar بالتحكم في عدم الإزعاج", color = if (quietPermissionGranted) accent else muted, modifier = Modifier.weight(1f), fontSize = 11.sp)
+                                if (!quietPermissionGranted) TextButton(onClick = {
+                                    runCatching { context.startActivity(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                                }) { Text("فتح الإعدادات") }
+                            }
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(if (exactAlarmsGranted) "التنبيهات الدقيقة مسموحة" else "السماح بالتنبيهات الدقيقة يحسّن الالتزام بالموعد", color = if (exactAlarmsGranted) accent else muted, modifier = Modifier.weight(1f), fontSize = 11.sp)
+                                if (!exactAlarmsGranted) TextButton(onClick = { PrayerAlarmScheduler.openExactAlarmSettings(context) }) { Text("سماح") }
+                            }
+                            automationMessage?.let { Text(it, color = muted, fontSize = 11.sp) }
+                            Button(onClick = {
+                                runCatching {
+                                    automationRepository.save(automation)
+                                    PrayerAlarmScheduler.scheduleUpcoming(context.applicationContext)
+                                    automationMessage = if (automation.smartSilentMode && !quietPermissionGranted) {
+                                        "تم الحفظ. فعّل صلاحية عدم الإزعاج حتى يعمل الصامت الذكي."
+                                    } else if (!exactAlarmsGranted) {
+                                        "تم الحفظ؛ قد تتأخر التنبيهات لأن أندرويد لم يمنح إذن التنبيهات الدقيقة."
+                                    } else "تم حفظ الإعدادات وجدولة تنبيهات الأيام القادمة."
+                                }.onFailure { automationMessage = it.message ?: "تعذر حفظ الإعدادات." }
+                            }, modifier = Modifier.fillMaxWidth()) { Text("حفظ وجدولة التنبيهات") }
                         }
                     }
                 }
