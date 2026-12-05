@@ -240,7 +240,7 @@ object AzkarEncyclopediaJsonImporter {
     private fun positiveInt(value: Any, path: String): Int {
         require(value is Int || value is Long) { "$path يجب أن يكون عددًا صحيحًا." }
         val number = (value as Number).toLong()
-        require(number in 1..Int.MAX_VALUE.toLong()) { "$path يجب أن يكون موجبًا." }
+        require(number >= 1L && number <= Int.MAX_VALUE.toLong()) { "$path يجب أن يكون موجبًا." }
         return number.toInt()
     }
 
