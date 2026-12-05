@@ -3781,6 +3781,23 @@ private fun ContentManagementScreen(
                                 color = palette.muted, fontSize = 11.sp
                             )
                             Spacer(Modifier.height(10.dp))
+                            Button(
+                                onClick = {
+                                    runCatching {
+                                        current = repository.activateDraftForPersonalUse(staged!!.batch.id, staged!!.batch.revision)
+                                        onContentChanged()
+                                        infoMessage = "تم تطبيق النسخة على هذا الجهاز كمسودة. النصوص ما زالت غير مراجعة، ويمكنك متابعة المراجعة أو الرجوع لنسخة معتمدة."
+                                        errorMessage = null
+                                    }.onFailure { errorMessage = it.message ?: "تعذر تطبيق النسخة على الجهاز." }
+                                },
+                                modifier = Modifier.fillMaxWidth(),
+                                colors = ButtonDefaults.buttonColors(containerColor = palette.accent, contentColor = palette.background)
+                            ) { Text("تطبيق هذه النسخة على الجهاز (مسودة)") }
+                            Text(
+                                "سيظهر المحتوى فورًا على جهازك مع بقاء حالته غير معتمدة؛ هذا لا يعني التحقق من صحة النصوص أو التخريج.",
+                                color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp
+                            )
+                            Spacer(Modifier.height(8.dp))
                             OutlinedButton(
                                 onClick = {
                                     reviewCheckedIds = staged!!.dhikr
