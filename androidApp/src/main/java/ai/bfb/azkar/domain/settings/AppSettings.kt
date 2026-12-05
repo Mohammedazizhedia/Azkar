@@ -8,6 +8,8 @@ enum class AppearanceMode { SYSTEM, LIGHT, DARK }
 
 enum class FontFamilyChoice { SYSTEM, SANS, SERIF, MONOSPACE }
 
+enum class GlassMaterial { FROSTED, CRYSTAL, LIQUID, CLEAR }
+
 enum class ThemeId {
     EMERALD_SANCTUARY,
     MOONLIT_INDIGO,
@@ -42,7 +44,11 @@ data class AccessibilitySettings(
     val customBackgroundHex: String = "",
     val reduceMotion: Boolean = false,
     val hapticsEnabled: Boolean = true,
-    val soundEnabled: Boolean = false
+    val soundEnabled: Boolean = false,
+    val glassEnabled: Boolean = true,
+    val glassOpacity: Float = 0.76f,
+    val glassGlow: Float = 0.24f,
+    val glassMaterial: GlassMaterial = GlassMaterial.FROSTED
 ) {
     init {
         require(fontScale.isFinite() && fontScale in MIN_FONT_SCALE..MAX_FONT_SCALE) {
@@ -50,6 +56,8 @@ data class AccessibilitySettings(
         }
         require(lineSpacing.isFinite() && lineSpacing in 0.85f..1.6f) { "lineSpacing out of range" }
         require(cardCornerRadius.isFinite() && cardCornerRadius in 8f..30f) { "cardCornerRadius out of range" }
+        require(glassOpacity.isFinite() && glassOpacity in 0.35f..0.95f) { "glassOpacity out of range" }
+        require(glassGlow.isFinite() && glassGlow in 0f..1f) { "glassGlow out of range" }
         require(customAccentHex.isEmpty() || customAccentHex.matches(Regex("^#[0-9A-Fa-f]{6}$"))) { "Invalid accent color" }
         require(customBackgroundHex.isEmpty() || customBackgroundHex.matches(Regex("^#[0-9A-Fa-f]{6}$"))) { "Invalid background color" }
     }
