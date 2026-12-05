@@ -408,3 +408,12 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - CI for the previous checkpoint identified a Compose API mismatch in the opaque fallback: Brush.solidColor was unresolved. Replaced those calls with the supported SolidColor brush implementation in GlassComponents.kt.
 - The earlier run 47507501949 therefore failed during Kotlin compilation before unit tests/instrumentation/build artifacts could validate the redesign. This was a compile-time API issue, not a runtime or data migration failure.
 - A fresh [build] checkpoint is required for the correction and all current source changes; do not treat prior CI as passing.
+
+
+## Custom Azkar glass icon family — 2026-12-05
+- Added a dedicated semantic icon renderer to the shared glass component layer. The family contains 12 original vector-drawn symbols: Morning sun, Evening crescent, Prayer niche, Favorites heart, Quran book, Prayer times clock, Widgets grid, Settings rosette, Tasbih beads, Qibla compass, Daily plan calendar, and Collections folder.
+- Replaced the eight Home dashboard destination glyphs with the bespoke symbols while preserving all tile navigation callbacks, labels, layout, saved icon scaling, glow, and glass treatment.
+- The artwork is drawn with Compose vector primitives at runtime, so it scales cleanly on the tablet and does not add bitmap density variants. Existing launcher icon artwork is untouched.
+- This is a source implementation checkpoint only. The last Actions run 47507780356 failed before validating the SolidColor correction because the workflow head still contained three unresolved Brush.solidColor calls. The source correction now replaces all occurrences. No new build was triggered here, per the pre-final-build tablet review request.
+- Tablet visual review remains pending: install a preview build when requested/available, then inspect home dashboard in portrait and landscape, Arabic labels at default/large font, all 12 palettes, glass on/off, and low/high opacity. Capture screenshots and adjust spacing, icon weight, contrast, and tile proportions before the final signed Release build.
+- Known limitation: these are custom scalable vector-drawn symbols with a consistent stroke language and glass tile container; they are not photorealistic 3D glass objects and do not implement live backdrop blur/refraction.
