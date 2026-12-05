@@ -483,3 +483,11 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - JDK/Gradle/Android SDK setup, release keystore validation, launcher asset checks, JVM unit tests, Android test compilation, Debug/Release APK build, APK signature verification, version metadata verification, checksum preparation, and APK artifact uploads completed successfully.
 - The emulator instrumentation test step did not execute to completion; no instrumentation pass is claimed. This run predates the Quran search/bookmark changes above.
 - Current HEAD therefore still requires a fresh build, lint, JVM tests, emulator instrumentation, and real-device review.
+
+
+## Quran reader navigation increment — 2026-12-05
+- Added direct page-number jump with validation for pages 1–604.
+- Exposed surah, page, and juz filters in the offline search dialog, with explicit range validation and clear Arabic validation feedback.
+- Search still uses diacritic-insensitive word/phrase matching; root/lemma search remains unavailable until a separately licensed morphology dataset is selected.
+- Current UI navigates search hits to their page; exact ayah/word scroll targeting is still pending.
+- These changes are source-only and have not been compiled or tested after the previous CI run.
