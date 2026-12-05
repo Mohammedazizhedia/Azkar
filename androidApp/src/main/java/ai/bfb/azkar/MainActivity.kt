@@ -1884,7 +1884,7 @@ private fun ContentManagementScreen(
         val decoded = if (AzkarEncyclopediaJsonImporter.isSourceFormat(rawJson)) {
             AzkarEncyclopediaJsonImporter.importDraft(
                 rawJson,
-                "encyclopedia-import-${System.currentTimeMillis()}"
+                "azkar-encyclopedia-2026-12-05"
             )
         } else {
             ContentPackageJsonCodec.decode(rawJson)
@@ -1935,7 +1935,7 @@ private fun ContentManagementScreen(
                         val jsonText = bytes.toString(Charsets.UTF_8)
                         if (AzkarEncyclopediaJsonImporter.isSourceFormat(jsonText)) {
                             ContentPackageJsonCodec.encode(
-                                AzkarEncyclopediaJsonImporter.importDraft(jsonText, batchId)
+                                AzkarEncyclopediaJsonImporter.importDraft(jsonText, "azkar-encyclopedia-2026-12-05")
                             )
                         } else {
                             jsonText
