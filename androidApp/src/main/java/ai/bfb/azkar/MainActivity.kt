@@ -761,20 +761,33 @@ private fun AzkarApp() {
                         Text("القوائم والأدوات", color = palette.muted, fontSize = 11.sp)
                         HorizontalDivider(color = palette.accent.copy(alpha = .2f))
                         Text("الأقسام", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                        ((allAdhkar.map { it.categoryId to it.categoryLabel }.distinctBy { it.first }) + ("favorites" to "المفضلة")).forEach { (id, label) ->
-                            NavigationDrawerItem(
-                                label = { Text(label) },
-                                selected = selectedCollection == id,
-                                onClick = { selectedCollection = id; selectedSubgroupId = null; adhkarBrowseLevel = 1; scope.launch { drawerState.close() } },
-                                icon = { Icon(if (id == "favorites") Icons.Default.FavoriteBorder else Icons.Default.Bookmarks, contentDescription = null) },
-                                colors = NavigationDrawerItemDefaults.colors(
-                                    selectedContainerColor = palette.accent.copy(alpha = .16f),
-                                    selectedTextColor = palette.accent,
-                                    selectedIconColor = palette.accent,
-                                    unselectedTextColor = palette.text,
-                                    unselectedIconColor = palette.muted
+                        drawerCategories.forEachIndexed { index, pair ->
+                            val id = pair.first
+                            val label = pair.second
+                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                NavigationDrawerItem(
+                                    modifier = Modifier.weight(1f),
+                                    label = { Text(label) },
+                                    selected = selectedCollection == id,
+                                    onClick = { selectedCollection = id; selectedSubgroupId = null; adhkarBrowseLevel = 1; scope.launch { drawerState.close() } },
+                                    icon = { Icon(adhkarCategoryIcon(id), contentDescription = null) },
+                                    colors = NavigationDrawerItemDefaults.colors(
+                                        selectedContainerColor = palette.accent.copy(alpha = .16f),
+                                        selectedTextColor = palette.accent,
+                                        selectedIconColor = palette.accent,
+                                        unselectedTextColor = palette.text,
+                                        unselectedIconColor = palette.muted
+                                    )
                                 )
-                            )
+                                Column {
+                                    IconButton(enabled = index > 0, onClick = { moveDrawerCategory(id, -1) }, modifier = Modifier.size(30.dp)) {
+                                        Icon(Icons.Default.ArrowUpward, contentDescription = "تحريك لأعلى", tint = palette.muted, modifier = Modifier.size(16.dp))
+                                    }
+                                    IconButton(enabled = index < drawerCategories.lastIndex, onClick = { moveDrawerCategory(id, 1) }, modifier = Modifier.size(30.dp)) {
+                                        Icon(Icons.Default.ArrowDownward, contentDescription = "تحريك لأسفل", tint = palette.muted, modifier = Modifier.size(16.dp))
+                                    }
+                                }
+                            }
                         }
                         val drawerSubgroups = allAdhkar.filter { it.categoryId == selectedCollection && it.subgroupId != null && it.subgroupLabel != null }.distinctBy { it.subgroupId }
                         if (drawerSubgroups.isNotEmpty()) {
@@ -788,6 +801,7 @@ private fun AzkarApp() {
                                 NavigationDrawerItem(
                                     label = { Text(sub.subgroupLabel.orEmpty()) },
                                     selected = selectedSubgroupId == sub.subgroupId,
+                                    icon = { Icon(Icons.Default.FolderOpen, contentDescription = null) },
                                     onClick = { selectedSubgroupId = sub.subgroupId; adhkarBrowseLevel = 2; scope.launch { drawerState.close() } }
                                 )
                             }
@@ -4193,6 +4207,18 @@ private fun ContentDiffSummary(diff: ContentPackageDiff, palette: Palette) {
     }
 }
 
+private fun adhkarCategoryIcon(id: String): androidx.compose.ui.graphics.vector.ImageVector = when (id) {
+    "morning" -> Icons.Default.WbSunny
+    "evening" -> Icons.Default.NightsStay
+    "after_prayer" -> Icons.Default.Mosque
+    "sleep" -> Icons.Default.Bedtime
+    "occasions" -> Icons.Default.Event
+    "ruqyah" -> Icons.Default.HealthAndSafety
+    "daily_awrad" -> Icons.Default.AutoAwesome
+    "hijab_verses" -> Icons.Default.Shield
+    "favorites" -> Icons.Default.FavoriteBorder
+    else -> Icons.Default.Bookmarks
+}
 private fun collectionLabel(id: String): String = when (id) {
     "morning" -> "أذكار الصباح"
     "evening" -> "أذكار المساء"
