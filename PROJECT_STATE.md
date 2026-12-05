@@ -330,3 +330,5 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 
 
 - Current-HEAD validation trigger for per-prayer Android notification channels and sound-settings shortcuts: this [build] commit requests JVM tests, instrumentation-test compilation/execution, lint, Debug/Release APK packaging, signing verification, and artifact upload. The previous run's only failed step was hosted emulator startup; Debug/Release APK packaging and signature checks passed.
+
+- Follow-up source review caught and corrected the Iqama notification builder still referencing the legacy shared channel; it now uses the matching prayer-specific channel as well. This fix post-dates the initial trigger and is included in the next [build] validation commit.
