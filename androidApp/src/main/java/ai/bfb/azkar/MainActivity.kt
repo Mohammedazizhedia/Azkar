@@ -41,6 +41,7 @@ import android.content.Context
 import android.content.Intent
 import android.provider.OpenableColumns
 import android.view.HapticFeedbackConstants
+import android.view.SoundEffectConstants
 import android.os.Bundle
 import java.io.ByteArrayOutputStream
 import java.io.InputStream
@@ -973,6 +974,7 @@ private fun AzkarApp() {
                             palette = palette,
                             onIncrement = {
                                 if (appSettings.accessibility.hapticsEnabled) view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                                if (appSettings.accessibility.soundEnabled) view.playSoundEffect(SoundEffectConstants.CLICK)
                                 val next = CounterProgress(count.coerceAtLeast(0), target.coerceAtLeast(1))
                                     .increment().completed
                                 progress = progress + (dhikr.id to next)
@@ -1405,6 +1407,7 @@ private fun AzkarApp() {
                 appearanceMode = appSettings.appearanceMode,
                 reduceMotion = appSettings.accessibility.reduceMotion,
                 hapticsEnabled = appSettings.accessibility.hapticsEnabled,
+                soundEnabled = appSettings.accessibility.soundEnabled,
                 glassEnabled = appSettings.accessibility.glassEnabled,
                 glassOpacity = appSettings.accessibility.glassOpacity,
                 glassGlow = appSettings.accessibility.glassGlow,
@@ -1436,6 +1439,10 @@ private fun AzkarApp() {
                 },
                 onHaptics = { enabled ->
                     appSettings = appSettings.copy(accessibility = appSettings.accessibility.copy(hapticsEnabled = enabled))
+                    persistAppSettings(appSettings)
+                },
+                onSound = { enabled ->
+                    appSettings = appSettings.copy(accessibility = appSettings.accessibility.copy(soundEnabled = enabled))
                     persistAppSettings(appSettings)
                 },
                 onAppearanceMode = { mode ->
@@ -1975,6 +1982,7 @@ private fun AppearanceSheet(
     appearanceMode: AppearanceMode,
     reduceMotion: Boolean,
     hapticsEnabled: Boolean,
+    soundEnabled: Boolean,
     glassEnabled: Boolean,
     glassOpacity: Float,
     glassGlow: Float,
@@ -1987,6 +1995,7 @@ private fun AppearanceSheet(
     onGlassMaterial: (GlassMaterial) -> Unit,
     onReduceMotion: (Boolean) -> Unit,
     onHaptics: (Boolean) -> Unit,
+    onSound: (Boolean) -> Unit,
     onAppearanceMode: (AppearanceMode) -> Unit,
     onPalette: (Int) -> Unit, onFont: (Float) -> Unit, onDismiss: () -> Unit
 ) {
@@ -2116,6 +2125,10 @@ private fun AppearanceSheet(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Checkbox(checked = hapticsEnabled, onCheckedChange = onHaptics)
                 Text("الاهتزاز عند الضغط على العداد", color = palette.text, fontSize = 12.sp)
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Checkbox(checked = soundEnabled, onCheckedChange = onSound)
+                Text("صوت خفيف عند الضغط على العداد", color = palette.text, fontSize = 12.sp)
             }
             Spacer(Modifier.height(22.dp))
             Text("حجم الخط", color = palette.text, fontWeight = FontWeight.Bold)
