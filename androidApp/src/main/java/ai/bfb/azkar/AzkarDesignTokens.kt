@@ -37,7 +37,7 @@ internal fun AzkarAppearanceProvider(
             density = density.density,
             fontScale = density.fontScale * fontScale.coerceIn(0.85f, 1.6f)
         ),
-        LocalTextStyle provides LocalTextStyle.current.copy(fontFamily = family)
+        LocalTextStyle provides LocalTextStyle.current.copy(fontFamily = family, fontFeatureSettings = "tnum")
     ) {
         content()
     }
