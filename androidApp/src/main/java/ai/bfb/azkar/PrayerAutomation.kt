@@ -72,7 +72,7 @@ internal object PrayerAlarmScheduler {
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         cancelPreviouslyScheduled(context, alarmManager)
         if (automation.enabledPrayers.isEmpty()) return
-        val zone = ZoneId.systemDefault()
+        val zone = runCatching { ZoneId.of(prayerSettings.timeZoneId) }.getOrElse { ZoneId.systemDefault() }
         val now = ZonedDateTime.now(zone)
         val ids = mutableSetOf<String>()
         val quietState = context.getSharedPreferences("azkar_prayer_quiet_restore", Context.MODE_PRIVATE)
