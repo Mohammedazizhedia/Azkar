@@ -36,7 +36,7 @@ class SharedPreferencesCustomDhikrGroupRepository(
         val groups = loadAll().filterNot { it.id == group.id } + group
         require(groups.size <= MAX_GROUPS) { "Maximum custom group count reached" }
         val json = JSONArray()
-        groups.sortedBy { it.name.lowercase() }.forEach { value ->
+        groups.forEach { value ->
             json.put(JSONObject()
                 .put("id", value.id)
                 .put("name", value.name)
@@ -46,6 +46,28 @@ class SharedPreferencesCustomDhikrGroupRepository(
         }
         check(preferences.edit().putString(KEY_GROUPS, json.toString()).commit()) {
             "Unable to persist custom groups"
+        }
+    }
+
+    @Synchronized
+    override fun reorder(ids: List<String>) {
+        val current = loadAll()
+        require(ids.size == current.size && ids.toSet() == current.map { it.id }.toSet()) {
+            "Reorder must contain every existing group exactly once"
+        }
+        val byId = current.associateBy { it.id }
+        val ordered = ids.map { requireNotNull(byId[it]) }
+        val json = JSONArray()
+        ordered.forEach { value ->
+            json.put(JSONObject()
+                .put("id", value.id)
+                .put("name", value.name)
+                .put("dhikrIds", JSONArray(value.dhikrIds))
+                .put("createdAt", value.createdAtEpochMillis)
+                .put("updatedAt", value.updatedAtEpochMillis))
+        }
+        check(preferences.edit().putString(KEY_GROUPS, json.toString()).commit()) {
+            "Unable to persist custom group order"
         }
     }
 
