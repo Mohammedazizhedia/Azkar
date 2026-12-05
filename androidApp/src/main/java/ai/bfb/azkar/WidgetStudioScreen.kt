@@ -44,6 +44,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.compose.foundation.background
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -66,6 +67,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -80,7 +83,8 @@ internal fun WidgetStudioScreen(
     accent: Color,
     text: Color,
     muted: Color,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    isDarkAppearance: Boolean = false
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -89,7 +93,7 @@ internal fun WidgetStudioScreen(
     val configs = remember(context) { SharedPreferencesDashboardWidgetConfigRepository(context.applicationContext) }
     val widgetTemplates = remember(context) { runCatching { WidgetTemplateCatalog.load(context) }.getOrDefault(emptyList()) }
     var selectedTemplateCategory by remember { mutableStateOf("all") }
-    var selectedTemplateId by remember { mutableStateOf<String?>(null) }
+    var selectedTemplateId by remember { mutableStateOf<String?>("today-board") }
     var widgetThemeVariant by remember { mutableStateOf(DashboardWidgetTheme.AURORA_B) }
     val prayerRepository = remember(context) { SharedPreferencesPrayerDashboardRepository(context.applicationContext) }
     val initialPrayerSettingsLoad = remember(prayerRepository) { runCatching { prayerRepository.load() } }
@@ -275,6 +279,9 @@ internal fun WidgetStudioScreen(
                     Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                         FilterChip(selected = widgetThemeVariant == DashboardWidgetTheme.AURORA_A, onClick = { widgetThemeVariant = DashboardWidgetTheme.AURORA_A }, label = { Text("Aurora A") })
                         FilterChip(selected = widgetThemeVariant == DashboardWidgetTheme.AURORA_B, onClick = { widgetThemeVariant = DashboardWidgetTheme.AURORA_B }, label = { Text("Aurora B") })
+                    }
+                    widgetTemplates.firstOrNull { it.id == selectedTemplateId }?.let { preview ->
+                        WidgetTemplatePreview(preview, widgetThemeVariant, isDarkAppearance, Modifier.fillMaxWidth())
                     }
                     val filteredTemplates = widgetTemplates.filter { selectedTemplateCategory == "all" || it.category == selectedTemplateCategory }
                     filteredTemplates.chunked(2).forEach { pair ->
@@ -971,6 +978,26 @@ internal fun WidgetStudioScreen(
             dismissButton = { TextButton(onClick = { showEditor = false }) { Text("إلغاء") } }
         )
     }
+}
+
+
+@Composable
+private fun WidgetTemplatePreview(
+    template: WidgetTemplateSummary,
+    theme: DashboardWidgetTheme,
+    isDark: Boolean,
+    modifier: Modifier = Modifier
+) {
+    val context = LocalContext.current
+    val bitmap = remember(template.id, theme, isDark) {
+        WidgetTemplateCanvasRenderer.renderPreview(context, template, theme, isDark).asImageBitmap()
+    }
+    Image(
+        bitmap = bitmap,
+        contentDescription = "معاينة قالب ${template.nameArabic}",
+        modifier = modifier.height(148.dp).clip(RoundedCornerShape(18.dp)),
+        contentScale = ContentScale.FillBounds
+    )
 }
 
 @Composable
