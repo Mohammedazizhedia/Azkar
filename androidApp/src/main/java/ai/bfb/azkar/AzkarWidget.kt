@@ -117,6 +117,18 @@ private fun DashboardWidgetTheme.toThemeId(): ThemeId? = when (this) {
     DashboardWidgetTheme.DUSTY_ROSE -> ThemeId.DUSTY_ROSE
     DashboardWidgetTheme.DUNE_WARMTH -> ThemeId.DUNE_WARMTH
     DashboardWidgetTheme.MIST_AQUA -> ThemeId.MIST_AQUA
+    DashboardWidgetTheme.EMERALD_DIGITAL -> ThemeId.EMERALD_DIGITAL
+    DashboardWidgetTheme.SKY_DIGITAL -> ThemeId.SKY_DIGITAL
+    DashboardWidgetTheme.GOLD_DIGITAL -> ThemeId.GOLD_DIGITAL
+    DashboardWidgetTheme.VIOLET_DIGITAL -> ThemeId.VIOLET_DIGITAL
+    DashboardWidgetTheme.NATURE_DIGITAL -> ThemeId.NATURE_DIGITAL
+    DashboardWidgetTheme.NIGHT_DIGITAL -> ThemeId.NIGHT_DIGITAL
+    DashboardWidgetTheme.MINT_GLASS -> ThemeId.MINT_GLASS
+    DashboardWidgetTheme.SKY_GLASS -> ThemeId.SKY_GLASS
+    DashboardWidgetTheme.LAVENDER_GLASS -> ThemeId.LAVENDER_GLASS
+    DashboardWidgetTheme.PEARL_GLASS -> ThemeId.PEARL_GLASS
+    DashboardWidgetTheme.SAGE_GLASS -> ThemeId.SAGE_GLASS
+    DashboardWidgetTheme.SMOKE_GLASS -> ThemeId.SMOKE_GLASS
 }
 
 private fun elementsSafe(config: DashboardWidgetConfig?): List<DashboardWidgetElement> = config?.elements.orEmpty()
@@ -293,7 +305,7 @@ class AzkarWidget : GlanceAppWidget() {
             accent = requestedAccent,
             muted = sharedPalette.muted
         )
-        // The widget consumes the same 16 light/dark palettes and custom HEX values as the app.
+        // The widget consumes the same 28 light/dark palettes and custom HEX values as the app.
         val palette = rawPalette.copy(
             foreground = widgetSafeForeground(rawPalette.foreground, rawPalette.background),
             accent = widgetSafeForeground(rawPalette.accent, rawPalette.background),
