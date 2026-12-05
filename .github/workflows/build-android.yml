@@ -63,6 +63,11 @@ jobs:
           keytool -list -keystore "$AZKAR_KEYSTORE_PATH" -storepass "$AZKAR_KEYSTORE_PASSWORD" -alias "$AZKAR_KEY_ALIAS" >/dev/null
           echo "Release keystore file, store password, and alias validated."
 
+      - name: Set up Python for launcher asset generation
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
       - name: Generate and commit approved launcher icon assets
         shell: bash
         run: |
