@@ -5,7 +5,9 @@ data class CustomDhikrGroup(
     val name: String,
     val dhikrIds: List<String>,
     val createdAtEpochMillis: Long,
-    val updatedAtEpochMillis: Long
+    val updatedAtEpochMillis: Long,
+    val description: String = "",
+    val colorHex: String = "#2F8F78"
 ) {
     init {
         require(id.isNotBlank())
@@ -15,6 +17,8 @@ data class CustomDhikrGroup(
         require(dhikrIds.distinct().size == dhikrIds.size)
         require(createdAtEpochMillis > 0)
         require(updatedAtEpochMillis >= createdAtEpochMillis)
+        require(description.length <= 240)
+        require(colorHex.matches(Regex("^#[0-9A-Fa-f]{6}$")))
     }
 }
 
