@@ -31,6 +31,7 @@ internal fun AzkarAppearanceProvider(
         FontFamilyChoice.SANS, FontFamilyChoice.SYSTEM -> AzkarFonts.readexPro(context)
         FontFamilyChoice.SERIF -> FontFamily.Serif
         FontFamilyChoice.MONOSPACE -> FontFamily.Monospace
+        FontFamilyChoice.AMIRI_QURAN -> AzkarFonts.amiriQuran(context)
     }
     CompositionLocalProvider(
         LocalDensity provides Density(
