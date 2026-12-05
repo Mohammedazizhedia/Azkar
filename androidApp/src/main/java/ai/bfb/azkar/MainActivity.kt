@@ -453,14 +453,26 @@ private fun AzkarApp() {
         AppearanceMode.SYSTEM -> isSystemInDarkTheme()
     }
     val basePalette = if (isDarkAppearance) darkPalettes[paletteIndex] else palettes[paletteIndex]
+    val customBackground = appSettings.accessibility.customBackgroundHex.takeIf { it.isNotBlank() }
+        ?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() }
+    val customSurface = customBackground?.let { backgroundColor ->
+        val target = if (isColorDark(backgroundColor)) Color.White else Color.Black
+        val amount = 0.07f
+        Color(
+            red = backgroundColor.red + (target.red - backgroundColor.red) * amount,
+            green = backgroundColor.green + (target.green - backgroundColor.green) * amount,
+            blue = backgroundColor.blue + (target.blue - backgroundColor.blue) * amount
+        )
+    } ?: basePalette.surface
     val requestedPalette = basePalette.copy(
         accent = appSettings.accessibility.customAccentHex.takeIf { it.isNotBlank() }
             ?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: basePalette.accent,
-        background = appSettings.accessibility.customBackgroundHex.takeIf { it.isNotBlank() }
-            ?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: basePalette.background
+        background = customBackground ?: basePalette.background,
+        surface = customSurface
     )
-    // One safe foreground is used across the page and its cards, including custom HEX backgrounds.
+    // Keep custom page/card surfaces in the same luminance family so one readable text role works on both.
     val palette = requestedPalette.copy(
+        text = ensureContrast(requestedPalette.text, listOf(requestedPalette.background, requestedPalette.surface)),
         accent = ensureContrast(requestedPalette.accent, listOf(requestedPalette.background, requestedPalette.surface)),
         muted = ensureContrast(requestedPalette.muted, listOf(requestedPalette.background, requestedPalette.surface))
     )
@@ -490,7 +502,7 @@ private fun AzkarApp() {
         window.statusBarColor = palette.background.toArgb()
         window.navigationBarColor = palette.background.toArgb()
         @Suppress("DEPRECATION")
-        window.decorView.systemUiVisibility = if (isDarkAppearance) 0 else
+        window.decorView.systemUiVisibility = if (isColorDark(palette.background)) 0 else
             (android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR)
     }
     MaterialTheme(
