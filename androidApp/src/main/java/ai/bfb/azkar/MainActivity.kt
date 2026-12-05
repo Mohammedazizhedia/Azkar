@@ -538,18 +538,18 @@ private fun AzkarApp() {
         )
     } ?: basePalette.surface
     val glassSettings = appSettings.accessibility
-    val glassSurface = if (glassSettings.glassEnabled) basePalette.surface.copy(alpha = glassSettings.glassOpacity) else basePalette.surface
+    val opaqueGlassSurface = customSurface
+    val glassSurface = if (glassSettings.glassEnabled) opaqueGlassSurface.copy(alpha = glassSettings.glassOpacity) else opaqueGlassSurface
     val effectiveGlassSurface = Color(
-        red = basePalette.background.red * (1f - glassSurface.alpha) + glassSurface.red * glassSurface.alpha,
-        green = basePalette.background.green * (1f - glassSurface.alpha) + glassSurface.green * glassSurface.alpha,
-        blue = basePalette.background.blue * (1f - glassSurface.alpha) + glassSurface.blue * glassSurface.alpha
+        red = (customBackground ?: basePalette.background).red * (1f - glassSurface.alpha) + glassSurface.red * glassSurface.alpha,
+        green = (customBackground ?: basePalette.background).green * (1f - glassSurface.alpha) + glassSurface.green * glassSurface.alpha,
+        blue = (customBackground ?: basePalette.background).blue * (1f - glassSurface.alpha) + glassSurface.blue * glassSurface.alpha
     )
     val requestedPalette = basePalette.copy(
-        surface = glassSurface,
         accent = appSettings.accessibility.customAccentHex.takeIf { it.isNotBlank() }
             ?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: basePalette.accent,
         background = customBackground ?: basePalette.background,
-        surface = customSurface
+        surface = glassSurface
     )
     // Keep custom page/card surfaces in the same luminance family so one readable text role works on both.
     val palette = requestedPalette.copy(
