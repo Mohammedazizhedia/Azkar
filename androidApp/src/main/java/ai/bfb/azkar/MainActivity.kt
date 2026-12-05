@@ -277,13 +277,41 @@ private fun AzkarApp() {
     val notesRepository = remember(context) {
         SharedPreferencesNotesRepository(context.applicationContext)
     }
+    val initialFocusStorageLoad = remember(focusSessionRepository) {
+        runCatching { focusSessionRepository.loadActive() to focusSessionRepository.history() }
+    }
     var focusSession by remember(focusSessionRepository) {
-        mutableStateOf(runCatching { focusSessionRepository.loadActive() }.getOrNull())
+        mutableStateOf(initialFocusStorageLoad.getOrNull()?.first)
     }
     var sessionHistory by remember(focusSessionRepository) {
-        mutableStateOf(runCatching { focusSessionRepository.history() }.getOrDefault(emptyList()))
+        mutableStateOf(initialFocusStorageLoad.getOrNull()?.second.orEmpty())
     }
     var showFocusMode by remember { mutableStateOf(false) }
+    var focusSessionStorageError by remember(focusSessionRepository) {
+        mutableStateOf(initialFocusStorageLoad.exceptionOrNull()?.message)
+    }
+    fun reloadFocusSessionStorage() {
+        runCatching { focusSessionRepository.loadActive() to focusSessionRepository.history() }
+            .onSuccess { (active, history) ->
+                focusSession = active
+                sessionHistory = history
+                focusSessionStorageError = null
+            }
+            .onFailure {
+                focusSessionStorageError = it.message ?: "تعذر قراءة جلسة التركيز المحفوظة"
+            }
+    }
+    fun persistFocusSession(session: FocusSessionState) {
+        runCatching { focusSessionRepository.saveActive(session) }
+            .onSuccess {
+                focusSession = session
+                focusSessionStorageError = null
+            }
+            .onFailure {
+                focusSessionStorageError = it.message ?: "تعذر حفظ جلسة التركيز"
+                showFocusMode = false
+            }
+    }
     var appSettings by remember(settingsRepository) {
         mutableStateOf(runCatching { settingsRepository.load() }.getOrDefault(AppSettings()))
     }
@@ -612,12 +640,15 @@ private fun AzkarApp() {
                         NavigationDrawerItem(label = { Text("المصحف الشريف") }, selected = false, onClick = { showQuranReader = true; scope.launch { drawerState.close() } }, icon = { Icon(Icons.Default.MenuBook, contentDescription = null) })
                         NavigationDrawerItem(label = { Text("إدارة المحتوى") }, selected = false, onClick = { showContentManagement = true; scope.launch { drawerState.close() } }, icon = { Icon(Icons.Default.FolderOpen, contentDescription = null) })
                         NavigationDrawerItem(label = { Text("سلة المحذوفات") }, selected = false, onClick = { showTrashDialog = true; scope.launch { drawerState.close() } }, icon = { Icon(Icons.Default.DeleteOutline, contentDescription = null) })
-                        NavigationDrawerItem(label = { Text(if (focusSession == null) "بدء جلسة تركيز" else "استئناف جلسة التركيز") }, selected = false, onClick = {
-                            val saved = focusSession?.takeIf { session -> allAdhkar.any { it.id == session.activePlacementId && (session.collectionId == "favorites" && it.id in favoriteIds || it.categoryId == session.collectionId) } }
-                            if (saved != null) { selectedCollection = saved.collectionId; focusSession = saved; showFocusMode = true }
-                            else visibleAdhkar.firstOrNull()?.let { first ->
-                                val now = System.currentTimeMillis()
-                                FocusSessionState(selectedCollection, first.id, now, now).also { focusSessionRepository.saveActive(it); focusSession = it; showFocusMode = true }
+                        NavigationDrawerItem(label = { Text(if (focusSessionStorageError != null) "جلسة التركيز غير متاحة" else if (focusSession == null) "بدء جلسة تركيز" else "استئناف جلسة التركيز") }, selected = false, onClick = {
+                            if (focusSessionStorageError == null) {
+                                val saved = focusSession?.takeIf { session -> allAdhkar.any { it.id == session.activePlacementId && (session.collectionId == "favorites" && it.id in favoriteIds || it.categoryId == session.collectionId) } }
+                                if (saved != null) { selectedCollection = saved.collectionId; focusSession = saved; showFocusMode = true }
+                                else visibleAdhkar.firstOrNull()?.let { first ->
+                                    val now = System.currentTimeMillis()
+                                    persistFocusSession(FocusSessionState(selectedCollection, first.id, now, now))
+                                    if (focusSessionStorageError == null) showFocusMode = true
+                                }
                             }
                             scope.launch { drawerState.close() }
                         }, icon = { Icon(Icons.Default.PlayCircleOutline, contentDescription = null) })
@@ -644,6 +675,22 @@ private fun AzkarApp() {
                         Text("${visibleAdhkar.size} ذكر", color = palette.muted, fontSize = 10.sp)
                     }
                     IconButton(onClick = { showAppearance = true }) { Icon(Icons.Default.Palette, contentDescription = "المظهر", tint = palette.accent) }
+                }
+                if (focusSessionStorageError != null) {
+                    Row(
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+                            .background(MaterialTheme.colorScheme.error.copy(alpha = .08f))
+                            .padding(10.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(Modifier.weight(1f)) {
+                            Text("جلسة التركيز المحفوظة تحتاج إلى مراجعة", color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                            Text("لم نحذف بيانات الجلسة أو سجلها، وتم إيقاف بدء جلسة جديدة حتى نتمكن من قراءتها بأمان.", color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp)
+                        }
+                        IconButton(onClick = { reloadFocusSessionStorage() }) {
+                            Icon(Icons.Default.Refresh, contentDescription = "إعادة قراءة جلسة التركيز", tint = palette.accent)
+                        }
+                    }
                 }
                 if (hasUnapprovedContent) {
                     Text(
@@ -1192,10 +1239,10 @@ private fun AzkarApp() {
                                 refreshLinkedWidgets()
                         recordCounterEvent(currentDhikr.id, if (next > current) 1 else 0, next, target)
                         val now = System.currentTimeMillis()
-                        focusSession = session.copy(
+                        persistFocusSession(session.copy(
                             lastActivityAtEpochMillis = now,
                             totalIncrements = session.totalIncrements + if (next > current) 1 else 0
-                        ).also(focusSessionRepository::saveActive)
+                        ))
                     },
                     onDecrement = {
                         val target = targets[currentDhikr.id] ?: currentDhikr.initialTarget
@@ -1205,39 +1252,47 @@ private fun AzkarApp() {
                         counterProgressRepository.save(currentDhikr.id, next)
                                 refreshLinkedWidgets()
                         recordCounterEvent(currentDhikr.id, if (next < current) -1 else 0, next, target)
-                        focusSession = session.copy(lastActivityAtEpochMillis = System.currentTimeMillis())
-                            .also(focusSessionRepository::saveActive)
+                        persistFocusSession(session.copy(lastActivityAtEpochMillis = System.currentTimeMillis()))
                     },
                     onPrevious = {
                         val previous = sessionItems.getOrNull((currentIndex - 1).coerceAtLeast(0))
                         if (previous != null) {
-                            focusSession = session.copy(
+                            persistFocusSession(session.copy(
                                 activePlacementId = previous.id,
                                 lastActivityAtEpochMillis = System.currentTimeMillis()
-                            ).also(focusSessionRepository::saveActive)
+                            ))
                         }
                     },
                     onNext = {
                         val next = sessionItems.getOrNull((currentIndex + 1).coerceAtMost(sessionItems.lastIndex))
                         if (next != null) {
-                            focusSession = session.copy(
+                            persistFocusSession(session.copy(
                                 activePlacementId = next.id,
                                 lastActivityAtEpochMillis = System.currentTimeMillis()
-                            ).also(focusSessionRepository::saveActive)
+                            ))
                         }
                     },
                     onDismiss = { showFocusMode = false },
                     onFinish = {
-                        focusSessionRepository.finishActive(System.currentTimeMillis())
-                        sessionHistory = focusSessionRepository.history()
-                        focusSession = null
-                        showFocusMode = false
+                        runCatching {
+                            focusSessionRepository.finishActive(System.currentTimeMillis())
+                            sessionHistory = focusSessionRepository.history()
+                            focusSession = null
+                            showFocusMode = false
+                            focusSessionStorageError = null
+                        }.onFailure {
+                            focusSessionStorageError = it.message ?: "تعذر إنهاء جلسة التركيز وحفظ سجلها"
+                            showFocusMode = false
+                        }
                     }
                 )
             } else {
-                focusSessionRepository.clearActive()
-                focusSession = null
-                showFocusMode = false
+                runCatching { focusSessionRepository.clearActive() }
+                    .onSuccess { focusSession = null; showFocusMode = false; focusSessionStorageError = null }
+                    .onFailure {
+                        focusSessionStorageError = it.message ?: "تعذر تحديث جلسة التركيز"
+                        showFocusMode = false
+                    }
             }
         }
 
