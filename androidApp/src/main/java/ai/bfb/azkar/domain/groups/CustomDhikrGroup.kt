@@ -21,6 +21,7 @@ data class CustomDhikrGroup(
 interface CustomDhikrGroupRepository {
     fun loadAll(): List<CustomDhikrGroup>
     fun upsert(group: CustomDhikrGroup)
+    fun reorder(ids: List<String>)
     fun delete(id: String)
 }
 
