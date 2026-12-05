@@ -8,3 +8,9 @@ local.properties
 *.keystore
 secrets.properties
 .env
+
+# Local and CI build outputs
+/dist/
+*.apk
+*.aab
+*.apks
