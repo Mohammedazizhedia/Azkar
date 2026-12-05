@@ -58,7 +58,7 @@ internal fun PrayerDashboardScreen(
         ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
     val quietPermissionGranted = notificationManager.isNotificationPolicyAccessGranted
     val exactAlarmsGranted = Build.VERSION.SDK_INT < 31 || alarmManager.canScheduleExactAlarms()
-    LaunchedEffect(settings, automation) {
+    LaunchedEffect(settings) {
         if (settings != null && (automation.prayerNotifications || automation.smartSilentMode)) {
             PrayerAlarmScheduler.scheduleUpcoming(context.applicationContext)
         }
