@@ -2272,7 +2272,12 @@ private fun ContentDiffSummary(diff: ContentPackageDiff, palette: Palette) {
 private fun collectionLabel(id: String): String = when (id) {
     "morning" -> "أذكار الصباح"
     "evening" -> "أذكار المساء"
-    "after_prayer" -> "أذكار بعد الصلاة"
+    "after_prayer" -> "أذكار الصلاة"
+    "sleep" -> "أذكار النوم"
+    "occasions" -> "أذكار الأحوال والمناسبات"
+    "ruqyah" -> "رقية العين والحسد والسحر"
+    "daily_awrad" -> "الأوراد اليومية"
+    "hijab_verses" -> "أذكار وآيات الحجب"
     "general" -> "أذكار عامة"
     "favorites" -> "المفضلة"
     else -> "أذكار"
