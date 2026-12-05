@@ -6,6 +6,8 @@ package ai.bfb.azkar.domain.settings
  */
 enum class AppearanceMode { SYSTEM, LIGHT, DARK }
 
+enum class FontFamilyChoice { SYSTEM, SANS, SERIF, MONOSPACE }
+
 enum class ThemeId {
     EMERALD_SANCTUARY,
     MOONLIT_INDIGO,
@@ -33,6 +35,9 @@ enum class CompletionBehavior {
 
 data class AccessibilitySettings(
     val fontScale: Float = 1.0f,
+    val fontFamily: FontFamilyChoice = FontFamilyChoice.SYSTEM,
+    val lineSpacing: Float = 1.0f,
+    val cardCornerRadius: Float = 18f,
     val reduceMotion: Boolean = false,
     val hapticsEnabled: Boolean = true,
     val soundEnabled: Boolean = false
