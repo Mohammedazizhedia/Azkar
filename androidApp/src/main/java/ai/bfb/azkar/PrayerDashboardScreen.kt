@@ -126,7 +126,7 @@ internal fun PrayerDashboardScreen(
                 Text("لوحة يومية مستقلة لمواقيت الصلاة", color = muted, fontSize = 12.sp)
             }
         }
-        LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(bottom = 112.dp)) {
+        LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(bottom = 112.dp)) {
             if (settings == null || current == null) {
                 item {
                     AzkarGlassSurface(modifier = Modifier.fillMaxWidth(), tint = surface.copy(alpha = 1f), accent = accent, opacity = glassOpacity, glow = glassGlow, cornerRadius = cardCornerRadius.coerceIn(8f, 30f).dp) {
@@ -148,14 +148,14 @@ internal fun PrayerDashboardScreen(
                     val remainingSeconds = seconds % 60
                     Surface(
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(AzkarVisualTokens.CARD_RADIUS_DP.dp),
+                        shape = RoundedCornerShape(18.dp),
                         color = Color.Transparent
                     ) {
                         Column(
                             Modifier.fillMaxWidth()
-                                .background(AzkarVisualTokens.primaryGradient(isDarkAppearance))
-                                .padding(horizontal = 18.dp, vertical = 17.dp),
-                            verticalArrangement = Arrangement.spacedBy(11.dp)
+                                .background(Brush.linearGradient(listOf(accent, accent.copy(alpha = .78f))))
+                                .padding(horizontal = 14.dp, vertical = 13.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                                 Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -171,7 +171,7 @@ internal fun PrayerDashboardScreen(
                             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 Text("الصلاة القادمة", color = Color.White.copy(alpha = .82f), fontSize = 12.sp)
                                 Text(next.name.arabicLabel, color = Color.White, fontSize = 23.sp, fontWeight = FontWeight.Bold)
-                                Text(next.at.format(formatter), color = Color.White, fontSize = 42.sp, fontWeight = FontWeight.ExtraBold)
+                                Text(next.at.format(formatter), color = Color.White, fontSize = 35.sp, fontWeight = FontWeight.ExtraBold)
                                 Text("باقٍ على الأذان", color = Color.White.copy(alpha = .82f), fontSize = 11.sp)
                                 Row(
                                     Modifier.clip(RoundedCornerShape(16.dp))
@@ -216,18 +216,18 @@ internal fun PrayerDashboardScreen(
                     val sunProgress = ((currentSeconds - sunriseSeconds) / (sunsetSeconds - sunriseSeconds).coerceAtLeast(1f)).coerceIn(0f, 1f)
                     AzkarGlassSurface(
                         modifier = Modifier.fillMaxWidth(),
-                        tint = AzkarVisualTokens.colors(isDarkAppearance).surface,
+                        tint = surface,
                         accent = accent,
                         opacity = 1f,
                         glow = 0f,
-                        cornerRadius = AzkarVisualTokens.CARD_RADIUS_DP.dp
+                        cornerRadius = 16.dp
                     ) {
                         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text("مسار الشمس اليوم", color = text, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                             SolarArc(
                                 progress = sunProgress,
-                                primary = AzkarVisualTokens.colors(isDarkAppearance).primary,
-                                secondary = AzkarVisualTokens.colors(isDarkAppearance).secondary,
+                                primary = accent,
+                                secondary = accent.copy(alpha = .72f),
                                 track = muted.copy(alpha = .32f)
                             )
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -246,7 +246,7 @@ internal fun PrayerDashboardScreen(
                         accent = accent,
                         opacity = glassOpacity,
                         glow = glassGlow,
-                        cornerRadius = AzkarDesignTokens.STANDARD_CARD_RADIUS_DP.dp
+                        cornerRadius = 16.dp
                     ) {
                         Column(
                             Modifier.fillMaxWidth().padding(16.dp),
@@ -269,7 +269,7 @@ internal fun PrayerDashboardScreen(
                                     Column(
                                         Modifier.width(104.dp).heightIn(min = 88.dp)
                                             .clip(RoundedCornerShape(18.dp))
-                                            .background(if (isNextPrayer) accent.copy(alpha = .16f) else AzkarVisualTokens.colors(isDarkAppearance).surface2)
+                                            .background(if (isNextPrayer) accent.copy(alpha = .16f) else surface.copy(alpha = .72f))
                                             .padding(horizontal = 11.dp, vertical = 12.dp),
                                         horizontalAlignment = Alignment.CenterHorizontally,
                                         verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -312,7 +312,7 @@ internal fun PrayerDashboardScreen(
                     } else {
                         List(7) { timetableStart.plusDays(it.toLong()) }
                     }
-                    AzkarGlassSurface(modifier = Modifier.fillMaxWidth(), tint = surface.copy(alpha = 1f), accent = accent, opacity = glassOpacity, glow = glassGlow, cornerRadius = (AzkarDesignTokens.STANDARD_CARD_RADIUS_DP.dp)) {
+                    AzkarGlassSurface(modifier = Modifier.fillMaxWidth(), tint = surface.copy(alpha = 1f), accent = accent, opacity = glassOpacity, glow = glassGlow, cornerRadius = 16.dp) {
                         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             Text("جدول المواقيت", color = text, fontWeight = FontWeight.Bold, fontSize = 17.sp)
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -377,7 +377,7 @@ internal fun PrayerDashboardScreen(
                 }
                 if (showAutomationDetails) {
                 item {
-                    AzkarGlassSurface(modifier = Modifier.fillMaxWidth(), tint = surface.copy(alpha = 1f), accent = accent, opacity = glassOpacity, glow = glassGlow, cornerRadius = (AzkarDesignTokens.STANDARD_CARD_RADIUS_DP.dp)) {
+                    AzkarGlassSurface(modifier = Modifier.fillMaxWidth(), tint = surface.copy(alpha = 1f), accent = accent, opacity = glassOpacity, glow = glassGlow, cornerRadius = 16.dp) {
                         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             Text("التنبيهات والصامت الذكي", color = text, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                             Text("تنبيه قبل الصلاة، ثم تفعيل وضع عدم الإزعاج وقت الصلاة وإرجاع وضع الهاتف السابق تلقائيًا بعد المدة التي تحددها.", color = muted, fontSize = 12.sp, lineHeight = 18.sp)
