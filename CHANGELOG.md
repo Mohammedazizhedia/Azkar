@@ -305,3 +305,11 @@
 - Added six image-card templates, rendered preview, secure Android Sharesheet image export, surah/ayah labels, and Quran/translation source-license attributions.
 - Added offline Quran ZIP import with strict size/path/checksum/sequence/surah/page validation, optional licensed word-meaning and translation datasets, and preservation of prior installed package on failed replacement.
 - Official KFGQPC digital Mushaf asset rights and source fingerprints are recorded; actual page/font binaries and exact 15-line page rendering are still pending. No Quran text, glosses, tafsir, translation, or audio are fabricated or claimed bundled.
+
+
+## 2026-12-05 — UI refinement
+- Widgets: added restrained per-module surfaces and layout-aware spacing.
+- Widget Studio: improved card padding and reduced decorative glow.
+- Settings: replaced compressed equal-width section tabs with horizontally scrollable, touch-friendly navigation.
+- Prayer dashboard: emphasized the upcoming prayer and live countdown, and highlighted it in the daily prayer timeline.
+- Test maintenance: corrected the Juz filter fixture query to match a word actually present in the sample ayah.
