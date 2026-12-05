@@ -148,3 +148,6 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - The older drawer-based group editor remains available for membership/order management. Color and description are editable in the new Settings studio.
 - Source changes are committed in `fb8d333`, `5b0d54b`, `88120e9`, and `ce8cb39`.
 - Current validation: Android CI was started for the Settings studio commit (`47486389886`) and was still in Gradle setup at handover. The final interpolation/color-marker follow-up is newer than that run; a fresh build is required for the exact latest HEAD. No APK or device validation is claimed.
+
+- Compatibility follow-up: the legacy drawer editor now preserves the saved description and color when changing group names or membership. This prevents older edit flows from resetting the new appearance metadata.
+- Exact latest source after that compatibility fix: `aaf6fd5`. A new CI run is required for this exact HEAD; earlier in-progress runs target earlier commits.
