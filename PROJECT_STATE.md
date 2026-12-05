@@ -216,3 +216,5 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - Counter activity events now update the in-memory statistics immediately and persist on `Dispatchers.IO`; initial analytics history loading/pruning also runs on IO rather than during composition.
 - Removed an unused smart-suggestion calculation that rebuilt candidate objects and sorted the full adhkar collection on every counter progress change. The value had no consumers in the UI.
 - Triggered a fresh Android CI build for this source change. This improves a confirmed freeze risk, but a real-device ANR/crash is not claimed fixed until the user verifies the new build and, if it still occurs, provides the exact reproduction step or Android crash report.
+
+- Follow-up commit `0313d71`: counter-triggered Glance refreshes are debounced for 400 ms and dispatched on `Dispatchers.IO`, coalescing rapid taps. This is an additional current-HEAD source change requiring a fresh CI run.
