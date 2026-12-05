@@ -1639,7 +1639,7 @@ private fun AzkarApp() {
                     }
                     categoryTargets = updated
                     allAdhkar.filter { it.categoryId == categoryId && customTargets[it.id] != true }.forEach { item ->
-                        targets = targets + (item.id to (value ?: globalTarget))
+                        targets = targets + (item.id to (value ?: item.initialTarget))
                     }
                 },
                 onSetItem = { id, value ->
@@ -1649,7 +1649,7 @@ private fun AzkarApp() {
                 },
                 onResetItem = { id ->
                     val item = allAdhkar.first { it.id == id }
-                    val inherited = categoryTargets[item.categoryId] ?: globalTarget
+                    val inherited = categoryTargets[item.categoryId] ?: item.initialTarget
                     targets = targets + (id to inherited)
                     customTargets = customTargets + (id to false)
                     prefs.edit().remove("target_${id}").putBoolean("custom_${id}", false).apply()
@@ -2034,7 +2034,7 @@ private fun AppearanceSheet(
             Text("حجم الأيقونات: ${(glassIconScale * 100).toInt()}%", color = palette.text, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
             Slider(value = glassIconScale, onValueChange = onGlassIconScale, valueRange = 0.8f..1.4f, enabled = glassEnabled)
             Spacer(Modifier.height(8.dp))
-            Text("التصميمات السابقة • 16", color = palette.text, fontWeight = FontWeight.Bold)
+            Text("الثيمات الكلاسيكية • 16", color = palette.text, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(10.dp))
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 palettes.chunked(2).forEachIndexed { rowIndex, rowItems ->
@@ -2539,11 +2539,11 @@ private fun SettingsDialog(
                 if (selectedSection == "groups") {
                     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(palette.background.copy(alpha = .48f)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text("تكرار كل مجموعة", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                        Text("حدد عددًا افتراضيًا للمجموعة أو أعدها لتتبع العدد العام.", color = palette.muted, fontSize = 11.sp)
+                        Text("حدد عددًا مخصصًا للمجموعة، أو أزل التخصيص للعودة إلى الأعداد الأصلية المحفوظة مع كل ذكر.", color = palette.muted, fontSize = 11.sp)
                         adhkar.map { it.categoryId }.distinct().forEach { categoryId ->
                             var categoryText by remember(categoryId, categoryTargets[categoryId]) { mutableStateOf((categoryTargets[categoryId] ?: adhkar.first { it.categoryId == categoryId }.initialTarget).toString()) }
                             Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Column(Modifier.weight(1f)) { Text(adhkar.firstOrNull { it.categoryId == categoryId }?.categoryLabel ?: collectionLabel(categoryId), color = palette.text, fontSize = 12.sp); Text(if (categoryTargets[categoryId] == null) "يتبع العدد العام" else "عدد مخصص", color = palette.muted, fontSize = 10.sp) }
+                                Column(Modifier.weight(1f)) { Text(adhkar.firstOrNull { it.categoryId == categoryId }?.categoryLabel ?: collectionLabel(categoryId), color = palette.text, fontSize = 12.sp); Text(if (categoryTargets[categoryId] == null) "الأعداد الأصلية من المحتوى" else "عدد مخصص للمجموعة", color = palette.muted, fontSize = 10.sp) }
                                 OutlinedTextField(categoryText, { categoryText = it.filter(Char::isDigit).take(5) }, modifier = Modifier.width(76.dp), singleLine = true)
                                 IconButton(onClick = { categoryText.toIntOrNull()?.takeIf { it > 0 }?.let { onSetCategory(categoryId, it) } }) { Icon(Icons.Default.Check, contentDescription = "حفظ عدد المجموعة", tint = palette.accent) }
                                 IconButton(onClick = { onSetCategory(categoryId, null) }, enabled = categoryTargets[categoryId] != null) { Icon(Icons.Default.Refresh, contentDescription = "إعادة للعدد العام", tint = palette.muted) }
@@ -2633,7 +2633,7 @@ private fun SettingsDialog(
                             matches.forEach { item ->
                                 var value by remember(item.id, targets[item.id]) { mutableStateOf((targets[item.id] ?: item.initialTarget).toString()) }
                                 Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Column(Modifier.weight(1f)) { Text(item.title, color = palette.text, fontSize = 12.sp); Text(when { customTargets[item.id] == true -> "عدد مخصص"; categoryTargets[item.categoryId] != null -> "يتبع المجموعة"; else -> "يتبع العدد العام" }, color = palette.muted, fontSize = 10.sp) }
+                                    Column(Modifier.weight(1f)) { Text(item.title, color = palette.text, fontSize = 12.sp); Text(when { customTargets[item.id] == true -> "عدد مخصص للذكر"; categoryTargets[item.categoryId] != null -> "يتبع المجموعة"; else -> "العدد الأصلي في المحتوى" }, color = palette.muted, fontSize = 10.sp) }
                                     OutlinedTextField(value, { value = it.filter(Char::isDigit).take(5) }, modifier = Modifier.width(72.dp), singleLine = true)
                                     IconButton(onClick = { value.toIntOrNull()?.takeIf { it > 0 }?.let { onSetItem(item.id, it) } }) { Icon(Icons.Default.Check, contentDescription = "حفظ العدد", tint = palette.accent) }
                                     IconButton(onClick = { onResetItem(item.id) }, enabled = customTargets[item.id] == true) { Icon(Icons.Default.Refresh, contentDescription = "إلغاء تخصيص الذكر", tint = palette.muted) }
