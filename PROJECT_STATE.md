@@ -26,7 +26,7 @@ The repository contains substantial implementation increments across the counter
 - Dashboard widget: Arabic weekday, clock, Gregorian date, Umm al-Qura Hijri date, prayer timetable, next prayer, remaining time, selected independent text, and per-instance theme/layout choices.
 - Offline solar prayer-time calculation options: Egyptian General Authority, Umm al-Qura, Muslim World League, North America, and Karachi; Standard/Hanafi Asr and high-latitude twilight rules. Widget Studio can request coarse/fine location permission only after the user taps its location action; manual coordinate entry remains available. Calculated values are estimates and require local verification. Polar sunrise/sunset cases fail safely instead of fabricating values.
 - App-linked widget counter element with +/− actions reading/writing the canonical counter repository and recording counter activity.
-- Sixteen named app theme directions are available in a two-column selector, each with Light and Dark palette variants and System/Light/Dark appearance modes. Widget Studio has corresponding preliminary theme mappings. Palette contrast, color consistency across every screen, and tablet rendering still require a full visual review.
+- Twenty-eight named app theme directions are available (16 legacy + 12 approved digital/glass themes), each with Light and Dark palette variants and System/Light/Dark appearance modes. Widget Studio has corresponding theme mappings. Palette contrast, color consistency across every screen, and tablet rendering still require a full visual review.
 - Accessibility controls for font scaling, reduce motion, and counter haptics. Full accessibility audit remains pending.
 - WorkManager best-effort widget refresh request every 15 minutes, plus the provider's 30-minute periodic fallback. Android may defer work; countdown is not minute-accurate.
 
@@ -425,3 +425,12 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - Fixed timezone inconsistency: the dashboard and alarm scheduler now honor the saved IANA timezone. Previously, calculations used the system timezone even when a different prayer timezone was stored.
 - Added a regression test for Cairo versus UTC local clock conversion. Source edits and tests are authored but have not been executed; no build or release verification is claimed.
 - Prayer calculation remains estimated. City-centre coordinates and Egyptian angle settings require comparison with current official Egyptian local timetables before acceptance.
+
+
+## Follow-up prayer/settings audit — 2026-12-05
+- Added Egypt city-centre presets to the prayer setup controls and corrected prayer dashboard, timetable generation, and alarm scheduling to consistently use the saved IANA timezone rather than silently reverting to the device timezone.
+- Added a return path from prayer dashboard -> prayer setup in Widget Studio -> prayer dashboard, so the user does not lose the screen context after editing prayer settings.
+- Added a Cairo official-reference fixture for 2026-12-05. The current offline calculator differs from the Egyptian Survey Authority sample by up to 2 minutes in the tested prayers; this is only a single-date smoke check, not proof of official equivalence.
+- Official reference sources: https://www.esa.gov.eg/praytimes.aspx and https://www.dar-alifta.org/ar/prayer. The app still labels calculated schedules as estimates; no official API/feed or signed timetable dataset is bundled.
+- Settings audit: the 28 palettes, appearance mode, glass material/opacity/glow/icon scale, font family/scale/line spacing, card radius, custom accent/background, reduce-motion, haptics, repetition defaults, completion behavior, and focus keep-screen-on preference exist. Remaining gaps: full tablet and per-screen visual review; consistent application of every typography/glass preference across all screens; true live backdrop blur/refraction; dedicated sound preference behavior is not wired; no single reset-all appearance action; and full high-contrast/accessibility verification.
+- The source and regression tests have been updated, but no new CI/build was triggered because the requested tablet review must happen before the final build. These edits remain unverified by compiler/tests until the next validation run.
