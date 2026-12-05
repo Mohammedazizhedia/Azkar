@@ -2333,7 +2333,7 @@ private fun ContentManagementScreen(
             title = { Text("استيراد حزمة JSON") },
             text = {
                 Column {
-                    Text("يجب أن تكون الحزمة بحالة draft ومتوافقة مع schemaVersion = 1.", color = palette.muted, fontSize = 12.sp)
+                    Text("الصق حزمة التطبيق schemaVersion = 1 أو ملف موسوعة الأذكار الأصلي JSON. سيتم التحقق من البنية وحفظ البيانات كمسودة غير معتمدة.", color = palette.muted, fontSize = 12.sp)
                     Spacer(Modifier.height(8.dp))
                     OutlinedTextField(
                         value = packageJson,
