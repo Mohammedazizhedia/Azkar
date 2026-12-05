@@ -795,7 +795,7 @@ private fun AzkarApp() {
             }
         ) {
         Box(
-            with(AzkarVisualTokens) { Modifier.fillMaxSize().auroraBackground(isDarkAppearance) }
+            with(AzkarVisualTokens) { Modifier.fillMaxSize().auroraBackground(isDarkAppearance, customBackground ?: palette.background) }
         ) {
             Column(Modifier.fillMaxSize().padding(horizontal = 12.dp)) {
                 Row(
