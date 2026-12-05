@@ -297,7 +297,8 @@ class MainActivity : ComponentActivity() {
         setContent {
             androidx.compose.runtime.CompositionLocalProvider(
                 androidx.compose.material3.LocalTextStyle provides androidx.compose.ui.text.TextStyle(
-                    fontFamily = AzkarFonts.readexPro(this@MainActivity)
+                    fontFamily = AzkarFonts.readexPro(this@MainActivity),
+                    fontFeatureSettings = "tnum"
                 )
             ) {
                 AzkarApp()
