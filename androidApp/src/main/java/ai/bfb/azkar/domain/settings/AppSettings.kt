@@ -60,7 +60,8 @@ data class AccessibilitySettings(
     val glassEnabled: Boolean = true,
     val glassOpacity: Float = 0.76f,
     val glassGlow: Float = 0.24f,
-    val glassMaterial: GlassMaterial = GlassMaterial.FROSTED
+    val glassMaterial: GlassMaterial = GlassMaterial.FROSTED,
+    val glassIconScale: Float = 1.0f
 ) {
     init {
         require(fontScale.isFinite() && fontScale in MIN_FONT_SCALE..MAX_FONT_SCALE) {
@@ -70,6 +71,7 @@ data class AccessibilitySettings(
         require(cardCornerRadius.isFinite() && cardCornerRadius in 8f..30f) { "cardCornerRadius out of range" }
         require(glassOpacity.isFinite() && glassOpacity in 0.35f..0.95f) { "glassOpacity out of range" }
         require(glassGlow.isFinite() && glassGlow in 0f..1f) { "glassGlow out of range" }
+        require(glassIconScale.isFinite() && glassIconScale in 0.8f..1.4f) { "glassIconScale out of range" }
         require(customAccentHex.isEmpty() || customAccentHex.matches(Regex("^#[0-9A-Fa-f]{6}$"))) { "Invalid accent color" }
         require(customBackgroundHex.isEmpty() || customBackgroundHex.matches(Regex("^#[0-9A-Fa-f]{6}$"))) { "Invalid background color" }
     }
