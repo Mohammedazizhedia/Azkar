@@ -2395,188 +2395,145 @@ private fun AppearanceSheet(
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 22.dp).padding(bottom = 30.dp)) {
             Text("استوديو المظهر", color = palette.text, fontSize = 22.sp, fontWeight = FontWeight.Bold)
             Text("غيّر الألوان وحجم الخط فورياً من أي شاشة.", color = palette.muted, fontSize = 13.sp)
-            Spacer(Modifier.height(20.dp))
-            Text("وضع المظهر", color = palette.text, fontWeight = FontWeight.Bold)
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                FilterChip(selected = appearanceMode == AppearanceMode.SYSTEM, onClick = { onAppearanceMode(AppearanceMode.SYSTEM) }, label = { Text("حسب الجهاز") })
-                FilterChip(selected = appearanceMode == AppearanceMode.LIGHT, onClick = { onAppearanceMode(AppearanceMode.LIGHT) }, label = { Text("فاتح") })
-                FilterChip(selected = appearanceMode == AppearanceMode.DARK, onClick = { onAppearanceMode(AppearanceMode.DARK) }, label = { Text("داكن") })
+            var expandedStudioSections by remember { mutableStateOf(setOf("theme", "typography")) }
+            fun toggleStudioSection(key: String) {
+                expandedStudioSections = if (key in expandedStudioSections) expandedStudioSections - key else expandedStudioSections + key
             }
-            Spacer(Modifier.height(14.dp))
-            Text("الهوية الزجاجية للتطبيق بالكامل", color = palette.text, fontWeight = FontWeight.Bold)
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text("تفعيل الأسطح الزجاجية", color = palette.text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                    Text("تطبيق الشفافية على البطاقات والأسطح المشتركة", color = palette.muted, fontSize = 10.sp)
+            Spacer(Modifier.height(12.dp))
+            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(17.dp)).background(palette.background.copy(alpha = .45f)).border(1.dp, palette.accent.copy(alpha = .16f), RoundedCornerShape(17.dp)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                Row(Modifier.fillMaxWidth().clickable { toggleStudioSection("theme") }, verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("الثيم والألوان", color = palette.text, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                        Text("وضع فاتح أو داكن ومجموعة الثيمات", color = palette.muted, fontSize = 10.sp)
+                    }
+                    Icon(if ("theme" in expandedStudioSections) Icons.Default.ExpandLess else Icons.Default.ExpandMore, contentDescription = null, tint = palette.accent)
                 }
-                Switch(checked = glassEnabled, onCheckedChange = onGlassEnabled)
-            }
-            Text("نوع الزجاج", color = palette.text, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
-            Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                listOf(GlassMaterial.FROSTED to "ضبابي", GlassMaterial.CRYSTAL to "بلوري", GlassMaterial.LIQUID to "سائل", GlassMaterial.CLEAR to "شفاف").forEach { (kind, label) ->
-                    FilterChip(selected = glassMaterial == kind, onClick = { onGlassMaterial(kind) }, label = { Text(label, fontSize = 10.sp) })
-                }
-            }
-            Text("شفافية الأسطح: ${(glassOpacity * 100).toInt()}%", color = palette.text, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
-            Slider(value = glassOpacity, onValueChange = onGlassOpacity, valueRange = .35f..0.95f, enabled = glassEnabled)
-            Text("قوة الإضاءة والحواف: ${(glassGlow * 100).toInt()}%", color = palette.text, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
-            Slider(value = glassGlow, onValueChange = onGlassGlow, valueRange = 0f..1f, enabled = glassEnabled)
-            Text("حجم الأيقونات: ${(glassIconScale * 100).toInt()}%", color = palette.text, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
-            Slider(value = glassIconScale, onValueChange = onGlassIconScale, valueRange = 0.8f..1.4f, enabled = glassEnabled)
-            Spacer(Modifier.height(8.dp))
-            Text("الثيمات الكلاسيكية • 16", color = palette.text, fontWeight = FontWeight.Bold)
-            Spacer(Modifier.height(10.dp))
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                palettes.chunked(2).forEachIndexed { rowIndex, rowItems ->
-                    if (rowIndex == 8) Text("Modern Islamic Digital • ستة تصميمات رقمية", color = palette.text, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                    if (rowIndex == 11) Text("Soft Glass Digital • ستة تصميمات زجاجية هادئة", color = palette.text, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        rowItems.forEachIndexed { columnIndex, item ->
-                            val index = rowIndex * 2 + columnIndex
-                            Column(
-                                Modifier.weight(1f).clip(RoundedCornerShape(15.dp))
-                                    .background(item.background).border(
-                                        if (selected == index) 2.dp else 1.dp,
-                                        if (selected == index) item.accent else item.accent.copy(alpha = .25f),
-                                        RoundedCornerShape(15.dp)
-                                    ).clickable { onPalette(index) }.padding(10.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally
-                            ) {
-                                Row(Modifier.fillMaxWidth().height(42.dp).clip(RoundedCornerShape(9.dp)).background(item.surface).padding(6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                                    Text("أذكار", color = item.text, fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                                    Box(Modifier.size(20.dp).clip(CircleShape).background(item.accent))
+                if ("theme" in expandedStudioSections) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        FilterChip(selected = appearanceMode == AppearanceMode.SYSTEM, onClick = { onAppearanceMode(AppearanceMode.SYSTEM) }, label = { Text("حسب الجهاز") })
+                        FilterChip(selected = appearanceMode == AppearanceMode.LIGHT, onClick = { onAppearanceMode(AppearanceMode.LIGHT) }, label = { Text("فاتح") })
+                        FilterChip(selected = appearanceMode == AppearanceMode.DARK, onClick = { onAppearanceMode(AppearanceMode.DARK) }, label = { Text("داكن") })
+                    }
+                    Text("كل الاتجاهات الهادئة", color = palette.text, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                    Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                        palettes.chunked(2).forEachIndexed { rowIndex, rowItems ->
+                            if (rowIndex == 8) Text("Modern Islamic Digital", color = palette.text, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                            if (rowIndex == 11) Text("Soft Glass Digital", color = palette.text, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                            Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                                rowItems.forEachIndexed { columnIndex, item ->
+                                    val index = rowIndex * 2 + columnIndex
+                                    Column(Modifier.weight(1f).clip(RoundedCornerShape(13.dp)).background(item.background).border(if (selected == index) 2.dp else 1.dp, if (selected == index) item.accent else item.accent.copy(alpha = .25f), RoundedCornerShape(13.dp)).clickable { onPalette(index) }.padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                                        Row(Modifier.fillMaxWidth().height(34.dp).clip(RoundedCornerShape(8.dp)).background(item.surface).padding(5.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                                            Text("أذكار", color = item.text, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                                            Box(Modifier.size(17.dp).clip(CircleShape).background(item.accent))
+                                        }
+                                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                                            Text(item.name, color = item.text, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+                                            if (selected == index) Icon(Icons.Default.CheckCircle, contentDescription = null, tint = item.accent, modifier = Modifier.size(15.dp))
+                                        }
+                                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+                                            Box(Modifier.weight(1f).height(4.dp).clip(CircleShape).background(item.accent))
+                                            Box(Modifier.weight(1f).height(4.dp).clip(CircleShape).background(darkPalettes[index].accent))
+                                            Text("فاتح/داكن", color = item.muted, fontSize = 8.sp)
+                                        }
+                                    }
                                 }
-                                Spacer(Modifier.height(5.dp))
-                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                                    Text(item.name, color = item.text, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
-                                    if (selected == index) Icon(Icons.Default.CheckCircle, contentDescription = "الثيم المختار", tint = item.accent, modifier = Modifier.size(17.dp))
-                                }
-                                Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
-                                    Box(Modifier.weight(1f).height(5.dp).clip(CircleShape).background(item.accent))
-                                    Box(Modifier.weight(1f).height(5.dp).clip(CircleShape).background(darkPalettes[index].accent))
-                                    Text("فاتح / داكن", color = item.muted, fontSize = 9.sp)
-                                }
+                                if (rowItems.size == 1) Spacer(Modifier.weight(1f))
                             }
                         }
-                        if (rowItems.size == 1) Spacer(Modifier.weight(1f))
                     }
                 }
             }
-            Spacer(Modifier.height(14.dp))
-            Text("معاينة الهوية الزجاجية الحالية", color = palette.text, fontWeight = FontWeight.Bold)
-            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(palette.background).border(1.dp, palette.accent.copy(alpha = .28f), RoundedCornerShape(18.dp)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Box(Modifier.size(34.dp).clip(RoundedCornerShape(11.dp)).background(palette.accent), contentAlignment = Alignment.Center) {
-                        Icon(Icons.Default.AutoAwesome, contentDescription = null, tint = if (isColorDark(palette.accent)) Color.White else palette.background)
-                    }
+            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(17.dp)).background(palette.background.copy(alpha = .45f)).border(1.dp, palette.accent.copy(alpha = .16f), RoundedCornerShape(17.dp)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                Row(Modifier.fillMaxWidth().clickable { toggleStudioSection("glass") }, verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("أذكار", color = palette.text, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                        Text("معاينة الخط والألوان", color = palette.muted, fontSize = 10.sp)
+                        Text("الأسطح الزجاجية", color = palette.text, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                        Text("الخامة والشفافية والإضاءة", color = palette.muted, fontSize = 10.sp)
                     }
-                    Text("١٢ / ٣٣", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                    Icon(if ("glass" in expandedStudioSections) Icons.Default.ExpandLess else Icons.Default.ExpandMore, contentDescription = null, tint = palette.accent)
                 }
-                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(cardCornerRadius.dp)).background(palette.surface).padding(12.dp)) {
-                    Text("سُبْحَانَ اللَّهِ وَبِحَمْدِهِ", color = palette.text, fontSize = (18 * fontScale).sp, lineHeight = (31 * fontScale * lineSpacing).sp, textAlign = TextAlign.Center)
-                    Text("ذكر تجريبي لمعاينة وضوح القراءة.", color = palette.muted, fontSize = 10.sp, modifier = Modifier.align(Alignment.End))
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Box(Modifier.weight(1f).height(7.dp).clip(CircleShape).background(palette.accent))
-                    Box(Modifier.weight(1f).height(7.dp).clip(CircleShape).background(palette.muted))
-                    Box(Modifier.weight(1f).height(7.dp).clip(CircleShape).background(palette.background).border(1.dp, palette.muted.copy(alpha = .3f), CircleShape))
-                }
-            }
-            Spacer(Modifier.height(16.dp))
-            Text("نوع الخط", color = palette.text, fontWeight = FontWeight.Bold)
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                listOf(FontFamilyChoice.SYSTEM to "افتراضي", FontFamilyChoice.SANS to "حديث", FontFamilyChoice.SERIF to "نسخي", FontFamilyChoice.MONOSPACE to "ثابت").forEach { (choice, label) ->
-                    FilterChip(selected = fontFamily == choice, onClick = { onFontFamily(choice) }, label = { Text(label, fontSize = 11.sp) })
-                }
-            }
-            Text("تباعد السطور", color = palette.text, fontWeight = FontWeight.Bold)
-            Slider(value = lineSpacing, onValueChange = onLineSpacing, valueRange = .85f..1.6f)
-            Text("استدارة بطاقات الأذكار", color = palette.text, fontWeight = FontWeight.Bold)
-            Slider(value = cardCornerRadius, onValueChange = onCardCornerRadius, valueRange = 8f..30f)
-            Text("لون مخصص — اكتب كود HEX مثل #286451", color = palette.text, fontWeight = FontWeight.Bold)
-            var accentInput by remember(customAccentHex) { mutableStateOf(customAccentHex) }
-            OutlinedTextField(value = accentInput, onValueChange = { value ->
-                accentInput = value.take(7)
-                if (accentInput.isEmpty() || accentInput.matches(Regex("^#[0-9A-Fa-f]{6}$"))) onCustomAccent(accentInput)
-            }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("لون التمييز") })
-            var backgroundInput by remember(customBackgroundHex) { mutableStateOf(customBackgroundHex) }
-            OutlinedTextField(value = backgroundInput, onValueChange = { value ->
-                backgroundInput = value.take(7)
-                if (backgroundInput.isEmpty() || backgroundInput.matches(Regex("^#[0-9A-Fa-f]{6}$"))) onCustomBackground(backgroundInput)
-            }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("لون الخلفية") })
-            TextButton(onClick = { onCustomAccent(""); onCustomBackground("") }) { Text("استعادة ألوان الثيم الأصلي") }
-            Text("سهولة الاستخدام", color = palette.text, fontWeight = FontWeight.Bold)
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Checkbox(checked = reduceMotion, onCheckedChange = onReduceMotion)
-                Text("تقليل الحركة والانتقالات", color = palette.text, fontSize = 12.sp)
-            }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Checkbox(checked = hapticsEnabled, onCheckedChange = onHaptics)
-                Text("الاهتزاز عند الضغط على العداد", color = palette.text, fontSize = 12.sp)
-            }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Checkbox(checked = soundEnabled, onCheckedChange = onSound)
-                Text("صوت خفيف عند الضغط على العداد", color = palette.text, fontSize = 12.sp)
-            }
-            Spacer(Modifier.height(22.dp))
-            Column(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
-                    .background(palette.background.copy(alpha = .58f))
-                    .border(1.dp, palette.accent.copy(alpha = .18f), RoundedCornerShape(18.dp))
-                    .padding(12.dp),
-                verticalArrangement = Arrangement.spacedBy(9.dp)
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text("استوديو الخط والقراءة", color = palette.text, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                        Text("تحكم دقيق في حجم النص مع معاينة مباشرة", color = palette.muted, fontSize = 10.sp)
+                if ("glass" in expandedStudioSections) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text("تفعيل الأسطح الزجاجية", color = palette.text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                            Text("شفافية البطاقات والأسطح المشتركة", color = palette.muted, fontSize = 10.sp)
+                        }
+                        Switch(checked = glassEnabled, onCheckedChange = onGlassEnabled)
                     }
-                    Text("${(fontScale * 100).toInt()}%", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 18.sp)
-                }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("أ", color = palette.text, fontSize = 13.sp)
-                    Slider(value = fontScale, onValueChange = onFont, valueRange = .8f..2.0f, modifier = Modifier.weight(1f))
-                    Text("أ", color = palette.text, fontSize = 27.sp, fontWeight = FontWeight.Bold)
-                }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                    listOf(0.8f, 1.0f, 1.2f, 1.5f, 1.75f, 2.0f).forEach { preset ->
-                        val active = kotlin.math.abs(fontScale - preset) < .025f
-                        Surface(
-                            modifier = Modifier.weight(1f).clip(RoundedCornerShape(9.dp))
-                                .clickable { onFont(preset) },
-                            color = if (active) palette.accent.copy(alpha = .18f) else palette.surface,
-                            shape = RoundedCornerShape(9.dp)
-                        ) {
-                            Text(
-                                "${(preset * 100).toInt()}",
-                                modifier = Modifier.padding(vertical = 8.dp),
-                                color = if (active) palette.accent else palette.muted,
-                                fontSize = 9.sp,
-                                fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
-                                textAlign = TextAlign.Center,
-                                maxLines = 1
-                            )
+                    Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                        listOf(GlassMaterial.FROSTED to "ضبابي", GlassMaterial.CRYSTAL to "بلوري", GlassMaterial.LIQUID to "سائل", GlassMaterial.CLEAR to "شفاف").forEach { (kind, label) ->
+                            FilterChip(selected = glassMaterial == kind, onClick = { onGlassMaterial(kind) }, label = { Text(label, fontSize = 10.sp) }, enabled = glassEnabled)
                         }
                     }
+                    Text("الشفافية ${(glassOpacity * 100).toInt()}%", color = palette.text, fontSize = 11.sp)
+                    Slider(value = glassOpacity, onValueChange = onGlassOpacity, valueRange = .35f..0.95f, enabled = glassEnabled)
+                    Text("الإضاءة ${(glassGlow * 100).toInt()}%", color = palette.text, fontSize = 11.sp)
+                    Slider(value = glassGlow, onValueChange = onGlassGlow, valueRange = 0f..1f, enabled = glassEnabled)
+                    Text("حجم الأيقونات ${(glassIconScale * 100).toInt()}%", color = palette.text, fontSize = 11.sp)
+                    Slider(value = glassIconScale, onValueChange = onGlassIconScale, valueRange = .8f..1.4f, enabled = glassEnabled)
                 }
-                Column(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(13.dp))
-                        .background(palette.surface).padding(11.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    Text("سُبْحَانَ اللَّهِ وَبِحَمْدِهِ", color = palette.text,
-                        fontSize = (18 * fontScale).sp,
-                        lineHeight = (31 * fontScale * lineSpacing).sp,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.fillMaxWidth())
-                    Text("معاينة لحجم الذكر وتباعد السطور", color = palette.muted,
-                        fontSize = (10 * fontScale).sp, textAlign = TextAlign.Center,
-                        modifier = Modifier.fillMaxWidth())
+            }
+            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(17.dp)).background(palette.background.copy(alpha = .45f)).border(1.dp, palette.accent.copy(alpha = .16f), RoundedCornerShape(17.dp)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                Row(Modifier.fillMaxWidth().clickable { toggleStudioSection("typography") }, verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("الخط والقراءة", color = palette.text, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                        Text("نوع الخط والحجم وتباعد السطور", color = palette.muted, fontSize = 10.sp)
+                    }
+                    Icon(if ("typography" in expandedStudioSections) Icons.Default.ExpandLess else Icons.Default.ExpandMore, contentDescription = null, tint = palette.accent)
                 }
-                Text("النطاق المتاح: 80% إلى 200% — اختر القيمة التي تريح عينيك.", color = palette.muted, fontSize = 10.sp)
+                if ("typography" in expandedStudioSections) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                        listOf(FontFamilyChoice.SYSTEM to "افتراضي", FontFamilyChoice.SANS to "حديث", FontFamilyChoice.SERIF to "نسخي", FontFamilyChoice.MONOSPACE to "ثابت").forEach { (choice, label) ->
+                            FilterChip(selected = fontFamily == choice, onClick = { onFontFamily(choice) }, label = { Text(label, fontSize = 10.sp) })
+                        }
+                    }
+                    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(13.dp)).background(palette.surface).padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text("معاينة مباشرة", color = palette.muted, fontSize = 10.sp, modifier = Modifier.weight(1f))
+                            Text("${(fontScale * 100).toInt()}%", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                        }
+                        Text("سُبْحَانَ اللَّهِ وَبِحَمْدِهِ", color = palette.text, fontSize = (18 * fontScale).sp, lineHeight = (31 * fontScale * lineSpacing).sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+                        Text("ذكر تجريبي لمعاينة وضوح القراءة.", color = palette.muted, fontSize = (10 * fontScale).sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+                    }
+                    Text("حجم الخط", color = palette.text, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("أ", color = palette.text, fontSize = 13.sp)
+                        Slider(value = fontScale, onValueChange = onFont, valueRange = .8f..2.0f, modifier = Modifier.weight(1f))
+                        Text("أ", color = palette.text, fontSize = 25.sp, fontWeight = FontWeight.Bold)
+                    }
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                        listOf(.8f, 1f, 1.2f, 1.5f, 1.75f, 2f).forEach { preset ->
+                            val active = kotlin.math.abs(fontScale - preset) < .025f
+                            Surface(Modifier.weight(1f).clip(RoundedCornerShape(9.dp)).clickable { onFont(preset) }, color = if (active) palette.accent.copy(alpha = .18f) else palette.surface, shape = RoundedCornerShape(9.dp)) {
+                                Text("${(preset * 100).toInt()}", modifier = Modifier.padding(vertical = 8.dp), color = if (active) palette.accent else palette.muted, fontSize = 9.sp, fontWeight = if (active) FontWeight.Bold else FontWeight.Medium, textAlign = TextAlign.Center, maxLines = 1)
+                            }
+                        }
+                    }
+                    Text("تباعد السطور ${(lineSpacing * 100).toInt()}%", color = palette.text, fontSize = 11.sp)
+                    Slider(value = lineSpacing, onValueChange = onLineSpacing, valueRange = .85f..1.6f)
+                    Text("استدارة البطاقات ${cardCornerRadius.toInt()}", color = palette.text, fontSize = 11.sp)
+                    Slider(value = cardCornerRadius, onValueChange = onCardCornerRadius, valueRange = 8f..30f)
+                }
+            }
+            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(17.dp)).background(palette.background.copy(alpha = .45f)).border(1.dp, palette.accent.copy(alpha = .16f), RoundedCornerShape(17.dp)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(Modifier.fillMaxWidth().clickable { toggleStudioSection("accessibility") }, verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("سهولة الاستخدام والألوان المخصصة", color = palette.text, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                        Text("الحركة والاهتزاز والصوت والألوان", color = palette.muted, fontSize = 10.sp)
+                    }
+                    Icon(if ("accessibility" in expandedStudioSections) Icons.Default.ExpandLess else Icons.Default.ExpandMore, contentDescription = null, tint = palette.accent)
+                }
+                if ("accessibility" in expandedStudioSections) {
+                    var accentInput by remember(customAccentHex) { mutableStateOf(customAccentHex) }
+                    var backgroundInput by remember(customBackgroundHex) { mutableStateOf(customBackgroundHex) }
+                    OutlinedTextField(value = accentInput, onValueChange = { accentInput = it.take(7); if (accentInput.isEmpty() || accentInput.matches(Regex("^#[0-9A-Fa-f]{6}$"))) onCustomAccent(accentInput) }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("لون التمييز — HEX") })
+                    OutlinedTextField(value = backgroundInput, onValueChange = { backgroundInput = it.take(7); if (backgroundInput.isEmpty() || backgroundInput.matches(Regex("^#[0-9A-Fa-f]{6}$"))) onCustomBackground(backgroundInput) }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("لون الخلفية — HEX") })
+                    TextButton(onClick = { onCustomAccent(""); onCustomBackground("") }) { Text("استعادة ألوان الثيم الأصلي") }
+                    HorizontalDivider(color = palette.accent.copy(alpha = .14f))
+                    Row(verticalAlignment = Alignment.CenterVertically) { Checkbox(checked = reduceMotion, onCheckedChange = onReduceMotion); Text("تقليل الحركة والانتقالات", color = palette.text, fontSize = 12.sp) }
+                    Row(verticalAlignment = Alignment.CenterVertically) { Checkbox(checked = hapticsEnabled, onCheckedChange = onHaptics); Text("الاهتزاز عند الضغط على العداد", color = palette.text, fontSize = 12.sp) }
+                    Row(verticalAlignment = Alignment.CenterVertically) { Checkbox(checked = soundEnabled, onCheckedChange = onSound); Text("صوت خفيف عند الضغط على العداد", color = palette.text, fontSize = 12.sp) }
+                }
             }
             Spacer(Modifier.height(12.dp))
             OutlinedButton(onClick = { showResetConfirmation = true }, modifier = Modifier.fillMaxWidth()) {
