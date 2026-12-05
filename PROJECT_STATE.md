@@ -332,3 +332,11 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - Current-HEAD validation trigger for per-prayer Android notification channels and sound-settings shortcuts: this [build] commit requests JVM tests, instrumentation-test compilation/execution, lint, Debug/Release APK packaging, signing verification, and artifact upload. The previous run's only failed step was hosted emulator startup; Debug/Release APK packaging and signature checks passed.
 
 - Follow-up source review caught and corrected the Iqama notification builder still referencing the legacy shared channel; it now uses the matching prayer-specific channel as well. This fix post-dates the initial trigger and is included in the next [build] validation commit.
+
+
+## 2026-12-05 — Dedicated home dashboard correction
+- Added a dedicated Arabic-first home dashboard as the default launch surface in `MainActivity`, instead of leaving the previous adhkar list screen as the first screen.
+- Dashboard provides direct entry cards for morning adhkar, evening adhkar, after-prayer adhkar, favorites, Quran reader, prayer dashboard, widgets, and settings.
+- Returning from the prayer, Quran, and widget screens now returns to the home dashboard.
+- Existing content repositories, counter progress, settings, and feature screens remain in place; this is a navigation/home-surface change, not a replacement of stored data.
+- Validation status: source change committed; CI must verify compilation and APK creation. Prior workflow `47501463421` built Debug and signed Release APKs and verified signatures, but its emulator instrumentation step failed because the emulator did not boot before timeout. This is an infrastructure/test-environment failure, not evidence that instrumentation assertions failed. Physical tablet verification remains pending.
