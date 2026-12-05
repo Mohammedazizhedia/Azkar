@@ -628,3 +628,10 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - This is a preview-only refinement; the persisted Quran size control remains independent from adhkar size. No religious source text or content data was changed.
 - Commit: `234dab02c6d1cad453aac41cf99625335f4b0760`.
 - GitHub Actions run: `47563605361` (queued at checkpoint; not yet validated). Do not mark Settings Studio complete until build, tests, and tablet acceptance pass.
+
+
+## Settings Studio — independent reading presets — 2026-12-05
+- Updated the reading preset contract so the three quick presets (Balanced, Comfortable, Enlarged) change only adhkar font size, line spacing, and UI font family. They no longer overwrite the separately persisted Quran font scale.
+- Updated the explanatory copy and selected-state logic to match the independent Quran control and avoid implying that one preset changes both reading domains.
+- Source commit: 47ff114f53bab773dd9b130d921d1119ba268be9.
+- A fresh current-HEAD Android CI run is required; previous run #1133 validates the earlier Quran parameter wiring commit only. Device/tablet review remains pending.
