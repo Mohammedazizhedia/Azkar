@@ -39,7 +39,8 @@ data class DashboardWidgetConfig(
     val showSeconds: Boolean = false,
     val linkedDhikrPlacementId: String? = null,
     val backgroundStyle: DashboardWidgetBackground = DashboardWidgetBackground.SOLID,
-    val backgroundOpacityPercent: Int = 78
+    val backgroundOpacityPercent: Int = 78,
+    val templateId: String? = null
 ) {
     init {
         require(appWidgetId >= 0) { "appWidgetId must not be negative" }
@@ -49,6 +50,7 @@ data class DashboardWidgetConfig(
         require(selectedContentIds.all { it.isNotBlank() })
         require(linkedDhikrPlacementId == null || linkedDhikrPlacementId.isNotBlank())
         require(backgroundOpacityPercent in 20..100) { "background opacity must be between 20 and 100 percent" }
+        require(templateId == null || templateId.isNotBlank()) { "template id must not be blank" }
         require(hijriAdjustmentDays in -2..2) { "Hijri adjustment must be between -2 and +2 days" }
     }
 
