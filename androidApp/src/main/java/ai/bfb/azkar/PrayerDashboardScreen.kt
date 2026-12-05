@@ -3,9 +3,9 @@ package ai.bfb.azkar
 import ai.bfb.azkar.data.widget.SharedPreferencesPrayerDashboardRepository
 import ai.bfb.azkar.domain.widget.*
 import java.time.LocalDate
+import java.time.Instant
 import java.time.LocalTime
 import java.time.ZoneId
-import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlinx.coroutines.delay
@@ -33,29 +33,35 @@ internal fun PrayerDashboardScreen(
 ) {
     val context = LocalContext.current
     val repository = remember(context) { SharedPreferencesPrayerDashboardRepository(context.applicationContext) }
-    var settings by remember(repository) { mutableStateOf(runCatching { repository.load() }.getOrNull()) }
-    var settingsError by remember(repository) { mutableStateOf(runCatching { repository.load() }.exceptionOrNull()?.message) }
+    val settingsResult = remember(repository) { runCatching { repository.load() } }
+    val settings = settingsResult.getOrNull()
+    val settingsError = settingsResult.exceptionOrNull()?.message
     var clock by remember { mutableLongStateOf(System.currentTimeMillis()) }
     BackHandler(onBack = onBack)
     LaunchedEffect(Unit) {
         while (true) {
             clock = System.currentTimeMillis()
-            settings = runCatching { repository.load() }.getOrNull()
-            settingsError = runCatching { repository.load() }.exceptionOrNull()?.message
             delay(1_000)
         }
     }
-    val data = remember(settings, clock) {
-        runCatching {
-            val config = requireNotNull(settings) { "لم يتم إعداد مواقيت الصلاة بعد." }
-            val zone = ZoneId.of(config.timeZoneId)
-            val now = ZonedDateTime.now(zone)
-            val today = prayerTimesFor(config, now.toLocalDate())
-            val tomorrow = prayerTimesFor(config, now.toLocalDate().plusDays(1))
-            Triple(now, today, PrayerCountdownCalculator.nextPrayer(now, today, tomorrow))
+    val now = remember(settings, clock) {
+        settings?.let { config ->
+            runCatching { Instant.ofEpochMilli(clock).atZone(ZoneId.of(config.timeZoneId)) }.getOrNull()
         }
     }
-    val current = data.getOrNull()
+    val scheduleResult = remember(settings, now?.toLocalDate()) {
+        runCatching {
+            val config = requireNotNull(settings) { "لم يتم إعداد مواقيت الصلاة بعد." }
+            val date = requireNotNull(now?.toLocalDate())
+            val today = prayerTimesFor(config, date)
+            val tomorrow = prayerTimesFor(config, date.plusDays(1))
+            today to tomorrow
+        }
+    }
+    val current = if (now != null && scheduleResult.isSuccess) {
+        val (today, tomorrow) = scheduleResult.getOrThrow()
+        Triple(now, today, PrayerCountdownCalculator.nextPrayer(now, today, tomorrow))
+    } else null
     val formatter = DateTimeFormatter.ofPattern(
         if (settings?.use24HourClock == false) "hh:mm a" else "HH:mm", Locale("ar", "EG")
     )
@@ -74,7 +80,7 @@ internal fun PrayerDashboardScreen(
                     Card(colors = CardDefaults.cardColors(containerColor = surface), shape = RoundedCornerShape(22.dp)) {
                         Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             Text("ابدأ بإعداد مواقيت الصلاة", color = text, fontSize = 19.sp, fontWeight = FontWeight.Bold)
-                            Text(settingsError ?: data.exceptionOrNull()?.message ?: "اختر جدولًا يدويًا أو أدخل إحداثيات الموقع وطريقة الحساب.", color = muted, fontSize = 13.sp)
+                            Text(settingsError ?: scheduleResult.exceptionOrNull()?.message ?: "اختر جدولًا يدويًا أو أدخل إحداثيات الموقع وطريقة الحساب.", color = muted, fontSize = 13.sp)
                             Button(onClick = onOpenSetup, modifier = Modifier.fillMaxWidth()) { Text("فتح إعدادات المواقيت") }
                         }
                     }
