@@ -83,3 +83,12 @@
 - JVM unit tests: passed. Instrumentation test compilation: passed. Emulator instrumentation execution: failed. Debug/Release build step: still running at last poll; signature verification and artifact uploads had not started. Artifact listing was empty at that poll.
 - The job-log endpoint did not yet provide downloadable logs while the run remained in progress. Do not guess at the instrumentation cause or alter production behavior without the test report/logcat.
 - Phase 0 remains active and blocked. Next action: retrieve the completed run's diagnostics and finish APK/signature/artifact verification before phase 1.
+
+
+## UX/UI redesign direction — 2026-12-05
+- User's post-install review identifies app-wide usability problems: navigation/organization, prayer-screen visual hierarchy, excessive margins, lack of accessible typography controls, weak settings IA, and missing edit/reorder flows for adhkar.
+- Execution tracker: https://github.com/Mohammedazizhedia/Azkar/issues/2; linked from master roadmap Issue #1.
+- Treat the redesign as a product-level UX correction, not a color-only refresh. Follow Spiritual Futurism, content-first compact spacing, responsive RTL, offline font families and distinct typography controls, modern Settings Studio, and complete adhkar/group CRUD + ordering.
+- Preserve all approved calm theme directions, counters, notes, favorites, groups, trash, widget preferences, and content provenance. No religious text may be silently normalized or claimed verified.
+- Initial source audit: PrayerDashboardScreen has multiple large stacked cards and a long timetable; font configuration fields exist in AppSettings but need a proper user-facing studio; content schema separates canonical records and placements.
+- No implementation changes are claimed yet. Start by reviewing existing navigation/settings/content flows and implement one coherent vertical slice at a time with tests and current-HEAD CI.
