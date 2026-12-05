@@ -137,3 +137,10 @@
 - Passed the setting into `QuranReaderScreen`; the verified Quran text size now scales independently. Existing adhkar scale remains unchanged.
 - Commits: `aa4e700`, `67a4482`, `a0e9af0`, `a930df4`, `2fdb9ff`.
 - Current-head CI #1122: https://github.com/Mohammedazizhedia/Azkar/actions/runs/47563393190. Await result and tablet acceptance before considering this increment validated.
+
+
+### Settings Studio — Quran typography preview refinement (2026-12-05)
+- The Quran preview inside Appearance Studio now uses the bundled offline Amiri Quran font (`AzkarFonts.amiriQuran`) instead of the platform default, and its preview line height is tuned for Quranic glyphs.
+- This is a preview-only refinement; the persisted Quran size control remains independent from adhkar size. No religious source text or content data was changed.
+- Commit: `234dab02c6d1cad453aac41cf99625335f4b0760`.
+- GitHub Actions run: `47563605361` (queued at checkpoint; not yet validated). Do not mark Settings Studio complete until build, tests, and tablet acceptance pass.
