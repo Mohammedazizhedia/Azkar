@@ -851,6 +851,18 @@ private fun themeLabel(theme: DashboardWidgetTheme): String = when (theme) {
     DashboardWidgetTheme.DUSTY_ROSE -> "وردي غباري"
     DashboardWidgetTheme.DUNE_WARMTH -> "دفء الكثبان"
     DashboardWidgetTheme.MIST_AQUA -> "ضباب مائي"
+    DashboardWidgetTheme.EMERALD_DIGITAL -> "زمرد رقمي"
+    DashboardWidgetTheme.SKY_DIGITAL -> "سماء رقمية"
+    DashboardWidgetTheme.GOLD_DIGITAL -> "ذهب رقمي"
+    DashboardWidgetTheme.VIOLET_DIGITAL -> "بنفسج رقمي"
+    DashboardWidgetTheme.NATURE_DIGITAL -> "طبيعة رقمية"
+    DashboardWidgetTheme.NIGHT_DIGITAL -> "ليل رقمي"
+    DashboardWidgetTheme.MINT_GLASS -> "زجاج النعناع"
+    DashboardWidgetTheme.SKY_GLASS -> "زجاج السماء"
+    DashboardWidgetTheme.LAVENDER_GLASS -> "زجاج اللافندر"
+    DashboardWidgetTheme.PEARL_GLASS -> "زجاج اللؤلؤ"
+    DashboardWidgetTheme.SAGE_GLASS -> "زجاج المريمية"
+    DashboardWidgetTheme.SMOKE_GLASS -> "زجاج الدخان"
 }
 
 @Suppress("MissingPermission")
