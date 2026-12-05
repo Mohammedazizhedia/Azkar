@@ -67,3 +67,6 @@ A dedicated UX/UI redesign issue now governs the app-wide usability correction b
 
 
 - RTL pass: root Compose layout direction is now explicitly RTL; Settings Studio section headers and key controls now have meaningful icons. Test bounds updated for 80–200% scale. Current-head CI #1101 pending; device review still required.
+
+
+- Follow-up `bfabf133` completes the icon pass for the remaining Appearance Studio controls (glass tuning, custom colors, motion, haptics, sound). Latest-head CI pending.
