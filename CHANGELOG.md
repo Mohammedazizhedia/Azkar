@@ -313,3 +313,14 @@
 - Settings: replaced compressed equal-width section tabs with horizontally scrollable, touch-friendly navigation.
 - Prayer dashboard: emphasized the upcoming prayer and live countdown, and highlighted it in the daily prayer timeline.
 - Test maintenance: corrected the Juz filter fixture query to match a word actually present in the sample ayah.
+
+
+## 2026-12-05 — Aurora Bento UI and widget catalog
+- Added centralized A/B light and dark visual tokens and bundled offline Readex Pro / Amiri Quran fonts with OFL notices.
+- Replaced the Adhkar screen's horizontal shortcut row with a five-item bottom navigation and added single-dhikr focus mode with a large circular counter and swipe navigation.
+- Rebuilt Home as a responsive Bento dashboard with live prayer countdown, morning/evening completion, recorded streak, and Quran resume position.
+- Redesigned the prayer dashboard with an Aurora gradient hero, horizontal prayer cards, and a Canvas solar arc; existing prayer calculations, Qibla, and timetable views remain.
+- Expanded settings to a full-height responsive panel without changing existing setting keys or completion behavior.
+- Added a JSON widget catalog with 24 templates, a versioned schema, category filters, A/B selection, Canvas preview, and template identity persistence.
+- Launcher widgets now use the shared Canvas background renderer for Aurora A/B surfaces; live text and actions continue through Glance.
+- Full coordinate-driven Canvas/RemoteViews rendering, encrypted widget configuration, template-pack import, HarmonyOS HAP output, and device verification remain open.
