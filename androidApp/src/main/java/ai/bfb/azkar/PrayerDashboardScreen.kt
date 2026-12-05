@@ -174,7 +174,7 @@ internal fun PrayerDashboardScreen(
                                 }
                             }
                             Text(
-                                if (showMonthlyTimetable) ArabicDashboardDate.gregorian(timetableStart).takeLast(7)
+                                if (showMonthlyTimetable) timetableStart.format(DateTimeFormatter.ofPattern("MMMM yyyy", Locale("ar", "EG")))
                                 else "من السبت إلى الجمعة",
                                 color = muted, fontSize = 11.sp
                             )
