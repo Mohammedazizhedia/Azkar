@@ -635,3 +635,9 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - Updated the explanatory copy and selected-state logic to match the independent Quran control and avoid implying that one preset changes both reading domains.
 - Source commit: 47ff114f53bab773dd9b130d921d1119ba268be9.
 - A fresh current-HEAD Android CI run is required; previous run #1133 validates the earlier Quran parameter wiring commit only. Device/tablet review remains pending.
+
+
+## Settings Studio — line-spacing quick controls — 2026-12-05
+- Added four one-tap line-spacing presets (Compact 90%, Balanced 100%, Comfortable 120%, Wide 140%) alongside the existing fine-grained slider. The control writes through the same validated settings repository and retains the 0.85–1.60 slider range.
+- Source commit: 5c11260ae52ddcbccc6fe23e22045a9297ff929f.
+- Current-HEAD CI is required; no APK or device acceptance is claimed yet.
