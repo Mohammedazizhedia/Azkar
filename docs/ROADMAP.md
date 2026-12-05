@@ -58,3 +58,6 @@ A dedicated UX/UI redesign issue now governs the app-wide usability correction b
 - Settings: swipe navigation between the existing four tabs (`1dd9758`).
 - These are initial source increments only; current-HEAD CI and real phone/tablet acceptance remain open.
 - Favorites/back-navigation title polish: `577db3a`. Current-HEAD validation is [Android Build #1080](https://github.com/Mohammedazizhedia/Azkar/actions/runs/47559137871), still running.
+
+
+- Settings Studio increment (c855185, 3a44ad3): 80–200% font scale, six quick presets, Arabic live preview, and direct General-tab entry to Appearance Studio. CI and device acceptance pending; full Settings Studio remains open.
