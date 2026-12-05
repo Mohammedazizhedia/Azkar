@@ -102,7 +102,12 @@ data class DhikrPlacement(
     val collection: DhikrCollection,
     val position: Int,
     val repetition: RepetitionDefinition,
-    val timingNoteAr: String? = null
+    val timingNoteAr: String? = null,
+    val sectionId: String? = null,
+    val sectionTitleAr: String? = null,
+    val subgroupId: String? = null,
+    val subgroupTitleAr: String? = null,
+    val sourceItemId: Int? = null
 ) {
     init {
         require(id.isNotBlank())
@@ -117,7 +122,9 @@ data class RepetitionDefinition(
     val defaultCount: Int?,
     val options: List<Int> = emptyList(),
     val selectionPolicy: CountSelectionPolicy,
-    val noteAr: String? = null
+    val noteAr: String? = null,
+    /** Exact repetition wording from the submitted source; never inferred or normalized. */
+    val sourceTextAr: String? = null
 ) {
     init {
         require(defaultCount == null || defaultCount >= 1)
