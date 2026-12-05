@@ -554,3 +554,5 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - Preserved user-selected custom screen backgrounds while keeping Aurora radial highlights.
 - Removed an unsupported clickable Surface parameter.
 - A fresh full build is requested; the previous run is not considered a successful build.
+
+- Build verification request #2: run unit tests, lint, instrumentation compilation, Debug APK, and signed Release APK after the CI #1034 compiler fixes.
