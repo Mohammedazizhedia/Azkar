@@ -209,3 +209,10 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 
 
 - Current latest-HEAD workflow run: `47488459882` for `ece61ff76a1b4772039bfc820b428aa158ae865f`; in progress at Gradle setup on last check. It includes the new instrumentation-test compile gate before emulator startup.
+
+
+## Counter responsiveness fix — 2026-12-05
+- Diagnosed a concrete main-thread stall in the counter path: each increment/decrement synchronously parsed the complete counter-activity JSON history and rewrote it with `SharedPreferences.commit()`. With up to 20,000 retained events, this work ran directly from the tap callback and could freeze the UI.
+- Counter activity events now update the in-memory statistics immediately and persist on `Dispatchers.IO`; initial analytics history loading/pruning also runs on IO rather than during composition.
+- Removed an unused smart-suggestion calculation that rebuilt candidate objects and sorted the full adhkar collection on every counter progress change. The value had no consumers in the UI.
+- Triggered a fresh Android CI build for this source change. This improves a confirmed freeze risk, but a real-device ANR/crash is not claimed fixed until the user verifies the new build and, if it still occurs, provides the exact reproduction step or Android crash report.
