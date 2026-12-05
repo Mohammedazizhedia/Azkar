@@ -49,4 +49,12 @@ class PrayerTimeCalculatorTest {
             PrayerTimeCalculator.calculate(LocalDate.now(), ZoneId.of("UTC"), PrayerCoordinates(0.0, 0.0), PrayerCalculationMethod.MANUAL)
         }
     }
+    @Test fun selectedTimezoneChangesLocalSolarClockTime() {
+        val date = LocalDate.of(2026, 12, 5)
+        val point = PrayerCoordinates(30.0444, 31.2357)
+        val cairo = PrayerTimeCalculator.calculate(date, ZoneId.of("Africa/Cairo"), point, PrayerCalculationMethod.EGYPTIAN_GENERAL_AUTHORITY)
+        val utc = PrayerTimeCalculator.calculate(date, ZoneId.of("UTC"), point, PrayerCalculationMethod.EGYPTIAN_GENERAL_AUTHORITY)
+        assertEquals(2L, java.time.Duration.between(utc.dhuhr, cairo.dhuhr).toHours())
+    }
+
 }
