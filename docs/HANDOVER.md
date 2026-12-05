@@ -100,6 +100,6 @@
 - Requirements are recorded in [Issue #2 — UX/UI Rework](https://github.com/Mohammedazizhedia/Azkar/issues/2). No source implementation has yet been made for this follow-up.
 
 ## Progressive adhkar navigation implementation — 2026-12-05
-- Implemented source commit `3d235f3c78ef625f97cdea3705d69090bef73d2b`: group-first landing screen, expand/collapse arrows for subgroup previews, tap-through to subgroup adhkar, back-level control, and favorites shortcut. The initial screen no longer renders the entire adhkar catalogue.
+- Implemented source commit `a28492922f01158488620c3bf7e6fdbb65a92475`: group-first landing screen, expand/collapse arrows and horizontal swipe gestures for subgroup previews, tap-through to subgroup adhkar, back-level control, and favorites shortcut. The initial screen no longer renders the entire adhkar catalogue.
 - Existing `DhikrCard` and counter actions are retained for the opened list; this increment does not alter sacred text, saved counts, favorites, notes, or trash records.
 - Current validation: [Android Build #1074](https://github.com/Mohammedazizhedia/Azkar/actions/runs/47558734853) is in progress. Wait for all CI gates and then request phone/tablet visual acceptance; no APK is approved yet.
