@@ -56,7 +56,6 @@ internal class PrayerAutomationRepository(context: Context) {
 internal object PrayerAlarmScheduler {
     private const val ACTION_ALERT = "ai.bfb.azkar.PRAYER_ALERT"
     private const val ACTION_REMINDER = "ai.bfb.azkar.PRAYER_REMINDER"
-    private const val ACTION_QUIET_START = "ai.bfb.azkar.PRAYER_QUIET_START"
     private const val ACTION_QUIET_END = "ai.bfb.azkar.PRAYER_QUIET_END"
     private const val CHANNEL_ID = "azkar_prayer_alerts"
     private const val TRACKING_PREFS = "azkar_prayer_alarm_ids"
@@ -82,15 +81,15 @@ internal object PrayerAlarmScheduler {
                 if (prayer !in automation.enabledPrayers) continue
                 val prayerAt = ZonedDateTime.of(date, day.prayerTime(prayer), zone)
                 if (!prayerAt.isAfter(now)) continue
-                if (automation.prayerNotifications) {
-                    if (automation.reminderMinutesBefore > 0) {
-                        val reminderAt = prayerAt.minusMinutes(automation.reminderMinutesBefore.toLong())
-                        if (reminderAt.isAfter(now)) schedule(context, alarmManager, reminderAt.toInstant().toEpochMilli(), ACTION_REMINDER, prayer, 0, ids)
-                    }
+                if (automation.prayerNotifications && automation.reminderMinutesBefore > 0) {
+                    val reminderAt = prayerAt.minusMinutes(automation.reminderMinutesBefore.toLong())
+                    if (reminderAt.isAfter(now)) schedule(context, alarmManager, reminderAt.toInstant().toEpochMilli(), ACTION_REMINDER, prayer, 0, ids)
+                }
+                if (automation.prayerNotifications || automation.smartSilentMode) {
+                    // One exact event per prayer avoids competing same-minute alarms during Doze.
                     schedule(context, alarmManager, prayerAt.toInstant().toEpochMilli(), ACTION_ALERT, prayer, 0, ids)
                 }
                 if (automation.smartSilentMode) {
-                    schedule(context, alarmManager, prayerAt.toInstant().toEpochMilli(), ACTION_QUIET_START, prayer, automation.silentDurationMinutes, ids)
                     schedule(context, alarmManager, prayerAt.plusMinutes(automation.silentDurationMinutes.toLong()).toInstant().toEpochMilli(), ACTION_QUIET_END, prayer, 0, ids)
                 }
             }
@@ -148,9 +147,12 @@ internal class PrayerAlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val prayer = runCatching { PrayerName.valueOf(intent.getStringExtra("prayer_name").orEmpty()) }.getOrNull() ?: return
         when (intent.action) {
-            "ai.bfb.azkar.PRAYER_ALERT" -> showPrayerNotification(context, prayer, false)
+            "ai.bfb.azkar.PRAYER_ALERT" -> {
+                val automation = PrayerAutomationRepository(context).load()
+                if (automation.prayerNotifications) showPrayerNotification(context, prayer, false)
+                if (automation.smartSilentMode) enterQuietMode(context, automation.silentDurationMinutes)
+            }
             "ai.bfb.azkar.PRAYER_REMINDER" -> showPrayerNotification(context, prayer, true)
-            "ai.bfb.azkar.PRAYER_QUIET_START" -> enterQuietMode(context, intent.getIntExtra("duration_minutes", 15))
             "ai.bfb.azkar.PRAYER_QUIET_END" -> restoreAudioMode(context)
         }
     }
