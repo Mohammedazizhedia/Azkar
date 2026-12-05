@@ -155,7 +155,8 @@ internal data class Palette(
     val surface: Color,
     val accent: Color,
     val text: Color,
-    val muted: Color
+    val muted: Color,
+    val glassGlow: Float = 0.24f
 )
 
 internal val palettes = listOf(
@@ -539,7 +540,14 @@ private fun AzkarApp() {
     } ?: basePalette.surface
     val glassSettings = appSettings.accessibility
     val opaqueGlassSurface = customSurface
-    val glassSurface = if (glassSettings.glassEnabled) opaqueGlassSurface.copy(alpha = glassSettings.glassOpacity) else opaqueGlassSurface
+    val materialOpacityFactor = when (glassSettings.glassMaterial) {
+        GlassMaterial.FROSTED -> 1.0f
+        GlassMaterial.CRYSTAL -> 0.90f
+        GlassMaterial.LIQUID -> 0.95f
+        GlassMaterial.CLEAR -> 0.72f
+    }
+    val effectiveGlassOpacity = (glassSettings.glassOpacity * materialOpacityFactor).coerceIn(0.35f, 0.95f)
+    val glassSurface = if (glassSettings.glassEnabled) opaqueGlassSurface.copy(alpha = effectiveGlassOpacity) else opaqueGlassSurface
     val effectiveGlassSurface = Color(
         red = (customBackground ?: basePalette.background).red * (1f - glassSurface.alpha) + glassSurface.red * glassSurface.alpha,
         green = (customBackground ?: basePalette.background).green * (1f - glassSurface.alpha) + glassSurface.green * glassSurface.alpha,
@@ -553,6 +561,7 @@ private fun AzkarApp() {
     )
     // Keep custom page/card surfaces in the same luminance family so one readable text role works on both.
     val palette = requestedPalette.copy(
+        glassGlow = if (glassSettings.glassEnabled) glassSettings.glassGlow else 0f,
         text = ensureContrast(requestedPalette.text, listOf(requestedPalette.background, effectiveGlassSurface)),
         accent = ensureContrast(requestedPalette.accent, listOf(requestedPalette.background, effectiveGlassSurface)),
         muted = ensureContrast(requestedPalette.muted, listOf(requestedPalette.background, effectiveGlassSurface))
@@ -1856,7 +1865,7 @@ private fun BottomBar(
     Row(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
             .background(p.surface.copy(alpha = .85f))
-            .border(1.dp, p.accent.copy(alpha = .2f), RoundedCornerShape(20.dp))
+            .border(1.dp, p.accent.copy(alpha = (.10f + p.glassGlow * .30f).coerceIn(.10f, .40f)), RoundedCornerShape(20.dp))
             .padding(vertical = 7.dp),
         horizontalArrangement = Arrangement.SpaceEvenly,
         verticalAlignment = Alignment.CenterVertically
@@ -3381,7 +3390,7 @@ private fun HomeQuickAction(
         color = palette.surface,
         contentColor = palette.text,
         border = androidx.compose.foundation.BorderStroke(1.dp, palette.accent.copy(alpha = .16f)),
-        shadowElevation = 1.dp
+        shadowElevation = (1f + palette.glassGlow * 4f).dp
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 11.dp, vertical = 7.dp),
