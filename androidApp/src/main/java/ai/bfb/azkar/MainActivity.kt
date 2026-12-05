@@ -12,6 +12,7 @@ import ai.bfb.azkar.domain.settings.AppearanceMode
 import ai.bfb.azkar.domain.settings.CompletionBehavior
 import ai.bfb.azkar.domain.settings.ThemeId
 import ai.bfb.azkar.domain.settings.FontFamilyChoice
+import ai.bfb.azkar.domain.settings.GlassMaterial
 import ai.bfb.azkar.domain.session.FocusSessionState
 import ai.bfb.azkar.domain.export.DhikrExportFormat
 import ai.bfb.azkar.domain.export.DhikrExportRecord
@@ -536,7 +537,15 @@ private fun AzkarApp() {
             blue = backgroundColor.blue + (target.blue - backgroundColor.blue) * amount
         )
     } ?: basePalette.surface
+    val glassSettings = appSettings.accessibility
+    val glassSurface = if (glassSettings.glassEnabled) basePalette.surface.copy(alpha = glassSettings.glassOpacity) else basePalette.surface
+    val effectiveGlassSurface = Color(
+        red = basePalette.background.red * (1f - glassSurface.alpha) + glassSurface.red * glassSurface.alpha,
+        green = basePalette.background.green * (1f - glassSurface.alpha) + glassSurface.green * glassSurface.alpha,
+        blue = basePalette.background.blue * (1f - glassSurface.alpha) + glassSurface.blue * glassSurface.alpha
+    )
     val requestedPalette = basePalette.copy(
+        surface = glassSurface,
         accent = appSettings.accessibility.customAccentHex.takeIf { it.isNotBlank() }
             ?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: basePalette.accent,
         background = customBackground ?: basePalette.background,
@@ -544,9 +553,9 @@ private fun AzkarApp() {
     )
     // Keep custom page/card surfaces in the same luminance family so one readable text role works on both.
     val palette = requestedPalette.copy(
-        text = ensureContrast(requestedPalette.text, listOf(requestedPalette.background, requestedPalette.surface)),
-        accent = ensureContrast(requestedPalette.accent, listOf(requestedPalette.background, requestedPalette.surface)),
-        muted = ensureContrast(requestedPalette.muted, listOf(requestedPalette.background, requestedPalette.surface))
+        text = ensureContrast(requestedPalette.text, listOf(requestedPalette.background, effectiveGlassSurface)),
+        accent = ensureContrast(requestedPalette.accent, listOf(requestedPalette.background, effectiveGlassSurface)),
+        muted = ensureContrast(requestedPalette.muted, listOf(requestedPalette.background, effectiveGlassSurface))
     )
     val scope = rememberCoroutineScope()
     val drawerState = rememberDrawerState(DrawerValue.Closed)
@@ -1345,6 +1354,26 @@ private fun AzkarApp() {
                 appearanceMode = appSettings.appearanceMode,
                 reduceMotion = appSettings.accessibility.reduceMotion,
                 hapticsEnabled = appSettings.accessibility.hapticsEnabled,
+                glassEnabled = appSettings.accessibility.glassEnabled,
+                glassOpacity = appSettings.accessibility.glassOpacity,
+                glassGlow = appSettings.accessibility.glassGlow,
+                glassMaterial = appSettings.accessibility.glassMaterial,
+                onGlassEnabled = { enabled ->
+                    appSettings = appSettings.copy(accessibility = appSettings.accessibility.copy(glassEnabled = enabled))
+                    persistAppSettings(appSettings)
+                },
+                onGlassOpacity = { value ->
+                    appSettings = appSettings.copy(accessibility = appSettings.accessibility.copy(glassOpacity = value))
+                    persistAppSettings(appSettings)
+                },
+                onGlassGlow = { value ->
+                    appSettings = appSettings.copy(accessibility = appSettings.accessibility.copy(glassGlow = value))
+                    persistAppSettings(appSettings)
+                },
+                onGlassMaterial = { value ->
+                    appSettings = appSettings.copy(accessibility = appSettings.accessibility.copy(glassMaterial = value))
+                    persistAppSettings(appSettings)
+                },
                 onReduceMotion = { enabled ->
                     appSettings = appSettings.copy(accessibility = appSettings.accessibility.copy(reduceMotion = enabled))
                     persistAppSettings(appSettings)
@@ -1865,6 +1894,14 @@ private fun AppearanceSheet(
     appearanceMode: AppearanceMode,
     reduceMotion: Boolean,
     hapticsEnabled: Boolean,
+    glassEnabled: Boolean,
+    glassOpacity: Float,
+    glassGlow: Float,
+    glassMaterial: GlassMaterial,
+    onGlassEnabled: (Boolean) -> Unit,
+    onGlassOpacity: (Float) -> Unit,
+    onGlassGlow: (Float) -> Unit,
+    onGlassMaterial: (GlassMaterial) -> Unit,
     onReduceMotion: (Boolean) -> Unit,
     onHaptics: (Boolean) -> Unit,
     onAppearanceMode: (AppearanceMode) -> Unit,
@@ -1882,6 +1919,25 @@ private fun AppearanceSheet(
                 FilterChip(selected = appearanceMode == AppearanceMode.DARK, onClick = { onAppearanceMode(AppearanceMode.DARK) }, label = { Text("داكن") })
             }
             Spacer(Modifier.height(14.dp))
+            Text("الهوية الزجاجية للتطبيق بالكامل", color = palette.text, fontWeight = FontWeight.Bold)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("تفعيل الأسطح الزجاجية", color = palette.text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                    Text("تطبيق الشفافية على البطاقات والأسطح المشتركة", color = palette.muted, fontSize = 10.sp)
+                }
+                Switch(checked = glassEnabled, onCheckedChange = onGlassEnabled)
+            }
+            Text("نوع الزجاج", color = palette.text, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+            Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                listOf(GlassMaterial.FROSTED to "ضبابي", GlassMaterial.CRYSTAL to "بلوري", GlassMaterial.LIQUID to "سائل", GlassMaterial.CLEAR to "شفاف").forEach { (kind, label) ->
+                    FilterChip(selected = glassMaterial == kind, onClick = { onGlassMaterial(kind) }, label = { Text(label, fontSize = 10.sp) })
+                }
+            }
+            Text("شفافية الأسطح: ${(glassOpacity * 100).toInt()}%", color = palette.text, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+            Slider(value = glassOpacity, onValueChange = onGlassOpacity, valueRange = .35f..0.95f, enabled = glassEnabled)
+            Text("قوة الإضاءة والحواف: ${(glassGlow * 100).toInt()}%", color = palette.text, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+            Slider(value = glassGlow, onValueChange = onGlassGlow, valueRange = 0f..1f, enabled = glassEnabled)
+            Spacer(Modifier.height(8.dp))
             Text("الثيمات الـ16", color = palette.text, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(10.dp))
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
