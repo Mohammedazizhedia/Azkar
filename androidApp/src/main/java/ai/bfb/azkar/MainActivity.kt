@@ -770,7 +770,7 @@ private fun AzkarApp() {
                                     label = { Text(label) },
                                     selected = selectedCollection == id,
                                     onClick = { selectedCollection = id; selectedSubgroupId = null; adhkarBrowseLevel = 1; scope.launch { drawerState.close() } },
-                                    icon = { Icon(adhkarCategoryIcon(id), contentDescription = null) },
+                                    icon = { Text(adhkarCategoryEmoji(id), fontSize = 18.sp) },
                                     colors = NavigationDrawerItemDefaults.colors(
                                         selectedContainerColor = palette.accent.copy(alpha = .16f),
                                         selectedTextColor = palette.accent,
@@ -801,7 +801,7 @@ private fun AzkarApp() {
                                 NavigationDrawerItem(
                                     label = { Text(sub.subgroupLabel.orEmpty()) },
                                     selected = selectedSubgroupId == sub.subgroupId,
-                                    icon = { Icon(Icons.Default.FolderOpen, contentDescription = null) },
+                                    icon = { Text("📂", fontSize = 16.sp) },
                                     onClick = { selectedSubgroupId = sub.subgroupId; adhkarBrowseLevel = 2; scope.launch { drawerState.close() } }
                                 )
                             }
@@ -4228,18 +4228,19 @@ private fun ContentDiffSummary(diff: ContentPackageDiff, palette: Palette) {
     }
 }
 
-private fun adhkarCategoryIcon(id: String): androidx.compose.ui.graphics.vector.ImageVector = when (id) {
-    "morning" -> Icons.Default.WbSunny
-    "evening" -> Icons.Default.NightsStay
-    "after_prayer" -> Icons.Default.Mosque
-    "sleep" -> Icons.Default.Bedtime
-    "occasions" -> Icons.Default.Event
-    "ruqyah" -> Icons.Default.HealthAndSafety
-    "daily_awrad" -> Icons.Default.AutoAwesome
-    "hijab_verses" -> Icons.Default.Shield
-    "favorites" -> Icons.Default.FavoriteBorder
-    else -> Icons.Default.Bookmarks
+private fun adhkarCategoryEmoji(id: String): String = when (id) {
+    "morning" -> "☀️"
+    "evening" -> "🌙"
+    "after_prayer" -> "🕌"
+    "sleep" -> "🌜"
+    "occasions" -> "🎉"
+    "ruqyah" -> "🛡️"
+    "daily_awrad" -> "📿"
+    "hijab_verses" -> "📖"
+    "favorites" -> "💛"
+    else -> "📚"
 }
+
 private fun collectionLabel(id: String): String = when (id) {
     "morning" -> "أذكار الصباح"
     "evening" -> "أذكار المساء"
