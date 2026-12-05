@@ -88,6 +88,14 @@ internal fun DailyPlanDashboardScreen(
     val done = tasks.count { it.completed }
     val percent = if (tasks.isEmpty()) 0 else done * 100 / tasks.size
     val dateLabel = selectedDate.format(DateTimeFormatter.ofPattern("EEEE d MMMM", Locale("ar", "EG")))
+    val weeklyPlans = remember(selectedDate) {
+        (6 downTo 0).map { offset ->
+            val date = selectedDate.minusDays(offset.toLong())
+            val dayTasks = store.load(date)
+            val ratio = if (dayTasks.isEmpty()) 0f else dayTasks.count { it.completed }.toFloat() / dayTasks.size
+            Triple(date, dayTasks.size, ratio)
+        }
+    }
     Column(Modifier.fillMaxSize().background(palette.background).padding(horizontal = 14.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
             IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, contentDescription = "رجوع", tint = palette.text) }
@@ -122,8 +130,25 @@ internal fun DailyPlanDashboardScreen(
             }
         }
         Spacer(Modifier.height(10.dp))
+        Surface(color = palette.surface, shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(12.dp)) {
+                Text("مخطط إنجاز آخر 7 أيام", color = palette.text, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                Spacer(Modifier.height(8.dp))
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.Bottom) {
+                    weeklyPlans.forEach { (date, count, ratio) ->
+                        Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text(if (count == 0) "—" else "${(ratio * 100).toInt()}%", color = palette.muted, fontSize = 8.sp)
+                            LinearProgressIndicator(progress = { ratio }, modifier = Modifier.fillMaxWidth().height(7.dp).clip(CircleShape),
+                                color = palette.accent, trackColor = palette.accent.copy(alpha = .12f))
+                            Text(date.dayOfWeek.getDisplayName(java.time.format.TextStyle.SHORT, Locale("ar", "EG")), color = palette.muted, fontSize = 8.sp)
+                        }
+                    }
+                }
+            }
+        }
+        Spacer(Modifier.height(8.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("مهام اليوم", color = palette.text, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+            Text("مهام الخطة", color = palette.text, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
             FilledTonalButton(onClick = { showAdd = true }) { Icon(Icons.Default.Add, contentDescription = null); Text("إضافة مهمة") }
         }
         notice?.let { Text(it, color = palette.muted, fontSize = 10.sp) }
