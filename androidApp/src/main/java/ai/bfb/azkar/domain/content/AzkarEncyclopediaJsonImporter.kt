@@ -107,7 +107,8 @@ object AzkarEncyclopediaJsonImporter {
                         provenance = ContentProvenance(
                             kind = ProvenanceKind.USER_FILE,
                             batchId = batchId,
-                            sourceLocator = "$title / ${groupTitle ?: "القسم الرئيسي"} / $sourceItemId"
+                            sourceLocator = "$title / ${groupTitle ?: "القسم الرئيسي"} / $sourceItemId",
+                            submittedAt = "2026-12-05"
                         )
                     )
                     placements += DhikrPlacement(
@@ -138,13 +139,14 @@ object AzkarEncyclopediaJsonImporter {
 
         return ContentPackage(
             schemaVersion = ContentPackage.CURRENT_SCHEMA_VERSION,
-            contentVersion = "encyclopedia-${batchId}-v1",
+            contentVersion = "encyclopedia-draft-1.0.0",
             batch = ContentBatch(
                 id = batchId,
                 revision = 1,
                 status = BatchStatus.DRAFT,
-                sourceDescription = "استيراد موسوعة الأذكار بصيغتها الأصلية؛ غير معتمدة دينيًا.",
-                changeSummary = "استيراد ${canonical.size} عنصرًا مع حفظ الأقسام والتصنيفات الفرعية ونصوص التكرار كما وردت."
+                sourceDescription = "الموسوعة المرسلة من المستخدم عبر Dropbox؛ محفوظة كما وردت، وغير معتمدة دينيًا.",
+                submittedAt = "2026-12-05",
+                changeSummary = "تحويل 235 عنصرًا إلى نموذج التطبيق مع حفظ الأقسام والتقسيمات الفرعية ونصوص التكرار الأصلية دون دمج المواضع المتشابهة."
             ),
             dhikr = canonical,
             placements = placements
