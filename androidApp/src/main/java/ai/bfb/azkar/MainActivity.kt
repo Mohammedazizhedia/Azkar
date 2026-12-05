@@ -3328,21 +3328,21 @@ private fun HomeDashboardScreen(
         }
         Text("العبادات اليومية", color = text, fontSize = 17.sp, fontWeight = FontWeight.Bold)
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            HomeDashboardTile("أذكار الصباح", "ابدأ ورد الصباح", Icons.Default.WbSunny, accent, surface, text, Modifier.weight(1f), onOpenMorning)
-            HomeDashboardTile("أذكار المساء", "ورد المساء", Icons.Default.DarkMode, accent, surface, text, Modifier.weight(1f), onOpenEvening)
+            HomeDashboardTile("أذكار الصباح", "ابدأ ورد الصباح", Icons.Default.WbSunny, accent, surface, text, 0.24f, Modifier.weight(1f), onOpenMorning)
+            HomeDashboardTile("أذكار المساء", "ورد المساء", Icons.Default.DarkMode, accent, surface, text, 0.24f, Modifier.weight(1f), onOpenEvening)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            HomeDashboardTile("أذكار الصلاة", "ما بعد الصلاة", Icons.Default.Mosque, accent, surface, text, Modifier.weight(1f), onOpenAfterPrayer)
-            HomeDashboardTile("المفضلة", "أذكارك المختارة", Icons.Default.Favorite, accent, surface, text, Modifier.weight(1f), onOpenFavorites)
+            HomeDashboardTile("أذكار الصلاة", "ما بعد الصلاة", Icons.Default.Mosque, accent, surface, text, 0.24f, Modifier.weight(1f), onOpenAfterPrayer)
+            HomeDashboardTile("المفضلة", "أذكارك المختارة", Icons.Default.Favorite, accent, surface, text, 0.24f, Modifier.weight(1f), onOpenFavorites)
         }
         Text("المكتبة والأدوات", color = text, fontSize = 17.sp, fontWeight = FontWeight.Bold)
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            HomeDashboardTile("القرآن الكريم", "فتح المصحف", Icons.Default.MenuBook, accent, surface, text, Modifier.weight(1f), onOpenQuran)
-            HomeDashboardTile("مواقيت الصلاة", "المواقيت والتنبيهات", Icons.Default.AccessTime, accent, surface, text, Modifier.weight(1f), onOpenPrayer)
+            HomeDashboardTile("القرآن الكريم", "فتح المصحف", Icons.Default.MenuBook, accent, surface, text, 0.24f, Modifier.weight(1f), onOpenQuran)
+            HomeDashboardTile("مواقيت الصلاة", "المواقيت والتنبيهات", Icons.Default.AccessTime, accent, surface, text, 0.24f, Modifier.weight(1f), onOpenPrayer)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            HomeDashboardTile("الودجات", "تخصيص أدوات الشاشة", Icons.Default.Widgets, accent, surface, text, Modifier.weight(1f), onOpenWidgets)
-            HomeDashboardTile("الإعدادات", "المظهر والتفضيلات", Icons.Default.Settings, accent, surface, text, Modifier.weight(1f), onOpenSettings)
+            HomeDashboardTile("الودجات", "تخصيص أدوات الشاشة", Icons.Default.Widgets, accent, surface, text, 0.24f, Modifier.weight(1f), onOpenWidgets)
+            HomeDashboardTile("الإعدادات", "المظهر والتفضيلات", Icons.Default.Settings, accent, surface, text, 0.24f, Modifier.weight(1f), onOpenSettings)
         }
         Text("كل بيانات الأذكار الحالية محفوظة؛ اختر القسم للمتابعة.", color = muted, fontSize = 10.sp)
     }
@@ -3356,6 +3356,7 @@ private fun HomeDashboardTile(
     accent: Color,
     surface: Color,
     text: Color,
+    glassGlow: Float,
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
@@ -3363,15 +3364,25 @@ private fun HomeDashboardTile(
         onClick = onClick,
         modifier = modifier.heightIn(min = 112.dp),
         shape = RoundedCornerShape(20.dp),
-        color = surface,
+        color = Color.Transparent,
         contentColor = text,
-        border = androidx.compose.foundation.BorderStroke(1.dp, accent.copy(alpha = .18f)),
-        shadowElevation = 1.dp
+        shadowElevation = 0.dp
     ) {
-        Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-            Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(23.dp))
-            Text(title, color = text, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-            Text(subtitle, color = text.copy(alpha = .72f), fontSize = 10.sp, maxLines = 2)
+        AzkarGlassSurface(
+            modifier = Modifier.fillMaxWidth(),
+            tint = surface.copy(alpha = 1f),
+            accent = accent,
+            opacity = surface.alpha,
+            glow = glassGlow,
+            cornerRadius = 20.dp
+        ) {
+            Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                AzkarGlassIconTile(modifier = Modifier.size(38.dp), accent = accent, glow = glassGlow) {
+                    Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(21.dp))
+                }
+                Text(title, color = text, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                Text(subtitle, color = text.copy(alpha = .72f), fontSize = 10.sp, maxLines = 2)
+            }
         }
     }
 }
