@@ -495,7 +495,7 @@ private fun AzkarApp() {
             .ifEmpty { sampleAdhkar }
             .map(personalizationRepository::apply)
     }
-    LaunchedEffect(allAdhkar) {
+    LaunchedEffect(contentPackages) {
         selectedSubgroupId = null
         adhkarBrowseLevel = 0
         expandedCategoryIds = emptySet()
