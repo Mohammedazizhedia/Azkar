@@ -804,7 +804,7 @@ private fun StudioCard(surface: Color, accent: Color, content: @Composable Colum
         modifier = Modifier.fillMaxWidth(),
         tint = surface.copy(alpha = 1f),
         accent = accent,
-        opacity = surface.alpha.coerceIn(0.35f, 0.95f),
+        opacity = surface.alpha.coerceIn(0f, 1f),
         glow = if (surface.alpha < 0.999f) 0.24f else 0f,
         cornerRadius = 18.dp
     ) {
