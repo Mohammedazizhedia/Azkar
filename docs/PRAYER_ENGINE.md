@@ -45,3 +45,9 @@ Last reviewed: 2026-12-04
 - The prayer dashboard and 31-day alarm scheduler now use the saved prayer timezone rather than always forcing the device timezone. This keeps displayed times, countdown targets, and scheduled alarms aligned with the selected city across travel and timezone differences.
 - Remaining before acceptance: verify all city presets against official local timetables; add boundary tests for DST/timezone changes, alarm rescheduling after edits and device time changes, notification permissions and DND restoration; validate on the actual tablet.
 - No official timetable feed or independently verified authority data has been added. The Egyptian method remains an offline astronomical calculation estimate.
+
+
+## Official Egyptian reference cross-check — 2026-12-05
+A live reference sample was retrieved from the Egyptian Survey Authority prayer-times page (https://www.esa.gov.eg/praytimes.aspx) and corroborated by Egypt's Dar al-Ifta page (https://www.dar-alifta.org/ar/prayer). For Cairo on 2026-12-05, the published times are Fajr 05:04, Sunrise 06:36, Dhuhr 11:45, Asr 14:36, Maghrib 16:55, Isha 18:17.
+Using the current offline calculator with the Cairo city-centre preset (30.0444, 31.2357), Africa/Cairo, Egyptian method, and zero offsets yields approximately 05:04, 06:36, 11:47, 14:36, 16:56, 18:18. The sample differences are 0, 0, +2, 0, +1, +1 minutes respectively. A regression test now keeps this sample within a two-minute tolerance; this is a smoke/reference test, not proof of year-round equivalence or official certification.
+Do not hardcode a correction from one date. Before production acceptance, collect more dates across the year and more Egyptian cities, investigate systematic Dhuhr/Maghrib/Isha differences, and agree an explicit acceptable tolerance with the product owner. The app must continue to label these as calculated estimates, not official published times.
