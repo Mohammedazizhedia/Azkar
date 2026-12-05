@@ -16,7 +16,7 @@ internal data class WidgetTemplateSummary(
     val elementTypes: List<String>,
     val elements: List<DashboardWidgetElement>
 ) {
-    fun applyTo(config: DashboardWidgetConfig): DashboardWidgetConfig {
+    fun applyTo(config: DashboardWidgetConfig, theme: DashboardWidgetTheme = DashboardWidgetTheme.AURORA_B): DashboardWidgetConfig {
         val layout = when {
             sizes.contains("4x4") -> DashboardWidgetLayout.EXPANDED
             sizes.contains("4x2") -> DashboardWidgetLayout.STANDARD
@@ -24,7 +24,7 @@ internal data class WidgetTemplateSummary(
         }
         return config.copy(
             layout = layout,
-            theme = DashboardWidgetTheme.FOLLOW_APP,
+            theme = theme,
             elements = elements.ifEmpty { config.elements },
             templateId = id
         )
