@@ -3159,13 +3159,7 @@ private fun SettingsDialog(
     var customGroups by remember(customGroupRepository) {
         mutableStateOf(initialCustomGroupLoad.getOrDefault(emptyList()))
     }
-    val customGroupOrderPrefs = remember(context) { context.getSharedPreferences("azkar_custom_group_order", Context.MODE_PRIVATE) }
-    var customGroupOrderRevision by remember { mutableIntStateOf(0) }
-    val orderedCustomGroups = remember(customGroups, customGroupOrderRevision) {
-        val savedOrder = customGroupOrderPrefs.getString("order", null)?.split("|").orEmpty()
-        val rank = savedOrder.withIndex().associate { it.value to it.index }
-        customGroups.sortedBy { rank[it.id] ?: Int.MAX_VALUE }
-    }
+    val orderedCustomGroups = customGroups
     var groupLoadError by remember(customGroupRepository) {
         mutableStateOf(initialCustomGroupLoad.exceptionOrNull()?.message)
     }
@@ -3189,14 +3183,17 @@ private fun SettingsDialog(
     }
 
     fun moveCustomGroup(groupId: String, delta: Int) {
-        val order = orderedCustomGroups.map { it.id }.toMutableList()
+        val order = customGroups.map { it.id }.toMutableList()
         val fromIndex = order.indexOf(groupId)
         val toIndex = fromIndex + delta
         if (fromIndex < 0 || toIndex !in order.indices) return
         val moving = order.removeAt(fromIndex)
         order.add(toIndex, moving)
-        customGroupOrderPrefs.edit().putString("order", order.joinToString("|")).apply()
-        customGroupOrderRevision++
+        runCatching {
+            customGroupRepository.reorder(order)
+            customGroups = customGroupRepository.loadAll()
+            groupLoadError = null
+        }.onFailure { groupLoadError = it.message ?: "تعذر إعادة ترتيب المجموعات." }
     }
     val settingsSections = listOf("general" to "عام", "prayer" to "الصلاة", "groups" to "المجموعات", "items" to "كل ذكر")
     AlertDialog(
