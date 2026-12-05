@@ -2037,6 +2037,7 @@ private fun ContentManagementScreen(
                 }
                 if (staged != null) {
                     item {
+                        val unverifiedCount = staged!!.dhikr.count { it.editorialStatus != EditorialStatus.VERIFIED }
                         Column(
                             Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
                                 .background(palette.surface.copy(alpha = .82f))
@@ -2082,6 +2083,7 @@ private fun ContentManagementScreen(
                                         ContentDiffSummary(preview!!, palette)
                                         Spacer(Modifier.height(8.dp))
                                         Button(
+                                            enabled = unverifiedCount == 0,
                                             onClick = {
                                                 runCatching {
                                                     current = repository.approve(
@@ -2101,6 +2103,14 @@ private fun ContentManagementScreen(
                                             modifier = Modifier.fillMaxWidth(),
                                             colors = ButtonDefaults.buttonColors(containerColor = palette.accent, contentColor = palette.background)
                                         ) { Text("اعتماد هذه النسخة") }
+                                        if (unverifiedCount > 0) {
+                                            Text(
+                                                "لا يمكن اعتماد الحزمة قبل مراجعة كل سجل وتغيير حالته إلى VERIFIED. المتبقي: $unverifiedCount.",
+                                                color = MaterialTheme.colorScheme.error,
+                                                fontSize = 11.sp,
+                                                lineHeight = 17.sp
+                                            )
+                                        }
                                     }
                                 }
                                 else -> Text("هذه الحزمة ليست في حالة تسمح بالمراجعة.", color = palette.muted, fontSize = 12.sp)
