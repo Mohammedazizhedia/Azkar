@@ -593,3 +593,9 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - CI run [#1074](https://github.com/Mohammedazizhedia/Azkar/actions/runs/47558734853) is validating this commit. Do not mark the UX issue complete or distribute an APK until build/tests/artifacts are verified and the user tests the interface on-device.
 - Follow-up source increments: `66df05a48a691d1524ea065ddef6e843ad4dc75d` makes the solar path, timetable, and prayer-alert controls collapsible/swipe-expandable; `1dd97581d1b3b94af04d5fe681043d10988913cb` adds horizontal-swipe navigation between Settings sections. Core prayer time and next-prayer summary remain visible. These changes await current-HEAD CI and device acceptance.
 - Final navigation polish commit `577db3a83e5f69f4699c0b46c71145d76872d0d6` fixes the root heading when returning from favorites. Current source includes the accordion, swipe gestures, prayer section collapse, and settings-tab swipe navigation. Latest CI run is [#1080](https://github.com/Mohammedazizhedia/Azkar/actions/runs/47559137871); it remains in progress.
+
+
+## Settings Studio typography increment — 2026-12-05
+- Source commit c855185dbb6fe3e3eea4bd4ac6679f3df0fc007b expands the persisted accessibility font-scale contract from 85–160% to 80–200%; existing saved values remain valid and repository clamping now uses the updated model constants.
+- Source commit 3a44ad3cc4349071c5d11c31e732a0d652ae3523 adds a dedicated typography control card in the appearance studio: 80–200% slider, one-tap 80/100/120/150/175/200% presets, live Arabic dhikr preview, and current percentage. It also surfaces Appearance Studio directly from the General settings section instead of burying it under Prayer.
+- This is the first Settings Studio vertical slice, not completion: section accordions/IA, live preview of all controls, font-role separation, and phone/tablet acceptance remain open. Current-HEAD CI must pass before distributing a build.
