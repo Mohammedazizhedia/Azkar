@@ -25,7 +25,9 @@ class SharedPreferencesCustomDhikrGroupRepository(
                     name = item.getString("name"),
                     dhikrIds = (0 until ids.length()).map(ids::getString),
                     createdAtEpochMillis = item.getLong("createdAt"),
-                    updatedAtEpochMillis = item.getLong("updatedAt")
+                    updatedAtEpochMillis = item.getLong("updatedAt"),
+                    description = item.optString("description", ""),
+                    colorHex = item.optString("colorHex", "#2F8F78")
                 )
             }
         }.getOrElse { error("Custom groups are unreadable: ${it.message}") }
@@ -42,7 +44,9 @@ class SharedPreferencesCustomDhikrGroupRepository(
                 .put("name", value.name)
                 .put("dhikrIds", JSONArray(value.dhikrIds))
                 .put("createdAt", value.createdAtEpochMillis)
-                .put("updatedAt", value.updatedAtEpochMillis))
+                .put("updatedAt", value.updatedAtEpochMillis)
+                .put("description", value.description)
+                .put("colorHex", value.colorHex))
         }
         check(preferences.edit().putString(KEY_GROUPS, json.toString()).commit()) {
             "Unable to persist custom groups"
@@ -64,7 +68,9 @@ class SharedPreferencesCustomDhikrGroupRepository(
                 .put("name", value.name)
                 .put("dhikrIds", JSONArray(value.dhikrIds))
                 .put("createdAt", value.createdAtEpochMillis)
-                .put("updatedAt", value.updatedAtEpochMillis))
+                .put("updatedAt", value.updatedAtEpochMillis)
+                .put("description", value.description)
+                .put("colorHex", value.colorHex))
         }
         check(preferences.edit().putString(KEY_GROUPS, json.toString()).commit()) {
             "Unable to persist custom group order"
@@ -81,7 +87,9 @@ class SharedPreferencesCustomDhikrGroupRepository(
                 .put("name", value.name)
                 .put("dhikrIds", JSONArray(value.dhikrIds))
                 .put("createdAt", value.createdAtEpochMillis)
-                .put("updatedAt", value.updatedAtEpochMillis))
+                .put("updatedAt", value.updatedAtEpochMillis)
+                .put("description", value.description)
+                .put("colorHex", value.colorHex))
         }
         check(preferences.edit().putString(KEY_GROUPS, json.toString()).commit()) {
             "Unable to persist custom group deletion"
