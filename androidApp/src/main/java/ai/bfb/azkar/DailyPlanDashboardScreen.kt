@@ -373,7 +373,8 @@ private fun AddDailyPlanTaskDialog(
                     }
                     Column(
                         Modifier.fillMaxWidth().heightIn(max = 230.dp).clip(RoundedCornerShape(12.dp))
-                            .background(palette.background.copy(alpha = .55f)).padding(7.dp)
+                            .background(palette.background.copy(alpha = .55f))
+                            .verticalScroll(rememberScrollState()).padding(7.dp)
                     ) {
                         filteredItems.forEach { item ->
                             Row(
