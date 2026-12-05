@@ -269,3 +269,11 @@ Last updated: 2026-12-04
 - User reports freezes and unexpected app exits. This is the highest-priority release blocker; no root cause is confirmed yet. Do not assume it is resolved by successful APK packaging.
 - Created detailed acceptance gates in `docs/USER_ACCEPTANCE_REWORK_2026-12-05.md` and updated `ROADMAP.md` to mark these gaps explicitly.
 - CI run #661 attempt 2 completed with overall failure: JVM unit tests passed; Android instrumentation failed; Debug and signed Release APK packaging, signature/metadata verification, checksums, and artifact uploads succeeded. This is not a green CI run and does not prove physical-device stability.
+
+
+# Icon and theme follow-up — 2026-12-05 03:34 UTC
+
+- The newly supplied Dropbox link was resolved through the connected Dropbox account. It points to a public PNG named `file_00000000d218820aac6fbf79fcfcc029.png`, size 1,794,122 bytes, Dropbox file ID `id:3q6G_lvfCUwAAAAAAAABMw`, with view access and downloads enabled.
+- Dropbox preview metadata was returned. The connector preview provides a thumbnail URL but not the original PNG bytes; its temporary download URL is single-use and the available runtime download path rejected it before retrieving bytes. Therefore the original artwork has **not yet been added** to Android resources and the launcher icon must not be reported as changed. The exact user-selected bilingual artwork remains the only approved icon.
+- Theme code review confirms `ThemeId` declares all 16 identifiers, while the main screen still contains a four-palette legacy list. The settings repository persists the selected ID, but non-legacy themes do not yet have complete palettes or a gallery. This is not a delivered 16-theme implementation.
+- Next implementation gate: obtain the exact PNG bytes (attach the image directly in chat or upload it as a conversation attachment), then build the 16 paired Light/Dark palette definitions and a real gallery/customization screen, persist user overrides, and validate contrast before triggering a release build.
