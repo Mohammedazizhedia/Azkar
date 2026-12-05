@@ -5,6 +5,7 @@ import androidx.compose.material3.LocalTextStyle
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.Density
 
@@ -13,7 +14,7 @@ import androidx.compose.ui.unit.Density
  * Keep the main dhikr card's user-adjustable radius independent.
  */
 internal object AzkarDesignTokens {
-    const val STANDARD_CARD_RADIUS_DP = 20
+    const val STANDARD_CARD_RADIUS_DP = AzkarVisualTokens.CARD_RADIUS_DP
     const val SECTION_SPACING_DP = 12
     const val SCREEN_HORIZONTAL_PADDING_DP = 16
 }
@@ -25,11 +26,11 @@ internal fun AzkarAppearanceProvider(
     content: @Composable () -> Unit
 ) {
     val density = LocalDensity.current
+    val context = LocalContext.current
     val family = when (fontFamilyChoice) {
-        FontFamilyChoice.SANS -> FontFamily.SansSerif
+        FontFamilyChoice.SANS, FontFamilyChoice.SYSTEM -> AzkarFonts.readexPro(context)
         FontFamilyChoice.SERIF -> FontFamily.Serif
         FontFamilyChoice.MONOSPACE -> FontFamily.Monospace
-        FontFamilyChoice.SYSTEM -> FontFamily.Default
     }
     CompositionLocalProvider(
         LocalDensity provides Density(
