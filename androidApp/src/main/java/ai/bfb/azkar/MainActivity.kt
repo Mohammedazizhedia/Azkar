@@ -257,6 +257,7 @@ class MainActivity : ComponentActivity() {
 private fun AzkarApp() {
     val context = LocalContext.current
     val view = LocalView.current
+    val activityWindow = (view.context as? ComponentActivity)?.window
     val prefs = remember { context.getSharedPreferences("azkar_preferences", Context.MODE_PRIVATE) }
     val settingsRepository = remember(context) {
         SharedPreferencesSettingsRepository(context.applicationContext)
@@ -499,11 +500,13 @@ private fun AzkarApp() {
     BackHandler(enabled = showContentManagement) { showContentManagement = false }
 
     SideEffect {
-        window.statusBarColor = palette.background.toArgb()
-        window.navigationBarColor = palette.background.toArgb()
-        @Suppress("DEPRECATION")
-        window.decorView.systemUiVisibility = if (isColorDark(palette.background)) 0 else
-            (android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR)
+        activityWindow?.let { window ->
+            window.statusBarColor = palette.background.toArgb()
+            window.navigationBarColor = palette.background.toArgb()
+            @Suppress("DEPRECATION")
+            window.decorView.systemUiVisibility = if (isColorDark(palette.background)) 0 else
+                (android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR)
+        }
     }
     MaterialTheme(
         colorScheme = if (isDarkAppearance) darkColorScheme(
