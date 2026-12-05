@@ -193,3 +193,12 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - Added an instrumentation test proving malformed prayer settings remain stored after a failed read.
 - Prayer repository documentation now accurately describes user-initiated location selection in Widget Studio.
 - These latest changes post-date the queued run `47487662284`; a new current-HEAD build is required after this commit.
+
+
+## Additional persistence and recovery audit — 2026-12-05
+- Focus-session storage now fails closed on malformed active-session/history data instead of silently returning null/empty history. Finishing a session cannot replace malformed history with a new partial history.
+- Main UI surfaces focus-session storage failures, blocks starting another session until a successful reload, catches persistence/finish failures, and preserves the saved active session on history errors.
+- App settings load failures are surfaced with a retry action. All settings writes are routed through a guarded persistence helper and are blocked while the stored settings cannot be read, preventing default settings from overwriting existing preferences.
+- Main-screen custom-group selection now shows a read error and retry instead of silently hiding saved groups; it refreshes the home list after Settings group edits.
+- Added Android instrumentation tests for corrupt focus state/history and malformed app settings remaining intact.
+- Latest current-source changes post-date run `47487878458`; trigger a fresh build on this exact HEAD and inspect instrumentation, lint, APK packaging, signatures, and artifacts.
