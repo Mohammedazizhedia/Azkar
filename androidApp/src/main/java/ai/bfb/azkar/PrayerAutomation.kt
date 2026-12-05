@@ -140,7 +140,7 @@ internal class PrayerAlarmReceiver : BroadcastReceiver() {
         val prayer = runCatching { PrayerName.valueOf(intent.getStringExtra("prayer_name").orEmpty()) }.getOrNull() ?: return
         when (intent.action) {
             "ai.bfb.azkar.PRAYER_ALERT" -> showPrayerNotification(context, prayer)
-            "ai.bfb.azkar.PRAYER_QUIET_START" -> enterQuietMode(context)
+            "ai.bfb.azkar.PRAYER_QUIET_START" -> enterQuietMode(context, intent.getIntExtra("duration_minutes", 15))
             "ai.bfb.azkar.PRAYER_QUIET_END" -> restoreAudioMode(context)
         }
     }
@@ -158,12 +158,14 @@ internal class PrayerAlarmReceiver : BroadcastReceiver() {
         manager.notify(9101 + prayer.ordinal, builder.build())
     }
 
-    private fun enterQuietMode(context: Context) {
+    private fun enterQuietMode(context: Context, durationMinutes: Int) {
         if (!PrayerAutomationRepository(context).load().smartSilentMode) return
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         if (!manager.isNotificationPolicyAccessGranted) return
         val prefs = context.getSharedPreferences("azkar_prayer_quiet_restore", Context.MODE_PRIVATE)
         if (!prefs.contains("previous_filter")) prefs.edit().putInt("previous_filter", manager.currentInterruptionFilter).apply()
+        val until = System.currentTimeMillis() + durationMinutes.coerceIn(5, 120) * 60_000L
+        prefs.edit().putLong("quiet_until", maxOf(prefs.getLong("quiet_until", 0L), until)).apply()
         runCatching { manager.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_NONE) }
     }
 
