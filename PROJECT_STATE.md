@@ -202,3 +202,7 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - Main-screen custom-group selection now shows a read error and retry instead of silently hiding saved groups; it refreshes the home list after Settings group edits.
 - Added Android instrumentation tests for corrupt focus state/history and malformed app settings remaining intact.
 - Latest current-source changes post-date run `47487878458`; trigger a fresh build on this exact HEAD and inspect instrumentation, lint, APK packaging, signatures, and artifacts.
+
+
+- CI now compiles `:androidApp:compileDebugAndroidTestKotlin` before emulator startup, so instrumentation source errors are caught even if the hosted emulator later times out.
+- Current-HEAD validation run `47488346325` targets source `a70c7549`; it began JVM tests after setup/signing/icon checks. The workflow-only follow-up adds the pre-emulator test compilation gate and triggers a new run.
