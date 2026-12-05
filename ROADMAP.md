@@ -168,3 +168,8 @@ All [x] entries above mean source implementation exists; they do not imply succe
 - Settings tabs support horizontal swipe navigation: `1dd9758`.
 - Current-HEAD CI is still required; phone/tablet acceptance and full Issue #2 completion remain open.
 - Navigation polish commit `577db3a` fixes the root title when returning from favorites; latest current-HEAD CI run #1080 is still running.
+
+
+## Settings Studio typography increment — 2026-12-05
+- Font scaling now supports 80–200% with six quick presets and a live Arabic preview; General settings now links directly to Appearance Studio.
+- Source commits: c855185, 3a44ad3. This is an initial slice only; full settings IA, collapsible sections, and device acceptance remain open.
