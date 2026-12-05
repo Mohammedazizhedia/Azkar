@@ -169,3 +169,8 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - Documentation corrected: README now reflects the committed bilingual launcher asset and opt-in location permission; HANDOVER was replaced with the current version baseline; historical validation evidence remains in docs/PROJECT_STATUS.md.
 - The earlier CI run `47486463943` passed JVM unit tests but was still executing Android instrumentation on its older source SHA `b281d891`. It does not include the above group safety changes.
 - This handover commit is marked `[build]` to run current-HEAD unit tests, emulator instrumentation, lint, Debug/Release packaging, signing verification, and artifact upload. Do not report completion until the run and artifacts are inspected.
+
+- Removed obsolete `.github/workflows/bootstrap-signing-key.yml` and `.github/workflows/extract-azkar.yml`. Signing secrets are already configured; ZIP-based extraction is no longer part of the workflow.
+- Refactored custom-group serialization into one persistence helper and added duplicate stored group-ID detection. The UI now shows a safe read error rather than treating unreadable data as an empty collection.
+- The Android build workflow now has `contents: read` permission and verifies already-committed launcher assets. It no longer downloads the icon during builds or pushes generated commits to `main`.
+- Added `dist/`, APK, AAB, and APKS output patterns to `.gitignore`.
