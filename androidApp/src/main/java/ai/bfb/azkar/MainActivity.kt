@@ -619,6 +619,9 @@ private fun AzkarApp() {
                                 favoriteIds = if (nextFavorite) favoriteIds + dhikr.id else favoriteIds - dhikr.id
                             },
                             fontScale = fontScale,
+                            fontFamilyChoice = appSettings.accessibility.fontFamily,
+                            lineSpacing = appSettings.accessibility.lineSpacing,
+                            cardCornerRadius = appSettings.accessibility.cardCornerRadius,
                             reduceMotion = appSettings.accessibility.reduceMotion,
                             palette = palette,
                             onIncrement = {
@@ -1260,7 +1263,7 @@ private fun DhikrCard(
     isFavorite: Boolean, onToggleFavorite: () -> Unit,
     note: String, onSaveNote: (String) -> Unit,
     onMoveToTrash: () -> Unit,
-    fontScale: Float, reduceMotion: Boolean, palette: Palette,
+    fontScale: Float, fontFamilyChoice: FontFamilyChoice, lineSpacing: Float, cardCornerRadius: Float, reduceMotion: Boolean, palette: Palette,
     onIncrement: () -> Unit, onDecrement: () -> Unit, onSetTarget: (Int) -> Unit
 ) {
     var editTarget by remember(dhikr.id) { mutableStateOf(false) }
@@ -1273,9 +1276,9 @@ private fun DhikrCard(
 
     Column(
         Modifier.fillMaxWidth().then(if (reduceMotion) Modifier else Modifier.animateContentSize())
-            .clip(RoundedCornerShape(24.dp))
+            .clip(RoundedCornerShape(cardCornerRadius.dp))
             .background(palette.surface.copy(alpha = .78f))
-            .border(1.dp, palette.accent.copy(alpha = .22f), RoundedCornerShape(24.dp))
+            .border(1.dp, palette.accent.copy(alpha = .22f), RoundedCornerShape(cardCornerRadius.dp))
             .padding(horizontal = 12.dp, vertical = 9.dp)
     ) {
         var showDetails by remember(dhikr.id) { mutableStateOf(false) }
@@ -1302,8 +1305,8 @@ private fun DhikrCard(
         }
         Text(
             dhikr.text, color = palette.text, fontSize = (25 * fontScale).sp,
-            lineHeight = (41 * fontScale * appSettings.accessibility.lineSpacing).sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center,
-            fontFamily = when (appSettings.accessibility.fontFamily) { FontFamilyChoice.SANS -> androidx.compose.ui.text.font.FontFamily.SansSerif; FontFamilyChoice.SERIF -> androidx.compose.ui.text.font.FontFamily.Serif; FontFamilyChoice.MONOSPACE -> androidx.compose.ui.text.font.FontFamily.Monospace; else -> androidx.compose.ui.text.font.FontFamily.Default },
+            lineHeight = (41 * fontScale * lineSpacing).sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center,
+            fontFamily = when (fontFamilyChoice) { FontFamilyChoice.SANS -> androidx.compose.ui.text.font.FontFamily.SansSerif; FontFamilyChoice.SERIF -> androidx.compose.ui.text.font.FontFamily.Serif; FontFamilyChoice.MONOSPACE -> androidx.compose.ui.text.font.FontFamily.Monospace; else -> androidx.compose.ui.text.font.FontFamily.Default },
             modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
         )
         Spacer(Modifier.height(6.dp))
