@@ -57,3 +57,4 @@ A dedicated UX/UI redesign issue now governs the app-wide usability correction b
 - Prayer screen compacting: secondary solar, timetable, and notification sections now use tap/swipe expand-collapse (`66df05a`).
 - Settings: swipe navigation between the existing four tabs (`1dd9758`).
 - These are initial source increments only; current-HEAD CI and real phone/tablet acceptance remain open.
+- Favorites/back-navigation title polish: `577db3a`. Current-HEAD validation is [Android Build #1080](https://github.com/Mohammedazizhedia/Azkar/actions/runs/47559137871), still running.
