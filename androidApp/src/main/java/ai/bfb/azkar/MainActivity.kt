@@ -1916,7 +1916,14 @@ private fun BottomBar(
 @Composable
 private fun NavigationItem(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, p: Palette, onClick: () -> Unit = {}) {
     Column(Modifier.clickable(onClick = onClick).padding(horizontal = 8.dp, vertical = 3.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Icon(icon, contentDescription = label, tint = p.accent, modifier = Modifier.size(21.dp))
+        AzkarGlassIconTile(
+            modifier = Modifier.size(32.dp),
+            accent = p.accent,
+            glow = p.glassGlow,
+            enabled = p.surface.alpha < 0.999f || p.glassGlow > 0f
+        ) {
+            Icon(icon, contentDescription = label, tint = p.accent, modifier = Modifier.size(18.dp))
+        }
         Text(label, color = p.muted, fontSize = 10.sp)
     }
 }
@@ -3352,14 +3359,15 @@ private fun HomeDashboardScreen(
                 Icon(Icons.Default.Settings, contentDescription = "الإعدادات", tint = accent)
             }
         }
-        Surface(
+        AzkarGlassSurface(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(26.dp),
-            color = surface,
-            border = androidx.compose.foundation.BorderStroke(1.dp, accent.copy(alpha = .2f)),
-            shadowElevation = 2.dp
+            tint = surface.copy(alpha = 1f),
+            accent = accent,
+            opacity = surface.alpha,
+            glow = glassGlow,
+            cornerRadius = 26.dp
         ) {
-            Column(Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.fillMaxWidth().padding(22.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("السلام عليكم ورحمة الله", color = text, fontSize = 21.sp, fontWeight = FontWeight.Bold)
                 Text("ابدأ يومك بذكر الله، وتابع صلاتك ووردك من مكان واحد.", color = muted, fontSize = 13.sp, lineHeight = 21.sp)
                 Button(onClick = onOpenMorning, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(15.dp)) {
