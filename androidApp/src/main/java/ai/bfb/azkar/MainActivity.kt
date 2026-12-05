@@ -766,7 +766,7 @@ private fun AzkarApp() {
                             Spacer(Modifier.weight(1f))
                             Text(
                                 if (collectionItemsForProgress.isEmpty()) "لا توجد أذكار"
-                                else "$"+"completedDhikrCount من "+"$"+"{collectionItemsForProgress.size} مكتمل",
+                                else "${completedDhikrCount} من ${collectionItemsForProgress.size} مكتمل",
                                 color = palette.muted, fontSize = 10.sp, fontWeight = FontWeight.Medium
                             )
                         }
