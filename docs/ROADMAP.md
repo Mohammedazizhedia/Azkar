@@ -61,3 +61,6 @@ A dedicated UX/UI redesign issue now governs the app-wide usability correction b
 
 
 - Settings Studio increment (c855185, 3a44ad3): 80–200% font scale, six quick presets, Arabic live preview, and direct General-tab entry to Appearance Studio. CI and device acceptance pending; full Settings Studio remains open.
+
+
+- Appearance Studio reorganized into four collapsible groups (theme, glass, typography, accessibility) in 21c46ece. Theme and typography open by default; other controls are progressively disclosed. CI/device acceptance pending.
