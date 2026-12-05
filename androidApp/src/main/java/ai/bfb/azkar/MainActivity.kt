@@ -458,7 +458,7 @@ private fun AzkarApp() {
                 if (hasUnapprovedContent) {
                     Spacer(Modifier.height(10.dp))
                     Text(
-                        "تنبيه: الدفعة الأولى معروضة كإدخال غير مُراجع؛ راجع النصوص والفضائل والتخريجات قبل اعتمادها.",
+                        "تنبيه: توجد أذكار ومسودات غير معتمدة دينيًا؛ راجع النصوص والفضائل والتخريجات قبل اعتمادها.",
                         modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
                             .background(Color(0xFF8A5A16).copy(alpha = .18f)).padding(12.dp),
                         color = palette.text, fontSize = 11.sp, lineHeight = 17.sp
