@@ -50,3 +50,7 @@ A dedicated UX/UI redesign issue now governs the app-wide usability correction b
 - Dense prayer/settings/adhkar surfaces use compact content-first layouts, progressive disclosure, and accessible expand/collapse controls; swipe is supplementary and must not conflict with scroll or counter gestures.
 - Visual hierarchy, spacing, and effective use of screen area are functional acceptance criteria.
 - Detailed checklist: [Issue #2](https://github.com/Mohammedazizhedia/Azkar/issues/2).
+
+## UX implementation log — 2026-12-05
+- Started Issue #2 with source commit `3d235f3c78ef625f97cdea3705d69090bef73d2b`: the adhkar home now opens on main groups, category arrows expand subgroup previews, subgroup taps open their adhkar, and explicit back navigation returns one level. Favorites remain directly accessible. Existing counter/card behavior is retained.
+- Validation is pending in [Android Build #1074](https://github.com/Mohammedazizhedia/Azkar/actions/runs/47558734853). This is a first vertical slice, not completion of the overall UX redesign.
