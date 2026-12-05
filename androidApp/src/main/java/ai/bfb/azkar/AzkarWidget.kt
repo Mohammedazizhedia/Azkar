@@ -62,6 +62,41 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
+private fun widgetLuminance(color: Color): Double {
+    fun linear(channel: Float): Double {
+        val value = channel.toDouble()
+        return if (value <= 0.04045) value / 12.92 else Math.pow((value + 0.055) / 1.055, 2.4)
+    }
+    return 0.2126 * linear(color.red) + 0.7152 * linear(color.green) + 0.0722 * linear(color.blue)
+}
+
+private fun widgetContrastRatio(first: Color, second: Color): Double {
+    val a = widgetLuminance(first)
+    val b = widgetLuminance(second)
+    return (maxOf(a, b) + 0.05) / (minOf(a, b) + 0.05)
+}
+
+private fun widgetSafeForeground(foreground: Color, background: Color, minimum: Double = 4.5): Color {
+    if (widgetContrastRatio(foreground, background) >= minimum) return foreground
+    val towardWhite = widgetLuminance(background) < 0.5
+    for (step in 1..50) {
+        val amount = step / 50f
+        val candidate = if (towardWhite) Color(
+            foreground.red + (1f - foreground.red) * amount,
+            foreground.green + (1f - foreground.green) * amount,
+            foreground.blue + (1f - foreground.blue) * amount,
+            foreground.alpha
+        ) else Color(
+            foreground.red * (1f - amount),
+            foreground.green * (1f - amount),
+            foreground.blue * (1f - amount),
+            foreground.alpha
+        )
+        if (widgetContrastRatio(candidate, background) >= minimum) return candidate
+    }
+    return if (towardWhite) Color.White else Color.Black
+}
+
 private data class WidgetPalette(val background: Color, val foreground: Color, val accent: Color, val muted: Color)
 
 private fun ThemeId.toDashboardTheme(): DashboardWidgetTheme = when (this) {
@@ -292,7 +327,13 @@ class AzkarWidget : GlanceAppWidget() {
                 else appSettings.themeId.toDashboardTheme()
             null -> DashboardWidgetTheme.EMERALD_SANCTUARY
         }
-        val palette = resolvedTheme.toWidgetPalette()
+        val rawPalette = resolvedTheme.toWidgetPalette()
+        // Widget text/accent retain each preset's hue while meeting WCAG AA on its opaque base.
+        val palette = rawPalette.copy(
+            foreground = widgetSafeForeground(rawPalette.foreground, rawPalette.background),
+            accent = widgetSafeForeground(rawPalette.accent, rawPalette.background),
+            muted = widgetSafeForeground(rawPalette.muted, rawPalette.background)
+        )
         val backgroundAlpha = when (config?.backgroundStyle ?: DashboardWidgetBackground.SOLID) {
             DashboardWidgetBackground.SOLID -> 1f
             DashboardWidgetBackground.GLASS -> (config?.backgroundOpacityPercent ?: 78) / 100f
