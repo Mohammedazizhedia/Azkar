@@ -85,7 +85,8 @@ internal data class Dhikr(
     val categoryId: String = "sample",
     val categoryLabel: String = "أذكار",
     val subgroupLabel: String? = null,
-    val repetitionDescription: String? = null
+    val repetitionDescription: String? = null,
+    val repetitionNeedsReview: Boolean = false
 )
 
 private val sampleAdhkar = listOf(
@@ -117,9 +118,9 @@ private fun ContentPackage.toDisplayAdhkar(): List<Dhikr> {
                 virtue = item.virtueAr.orEmpty(),
                 source = item.referenceText ?: "لم يُدرج مصدر لهذا الذكر في الحزمة.",
                 initialTarget = placement.repetition.defaultCount
-                    ?: placement.repetition.options.firstOrNull() ?: 33,
+                    ?: placement.repetition.options.firstOrNull() ?: 1,
                 targetOptions = if (placement.repetition.selectionPolicy == CountSelectionPolicy.USER_SELECTABLE) {
-                    placement.repetition.options.distinct().sorted()
+                    placement.repetition.options.distinct()
                 } else emptyList(),
                 categoryId = placement.sectionId ?: when (placement.collection) {
                     DhikrCollection.MORNING -> "morning"
@@ -134,7 +135,8 @@ private fun ContentPackage.toDisplayAdhkar(): List<Dhikr> {
                     DhikrCollection.GENERAL -> "general"
                 }),
                 subgroupLabel = placement.subgroupTitleAr,
-                repetitionDescription = placement.repetition.sourceTextAr ?: placement.repetition.noteAr
+                repetitionDescription = placement.repetition.sourceTextAr ?: placement.repetition.noteAr,
+                repetitionNeedsReview = placement.repetition.selectionPolicy == CountSelectionPolicy.EDITORIAL_REVIEW_REQUIRED
             )
         }
 }
@@ -1251,7 +1253,11 @@ private fun DhikrCard(
         }
         Spacer(Modifier.height(14.dp))
         dhikr.repetitionDescription?.takeIf { it.isNotBlank() }?.let {
-            Text("التكرار كما ورد في المصدر: $it", color = palette.muted, fontSize = (10 * fontScale).sp, lineHeight = (16 * fontScale).sp)
+            Text("وصف التكرار في المصدر: $it", color = palette.muted, fontSize = (10 * fontScale).sp, lineHeight = (16 * fontScale).sp)
+            Spacer(Modifier.height(4.dp))
+        }
+        if (dhikr.repetitionNeedsReview) {
+            Text("العدد مركب أو مفتوح ويحتاج مراجعة؛ القيمة الحالية بداية للعداد الشخصي وليست اعتمادًا للعدد.", color = Color(0xFF9A6419), fontSize = (10 * fontScale).sp, lineHeight = (15 * fontScale).sp)
             Spacer(Modifier.height(6.dp))
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
