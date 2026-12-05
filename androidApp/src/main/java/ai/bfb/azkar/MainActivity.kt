@@ -1161,12 +1161,16 @@ private fun AzkarApp() {
                 },
                 onResetItem = { id ->
                     val item = allAdhkar.first { it.id == id }
-                    val inherited = categoryTargets[item.categoryId] ?: item.initialTarget
+                    val inherited = categoryTargets[item.categoryId] ?: globalTarget
                     targets = targets + (id to inherited)
                     customTargets = customTargets + (id to false)
                     prefs.edit().remove("target_${id}").putBoolean("custom_${id}", false).apply()
                 },
                 adhkar = allAdhkar,
+                onOpenAppearance = {
+                    showSettings = false
+                    showAppearance = true
+                },
                 onOpenWidgetStudio = {
                     showSettings = false
                     showWidgetStudio = true
@@ -1731,6 +1735,7 @@ private fun SettingsDialog(
     onSetItem: (String, Int) -> Unit,
     onResetItem: (String) -> Unit,
     adhkar: List<Dhikr>,
+    onOpenAppearance: () -> Unit,
     onOpenWidgetStudio: () -> Unit,
     onOpenQuranReader: () -> Unit,
     onDismiss: () -> Unit
@@ -1760,6 +1765,7 @@ private fun SettingsDialog(
                 if (selectedSection == "general") {
                     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(palette.background.copy(alpha = .48f)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                         Text("أدوات التطبيق", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        OutlinedButton(onClick = onOpenAppearance, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Default.Palette, contentDescription = null); Spacer(Modifier.width(8.dp)); Text("المظهر والألوان وحجم الخط", color = palette.text) }
                         OutlinedButton(onClick = onOpenWidgetStudio, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Default.Widgets, contentDescription = null); Spacer(Modifier.width(8.dp)); Text("الودجات وإعدادات الصلاة", color = palette.text) }
                         OutlinedButton(onClick = onOpenQuranReader, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Default.MenuBook, contentDescription = null); Spacer(Modifier.width(8.dp)); Text("المصحف الشريف والتفسير", color = palette.text) }
                     }
