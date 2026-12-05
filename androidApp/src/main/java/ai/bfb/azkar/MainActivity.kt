@@ -3371,11 +3371,11 @@ private fun HomeDashboardScreen(
         }
         Text("العبادات اليومية", color = text, fontSize = 17.sp, fontWeight = FontWeight.Bold)
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            HomeDashboardTile("أذكار الصباح", "ابدأ ورد الصباح", Icons.Default.WbSunny, accent, surface, text, glassGlow, Modifier.weight(1f), onOpenMorning)
+            HomeDashboardTile("أذكار الصباح", "ابدأ ورد الصباح", Icons.Default.WbSunny, accent, surface, text, glassGlow, glassIconScale, Modifier.weight(1f), onOpenMorning)
             HomeDashboardTile("أذكار المساء", "ورد المساء", Icons.Default.DarkMode, accent, surface, text, glassGlow, glassIconScale, Modifier.weight(1f), onOpenEvening)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            HomeDashboardTile("أذكار الصلاة", "ما بعد الصلاة", Icons.Default.Mosque, accent, surface, text, 0.24f, Modifier.weight(1f), onOpenAfterPrayer)
+            HomeDashboardTile("أذكار الصلاة", "ما بعد الصلاة", Icons.Default.Mosque, accent, surface, text, glassGlow, glassIconScale, Modifier.weight(1f), onOpenAfterPrayer)
             HomeDashboardTile("المفضلة", "أذكارك المختارة", Icons.Default.Favorite, accent, surface, text, 0.24f, Modifier.weight(1f), onOpenFavorites)
         }
         Text("المكتبة والأدوات", color = text, fontSize = 17.sp, fontWeight = FontWeight.Bold)
