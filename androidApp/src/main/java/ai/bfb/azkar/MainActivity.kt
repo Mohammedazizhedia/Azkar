@@ -6,6 +6,7 @@ import ai.bfb.azkar.data.counter.SharedPreferencesCounterProgressRepository
 import ai.bfb.azkar.data.session.SharedPreferencesFocusSessionRepository
 import ai.bfb.azkar.data.user.SharedPreferencesFavoritesRepository
 import ai.bfb.azkar.data.user.SharedPreferencesNotesRepository
+import ai.bfb.azkar.data.user.SharedPreferencesDhikrPersonalizationRepository
 import ai.bfb.azkar.data.settings.SharedPreferencesSettingsRepository
 import ai.bfb.azkar.domain.settings.AppSettings
 import ai.bfb.azkar.domain.settings.AccessibilitySettings
@@ -486,10 +487,13 @@ private fun AzkarApp() {
         contentLoading = false
     }
     val hasUnapprovedContent = contentPackages.any { it.batch.status != BatchStatus.APPROVED }
-    val allAdhkar = remember(contentPackages) {
+    val personalizationRepository = remember(context) { SharedPreferencesDhikrPersonalizationRepository(context.applicationContext) }
+    var personalizationRevision by remember { mutableIntStateOf(0) }
+    val allAdhkar = remember(contentPackages, personalizationRevision) {
         contentPackages.flatMap { it.toDisplayAdhkar() }
             .distinctBy { it.id }
             .ifEmpty { sampleAdhkar }
+            .map(personalizationRepository::apply)
     }
     LaunchedEffect(allAdhkar) {
         selectedSubgroupId = null
@@ -517,14 +521,19 @@ private fun AzkarApp() {
     var hiddenCompletedIds by remember(todayKey) {
         mutableStateOf(prefs.getStringSet(hiddenPreferenceKey, emptySet()).orEmpty().toSet())
     }
-    val visibleAdhkar = remember(allAdhkar, selectedCollection, selectedSubgroupId, favoriteIds, hiddenCompletedIds, hiddenDhikrIds, appSettings.completionBehavior) {
+    val dismissedPreferenceKey = "dismissed_completed_$todayKey"
+    var dismissedCompletedIds by remember(todayKey) {
+        mutableStateOf(prefs.getStringSet(dismissedPreferenceKey, emptySet()).orEmpty().toSet())
+    }
+    val visibleAdhkar = remember(allAdhkar, selectedCollection, selectedSubgroupId, favoriteIds, hiddenCompletedIds, dismissedCompletedIds, hiddenDhikrIds, appSettings.completionBehavior, personalizationRevision) {
         val selectedItems = if (selectedCollection == "favorites") {
             allAdhkar.filter { it.id in favoriteIds }
         } else {
             allAdhkar.filter { it.categoryId == selectedCollection &&
                 (selectedSubgroupId == null || it.subgroupId == selectedSubgroupId) }
         }
-        val notTrashed = selectedItems.filterNot { it.id in hiddenDhikrIds }
+        val orderedItems = personalizationRepository.ordered(selectedCollection, selectedItems)
+        val notTrashed = orderedItems.filterNot { it.id in hiddenDhikrIds || it.id in dismissedCompletedIds }
         if (appSettings.completionBehavior == CompletionBehavior.HIDE_WITH_UNDO) {
             notTrashed.filterNot { it.id in hiddenCompletedIds }
         } else notTrashed
@@ -1200,6 +1209,40 @@ private fun AzkarApp() {
                         ) {
                         DhikrCard(
                             dhikr = dhikr,
+                            onEditDhikr = { edited -> personalizationRepository.save(edited); personalizationRevision++ },
+                            onDismissCompleted = {
+                                if (count >= target) {
+                                    val nextHidden = dismissedCompletedIds + dhikr.id
+                                    prefs.edit().putStringSet(dismissedPreferenceKey, nextHidden).apply()
+                                    dismissedCompletedIds = nextHidden
+                                    scope.launch {
+                                        val result = snackbarHostState.showSnackbar("تم إخفاء الذكر المكتمل", "تراجع", withDismissAction = true, duration = SnackbarDuration.Long)
+                                        if (result == SnackbarResult.ActionPerformed) {
+                                            val restored = dismissedCompletedIds - dhikr.id
+                                            prefs.edit().putStringSet(dismissedPreferenceKey, restored).apply()
+                                            dismissedCompletedIds = restored
+                                        }
+                                    }
+                                }
+                            },
+                            onMoveUp = {
+                                val reordered = visibleAdhkar.toMutableList()
+                                val index = reordered.indexOfFirst { it.id == dhikr.id }
+                                if (index > 0) {
+                                    java.util.Collections.swap(reordered, index, index - 1)
+                                    personalizationRepository.saveOrder(selectedCollection, reordered.map { it.id })
+                                    personalizationRevision++
+                                }
+                            },
+                            onMoveDown = {
+                                val reordered = visibleAdhkar.toMutableList()
+                                val index = reordered.indexOfFirst { it.id == dhikr.id }
+                                if (index >= 0 && index < reordered.lastIndex) {
+                                    java.util.Collections.swap(reordered, index, index + 1)
+                                    personalizationRepository.saveOrder(selectedCollection, reordered.map { it.id })
+                                    personalizationRevision++
+                                }
+                            },
                             target = target,
                             count = count,
                             targetOptions = dhikr.targetOptions,
@@ -2060,7 +2103,12 @@ private fun GreetingPanel(p: Palette, scale: Float) {
 
 @Composable
 private fun DhikrCard(
-    dhikr: Dhikr, target: Int, count: Int, targetOptions: List<Int>,
+    dhikr: Dhikr,
+    onEditDhikr: (Dhikr) -> Unit,
+    onDismissCompleted: () -> Unit,
+    onMoveUp: () -> Unit,
+    onMoveDown: () -> Unit,
+    target: Int, count: Int, targetOptions: List<Int>,
     isFavorite: Boolean, onToggleFavorite: () -> Unit,
     note: String, onSaveNote: (String) -> Unit,
     onMoveToTrash: () -> Unit,
@@ -2075,6 +2123,12 @@ private fun DhikrCard(
     var showNoteDialog by remember(dhikr.id) { mutableStateOf(false) }
     var showTrashConfirm by remember(dhikr.id) { mutableStateOf(false) }
     var showMoreMenu by remember(dhikr.id) { mutableStateOf(false) }
+    var showEditDhikr by remember(dhikr.id) { mutableStateOf(false) }
+    var editTitle by remember(dhikr.id) { mutableStateOf(dhikr.title) }
+    var editText by remember(dhikr.id) { mutableStateOf(dhikr.text) }
+    var editVirtue by remember(dhikr.id) { mutableStateOf(dhikr.virtue) }
+    var editSource by remember(dhikr.id) { mutableStateOf(dhikr.source) }
+    var swipeDistance by remember(dhikr.id) { mutableFloatStateOf(0f) }
     var noteText by remember(dhikr.id, note) { mutableStateOf(note) }
     var targetText by remember(target) { mutableStateOf(target.toString()) }
     val fraction = if (target > 0) (count.toFloat() / target).coerceIn(0f, 1f) else 0f
@@ -2085,6 +2139,16 @@ private fun DhikrCard(
             .background(Brush.linearGradient(listOf(Color.White.copy(alpha = .12f + palette.glassGlow * .10f), palette.surface.copy(alpha = 1f).copy(alpha = palette.surface.alpha), palette.accent.copy(alpha = .035f + palette.glassGlow * .06f))))
             .border(1.dp, palette.accent.copy(alpha = (.12f + palette.glassGlow * .24f).coerceIn(.12f, .38f)), RoundedCornerShape(cardCornerRadius.dp))
             .padding(horizontal = 12.dp, vertical = 9.dp)
+            .pointerInput(dhikr.id, count, target) {
+                detectHorizontalDragGestures(
+                    onHorizontalDrag = { _, amount -> swipeDistance += amount },
+                    onDragEnd = {
+                        if (count >= target && kotlin.math.abs(swipeDistance) > 90f) onDismissCompleted()
+                        swipeDistance = 0f
+                    },
+                    onDragCancel = { swipeDistance = 0f }
+                )
+            }
     ) {
         var showDetails by remember(dhikr.id) { mutableStateOf(false) }
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -2119,6 +2183,21 @@ private fun DhikrCard(
                     Icon(Icons.Default.MoreVert, contentDescription = "المزيد", tint = palette.muted)
                 }
                 DropdownMenu(expanded = showMoreMenu, onDismissRequest = { showMoreMenu = false }) {
+                    DropdownMenuItem(
+                        text = { Text("تعديل الذكر") },
+                        leadingIcon = { Icon(Icons.Default.Edit, contentDescription = null) },
+                        onClick = { showMoreMenu = false; editTitle = dhikr.title; editText = dhikr.text; editVirtue = dhikr.virtue; editSource = dhikr.source; showEditDhikr = true }
+                    )
+                    DropdownMenuItem(
+                        text = { Text("تحريك لأعلى") },
+                        leadingIcon = { Icon(Icons.Default.ArrowUpward, contentDescription = null) },
+                        onClick = { showMoreMenu = false; onMoveUp() }
+                    )
+                    DropdownMenuItem(
+                        text = { Text("تحريك لأسفل") },
+                        leadingIcon = { Icon(Icons.Default.ArrowDownward, contentDescription = null) },
+                        onClick = { showMoreMenu = false; onMoveDown() }
+                    )
                     DropdownMenuItem(
                         text = { Text("نقل إلى سلة المحذوفات") },
                         leadingIcon = { Icon(Icons.Default.DeleteOutline, contentDescription = null) },
@@ -2223,6 +2302,32 @@ private fun DhikrCard(
                 Text(if (count >= target) "اكتمل الورد" else "اضغط للتسبيح", fontSize = (13 * fontScale).sp)
             }
         }
+    }
+
+    if (showEditDhikr) {
+        AlertDialog(
+            onDismissRequest = { showEditDhikr = false },
+            title = { Text("تعديل الذكر", color = palette.text) },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("التعديلات شخصية ومحفوظة على جهازك، ولا تغيّر النص الأصلي الموثق.", color = palette.muted, fontSize = 11.sp)
+                    OutlinedTextField(editTitle, { editTitle = it }, label = { Text("عنوان الذكر") }, singleLine = true)
+                    OutlinedTextField(editText, { editText = it }, label = { Text("نص الذكر") }, minLines = 3)
+                    OutlinedTextField(editVirtue, { editVirtue = it }, label = { Text("الفائدة والفضل") }, minLines = 2)
+                    OutlinedTextField(editSource, { editSource = it }, label = { Text("المصدر") }, minLines = 2)
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    if (editTitle.isNotBlank() && editText.isNotBlank()) {
+                        onEditDhikr(dhikr.copy(title = editTitle.trim(), text = editText.trim(), virtue = editVirtue.trim(), source = editSource.trim()))
+                    }
+                    showEditDhikr = false
+                }) { Text("حفظ التعديلات") }
+            },
+            dismissButton = { TextButton(onClick = { showEditDhikr = false }) { Text("إلغاء") } },
+            containerColor = palette.surface
+        )
     }
 
     if (showNoteDialog) {
