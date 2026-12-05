@@ -33,8 +33,7 @@ Each edition is a separate optional downloadable package, with author/editor/pub
 
 ## Implementation boundary
 
-Current code contains Quran/Tafsir provenance models and validation tests only. No full Quran text, page images, tajweed dataset, tafsir corpus, recitation audio, package installer, or reading UI is included yet. This document is a data-governance gate, not a claim that the Mushaf is complete.
-
+Current Android code includes a provenance-checked offline package importer, a Quran reader shell, page/surah navigation, ayah sharing, source-attributed word-meaning contracts, offline Arabic text search, recent-search history, and local ayah bookmarks. No complete Quran text, official Madinah page artwork/font, tajweed dataset, tafsir corpus, or recitation audio is bundled. The importer accepts a user-selected ZIP package, but no approved publisher package is shipped with the app. The reader must remain explicit about missing resources; this document is a data-governance gate, not a claim that the Mushaf is complete.
 
 ## Word-level meanings and difficult-word glossary — source gate
 - Candidate provider for Arabic word-level meaning data: Quranic Universal Library (QUL) / Tarteel. QUL states that resources may have different rights and that each resource's own licensing must be checked; a general statement that QUL data can be used in commercial projects is not a blanket license for every resource.
