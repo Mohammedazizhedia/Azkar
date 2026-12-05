@@ -215,5 +215,6 @@ Last updated: 2026-12-04
 - Structural inspection: declared 235 and actual 235 records across 8 sections; every record has non-empty text/count/benefit/source; no exact duplicate text within an individual section. Repeated texts across different sections/placements are retained as potentially intentional.
 - The source defines 9 subgroups in Daily Awrad and 4 in Hijab Verses; the other six sections have `group: null` in the source. Do not invent missing subgroup assignments.
 - Full intake report: `docs/content/ENCYCLOPEDIA_IMPORT_REVIEW.md`.
+- Taxonomy map: `docs/content/ENCYCLOPEDIA_TAXONOMY_MAP.v1.json`; it records all 8 section IDs, the 9 + 4 source-defined subgroups, and the 5 previously specified Raqyah subgroups mapped by the user's existing item-ID ranges. No subgroup guesses are added to other sections.
 - This is source preservation and structural review only. The 235 items are not yet converted to app schema, not wired into active UI, and not religiously verified. Existing seed batch and current/approved content must not be overwritten.
 - Next: extend the content schema/model to preserve the 8-section taxonomy, original repetition wording, and source provenance; convert to a separate DRAFT package; add validation tests and review workflow before activating it.
