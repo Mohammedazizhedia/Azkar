@@ -747,13 +747,13 @@ private fun AzkarApp() {
                             NavigationDrawerItem(
                                 label = { Text("كل التصنيفات") },
                                 selected = selectedSubgroupId == null,
-                                onClick = { selectedSubgroupId = null; scope.launch { drawerState.close() } }
+                                onClick = { selectedSubgroupId = null; adhkarBrowseLevel = 1; scope.launch { drawerState.close() } }
                             )
                             drawerSubgroups.forEach { sub ->
                                 NavigationDrawerItem(
                                     label = { Text(sub.subgroupLabel.orEmpty()) },
                                     selected = selectedSubgroupId == sub.subgroupId,
-                                    onClick = { selectedSubgroupId = sub.subgroupId; scope.launch { drawerState.close() } }
+                                    onClick = { selectedSubgroupId = sub.subgroupId; adhkarBrowseLevel = 2; scope.launch { drawerState.close() } }
                                 )
                             }
                         }
@@ -843,6 +843,7 @@ private fun AzkarApp() {
                         )
                     }
                     IconButton(
+                        enabled = adhkarBrowseLevel == 2,
                         onClick = {
                             selectionMode = !selectionMode
                             if (!selectionMode) selectedDhikrIds = emptySet()
