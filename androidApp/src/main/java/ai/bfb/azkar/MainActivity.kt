@@ -2522,13 +2522,62 @@ private fun AppearanceSheet(
                 Text("صوت خفيف عند الضغط على العداد", color = palette.text, fontSize = 12.sp)
             }
             Spacer(Modifier.height(22.dp))
-            Text("حجم الخط", color = palette.text, fontWeight = FontWeight.Bold)
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("أ", color = palette.text, fontSize = 14.sp)
-                Slider(value = fontScale, onValueChange = onFont, valueRange = .85f..1.6f, modifier = Modifier.weight(1f))
-                Text("أ", color = palette.text, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+            Column(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
+                    .background(palette.background.copy(alpha = .58f))
+                    .border(1.dp, palette.accent.copy(alpha = .18f), RoundedCornerShape(18.dp))
+                    .padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(9.dp)
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("استوديو الخط والقراءة", color = palette.text, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                        Text("تحكم دقيق في حجم النص مع معاينة مباشرة", color = palette.muted, fontSize = 10.sp)
+                    }
+                    Text("${(fontScale * 100).toInt()}%", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("أ", color = palette.text, fontSize = 13.sp)
+                    Slider(value = fontScale, onValueChange = onFont, valueRange = .8f..2.0f, modifier = Modifier.weight(1f))
+                    Text("أ", color = palette.text, fontSize = 27.sp, fontWeight = FontWeight.Bold)
+                }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                    listOf(0.8f, 1.0f, 1.2f, 1.5f, 1.75f, 2.0f).forEach { preset ->
+                        val active = kotlin.math.abs(fontScale - preset) < .025f
+                        Surface(
+                            modifier = Modifier.weight(1f).clip(RoundedCornerShape(9.dp))
+                                .clickable { onFont(preset) },
+                            color = if (active) palette.accent.copy(alpha = .18f) else palette.surface,
+                            shape = RoundedCornerShape(9.dp)
+                        ) {
+                            Text(
+                                "${(preset * 100).toInt()}",
+                                modifier = Modifier.padding(vertical = 8.dp),
+                                color = if (active) palette.accent else palette.muted,
+                                fontSize = 9.sp,
+                                fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
+                                textAlign = TextAlign.Center,
+                                maxLines = 1
+                            )
+                        }
+                    }
+                }
+                Column(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(13.dp))
+                        .background(palette.surface).padding(11.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Text("سُبْحَانَ اللَّهِ وَبِحَمْدِهِ", color = palette.text,
+                        fontSize = (18 * fontScale).sp,
+                        lineHeight = (31 * fontScale * lineSpacing).sp,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth())
+                    Text("معاينة لحجم الذكر وتباعد السطور", color = palette.muted,
+                        fontSize = (10 * fontScale).sp, textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth())
+                }
+                Text("النطاق المتاح: 80% إلى 200% — اختر القيمة التي تريح عينيك.", color = palette.muted, fontSize = 10.sp)
             }
-            Text("معاينة فورية لحجم النص", color = palette.muted, fontSize = (14 * fontScale).sp)
             Spacer(Modifier.height(12.dp))
             OutlinedButton(onClick = { showResetConfirmation = true }, modifier = Modifier.fillMaxWidth()) {
                 Icon(Icons.Default.Refresh, contentDescription = null)
@@ -2883,6 +2932,30 @@ private fun SettingsDialog(
                     }
                 }
                 if (selectedSection == "general") {
+                    Column(
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
+                            .background(palette.background.copy(alpha = .48f))
+                            .border(1.dp, palette.accent.copy(alpha = .16f), RoundedCornerShape(16.dp))
+                            .padding(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Box(Modifier.size(38.dp).clip(RoundedCornerShape(12.dp)).background(palette.accent.copy(alpha = .14f)), contentAlignment = Alignment.Center) {
+                                Icon(Icons.Default.Tune, contentDescription = null, tint = palette.accent)
+                            }
+                            Spacer(Modifier.width(10.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text("استوديو المظهر والقراءة", color = palette.text, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                Text("الألوان، الثيمات، الخطوط، وحجم النص", color = palette.muted, fontSize = 10.sp)
+                            }
+                            Icon(Icons.Default.ChevronLeft, contentDescription = null, tint = palette.accent)
+                        }
+                        OutlinedButton(onClick = onOpenAppearance, modifier = Modifier.fillMaxWidth()) {
+                            Icon(Icons.Default.Palette, contentDescription = null)
+                            Spacer(Modifier.width(7.dp))
+                            Text("فتح استوديو المظهر")
+                        }
+                    }
                     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(palette.background.copy(alpha = .48f)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text("إعدادات العدّ الافتراضية", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                         Text("يُطبّق العدد على الأذكار التي لا تملك تخصيصًا مستقلًا.", color = palette.muted, fontSize = 11.sp)
@@ -2966,7 +3039,6 @@ private fun SettingsDialog(
                         ) { Icon(Icons.Default.NotificationsActive, contentDescription = null); Spacer(Modifier.width(8.dp)); Text("تنبيهات الصلاة والصامت الذكي", color = palette.text) }
                         HorizontalDivider(color = palette.accent.copy(alpha = .14f))
                         Text("أدوات التطبيق", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                        OutlinedButton(onClick = onOpenAppearance, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Default.Palette, contentDescription = null); Spacer(Modifier.width(8.dp)); Text("المظهر والألوان وحجم الخط", color = palette.text) }
                         OutlinedButton(onClick = onOpenWidgetStudio, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Default.Widgets, contentDescription = null); Spacer(Modifier.width(8.dp)); Text("استوديو الودجات", color = palette.text) }
                         OutlinedButton(onClick = onOpenQuranReader, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Default.MenuBook, contentDescription = null); Spacer(Modifier.width(8.dp)); Text("المصحف الشريف والتفسير", color = palette.text) }
                     }
