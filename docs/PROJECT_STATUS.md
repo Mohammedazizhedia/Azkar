@@ -277,3 +277,10 @@ Last updated: 2026-12-04
 - Dropbox preview metadata was returned. The connector preview provides a thumbnail URL but not the original PNG bytes; its temporary download URL is single-use and the available runtime download path rejected it before retrieving bytes. Therefore the original artwork has **not yet been added** to Android resources and the launcher icon must not be reported as changed. The exact user-selected bilingual artwork remains the only approved icon.
 - Theme code review confirms `ThemeId` declares all 16 identifiers, while the main screen still contains a four-palette legacy list. The settings repository persists the selected ID, but non-legacy themes do not yet have complete palettes or a gallery. This is not a delivered 16-theme implementation.
 - Next implementation gate: obtain the exact PNG bytes (attach the image directly in chat or upload it as a conversation attachment), then build the 16 paired Light/Dark palette definitions and a real gallery/customization screen, persist user overrides, and validate contrast before triggering a release build.
+
+
+# Original icon recovered from prior conversation — 2026-12-05 06:40 UTC
+
+- The user clarified that the selected icon was already present in prior ChatGPT conversation “محادثه 9”. A Library search located the exact original native image file: `Ornate Emerald Azkar App Icon.png`, file ID `file_00000000d218820aac6fbf79fcfcc029`, PNG, 1,794,122 bytes.
+- The file was materialized from the user's Library into the working container and visually inspected. It is the approved bilingual icon: Arabic `أذكار` and English `Azkar`, emerald/gold Islamic arch, crescent, mosque silhouette, and open-book motif. This supersedes the earlier assumption that the icon bytes were unavailable.
+- The source image is now available for implementation. It has **not yet** been committed into the GitHub repository or wired into Android launcher resources; do not report the launcher icon as updated until that is done and a new APK is verified.
