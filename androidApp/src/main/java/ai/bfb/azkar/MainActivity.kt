@@ -84,6 +84,7 @@ internal data class Dhikr(
     val targetOptions: List<Int> = emptyList(),
     val categoryId: String = "sample",
     val categoryLabel: String = "أذكار",
+    val subgroupId: String? = null,
     val subgroupLabel: String? = null,
     val repetitionDescription: String? = null,
     val repetitionNeedsReview: Boolean = false
@@ -134,6 +135,7 @@ private fun ContentPackage.toDisplayAdhkar(): List<Dhikr> {
                     DhikrCollection.AFTER_PRAYER -> "after_prayer"
                     DhikrCollection.GENERAL -> "general"
                 }),
+                subgroupId = placement.subgroupId,
                 subgroupLabel = placement.subgroupTitleAr,
                 repetitionDescription = placement.repetition.sourceTextAr ?: placement.repetition.noteAr,
                 repetitionNeedsReview = placement.repetition.selectionPolicy == CountSelectionPolicy.EDITORIAL_REVIEW_REQUIRED
@@ -280,6 +282,8 @@ private fun AzkarApp() {
         pendingExportText = null
     }
     var selectedCollection by remember { mutableStateOf("morning") }
+    var selectedSubgroupId by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(selectedCollection) { selectedSubgroupId = null }
     val contentPackages = remember(context, contentRevision) {
         val repository = LocalContentRepository(context.applicationContext)
         val currentPackage = runCatching { repository.current() }.getOrNull()
@@ -334,11 +338,12 @@ private fun AzkarApp() {
     var hiddenCompletedIds by remember(todayKey) {
         mutableStateOf(prefs.getStringSet(hiddenPreferenceKey, emptySet()).orEmpty().toSet())
     }
-    val visibleAdhkar = remember(allAdhkar, selectedCollection, favoriteIds, hiddenCompletedIds, hiddenDhikrIds, appSettings.completionBehavior) {
+    val visibleAdhkar = remember(allAdhkar, selectedCollection, selectedSubgroupId, favoriteIds, hiddenCompletedIds, hiddenDhikrIds, appSettings.completionBehavior) {
         val selectedItems = if (selectedCollection == "favorites") {
             allAdhkar.filter { it.id in favoriteIds }
         } else {
-            allAdhkar.filter { it.categoryId == selectedCollection }
+            allAdhkar.filter { it.categoryId == selectedCollection &&
+                (selectedSubgroupId == null || it.subgroupId == selectedSubgroupId) }
         }
         val notTrashed = selectedItems.filterNot { it.id in hiddenDhikrIds }
         if (appSettings.completionBehavior == CompletionBehavior.HIDE_WITH_UNDO) {
@@ -482,6 +487,39 @@ private fun AzkarApp() {
                                 labelColor = palette.muted
                             )
                         )
+                    }
+                }
+                val availableSubgroups = allAdhkar
+                    .filter { it.categoryId == selectedCollection && it.subgroupId != null && it.subgroupLabel != null }
+                    .distinctBy { it.subgroupId }
+                if (availableSubgroups.isNotEmpty()) {
+                    Spacer(Modifier.height(7.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(7.dp)
+                    ) {
+                        FilterChip(
+                            selected = selectedSubgroupId == null,
+                            onClick = { selectedSubgroupId = null },
+                            label = { Text("كل المجموعات الفرعية", fontSize = (10 * fontScale).sp) },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = palette.accent.copy(alpha = .18f),
+                                selectedLabelColor = palette.text,
+                                labelColor = palette.muted
+                            )
+                        )
+                        availableSubgroups.forEach { subgroup ->
+                            FilterChip(
+                                selected = selectedSubgroupId == subgroup.subgroupId,
+                                onClick = { selectedSubgroupId = subgroup.subgroupId },
+                                label = { Text(subgroup.subgroupLabel.orEmpty(), fontSize = (10 * fontScale).sp) },
+                                colors = FilterChipDefaults.filterChipColors(
+                                    selectedContainerColor = palette.accent.copy(alpha = .18f),
+                                    selectedLabelColor = palette.text,
+                                    labelColor = palette.muted
+                                )
+                            )
+                        }
                     }
                 }
                 Spacer(Modifier.height(8.dp))
@@ -760,7 +798,11 @@ private fun AzkarApp() {
                 )
             }
             if (showGroupSelection) {
-                val availableGroups = allAdhkar.map { it.categoryId to it.categoryLabel }.distinctBy { it.first } + ("favorites" to "المفضلة")
+                val sectionGroups = allAdhkar.map { it.categoryId to it.categoryLabel }.distinctBy { it.first }
+                val subgroupGroups = allAdhkar.mapNotNull { item ->
+                    item.subgroupId?.let { "subgroup:$it" to ("↳ " + item.subgroupLabel.orEmpty()) }
+                }.distinctBy { it.first }
+                val availableGroups = sectionGroups + subgroupGroups + ("favorites" to "المفضلة")
                 AlertDialog(
                     onDismissRequest = { showGroupSelection = false },
                     title = { Text("اختيار عدة مجموعات") },
@@ -811,6 +853,7 @@ private fun AzkarApp() {
                                         when {
                                             group == "favorites" -> item.id in favoriteIds
                                             group.startsWith("custom:") -> false
+                                            group.startsWith("subgroup:") -> item.subgroupId == group.removePrefix("subgroup:")
                                             else -> item.categoryId == group
                                         }
                                     }
