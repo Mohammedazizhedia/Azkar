@@ -384,3 +384,5 @@ The user's direct tablet feedback is now treated as the controlling acceptance r
 - Tap-to-select is now gated behind explicit selection mode, so ordinary card interaction is reserved for reading and counting. Selection, select-all, clear, save group, export, and share remain available from the drawer while selection mode is active.
 - `edf3e6d`: added a direct appearance/theme/font shortcut within General settings and corrected the per-item reset inheritance to use the category target or the current global default, rather than the item's bundled initial count.
 - This is source-level implementation. The latest drawer and settings changes still require CI compilation, APK signature verification, and visual/gesture testing on the Android tablet. Existing settings sections remain General, Groups, and Individual Dhikr; appearance controls are provided by the linked Appearance Studio. Do not claim that every device-specific option or prayer/widget behavior has been physically validated.
+
+- `5583bb7`: split prayer-times navigation from widget setup in the drawer so both destinations are directly accessible.
