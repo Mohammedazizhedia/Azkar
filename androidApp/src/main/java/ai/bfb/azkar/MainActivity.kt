@@ -1334,8 +1334,8 @@ private fun AzkarApp() {
                         onBack = { showPrayerDashboard = false; showHomeDashboard = true },
                         onOpenSetup = { showPrayerDashboard = false; showWidgetStudio = true },
                         cardCornerRadius = appSettings.accessibility.cardCornerRadius,
-                        glassOpacity = appSettings.accessibility.glassOpacity,
-                        glassGlow = appSettings.accessibility.glassGlow
+                        glassOpacity = palette.surface.alpha,
+                        glassGlow = palette.glassGlow
                     )
                 }
             }
@@ -3421,7 +3421,7 @@ private fun HomeDashboardTile(
             cornerRadius = 20.dp
         ) {
             Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                AzkarGlassIconTile(modifier = Modifier.size((38f * glassIconScale).dp), accent = accent, glow = glassGlow) {
+                AzkarGlassIconTile(modifier = Modifier.size((38f * glassIconScale).dp), accent = accent, glow = glassGlow, enabled = surface.alpha < 0.999f || glassGlow > 0f) {
                     Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size((21f * glassIconScale).dp))
                 }
                 Text(title, color = text, fontSize = 13.sp, fontWeight = FontWeight.Bold)
