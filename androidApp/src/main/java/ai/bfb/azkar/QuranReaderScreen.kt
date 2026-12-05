@@ -80,6 +80,8 @@ internal fun QuranReaderScreen(
     onBack: () -> Unit,
     cardCornerRadius: Float,
     lineSpacing: Float,
+    glassOpacity: Float = 0.76f,
+    glassGlow: Float = 0.24f,
     page: List<QuranAyahDisplay> = emptyList(),
     wordMeanings: Map<Pair<Int, Int>, QuranAyahWordMeanings> = emptyMap(),
     sharePayloads: Map<Pair<Int, Int>, QuranAyahSharePayload> = emptyMap()
@@ -227,6 +229,8 @@ internal fun QuranReaderScreen(
                         accent = accent,
                         cardCornerRadius = cardCornerRadius,
                         lineSpacing = lineSpacing,
+                        glassOpacity = glassOpacity,
+                        glassGlow = glassGlow,
                         onMeaning = { selectedMeaning = it },
                         onWordLongPress = { selectedWordMenu = it },
                         onAyahLongPress = { if (payload != null) selectedAyahMenu = payload },
@@ -465,6 +469,8 @@ private fun QuranAyahInteractionCard(
     accent: Color,
     cardCornerRadius: Float,
     lineSpacing: Float,
+    glassOpacity: Float,
+    glassGlow: Float,
     onMeaning: (QuranWordMeaning) -> Unit,
     onWordLongPress: (QuranWordMeaning) -> Unit,
     onAyahLongPress: () -> Unit,
@@ -484,12 +490,15 @@ private fun QuranAyahInteractionCard(
         }
     }
     val meaningAt = { offset: Int -> meanings?.meaningAtOffset(offset)?.takeIf { it.isDifficultWord } }
-    Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(cardCornerRadius.coerceIn(8f, 30f).dp))
-            .background(surfaceColor.copy(alpha = .96f))
-            .border(1.dp, accent.copy(alpha = .24f), RoundedCornerShape(cardCornerRadius.coerceIn(8f, 30f).dp))
-            .padding(16.dp)
+    AzkarGlassSurface(
+        modifier = Modifier.fillMaxWidth(),
+        tint = surfaceColor.copy(alpha = 1f),
+        accent = accent,
+        opacity = glassOpacity,
+        glow = glassGlow,
+        cornerRadius = cardCornerRadius.coerceIn(8f, 30f).dp
     ) {
+        Column(Modifier.fillMaxWidth().padding(16.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text("سورة ${display.ayah.surahNumber} • آية ${display.ayah.ayahNumber}", color = accent, fontSize = 11.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.weight(1f))
@@ -533,5 +542,6 @@ private fun QuranAyahInteractionCard(
         )
         Spacer(Modifier.height(8.dp))
         Text("اضغط على الكلمة الملوّنة لمعناها، واضغط مطولًا عليها لخياراتها. اضغط مطولًا على بقية الآية للمشاركة.", color = accent, fontSize = 10.sp, lineHeight = 15.sp)
+        }
     }
 }
