@@ -116,7 +116,7 @@ internal fun DailyPlanDashboardScreen(
             }) { Icon(Icons.Default.ContentCopy, contentDescription = null); Text("نسخ اليوم") }
         }
         AzkarGlassSurface(modifier = Modifier.fillMaxWidth(), tint = palette.surface.copy(alpha = 1f), accent = palette.accent, opacity = palette.surface.alpha, glow = palette.glassGlow, cornerRadius = (20.dp)) {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text("إنجاز الخطة", color = palette.muted, fontSize = 12.sp)
@@ -131,7 +131,7 @@ internal fun DailyPlanDashboardScreen(
         }
         Spacer(Modifier.height(10.dp))
         AzkarGlassSurface(modifier = Modifier.fillMaxWidth(), tint = palette.surface.copy(alpha = 1f), accent = palette.accent, opacity = palette.surface.alpha, glow = palette.glassGlow, cornerRadius = (16.dp)) {
-            Column(Modifier.padding(12.dp)) {
+            Column(Modifier.fillMaxWidth().padding(12.dp)) {
                 Text("مخطط إنجاز آخر 7 أيام", color = palette.text, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                 Spacer(Modifier.height(8.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.Bottom) {
@@ -159,7 +159,7 @@ internal fun DailyPlanDashboardScreen(
             LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(bottom = 14.dp)) {
                 items(tasks, key = { it.id }) { task ->
                     AzkarGlassSurface(modifier = Modifier.fillMaxWidth(), tint = palette.surface.copy(alpha = 1f), accent = palette.accent, opacity = palette.surface.alpha, glow = palette.glassGlow, cornerRadius = (16.dp)) {
-                        Row(Modifier.padding(horizontal = 10.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                             Checkbox(checked = task.completed, onCheckedChange = { checked ->
                                 save(tasks.map { if (it.id == task.id) it.copy(completed = checked) else it })
                             })
