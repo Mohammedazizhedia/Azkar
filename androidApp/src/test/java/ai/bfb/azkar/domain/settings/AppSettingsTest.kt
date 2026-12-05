@@ -14,6 +14,10 @@ class AppSettingsTest {
         assertEquals(33, settings.globalRepetitionDefault)
         assertEquals(CompletionBehavior.KEEP_VISIBLE, settings.completionBehavior)
         assertEquals(1.0f, settings.accessibility.fontScale)
+        assertEquals(true, settings.accessibility.glassEnabled)
+        assertEquals(0.76f, settings.accessibility.glassOpacity)
+        assertEquals(0.24f, settings.accessibility.glassGlow)
+        assertEquals(GlassMaterial.FROSTED, settings.accessibility.glassMaterial)
     }
 
     @Test
@@ -38,6 +42,22 @@ class AppSettingsTest {
         assertThrows(IllegalArgumentException::class.java) {
             AccessibilitySettings(fontScale = Float.NaN)
         }
+    }
+
+    @Test
+    fun glassOpacityAndGlowRejectValuesOutsideSupportedBounds() {
+        assertThrows(IllegalArgumentException::class.java) { AccessibilitySettings(glassOpacity = 0.34f) }
+        assertThrows(IllegalArgumentException::class.java) { AccessibilitySettings(glassOpacity = 0.96f) }
+        assertThrows(IllegalArgumentException::class.java) { AccessibilitySettings(glassGlow = -0.01f) }
+        assertThrows(IllegalArgumentException::class.java) { AccessibilitySettings(glassGlow = 1.01f) }
+    }
+
+    @Test
+    fun glassMaterialAndOpacityCanBeCustomized() {
+        val settings = AccessibilitySettings(glassOpacity = 0.62f, glassGlow = 0.7f, glassMaterial = GlassMaterial.LIQUID)
+        assertEquals(0.62f, settings.glassOpacity)
+        assertEquals(0.7f, settings.glassGlow)
+        assertEquals(GlassMaterial.LIQUID, settings.glassMaterial)
     }
 
     @Test
