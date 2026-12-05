@@ -1,3 +1,18 @@
+# Current execution checkpoint — 2026-12-05 00:46 UTC
+
+> This checkpoint supersedes any older status statements below when they conflict.
+
+- Current branch: `main`; latest checked commit: `791bb47127cb8e915cfe5850e0f847c36843083a` (workflow run #661).
+- Run #661: JVM unit-test step **passed**. Android instrumentation was still **in progress** at 00:46 UTC. No APK artifacts had been published for this run at that check; therefore no new installable build is being offered.
+- Earlier run #617 did complete Debug and signed Release APK builds, signature verification, checksums, and artifact uploads, but its overall workflow **failed** because Android instrumentation failed. Those artifacts are from an older commit and are not evidence that the current HEAD is verified.
+- The main screen source currently contains direct navigation labels for **الودجات، الصلاة والقبلة، المصحف، استيراد الملفات**. Their presence in source is not equivalent to end-to-end device verification.
+- The original user encyclopedia is preserved at `docs/content/source/azkar_encyclopedia.source.v1.json`; the app DRAFT asset is `androidApp/src/main/assets/content/azkar-encyclopedia-draft.v1.json`. Automated importer coverage asserts all 235 records, 8 sections, 18 subgroups, original text/virtue/reference preservation, and count mapping (160 fixed, 40 selectable, 35 requiring editorial review). The JVM tests for this path passed in run #661.
+- The encyclopedia is integrated as a **DRAFT**, not religiously verified or approved. No automatic approval is permitted. The 35 ambiguous/open repetition descriptions retain their original wording and must not be represented as a confirmed Sunnah count.
+- Current blockers to calling the app release-ready: instrumentation/emulator validation; real-device verification of navigation, content-management/import flows and widgets; actual licensed Quran page/text/tajweed/tafsir/audio datasets; human source-by-source religious review; full theme/accessibility validation; and unresolved user-reported crash/import behavior until reproduced or disproved.
+- Preserve existing release signing material and all configured GitHub secrets. Never rotate or replace the signing key as a troubleshooting shortcut.
+
+---
+
 # Azkar — Project Status
 
 Last updated: 2026-12-04
