@@ -3,6 +3,14 @@ package ai.bfb.azkar
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
+import android.Manifest
+import android.content.pm.PackageManager
+import android.location.Location
+import android.location.LocationListener
+import android.location.LocationManager
+import android.os.Build
+import android.os.Bundle
+import android.os.Looper
 import ai.bfb.azkar.data.widget.SharedPreferencesDashboardWidgetConfigRepository
 import ai.bfb.azkar.data.widget.SharedPreferencesPrayerDashboardRepository
 import ai.bfb.azkar.data.widget.SharedPreferencesWidgetContentLibrary
@@ -23,6 +31,9 @@ import ai.bfb.azkar.domain.widget.WidgetContentKind
 import java.util.UUID
 import java.time.ZoneId
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -83,6 +94,19 @@ internal fun WidgetStudioScreen(
     var calculationMethod by remember { mutableStateOf(savedPrayerSettings?.calculationMethod ?: PrayerCalculationMethod.EGYPTIAN_GENERAL_AUTHORITY) }
     var latitudeText by remember { mutableStateOf(savedPrayerSettings?.latitude?.toString().orEmpty()) }
     var longitudeText by remember { mutableStateOf(savedPrayerSettings?.longitude?.toString().orEmpty()) }
+    var locationMessage by remember { mutableStateOf<String?>(null) }
+    val locationPermissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
+        if (result.values.any { it }) requestAzkarDeviceLocation(context) { location ->
+            if (location == null) locationMessage = "تعذر الحصول على موقع حالي. فعّل GPS أو أدخل الإحداثيات يدويًا."
+            else {
+                latitudeText = location.latitude.toString()
+                longitudeText = location.longitude.toString()
+                prayerLocation = "موقعي الحالي"
+                prayerSource = PrayerTimeSource.CALCULATED
+                locationMessage = "تم تحديد الموقع؛ اختر طريقة الحساب ثم احفظ الإعدادات."
+            }
+        } else locationMessage = "لم يتم منح إذن الموقع. يمكنك إدخال الإحداثيات يدويًا." 
+    }
     var adjustFajr by remember { mutableStateOf(savedPrayerSettings?.minuteAdjustments?.fajr?.toString() ?: "0") }
     var adjustDhuhr by remember { mutableStateOf(savedPrayerSettings?.minuteAdjustments?.dhuhr?.toString() ?: "0") }
     var adjustAsr by remember { mutableStateOf(savedPrayerSettings?.minuteAdjustments?.asr?.toString() ?: "0") }
@@ -218,7 +242,23 @@ internal fun WidgetStudioScreen(
                         FilterChip(selected = prayerSource == PrayerTimeSource.MANUAL, onClick = { prayerSource = PrayerTimeSource.MANUAL }, label = { Text("جدول يدوي") })
                         FilterChip(selected = prayerSource == PrayerTimeSource.CALCULATED, onClick = { prayerSource = PrayerTimeSource.CALCULATED }, label = { Text("حساب تلقائي") })
                     }
-                    Text("إحداثيات اختيارية للحساب والقبلة", color = muted, fontSize = 11.sp)
+                    Text("الموقع ومواقيت الصلاة", color = text, fontWeight = FontWeight.Bold)
+                    OutlinedButton(onClick = {
+                        val fine = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+                        val coarse = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
+                        if (fine || coarse) requestAzkarDeviceLocation(context) { location ->
+                            if (location == null) locationMessage = "تعذر الحصول على موقع حالي. فعّل خدمة الموقع أو أدخل الإحداثيات يدويًا."
+                            else {
+                                latitudeText = location.latitude.toString()
+                                longitudeText = location.longitude.toString()
+                                prayerLocation = "موقعي الحالي"
+                                prayerSource = PrayerTimeSource.CALCULATED
+                                locationMessage = "تم تحديد الموقع. احفظ الإعدادات لتحديث مواقيت اليوم والغد."
+                            }
+                        } else locationPermissionLauncher.launch(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION))
+                    }, modifier = Modifier.fillMaxWidth()) { Text("تحديد موقعي تلقائيًا") }
+                    locationMessage?.let { Text(it, color = muted, fontSize = 11.sp) }
+                    Text("إحداثيات الحساب والقبلة (يمكن تعديلها يدويًا)", color = muted, fontSize = 11.sp)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedTextField(latitudeText, { latitudeText = it.take(16) }, label = { Text("خط العرض") }, modifier = Modifier.weight(1f), singleLine = true)
                         OutlinedTextField(longitudeText, { longitudeText = it.take(16) }, label = { Text("خط الطول") }, modifier = Modifier.weight(1f), singleLine = true)
@@ -741,4 +781,24 @@ private fun themeLabel(theme: DashboardWidgetTheme): String = when (theme) {
     DashboardWidgetTheme.DUSTY_ROSE -> "وردي غباري"
     DashboardWidgetTheme.DUNE_WARMTH -> "دفء الكثبان"
     DashboardWidgetTheme.MIST_AQUA -> "ضباب مائي"
+}
+
+@Suppress("MissingPermission")
+private fun requestAzkarDeviceLocation(context: Context, onResult: (Location?) -> Unit) {
+    val manager = context.getSystemService(Context.LOCATION_SERVICE) as LocationManager
+    val provider = listOf(LocationManager.NETWORK_PROVIDER, LocationManager.GPS_PROVIDER)
+        .firstOrNull { runCatching { manager.isProviderEnabled(it) }.getOrDefault(false) }
+    if (provider == null) { onResult(null); return }
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        manager.getCurrentLocation(provider, null, context.mainExecutor) { onResult(it) }
+    } else {
+        val listener = object : LocationListener {
+            override fun onLocationChanged(location: Location) { onResult(location); runCatching { manager.removeUpdates(this) } }
+            @Deprecated("Deprecated in API 29") override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) = Unit
+            override fun onProviderEnabled(provider: String) = Unit
+            override fun onProviderDisabled(provider: String) = Unit
+        }
+        runCatching { manager.requestSingleUpdate(provider, listener, Looper.getMainLooper()) }
+            .onFailure { onResult(null) }
+    }
 }
