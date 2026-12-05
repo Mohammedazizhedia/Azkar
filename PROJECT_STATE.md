@@ -615,3 +615,9 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 
 
 - Follow-up commit bfabf133533c16ed8a34cb01b05f8adaa3e04112 extends the icon treatment to remaining Appearance Studio controls: glass opacity/glow/icon scale, custom accent/background color inputs, reduced motion, haptics, and sound. Current CI run is triggered by this latest source commit; check latest run before distribution.
+
+
+## Independent Quran typography control — 2026-12-05
+- Added `quranFontScale` (80–200%, default 100%) as a separate persisted preference; legacy installations default safely to 100% without changing the existing adhkar/UI scale.
+- Appearance Studio now exposes a dedicated Quran-size slider and six presets. `QuranReaderScreen` applies this value to the verified Quran text only; changing it does not alter adhkar font size or the rest of the interface.
+- Source commits: `aa4e700`, `67a4482`, `a0e9af0`, `a930df4`, `2fdb9ff`. Latest-head Android Build #1122: https://github.com/Mohammedazizhedia/Azkar/actions/runs/47563393190 (pending at documentation checkpoint). Tablet visual acceptance remains open.
