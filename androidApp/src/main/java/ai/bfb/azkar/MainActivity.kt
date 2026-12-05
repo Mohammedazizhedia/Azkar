@@ -1640,7 +1640,11 @@ private fun AzkarApp() {
                 onOpenWidgetStudio = {
                     showSettings = false
                     returnToPrayerAfterWidgetStudio = false
-                     showWidgetStudio = true
+                    showWidgetStudio = true
+                },
+                onOpenPrayerDashboard = {
+                    showSettings = false
+                    showPrayerDashboard = true
                 },
                 onOpenQuranReader = {
                     showSettings = false
@@ -2307,6 +2311,7 @@ private fun SettingsDialog(
     adhkar: List<Dhikr>,
     onOpenAppearance: () -> Unit,
     onOpenWidgetStudio: () -> Unit,
+    onOpenPrayerDashboard: () -> Unit,
     onOpenQuranReader: () -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -2441,7 +2446,11 @@ private fun SettingsDialog(
                         OutlinedButton(
                             onClick = onOpenWidgetStudio,
                             modifier = Modifier.fillMaxWidth()
-                        ) { Icon(Icons.Default.Mosque, contentDescription = null); Spacer(Modifier.width(8.dp)); Text("إعدادات أوقات الصلاة والموقع والتنبيهات", color = palette.text) }
+                        ) { Icon(Icons.Default.Mosque, contentDescription = null); Spacer(Modifier.width(8.dp)); Text("إعدادات أوقات الصلاة والموقع", color = palette.text) }
+                        OutlinedButton(
+                            onClick = onOpenPrayerDashboard,
+                            modifier = Modifier.fillMaxWidth()
+                        ) { Icon(Icons.Default.NotificationsActive, contentDescription = null); Spacer(Modifier.width(8.dp)); Text("تنبيهات الصلاة والصامت الذكي", color = palette.text) }
                         HorizontalDivider(color = palette.accent.copy(alpha = .14f))
                         Text("أدوات التطبيق", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                         OutlinedButton(onClick = onOpenAppearance, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Default.Palette, contentDescription = null); Spacer(Modifier.width(8.dp)); Text("المظهر والألوان وحجم الخط", color = palette.text) }
