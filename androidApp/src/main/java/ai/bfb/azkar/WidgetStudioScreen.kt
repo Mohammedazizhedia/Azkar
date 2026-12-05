@@ -910,10 +910,14 @@ private fun StudioCard(surface: Color, accent: Color, content: @Composable Colum
         tint = surface.copy(alpha = 1f),
         accent = accent,
         opacity = surface.alpha.coerceIn(0f, 1f),
-        glow = if (surface.alpha < 0.999f) 0.24f else 0f,
-        cornerRadius = 18.dp
+        glow = if (surface.alpha < 0.999f) 0.16f else 0f,
+        cornerRadius = 20.dp
     ) {
-        Column(Modifier.fillMaxWidth().padding(14.dp), content = content)
+        Column(
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 15.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            content = content
+        )
     }
 }
 
