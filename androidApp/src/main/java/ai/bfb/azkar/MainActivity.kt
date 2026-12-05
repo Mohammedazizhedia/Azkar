@@ -247,6 +247,7 @@ private fun AzkarApp() {
     var showStatistics by remember { mutableStateOf(false) }
     var showTrashDialog by remember { mutableStateOf(false) }
     var showContentManagement by remember { mutableStateOf(false) }
+    var contentRevision by remember { mutableIntStateOf(0) }
     var showWidgetStudio by remember { mutableStateOf(false) }
     var showPrayerDashboard by remember { mutableStateOf(false) }
     var showQuranReader by remember { mutableStateOf(false) }
@@ -279,7 +280,7 @@ private fun AzkarApp() {
         pendingExportText = null
     }
     var selectedCollection by remember { mutableStateOf("morning") }
-    val contentPackages = remember(context) {
+    val contentPackages = remember(context, contentRevision) {
         val repository = LocalContentRepository(context.applicationContext)
         val currentPackage = runCatching { repository.current() }.getOrNull()
         val encyclopediaPackage = runCatching {
@@ -754,7 +755,8 @@ private fun AzkarApp() {
             if (showContentManagement) {
                 ContentManagementScreen(
                     palette = palette,
-                    onBack = { showContentManagement = false }
+                    onBack = { showContentManagement = false },
+                    onContentChanged = { contentRevision++ }
                 )
             }
             if (showGroupSelection) {
@@ -1844,7 +1846,11 @@ private fun readBytesLimited(input: InputStream, maxBytes: Int): ByteArray {
 
 
 @Composable
-private fun ContentManagementScreen(palette: Palette, onBack: () -> Unit) {
+private fun ContentManagementScreen(
+    palette: Palette,
+    onBack: () -> Unit,
+    onContentChanged: () -> Unit
+) {
     val context = LocalContext.current
     val repository = remember(context) { LocalContentRepository(context.applicationContext) }
     val screenPrefs = remember(context) { context.getSharedPreferences("azkar_content_ui", Context.MODE_PRIVATE) }
@@ -2068,6 +2074,7 @@ private fun ContentManagementScreen(palette: Palette, onBack: () -> Unit) {
                                                         staged!!.batch.revision,
                                                         preview!!.fingerprint
                                                     )
+                                                    onContentChanged()
                                                     staged = null
                                                     refreshRevisionHistory()
                                                     screenPrefs.edit().remove("staged_batch_id").remove("staged_revision").apply()
@@ -2184,6 +2191,7 @@ private fun ContentManagementScreen(palette: Palette, onBack: () -> Unit) {
                             rollbackCandidate!!.batch.id,
                             rollbackCandidate!!.batch.revision
                         )
+                        onContentChanged()
                         infoMessage = "تم استعادة النسخة المعتمدة المطلوبة."
                         errorMessage = null
                         rollbackCandidate = null
