@@ -372,3 +372,10 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - Contrast correction now evaluates the composited shared surface against the active background before choosing text/accent foregrounds. Full WCAG audit at every opacity, custom wallpaper/launcher contrast, large-font checks, RTL review, and physical tablet screenshots remain required.
 - Source files changed: domain/settings/AppSettings.kt, data/settings/SharedPreferencesSettingsRepository.kt, MainActivity.kt, and AppSettingsTest.kt.
 - This source increment requires a fresh current-HEAD CI run; no build, APK, or device verification is claimed until Actions completes and the artifact is inspected.
+
+## Glass component and Home migration — 2026-12-05
+- Added reusable Compose primitives in androidApp/src/main/java/ai/bfb/azkar/GlassComponents.kt: AzkarGlassSurface and AzkarGlassIconTile. They use layered translucent gradients, controlled highlights, consistent rounded geometry, border refraction cues, and restrained elevation. They do not claim real-time backdrop blur or optical refraction.
+- Migrated the Home dashboard's eight destination tiles to the shared glass surface and glass icon-tile primitives. The saved glow preference is now passed into the Home tiles, so opacity and glow are not hardcoded there.
+- This is the first screen-level adoption of the reusable material. Home welcome panel, header, other screens, dialogs, Quran/Prayer surfaces, custom semantic icon artwork, and widget instances still need migration. Existing generic Material icons remain placeholders until the custom glass icon family is designed and integrated.
+- Preserve existing navigation callbacks and stored data; no content/counter/settings data was reset by this UI migration.
+- A new current-HEAD CI run is required for these changes; no successful build or tablet appearance check is claimed yet.
