@@ -76,7 +76,7 @@ internal fun PrayerDashboardScreen(
     val now = remember(settings, clock) {
         settings?.let {
             // Prayer calculations follow the device time zone, including DST and travel changes.
-            runCatching { Instant.ofEpochMilli(clock).atZone(ZoneId.systemDefault()) }.getOrNull()
+            runCatching { Instant.ofEpochMilli(clock).atZone(ZoneId.of(it.timeZoneId)) }.getOrNull()
         }
     }
     val scheduleResult = remember(settings, now?.toLocalDate()) {
