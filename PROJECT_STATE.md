@@ -441,3 +441,11 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - Added a separate direct entry to prayer notifications and Smart DND controls. The Settings -> prayer setup and Settings -> prayer dashboard routes now return to Settings when the user presses Back; prayer dashboard -> setup still returns to the dashboard.
 - The next general-settings increment adds a confirmation-protected "reset all appearance settings" action. It resets theme, appearance mode, font, custom colors, glass settings, spacing, and card radius without changing prayer settings, counters, or adhkar content.
 - These changes are committed to main. No build/test run was triggered, preserving the tablet-review-before-build constraint. Code has been inspected for route wiring and saved-settings data flow; compiler validation remains pending.
+
+
+## Prayer times visibility and settings navigation — 2026-12-05
+- Added a live "Today's prayer times" preview inside the prayer setup card itself. It recalculates immediately when the user changes the city, coordinates, timezone, calculation method, Asr rule, high-latitude rule, or minute offsets; manual schedules are previewed from the entered six times. This avoids leaving the calculated-mode manual input boxes blank as the only visible time fields.
+- Added a saved-times summary to the main Settings dialog, reading the same SharedPreferences prayer record used by the dashboard, and showing all six times plus city/date/source. Added explicit shortcuts for location/calculation settings and prayer notifications/Smart DND.
+- Preserved navigation context: entering prayer settings from the Settings dialog returns to Settings; entering the prayer dashboard from Settings and then opening its setup returns through the dashboard to Settings.
+- Added a confirmation-protected reset-all-appearance action as the next general settings increment. It resets appearance only and preserves prayer settings and user content/counters.
+- Still not built or compiler-verified; the tablet review remains a prerequisite before the final build as requested.
