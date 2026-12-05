@@ -618,9 +618,13 @@ private fun AzkarApp() {
                     items(visibleAdhkar, key = { it.id }) { dhikr ->
                         val target = targets[dhikr.id] ?: dhikr.initialTarget
                         val count = progress[dhikr.id] ?: 0
-                        Column(Modifier.fillMaxWidth().clickable {
-                            selectedDhikrIds = if (dhikr.id in selectedDhikrIds) selectedDhikrIds - dhikr.id else selectedDhikrIds + dhikr.id
-                        }) {
+                        Column(
+                            Modifier.fillMaxWidth()
+                                .then(if (dhikr.id in selectedDhikrIds) Modifier.border(2.dp, palette.accent, RoundedCornerShape(24.dp)) else Modifier)
+                                .clickable {
+                                    selectedDhikrIds = if (dhikr.id in selectedDhikrIds) selectedDhikrIds - dhikr.id else selectedDhikrIds + dhikr.id
+                                }
+                        ) {
                         DhikrCard(
                             dhikr = dhikr,
                             target = target,
