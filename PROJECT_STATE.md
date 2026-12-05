@@ -218,3 +218,11 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - Triggered a fresh Android CI build for this source change. This improves a confirmed freeze risk, but a real-device ANR/crash is not claimed fixed until the user verifies the new build and, if it still occurs, provides the exact reproduction step or Android crash report.
 
 - Follow-up commit `0313d71`: counter-triggered Glance refreshes are debounced for 400 ms and dispatched on `Dispatchers.IO`, coalescing rapid taps. This is an additional current-HEAD source change requiring a fresh CI run.
+
+
+## Latest user acceptance feedback — 2026-12-05 07:31 UTC
+- User rejected the current build as not yet professional/complete and reported: incorrect timezone and prayer times not loading; Quran lacks a download link and tafsir; visual design lacks professional polish and a clear Home destination; daily/tomorrow tasks must be scheduled, interactive, and deep-link to their exact sections; no live Qibla compass; custom group creation/editing is not discoverable or usable; no widget appears on the user's tablet.
+- User reiterates the requirement for 30 or more genuinely different widget designs. Color variants alone do not count.
+- Added the detailed, acceptance-oriented brief at `docs/USER_REWORK_BRIEF_2026-12-05.md`. It defines behaviors, acceptance tests, implementation order, and truth/licensing constraints. This documentation commit does not mean these features are implemented.
+- Rework priorities: stability/current build; professional Home/navigation and discoverable group management; correct timezone/prayer loading and live sensor compass; actual widget discovery plus 30+ distinct presets; licensed Quran download/reader and tafsir; scheduled interactive daily plans/deep links; physical-tablet acceptance.
+- Existing implementation facts remain: prayer engine is offline/manual-coordinate and approximate; no complete Quran/tafsir package or reader download flow is present; Qibla bearing is numeric only, not a sensor compass; Glance source exists but tablet launcher visibility is unverified; group manager source exists but user-facing discoverability/usability needs device acceptance.
