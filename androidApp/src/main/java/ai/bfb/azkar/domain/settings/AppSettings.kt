@@ -51,6 +51,7 @@ data class AccessibilitySettings(
     val fontScale: Float = 1.0f,
     val quranFontScale: Float = 1.0f,
     val fontFamily: FontFamilyChoice = FontFamilyChoice.SYSTEM,
+    val adhkarFontFamily: FontFamilyChoice = FontFamilyChoice.SERIF,
     val lineSpacing: Float = 1.0f,
     val cardCornerRadius: Float = 18f,
     val customAccentHex: String = "",
