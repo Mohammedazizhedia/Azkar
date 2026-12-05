@@ -52,6 +52,7 @@ data class AccessibilitySettings(
     val quranFontScale: Float = 1.0f,
     val fontFamily: FontFamilyChoice = FontFamilyChoice.SYSTEM,
     val adhkarFontFamily: FontFamilyChoice = FontFamilyChoice.SERIF,
+    val adhkarLetterSpacing: Float = 0f,
     val lineSpacing: Float = 1.0f,
     val cardCornerRadius: Float = 18f,
     val customAccentHex: String = "",
@@ -69,6 +70,7 @@ data class AccessibilitySettings(
         require(fontScale.isFinite() && fontScale in MIN_FONT_SCALE..MAX_FONT_SCALE) { "fontScale out of range" }
         require(quranFontScale.isFinite() && quranFontScale in MIN_FONT_SCALE..MAX_FONT_SCALE) { "quranFontScale out of range" }
         require(lineSpacing.isFinite() && lineSpacing in 0.85f..1.6f) { "lineSpacing out of range" }
+        require(adhkarLetterSpacing.isFinite() && adhkarLetterSpacing in 0f..2f) { "adhkarLetterSpacing out of range" }
         require(cardCornerRadius.isFinite() && cardCornerRadius in 8f..30f) { "cardCornerRadius out of range" }
         require(glassOpacity.isFinite() && glassOpacity in 0.35f..0.95f) { "glassOpacity out of range" }
         require(glassGlow.isFinite() && glassGlow in 0f..1f) { "glassGlow out of range" }
