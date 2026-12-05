@@ -59,7 +59,6 @@ import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import androidx.compose.ui.graphics.Color
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -355,10 +354,7 @@ class AzkarWidget : GlanceAppWidget() {
                 elements.forEach { element ->
                     Column(
                         modifier = GlanceModifier.fillMaxWidth()
-                            .background(
-                                ColorProvider(palette.foreground.copy(alpha = 0.045f)),
-                                RoundedCornerShape(12.dp)
-                            )
+                            .background(ColorProvider(palette.foreground.copy(alpha = 0.045f)))
                             .padding(
                                 horizontal = if (config?.layout == DashboardWidgetLayout.COMPACT) 7.dp else 10.dp,
                                 vertical = if (config?.layout == DashboardWidgetLayout.COMPACT) 5.dp else 8.dp
