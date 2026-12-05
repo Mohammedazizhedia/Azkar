@@ -143,7 +143,7 @@ private fun ContentPackage.toDisplayAdhkar(): List<Dhikr> {
         }
 }
 
-private data class Palette(
+internal data class Palette(
     val name: String,
     val background: Color,
     val surface: Color,
@@ -1172,14 +1172,10 @@ private fun AzkarApp() {
         }
 
         if (showStatistics && !showContentManagement && !showWidgetStudio) {
-            StatisticsDialog(
+            DailyPlanDashboardScreen(
                 palette = palette,
-                adhkar = allAdhkar,
-                targets = targets,
-                progress = progress,
-                sessionHistory = sessionHistory,
-                counterEvents = counterEvents,
-                onDismiss = { showStatistics = false }
+                adhkarOptions = allAdhkar,
+                onBack = { showStatistics = false }
             )
         }
 
