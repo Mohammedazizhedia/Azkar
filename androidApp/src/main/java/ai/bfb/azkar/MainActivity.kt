@@ -39,6 +39,7 @@ import ai.bfb.azkar.domain.widget.PrayerName
 import ai.bfb.azkar.domain.widget.PrayerCountdownCalculator
 import ai.bfb.azkar.domain.widget.ArabicDashboardDate
 import java.util.UUID
+import java.security.MessageDigest
 
 import android.content.Context
 import android.content.Intent
@@ -473,6 +474,10 @@ private fun AzkarApp() {
             val repository = LocalContentRepository(context.applicationContext)
             val currentPackage = runCatching { repository.current() }.getOrNull()
             val encyclopediaPackage = runCatching {
+                val sourceJson = context.assets.open("content/azkar-encyclopedia-source.v2.json")
+                    .bufferedReader(Charsets.UTF_8).use { reader -> reader.readText() }
+                AzkarEncyclopediaJsonImporter.importDraft(sourceJson, stableEncyclopediaBatchId(sourceJson))
+            }.getOrNull() ?: runCatching {
                 context.assets.open("content/azkar-encyclopedia-draft.v1.json")
                     .bufferedReader(Charsets.UTF_8).use { reader -> ContentPackageJsonCodec.decode(reader.readText()) }
             }.getOrNull()
@@ -3542,6 +3547,12 @@ private fun SettingsDialog(
 
 
 
+private fun stableEncyclopediaBatchId(sourceJson: String): String {
+    val digest = MessageDigest.getInstance("SHA-256").digest(sourceJson.toByteArray(Charsets.UTF_8))
+    val suffix = digest.take(8).joinToString("") { byte -> "%02x".format(byte.toInt() and 0xff) }
+    return "azkar-encyclopedia-$suffix"
+}
+
 private fun readBytesLimited(input: InputStream, maxBytes: Int): ByteArray {
     val output = ByteArrayOutputStream()
     val buffer = ByteArray(8 * 1024)
@@ -3600,7 +3611,7 @@ private fun ContentManagementScreen(
         val decoded = if (AzkarEncyclopediaJsonImporter.isSourceFormat(rawJson)) {
             AzkarEncyclopediaJsonImporter.importDraft(
                 rawJson,
-                "azkar-encyclopedia-2026-12-05"
+                stableEncyclopediaBatchId(rawJson)
             )
         } else {
             ContentPackageJsonCodec.decode(rawJson)
@@ -3651,7 +3662,7 @@ private fun ContentManagementScreen(
                         val jsonText = bytes.toString(Charsets.UTF_8)
                         if (AzkarEncyclopediaJsonImporter.isSourceFormat(jsonText)) {
                             ContentPackageJsonCodec.encode(
-                                AzkarEncyclopediaJsonImporter.importDraft(jsonText, "azkar-encyclopedia-2026-12-05")
+                                AzkarEncyclopediaJsonImporter.importDraft(jsonText, stableEncyclopediaBatchId(jsonText))
                             )
                         } else {
                             jsonText
