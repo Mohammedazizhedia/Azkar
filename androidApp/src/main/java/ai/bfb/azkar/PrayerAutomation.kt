@@ -64,7 +64,6 @@ internal object PrayerAlarmScheduler {
     private const val ACTION_REMINDER = "ai.bfb.azkar.PRAYER_REMINDER"
     private const val ACTION_IQAMA = "ai.bfb.azkar.PRAYER_IQAMA"
     private const val ACTION_QUIET_END = "ai.bfb.azkar.PRAYER_QUIET_END"
-    private const val CHANNEL_ID = "azkar_prayer_alerts"
     private const val TRACKING_PREFS = "azkar_prayer_alarm_ids"
 
     fun scheduleUpcoming(context: Context) {
@@ -190,7 +189,7 @@ internal class PrayerAlarmReceiver : BroadcastReceiver() {
         val prayerChannelId = ensurePrayerNotificationChannel(context, prayer)
         val launch = context.packageManager.getLaunchIntentForPackage(context.packageName)
         val contentIntent = launch?.let { PendingIntent.getActivity(context, 9200, it, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE) }
-        val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) Notification.Builder(context, CHANNEL_ID) else Notification.Builder(context)
+        val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) Notification.Builder(context, prayerChannelId) else Notification.Builder(context)
         builder.setSmallIcon(R.drawable.ic_notification_prayer)
             .setContentTitle("تذكير بالإقامة • صلاة ${prayer.arabicLabel}")
             .setContentText("مضت المدة المحددة بعد دخول وقت الصلاة")
