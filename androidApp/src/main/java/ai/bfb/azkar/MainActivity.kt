@@ -461,6 +461,8 @@ private fun AzkarApp() {
     }
     var selectedCollection by remember { mutableStateOf("morning") }
     var selectedSubgroupId by remember { mutableStateOf<String?>(null) }
+    var adhkarBrowseLevel by remember { mutableIntStateOf(0) }
+    var expandedCategoryIds by remember { mutableStateOf<Set<String>>(emptySet()) }
     var contentPackages by remember(context) { mutableStateOf<List<ContentPackage>>(emptyList()) }
     var contentLoading by remember { mutableStateOf(true) }
     LaunchedEffect(context, contentRevision) {
@@ -488,7 +490,10 @@ private fun AzkarApp() {
             .distinctBy { it.id }
             .ifEmpty { sampleAdhkar }
     }
-    LaunchedEffect(selectedCollection, allAdhkar) { selectedSubgroupId = null }
+    LaunchedEffect(selectedCollection, allAdhkar) {
+        selectedSubgroupId = null
+        if (adhkarBrowseLevel == 2) adhkarBrowseLevel = 1
+    }
     var favoriteIds by remember(favoritesRepository) {
         mutableStateOf(favoritesRepository.loadAll())
     }
@@ -724,7 +729,7 @@ private fun AzkarApp() {
                             NavigationDrawerItem(
                                 label = { Text(label) },
                                 selected = selectedCollection == id,
-                                onClick = { selectedCollection = id; selectedSubgroupId = null; scope.launch { drawerState.close() } },
+                                onClick = { selectedCollection = id; selectedSubgroupId = null; adhkarBrowseLevel = 1; scope.launch { drawerState.close() } },
                                 icon = { Icon(if (id == "favorites") Icons.Default.FavoriteBorder else Icons.Default.Bookmarks, contentDescription = null) },
                                 colors = NavigationDrawerItemDefaults.colors(
                                     selectedContainerColor = palette.accent.copy(alpha = .16f),
@@ -799,15 +804,42 @@ private fun AzkarApp() {
         ) {
             Column(Modifier.fillMaxSize().padding(horizontal = 12.dp)) {
                 Row(
-                    Modifier.fillMaxWidth().height(54.dp),
+                    Modifier.fillMaxWidth().height(48.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     IconButton(onClick = { scope.launch { drawerState.open() } }) {
                         Icon(Icons.Default.Menu, contentDescription = "فتح القوائم", tint = palette.accent)
                     }
+                    if (adhkarBrowseLevel > 0) {
+                        IconButton(onClick = {
+                            if (adhkarBrowseLevel == 2) {
+                                adhkarBrowseLevel = 1
+                                selectedSubgroupId = null
+                            } else {
+                                adhkarBrowseLevel = 0
+                                selectedSubgroupId = null
+                            }
+                        }) {
+                            Icon(Icons.Default.ArrowForwardIos, contentDescription = "رجوع للمستوى السابق", tint = palette.accent)
+                        }
+                    }
                     Column(Modifier.weight(1f)) {
-                        Text(if (selectedCollection == "favorites") "الأذكار المفضلة" else allAdhkar.firstOrNull { it.categoryId == selectedCollection }?.categoryLabel ?: "الأذكار", color = palette.text, fontSize = 19.sp, fontWeight = FontWeight.Bold)
-                        Text("${visibleAdhkar.size} ذكر", color = palette.muted, fontSize = 10.sp)
+                        Text(
+                            when {
+                                selectedCollection == "favorites" -> "الأذكار المفضلة"
+                                adhkarBrowseLevel == 0 -> "الأذكار"
+                                else -> allAdhkar.firstOrNull { it.categoryId == selectedCollection }?.categoryLabel ?: "الأذكار"
+                            },
+                            color = palette.text, fontSize = 18.sp, fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            when (adhkarBrowseLevel) {
+                                0 -> "${allAdhkar.map { it.categoryId }.distinct().size} مجموعات رئيسية"
+                                1 -> "${allAdhkar.count { it.categoryId == selectedCollection && it.subgroupId != null }.let { count -> if (count == 0) visibleAdhkar.size else allAdhkar.filter { it.categoryId == selectedCollection && it.subgroupId != null }.mapNotNull { it.subgroupId }.distinct().size }} تصنيفات فرعية"
+                                else -> "${visibleAdhkar.size} ذكر"
+                            },
+                            color = palette.muted, fontSize = 10.sp
+                        )
                     }
                     IconButton(
                         onClick = {
@@ -955,6 +987,18 @@ private fun AzkarApp() {
                     }
                 }
                 val renderedAdhkar = if (focusMode) visibleAdhkar.getOrNull(focusIndex)?.let(::listOf).orEmpty() else visibleAdhkar
+                val rootCategories = remember(allAdhkar, hiddenDhikrIds) {
+                    allAdhkar.filterNot { it.id in hiddenDhikrIds }
+                        .groupBy { it.categoryId }
+                        .map { (id, entries) -> Triple(id, entries.first().categoryLabel, entries.size) }
+                        .sortedBy { it.second }
+                }
+                val currentSubgroups = remember(allAdhkar, selectedCollection, hiddenDhikrIds) {
+                    allAdhkar.filter { it.categoryId == selectedCollection && it.subgroupId != null && it.subgroupLabel != null && it.id !in hiddenDhikrIds }
+                        .groupBy { it.subgroupId!! }
+                        .map { (id, entries) -> Triple(id, entries.first().subgroupLabel.orEmpty(), entries.size) }
+                        .sortedBy { it.second }
+                }
                 LazyColumn(
                     state = listState,
                     modifier = Modifier.weight(1f).pointerInput(focusMode, focusIndex, visibleAdhkar.size) {
@@ -973,7 +1017,7 @@ private fun AzkarApp() {
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                     contentPadding = PaddingValues(bottom = 110.dp)
                 ) {
-                    if (visibleAdhkar.isEmpty()) {
+                    if (adhkarBrowseLevel == 2 && visibleAdhkar.isEmpty()) {
                         item {
                             Surface(
                                 modifier = Modifier.fillMaxWidth().padding(top = 18.dp),
@@ -1007,7 +1051,130 @@ private fun AzkarApp() {
                             }
                         }
                     }
-                    items(renderedAdhkar, key = { it.id }) { dhikr ->
+                    if (adhkarBrowseLevel == 0) {
+                        items(rootCategories, key = { it.first }) { (categoryId, categoryLabel, count) ->
+                            val subgroups = allAdhkar.filter { it.categoryId == categoryId && it.subgroupId != null && it.subgroupLabel != null }
+                                .groupBy { it.subgroupId!! }
+                                .map { (id, entries) -> Triple(id, entries.first().subgroupLabel.orEmpty(), entries.size) }
+                                .sortedBy { it.second }
+                            Surface(
+                                modifier = Modifier.fillMaxWidth().animateContentSize(),
+                                shape = RoundedCornerShape(16.dp),
+                                color = palette.surface,
+                                border = androidx.compose.foundation.BorderStroke(1.dp, palette.accent.copy(alpha = .13f)),
+                                shadowElevation = 0.dp
+                            ) {
+                                Column(Modifier.fillMaxWidth()) {
+                                    Row(
+                                        Modifier.fillMaxWidth().clickable {
+                                            selectedCollection = categoryId
+                                            selectedSubgroupId = null
+                                            adhkarBrowseLevel = 1
+                                        }.padding(start = 14.dp, end = 6.dp, top = 12.dp, bottom = 12.dp),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Icon(Icons.Default.FolderOpen, contentDescription = null, tint = palette.accent, modifier = Modifier.size(20.dp))
+                                        Spacer(Modifier.width(10.dp))
+                                        Column(Modifier.weight(1f)) {
+                                            Text(categoryLabel, color = palette.text, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                                            Text("${count} ذكر", color = palette.muted, fontSize = 10.sp)
+                                        }
+                                        if (subgroups.isNotEmpty()) {
+                                            IconButton(onClick = {
+                                                expandedCategoryIds = if (categoryId in expandedCategoryIds) expandedCategoryIds - categoryId else expandedCategoryIds + categoryId
+                                            }) {
+                                                Icon(
+                                                    if (categoryId in expandedCategoryIds) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                                                    contentDescription = if (categoryId in expandedCategoryIds) "طي المجموعات الفرعية" else "فتح المجموعات الفرعية",
+                                                    tint = palette.accent
+                                                )
+                                            }
+                                        } else {
+                                            Icon(Icons.Default.ChevronLeft, contentDescription = "فتح المجموعة", tint = palette.muted)
+                                        }
+                                    }
+                                    if (categoryId in expandedCategoryIds) {
+                                        subgroups.forEach { (subgroupId, subgroupLabel, subgroupCount) ->
+                                            Row(
+                                                Modifier.fillMaxWidth().clickable {
+                                                    selectedCollection = categoryId
+                                                    selectedSubgroupId = subgroupId
+                                                    adhkarBrowseLevel = 2
+                                                }.padding(start = 42.dp, end = 16.dp, top = 9.dp, bottom = 9.dp),
+                                                verticalAlignment = Alignment.CenterVertically
+                                            ) {
+                                                Icon(Icons.Default.SubdirectoryArrowLeft, contentDescription = null, tint = palette.accent.copy(alpha = .8f), modifier = Modifier.size(16.dp))
+                                                Spacer(Modifier.width(9.dp))
+                                                Text(subgroupLabel, color = palette.text, modifier = Modifier.weight(1f), fontSize = 12.sp)
+                                                Text("${subgroupCount}", color = palette.muted, fontSize = 10.sp)
+                                                Icon(Icons.Default.ChevronLeft, contentDescription = "عرض الأذكار", tint = palette.muted, modifier = Modifier.size(16.dp))
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        if (favoriteIds.isNotEmpty()) {
+                            item(key = "favorites-entry") {
+                                Surface(
+                                    modifier = Modifier.fillMaxWidth().clickable {
+                                        selectedCollection = "favorites"
+                                        selectedSubgroupId = null
+                                        adhkarBrowseLevel = 2
+                                    },
+                                    shape = RoundedCornerShape(16.dp),
+                                    color = palette.accent.copy(alpha = .08f),
+                                    border = androidx.compose.foundation.BorderStroke(1.dp, palette.accent.copy(alpha = .18f))
+                                ) {
+                                    Row(Modifier.padding(horizontal = 14.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
+                                        Icon(Icons.Default.FavoriteBorder, contentDescription = null, tint = palette.accent)
+                                        Spacer(Modifier.width(10.dp))
+                                        Text("الأذكار المفضلة", color = palette.text, modifier = Modifier.weight(1f), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                                        Text("${favoriteIds.size}", color = palette.muted, fontSize = 10.sp)
+                                    }
+                                }
+                            }
+                        }
+                    } else if (adhkarBrowseLevel == 1) {
+                        if (currentSubgroups.isEmpty()) {
+                            item(key = "open-category-adhkar") {
+                                Surface(
+                                    modifier = Modifier.fillMaxWidth().clickable { adhkarBrowseLevel = 2 }.animateContentSize(),
+                                    shape = RoundedCornerShape(16.dp),
+                                    color = palette.surface,
+                                    border = androidx.compose.foundation.BorderStroke(1.dp, palette.accent.copy(alpha = .15f))
+                                ) {
+                                    Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                                        Icon(Icons.Default.AutoStories, contentDescription = null, tint = palette.accent)
+                                        Spacer(Modifier.width(10.dp))
+                                        Text("عرض أذكار هذه المجموعة", color = palette.text, modifier = Modifier.weight(1f), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                                        Icon(Icons.Default.ChevronLeft, contentDescription = null, tint = palette.accent)
+                                    }
+                                }
+                            }
+                        } else {
+                            items(currentSubgroups, key = { it.first }) { (subgroupId, subgroupLabel, count) ->
+                                Surface(
+                                    modifier = Modifier.fillMaxWidth().clickable {
+                                        selectedSubgroupId = subgroupId
+                                        adhkarBrowseLevel = 2
+                                    },
+                                    shape = RoundedCornerShape(15.dp),
+                                    color = palette.surface,
+                                    border = androidx.compose.foundation.BorderStroke(1.dp, palette.accent.copy(alpha = .12f))
+                                ) {
+                                    Row(Modifier.padding(horizontal = 14.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
+                                        Icon(Icons.Default.Folder, contentDescription = null, tint = palette.accent)
+                                        Spacer(Modifier.width(10.dp))
+                                        Text(subgroupLabel, color = palette.text, modifier = Modifier.weight(1f), fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                                        Text("${count} ذكر", color = palette.muted, fontSize = 10.sp)
+                                        Icon(Icons.Default.ChevronLeft, contentDescription = "فتح المجموعة الفرعية", tint = palette.accent)
+                                    }
+                                }
+                            }
+                        }
+                    } else {
+                        items(renderedAdhkar, key = { it.id }) { dhikr ->
                         val target = targets[dhikr.id] ?: dhikr.initialTarget
                         val count = progress[dhikr.id] ?: 0
                         Column(
@@ -1157,6 +1324,7 @@ private fun AzkarApp() {
                             }
                         )
                         }
+                    }
                     }
                 }
                 if (focusMode && visibleAdhkar.isNotEmpty()) {
