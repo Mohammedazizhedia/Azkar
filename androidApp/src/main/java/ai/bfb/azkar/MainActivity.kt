@@ -2711,7 +2711,7 @@ private fun AppearanceSheet(
                         Text("عائلة الخط", color = palette.text, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                        listOf(FontFamilyChoice.SYSTEM to "افتراضي", FontFamilyChoice.SANS to "حديث", FontFamilyChoice.SERIF to "نسخي", FontFamilyChoice.MONOSPACE to "ثابت", FontFamilyChoice.AMIRI_QURAN to "أميري قرآني عريض").forEach { (choice, label) ->
+                        listOf(FontFamilyChoice.SYSTEM to "افتراضي", FontFamilyChoice.SANS to "حديث", FontFamilyChoice.SERIF to "نسخي", FontFamilyChoice.MONOSPACE to "ثابت").forEach { (choice, label) ->
                             FilterChip(selected = fontFamily == choice, onClick = { onFontFamily(choice) }, label = { Text(label, fontSize = 10.sp) })
                         }
                     }
@@ -2720,7 +2720,7 @@ private fun AppearanceSheet(
                     Text("خط الأذكار بشكل مستقل", color = palette.text, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
                     Text("يغيّر نصوص الأذكار فقط دون تغيير خط القوائم والإعدادات.", color = palette.muted, fontSize = 10.sp)
                     Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                        listOf(FontFamilyChoice.SYSTEM to "افتراضي", FontFamilyChoice.SANS to "حديث", FontFamilyChoice.SERIF to "نسخي", FontFamilyChoice.MONOSPACE to "ثابت").forEach { (choice, label) ->
+                        listOf(FontFamilyChoice.SYSTEM to "افتراضي", FontFamilyChoice.SANS to "حديث", FontFamilyChoice.SERIF to "نسخي", FontFamilyChoice.MONOSPACE to "ثابت", FontFamilyChoice.AMIRI_QURAN to "أميري قرآني عريض").forEach { (choice, label) ->
                             FilterChip(selected = adhkarFontFamily == choice, onClick = { onAdhkarFontFamily(choice) }, label = { Text(label, fontSize = 10.sp) })
                         }
                     }
