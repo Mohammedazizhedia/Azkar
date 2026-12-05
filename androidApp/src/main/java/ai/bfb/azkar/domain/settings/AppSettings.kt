@@ -26,7 +26,19 @@ enum class ThemeId {
     TWILIGHT_LAVENDER,
     DUSTY_ROSE,
     DUNE_WARMTH,
-    MIST_AQUA
+    MIST_AQUA,
+    EMERALD_DIGITAL,
+    SKY_DIGITAL,
+    GOLD_DIGITAL,
+    VIOLET_DIGITAL,
+    NATURE_DIGITAL,
+    NIGHT_DIGITAL,
+    MINT_GLASS,
+    SKY_GLASS,
+    LAVENDER_GLASS,
+    PEARL_GLASS,
+    SAGE_GLASS,
+    SMOKE_GLASS
 }
 
 enum class CompletionBehavior {
