@@ -16,7 +16,7 @@ interface PrayerDashboardPreferencesRepository {
     fun clear()
 }
 
-/** Local-only prayer settings; no device location is requested or inferred. */
+/** Local-only prayer settings; coordinates are stored only after manual entry or an explicit location action in Widget Studio. */
 class SharedPreferencesPrayerDashboardRepository(
     context: Context,
     private val preferences: SharedPreferences = context.applicationContext
