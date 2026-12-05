@@ -15,7 +15,7 @@
 
 | Field | Current value |
 |---|---|
-| Active phase | 0 — Baseline and current build validation |
+| Active phase | 0 — Baseline and current build validation (blocked by emulator instrumentation failure) |
 | Next phase | 1 — Reading and counter experience |
 | Current build | [Android Build #1059](https://github.com/Mohammedazizhedia/Azkar/actions/runs/47549837793) |
 | Build source | `41ea68ccf2ed9cb4a9ed448901d20df6c12ff1f9` |
@@ -37,6 +37,6 @@
 
 | Date | Work | Commit / build | Status |
 |---|---|---|---|
-| 2026-12-05 | Reading selection actions and completed-state indicator | `2092d125`; #1059 validates later documentation checkpoint | CI pending |
+| 2026-12-05 | Reading selection actions and completed-state indicator | `2092d125`; #1059 / `41ea68c` | JVM tests + instrumentation-test compilation passed; emulator instrumentation failed; APK build still in progress at 18:05 UTC; no artifacts available yet |
 
 **Rule:** This file is a concise status mirror. The detailed interactive checklist, completion boxes, and phase gates live in [Issue #1](https://github.com/Mohammedazizhedia/Azkar/issues/1).
