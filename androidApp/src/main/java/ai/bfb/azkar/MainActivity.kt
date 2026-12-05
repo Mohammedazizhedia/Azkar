@@ -156,7 +156,7 @@ internal data class Palette(
     val muted: Color
 )
 
-private val palettes = listOf(
+internal val palettes = listOf(
     Palette("ملاذ الزمرد", Color(0xFFF1F6F1), Color(0xFFFFFFFF), Color(0xFF286451), Color(0xFF182923), Color(0xFF52665E)),
     Palette("نيلي قمري", Color(0xFFF0F3FA), Color(0xFFFFFFFF), Color(0xFF405A91), Color(0xFF1B2638), Color(0xFF59677D)),
     Palette("رمال الفجر", Color(0xFFF7F1E6), Color(0xFFFFFCF5), Color(0xFF8A6838), Color(0xFF29291F), Color(0xFF777568)),
@@ -175,7 +175,7 @@ private val palettes = listOf(
     Palette("ضباب مائي", Color(0xFFE7F3F1), Color(0xFFFFFFFF), Color(0xFF347B74), Color(0xFF1D3836), Color(0xFF55736F))
 )
 
-private val darkPalettes = listOf(
+internal val darkPalettes = listOf(
     Palette("ملاذ الزمرد", Color(0xFF102A27), Color(0xFF1B3933), Color(0xFFD6B779), Color(0xFFF7F4EC), Color(0xFFB8C8BF)),
     Palette("نيلي قمري", Color(0xFF101827), Color(0xFF202D42), Color(0xFF9CC7D8), Color(0xFFF3F5FA), Color(0xFFB8C3D2)),
     Palette("رمال الفجر", Color(0xFF29251E), Color(0xFF3B3429), Color(0xFFE0BD80), Color(0xFFFFF7E9), Color(0xFFD1C3AA)),
