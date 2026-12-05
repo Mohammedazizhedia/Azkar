@@ -35,6 +35,8 @@ import ai.bfb.azkar.domain.widget.PrayerTimeCalculator
 import ai.bfb.azkar.domain.widget.PrayerCoordinates
 import ai.bfb.azkar.domain.widget.PrayerTimesDay
 import ai.bfb.azkar.domain.widget.PrayerName
+import ai.bfb.azkar.domain.widget.PrayerCountdownCalculator
+import ai.bfb.azkar.domain.widget.ArabicDashboardDate
 import java.util.UUID
 
 import android.content.Context
@@ -48,6 +50,8 @@ import java.io.InputStream
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 import java.time.ZoneId
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -89,6 +93,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.foundation.isSystemInDarkTheme
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -3603,6 +3608,9 @@ private fun HomeDashboardScreen(
     muted: Color,
     glassGlow: Float,
     glassIconScale: Float,
+    isDarkAppearance: Boolean,
+    morningProgress: Float,
+    eveningProgress: Float,
     onOpenMorning: () -> Unit,
     onOpenEvening: () -> Unit,
     onOpenAfterPrayer: () -> Unit,
@@ -3612,57 +3620,238 @@ private fun HomeDashboardScreen(
     onOpenWidgets: () -> Unit,
     onOpenSettings: () -> Unit
 ) {
-    Column(
-        Modifier.fillMaxSize().background(background).verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 18.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text("أذكار", color = accent, fontSize = 27.sp, fontWeight = FontWeight.ExtraBold)
-                Text("مساحة يومية للذكر والقرآن والعبادة", color = muted, fontSize = 12.sp)
-            }
-            IconButton(onClick = onOpenSettings) {
-                Icon(Icons.Default.Settings, contentDescription = "الإعدادات", tint = accent)
-            }
+    val context = LocalContext.current
+    val tokens = AzkarVisualTokens.colors(isDarkAppearance)
+    val prayerRepository = remember(context) { SharedPreferencesPrayerDashboardRepository(context.applicationContext) }
+    val prayerSettings = remember(prayerRepository) { runCatching { prayerRepository.load() }.getOrNull() }
+    var clock by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            clock = System.currentTimeMillis()
+            delay(1_000)
         }
-        AzkarGlassSurface(
-            modifier = Modifier.fillMaxWidth(),
-            tint = surface.copy(alpha = 1f),
-            accent = accent,
-            opacity = surface.alpha,
-            glow = glassGlow,
-            cornerRadius = 26.dp
+    }
+    val now = remember(prayerSettings, clock) {
+        prayerSettings?.let { runCatching { Instant.ofEpochMilli(clock).atZone(ZoneId.of(it.timeZoneId)) }.getOrNull() }
+    }
+    val nextPrayer = remember(prayerSettings, now?.toLocalDate()) {
+        runCatching {
+            val settings = requireNotNull(prayerSettings)
+            val current = requireNotNull(now)
+            val today = prayerTimesFor(settings, current.toLocalDate())
+            val tomorrow = prayerTimesFor(settings, current.toLocalDate().plusDays(1))
+            PrayerCountdownCalculator.nextPrayer(current, today, tomorrow)
+        }.getOrNull()
+    }
+    val formatter = remember { DateTimeFormatter.ofPattern("HH:mm", Locale("ar", "EG")) }
+    val date = now?.toLocalDate() ?: LocalDate.now()
+    val remainingSeconds = nextPrayer?.remaining?.seconds?.coerceAtLeast(0) ?: 0
+    val remainingHours = remainingSeconds / 3600
+    val remainingMinutes = (remainingSeconds % 3600) / 60
+
+    Column(
+        with(AzkarVisualTokens) {
+            Modifier.fillMaxSize().auroraBackground(isDarkAppearance)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = AzkarVisualTokens.SCREEN_HORIZONTAL_PADDING_DP.dp, vertical = 16.dp)
+                .padding(bottom = 104.dp)
+        },
+        verticalArrangement = Arrangement.spacedBy(AzkarVisualTokens.SECTION_GAP_DP.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Column(
+            Modifier.fillMaxWidth().widthIn(max = AzkarVisualTokens.CONTENT_MAX_WIDTH_DP.dp),
+            verticalArrangement = Arrangement.spacedBy(AzkarVisualTokens.SECTION_GAP_DP.dp)
         ) {
-            Column(Modifier.fillMaxWidth().padding(22.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("السلام عليكم ورحمة الله", color = text, fontSize = 21.sp, fontWeight = FontWeight.Bold)
-                Text("ابدأ يومك بذكر الله، وتابع صلاتك ووردك من مكان واحد.", color = muted, fontSize = 13.sp, lineHeight = 21.sp)
-                Button(onClick = onOpenMorning, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(15.dp)) {
-                    Icon(Icons.Default.WbSunny, contentDescription = null)
-                    Spacer(Modifier.width(8.dp))
-                    Text("ابدأ أذكار الصباح")
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text("السلام عليكم ورحمة الله", color = tokens.text, fontSize = 21.sp, fontWeight = FontWeight.Bold)
+                    Text("مساحتك اليومية للذكر والقرآن", color = tokens.muted, fontSize = 12.sp)
+                    Text(
+                        ArabicDashboardDate.weekday(date) + " • " + ArabicDashboardDate.gregorian(date) + " • " + ArabicDashboardDate.hijriUmmAlQura(date) + " هـ",
+                        color = tokens.muted, fontSize = 10.sp
+                    )
+                }
+                Surface(
+                    onClick = onOpenSettings,
+                    modifier = Modifier.size(48.dp),
+                    shape = CircleShape,
+                    color = tokens.surface2
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(Icons.Default.Settings, contentDescription = "الإعدادات", tint = tokens.primary)
+                    }
                 }
             }
+
+            Surface(
+                onClick = onOpenPrayer,
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(AzkarVisualTokens.CARD_RADIUS_DP.dp),
+                color = Color.Transparent,
+                shadowElevation = 0.dp
+            ) {
+                Box(
+                    Modifier.fillMaxWidth().background(AzkarVisualTokens.primaryGradient(isDarkAppearance))
+                        .padding(horizontal = 20.dp, vertical = 18.dp)
+                ) {
+                    Column(
+                        Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Default.Mosque, contentDescription = null, tint = Color.White)
+                            Spacer(Modifier.width(8.dp))
+                            Text("الصلاة القادمة", color = Color.White.copy(alpha = .88f), fontSize = 12.sp)
+                            Spacer(Modifier.weight(1f))
+                            Text(prayerSettings?.locationLabel ?: "اضبط موقعك", color = Color.White.copy(alpha = .86f), fontSize = 10.sp)
+                        }
+                        Text(nextPrayer?.name?.arabicLabel ?: "مواقيت الصلاة", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                        Row(verticalAlignment = Alignment.Bottom) {
+                            Text(nextPrayer?.at?.format(formatter) ?: "—:—", color = Color.White, fontSize = 42.sp, fontWeight = FontWeight.ExtraBold)
+                            Spacer(Modifier.width(12.dp))
+                            Column(Modifier.padding(bottom = 6.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Text("المتبقي", color = Color.White.copy(alpha = .84f), fontSize = 10.sp)
+                                Text(
+                                    if (nextPrayer == null) "افتح إعدادات المواقيت" else "${remainingHours} س  ${remainingMinutes} د",
+                                    color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold
+                                )
+                            }
+                        }
+                        LinearProgressIndicator(
+                            progress = { if (nextPrayer == null) 0f else (1f - (remainingSeconds / 43_200f)).coerceIn(0f, 1f) },
+                            modifier = Modifier.fillMaxWidth().height(5.dp).clip(CircleShape),
+                            color = Color.White,
+                            trackColor = Color.White.copy(alpha = .24f)
+                        )
+                        Text(
+                            if (nextPrayer == null) "اضغط لإعداد جدولك المحلي" else "اضغط لعرض المواقيت والقبلة",
+                            color = Color.White.copy(alpha = .84f), fontSize = 10.sp
+                        )
+                    }
+                }
+            }
+
+            Text("وردك اليومي", color = tokens.text, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                AuroraProgressCard(
+                    modifier = Modifier.weight(1f),
+                    title = "أذكار الصباح",
+                    subtitle = "ورد الصباح",
+                    progress = morningProgress,
+                    icon = AzkarIconKind.MORNING,
+                    onClick = onOpenMorning,
+                    colors = tokens
+                )
+                AuroraProgressCard(
+                    modifier = Modifier.weight(1f),
+                    title = "أذكار المساء",
+                    subtitle = "ورد المساء",
+                    progress = eveningProgress,
+                    icon = AzkarIconKind.EVENING,
+                    onClick = onOpenEvening,
+                    colors = tokens
+                )
+            }
+
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Surface(
+                    modifier = Modifier.weight(1f),
+                    shape = RoundedCornerShape(AzkarVisualTokens.CARD_RADIUS_DP.dp),
+                    color = tokens.surface
+                ) {
+                    Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text("سلسلة المواظبة", color = tokens.text, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                            repeat(7) { day ->
+                                Box(
+                                    Modifier.weight(1f).height(22.dp).clip(RoundedCornerShape(7.dp))
+                                        .background(if (day == 6) tokens.primary.copy(alpha = .24f) else tokens.surface2)
+                                )
+                            }
+                        }
+                        Text("ابدأ يومك بخطوة ثابتة", color = tokens.muted, fontSize = 10.sp)
+                    }
+                }
+                Surface(
+                    onClick = onOpenQuran,
+                    modifier = Modifier.weight(1f),
+                    shape = RoundedCornerShape(AzkarVisualTokens.CARD_RADIUS_DP.dp),
+                    color = tokens.surface
+                ) {
+                    Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Icon(Icons.Default.MenuBook, contentDescription = null, tint = tokens.secondary, modifier = Modifier.size(26.dp))
+                        Text("القرآن الكريم", color = tokens.text, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                        Text("أكمل من حيث توقفت", color = tokens.muted, fontSize = 10.sp)
+                        Text("فتح المصحف ←", color = tokens.primary, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+
+            Text("مكتبتك وأدواتك", color = tokens.text, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                AuroraFeatureCard("أذكار الصلاة", "ما بعد الصلاة", AzkarIconKind.PRAYER, Modifier.weight(1f), onOpenAfterPrayer, tokens)
+                AuroraFeatureCard("المفضلة", "أذكارك المختارة", AzkarIconKind.FAVORITES, Modifier.weight(1f), onOpenFavorites, tokens)
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                AuroraFeatureCard("استوديو الودجات", "صمم شاشتك", AzkarIconKind.WIDGETS, Modifier.weight(1f), onOpenWidgets, tokens)
+                AuroraFeatureCard("الإعدادات", "خصص تجربتك", AzkarIconKind.SETTINGS, Modifier.weight(1f), onOpenSettings, tokens)
+            }
         }
-        Text("العبادات اليومية", color = text, fontSize = 17.sp, fontWeight = FontWeight.Bold)
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            HomeDashboardTile("أذكار الصباح", "ابدأ ورد الصباح", AzkarIconKind.MORNING, accent, surface, text, glassGlow, glassIconScale, Modifier.weight(1f), onOpenMorning)
-            HomeDashboardTile("أذكار المساء", "ورد المساء", AzkarIconKind.EVENING, accent, surface, text, glassGlow, glassIconScale, Modifier.weight(1f), onOpenEvening)
+    }
+}
+
+@Composable
+private fun AuroraProgressCard(
+    modifier: Modifier,
+    title: String,
+    subtitle: String,
+    progress: Float,
+    icon: AzkarIconKind,
+    onClick: () -> Unit,
+    colors: AzkarVisualTokens.Colors
+) {
+    Surface(
+        onClick = onClick,
+        modifier = modifier.heightIn(min = 144.dp),
+        shape = RoundedCornerShape(AzkarVisualTokens.CARD_RADIUS_DP.dp),
+        color = colors.surface
+    ) {
+        Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            AzkarSemanticIcon(icon, tint = colors.primary, modifier = Modifier.size(25.dp))
+            Text(title, color = colors.text, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+            Text(subtitle, color = colors.muted, fontSize = 10.sp)
+            LinearProgressIndicator(
+                progress = { progress.coerceIn(0f, 1f) },
+                modifier = Modifier.fillMaxWidth().height(5.dp).clip(CircleShape),
+                color = colors.primary,
+                trackColor = colors.surface2
+            )
+            Text("${(progress.coerceIn(0f, 1f) * 100).toInt()}%", color = colors.primary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            HomeDashboardTile("أذكار الصلاة", "ما بعد الصلاة", AzkarIconKind.PRAYER, accent, surface, text, glassGlow, glassIconScale, Modifier.weight(1f), onOpenAfterPrayer)
-            HomeDashboardTile("المفضلة", "أذكارك المختارة", AzkarIconKind.FAVORITES, accent, surface, text, glassGlow, glassIconScale, Modifier.weight(1f), onOpenFavorites)
+    }
+}
+
+@Composable
+private fun AuroraFeatureCard(
+    title: String,
+    subtitle: String,
+    icon: AzkarIconKind,
+    modifier: Modifier,
+    onClick: () -> Unit,
+    colors: AzkarVisualTokens.Colors
+) {
+    Surface(
+        onClick = onClick,
+        modifier = modifier.heightIn(min = 104.dp),
+        shape = RoundedCornerShape(AzkarVisualTokens.CARD_RADIUS_DP.dp),
+        color = colors.surface
+    ) {
+        Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+            AzkarSemanticIcon(icon, tint = colors.primary, modifier = Modifier.size(24.dp))
+            Text(title, color = colors.text, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+            Text(subtitle, color = colors.muted, fontSize = 10.sp)
         }
-        Text("المكتبة والأدوات", color = text, fontSize = 17.sp, fontWeight = FontWeight.Bold)
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            HomeDashboardTile("القرآن الكريم", "فتح المصحف", AzkarIconKind.QURAN, accent, surface, text, glassGlow, glassIconScale, Modifier.weight(1f), onOpenQuran)
-            HomeDashboardTile("مواقيت الصلاة", "المواقيت والتنبيهات", AzkarIconKind.TIMES, accent, surface, text, glassGlow, glassIconScale, Modifier.weight(1f), onOpenPrayer)
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            HomeDashboardTile("الودجات", "تخصيص أدوات الشاشة", AzkarIconKind.WIDGETS, accent, surface, text, glassGlow, glassIconScale, Modifier.weight(1f), onOpenWidgets)
-            HomeDashboardTile("الإعدادات", "المظهر والتفضيلات", AzkarIconKind.SETTINGS, accent, surface, text, glassGlow, glassIconScale, Modifier.weight(1f), onOpenSettings)
-        }
-        Text("كل بيانات الأذكار الحالية محفوظة؛ اختر القسم للمتابعة.", color = muted, fontSize = 10.sp)
     }
 }
 
