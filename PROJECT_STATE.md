@@ -161,3 +161,11 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - Color swatch tap targets were increased to 44dp.
 - Added Android instrumentation coverage for editing without reordering, description/color persistence, and backward-compatible defaults for legacy groups.
 - Latest source changes need a fresh CI run; earlier JVM test success applies to the earlier source checkpoint only.
+
+
+## Latest audit handover — 2026-12-05 06:10 UTC
+- Repository hygiene cleanup: `f951cc223e7b233728138372f7a32669132c2c94` removed the obsolete nested 0.1.0 snapshot and stale 0.2.0-dev ZIP archive.
+- Group safety follow-ups: `b3ba00fccab80940e035fa7878232326bceca7bf` adds explicit storage-read error/retry handling and 44dp color targets; `4ca200b4a8a605b93f5694ba5a35017657ca43c3` preserves group ordering on edits; `5ec46bdb3f3cdb389fb758e8c4da956c631682a9` adds Android instrumentation coverage for edit ordering, metadata persistence, and legacy defaults.
+- Documentation corrected: README now reflects the committed bilingual launcher asset and opt-in location permission; HANDOVER was replaced with the current version baseline; historical validation evidence remains in docs/PROJECT_STATUS.md.
+- The earlier CI run `47486463943` passed JVM unit tests but was still executing Android instrumentation on its older source SHA `b281d891`. It does not include the above group safety changes.
+- This handover commit is marked `[build]` to run current-HEAD unit tests, emulator instrumentation, lint, Debug/Release packaging, signing verification, and artifact upload. Do not report completion until the run and artifacts are inspected.
