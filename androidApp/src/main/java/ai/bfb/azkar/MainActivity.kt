@@ -1959,8 +1959,12 @@ private fun SettingsDialog(
     var itemSearch by remember { mutableStateOf("") }
     val context = LocalContext.current
     val customGroupRepository = remember(context) { SharedPreferencesCustomDhikrGroupRepository(context.applicationContext) }
+    val initialCustomGroupLoad = remember(customGroupRepository) { runCatching { customGroupRepository.loadAll() } }
     var customGroups by remember(customGroupRepository) {
-        mutableStateOf(runCatching { customGroupRepository.loadAll() }.getOrDefault(emptyList()))
+        mutableStateOf(initialCustomGroupLoad.getOrDefault(emptyList()))
+    }
+    var groupLoadError by remember(customGroupRepository) {
+        mutableStateOf(initialCustomGroupLoad.exceptionOrNull()?.message)
     }
     var groupEditorOpen by remember { mutableStateOf(false) }
     var editingGroup by remember { mutableStateOf<CustomDhikrGroup?>(null) }
@@ -2061,14 +2065,27 @@ private fun SettingsDialog(
                         Button(
                             onClick = { openGroupEditor(null) },
                             modifier = Modifier.fillMaxWidth(),
-                            enabled = customGroups.size < SharedPreferencesCustomDhikrGroupRepository.MAX_GROUPS,
+                            enabled = groupLoadError == null && customGroups.size < SharedPreferencesCustomDhikrGroupRepository.MAX_GROUPS,
                             colors = ButtonDefaults.buttonColors(containerColor = palette.accent, contentColor = palette.background)
                         ) {
                             Icon(Icons.Default.Add, contentDescription = null)
                             Spacer(Modifier.width(7.dp))
                             Text("إنشاء مجموعة جديدة")
                         }
-                        if (customGroups.isEmpty()) {
+                        if (groupLoadError != null) {
+                            Text(
+                                "تعذر قراءة المجموعات المحفوظة. لم نحذف أي بيانات؛ أعد المحاولة قبل إجراء تغييرات.",
+                                color = Color(0xFFCB6262), fontSize = 11.sp, lineHeight = 17.sp
+                            )
+                            OutlinedButton(
+                                onClick = {
+                                    runCatching { customGroupRepository.loadAll() }
+                                        .onSuccess { customGroups = it; groupLoadError = null }
+                                        .onFailure { groupLoadError = it.message ?: "تعذر قراءة المجموعات" }
+                                },
+                                modifier = Modifier.fillMaxWidth()
+                            ) { Icon(Icons.Default.Refresh, contentDescription = null); Spacer(Modifier.width(6.dp)); Text("إعادة المحاولة") }
+                        } else if (customGroups.isEmpty()) {
                             Text("لسه ما أنشأتش مجموعات مخصصة. ابدأ بمجموعة تجمع الأذكار التي تحبها.", color = palette.muted, fontSize = 11.sp, lineHeight = 17.sp)
                         } else {
                             customGroups.forEach { group ->
@@ -2150,10 +2167,14 @@ private fun SettingsDialog(
                                     groupColorOptions.forEach { hex ->
                                         val swatch = Color(android.graphics.Color.parseColor(hex))
                                         Box(
-                                            Modifier.size(27.dp).clip(CircleShape).background(swatch)
-                                                .then(if (groupColor == hex) Modifier.border(3.dp, palette.text, CircleShape) else Modifier.border(1.dp, palette.muted.copy(alpha = .4f), CircleShape))
-                                                .clickable { groupColor = hex }
-                                        )
+                                            Modifier.size(44.dp).clip(CircleShape).clickable { groupColor = hex },
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Box(
+                                                Modifier.size(26.dp).clip(CircleShape).background(swatch)
+                                                    .then(if (groupColor == hex) Modifier.border(3.dp, palette.text, CircleShape) else Modifier.border(1.dp, palette.muted.copy(alpha = .4f), CircleShape))
+                                            )
+                                        }
                                     }
                                 }
                                 Row(
@@ -2221,9 +2242,11 @@ private fun SettingsDialog(
                                             )
                                         )
                                         customGroups = customGroupRepository.loadAll()
+                                        groupLoadError = null
                                         groupEditorOpen = false
                                     }.onFailure { error ->
-                                        android.widget.Toast.makeText(context, error.message ?: "تعذر حفظ المجموعة", android.widget.Toast.LENGTH_LONG).show()
+                                        groupLoadError = error.message ?: "تعذر حفظ المجموعة"
+                                        android.widget.Toast.makeText(context, groupLoadError, android.widget.Toast.LENGTH_LONG).show()
                                     }
                                 },
                                 enabled = groupName.isNotBlank() && groupDhikrIds.isNotEmpty()
@@ -2244,8 +2267,10 @@ private fun SettingsDialog(
                                 runCatching {
                                     customGroupRepository.delete(targetGroup.id)
                                     customGroups = customGroupRepository.loadAll()
+                                    groupLoadError = null
                                 }.onFailure { error ->
-                                    android.widget.Toast.makeText(context, error.message ?: "تعذر حذف المجموعة", android.widget.Toast.LENGTH_LONG).show()
+                                    groupLoadError = error.message ?: "تعذر حذف المجموعة"
+                                    android.widget.Toast.makeText(context, groupLoadError, android.widget.Toast.LENGTH_LONG).show()
                                 }
                                 pendingGroupDelete = null
                             }) { Text("حذف المجموعة", color = Color(0xFFCB6262)) }
