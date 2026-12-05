@@ -1693,8 +1693,8 @@ private fun DhikrCard(
     Column(
         Modifier.fillMaxWidth().then(if (reduceMotion) Modifier else Modifier.animateContentSize())
             .clip(RoundedCornerShape(cardCornerRadius.dp))
-            .background(palette.surface.copy(alpha = .78f))
-            .border(1.dp, palette.accent.copy(alpha = .22f), RoundedCornerShape(cardCornerRadius.dp))
+            .background(Brush.linearGradient(listOf(Color.White.copy(alpha = .12f + palette.glassGlow * .10f), palette.surface.copy(alpha = 1f).copy(alpha = palette.surface.alpha), palette.accent.copy(alpha = .035f + palette.glassGlow * .06f))))
+            .border(1.dp, palette.accent.copy(alpha = (.12f + palette.glassGlow * .24f).coerceIn(.12f, .38f)), RoundedCornerShape(cardCornerRadius.dp))
             .padding(horizontal = 12.dp, vertical = 9.dp)
     ) {
         var showDetails by remember(dhikr.id) { mutableStateOf(false) }
