@@ -1353,8 +1353,8 @@ private fun AzkarApp() {
                         onBack = { showQuranReader = false; showHomeDashboard = true },
                         cardCornerRadius = appSettings.accessibility.cardCornerRadius,
                         lineSpacing = appSettings.accessibility.lineSpacing,
-                        glassOpacity = appSettings.accessibility.glassOpacity,
-                        glassGlow = appSettings.accessibility.glassGlow
+                        glassOpacity = palette.surface.alpha,
+                        glassGlow = palette.glassGlow
                     )
                 }
             }
