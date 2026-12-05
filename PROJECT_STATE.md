@@ -52,10 +52,10 @@ The repository contains substantial implementation increments across the counter
 - Release signing uses repository secrets only; never expose or change them.
 - Workflow .github/workflows/build-android.yml now includes :androidApp:testDebugUnitTest, :androidApp:lintDebug, Debug APK, and signed Release APK tasks. Push build remains guarded by a commit message containing [build]; manual workflow_dispatch remains available in GitHub UI.
 - Historical CI success on earlier commits is not evidence for current HEAD.
-- No current-HEAD build, unit-test, lint, instrumentation, signed-release, checksum, or installation result is claimed.
+- Current-HEAD run #1059 (`41ea68ccf2ed9cb4a9ed448901d20df6c12ff1f9`) is still `in_progress` as of 2026-12-05 18:05 UTC. JVM unit tests and instrumentation-test compilation passed; emulator instrumentation step concluded `failure`. Debug/Release APK build step remains `in_progress`; signature verification and artifact uploads are pending. No current-HEAD signed APK or checksum is yet verified.
 
 ## Immediate validation and remaining work
-1. Run current unit tests, lint, Debug and signed Release CI; fix every failure.
+1. Resolve the emulator instrumentation failure from run #1059, then complete lint, Debug and signed Release CI; inspect test diagnostics before changing production code.
 2. Run instrumentation tests on an emulator and smoke-test on the user's tablet; verify widget add/configure/resize, counter sync, prayer calculation, multi-select/share/export/import, and trash recovery.
 3. Validate CSV import/export round trip, Arabic text/diacritics, references, target alternatives, malformed rows, and large files. Validate direct XLSX import against real Excel/LibreOffice workbooks and malformed files.
 4. Complete visual mockups, approved launcher icon asset, full contrast/accessibility and tablet review.
