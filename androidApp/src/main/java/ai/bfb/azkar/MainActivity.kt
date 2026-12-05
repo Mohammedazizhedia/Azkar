@@ -911,7 +911,7 @@ private fun AzkarApp() {
                                 OutlinedButton(onClick = {
                                     val records = allAdhkar.filter { it.id in selectedDhikrIds }.map { item ->
                                         DhikrExportRecord(
-                                            item.id, collectionLabel(item.categoryId), item.title, item.text,
+                                            item.id, item.subgroupLabel?.let { collectionLabel(item.categoryId) + " / " + it } ?: collectionLabel(item.categoryId), item.title, item.text,
                                             item.source, item.virtue, targets[item.id] ?: item.initialTarget,
                                             if (includePersonalNotesInExport && format != DhikrExportFormat.JSON) notes[item.id].orEmpty() else ""
                                         )
