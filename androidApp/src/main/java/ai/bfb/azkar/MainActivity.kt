@@ -404,6 +404,8 @@ private fun AzkarApp() {
     }
     val palette = if (isDarkAppearance) darkPalettes[paletteIndex] else palettes[paletteIndex]
     val scope = rememberCoroutineScope()
+    val drawerState = rememberDrawerState(DrawerValue.Closed)
+    var selectionMode by remember { mutableStateOf(false) }
     fun recordCounterEvent(dhikrId: String, delta: Int, resultingCount: Int, target: Int) {
         if (delta == 0) return
         val event = CounterActivityEvent(
@@ -438,149 +440,125 @@ private fun AzkarApp() {
             onBackground = palette.text
         )
     ) {
+        ModalNavigationDrawer(
+            drawerState = drawerState,
+            gesturesEnabled = true,
+            drawerContent = {
+                ModalDrawerSheet(
+                    drawerContainerColor = palette.surface,
+                    drawerContentColor = palette.text
+                ) {
+                    Column(
+                        Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()).padding(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(5.dp)
+                    ) {
+                        Text("أذكار", color = palette.accent, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                        Text("القوائم والأدوات", color = palette.muted, fontSize = 11.sp)
+                        HorizontalDivider(color = palette.accent.copy(alpha = .2f))
+                        Text("الأقسام", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                        ((allAdhkar.map { it.categoryId to it.categoryLabel }.distinctBy { it.first }) + ("favorites" to "المفضلة")).forEach { (id, label) ->
+                            NavigationDrawerItem(
+                                label = { Text(label) },
+                                selected = selectedCollection == id,
+                                onClick = { selectedCollection = id; selectedSubgroupId = null; scope.launch { drawerState.close() } },
+                                icon = { Icon(if (id == "favorites") Icons.Default.FavoriteBorder else Icons.Default.Bookmarks, contentDescription = null) },
+                                colors = NavigationDrawerItemDefaults.colors(
+                                    selectedContainerColor = palette.accent.copy(alpha = .16f),
+                                    selectedTextColor = palette.accent,
+                                    selectedIconColor = palette.accent,
+                                    unselectedTextColor = palette.text,
+                                    unselectedIconColor = palette.muted
+                                )
+                            )
+                        }
+                        val drawerSubgroups = allAdhkar.filter { it.categoryId == selectedCollection && it.subgroupId != null && it.subgroupLabel != null }.distinctBy { it.subgroupId }
+                        if (drawerSubgroups.isNotEmpty()) {
+                            Text("التصنيفات الفرعية", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                            NavigationDrawerItem(
+                                label = { Text("كل التصنيفات") },
+                                selected = selectedSubgroupId == null,
+                                onClick = { selectedSubgroupId = null; scope.launch { drawerState.close() } }
+                            )
+                            drawerSubgroups.forEach { sub ->
+                                NavigationDrawerItem(
+                                    label = { Text(sub.subgroupLabel.orEmpty()) },
+                                    selected = selectedSubgroupId == sub.subgroupId,
+                                    onClick = { selectedSubgroupId = sub.subgroupId; scope.launch { drawerState.close() } }
+                                )
+                            }
+                        }
+                        HorizontalDivider(color = palette.accent.copy(alpha = .2f))
+                        Text("إدارة الأذكار", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                        NavigationDrawerItem(
+                            label = { Text(if (selectionMode) "إنهاء التحديد" else "تحديد الأذكار") },
+                            selected = selectionMode,
+                            onClick = { selectionMode = !selectionMode; if (!selectionMode) selectedDhikrIds = emptySet(); scope.launch { drawerState.close() } },
+                            icon = { Icon(Icons.Default.Checklist, contentDescription = null) }
+                        )
+                        if (selectionMode) {
+                            NavigationDrawerItem(label = { Text("تحديد الكل في القائمة") }, selected = false, onClick = { selectedDhikrIds = selectedDhikrIds + visibleAdhkar.map { it.id }; scope.launch { drawerState.close() } })
+                            NavigationDrawerItem(label = { Text("مسح التحديد") }, selected = false, onClick = { selectedDhikrIds = emptySet(); scope.launch { drawerState.close() } })
+                            NavigationDrawerItem(label = { Text("حفظ كمجموعة") }, selected = false, onClick = { customGroupName = ""; showCreateCustomGroup = true; scope.launch { drawerState.close() } }, enabled = selectedDhikrIds.isNotEmpty())
+                            NavigationDrawerItem(label = { Text("تصدير المحدد") }, selected = false, onClick = { showExportFormats = true; scope.launch { drawerState.close() } }, enabled = selectedDhikrIds.isNotEmpty())
+                            NavigationDrawerItem(label = { Text("مشاركة المحدد") }, selected = false, onClick = { showShareFormats = true; scope.launch { drawerState.close() } }, enabled = selectedDhikrIds.isNotEmpty())
+                        }
+                        NavigationDrawerItem(label = { Text("إدارة المجموعات المخصصة") }, selected = false, onClick = { selectedGroupsForBatch = emptySet(); showGroupSelection = true; scope.launch { drawerState.close() } }, icon = { Icon(Icons.Default.FolderSpecial, contentDescription = null) })
+                        HorizontalDivider(color = palette.accent.copy(alpha = .2f))
+                        Text("الأدوات", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                        NavigationDrawerItem(label = { Text("لوحة الإحصائيات والخطة اليومية") }, selected = false, onClick = { showStatistics = true; scope.launch { drawerState.close() } }, icon = { Icon(Icons.Default.Insights, contentDescription = null) })
+                        NavigationDrawerItem(label = { Text("المظهر والخط") }, selected = false, onClick = { showAppearance = true; scope.launch { drawerState.close() } }, icon = { Icon(Icons.Default.Palette, contentDescription = null) })
+                        NavigationDrawerItem(label = { Text("الإعدادات") }, selected = false, onClick = { showSettings = true; scope.launch { drawerState.close() } }, icon = { Icon(Icons.Default.Settings, contentDescription = null) })
+                        NavigationDrawerItem(label = { Text("الصلاة والودجات") }, selected = false, onClick = { showWidgetStudio = true; scope.launch { drawerState.close() } }, icon = { Icon(Icons.Default.Widgets, contentDescription = null) })
+                        NavigationDrawerItem(label = { Text("المصحف الشريف") }, selected = false, onClick = { showQuranReader = true; scope.launch { drawerState.close() } }, icon = { Icon(Icons.Default.MenuBook, contentDescription = null) })
+                        NavigationDrawerItem(label = { Text("إدارة المحتوى") }, selected = false, onClick = { showContentManagement = true; scope.launch { drawerState.close() } }, icon = { Icon(Icons.Default.FolderOpen, contentDescription = null) })
+                        NavigationDrawerItem(label = { Text("سلة المحذوفات") }, selected = false, onClick = { showTrashDialog = true; scope.launch { drawerState.close() } }, icon = { Icon(Icons.Default.DeleteOutline, contentDescription = null) })
+                        NavigationDrawerItem(label = { Text(if (focusSession == null) "بدء جلسة تركيز" else "استئناف جلسة التركيز") }, selected = false, onClick = {
+                            val saved = focusSession?.takeIf { session -> allAdhkar.any { it.id == session.activePlacementId && (session.collectionId == "favorites" && it.id in favoriteIds || it.categoryId == session.collectionId) } }
+                            if (saved != null) { selectedCollection = saved.collectionId; focusSession = saved; showFocusMode = true }
+                            else visibleAdhkar.firstOrNull()?.let { first ->
+                                val now = System.currentTimeMillis()
+                                FocusSessionState(selectedCollection, first.id, now, now).also { focusSessionRepository.saveActive(it); focusSession = it; showFocusMode = true }
+                            }
+                            scope.launch { drawerState.close() }
+                        }, icon = { Icon(Icons.Default.PlayCircleOutline, contentDescription = null) }, enabled = visibleAdhkar.isNotEmpty())
+                        Text("الإصدار ${BuildConfig.APP_VERSION} • البناء ${BuildConfig.APP_BUILD_NUMBER}", color = palette.muted, fontSize = 10.sp, modifier = Modifier.padding(top = 8.dp))
+                    }
+                }
+            }
+        ) {
         Box(
             Modifier.fillMaxSize().background(
                 Brush.linearGradient(listOf(palette.background, palette.surface, palette.background))
             )
         ) {
             Column(Modifier.fillMaxSize().padding(horizontal = 12.dp)) {
-                Spacer(Modifier.height(4.dp))
-                Header(palette, onAppearance = { showAppearance = true }, onSettings = { showSettings = true }, onContentManagement = { showContentManagement = true })
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    TextButton(onClick = { showWidgetStudio = true }, contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp)) { Text("الودجات", fontSize = 11.sp) }
-                    TextButton(onClick = { showPrayerDashboard = true }, contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp)) { Text("الصلاة", fontSize = 11.sp) }
-                    TextButton(onClick = { showQuranReader = true }, contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp)) { Text("المصحف", fontSize = 11.sp) }
-                    TextButton(onClick = { showContentManagement = true }, contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp)) { Text("إدارة المحتوى", fontSize = 11.sp) }
+                Row(
+                    Modifier.fillMaxWidth().height(54.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    IconButton(onClick = { scope.launch { drawerState.open() } }) {
+                        Icon(Icons.Default.Menu, contentDescription = "فتح القوائم", tint = palette.accent)
+                    }
+                    Column(Modifier.weight(1f)) {
+                        Text(if (selectedCollection == "favorites") "الأذكار المفضلة" else allAdhkar.firstOrNull { it.categoryId == selectedCollection }?.categoryLabel ?: "الأذكار", color = palette.text, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+                        Text("${visibleAdhkar.size} ذكر", color = palette.muted, fontSize = 10.sp)
+                    }
+                    IconButton(onClick = { showAppearance = true }) { Icon(Icons.Default.Palette, contentDescription = "المظهر", tint = palette.accent) }
                 }
                 if (hasUnapprovedContent) {
-                    Spacer(Modifier.height(10.dp))
                     Text(
                         "تنبيه: توجد أذكار ومسودات غير معتمدة دينيًا؛ راجع النصوص والفضائل والتخريجات قبل اعتمادها.",
-                        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
-                            .background(Color(0xFF8A5A16).copy(alpha = .18f)).padding(12.dp),
-                        color = palette.text, fontSize = 11.sp, lineHeight = 17.sp
+                        modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp).clip(RoundedCornerShape(12.dp))
+                            .background(Color(0xFF8A5A16).copy(alpha = .18f)).padding(10.dp),
+                        color = palette.text, fontSize = 10.sp, lineHeight = 15.sp
                     )
                 }
-                Spacer(Modifier.height(4.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    (allAdhkar.map { it.categoryId to it.categoryLabel }.distinctBy { it.first } + ("favorites" to "المفضلة"))
-                        .forEach { (collectionId, label) ->
-                        FilterChip(
-                            selected = selectedCollection == collectionId,
-                            onClick = { selectedCollection = collectionId },
-                            label = { Text(label, fontSize = (12 * fontScale).sp) },
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = palette.accent.copy(alpha = .22f),
-                                selectedLabelColor = palette.text,
-                                labelColor = palette.muted
-                            )
-                        )
+                if (selectionMode) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text("تم تحديد ${selectedDhikrIds.size}", color = palette.accent, fontSize = 11.sp)
+                        TextButton(onClick = { selectedDhikrIds = selectedDhikrIds + visibleAdhkar.map { it.id } }) { Text("تحديد الكل") }
+                        TextButton(onClick = { selectedDhikrIds = emptySet() }) { Text("مسح") }
                     }
-                }
-                val availableSubgroups = allAdhkar
-                    .filter { it.categoryId == selectedCollection && it.subgroupId != null && it.subgroupLabel != null }
-                    .distinctBy { it.subgroupId }
-                if (availableSubgroups.isNotEmpty()) {
-                    Spacer(Modifier.height(7.dp))
-                    Row(
-                        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(7.dp)
-                    ) {
-                        FilterChip(
-                            selected = selectedSubgroupId == null,
-                            onClick = { selectedSubgroupId = null },
-                            label = { Text("كل المجموعات الفرعية", fontSize = (10 * fontScale).sp) },
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = palette.accent.copy(alpha = .18f),
-                                selectedLabelColor = palette.text,
-                                labelColor = palette.muted
-                            )
-                        )
-                        availableSubgroups.forEach { subgroup ->
-                            FilterChip(
-                                selected = selectedSubgroupId == subgroup.subgroupId,
-                                onClick = { selectedSubgroupId = subgroup.subgroupId },
-                                label = { Text(subgroup.subgroupLabel.orEmpty(), fontSize = (10 * fontScale).sp) },
-                                colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = palette.accent.copy(alpha = .18f),
-                                    selectedLabelColor = palette.text,
-                                    labelColor = palette.muted
-                                )
-                            )
-                        }
-                    }
-                }
-                Spacer(Modifier.height(8.dp))
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically) {
-                    TextButton(onClick = { selectedDhikrIds = selectedDhikrIds + visibleAdhkar.map { it.id } }, contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp)) { Text("تحديد الكل", fontSize = 10.sp) }
-                    TextButton(onClick = { selectedDhikrIds = emptySet() }, contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp)) { Text("مسح كل التحديد", fontSize = 10.sp) }
-                    TextButton(onClick = { selectedGroupsForBatch = emptySet(); showGroupSelection = true }, contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp)) { Text("المجموعات", fontSize = 10.sp) }
-                    if (selectedDhikrIds.isNotEmpty()) TextButton(onClick = { customGroupName = ""; showCreateCustomGroup = true }, contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp)) { Text("حفظ", fontSize = 10.sp) }
-                }
-                if (selectedDhikrIds.isNotEmpty()) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Checkbox(checked = includePersonalNotesInExport, onCheckedChange = { includePersonalNotesInExport = it })
-                        Text("تضمين ملاحظاتي في الصيغ النصية وCSV وHTML؛ JSON يحفظ المحتوى فقط", color = palette.muted, fontSize = 10.sp)
-                    }
-                }
-                if (exportStatus != null) {
-                    Text(exportStatus.orEmpty(), color = palette.muted, fontSize = 11.sp, modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp))
-                }
-                if (selectedDhikrIds.isNotEmpty()) {
-                    Surface(color = palette.accent.copy(alpha = .16f), shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
-                        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text("تم تحديد ${selectedDhikrIds.size} عنصر", color = palette.text, modifier = Modifier.weight(1f))
-                            TextButton(onClick = { showShareFormats = true }) {
-                                Icon(Icons.Default.Share, contentDescription = null)
-                                Spacer(Modifier.width(4.dp))
-                                Text("مشاركة")
-                            }
-                            TextButton(onClick = { showExportFormats = true }) {
-                                Icon(Icons.Default.FileDownload, contentDescription = null)
-                                Spacer(Modifier.width(4.dp))
-                                Text("تصدير")
-                            }
-                        }
-                    }
-                }
-                TextButton(
-                    onClick = {
-                        val saved = focusSession?.takeIf { session ->
-                            allAdhkar.any {
-                                it.id == session.activePlacementId &&
-                                    (session.collectionId == "favorites" && it.id in favoriteIds ||
-                                        it.categoryId == session.collectionId)
-                            }
-                        }
-                        if (saved != null) {
-                            selectedCollection = saved.collectionId
-                            focusSession = saved
-                            showFocusMode = true
-                        } else {
-                            val first = visibleAdhkar.firstOrNull()
-                            if (first != null) {
-                                val now = System.currentTimeMillis()
-                                val created = FocusSessionState(
-                                    collectionId = selectedCollection,
-                                    activePlacementId = first.id,
-                                    startedAtEpochMillis = now,
-                                    lastActivityAtEpochMillis = now
-                                )
-                                focusSessionRepository.saveActive(created)
-                                focusSession = created
-                                showFocusMode = true
-                            }
-                        }
-                    },
-                    enabled = visibleAdhkar.isNotEmpty(),
-                    modifier = Modifier.height(34.dp)
-                ) {
-                    Icon(Icons.Default.PlayArrow, contentDescription = null)
-                    Spacer(Modifier.width(8.dp))
-                    Text(if (focusSession == null) "بدء جلسة تركيز" else "استئناف جلسة التركيز")
                 }
                 LazyColumn(
                     state = listState,
@@ -588,41 +566,13 @@ private fun AzkarApp() {
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                     contentPadding = PaddingValues(bottom = 18.dp)
                 ) {
-                    if (smartSuggestions.isNotEmpty()) {
-                        item {
-                            Column(
-                                Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
-                                    .background(palette.surface).border(1.dp, palette.accent.copy(alpha = .22f), RoundedCornerShape(18.dp))
-                                    .padding(12.dp),
-                                verticalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                Text("اقتراحات ذكية لوقتك", color = palette.text, fontWeight = FontWeight.Bold)
-                                Text("ترشيحات محلية تعتمد على الوقت والتقدم والمفضلة، دون إرسال بياناتك للخارج.", color = palette.muted, fontSize = 10.sp)
-                                smartSuggestions.forEach { suggestion ->
-                                    val remaining = ((targets[suggestion.id] ?: 1) - (progress[suggestion.id] ?: 0)).coerceAtLeast(0)
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Column(Modifier.weight(1f)) {
-                                            Text(suggestion.title, color = palette.text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                                            Text("متبقي: $remaining", color = palette.muted, fontSize = 10.sp)
-                                        }
-                                        TextButton(onClick = {
-                                            selectedCollection = suggestion.categoryId
-                                            scope.launch { listState.animateScrollToItem(0) }
-                                        }) { Text("عرض") }
-                                    }
-                                }
-                            }
-                        }
-                    }
                     items(visibleAdhkar, key = { it.id }) { dhikr ->
                         val target = targets[dhikr.id] ?: dhikr.initialTarget
                         val count = progress[dhikr.id] ?: 0
                         Column(
                             Modifier.fillMaxWidth()
                                 .then(if (dhikr.id in selectedDhikrIds) Modifier.border(2.dp, palette.accent, RoundedCornerShape(24.dp)) else Modifier)
-                                .clickable {
-                                    selectedDhikrIds = if (dhikr.id in selectedDhikrIds) selectedDhikrIds - dhikr.id else selectedDhikrIds + dhikr.id
-                                }
+                                .then(if (selectionMode) Modifier.clickable { selectedDhikrIds = if (dhikr.id in selectedDhikrIds) selectedDhikrIds - dhikr.id else selectedDhikrIds + dhikr.id } else Modifier)
                         ) {
                         DhikrCard(
                             dhikr = dhikr,
@@ -758,22 +708,6 @@ private fun AzkarApp() {
                         }
                     }
                 }
-                BottomBar(
-                    palette,
-                    onStatistics = { showStatistics = true },
-                    onAppearance = { showAppearance = true },
-                    onSettings = { showSettings = true },
-                    onTrash = { showTrashDialog = true }
-                )
-                Spacer(Modifier.height(6.dp))
-                Text(
-                    text = "الإصدار ${BuildConfig.APP_VERSION}  •  البناء ${BuildConfig.APP_BUILD_NUMBER}",
-                    modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp),
-                    color = palette.muted,
-                    fontSize = 10.sp,
-                    textAlign = TextAlign.Center
-                )
-                Spacer(Modifier.height(8.dp))
             }
             if (showContentManagement) {
                 ContentManagementScreen(
@@ -1243,6 +1177,7 @@ private fun AzkarApp() {
                 },
                 onDismiss = { showSettings = false }
             )
+        }
         }
     }
 }
