@@ -2528,6 +2528,33 @@ private fun AppearanceSheet(
                             FilterChip(selected = fontFamily == choice, onClick = { onFontFamily(choice) }, label = { Text(label, fontSize = 10.sp) })
                         }
                     }
+                    Text("أنماط قراءة جاهزة", color = palette.text, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                    Text("تضبط حجم الذكر والقرآن وتباعد السطور معًا، ويمكنك تعديل كل قيمة بعدها.", color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp)
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        listOf(
+                            Triple("متوازن", 1.0f, 1.0f),
+                            Triple("مريح", 1.2f, 1.12f),
+                            Triple("مكبّر", 1.5f, 1.2f)
+                        ).forEach { preset ->
+                            Surface(
+                                modifier = Modifier.weight(1f).clip(RoundedCornerShape(10.dp)).clickable {
+                                    onFont(preset.second)
+                                    onQuranFont(preset.second)
+                                    onLineSpacing(preset.third)
+                                    onFontFamily(if (preset.first == "متوازن") FontFamilyChoice.SYSTEM else FontFamilyChoice.SERIF)
+                                },
+                                color = if (kotlin.math.abs(fontScale - preset.second) < .025f &&
+                                    kotlin.math.abs(quranFontScale - preset.second) < .025f &&
+                                    kotlin.math.abs(lineSpacing - preset.third) < .025f) palette.accent.copy(alpha = .18f) else palette.surface,
+                                shape = RoundedCornerShape(10.dp)
+                            ) {
+                                Column(Modifier.padding(vertical = 9.dp, horizontal = 5.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    Text(preset.first, color = palette.text, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                    Text("${(preset.second * 100).toInt()}%", color = palette.muted, fontSize = 9.sp)
+                                }
+                            }
+                        }
+                    }
                     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(13.dp)).background(palette.surface).padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text("معاينة مباشرة", color = palette.muted, fontSize = 10.sp, modifier = Modifier.weight(1f))
@@ -2570,6 +2597,22 @@ private fun AppearanceSheet(
                     }
                     Text("هذا التحكم يغيّر حجم نص المصحف فقط، دون التأثير على الأذكار أو بقية الواجهة.", color = palette.muted, fontSize = 10.sp)
                     Slider(value = quranFontScale, onValueChange = onQuranFont, valueRange = .8f..2.0f)
+                    Column(
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+                            .background(palette.surface).padding(10.dp),
+                        verticalArrangement = Arrangement.spacedBy(5.dp)
+                    ) {
+                        Text("معاينة خط المصحف", color = palette.muted, fontSize = 10.sp)
+                        Text(
+                            "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
+                            color = palette.text,
+                            fontSize = (20 * quranFontScale).sp,
+                            lineHeight = (36 * quranFontScale).sp,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        Text("المعاينة توضح الحجم فقط؛ النص القرآني الفعلي لا يتغير.", color = palette.muted, fontSize = 9.sp)
+                    }
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                         listOf(.8f, 1f, 1.2f, 1.5f, 1.75f, 2f).forEach { preset ->
                             val active = kotlin.math.abs(quranFontScale - preset) < .025f
