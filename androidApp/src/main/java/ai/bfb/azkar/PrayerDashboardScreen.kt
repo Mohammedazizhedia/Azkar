@@ -121,37 +121,135 @@ internal fun PrayerDashboardScreen(
                 val today = current.second
                 val next = current.third
                 item {
-                    AzkarGlassSurface(modifier = Modifier.fillMaxWidth(), tint = surface.copy(alpha = 1f), accent = accent, opacity = glassOpacity, glow = glassGlow, cornerRadius = (AzkarDesignTokens.STANDARD_CARD_RADIUS_DP.dp)) {
-                        Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Text(settings?.locationLabel.orEmpty(), color = muted, fontSize = 12.sp)
-                            Text("التوقيت المحلي للجهاز: " + now.zone.id, color = muted, fontSize = 11.sp)
-                            Text(ArabicDashboardDate.weekday(now.toLocalDate()), color = text, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
-                            Text(ArabicDashboardDate.gregorian(now.toLocalDate()), color = text, fontSize = 16.sp)
-                            Text("هـ " + ArabicDashboardDate.hijriUmmAlQura(now.toLocalDate()), color = muted, fontSize = 13.sp)
-                            HorizontalDivider(color = muted.copy(alpha = .22f))
-                            Text("الصلاة القادمة", color = muted, fontSize = 12.sp)
-                            Text(next.name.arabicLabel, color = accent, fontSize = 25.sp, fontWeight = FontWeight.Bold)
-                            Text(next.at.format(formatter), color = text, fontSize = 30.sp, fontWeight = FontWeight.Bold)
-                            val seconds = next.remaining.seconds.coerceAtLeast(0)
-                            val remaining = (seconds / 3600).toString() + " ساعة و" + ((seconds % 3600) / 60) + " دقيقة و" + (seconds % 60) + " ثانية"
-                            Text("متبقي " + remaining, color = muted, fontSize = 13.sp)
-                        }
-                    }
-                }
-                item {
-                    AzkarGlassSurface(modifier = Modifier.fillMaxWidth(), tint = surface.copy(alpha = 1f), accent = accent, opacity = glassOpacity, glow = glassGlow, cornerRadius = (AzkarDesignTokens.STANDARD_CARD_RADIUS_DP.dp)) {
-                        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text("مواقيت اليوم", color = text, fontWeight = FontWeight.Bold, fontSize = 17.sp)
-                            PrayerName.values().forEach { prayer ->
-                                Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                                    Text(prayer.arabicLabel, color = text, fontSize = 15.sp)
-                                    Text(today.prayerTime(prayer).format(formatter), color = accent, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                    val seconds = next.remaining.seconds.coerceAtLeast(0)
+                    val hours = seconds / 3600
+                    val minutes = (seconds % 3600) / 60
+                    val remainingSeconds = seconds % 60
+                    AzkarGlassSurface(
+                        modifier = Modifier.fillMaxWidth(),
+                        tint = surface.copy(alpha = 1f),
+                        accent = accent,
+                        opacity = glassOpacity,
+                        glow = glassGlow,
+                        cornerRadius = AzkarDesignTokens.STANDARD_CARD_RADIUS_DP.dp
+                    ) {
+                        Column(
+                            Modifier.fillMaxWidth().padding(18.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            Row(
+                                Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                    Text(settings?.locationLabel.orEmpty(), color = text, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                                    Text(ArabicDashboardDate.weekday(now.toLocalDate()) + " • " + ArabicDashboardDate.gregorian(now.toLocalDate()), color = muted, fontSize = 11.sp)
                                 }
-                                if (prayer != PrayerName.ISHA) HorizontalDivider(color = muted.copy(alpha = .16f))
+                                Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                    Text("التاريخ الهجري", color = muted, fontSize = 10.sp)
+                                    Text(ArabicDashboardDate.hijriUmmAlQura(now.toLocalDate()) + " هـ", color = text, fontSize = 12.sp, fontWeight = FontWeight.Medium)
+                                }
                             }
+                            HorizontalDivider(color = muted.copy(alpha = .18f))
+                            Column(
+                                Modifier.fillMaxWidth(),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                Text("الصلاة القادمة", color = muted, fontSize = 12.sp)
+                                Text(next.name.arabicLabel, color = accent, fontSize = 27.sp, fontWeight = FontWeight.Bold)
+                                Text(next.at.format(formatter), color = text, fontSize = 34.sp, fontWeight = FontWeight.Bold)
+                                Text("باقٍ على الأذان", color = muted, fontSize = 11.sp)
+                                Row(
+                                    Modifier.clip(RoundedCornerShape(14.dp))
+                                        .background(accent.copy(alpha = .12f))
+                                        .padding(horizontal = 16.dp, vertical = 9.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(7.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(hours.toString().padStart(2, '0'), color = accent, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                                    Text("س", color = muted, fontSize = 11.sp)
+                                    Text(minutes.toString().padStart(2, '0'), color = accent, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                                    Text("د", color = muted, fontSize = 11.sp)
+                                    Text(remainingSeconds.toString().padStart(2, '0'), color = accent, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                                    Text("ث", color = muted, fontSize = 11.sp)
+                                }
+                            }
+                            Text(
+                                "التوقيت المحلي • ${now.zone.id}",
+                                modifier = Modifier.fillMaxWidth(),
+                                color = muted,
+                                fontSize = 10.sp,
+                                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                            )
                         }
                     }
                 }
+
+                item {
+                    AzkarGlassSurface(
+                        modifier = Modifier.fillMaxWidth(),
+                        tint = surface.copy(alpha = 1f),
+                        accent = accent,
+                        opacity = glassOpacity,
+                        glow = glassGlow,
+                        cornerRadius = AzkarDesignTokens.STANDARD_CARD_RADIUS_DP.dp
+                    ) {
+                        Column(
+                            Modifier.fillMaxWidth().padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Row(
+                                Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text("مواقيت اليوم", color = text, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                                Text("حسب إعداداتك", color = muted, fontSize = 10.sp)
+                            }
+                            PrayerName.values().forEach { prayer ->
+                                val isNextPrayer = prayer == next.name
+                                Row(
+                                    Modifier.fillMaxWidth()
+                                        .clip(RoundedCornerShape(13.dp))
+                                        .background(
+                                            if (isNextPrayer) accent.copy(alpha = .13f)
+                                            else background.copy(alpha = .22f)
+                                        )
+                                        .padding(horizontal = 14.dp, vertical = 11.dp),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(9.dp)
+                                    ) {
+                                        Box(
+                                            Modifier.size(8.dp).clip(CircleShape)
+                                                .background(if (isNextPrayer) accent else muted.copy(alpha = .45f))
+                                        )
+                                        Text(prayer.arabicLabel, color = if (isNextPrayer) accent else text, fontSize = 14.sp, fontWeight = if (isNextPrayer) FontWeight.Bold else FontWeight.Medium)
+                                    }
+                                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        if (isNextPrayer) {
+                                            Text("القادمة", color = accent, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+                                        }
+                                        Text(today.prayerTime(prayer).format(formatter), color = if (isNextPrayer) accent else text, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                                    }
+                                }
+                            }
+                            Text(
+                                if (settings?.source == PrayerTimeSource.CALCULATED) "المواقيت محسوبة وفق طريقة الحساب المختارة، وقد تختلف عن الإعلان الرسمي المحلي."
+                                else "المواقيت مأخوذة من الجدول اليدوي المحفوظ.",
+                                color = muted,
+                                fontSize = 10.sp,
+                                lineHeight = 15.sp
+                            )
+                        }
+                    }
+                }
+
                 item {
                     val timetableStart = if (showMonthlyTimetable) {
                         now.toLocalDate().withDayOfMonth(1)
