@@ -171,11 +171,10 @@ internal class PrayerAlarmReceiver : BroadcastReceiver() {
     private fun showPrayerNotification(context: Context, prayer: PrayerName, reminder: Boolean) {
         if (Build.VERSION.SDK_INT >= 33 && context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) return
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) manager.createNotificationChannel(
-            NotificationChannel(CHANNEL_ID, "تنبيهات الصلاة", NotificationManager.IMPORTANCE_HIGH))
+        val prayerChannelId = ensurePrayerNotificationChannel(context, prayer)
         val launch = context.packageManager.getLaunchIntentForPackage(context.packageName)
         val contentIntent = launch?.let { PendingIntent.getActivity(context, 9100, it, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE) }
-        val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) Notification.Builder(context, CHANNEL_ID) else Notification.Builder(context)
+        val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) Notification.Builder(context, prayerChannelId) else Notification.Builder(context)
         builder.setSmallIcon(R.drawable.ic_notification_prayer)
             .setContentTitle(if (reminder) "اقترب موعد صلاة ${prayer.arabicLabel}" else "حان وقت صلاة ${prayer.arabicLabel}")
             .setContentText(if (reminder) "استعد للصلاة • افتح أذكار لمتابعة المواقيت" else "حيّ على الصلاة • تقبّل الله طاعتكم")
@@ -188,8 +187,7 @@ internal class PrayerAlarmReceiver : BroadcastReceiver() {
         if (!PrayerAutomationRepository(context).load().iqamaReminder) return
         if (Build.VERSION.SDK_INT >= 33 && context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) return
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) manager.createNotificationChannel(
-            NotificationChannel(CHANNEL_ID, "تنبيهات الصلاة", NotificationManager.IMPORTANCE_HIGH))
+        val prayerChannelId = ensurePrayerNotificationChannel(context, prayer)
         val launch = context.packageManager.getLaunchIntentForPackage(context.packageName)
         val contentIntent = launch?.let { PendingIntent.getActivity(context, 9200, it, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE) }
         val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) Notification.Builder(context, CHANNEL_ID) else Notification.Builder(context)
@@ -227,7 +225,35 @@ internal class PrayerAlarmReceiver : BroadcastReceiver() {
         runCatching { manager.setInterruptionFilter(previous) }.onSuccess { prefs.edit().remove("previous_filter").remove("quiet_until").apply() }
     }
 
-    companion object { private const val CHANNEL_ID = "azkar_prayer_alerts" }
+    companion object {
+        private fun channelId(prayer: PrayerName) = "azkar_prayer_${prayer.name.lowercase()}"
+
+        internal fun ensurePrayerNotificationChannel(context: Context, prayer: PrayerName): String {
+            val id = channelId(prayer)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+                manager.createNotificationChannel(
+                    NotificationChannel(id, "تنبيهات صلاة ${prayer.arabicLabel}", NotificationManager.IMPORTANCE_HIGH).apply {
+                        description = "تنبيهات الأذان والتذكير والإقامة لصلاة ${prayer.arabicLabel}"
+                    }
+                )
+            }
+            return id
+        }
+
+        internal fun openPrayerChannelSettings(context: Context, prayer: PrayerName) {
+            val intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                val id = ensurePrayerNotificationChannel(context, prayer)
+                Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
+                    .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+                    .putExtra(Settings.EXTRA_CHANNEL_ID, id)
+            } else {
+                Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                    .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+            }
+            context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        }
+    }
 }
 
 internal class PrayerBootReceiver : BroadcastReceiver() {
