@@ -291,7 +291,7 @@ internal fun WidgetStudioScreen(
                         },
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Icon(androidx.compose.material.icons.Icons.Default.Widgets, contentDescription = null)
+                        Icon(Icons.Default.Add, contentDescription = null)
                         Spacer(Modifier.width(7.dp))
                         Text("إضافة الويدجت إلى الشاشة الرئيسية")
                     }
