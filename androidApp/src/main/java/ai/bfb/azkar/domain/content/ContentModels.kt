@@ -113,6 +113,13 @@ data class DhikrPlacement(
         require(id.isNotBlank())
         require(dhikrId.isNotBlank())
         require(position >= 1)
+        require(sectionId == null || !sectionTitleAr.isNullOrBlank()) {
+            "A section ID requires its Arabic title"
+        }
+        require(subgroupId == null || (sectionId != null && !subgroupTitleAr.isNullOrBlank())) {
+            "A subgroup requires its section and Arabic title"
+        }
+        require(sourceItemId == null || sourceItemId >= 1)
     }
 }
 
@@ -131,6 +138,7 @@ data class RepetitionDefinition(
         require(options.all { it >= 1 })
         require(options.distinct().size == options.size)
         require(defaultCount == null || options.isEmpty() || defaultCount in options)
+        require(sourceTextAr == null || sourceTextAr.isNotBlank())
         require(
             selectionPolicy != CountSelectionPolicy.FIXED ||
                 (defaultCount != null && options.isEmpty())
