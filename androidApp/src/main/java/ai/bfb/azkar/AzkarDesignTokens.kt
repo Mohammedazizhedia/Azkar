@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.unit.Density
 
 /**
  * Shared visual measurements for the app's reading and utility surfaces.
@@ -31,7 +32,8 @@ internal fun AzkarAppearanceProvider(
         FontFamilyChoice.SYSTEM -> FontFamily.Default
     }
     CompositionLocalProvider(
-        LocalDensity provides density.copy(
+        LocalDensity provides Density(
+            density = density.density,
             fontScale = density.fontScale * fontScale.coerceIn(0.85f, 1.6f)
         ),
         LocalTextStyle provides LocalTextStyle.current.copy(fontFamily = family)
