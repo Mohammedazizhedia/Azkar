@@ -290,3 +290,12 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - Scheduler refinement: prayer-time notification and quiet-mode entry now share one exact event per prayer (rather than competing alarms at the same timestamp), with a separate pre-prayer reminder and a separate quiet-mode restore event. This reduces same-minute alarm contention. The dashboard no longer reschedules repeatedly while the user drags a settings slider; scheduling occurs on screen entry, explicit save, and system recovery broadcasts.
 
 - Final compile-readiness review added the missing Android `Context` import used by the prayer dashboard's permission-state checks. The current build run below is for the full feature checkpoint; a later tiny import-only fix is included in the follow-up build trigger.
+
+
+## Prayer phase 2 — Iqama reminder checkpoint — 2026-12-05
+- Added a separate opt-in Iqama reminder for each enabled prayer, scheduled relative to the calculated/manual prayer time.
+- Added a configurable delay from 5 to 60 minutes (5-minute increments); default is 15 minutes and the feature is OFF by default.
+- Iqama reminders use a distinct notification title/body and independent notification IDs, and respect Android 13+ notification permission.
+- The reminder is a configurable elapsed-time notification after prayer time; it is not a live mosque timetable or a claim about a particular mosque's actual Iqama time. Users must set a suitable delay for their locality.
+- No Adhan audio playback or licensed audio package is included in this checkpoint.
+- Validation: JVM unit tests passed on the preceding source checkpoint. Android instrumentation execution failed in the hosted workflow; APK packaging was still running at the time of this update. This new Iqama source change requires a fresh current-HEAD build before it can be considered build-verified.
