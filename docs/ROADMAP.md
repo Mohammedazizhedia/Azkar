@@ -21,6 +21,10 @@
 | Build source | `41ea68ccf2ed9cb4a9ed448901d20df6c12ff1f9` |
 | Roadmap tracker | [Issue #1](https://github.com/Mohammedazizhedia/Azkar/issues/1) |
 
+## New user-experience priority
+
+A dedicated UX/UI redesign issue now governs the app-wide usability correction before feature expansion: [Issue #2 — UX/UI Rework](https://github.com/Mohammedazizhedia/Azkar/issues/2). It covers navigation, prayer dashboard, typography controls, Settings Studio, editable/reorderable adhkar, compact layouts, accessibility, and phone/tablet acceptance. Preserve user data and all approved calm theme directions.
+
 ## Phase sequence
 
 0. **Baseline and validation** — close current CI, verify signed artifacts, record exact SHA and test results.
