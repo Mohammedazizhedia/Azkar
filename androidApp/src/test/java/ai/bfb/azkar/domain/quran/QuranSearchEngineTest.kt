@@ -27,7 +27,7 @@ class QuranSearchEngineTest {
     @Test fun searchCanBeRestrictedBySurahPageAndJuz() {
         assertEquals(1, QuranSearchEngine.search(ayahs, "الم", QuranSearchFilter(surahNumber = 2)).size)
         assertEquals(1, QuranSearchEngine.search(ayahs, "الكتاب", QuranSearchFilter(pageNumber = 2)).size)
-        assertEquals(1, QuranSearchEngine.search(ayahs, "هدى", QuranSearchFilter(juzNumber = 2)).size)
+        assertEquals(1, QuranSearchEngine.search(ayahs, "هدى", QuranSearchFilter(juzNumber = 1)).size)
         assertTrue(QuranSearchEngine.search(ayahs, "الكتاب", QuranSearchFilter(surahNumber = 1)).isEmpty())
     }
 
