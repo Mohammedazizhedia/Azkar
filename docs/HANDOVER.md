@@ -64,3 +64,8 @@
 - Existing group manager already supports rename, group ordering, and member ordering; these remain part of the user acceptance path and must be exercised on device.
 - Implementation commit: `7f52382b0e18fb7ba7606ea7ab952fb39063e788`.
 - Request a full current-HEAD validation including JVM tests, instrumentation, lint, Debug and signed Release packaging, and APK signature verification. Physical tablet acceptance remains separate.
+
+## Current-HEAD validation — reading usability follow-up
+- Source change: `2092d1256f3a1c5ae8c9d8270de1394a16cee3c8`; project-state documentation: `7c95aa61505569146e834f2c54f719cb81b13e3c`.
+- This checkpoint requires a fresh full build, emulator instrumentation, lint, Debug and signed Release APK packaging, signature/metadata verification, and checksum/artifact upload.
+- The previous run `47549383513` targets the earlier source commit and must not be treated as validation for this checkpoint.
