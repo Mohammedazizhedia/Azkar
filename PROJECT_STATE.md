@@ -264,3 +264,4 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - Added a designed empty state for an empty favorites list or a collection with no currently visible adhkar, including a direct route back to section browsing.
 - No counter values, repetition targets, saved notes, favorites, custom groups, or content records are rewritten by this UI pass.
 - CI validation is required against this exact source commit; device visual acceptance remains pending on the user's tablet.
+- Follow-up source correction: progress summary now interpolates both completed and total counts correctly (commit `5e6646fc9ff2af0fb0c0230bfcfecabf465af3e1`).
