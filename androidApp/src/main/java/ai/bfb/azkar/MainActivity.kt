@@ -895,10 +895,63 @@ private fun AzkarApp() {
                     )
                 }
                 if (selectionMode) {
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text("تم تحديد ${selectedDhikrIds.size}", color = palette.accent, fontSize = 11.sp)
-                        TextButton(onClick = { selectedDhikrIds = selectedDhikrIds + visibleAdhkar.map { it.id } }) { Text("تحديد الكل") }
-                        TextButton(onClick = { selectedDhikrIds = emptySet() }) { Text("مسح") }
+                    Surface(
+                        modifier = Modifier.fillMaxWidth().padding(bottom = 7.dp),
+                        shape = RoundedCornerShape(16.dp),
+                        color = palette.accent.copy(alpha = if (isDarkAppearance) .14f else .07f),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, palette.accent.copy(alpha = .20f)),
+                        shadowElevation = 0.dp
+                    ) {
+                        Column(Modifier.padding(horizontal = 10.dp, vertical = 6.dp)) {
+                            Row(
+                                Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text("تم تحديد ${selectedDhikrIds.size} ذكر", color = palette.accent, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    TextButton(onClick = { selectedDhikrIds = selectedDhikrIds + visibleAdhkar.map { it.id } }) {
+                                        Text("تحديد الكل", fontSize = 11.sp)
+                                    }
+                                    TextButton(onClick = { selectedDhikrIds = emptySet() }) {
+                                        Text("مسح", fontSize = 11.sp)
+                                    }
+                                }
+                            }
+                            Row(
+                                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                OutlinedButton(
+                                    enabled = selectedDhikrIds.isNotEmpty(),
+                                    onClick = { customGroupName = ""; showCreateCustomGroup = true },
+                                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 3.dp)
+                                ) {
+                                    Icon(Icons.Default.CreateNewFolder, contentDescription = null, modifier = Modifier.size(16.dp))
+                                    Spacer(Modifier.width(5.dp))
+                                    Text("حفظ كمجموعة", fontSize = 11.sp)
+                                }
+                                OutlinedButton(
+                                    enabled = selectedDhikrIds.isNotEmpty(),
+                                    onClick = { showExportFormats = true },
+                                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 3.dp)
+                                ) {
+                                    Icon(Icons.Default.FileDownload, contentDescription = null, modifier = Modifier.size(16.dp))
+                                    Spacer(Modifier.width(5.dp))
+                                    Text("تصدير", fontSize = 11.sp)
+                                }
+                                OutlinedButton(
+                                    enabled = selectedDhikrIds.isNotEmpty(),
+                                    onClick = { showShareFormats = true },
+                                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 3.dp)
+                                ) {
+                                    Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(16.dp))
+                                    Spacer(Modifier.width(5.dp))
+                                    Text("مشاركة", fontSize = 11.sp)
+                                }
+                            }
+                        }
                     }
                 }
                 val renderedAdhkar = if (focusMode) visibleAdhkar.getOrNull(focusIndex)?.let(::listOf).orEmpty() else visibleAdhkar
@@ -1835,6 +1888,21 @@ private fun DhikrCard(
         var showDetails by remember(dhikr.id) { mutableStateOf(false) }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(dhikr.title, color = palette.accent, fontSize = (13 * fontScale).sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+            if (count >= target) {
+                Surface(
+                    shape = RoundedCornerShape(50),
+                    color = palette.accent.copy(alpha = .13f)
+                ) {
+                    Row(
+                        Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Icon(Icons.Default.CheckCircle, contentDescription = null, tint = palette.accent, modifier = Modifier.size(13.dp))
+                        Text("مكتمل", color = palette.accent, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
             IconButton(onClick = onToggleFavorite) {
                 Icon(
                     if (isFavorite) Icons.Default.Bookmark else Icons.Default.BookmarkBorder,
