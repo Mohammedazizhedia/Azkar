@@ -106,7 +106,7 @@ internal fun AzkarGlassIconTile(
 
 /** Bespoke semantic symbols used by the Azkar glass icon family. */
 internal enum class AzkarIconKind {
-    MORNING, EVENING, PRAYER, FAVORITES, QURAN, TIMES, WIDGETS, SETTINGS
+    MORNING, EVENING, PRAYER, FAVORITES, QURAN, TIMES, WIDGETS, SETTINGS, TASBIH, QIBLA, PLAN, COLLECTIONS
 }
 
 @androidx.compose.runtime.Composable
@@ -174,6 +174,29 @@ internal fun AzkarSemanticIcon(
                 drawCircle(c,13f*s,p(24f,24f),style=androidx.compose.ui.graphics.drawscope.Stroke(w))
                 drawCircle(c,4f*s,p(24f,24f),style=androidx.compose.ui.graphics.drawscope.Stroke(w))
                 for(a in 0..7){val ang=a*Math.PI/4.0; drawLine(c,p((24+15*kotlin.math.cos(ang)).toFloat(),(24+15*kotlin.math.sin(ang)).toFloat()),p((24+19*kotlin.math.cos(ang)).toFloat(),(24+19*kotlin.math.sin(ang)).toFloat()),w,cap=androidx.compose.ui.graphics.StrokeCap.Round)}
+            }
+            AzkarIconKind.TASBIH -> {
+                drawCircle(c,15f*s,p(24f,24f),style=androidx.compose.ui.graphics.drawscope.Stroke(w))
+                for(a in 0..11){val ang=a*Math.PI/6.0; drawCircle(c,2.1f*s,p((24+15*kotlin.math.cos(ang)).toFloat(),(24+15*kotlin.math.sin(ang)).toFloat()))}
+                drawLine(c,p(24f,7f),p(24f,3f),w)
+            }
+            AzkarIconKind.QIBLA -> {
+                drawCircle(c,18f*s,p(24f,24f),style=androidx.compose.ui.graphics.drawscope.Stroke(w))
+                val needle=androidx.compose.ui.graphics.Path().apply { moveTo(24f*s,7f*s); lineTo(30f*s,27f*s); lineTo(24f*s,23f*s); lineTo(18f*s,27f*s); close() }
+                drawPath(needle,c)
+                drawCircle(c,2f*s,p(24f,27f))
+            }
+            AzkarIconKind.PLAN -> {
+                drawRoundRect(c,topLeft=p(9f,11f),size=androidx.compose.ui.geometry.Size(30f*s,28f*s),cornerRadius=androidx.compose.ui.geometry.CornerRadius(4f*s),style=androidx.compose.ui.graphics.drawscope.Stroke(w))
+                drawLine(c,p(9f,19f),p(39f,19f),w)
+                drawLine(c,p(17f,7f),p(17f,14f),w); drawLine(c,p(31f,7f),p(31f,14f),w)
+                for(x in listOf(17f,24f,31f)) drawCircle(c,1.6f*s,p(x,26f))
+                drawCircle(c,1.6f*s,p(17f,33f)); drawCircle(c,1.6f*s,p(24f,33f))
+            }
+            AzkarIconKind.COLLECTIONS -> {
+                drawRoundRect(c,topLeft=p(8f,13f),size=androidx.compose.ui.geometry.Size(32f*s,25f*s),cornerRadius=androidx.compose.ui.geometry.CornerRadius(4f*s),style=androidx.compose.ui.graphics.drawscope.Stroke(w))
+                drawLine(c,p(8f,19f),p(40f,19f),w)
+                drawLine(c,p(13f,13f),p(17f,8f),w); drawLine(c,p(17f,8f),p(29f,8f),w); drawLine(c,p(29f,8f),p(33f,13f),w)
             }
         }
     }
