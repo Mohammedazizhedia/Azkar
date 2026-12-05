@@ -183,3 +183,6 @@ All [x] entries above mean source implementation exists; they do not imply succe
 ## RTL + settings icons — 2026-12-05
 - Root Compose direction explicitly set to RTL; settings section headings and key controls now include meaningful icons.
 - Corrected stale unit-test bounds to match 80–200% font scale. Current-head CI run #1101 pending; no new APK distributed yet.
+
+
+- Commit `bfabf133` extends meaningful icons to all remaining Appearance Studio controls. Latest-head CI pending.
