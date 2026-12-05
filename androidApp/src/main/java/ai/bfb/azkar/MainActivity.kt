@@ -1952,6 +1952,29 @@ private fun SettingsDialog(
     var globalText by remember(globalTarget) { mutableStateOf(globalTarget.toString()) }
     var selectedSection by remember { mutableStateOf("general") }
     var itemSearch by remember { mutableStateOf("") }
+    val context = LocalContext.current
+    val customGroupRepository = remember(context) { SharedPreferencesCustomDhikrGroupRepository(context.applicationContext) }
+    var customGroups by remember(customGroupRepository) {
+        mutableStateOf(runCatching { customGroupRepository.loadAll() }.getOrDefault(emptyList()))
+    }
+    var groupEditorOpen by remember { mutableStateOf(false) }
+    var editingGroup by remember { mutableStateOf<CustomDhikrGroup?>(null) }
+    var groupName by remember { mutableStateOf("") }
+    var groupDescription by remember { mutableStateOf("") }
+    var groupColor by remember { mutableStateOf("#2F8F78") }
+    var groupDhikrIds by remember { mutableStateOf<Set<String>>(emptySet()) }
+    var groupSearch by remember { mutableStateOf("") }
+    var pendingGroupDelete by remember { mutableStateOf<CustomDhikrGroup?>(null) }
+    val groupColorOptions = listOf("#2F8F78", "#3976B8", "#8B68B8", "#C16C83", "#C18A43", "#568A62", "#477E91", "#6D7788", "#A56F4E", "#647A3D")
+    fun openGroupEditor(group: CustomDhikrGroup?) {
+        editingGroup = group
+        groupName = group?.name.orEmpty()
+        groupDescription = group?.description.orEmpty()
+        groupColor = group?.colorHex ?: "#2F8F78"
+        groupDhikrIds = group?.dhikrIds?.toSet().orEmpty()
+        groupSearch = ""
+        groupEditorOpen = true
+    }
     val settingsSections = listOf("general" to "عام", "groups" to "المجموعات", "items" to "كل ذكر")
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -2015,6 +2038,61 @@ private fun SettingsDialog(
                         }
                     }
                 }
+                if (selectedSection == "groups") {
+                    Column(
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
+                            .background(palette.background.copy(alpha = .48f))
+                            .border(1.dp, palette.accent.copy(alpha = .16f), RoundedCornerShape(18.dp))
+                            .padding(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text("مجموعاتي المخصصة", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                                Text("أنشئ مجموعاتك، خصص ألوانها، وعدّل محتواها وقتما تشاء.", color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp)
+                            }
+                            Text("\${customGroups.size}/100", color = palette.muted, fontSize = 10.sp)
+                        }
+                        Button(
+                            onClick = { openGroupEditor(null) },
+                            modifier = Modifier.fillMaxWidth(),
+                            enabled = customGroups.size < SharedPreferencesCustomDhikrGroupRepository.MAX_GROUPS,
+                            colors = ButtonDefaults.buttonColors(containerColor = palette.accent, contentColor = palette.background)
+                        ) {
+                            Icon(Icons.Default.Add, contentDescription = null)
+                            Spacer(Modifier.width(7.dp))
+                            Text("إنشاء مجموعة جديدة")
+                        }
+                        if (customGroups.isEmpty()) {
+                            Text("لسه ما أنشأتش مجموعات مخصصة. ابدأ بمجموعة تجمع الأذكار التي تحبها.", color = palette.muted, fontSize = 11.sp, lineHeight = 17.sp)
+                        } else {
+                            customGroups.forEach { group ->
+                                val groupTint = runCatching { Color(android.graphics.Color.parseColor(group.colorHex)) }.getOrDefault(palette.accent)
+                                Row(
+                                    Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
+                                        .background(groupTint.copy(alpha = .10f))
+                                        .border(1.dp, groupTint.copy(alpha = .32f), RoundedCornerShape(14.dp))
+                                        .padding(10.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Box(Modifier.width(5.dp).height(48.dp).clip(RoundedCornerShape(5.dp)).background(groupTint))
+                                    Spacer(Modifier.width(9.dp))
+                                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                        Text(group.name, color = palette.text, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                        if (group.description.isNotBlank()) Text(group.description, color = palette.muted, fontSize = 10.sp, maxLines = 2, lineHeight = 14.sp)
+                                        Text("\${group.dhikrIds.size} ذكر • لون مخصص", color = groupTint, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+                                    }
+                                    IconButton(onClick = { openGroupEditor(group) }) {
+                                        Icon(Icons.Default.Edit, contentDescription = "تعديل \${group.name}", tint = palette.accent)
+                                    }
+                                    IconButton(onClick = { pendingGroupDelete = group }) {
+                                        Icon(Icons.Default.DeleteOutline, contentDescription = "حذف \${group.name}", tint = Color(0xFFCB6262))
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
                 if (selectedSection == "items") {
                     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(palette.background.copy(alpha = .48f)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text("تخصيص ذكر بعينه", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
@@ -2037,6 +2115,139 @@ private fun SettingsDialog(
                             }
                         }
                     }
+                }
+                if (groupEditorOpen) {
+                    AlertDialog(
+                        onDismissRequest = { groupEditorOpen = false },
+                        title = { Text(if (editingGroup == null) "مجموعة جديدة" else "تعديل المجموعة", color = palette.text, fontWeight = FontWeight.Bold) },
+                        text = {
+                            Column(
+                                Modifier.fillMaxWidth().heightIn(max = 490.dp).verticalScroll(rememberScrollState()),
+                                verticalArrangement = Arrangement.spacedBy(9.dp)
+                            ) {
+                                OutlinedTextField(
+                                    value = groupName,
+                                    onValueChange = { groupName = it.take(80) },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    label = { Text("اسم المجموعة") },
+                                    singleLine = true
+                                )
+                                OutlinedTextField(
+                                    value = groupDescription,
+                                    onValueChange = { groupDescription = it.take(240) },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    label = { Text("وصف اختياري") },
+                                    minLines = 2,
+                                    maxLines = 3
+                                )
+                                Text("اختار لون المجموعة", color = palette.text, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                    groupColorOptions.forEach { hex ->
+                                        val swatch = Color(android.graphics.Color.parseColor(hex))
+                                        Box(
+                                            Modifier.size(27.dp).clip(CircleShape).background(swatch)
+                                                .then(if (groupColor == hex) Modifier.border(3.dp, palette.text, CircleShape) else Modifier.border(1.dp, palette.muted.copy(alpha = .4f), CircleShape))
+                                                .clickable { groupColor = hex }
+                                        )
+                                    }
+                                }
+                                Row(
+                                    Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+                                        .background(Color(android.graphics.Color.parseColor(groupColor)).copy(alpha = .12f))
+                                        .padding(10.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Box(Modifier.size(12.dp).clip(CircleShape).background(Color(android.graphics.Color.parseColor(groupColor))))
+                                    Spacer(Modifier.width(8.dp))
+                                    Text(groupName.ifBlank { "معاينة اسم المجموعة" }, color = palette.text, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                    Spacer(Modifier.weight(1f))
+                                    Text("\${groupDhikrIds.size} ذكر", color = palette.muted, fontSize = 10.sp)
+                                }
+                                HorizontalDivider(color = palette.accent.copy(alpha = .18f))
+                                Text("اختيار الأذكار داخل المجموعة", color = palette.text, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                OutlinedTextField(
+                                    value = groupSearch,
+                                    onValueChange = { groupSearch = it.take(80) },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    singleLine = true,
+                                    label = { Text("ابحث عن ذكر") },
+                                    leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) }
+                                )
+                                val groupMatches = remember(adhkar, groupSearch) {
+                                    val q = groupSearch.trim()
+                                    if (q.isBlank()) adhkar.take(100) else adhkar.filter { it.title.contains(q, true) || it.text.contains(q, true) }.take(100)
+                                }
+                                Text(if (groupSearch.isBlank()) "أول 100 ذكر • استخدم البحث لبقية الأذكار" else "\${groupMatches.size} نتيجة", color = palette.muted, fontSize = 10.sp)
+                                Column(Modifier.heightIn(max = 190.dp).verticalScroll(rememberScrollState())) {
+                                    groupMatches.forEach { item ->
+                                        Row(
+                                            Modifier.fillMaxWidth().clickable {
+                                                groupDhikrIds = if (item.id in groupDhikrIds) groupDhikrIds - item.id else groupDhikrIds + item.id
+                                            }.padding(vertical = 3.dp),
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Checkbox(
+                                                checked = item.id in groupDhikrIds,
+                                                onCheckedChange = { checked ->
+                                                    groupDhikrIds = if (checked) groupDhikrIds + item.id else groupDhikrIds - item.id
+                                                }
+                                            )
+                                            Text(item.title, color = palette.text, fontSize = 11.sp, maxLines = 2)
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        confirmButton = {
+                            TextButton(
+                                onClick = {
+                                    runCatching {
+                                        val now = System.currentTimeMillis()
+                                        val existing = editingGroup
+                                        customGroupRepository.upsert(
+                                            CustomDhikrGroup(
+                                                id = existing?.id ?: UUID.randomUUID().toString(),
+                                                name = groupName.trim(),
+                                                dhikrIds = adhkar.filter { it.id in groupDhikrIds }.map { it.id },
+                                                createdAtEpochMillis = existing?.createdAtEpochMillis ?: now,
+                                                updatedAtEpochMillis = now,
+                                                description = groupDescription.trim(),
+                                                colorHex = groupColor
+                                            )
+                                        )
+                                        customGroups = customGroupRepository.loadAll()
+                                        groupEditorOpen = false
+                                    }.onFailure { error ->
+                                        android.widget.Toast.makeText(context, error.message ?: "تعذر حفظ المجموعة", android.widget.Toast.LENGTH_LONG).show()
+                                    }
+                                },
+                                enabled = groupName.isNotBlank() && groupDhikrIds.isNotEmpty()
+                            ) { Text("حفظ المجموعة") }
+                        },
+                        dismissButton = { TextButton(onClick = { groupEditorOpen = false }) { Text("إلغاء") } },
+                        containerColor = palette.surface
+                    )
+                }
+                if (pendingGroupDelete != null) {
+                    val targetGroup = pendingGroupDelete!!
+                    AlertDialog(
+                        onDismissRequest = { pendingGroupDelete = null },
+                        title = { Text("حذف المجموعة؟", color = palette.text, fontWeight = FontWeight.Bold) },
+                        text = { Text("سيتم حذف «\${targetGroup.name}» من مجموعاتك فقط. الأذكار الأصلية وسجل العدّ لن يتأثرا.", color = palette.muted) },
+                        confirmButton = {
+                            TextButton(onClick = {
+                                runCatching {
+                                    customGroupRepository.delete(targetGroup.id)
+                                    customGroups = customGroupRepository.loadAll()
+                                }.onFailure { error ->
+                                    android.widget.Toast.makeText(context, error.message ?: "تعذر حذف المجموعة", android.widget.Toast.LENGTH_LONG).show()
+                                }
+                                pendingGroupDelete = null
+                            }) { Text("حذف المجموعة", color = Color(0xFFCB6262)) }
+                        },
+                        dismissButton = { TextButton(onClick = { pendingGroupDelete = null }) { Text("احتفاظ") } },
+                        containerColor = palette.surface
+                    )
                 }
             }
         },
