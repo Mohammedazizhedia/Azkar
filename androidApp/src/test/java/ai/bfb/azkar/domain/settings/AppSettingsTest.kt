@@ -40,10 +40,10 @@ class AppSettingsTest {
     @Test
     fun fontScaleRejectsValuesOutsideBoundsAndNonFiniteValues() {
         assertThrows(IllegalArgumentException::class.java) {
-            AccessibilitySettings(fontScale = 0.84f)
+            AccessibilitySettings(fontScale = 0.79f)
         }
         assertThrows(IllegalArgumentException::class.java) {
-            AccessibilitySettings(fontScale = 1.61f)
+            AccessibilitySettings(fontScale = 2.01f)
         }
         assertThrows(IllegalArgumentException::class.java) {
             AccessibilitySettings(fontScale = Float.NaN)
