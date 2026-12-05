@@ -9,7 +9,7 @@ on:
       - main
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -62,6 +62,20 @@ jobs:
           test -n "$AZKAR_KEY_ALIAS" || { echo "Missing AZKAR_KEY_ALIAS"; exit 1; }
           keytool -list -keystore "$AZKAR_KEYSTORE_PATH" -storepass "$AZKAR_KEYSTORE_PASSWORD" -alias "$AZKAR_KEY_ALIAS" >/dev/null
           echo "Release keystore file, store password, and alias validated."
+
+      - name: Generate and commit approved launcher icon assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m pip install --disable-pip-version-check --quiet Pillow
+          python3 scripts/prepare-launcher-icon.py
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add brand/icon/azkar-launcher-original.png androidApp/src/main/res/mipmap-* androidApp/src/main/res/values/colors.xml
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: add approved bilingual launcher icon assets"
+            git push origin HEAD:main
+          fi
 
       - name: Run JVM unit tests
         run: gradle --no-daemon :androidApp:testDebugUnitTest
