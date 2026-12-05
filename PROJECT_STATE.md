@@ -580,3 +580,9 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - Required design direction: Spiritual Futurism, restrained glass, contemporary Islamic geometry, calm gradients, compact content-first layouts, responsive RTL, offline Arabic fonts; preserve all approved calm theme directions and existing user data.
 - Audit finding: PrayerDashboardScreen currently stacks several large vertical cards, horizontally scrolls the prayer-time tiles, and expands a long weekly/monthly timetable. AppSettings has some underlying font-scale/family/line-spacing fields, but user-facing typography customization remains insufficient. Content schema separates canonical dhikr from placements, which should permit editing/order management without resetting counter state.
 - No UI source changes are claimed in this checkpoint. The dedicated issue is the execution contract; implementation must be committed and validated in focused increments.
+
+## UX/UI requirements added — 2026-12-05
+- User explicitly requires a progressive accordion hierarchy for adhkar: **الأذكار → المجموعات الرئيسية → المجموعات الفرعية → الأذكار**. Do not render the full adhkar catalogue as one long list by default. Main groups are the initial view; expand/collapse arrows reveal child levels; selecting a group opens its scoped content.
+- Apply progressive disclosure, compact spacing, and swipe/expand interactions to long or dense prayer, settings, and adhkar screens. Swipe must never be the only way to operate a control; provide visible arrow/button alternatives and preserve scroll/counter gestures.
+- Visual composition, density, and use of available screen space are core product requirements, not decorative polish. Keep key information visible and secondary detail collapsed until requested.
+- Tracked in [UX/UI Rework Issue #2](https://github.com/Mohammedazizhedia/Azkar/issues/2). These are requirements only; no implementation is claimed by this documentation update.
