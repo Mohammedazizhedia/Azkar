@@ -62,7 +62,7 @@ This brief records the user's latest acceptance feedback. It is additive to `doc
 - Verify the exact flow on a physical tablet; source-level repository support alone is not acceptance.
 
 ### G. Widgets — 30+ genuinely different designs
-- Deliver at least 30 ready-to-add widget designs, not 30 color variants of one layout.
+- Deliver more than 30 (minimum 31) ready-to-add widget designs, not 30 color variants of one layout.
 - Designs must vary in composition, information density, typography, geometry, and interaction: compact counters, large single-dhikr cards, morning/evening panels, prayer timetable, next-prayer countdown, date/time, Quran reading progress, daily plan, Qibla direction, favorites, mixed dashboard, and minimal/typographic layouts.
 - Offer compact, medium, and expanded/responsive sizes where the launcher supports them.
 - Each widget preview must match its actual rendered widget. Provide a gallery/catalog, category filters, preview, add/pin instructions, per-instance configuration, and a clear empty/unavailable state.
@@ -117,7 +117,7 @@ The user explicitly selected these installed Google Play apps as product/UX refe
   5. RTL and Arabic shaping/calligraphy must be first-class, not a mirrored English layout. Support Arabic-Indic/Latin digits and independent font choices where technically valid.
   6. Wallpaper support is a separate optional surface; it must not delay native widget reliability.
   7. Lock-screen widget claims must be capability-gated by Android version, launcher and device; do not promise universal support.
-  8. Preserve the user's explicit requirement: at least 30 genuinely distinct widget compositions. Count a design only when layout/composition, hierarchy or interaction is materially different—not when only its colors, opacity, wallpaper or font changes.
+  8. Preserve the user's explicit requirement: more than 30 (minimum 31) genuinely distinct widget compositions. Count a design only when layout/composition, hierarchy or interaction is materially different—not when only its colors, opacity, wallpaper or font changes.
 - Quality benchmark from the listing: the preview should closely match the actual placed widget; the gallery/editor should feel like a product studio, not a settings dialog.
 
 ### Combined visual direction for Azkar
