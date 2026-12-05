@@ -28,6 +28,7 @@ internal fun AzkarGlassSurface(
     opacity: Float,
     glow: Float,
     cornerRadius: Dp = 20.dp,
+    borderWidth: Dp = 0.6.dp,
     content: @androidx.compose.runtime.Composable BoxScope.() -> Unit
 ) {
     val shape = RoundedCornerShape(cornerRadius)
@@ -36,7 +37,7 @@ internal fun AzkarGlassSurface(
     val glassActive = safeOpacity < 0.999f || safeGlow > 0f
     Box(
         modifier = modifier
-            .shadow(if (glassActive) (1f + safeGlow * 5f).dp else 0.dp, shape)
+            .shadow(if (glassActive) (0.5f + safeGlow * 1.5f).dp else 0.dp, shape)
             .clip(shape)
             .background(
                 if (glassActive) Brush.linearGradient(
@@ -49,7 +50,7 @@ internal fun AzkarGlassSurface(
             )
             .border(
                 BorderStroke(
-                    if (glassActive) (0.8f + safeGlow * 0.7f).dp else 0.5.dp,
+                    borderWidth.coerceIn(0.dp, 1.dp),
                     if (glassActive) Brush.linearGradient(
                         listOf(
                             Color.White.copy(alpha = (0.24f + safeGlow * 0.32f).coerceIn(0.24f, 0.56f)),
@@ -72,13 +73,14 @@ internal fun AzkarGlassIconTile(
     glow: Float,
     selected: Boolean = false,
     enabled: Boolean = true,
+    borderWidth: Dp = 0.5.dp,
     content: @androidx.compose.runtime.Composable BoxScope.() -> Unit
 ) {
     val safeGlow = glow.coerceIn(0f, 1f)
     val shape = RoundedCornerShape(14.dp)
     Box(
         modifier = modifier
-            .shadow(if (enabled) (1f + safeGlow * 3f + if (selected) 2f else 0f).dp else 0.dp, shape)
+            .shadow(if (enabled) (0.5f + safeGlow * 1.25f + if (selected) 1f else 0f).dp else 0.dp, shape)
             .clip(shape)
             .background(
                 if (enabled) Brush.linearGradient(
@@ -91,7 +93,7 @@ internal fun AzkarGlassIconTile(
             )
             .border(
                 BorderStroke(
-                    1.dp,
+                    borderWidth.coerceIn(0.dp, 1.dp),
                     if (enabled) Brush.linearGradient(
                         listOf(Color.White.copy(alpha = 0.58f), accent.copy(alpha = 0.44f))
                     ) else SolidColor(accent.copy(alpha = 0.16f))
