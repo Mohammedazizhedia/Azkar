@@ -24,11 +24,13 @@ import java.time.ZonedDateTime
 internal data class PrayerAutomationPreferences(
     val enabledPrayers: Set<PrayerName> = setOf(PrayerName.FAJR, PrayerName.DHUHR, PrayerName.ASR, PrayerName.MAGHRIB, PrayerName.ISHA),
     val prayerNotifications: Boolean = false,
+    val iqamaReminder: Boolean = false,
+    val iqamaDelayMinutes: Int = 15,
     val smartSilentMode: Boolean = false,
     val silentDurationMinutes: Int = 15,
     val reminderMinutesBefore: Int = 10
 ) {
-    init { require(silentDurationMinutes in 5..120); require(reminderMinutesBefore in 0..60) }
+    init { require(silentDurationMinutes in 5..120); require(reminderMinutesBefore in 0..60); require(iqamaDelayMinutes in 5..60) }
 }
 
 internal class PrayerAutomationRepository(context: Context) {
@@ -38,6 +40,8 @@ internal class PrayerAutomationRepository(context: Context) {
         return PrayerAutomationPreferences(
             enabledPrayers = names?.mapNotNull { runCatching { PrayerName.valueOf(it) }.getOrNull() }?.toSet() ?: PrayerAutomationPreferences().enabledPrayers,
             prayerNotifications = prefs.getBoolean("prayer_notifications", false),
+            iqamaReminder = prefs.getBoolean("iqama_reminder", false),
+            iqamaDelayMinutes = prefs.getInt("iqama_delay_minutes", 15).coerceIn(5, 60),
             smartSilentMode = prefs.getBoolean("smart_silent_mode", false),
             silentDurationMinutes = prefs.getInt("silent_duration_minutes", 15).coerceIn(5, 120),
             reminderMinutesBefore = prefs.getInt("reminder_minutes_before", 10).coerceIn(0, 60)
@@ -46,6 +50,8 @@ internal class PrayerAutomationRepository(context: Context) {
     fun save(value: PrayerAutomationPreferences) {
         check(prefs.edit().putStringSet("enabled_prayers", value.enabledPrayers.map { it.name }.toSet())
             .putBoolean("prayer_notifications", value.prayerNotifications)
+            .putBoolean("iqama_reminder", value.iqamaReminder)
+            .putInt("iqama_delay_minutes", value.iqamaDelayMinutes)
             .putBoolean("smart_silent_mode", value.smartSilentMode)
             .putInt("silent_duration_minutes", value.silentDurationMinutes)
             .putInt("reminder_minutes_before", value.reminderMinutesBefore).commit()) { "تعذر حفظ إعدادات تنبيهات الصلاة" }
@@ -56,6 +62,7 @@ internal class PrayerAutomationRepository(context: Context) {
 internal object PrayerAlarmScheduler {
     private const val ACTION_ALERT = "ai.bfb.azkar.PRAYER_ALERT"
     private const val ACTION_REMINDER = "ai.bfb.azkar.PRAYER_REMINDER"
+    private const val ACTION_IQAMA = "ai.bfb.azkar.PRAYER_IQAMA"
     private const val ACTION_QUIET_END = "ai.bfb.azkar.PRAYER_QUIET_END"
     private const val CHANNEL_ID = "azkar_prayer_alerts"
     private const val TRACKING_PREFS = "azkar_prayer_alarm_ids"
@@ -85,9 +92,12 @@ internal object PrayerAlarmScheduler {
                     val reminderAt = prayerAt.minusMinutes(automation.reminderMinutesBefore.toLong())
                     if (reminderAt.isAfter(now)) schedule(context, alarmManager, reminderAt.toInstant().toEpochMilli(), ACTION_REMINDER, prayer, 0, ids)
                 }
-                if (automation.prayerNotifications || automation.smartSilentMode) {
+                if (automation.prayerNotifications || automation.iqamaReminder || automation.smartSilentMode) {
                     // One exact event per prayer avoids competing same-minute alarms during Doze.
                     schedule(context, alarmManager, prayerAt.toInstant().toEpochMilli(), ACTION_ALERT, prayer, 0, ids)
+                }
+                if (automation.iqamaReminder) {
+                    schedule(context, alarmManager, prayerAt.plusMinutes(automation.iqamaDelayMinutes.toLong()).toInstant().toEpochMilli(), ACTION_IQAMA, prayer, 0, ids)
                 }
                 if (automation.smartSilentMode) {
                     schedule(context, alarmManager, prayerAt.plusMinutes(automation.silentDurationMinutes.toLong()).toInstant().toEpochMilli(), ACTION_QUIET_END, prayer, 0, ids)
@@ -153,6 +163,7 @@ internal class PrayerAlarmReceiver : BroadcastReceiver() {
                 if (automation.smartSilentMode) enterQuietMode(context, automation.silentDurationMinutes)
             }
             "ai.bfb.azkar.PRAYER_REMINDER" -> showPrayerNotification(context, prayer, true)
+            "ai.bfb.azkar.PRAYER_IQAMA" -> showIqamaNotification(context, prayer)
             "ai.bfb.azkar.PRAYER_QUIET_END" -> restoreAudioMode(context)
         }
     }
@@ -171,6 +182,23 @@ internal class PrayerAlarmReceiver : BroadcastReceiver() {
             .setAutoCancel(true)
             .setCategory(Notification.CATEGORY_ALARM).setContentIntent(contentIntent).setPriority(Notification.PRIORITY_HIGH)
         manager.notify(9101 + prayer.ordinal, builder.build())
+    }
+
+    private fun showIqamaNotification(context: Context, prayer: PrayerName) {
+        if (!PrayerAutomationRepository(context).load().iqamaReminder) return
+        if (Build.VERSION.SDK_INT >= 33 && context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) return
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) manager.createNotificationChannel(
+            NotificationChannel(CHANNEL_ID, "تنبيهات الصلاة", NotificationManager.IMPORTANCE_HIGH))
+        val launch = context.packageManager.getLaunchIntentForPackage(context.packageName)
+        val contentIntent = launch?.let { PendingIntent.getActivity(context, 9200, it, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE) }
+        val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) Notification.Builder(context, CHANNEL_ID) else Notification.Builder(context)
+        builder.setSmallIcon(R.drawable.ic_notification_prayer)
+            .setContentTitle("تذكير بالإقامة • صلاة ${prayer.arabicLabel}")
+            .setContentText("مضت المدة المحددة بعد دخول وقت الصلاة")
+            .setAutoCancel(true).setCategory(Notification.CATEGORY_REMINDER)
+            .setContentIntent(contentIntent).setPriority(Notification.PRIORITY_HIGH)
+        manager.notify(9201 + prayer.ordinal, builder.build())
     }
 
     private fun enterQuietMode(context: Context, durationMinutes: Int) {
