@@ -78,6 +78,8 @@ internal fun QuranReaderScreen(
     text: Color,
     muted: Color,
     onBack: () -> Unit,
+    cardCornerRadius: Float,
+    lineSpacing: Float,
     page: List<QuranAyahDisplay> = emptyList(),
     wordMeanings: Map<Pair<Int, Int>, QuranAyahWordMeanings> = emptyMap(),
     sharePayloads: Map<Pair<Int, Int>, QuranAyahSharePayload> = emptyMap()
@@ -479,7 +481,7 @@ private fun QuranAyahInteractionCard(
     }
     val meaningAt = { offset: Int -> meanings?.meaningAtOffset(offset)?.takeIf { it.isDifficultWord } }
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(AzkarDesignTokens.STANDARD_CARD_RADIUS_DP.dp))
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(cardCornerRadius.coerceIn(8f, 30f).dp))
             .background(surfaceColor.copy(alpha = .96f))
             .border(1.dp, accent.copy(alpha = .24f), RoundedCornerShape(18.dp))
             .padding(16.dp)
@@ -520,7 +522,7 @@ private fun QuranAyahInteractionCard(
                 },
             color = textColor,
             fontSize = 27.sp,
-            lineHeight = 48.sp,
+            lineHeight = 48.sp * lineSpacing.coerceIn(0.85f, 1.6f),
             textAlign = TextAlign.Justify,
             style = androidx.compose.ui.text.TextStyle(textDirection = TextDirection.Rtl),
             onTextLayout = { layoutResult = it }
