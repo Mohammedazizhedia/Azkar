@@ -62,6 +62,7 @@ class SharedPreferencesSettingsRepositoryTest {
                 glassOpacity = 0.64f,
                 glassGlow = 0.82f,
                 glassMaterial = GlassMaterial.CRYSTAL,
+                glassIconScale = 1.3f,
                 reduceMotion = true,
                 hapticsEnabled = false,
                 soundEnabled = true
@@ -83,7 +84,7 @@ class SharedPreferencesSettingsRepositoryTest {
     fun newGlassThemesAndMaterialPreferencesRoundTrip() {
         val expected = AppSettings(
             themeId = ThemeId.SKY_GLASS,
-            accessibility = AccessibilitySettings(glassOpacity = 0.58f, glassGlow = 0.91f, glassMaterial = GlassMaterial.LIQUID)
+            accessibility = AccessibilitySettings(glassOpacity = 0.58f, glassGlow = 0.91f, glassMaterial = GlassMaterial.LIQUID, glassIconScale = 0.9f)
         )
         repository.save(expected)
         assertEquals(expected, repository.load())
