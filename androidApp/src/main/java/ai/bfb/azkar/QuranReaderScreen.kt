@@ -539,7 +539,11 @@ internal fun QuranReaderScreen(
             title = { Text("خيارات الكلمة", color = text) },
             text = { Text(meaning.exactWord, color = accent, fontSize = 20.sp) },
             confirmButton = {
-                Row {
+                Column(horizontalAlignment = Alignment.End) {
+                    TextButton(onClick = {
+                        selectedMeaning = meaning
+                        selectedWordMenu = null
+                    }) { Text("معنى الكلمة") }
                     TextButton(onClick = {
                         tafsirTargetWord = meaning
                         selectedWordMenu = null
@@ -549,7 +553,7 @@ internal fun QuranReaderScreen(
                         readAloudTargetWord = meaning
                         selectedWordMenu = null
                         showReadAloudNotice = true
-                    }) { Text("اقرأها") }
+                    }) { Text("استمع للكلمة") }
                 }
             },
             dismissButton = { TextButton(onClick = { selectedWordMenu = null }) { Text("إلغاء") } },
@@ -728,7 +732,7 @@ private fun QuranAyahInteractionCard(
                         onTap = { position ->
                             val offset = layoutResult?.getOffsetForPosition(position)
                             val meaning = offset?.let(meaningAt)
-                            if (meaning != null) onMeaning(meaning) else onAyahTap()
+                            if (meaning != null) onWordLongPress(meaning) else onAyahTap()
                         },
                         onLongPress = { position ->
                             val offset = layoutResult?.getOffsetForPosition(position) ?: -1
