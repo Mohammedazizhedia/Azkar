@@ -83,6 +83,10 @@ class LocalContentPackageStore(context: Context) {
         require(staged.batch.status == BatchStatus.REVIEW) {
             "A revision must enter review before approval"
         }
+        val unverifiedCount = staged.dhikr.count { it.editorialStatus != EditorialStatus.VERIFIED }
+        require(unverifiedCount == 0) {
+            "Cannot approve content while $unverifiedCount records are not individually verified"
+        }
         val currentDiff = ContentPackageDiffer.compare(readCurrent(), staged)
         require(currentDiff.fingerprint == reviewedDiffFingerprint) {
             "The content changed after preview; review the updated diff before approval"
