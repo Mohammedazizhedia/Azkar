@@ -259,6 +259,46 @@ internal fun WidgetStudioScreen(
         ) {
             item {
                 StudioCard(surface, accent) {
+                    Text("كيف تستخدم الويدجت؟", color = text, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                    Text("الويدجت بطاقة صغيرة تظهر على الشاشة الرئيسية وتتيح لك رؤية الذكر أو مواقيت الصلاة دون فتح التطبيق.", color = muted, fontSize = 11.sp, lineHeight = 17.sp)
+                    Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("١", color = accent, fontWeight = FontWeight.Bold)
+                        Text("اضغط مطولًا على مساحة فارغة في الشاشة الرئيسية للهاتف.", color = text, fontSize = 11.sp)
+                    }
+                    Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("٢", color = accent, fontWeight = FontWeight.Bold)
+                        Text("اختر «الأدوات» أو Widgets من القائمة التي تظهر.", color = text, fontSize = 11.sp)
+                    }
+                    Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("٣", color = accent, fontWeight = FontWeight.Bold)
+                        Text("ابحث عن «أذكار»، ثم اسحب الأداة إلى المكان المناسب.", color = text, fontSize = 11.sp)
+                    }
+                    Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("٤", color = accent, fontWeight = FontWeight.Bold)
+                        Text("ارجع إلى هذا الاستوديو لاختيار القالب والمحتوى وتنسيق الأداة.", color = text, fontSize = 11.sp)
+                    }
+                    Button(
+                        onClick = {
+                            val manager = AppWidgetManager.getInstance(context)
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && manager.isRequestPinAppWidgetSupported) {
+                                val requested = manager.requestPinAppWidget(
+                                    ComponentName(context, AzkarWidgetReceiver::class.java), null, null
+                                )
+                                message = if (requested) "أكمل خطوة الإضافة من نافذة الشاشة الرئيسية." else "اضغط مطولًا على الشاشة الرئيسية ثم اختر الأدوات."
+                            } else {
+                                message = "اضغط مطولًا على الشاشة الرئيسية ثم اختر الأدوات وابحث عن أذكار."
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Icon(androidx.compose.material.icons.Icons.Default.Widgets, contentDescription = null)
+                        Spacer(Modifier.width(7.dp))
+                        Text("إضافة الويدجت إلى الشاشة الرئيسية")
+                    }
+                }
+            }
+            item {
+                StudioCard(surface, accent) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                             Text("مكتبة القوالب", color = text, fontWeight = FontWeight.Bold, fontSize = 16.sp)
