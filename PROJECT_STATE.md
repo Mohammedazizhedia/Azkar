@@ -235,3 +235,13 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - Detailed acceptance requirements and design notes are recorded in `docs/USER_REWORK_BRIEF_2026-12-05.md`. This is reference research/documentation only; none of these new functions are claimed implemented by this update.
 - Preserve the existing Azkar brand and original widget compositions. Do not copy proprietary source, artwork, logos, or exact templates. Maintain the user's hard requirement for more than 30 (minimum 31) materially different widget compositions; palette/font/opacity variants do not count.
 - Next implementation focus remains a redesigned prayer screen and a real Widget Gallery/editor, followed by device-level widget discovery/pinning/resize validation. Prayer accuracy and Android background/alarm constraints must be independently tested and disclosed.
+
+## Home phase 1 — first implementation checkpoint — 2026-12-05
+- Commit: `5e34de68230432f6c8437213b85ca5f857717ed9`.
+- Reworked the Home header area with a compact, horizontally scrollable quick-access strip for Quran, prayer, widgets, daily plan/statistics, and custom groups.
+- Each shortcut is wired to the existing destination/state flow; the drawer remains available as a secondary full navigation surface.
+- Quick actions inherit the active Azkar palette, use restrained surface/border treatment, and keep the dhikr list/counter as the primary content below them.
+- Existing counter progress, targets, saved preferences, custom group storage, and the 16 light/dark palette definitions were not intentionally modified.
+- Scope is an initial navigation/layout pass, not the completed visual redesign. The next UI pass should refine hierarchy and spacing based on tablet/phone layouts and user review.
+- Validation status: source committed; no build/test result is claimed for this checkpoint until a fresh GitHub Actions run completes against this commit.
+
