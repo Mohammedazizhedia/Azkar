@@ -89,5 +89,10 @@ object ContentPackageDiffer {
         if (old.position != new.position) add("position")
         if (old.repetition != new.repetition) add("repetition")
         if (old.timingNoteAr != new.timingNoteAr) add("timingNoteAr")
+        if (old.sectionId != new.sectionId) add("sectionId")
+        if (old.sectionTitleAr != new.sectionTitleAr) add("sectionTitleAr")
+        if (old.subgroupId != new.subgroupId) add("subgroupId")
+        if (old.subgroupTitleAr != new.subgroupTitleAr) add("subgroupTitleAr")
+        if (old.sourceItemId != new.sourceItemId) add("sourceItemId")
     }
 }
