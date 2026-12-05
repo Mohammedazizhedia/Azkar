@@ -163,7 +163,7 @@ internal class PrayerAlarmReceiver : BroadcastReceiver() {
         val launch = context.packageManager.getLaunchIntentForPackage(context.packageName)
         val contentIntent = launch?.let { PendingIntent.getActivity(context, 9100, it, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE) }
         val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) Notification.Builder(context, CHANNEL_ID) else Notification.Builder(context)
-        builder.setSmallIcon(R.mipmap.ic_launcher)
+        builder.setSmallIcon(R.drawable.ic_notification_prayer)
             .setContentTitle(if (reminder) "اقترب موعد صلاة ${prayer.arabicLabel}" else "حان وقت صلاة ${prayer.arabicLabel}")
             .setContentText(if (reminder) "استعد للصلاة • افتح أذكار لمتابعة المواقيت" else "حيّ على الصلاة • تقبّل الله طاعتكم")
             .setAutoCancel(true)
