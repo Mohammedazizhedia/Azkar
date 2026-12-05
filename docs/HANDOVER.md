@@ -92,3 +92,9 @@
 - Preserve all approved calm theme directions, counters, notes, favorites, groups, trash, widget preferences, and content provenance. No religious text may be silently normalized or claimed verified.
 - Initial source audit: PrayerDashboardScreen has multiple large stacked cards and a long timetable; font configuration fields exist in AppSettings but need a proper user-facing studio; content schema separates canonical records and placements.
 - No implementation changes are claimed yet. Start by reviewing existing navigation/settings/content flows and implement one coherent vertical slice at a time with tests and current-HEAD CI.
+
+## User interaction requirements — 2026-12-05
+- The adhkar browser must be a progressive tree: **الأذكار → main groups → subgroup accordion → adhkar**. Never dump the complete adhkar catalogue into one default screen/list.
+- Long prayer, settings, and adhkar screens should use compact layouts and progressive expand/collapse; swipe gestures may complement explicit controls but must not be the only interaction or conflict with vertical scrolling/counter taps.
+- Screen-space efficiency and overall visual composition are acceptance criteria, not optional styling.
+- Requirements are recorded in [Issue #2 — UX/UI Rework](https://github.com/Mohammedazizhedia/Azkar/issues/2). No source implementation has yet been made for this follow-up.
