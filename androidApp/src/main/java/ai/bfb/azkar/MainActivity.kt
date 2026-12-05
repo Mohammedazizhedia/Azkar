@@ -1809,7 +1809,10 @@ private fun SettingsDialog(
         onDismissRequest = onDismiss,
         title = { Text("الإعدادات العامة", color = palette.text) },
         text = {
-            Column {
+            Column(
+                Modifier.heightIn(max = 520.dp).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
                 OutlinedButton(onClick = onOpenWidgetStudio, modifier = Modifier.fillMaxWidth()) {
                     Text("استوديو الويدجت: النصوص ولوحة الصلاة", color = palette.text)
                 }
