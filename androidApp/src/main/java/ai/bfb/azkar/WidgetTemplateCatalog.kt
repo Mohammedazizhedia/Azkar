@@ -25,7 +25,8 @@ internal data class WidgetTemplateSummary(
         return config.copy(
             layout = layout,
             theme = DashboardWidgetTheme.FOLLOW_APP,
-            elements = elements.ifEmpty { config.elements }
+            elements = elements.ifEmpty { config.elements },
+            templateId = id
         )
     }
 }
