@@ -1674,6 +1674,7 @@ private fun AzkarApp() {
                         onBack = { showQuranReader = false; showHomeDashboard = true },
                         cardCornerRadius = appSettings.accessibility.cardCornerRadius,
                         lineSpacing = appSettings.accessibility.lineSpacing,
+                        quranFontScale = appSettings.accessibility.quranFontScale,
                         glassOpacity = palette.surface.alpha,
                         glassGlow = palette.glassGlow,
                         isDarkAppearance = isDarkAppearance
@@ -1725,6 +1726,7 @@ private fun AzkarApp() {
                 palette = palette,
                 selected = paletteIndex,
                 fontScale = fontScale,
+                quranFontScale = appSettings.accessibility.quranFontScale,
                 fontFamily = appSettings.accessibility.fontFamily,
                 lineSpacing = appSettings.accessibility.lineSpacing,
                 cardCornerRadius = appSettings.accessibility.cardCornerRadius,
@@ -1778,6 +1780,10 @@ private fun AzkarApp() {
                 onPalette = {
                     paletteIndex = it
                     appSettings = appSettings.copy(themeId = it.toThemeId())
+                    persistAppSettings(appSettings)
+                },
+                onQuranFont = { value ->
+                    appSettings = appSettings.copy(accessibility = appSettings.accessibility.copy(quranFontScale = value))
                     persistAppSettings(appSettings)
                 },
                 onFontFamily = { choice ->
@@ -2359,12 +2365,13 @@ private fun NavigationItem(icon: androidx.compose.ui.graphics.vector.ImageVector
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun AppearanceSheet(
-    palette: Palette, selected: Int, fontScale: Float,
+    palette: Palette, selected: Int, fontScale: Float, quranFontScale: Float,
     fontFamily: FontFamilyChoice,
     lineSpacing: Float,
     cardCornerRadius: Float,
     customAccentHex: String,
     customBackgroundHex: String,
+    onQuranFont: (Float) -> Unit,
     onFontFamily: (FontFamilyChoice) -> Unit,
     onLineSpacing: (Float) -> Unit,
     onCardCornerRadius: (Float) -> Unit,
@@ -2553,6 +2560,24 @@ private fun AppearanceSheet(
                         Text("تباعد السطور ${(lineSpacing * 100).toInt()}%", color = palette.text, fontSize = 11.sp)
                     }
                     Slider(value = lineSpacing, onValueChange = onLineSpacing, valueRange = .85f..1.6f)
+                    HorizontalDivider(color = palette.accent.copy(alpha = .14f))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Default.MenuBook, contentDescription = null, tint = palette.accent, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(7.dp))
+                        Text("حجم خط القرآن بشكل مستقل", color = palette.text, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                        Spacer(Modifier.weight(1f))
+                        Text("${(quranFontScale * 100).toInt()}%", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                    }
+                    Text("هذا التحكم يغيّر حجم نص المصحف فقط، دون التأثير على الأذكار أو بقية الواجهة.", color = palette.muted, fontSize = 10.sp)
+                    Slider(value = quranFontScale, onValueChange = onQuranFont, valueRange = .8f..2.0f)
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                        listOf(.8f, 1f, 1.2f, 1.5f, 1.75f, 2f).forEach { preset ->
+                            val active = kotlin.math.abs(quranFontScale - preset) < .025f
+                            Surface(Modifier.weight(1f).clip(RoundedCornerShape(9.dp)).clickable { onQuranFont(preset) }, color = if (active) palette.accent.copy(alpha = .18f) else palette.surface, shape = RoundedCornerShape(9.dp)) {
+                                Text("${(preset * 100).toInt()}", modifier = Modifier.padding(vertical = 8.dp), color = if (active) palette.accent else palette.muted, fontSize = 9.sp, fontWeight = if (active) FontWeight.Bold else FontWeight.Medium, textAlign = TextAlign.Center, maxLines = 1)
+                            }
+                        }
+                    }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Default.RoundedCorner, contentDescription = null, tint = palette.accent, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(7.dp))
