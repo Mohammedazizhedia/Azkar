@@ -38,6 +38,8 @@ data class AccessibilitySettings(
     val fontFamily: FontFamilyChoice = FontFamilyChoice.SYSTEM,
     val lineSpacing: Float = 1.0f,
     val cardCornerRadius: Float = 18f,
+    val customAccentHex: String = "",
+    val customBackgroundHex: String = "",
     val reduceMotion: Boolean = false,
     val hapticsEnabled: Boolean = true,
     val soundEnabled: Boolean = false
@@ -46,6 +48,10 @@ data class AccessibilitySettings(
         require(fontScale.isFinite() && fontScale in MIN_FONT_SCALE..MAX_FONT_SCALE) {
             "fontScale must be between $MIN_FONT_SCALE and $MAX_FONT_SCALE"
         }
+        require(lineSpacing.isFinite() && lineSpacing in 0.85f..1.6f) { "lineSpacing out of range" }
+        require(cardCornerRadius.isFinite() && cardCornerRadius in 8f..30f) { "cardCornerRadius out of range" }
+        require(customAccentHex.isEmpty() || customAccentHex.matches(Regex("^#[0-9A-Fa-f]{6}$"))) { "Invalid accent color" }
+        require(customBackgroundHex.isEmpty() || customBackgroundHex.matches(Regex("^#[0-9A-Fa-f]{6}$"))) { "Invalid background color" }
     }
 
     companion object {
