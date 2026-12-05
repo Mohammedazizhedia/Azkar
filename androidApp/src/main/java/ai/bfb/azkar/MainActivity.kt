@@ -3585,7 +3585,7 @@ private fun HomeDashboardTile(
 ) {
     Surface(
         onClick = onClick,
-        modifier = modifier.heightIn(min = 112.dp),
+        modifier = modifier.heightIn(min = 104.dp),
         shape = RoundedCornerShape(20.dp),
         color = Color.Transparent,
         contentColor = text,
@@ -3600,8 +3600,8 @@ private fun HomeDashboardTile(
             cornerRadius = 20.dp
         ) {
             Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                AzkarGlassIconTile(modifier = Modifier.size((38f * glassIconScale).dp), accent = accent, glow = glassGlow, enabled = surface.alpha < 0.999f || glassGlow > 0f) {
-                    AzkarSemanticIcon(icon, tint = accent, modifier = Modifier.size((25f * glassIconScale).dp))
+                AzkarGlassIconTile(modifier = Modifier.size((34f * glassIconScale).dp), accent = accent, glow = glassGlow, enabled = surface.alpha < 0.999f || glassGlow > 0f) {
+                    AzkarSemanticIcon(icon, tint = accent, modifier = Modifier.size((22f * glassIconScale).dp))
                 }
                 Text(title, color = text, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                 Text(subtitle, color = text.copy(alpha = .72f), fontSize = 10.sp, maxLines = 2)
