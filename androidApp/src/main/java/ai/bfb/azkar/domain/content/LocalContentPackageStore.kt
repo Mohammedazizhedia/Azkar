@@ -47,6 +47,20 @@ class LocalContentPackageStore(context: Context) {
     }
 
     /**
+     * Makes an imported draft visible on this device without marking it verified or approved.
+     * The DRAFT status is retained so the UI can continue to disclose its review state.
+     */
+    fun activateDraftForPersonalUse(batchId: String, revision: Int): ContentPackage {
+        val draft = readStaged(batchId, revision)
+            ?: error("لم يتم العثور على النسخة المستوردة.")
+        require(draft.batch.status == BatchStatus.DRAFT || draft.batch.status == BatchStatus.REVIEW) {
+            "لا يمكن تطبيق هذه النسخة في حالتها الحالية."
+        }
+        writeAtomically(currentFile, ContentPackageJsonCodec.encode(draft))
+        return draft
+    }
+
+    /**
      * Creates a new immutable revision containing only editorial-status changes.
      * Text, source, virtue, IDs, and ordering remain unchanged during review.
      */
