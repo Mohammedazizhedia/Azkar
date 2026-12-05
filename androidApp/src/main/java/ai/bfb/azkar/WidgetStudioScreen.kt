@@ -26,6 +26,7 @@ import ai.bfb.azkar.domain.widget.PrayerMinuteAdjustments
 import ai.bfb.azkar.domain.widget.parsePrayerMinuteAdjustment
 import ai.bfb.azkar.domain.widget.PrayerCalculationMethod
 import ai.bfb.azkar.domain.widget.PrayerTimeSource
+import ai.bfb.azkar.domain.widget.EgyptPrayerCities
 import ai.bfb.azkar.domain.widget.WidgetContentItem
 import ai.bfb.azkar.domain.widget.WidgetContentKind
 import java.util.UUID
@@ -100,6 +101,7 @@ internal fun WidgetStudioScreen(
     var latitudeText by remember { mutableStateOf(savedPrayerSettings?.latitude?.toString().orEmpty()) }
     var longitudeText by remember { mutableStateOf(savedPrayerSettings?.longitude?.toString().orEmpty()) }
     var locationMessage by remember { mutableStateOf<String?>(null) }
+    var showEgyptCityMenu by remember { mutableStateOf(false) }
     val locationPermissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
         if (result.values.any { it }) requestAzkarDeviceLocation(context) { location ->
             if (location == null) locationMessage = "تعذر الحصول على موقع حالي. فعّل GPS أو أدخل الإحداثيات يدويًا."
@@ -295,6 +297,27 @@ internal fun WidgetStudioScreen(
                     }
                     OutlinedTextField(prayerLocation, { prayerLocation = it.take(100) }, label = { Text("المدينة / الموقع اليدوي") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
                     OutlinedTextField(prayerTimeZone, { prayerTimeZone = it.take(80) }, label = { Text("المنطقة الزمنية (مثال: Africa/Cairo)") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+                    OutlinedButton(
+                        onClick = { showEgyptCityMenu = true },
+                        modifier = Modifier.fillMaxWidth()
+                    ) { Text("اختيار مدينة مصرية جاهزة") }
+                    DropdownMenu(expanded = showEgyptCityMenu, onDismissRequest = { showEgyptCityMenu = false }) {
+                        EgyptPrayerCities.all.forEach { city ->
+                            DropdownMenuItem(
+                                text = { Text(city.name) },
+                                onClick = {
+                                    prayerLocation = city.name
+                                    latitudeText = city.latitude.toString()
+                                    longitudeText = city.longitude.toString()
+                                    prayerTimeZone = city.timeZoneId
+                                    prayerSource = PrayerTimeSource.CALCULATED
+                                    calculationMethod = PrayerCalculationMethod.EGYPTIAN_GENERAL_AUTHORITY
+                                    locationMessage = "تم اختيار إحداثيات مركز ${city.name}. راجع فروق موقعك المحلي قبل الاعتماد."
+                                    showEgyptCityMenu = false
+                                }
+                            )
+                        }
+                    }
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         FilterChip(selected = prayerSource == PrayerTimeSource.MANUAL, onClick = { prayerSource = PrayerTimeSource.MANUAL }, label = { Text("جدول يدوي") })
                         FilterChip(selected = prayerSource == PrayerTimeSource.CALCULATED, onClick = { prayerSource = PrayerTimeSource.CALCULATED }, label = { Text("حساب تلقائي") })
