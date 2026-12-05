@@ -491,28 +491,18 @@ private fun AzkarApp() {
         mutableStateOf(counterProgressRepository.loadAll(allAdhkar.map { it.id }))
     }
     var counterEvents by remember(counterActivityRepository) {
-        mutableStateOf(runCatching { counterActivityRepository.loadAll() }.getOrDefault(emptyList()))
+        mutableStateOf(emptyList<CounterActivityEvent>())
     }
-    val smartSuggestions = remember(allAdhkar, progress, targets, favoriteIds, hiddenDhikrIds) {
-        SmartDhikrSuggestionEngine.suggest(
-            now = LocalTime.now(),
-            candidates = allAdhkar.filterNot { it.id in hiddenDhikrIds }.map { item ->
-                SmartDhikrCandidate(
-                    id = item.id,
-                    title = item.title,
-                    categoryId = item.categoryId,
-                    currentCount = progress[item.id] ?: 0,
-                    target = targets[item.id] ?: item.initialTarget,
-                    isFavorite = item.id in favoriteIds
-                )
-            }
-        )
-    }
+    // Analytics history can contain thousands of JSON events. Never parse or rewrite it
+    // during composition or on the UI thread.
     LaunchedEffect(counterActivityRepository) {
-        runCatching {
-            counterActivityRepository.prune(System.currentTimeMillis() - 365L * 24 * 60 * 60 * 1000)
-            counterEvents = counterActivityRepository.loadAll()
+        val loadedEvents = withContext(Dispatchers.IO) {
+            runCatching {
+                counterActivityRepository.prune(System.currentTimeMillis() - 365L * 24 * 60 * 60 * 1000)
+                counterActivityRepository.loadAll()
+            }
         }
+        loadedEvents.onSuccess { counterEvents = it }
     }
     val isDarkAppearance = when (appSettings.appearanceMode) {
         AppearanceMode.LIGHT -> false
@@ -556,8 +546,11 @@ private fun AzkarApp() {
             target = target.coerceAtLeast(1),
             occurredAtEpochMillis = System.currentTimeMillis()
         )
-        runCatching { counterActivityRepository.record(event) }.onSuccess {
-            counterEvents = (counterEvents + event).takeLast(SharedPreferencesCounterActivityRepository.MAX_EVENTS)
+        // Update the visible statistics immediately; JSON serialization and SharedPreferences
+        // commit are deliberately moved off the main thread to avoid counter-tap freezes.
+        counterEvents = (counterEvents + event).takeLast(SharedPreferencesCounterActivityRepository.MAX_EVENTS)
+        scope.launch(Dispatchers.IO) {
+            runCatching { counterActivityRepository.record(event) }
         }
     }
     fun refreshLinkedWidgets() { scope.launch { runCatching { updateAllAzkarWidgets(context) } } }
