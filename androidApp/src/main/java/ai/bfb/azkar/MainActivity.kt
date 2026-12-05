@@ -283,7 +283,6 @@ private fun AzkarApp() {
     }
     var selectedCollection by remember { mutableStateOf("morning") }
     var selectedSubgroupId by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(selectedCollection, allAdhkar) { selectedSubgroupId = null }
     val contentPackages = remember(context, contentRevision) {
         val repository = LocalContentRepository(context.applicationContext)
         val currentPackage = runCatching { repository.current() }.getOrNull()
@@ -317,6 +316,7 @@ private fun AzkarApp() {
             .distinctBy { it.id }
             .ifEmpty { sampleAdhkar }
     }
+    LaunchedEffect(selectedCollection, allAdhkar) { selectedSubgroupId = null }
     var favoriteIds by remember(favoritesRepository) {
         mutableStateOf(favoritesRepository.loadAll())
     }
