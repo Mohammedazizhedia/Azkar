@@ -284,3 +284,11 @@ Last updated: 2026-12-04
 - The user clarified that the selected icon was already present in prior ChatGPT conversation “محادثه 9”. A Library search located the exact original native image file: `Ornate Emerald Azkar App Icon.png`, file ID `file_00000000d218820aac6fbf79fcfcc029`, PNG, 1,794,122 bytes.
 - The file was materialized from the user's Library into the working container and visually inspected. It is the approved bilingual icon: Arabic `أذكار` and English `Azkar`, emerald/gold Islamic arch, crescent, mosque silhouette, and open-book motif. This supersedes the earlier assumption that the icon bytes were unavailable.
 - The source image is now available for implementation. It has **not yet** been committed into the GitHub repository or wired into Android launcher resources; do not report the launcher icon as updated until that is done and a new APK is verified.
+
+
+# Launcher icon implementation attempt — 2026-12-05 06:45 UTC
+
+- Recovered the exact approved original icon from the Library and visually verified it. The materialized file is available in the working container; the canonical Library asset is the PNG named `Ornate Emerald Azkar App Icon.png` (1,794,122 bytes).
+- Added `scripts/prepare-launcher-icon.py` to fetch the exact Dropbox PNG, validate its PNG signature, preserve the original in `brand/icon/azkar-launcher-original.png`, and generate legacy density and Android adaptive launcher resources.
+- Added launcher icon references to `AndroidManifest.xml` and updated the workflow to run the asset generator and commit generated binary resources to `main` before testing/building. This requires the hosted runner to retrieve the shared Dropbox file successfully.
+- This is an implementation path committed to source, **not yet a verified launcher update**. The next build workflow must prove download, resource generation, compilation, APK signature verification, and artifact upload.
