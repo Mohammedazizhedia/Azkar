@@ -189,3 +189,10 @@ All [x] entries above mean source implementation exists; they do not imply succe
 
 
 - Settings Studio typography increment: Quran text now has an independent persisted 80–200% size control and six presets, separate from adhkar and general UI scaling (`aa4e700`–`2fdb9ff`). Latest-head CI #1122 pending; tablet acceptance remains open.
+
+
+### Settings Studio — Quran typography preview refinement (2026-12-05)
+- The Quran preview inside Appearance Studio now uses the bundled offline Amiri Quran font (`AzkarFonts.amiriQuran`) instead of the platform default, and its preview line height is tuned for Quranic glyphs.
+- This is a preview-only refinement; the persisted Quran size control remains independent from adhkar size. No religious source text or content data was changed.
+- Commit: `234dab02c6d1cad453aac41cf99625335f4b0760`.
+- GitHub Actions run: `47563605361` (queued at checkpoint; not yet validated). Do not mark Settings Studio complete until build, tests, and tablet acceptance pass.
