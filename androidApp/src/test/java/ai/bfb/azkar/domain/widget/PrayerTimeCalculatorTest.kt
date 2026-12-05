@@ -57,4 +57,22 @@ class PrayerTimeCalculatorTest {
         assertEquals(2L, java.time.Duration.between(utc.dhuhr, cairo.dhuhr).toHours())
     }
 
+    @Test fun egyptianCairoSampleStaysWithinTwoMinutesOfOfficialReference() {
+        val day = PrayerTimeCalculator.calculate(
+            LocalDate.of(2026, 12, 5), ZoneId.of("Africa/Cairo"),
+            PrayerCoordinates(30.0444, 31.2357),
+            PrayerCalculationMethod.EGYPTIAN_GENERAL_AUTHORITY
+        )
+        val actual = listOf(day.fajr, day.sunrise, day.dhuhr, day.asr, day.maghrib, day.isha)
+        val official = listOf(
+            java.time.LocalTime.of(5, 4), java.time.LocalTime.of(6, 36),
+            java.time.LocalTime.of(11, 45), java.time.LocalTime.of(14, 36),
+            java.time.LocalTime.of(16, 55), java.time.LocalTime.of(18, 17)
+        )
+        actual.zip(official).forEach { (calculated, reference) ->
+            val difference = kotlin.math.abs(java.time.Duration.between(calculated, reference).toMinutes())
+            assertTrue("Expected <= 2 minute difference; got $difference for $calculated vs $reference", difference <= 2)
+        }
+    }
+
 }
