@@ -49,6 +49,7 @@ enum class CompletionBehavior {
 
 data class AccessibilitySettings(
     val fontScale: Float = 1.0f,
+    val quranFontScale: Float = 1.0f,
     val fontFamily: FontFamilyChoice = FontFamilyChoice.SYSTEM,
     val lineSpacing: Float = 1.0f,
     val cardCornerRadius: Float = 18f,
@@ -64,9 +65,8 @@ data class AccessibilitySettings(
     val glassIconScale: Float = 1.0f
 ) {
     init {
-        if (!fontScale.isFinite() || fontScale < MIN_FONT_SCALE || fontScale > MAX_FONT_SCALE) {
-            throw IllegalArgumentException("fontScale must be between $MIN_FONT_SCALE and $MAX_FONT_SCALE")
-        }
+        require(fontScale.isFinite() && fontScale in MIN_FONT_SCALE..MAX_FONT_SCALE) { "fontScale out of range" }
+        require(quranFontScale.isFinite() && quranFontScale in MIN_FONT_SCALE..MAX_FONT_SCALE) { "quranFontScale out of range" }
         require(lineSpacing.isFinite() && lineSpacing in 0.85f..1.6f) { "lineSpacing out of range" }
         require(cardCornerRadius.isFinite() && cardCornerRadius in 8f..30f) { "cardCornerRadius out of range" }
         require(glassOpacity.isFinite() && glassOpacity in 0.35f..0.95f) { "glassOpacity out of range" }
