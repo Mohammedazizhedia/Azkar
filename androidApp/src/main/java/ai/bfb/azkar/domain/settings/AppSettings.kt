@@ -77,8 +77,8 @@ data class AccessibilitySettings(
     }
 
     companion object {
-        const val MIN_FONT_SCALE = 0.85f
-        const val MAX_FONT_SCALE = 1.60f
+        const val MIN_FONT_SCALE = 0.80f
+        const val MAX_FONT_SCALE = 2.00f
     }
 }
 
