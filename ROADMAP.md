@@ -161,3 +161,9 @@ All [x] entries above mean source implementation exists; they do not imply succe
 - [ ] Integrate official licensed Madinah page/font assets and a verified offline Quran package; implement page-faithful rendering and page-turn interaction.
 - [ ] Integrate provenance-verified Tajweed/difficult-word metadata, tafsir editions, translations, and offline recitation packages.
 - [ ] Generate an installable test APK for tablet feedback; keep emulator instrumentation status explicit and do not label a candidate build as a validated release.
+
+## UX/UI implementation checkpoint — 2026-12-05
+- Adhkar progressive navigation and swipe-expand group cards: `a284929` (source branch `main`).
+- Prayer dashboard secondary sections collapse and expand by tap/swipe: `66df05a`.
+- Settings tabs support horizontal swipe navigation: `1dd9758`.
+- Current-HEAD CI is still required; phone/tablet acceptance and full Issue #2 completion remain open.
