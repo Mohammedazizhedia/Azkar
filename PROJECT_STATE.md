@@ -458,3 +458,11 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - Continued the next appearance/accessibility setting: the previously persisted but unused soundEnabled preference now has a visible toggle in Appearance Studio and plays the Android click sound on counter increment and decrement when enabled. It follows Android's system sound-effects policy. Haptics remain independently controlled.
 - Added a default-off assertion for the sound preference; the existing repository round-trip test already covers persistence of soundEnabled.
 - No build or tests have been executed for these latest edits. Tablet review remains before final build as requested.
+
+
+## Settings and theme completion checkpoint — 2026-12-05
+- Completed the remaining repetition-settings audit for category and individual overrides. Clearing a category override now restores each dhikr's own source-provided initial repetition count instead of forcing the global numeric default onto every dhikr. Clearing an individual override now restores its category override, or that dhikr's source-provided initial count when no category override exists.
+- Updated the Arabic labels and helper text so the settings UI accurately distinguishes source-provided initial counts, category overrides, and per-dhikr overrides. Counter progress remains stored independently from the target; changing a target does not erase completed progress.
+- Clarified the classic theme group label. The Appearance Studio exposes all 28 approved palettes (16 classic + 6 Modern Islamic Digital + 6 Soft Glass Digital), with light/dark variants, appearance mode, glass material/opacity/glow/icon scale, typography, spacing, card radius, custom colors, motion, haptics, sound, and reset-to-default controls.
+- Settings/theme source checkpoint committed. Next action is the requested Android CI build: unit tests, instrumentation tests, lint, debug APK, signed release APK, and signature/version checks. Build result and APK artifacts must be checked before calling the build successful.
+- Important limitation: true live backdrop blur/refraction and complete tablet/device visual verification remain outstanding; current glass treatment is layered translucent surfaces, highlights, borders, and shadows.
