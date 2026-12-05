@@ -1470,6 +1470,16 @@ private fun AzkarApp() {
                     )
                     persistAppSettings(appSettings)
                 },
+                onResetAppearance = {
+                    fontScale = AccessibilitySettings().fontScale
+                    paletteIndex = ThemeId.EMERALD_SANCTUARY.ordinal
+                    appSettings = appSettings.copy(
+                        appearanceMode = AppearanceMode.SYSTEM,
+                        themeId = ThemeId.EMERALD_SANCTUARY,
+                        accessibility = AccessibilitySettings()
+                    )
+                    persistAppSettings(appSettings)
+                },
                 onDismiss = { showAppearance = false }
             )
         }
@@ -1955,6 +1965,7 @@ private fun AppearanceSheet(
     onCardCornerRadius: (Float) -> Unit,
     onCustomAccent: (String) -> Unit,
     onCustomBackground: (String) -> Unit,
+    onResetAppearance: () -> Unit,
     appearanceMode: AppearanceMode,
     reduceMotion: Boolean,
     hapticsEnabled: Boolean,
@@ -1973,6 +1984,7 @@ private fun AppearanceSheet(
     onAppearanceMode: (AppearanceMode) -> Unit,
     onPalette: (Int) -> Unit, onFont: (Float) -> Unit, onDismiss: () -> Unit
 ) {
+    var showResetConfirmation by remember { mutableStateOf(false) }
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = palette.surface) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 22.dp).padding(bottom = 30.dp)) {
             Text("استوديو المظهر", color = palette.text, fontSize = 22.sp, fontWeight = FontWeight.Bold)
@@ -2107,7 +2119,29 @@ private fun AppearanceSheet(
                 Text("أ", color = palette.text, fontSize = 24.sp, fontWeight = FontWeight.Bold)
             }
             Text("معاينة فورية لحجم النص", color = palette.muted, fontSize = (14 * fontScale).sp)
+            Spacer(Modifier.height(12.dp))
+            OutlinedButton(onClick = { showResetConfirmation = true }, modifier = Modifier.fillMaxWidth()) {
+                Icon(Icons.Default.RestartAlt, contentDescription = null)
+                Spacer(Modifier.width(7.dp))
+                Text("استعادة جميع إعدادات المظهر الافتراضية")
+            }
         }
+    }
+    if (showResetConfirmation) {
+        AlertDialog(
+            onDismissRequest = { showResetConfirmation = false },
+            title = { Text("استعادة المظهر الافتراضي؟", color = palette.text) },
+            text = { Text("سيتم إعادة الثيم ووضع العرض والخطوط والألوان والشفافية وحواف البطاقات إلى القيم الافتراضية. لن تتغير الأذكار أو العدادات أو إعدادات الصلاة.", color = palette.muted) },
+            confirmButton = {
+                TextButton(onClick = { onResetAppearance(); showResetConfirmation = false }) {
+                    Text("استعادة")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showResetConfirmation = false }) { Text("إلغاء") }
+            },
+            containerColor = palette.surface
+        )
     }
 }
 
