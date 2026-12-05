@@ -9,16 +9,20 @@ import java.util.Locale
 import java.util.UUID
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.DeleteOutline
+import androidx.compose.material.icons.filled.Launch
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -42,27 +46,47 @@ private data class DailyPlanTask(
     val title: String,
     val detail: String,
     val target: Int,
-    val completed: Boolean
+    val completed: Boolean,
+    val dhikrId: String? = null
 )
 
 private class DailyPlanStore(context: Context) {
     private val prefs = context.applicationContext.getSharedPreferences("azkar_daily_plans_v1", Context.MODE_PRIVATE)
+
     fun load(date: LocalDate): List<DailyPlanTask> {
         val raw = prefs.getString(date.toString(), null) ?: return emptyList()
         return runCatching {
-            val a = JSONArray(raw)
-            (0 until a.length()).map { i ->
-                val o = a.getJSONObject(i)
-                DailyPlanTask(o.getString("id"), DailyTaskKind.valueOf(o.getString("kind")),
-                    o.getString("title"), o.optString("detail"), o.optInt("target", 1), o.optBoolean("completed"))
+            val array = JSONArray(raw)
+            (0 until array.length()).map { index ->
+                val item = array.getJSONObject(index)
+                DailyPlanTask(
+                    id = item.getString("id"),
+                    kind = DailyTaskKind.valueOf(item.getString("kind")),
+                    title = item.getString("title"),
+                    detail = item.optString("detail"),
+                    target = item.optInt("target", 1).coerceAtLeast(1),
+                    completed = item.optBoolean("completed"),
+                    dhikrId = item.optString("dhikrId").takeIf { it.isNotBlank() }
+                )
             }
         }.getOrDefault(emptyList())
     }
+
     fun save(date: LocalDate, tasks: List<DailyPlanTask>) {
-        val a = JSONArray()
-        tasks.forEach { t -> a.put(JSONObject().put("id", t.id).put("kind", t.kind.name)
-            .put("title", t.title).put("detail", t.detail).put("target", t.target).put("completed", t.completed)) }
-        check(prefs.edit().putString(date.toString(), a.toString()).commit()) { "تعذر حفظ خطة اليوم" }
+        val array = JSONArray()
+        tasks.forEach { task ->
+            array.put(
+                JSONObject()
+                    .put("id", task.id)
+                    .put("kind", task.kind.name)
+                    .put("title", task.title)
+                    .put("detail", task.detail)
+                    .put("target", task.target)
+                    .put("completed", task.completed)
+                    .put("dhikrId", task.dhikrId)
+            )
+        }
+        check(prefs.edit().putString(date.toString(), array.toString()).commit()) { "تعذر حفظ خطة اليوم" }
     }
 }
 
@@ -70,7 +94,9 @@ private class DailyPlanStore(context: Context) {
 internal fun DailyPlanDashboardScreen(
     palette: Palette,
     adhkarOptions: List<Dhikr>,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    onOpenDhikr: (String) -> Unit,
+    onOpenQuran: () -> Unit
 ) {
     val context = LocalContext.current
     val store = remember(context) { DailyPlanStore(context) }
@@ -80,13 +106,15 @@ internal fun DailyPlanDashboardScreen(
     var showAdd by remember { mutableStateOf(false) }
     var notice by remember { mutableStateOf<String?>(null) }
     BackHandler(onBack = onBack)
+
     fun save(next: List<DailyPlanTask>) {
         runCatching { store.save(selectedDate, next) }
             .onSuccess { tasks = next; notice = "تم حفظ الخطة" }
             .onFailure { notice = it.message ?: "تعذر حفظ الخطة" }
     }
-    val done = tasks.count { it.completed }
-    val percent = if (tasks.isEmpty()) 0 else done * 100 / tasks.size
+
+    val completedCount = tasks.count { it.completed }
+    val percent = if (tasks.isEmpty()) 0 else completedCount * 100 / tasks.size
     val dateLabel = selectedDate.format(DateTimeFormatter.ofPattern("EEEE d MMMM", Locale("ar", "EG")))
     val weeklyPlans = remember(selectedDate) {
         (6 downTo 0).map { offset ->
@@ -96,14 +124,18 @@ internal fun DailyPlanDashboardScreen(
             Triple(date, dayTasks.size, ratio)
         }
     }
+    val adhkarGroups = tasks.filter { it.dhikrId != null }.groupBy { it.detail.ifBlank { "أذكار أخرى" } }
+    val dhikrById = remember(adhkarOptions) { adhkarOptions.associateBy { it.id } }
+
     Column(Modifier.fillMaxSize().background(palette.background).padding(horizontal = 14.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
             IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, contentDescription = "رجوع", tint = palette.text) }
             Column(Modifier.weight(1f)) {
-                Text("لوحة الإنجاز والخطة اليومية", color = palette.text, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+                Text("خطة الورد اليومية", color = palette.text, fontSize = 19.sp, fontWeight = FontWeight.Bold)
                 Text(dateLabel, color = palette.muted, fontSize = 11.sp)
             }
         }
+
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FilterChip(selected = selectedDate == today, onClick = { selectedDate = today }, label = { Text("اليوم") })
             FilterChip(selected = selectedDate == today.plusDays(1), onClick = { selectedDate = today.plusDays(1) }, label = { Text("خطة الغد") })
@@ -115,70 +147,143 @@ internal fun DailyPlanDashboardScreen(
                 } else notice = "اختر خطة الغد أولاً لنسخ خطة اليوم إليها"
             }) { Icon(Icons.Default.ContentCopy, contentDescription = null); Text("نسخ اليوم") }
         }
-        AzkarGlassSurface(modifier = Modifier.fillMaxWidth(), tint = palette.surface.copy(alpha = 1f), accent = palette.accent, opacity = palette.surface.alpha, glow = palette.glassGlow, cornerRadius = (20.dp)) {
-            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(18.dp),
+            color = palette.surface
+        ) {
+            Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text("إنجاز الخطة", color = palette.muted, fontSize = 12.sp)
-                        Text("$done من ${tasks.size} مهام", color = palette.text, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                        Text("$completedCount من ${tasks.size} عناصر", color = palette.text, fontSize = 21.sp, fontWeight = FontWeight.Bold)
                     }
-                    Text("$percent%", color = palette.accent, fontSize = 27.sp, fontWeight = FontWeight.Bold)
+                    Text("$percent%", color = palette.accent, fontSize = 25.sp, fontWeight = FontWeight.Bold)
                 }
-                LinearProgressIndicator(progress = { percent / 100f }, modifier = Modifier.fillMaxWidth().height(9.dp).clip(CircleShape),
-                    color = palette.accent, trackColor = palette.accent.copy(alpha = .15f))
-                Text(if (tasks.isEmpty()) "ابدأ بإضافة وردك ومهامك لهذا اليوم." else "المتبقي: ${tasks.size - done} مهام", color = palette.muted, fontSize = 11.sp)
+                LinearProgressIndicator(
+                    progress = { percent / 100f },
+                    modifier = Modifier.fillMaxWidth().height(8.dp).clip(CircleShape),
+                    color = palette.accent,
+                    trackColor = palette.accent.copy(alpha = .14f)
+                )
+                Text("كل ذكر يُحسب كعنصر مستقل؛ إن أنجزت 10 من 22 فستظهر نسبة إنجاز المجموعة 45٪ تقريبًا.", color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp)
             }
         }
-        Spacer(Modifier.height(10.dp))
-        AzkarGlassSurface(modifier = Modifier.fillMaxWidth(), tint = palette.surface.copy(alpha = 1f), accent = palette.accent, opacity = palette.surface.alpha, glow = palette.glassGlow, cornerRadius = (16.dp)) {
-            Column(Modifier.fillMaxWidth().padding(12.dp)) {
-                Text("مخطط إنجاز آخر 7 أيام", color = palette.text, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                Spacer(Modifier.height(8.dp))
+
+        Spacer(Modifier.height(8.dp))
+        Surface(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), color = palette.surface) {
+            Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("مؤشر آخر 7 أيام", color = palette.text, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.Bottom) {
                     weeklyPlans.forEach { (date, count, ratio) ->
-                        Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text(if (count == 0) "—" else "${(ratio * 100).toInt()}%", color = palette.muted, fontSize = 8.sp)
-                            LinearProgressIndicator(progress = { ratio }, modifier = Modifier.fillMaxWidth().height(7.dp).clip(CircleShape),
-                                color = palette.accent, trackColor = palette.accent.copy(alpha = .12f))
+                            Box(Modifier.fillMaxWidth().height(48.dp), contentAlignment = Alignment.BottomCenter) {
+                                Box(Modifier.fillMaxWidth(.72f).fillMaxHeight().clip(RoundedCornerShape(5.dp)).background(palette.accent.copy(alpha = .10f)))
+                                Box(Modifier.fillMaxWidth(.72f).fillMaxHeight(ratio.coerceIn(0f, 1f)).clip(RoundedCornerShape(5.dp)).background(palette.accent))
+                            }
                             Text(date.dayOfWeek.getDisplayName(java.time.format.TextStyle.SHORT, Locale("ar", "EG")), color = palette.muted, fontSize = 8.sp)
                         }
                     }
                 }
             }
         }
+
+        if (adhkarGroups.isNotEmpty()) {
+            Spacer(Modifier.height(8.dp))
+            Text("إنجاز مجموعات الأذكار", color = palette.text, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+            adhkarGroups.forEach { (groupName, groupTasks) ->
+                val groupDone = groupTasks.count { it.completed }
+                Surface(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(13.dp), color = palette.surface) {
+                    Column(Modifier.padding(horizontal = 12.dp, vertical = 9.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(groupName, color = palette.text, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, modifier = Modifier.weight(1f))
+                            Text("$groupDone / ${groupTasks.size}", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                        }
+                        LinearProgressIndicator(
+                            progress = { if (groupTasks.isEmpty()) 0f else groupDone.toFloat() / groupTasks.size },
+                            modifier = Modifier.fillMaxWidth().height(5.dp).clip(CircleShape),
+                            color = palette.accent,
+                            trackColor = palette.accent.copy(alpha = .12f)
+                        )
+                    }
+                }
+            }
+        }
+
         Spacer(Modifier.height(8.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("مهام الخطة", color = palette.text, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-            FilledTonalButton(onClick = { showAdd = true }) { Icon(Icons.Default.Add, contentDescription = null); Text("إضافة مهمة") }
+            Text("عناصر الخطة", color = palette.text, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+            FilledTonalButton(onClick = { showAdd = true }) { Icon(Icons.Default.Add, contentDescription = null); Text("إضافة") }
         }
         notice?.let { Text(it, color = palette.muted, fontSize = 10.sp) }
+
         if (tasks.isEmpty()) {
-            Text("لا توجد مهام مخططة بعد. أضف أذكار الصباح والمساء أو ورد القرآن أو ذكرًا حرًا.", color = palette.muted, fontSize = 13.sp,
-                modifier = Modifier.fillMaxWidth().padding(24.dp), textAlign = TextAlign.Center)
+            Text(
+                "لا توجد عناصر في الخطة بعد. أضف أذكارًا محددة أو وردًا من القرآن.",
+                color = palette.muted, fontSize = 13.sp,
+                modifier = Modifier.fillMaxWidth().padding(24.dp),
+                textAlign = TextAlign.Center
+            )
         } else {
-            LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(bottom = 14.dp)) {
+            LazyColumn(
+                Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(7.dp),
+                contentPadding = PaddingValues(bottom = 14.dp)
+            ) {
                 items(tasks, key = { it.id }) { task ->
-                    AzkarGlassSurface(modifier = Modifier.fillMaxWidth(), tint = palette.surface.copy(alpha = 1f), accent = palette.accent, opacity = palette.surface.alpha, glow = palette.glassGlow, cornerRadius = (16.dp)) {
-                        Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Checkbox(checked = task.completed, onCheckedChange = { checked ->
-                                save(tasks.map { if (it.id == task.id) it.copy(completed = checked) else it })
-                            })
+                    Surface(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(13.dp), color = palette.surface) {
+                        Row(
+                            Modifier.fillMaxWidth().padding(horizontal = 9.dp, vertical = 7.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Checkbox(
+                                checked = task.completed,
+                                onCheckedChange = { checked ->
+                                    save(tasks.map { if (it.id == task.id) it.copy(completed = checked) else it })
+                                }
+                            )
                             Column(Modifier.weight(1f)) {
-                                Text(task.title, color = palette.text, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
-                                Text(task.kind.label + if (task.detail.isBlank()) "" else " • " + task.detail, color = palette.muted, fontSize = 10.sp)
-                                Text("الهدف: ${task.target}", color = palette.muted, fontSize = 10.sp)
+                                Text(task.title, color = palette.text, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                                Text(
+                                    task.kind.label + if (task.detail.isBlank()) "" else " • " + task.detail,
+                                    color = palette.muted, fontSize = 9.sp
+                                )
+                                if (task.kind.name.startsWith("QURAN_")) {
+                                    TextButton(onClick = onOpenQuran, contentPadding = PaddingValues(0.dp), modifier = Modifier.heightIn(min = 30.dp)) {
+                                        Icon(Icons.Default.Launch, contentDescription = null, modifier = Modifier.size(13.dp))
+                                        Spacer(Modifier.width(4.dp))
+                                        Text("فتح المصحف", fontSize = 10.sp)
+                                    }
+                                } else if (task.dhikrId != null) {
+                                    TextButton(onClick = { onOpenDhikr(task.dhikrId) }, contentPadding = PaddingValues(0.dp), modifier = Modifier.heightIn(min = 30.dp)) {
+                                        Icon(Icons.Default.Launch, contentDescription = null, modifier = Modifier.size(13.dp))
+                                        Spacer(Modifier.width(4.dp))
+                                        Text("فتح الذكر", fontSize = 10.sp)
+                                    }
+                                }
                             }
-                            IconButton(onClick = { save(tasks.filterNot { it.id == task.id }) }) {
-                                Icon(Icons.Default.DeleteOutline, contentDescription = "حذف المهمة", tint = palette.muted)
+                            IconButton(onClick = { save(tasks.filterNot { it.id == task.id }) }, modifier = Modifier.size(38.dp)) {
+                                Icon(Icons.Default.DeleteOutline, contentDescription = "حذف العنصر", tint = palette.muted)
                             }
                         }
                     }
                 }
             }
         }
-        if (showAdd) AddDailyPlanTaskDialog(palette, adhkarOptions, onDismiss = { showAdd = false }, onAdd = { task ->
-            save(tasks + task); showAdd = false
-        })
+
+        if (showAdd) {
+            AddDailyPlanTaskDialog(
+                palette = palette,
+                adhkarOptions = adhkarOptions,
+                onDismiss = { showAdd = false },
+                onAdd = { newTasks ->
+                    save(tasks + newTasks)
+                    showAdd = false
+                }
+            )
+        }
     }
 }
 
@@ -187,60 +292,183 @@ private fun AddDailyPlanTaskDialog(
     palette: Palette,
     adhkarOptions: List<Dhikr>,
     onDismiss: () -> Unit,
-    onAdd: (DailyPlanTask) -> Unit
+    onAdd: (List<DailyPlanTask>) -> Unit
 ) {
-    var kind by remember { mutableStateOf(DailyTaskKind.MORNING) }
-    var title by remember { mutableStateOf("") }
-    var detail by remember { mutableStateOf("") }
-    var target by remember { mutableStateOf("1") }
-    var expanded by remember { mutableStateOf(false) }
-    val categories = remember(adhkarOptions) { adhkarOptions.map { it.categoryId to it.categoryLabel }.distinctBy { it.first } }
+    var planType by remember { mutableStateOf("adhkar") }
+    var selectedCategoryId by remember(adhkarOptions) {
+        mutableStateOf(adhkarOptions.firstOrNull { it.categoryId == "morning" }?.categoryId ?: adhkarOptions.firstOrNull()?.categoryId.orEmpty())
+    }
+    var selectedSubgroupId by remember { mutableStateOf<String?>(null) }
+    var categoryMenu by remember { mutableStateOf(false) }
+    var subgroupMenu by remember { mutableStateOf(false) }
+    var quranKind by remember { mutableStateOf(DailyTaskKind.QURAN_SURAH) }
+    var quranTitle by remember { mutableStateOf("") }
+    var quranDetail by remember { mutableStateOf("") }
+    var quranTarget by remember { mutableStateOf("1") }
+    var selectedDhikrIds by remember { mutableStateOf<Set<String>>(emptySet()) }
+    val categories = remember(adhkarOptions) {
+        adhkarOptions.map { it.categoryId to it.categoryLabel }.distinctBy { it.first }
+    }
+    val selectedCategoryLabel = categories.firstOrNull { it.first == selectedCategoryId }?.second.orEmpty()
+    val categoryItems = remember(adhkarOptions, selectedCategoryId) {
+        adhkarOptions.filter { it.categoryId == selectedCategoryId }
+    }
+    val subgroups = remember(categoryItems) {
+        categoryItems.mapNotNull { item -> item.subgroupId?.let { it to item.subgroupLabel.orEmpty() } }.distinctBy { it.first }
+    }
+    val filteredItems = remember(categoryItems, selectedSubgroupId) {
+        if (selectedSubgroupId == null) categoryItems else categoryItems.filter { it.subgroupId == selectedSubgroupId }
+    }
+
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("إضافة مهمة للخطة", color = palette.text) },
+        title = { Text("إضافة إلى خطة اليوم", color = palette.text, fontWeight = FontWeight.Bold) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Box {
-                    OutlinedButton(onClick = { expanded = true }, modifier = Modifier.fillMaxWidth()) { Text(kind.label) }
-                    DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-                        DailyTaskKind.values().forEach { option ->
-                            DropdownMenuItem(text = { Text(option.label) }, onClick = {
-                                kind = option
-                                title = when (option) {
-                                    DailyTaskKind.MORNING -> "ورد أذكار الصباح"
-                                    DailyTaskKind.EVENING -> "ورد أذكار المساء"
-                                    DailyTaskKind.QURAN_PAGES -> "ورد صفحات من القرآن"
-                                    else -> ""
-                                }
-                                expanded = false
-                            })
-                        }
-                    }
+            Column(
+                Modifier.fillMaxWidth().heightIn(max = 520.dp).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(9.dp)
+            ) {
+                Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                    FilterChip(selected = planType == "adhkar", onClick = { planType = "adhkar" }, label = { Text("مجموعة الأذكار") })
+                    FilterChip(selected = planType == "quran", onClick = { planType = "quran" }, label = { Text("مجموعة القرآن") })
                 }
-                if (kind == DailyTaskKind.COLLECTION && categories.isNotEmpty()) {
-                    var categoryExpanded by remember { mutableStateOf(false) }
+
+                if (planType == "adhkar") {
                     Box {
-                        OutlinedButton(onClick = { categoryExpanded = true }, modifier = Modifier.fillMaxWidth()) { Text(if (detail.isBlank()) "اختر مجموعة أذكار" else detail) }
-                        DropdownMenu(expanded = categoryExpanded, onDismissRequest = { categoryExpanded = false }) {
-                            categories.forEach { (id, label) -> DropdownMenuItem(text = { Text(label) }, onClick = { title = label; detail = id; categoryExpanded = false }) }
+                        OutlinedButton(onClick = { categoryMenu = true }, modifier = Modifier.fillMaxWidth()) {
+                            Text(selectedCategoryLabel.ifBlank { "اختر مجموعة الأذكار" })
+                        }
+                        DropdownMenu(expanded = categoryMenu, onDismissRequest = { categoryMenu = false }) {
+                            categories.forEach { (id, label) ->
+                                DropdownMenuItem(
+                                    text = { Text(label) },
+                                    onClick = {
+                                        selectedCategoryId = id
+                                        selectedSubgroupId = null
+                                        selectedDhikrIds = emptySet()
+                                        categoryMenu = false
+                                    }
+                                )
+                            }
                         }
                     }
+                    if (subgroups.isNotEmpty()) {
+                        Box {
+                            OutlinedButton(onClick = { subgroupMenu = true }, modifier = Modifier.fillMaxWidth()) {
+                                Text(subgroups.firstOrNull { it.first == selectedSubgroupId }?.second ?: "كل المجموعات الفرعية")
+                            }
+                            DropdownMenu(expanded = subgroupMenu, onDismissRequest = { subgroupMenu = false }) {
+                                DropdownMenuItem(text = { Text("كل المجموعات الفرعية") }, onClick = { selectedSubgroupId = null; selectedDhikrIds = emptySet(); subgroupMenu = false })
+                                subgroups.forEach { (id, label) ->
+                                    DropdownMenuItem(text = { Text(label) }, onClick = { selectedSubgroupId = id; selectedDhikrIds = emptySet(); subgroupMenu = false })
+                                }
+                            }
+                        }
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("اختر الأذكار التي تريد إضافتها", color = palette.text, fontSize = 11.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                        TextButton(onClick = { selectedDhikrIds = filteredItems.map { it.id }.toSet() }) { Text("تحديد الكل", fontSize = 10.sp) }
+                    }
+                    Column(
+                        Modifier.fillMaxWidth().heightIn(max = 230.dp).clip(RoundedCornerShape(12.dp))
+                            .background(palette.background.copy(alpha = .55f)).padding(7.dp)
+                    ) {
+                        filteredItems.forEach { item ->
+                            Row(
+                                Modifier.fillMaxWidth().clickable {
+                                    selectedDhikrIds = if (item.id in selectedDhikrIds) selectedDhikrIds - item.id else selectedDhikrIds + item.id
+                                }.padding(vertical = 3.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Checkbox(checked = item.id in selectedDhikrIds, onCheckedChange = { checked ->
+                                    selectedDhikrIds = if (checked) selectedDhikrIds + item.id else selectedDhikrIds - item.id
+                                })
+                                Text(item.title, color = palette.text, fontSize = 10.sp, modifier = Modifier.weight(1f))
+                            }
+                        }
+                    }
+                    Text("سيُضاف كل ذكر كعنصر مستقل؛ وبذلك يظهر إنجاز المجموعة مثل 10 من 22 بدل اعتبار المجموعة مكتملة دفعة واحدة.", color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp)
+                } else {
+                    Box {
+                        OutlinedButton(onClick = { categoryMenu = true }, modifier = Modifier.fillMaxWidth()) {
+                            Text(quranKind.label)
+                        }
+                        DropdownMenu(expanded = categoryMenu, onDismissRequest = { categoryMenu = false }) {
+                            listOf(
+                                DailyTaskKind.QURAN_SURAH,
+                                DailyTaskKind.QURAN_JUZ,
+                                DailyTaskKind.QURAN_HIZB,
+                                DailyTaskKind.QURAN_PAGES
+                            ).forEach { option ->
+                                DropdownMenuItem(text = { Text(option.label) }, onClick = { quranKind = option; categoryMenu = false })
+                            }
+                        }
+                    }
+                    OutlinedTextField(
+                        value = quranTitle,
+                        onValueChange = { quranTitle = it.take(100) },
+                        modifier = Modifier.fillMaxWidth(),
+                        label = { Text(when (quranKind) {
+                            DailyTaskKind.QURAN_SURAH -> "اسم السورة"
+                            DailyTaskKind.QURAN_JUZ -> "اسم أو رقم الجزء"
+                            DailyTaskKind.QURAN_HIZB -> "اسم أو رقم الحزب"
+                            else -> "عنوان الورد"
+                        }) },
+                        singleLine = true
+                    )
+                    if (quranKind == DailyTaskKind.QURAN_PAGES) {
+                        OutlinedTextField(
+                            value = quranDetail,
+                            onValueChange = { quranDetail = it.take(60) },
+                            modifier = Modifier.fillMaxWidth(),
+                            label = { Text("من صفحة إلى صفحة") },
+                            singleLine = true
+                        )
+                    }
+                    OutlinedTextField(
+                        value = quranTarget,
+                        onValueChange = { quranTarget = it.filter(Char::isDigit).take(4) },
+                        modifier = Modifier.fillMaxWidth(),
+                        label = { Text("عدد الوحدات المستهدفة") },
+                        singleLine = true
+                    )
+                    Text("سيظهر رابط «فتح المصحف» بجوار المهمة للانتقال إلى قارئ القرآن.", color = palette.muted, fontSize = 10.sp)
                 }
-                OutlinedTextField(title, { title = it.take(100) }, label = { Text("اسم المهمة") }, singleLine = true)
-                if (kind.name.startsWith("QURAN_")) OutlinedTextField(detail, { detail = it.take(100) }, label = { Text(when(kind) {
-                    DailyTaskKind.QURAN_SURAH -> "اسم السورة"
-                    DailyTaskKind.QURAN_JUZ -> "رقم الجزء"
-                    DailyTaskKind.QURAN_HIZB -> "رقم الحزب"
-                    else -> "من صفحة إلى صفحة"
-                }) }, singleLine = true)
-                OutlinedTextField(target, { target = it.filter(Char::isDigit).take(4) }, label = { Text("الهدف / عدد الوحدات") }, singleLine = true)
             }
         },
-        confirmButton = { TextButton(onClick = {
-            val safeTitle = title.trim()
-            val safeTarget = target.toIntOrNull()?.coerceAtLeast(1) ?: 1
-            if (safeTitle.isNotBlank()) onAdd(DailyPlanTask(UUID.randomUUID().toString(), kind, safeTitle, detail, safeTarget, false))
-        }, enabled = title.isNotBlank()) { Text("إضافة") } },
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    if (planType == "adhkar") {
+                        val chosen = filteredItems.filter { it.id in selectedDhikrIds }
+                        val tasks = chosen.map { item ->
+                            val kind = when (item.categoryId) {
+                                "morning" -> DailyTaskKind.MORNING
+                                "evening" -> DailyTaskKind.EVENING
+                                else -> DailyTaskKind.COLLECTION
+                            }
+                            DailyPlanTask(
+                                id = UUID.randomUUID().toString(),
+                                kind = kind,
+                                title = item.title,
+                                detail = item.categoryLabel,
+                                target = 1,
+                                completed = false,
+                                dhikrId = item.id
+                            )
+                        }
+                        if (tasks.isNotEmpty()) onAdd(tasks)
+                    } else {
+                        val title = quranTitle.trim()
+                        val target = quranTarget.toIntOrNull()?.coerceAtLeast(1) ?: 1
+                        if (title.isNotBlank()) {
+                            onAdd(listOf(DailyPlanTask(UUID.randomUUID().toString(), quranKind, title, quranDetail, target, false)))
+                        }
+                    }
+                },
+                enabled = if (planType == "adhkar") selectedDhikrIds.any { id -> filteredItems.any { it.id == id } } else quranTitle.isNotBlank()
+            ) { Text("إضافة إلى الخطة") }
+        },
         dismissButton = { TextButton(onClick = onDismiss) { Text("إلغاء") } },
         containerColor = palette.surface
     )
