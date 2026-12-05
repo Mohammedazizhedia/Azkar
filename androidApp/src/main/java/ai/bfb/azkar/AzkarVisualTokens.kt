@@ -86,6 +86,19 @@ internal object AzkarVisualTokens {
     fun colors(isDark: Boolean): Colors = if (isDark) dark else light
     fun colorsA(isDark: Boolean): Colors = if (isDark) aDark else aLight
 
+    fun paletteA(isDark: Boolean): Palette {
+        val c = colorsA(isDark)
+        return Palette(
+            name = "Aurora A",
+            background = c.background,
+            surface = c.surface,
+            accent = c.primary,
+            text = c.text,
+            muted = c.muted,
+            glassGlow = 0.08f
+        )
+    }
+
     fun palette(isDark: Boolean): Palette {
         val c = colors(isDark)
         return Palette(
