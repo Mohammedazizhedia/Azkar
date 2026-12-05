@@ -52,7 +52,7 @@ internal class PrayerAutomationRepository(context: Context) {
     }
 }
 
-/** Schedules the next eight local days; exact alarms are used when Android grants access. */
+/** Schedules the next 31 local days; exact alarms are used when Android grants access. */
 internal object PrayerAlarmScheduler {
     private const val ACTION_ALERT = "ai.bfb.azkar.PRAYER_ALERT"
     private const val ACTION_REMINDER = "ai.bfb.azkar.PRAYER_REMINDER"
@@ -176,7 +176,13 @@ internal class PrayerAlarmReceiver : BroadcastReceiver() {
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         if (!manager.isNotificationPolicyAccessGranted) return
         val prefs = context.getSharedPreferences("azkar_prayer_quiet_restore", Context.MODE_PRIVATE)
-        if (!prefs.contains("previous_filter")) prefs.edit().putInt("previous_filter", manager.currentInterruptionFilter).apply()
+        if (!prefs.contains("previous_filter")) {
+            val currentFilter = manager.currentInterruptionFilter
+            val restorableFilter = if (currentFilter == NotificationManager.INTERRUPTION_FILTER_UNKNOWN) {
+                NotificationManager.INTERRUPTION_FILTER_ALL
+            } else currentFilter
+            prefs.edit().putInt("previous_filter", restorableFilter).apply()
+        }
         val until = System.currentTimeMillis() + durationMinutes.coerceIn(5, 120) * 60_000L
         prefs.edit().putLong("quiet_until", maxOf(prefs.getLong("quiet_until", 0L), until)).apply()
         runCatching { manager.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_NONE) }
@@ -197,6 +203,6 @@ internal class PrayerAlarmReceiver : BroadcastReceiver() {
 internal class PrayerBootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action in setOf(Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED,
-                AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED)) PrayerAlarmScheduler.reschedule(context)
+                AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED, Intent.ACTION_MY_PACKAGE_REPLACED)) PrayerAlarmScheduler.reschedule(context)
     }
 }
