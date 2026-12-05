@@ -4,7 +4,6 @@ from pathlib import Path
 from PIL import Image, ImageChops, ImageDraw
 import io
 
-URL = "https://www.dropbox.com/scl/fi/7pgqkvk52zmg53nt8hhr8/file_00000000d218820aac6fbf79fcfcc029.png?rlkey=91211ntb4w1ib9eo5met1q9e9&dl=1"
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "brand" / "icon" / "azkar-launcher-original.png"
 RES = ROOT / "androidApp" / "src" / "main" / "res"
