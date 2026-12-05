@@ -22,6 +22,10 @@ import androidx.core.content.ContextCompat
 import kotlinx.coroutines.delay
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.Canvas
@@ -31,6 +35,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -105,6 +111,9 @@ internal fun PrayerDashboardScreen(
         if (settings?.use24HourClock == false) "hh:mm a" else "HH:mm", Locale("ar", "EG")
     )
     var showMonthlyTimetable by remember { mutableStateOf(false) }
+    var showSolarDetails by remember { mutableStateOf(false) }
+    var showTimetableDetails by remember { mutableStateOf(false) }
+    var showAutomationDetails by remember { mutableStateOf(false) }
     Column(
         with(AzkarVisualTokens) { Modifier.fillMaxSize().auroraBackground(isDarkAppearance, background) }
             .padding(horizontal = AzkarDesignTokens.SCREEN_HORIZONTAL_PADDING_DP.dp)
@@ -191,6 +200,16 @@ internal fun PrayerDashboardScreen(
                 }
 
                 item {
+                    PrayerExpandableHeader(
+                        title = "مسار الشمس اليوم",
+                        subtitle = "عرض حركة الشروق والغروب",
+                        expanded = showSolarDetails,
+                        accent = accent, text = text, muted = muted,
+                        onToggle = { showSolarDetails = it }
+                    )
+                }
+                if (showSolarDetails) {
+                item {
                     val sunriseSeconds = today.sunrise.toSecondOfDay().toFloat()
                     val sunsetSeconds = today.maghrib.toSecondOfDay().toFloat()
                     val currentSeconds = now.toLocalTime().toSecondOfDay().toFloat()
@@ -219,6 +238,7 @@ internal fun PrayerDashboardScreen(
                     }
                 }
 
+                }
                 item {
                     AzkarGlassSurface(
                         modifier = Modifier.fillMaxWidth(),
@@ -271,6 +291,16 @@ internal fun PrayerDashboardScreen(
                     }
                 }
 
+                item {
+                    PrayerExpandableHeader(
+                        title = "جدول المواقيت",
+                        subtitle = if (showMonthlyTimetable) "عرض الشهر" else "عرض الأسبوع",
+                        expanded = showTimetableDetails,
+                        accent = accent, text = text, muted = muted,
+                        onToggle = { showTimetableDetails = it }
+                    )
+                }
+                if (showTimetableDetails) {
                 item {
                     val timetableStart = if (showMonthlyTimetable) {
                         now.toLocalDate().withDayOfMonth(1)
@@ -335,6 +365,17 @@ internal fun PrayerDashboardScreen(
                         }
                     }
                 }
+                }
+                item {
+                    PrayerExpandableHeader(
+                        title = "التنبيهات والصامت الذكي",
+                        subtitle = "الإشعارات والصامت والإقامة والصلاحيات",
+                        expanded = showAutomationDetails,
+                        accent = accent, text = text, muted = muted,
+                        onToggle = { showAutomationDetails = it }
+                    )
+                }
+                if (showAutomationDetails) {
                 item {
                     AzkarGlassSurface(modifier = Modifier.fillMaxWidth(), tint = surface.copy(alpha = 1f), accent = accent, opacity = glassOpacity, glow = glassGlow, cornerRadius = (AzkarDesignTokens.STANDARD_CARD_RADIUS_DP.dp)) {
                         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -431,6 +472,7 @@ internal fun PrayerDashboardScreen(
                         }
                     }
                 }
+                }
                 item {
                     AzkarGlassSurface(modifier = Modifier.fillMaxWidth(), tint = surface.copy(alpha = 1f), accent = accent, opacity = glassOpacity, glow = glassGlow, cornerRadius = (AzkarDesignTokens.STANDARD_CARD_RADIUS_DP.dp)) {
                         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -458,6 +500,53 @@ internal fun PrayerDashboardScreen(
                     OutlinedButton(onClick = onOpenSetup, modifier = Modifier.fillMaxWidth()) { Text("تعديل الموقع وطريقة الحساب والمواقيت") }
                 }
             }
+        }
+    }
+}
+
+
+@Composable
+private fun PrayerExpandableHeader(
+    title: String,
+    subtitle: String,
+    expanded: Boolean,
+    accent: Color,
+    text: Color,
+    muted: Color,
+    onToggle: (Boolean) -> Unit
+) {
+    Surface(
+        modifier = Modifier.fillMaxWidth().animateContentSize()
+            .pointerInput(expanded) {
+                var drag = 0f
+                detectHorizontalDragGestures(
+                    onHorizontalDrag = { _, amount -> drag += amount },
+                    onDragEnd = {
+                        if (drag < -48f) onToggle(true)
+                        else if (drag > 48f) onToggle(false)
+                        drag = 0f
+                    }
+                )
+            }
+            .clickable { onToggle(!expanded) },
+        shape = RoundedCornerShape(15.dp),
+        color = accent.copy(alpha = .07f),
+        border = androidx.compose.foundation.BorderStroke(1.dp, accent.copy(alpha = .16f)),
+        shadowElevation = 0.dp
+    ) {
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 11.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(title, color = text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                Text(subtitle, color = muted, fontSize = 10.sp)
+            }
+            Icon(
+                if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                contentDescription = if (expanded) "طي القسم" else "فتح القسم",
+                tint = accent
+            )
         }
     }
 }
