@@ -1868,6 +1868,10 @@ private fun ContentManagementScreen(
     var rollbackCandidate by remember { mutableStateOf<ContentPackage?>(null) }
     var preview by remember { mutableStateOf<ContentPackageDiff?>(null) }
     var showImportDialog by remember { mutableStateOf(false) }
+    var showRecordReview by remember { mutableStateOf(false) }
+    var reviewCheckedIds by remember(staged?.batch?.id, staged?.batch?.revision) {
+        mutableStateOf(staged?.dhikr?.filter { it.editorialStatus == EditorialStatus.VERIFIED }?.map { it.id }?.toSet().orEmpty())
+    }
     var packageJson by remember { mutableStateOf("") }
     var errorMessage by remember { mutableStateOf<String?>(null) }
     var infoMessage by remember { mutableStateOf<String?>(null) }
@@ -2054,6 +2058,16 @@ private fun ContentManagementScreen(
                                 color = palette.muted, fontSize = 11.sp
                             )
                             Spacer(Modifier.height(10.dp))
+                            OutlinedButton(
+                                onClick = {
+                                    reviewCheckedIds = staged!!.dhikr
+                                        .filter { it.editorialStatus == EditorialStatus.VERIFIED }
+                                        .map { it.id }.toSet()
+                                    showRecordReview = true
+                                },
+                                modifier = Modifier.fillMaxWidth()
+                            ) { Text("فتح مراجعة السجلات (" + staged!!.dhikr.size + ")", color = palette.text) }
+                            Spacer(Modifier.height(8.dp))
                             when (staged!!.batch.status) {
                                 BatchStatus.DRAFT -> Button(
                                     onClick = {
@@ -2231,6 +2245,88 @@ private fun ContentManagementScreen(
         )
     }
 
+    if (showRecordReview && staged != null) {
+        val reviewPackage = staged!!
+        val placementsByDhikrId = reviewPackage.placements.associateBy { it.dhikrId }
+        AlertDialog(
+            onDismissRequest = { showRecordReview = false },
+            title = { Text("مراجعة سجلات المحتوى • " + reviewPackage.dhikr.size, color = palette.text) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        "ضع علامة VERIFIED فقط بعد مطابقة النص والعدد والفضيلة والتخريج مع مصدر مستقل. وجود مرجع مكتوب في الملف لا يعني أنه تم التحقق منه.",
+                        color = palette.muted,
+                        fontSize = 11.sp,
+                        lineHeight = 17.sp
+                    )
+                    Text("تم التحقق: " + reviewCheckedIds.size + " / " + reviewPackage.dhikr.size, color = palette.accent, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    LazyColumn(
+                        Modifier.fillMaxWidth().heightIn(max = 420.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        items(reviewPackage.dhikr, key = { it.id }) { record ->
+                            val placement = placementsByDhikrId[record.id]
+                            Column(
+                                Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+                                    .background(palette.background.copy(alpha = .7f))
+                                    .padding(10.dp),
+                                verticalArrangement = Arrangement.spacedBy(5.dp)
+                            ) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Checkbox(
+                                        checked = record.id in reviewCheckedIds,
+                                        onCheckedChange = { checked ->
+                                            reviewCheckedIds = if (checked) reviewCheckedIds + record.id else reviewCheckedIds - record.id
+                                        }
+                                    )
+                                    Column(Modifier.weight(1f)) {
+                                        Text(record.titleAr, color = palette.text, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                        Text((placement?.sectionTitleAr ?: "") + " • " + (placement?.subgroupTitleAr ?: ""), color = palette.muted, fontSize = 10.sp)
+                                    }
+                                    Text(if (record.id in reviewCheckedIds) "VERIFIED" else "غير موثق", color = if (record.id in reviewCheckedIds) palette.accent else MaterialTheme.colorScheme.error, fontSize = 9.sp)
+                                }
+                                Text(record.bodyAr, color = palette.text, fontSize = 15.sp, lineHeight = 25.sp)
+                                Text("التكرار: " + (placement?.repetition?.sourceTextAr ?: ""), color = palette.muted, fontSize = 10.sp)
+                                Text("الفضيلة: " + (record.virtueAr ?: ""), color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp)
+                                Text("المصدر: " + (record.referenceText ?: ""), color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp)
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    runCatching {
+                        val updated = reviewPackage.dhikr.map { record ->
+                            val nextStatus = when {
+                                record.id in reviewCheckedIds -> EditorialStatus.VERIFIED
+                                record.editorialStatus == EditorialStatus.VERIFIED -> EditorialStatus.USER_SUBMITTED_UNVERIFIED
+                                else -> record.editorialStatus
+                            }
+                            record.copy(editorialStatus = nextStatus)
+                        }
+                        if (updated == reviewPackage.dhikr) {
+                            infoMessage = "لا توجد تغييرات في حالات المراجعة."
+                        } else {
+                            val revised = repository.reviseStaged(reviewPackage.batch.id, reviewPackage.batch.revision, updated)
+                            staged = revised
+                            screenPrefs.edit().putString("staged_batch_id", revised.batch.id).putInt("staged_revision", revised.batch.revision).apply()
+                            refreshRevisionHistory()
+                            preview = null
+                            infoMessage = "حُفظت حالات المراجعة في مراجعة جديدة. أرسلها للمراجعة ثم عاين الفروقات قبل الاعتماد."
+                        }
+                        errorMessage = null
+                        showRecordReview = false
+                    }.onFailure {
+                        errorMessage = it.message ?: "تعذر حفظ حالات المراجعة."
+                        showRecordReview = false
+                    }
+                }) { Text("حفظ حالات المراجعة") }
+            },
+            dismissButton = { TextButton(onClick = { showRecordReview = false }) { Text("إغلاق") } },
+            containerColor = palette.surface
+        )
+    }
     if (showImportDialog) {
         AlertDialog(
             onDismissRequest = { showImportDialog = false },
