@@ -283,7 +283,7 @@ private fun AzkarApp() {
     }
     var selectedCollection by remember { mutableStateOf("morning") }
     var selectedSubgroupId by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(selectedCollection) { selectedSubgroupId = null }
+    LaunchedEffect(selectedCollection, allAdhkar) { selectedSubgroupId = null }
     val contentPackages = remember(context, contentRevision) {
         val repository = LocalContentRepository(context.applicationContext)
         val currentPackage = runCatching { repository.current() }.getOrNull()
