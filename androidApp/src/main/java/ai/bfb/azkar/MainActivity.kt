@@ -1595,10 +1595,15 @@ private fun StatisticsDialog(
     val monthIncrements = dailyTotals.sumOf { it.increments }
     val currentStreak = CounterAnalytics.currentStreak(counterEvents, today, localZone)
     val fraction = if (totalTarget > 0) (totalCompleted.toFloat() / totalTarget).coerceIn(0f, 1f) else 0f
-    val categoryLabels = mapOf(
+    val categoryLabels = adhkar.associate { it.categoryId to it.categoryLabel } + mapOf(
         "morning" to "أذكار الصباح",
         "evening" to "أذكار المساء",
-        "after_prayer" to "أذكار بعد الصلاة",
+        "after_prayer" to "أذكار الصلاة",
+        "sleep" to "أذكار النوم",
+        "occasions" to "أذكار الأحوال والمناسبات",
+        "ruqyah" to "رقية العين والحسد والسحر",
+        "daily_awrad" to "الأوراد اليومية",
+        "hijab_verses" to "أذكار وآيات الحجب",
         "general" to "أذكار عامة"
     )
 
