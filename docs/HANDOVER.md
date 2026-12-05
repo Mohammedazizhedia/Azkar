@@ -10,11 +10,12 @@
 ## Current source baseline
 - Native Android: Kotlin, Jetpack Compose, Material 3, and Glance.
 - The root Gradle project is the only active build source.
-- The old nested `extracted/Azkar_Android_0.1.0` project and stale `Azkar_Android_0.2.0-dev.zip` archive were removed in commit `f951cc2`; they were not build inputs.
+- The old nested `extracted/Azkar_Android_0.1.0` project and stale `Azkar_Android_0.2.0-dev.zip` archive were removed in commit `f951cc2`; obsolete bootstrap-signing and ZIP-extraction workflows were also removed.
 - The selected bilingual launcher source image is `brand/icon/azkar-launcher-original.png`. Its source came from the previously shared Dropbox copy; byte-for-byte identity with the separate Google Drive file has not been verified.
 - Custom group manager supports create/edit/name/description/color/member search/delete. Existing groups remain backward-compatible with default appearance metadata.
 - Custom group edits preserve list position; unreadable group storage is shown as an error and is not silently treated as empty; color swatches have 44dp hit areas.
 - The duplicate JSON in docs and Android assets is intentional. Launcher square/round resource names are also intentional.
+- Build workflow permissions are read-only; it validates committed launcher resources without downloading or pushing generated artwork. The one-time bootstrap workflow was removed because signing secrets already exist.
 
 ## Latest validation facts
 - GitHub Actions run `47486463943` targets source commit `b281d891`. JVM unit tests passed; Android emulator instrumentation was still in progress at the last recorded check. This run does not include the subsequent repository cleanup, group storage safety changes, or new instrumentation tests.
