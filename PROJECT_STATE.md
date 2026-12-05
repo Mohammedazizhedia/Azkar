@@ -417,3 +417,11 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - This is a source implementation checkpoint only. The last Actions run 47507780356 failed before validating the SolidColor correction because the workflow head still contained three unresolved Brush.solidColor calls. The source correction now replaces all occurrences. No new build was triggered here, per the pre-final-build tablet review request.
 - Tablet visual review remains pending: install a preview build when requested/available, then inspect home dashboard in portrait and landscape, Arabic labels at default/large font, all 12 palettes, glass on/off, and low/high opacity. Capture screenshots and adjust spacing, icon weight, contrast, and tile proportions before the final signed Release build.
 - Known limitation: these are custom scalable vector-drawn symbols with a consistent stroke language and glass tile container; they are not photorealistic 3D glass objects and do not implement live backdrop blur/refraction.
+
+
+## Prayer and settings audit — 2026-12-05
+- Reviewed the current settings/theme and prayer source. The app currently exposes 28 app palettes (16 legacy + 12 approved digital/glass themes), light/dark/system modes, global glass enable/material/opacity/glow/icon scale, font family/scale/line spacing, card radius, custom accent/background, reduce motion, haptics, and repetition/completion preferences. Full tablet contrast, per-screen consistency, and screen-by-screen persistence/interaction audit remain open.
+- Prayer setup had a missing discoverability path: the dashboard's setup action opens Widget Studio, where prayer settings are embedded among widget controls. Added an offline Egypt city selector to those settings rather than inventing a GPS-derived exact location.
+- Fixed timezone inconsistency: the dashboard and alarm scheduler now honor the saved IANA timezone. Previously, calculations used the system timezone even when a different prayer timezone was stored.
+- Added a regression test for Cairo versus UTC local clock conversion. Source edits and tests are authored but have not been executed; no build or release verification is claimed.
+- Prayer calculation remains estimated. City-centre coordinates and Egyptian angle settings require comparison with current official Egyptian local timetables before acceptance.
