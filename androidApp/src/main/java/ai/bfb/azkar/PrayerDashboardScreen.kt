@@ -22,6 +22,9 @@ import androidx.core.content.ContextCompat
 import kotlinx.coroutines.delay
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
@@ -31,6 +34,9 @@ import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -43,7 +49,8 @@ import androidx.compose.ui.platform.LocalContext
 internal fun PrayerDashboardScreen(
     background: Color, surface: Color, accent: Color, text: Color, muted: Color,
     onBack: () -> Unit, onOpenSetup: () -> Unit, cardCornerRadius: Float,
-    glassOpacity: Float = 0.76f, glassGlow: Float = 0.24f
+    glassOpacity: Float = 0.76f, glassGlow: Float = 0.24f,
+    isDarkAppearance: Boolean = false
 ) {
     val context = LocalContext.current
     val repository = remember(context) { SharedPreferencesPrayerDashboardRepository(context.applicationContext) }
@@ -190,6 +197,35 @@ internal fun PrayerDashboardScreen(
                 }
 
                 item {
+                    val sunriseSeconds = today.sunrise.toSecondOfDay().toFloat()
+                    val sunsetSeconds = today.maghrib.toSecondOfDay().toFloat()
+                    val currentSeconds = now.toLocalTime().toSecondOfDay().toFloat()
+                    val sunProgress = ((currentSeconds - sunriseSeconds) / (sunsetSeconds - sunriseSeconds).coerceAtLeast(1f)).coerceIn(0f, 1f)
+                    AzkarGlassSurface(
+                        modifier = Modifier.fillMaxWidth(),
+                        tint = AzkarVisualTokens.colors(isDarkAppearance).surface,
+                        accent = accent,
+                        opacity = 1f,
+                        glow = 0f,
+                        cornerRadius = AzkarVisualTokens.CARD_RADIUS_DP.dp
+                    ) {
+                        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text("مسار الشمس اليوم", color = text, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                            SolarArc(
+                                progress = sunProgress,
+                                primary = AzkarVisualTokens.colors(isDarkAppearance).primary,
+                                secondary = AzkarVisualTokens.colors(isDarkAppearance).secondary,
+                                track = muted.copy(alpha = .32f)
+                            )
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                Text("الشروق ${today.sunrise.format(formatter)}", color = muted, fontSize = 10.sp)
+                                Text("الغروب ${today.maghrib.format(formatter)}", color = muted, fontSize = 10.sp)
+                            }
+                        }
+                    }
+                }
+
+                item {
                     AzkarGlassSurface(
                         modifier = Modifier.fillMaxWidth(),
                         tint = surface.copy(alpha = 1f),
@@ -210,34 +246,23 @@ internal fun PrayerDashboardScreen(
                                 Text("مواقيت اليوم", color = text, fontWeight = FontWeight.Bold, fontSize = 17.sp)
                                 Text("حسب إعداداتك", color = muted, fontSize = 10.sp)
                             }
-                            PrayerName.values().forEach { prayer ->
-                                val isNextPrayer = prayer == next.name
-                                Row(
-                                    Modifier.fillMaxWidth()
-                                        .clip(RoundedCornerShape(13.dp))
-                                        .background(
-                                            if (isNextPrayer) accent.copy(alpha = .13f)
-                                            else background.copy(alpha = .22f)
-                                        )
-                                        .padding(horizontal = 14.dp, vertical = 11.dp),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(9.dp)
+                            Row(
+                                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                PrayerName.values().forEach { prayer ->
+                                    val isNextPrayer = prayer == next.name
+                                    Column(
+                                        Modifier.width(104.dp).heightIn(min = 88.dp)
+                                            .clip(RoundedCornerShape(18.dp))
+                                            .background(if (isNextPrayer) accent.copy(alpha = .16f) else AzkarVisualTokens.colors(isDarkAppearance).surface2)
+                                            .padding(horizontal = 11.dp, vertical = 12.dp),
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.spacedBy(8.dp)
                                     ) {
-                                        Box(
-                                            Modifier.size(8.dp).clip(CircleShape)
-                                                .background(if (isNextPrayer) accent else muted.copy(alpha = .45f))
-                                        )
-                                        Text(prayer.arabicLabel, color = if (isNextPrayer) accent else text, fontSize = 14.sp, fontWeight = if (isNextPrayer) FontWeight.Bold else FontWeight.Medium)
-                                    }
-                                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                        if (isNextPrayer) {
-                                            Text("القادمة", color = accent, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
-                                        }
-                                        Text(today.prayerTime(prayer).format(formatter), color = if (isNextPrayer) accent else text, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                                        Text(prayer.arabicLabel, color = if (isNextPrayer) accent else text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                                        Text(today.prayerTime(prayer).format(formatter), color = text, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                                        if (isNextPrayer) Text("القادمة", color = accent, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                                     }
                                 }
                             }
