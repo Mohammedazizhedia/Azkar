@@ -244,4 +244,5 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - Existing counter progress, targets, saved preferences, custom group storage, and the 16 light/dark palette definitions were not intentionally modified.
 - Scope is an initial navigation/layout pass, not the completed visual redesign. The next UI pass should refine hierarchy and spacing based on tablet/phone layouts and user review.
 - Validation status: source committed; no build/test result is claimed for this checkpoint until a fresh GitHub Actions run completes against this commit.
+- CI trigger: a full current-HEAD validation run is requested by the following documentation-only commit marked `[build]`; inspect the resulting run before treating this UI pass as build-verified.
 
