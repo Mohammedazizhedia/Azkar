@@ -51,6 +51,21 @@ class AppSettingsTest {
     }
 
     @Test
+    fun quranFontScaleAcceptsBoundsAndRejectsInvalidValues() {
+        AccessibilitySettings(quranFontScale = AccessibilitySettings.MIN_FONT_SCALE)
+        AccessibilitySettings(quranFontScale = AccessibilitySettings.MAX_FONT_SCALE)
+        assertThrows(IllegalArgumentException::class.java) {
+            AccessibilitySettings(quranFontScale = 0.79f)
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            AccessibilitySettings(quranFontScale = 2.01f)
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            AccessibilitySettings(quranFontScale = Float.NaN)
+        }
+    }
+
+    @Test
     fun glassOpacityAndGlowRejectValuesOutsideSupportedBounds() {
         assertThrows(IllegalArgumentException::class.java) { AccessibilitySettings(glassOpacity = 0.34f) }
         assertThrows(IllegalArgumentException::class.java) { AccessibilitySettings(glassOpacity = 0.96f) }
