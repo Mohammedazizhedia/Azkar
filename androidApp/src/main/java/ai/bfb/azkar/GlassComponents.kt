@@ -130,8 +130,13 @@ internal fun AzkarSemanticIcon(
                 }
             }
             AzkarIconKind.EVENING -> {
-                drawCircle(c, 15f*s, p(21f,22f))
-                drawCircle(Color(0xFF101827), 13f*s, p(29f,16f))
+                val crescent = androidx.compose.ui.graphics.Path().apply {
+                    moveTo(31f*s, 8f*s)
+                    cubicTo(12f*s, 10f*s, 8f*s, 35f*s, 24f*s, 40f*s)
+                    cubicTo(12f*s, 31f*s, 16f*s, 13f*s, 31f*s, 8f*s)
+                    close()
+                }
+                drawPath(crescent, c)
                 drawCircle(c, 1.6f*s, p(34f,32f))
                 drawCircle(c, 1.2f*s, p(13f,13f))
             }
