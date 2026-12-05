@@ -397,3 +397,6 @@ The user's direct tablet feedback is now treated as the controlling acceptance r
 - This is source-level implementation. The latest drawer and settings changes still require CI compilation, APK signature verification, and visual/gesture testing on the Android tablet. Existing settings sections remain General, Groups, and Individual Dhikr; appearance controls are provided by the linked Appearance Studio. Do not claim that every device-specific option or prayer/widget behavior has been physically validated.
 
 - `5583bb7`: split prayer-times navigation from widget setup in the drawer so both destinations are directly accessible.
+
+- Additional hardening: obsolete bootstrap-signing and ZIP-extraction workflows removed; Android build workflow reduced to read-only permissions and no longer downloads or commits generated launcher artwork. Build outputs are ignored by Git.
+- Custom-group persistence serialization consolidated into one helper; duplicate stored group IDs are rejected without clearing preferences.
