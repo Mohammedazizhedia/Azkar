@@ -84,3 +84,45 @@ This brief records the user's latest acceptance feedback. It is additive to `doc
 - Do not bundle Quran/tafsir content until exact source, edition, license, integrity, and provenance are verified.
 - Do not silently overwrite or reset user data.
 - Do not claim widget availability, timing accuracy, compass calibration, or tablet compatibility before physical-device testing.
+
+
+## New reference apps supplied by the user — 2026-12-05 07:43 UTC
+
+The user explicitly selected these installed Google Play apps as product/UX references. This section extends the prior brief; it does not authorize copying proprietary source code, artwork, templates, or packaged content.
+
+### Prayer and Athan reference: Athanotify
+- App: Athanotify — Azan Prayer Times, package `com.athanotify`.
+- User-provided Play URL: https://play.google.com/store/apps/details?id=com.athanotify
+- Listing reviewed: https://play.google.com/store/apps/details?id=com.athanotify
+- Reference scope: location-aware prayer schedule; live next-prayer countdown; multiple calculation methods including Egypt; custom angles/corrections; optional Qiyam/midnight; individual prayer alarms and downloadable Athan voices; Iqama reminders; smart silent modes; live offline Qibla compass; Hijri calendar and date adjustment; weekly/monthly schedules; multiple saved cities; light/dark themes; five prayer-related widget styles.
+- Azkar acceptance additions:
+  1. Make the prayer screen immediately legible: clear next-prayer hero/countdown, five daily prayers in a stable timeline/list, current/next state, sunrise as a separate non-prayer event, and visible city/date/timezone.
+  2. Provide per-prayer alarm/notification settings, sound selection/download with source and size, pre-prayer and Iqama reminders, and explicit permission/status explanations. Android exact-alarm, notification, battery and background restrictions must be handled honestly.
+  3. Support Egypt calculation as a selectable method, plus Asr school, high-latitude handling and per-prayer minute adjustments; display the chosen settings and never silently change them.
+  4. Add weekly/monthly timetable and saved-city switching.
+  5. Build an actual sensor compass for Qibla, with heading/accuracy/calibration feedback, not only a calculated bearing.
+  6. Use the reference's information hierarchy as inspiration (strong next-prayer emphasis, clear highlighted current/next row, compact readable schedule, restrained accent color), but redesign with Azkar typography, palette and components.
+- Accuracy caveat: app listing claims GPS-based accuracy and multiple methods; Azkar must independently validate its own output against trustworthy Egyptian/local references and device timezone. Do not copy displayed sample prayer times.
+
+### Widget and home-screen customization reference: Wadiget
+- App: Wadiget — Widgets & Themes, package `com.wadiget`.
+- User-provided Play URL: https://play.google.com/store/apps/details?id=com.wadiget
+- Listing reviewed: https://play.google.com/store/apps/details?id=com.wadiget
+- Reference scope: browsable widget gallery; live previews; native Android widgets; individual customization of color, typography, background, opacity, borders, corner radius, text size, numerals and tap actions; clock/date/Hijri/weather/device information/prayer/Sebha/tasbih/dhikr/custom layouts; mixed layouts; Arabic-first calligraphy and RTL; wallpaper/theme pairing; automatic or manual city for offline prayer calculations; lock-screen support only where device/OS supports it.
+- Azkar acceptance additions:
+  1. Replace the current weak widget entry point with a dedicated Widget Gallery that can be reached from Home.
+  2. Each catalog tile must show a faithful preview, distinct design name/category, supported widget sizes, and a clear Add/Pin action with device-launcher instructions and error state.
+  3. The editor must preview live while changing fields, colors, typography, numerals, opacity, border, corner radius, content, layout and tap action. Save settings per widget instance ID; never let editing one instance mutate another.
+  4. Include both curated preset designs and a blank/free-layout builder from supported elements (time, Gregorian/Hijri date, prayers, countdown, dhikr, counter, Quran progress, daily plan, Qibla, user text). Avoid promising unsupported weather/device metrics without data/permissions.
+  5. RTL and Arabic shaping/calligraphy must be first-class, not a mirrored English layout. Support Arabic-Indic/Latin digits and independent font choices where technically valid.
+  6. Wallpaper support is a separate optional surface; it must not delay native widget reliability.
+  7. Lock-screen widget claims must be capability-gated by Android version, launcher and device; do not promise universal support.
+  8. Preserve the user's explicit requirement: at least 30 genuinely distinct widget compositions. Count a design only when layout/composition, hierarchy or interaction is materially different—not when only its colors, opacity, wallpaper or font changes.
+- Quality benchmark from the listing: the preview should closely match the actual placed widget; the gallery/editor should feel like a product studio, not a settings dialog.
+
+### Combined visual direction for Azkar
+- Prayer screen: calm, editorial, high-contrast Arabic interface; one strong next-prayer focal card; compact, scannable prayer timeline; restrained highlight for the active/next prayer; clear location and calculation provenance.
+- Widget studio: visual catalog first, then a full editor with live preview; design cards should feel curated and intentionally art-directed; clear size variants and tap-action affordances.
+- App shell: consistent spacing/type/color tokens across Home, Prayer, Quran, Groups, Plan and Widget Gallery. Keep the dhikr counter/reading as the primary Home content; secondary features remain one tap away.
+- Avoid copying reference-app logos, screenshots, proprietary artwork, exact widget templates or source code. Recreate the useful interaction patterns with original Azkar compositions.
+- Verification: use user-supplied device screenshots or physical-device review for visual acceptance; Play listing descriptions are feature references, not proof of current device behavior.
