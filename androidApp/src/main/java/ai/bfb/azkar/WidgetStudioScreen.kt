@@ -27,6 +27,14 @@ import ai.bfb.azkar.domain.widget.parsePrayerMinuteAdjustment
 import ai.bfb.azkar.domain.widget.PrayerCalculationMethod
 import ai.bfb.azkar.domain.widget.PrayerTimeSource
 import ai.bfb.azkar.domain.widget.EgyptPrayerCities
+import ai.bfb.azkar.domain.widget.PrayerTimeCalculator
+import ai.bfb.azkar.domain.widget.PrayerCoordinates
+import ai.bfb.azkar.domain.widget.PrayerTimesDay
+import ai.bfb.azkar.domain.widget.PrayerName
+import java.time.LocalDate
+import java.time.LocalTime
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 import ai.bfb.azkar.domain.widget.WidgetContentItem
 import ai.bfb.azkar.domain.widget.WidgetContentKind
 import java.util.UUID
@@ -364,6 +372,80 @@ internal fun WidgetStudioScreen(
                                     }
                                 }
                             }
+                        }
+                    }
+                    val livePrayerPreview = remember(
+                        prayerSource, calculationMethod, asrMethod, highLatitudeRule,
+                        latitudeText, longitudeText, prayerTimeZone,
+                        adjustFajr, adjustDhuhr, adjustAsr, adjustMaghrib, adjustIsha,
+                        prayerFajr, prayerSunrise, prayerDhuhr, prayerAsr, prayerMaghrib, prayerIsha
+                    ) {
+                        runCatching {
+                            val zone = ZoneId.of(prayerTimeZone)
+                            val date = LocalDate.now(zone)
+                            if (prayerSource == PrayerTimeSource.CALCULATED) {
+                                PrayerTimeCalculator.calculate(
+                                    date, zone,
+                                    PrayerCoordinates(
+                                        requireNotNull(latitudeText.toDoubleOrNull()) { "أدخل خط العرض الصحيح." },
+                                        requireNotNull(longitudeText.toDoubleOrNull()) { "أدخل خط الطول الصحيح." }
+                                    ),
+                                    calculationMethod, asrMethod, highLatitudeRule,
+                                    PrayerMinuteAdjustments(
+                                        parsePrayerMinuteAdjustment(adjustFajr),
+                                        parsePrayerMinuteAdjustment(adjustDhuhr),
+                                        parsePrayerMinuteAdjustment(adjustAsr),
+                                        parsePrayerMinuteAdjustment(adjustMaghrib),
+                                        parsePrayerMinuteAdjustment(adjustIsha)
+                                    )
+                                )
+                            } else {
+                                PrayerTimesDay(
+                                    date,
+                                    LocalTime.parse(prayerFajr),
+                                    LocalTime.parse(prayerSunrise),
+                                    LocalTime.parse(prayerDhuhr),
+                                    LocalTime.parse(prayerAsr),
+                                    LocalTime.parse(prayerMaghrib),
+                                    LocalTime.parse(prayerIsha),
+                                    "جدول يدوي • $prayerLocation"
+                                )
+                            }
+                        }
+                    }
+                    StudioCard(surface, accent) {
+                        Text("معاينة مواقيت اليوم", color = text, fontWeight = FontWeight.Bold)
+                        Text(
+                            if (prayerSource == PrayerTimeSource.CALCULATED) "تتحدث المعاينة فور تغيير المدينة أو الإحداثيات أو طريقة الحساب أو التصحيحات." else "معاينة الجدول اليدوي قبل الحفظ.",
+                            color = muted, fontSize = 10.sp, lineHeight = 15.sp
+                        )
+                        if (livePrayerPreview.isSuccess) {
+                            val day = livePrayerPreview.getOrThrow()
+                            val timeFormat = DateTimeFormatter.ofPattern(if (use24HourClock) "HH:mm" else "hh:mm a", Locale("ar", "EG"))
+                            listOf(
+                                PrayerName.FAJR to day.fajr,
+                                PrayerName.SUNRISE to day.sunrise,
+                                PrayerName.DHUHR to day.dhuhr,
+                                PrayerName.ASR to day.asr,
+                                PrayerName.MAGHRIB to day.maghrib,
+                                PrayerName.ISHA to day.isha
+                            ).chunked(3).forEach { row ->
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    row.forEach { (name, time) ->
+                                        Column(
+                                            Modifier.weight(1f).clip(RoundedCornerShape(10.dp))
+                                                .background(background.copy(alpha = .42f)).padding(8.dp),
+                                            horizontalAlignment = Alignment.CenterHorizontally
+                                        ) {
+                                            Text(name.arabicLabel, color = muted, fontSize = 10.sp)
+                                            Text(time.format(timeFormat), color = text, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                                        }
+                                    }
+                                }
+                            }
+                            Text("تاريخ المعاينة: ${day.date} • ${day.sourceLabel}", color = muted, fontSize = 10.sp)
+                        } else {
+                            Text(livePrayerPreview.exceptionOrNull()?.message ?: "أكمل بيانات الموقع والأوقات لعرض المعاينة.", color = muted, fontSize = 11.sp)
                         }
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
