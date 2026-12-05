@@ -96,6 +96,7 @@ jobs:
 
       - name: Build Debug and signed Release APKs
         id: build_apks
+        timeout-minutes: 25
         if: always() && !cancelled()
         env:
           AZKAR_KEYSTORE_PATH: ${{ runner.temp }}/azkar-release.jks
@@ -105,7 +106,7 @@ jobs:
         run: |
           set -euo pipefail
           test -n "$AZKAR_KEY_PASSWORD" || { echo "Missing AZKAR_KEY_PASSWORD"; exit 1; }
-          gradle --no-daemon :androidApp:lintDebug :androidApp:assembleDebug :androidApp:assembleRelease
+          gradle --no-daemon --console=plain --stacktrace :androidApp:lintDebug :androidApp:assembleDebug :androidApp:assembleRelease
 
       - name: Verify APK signatures and release metadata
         id: verify_apks
