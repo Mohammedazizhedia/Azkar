@@ -18,6 +18,7 @@ class AppSettingsTest {
         assertEquals(0.76f, settings.accessibility.glassOpacity)
         assertEquals(0.24f, settings.accessibility.glassGlow)
         assertEquals(GlassMaterial.FROSTED, settings.accessibility.glassMaterial)
+        assertEquals(1.0f, settings.accessibility.glassIconScale)
     }
 
     @Test
@@ -54,14 +55,17 @@ class AppSettingsTest {
         assertThrows(IllegalArgumentException::class.java) { AccessibilitySettings(glassOpacity = 0.96f) }
         assertThrows(IllegalArgumentException::class.java) { AccessibilitySettings(glassGlow = -0.01f) }
         assertThrows(IllegalArgumentException::class.java) { AccessibilitySettings(glassGlow = 1.01f) }
+        assertThrows(IllegalArgumentException::class.java) { AccessibilitySettings(glassIconScale = 0.79f) }
+        assertThrows(IllegalArgumentException::class.java) { AccessibilitySettings(glassIconScale = 1.41f) }
     }
 
     @Test
     fun glassMaterialAndOpacityCanBeCustomized() {
-        val settings = AccessibilitySettings(glassOpacity = 0.62f, glassGlow = 0.7f, glassMaterial = GlassMaterial.LIQUID)
+        val settings = AccessibilitySettings(glassOpacity = 0.62f, glassGlow = 0.7f, glassMaterial = GlassMaterial.LIQUID, glassIconScale = 1.25f)
         assertEquals(0.62f, settings.glassOpacity)
         assertEquals(0.7f, settings.glassGlow)
         assertEquals(GlassMaterial.LIQUID, settings.glassMaterial)
+        assertEquals(1.25f, settings.glassIconScale)
     }
 
     @Test
