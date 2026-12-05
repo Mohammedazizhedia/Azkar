@@ -87,6 +87,9 @@ internal fun WidgetStudioScreen(
     BackHandler(onBack = onBack)
     val library = remember(context) { SharedPreferencesWidgetContentLibrary(context.applicationContext) }
     val configs = remember(context) { SharedPreferencesDashboardWidgetConfigRepository(context.applicationContext) }
+    val widgetTemplates = remember(context) { runCatching { WidgetTemplateCatalog.load(context) }.getOrDefault(emptyList()) }
+    var selectedTemplateCategory by remember { mutableStateOf("all") }
+    var selectedTemplateId by remember { mutableStateOf<String?>(null) }
     val prayerRepository = remember(context) { SharedPreferencesPrayerDashboardRepository(context.applicationContext) }
     val initialPrayerSettingsLoad = remember(prayerRepository) { runCatching { prayerRepository.load() } }
     val savedPrayerSettings = initialPrayerSettingsLoad.getOrNull()
@@ -247,6 +250,68 @@ internal fun WidgetStudioScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
             contentPadding = PaddingValues(bottom = 28.dp)
         ) {
+            item {
+                StudioCard(surface, accent) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Text("مكتبة القوالب", color = text, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                            Text("24 قالبًا • صلاة وتسبيح وذكر وتاريخ وساعة وتقدّم", color = muted, fontSize = 10.sp)
+                        }
+                        Text("24", color = accent, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp)
+                    }
+                    Row(
+                        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        listOf("all" to "الكل", "prayer" to "الصلاة", "tasbih" to "التسبيح", "dhikr" to "الذكر", "date" to "التاريخ", "clock" to "الساعة", "progress" to "التقدم").forEach { (key, label) ->
+                            FilterChip(
+                                selected = selectedTemplateCategory == key,
+                                onClick = { selectedTemplateCategory = key },
+                                label = { Text(label, fontSize = 10.sp) }
+                            )
+                        }
+                    }
+                    val filteredTemplates = widgetTemplates.filter { selectedTemplateCategory == "all" || it.category == selectedTemplateCategory }
+                    filteredTemplates.chunked(2).forEach { pair ->
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            pair.forEach { template ->
+                                val selected = selectedTemplateId == template.id || config?.templateId == template.id
+                                Surface(
+                                    onClick = {
+                                        selectedTemplateId = template.id
+                                        val current = config
+                                        if (current != null) {
+                                            runCatching {
+                                                val updated = template.applyTo(current)
+                                                configs.save(updated)
+                                                config = updated
+                                                scope.launch { runCatching { updateAllAzkarWidgets(context) } }
+                                            }.onSuccess { message = "تم تطبيق قالب «${template.nameArabic}» على الودجة المحددة." }
+                                                .onFailure { message = it.message ?: "تعذر تطبيق القالب." }
+                                        } else {
+                                            message = "تم اختيار «${template.nameArabic}». أضف ودجة Azkar إلى الشاشة الرئيسية ثم افتح الاستوديو لتطبيق القالب عليها."
+                                        }
+                                    },
+                                    modifier = Modifier.weight(1f).heightIn(min = 76.dp),
+                                    shape = RoundedCornerShape(16.dp),
+                                    color = if (selected) accent.copy(alpha = .14f) else background.copy(alpha = .55f),
+                                    border = androidx.compose.foundation.BorderStroke(1.dp, if (selected) accent.copy(alpha = .72f) else accent.copy(alpha = .12f))
+                                ) {
+                                    Column(Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                        Text(template.nameArabic, color = text, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                                        Text(template.nameEnglish, color = muted, fontSize = 9.sp, maxLines = 1)
+                                        Text(template.sizes.joinToString(" • "), color = accent, fontSize = 9.sp)
+                                    }
+                                }
+                            }
+                            if (pair.size == 1) Spacer(Modifier.weight(1f))
+                        }
+                    }
+                    if (widgetTemplates.isEmpty()) {
+                        Text("تعذر تحميل كتالوج القوالب المضمّن.", color = muted, fontSize = 11.sp)
+                    }
+                }
+            }
             item {
                 StudioCard(surface, accent) {
                     Text("إعدادات مواقيت الصلاة", color = text, fontWeight = FontWeight.Bold)
