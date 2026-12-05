@@ -522,3 +522,9 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - Improved Glance widget composition by giving each selected content module a quiet independent surface and making its inner padding/gaps respond to Compact versus Standard/Expanded layout. Existing content selection, order, themes, prayer calculations, and linked counter callbacks remain in place.
 - CI run #975 built Debug and signed Release APKs and uploaded the artifacts, but its unit-test step failed on one Quran search test: the test searched for "المتقين" although the stored ayah token is "لِلْمُتَّقِينَ" (the extra prefixed lam means that exact substring is not present). The test query was changed to "هدى", which is present in the same Juz 2 fixture; a new workflow run must confirm the correction.
 - These UI refinements have been committed to main. Compilation, unit tests, APK installation, widget pinning/resizing, and visual review on the user's tablet are not yet verified for this refinement round.
+
+
+## Verification request — 2026-12-05
+- A fresh Android CI build is requested after the widget, settings, prayer dashboard, and Quran search test updates.
+- Expected checks: Kotlin compilation, JVM unit tests, Android lint, Debug APK, signed Release APK, APK signature/metadata verification.
+- The prior run #975 is historical evidence only; its successful APK packaging did not make the full job green because the unit-test stage failed.
