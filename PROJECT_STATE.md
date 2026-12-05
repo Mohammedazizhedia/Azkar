@@ -546,3 +546,11 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - The previous CI run #984 failed during Kotlin compilation on the prior prayer/Glance background patches. Those compiler errors were addressed (missing Compose clip import and invalid Glance background overload). A new build is requested after this redesign commit; no success is claimed until CI reports green.
 
 - Build verification request: run the Android CI pipeline for the complete Aurora Bento redesign commit set.
+
+
+## Kotlin compile fixes after CI run #1034 — 2026-12-05
+- CI #1034 exposed four integration issues: invalid DrawScope import, missing Foundation background import at the time of that run, a stale Context argument passed to the Canvas background helper, and missing horizontal-scroll imports in Widget Studio.
+- Corrected the Canvas helper call to match its current signature, removed the invalid import, added the Foundation import, and added horizontal-scroll imports.
+- Preserved user-selected custom screen backgrounds while keeping Aurora radial highlights.
+- Removed an unsupported clickable Surface parameter.
+- A fresh full build is requested; the previous run is not considered a successful build.
