@@ -78,5 +78,7 @@ Release signing material is supplied through GitHub Secrets/environment variable
 
 
 ## Repository hygiene
+- Removed obsolete one-time signing-key bootstrap and ZIP extraction workflows. Release signing now uses the already-configured repository secrets; the root project is maintained directly.
+- The Android build workflow has read-only repository permission and verifies committed launcher assets without downloading remote artwork or pushing generated commits back to `main`.
 - The obsolete nested 0.1.0 project snapshot and 0.2.0-dev ZIP archive were removed from the active tree; the current root Gradle project is the single build source.
 - The identical seed JSON in `docs/content` and Android assets is intentional: one is the review/source copy and one is the packaged runtime asset. Launcher round/square resource pairs are also retained because Android references them independently.
