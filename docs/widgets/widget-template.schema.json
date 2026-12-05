@@ -1,0 +1,239 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://azkar.app/schemas/widget-template.v1.schema.json",
+  "title": "Azkar Widget Template",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "renderer",
+    "templates"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "renderer": {
+      "const": "android-canvas"
+    },
+    "templates": {
+      "type": "array",
+      "minItems": 24,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name_ar",
+          "name_en",
+          "category",
+          "sizes",
+          "background",
+          "elements",
+          "locale_variants",
+          "theme_variants"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "name_ar": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name_en": {
+            "type": "string",
+            "minLength": 1
+          },
+          "category": {
+            "enum": [
+              "prayer",
+              "tasbih",
+              "dhikr",
+              "date",
+              "clock",
+              "progress"
+            ]
+          },
+          "sizes": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "2x2",
+                "4x2",
+                "4x4"
+              ]
+            },
+            "minItems": 1
+          },
+          "background": {
+            "type": "object",
+            "required": [
+              "type",
+              "colors",
+              "angle",
+              "opacity",
+              "radius",
+              "border"
+            ],
+            "properties": {
+              "type": {
+                "enum": [
+                  "solid",
+                  "gradient",
+                  "glass",
+                  "image"
+                ]
+              },
+              "colors": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "angle": {
+                "type": "number"
+              },
+              "opacity": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "radius": {
+                "type": "number"
+              },
+              "border": {
+                "type": "object",
+                "required": [
+                  "w",
+                  "color"
+                ],
+                "properties": {
+                  "w": {
+                    "type": "number"
+                  },
+                  "color": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "elements": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": [
+                "type",
+                "x",
+                "y",
+                "w",
+                "h",
+                "font",
+                "size",
+                "weight",
+                "color",
+                "align",
+                "digits",
+                "lang",
+                "action"
+              ],
+              "properties": {
+                "type": {
+                  "enum": [
+                    "text",
+                    "time",
+                    "date",
+                    "hijri",
+                    "prayer_next",
+                    "prayer_row",
+                    "prayer_list",
+                    "dhikr_text",
+                    "ayah",
+                    "counter",
+                    "ring",
+                    "progress_bar",
+                    "streak_dots",
+                    "weather",
+                    "battery",
+                    "custom_text",
+                    "shortcut",
+                    "divider",
+                    "countdown",
+                    "qibla"
+                  ]
+                },
+                "x": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 100
+                },
+                "y": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 100
+                },
+                "w": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 100
+                },
+                "h": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 100
+                },
+                "font": {
+                  "type": "string"
+                },
+                "size": {
+                  "type": "number",
+                  "minimum": 6,
+                  "maximum": 64
+                },
+                "weight": {
+                  "type": "integer",
+                  "minimum": 100,
+                  "maximum": 900
+                },
+                "color": {
+                  "type": "string"
+                },
+                "align": {
+                  "enum": [
+                    "start",
+                    "center",
+                    "end"
+                  ]
+                },
+                "digits": {
+                  "enum": [
+                    "latin",
+                    "arabic"
+                  ]
+                },
+                "lang": {
+                  "enum": [
+                    "ar",
+                    "en",
+                    "auto"
+                  ]
+                },
+                "action": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "locale_variants": {
+            "type": "object"
+          },
+          "theme_variants": {
+            "type": "object"
+          }
+        }
+      }
+    }
+  },
+  "additionalProperties": false
+}
