@@ -327,3 +327,6 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - Added a per-prayer "إعداد الصوت" action in the dashboard. It opens Android's channel notification settings so the user can select the available notification sound and vibration behavior separately for each prayer. The channel is created before its settings screen is opened.
 - Android owns notification-channel sound configuration after channel creation; the app does not claim to bundle or play a licensed Adhan recording. Existing users may need to configure the new channels once in Android settings.
 - This is a source implementation checkpoint. It still needs current-HEAD CI validation and physical-device verification across Android versions/OEM settings screens. The previous run built and signature-verified Debug/Release APKs but its hosted emulator did not boot, so instrumentation execution was unavailable.
+
+
+- Current-HEAD validation trigger for per-prayer Android notification channels and sound-settings shortcuts: this [build] commit requests JVM tests, instrumentation-test compilation/execution, lint, Debug/Release APK packaging, signing verification, and artifact upload. The previous run's only failed step was hosted emulator startup; Debug/Release APK packaging and signature checks passed.
