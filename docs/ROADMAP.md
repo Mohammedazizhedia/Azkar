@@ -64,3 +64,6 @@ A dedicated UX/UI redesign issue now governs the app-wide usability correction b
 
 
 - Appearance Studio reorganized into four collapsible groups (theme, glass, typography, accessibility) in 21c46ece. Theme and typography open by default; other controls are progressively disclosed. CI/device acceptance pending.
+
+
+- RTL pass: root Compose layout direction is now explicitly RTL; Settings Studio section headers and key controls now have meaningful icons. Test bounds updated for 80–200% scale. Current-head CI #1101 pending; device review still required.
