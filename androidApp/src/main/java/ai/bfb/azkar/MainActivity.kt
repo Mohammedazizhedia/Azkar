@@ -2806,6 +2806,17 @@ private fun AppearanceSheet(
                         }
                         Text("سُبْحَانَ اللَّهِ وَبِحَمْدِهِ", color = palette.text, fontSize = (18 * fontScale).sp, lineHeight = (31 * fontScale * lineSpacing).sp, fontFamily = AzkarFonts.forChoice(previewContext, fontFamily), fontWeight = if (fontFamily == FontFamilyChoice.AMIRI_QURAN) FontWeight.Bold else FontWeight.Medium, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
                         Text("ذكر تجريبي لمعاينة وضوح القراءة.", color = palette.muted, fontSize = (10 * fontScale).sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+                        Text("معاينة خط الأذكار", color = palette.muted, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+                        Text(
+                            "الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ",
+                            color = palette.text,
+                            fontSize = (19 * fontScale).sp,
+                            lineHeight = (34 * fontScale * lineSpacing).sp,
+                            fontFamily = AzkarFonts.forChoice(previewContext, adhkarFontFamily),
+                            fontWeight = if (adhkarFontFamily == FontFamilyChoice.AMIRI_QURAN) FontWeight.Bold else FontWeight.Medium,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.fillMaxWidth()
+                        )
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Default.FormatSize, contentDescription = null, tint = palette.accent, modifier = Modifier.size(18.dp))
