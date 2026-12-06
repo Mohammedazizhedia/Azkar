@@ -163,3 +163,12 @@ Do not delete or materially weaken an approved requirement without explicit user
 - Per-card appearance overrides inherit global Home values until explicitly overridden. Reset removes only the selected card's override and does not modify global appearance.
 - Home Studio edits remain draft-only until Apply. Cancel closes the editor and discards draft changes; imported-but-unapplied images are cleaned up as part of the cancellation path.
 - Actual phone/tablet accessibility acceptance remains a separate gate; source contrast calculations are safeguards, not a substitute for device testing.
+
+
+## Prayer accountability architecture — 2026-12-06
+- Reuse the existing `PrayerName`, timezone-aware `PrayerTimeCalculator`, `PrayerDashboardScreen`, and `PrayerAlarmScheduler`. Do not add a parallel prayer-time engine, receiver, application ID, or package namespace.
+- Keep accountability as a separate domain and repository bounded context. Daily JSON snapshots and follow-up settings use their own SharedPreferences namespace; they must not rewrite counters, adhkar, favorites, notes, settings, or widget data.
+- Outcomes are explicitly user-reported. The app must not infer whether a prayer was performed from elapsed time, notification delivery, or opening the app.
+- A follow-up reminder is disabled by default, uses 30 minutes when enabled, supports per-prayer opt-out and delay overrides, and uses the existing seven-day scheduler. Do not assume exact-alarm access; preserve a graceful inexact fallback.
+- Rawatib, Shaf/Witr, and Qiyam are separate tracking categories. The default 12-rakah rawatib structure is a baseline for tracking only; school-specific differences and religious wording require qualified review.
+- Notification tap currently launches Azkar. Deep-linking and one-tap outcome actions are deferred until navigation/receiver flows can be implemented and tested without altering current prayer scheduling.
