@@ -156,3 +156,11 @@ Do not mark complete until the exact failure is reproduced or isolated, the fix 
 - [ ] J/K/L: continue Settings, Mushaf, and visual audits; track evidence in issues #5–#7.
 - Coordination: issues #4–#7 now track import validation, Quran integrity, Settings Studio, and cross-app UI respectively.
 - Build policy: no new APK/build was dispatched in this update.
+
+
+### Live issue map — 2026-12-06 18:00 UTC
+- [ ] Importer validation and Android SAF: [Issue #4](https://github.com/Mohammedazizhedia/Azkar/issues/4)
+- [ ] Quran/mushaf integrity: [Issue #5](https://github.com/Mohammedazizhedia/Azkar/issues/5)
+- [ ] Settings Studio audit: [Issue #6](https://github.com/Mohammedazizhedia/Azkar/issues/6)
+- [ ] Cross-app visual system: [Issue #7](https://github.com/Mohammedazizhedia/Azkar/issues/7)
+- [ ] Encyclopedia editorial verification and reviewed export: [Issue #8](https://github.com/Mohammedazizhedia/Azkar/issues/8)
