@@ -354,6 +354,7 @@ private fun AzkarApp(openDailyPlan: Boolean = false) {
     var homeAppearanceDraft by remember(showAppearance) { mutableStateOf(appSettings.homeAppearance) }
     var homeImageImportStatus by remember { mutableStateOf<String?>(null) }
     var homeImageImportGeneration by remember { mutableIntStateOf(0) }
+    var homePendingImportedImages by remember { mutableStateOf<Set<String>>(emptySet()) }
     val homeImageImportScope = rememberCoroutineScope()
     val homeImagePickerLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
         if (uris.isNotEmpty()) {
@@ -369,6 +370,7 @@ private fun AzkarApp(openDailyPlan: Boolean = false) {
                     val merged = candidates.takeLast(12)
                     (candidates - merged.toSet()).filter { it in imported }.forEach { deleteHomeBackgroundImage(context, it) }
                     val selected = imported.last().takeIf { it in merged } ?: merged.last()
+                    homePendingImportedImages = homePendingImportedImages + imported.filter { it in merged }
                     homeAppearanceDraft = homeAppearanceDraft.copy(backgroundImageUris = merged, selectedBackgroundImageUri = selected)
                     homeImageImportStatus = if (imported.size < uris.size) "تمت إضافة الصور المتاحة؛ تعذر استيراد بعض الصور أو تجاوزت الحد." else "أصبحت المكتبة تحتوي على ${merged.size} صور."
                 } else homeImageImportStatus = "تعذر استيراد الصور. جرّب صورًا أصغر من 20 ميجابايت."
@@ -1926,6 +1928,8 @@ private fun AzkarApp(openDailyPlan: Boolean = false) {
                     runCatching { settingsRepository.save(nextSettings) }
                         .onSuccess {
                             (appSettings.homeAppearance.backgroundImageUris - homeAppearanceDraft.backgroundImageUris).forEach { deleteHomeBackgroundImage(context, it) }
+                            (homePendingImportedImages - homeAppearanceDraft.backgroundImageUris.toSet()).forEach { deleteHomeBackgroundImage(context, it) }
+                            homePendingImportedImages = emptySet()
                             homeImageImportGeneration += 1
                             appSettings = nextSettings
                             appSettingsLoadError = null
@@ -2038,7 +2042,7 @@ private fun AzkarApp(openDailyPlan: Boolean = false) {
                     )
                     persistAppSettings(appSettings)
                 },
-                onDismiss = { homeImageImportGeneration += 1; (homeAppearanceDraft.backgroundImageUris - appSettings.homeAppearance.backgroundImageUris).forEach { deleteHomeBackgroundImage(context, it) }; homeAppearanceDraft = appSettings.homeAppearance; showAppearance = false }
+                onDismiss = { homeImageImportGeneration += 1; homePendingImportedImages.forEach { deleteHomeBackgroundImage(context, it) }; homePendingImportedImages = emptySet(); homeAppearanceDraft = appSettings.homeAppearance; showAppearance = false }
             )
         }
 
