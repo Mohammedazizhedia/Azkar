@@ -21,16 +21,129 @@ object AdhkarXlsxImporter {
     fun importDraft(bytes: ByteArray, batchId: String, submittedAt: String = java.time.Instant.now().toString()): ContentPackage {
         require(bytes.isNotEmpty() && bytes.size <= MAX_ARCHIVE_BYTES) { "XLSX file must be between 1 byte and 10 MiB" }
         val entries = readEntries(bytes)
-        val sheetPath = firstWorksheetPath(entries)
         val sharedStrings = entries["xl/sharedStrings.xml"]?.let(::parseSharedStrings).orEmpty()
-        val rows = parseWorksheet(requireNotNull(entries[sheetPath]) { "Workbook has no readable first worksheet" }, sharedStrings)
-        require(rows.size >= 2) { "Worksheet needs a header row and at least one data row" }
-        val csv = buildString {
-            rows.forEach { row ->
-                appendLine(row.joinToString(",") { csvEscape(it) })
+        val worksheets = workbookWorksheets(entries)
+        val imported = mutableListOf<DhikrContent>()
+        val placements = mutableListOf<DhikrPlacement>()
+        val usedIds = mutableSetOf<String>()
+        val acceptedSheets = mutableListOf<String>()
+        var totalRows = 0
+
+        worksheets.forEachIndexed { sheetIndex, sheet ->
+            // Index, consolidated and taxonomy sheets are intentionally excluded:
+            // importing the consolidated sheet together with category sheets duplicates records.
+            val normalizedName = normalizeHeader(sheet.name)
+            if (listOf("فهرس", "الشيت المجمع", "مجمع شامل", "خريطة تطوير").any(normalizedName::contains)) {
+                return@forEachIndexed
             }
+            val xml = entries[sheet.path] ?: return@forEachIndexed
+            val rows = runCatching { parseWorksheetWithNumbers(xml, sharedStrings) }.getOrElse { error ->
+                // A single-sheet workbook should report its actual parsing error.
+                if (worksheets.size == 1) throw error
+                return@forEachIndexed
+            }
+            if (rows.size < 2) return@forEachIndexed
+            val headers = rows.first().second.map(::normalizeHeader)
+            fun column(vararg aliases: String): Int? =
+                headers.indexOfFirst { it in aliases.map(::normalizeHeader) }.takeIf { it >= 0 }
+            val bodyIndex = column("الذكر", "نص الذكر", "النص", "bodyAr", "text", "dhikr", "arabic text")
+                ?: return@forEachIndexed
+            val titleIndex = column("اسم الذكر", "العنوان", "titleAr", "title", "name")
+            val serialIndex = column("مسلسل", "م", "رقم", "id")
+            val countIndex = column("عدد المرات", "العدد", "التكرار", "count", "target", "defaultCount")
+            val benefitIndex = column("الفائدة", "الفضل", "benefit", "virtue", "virtueAr")
+            val sourceIndex = column("السند", "المصدر", "المرجع", "source", "reference", "referenceText")
+            val statusIndex = column("التوثيق", "حالة التوثيق", "درجة الحديث", "hadithGrade")
+            val noteIndex = column("ملاحظة التوثيق", "ملاحظات", "ملاحظة", "editorial note")
+            if (countIndex == null && benefitIndex == null && sourceIndex == null) return@forEachIndexed
+
+            val sectionId = "xlsx-section-${sheetIndex + 1}"
+            val collection = when (normalizeHeader(sheet.name)) {
+                normalizeHeader("أذكار الصباح") -> DhikrCollection.MORNING
+                normalizeHeader("أذكار المساء") -> DhikrCollection.EVENING
+                normalizeHeader("أذكار الصلاة") -> DhikrCollection.AFTER_PRAYER
+                else -> DhikrCollection.GENERAL
+            }
+            var position = 0
+            rows.drop(1).forEach { (rowNumber, row) ->
+                fun cell(index: Int?): String = index?.let { row.getOrNull(it).orEmpty() }.orEmpty().trim()
+                val body = cell(bodyIndex)
+                if (body.isBlank()) return@forEach
+                val serial = cell(serialIndex).toIntOrNull() ?: rowNumber
+                val proposedId = "${sectionId}-item-${serial}-row-${rowNumber}"
+                var id = proposedId
+                var suffix = 2
+                while (!usedIds.add(id)) {
+                    id = "${proposedId.take(52)}-${suffix++}"
+                }
+                val rawCount = cell(countIndex)
+                val numericCount = parseUnambiguousCount(rawCount)
+                val source = cell(sourceIndex)
+                val status = cell(statusIndex)
+                val note = cell(noteIndex)
+                val reference = buildList {
+                    if (source.isNotBlank()) add("السند/المصدر: $source")
+                    if (status.isNotBlank()) add("حالة التوثيق كما وردت في الملف: $status")
+                    if (note.isNotBlank()) add("ملاحظة التوثيق كما وردت في الملف: $note")
+                }.joinToString("\n").ifBlank { null }
+                val title = cell(titleIndex).ifBlank { "${sheet.name} — ${serial}" }
+                imported += DhikrContent(
+                    id = id,
+                    titleAr = title,
+                    bodyAr = body,
+                    virtueAr = cell(benefitIndex).ifBlank { null },
+                    referenceText = reference,
+                    hadithGrade = status.ifBlank { null },
+                    editorialStatus = EditorialStatus.USER_SUBMITTED_UNVERIFIED,
+                    provenance = ContentProvenance(
+                        ProvenanceKind.USER_FILE,
+                        batchId,
+                        "${sheet.name}!row ${rowNumber}",
+                        submittedAt
+                    )
+                )
+                position++
+                placements += DhikrPlacement(
+                    id = id,
+                    dhikrId = id,
+                    collection = collection,
+                    position = position,
+                    repetition = RepetitionDefinition(
+                        defaultCount = numericCount,
+                        selectionPolicy = if (numericCount == null) {
+                            CountSelectionPolicy.EDITORIAL_REVIEW_REQUIRED
+                        } else {
+                            CountSelectionPolicy.FIXED
+                        },
+                        noteAr = rawCount.ifBlank { null },
+                        sourceTextAr = rawCount.ifBlank { null }
+                    ),
+                    sectionId = sectionId,
+                    sectionTitleAr = sheet.name,
+                    sourceItemId = serial
+                )
+                totalRows++
+            }
+            if (position > 0) acceptedSheets += sheet.name
         }
-        return AdhkarCsvImporter.importDraft(csv, batchId, submittedAt)
+
+        require(imported.isNotEmpty()) {
+            "لم يتم العثور على أوراق أذكار قابلة للاستيراد. يجب أن تحتوي الورقة على عمود الذكر مع العدد أو الفائدة أو المصدر."
+        }
+        return ContentPackage(
+            schemaVersion = ContentPackage.CURRENT_SCHEMA_VERSION,
+            contentVersion = "xlsx-workbook-v2",
+            batch = ContentBatch(
+                id = safeBatchId(batchId),
+                revision = 1,
+                status = BatchStatus.DRAFT,
+                sourceDescription = "XLSX workbook import; worksheets: ${acceptedSheets.joinToString("، ")}; all records remain unverified",
+                submittedAt = submittedAt,
+                changeSummary = "Imported $totalRows dhikr records from ${acceptedSheets.size} category worksheets"
+            ),
+            dhikr = imported,
+            placements = placements
+        )
     }
 
     private fun readEntries(bytes: ByteArray): Map<String, ByteArray> {
@@ -73,6 +186,116 @@ object AdhkarXlsxImporter {
             "Macro-enabled workbooks are not accepted"
         }
         return result
+    }
+
+    private data class WorkbookSheet(val name: String, val path: String)
+
+    private fun workbookWorksheets(entries: Map<String, ByteArray>): List<WorkbookSheet> {
+        require("xl/workbook.xml" in entries && "xl/_rels/workbook.xml.rels" in entries) {
+            "File is not a supported XLSX workbook"
+        }
+        val workbook = parseXml(entries.getValue("xl/workbook.xml"))
+        val sheetNodes = workbook.getElementsByTagName("sheet")
+        require(sheetNodes.length in 1..MAX_ENTRIES) { "Workbook has no worksheets or too many worksheets" }
+        val relationships = parseXml(entries.getValue("xl/_rels/workbook.xml.rels"))
+        val relationNodes = relationships.getElementsByTagName("Relationship")
+        val relationMap = (0 until relationNodes.length).mapNotNull { index ->
+            val element = relationNodes.item(index) as? Element ?: return@mapNotNull null
+            element.getAttribute("Id") to element
+        }.toMap()
+        return (0 until sheetNodes.length).map { index ->
+            val sheet = sheetNodes.item(index) as Element
+            val relationId = sheet.getAttributeNS(
+                "http://schemas.openxmlformats.org/officeDocument/2006/relationships", "id"
+            ).ifBlank { sheet.getAttribute("r:id") }
+            val relation = relationMap[relationId] ?: error("Worksheet relationship is missing")
+            require(!relation.getAttribute("TargetMode").equals("External", ignoreCase = true)) {
+                "External worksheet relationships are not accepted"
+            }
+            val target = relation.getAttribute("Target").replace('\\\\', '/')
+            require(target.isNotBlank()) { "Worksheet target is empty" }
+            val rawSegments = (if (target.startsWith("/")) target.removePrefix("/") else "xl/$target").split('/')
+            val normalizedSegments = mutableListOf<String>()
+            rawSegments.forEach { segment ->
+                when (segment) {
+                    "", "." -> Unit
+                    ".." -> {
+                        require(normalizedSegments.isNotEmpty()) { "Worksheet relationship escapes the workbook" }
+                        normalizedSegments.removeAt(normalizedSegments.lastIndex)
+                    }
+                    else -> normalizedSegments += segment
+                }
+            }
+            val path = normalizedSegments.joinToString("/")
+            require(path.startsWith("xl/worksheets/") && path.endsWith(".xml")) {
+                "Unsupported worksheet target"
+            }
+            WorkbookSheet(sheet.getAttribute("name").ifBlank { "Sheet ${index + 1}" }, path)
+        }
+    }
+
+    private fun parseWorksheetWithNumbers(bytes: ByteArray, sharedStrings: List<String>): List<Pair<Int, List<String>>> {
+        val document = parseXml(bytes)
+        val rowNodes = document.getElementsByTagName("row")
+        require(rowNodes.length in 1..MAX_ROWS) { "Worksheet row count is empty or exceeds the limit" }
+        val rows = mutableListOf<Pair<Int, List<String>>>()
+        for (rowIndex in 0 until rowNodes.length) {
+            val rowNode = rowNodes.item(rowIndex) as Element
+            val rowNumber = rowNode.getAttribute("r").toIntOrNull() ?: (rowIndex + 1)
+            val cellNodes = rowNode.childNodes
+            val values = sortedMapOf<Int, String>()
+            for (nodeIndex in 0 until cellNodes.length) {
+                val cell = cellNodes.item(nodeIndex) as? Element ?: continue
+                if (cell.localName != "c" && cell.tagName != "c") continue
+                val column = columnIndex(cell.getAttribute("r"))
+                require(column in 0 until MAX_COLUMNS) { "Worksheet has a column outside the supported range" }
+                require(cell.getElementsByTagName("f").length == 0) {
+                    "Formula cells are not accepted; replace formulas with values before import"
+                }
+                val type = cell.getAttribute("t")
+                val value = when (type) {
+                    "s" -> {
+                        val index = cell.getElementsByTagName("v").item(0)?.textContent?.toIntOrNull()
+                            ?: error("Invalid shared-string reference")
+                        sharedStrings.getOrNull(index) ?: error("Shared-string reference is out of range")
+                    }
+                    "inlineStr" -> {
+                        val texts = cell.getElementsByTagName("t")
+                        buildString { for (part in 0 until texts.length) append(texts.item(part).textContent) }
+                    }
+                    else -> cell.getElementsByTagName("v").item(0)?.textContent.orEmpty()
+                }.checkedCell()
+                values[column] = value
+            }
+            if (values.isNotEmpty()) {
+                val lastColumn = values.lastKey()
+                rows += rowNumber to (0..lastColumn).map { values[it].orEmpty() }
+            }
+        }
+        return rows
+    }
+
+    private fun normalizeHeader(value: String): String =
+        java.text.Normalizer.normalize(value, java.text.Normalizer.Form.NFD)
+            .replace(Regex("[\\u064B-\\u065F\\u0670\\u0640]"), "")
+            .replace(Regex("[\\s\\u00A0]+"), " ")
+            .trim()
+            .lowercase()
+
+    private fun parseUnambiguousCount(value: String): Int? {
+        val normalized = value.trim()
+            .replace('٠', '0').replace('١', '1').replace('٢', '2').replace('٣', '3')
+            .replace('٤', '4').replace('٥', '5').replace('٦', '6').replace('٧', '7')
+            .replace('٨', '8').replace('٩', '9')
+            .replace('۰', '0').replace('۱', '1').replace('۲', '2').replace('۳', '3')
+            .replace('۴', '4').replace('۵', '5').replace('۶', '6').replace('۷', '7')
+            .replace('۸', '8').replace('۹', '9')
+        return normalized.toIntOrNull()?.takeIf { it in 1..100_000 }
+    }
+
+    private fun safeBatchId(value: String): String {
+        val safe = value.lowercase().replace(Regex("[^a-z0-9._-]+"), "-").trim('-').take(64)
+        return safe.ifBlank { "xlsx-import" }
     }
 
     private fun firstWorksheetPath(entries: Map<String, ByteArray>): String {
