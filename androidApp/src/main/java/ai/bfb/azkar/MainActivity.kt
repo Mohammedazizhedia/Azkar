@@ -792,7 +792,11 @@ private fun AzkarApp(openDailyPlan: Boolean = false) {
                 with(AzkarVisualTokens) { Modifier.fillMaxSize().auroraBackground(isDarkAppearance, customBackground ?: palette.background) }
             }
         ) {
-            Column(Modifier.fillMaxSize().padding(horizontal = 12.dp)) {
+            AzkarAppearanceProvider(
+                fontScale = appSettings.accessibility.fontScale,
+                fontFamilyChoice = appSettings.accessibility.fontFamily
+            ) {
+                Column(Modifier.fillMaxSize().padding(horizontal = 12.dp)) {
                 Row(
                     Modifier.fillMaxWidth().height(48.dp),
                     verticalAlignment = Alignment.CenterVertically
@@ -2138,6 +2142,7 @@ private fun AzkarApp(openDailyPlan: Boolean = false) {
                 onDismiss = { showSettings = false; reloadCustomGroups() }
             )
         }
+                }
         }
     }
 }
