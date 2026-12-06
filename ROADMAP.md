@@ -422,3 +422,13 @@ Source-only status: implementation is present in Android Compose. No build, test
 - [ ] Test file permission persistence, audio focus, stop/completion, exact/inexact alarms, Doze, reboot, and time/timezone changes.
 - [ ] Verify on Samsung S25 Ultra and Huawei MatePad; HarmonyOS-native playback remains a separate implementation.
 - Specification: `docs/ADHAN_AUDIO_SPEC.md`.
+
+
+## Final evaluation gate — candidate build 10 (2026-12-06)
+- [x] Fix failing Cairo daylight-saving regression assertion without weakening the timezone-offset checks.
+- [x] Replace three Compose image-loading `produceState` usages that did not emit values with state + `LaunchedEffect` loading.
+- [x] Fix daily-plan padding overloads, prayer-screen scroll import, and prayer-accountability JSON encoder chaining.
+- [ ] Current-HEAD JVM tests and Android lint pass.
+- [ ] Debug APK builds and version metadata is verified; ZIP and SHA-256 manifest uploaded.
+- [ ] Review all major app flows and complete physical-device checks on Samsung and Huawei.
+- [ ] Import and validate the user's approved Adhkar package before content freeze.
