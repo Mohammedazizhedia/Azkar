@@ -227,3 +227,16 @@ Do not mark complete until the exact failure is reproduced or isolated, the fix 
 - Source commit: `ddbb818b80bab545fc685ddc3a669bf45d1844bc`.
 - Regression test updated to assert a null default and editorial-review policy; test source commit: `2530a7b55c882b259271db0c0b4a08bd6ad92b4a`.
 - Build workflow is intentionally manual-only and creates a Debug APK; it was not dispatched because this continuation is not authorization to produce a new APK. Push-triggered run #1417 was skipped by the workflow's explicit guard and is not test evidence.
+
+
+## Execution checkpoint — 2026-12-06 20:28 UTC
+- Repository `main` was re-checked before edits; pre-work HEAD was `69be0cef01c595299f46abc40fd031f1f64eba3e`. Version/build files still read `0.3.0-dev / 10`.
+- [x] B: added regression cases for Eastern Arabic-Indic digits and explicit selectable alternatives when the source repetition phrase is ambiguous; the original phrase remains in source/note fields.
+- [x] K: added sequential Surah-boundary, exact corpus-end versus wrap-around, and invalid-range tests for Quran wird slicing.
+- [ ] B/K: execute these and the full JVM suite; authored tests are not test evidence.
+- [ ] B: SAF picker-to-stage instrumentation and real Samsung/Huawei provider reproduction remain open.
+- [ ] C: official multi-city/date prayer calibration and alarm/audio device acceptance remain open.
+- [ ] K: full-corpus fixtures, Daily Plan/Glance integration, and encrypted reflection storage remain open.
+- Test commits: `74f31ca9cb0ee0c2b64ea1a43a461fb1b38add37`, `2c59bea6c68ff10bc0155e8f69d3529d8de4c843`.
+- Documentation commit for changelog: `2f644112021f855159dd105f0fa583ab31b86f8c`.
+- No build workflow dispatched, no APK generated, no version/build increment, and no issue closed.
