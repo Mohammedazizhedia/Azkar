@@ -261,17 +261,19 @@ internal class PrayerAlarmReceiver : BroadcastReceiver() {
         val prayerSettings = runCatching { SharedPreferencesPrayerDashboardRepository(context).load() }.getOrNull()
         val zone = runCatching { ZoneId.of(prayerSettings?.timeZoneId ?: ZoneId.systemDefault().id) }
             .getOrElse { ZoneId.systemDefault() }
-        val date = ZonedDateTime.now(zone).toLocalDate()
-        val fard = FardPrayer.valueOf(prayer.name)
-        val repository = SharedPreferencesPrayerAccountabilityRepository(context)
-        val day = repository.loadDay(date)
-        val current = day.record(fard)
-        val updated = PrayerAccountabilityEngine.setOutcome(
-            current,
-            outcome,
-            if (outcome == PrayerOutcome.MISSED) current.missedReason ?: MissedPrayerReason.DELAY else null
-        )
-        repository.saveDay(day.replace(updated))
+        runCatching {
+            val date = ZonedDateTime.now(zone).toLocalDate()
+            val fard = FardPrayer.valueOf(prayer.name)
+            val repository = SharedPreferencesPrayerAccountabilityRepository(context)
+            val day = repository.loadDay(date)
+            val current = day.record(fard)
+            val updated = PrayerAccountabilityEngine.setOutcome(
+                current,
+                outcome,
+                if (outcome == PrayerOutcome.MISSED) current.missedReason ?: MissedPrayerReason.DELAY else null
+            )
+            repository.saveDay(day.replace(updated))
+        }
     }
 
     private fun showIqamaNotification(context: Context, prayer: PrayerName) {
