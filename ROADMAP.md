@@ -432,3 +432,14 @@ Source-only status: implementation is present in Android Compose. No build, test
 - [ ] Debug APK builds and version metadata is verified; ZIP and SHA-256 manifest uploaded.
 - [ ] Review all major app flows and complete physical-device checks on Samsung and Huawei.
 - [ ] Import and validate the user's approved Adhkar package before content freeze.
+
+
+## Build 10 evaluation status — 2026-12-06
+- [x] Offline Adhan audio source implementation and preference tests.
+- [x] Correct the Cairo DST regression test and Compose image-loading lint errors.
+- [x] Fix daily-plan padding, prayer scroll import, and accountability JSON encoder compilation defects.
+- [x] Build 10 Debug APK and versioned evaluation ZIP; 151 JVM tests passed; lint 0 errors; metadata/signature/checksums verified.
+- [ ] Manual emulator-backed instrumentation execution.
+- [ ] Samsung/Huawei physical install, update-signature continuity, alarm delivery, and Adhan playback acceptance.
+- [ ] HarmonyOS-native Adhan service and audio selection.
+- [ ] Finalize approved Adhkar content package after user supplies/approves it.
