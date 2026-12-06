@@ -1,0 +1,275 @@
+package ai.bfb.azkar
+
+import ai.bfb.azkar.data.prayer.SharedPreferencesPrayerAccountabilityRepository
+import ai.bfb.azkar.domain.prayer.*
+import android.content.Context
+import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Alarm
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.Remove
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import java.time.LocalDate
+
+@Composable
+internal fun PrayerAccountabilityPanel(
+    surface: Color,
+    accent: Color,
+    text: Color,
+    muted: Color
+) {
+    val context = LocalContext.current
+    val repository = remember(context) {
+        SharedPreferencesPrayerAccountabilityRepository(context.applicationContext)
+    }
+    val date = remember { LocalDate.now() }
+    val initial = remember(repository, date) { runCatching { repository.loadDay(date) } }
+    var day by remember(repository, date) {
+        mutableStateOf(initial.getOrNull() ?: PrayerAccountabilityDay.empty(date))
+    }
+    var config by remember(repository) {
+        mutableStateOf(runCatching { repository.loadFollowUpConfig() }.getOrDefault(PostPrayerFollowUpConfig()))
+    }
+    var expanded by remember { mutableStateOf(false) }
+    var reasonMenuPrayer by remember { mutableStateOf<FardPrayer?>(null) }
+    var storageError by remember {
+        mutableStateOf(initial.exceptionOrNull()?.message)
+    }
+    var configError by remember { mutableStateOf<String?>(null) }
+    val summary = remember(day) { PrayerAccountabilityEngine.summarize(listOf(day)) }
+
+    fun saveDay(updated: PrayerAccountabilityDay) {
+        runCatching { repository.saveDay(updated) }
+            .onSuccess { day = updated; storageError = null }
+            .onFailure { storageError = it.message ?: "تعذر حفظ المحاسبة" }
+    }
+    fun updateRecord(updated: PrayerAccountabilityRecord) {
+        saveDay(day.replace(updated))
+    }
+    fun saveConfig(updated: PostPrayerFollowUpConfig) {
+        runCatching { repository.saveFollowUpConfig(updated) }
+            .onSuccess { config = updated; configError = null }
+            .onFailure { configError = it.message ?: "تعذر حفظ إعدادات المتابعة" }
+    }
+
+    Card(
+        modifier = Modifier.fillMaxWidth().animateContentSize(),
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = surface),
+        border = BorderStroke(1.dp, accent.copy(alpha = 0.22f))
+    ) {
+        Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(
+                Modifier.fillMaxWidth().clickable { expanded = !expanded },
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text("المحاسبة والمتابعة", color = text, fontWeight = FontWeight.Bold)
+                    Text(
+                        "تم تسجيل ${summary.recordedFards} من 5 • جماعة ${summary.jamaahCount} • فائت ${summary.missedCount}",
+                        color = muted,
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
+                Icon(
+                    if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                    contentDescription = if (expanded) "طي المحاسبة" else "فتح المحاسبة",
+                    tint = accent
+                )
+            }
+            if (storageError != null) {
+                Text("تعذر تحميل بعض بيانات هذا اليوم: $storageError", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+            }
+            if (expanded) {
+                HorizontalDivider(color = muted.copy(alpha = 0.18f))
+                Text("تسجيل الفروض الخمسة", color = text, fontWeight = FontWeight.SemiBold)
+                Text("التسجيل اختياري وقابل للتعديل في أي وقت؛ التطبيق لا يصدر حكماً شرعياً على الحالة.", color = muted, style = MaterialTheme.typography.bodySmall)
+                FardPrayer.entries.forEach { prayer ->
+                    val record = day.record(prayer)
+                    Column(
+                        Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                        verticalArrangement = Arrangement.spacedBy(7.dp)
+                    ) {
+                        Text(prayer.arabicLabel, color = text, fontWeight = FontWeight.SemiBold)
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                            PrayerOutcome.entries.filter { it != PrayerOutcome.NOT_RECORDED }.forEach { outcome ->
+                                val label = when (outcome) {
+                                    PrayerOutcome.IN_JAMAAH -> "جماعة"
+                                    PrayerOutcome.ON_TIME -> "في الوقت"
+                                    PrayerOutcome.MISSED -> "فائت"
+                                    PrayerOutcome.NOT_RECORDED -> "—"
+                                }
+                                FilterChip(
+                                    selected = record.outcome == outcome,
+                                    onClick = {
+                                        updateRecord(
+                                            PrayerAccountabilityEngine.setOutcome(
+                                                record,
+                                                outcome,
+                                                if (outcome == PrayerOutcome.MISSED) record.missedReason ?: MissedPrayerReason.DELAY else null
+                                            )
+                                        )
+                                    },
+                                    label = { Text(label, maxLines = 1) },
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
+                        }
+                        if (record.outcome == PrayerOutcome.MISSED) {
+                            Box {
+                                TextButton(onClick = { reasonMenuPrayer = prayer }) {
+                                    Text("السبب: ${record.missedReason?.labelAr ?: "اختر السبب"}")
+                                }
+                                DropdownMenu(
+                                    expanded = reasonMenuPrayer == prayer,
+                                    onDismissRequest = { reasonMenuPrayer = null }
+                                ) {
+                                    MissedPrayerReason.entries.forEach { reason ->
+                                        DropdownMenuItem(
+                                            text = { Text(reason.labelAr) },
+                                            onClick = {
+                                                updateRecord(record.copy(missedReason = reason))
+                                                reasonMenuPrayer = null
+                                            }
+                                        )
+                                    }
+                                }
+                            }
+                            Text(
+                                record.missedReason?.preventionTipAr.orEmpty(),
+                                color = muted,
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text("تم قضاء الفرض", color = text, modifier = Modifier.weight(1f))
+                                Switch(
+                                    checked = record.makeupCompleted,
+                                    onCheckedChange = {
+                                        updateRecord(PrayerAccountabilityEngine.setMakeupCompleted(record, it))
+                                    }
+                                )
+                            }
+                        }
+                        if (prayer.rawatibRequired > 0) {
+                            if (prayer.rawatibBeforeRequired > 0) {
+                                RakaatStepper(
+                                    label = "الراتبة قبل الفرض",
+                                    value = record.rawatibBeforeCompleted,
+                                    maximum = prayer.rawatibBeforeRequired,
+                                    accent = accent,
+                                    text = text,
+                                    muted = muted,
+                                    onChange = { updateRecord(PrayerAccountabilityEngine.setRawatib(record, before = it)) }
+                                )
+                            }
+                            if (prayer.rawatibAfterRequired > 0) {
+                                RakaatStepper(
+                                    label = "الراتبة بعد الفرض",
+                                    value = record.rawatibAfterCompleted,
+                                    maximum = prayer.rawatibAfterRequired,
+                                    accent = accent,
+                                    text = text,
+                                    muted = muted,
+                                    onChange = { updateRecord(PrayerAccountabilityEngine.setRawatib(record, after = it)) }
+                                )
+                            }
+                        }
+                        if (prayer != FardPrayer.entries.last()) HorizontalDivider(color = muted.copy(alpha = 0.12f))
+                    }
+                }
+                Text(
+                    "السنن الرواتب: ${summary.rawatibCompletedRakaat} / ${summary.rawatibRequiredRakaat} ركعة مسجلة اليوم",
+                    color = accent,
+                    fontWeight = FontWeight.SemiBold,
+                    style = MaterialTheme.typography.bodySmall
+                )
+                HorizontalDivider(color = muted.copy(alpha = 0.18f))
+                Text("الشفع والوتر وقيام الليل", color = text, fontWeight = FontWeight.SemiBold)
+                RakaatStepper(
+                    label = "الشفع والوتر",
+                    value = day.night.shafAndWitrRakaat,
+                    maximum = 11,
+                    accent = accent,
+                    text = text,
+                    muted = muted,
+                    onChange = { saveDay(day.copy(night = day.night.copy(shafAndWitrRakaat = it))) }
+                )
+                RakaatStepper(
+                    label = "قيام الليل",
+                    value = day.night.qiyamRakaat,
+                    maximum = 200,
+                    accent = accent,
+                    text = text,
+                    muted = muted,
+                    onChange = { saveDay(day.copy(night = day.night.copy(qiyamRakaat = it))) }
+                )
+                HorizontalDivider(color = muted.copy(alpha = 0.18f))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Default.Alarm, contentDescription = null, tint = accent)
+                    Column(Modifier.weight(1f).padding(start = 8.dp)) {
+                        Text("متابعة بعد الأذان", color = text, fontWeight = FontWeight.SemiBold)
+                        Text("المدة الافتراضية 30 دقيقة، ويمكن تغييرها", color = muted, style = MaterialTheme.typography.bodySmall)
+                    }
+                    Switch(
+                        checked = config.enabled,
+                        onCheckedChange = { saveConfig(config.copy(enabled = it)) }
+                    )
+                }
+                Text("بعد ${config.defaultDelayMinutes} دقيقة", color = text, style = MaterialTheme.typography.labelMedium)
+                Slider(
+                    value = config.defaultDelayMinutes.toFloat(),
+                    onValueChange = { value ->
+                        val minutes = ((value / 5f).toInt() * 5).coerceIn(5, 180)
+                        config = config.copy(defaultDelayMinutes = minutes)
+                    },
+                    onValueChangeFinished = { saveConfig(config) },
+                    valueRange = 5f..180f,
+                    steps = 34,
+                    enabled = config.enabled
+                )
+                if (configError != null) Text(configError!!, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                Text(
+                    "ملخص اليوم: في الوقت ${summary.onTimeCount} • جماعة ${summary.jamaahCount} • فوائت غير مقضية ${summary.unresolvedMissedCount}",
+                    color = muted,
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun RakaatStepper(
+    label: String,
+    value: Int,
+    maximum: Int,
+    accent: Color,
+    text: Color,
+    muted: Color,
+    onChange: (Int) -> Unit
+) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text(label, color = muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
+        IconButton(onClick = { onChange((value - 1).coerceAtLeast(0)) }, enabled = value > 0) {
+            Icon(Icons.Default.Remove, contentDescription = "تقليل")
+        }
+        Text("$value", color = text, fontWeight = FontWeight.Bold)
+        IconButton(onClick = { onChange((value + 1).coerceAtMost(maximum)) }, enabled = value < maximum) {
+            Icon(Icons.Default.Add, contentDescription = "زيادة", tint = accent)
+        }
+        Text("/ $maximum", color = muted, style = MaterialTheme.typography.labelSmall)
+    }
+}
