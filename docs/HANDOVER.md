@@ -460,3 +460,10 @@ The app now bundles IBM Plex Sans Arabic in four weights, Noto Naskh Arabic, and
 - Quran offline package validation code is present, but the actual source package is not bundled/installed by this audit. Tafsir and audio recitation remain unavailable.
 - SettingsDialog has General/Prayer/Groups/Each Dhikr sections; AppearanceSheet contains collapsible studios. Full control-to-persistence audit remains open.
 - No APK build dispatched; do not increment version/build number.
+
+
+## Workstream routing addendum — 2026-12-06 18:02 UTC
+- Editorial workbook verification and reviewed XLSX/JSON export: Issue #8.
+- Importer validation remains Issue #4; expected source count is 271 records across the nine category sheets.
+- Specialist audit issues: Quran #5, Settings #6, visual system #7.
+- Latest verified main HEAD at this checkpoint: cbde6440d22a6127456b359ee182afb13c3d4f8a. Latest Actions #1369–#1371 were documentation-only and skipped. No build/test run has been performed for the new importer changes.
