@@ -410,3 +410,11 @@ The app now bundles IBM Plex Sans Arabic in four weights, Noto Naskh Arabic, and
 
 - Widget integration: `DashboardWidgetElement.PRAYER_ACCOUNTABILITY`, Glance rendering in `AzkarWidget.kt`, Widget Studio preset/element label, canvas template preview, and catalog template `prayer-accountability`. It uses the same accountability repository and widget instance configuration; no additional AppWidgetProvider or static placeholder widget was added.
 - `WidgetRefreshWorker.requestRefresh(context)` enqueues a best-effort one-time refresh after notification actions. WorkManager/widget delivery timing is system-controlled.
+
+
+## Offline Adhan audio — 2026-12-06
+- Added per-prayer local audio selection, persistent URI access, individual prayer toggles, playback gain, test-play/stop controls, and an Android mediaPlayback foreground service.
+- The service uses the existing PrayerAlarmReceiver event and prayer scheduler, requests audio focus, pauses/resumes on transient focus changes, stops on permanent focus loss/completion, and exposes a stop action in its ongoing notification.
+- No network audio, bundled recording, forced system volume, or DND bypass. User-selected local audio only.
+- Build number is advanced to 9; run a fresh current-HEAD [build] workflow before distributing. Previous build 8 is stale relative to current main.
+- Verify URI permission persistence, all five prayer mappings, alarm delivery, stop/completion, focus changes, denied permissions, reboot/timezone changes, and Huawei/Samsung behavior. HarmonyOS requires a separate native implementation.
