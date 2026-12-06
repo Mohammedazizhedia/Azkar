@@ -380,3 +380,10 @@
 - Recorded full Home personalization scope for background/transparency, themes/colors, typography, icon families/size, and card styling.
 - Added live preview/apply/cancel/reset, global inheritance/per-card overrides, persistence safety, and acceptance checklist to `docs/HOME_STUDIO_SPEC.md`.
 - Documentation-only change; no production source, tests, build, or app data changed.
+
+## 2026-12-06 — Home Studio source increment
+- Added independent Home appearance settings and versioned SharedPreferences persistence.
+- Added controls for Home background/surface/accent colors, card style/opacity/radius, icon treatment/size, and optional Home typography override.
+- Wired the settings into the main dashboard cards while preserving global settings and user data.
+- Added Home appearance model validation tests; authored but not run.
+- Photo backgrounds, full icon packs, per-card overrides, transactional preview, and device validation remain open. No build/CI; version 0.3.0-dev / build 7.
