@@ -356,3 +356,12 @@ Source-only status: implementation is present in Android Compose. No build, test
 
 - [x] Add a dated Cairo reference fixture against the Egyptian Survey Authority's published 2026-12-06 times (test authored, not executed).
 - [ ] Extend independent reference fixtures to Giza and more Egyptian cities and multiple seasonal dates.
+
+
+## Home Studio icon artwork — 2026-12-06
+- [x] Add a dedicated original illustrated icon family with unique artwork for the Home destinations and tools.
+- [x] Preserve existing semantic/rounded/duotone/geometric/soft-filled families.
+- [x] Add model-level test source for the new icon family.
+- [ ] Review every icon at small/large scales and in both light/dark modes on phone/tablet.
+- [ ] Add accessibility descriptions where icons are not paired with visible text.
+- No build/tests/CI/device validation. Version 0.3.0-dev / build 7 unchanged.
