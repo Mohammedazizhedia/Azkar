@@ -670,6 +670,9 @@ private fun AzkarApp(openDailyPlan: Boolean = false) {
     var focusMode by remember { mutableStateOf(false) }
     var focusIndex by remember { mutableIntStateOf(0) }
     LaunchedEffect(selectedCollection, selectedSubgroupId, visibleAdhkar.size) { focusIndex = 0 }
+    fun syncDailyPlanDhikr(dhikrId: String, completed: Boolean) {
+        DailyPlanStore(context).setDhikrCompleted(LocalDate.now(), dhikrId, completed)
+    }
     fun recordCounterEvent(dhikrId: String, delta: Int, resultingCount: Int, target: Int) {
         if (delta == 0) return
         val event = CounterActivityEvent(
@@ -1363,6 +1366,7 @@ private fun AzkarApp(openDailyPlan: Boolean = false) {
                                 counterProgressRepository.save(dhikr.id, next)
                                 refreshLinkedWidgets()
                                 recordCounterEvent(dhikr.id, if (next > count) 1 else 0, next, target)
+                                syncDailyPlanDhikr(dhikr.id, next >= target)
                                 if (next > count && next >= target) {
                                     when (appSettings.completionBehavior) {
                                         CompletionBehavior.KEEP_VISIBLE -> Unit
@@ -1432,6 +1436,7 @@ private fun AzkarApp(openDailyPlan: Boolean = false) {
                                 counterProgressRepository.save(dhikr.id, next)
                                 refreshLinkedWidgets()
                                 recordCounterEvent(dhikr.id, if (next < count) -1 else 0, next, target)
+                                syncDailyPlanDhikr(dhikr.id, next >= target)
                             },
                             onResetCounter = {
                                 if (count > 0) {
@@ -1439,6 +1444,13 @@ private fun AzkarApp(openDailyPlan: Boolean = false) {
                                     counterProgressRepository.save(dhikr.id, 0)
                                     refreshLinkedWidgets()
                                     recordCounterEvent(dhikr.id, -count, 0, target)
+                                    syncDailyPlanDhikr(dhikr.id, false)
+                                    val restoredAutoHidden = hiddenCompletedIds - dhikr.id
+                                    prefs.edit().putStringSet(hiddenPreferenceKey, restoredAutoHidden).apply()
+                                    hiddenCompletedIds = restoredAutoHidden
+                                    val restoredSwiped = dismissedCompletedIds - dhikr.id
+                                    prefs.edit().putStringSet(dismissedPreferenceKey, restoredSwiped).apply()
+                                    dismissedCompletedIds = restoredSwiped
                                 }
                             },
                             onSetTarget = { newTarget ->
@@ -1455,6 +1467,7 @@ private fun AzkarApp(openDailyPlan: Boolean = false) {
                                     .putInt("target_${dhikr.id}", safeTarget)
                                     .putBoolean("custom_${dhikr.id}", true)
                                     .apply()
+                                syncDailyPlanDhikr(dhikr.id, count >= safeTarget)
                             }
                         )
                         }
@@ -1981,6 +1994,7 @@ private fun AzkarApp(openDailyPlan: Boolean = false) {
                         counterProgressRepository.save(currentDhikr.id, next)
                                 refreshLinkedWidgets()
                         recordCounterEvent(currentDhikr.id, if (next > current) 1 else 0, next, target)
+                        syncDailyPlanDhikr(currentDhikr.id, next >= target)
                         val now = System.currentTimeMillis()
                         persistFocusSession(session.copy(
                             lastActivityAtEpochMillis = now,
@@ -1995,6 +2009,7 @@ private fun AzkarApp(openDailyPlan: Boolean = false) {
                         counterProgressRepository.save(currentDhikr.id, next)
                                 refreshLinkedWidgets()
                         recordCounterEvent(currentDhikr.id, if (next < current) -1 else 0, next, target)
+                        syncDailyPlanDhikr(currentDhikr.id, next >= target)
                         persistFocusSession(session.copy(lastActivityAtEpochMillis = System.currentTimeMillis()))
                     },
                     onPrevious = {
