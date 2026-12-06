@@ -294,3 +294,5 @@ All listed tests are authored or planned; none are represented as executed until
 
 - Notification deep-link: body tap opens Prayer Dashboard and expands the accountability panel; Back returns to Home without leaving the panel forced open on later manual visits.
 - Widget refresh: notification action enqueues one-time refresh and Glance renders the same saved local-date summary; launcher timing may be deferred by Android.
+
+- Follow-up action `لم أصل بعد` records `NOT_YET`, does not increment missed counts, and remains excluded from finalized on-time percentages until the user updates the state.
