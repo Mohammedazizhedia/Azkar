@@ -353,3 +353,11 @@
 - Documented bulk selection of an entire adhkar group and mixed individual-dhikr selection for both Today and Tomorrow.
 - Specified stable dhikr-ID task identity, duplicate prevention, date isolation, and preservation of reminders, progress, and historical analytics.
 - Documentation only: no application source code changed and no build was run.
+
+
+## 2026-12-06 — Daily Plan multi-group selection implemented in source
+- Replaced the single-category picker with an expandable multi-group and subgroup selector shared by Today and Tomorrow.
+- Added independent selection for each dhikr, including deselection after selecting an entire parent group, plus selected count / Select All / Clear All.
+- Persisted task links by stable dhikr ID and added same-date duplicate prevention without dropping Quran tasks.
+- Added JVM test cases for duplicate handling, stable IDs under reordered input, and non-dhikr task retention. Tests were authored but not executed.
+- No build was triggered; app version remains 0.3.0-dev / build 7.
