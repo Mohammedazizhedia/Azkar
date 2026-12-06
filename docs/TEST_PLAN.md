@@ -277,3 +277,12 @@ All listed tests are authored or planned; none are represented as executed until
 - [ ] Open Daily Plan from Home and press Back; confirm direct return to Home.
 - [ ] Open Daily Plan from Adhkar drawer and press Back; confirm return to the same Adhkar screen.
 - [ ] Open Daily Plan from a notification and press Back; confirm return to Home.
+
+
+## Prayer accountability — authored, not executed
+
+- Pure domain tests: five distinct Fard records, twelve-rakah rawatib baseline, congregation counted as on-time, missed reason retained when make-up is marked, rawatib counters bounded to per-prayer requirements, 30-minute follow-up default and per-prayer override, and analytics excluding unrecorded slots.
+- Persistence tests still required: day round-trip, independent dates, follow-up config round-trip, malformed JSON/schema rejection, preservation of unrelated SharedPreferences keys, and process-restart recovery.
+- Scheduler tests still required: follow-up for future prayer, follow-up for a prayer that has already entered but whose delay remains pending, disabled prayer, per-prayer override, timezone/DST rollover, exact-alarm denied fallback, notification permission denied, and midnight rolling-window refresh.
+- Compose tests still required: expand/collapse, status changes, missed reason selection, make-up toggle, rawatib counters, Witr/Qiyam counters, per-prayer follow-up settings, and all four analytics periods.
+- No tests, build, CI, or device validation were executed for this source batch.
