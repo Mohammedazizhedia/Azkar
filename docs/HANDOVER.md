@@ -313,3 +313,10 @@ The app now bundles IBM Plex Sans Arabic in four weights, Noto Naskh Arabic, and
 - The latest source edits are recorded in the repository history; tests/build/device validation have not been run.
 - Remaining Home Studio scope is explicitly listed in docs/HOME_STUDIO_SPEC.md. Do not mark the feature complete until the image background, real icon packs, per-card overrides, transactional preview, typography controls, and accessibility/device checks are addressed.
 - Build policy remains source/doc-only. Do not trigger CI or change version/build number without the user's explicit instruction.
+
+
+## Home Studio persistence follow-up — 2026-12-06
+- Commit `3cda278eb2e6e5f68cf909f011cc2574f0d89245` completes persistence for image references/selection, image fit and overlay, Home-only theme mode, text colors, typography metrics, and per-card overrides.
+- JSON decoding is bounded and validates image-reference shape and card override keys/values; defaults preserve older installs.
+- Do not infer UI completeness from persistence: crop focal point, protected overlay rendering, icon artwork catalogs, per-card editing UI, theme rendering, typography controls, and accessibility/device review remain open.
+- No build/test/CI/device validation. Do not trigger builds. Version 0.3.0-dev / build 7 unchanged.
