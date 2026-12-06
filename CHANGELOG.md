@@ -416,3 +416,13 @@
 - Completed Home-only theme rendering and typography preview for font family/scale/weight/line-height/letter spacing.
 - Apply saves the Home draft; Cancel discards unsaved changes and newly imported draft images.
 - Added validation tests; not executed. No build, CI, or device validation. Version 0.3.0-dev / build 7 unchanged.
+
+
+## 0.3.0-dev — 2026-12-06 (Home Studio completion slice)
+- Added a private in-app background image library with multi-select import, thumbnail gallery, 12-image cap, 20 MB per-image limit, crop/fit/fill, focal-point controls, protective overlay, and fallback handling.
+- Added separate icon artwork families including outlined glyphs, duotone, Islamic geometric, and soft-filled artwork.
+- Added 11 per-card override profiles with inheritance/reset, including style, opacity, radius, padding, spacing, colors, font scale, and icon scale.
+- Added Home-only Follow Global / Light / Dark themes, text colors, and expanded typography controls.
+- Made Home Studio edits transactional with draft preview, Apply and Cancel; private image cleanup follows successful save/cancel boundaries.
+- Added source-level contrast safeguards and model validation test cases (not executed).
+- No build, tests, CI, or device validation. Version 0.3.0-dev / build 7 unchanged.
