@@ -4,6 +4,9 @@ import android.content.Context
 import android.graphics.Typeface
 import android.util.Base64
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontWeight
+import ai.bfb.azkar.domain.settings.FontFamilyChoice
 import java.io.File
 
 /**
@@ -15,6 +18,9 @@ internal object AzkarFonts {
     @Volatile private var amiriFamily: FontFamily? = null
     @Volatile private var readexTypeface: Typeface? = null
     @Volatile private var amiriTypeface: Typeface? = null
+    @Volatile private var ibmPlexFamily: FontFamily? = null
+    @Volatile private var notoNaskhFamily: FontFamily? = null
+    @Volatile private var notoKufiFamily: FontFamily? = null
 
     fun readexPro(context: Context): FontFamily =
         readexFamily ?: synchronized(this) {
@@ -37,6 +43,39 @@ internal object AzkarFonts {
             amiriTypeface ?: Typeface.createFromFile(load(context, "fonts/amiri-quran.ttf.base64", "amiri-quran.ttf"))
                 .also { amiriTypeface = it }
         }
+
+    fun ibmPlexSansArabic(context: Context): FontFamily =
+        ibmPlexFamily ?: synchronized(this) {
+            ibmPlexFamily ?: FontFamily(
+                Font(load(context, "fonts/ibm-plex-arabic-regular.ttf.base64", "ibm-plex-arabic-regular.ttf"), FontWeight.Normal),
+                Font(load(context, "fonts/ibm-plex-arabic-medium.ttf.base64", "ibm-plex-arabic-medium.ttf"), FontWeight.Medium),
+                Font(load(context, "fonts/ibm-plex-arabic-semibold.ttf.base64", "ibm-plex-arabic-semibold.ttf"), FontWeight.SemiBold),
+                Font(load(context, "fonts/ibm-plex-arabic-bold.ttf.base64", "ibm-plex-arabic-bold.ttf"), FontWeight.Bold)
+            ).also { ibmPlexFamily = it }
+        }
+
+    fun notoNaskhArabic(context: Context): FontFamily =
+        notoNaskhFamily ?: synchronized(this) {
+            notoNaskhFamily ?: FontFamily(Typeface.createFromFile(load(context, "fonts/noto-naskh-arabic.ttf.base64", "noto-naskh-arabic.ttf")))
+                .also { notoNaskhFamily = it }
+        }
+
+    fun notoKufiArabic(context: Context): FontFamily =
+        notoKufiFamily ?: synchronized(this) {
+            notoKufiFamily ?: FontFamily(Typeface.createFromFile(load(context, "fonts/noto-kufi-arabic.ttf.base64", "noto-kufi-arabic.ttf")))
+                .also { notoKufiFamily = it }
+        }
+
+    fun forChoice(context: Context, choice: FontFamilyChoice): FontFamily = when (choice) {
+        FontFamilyChoice.SYSTEM -> FontFamily.Default
+        FontFamilyChoice.SANS -> readexPro(context)
+        FontFamilyChoice.SERIF -> FontFamily.Serif
+        FontFamilyChoice.MONOSPACE -> FontFamily.Monospace
+        FontFamilyChoice.AMIRI_QURAN -> amiriQuran(context)
+        FontFamilyChoice.IBM_PLEX_ARABIC -> ibmPlexSansArabic(context)
+        FontFamilyChoice.NOTO_NASKH_ARABIC -> notoNaskhArabic(context)
+        FontFamilyChoice.NOTO_KUFI_ARABIC -> notoKufiArabic(context)
+    }
 
     private fun load(context: Context, assetName: String, fileName: String): File {
         val target = File(context.filesDir, fileName)
