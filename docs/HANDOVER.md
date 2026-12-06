@@ -19,7 +19,7 @@
 
 ## Latest validation facts
 - The last verified evaluation build remains Actions #1325 on source `24fcb2c7`; 151 JVM tests passed, instrumentation sources compiled, lint had 0 errors / 33 warnings, Debug APK/signature/metadata/checksum artifacts were uploaded, but emulator instrumentation execution was skipped.
-- Latest code-bearing source checkpoint is `e8442497a5c69a2cf38713addea2bee2f8d894f1` (0.3.0-dev / build 10); documentation reconciliation commits follow it. It includes importer, Quran, and Settings Studio source/test-source updates after the last verified build; current-source tests and build have not been run. Actions run #47698092501 for this HEAD is `skipped`, not a validation result.
+- Latest code-bearing source checkpoint is `e6efb21eefb804b28688df7363f3502503c6a70d` (0.3.0-dev / build 10); documentation reconciliation commits follow it. It includes importer, Quran, Settings Studio, prayer regression-test, and Adhan diagnostics source/test-source updates after the last verified build; current-source tests and build have not been run. Actions run #47698092501 for this HEAD is `skipped`, not a validation result.
 - The Actions run triggered by the latest documentation-only push is skipped; it does not validate the source checkpoint. No APK is claimed for current source.
 - Physical tablet acceptance, widget resizing/refresh, prayer time local accuracy, and user-reported crash reproduction remain open.
 
@@ -493,3 +493,10 @@ The app now bundles IBM Plex Sans Arabic in four weights, Noto Naskh Arabic, and
 - Run workstreams with non-overlapping file ownership. Central integration must review changed files, tests, risks, and dependency effects before merging.
 - No autonomous background agent execution is evidenced by the repository board. Do not represent task allocation as background agents running.
 - Keep version 0.3.0-dev / build 10. Do not dispatch a build or claim a new APK until explicitly authorized.
+
+
+## Adhan diagnostics continuation — 2026-12-06
+- The alarm receiver now logs foreground-service launch failures without logging the selected audio content URI.
+- The playback service now logs foreground initialization exceptions, audio-focus denial, MediaPlayer setup/preparation/start errors, and MediaPlayer error callbacks. Cleanup paths remain active.
+- Source commits: `6c62a36c1bd1c6a27edf12cd9c4ae48231c83783`, `e6efb21eefb804b28688df7363f3502503c6a70d`.
+- These logs improve diagnosis only; they do not prove Android 14+, Doze, reboot, provider URI persistence, or Huawei/Samsung playback. No current-HEAD tests/build/APK are claimed. Version/build remain `0.3.0-dev` / `10`.
