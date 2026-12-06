@@ -1484,6 +1484,8 @@ private fun AzkarApp(openDailyPlan: Boolean = false) {
                     HomeDashboardScreen(
                     homeBackgroundImageUri = appSettings.homeAppearance.selectedBackgroundImageUri,
                     homeBackgroundFit = appSettings.homeAppearance.backgroundFit,
+                    homeBackgroundPositionX = appSettings.homeAppearance.backgroundPositionX,
+                    homeBackgroundPositionY = appSettings.homeAppearance.backgroundPositionY,
                     homeOverlayHex = appSettings.homeAppearance.overlayHex,
                     homeOverlayOpacity = appSettings.homeAppearance.overlayOpacity,
                     homeThemeMode = appSettings.homeAppearance.themeMode,
@@ -1897,7 +1899,7 @@ private fun AzkarApp(openDailyPlan: Boolean = false) {
                 homeAppearance = homeAppearanceDraft,
                 homeImageImportStatus = homeImageImportStatus,
                 onHomePatch = { homeAppearanceDraft = it },
-                onHomeSelectImage = { uri -> homeAppearanceDraft = homeAppearanceDraft.copy(selectedBackgroundImageUri = uri) },
+                onHomeSelectImage = { uri -> homeAppearanceDraft = homeAppearanceDraft.copy(selectedBackgroundImageUri = uri, backgroundPositionX = 0.5f, backgroundPositionY = 0.5f) },
                 onHomeRemoveImage = { uri ->
                     val remaining = homeAppearanceDraft.backgroundImageUris - uri
                     homeAppearanceDraft = homeAppearanceDraft.copy(backgroundImageUris = remaining, selectedBackgroundImageUri = if (homeAppearanceDraft.selectedBackgroundImageUri == uri) remaining.firstOrNull().orEmpty() else homeAppearanceDraft.selectedBackgroundImageUri)
@@ -3075,7 +3077,11 @@ private fun AppearanceSheet(
                         listOf(HomeBackgroundFit.CROP to "قص", HomeBackgroundFit.FIT to "احتواء", HomeBackgroundFit.FILL_BOUNDS to "ملء").forEach { (fit, label) -> FilterChip(selected = homeAppearance.backgroundFit == fit, onClick = { onHomePatch(homeAppearance.copy(backgroundFit = fit)) }, label = { Text(label, fontSize = 9.sp) }) }
                     }
                     Text("طبقة حماية النصوص " + (homeAppearance.overlayOpacity * 100).toInt() + "%", color = palette.text, fontSize = 11.sp)
-                    Slider(value = homeAppearance.overlayOpacity, onValueChange = { onHomePatch(homeAppearance.copy(overlayOpacity = it)) }, valueRange = 0f..0.85f)
+                    Slider(value = homeAppearance.overlayOpacity.coerceIn(.25f, .85f), onValueChange = { onHomePatch(homeAppearance.copy(overlayOpacity = it)) }, valueRange = .25f..0.85f)
+                    Text("موضع الصورة أفقيًا ${((homeAppearance.backgroundPositionX * 100).toInt())}%", color = palette.text, fontSize = 11.sp)
+                    Slider(value = homeAppearance.backgroundPositionX, onValueChange = { onHomePatch(homeAppearance.copy(backgroundPositionX = it)) }, valueRange = 0f..1f)
+                    Text("موضع الصورة رأسيًا ${((homeAppearance.backgroundPositionY * 100).toInt())}%", color = palette.text, fontSize = 11.sp)
+                    Slider(value = homeAppearance.backgroundPositionY, onValueChange = { onHomePatch(homeAppearance.copy(backgroundPositionY = it)) }, valueRange = 0f..1f)
                     var overlayInput by remember(homeAppearance.overlayHex) { mutableStateOf(homeAppearance.overlayHex) }
                     OutlinedTextField(value = overlayInput, onValueChange = { value -> overlayInput = value.take(7); if (overlayInput.matches(Regex("^#[0-9A-Fa-f]{6}$"))) onHomePatch(homeAppearance.copy(overlayHex = overlayInput)) }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("لون طبقة الحماية — HEX") })
                     Text("ثيم الصفحة الرئيسية", color = palette.text, fontSize = 12.sp, fontWeight = FontWeight.Bold)
@@ -3173,8 +3179,8 @@ private fun AppearanceSheet(
                     }
                     Surface(shape = RoundedCornerShape(homeAppearance.cardCornerRadius.dp), color = (homeAppearance.surfaceHex.takeIf { it.isNotBlank() }?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: palette.surface).copy(alpha = if (homeAppearance.cardStyle == HomeCardStyle.GLASS) homeAppearance.cardOpacity else 1f), border = androidx.compose.foundation.BorderStroke(1.dp, palette.accent.copy(alpha = .25f))) {
                         Box {
-                            previewImage?.let { Image(bitmap = it, contentDescription = "معاينة خلفية الصفحة الرئيسية", modifier = Modifier.matchParentSize(), contentScale = when (homeAppearance.backgroundFit) { HomeBackgroundFit.CROP -> ContentScale.Crop; HomeBackgroundFit.FIT -> ContentScale.Fit; HomeBackgroundFit.FILL_BOUNDS -> ContentScale.FillBounds }) }
-                            if (previewImage != null) Box(Modifier.matchParentSize().background((runCatching { Color(android.graphics.Color.parseColor(homeAppearance.overlayHex)) }.getOrDefault(Color(0xFF07131B))).copy(alpha = maxOf(homeAppearance.overlayOpacity, .35f))))
+                            previewImage?.let { Image(bitmap = it, contentDescription = "معاينة خلفية الصفحة الرئيسية", modifier = Modifier.matchParentSize(), contentScale = when (homeAppearance.backgroundFit) { HomeBackgroundFit.CROP -> ContentScale.Crop; HomeBackgroundFit.FIT -> ContentScale.Fit; HomeBackgroundFit.FILL_BOUNDS -> ContentScale.FillBounds }, alignment = Alignment(homeAppearance.backgroundPositionX * 2f - 1f, homeAppearance.backgroundPositionY * 2f - 1f)) }
+                            if (previewImage != null) Box(Modifier.matchParentSize().background((runCatching { Color(android.graphics.Color.parseColor(homeAppearance.overlayHex)) }.getOrDefault(Color(0xFF07131B))).copy(alpha = homeAppearance.overlayOpacity.coerceIn(.25f, .85f))))
                             Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                                 HomeDashboardSemanticIcon(AzkarIconKind.MORNING, homeAppearance.accentHex.takeIf { it.isNotBlank() }?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: palette.accent, homeAppearance.iconFamily, homeAppearance.iconScale)
                                 Spacer(Modifier.width(9.dp))
@@ -4874,6 +4880,8 @@ private fun HomeImageLibraryItem(
 private fun HomeDashboardScreen(
     homeBackgroundImageUri: String,
     homeBackgroundFit: HomeBackgroundFit,
+    homeBackgroundPositionX: Float,
+    homeBackgroundPositionY: Float,
     homeOverlayHex: String,
     homeOverlayOpacity: Float,
     homeThemeMode: HomeThemeMode,
@@ -4956,7 +4964,7 @@ private fun HomeDashboardScreen(
         green = background.green * (1f - surface.alpha) + surface.green * surface.alpha,
         blue = background.blue * (1f - surface.alpha) + surface.blue * surface.alpha
     )
-    val imageProtectedSurface = imageOverlayColor.copy(alpha = maxOf(homeOverlayOpacity, 0.35f))
+    val imageProtectedSurface = imageOverlayColor.copy(alpha = homeOverlayOpacity.coerceIn(0.25f, 0.85f))
     val textSurfaces = listOf(background, effectiveHomeSurface) + if (homeBackgroundImage != null) listOf(imageProtectedSurface) else emptyList()
     val readableHomeText = ensureContrast(text, textSurfaces)
     val readableHomeMuted = ensureContrast(muted, textSurfaces)
@@ -5040,8 +5048,8 @@ private fun HomeDashboardScreen(
 
     Box(Modifier.fillMaxSize().background(background)) {
         homeBackgroundImage?.let { image ->
-            Image(bitmap = image, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = imageContentScale)
-            Box(Modifier.fillMaxSize().background(imageOverlayColor.copy(alpha = maxOf(homeOverlayOpacity, 0.35f))))
+            Image(bitmap = image, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = imageContentScale, alignment = Alignment(homeBackgroundPositionX * 2f - 1f, homeBackgroundPositionY * 2f - 1f))
+            Box(Modifier.fillMaxSize().background(imageOverlayColor.copy(alpha = homeOverlayOpacity.coerceIn(0.25f, 0.85f))))
         }
         CompositionLocalProvider(LocalTextStyle provides LocalTextStyle.current.copy(
             fontWeight = FontWeight(homeFontWeight),
