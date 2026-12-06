@@ -595,3 +595,10 @@
 - This measures page visits, not verified reading. Tests are authored but not run; no APK built. Version/build remain `0.3.0-dev / 10`.
 
 - Added an Android instrumentation test source for persistence/reload of Quran task page progress; it preserves pre-existing device data. Not executed yet.
+
+
+### 2026-12-06 — Quran reader navigation correction
+- Returning from a Quran task now restores the originating Daily Plan so the just-recorded page progress is visible; standalone Quran reader sessions still return Home.
+- Bottom-navigation destination changes clear any active Quran task context to prevent stale task/date/range state from leaking into later reader sessions.
+- Source commits: `00d65d3dc4c787eab4ecd97e04b7b24386941042`, `8e94758856e1004dfe9eb4bd25e572c063ce47a7`.
+- Tests/lint/build/device validation remain pending. Version/build unchanged: `0.3.0-dev / 10`; no APK generated.
