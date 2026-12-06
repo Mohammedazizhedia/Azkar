@@ -282,3 +282,12 @@ All [x] entries above mean source implementation exists; they do not imply succe
 - [ ] True separate icon artwork catalogs and full Home icon mapping.
 - [ ] Per-card overrides, Home-only theme palette/mode, transactional Apply/Cancel.
 - [ ] Full Home typography controls, contrast/accessibility audit, responsive phone/tablet review.
+
+
+### Home Studio persistence follow-up — 2026-12-06
+- [x] Persist image-library references and selected background, image fit, overlay color/strength.
+- [x] Persist Home-only theme mode, text/muted colors, font weight, line height, letter spacing.
+- [x] Persist per-card override maps with bounded JSON decoding and versioned keys.
+- [ ] Complete the corresponding controls and rendering: crop focal position, protected text overlay, independent icon artwork, per-card editor, Home theme application, and full typography preview.
+- [ ] Accessibility and phone/tablet visual acceptance.
+- No build/tests/CI. Version/build remain 0.3.0-dev / 7.
