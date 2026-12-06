@@ -19,7 +19,7 @@
 
 ## Latest validation facts
 - The last verified evaluation build remains Actions #1325 on source `24fcb2c7`; 151 JVM tests passed, instrumentation sources compiled, lint had 0 errors / 33 warnings, Debug APK/signature/metadata/checksum artifacts were uploaded, but emulator instrumentation execution was skipped.
-- Current `main` HEAD is `e8442497a5c69a2cf38713addea2bee2f8d894f1` (0.3.0-dev / build 10). It includes importer, Quran, and Settings Studio source/test-source updates after the last verified build; current-HEAD tests and build have not been run. Actions run #47698092501 for this HEAD is `skipped`, not a validation result.
+- Latest code-bearing source checkpoint is `e8442497a5c69a2cf38713addea2bee2f8d894f1` (0.3.0-dev / build 10); documentation reconciliation commits follow it. It includes importer, Quran, and Settings Studio source/test-source updates after the last verified build; current-source tests and build have not been run. Actions run #47698092501 for this HEAD is `skipped`, not a validation result.
 - The Actions run triggered by the latest documentation-only push is skipped; it does not validate the source checkpoint. No APK is claimed for current source.
 - Physical tablet acceptance, widget resizing/refresh, prayer time local accuracy, and user-reported crash reproduction remain open.
 
