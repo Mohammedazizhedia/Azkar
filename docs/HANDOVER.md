@@ -163,3 +163,11 @@
 4. Replace remaining translucent/outlined prayer surfaces with the shared solid token surface where appropriate, and inspect the reported wide frame on device before changing its geometry.
 5. Revisit daily-plan task progress against the actual counter target and add focused tests for reset/undo/hide/show-completed flows.
 6. Ask for the original custom theme snippet/screenshot before restoring that specific user-provided theme; do not reconstruct it from memory.
+
+
+## Daily-plan live task progress — 2026-12-06
+- Connected the canonical live counter-progress map and current per-dhikr targets to the home daily-plan card and the full daily-plan screen.
+- Each dhikr task now displays its actual count/target and a task-level progress bar; the overall plan percentage averages each task's fractional progress rather than treating every dhikr as only complete/not-complete.
+- Resetting a counter to zero is reflected as 0% in the task and overall plan. Non-dhikr tasks retain their explicit completion checkbox semantics.
+- Added JVM tests for partial progress, reset-to-zero, changed target handling, and non-dhikr completion.
+- This increment reads existing counter state only; it does not change counter persistence or target mutation behavior. Validation is pending in the next current-HEAD workflow.
