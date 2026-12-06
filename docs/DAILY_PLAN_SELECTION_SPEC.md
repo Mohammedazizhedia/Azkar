@@ -52,3 +52,4 @@ This document records the requested behavior. It must not be described as implem
 - Each group exposes move-up/move-down actions. Moving a group moves all its plan dhikr tasks together and preserves their internal order.
 - Rename/reorder must preserve task IDs, stable dhikrId links, current counter progress, completion state, scheduled time, reminder lead time, and all historical analytics/counter events. Quran/non-dhikr tasks must not be dropped.
 - Source implementation and JVM regression tests are now authored. Tests and device checks remain pending; no build was run.
+- A rename that would collide with another group name is rejected rather than merging the groups implicitly.
