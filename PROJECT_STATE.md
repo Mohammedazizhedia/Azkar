@@ -1164,3 +1164,9 @@ The user has authorized closure of genuinely completed work and parallel executi
 ## Additional importer integrity finding — 2026-12-06
 - Review of `AdhkarXlsxImporter.importDraft` at source checkpoint `a139dcfc029098eb0adf07a6eac2987802dae372` found that a worksheet parse exception is silently skipped for multi-sheet workbooks. This can stage an incomplete DRAFT package without clearly reporting a failed category sheet.
 - Tracked as open P0 issue #12. Required behavior: fail with a worksheet-specific error or require explicit confirmation of a complete skipped-sheet report; add regression tests. No fix or test pass is claimed.
+
+## XLSX importer correction — 2026-12-06
+- `AdhkarXlsxImporter.importDraft` no longer silently skips a malformed/missing eligible worksheet in a multi-sheet workbook. It now fails the import with a worksheet-specific error, preventing a partial package from appearing successful. Explicit index/consolidated/taxonomy exclusions are unchanged.
+- Added regression test source for a valid morning sheet plus malformed evening sheet; expected result is an exception naming the evening sheet, not a partial DRAFT package.
+- Source commit `eb023768778e4ef6915ad204f5799d6f054de701`; test commit `1b1802f8982ad236c29caf719c8c3ebe6a0ea925`.
+- Tests, lint, compile, and device-level picker/import validation have not been run. Issue #12 remains open. Version/build unchanged: `0.3.0-dev / 10`; no APK generated.
