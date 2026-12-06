@@ -109,3 +109,24 @@ After each completed task:
 Start with **B-01: reproduce and isolate the broken adhkar file-import path**. Do not change the parser or picker based on guesswork. Use test fixtures and provider diagnostics to establish whether the failure is file selection, URI access, MIME/name detection, parser compatibility, staging, or user-visible error handling.
 
 The user's next adhkar content batch will be supplied later; no new religious content is to be fabricated or silently substituted.
+
+
+## 7. Additional specialist workstreams and encyclopedia-to-app pipeline — 2026-12-06
+Four roles have been added to the central workstream map:
+- **I — Adhkar Encyclopedia Editorial & Source Verification:** full worksheet/record audit, source verification, explicit موثوق/غير موثق/اجتهاد labels, missing-text research, variant tracking, and reviewed workbook + attributed JSON package.
+- **J — Settings Studio & Personalization:** settings behavior/persistence audit, RTL collapsible information architecture, global/screen-specific customization, accessibility, and migration safety.
+- **K — Quran/Mushaf Integrity:** trusted dataset provenance, Arabic text and basmala verification, offline behavior, licensing, and text-integrity tests.
+- **L — Visual System & Cross-App UI:** unified design tokens and component review across all screens, responsive phone/tablet layouts, Arabic typography, contrast, and RTL.
+
+### Encyclopedia-to-app integration contract
+1. Preserve the original XLSX and create a separately versioned reviewed copy.
+2. Record source worksheet, row, category/group, original wording, exact citation, verification status, reviewer note, and variant identity for every item.
+3. Separate Qur'anic text, hadith text, transmitted devotional formulas, and user-supplied/ijtihadi formulas. Do not infer hadith status from the presence of a citation or a claimed virtue.
+4. Research missing requested items from primary/authoritative editions; if the exact wording or attribution cannot be verified, retain a pending record with evidence and do not invent/reconstruct it.
+5. Export a schema-versioned JSON package with stable IDs, source provenance, review state, and checksums. Validate all records and detect duplicates/variants before app import.
+6. Import into the app's existing DRAFT/review/approval lifecycle. Preserve counters, favorites, notes, custom groups, and user progress; never overwrite approved content silently.
+7. Promote to approved content only after editorial acceptance and regression tests. Then document the content package version and exact source hash in the repository.
+8. Do not dispatch a build until the user requests an evaluation build; when authorized, Debug-only unless the user explicitly changes that policy.
+
+### Current progress truth
+As of 2026-12-06 17:30 UTC, the active task board records the work as not yet executed: no reproducible import failure diagnosis, no workbook modification, no reviewed content package, and no app content merge are claimed. The latest main HEAD is `3fa4794b5d546183906cf85eaa32f990f14b7d2f`; recent Actions #1340–#1345 are documentation-triggered skips. Last verified application CI evidence remains build 10 / run #1325 on `24fcb2c`.
