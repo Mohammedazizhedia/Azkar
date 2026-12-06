@@ -859,3 +859,25 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - Transaction: Apply saves the Home draft; Cancel discards the draft and newly imported images and closes the editor.
 - Added domain validation tests for focal point, overlay minimum, and per-card scales. Tests have not been run.
 - Still required before declaring fully accepted: test/build after user authorization and physical phone/tablet review (crop framing, RTL, landscape, large font, contrast). No build/test/CI/device validation. Version 0.3.0-dev / build 7 unchanged.
+
+
+## Complete Home Studio source implementation — 2026-12-06
+
+### Delivered in Android source
+- **Private image library:** multi-select import from the device; copies images into the app-private `filesDir/home-backgrounds` directory (no broad media permission); up to 12 entries, 20 MB per imported image; thumbnail gallery; select/remove; bounded bitmap decoding for thumbnails, preview, and dashboard.
+- **Image composition:** Crop / Fit / Fill bounds, horizontal and vertical focal-point sliders, configurable overlay color and opacity, plus an automatic minimum protective overlay when a photo is active. Failed or missing images fall back to the selected Home color theme.
+- **Real icon artwork families:** existing bespoke semantic artwork, outlined Material artwork, duotone treatment, a custom Islamic geometric star motif with distinct outlined glyphs, and a soft filled glyph set. All `AzkarIconKind` values are mapped in both vector sets.
+- **Per-card customization:** 11 Home cards have independent overrides for style, opacity, radius, inner padding, spacing, accent/surface colors, font scale, and icon scale. Missing override values inherit the general Home Studio setting; each card can be reset independently.
+- **Independent Home theme:** Follow global, Light, or Dark with Home-specific background/surface/text/muted/accent values.
+- **Transactional editing:** Home controls update an in-memory draft. The preview reflects the draft; Apply writes settings first and only then removes replaced private image assets; Cancel restores the saved draft and removes newly imported uncommitted images. Closing the sheet without Apply discards the draft.
+- **Typography:** Home font family and scale (or global inheritance), weight 400–900, line-height multiplier 0.9–1.6, and letter spacing -0.02–0.12 em. Amiri is included among the Arabic font choices.
+- **Accessibility safeguards:** WCAG contrast adjustment for primary text (4.5:1) and supporting/accent roles (3:1 where used for non-body roles); per-card text contrast recalculation; photo overlay protection; bounded image decode; scrollable settings controls and 76 dp image thumbnails. The dashboard content remains width-constrained for larger displays.
+
+### Validation and remaining acceptance
+- [x] Source model, validation bounds, versioned persistence, UI controls, dashboard wiring, and documentation updated.
+- [x] JVM test cases added for defaults, image URI/focal-point bounds, theme, typography, icon family, and card override validation.
+- [ ] Run tests/build only after the user's explicit authorization.
+- [ ] Device QA on a narrow phone and a tablet: import/restore/remove images, memory behavior, RTL, large font scaling, all card overrides, screen-reader labels, and contrast on real photographs.
+- [ ] HarmonyOS native implementation remains a separate platform task; this batch is Android Compose only.
+
+**No build, tests, CI, or device checks were run. Product version remains 0.3.0-dev; build/versionCode remains 7.**
