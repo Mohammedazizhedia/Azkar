@@ -76,6 +76,7 @@ internal fun PrayerAccountabilityPanel(
     val periodSummary = remember(periodDays) { PrayerAccountabilityEngine.summarize(periodDays) }
 
     fun saveDay(updated: PrayerAccountabilityDay) {
+        if (storageError != null) return
         runCatching { repository.saveDay(updated) }
             .onSuccess { day = updated; storageError = null }
             .onFailure { storageError = it.message ?: "تعذر حفظ المحاسبة" }
@@ -84,6 +85,7 @@ internal fun PrayerAccountabilityPanel(
         saveDay(day.replace(updated))
     }
     fun saveConfig(updated: PostPrayerFollowUpConfig) {
+        if (initialConfigLoad.isFailure) return
         runCatching { repository.saveFollowUpConfig(updated) }
             .onSuccess { config = updated; configError = null; onFollowUpConfigChanged() }
             .onFailure { configError = it.message ?: "تعذر حفظ إعدادات المتابعة" }
@@ -115,7 +117,7 @@ internal fun PrayerAccountabilityPanel(
                 )
             }
             if (storageError != null) {
-                Text("تعذر تحميل بعض بيانات هذا اليوم: $storageError", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                Text("تعذر تحميل بعض بيانات هذا اليوم: $storageError. أوقفنا التعديل لحماية السجل الأصلي.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
             }
             if (expanded) {
                 HorizontalDivider(color = muted.copy(alpha = 0.18f))
@@ -313,7 +315,7 @@ internal fun PrayerAccountabilityPanel(
                         )
                     }
                 }
-                if (configError != null) Text(configError!!, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                if (configError != null) Text("تعذر تحميل أو حفظ إعدادات المتابعة: $configError. لن نستبدل الإعدادات التالفة تلقائيًا.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                 HorizontalDivider(color = muted.copy(alpha = 0.18f))
                 Text("التحليلات والإحصاءات", color = text, fontWeight = FontWeight.SemiBold)
                 periodLoad.exceptionOrNull()?.message?.let { Text("تعذر تحميل سجل الفترة: $it", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
