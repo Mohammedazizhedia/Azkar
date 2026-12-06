@@ -328,3 +328,15 @@ Source-only status: implementation is present in Android Compose. No build, test
 - [ ] Complete action-by-action regression across all dialogs, navigation routes, counter mutations, imports/exports, widgets and reminders.
 - [ ] Phone/tablet visual/accessibility acceptance and authorized build/test/CI.
 - No build/tests/CI/device validation. Version/build remain 0.3.0-dev / 7.
+
+
+## Build identity and Huawei installation trust — 2026-12-06
+- [x] Keep VERSION and BUILD_NUMBER as Gradle's single source of truth.
+- [x] Make version, build number, and installed application ID clearer in the app navigation drawer.
+- [x] Update manual Debug workflow to prepare versioned APK and ZIP package with build manifest, checksum, and signing-certificate report.
+- [x] Document Huawei sideloading/debug-signing warning causes and safe false-positive remediation.
+- [ ] Inspect the actual installed Huawei APK's signing fingerprint before selecting a stable signing configuration.
+- [ ] Confirm whether the Huawei warning is from installer, Optimizer, Petal/AV scanning, or another engine using its exact message.
+- [ ] After explicit build authorization, verify APK/ZIP metadata, signature, checksums, and artifact names.
+- [ ] Validate a stable publisher-signed package through Huawei's normal review/distribution channel and test install/update on device.
+- No build/CI/device validation. Version 0.3.0-dev / build 7 unchanged.
