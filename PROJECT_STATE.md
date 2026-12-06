@@ -804,3 +804,10 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - Added pure helper functions and JVM test cases for rename invariants, whole-group reordering, internal order preservation, and boundary behavior. Tests have not been run.
 - Source-only change on main. No build, CI dispatch, or device validation was performed. Version remains 0.3.0-dev / build 7.
 - Follow-up safety: renaming to another existing group name is rejected to avoid silently merging two distinct groups. Added a regression test; still unrun.
+
+## Daily Plan individual-task editing — 2026-12-06
+- Added an edit action to each task row: change the task's plan title, scheduled time, and reminder lead (0–60 minutes). Saving uses the existing date-keyed store and reschedules upcoming alarms.
+- Added up/down controls for a dhikr within its own group only. The group membership and other groups' order are not changed by the operation.
+- Task editing deliberately does not edit canonical dhikr text, stable dhikrId, target count, live counter progress, completion state, or group name. Existing task ID is retained.
+- Added JVM regression tests for preserved task identity/progress fields, title/reminder validation, and within-group reorder. Tests are authored but not run.
+- Source-only; no build, CI dispatch, or device validation. Version remains 0.3.0-dev / build 7.
