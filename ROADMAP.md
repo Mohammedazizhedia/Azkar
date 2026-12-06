@@ -405,3 +405,7 @@ Source-only status: implementation is present in Android Compose. No build, test
 - [ ] Validate on Android phone and Huawei tablet after the user authorizes a build; current source batch is not built or device-tested.
 
 - [x] Add a Prayer Accountability element and template to the existing per-instance Glance Widget Studio; refresh widgets after notification actions (source implemented; device validation pending).
+
+- [ ] Add offline Adhan audio playback, per-prayer sound selection, volume/quiet behavior, and audio-focus handling; this batch adds follow-up reminders, not Adhan audio playback.
+- [ ] Add optional location acquisition with explicit Android permission and a no-Google implementation; current city/coordinate selection remains the safe manual baseline.
+- [ ] Add direct navigation from the accountability panel to after-prayer adhkar and connect the prayer record with the daily plan without duplicating dhikr counters.
