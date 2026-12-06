@@ -179,3 +179,13 @@ Do not mark complete until the exact failure is reproduced or isolated, the fix 
 - Updated `PROJECT_STATE.md` and `ROADMAP.md` with the confirmed version/build 0.3.0-dev / 10, Dropbox Mushaf code-review decisions, 13-stage checklist ratios, delivery estimates, and current validation gates.
 - Documentation commits: `2cd4c35` (Project State) and `0c8870a` (Roadmap); current HEAD is `0c8870a81ec985330e71f78ff4fd2a7bcd239ac2`.
 - No source code, APK, content package, or user data changed. No build was dispatched.
+
+
+## Source execution update — 2026-12-06 19:55 UTC
+- [x] Import workstream: add generic-provider content sniffing and move SAF file processing/staging off the UI thread; add detector unit tests. Issue #4 updated with implementation and validation gates.
+- [x] Quran workstream: add persistent local ayah reflections and reader editor; add sequential wird engine with correct wrap-around and exact ayah index resolution; add tests. Issue #5 updated.
+- [ ] QA: run Gradle unit suite and lint against the current source head; tests authored but not executed.
+- [ ] Android device validation: SAF import on Samsung/Huawei; prayer/Adhan alarm/audio behavior; reflection persistence instrumentation.
+- [ ] Quran integration: connect wird slice to Daily Plan/Glance and add full-corpus page/juz/hizb boundary tests.
+- [ ] Security: encrypt reflection storage before any backup/sync support.
+- Source checkpoint before this docs sync: `46b390f46f50ddc4b77a09ce679890ea91811a89`. Version/build remain `0.3.0-dev / 10`. No build or APK generated.
