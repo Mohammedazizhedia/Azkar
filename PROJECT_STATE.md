@@ -1217,3 +1217,12 @@ The user has authorized closure of genuinely completed work and parallel executi
 - Unchanged placement IDs preserve user state across content package revisions. Removed keys are not automatically deleted, but a replacement placement with a different ID does not inherit those values automatically.
 - The content diff now exposes removed placement IDs and shows a pre-approval warning. Source commits: `7f464c880ad3f0f8571f24af397481708b723c39`, `37901723d199bdde2ad29c5fd3e6db4ffb309384`, `dc9ff1ff14371f8da0dabaf26598407d8617e632`.
 - Issue #14 tracks a deterministic identity/alias and explicit migration preview. No automatic or heuristic migration has been implemented. New changes are not yet tested or included in Build 10.
+
+
+## Prayer screen visual refinement — 2026-12-06
+- User reported thick, distracting grey-blue frames around Prayer screen panels.
+- Removed the outline from the next-prayer countdown card and the selected prayer-time row; removed the outline from expandable section headers.
+- Disabled the shared glass border on every Prayer dashboard glass panel (setup, sun path, today's times, timetable, automation, qibla), preserving their surface fill, spacing, content, and accent highlight.
+- Removed the outer outline from the Prayer Accountability card and cleaned its unused import.
+- Source paths: `androidApp/src/main/java/ai/bfb/azkar/PrayerDashboardScreen.kt`, `androidApp/src/main/java/ai/bfb/azkar/PrayerAccountabilityPanel.kt`.
+- This is a visual-only source change; not yet built or tested on emulator/device. Keep the app's selected theme colors and all Prayer functionality unchanged.
