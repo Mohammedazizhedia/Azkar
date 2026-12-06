@@ -22,6 +22,7 @@ import androidx.core.content.ContextCompat
  * Plays a user-selected local audio file for the adhan.
  * The service never downloads audio and never changes the device alarm/media volume.
  */
+@Suppress("DEPRECATION")
 internal class AdhanPlaybackService : Service() {
     private var player: MediaPlayer? = null
     private var audioManager: AudioManager? = null
@@ -122,8 +123,7 @@ internal class AdhanPlaybackService : Service() {
                 .setWillPauseWhenDucked(true)
                 .build().also { focusRequest = it }
         } else null
-        val focus = if (request != null) manager.requestAudioFocus(request)
-            else @Suppress("DEPRECATION") manager.requestAudioFocus(focusListener, AudioManager.STREAM_ALARM, AudioManager.AUDIOFOCUS_GAIN)
+        val focus = requestAudioFocus(manager, request)
         if (focus != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) {
             stopPlayback()
             return
@@ -149,6 +149,18 @@ internal class AdhanPlaybackService : Service() {
         }.onFailure { stopPlayback() }
     }
 
+    private fun requestAudioFocus(manager: AudioManager, request: AudioFocusRequest?): Int =
+        if (request != null) manager.requestAudioFocus(request)
+        else manager.requestAudioFocus(focusListener, AudioManager.STREAM_ALARM, AudioManager.AUDIOFOCUS_GAIN)
+
+    private fun abandonAudioFocus(manager: AudioManager) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            focusRequest?.let { runCatching { manager.abandonAudioFocusRequest(it) } }
+        } else {
+            runCatching { manager.abandonAudioFocus(focusListener) }
+        }
+    }
+
     private fun releasePlayer() {
         runCatching { player?.reset() }
         runCatching { player?.release() }
@@ -159,12 +171,7 @@ internal class AdhanPlaybackService : Service() {
         releasePlayer()
         val manager = audioManager
         if (manager != null) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                focusRequest?.let { runCatching { manager.abandonAudioFocusRequest(it) } }
-            } else {
-                @Suppress("DEPRECATION")
-                runCatching { manager.abandonAudioFocus(focusListener) }
-            }
+            abandonAudioFocus(manager)
         }
         focusRequest = null
         pausedForFocus = false
@@ -176,12 +183,7 @@ internal class AdhanPlaybackService : Service() {
         releasePlayer()
         val manager = audioManager
         if (manager != null) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                focusRequest?.let { runCatching { manager.abandonAudioFocusRequest(it) } }
-            } else {
-                @Suppress("DEPRECATION")
-                runCatching { manager.abandonAudioFocus(focusListener) }
-            }
+            abandonAudioFocus(manager)
         }
         focusRequest = null
         super.onDestroy()
