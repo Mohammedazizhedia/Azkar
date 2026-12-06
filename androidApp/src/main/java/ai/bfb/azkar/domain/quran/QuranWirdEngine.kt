@@ -52,9 +52,12 @@ object QuranWirdEngine {
         require(corpus.map { it.surahNumber to it.ayahNumber }.distinct().size == corpus.size) {
             "فهرس المصحف يحتوي على مواضع آيات مكررة."
         }
+        require(corpus.first().surahNumber == 1 && corpus.first().ayahNumber == 1) {
+            "فهرس المصحف يجب أن يبدأ من الفاتحة، الآية الأولى."
+        }
         require(corpus.zipWithNext().all { (a, b) ->
-            b.surahNumber > a.surahNumber ||
-                (b.surahNumber == a.surahNumber && b.ayahNumber == a.ayahNumber + 1)
-        }) { "ترتيب آيات حزمة المصحف غير متسلسل." }
+            (b.surahNumber == a.surahNumber && b.ayahNumber == a.ayahNumber + 1) ||
+                (b.surahNumber == a.surahNumber + 1 && b.ayahNumber == 1)
+        }) { "ترتيب آيات حزمة المصحف غير متسلسل أو يحتوي على فجوات." }
     }
 }
