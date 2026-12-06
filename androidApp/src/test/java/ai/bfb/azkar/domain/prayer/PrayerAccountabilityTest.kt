@@ -59,6 +59,16 @@ class PrayerAccountabilityTest {
         assertTrue(config.isEnabledFor(FardPrayer.ISHA))
     }
 
+    @Test fun summaryIncludesAdditionalNawafilAndNightPrayerSeparately() {
+        val day = PrayerAccountabilityDay.empty(date).replace(
+            PrayerAccountabilityDay.empty(date).record(FardPrayer.FAJR).copy(additionalNawafilRakaat = 4)
+        ).copy(night = NightPrayerRecord(date, shafAndWitrRakaat = 3, qiyamRakaat = 8))
+        val summary = PrayerAccountabilityEngine.summarize(listOf(day))
+        assertEquals(4, summary.additionalNawafilRakaat)
+        assertEquals(3, summary.shafAndWitrRakaat)
+        assertEquals(8, summary.qiyamRakaat)
+    }
+
     @Test fun summaryExcludesUnrecordedSlotsFromOutcomePercentages() {
         val day = PrayerAccountabilityDay.empty(date)
         val updated = day.replace(
