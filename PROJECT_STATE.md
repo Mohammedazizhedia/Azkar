@@ -888,3 +888,12 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - Fixed malformed Home prayer-card Surface call (extra closing parenthesis) found during source delimiter review.
 - Static delimiter checks pass for MainActivity.kt and PrayerDashboardScreen.kt after these edits. This is not a compiler or build result.
 - Remaining: full functional regression, permission/notification checks, responsive visual QA on phone/tablet, and CI/build after explicit authorization. No build/tests/CI/device validation. Version 0.3.0-dev / build 7 unchanged.
+
+
+## Versioned APK/ZIP and Huawei install-trust follow-up — 2026-12-06
+- Kept `VERSION=0.3.0-dev` and `BUILD_NUMBER=7`; no increment was made.
+- Made the in-app navigation-drawer version block more legible and included version, build number, and installed application ID.
+- Updated the manual-only Debug workflow to retain the versioned APK and additionally package a versioned ZIP containing the APK, build manifest, APK checksum, and signing-certificate report. A separate ZIP checksum is produced. Artifact names include version/build.
+- Added `docs/HUAWEI_INSTALL_TRUST.md` documenting the current Debug identity, sideloading/debug-signing warning causes, stable publisher-signing requirements, Huawei false-positive review path, and the system boundary around any "open anyway" choice.
+- Workflow/source edits are not build evidence. No build, tests, CI, APK/ZIP generation, signing-key change, or Huawei device verification was performed.
+- Important: the current Debug variant uses application ID `ai.bfb.azkar.debug`; do not change application ID or signing key as a quick fix. Compare the existing installed APK certificate fingerprint before any signing transition.
