@@ -1,0 +1,77 @@
+package ai.bfb.azkar.domain.prayer
+
+import java.time.LocalDate
+import org.junit.Assert.*
+import org.junit.Test
+
+class PrayerAccountabilityTest {
+    private val date = LocalDate.of(2026, 12, 6)
+
+    @Test fun emptyDayContainsExactlyFiveDistinctFards() {
+        val day = PrayerAccountabilityDay.empty(date)
+        assertEquals(5, day.prayers.size)
+        assertEquals(FardPrayer.entries.toSet(), day.prayers.map { it.prayer }.toSet())
+        assertEquals(12, day.prayers.sumOf { it.prayer.rawatibRequired })
+    }
+
+    @Test fun jamaahIsCountedAsOnTimeAndNotMissed() {
+        val record = PrayerAccountabilityEngine.setOutcome(
+            PrayerAccountabilityRecord(date, FardPrayer.FAJR),
+            PrayerOutcome.IN_JAMAAH
+        )
+        assertEquals(PrayerOutcome.IN_JAMAAH, record.outcome)
+        assertNull(record.missedReason)
+        assertFalse(record.makeupCompleted)
+    }
+
+    @Test fun missedPrayerCanBeResolvedWithoutChangingItsReason() {
+        val missed = PrayerAccountabilityEngine.setOutcome(
+            PrayerAccountabilityRecord(date, FardPrayer.ASR),
+            PrayerOutcome.MISSED,
+            MissedPrayerReason.WORK_OR_TRAVEL,
+            "ازدحام الطريق"
+        )
+        val resolved = PrayerAccountabilityEngine.setMakeupCompleted(missed, true)
+        assertTrue(resolved.makeupCompleted)
+        assertEquals(MissedPrayerReason.WORK_OR_TRAVEL, resolved.missedReason)
+        assertEquals("ازدحام الطريق", resolved.missedNote)
+    }
+
+    @Test fun rawatibCountsAreBoundedByTheEstablishedTwelveRakaatStructure() {
+        val day = PrayerAccountabilityDay.empty(date)
+        val updated = day.replace(
+            PrayerAccountabilityEngine.setRawatib(
+                day.record(FardPrayer.DHUHR),
+                before = 9,
+                after = 2
+            )
+        )
+        assertEquals(4, updated.record(FardPrayer.DHUHR).rawatibBeforeCompleted)
+        assertEquals(2, updated.record(FardPrayer.DHUHR).rawatibAfterCompleted)
+        assertEquals(12, updated.prayers.sumOf { it.prayer.rawatibRequired })
+    }
+
+    @Test fun followUpDefaultsToThirtyMinutesAndSupportsPerPrayerOverrides() {
+        val config = PostPrayerFollowUpConfig(
+            enabled = true,
+            perPrayerDelayMinutes = mapOf(FardPrayer.FAJR to 45)
+        )
+        assertEquals(30, config.delayFor(FardPrayer.MAGHRIB))
+        assertEquals(45, config.delayFor(FardPrayer.FAJR))
+        assertTrue(config.isEnabledFor(FardPrayer.ISHA))
+    }
+
+    @Test fun summaryExcludesUnrecordedSlotsFromOutcomePercentages() {
+        val day = PrayerAccountabilityDay.empty(date)
+        val updated = day.replace(
+            PrayerAccountabilityEngine.setOutcome(day.record(FardPrayer.FAJR), PrayerOutcome.IN_JAMAAH)
+        ).replace(
+            PrayerAccountabilityEngine.setOutcome(day.record(FardPrayer.DHUHR), PrayerOutcome.MISSED, MissedPrayerReason.SLEEP)
+        )
+        val summary = PrayerAccountabilityEngine.summarize(listOf(updated))
+        assertEquals(2, summary.recordedFards)
+        assertEquals(50, summary.jamaahPercent)
+        assertEquals(50, summary.onTimePercent)
+        assertEquals(1, summary.unresolvedMissedCount)
+    }
+}
