@@ -543,3 +543,9 @@ The 13-stage checklist above contains 102 primary items: 47 marked source-implem
 - [ ] Verify prayer/Adhan timetable and runtime on target devices; source tests/docs alone do not constitute device acceptance.
 
 **Next execution order:** current-HEAD static/Gradle validation → SAF device reproduction → prayer/Adhan device checks → Daily Plan/Glance Quran bridge → Arabic share-card QA. Build 10 remains the baseline; no APK build is dispatched without explicit user request.
+
+
+### Follow-up source delta — 2026-12-06 20:00 UTC
+- [x] Tighten Quran corpus index checks and test rejection of gaps/duplicates.
+- [x] Keep import format sniffing aligned with the actual comma-delimited CSV parser; unsupported semicolon text is no longer guessed as CSV.
+- [ ] Run tests and lint on current source checkpoint `073e983b280bc962728f4ae927b16c8d60c45700`; no green run exists for this source batch. Previous push workflow was skipped.
