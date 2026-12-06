@@ -602,3 +602,10 @@
 - Bottom-navigation destination changes clear any active Quran task context to prevent stale task/date/range state from leaking into later reader sessions.
 - Source commits: `00d65d3dc4c787eab4ecd97e04b7b24386941042`, `8e94758856e1004dfe9eb4bd25e572c063ce47a7`.
 - Tests/lint/build/device validation remain pending. Version/build unchanged: `0.3.0-dev / 10`; no APK generated.
+
+
+### 2026-12-06 — Quran progress data integrity
+- Corrupt Quran task-progress storage now raises a visible read error instead of being silently interpreted as an empty map.
+- Page recording refuses to write when the existing progress payload is malformed, preserving the original bytes for recovery.
+- Added an Android instrumentation regression test for corruption detection and non-overwrite behavior; not executed.
+- Corrected Daily Plan progress initialization order. Version/build unchanged: `0.3.0-dev / 10`; no APK generated.
