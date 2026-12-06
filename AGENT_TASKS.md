@@ -292,3 +292,14 @@ Do not mark complete until the exact failure is reproduced or isolated, the fix 
 - **Evidence:** current-HEAD review at `a139dcfc029098eb0adf07a6eac2987802dae372`; `DailyPlanStore.load(date)` converts any JSON decoding failure to `emptyList()`. A later save can replace the unreadable original plan value.
 - **Status:** identified and tracked; no source fix or tests are claimed yet. Keep the issue open until corrupt-data preservation, visible recovery behavior, write protection, and regression tests are complete.
 - **Priority:** handle before broad Daily Plan device acceptance because silent loss of user-created schedules is a data-integrity risk.
+
+## Newly identified XLSX import integrity defect — no silent partial imports
+
+- **Issue #12:** [P0 — Do not silently skip malformed category worksheets during XLSX import](https://github.com/Mohammedazizhedia/Azkar/issues/12).
+- **Evidence:** source checkpoint `a139dcfc029098eb0adf07a6eac2987802dae372`; `AdhkarXlsxImporter.importDraft` catches worksheet parsing errors and silently skips the sheet whenever the workbook contains multiple worksheets. A category worksheet can therefore be omitted while the remaining records are returned as a normal DRAFT package.
+- **Required:** fail the import with a sheet-specific error, or produce an explicit skipped-sheet report requiring confirmation; add multi-sheet regression coverage. Intentional index/consolidated exclusions remain explicit.
+- **Status:** tracked only; no source fix or passing test is claimed. Keep P0 importer validation open.
+
+## Daily Plan data-integrity defect
+
+- **Issue #11:** malformed saved task JSON is converted to an empty list in `DailyPlanStore.load(date)`, risking silent overwrite. Preserve the original preference, surface recovery, block writes, and add regression tests. Tracked only; no fix claimed.
