@@ -11,8 +11,29 @@ enum class FontFamilyChoice { SYSTEM, SANS, SERIF, MONOSPACE, AMIRI_QURAN, IBM_P
 enum class GlassMaterial { FROSTED, CRYSTAL, LIQUID, CLEAR }
 
 enum class HomeCardStyle { SOLID, GLASS, OUTLINED, ELEVATED }
-enum class HomeIconFamily { SEMANTIC, ROUNDED, DUOTONE }
+enum class HomeIconFamily { SEMANTIC, ROUNDED, DUOTONE, ISLAMIC_GEOMETRIC, SOFT_FILLED }
 enum class HomeDensity { COMPACT, COMFORTABLE, SPACIOUS }
+enum class HomeThemeMode { FOLLOW_GLOBAL, LIGHT, DARK }
+enum class HomeBackgroundFit { CROP, FIT, FILL_BOUNDS }
+
+data class HomeCardOverride(
+    val style: HomeCardStyle? = null,
+    val opacity: Float? = null,
+    val cornerRadius: Float? = null,
+    val paddingDp: Float? = null,
+    val sectionSpacingDp: Float? = null,
+    val accentHex: String? = null,
+    val surfaceHex: String? = null
+) {
+    init {
+        require(opacity == null || opacity.isFinite() && opacity in 0.35f..1f)
+        require(cornerRadius == null || cornerRadius.isFinite() && cornerRadius in 10f..32f)
+        require(paddingDp == null || paddingDp.isFinite() && paddingDp in 8f..24f)
+        require(sectionSpacingDp == null || sectionSpacingDp.isFinite() && sectionSpacingDp in 6f..24f)
+        require(accentHex == null || accentHex.matches(Regex("^#[0-9A-Fa-f]{6}$")))
+        require(surfaceHex == null || surfaceHex.matches(Regex("^#[0-9A-Fa-f]{6}$")))
+    }
+}
 
 data class HomeAppearanceSettings(
     val backgroundHex: String = "",
@@ -28,7 +49,19 @@ data class HomeAppearanceSettings(
     val fontFamily: FontFamilyChoice = FontFamilyChoice.SYSTEM,
     val cardPaddingDp: Float = 14f,
     val sectionSpacingDp: Float = 12f,
-    val density: HomeDensity = HomeDensity.COMFORTABLE
+    val density: HomeDensity = HomeDensity.COMFORTABLE,
+    val backgroundImageUris: List<String> = emptyList(),
+    val selectedBackgroundImageUri: String = "",
+    val backgroundFit: HomeBackgroundFit = HomeBackgroundFit.CROP,
+    val overlayHex: String = "#07131B",
+    val overlayOpacity: Float = 0.38f,
+    val themeMode: HomeThemeMode = HomeThemeMode.FOLLOW_GLOBAL,
+    val textHex: String = "",
+    val mutedHex: String = "",
+    val fontWeight: Int = 700,
+    val lineHeightMultiplier: Float = 1.12f,
+    val letterSpacingEm: Float = 0f,
+    val cardOverrides: Map<String, HomeCardOverride> = emptyMap()
 ) {
     init {
         require(backgroundHex.isEmpty() || backgroundHex.matches(Regex("^#[0-9A-Fa-f]{6}$"))) { "Invalid Home background color" }
@@ -40,6 +73,16 @@ data class HomeAppearanceSettings(
         require(fontScale.isFinite() && fontScale in AccessibilitySettings.MIN_FONT_SCALE..AccessibilitySettings.MAX_FONT_SCALE) { "Home font scale out of range" }
         require(cardPaddingDp.isFinite() && cardPaddingDp in 8f..24f) { "Home card padding out of range" }
         require(sectionSpacingDp.isFinite() && sectionSpacingDp in 6f..24f) { "Home section spacing out of range" }
+        require(backgroundImageUris.size <= 12 && backgroundImageUris.all { it.startsWith("content://") }) { "Invalid Home image library" }
+        require(selectedBackgroundImageUri.isEmpty() || selectedBackgroundImageUri in backgroundImageUris) { "Selected Home image must exist in library" }
+        require(overlayHex.matches(Regex("^#[0-9A-Fa-f]{6}$"))) { "Invalid Home overlay color" }
+        require(overlayOpacity.isFinite() && overlayOpacity in 0f..0.85f) { "Home overlay opacity out of range" }
+        require(textHex.isEmpty() || textHex.matches(Regex("^#[0-9A-Fa-f]{6}$"))) { "Invalid Home text color" }
+        require(mutedHex.isEmpty() || mutedHex.matches(Regex("^#[0-9A-Fa-f]{6}$"))) { "Invalid Home muted color" }
+        require(fontWeight in 400..900 && fontWeight % 100 == 0) { "Home font weight out of range" }
+        require(lineHeightMultiplier.isFinite() && lineHeightMultiplier in 0.9f..1.6f) { "Home line height out of range" }
+        require(letterSpacingEm.isFinite() && letterSpacingEm in -0.02f..0.12f) { "Home letter spacing out of range" }
+        require(cardOverrides.size <= 12 && cardOverrides.keys.all { it.matches(Regex("^[a-z_]{2,32}$")) }) { "Invalid Home card override keys" }
     }
 }
 
