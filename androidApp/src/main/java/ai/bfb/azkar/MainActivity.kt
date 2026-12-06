@@ -4219,6 +4219,11 @@ private fun ContentManagementScreen(
     var isImportingFile by remember { mutableStateOf(false) }
     val importScope = rememberCoroutineScope()
 
+    fun refreshRevisionHistory() {
+        stagedRevisions = repository.stagedRevisions()
+        approvedRevisions = repository.approvedRevisions()
+    }
+
     suspend fun stagePackageJson(rawJson: String) {
         require(rawJson.toByteArray(Charsets.UTF_8).size <= 10 * 1024 * 1024) {
             "حجم الملف بعد التحويل يتجاوز الحد المسموح (10 ميجابايت)."
