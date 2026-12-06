@@ -217,3 +217,9 @@ Additional ideas: Ramadan mode, child mode, encrypted dua journal, multiple prof
 - Requirements include Home-only overrides with global inheritance, live preview/apply/cancel/reset, coherent icon families, per-card overrides, safe persistence, responsive RTL/LTR and contrast.
 - Preserve current compact HYBRID Home composition, all existing theme IDs/preferences, and every user-data store.
 - **Status: requirements/specification recorded; source implementation not yet claimed.** Standing instruction remains no build/no build-number increment.
+
+## 18.1 Home Studio — first source implementation update (2026-12-06)
+- Added Home-only settings and persistence for background/surface/accent colors, card style/opacity/radius, icon family treatment/scale, and optional independent Home typography.
+- Wired settings into major Home dashboard surfaces; global theme and non-Home screen settings remain independent.
+- Added model validation tests; not executed. No build/CI/device validation.
+- Remaining requirements and acceptance gates remain in `docs/HOME_STUDIO_SPEC.md`; source implementation is partial, not a completed Home Studio.
