@@ -156,3 +156,10 @@ Do not delete or materially weaken an approved requirement without explicit user
 - Temporary completed-card hiding is presentation state only. Returning Home restores visibility but must not alter counter progress, events, session history, or daily/weekly/monthly/yearly achievements. Existing Undo remains available before leaving the reading session.
 - Daily plans are calendar-date keyed. Midnight rollover changes which date is presented as today; it must not copy/delete plan records or mutate prior achievement history.
 - Status-bar, home opacity, plan-row navigation, and midnight-refresh source edits await verification and physical-device acceptance.
+
+## Home Studio implementation decisions — 2026-12-06
+- Home background crop uses normalized focal coordinates (0.0–1.0) on both axes; the same alignment is used by preview and dashboard so selected framing is predictable.
+- The text-protection overlay has a 25% minimum opacity. Users may choose stronger protection up to 85%; this intentionally prevents a fully exposed photo from silently reducing text readability.
+- Per-card appearance overrides inherit global Home values until explicitly overridden. Reset removes only the selected card's override and does not modify global appearance.
+- Home Studio edits remain draft-only until Apply. Cancel closes the editor and discards draft changes; imported-but-unapplied images are cleaned up as part of the cancellation path.
+- Actual phone/tablet accessibility acceptance remains a separate gate; source contrast calculations are safeguards, not a substitute for device testing.
