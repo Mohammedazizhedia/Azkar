@@ -258,6 +258,9 @@ internal class PrayerAlarmReceiver : BroadcastReceiver() {
 internal class PrayerBootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action in setOf(Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED,
-                AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED, Intent.ACTION_MY_PACKAGE_REPLACED)) PrayerAlarmScheduler.reschedule(context)
+                AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED, Intent.ACTION_MY_PACKAGE_REPLACED)) {
+            PrayerAlarmScheduler.reschedule(context)
+            DailyPlanAlarmScheduler.scheduleUpcoming(context)
+        }
     }
 }
