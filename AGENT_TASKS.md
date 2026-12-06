@@ -220,3 +220,10 @@ Do not mark complete until the exact failure is reproduced or isolated, the fix 
 - Source commit: `a93a0388fd0c6b6c0b3bc3e0ed724d598900ed5f`; test commit: `9b0a93fa7dba0f6ba3e5246c5450611ca11ff68b`.
 - GitHub Actions run #1414 for the test commit was `skipped`; it is not test evidence. No build or APK was dispatched.
 - Documentation synchronization commit follows this checkpoint. Version/build remain `0.3.0-dev / 10`.
+
+
+## Follow-up correctness guard — 2026-12-06 20:23 UTC
+- CSV importer follow-up: ambiguous non-numeric repetition text now yields `defaultCount = null` with `EDITORIAL_REVIEW_REQUIRED`; it no longer exposes a guessed count of 1 to downstream UI. Valid numeric alternatives still choose a value from the supplied alternatives.
+- Source commit: `ddbb818b80bab545fc685ddc3a669bf45d1844bc`.
+- Regression test updated to assert a null default and editorial-review policy; test source commit: `2530a7b55c882b259271db0c0b4a08bd6ad92b4a`.
+- Build workflow is intentionally manual-only and creates a Debug APK; it was not dispatched because this continuation is not authorization to produce a new APK. Push-triggered run #1417 was skipped by the workflow's explicit guard and is not test evidence.
