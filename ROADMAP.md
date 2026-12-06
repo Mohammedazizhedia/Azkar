@@ -391,3 +391,15 @@ Source-only status: implementation is present in Android Compose. No build, test
 
 - [x] Preserve navigation origin when opening Daily Plan from Home versus the Adhkar drawer; Back returns to the correct parent.
 - [ ] Verify Home/notification/drawer entry and exit paths on phone and tablet.
+
+
+## Prayer accountability integration — 2026-12-06
+- [x] Add isolated domain records for the five Fard prayers, self-reported outcome, missed reason, make-up state, rawatib, Shaf/Witr, and Qiyam.
+- [x] Persist daily accountability snapshots separately from existing Azkar preferences and counters.
+- [x] Add collapsible accountability UI to the existing Prayer Dashboard.
+- [x] Add configurable post-prayer follow-up with a 30-minute default, per-prayer opt-out/override, and integration with the existing rolling prayer scheduler.
+- [x] Add day/week/month/year summary calculations and domain tests (tests authored; execution pending).
+- [ ] Add one-tap notification actions for congregation / on-time / missed and route notification taps directly to the accountability panel.
+- [ ] Add multi-day persistence tests, alarm/notification behavior tests, and date/timezone boundary tests.
+- [ ] Review religious wording and rawatib presentation with qualified references; support school-specific differences without presenting tracking choices as legal rulings.
+- [ ] Validate on Android phone and Huawei tablet after the user authorizes a build; current source batch is not built or device-tested.
