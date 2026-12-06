@@ -69,6 +69,20 @@ class PrayerAccountabilityTest {
         assertEquals(8, summary.qiyamRakaat)
     }
 
+    @Test fun notYetIsNotCountedAsMissedOrInTheFinalizedPercentageDenominator() {
+        val empty = PrayerAccountabilityDay.empty(date)
+        val day = empty.replace(
+            PrayerAccountabilityEngine.setOutcome(empty.record(FardPrayer.FAJR), PrayerOutcome.NOT_YET)
+        ).replace(
+            PrayerAccountabilityEngine.setOutcome(empty.record(FardPrayer.DHUHR), PrayerOutcome.IN_JAMAAH)
+        )
+        val summary = PrayerAccountabilityEngine.summarize(listOf(day))
+        assertEquals(2, summary.recordedFards)
+        assertEquals(1, summary.notYetCount)
+        assertEquals(0, summary.missedCount)
+        assertEquals(100, summary.onTimePercent)
+    }
+
     @Test fun summaryExcludesUnrecordedSlotsFromOutcomePercentages() {
         val day = PrayerAccountabilityDay.empty(date)
         val updated = day.replace(
