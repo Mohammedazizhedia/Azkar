@@ -593,3 +593,5 @@
 - Added date- and task-specific persistence of distinct Quran pages opened within the task's resolved page interval.
 - Quran reader page navigation updates the matching daily-plan task. The plan displays opened-page progress and marks the task complete only after all pages in its range have been opened; weekly history uses the same progress.
 - This measures page visits, not verified reading. Tests are authored but not run; no APK built. Version/build remain `0.3.0-dev / 10`.
+
+- Added an Android instrumentation test source for persistence/reload of Quran task page progress; it preserves pre-existing device data. Not executed yet.
