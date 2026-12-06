@@ -263,3 +263,12 @@ The app now bundles IBM Plex Sans Arabic in four weights, Noto Naskh Arabic, and
 - Prevent duplicate dhikr tasks within a date and do not cross-mutate Today/Tomorrow or historical days.
 - Preserve reminder settings, task completion, counter state, counter events, and analytics history.
 - The requirement is recorded but **not yet implemented or validated**. User's standing instruction: source/GitHub work only; do not trigger or run builds unless explicitly requested.
+
+
+## 2026-12-06 — Daily Plan multi-group picker source implementation
+- Implemented in DailyPlanDashboardScreen.kt. The selected-date dialog is shared by Today and Tomorrow.
+- Main groups and subgroups expand/collapse; selecting a parent selects its current member dhikr IDs. Individual items can then be unchecked. Multiple groups may be mixed in one selection.
+- All selections use Dhikr.id and persist to DailyPlanTask.dhikrId. Never refactor this to a list index or visible order.
+- mergeDailyPlanTasksByDhikrId prevents same-date duplicate dhikr entries while preserving non-dhikr tasks.
+- Unit tests were added in DailyPlanTaskProgressTest.kt but have not been run. Do not claim compile/runtime success.
+- Next: inspect diff, run tests only after explicit build authorization, then verify Today/Tomorrow isolation, RTL/touch targets, stable navigation, and reminders on phone/tablet. Keep version 0.3.0-dev / build 7 until a new build is explicitly requested.
