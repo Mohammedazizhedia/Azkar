@@ -11,6 +11,11 @@ import ai.bfb.azkar.domain.settings.HomeAppearanceSettings
 import ai.bfb.azkar.domain.settings.HomeCardStyle
 import ai.bfb.azkar.domain.settings.HomeIconFamily
 import ai.bfb.azkar.domain.settings.HomeDensity
+import ai.bfb.azkar.domain.settings.HomeThemeMode
+import ai.bfb.azkar.domain.settings.HomeBackgroundFit
+import ai.bfb.azkar.domain.settings.HomeCardOverride
+import org.json.JSONArray
+import org.json.JSONObject
 import ai.bfb.azkar.domain.settings.CompletionBehavior
 import ai.bfb.azkar.domain.settings.SettingsRepository
 import ai.bfb.azkar.domain.settings.ThemeId
@@ -73,7 +78,19 @@ class SharedPreferencesSettingsRepository(
             fontFamily = enumOrDefault(preferences.getString(KEY_HOME_FONT_FAMILY, null), FontFamilyChoice.SYSTEM),
             cardPaddingDp = preferences.getFloat(KEY_HOME_CARD_PADDING, 14f).coerceIn(8f, 24f),
             sectionSpacingDp = preferences.getFloat(KEY_HOME_SECTION_SPACING, 12f).coerceIn(6f, 24f),
-            density = enumOrDefault(preferences.getString(KEY_HOME_DENSITY, null), HomeDensity.COMFORTABLE)
+            density = enumOrDefault(preferences.getString(KEY_HOME_DENSITY, null), HomeDensity.COMFORTABLE),
+            backgroundImageUris = decodeStringList(preferences.getString(KEY_HOME_IMAGE_URIS, null)),
+            selectedBackgroundImageUri = preferences.getString(KEY_HOME_SELECTED_IMAGE, "").orEmpty(),
+            backgroundFit = enumOrDefault(preferences.getString(KEY_HOME_IMAGE_FIT, null), HomeBackgroundFit.CROP),
+            overlayHex = preferences.getString(KEY_HOME_OVERLAY_HEX, "#07131B").orEmpty().takeIf { it.matches(Regex("^#[0-9A-Fa-f]{6}$")) } ?: "#07131B",
+            overlayOpacity = preferences.getFloat(KEY_HOME_OVERLAY_OPACITY, 0.38f).coerceIn(0f, 0.85f),
+            themeMode = enumOrDefault(preferences.getString(KEY_HOME_THEME_MODE, null), HomeThemeMode.FOLLOW_GLOBAL),
+            textHex = preferences.getString(KEY_HOME_TEXT, "").orEmpty().takeIf { it.isEmpty() || it.matches(Regex("^#[0-9A-Fa-f]{6}$")) }.orEmpty(),
+            mutedHex = preferences.getString(KEY_HOME_MUTED, "").orEmpty().takeIf { it.isEmpty() || it.matches(Regex("^#[0-9A-Fa-f]{6}$")) }.orEmpty(),
+            fontWeight = preferences.getInt(KEY_HOME_FONT_WEIGHT, 700).coerceIn(400, 900).let { it - (it % 100) },
+            lineHeightMultiplier = preferences.getFloat(KEY_HOME_LINE_HEIGHT, 1.12f).coerceIn(0.9f, 1.6f),
+            letterSpacingEm = preferences.getFloat(KEY_HOME_LETTER_SPACING, 0f).coerceIn(-0.02f, 0.12f),
+            cardOverrides = decodeCardOverrides(preferences.getString(KEY_HOME_CARD_OVERRIDES, null))
         )
 
         return AppSettings(
@@ -128,6 +145,18 @@ class SharedPreferencesSettingsRepository(
             .putFloat(KEY_HOME_CARD_PADDING, settings.homeAppearance.cardPaddingDp)
             .putFloat(KEY_HOME_SECTION_SPACING, settings.homeAppearance.sectionSpacingDp)
             .putString(KEY_HOME_DENSITY, settings.homeAppearance.density.name)
+            .putString(KEY_HOME_IMAGE_URIS, encodeStringList(settings.homeAppearance.backgroundImageUris))
+            .putString(KEY_HOME_SELECTED_IMAGE, settings.homeAppearance.selectedBackgroundImageUri)
+            .putString(KEY_HOME_IMAGE_FIT, settings.homeAppearance.backgroundFit.name)
+            .putString(KEY_HOME_OVERLAY_HEX, settings.homeAppearance.overlayHex)
+            .putFloat(KEY_HOME_OVERLAY_OPACITY, settings.homeAppearance.overlayOpacity)
+            .putString(KEY_HOME_THEME_MODE, settings.homeAppearance.themeMode.name)
+            .putString(KEY_HOME_TEXT, settings.homeAppearance.textHex)
+            .putString(KEY_HOME_MUTED, settings.homeAppearance.mutedHex)
+            .putInt(KEY_HOME_FONT_WEIGHT, settings.homeAppearance.fontWeight)
+            .putFloat(KEY_HOME_LINE_HEIGHT, settings.homeAppearance.lineHeightMultiplier)
+            .putFloat(KEY_HOME_LETTER_SPACING, settings.homeAppearance.letterSpacingEm)
+            .putString(KEY_HOME_CARD_OVERRIDES, encodeCardOverrides(settings.homeAppearance.cardOverrides))
 
         // Keep the legacy four-palette UI selection synchronized only for known
         // legacy equivalents; never collapse an unrepresented theme into another.
@@ -135,6 +164,9 @@ class SharedPreferencesSettingsRepository(
 
         check(editor.commit()) { "Unable to persist Azkar settings" }
     }
+
+    private fun encodeStringList(values: List<String>): String =
+        JSONArray().apply { values.distinct().take(12).forEach(::put) }.toString()
 
     private fun decodeStringList(raw: String?): List<String> = runCatching {
         val array = JSONArray(raw ?: "[]")
