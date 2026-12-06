@@ -383,3 +383,6 @@ Source-only status: implementation is present in Android Compose. No build, test
 - [x] Make Daily Plan → exact dhikr navigation state-driven rather than relying on a fixed delay and stale list snapshot.
 - [x] Route directly to the individual dhikr level and temporarily reveal only the selected completed item without altering progress/history.
 - [ ] Verify exact navigation from today/tomorrow plan for subgroup and non-subgroup items, including completed and hidden states.
+
+- [x] Make the Home Studio preview reflect the selected card's individual overrides and contrast.
+- [ ] Validate preview-vs-dashboard parity for every card override on phone/tablet and both themes.
