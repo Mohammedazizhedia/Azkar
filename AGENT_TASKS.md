@@ -4,8 +4,7 @@
 **Coordinator:** Central Project Manager (ChatGPT)  
 **Baseline checked:** 2026-12-06  
 **Current branch:** `main`  
-**Latest code-bearing source checkpoint:** `a14b9ae6190f0efd6c3ee780500d787edb106b3f`  
-**Current main HEAD (documentation-only):** `a56accd5b44a1567d04757356c19716b2239446c`  
+**Latest code-bearing source checkpoint / current main HEAD:** `a139dcfc029098eb0adf07a6eac2987802dae372`  
 **Product version:** `0.3.0-dev` · **Build:** `10`
 
 > This board defines specialist workstreams and ownership boundaries. It does not claim that independent background agents or parallel workers have been launched. Work is coordinated centrally, with separate reviews and explicit acceptance gates.
@@ -274,4 +273,14 @@ Do not mark complete until the exact failure is reproduced or isolated, the fix 
 - [x] Reviewed the Quran reader task-progress callback and the daily-plan return-navigation correction. The reader only records the requested start page after the offline package is available, then records subsequent page changes for an active task. The page-visit metric remains distinct from verified reading.
 - [ ] Current-source automated tests, instrumentation execution, lint, and device acceptance remain unverified. No build workflow was dispatched and no APK was generated.
 - [ ] Continue with importer reproduction and testable parser/provider cases; physical Samsung/Huawei SAF validation still requires device execution.
+- Version/build unchanged: `0.3.0-dev / 10`.
+
+
+## Data-integrity follow-up — 2026-12-06 21:20 UTC
+- [x] Quran progress storage no longer converts malformed JSON or invalid page entries into an empty map; read failure is surfaced in the selected Daily Plan and writes abort rather than overwrite the original payload.
+- [x] Added instrumentation regression source asserting malformed progress is reported and the raw preference value remains unchanged.
+- [x] Corrected the Daily Plan declaration order so Quran progress is loaded before completion/percentage derivation.
+- [ ] Execute the new instrumentation test and full current-source JVM/lint/compile checks when the user authorizes validation. No build was dispatched; no APK generated.
+- [ ] Weekly-history summaries currently use a zero-progress fallback for malformed historical-day data; add a visible integrity warning before marking the data-safety task complete.
+- Source commits: `4ce59f2769aadf9eb0c9090973249a4643507bc7`, `53bf3836a731f43da1d4840d9073894d8a032fd4`, `a139dcfc029098eb0adf07a6eac2987802dae372`.
 - Version/build unchanged: `0.3.0-dev / 10`.
