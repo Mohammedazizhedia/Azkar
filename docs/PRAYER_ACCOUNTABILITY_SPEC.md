@@ -70,3 +70,7 @@ The domain tests are authored but not run. No Gradle build, CI, APK/ZIP, instrum
 - Automatic location permission flow. Existing city presets/manual coordinates remain the current source; no Google location dependency was added.
 - Free-text accountability notes. They remain excluded until encrypted personal-note storage is implemented.
 - A dedicated after-prayer-adhkar deep link from the panel. The app's existing adhkar and daily-plan flows remain unchanged.
+
+
+## Subsequent implementation update — offline Adhan audio (2026-12-06)
+The earlier “Explicitly not included” section describes the original accountability integration batch. A subsequent Android source batch now adds per-prayer local audio selection, persisted URI permission, independent prayer toggles, playback gain, test-play/stop controls, and a foreground mediaPlayback service with audio-focus handling. It reuses the existing prayer scheduler and remains disabled by default. Current-HEAD build/instrumentation and physical-device acceptance are still pending; HarmonyOS-native playback remains out of scope for this Android batch.
