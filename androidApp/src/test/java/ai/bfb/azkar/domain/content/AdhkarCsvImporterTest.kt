@@ -119,6 +119,23 @@ class AdhkarCsvImporterTest {
         }
     }
 
+    @Test fun rejectsQuotesInsideUnquotedFieldsAndCharactersAfterClosingQuote() {
+        org.junit.Assert.assertThrows(IllegalArgumentException::class.java) {
+            AdhkarCsvImporter.importDraft("titleAr,bodyAr\\nذِكر,نص \\"غير مكتمل", "quote-in-unquoted-field")
+        }
+        org.junit.Assert.assertThrows(IllegalArgumentException::class.java) {
+            AdhkarCsvImporter.importDraft("titleAr,bodyAr\\nذِكر,\\\"نص\\\"زيادة", "characters-after-quote")
+        }
+    }
+
+    @Test fun preservesNewlinesInsideQuotedDhikrText() {
+        val imported = AdhkarCsvImporter.importDraft(
+            "titleAr,bodyAr\\nذكر,\\\"السطر الأول\\nالسطر الثاني\\\"",
+            "multiline-dhikr"
+        )
+        assertEquals("السطر الأول\\nالسطر الثاني", imported.dhikr.single().bodyAr)
+    }
+
     @Test fun acceptsOnlyUsableRowsAndCreatesStableUniqueIds() {
         val result = AdhkarCsvImporter.importDraft("titleAr,bodyAr\nذكر,نص\nذكر آخر,نص آخر", "batch-csv-5")
         assertEquals(2, result.dhikr.size)
