@@ -515,3 +515,9 @@
 - Reconciled project-state, README, roadmap, and handover records with build 10 evidence.
 - Recorded the adhkar picker-to-stage import path as the first P0 repair task; no importer behavior was changed before reproduction.
 - No Android source code changed and no build was dispatched.
+
+
+## 2026-12-06 — Team workstreams and encyclopedia integration plan
+- Added centralized specialist workstreams for adhkar editorial/source verification, Settings Studio, Quran/mushaf integrity, and cross-app visual consistency.
+- Defined a source-attributed XLSX → validated JSON → app DRAFT → human approval → approved-content integration pipeline.
+- No workbook content was changed or merged into the app in this checkpoint. No source code build or test run was performed.
