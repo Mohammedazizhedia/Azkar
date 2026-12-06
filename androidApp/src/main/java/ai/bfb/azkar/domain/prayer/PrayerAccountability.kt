@@ -123,6 +123,7 @@ data class PrayerAccountabilitySummary(
     val onTimePercent: Int,
     val rawatibCompletedRakaat: Int,
     val rawatibRequiredRakaat: Int,
+    val additionalNawafilRakaat: Int,
     val shafAndWitrRakaat: Int,
     val qiyamRakaat: Int,
     val mostCommonMissedReason: MissedPrayerReason?
@@ -191,6 +192,7 @@ object PrayerAccountabilityEngine {
             onTimePercent = (onTime * 100 / denominator),
             rawatibCompletedRakaat = rawatibDone,
             rawatibRequiredRakaat = rawatibRequired,
+            additionalNawafilRakaat = records.sumOf { it.additionalNawafilRakaat },
             shafAndWitrRakaat = days.sumOf { it.night.shafAndWitrRakaat },
             qiyamRakaat = days.sumOf { it.night.qiyamRakaat },
             mostCommonMissedReason = reasons.maxByOrNull { it.value }?.key
