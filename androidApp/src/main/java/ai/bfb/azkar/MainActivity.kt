@@ -1893,6 +1893,10 @@ private fun AzkarApp(openDailyPlan: Boolean = false) {
         }
 
         if (showAppearance && !showContentManagement && !showWidgetStudio && !showQuranReader && !showPrayerDashboard) {
+            AzkarAppearanceProvider(
+                fontScale = appSettings.accessibility.fontScale,
+                fontFamilyChoice = appSettings.accessibility.fontFamily
+            ) {
             AppearanceSheet(
                 palette = palette,
                 selected = paletteIndex,
@@ -2044,6 +2048,7 @@ private fun AzkarApp(openDailyPlan: Boolean = false) {
                 },
                 onDismiss = { homeImageImportGeneration += 1; homePendingImportedImages.forEach { deleteHomeBackgroundImage(context, it) }; homePendingImportedImages = emptySet(); homeAppearanceDraft = appSettings.homeAppearance; showAppearance = false }
             )
+            }
         }
 
         if (showFocusMode && focusSession != null && !showContentManagement && !showWidgetStudio) {
