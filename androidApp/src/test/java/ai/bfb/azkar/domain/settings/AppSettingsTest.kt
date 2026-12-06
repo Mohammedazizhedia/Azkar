@@ -148,6 +148,18 @@ class AppSettingsTest {
         assertThrows(IllegalArgumentException::class.java) { HomeAppearanceSettings(fontWeight = 650) }
         assertThrows(IllegalArgumentException::class.java) { HomeAppearanceSettings(lineHeightMultiplier = 1.7f) }
         assertThrows(IllegalArgumentException::class.java) { HomeAppearanceSettings(letterSpacingEm = 0.2f) }
+        assertThrows(IllegalArgumentException::class.java) { HomeAppearanceSettings(overlayHex = "blue") }
+        assertThrows(IllegalArgumentException::class.java) { HomeAppearanceSettings(textHex = "white") }
+        assertThrows(IllegalArgumentException::class.java) { HomeAppearanceSettings(fontWeight = 350) }
+        assertThrows(IllegalArgumentException::class.java) { HomeAppearanceSettings(cardOverrides = mapOf("bad key" to HomeCardOverride())) }
+        assertThrows(IllegalArgumentException::class.java) { HomeCardOverride(opacity = 1.1f) }
+        assertThrows(IllegalArgumentException::class.java) { HomeCardOverride(cornerRadius = 40f) }
+        assertThrows(IllegalArgumentException::class.java) { HomeCardOverride(accentHex = "gold") }
+        HomeAppearanceSettings(
+            backgroundImageUris = listOf("azkar-home://local-background.image"),
+            selectedBackgroundImageUri = "azkar-home://local-background.image",
+            iconFamily = HomeIconFamily.ISLAMIC_GEOMETRIC
+        )
         HomeAppearanceSettings(
             backgroundImageUris = listOf("content://media/image/1", "content://media/image/2"),
             selectedBackgroundImageUri = "content://media/image/2",
