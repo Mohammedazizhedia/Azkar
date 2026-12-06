@@ -521,3 +521,11 @@
 - Added centralized specialist workstreams for adhkar editorial/source verification, Settings Studio, Quran/mushaf integrity, and cross-app visual consistency.
 - Defined a source-attributed XLSX → validated JSON → app DRAFT → human approval → approved-content integration pipeline.
 - No workbook content was changed or merged into the app in this checkpoint. No source code build or test run was performed.
+
+
+## 2026-12-06 — Multi-sheet adhkar import repair (source changes; validation pending)
+- Updated XLSX importer to enumerate worksheets, ignore index/consolidated/taxonomy sheets, and import category worksheets.
+- Preserved exact Arabic text cells, worksheet/row provenance, benefit, source, workbook documentation status and note; ambiguous repetition wording remains editorial-review-required.
+- Added multi-sheet regression coverage including consolidated-sheet exclusion and exact whitespace preservation.
+- Added CSV groupName header recognition and JSON staging size alignment to 10 MiB.
+- No Gradle tests, CI, APK build, device import, workbook edit, or content merge has been completed yet. See issue #4.
