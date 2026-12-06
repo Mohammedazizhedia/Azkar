@@ -18,7 +18,7 @@ enum class FardPrayer(
     val rawatibRequired: Int get() = rawatibBeforeRequired + rawatibAfterRequired
 }
 
-enum class PrayerOutcome { NOT_RECORDED, IN_JAMAAH, ON_TIME, MISSED }
+enum class PrayerOutcome { NOT_RECORDED, NOT_YET, IN_JAMAAH, ON_TIME, MISSED }
 
 enum class PrayerAnalyticsPeriod(val labelAr: String) { DAY("اليوم"), WEEK("الأسبوع"), MONTH("الشهر"), YEAR("السنة") }
 
@@ -111,6 +111,7 @@ data class PostPrayerFollowUpConfig(
 
 data class PrayerAccountabilitySummary(
     val recordedFards: Int,
+    val notYetCount: Int,
     val jamaahCount: Int,
     val onTimeCount: Int,
     val missedCount: Int,
@@ -168,15 +169,17 @@ object PrayerAccountabilityEngine {
     fun summarize(days: List<PrayerAccountabilityDay>): PrayerAccountabilitySummary {
         val records = days.flatMap { it.prayers }
         val recorded = records.filter { it.outcome != PrayerOutcome.NOT_RECORDED }
-        val missed = recorded.filter { it.outcome == PrayerOutcome.MISSED }
+        val finalized = records.filter { it.outcome == PrayerOutcome.IN_JAMAAH || it.outcome == PrayerOutcome.ON_TIME || it.outcome == PrayerOutcome.MISSED }
+        val missed = finalized.filter { it.outcome == PrayerOutcome.MISSED }
         val reasons = missed.mapNotNull { it.missedReason }.groupingBy { it }.eachCount()
         val rawatibDone = records.sumOf { it.rawatibCompleted }
         val rawatibRequired = days.sumOf { day -> day.prayers.sumOf { it.prayer.rawatibRequired } }
-        val jamaah = recorded.count { it.outcome == PrayerOutcome.IN_JAMAAH }
-        val onTime = recorded.count { it.outcome == PrayerOutcome.ON_TIME || it.outcome == PrayerOutcome.IN_JAMAAH }
-        val denominator = recorded.size.coerceAtLeast(1)
+        val jamaah = finalized.count { it.outcome == PrayerOutcome.IN_JAMAAH }
+        val onTime = finalized.count { it.outcome == PrayerOutcome.ON_TIME || it.outcome == PrayerOutcome.IN_JAMAAH }
+        val denominator = finalized.size.coerceAtLeast(1)
         return PrayerAccountabilitySummary(
             recordedFards = recorded.size,
+            notYetCount = recorded.count { it.outcome == PrayerOutcome.NOT_YET },
             jamaahCount = jamaah,
             onTimeCount = onTime,
             missedCount = missed.size,
