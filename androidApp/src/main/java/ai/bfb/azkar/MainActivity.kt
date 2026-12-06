@@ -3177,7 +3177,7 @@ private fun AppearanceSheet(
                     TextButton(onClick = { onHomePatch(homeAppearance.copy(cardOverrides = homeAppearance.cardOverrides - selectedHomeCardKey)) }, enabled = selectedHomeCardKey in homeAppearance.cardOverrides) { Icon(Icons.Default.Restore, contentDescription = null); Spacer(Modifier.width(5.dp)); Text("إرجاع الكارت للإعدادات العامة") }
                     Text("مجموعة الأيقونات", color = palette.text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                     Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                        listOf(HomeIconFamily.SEMANTIC to "أساسية", HomeIconFamily.ROUNDED to "مستديرة", HomeIconFamily.DUOTONE to "ثنائية", HomeIconFamily.ISLAMIC_GEOMETRIC to "هندسية", HomeIconFamily.SOFT_FILLED to "ممتلئة").forEach { (family, label) ->
+                        listOf(HomeIconFamily.SEMANTIC to "أساسية", HomeIconFamily.ROUNDED to "مستديرة", HomeIconFamily.DUOTONE to "ثنائية", HomeIconFamily.ISLAMIC_GEOMETRIC to "هندسية", HomeIconFamily.SOFT_FILLED to "ممتلئة", HomeIconFamily.ILLUSTRATED to "رسومات أصلية").forEach { (family, label) ->
                             FilterChip(selected = homeAppearance.iconFamily == family, onClick = { onHomeIconFamily(family) }, label = { Text(label, fontSize = 10.sp) })
                         }
                     }
@@ -5404,6 +5404,136 @@ private fun HomeDashboardSemanticIcon(icon: AzkarIconKind, tint: Color, family: 
                     AzkarIconKind.COLLECTIONS -> Icons.Default.FolderOpen
                 }
                 Icon(filled, contentDescription = null, tint = tint, modifier = Modifier.size(glyphSize))
+            }
+        }
+        HomeIconFamily.ILLUSTRATED -> Surface(shape = RoundedCornerShape(16.dp), color = tint.copy(alpha = .10f)) {
+            HomeIllustratedIcon(icon, tint, Modifier.size((glyphSize.value + 18f).dp).padding(7.dp))
+        }
+    }
+}
+
+@Composable
+private fun HomeIllustratedIcon(icon: AzkarIconKind, tint: Color, modifier: Modifier = Modifier) {
+    Canvas(modifier) {
+        val w = size.width
+        val h = size.height
+        val unit = size.minDimension
+        val stroke = unit * .075f
+        fun point(x: Float, y: Float) = androidx.compose.ui.geometry.Offset(w * x, h * y)
+        fun line(x1: Float, y1: Float, x2: Float, y2: Float, alpha: Float = 1f, width: Float = stroke) {
+            drawLine(tint.copy(alpha = alpha), point(x1, y1), point(x2, y2), strokeWidth = width)
+        }
+        when (icon) {
+            AzkarIconKind.MORNING -> {
+                drawCircle(tint.copy(alpha = .16f), unit * .23f, point(.5f, .52f))
+                drawCircle(tint, unit * .17f, point(.5f, .52f))
+                for (i in 0 until 12) {
+                    val angle = Math.toRadians(i * 30.0)
+                    val x1 = .5f + kotlin.math.cos(angle).toFloat() * .27f
+                    val y1 = .52f + kotlin.math.sin(angle).toFloat() * .27f
+                    val x2 = .5f + kotlin.math.cos(angle).toFloat() * .42f
+                    val y2 = .52f + kotlin.math.sin(angle).toFloat() * .42f
+                    line(x1, y1, x2, y2)
+                }
+            }
+            AzkarIconKind.EVENING -> {
+                val crescent = Path().apply {
+                    moveTo(w * .68f, h * .12f)
+                    cubicTo(w * .24f, h * .08f, w * .08f, h * .60f, w * .40f, h * .84f)
+                    cubicTo(w * .17f, h * .78f, w * .16f, h * .24f, w * .68f, h * .12f)
+                    close()
+                }
+                drawPath(crescent, tint)
+                drawCircle(tint.copy(alpha = .78f), unit * .045f, point(.77f, .28f))
+                drawCircle(tint.copy(alpha = .55f), unit * .028f, point(.82f, .48f))
+            }
+            AzkarIconKind.PRAYER -> {
+                val dome = Path().apply {
+                    moveTo(w * .24f, h * .55f); cubicTo(w * .24f, h * .18f, w * .76f, h * .18f, w * .76f, h * .55f); close()
+                }
+                drawPath(dome, tint.copy(alpha = .22f))
+                line(.24f, .55f, .76f, .55f)
+                line(.19f, .88f, .81f, .88f)
+                line(.28f, .55f, .28f, .88f)
+                line(.72f, .55f, .72f, .88f)
+                line(.17f, .36f, .17f, .88f, width = stroke * .8f)
+                line(.13f, .36f, .21f, .36f, width = stroke * .8f)
+                line(.83f, .28f, .83f, .88f, width = stroke * .8f)
+                line(.79f, .28f, .87f, .28f, width = stroke * .8f)
+                line(.5f, .16f, .5f, .07f, width = stroke * .7f)
+            }
+            AzkarIconKind.FAVORITES -> {
+                val heart = Path().apply {
+                    moveTo(w * .5f, h * .84f)
+                    cubicTo(w * .38f, h * .72f, w * .12f, h * .53f, w * .18f, h * .32f)
+                    cubicTo(w * .23f, h * .12f, w * .43f, h * .18f, w * .5f, h * .34f)
+                    cubicTo(w * .57f, h * .18f, w * .77f, h * .12f, w * .82f, h * .32f)
+                    cubicTo(w * .88f, h * .53f, w * .62f, h * .72f, w * .5f, h * .84f)
+                    close()
+                }
+                drawPath(heart, tint.copy(alpha = .2f))
+                drawPath(heart, tint, style = Stroke(width = stroke))
+            }
+            AzkarIconKind.WIDGETS -> {
+                val cells = listOf(.12f to .12f, .56f to .12f, .12f to .56f, .56f to .56f)
+                cells.forEachIndexed { index, (x, y) ->
+                    drawRoundRect(tint.copy(alpha = if (index == 0) .9f else .28f), point(x, y), androidx.compose.ui.geometry.Size(w * .32f, h * .32f), androidx.compose.ui.geometry.CornerRadius(unit * .06f))
+                }
+            }
+            AzkarIconKind.SETTINGS -> {
+                drawCircle(tint.copy(alpha = .18f), unit * .34f, point(.5f, .5f))
+                drawCircle(tint, unit * .27f, point(.5f, .5f), style = Stroke(width = stroke))
+                drawCircle(tint, unit * .10f, point(.5f, .5f), style = Stroke(width = stroke))
+                for (i in 0 until 8) {
+                    val angle = Math.toRadians(i * 45.0)
+                    line(.5f + kotlin.math.cos(angle).toFloat() * .31f, .5f + kotlin.math.sin(angle).toFloat() * .31f,
+                        .5f + kotlin.math.cos(angle).toFloat() * .44f, .5f + kotlin.math.sin(angle).toFloat() * .44f, width = stroke * 1.25f)
+                }
+            }
+            AzkarIconKind.QURAN -> {
+                val left = Path().apply { moveTo(w * .48f, h * .24f); cubicTo(w * .34f, h * .13f, w * .18f, h * .18f, w * .12f, h * .28f); lineTo(w * .12f, h * .78f); cubicTo(w * .28f, h * .68f, w * .40f, h * .72f, w * .48f, h * .82f); close() }
+                val right = Path().apply { moveTo(w * .52f, h * .24f); cubicTo(w * .66f, h * .13f, w * .82f, h * .18f, w * .88f, h * .28f); lineTo(w * .88f, h * .78f); cubicTo(w * .72f, h * .68f, w * .60f, h * .72f, w * .52f, h * .82f); close() }
+                drawPath(left, tint.copy(alpha = .16f)); drawPath(right, tint.copy(alpha = .16f))
+                drawPath(left, tint, style = Stroke(width = stroke)); drawPath(right, tint, style = Stroke(width = stroke))
+                line(.5f, .24f, .5f, .84f)
+            }
+            AzkarIconKind.TIMES -> {
+                drawCircle(tint.copy(alpha = .12f), unit * .40f, point(.5f, .5f))
+                drawCircle(tint, unit * .40f, point(.5f, .5f), style = Stroke(width = stroke))
+                line(.5f, .5f, .5f, .25f, width = stroke * 1.2f)
+                line(.5f, .5f, .72f, .61f, width = stroke * 1.2f)
+                drawCircle(tint, unit * .045f, point(.5f, .5f))
+            }
+            AzkarIconKind.TASBIH -> {
+                for (i in 0 until 12) {
+                    val angle = Math.toRadians(i * 30.0)
+                    drawCircle(tint, unit * .055f, point(.5f + kotlin.math.cos(angle).toFloat() * .34f, .5f + kotlin.math.sin(angle).toFloat() * .34f))
+                }
+                drawCircle(tint.copy(alpha = .18f), unit * .12f, point(.5f, .5f))
+                drawCircle(tint, unit * .12f, point(.5f, .5f), style = Stroke(width = stroke))
+            }
+            AzkarIconKind.QIBLA -> {
+                drawCircle(tint, unit * .40f, point(.5f, .5f), style = Stroke(width = stroke))
+                val needle = Path().apply { moveTo(w * .5f, h * .08f); lineTo(w * .64f, h * .55f); lineTo(w * .5f, h * .46f); lineTo(w * .36f, h * .55f); close() }
+                drawPath(needle, tint)
+                line(.5f, .54f, .5f, .91f, alpha = .55f, width = stroke * .8f)
+            }
+            AzkarIconKind.PLAN -> {
+                drawRoundRect(tint.copy(alpha = .12f), point(.15f, .20f), androidx.compose.ui.geometry.Size(w * .70f, h * .68f), androidx.compose.ui.geometry.CornerRadius(unit * .07f))
+                line(.15f, .38f, .85f, .38f)
+                line(.32f, .12f, .32f, .28f)
+                line(.68f, .12f, .68f, .28f)
+                line(.30f, .60f, .43f, .72f)
+                line(.43f, .72f, .70f, .49f)
+            }
+            AzkarIconKind.COLLECTIONS -> {
+                val folder = Path().apply {
+                    moveTo(w * .10f, h * .30f); lineTo(w * .42f, h * .30f); lineTo(w * .51f, h * .40f)
+                    lineTo(w * .90f, h * .40f); lineTo(w * .84f, h * .82f); lineTo(w * .15f, h * .82f); close()
+                }
+                drawPath(folder, tint.copy(alpha = .18f))
+                drawPath(folder, tint, style = Stroke(width = stroke))
+                line(.12f, .30f, .12f, .20f); line(.12f, .20f, .38f, .20f)
             }
         }
     }
