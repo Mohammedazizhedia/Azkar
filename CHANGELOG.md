@@ -615,6 +615,11 @@
 - Added a regression test source proving a valid category plus malformed category cannot produce a seemingly successful partial DRAFT package.
 - Test execution and Android SAF/device validation remain pending. No APK generated; version/build unchanged: `0.3.0-dev / 10`.
 
+### 2026-12-06 — Strict UTF-8 file decoding
+- CSV and JSON files selected through Android's document picker are now decoded with strict UTF-8 validation; malformed byte sequences fail rather than silently corrupting Arabic text.
+- UTF-8 BOM is explicitly handled before parsing. Unit test source covers Arabic diacritics, malformed bytes, and BOM.
+- Tests and Android SAF/device validation remain pending. Version/build unchanged: `0.3.0-dev / 10`; no APK generated.
+
 ### 2026-12-06 — CSV parser structural validation
 - CSV parsing now rejects quotes embedded in unquoted fields and non-whitespace text after a closing quote, preventing malformed rows from silently shifting columns.
 - Escaped quotes and multiline quoted dhikr text remain supported; added regression test source for both malformed and multiline cases.
