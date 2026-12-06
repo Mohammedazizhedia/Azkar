@@ -102,3 +102,14 @@ Provide a dedicated Home Studio inside Appearance Studio so the user can control
 - Added safe defaults and range/color filtering when loading user preferences. Invalid or missing selected image references fall back through the settings model's existing validation path; image files remain app-owned.
 - This closes persistence only. It does **not** claim that every corresponding UI control or rendering behavior is wired. Crop focal-point editing, text-protection overlay rendering, actual icon artwork packs, per-card editor UI, full typography UI, and Home-only theme application remain under implementation/review.
 - Source commit: `3cda278eb2e6e5f68cf909f011cc2574f0d89245`. No build, tests, CI, or device validation. Version/build remain 0.3.0-dev / 7.
+
+## Home Studio implementation batch — 2026-12-06
+- Added precise image focal-point controls (horizontal/vertical 0–100%) and applied the same alignment to the editor preview and the live Home background for Crop/Fit/Fill modes.
+- Applied a readable protective overlay to the full Home background. The editor now enforces a 25–85% overlay range so its visible value matches the rendered value and text contrast is not silently weakened.
+- Audited and connected the existing five distinct icon artwork treatments (semantic outline, rounded, duotone, Islamic geometric motif, and soft-filled vector glyphs) to the main prayer, plan, Quran, progress, and feature cards rather than only selected tiles.
+- Completed per-card editor controls for style, opacity, radius, padding, spacing, surface/accent colors, text scale, and icon scale. Per-card text/icon scaling is now consumed by the corresponding dashboard cards; common settings remain the fallback and the reset action removes only that card's override.
+- Confirmed Home-only Light/Dark/Follow-global mode and foreground colors are passed into the live dashboard. Home typography controls cover family, scale, weight, line-height, and letter spacing; the preview sample reflects the custom foreground and typography values.
+- Apply persists the draft; Cancel now discards newly imported draft images, restores the saved model, and closes the editor without saving.
+- Added validation/test cases for focal-point bounds, minimum overlay contrast guard, and per-card typography/icon scales. Tests are authored but not run.
+- Source commits in this batch: `c30e90b`, `79feedc`, `6c6c681`, `9224af8`, `7dacdee`, `a53b023`, `0d38a42`, `124c756`, `988d3f7`, `8fc0356`, `322dbdd`, `c4ba6df`.
+- Remaining acceptance: run tests/build only after authorization; verify crop direction and readability on actual phone/tablet screens, landscape, large text, RTL and contrast edge cases. Source implementation is not device acceptance. Version/build stay 0.3.0-dev / 7.
