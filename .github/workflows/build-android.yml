@@ -84,7 +84,7 @@ jobs:
 
       - name: Run Android instrumentation tests
         id: android_instrumentation
-        timeout-minutes: 20
+        timeout-minutes: 45
         env:
           # Newer Android Emulator builds require this explicit opt-in when
           # running without KVM on hosted Linux runners.
@@ -100,8 +100,8 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-audio -no-boot-anim -no-snapshot
           # This action requires a script path here, not an inline shell block.
           pre-emulator-launch-script: ./scripts/configure-android-avd.sh
-          emulator-boot-timeout: 600
-          script: gradle --no-daemon --console=plain --stacktrace :androidApp:connectedDebugAndroidTest
+          emulator-boot-timeout: 1200
+          script: bash scripts/run-android-instrumentation.sh
 
       - name: Build Debug and signed Release APKs
         id: build_apks
