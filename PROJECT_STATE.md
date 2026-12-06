@@ -917,3 +917,9 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - Added a model test for the new icon family; test not run.
 - Static delimiter scan passed for MainActivity.kt and AppSettings.kt; not a Kotlin compiler check.
 - No build, tests, CI, or device validation. Version 0.3.0-dev / build 7 unchanged.
+
+
+## Daily Plan notification/progress audit — 2026-12-06
+- Fixed the Home dashboard's daily-plan percentage to use live per-dhikr target overrides, matching the completed-task count and individual task progress.
+- Daily Plan reminder receiver now replenishes the today/tomorrow alarm window after a reminder fires. If Android notification permission is denied, it still refreshes future reminders before returning; a permission denial no longer stalls the rolling schedule.
+- No build, tests, CI, or device validation. Version 0.3.0-dev / build 7 unchanged.
