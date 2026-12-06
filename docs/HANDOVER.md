@@ -272,3 +272,11 @@ The app now bundles IBM Plex Sans Arabic in four weights, Noto Naskh Arabic, and
 - mergeDailyPlanTasksByDhikrId prevents same-date duplicate dhikr entries while preserving non-dhikr tasks.
 - Unit tests were added in DailyPlanTaskProgressTest.kt but have not been run. Do not claim compile/runtime success.
 - Next: inspect diff, run tests only after explicit build authorization, then verify Today/Tomorrow isolation, RTL/touch targets, stable navigation, and reminders on phone/tablet. Keep version 0.3.0-dev / build 7 until a new build is explicitly requested.
+
+## 2026-12-06 — Daily Plan group rename/reorder source update
+- DailyPlanDashboardScreen.kt now exposes per-group rename, move-up, and move-down actions in the selected date's adhkar-group summary. The same screen serves Today and Tomorrow.
+- Group rename updates `DailyPlanTask.detail` for that group's dhikr tasks; task IDs and stable `dhikrId` values remain unchanged. Schedule/reminder/completion fields are copied intact.
+- Group movement reorders the full set of member dhikr tasks as a unit and preserves the member order. Quran/non-dhikr tasks retain their relative order and positions among non-dhikr slots.
+- Added JVM tests for rename preservation, group movement, member order, and boundary behavior. They have not been executed.
+- Do not claim compile/runtime success. No build/CI/device validation was run. Keep 0.3.0-dev / build 7.
+- Next: inspect current diff for duplicate display-name collision behavior, run tests only after explicit build authorization, then validate rename/reorder persistence and reminders on phone/tablet.
