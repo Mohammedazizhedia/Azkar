@@ -58,7 +58,8 @@ internal data class DailyPlanTask(
 )
 
 internal class DailyPlanStore(context: Context) {
-    private val prefs = context.applicationContext.getSharedPreferences("azkar_daily_plans_v1", Context.MODE_PRIVATE)
+    private val appContext = context.applicationContext
+    private val prefs = appContext.getSharedPreferences("azkar_daily_plans_v1", Context.MODE_PRIVATE)
 
     fun load(date: LocalDate): List<DailyPlanTask> {
         val raw = prefs.getString(date.toString(), null) ?: return emptyList()
@@ -88,7 +89,7 @@ internal class DailyPlanStore(context: Context) {
         }
         if (updated != current) {
             save(date, updated)
-            DailyPlanAlarmScheduler.scheduleUpcoming(context.applicationContext)
+            DailyPlanAlarmScheduler.scheduleUpcoming(appContext)
         }
     }
 
