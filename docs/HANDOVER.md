@@ -558,6 +558,12 @@ The app now bundles IBM Plex Sans Arabic in four weights, Noto Naskh Arabic, and
 - Commits: source `eb023768778e4ef6915ad204f5799d6f054de701`; test `1b1802f8982ad236c29caf719c8c3ebe6a0ea925`.
 - Not yet executed: focused tests, full JVM suite, lint/compile, SAF picker-to-stage, or physical Samsung/Huawei validation. Keep issue #12 open until acceptance evidence exists. No build/APK; version/build remain `0.3.0-dev / 10`.
 
+## Strict UTF-8 import handling — 2026-12-06
+- SAF CSV/JSON input now uses a strict UTF-8 decoder with malformed/unmappable input reporting. This prevents silent replacement-character corruption of Arabic source text.
+- UTF-8 BOM is removed explicitly before parsing; test source covers Arabic diacritics, invalid byte sequences, and BOM.
+- MainActivity commit `dfba7e4f5f9591d4bbfcaf48c24903e301cc6374`; decoder commit `9b803577b1dc8f624240430b45273821bb02e090`; tests `e3c5af646a1bb678f9c6c6ee511cb8416087b32e`.
+- Tests, lint/compile, and SAF provider/device validation remain unexecuted. Issue #4 remains open; no build/APK; version/build remain `0.3.0-dev / 10`.
+
 ## CSV parser integrity correction — 2026-12-06
 - Static review found the CSV parser toggled quote state whenever it encountered a double quote, including quotes embedded in unquoted fields. Malformed input could therefore be accepted with shifted cell boundaries.
 - Parser now tracks quoted and post-closing-quote states, rejects quotes inside unquoted fields and unexpected trailing characters, and preserves escaped quotes/multiline cells.
