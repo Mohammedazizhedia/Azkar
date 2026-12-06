@@ -558,3 +558,11 @@ The app now bundles IBM Plex Sans Arabic in four weights, Noto Naskh Arabic, and
 - Added a multi-sheet regression test source: one valid category plus malformed second category must fail and name the second sheet.
 - Commits: source `eb023768778e4ef6915ad204f5799d6f054de701`; test `1b1802f8982ad236c29caf719c8c3ebe6a0ea925`.
 - Not yet executed: focused tests, full JVM suite, lint/compile, SAF picker-to-stage, or physical Samsung/Huawei validation. Keep issue #12 open until acceptance evidence exists. No build/APK; version/build remain `0.3.0-dev / 10`.
+
+## Daily Plan data-loss protection — 2026-12-06
+- `DailyPlanStore.load(date)` now surfaces malformed task JSON/fields as an integrity error; it no longer silently returns an empty list.
+- `save(date, ...)` first validates the existing saved payload and refuses to replace corrupt data. Copy-from-today and completion updates also use guarded reads.
+- Selected-day UI displays the load error; weekly history marks unreadable days with `!` and an integrity warning rather than silently calculating zero progress.
+- Added instrumentation test source that writes malformed JSON, asserts load/save fail, and verifies the exact original raw value remains stored.
+- Commits: source `c54dbdd8f90ac9f68ad7ec0e5428f8d33077708c`, weekly marker `136a3fd87c0c48331a55acff2ba9af5d04a2e2cc`, test `ea805fb7070edcaf3efef0d7a81d79165837436d`.
+- Not yet executed: instrumentation, full JVM suite, lint/compile, or physical-device testing. Explicit user-directed recovery/export UX remains open. No build/APK; version/build remain `0.3.0-dev / 10`.
