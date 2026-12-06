@@ -28,13 +28,11 @@ class PrayerAccountabilityTest {
         val missed = PrayerAccountabilityEngine.setOutcome(
             PrayerAccountabilityRecord(date, FardPrayer.ASR),
             PrayerOutcome.MISSED,
-            MissedPrayerReason.WORK_OR_TRAVEL,
-            "ازدحام الطريق"
+            MissedPrayerReason.WORK_OR_TRAVEL
         )
         val resolved = PrayerAccountabilityEngine.setMakeupCompleted(missed, true)
         assertTrue(resolved.makeupCompleted)
         assertEquals(MissedPrayerReason.WORK_OR_TRAVEL, resolved.missedReason)
-        assertEquals("ازدحام الطريق", resolved.missedNote)
     }
 
     @Test fun rawatibCountsAreBoundedByTheEstablishedTwelveRakaatStructure() {
