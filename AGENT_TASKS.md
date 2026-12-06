@@ -256,3 +256,12 @@ Do not mark complete until the exact failure is reproduced or isolated, the fix 
 - [x] Checked Actions for current HEAD: run #47698092501 completed with conclusion `skipped`; it is not a test result.
 - [ ] Current-HEAD JVM tests, lint, instrumentation execution, and Debug build remain unverified. No workflow was dispatched and no APK was generated.
 - [ ] P0 importer and prayer/Adhan runtime acceptance remain open; P1 Quran/Settings integration and device review remain open.
+
+
+## Quran reader navigation follow-up — 2026-12-06
+- [x] Fix task-origin return: Daily Plan → Quran reader → Back returns to the same plan; standalone reader → Back returns Home.
+- [x] Clear active Quran task/date/range context on bottom-navigation destination changes to prevent stale task association.
+- [ ] Add/execute navigation regression coverage and verify Daily Plan progress refresh after return on phone/tablet.
+- [ ] Run current-HEAD JVM tests, lint, instrumentation compile/execution, and device acceptance when authorized.
+- Source commits: `00d65d3dc4c787eab4ecd97e04b7b24386941042`, `8e94758856e1004dfe9eb4bd25e572c063ce47a7`.
+- No build/APK; version/build remain `0.3.0-dev / 10`.
