@@ -182,3 +182,16 @@
 
 ## 2026-12-06 — Arabic fonts
 The app now bundles IBM Plex Sans Arabic in four weights, Noto Naskh Arabic, and Noto Kufi Arabic. Existing Readex Pro and Amiri Quran assets remain intact. UI typography and adhkar typography have separate saved selections. Font assets are loaded from app assets to private storage on first use, so the choices work offline. The previous workflow's only JVM test failure was an outdated assertion expecting 28 themes after the two Aurora presets were added; the test now expects 30 and verifies both new IDs. Re-run the full workflow before treating this increment as validated.
+
+## CI instrumentation reliability follow-up — 2026-12-06
+- Exact run #1259 (47616797799, SHA 5af720e) passed JVM tests and instrumentation-test compilation; lint, Debug/Release APK builds, APK signature/metadata checks, and artifact uploads succeeded. Emulator instrumentation alone timed out after 20 minutes while the emulator boot was unusually slow; no assertion failure was identified in the available log.
+- Added scripts/run-android-instrumentation.sh to check sys.boot_completed and collect logcat diagnostics even when the test command exits or is interrupted.
+- Increased instrumentation step timeout to 45 minutes and emulator boot timeout to 1200 seconds. Current validation run #1261 (47620294949, SHA ee48b33) was in progress at this handover update.
+- Run #1260 was skipped because the intermediate script-only commit did not contain the [build] trigger. Android app BUILD_NUMBER is still 6; Actions run number is not the same as versionCode.
+- Do not proceed past phase 0 until the new current-head workflow completes all CI gates. Physical phone/tablet acceptance remains separate.
+
+## Active UX/UI work
+- Preserve existing data and features. Continue HYBRID design as A-style screen composition/colors with B-style Focus Mode; retain all 30 app theme directions and the bundled offline fonts (Readex Pro, Amiri Quran, IBM Plex Sans Arabic, Noto Naskh Arabic, Noto Kufi Arabic).
+- Existing source increments include hierarchical adhkar browsing, collapsible prayer/settings sections, daily plan and tomorrow plan, live counter progress, counter reset/undo consistency, completion visibility settings, Focus Mode, and separate UI/adhkar font choices.
+- Remaining Issue #2 work: navigation simplification, complete compact screen-by-screen redesign, prayer visual hierarchy, Settings Studio completion, editing/reordering adhkar and groups, typography/RTL/contrast/accessibility review, and phone/tablet acceptance.
+- The exact earlier custom-theme code is not available in the current repo/history; do not invent it. Preserve existing theme choices until the original source is supplied.
