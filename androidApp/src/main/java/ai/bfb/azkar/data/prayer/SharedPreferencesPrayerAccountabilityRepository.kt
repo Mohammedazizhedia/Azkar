@@ -99,7 +99,6 @@ class SharedPreferencesPrayerAccountabilityRepository(
                     .put("prayer", record.prayer.name)
                     .put("outcome", record.outcome.name)
                     .putNullable("missedReason", record.missedReason?.name)
-                    .put("missedNote", record.missedNote)
                     .put("makeupCompleted", record.makeupCompleted)
                     .put("rawatibBeforeCompleted", record.rawatibBeforeCompleted)
                     .put("rawatibAfterCompleted", record.rawatibAfterCompleted)
@@ -125,7 +124,6 @@ class SharedPreferencesPrayerAccountabilityRepository(
                 prayer = FardPrayer.valueOf(item.getString("prayer")),
                 outcome = PrayerOutcome.valueOf(item.getString("outcome")),
                 missedReason = item.optNullableString("missedReason")?.let(MissedPrayerReason::valueOf),
-                missedNote = item.optString("missedNote", ""),
                 makeupCompleted = item.optBoolean("makeupCompleted", false),
                 rawatibBeforeCompleted = item.optInt("rawatibBeforeCompleted", 0),
                 rawatibAfterCompleted = item.optInt("rawatibAfterCompleted", 0),
@@ -137,7 +135,6 @@ class SharedPreferencesPrayerAccountabilityRepository(
             date = date,
             shafAndWitrRakaat = nightJson.optInt("shafAndWitrRakaat", 0),
             qiyamRakaat = nightJson.optInt("qiyamRakaat", 0),
-            note = nightJson.optString("note", "")
         )
         return PrayerAccountabilityDay(date, records, night)
     }
