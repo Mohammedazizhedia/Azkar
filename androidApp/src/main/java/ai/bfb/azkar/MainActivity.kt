@@ -1397,6 +1397,7 @@ private fun AzkarApp(openDailyPlan: Boolean = false) {
                                                     counterProgressRepository.save(dhikr.id, undone)
                                 refreshLinkedWidgets()
                                                     recordCounterEvent(dhikr.id, -1, undone, target)
+                                                    syncDailyPlanDhikr(dhikr.id, undone >= target)
                                                 }
                                             }
                                         }
@@ -1421,6 +1422,7 @@ private fun AzkarApp(openDailyPlan: Boolean = false) {
                                                     counterProgressRepository.save(dhikr.id, undone)
                                 refreshLinkedWidgets()
                                                     recordCounterEvent(dhikr.id, -1, undone, target)
+                                                    syncDailyPlanDhikr(dhikr.id, undone >= target)
                                                     if (currentIndex >= 0) listState.animateScrollToItem(currentIndex)
                                                 }
                                             }
