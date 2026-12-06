@@ -936,3 +936,8 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - Replaced the fixed 220 ms delay and stale captured `visibleAdhkar` lookup with a state-driven `LaunchedEffect` that waits for the selected collection/subgroup list to recompute, then scrolls to the exact stable dhikr ID.
 - Direct plan navigation now always opens the individual dhikr level, including items without a subgroup. It temporarily reveals only the selected completed card from session-hidden/dismissed sets without changing count, completion history, or event log.
 - No build/tests/device validation. Version 0.3.0-dev / build 7 unchanged.
+
+
+## Home Studio selected-card preview — 2026-12-06
+- Updated the live sample preview to reflect the selected card override (style, surface/accent, opacity, radius, padding, font scale, and icon scale), not only the global Home style. Preview text contrast is recalculated against the selected card's composed surface.
+- No build/tests/device validation. Version 0.3.0-dev / build 7 unchanged.
