@@ -4854,7 +4854,8 @@ private fun HomeDashboardScreen(
                     colors = tokens,
                     cardCornerRadius = homeCardCornerRadius,
                     iconFamily = homeIconFamily,
-                    iconScale = glassIconScale
+                    iconScale = glassIconScale,
+                    cardStyle = homeCardStyle
                 )
                 AuroraProgressCard(
                     modifier = Modifier.weight(1f),
@@ -4866,15 +4867,18 @@ private fun HomeDashboardScreen(
                     colors = tokens,
                     cardCornerRadius = homeCardCornerRadius,
                     iconFamily = homeIconFamily,
-                    iconScale = glassIconScale
+                    iconScale = glassIconScale,
+                    cardStyle = homeCardStyle
                 )
             }
 
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Surface(
                     modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(AzkarVisualTokens.CARD_RADIUS_DP.dp),
-                    color = tokens.surface
+                    shape = RoundedCornerShape(homeCardCornerRadius.dp),
+                    color = tokens.surface,
+                    border = androidx.compose.foundation.BorderStroke(if (homeCardStyle == HomeCardStyle.OUTLINED) 1.5.dp else 1.dp, tokens.line),
+                    shadowElevation = if (homeCardStyle == HomeCardStyle.ELEVATED) 5.dp else 0.dp
                 ) {
                     Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Text("نشاط آخر 7 أيام", color = tokens.text, fontSize = 12.sp, fontWeight = FontWeight.Bold)
@@ -4896,8 +4900,10 @@ private fun HomeDashboardScreen(
                 Surface(
                     onClick = onOpenQuran,
                     modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(AzkarVisualTokens.CARD_RADIUS_DP.dp),
-                    color = tokens.surface
+                    shape = RoundedCornerShape(homeCardCornerRadius.dp),
+                    color = tokens.surface,
+                    border = androidx.compose.foundation.BorderStroke(if (homeCardStyle == HomeCardStyle.OUTLINED) 1.5.dp else 1.dp, tokens.line),
+                    shadowElevation = if (homeCardStyle == HomeCardStyle.ELEVATED) 5.dp else 0.dp
                 ) {
                     Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Icon(Icons.Default.MenuBook, contentDescription = null, tint = tokens.secondary, modifier = Modifier.size(26.dp))
@@ -4911,18 +4917,16 @@ private fun HomeDashboardScreen(
 
             Text("مكتبتك وأدواتك", color = tokens.text, fontSize = 16.sp, fontWeight = FontWeight.Bold)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                AuroraFeatureCard("أذكار الصلاة", "ما بعد الصلاة", AzkarIconKind.PRAYER, Modifier.weight(1f), onOpenAfterPrayer, tokens, homeCardCornerRadius, homeIconFamily, glassIconScale)
-                AuroraFeatureCard("المفضلة", "أذكارك المختارة", AzkarIconKind.FAVORITES, Modifier.weight(1f), onOpenFavorites, tokens, homeCardCornerRadius, homeIconFamily, glassIconScale)
+                AuroraFeatureCard("أذكار الصلاة", "ما بعد الصلاة", AzkarIconKind.PRAYER, Modifier.weight(1f), onOpenAfterPrayer, tokens, homeCardCornerRadius, homeIconFamily, glassIconScale, homeCardStyle)
+                AuroraFeatureCard("المفضلة", "أذكارك المختارة", AzkarIconKind.FAVORITES, Modifier.weight(1f), onOpenFavorites, tokens, homeCardCornerRadius, homeIconFamily, glassIconScale, homeCardStyle)
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                AuroraFeatureCard("استوديو الودجات", "صمم شاشتك", AzkarIconKind.WIDGETS, Modifier.weight(1f), onOpenWidgets, tokens, homeCardCornerRadius, homeIconFamily, glassIconScale)
-                AuroraFeatureCard("الإعدادات", "خصص تجربتك", AzkarIconKind.SETTINGS, Modifier.weight(1f), onOpenSettings, tokens, homeCardCornerRadius, homeIconFamily, glassIconScale)
+                AuroraFeatureCard("استوديو الودجات", "صمم شاشتك", AzkarIconKind.WIDGETS, Modifier.weight(1f), onOpenWidgets, tokens, homeCardCornerRadius, homeIconFamily, glassIconScale, homeCardStyle)
+                AuroraFeatureCard("الإعدادات", "خصص تجربتك", AzkarIconKind.SETTINGS, Modifier.weight(1f), onOpenSettings, tokens, homeCardCornerRadius, homeIconFamily, glassIconScale, homeCardStyle)
             }
         }
     }
 }
-
-@Composable
 
 @Composable
 private fun HomeDashboardSemanticIcon(icon: AzkarIconKind, tint: Color, family: HomeIconFamily, scale: Float) {
@@ -4942,6 +4946,7 @@ private fun HomeDashboardSemanticIcon(icon: AzkarIconKind, tint: Color, family: 
     }
 }
 
+@Composable
 private fun AuroraProgressCard(
     modifier: Modifier,
     title: String,
@@ -4952,13 +4957,15 @@ private fun AuroraProgressCard(
     colors: AzkarVisualTokens.Colors,
     cardCornerRadius: Float,
     iconFamily: HomeIconFamily,
-    iconScale: Float
+    iconScale: Float,
+    cardStyle: HomeCardStyle
 ) {
     Surface(
         onClick = onClick,
         modifier = modifier.heightIn(min = 144.dp),
         shape = RoundedCornerShape(cardCornerRadius.dp),
-        color = colors.surface
+        color = colors.surface,
+        shadowElevation = if (cardStyle == HomeCardStyle.ELEVATED) 5.dp else 0.dp
     ) {
         Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             HomeDashboardSemanticIcon(icon, colors.primary, iconFamily, iconScale)
@@ -4985,13 +4992,15 @@ private fun AuroraFeatureCard(
     colors: AzkarVisualTokens.Colors,
     cardCornerRadius: Float,
     iconFamily: HomeIconFamily,
-    iconScale: Float
+    iconScale: Float,
+    cardStyle: HomeCardStyle
 ) {
     Surface(
         onClick = onClick,
         modifier = modifier.heightIn(min = 92.dp),
         shape = RoundedCornerShape(cardCornerRadius.dp),
-        color = colors.surface
+        color = colors.surface,
+        shadowElevation = if (cardStyle == HomeCardStyle.ELEVATED) 5.dp else 0.dp
     ) {
         Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
             HomeDashboardSemanticIcon(icon, colors.primary, iconFamily, iconScale)
