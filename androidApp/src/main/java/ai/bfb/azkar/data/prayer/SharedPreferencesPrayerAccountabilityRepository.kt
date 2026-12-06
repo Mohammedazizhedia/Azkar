@@ -35,6 +35,7 @@ class SharedPreferencesPrayerAccountabilityRepository(
 
     @Synchronized
     override fun saveDay(day: PrayerAccountabilityDay) {
+        if (preferences.contains(dayKey(day.date))) loadDay(day.date)
         val raw = encodeDay(day).toString()
         check(preferences.edit().putString(dayKey(day.date), raw).commit()) {
             "تعذر حفظ محاسبة الصلاة ليوم ${day.date}"
@@ -76,6 +77,7 @@ class SharedPreferencesPrayerAccountabilityRepository(
 
     @Synchronized
     override fun saveFollowUpConfig(config: PostPrayerFollowUpConfig) {
+        if (preferences.contains(KEY_FOLLOW_UP)) loadFollowUpConfig()
         val delays = JSONObject().apply {
             config.perPrayerDelayMinutes.forEach { (prayer, minutes) -> put(prayer.name, minutes) }
         }
