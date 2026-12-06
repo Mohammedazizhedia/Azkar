@@ -472,3 +472,5 @@
 - Home Studio's live preview now follows the selected card's own overrides and recalculates text contrast, making per-card tuning visible before Apply.
 
 - Fixed Home Studio preview so typography and solid background accurately follow the selected Home/global inheritance settings.
+
+- Fixed Daily Plan back navigation so a plan opened from Home returns directly to Home, while a plan opened from the Adhkar drawer returns to the prior Adhkar screen.
