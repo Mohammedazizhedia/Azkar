@@ -661,3 +661,13 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - Home-screen follow-up: added a dedicated compact **خطة الغد** entry alongside today's plan, showing the number of tomorrow's tasks and completed tasks. It opens the plan directly on tomorrow's date; when the calendar day changes, that date-keyed plan naturally becomes today's plan.
 
 - Counter undo safety: undoing automatic hide/advance completion now also reopens the corresponding daily-plan task when the counter drops below its target.
+
+
+## Aurora A/B theme library increment — 2026-12-06
+- Confirmed the app is native Android Kotlin + Jetpack Compose + Glance.
+- Added additive theme IDs `AURORA_A` and `AURORA_B`; all 28 existing theme IDs remain present and in their original order. Matching light/dark palette entries are available through Appearance Studio.
+- Centralized the existing 30 light/dark app palettes (28 legacy + A/B) in `AzkarVisualTokens.kt` alongside shared spacing, radius, motion, touch-target, Quran typography, and A/B color tokens. Existing screen references continue to resolve through the shared palette lists.
+- Corrected Aurora B muted/gold light tokens to the requested values. A/B palette values follow the supplied specifications.
+- Fixed the Android emulator action's instrumentation command: the previous multiline conditional was split by the runner and failed with a shell parse error before Gradle tests ran. New workflow run #1208 is queued; no CI pass is claimed yet.
+- Scope is a design-system/theme foundation increment, not completion of the full HYBRID screen redesign. The bundled offline fonts currently include Readex Pro and Amiri Quran; IBM Plex Sans Arabic is not yet bundled, so do not claim the A typography requirement is complete. Keep the existing font choices and user settings until a licensed/offline IBM Plex asset is added and verified.
+- No counter, prayer-time, Qibla, Quran, widget, group, backup, or user-data logic was intentionally changed.
