@@ -3243,7 +3243,9 @@ private fun AppearanceSheet(
                         HomeCardStyle.SOLID, HomeCardStyle.ELEVATED -> 1f
                     }
                     val previewOverlay = runCatching { Color(android.graphics.Color.parseColor(homeAppearance.overlayHex)) }.getOrDefault(Color(0xFF07131B))
-                    val previewBase = if (previewImage != null) previewOverlay.copy(alpha = homeAppearance.overlayOpacity) else palette.background
+                    val previewSolidBackground = homeAppearance.backgroundHex.takeIf { it.isNotBlank() }
+                        ?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: palette.background
+                    val previewBase = if (previewImage != null) previewOverlay.copy(alpha = homeAppearance.overlayOpacity) else previewSolidBackground
                     val previewComposite = Color(
                         red = previewCardSurface.red * previewCardOpacity + previewBase.red * (1f - previewCardOpacity),
                         green = previewCardSurface.green * previewCardOpacity + previewBase.green * (1f - previewCardOpacity),
@@ -3257,7 +3259,10 @@ private fun AppearanceSheet(
                             ?: palette.accent,
                         listOf(previewComposite), minimum = 3.0
                     )
-                    val previewFontScale = (homeAppearance.fontScale * (selectedCardOverride.fontScale ?: 1f)).coerceIn(.6f, 2.5f)
+                    val previewGlobalFontScale = if (homeAppearance.followGlobalTypography) fontScale else homeAppearance.fontScale
+                    val previewFontScale = (previewGlobalFontScale * (selectedCardOverride.fontScale ?: 1f)).coerceIn(.6f, 2.5f)
+                    val previewFontFamily = if (homeAppearance.followGlobalTypography) LocalTextStyle.current.fontFamily
+                        else AzkarFonts.forChoice(previewContext, homeAppearance.fontFamily)
                     Surface(
                         shape = RoundedCornerShape((selectedCardOverride.cornerRadius ?: homeAppearance.cardCornerRadius).dp),
                         color = previewCardSurface.copy(alpha = previewCardOpacity),
@@ -3271,8 +3276,8 @@ private fun AppearanceSheet(
                                 HomeDashboardSemanticIcon(AzkarIconKind.MORNING, previewAccent, homeAppearance.iconFamily, homeAppearance.iconScale * (selectedCardOverride.iconScale ?: 1f))
                                 Spacer(Modifier.width(9.dp))
                                 Column {
-                                    Text("معاينة: ${homeCardChoices.firstOrNull { it.first == selectedHomeCardKey }?.second ?: "الكارت"}", color = previewText, fontWeight = FontWeight(homeAppearance.fontWeight), fontSize = (12f * previewFontScale).sp, lineHeight = (16f * homeAppearance.lineHeightMultiplier).sp, letterSpacing = homeAppearance.letterSpacingEm.em)
-                                    Text("الخلفية والأيقونات والكروت تتغير هنا بشكل مستقل", color = previewMuted, fontSize = (10f * previewFontScale).sp, lineHeight = (14f * homeAppearance.lineHeightMultiplier).sp, letterSpacing = homeAppearance.letterSpacingEm.em)
+                                    Text("معاينة: ${homeCardChoices.firstOrNull { it.first == selectedHomeCardKey }?.second ?: "الكارت"}", color = previewText, fontWeight = FontWeight(homeAppearance.fontWeight), fontSize = (12f * previewFontScale).sp, lineHeight = (16f * homeAppearance.lineHeightMultiplier).sp, letterSpacing = homeAppearance.letterSpacingEm.em, fontFamily = previewFontFamily)
+                                    Text("الخلفية والأيقونات والكروت تتغير هنا بشكل مستقل", color = previewMuted, fontSize = (10f * previewFontScale).sp, lineHeight = (14f * homeAppearance.lineHeightMultiplier).sp, letterSpacing = homeAppearance.letterSpacingEm.em, fontFamily = previewFontFamily)
                                 }
                             }
                         }
