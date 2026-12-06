@@ -2630,7 +2630,7 @@ private fun AppearanceSheet(
                 expandedStudioSections = if (key in expandedStudioSections) expandedStudioSections - key else expandedStudioSections + key
             }
             Spacer(Modifier.height(12.dp))
-            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(17.dp)).background(palette.background.copy(alpha = .45f)).border(1.dp, palette.accent.copy(alpha = .16f), RoundedCornerShape(17.dp)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(17.dp)).background(palette.surface).border(1.dp, palette.accent.copy(alpha = .16f), RoundedCornerShape(17.dp)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                 Row(Modifier.fillMaxWidth().clickable { toggleStudioSection("theme") }, verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Default.Palette, contentDescription = null, tint = palette.accent, modifier = Modifier.size(22.dp))
                     Spacer(Modifier.width(10.dp))
@@ -2681,7 +2681,7 @@ private fun AppearanceSheet(
                     }
                 }
             }
-            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(17.dp)).background(palette.background.copy(alpha = .45f)).border(1.dp, palette.accent.copy(alpha = .16f), RoundedCornerShape(17.dp)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(17.dp)).background(palette.surface).border(1.dp, palette.accent.copy(alpha = .16f), RoundedCornerShape(17.dp)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                 Row(Modifier.fillMaxWidth().clickable { toggleStudioSection("glass") }, verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Default.Layers, contentDescription = null, tint = palette.accent, modifier = Modifier.size(22.dp))
                     Spacer(Modifier.width(10.dp))
@@ -2729,7 +2729,7 @@ private fun AppearanceSheet(
                     Slider(value = glassIconScale, onValueChange = onGlassIconScale, valueRange = .8f..1.4f, enabled = glassEnabled)
                 }
             }
-            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(17.dp)).background(palette.background.copy(alpha = .45f)).border(1.dp, palette.accent.copy(alpha = .16f), RoundedCornerShape(17.dp)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(17.dp)).background(palette.surface).border(1.dp, palette.accent.copy(alpha = .16f), RoundedCornerShape(17.dp)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                 Row(Modifier.fillMaxWidth().clickable { toggleStudioSection("typography") }, verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Default.TextFields, contentDescription = null, tint = palette.accent, modifier = Modifier.size(22.dp))
                     Spacer(Modifier.width(10.dp))
@@ -2910,7 +2910,7 @@ private fun AppearanceSheet(
                     Slider(value = cardCornerRadius, onValueChange = onCardCornerRadius, valueRange = 8f..30f)
                 }
             }
-            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(17.dp)).background(palette.background.copy(alpha = .45f)).border(1.dp, palette.accent.copy(alpha = .16f), RoundedCornerShape(17.dp)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(17.dp)).background(palette.surface).border(1.dp, palette.accent.copy(alpha = .16f), RoundedCornerShape(17.dp)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(Modifier.fillMaxWidth().clickable { toggleStudioSection("accessibility") }, verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Default.AccessibilityNew, contentDescription = null, tint = palette.accent, modifier = Modifier.size(22.dp))
                     Spacer(Modifier.width(10.dp))
