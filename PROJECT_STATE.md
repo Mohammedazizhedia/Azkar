@@ -999,3 +999,10 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - Important signing note: the Debug certificate differs from the older build 8 certificate (`d248d260818796e80e9cb688916671033b433cc05c2d6cf1670e9947fc186384`). Android may reject an in-place update from that earlier APK. Do not uninstall an existing app with important local data before exporting/backing it up. A stable signing key must be configured for future update continuity.
 - This is a Debug evaluation build, not a production release. Huawei security reputation and physical-device install/playback are not verified by CI.
 - Device acceptance still open: Samsung S25 Ultra, Huawei MatePad, Adhan local URI persistence/playback, exact alarms/Doze/reboot/timezone behavior, and HarmonyOS-native playback.
+
+
+## Adhkar file import repair — 2026-12-06
+- Draft PR #3 (`fix/adhkar-file-import`) adds recognition of the app export's `groupName` CSV header and a regression test; this prevents exported morning/evening groups from silently importing as General.
+- The file picker accepts files up to 10 MiB, while the JSON staging function previously rejected payloads above 5 MiB. Staging now uses the same 10 MiB ceiling and a matching error.
+- Source/test changes only. No Gradle tests, CI, APK, or physical-device validation has been run. Do not call import fixed until CSV/XLSX/JSON real-file and SAF device tests pass.
+- User will provide the adhkar content file later; importer repair is independent of that content.
