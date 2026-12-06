@@ -403,3 +403,5 @@ Source-only status: implementation is present in Android Compose. No build, test
 - [ ] Add multi-day persistence tests, alarm/notification behavior tests, and date/timezone boundary tests.
 - [ ] Review religious wording and rawatib presentation with qualified references; support school-specific differences without presenting tracking choices as legal rulings.
 - [ ] Validate on Android phone and Huawei tablet after the user authorizes a build; current source batch is not built or device-tested.
+
+- [x] Add a Prayer Accountability element and template to the existing per-instance Glance Widget Studio; refresh widgets after notification actions (source implemented; device validation pending).
