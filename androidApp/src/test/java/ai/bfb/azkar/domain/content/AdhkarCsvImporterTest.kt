@@ -4,6 +4,7 @@ import ai.bfb.azkar.domain.export.DhikrExportFormat
 import ai.bfb.azkar.domain.export.DhikrExportRecord
 import ai.bfb.azkar.domain.export.DhikrExporter
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -14,7 +15,7 @@ class AdhkarCsvImporterTest {
             "ambiguous-count"
         )
         val repetition = imported.placements.single().repetition
-        assertEquals(1, repetition.defaultCount)
+        assertNull(repetition.defaultCount)
         assertEquals(CountSelectionPolicy.EDITORIAL_REVIEW_REQUIRED, repetition.selectionPolicy)
         assertEquals("ثلاث مرات", repetition.sourceTextAr)
         assertEquals("ثلاث مرات", repetition.noteAr)
