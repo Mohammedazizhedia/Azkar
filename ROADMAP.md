@@ -205,3 +205,13 @@ All [x] entries above mean source implementation exists; they do not imply succe
 - Preserve daily/weekly/monthly/yearly achievement history and counter event records. No analytics reset or destructive plan migration.
 - App version remains 0.3.0-dev; app build number remains 7. Do not increment until an installable build is explicitly requested.
 - Actions run #1295 (ID 47643755919) had already started before the no-build instruction; do not trigger another build or distribute an artifact based only on that run.
+
+
+## Daily Plan selection expansion — recorded 2026-12-06
+- [ ] Add whole-group selection to both Today and Tomorrow plans.
+- [ ] Add expandable per-dhikr checkboxes, with the ability to deselect individual items after selecting a group.
+- [ ] Persist task identity by stable dhikrId, independent of group/list order and display name.
+- [ ] Prevent duplicates per plan date; preserve progress, reminders, completion, and analytics history.
+- [ ] Add unit/UI tests for group selection, partial selection, reorder/rename stability, and Today/Tomorrow isolation.
+- [ ] Validate RTL and touch targets on phone and tablet.
+- Specification: docs/DAILY_PLAN_SELECTION_SPEC.md. This is a requirement backlog item, not an implementation claim.
