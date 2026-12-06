@@ -1226,3 +1226,9 @@ The user has authorized closure of genuinely completed work and parallel executi
 - Removed the outer outline from the Prayer Accountability card and cleaned its unused import.
 - Source paths: `androidApp/src/main/java/ai/bfb/azkar/PrayerDashboardScreen.kt`, `androidApp/src/main/java/ai/bfb/azkar/PrayerAccountabilityPanel.kt`.
 - This is a visual-only source change; not yet built or tested on emulator/device. Keep the app's selected theme colors and all Prayer functionality unchanged.
+
+
+## Prayer dashboard visual follow-up — 2026-12-07
+- Removed the prominent outline from the bottom edit-prayer-settings action by switching it to a borderless accent text action.
+- Source commit: `294905ba40ef7c1af38a340f42fee6c70cbb15ff`.
+- Source-only; no build/test/device validation yet. Version/build unchanged: `0.3.0-dev / 10`.
