@@ -2,10 +2,12 @@ package ai.bfb.azkar
 
 import ai.bfb.azkar.data.quran.QuranOfflinePackageRepository
 import ai.bfb.azkar.data.quran.QuranReaderLibraryStore
+import ai.bfb.azkar.data.quran.SharedPreferencesQuranAyahReflectionRepository
 import ai.bfb.azkar.domain.quran.QuranAyahDisplay
 import ai.bfb.azkar.domain.quran.QuranAyahGestureResolver
 import ai.bfb.azkar.domain.quran.QuranAyahLongPressTarget
 import ai.bfb.azkar.domain.quran.QuranAyahSharePayload
+import ai.bfb.azkar.domain.quran.QuranAyahReflection
 import ai.bfb.azkar.domain.quran.QuranAyahShareTemplate
 import ai.bfb.azkar.domain.quran.QuranAyahWordMeanings
 import ai.bfb.azkar.domain.quran.QuranWordMeaning
@@ -98,6 +100,12 @@ internal fun QuranReaderScreen(
     val packageRepository = remember(context) { QuranOfflinePackageRepository(context.applicationContext) }
     val libraryStore = remember(context) { QuranReaderLibraryStore(context.applicationContext) }
     var libraryBookmarks by remember(libraryStore) { mutableStateOf(libraryStore.bookmarks()) }
+    val reflectionRepository = remember(context) { SharedPreferencesQuranAyahReflectionRepository(context.applicationContext) }
+    var showReflectionEditor by remember { mutableStateOf(false) }
+    var reflectionTarget by remember { mutableStateOf<QuranAyahSharePayload?>(null) }
+    var reflectionText by remember { mutableStateOf("") }
+    var reflectionEditing by remember { mutableStateOf<QuranAyahReflection?>(null) }
+    var reflectionError by remember { mutableStateOf<String?>(null) }
     var showSearchDialog by remember { mutableStateOf(false) }
     var showBookmarksDialog by remember { mutableStateOf(false) }
     var searchQuery by remember { mutableStateOf("") }
@@ -614,13 +622,99 @@ internal fun QuranReaderScreen(
                 }
             },
             confirmButton = {
-                TextButton(onClick = {
-                    selectedPayload = payload
-                    selectedAyahMenu = null
-                    showTemplates = true
-                }) { Text("اختيار تصميم الصورة") }
+                Column(horizontalAlignment = Alignment.End) {
+                    TextButton(onClick = {
+                        val existing = reflectionRepository.forAyah(payload.surahNumber, payload.ayahNumber).firstOrNull()
+                        reflectionTarget = payload
+                        reflectionEditing = existing
+                        reflectionText = existing?.text.orEmpty()
+                        reflectionError = null
+                        selectedAyahMenu = null
+                        showReflectionEditor = true
+                    }) { Text("كتابة خاطرة أو ملاحظة") }
+                    TextButton(onClick = {
+                        selectedPayload = payload
+                        selectedAyahMenu = null
+                        showTemplates = true
+                    }) { Text("اختيار تصميم الصورة") }
+                }
             },
             dismissButton = { TextButton(onClick = { selectedAyahMenu = null }) { Text("إغلاق") } },
+            containerColor = surface
+        )
+    }
+
+    if (showReflectionEditor && reflectionTarget != null) {
+        val target = reflectionTarget!!
+        AlertDialog(
+            onDismissRequest = { showReflectionEditor = false },
+            title = { Text("خواطري حول الآية", color = text) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("${target.surahArabicName} • الآية ${target.ayahNumber}", color = accent, fontWeight = FontWeight.Bold)
+                    Text("هذه مساحة شخصية للتأمل، ولا تُعد تفسيرًا أو نقلًا عن مصدر شرعي.", color = muted, fontSize = 11.sp)
+                    OutlinedTextField(
+                        value = reflectionText,
+                        onValueChange = { value ->
+                            if (value.length <= QuranAyahReflection.MAX_TEXT_LENGTH) reflectionText = value
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        minLines = 4,
+                        maxLines = 8,
+                        label = { Text("اكتب خاطرتك") },
+                        supportingText = { Text("${reflectionText.length}/${QuranAyahReflection.MAX_TEXT_LENGTH}") }
+                    )
+                    reflectionError?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 11.sp) }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    val content = reflectionText.trim()
+                    if (content.isBlank()) {
+                        reflectionError = "اكتب الملاحظة أولًا."
+                    } else {
+                        runCatching {
+                            val previous = reflectionEditing
+                            reflectionRepository.save(
+                                QuranAyahReflection(
+                                    id = previous?.id ?: java.util.UUID.randomUUID().toString(),
+                                    surahNumber = target.surahNumber,
+                                    ayahNumber = target.ayahNumber,
+                                    text = content,
+                                    createdAtEpochMillis = previous?.createdAtEpochMillis ?: System.currentTimeMillis(),
+                                    updatedAtEpochMillis = System.currentTimeMillis()
+                                )
+                            )
+                        }.onSuccess {
+                            showReflectionEditor = false
+                            reflectionTarget = null
+                            reflectionEditing = null
+                            reflectionText = ""
+                            reflectionError = null
+                            Toast.makeText(context, "تم حفظ خاطرتك على هذا الجهاز", Toast.LENGTH_SHORT).show()
+                        }.onFailure {
+                            reflectionError = it.message ?: "تعذر حفظ الخاطرة."
+                        }
+                    }
+                }) { Text("حفظ") }
+            },
+            dismissButton = {
+                Row {
+                    if (reflectionEditing != null) {
+                        TextButton(onClick = {
+                            runCatching { reflectionRepository.delete(reflectionEditing!!.id) }
+                                .onSuccess {
+                                    showReflectionEditor = false
+                                    reflectionTarget = null
+                                    reflectionEditing = null
+                                    reflectionText = ""
+                                }
+                                .onFailure { reflectionError = it.message ?: "تعذر حذف الخاطرة." }
+                        }) { Text("حذف") }
+                    }
+                    TextButton(onClick = { showReflectionEditor = false }) { Text("إلغاء") }
+                }
+            },
             containerColor = surface
         )
     }
