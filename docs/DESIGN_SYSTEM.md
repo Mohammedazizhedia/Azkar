@@ -40,4 +40,8 @@ Do not reorder enum values because palette selection and legacy preferences use 
 
 ## Implementation status
 
-This document records the design-system foundation only. It does not mean every screen has been migrated to the HYBRID layouts. Complete and validate screens incrementally, without changing domain logic or user-owned data.
+- Aurora A uses an opaque screen/card surface treatment; legacy themes retain their saved glass settings.
+- The dedicated Focus Mode dialog now uses a 190dp circular counter, tappable center, selected-theme gradient, and horizontal swipe navigation. It uses bundled Readex Pro for the adhkar body; Quran remains on Amiri Quran.
+- This is an initial HYBRID slice, not completion of the app-wide redesign. Main, adhkar-list, prayer, and settings screens still need their full A layouts and device review.
+
+Complete and validate screens incrementally, without changing domain logic or user-owned data.
