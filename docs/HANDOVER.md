@@ -390,3 +390,5 @@ The app now bundles IBM Plex Sans Arabic in four weights, Noto Naskh Arabic, and
 - Home Studio preview now resolves selected card style/surface/opacity/radius/padding/accent/font/icon overrides and contrast. It is still source-only; verify preview parity against the actual Home dashboard during device QA.
 
 - Home preview now uses the global font family/scale when Home typography follows global settings, and independent Home font settings otherwise; solid-color preview uses the configured Home background.
+
+- `MainActivity.kt`: introduced `returnHomeAfterStatistics`. Home Today/Tomorrow cards and notification-launched Daily Plan return to Home on Back; drawer-launched plan returns to the previous Adhkar view. The selected task's direct navigation still leaves the plan and opens the dhikr/Quran screen.
