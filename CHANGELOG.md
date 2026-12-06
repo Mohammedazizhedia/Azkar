@@ -561,3 +561,9 @@
 - These are test-source additions only. Tests have not been executed; no APK/build was generated and no device acceptance is claimed.
 - Test commits: `74f31ca9cb0ee0c2b64ea1a43a461fb1b38add37` and `2c59bea6c68ff10bc0155e8f69d3529d8de4c843`.
 - Version/build unchanged: `0.3.0-dev / 10`.
+
+
+### 2026-12-06 — Settings Studio persistence coverage
+- Added an Android instrumentation test covering round-trip persistence of Home appearance settings: custom palette, card style/opacity, illustrated icons, typography, image-library URIs and selection, crop position/fit, overlay, Home theme, and per-card overrides.
+- This expands test coverage only; instrumentation has not been executed. Existing settings storage and legacy keys were not changed.
+- Test commit: `56147c89b0211a5594679a8a4e5a340a2c709673`. Version/build unchanged: `0.3.0-dev / 10`.
