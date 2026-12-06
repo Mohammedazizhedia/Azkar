@@ -552,3 +552,9 @@ The app now bundles IBM Plex Sans Arabic in four weights, Noto Naskh Arabic, and
 ## Daily Plan data-integrity follow-up — 2026-12-06
 - Current-HEAD review found `DailyPlanStore.load(date)` converts malformed task JSON into `emptyList()`, which can conceal a saved plan and allow a later save to overwrite the unreadable value.
 - Tracked as [Issue #11](https://github.com/Mohammedazizhedia/Azkar/issues/11). No fix or passing test is claimed. Preserve the raw preference, show an explicit recoverable error, and block writes to the affected date until recovery is chosen.
+
+## XLSX partial-import safety correction — 2026-12-06
+- Source fix: `AdhkarXlsxImporter.importDraft` now aborts on a missing or malformed eligible worksheet and includes that worksheet's name in the error. It no longer silently drops a category sheet and returns the remaining records as a normal DRAFT package. Intentional index/consolidated/taxonomy exclusions remain explicit.
+- Added a multi-sheet regression test source: one valid category plus malformed second category must fail and name the second sheet.
+- Commits: source `eb023768778e4ef6915ad204f5799d6f054de701`; test `1b1802f8982ad236c29caf719c8c3ebe6a0ea925`.
+- Not yet executed: focused tests, full JVM suite, lint/compile, SAF picker-to-stage, or physical Samsung/Huawei validation. Keep issue #12 open until acceptance evidence exists. No build/APK; version/build remain `0.3.0-dev / 10`.
