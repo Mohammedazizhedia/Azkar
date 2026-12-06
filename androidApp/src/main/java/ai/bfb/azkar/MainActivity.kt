@@ -5372,6 +5372,14 @@ private fun AuroraFeatureCard(
     val resolvedStyle = override.style ?: cardStyle
     val resolvedSurface = override.surfaceHex?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: colors.surface
     val resolvedOpacity = override.opacity ?: if (resolvedStyle == HomeCardStyle.GLASS) globalCardOpacity else if (resolvedStyle == HomeCardStyle.OUTLINED) .18f else 1f
+    val composedSurface = Color(
+        red = resolvedSurface.red * resolvedOpacity + colors.background.red * (1f - resolvedOpacity),
+        green = resolvedSurface.green * resolvedOpacity + colors.background.green * (1f - resolvedOpacity),
+        blue = resolvedSurface.blue * resolvedOpacity + colors.background.blue * (1f - resolvedOpacity)
+    )
+    val resolvedText = ensureContrast(colors.text, listOf(composedSurface))
+    val resolvedMuted = ensureContrast(colors.muted, listOf(composedSurface))
+    val resolvedAccent = ensureContrast(override.accentHex?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: colors.primary, listOf(composedSurface), minimum = 3.0)
     Surface(
         onClick = onClick,
         modifier = modifier.heightIn(min = 92.dp),
@@ -5381,9 +5389,9 @@ private fun AuroraFeatureCard(
         shadowElevation = if (resolvedStyle == HomeCardStyle.ELEVATED) 5.dp else 0.dp
     ) {
         Column(Modifier.fillMaxWidth().padding((override.paddingDp ?: cardPadding).dp), verticalArrangement = Arrangement.spacedBy((override.sectionSpacingDp ?: sectionSpacing).dp)) {
-            HomeDashboardSemanticIcon(icon, override.accentHex?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: colors.primary, iconFamily, iconScale)
-            Text(title, color = colors.text, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-            Text(subtitle, color = colors.muted, fontSize = 10.sp)
+            HomeDashboardSemanticIcon(icon, resolvedAccent, iconFamily, iconScale)
+            Text(title, color = resolvedText, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+            Text(subtitle, color = resolvedMuted, fontSize = 10.sp)
         }
     }
 }
