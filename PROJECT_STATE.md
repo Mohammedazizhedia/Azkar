@@ -902,7 +902,7 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 ## Prayer accuracy and scheduling hardening — 2026-12-06
 - Prayer setup now offers an offline Egyptian city selector populated from the curated `EgyptPrayerCities` list. Choosing a city fills its display name, `Africa/Cairo` time zone, latitude, and longitude together; coordinates remain editable for finer local accuracy.
 - Prayer settings changes now always reconcile scheduled alarms when a saved prayer configuration exists. This also runs when all prayer automation switches are off, allowing old alarms to be cancelled rather than left stale.
-- Prayer automation now maintains a rolling seven-day window instead of pre-scheduling 31 days. After a prayer alarm event is handled, the receiver replenishes the window. This reduces the worst-case number of pending AlarmManager events when notifications, iqama, and smart silent mode are all enabled.
+- Prayer automation now maintains a rolling seven-day window instead of pre-scheduling 31 days. A dedicated local-midnight refresh alarm replenishes the window; ordinary prayer events do not cancel same-minute sibling alarms. This reduces the worst-case number of pending AlarmManager events when notifications, iqama, and smart silent mode are all enabled.
 - Solar equation seasonal angle now uses the actual Gregorian year length, including leap years.
 - Added unit-test source for leap-year chronological output and Cairo timezone/DST offset behavior. Tests were authored but not run.
 - Calculation remains an offline astronomical estimate; the Egyptian General Authority option uses the configured Egyptian angles and should be compared with the user's local official timetable before relying on it. Manual timetable remains available.
@@ -921,7 +921,7 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 
 ## Daily Plan notification/progress audit — 2026-12-06
 - Fixed the Home dashboard's daily-plan percentage to use live per-dhikr target overrides, matching the completed-task count and individual task progress.
-- Daily Plan reminder receiver now replenishes the today/tomorrow alarm window after a reminder fires. If Android notification permission is denied, it still refreshes future reminders before returning; a permission denial no longer stalls the rolling schedule.
+- Daily Plan reminders now use a dedicated local-midnight refresh alarm to advance the today/tomorrow window. Ordinary task reminders no longer reschedule the whole window, preventing same-minute tasks from cancelling one another. Notification denial does not affect the independent midnight refresh.
 - No build, tests, CI, or device validation. Version 0.3.0-dev / build 7 unchanged.
 
 
