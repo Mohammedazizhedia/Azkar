@@ -113,7 +113,7 @@ class DailyPlanTaskProgressTest {
         val evening = task().copy(id = "evening", detail = "المساء", dhikrId = "evening-1")
         val moved = moveDailyPlanTaskWithinGroup(listOf(first, quran, second, evening), "first", 1)
         assertEquals(listOf("second", "quran", "first", "evening"), moved.map { it.id })
-        assertEquals(listOf("أول", "ثان"), moved.filter { it.detail == "الصباح" }.map { it.title }.reversed())
+        assertEquals(listOf("ثان", "أول"), moved.filter { it.detail == "الصباح" }.map { it.title })
     }
 
     @Test fun movingOnlyDhikrInGroupDoesNothing() {
