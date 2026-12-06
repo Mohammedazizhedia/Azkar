@@ -621,3 +621,11 @@ The app now bundles IBM Plex Sans Arabic in four weights, Noto Naskh Arabic, and
 - Main content loading now retains and surfaces read failures rather than silently swallowing them. Bundled fallback content may remain visible as a temporary read-only fallback, with a visible warning and retry action; fallback staging is blocked while saved content is unreadable.
 - Content Management initial reads and revision refreshes now capture storage failures and show an integrity warning. Import is blocked while the store cannot be read, protecting existing corrupt revisions.
 - Source commits: `abdfaeb6ee78485f4b3cfb5921ea9e37aff803da`, `71247f8b45132375f3874e6559aba9b408dd4e5b`. Not yet rebuilt or tested; these changes are not in Build 10.
+
+
+## User-state continuity review — 2026-12-06
+- Confirmed that visible dhikr IDs are placement IDs (`DhikrPlacement.id`), and counter progress, favorites, notes, and per-dhikr edits/order are stored separately under those IDs. When a placement ID is unchanged across package revisions, these values remain associated.
+- Removed placement keys are not automatically deleted from preference stores, but if a new package assigns a different ID they do not automatically attach to the replacement item. No heuristic migration is safe yet because one canonical dhikr can have multiple placements.
+- Content diff now exposes removed placement IDs and warns before approval that saved progress/favorites/notes/edits may not transfer: `7f464c880ad3f0f8571f24af397481708b723c39`, `37901723d199bdde2ad29c5fd3e6db4ffb309384`, `dc9ff1ff14371f8da0dabaf26598407d8617e632`.
+- Created issue #14 for a deterministic, reviewable migration policy, with tests for safe/ambiguous matches and cross-feature continuity: https://github.com/Mohammedazizhedia/Azkar/issues/14
+- Do not claim automatic migration. The warning and new diff property are source-only and have not yet been rebuilt/tested.
