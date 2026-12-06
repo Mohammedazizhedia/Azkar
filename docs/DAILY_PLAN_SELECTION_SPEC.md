@@ -46,3 +46,9 @@ This document records the requested behavior. It must not be described as implem
 - JVM test cases have been authored for duplicate prevention, identity stability with reordered input, and Quran/non-dhikr retention.
 - Remaining: run tests/compile when explicitly authorized, then physical RTL/touch/navigation/reminder verification on phone and tablet.
 - No build was run as part of this implementation.
+
+## Group naming and order controls — added 2026-12-06
+- In both Today and Tomorrow, each selected plan group exposes a rename action. Renaming is scoped to the selected date's plan and must not rename the canonical source category or any other day's plan.
+- Each group exposes move-up/move-down actions. Moving a group moves all its plan dhikr tasks together and preserves their internal order.
+- Rename/reorder must preserve task IDs, stable dhikrId links, current counter progress, completion state, scheduled time, reminder lead time, and all historical analytics/counter events. Quran/non-dhikr tasks must not be dropped.
+- Source implementation and JVM regression tests are now authored. Tests and device checks remain pending; no build was run.
