@@ -67,7 +67,7 @@ object AdhkarCsvImporter {
                     val needsReview = rawTarget.isNotBlank() && parsedTarget == null
                     RepetitionDefinition(
                         defaultCount = default,
-                        selectionPolicy = if (needsReview) CountSelectionPolicy.EDITORIAL_REVIEW_REQUIRED else CountSelectionPolicy.FIXED,
+                        selectionPolicy = if (needsReview || default == null) CountSelectionPolicy.EDITORIAL_REVIEW_REQUIRED else CountSelectionPolicy.FIXED,
                         noteAr = rawTarget.ifBlank { null },
                         sourceTextAr = rawTarget.ifBlank { null }
                     )
