@@ -40,8 +40,10 @@ object AdhkarCsvImporter {
                 suffix++
             }
             val group = collection(cell(groupIndex))
-            val target = cell(targetIndex).toIntOrNull()?.coerceAtLeast(1) ?: 1
-            val options = cell(optionsIndex).split(';', '|').mapNotNull { it.trim().toIntOrNull()?.takeIf { n -> n > 0 } }.distinct()
+            val rawTarget = cell(targetIndex)
+            val parsedTarget = parsePositiveCount(rawTarget)
+            val options = cell(optionsIndex).split(';', '|').mapNotNull { parsePositiveCount(it.trim()) }.distinct()
+            val target = parsedTarget ?: 1
             val default = if (options.isNotEmpty()) target.takeIf { it in options } ?: options.first() else target
             canonical += DhikrContent(
                 id = id,
@@ -60,10 +62,16 @@ object AdhkarCsvImporter {
                 collection = group,
                 position = position,
                 repetition = if (options.isEmpty()) {
-                    RepetitionDefinition(default, selectionPolicy = CountSelectionPolicy.FIXED)
+                    val needsReview = rawTarget.isNotBlank() && parsedTarget == null
+                    RepetitionDefinition(
+                        defaultCount = default,
+                        selectionPolicy = if (needsReview) CountSelectionPolicy.EDITORIAL_REVIEW_REQUIRED else CountSelectionPolicy.FIXED,
+                        noteAr = rawTarget.ifBlank { null },
+                        sourceTextAr = rawTarget.ifBlank { null }
+                    )
                 } else {
                     val validOptions = (options + default).distinct()
-                    RepetitionDefinition(default, validOptions, CountSelectionPolicy.USER_SELECTABLE)
+                    RepetitionDefinition(default, validOptions, CountSelectionPolicy.USER_SELECTABLE, noteAr = rawTarget.ifBlank { null }, sourceTextAr = rawTarget.ifBlank { null })
                 },
                 timingNoteAr = cell(timingIndex).ifBlank { null }
             )
@@ -83,6 +91,17 @@ object AdhkarCsvImporter {
             dhikr = canonical,
             placements = placements
         )
+    }
+
+    private fun parsePositiveCount(value: String): Int? {
+        val normalized = value.trim()
+            .replace('٠', '0').replace('١', '1').replace('٢', '2').replace('٣', '3')
+            .replace('٤', '4').replace('٥', '5').replace('٦', '6').replace('٧', '7')
+            .replace('٨', '8').replace('٩', '9')
+            .replace('۰', '0').replace('۱', '1').replace('۲', '2').replace('۳', '3')
+            .replace('۴', '4').replace('۵', '5').replace('۶', '6').replace('۷', '7')
+            .replace('۸', '8').replace('۹', '9')
+        return normalized.toIntOrNull()?.takeIf { it > 0 }
     }
 
     private fun collection(value: String): DhikrCollection = when (value.trim().lowercase()) {
