@@ -272,3 +272,13 @@ All [x] entries above mean source implementation exists; they do not imply succe
 - [x] Preserve existing AppSettings positional constructor compatibility by appending the Home settings property.
 - [x] Add a contrast-aware foreground safeguard for Home text and accent roles on custom surfaces.
 - [ ] Validate real-world contrast and visual output on phone/tablet; source-level adjustment is not device acceptance.
+
+
+## Home Studio — continuation 2026-12-06
+- [x] Persist Home-only card padding, section spacing, and density presets.
+- [x] Wire layout controls to the Home dashboard's major cards and quick-action cards.
+- [x] Add test cases for defaults and validation bounds (execution pending).
+- [ ] Device image background, crop/overlay, and safe fallback.
+- [ ] True separate icon artwork catalogs and full Home icon mapping.
+- [ ] Per-card overrides, Home-only theme palette/mode, transactional Apply/Cancel.
+- [ ] Full Home typography controls, contrast/accessibility audit, responsive phone/tablet review.
