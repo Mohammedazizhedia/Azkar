@@ -47,6 +47,34 @@ class DailyPlanTaskProgressTest {
         assertEquals(listOf("ذكر ب", "ذكر أ"), merged.map { it.title })
     }
 
+    @Test fun renamingPlanGroupChangesDisplayNameWithoutChangingDhikrIdentityOrProgress() {
+        val first = task().copy(id = "task-a", title = "ذكر أ", detail = "الصباح", scheduledTime = "06:00", reminderMinutes = 15)
+        val second = task().copy(id = "task-b", title = "ذكر ب", detail = "الصباح", dhikrId = "morning-2", completed = true)
+        val renamed = renameDailyPlanGroup(listOf(first, second), "الصباح", "ورد الفجر")
+        assertEquals(listOf("ورد الفجر", "ورد الفجر"), renamed.map { it.detail })
+        assertEquals(listOf("morning-1", "morning-2"), renamed.map { it.dhikrId })
+        assertEquals("06:00", renamed.first().scheduledTime)
+        assertEquals(15, renamed.first().reminderMinutes)
+        assertEquals(true, renamed.last().completed)
+    }
+
+    @Test fun movingPlanGroupReordersAllItsDhikrAndKeepsInternalOrder() {
+        val morningA = task().copy(id = "m-a", detail = "الصباح", title = "صباح أ")
+        val evening = task().copy(id = "e-a", detail = "المساء", dhikrId = "evening-1", title = "مساء")
+        val quran = task(dhikrId = null).copy(id = "quran")
+        val morningB = task().copy(id = "m-b", detail = "الصباح", dhikrId = "morning-2", title = "صباح ب")
+        val moved = moveDailyPlanGroup(listOf(morningA, quran, evening, morningB), "الصباح", 1)
+        assertEquals(listOf("e-a", "quran", "m-a", "m-b"), moved.map { it.id })
+        assertEquals(listOf("صباح أ", "صباح ب"), moved.filter { it.detail == "الصباح" }.map { it.title })
+    }
+
+    @Test fun movingFirstGroupUpLeavesPlanUnchanged() {
+        val morning = task().copy(detail = "الصباح")
+        val evening = task().copy(id = "evening", detail = "المساء", dhikrId = "evening-1")
+        val original = listOf(morning, evening)
+        assertEquals(original, moveDailyPlanGroup(original, "الصباح", -1))
+    }
+
     @Test fun mergingPlansDoesNotDropNonDhikrTasks() {
         val quran = task(completed = false, dhikrId = null).copy(id = "quran-task")
         val dhikr = task().copy(id = "dhikr-task")
