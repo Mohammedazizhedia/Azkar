@@ -4658,6 +4658,14 @@ private fun HomeDashboardScreen(
     val tomorrowPlanTasks = DailyPlanStore(context).load(LocalDate.now().plusDays(1))
     val planCompleted = todayPlanTasks.count { dailyPlanTaskProgress(it, counterProgress, counterTargets) >= 1f }
     val planPercent = if (todayPlanTasks.isEmpty()) 0 else (todayPlanTasks.map { dailyPlanTaskProgress(it, counterProgress) }.average() * 100).toInt()
+    val effectiveHomeSurface = Color(
+        red = background.red * (1f - surface.alpha) + surface.red * surface.alpha,
+        green = background.green * (1f - surface.alpha) + surface.green * surface.alpha,
+        blue = background.blue * (1f - surface.alpha) + surface.blue * surface.alpha
+    )
+    val readableHomeText = ensureContrast(text, listOf(background, effectiveHomeSurface))
+    val readableHomeMuted = ensureContrast(muted, listOf(background, effectiveHomeSurface), minimum = 3.0)
+    val readableHomeAccent = ensureContrast(accent, listOf(background, effectiveHomeSurface), minimum = 3.0)
     val homeLineAlpha = when (homeCardStyle) {
         HomeCardStyle.OUTLINED -> 0.62f
         HomeCardStyle.ELEVATED -> 0.34f
@@ -4667,12 +4675,12 @@ private fun HomeDashboardScreen(
         background = background,
         surface = surface,
         surface2 = surface,
-        line = accent.copy(alpha = homeLineAlpha),
-        text = text,
-        muted = muted,
-        primary = accent,
-        secondary = accent.copy(alpha = .82f),
-        gold = accent
+        line = readableHomeAccent.copy(alpha = homeLineAlpha),
+        text = readableHomeText,
+        muted = readableHomeMuted,
+        primary = readableHomeAccent,
+        secondary = readableHomeAccent.copy(alpha = .82f),
+        gold = readableHomeAccent
     )
     val weeklyActivity = remember(counterEvents) {
         val today = LocalDate.now()
