@@ -51,3 +51,15 @@ Last reviewed: 2026-12-04
 A live reference sample was retrieved from the Egyptian Survey Authority prayer-times page (https://www.esa.gov.eg/praytimes.aspx) and corroborated by Egypt's Dar al-Ifta page (https://www.dar-alifta.org/ar/prayer). For Cairo on 2026-12-05, the published times are Fajr 05:04, Sunrise 06:36, Dhuhr 11:45, Asr 14:36, Maghrib 16:55, Isha 18:17.
 Using the current offline calculator with the Cairo city-centre preset (30.0444, 31.2357), Africa/Cairo, Egyptian method, and zero offsets yields approximately 05:04, 06:36, 11:47, 14:36, 16:56, 18:18. The sample differences are 0, 0, +2, 0, +1, +1 minutes respectively. A regression test now keeps this sample within a two-minute tolerance; this is a smoke/reference test, not proof of year-round equivalence or official certification.
 Do not hardcode a correction from one date. Before production acceptance, collect more dates across the year and more Egyptian cities, investigate systematic Dhuhr/Maghrib/Isha differences, and agree an explicit acceptable tolerance with the product owner. The app must continue to label these as calculated estimates, not official published times.
+
+
+## Accountability extension — 2026-12-06
+
+- The prayer-time engine remains the single source for prayer times. Accountability uses the existing `PrayerName` enum and selected IANA timezone; it does not introduce a second calculator or hardcoded city/time defaults.
+- Daily records are isolated under `azkar_prayer_accountability_v1`, one JSON snapshot per date. The schema is versioned and malformed records surface as storage errors instead of silently resetting the user's history.
+- Outcomes are self-reported: not recorded, in congregation, on time, or missed. A missed record can carry a reason and a separately marked make-up state. Changing an outcome clears stale missed metadata.
+- Rawatib are recorded as completed rakah counts before/after the relevant Fard. The current default structure totals twelve rakahs (2 before Fajr, 4 before and 2 after Dhuhr, 2 after Maghrib, 2 after Isha); this is a tracking baseline, not a ruling for every school or circumstance.
+- Shaf/Witr and Qiyam are separate counts. Analytics aggregate recorded days for day/week/month/year periods and do not infer unrecorded prayer outcomes.
+- Post-prayer follow-up is stored separately, disabled by default, and uses a 30-minute default delay when enabled. Per-prayer disable and delay overrides are supported. It is scheduled by the existing rolling seven-day alarm scheduler, including the remaining same-day delay window.
+- Android exact-alarm access is not assumed. Existing scheduler fallback remains inexact when the special permission is unavailable; Android documents that exact alarms may be denied by default on fresh installs and recommends graceful fallback. [Android exact-alarm guidance](https://developer.android.com/about/versions/14/changes/schedule-exact-alarms)
+- Direct notification deep-link and action buttons, qualified religious review, persistence instrumentation tests, and device validation remain open.
