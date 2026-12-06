@@ -358,7 +358,9 @@ private fun AzkarApp(openDailyPlan: Boolean = false) {
             homeImageImportScope.launch {
                 val imported = withContext(Dispatchers.IO) { uris.mapNotNull { importHomeBackgroundImage(context.applicationContext, it) } }
                 if (imported.isNotEmpty()) {
-                    val merged = (homeAppearanceDraft.backgroundImageUris + imported).distinct().takeLast(12)
+                    val candidates = (homeAppearanceDraft.backgroundImageUris + imported).distinct()
+                    val merged = candidates.takeLast(12)
+                    (candidates - merged.toSet()).forEach { deleteHomeBackgroundImage(context, it) }
                     val selected = imported.last().takeIf { it in merged } ?: merged.last()
                     homeAppearanceDraft = homeAppearanceDraft.copy(backgroundImageUris = merged, selectedBackgroundImageUri = selected)
                 }
@@ -1899,10 +1901,15 @@ private fun AzkarApp(openDailyPlan: Boolean = false) {
                 },
                 onHomePickImages = { homeImagePickerLauncher.launch(arrayOf("image/*")) },
                 onHomeApply = {
-                    (appSettings.homeAppearance.backgroundImageUris - homeAppearanceDraft.backgroundImageUris).forEach { deleteHomeBackgroundImage(context, it) }
-                    appSettings = appSettings.copy(homeAppearance = homeAppearanceDraft)
-                    persistAppSettings(appSettings)
-                    showAppearance = false
+                    val nextSettings = appSettings.copy(homeAppearance = homeAppearanceDraft)
+                    runCatching { settingsRepository.save(nextSettings) }
+                        .onSuccess {
+                            (appSettings.homeAppearance.backgroundImageUris - homeAppearanceDraft.backgroundImageUris).forEach { deleteHomeBackgroundImage(context, it) }
+                            appSettings = nextSettings
+                            appSettingsLoadError = null
+                            showAppearance = false
+                        }
+                        .onFailure { appSettingsLoadError = it.message ?: "تعذر حفظ إعدادات الصفحة الرئيسية" }
                 },
                 onHomeCancel = { (homeAppearanceDraft.backgroundImageUris - appSettings.homeAppearance.backgroundImageUris).forEach { deleteHomeBackgroundImage(context, it) }; homeAppearanceDraft = appSettings.homeAppearance; showAppearance = false },
                 onHomeBackground = { value -> homeAppearanceDraft = homeAppearanceDraft.copy(backgroundHex = value) },
