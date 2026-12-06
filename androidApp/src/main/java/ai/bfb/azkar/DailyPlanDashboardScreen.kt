@@ -57,6 +57,12 @@ internal data class DailyPlanTask(
     val reminderMinutes: Int = 10
 )
 
+internal fun dailyPlanTaskProgress(task: DailyPlanTask, counterProgress: Map<String, Int>): Float {
+    val dhikrId = task.dhikrId ?: return if (task.completed) 1f else 0f
+    val target = task.target.coerceAtLeast(1)
+    return ((counterProgress[dhikrId] ?: 0).coerceAtLeast(0).toFloat() / target).coerceIn(0f, 1f)
+}
+
 internal class DailyPlanStore(context: Context) {
     private val appContext = context.applicationContext
     private val prefs = appContext.getSharedPreferences("azkar_daily_plans_v1", Context.MODE_PRIVATE)
@@ -117,6 +123,7 @@ internal class DailyPlanStore(context: Context) {
 internal fun DailyPlanDashboardScreen(
     palette: Palette,
     adhkarOptions: List<Dhikr>,
+    counterProgress: Map<String, Int>,
     onBack: () -> Unit,
     onOpenDhikr: (String) -> Unit,
     onOpenQuran: () -> Unit,
@@ -141,8 +148,8 @@ internal fun DailyPlanDashboardScreen(
             .onFailure { notice = it.message ?: "تعذر حفظ الخطة" }
     }
 
-    val completedCount = tasks.count { it.completed }
-    val percent = if (tasks.isEmpty()) 0 else completedCount * 100 / tasks.size
+    val completedCount = tasks.count { dailyPlanTaskProgress(it, counterProgress) >= 1f }
+    val percent = if (tasks.isEmpty()) 0 else (tasks.map { dailyPlanTaskProgress(it, counterProgress) }.average() * 100).toInt()
     val dateLabel = selectedDate.format(DateTimeFormatter.ofPattern("EEEE d MMMM", Locale("ar", "EG")))
     val weeklyPlans = remember(selectedDate, tasks) {
         (6 downTo 0).map { offset ->
@@ -204,7 +211,7 @@ internal fun DailyPlanDashboardScreen(
                     color = palette.accent,
                     trackColor = palette.accent.copy(alpha = .14f)
                 )
-                Text("كل ذكر يُحسب كعنصر مستقل؛ إن أنجزت 10 من 22 فستظهر نسبة إنجاز المجموعة 45٪ تقريبًا.", color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp)
+                Text("تقدم الأذكار يُحسب من العداد الفعلي، والمهام الأخرى تُحسب عند تعليمها كمكتملة.", color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp)
             }
         }
 
@@ -291,6 +298,20 @@ internal fun DailyPlanDashboardScreen(
                                     Text(
                                         "الموعد $scheduled • تنبيه قبلها بـ ${task.reminderMinutes} دقيقة",
                                         color = palette.accent, fontSize = 9.sp, fontWeight = FontWeight.Medium
+                                    )
+                                }
+                                val taskProgress = dailyPlanTaskProgress(task, counterProgress)
+                                if (task.dhikrId != null) {
+                                    val current = (counterProgress[task.dhikrId] ?: 0).coerceAtLeast(0)
+                                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                        Text("الإنجاز $current / ${task.target}", color = palette.accent, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                                        Text("${(taskProgress * 100).toInt()}٪", color = palette.muted, fontSize = 9.sp)
+                                    }
+                                    LinearProgressIndicator(
+                                        progress = { taskProgress },
+                                        modifier = Modifier.fillMaxWidth().height(4.dp).clip(CircleShape),
+                                        color = palette.accent,
+                                        trackColor = palette.accent.copy(alpha = .12f)
                                     )
                                 }
                                 if (task.kind.name.startsWith("QURAN_")) {
