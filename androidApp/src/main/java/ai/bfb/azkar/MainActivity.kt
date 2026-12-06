@@ -5144,7 +5144,7 @@ private fun HomeDashboardScreen(
                 Column(Modifier.fillMaxWidth().padding(cardPaddingFor("today_plan").dp), verticalArrangement = Arrangement.spacedBy(cardSpacingFor("today_plan").dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Surface(shape = RoundedCornerShape(12.dp), color = cardAccentFor("today_plan").copy(alpha = .12f)) {
-                            Icon(Icons.Default.EventNote, contentDescription = null, tint = cardAccentFor("today_plan"), modifier = Modifier.padding(9.dp).size(21.dp))
+                            HomeDashboardSemanticIcon(AzkarIconKind.PLAN, cardAccentFor("today_plan"), homeIconFamily, glassIconScale * cardIconScaleFor("today_plan"))
                         }
                         Spacer(Modifier.width(10.dp))
                         Column(Modifier.weight(1f)) {
