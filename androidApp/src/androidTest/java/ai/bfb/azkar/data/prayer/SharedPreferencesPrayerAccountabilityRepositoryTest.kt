@@ -73,6 +73,16 @@ class SharedPreferencesPrayerAccountabilityRepositoryTest {
         preferences.edit().putString(key, malformed).commit()
 
         assertThrows(IllegalStateException::class.java) { repository.loadDay(date) }
+        assertThrows(IllegalStateException::class.java) { repository.saveDay(PrayerAccountabilityDay.empty(date)) }
         assertEquals(malformed, preferences.getString(key, null))
+    }
+
+    @Test fun malformedFollowUpConfigurationIsNotOverwritten() {
+        val malformed = "{not-json"
+        preferences.edit().putString("post_prayer_follow_up", malformed).commit()
+
+        assertThrows(IllegalStateException::class.java) { repository.loadFollowUpConfig() }
+        assertThrows(IllegalStateException::class.java) { repository.saveFollowUpConfig(PostPrayerFollowUpConfig(enabled = true)) }
+        assertEquals(malformed, preferences.getString("post_prayer_follow_up", null))
     }
 }
