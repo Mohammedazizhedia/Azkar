@@ -550,8 +550,7 @@ The app now bundles IBM Plex Sans Arabic in four weights, Noto Naskh Arabic, and
 
 
 ## Daily Plan data-integrity follow-up — 2026-12-06
-- Current-HEAD review found `DailyPlanStore.load(date)` converts malformed task JSON into `emptyList()`, which can conceal a saved plan and allow a later save to overwrite the unreadable value.
-- Tracked as [Issue #11](https://github.com/Mohammedazizhedia/Azkar/issues/11). No fix or passing test is claimed. Preserve the raw preference, show an explicit recoverable error, and block writes to the affected date until recovery is chosen.
+- Historical finding at source checkpoint `a139dcfc029098eb0adf07a6eac2987802dae372`: malformed saved JSON was converted to `emptyList()`. The defect is now corrected in the source; see the backup-gated recovery entry below. Issue [#11](https://github.com/Mohammedazizhedia/Azkar/issues/11) remains open pending test execution and device validation.
 
 ## XLSX partial-import safety correction — 2026-12-06
 - Source fix: `AdhkarXlsxImporter.importDraft` now aborts on a missing or malformed eligible worksheet and includes that worksheet's name in the error. It no longer silently drops a category sheet and returns the remaining records as a normal DRAFT package. Intentional index/consolidated/taxonomy exclusions remain explicit.
@@ -565,4 +564,6 @@ The app now bundles IBM Plex Sans Arabic in four weights, Noto Naskh Arabic, and
 - Selected-day UI displays the load error; weekly history marks unreadable days with `!` and an integrity warning rather than silently calculating zero progress.
 - Added instrumentation test source that writes malformed JSON, asserts load/save fail, and verifies the exact original raw value remains stored.
 - Commits: source `c54dbdd8f90ac9f68ad7ec0e5428f8d33077708c`, weekly marker `136a3fd87c0c48331a55acff2ba9af5d04a2e2cc`, test `ea805fb7070edcaf3efef0d7a81d79165837436d`.
-- Not yet executed: instrumentation, full JVM suite, lint/compile, or physical-device testing. Explicit user-directed recovery/export UX remains open. No build/APK; version/build remain `0.3.0-dev / 10`.
+- Added backup-gated recovery: export the exact raw JSON through Android's document picker, then explicitly confirm replacing the corrupt date with an empty plan. The reset verifies that the stored value still matches the exported copy. Added instrumentation test source for matching-backup reset and stale-backup rejection.
+- Recovery source commit `ba92f77d3c316c265722bbdc4d0a29375d18865f`; recovery test commit `ad06f4d4057337b7eca9d327861859b5626459a2`.
+- Not yet executed: instrumentation, full JVM suite, lint/compile, or physical-device testing. No build/APK; version/build remain `0.3.0-dev / 10`.
