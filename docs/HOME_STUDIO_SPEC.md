@@ -80,3 +80,7 @@ Provide a dedicated Home Studio inside Appearance Studio so the user can control
 - Added domain tests for defaults and validation boundaries. Tests have been authored but **not run**.
 - **Still open:** image/photo background and crop/overlay, actual separate icon artwork catalogs (current three options style existing semantic icons), per-card overrides, theme palette override beyond independent Home color overrides, transactional Apply/Cancel, card density/padding/spacing, broader icon mapping, contrast review for user HEX combinations, device review.
 - No build, test execution, CI dispatch, or device validation. Version 0.3.0-dev / build 7 unchanged.
+
+### Source follow-up — constructor compatibility and contrast
+- `AppSettings.homeAppearance` is appended after the existing constructor fields to preserve positional call compatibility.
+- Home text, muted text, and accent roles now pass through contrast adjustment against the chosen background and blended card surface. This is a safeguard, not a substitute for accessibility/device review.
