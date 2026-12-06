@@ -224,3 +224,9 @@ The app now bundles IBM Plex Sans Arabic in four weights, Noto Naskh Arabic, and
 - Run #1273: JVM tests passed, instrumentation test compilation passed, lint passed, Debug/Release APKs built, signature/metadata verification passed, and all APK/checksum/report artifacts uploaded. Instrumentation failed because Android `system_server` died in the emulator; logcat shows `DeadSystemException`, then `Can't find service: package` while installing the test APK. No Kotlin assertion was reported in this attempt.
 - Changed emulator test image to Android `default` (no Google APIs) and guest RAM to 1536M to reduce background services/memory use. Confirm the latest run before marking phase 0 green.
 - Continue prayer/Qibla and Settings Studio visual work and test on a physical Android device/tablet. No claim of full visual acceptance yet.
+
+
+## Settings Studio and CI queue refinement — 2026-12-06
+- Settings section tabs now have matching icons and settings cards use solid surfaces. No setting keys, persisted values, or callbacks were changed.
+- CI runs are serialized per branch; a new build cancels superseded runs so only the latest commit consumes emulator resources.
+- Continue final visual QA on Settings, Prayer/Qibla, and tablet widths; current APK artifact from #1273 is build-valid but its instrumentation run failed due emulator system-server death.
