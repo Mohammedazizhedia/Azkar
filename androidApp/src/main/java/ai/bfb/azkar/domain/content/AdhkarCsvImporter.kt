@@ -155,16 +155,16 @@ object AdhkarCsvImporter {
                 }
                 quoted -> field.append(ch)
                 closedQuote && ch == ',' -> finishField()
-                closedQuote && (ch == '\\n' || ch == '\\r') -> {
+                closedQuote && (ch == '\n' || ch == '\r') -> {
                     finishRow()
-                    if (ch == '\\r' && source.getOrNull(index + 1) == '\\n') index++
+                    if (ch == '\r' && source.getOrNull(index + 1) == '\n') index++
                 }
                 closedQuote && ch.isWhitespace() -> Unit
                 closedQuote -> throw IllegalArgumentException("CSV contains characters after a closing quote")
                 ch == ',' -> finishField()
-                ch == '\\n' || ch == '\\r' -> {
+                ch == '\n' || ch == '\r' -> {
                     finishRow()
-                    if (ch == '\\r' && source.getOrNull(index + 1) == '\\n') index++
+                    if (ch == '\r' && source.getOrNull(index + 1) == '\n') index++
                 }
                 ch == '"' && field.isEmpty() -> quoted = true
                 ch == '"' -> throw IllegalArgumentException("CSV contains a quote inside an unquoted field")
