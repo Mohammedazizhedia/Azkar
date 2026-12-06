@@ -173,3 +173,9 @@ Do not mark complete until the exact failure is reproduced or isolated, the fix 
 - [ ] Settings Studio specialist: create a control-to-model-to-persistence matrix using the existing `AppSettings` and `SharedPreferencesSettingsRepository`; add missing round-trip/reset/preview tests before changing UI.
 - [ ] Android runtime specialist: deliver a separate floating-bubble feasibility and lifecycle proposal for target SDK 35; do not implement until permission, start/stop, notification, background-start, and Huawei checks are accepted.
 - [ ] Project Manager: integrate only accepted requirements; reject duplicate DataStore, stale Home/Quran replacements, and any migration that risks existing preferences.
+
+
+## Documentation sync — 2026-12-06 19:46 UTC
+- Updated `PROJECT_STATE.md` and `ROADMAP.md` with the confirmed version/build 0.3.0-dev / 10, Dropbox Mushaf code-review decisions, 13-stage checklist ratios, delivery estimates, and current validation gates.
+- Documentation commits: `2cd4c35` (Project State) and `0c8870a` (Roadmap); current HEAD is `0c8870a81ec985330e71f78ff4fd2a7bcd239ac2`.
+- No source code, APK, content package, or user data changed. No build was dispatched.
