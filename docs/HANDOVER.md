@@ -436,3 +436,14 @@ The app now bundles IBM Plex Sans Arabic in four weights, Noto Naskh Arabic, and
 - Last verified evaluation: build 10 / run #1325 on source SHA `24fcb2c`; 151 JVM tests passed, lint 0 errors / 33 warnings, instrumentation sources compiled, emulator execution skipped, Debug APK/ZIP and checksums uploaded.
 - Debug certificate differs from build 8; do not promise update-over-install or advise uninstalling without a data backup.
 - No new build was dispatched. Keep Debug-only and wait for explicit user authorization before the next build.
+
+
+## Handover — Encyclopedia integration and expanded team — 2026-12-06 17:30 UTC
+- User explicitly requests that, after the encyclopedia workbook is completed, reviewed, and documented, its content be extracted and merged into the Azkar app.
+- Four workstreams added: I (encyclopedia editorial/source verification), J (Settings Studio), K (Quran/mushaf integrity), L (visual system/cross-app UI). They are centrally coordinated roles; do not claim independent background execution.
+- Required content pipeline: immutable original workbook → reviewed version with source/status/worksheet-row/category metadata → attributed schema-versioned JSON package → DRAFT import → human review/approval → app integration with preservation and regression tests.
+- User agreed to include al-Mishishiyya, Salat al-In'am, and the named Hizbs in the candidate/research register. This does not authorize invented or uncertain text: exact source/edition and wording must be recorded; unresolved items stay pending. Fath al-Aqfal remains unverified until a credible source is located.
+- Salat al-Madad remains user-supplied ijtihadi wording, not a Prophetic hadith. Preserve it and label accurately.
+- Current board: `AGENT_TASKS.md`; execution plan: `docs/AGENT_EXECUTION_PLAN_2026-12-06.md`; master roadmap: Issue #1.
+- Latest main HEAD checked: `3fa4794b5d546183906cf85eaa32f990f14b7d2f`. Actions #1340–#1345 skipped (documentation pushes). Last verified app CI remains build 10 / run #1325 on `24fcb2c`; no current build dispatched.
+- No workbook modification, content package export, or app merge has yet happened. The uploaded XLSX parsed content was not available through Files and the prior Excel editing attempt was blocked. Resume from the exact uploaded source; do not infer unseen cells.
