@@ -4,7 +4,8 @@
 **Coordinator:** Central Project Manager (ChatGPT)  
 **Baseline checked:** 2026-12-06  
 **Current branch:** `main`  
-**Latest code-bearing source checkpoint:** `e8442497a5c69a2cf38713addea2bee2f8d894f1`  
+**Latest code-bearing source checkpoint:** `a14b9ae6190f0efd6c3ee780500d787edb106b3f`  
+**Current main HEAD (documentation-only):** `a56accd5b44a1567d04757356c19716b2239446c`  
 **Product version:** `0.3.0-dev` · **Build:** `10`
 
 > This board defines specialist workstreams and ownership boundaries. It does not claim that independent background agents or parallel workers have been launched. Work is coordinated centrally, with separate reviews and explicit acceptance gates.
@@ -265,3 +266,12 @@ Do not mark complete until the exact failure is reproduced or isolated, the fix 
 - [ ] Run current-HEAD JVM tests, lint, instrumentation compile/execution, and device acceptance when authorized.
 - Source commits: `00d65d3dc4c787eab4ecd97e04b7b24386941042`, `8e94758856e1004dfe9eb4bd25e572c063ce47a7`.
 - No build/APK; version/build remain `0.3.0-dev / 10`.
+
+
+## Coordinator continuation — 2026-12-06 21:17 UTC
+- [x] Reconciled repository history: latest code-bearing checkpoint is `a14b9ae6190f0efd6c3ee780500d787edb106b3f`; current `main` HEAD is documentation-only `a56accd5b44a1567d04757356c19716b2239446c`.
+- [x] Verified current-HEAD Actions run #1483 (`47701835328`) is `skipped`; it provides no test/build evidence.
+- [x] Reviewed the Quran reader task-progress callback and the daily-plan return-navigation correction. The reader only records the requested start page after the offline package is available, then records subsequent page changes for an active task. The page-visit metric remains distinct from verified reading.
+- [ ] Current-source automated tests, instrumentation execution, lint, and device acceptance remain unverified. No build workflow was dispatched and no APK was generated.
+- [ ] Continue with importer reproduction and testable parser/provider cases; physical Samsung/Huawei SAF validation still requires device execution.
+- Version/build unchanged: `0.3.0-dev / 10`.
