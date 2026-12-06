@@ -4605,9 +4605,9 @@ private fun HomeDashboardScreen(
             Surface(
                 onClick = onOpenPrayer,
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(20.dp),
+                shape = RoundedCornerShape(AzkarVisualTokens.A_CARD_RADIUS_DP.dp),
                 color = tokens.surface,
-                border = androidx.compose.foundation.BorderStroke(1.dp, tokens.primary.copy(alpha = .22f))
+                border = androidx.compose.foundation.BorderStroke(1.dp, tokens.line)
             ) {
                 Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -4621,10 +4621,10 @@ private fun HomeDashboardScreen(
                         Text(if (nextPrayer == null) "اضغط لإعداد جدولك المحلي" else "متبقي ${remainingHours} س و ${remainingMinutes} د", color = tokens.primary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                     }
                     Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                        Text(nextPrayer?.at?.format(formatter) ?: "—:—", color = tokens.text, fontSize = 34.sp, fontWeight = FontWeight.ExtraBold)
+                        Text(nextPrayer?.at?.format(formatter) ?: "—:—", color = tokens.text, fontSize = 30.sp, fontWeight = FontWeight.ExtraBold)
                         LinearProgressIndicator(
                             progress = { if (nextPrayer == null) 0f else (1f - (remainingSeconds / 43_200f)).coerceIn(0f, 1f) },
-                            modifier = Modifier.width(104.dp).height(5.dp).clip(CircleShape),
+                            modifier = Modifier.width(88.dp).height(5.dp).clip(CircleShape),
                             color = tokens.primary,
                             trackColor = tokens.surface2
                         )
