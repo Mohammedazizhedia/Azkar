@@ -850,3 +850,12 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - Commit: `3cda278eb2e6e5f68cf909f011cc2574f0d89245`.
 - UI/rendering completeness remains open; this is not a claim that crop positioning, text protection, actual icon art packs, per-card editor, or theme/typography controls are finished.
 - No build, tests, CI, or device validation. Version 0.3.0-dev / build 7 unchanged.
+
+## Home Studio source implementation — 2026-12-06
+- Background: crop focal X/Y controls are persisted and applied consistently in preview and live Home; Fit/Crop/Fill remain selectable. Protective overlay is clamped to 25–85% in the model, preference adapter, UI, preview and live rendering.
+- Icon system: five existing artwork treatments are now routed through the main prayer/plan/Quran/progress/feature card icon placements.
+- Per-card editor: supports style, opacity, corner radius, padding, inner spacing, surface/accent colors, text scale and icon scale. Reset removes only the selected card's overrides.
+- Home theme and typography: Home Light/Dark/Follow-global mode, foreground colors, font family/scale/weight, line height and letter spacing are connected to dashboard rendering; sample preview uses custom colors and typography.
+- Transaction: Apply saves the Home draft; Cancel discards the draft and newly imported images and closes the editor.
+- Added domain validation tests for focal point, overlay minimum, and per-card scales. Tests have not been run.
+- Still required before declaring fully accepted: test/build after user authorization and physical phone/tablet review (crop framing, RTL, landscape, large font, contrast). No build/test/CI/device validation. Version 0.3.0-dev / build 7 unchanged.
