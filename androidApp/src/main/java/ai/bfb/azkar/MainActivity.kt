@@ -4886,6 +4886,8 @@ private fun HomeDashboardScreen(
                     onClick = onOpenMorning,
                     colors = tokens,
                     cardCornerRadius = homeCardCornerRadius,
+                    cardPadding = effectiveCardPadding,
+                    sectionSpacing = effectiveSectionSpacing,
                     iconFamily = homeIconFamily,
                     iconScale = glassIconScale,
                     cardStyle = homeCardStyle
@@ -4950,12 +4952,12 @@ private fun HomeDashboardScreen(
 
             Text("مكتبتك وأدواتك", color = tokens.text, fontSize = 16.sp, fontWeight = FontWeight.Bold)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                AuroraFeatureCard("أذكار الصلاة", "ما بعد الصلاة", AzkarIconKind.PRAYER, Modifier.weight(1f), onOpenAfterPrayer, tokens, homeCardCornerRadius, homeIconFamily, glassIconScale, homeCardStyle)
-                AuroraFeatureCard("المفضلة", "أذكارك المختارة", AzkarIconKind.FAVORITES, Modifier.weight(1f), onOpenFavorites, tokens, homeCardCornerRadius, homeIconFamily, glassIconScale, homeCardStyle)
+                AuroraFeatureCard("أذكار الصلاة", "ما بعد الصلاة", AzkarIconKind.PRAYER, Modifier.weight(1f), onOpenAfterPrayer, tokens, homeCardCornerRadius, effectiveCardPadding, effectiveSectionSpacing, homeIconFamily, glassIconScale, homeCardStyle)
+                AuroraFeatureCard("المفضلة", "أذكارك المختارة", AzkarIconKind.FAVORITES, Modifier.weight(1f), onOpenFavorites, tokens, homeCardCornerRadius, effectiveCardPadding, effectiveSectionSpacing, homeIconFamily, glassIconScale, homeCardStyle)
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                AuroraFeatureCard("استوديو الودجات", "صمم شاشتك", AzkarIconKind.WIDGETS, Modifier.weight(1f), onOpenWidgets, tokens, homeCardCornerRadius, homeIconFamily, glassIconScale, homeCardStyle)
-                AuroraFeatureCard("الإعدادات", "خصص تجربتك", AzkarIconKind.SETTINGS, Modifier.weight(1f), onOpenSettings, tokens, homeCardCornerRadius, homeIconFamily, glassIconScale, homeCardStyle)
+                AuroraFeatureCard("استوديو الودجات", "صمم شاشتك", AzkarIconKind.WIDGETS, Modifier.weight(1f), onOpenWidgets, tokens, homeCardCornerRadius, effectiveCardPadding, effectiveSectionSpacing, homeIconFamily, glassIconScale, homeCardStyle)
+                AuroraFeatureCard("الإعدادات", "خصص تجربتك", AzkarIconKind.SETTINGS, Modifier.weight(1f), onOpenSettings, tokens, homeCardCornerRadius, effectiveCardPadding, effectiveSectionSpacing, homeIconFamily, glassIconScale, homeCardStyle)
             }
         }
     }
@@ -4989,6 +4991,8 @@ private fun AuroraProgressCard(
     onClick: () -> Unit,
     colors: AzkarVisualTokens.Colors,
     cardCornerRadius: Float,
+    cardPadding: Float,
+    sectionSpacing: Float,
     iconFamily: HomeIconFamily,
     iconScale: Float,
     cardStyle: HomeCardStyle
@@ -5000,7 +5004,7 @@ private fun AuroraProgressCard(
         color = colors.surface,
         shadowElevation = if (cardStyle == HomeCardStyle.ELEVATED) 5.dp else 0.dp
     ) {
-        Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.fillMaxWidth().padding(cardPadding.dp), verticalArrangement = Arrangement.spacedBy(sectionSpacing.dp)) {
             HomeDashboardSemanticIcon(icon, colors.primary, iconFamily, iconScale)
             Text(title, color = colors.text, fontSize = 13.sp, fontWeight = FontWeight.Bold)
             Text(subtitle, color = colors.muted, fontSize = 10.sp)
@@ -5024,6 +5028,8 @@ private fun AuroraFeatureCard(
     onClick: () -> Unit,
     colors: AzkarVisualTokens.Colors,
     cardCornerRadius: Float,
+    cardPadding: Float,
+    sectionSpacing: Float,
     iconFamily: HomeIconFamily,
     iconScale: Float,
     cardStyle: HomeCardStyle
@@ -5035,7 +5041,7 @@ private fun AuroraFeatureCard(
         color = colors.surface,
         shadowElevation = if (cardStyle == HomeCardStyle.ELEVATED) 5.dp else 0.dp
     ) {
-        Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+        Column(Modifier.fillMaxWidth().padding(cardPadding.dp), verticalArrangement = Arrangement.spacedBy(sectionSpacing.dp)) {
             HomeDashboardSemanticIcon(icon, colors.primary, iconFamily, iconScale)
             Text(title, color = colors.text, fontSize = 13.sp, fontWeight = FontWeight.Bold)
             Text(subtitle, color = colors.muted, fontSize = 10.sp)
