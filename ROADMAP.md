@@ -379,3 +379,7 @@ Source-only status: implementation is present in Android Compose. No build, test
 
 - [x] Reduce Daily Plan reminder notification-ID collisions by deriving IDs from the full task ID.
 - [ ] Verify multiple same-minute task reminders display independently.
+
+- [x] Make Daily Plan → exact dhikr navigation state-driven rather than relying on a fixed delay and stale list snapshot.
+- [x] Route directly to the individual dhikr level and temporarily reveal only the selected completed item without altering progress/history.
+- [ ] Verify exact navigation from today/tomorrow plan for subgroup and non-subgroup items, including completed and hidden states.
