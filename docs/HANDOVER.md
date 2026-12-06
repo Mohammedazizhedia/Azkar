@@ -447,3 +447,16 @@ The app now bundles IBM Plex Sans Arabic in four weights, Noto Naskh Arabic, and
 - Current board: `AGENT_TASKS.md`; execution plan: `docs/AGENT_EXECUTION_PLAN_2026-12-06.md`; master roadmap: Issue #1.
 - Latest main HEAD checked: `3fa4794b5d546183906cf85eaa32f990f14b7d2f`. Actions #1340–#1345 skipped (documentation pushes). Last verified app CI remains build 10 / run #1325 on `24fcb2c`; no current build dispatched.
 - No workbook modification, content package export, or app merge has yet happened. The uploaded XLSX parsed content was not available through Files and the prior Excel editing attempt was blocked. Resume from the exact uploaded source; do not infer unseen cells.
+
+
+## Handover update — 2026-12-06 17:55 UTC
+- Exact uploaded XLSX inspected read-only: 12 worksheets; sheets 3–11 are nine category tables; sheet 1 is index, sheet 2 consolidated duplicate view, sheet 12 development map. Category columns: مسلسل، الذكر، عدد المرات، الفائدة، السند، التوثيق، ملاحظة التوثيق.
+- Root cause: previous XLSX importer read only sheet 1 and required separate title/body columns; workbook category sheets have a single الذكر text column.
+- Main now includes multi-sheet XLSX intake, skipping index/consolidated/map, preserving exact text, source, benefit, file documentation status/note and worksheet/row provenance; nonnumeric repetition wording is held for editorial review. Regression tests were added.
+- CSV groupName alias and JSON 10 MiB staging cap are also now on main.
+- Draft PR #3 was closed as superseded; its changes were ported directly to main, not merged from the PR.
+- Validation remains pending: run unit/full JVM suite, test the exact workbook via SAF on Android, verify all nine categories and expected record count, no duplicate consolidated records, no text loss, and no impact to existing user data. See issue #4.
+- Content editorial review, revised XLSX, attributed JSON export and app merge are not done. Keep all content DRAFT until human review and approval.
+- Quran offline package validation code is present, but the actual source package is not bundled/installed by this audit. Tafsir and audio recitation remain unavailable.
+- SettingsDialog has General/Prayer/Groups/Each Dhikr sections; AppearanceSheet contains collapsible studios. Full control-to-persistence audit remains open.
+- No APK build dispatched; do not increment version/build number.
