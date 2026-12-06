@@ -7,18 +7,18 @@
 1. Work strictly in phase order. Do not start a later phase while the current phase has open exit criteria.
 2. Each implementation step must include code review, focused tests, and a GitHub commit.
 3. After each step, update Issue #1, this file, `PROJECT_STATE.md`, and `docs/HANDOVER.md` with the commit/build/result.
-4. Application changes require current-HEAD CI: JVM tests, lint, instrumentation, Debug and signed Release APKs, signature/metadata verification, and artifact upload.
+4. Application changes require current-HEAD validation: JVM tests, lint, instrumentation source compilation/execution where available, and Debug-only APK/signature/metadata verification when the user authorizes an evaluation build. Do not generate Release APKs in the current phase.
 5. CI success is not device acceptance. Never claim physical-device validation without user testing.
-6. Preserve all user data and the existing Release signing identity.
+6. Preserve all user data and the existing Debug signing continuity; do not advise uninstalling before data backup.
 
 ## Current execution position
 
 | Field | Current value |
 |---|---|
-| Active phase | 0 — Baseline and current build validation (blocked by emulator instrumentation failure) |
+| Active phase | P0 — Importer reproduction and Prayer/Adhan runtime validation; current HEAD is not CI-verified |
 | Next phase | 1 — Reading and counter experience |
-| Current build | [Android Build #1059](https://github.com/Mohammedazizhedia/Azkar/actions/runs/47549837793) |
-| Build source | `41ea68ccf2ed9cb4a9ed448901d20df6c12ff1f9` |
+| Last verified evaluation build | [Android Build #1325](https://github.com/Mohammedazizhedia/Azkar/actions/runs/47672548672) |
+| Verified build source | `24fcb2c7bf67748a2b81ea38a70761750b65c8c5` (not current HEAD) |
 | Roadmap tracker | [Issue #1](https://github.com/Mohammedazizhedia/Azkar/issues/1) |
 
 ## New user-experience priority
@@ -41,7 +41,7 @@ A dedicated UX/UI redesign issue now governs the app-wide usability correction b
 
 | Date | Work | Commit / build | Status |
 |---|---|---|---|
-| 2026-12-05 | Reading selection actions and completed-state indicator | `2092d125`; #1059 / `41ea68c` | JVM tests + instrumentation-test compilation passed; emulator instrumentation failed; APK build still in progress at 18:05 UTC; no artifacts available yet |
+| 2026-12-06 | Current source checkpoint and test additions | `e8442497`; Actions #47698092501 skipped | No current-HEAD tests/build evidence; Debug-only evaluation build not dispatched |
 
 **Rule:** This file is a concise status mirror. The detailed interactive checklist, completion boxes, and phase gates live in [Issue #1](https://github.com/Mohammedazizhedia/Azkar/issues/1).
 
