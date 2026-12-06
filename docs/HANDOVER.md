@@ -651,3 +651,12 @@ The app now bundles IBM Plex Sans Arabic in four weights, Noto Naskh Arabic, and
 - Changed non-selected prayer-time rows to transparent backgrounds so the main times card reads as one clean surface rather than nested grey-blue boxes. The upcoming prayer still has a subtle accent highlight.
 - Source commit: `df8e07b207985dd94ac53fd791a5f14847885db6`.
 - Not yet built, linted, or device-tested. Keep version/build `0.3.0-dev / 10`.
+
+## Super Master Advisor governance — 2026-12-06
+- Operating mode is advisory only, as explicitly chosen by the user. The user is the final decision-maker; do not treat this role as autonomous execution authority.
+- The advisor may perform read-only repository/issue/CI review and prepare decision briefs. Wait for explicit authorization before source/product changes, commits, build dispatch, publication, data migration, religious-content approval, or consequential/destructive actions.
+- Never delete/disable the app or repository; never delete or silently overwrite user data; never change package/signing identity; do not change version/build or dispatch a build without specific approval.
+- No recurring automation or always-on background work is authorized. Do not claim independent agents or continuous monitoring.
+- Read `docs/SUPER_MASTER_ADVISOR.md` for the full approval model and required decision-brief format.
+- Version/build remain `0.3.0-dev / 10`; this documentation update does not validate source code or create a new APK.
+
