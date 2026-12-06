@@ -319,3 +319,12 @@ All listed tests are authored or planned; none are represented as executed until
 - [x] APK application ID, versionCode 10, versionName 0.3.0-dev-debug, and signature verification.
 - [x] Versioned APK ZIP, build manifest, APK SHA-256, and ZIP SHA-256 uploaded.
 - [ ] Physical acceptance on Samsung S25 Ultra and Huawei MatePad; Adhan alarm/audio-focus/URI tests remain open.
+
+
+## Adhkar file import follow-up — 2026-12-06
+- [x] Add regression coverage for CSV `groupName` header used by Azkar's own exporter.
+- [x] Align JSON staging size cap with the 10 MiB file picker cap.
+- [ ] Run CSV importer tests and full JVM suite on current branch.
+- [ ] Test real XLSX files from Excel and LibreOffice, including shared/inline strings and alternate worksheet relationships.
+- [ ] Test JSON, CSV and XLSX selection through Android SAF on a physical phone/tablet; verify Arabic text, diacritics, references, counts, groups, and preservation of existing user progress.
+- [ ] Diagnose the user's reported failure from the exact error text and sample file when supplied.
