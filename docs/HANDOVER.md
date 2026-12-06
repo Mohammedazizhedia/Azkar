@@ -523,3 +523,5 @@ The app now bundles IBM Plex Sans Arabic in four weights, Noto Naskh Arabic, and
 - Daily Plan shows `opened pages / total pages`, derives Quran task completion from the full range, disables manual checkbox completion for Quran tasks, and includes computed completion in the weekly indicator.
 - This is explicitly a page-open tracker, not proof of reading. JVM regression tests were added but not executed; no instrumentation test/build/APK or physical-device test is claimed.
 - Next: execute current-HEAD unit/lint/instrumentation compile checks, add repository round-trip tests, and verify reader navigation/progress restoration on phone and tablet. Version/build remain `0.3.0-dev / 10`.
+
+- Added `DailyPlanStoreTest` instrumentation source to verify Quran page progress survives repository reload and ignores duplicate/out-of-range visits. The test uses an isolated future date/random task ID and restores any prior preference values. It remains unexecuted.
