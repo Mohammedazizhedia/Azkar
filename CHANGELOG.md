@@ -334,3 +334,9 @@
 - Corrected daily-plan percentage calculation to use each dhikr's current target.
 - Added a local-midnight refresh. Plans are already keyed by calendar date, so tomorrow's plan becomes today's automatically without copying, overwriting, or deleting historical records.
 - Current-head CI and physical phone/tablet acceptance are required before distributing a new APK.
+
+
+## 2026-12-06 — Debug-only validation build
+- Incremented the app build number from 7 to 8; app version remains 0.3.0-dev.
+- Changed GitHub Actions delivery to produce, verify, and upload only the Debug APK plus SHA-256 checksum. Release signing secrets and Release APK packaging are no longer required for development test builds.
+- The workflow is explicitly triggered by this commit's [build] marker; the prior UX commit's run #1294 was skipped by the workflow's intentional CI gate.

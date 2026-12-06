@@ -237,3 +237,10 @@ The app now bundles IBM Plex Sans Arabic in four weights, Noto Naskh Arabic, and
 - Inspect the new Android Build workflow run and every job, including instrumentation. Do not distribute a new debug APK until CI status and artifact are verified.
 - Physical acceptance: portrait phone and tablet header/tap targets; hide a completed dhikr, use Undo before leaving, then return home and reopen to confirm it reappears with its count intact; change Appearance Studio opacity and confirm home cards respond; tap a plan item and verify the correct destination; leave the plan open across midnight and verify tomorrow's date becomes today.
 - Existing analytics/counter records must remain intact; verify daily, weekly, monthly, and yearly history after the patch.
+
+
+## 2026-12-06 — Debug build 8
+- App version remains 0.3.0-dev. BUILD_NUMBER advances from 7 to 8.
+- Build workflow changed to Debug-only packaging and artifact upload; no Release APK is produced for this test cycle.
+- The UX patch commit 936858c3e5946a27d155f3bf3150f0aed5b3de20 triggered run #1294 but was skipped because its commit message lacked [build]. This follow-up commit includes [build] to run validation.
+- Verify workflow run result and artifact before telling the user a new APK is ready.
