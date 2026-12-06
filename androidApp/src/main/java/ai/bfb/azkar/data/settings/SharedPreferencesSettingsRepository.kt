@@ -66,7 +66,10 @@ class SharedPreferencesSettingsRepository(
             cardOpacity = preferences.getFloat(KEY_HOME_CARD_OPACITY, 0.92f).coerceIn(0.35f, 1.0f),
             cardCornerRadius = preferences.getFloat(KEY_HOME_CARD_RADIUS, 22f).coerceIn(10f, 32f),
             iconFamily = enumOrDefault(preferences.getString(KEY_HOME_ICON_FAMILY, null), HomeIconFamily.SEMANTIC),
-            iconScale = preferences.getFloat(KEY_HOME_ICON_SCALE, 1.0f).coerceIn(0.75f, 1.6f)
+            iconScale = preferences.getFloat(KEY_HOME_ICON_SCALE, 1.0f).coerceIn(0.75f, 1.6f),
+            followGlobalTypography = preferences.getBoolean(KEY_HOME_FOLLOW_GLOBAL_TYPOGRAPHY, true),
+            fontScale = preferences.getFloat(KEY_HOME_FONT_SCALE, 1.0f).coerceIn(AccessibilitySettings.MIN_FONT_SCALE, AccessibilitySettings.MAX_FONT_SCALE),
+            fontFamily = enumOrDefault(preferences.getString(KEY_HOME_FONT_FAMILY, null), FontFamilyChoice.SYSTEM)
         )
 
         return AppSettings(
@@ -115,6 +118,9 @@ class SharedPreferencesSettingsRepository(
             .putFloat(KEY_HOME_CARD_RADIUS, settings.homeAppearance.cardCornerRadius)
             .putString(KEY_HOME_ICON_FAMILY, settings.homeAppearance.iconFamily.name)
             .putFloat(KEY_HOME_ICON_SCALE, settings.homeAppearance.iconScale)
+            .putBoolean(KEY_HOME_FOLLOW_GLOBAL_TYPOGRAPHY, settings.homeAppearance.followGlobalTypography)
+            .putFloat(KEY_HOME_FONT_SCALE, settings.homeAppearance.fontScale)
+            .putString(KEY_HOME_FONT_FAMILY, settings.homeAppearance.fontFamily.name)
 
         // Keep the legacy four-palette UI selection synchronized only for known
         // legacy equivalents; never collapse an unrepresented theme into another.
@@ -175,5 +181,8 @@ class SharedPreferencesSettingsRepository(
         private const val KEY_HOME_CARD_RADIUS = "home_card_radius_v1"
         private const val KEY_HOME_ICON_FAMILY = "home_icon_family_v1"
         private const val KEY_HOME_ICON_SCALE = "home_icon_scale_v1"
+        private const val KEY_HOME_FOLLOW_GLOBAL_TYPOGRAPHY = "home_follow_global_typography_v1"
+        private const val KEY_HOME_FONT_SCALE = "home_font_scale_v1"
+        private const val KEY_HOME_FONT_FAMILY = "home_font_family_v1"
     }
 }
