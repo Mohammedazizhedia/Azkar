@@ -1430,7 +1430,11 @@ private fun AzkarApp(openDailyPlan: Boolean = false) {
                 }
             }
             if (showHomeDashboard) {
-                HomeDashboardScreen(
+                AzkarAppearanceProvider(
+                    fontScale = appSettings.accessibility.fontScale,
+                    fontFamilyChoice = appSettings.accessibility.fontFamily
+                ) {
+                    HomeDashboardScreen(
                     background = palette.background,
                     surface = palette.surface,
                     accent = palette.accent,
@@ -1465,7 +1469,8 @@ private fun AzkarApp(openDailyPlan: Boolean = false) {
                     onOpenSettings = { showHomeDashboard = false; showSettings = true },
                     onOpenDailyPlan = { showHomeDashboard = false; openTomorrowPlan = false; showStatistics = true },
                     onOpenTomorrowPlan = { showHomeDashboard = false; openTomorrowPlan = true; showStatistics = true }
-                )
+                    )
+                }
             }
             if (showContentManagement) {
                 ContentManagementScreen(
@@ -2752,7 +2757,7 @@ private fun AppearanceSheet(
                     Slider(value = adhkarLetterSpacing, onValueChange = onAdhkarLetterSpacing, valueRange = 0f..2f)
                     Text("خط الأذكار بشكل مستقل", color = palette.text, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
                     Text("يغيّر نصوص الأذكار فقط دون تغيير خط القوائم والإعدادات.", color = palette.muted, fontSize = 10.sp)
-                    Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                         listOf(
                             FontFamilyChoice.SYSTEM to "افتراضي",
                             FontFamilyChoice.SANS to "Readex",
