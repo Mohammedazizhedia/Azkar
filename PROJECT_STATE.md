@@ -721,3 +721,11 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - Repository handover, roadmap, and project-state records were synchronized after adding the instrumentation diagnostics wrapper and longer emulator test window.
 - Source changes remain limited to CI reliability; no application behavior or user data schema was changed in this checkpoint.
 - Run #1261 validates the workflow change on the code commit before this documentation-only sync. A fresh [build] run is triggered for the exact current HEAD so the validation result can be tied to the canonical repository state.
+
+
+## Content-store validation and accessibility scale fix — 2026-12-06
+- Diagnosed the current-head instrumentation failures from the actual test report and logcat: the JSON codec writes nullable `batch.submittedAt` and `batch.changeSummary` as explicit JSON null, while the validator incorrectly treated those two fields as non-null strings. This made valid staged revisions unreadable and caused 11 LocalContentPackageStore instrumentation failures.
+- Corrected the validator to accept null for those nullable model fields and aligned `docs/content/CONTENT_SCHEMA_V1.schema.json` with the codec's actual nullable contract. Added a JVM regression test for null batch metadata. This preserves the existing data model and stored revisions; it does not weaken required fields or unknown-field checks.
+- Corrected appearance font scaling to honor the full supported 0.80x–2.00x range in `AccessibilitySettings`, instead of the previous 0.85x–1.60x clamp. Added boundary and out-of-range unit tests.
+- Exact source fixes are committed on `main`; current-head CI run is being monitored. Do not distribute the earlier #1265 APK as the fixed build: it predates these fixes. Use only artifacts from a successful run on the latest commit.
+- The current visual increment remains partial: compact HYBRID home/prayer/settings layouts, Settings Studio, and device/tablet acceptance remain open. No completion claim is made for those screens.
