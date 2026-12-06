@@ -94,6 +94,44 @@ class AppSettingsTest {
         assertEquals(1.25f, settings.glassIconScale)
     }
 
+
+    @Test
+    fun homeAppearanceDefaultsInheritGlobalStyleAndUseSafeControls() {
+        val home = AppSettings().homeAppearance
+        assertEquals("", home.backgroundHex)
+        assertEquals("", home.surfaceHex)
+        assertEquals("", home.accentHex)
+        assertEquals(HomeCardStyle.SOLID, home.cardStyle)
+        assertEquals(0.92f, home.cardOpacity)
+        assertEquals(22f, home.cardCornerRadius)
+        assertEquals(HomeIconFamily.SEMANTIC, home.iconFamily)
+        assertEquals(1.0f, home.iconScale)
+        assertEquals(true, home.followGlobalTypography)
+        assertEquals(1.0f, home.fontScale)
+    }
+
+    @Test
+    fun homeAppearanceValidatesColorsAndVisualRanges() {
+        HomeAppearanceSettings(
+            backgroundHex = "#102030",
+            surfaceHex = "#203040",
+            accentHex = "#D6B56D",
+            cardStyle = HomeCardStyle.GLASS,
+            cardOpacity = 0.55f,
+            cardCornerRadius = 30f,
+            iconFamily = HomeIconFamily.ROUNDED,
+            iconScale = 1.4f,
+            followGlobalTypography = false,
+            fontScale = 1.5f,
+            fontFamily = FontFamilyChoice.IBM_PLEX_ARABIC
+        )
+        assertThrows(IllegalArgumentException::class.java) { HomeAppearanceSettings(backgroundHex = "green") }
+        assertThrows(IllegalArgumentException::class.java) { HomeAppearanceSettings(cardOpacity = 1.01f) }
+        assertThrows(IllegalArgumentException::class.java) { HomeAppearanceSettings(cardCornerRadius = 9f) }
+        assertThrows(IllegalArgumentException::class.java) { HomeAppearanceSettings(iconScale = 1.7f) }
+        assertThrows(IllegalArgumentException::class.java) { HomeAppearanceSettings(fontScale = 2.1f) }
+    }
+
     @Test
     fun repetitionDefaultMustBePositive() {
         assertThrows(IllegalArgumentException::class.java) {
