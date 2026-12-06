@@ -239,3 +239,5 @@ All listed tests are authored or planned; none are represented as executed until
 - [ ] Enable all automation modes; confirm the pending alarm count stays within the rolling seven-day window and replenishes after each handled event.
 - [ ] Validate notification permission, exact-alarm permission fallback, DND permission, boot rescheduling, date change and timezone change on Samsung and Huawei.
 - Tests were authored but not executed; no build/CI/device validation.
+
+- [ ] Execute the Cairo 2026-12-06 source fixture against the Egyptian Survey Authority published reference at https://www.esa.gov.eg/praytimes.aspx; extend to Giza and seasonal dates.
