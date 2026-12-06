@@ -941,3 +941,5 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 ## Home Studio selected-card preview — 2026-12-06
 - Updated the live sample preview to reflect the selected card override (style, surface/accent, opacity, radius, padding, font scale, and icon scale), not only the global Home style. Preview text contrast is recalculated against the selected card's composed surface.
 - No build/tests/device validation. Version 0.3.0-dev / build 7 unchanged.
+
+- Corrected Home Studio preview typography inheritance: preview now follows global font scale/family when the Home page is set to inherit, and uses Home-specific values only when independent. Solid-background preview also uses the selected Home background color.
