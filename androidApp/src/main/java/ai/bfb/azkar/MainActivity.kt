@@ -17,6 +17,7 @@ import ai.bfb.azkar.domain.settings.FontFamilyChoice
 import ai.bfb.azkar.domain.settings.GlassMaterial
 import ai.bfb.azkar.domain.settings.HomeCardStyle
 import ai.bfb.azkar.domain.settings.HomeIconFamily
+import ai.bfb.azkar.domain.settings.HomeDensity
 import ai.bfb.azkar.domain.session.FocusSessionState
 import ai.bfb.azkar.domain.export.DhikrExportFormat
 import ai.bfb.azkar.domain.export.DhikrExportRecord
@@ -1465,6 +1466,9 @@ private fun AzkarApp(openDailyPlan: Boolean = false) {
                     glassGlow = palette.glassGlow,
                     glassIconScale = appSettings.homeAppearance.iconScale,
                     homeCardCornerRadius = appSettings.homeAppearance.cardCornerRadius,
+                    homeCardPadding = appSettings.homeAppearance.cardPaddingDp,
+                    homeSectionSpacing = appSettings.homeAppearance.sectionSpacingDp,
+                    homeDensity = appSettings.homeAppearance.density,
                     homeCardStyle = appSettings.homeAppearance.cardStyle,
                     homeIconFamily = appSettings.homeAppearance.iconFamily,
                     isDarkAppearance = isDarkAppearance,
@@ -1853,6 +1857,9 @@ private fun AzkarApp(openDailyPlan: Boolean = false) {
                 onHomeCardStyle = { value -> appSettings = appSettings.copy(homeAppearance = appSettings.homeAppearance.copy(cardStyle = value)); persistAppSettings(appSettings) },
                 onHomeCardOpacity = { value -> appSettings = appSettings.copy(homeAppearance = appSettings.homeAppearance.copy(cardOpacity = value)); persistAppSettings(appSettings) },
                 onHomeCardRadius = { value -> appSettings = appSettings.copy(homeAppearance = appSettings.homeAppearance.copy(cardCornerRadius = value)); persistAppSettings(appSettings) },
+                onHomeCardPadding = { value -> appSettings = appSettings.copy(homeAppearance = appSettings.homeAppearance.copy(cardPaddingDp = value)); persistAppSettings(appSettings) },
+                onHomeSectionSpacing = { value -> appSettings = appSettings.copy(homeAppearance = appSettings.homeAppearance.copy(sectionSpacingDp = value)); persistAppSettings(appSettings) },
+                onHomeDensity = { value -> appSettings = appSettings.copy(homeAppearance = appSettings.homeAppearance.copy(density = value)); persistAppSettings(appSettings) },
                 onHomeIconFamily = { value -> appSettings = appSettings.copy(homeAppearance = appSettings.homeAppearance.copy(iconFamily = value)); persistAppSettings(appSettings) },
                 onHomeIconScale = { value -> appSettings = appSettings.copy(homeAppearance = appSettings.homeAppearance.copy(iconScale = value)); persistAppSettings(appSettings) },
                 onHomeFollowGlobalTypography = { value -> appSettings = appSettings.copy(homeAppearance = appSettings.homeAppearance.copy(followGlobalTypography = value)); persistAppSettings(appSettings) },
@@ -2648,6 +2655,9 @@ private fun AppearanceSheet(
     onHomeCardStyle: (HomeCardStyle) -> Unit,
     onHomeCardOpacity: (Float) -> Unit,
     onHomeCardRadius: (Float) -> Unit,
+    onHomeCardPadding: (Float) -> Unit,
+    onHomeSectionSpacing: (Float) -> Unit,
+    onHomeDensity: (HomeDensity) -> Unit,
     onHomeIconFamily: (HomeIconFamily) -> Unit,
     onHomeIconScale: (Float) -> Unit,
     onHomeFollowGlobalTypography: (Boolean) -> Unit,
@@ -2984,6 +2994,16 @@ private fun AppearanceSheet(
                     }
                     Text("استدارة الكروت ${homeAppearance.cardCornerRadius.toInt()} dp", color = palette.text, fontSize = 11.sp)
                     Slider(value = homeAppearance.cardCornerRadius, onValueChange = onHomeCardRadius, valueRange = 10f..32f)
+                    Text("الحشو الداخلي للكروت ${homeAppearance.cardPaddingDp.toInt()} dp", color = palette.text, fontSize = 11.sp)
+                    Slider(value = homeAppearance.cardPaddingDp, onValueChange = onHomeCardPadding, valueRange = 8f..24f)
+                    Text("المسافة بين الأقسام ${homeAppearance.sectionSpacingDp.toInt()} dp", color = palette.text, fontSize = 11.sp)
+                    Slider(value = homeAppearance.sectionSpacingDp, onValueChange = onHomeSectionSpacing, valueRange = 6f..24f)
+                    Text("كثافة الصفحة", color = palette.text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                        listOf(HomeDensity.COMPACT to "مضغوط", HomeDensity.COMFORTABLE to "متوازن", HomeDensity.SPACIOUS to "واسع").forEach { (density, label) ->
+                            FilterChip(selected = homeAppearance.density == density, onClick = { onHomeDensity(density) }, label = { Text(label, fontSize = 10.sp) })
+                        }
+                    }
                     Text("مجموعة الأيقونات", color = palette.text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                     Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                         listOf(HomeIconFamily.SEMANTIC to "روحانية", HomeIconFamily.ROUNDED to "ناعمة", HomeIconFamily.DUOTONE to "ثنائية").forEach { (family, label) ->
@@ -4632,6 +4652,9 @@ private fun HomeDashboardScreen(
     glassGlow: Float,
     glassIconScale: Float,
     homeCardCornerRadius: Float,
+    homeCardPadding: Float,
+    homeSectionSpacing: Float,
+    homeDensity: HomeDensity,
     homeCardStyle: HomeCardStyle,
     homeIconFamily: HomeIconFamily,
     isDarkAppearance: Boolean,
@@ -4653,6 +4676,9 @@ private fun HomeDashboardScreen(
     onOpenDailyPlan: () -> Unit,
     onOpenTomorrowPlan: () -> Unit
 ) {
+    val compactFactor = when (homeDensity) { HomeDensity.COMPACT -> 0.88f; HomeDensity.COMFORTABLE -> 1f; HomeDensity.SPACIOUS -> 1.12f }
+    val effectiveCardPadding = (homeCardPadding * compactFactor).coerceIn(7f, 26f)
+    val effectiveSectionSpacing = (homeSectionSpacing * compactFactor).coerceIn(5f, 27f)
     val context = LocalContext.current
     val todayPlanTasks = DailyPlanStore(context).load(LocalDate.now())
     val tomorrowPlanTasks = DailyPlanStore(context).load(LocalDate.now().plusDays(1))
@@ -4727,7 +4753,7 @@ private fun HomeDashboardScreen(
             .verticalScroll(rememberScrollState())
             .padding(horizontal = AzkarVisualTokens.SCREEN_HORIZONTAL_PADDING_DP.dp, vertical = 16.dp)
             .padding(bottom = 104.dp),
-        verticalArrangement = Arrangement.spacedBy(AzkarVisualTokens.SECTION_GAP_DP.dp),
+        verticalArrangement = Arrangement.spacedBy(effectiveSectionSpacing.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Column(
@@ -4761,10 +4787,9 @@ private fun HomeDashboardScreen(
                 shape = RoundedCornerShape(homeCardCornerRadius.dp),
                 color = tokens.surface,
                 border = androidx.compose.foundation.BorderStroke(if (homeCardStyle == HomeCardStyle.OUTLINED) 1.5.dp else 1.dp, tokens.line),
-                shadowElevation = if (homeCardStyle == HomeCardStyle.ELEVATED) 6.dp else 0.dp,
-                border = androidx.compose.foundation.BorderStroke(1.dp, tokens.line)
+                shadowElevation = if (homeCardStyle == HomeCardStyle.ELEVATED) 6.dp else 0.dp)
             ) {
-                Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().padding(effectiveCardPadding.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Default.Mosque, contentDescription = null, tint = tokens.primary, modifier = Modifier.size(19.dp))
@@ -4795,7 +4820,7 @@ private fun HomeDashboardScreen(
                 border = androidx.compose.foundation.BorderStroke(if (homeCardStyle == HomeCardStyle.OUTLINED) 1.5.dp else 1.dp, tokens.primary.copy(alpha = .22f)),
                 shadowElevation = if (homeCardStyle == HomeCardStyle.ELEVATED) 6.dp else 0.dp
             ) {
-                Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                Column(Modifier.fillMaxWidth().padding(effectiveCardPadding.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Surface(shape = RoundedCornerShape(12.dp), color = tokens.primary.copy(alpha = .12f)) {
                             Icon(Icons.Default.EventNote, contentDescription = null, tint = tokens.primary, modifier = Modifier.padding(9.dp).size(21.dp))
@@ -4839,7 +4864,7 @@ private fun HomeDashboardScreen(
                 border = androidx.compose.foundation.BorderStroke(if (homeCardStyle == HomeCardStyle.OUTLINED) 1.5.dp else 1.dp, tokens.primary.copy(alpha = .14f)),
                 shadowElevation = if (homeCardStyle == HomeCardStyle.ELEVATED) 5.dp else 0.dp
             ) {
-                Row(Modifier.fillMaxWidth().padding(horizontal = 13.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().padding(horizontal = effectiveCardPadding.dp, vertical = (effectiveCardPadding * .8f).dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Default.CalendarMonth, contentDescription = null, tint = tokens.primary, modifier = Modifier.size(21.dp))
                     Spacer(Modifier.width(9.dp))
                     Column(Modifier.weight(1f)) {
@@ -4888,7 +4913,7 @@ private fun HomeDashboardScreen(
                     border = androidx.compose.foundation.BorderStroke(if (homeCardStyle == HomeCardStyle.OUTLINED) 1.5.dp else 1.dp, tokens.line),
                     shadowElevation = if (homeCardStyle == HomeCardStyle.ELEVATED) 5.dp else 0.dp
                 ) {
-                    Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Column(Modifier.padding(effectiveCardPadding.dp), verticalArrangement = Arrangement.spacedBy(effectiveSectionSpacing.dp)) {
                         Text("نشاط آخر 7 أيام", color = tokens.text, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         val maxActivity = weeklyActivity.maxOrNull()?.coerceAtLeast(1) ?: 1
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.Bottom) {
@@ -4913,7 +4938,7 @@ private fun HomeDashboardScreen(
                     border = androidx.compose.foundation.BorderStroke(if (homeCardStyle == HomeCardStyle.OUTLINED) 1.5.dp else 1.dp, tokens.line),
                     shadowElevation = if (homeCardStyle == HomeCardStyle.ELEVATED) 5.dp else 0.dp
                 ) {
-                    Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Column(Modifier.padding(effectiveCardPadding.dp), verticalArrangement = Arrangement.spacedBy(effectiveSectionSpacing.dp)) {
                         Icon(Icons.Default.MenuBook, contentDescription = null, tint = tokens.secondary, modifier = Modifier.size(26.dp))
                         Text("القرآن الكريم", color = tokens.text, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                         Text("أكمل من حيث توقفت", color = tokens.muted, fontSize = 10.sp)
