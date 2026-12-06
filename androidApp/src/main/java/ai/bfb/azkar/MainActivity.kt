@@ -15,6 +15,8 @@ import ai.bfb.azkar.domain.settings.CompletionBehavior
 import ai.bfb.azkar.domain.settings.ThemeId
 import ai.bfb.azkar.domain.settings.FontFamilyChoice
 import ai.bfb.azkar.domain.settings.GlassMaterial
+import ai.bfb.azkar.domain.settings.HomeCardStyle
+import ai.bfb.azkar.domain.settings.HomeIconFamily
 import ai.bfb.azkar.domain.session.FocusSessionState
 import ai.bfb.azkar.domain.export.DhikrExportFormat
 import ai.bfb.azkar.domain.export.DhikrExportRecord
@@ -1447,15 +1449,24 @@ private fun AzkarApp(openDailyPlan: Boolean = false) {
                     fontFamilyChoice = appSettings.accessibility.fontFamily
                 ) {
                     HomeDashboardScreen(
-                    background = palette.background,
-                    surface = palette.surface.copy(
-                        alpha = if (appSettings.accessibility.glassEnabled) appSettings.accessibility.glassOpacity else 1f
-                    ),
-                    accent = palette.accent,
+                    background = appSettings.homeAppearance.backgroundHex.takeIf { it.isNotBlank() }
+                        ?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: palette.background,
+                    surface = (appSettings.homeAppearance.surfaceHex.takeIf { it.isNotBlank() }
+                        ?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: palette.surface)
+                        .copy(alpha = when (appSettings.homeAppearance.cardStyle) {
+                            HomeCardStyle.GLASS -> appSettings.homeAppearance.cardOpacity
+                            HomeCardStyle.OUTLINED -> 0.18f
+                            HomeCardStyle.SOLID, HomeCardStyle.ELEVATED -> 1f
+                        }),
+                    accent = appSettings.homeAppearance.accentHex.takeIf { it.isNotBlank() }
+                        ?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: palette.accent,
                     text = palette.text,
                     muted = palette.muted,
                     glassGlow = palette.glassGlow,
-                    glassIconScale = appSettings.accessibility.glassIconScale,
+                    glassIconScale = appSettings.homeAppearance.iconScale,
+                    homeCardCornerRadius = appSettings.homeAppearance.cardCornerRadius,
+                    homeCardStyle = appSettings.homeAppearance.cardStyle,
+                    homeIconFamily = appSettings.homeAppearance.iconFamily,
                     isDarkAppearance = isDarkAppearance,
                     flatDesign = appSettings.themeId == ThemeId.AURORA_A,
                     counterEvents = counterEvents,
@@ -1835,6 +1846,15 @@ private fun AzkarApp(openDailyPlan: Boolean = false) {
                 glassGlow = appSettings.accessibility.glassGlow,
                 glassIconScale = appSettings.accessibility.glassIconScale,
                 glassMaterial = appSettings.accessibility.glassMaterial,
+                homeAppearance = appSettings.homeAppearance,
+                onHomeBackground = { value -> appSettings = appSettings.copy(homeAppearance = appSettings.homeAppearance.copy(backgroundHex = value)); persistAppSettings(appSettings) },
+                onHomeSurface = { value -> appSettings = appSettings.copy(homeAppearance = appSettings.homeAppearance.copy(surfaceHex = value)); persistAppSettings(appSettings) },
+                onHomeAccent = { value -> appSettings = appSettings.copy(homeAppearance = appSettings.homeAppearance.copy(accentHex = value)); persistAppSettings(appSettings) },
+                onHomeCardStyle = { value -> appSettings = appSettings.copy(homeAppearance = appSettings.homeAppearance.copy(cardStyle = value)); persistAppSettings(appSettings) },
+                onHomeCardOpacity = { value -> appSettings = appSettings.copy(homeAppearance = appSettings.homeAppearance.copy(cardOpacity = value)); persistAppSettings(appSettings) },
+                onHomeCardRadius = { value -> appSettings = appSettings.copy(homeAppearance = appSettings.homeAppearance.copy(cardCornerRadius = value)); persistAppSettings(appSettings) },
+                onHomeIconFamily = { value -> appSettings = appSettings.copy(homeAppearance = appSettings.homeAppearance.copy(iconFamily = value)); persistAppSettings(appSettings) },
+                onHomeIconScale = { value -> appSettings = appSettings.copy(homeAppearance = appSettings.homeAppearance.copy(iconScale = value)); persistAppSettings(appSettings) },
                 onGlassEnabled = { enabled ->
                     appSettings = appSettings.copy(accessibility = appSettings.accessibility.copy(glassEnabled = enabled))
                     persistAppSettings(appSettings)
@@ -2618,6 +2638,15 @@ private fun AppearanceSheet(
     glassGlow: Float,
     glassIconScale: Float,
     glassMaterial: GlassMaterial,
+    homeAppearance: ai.bfb.azkar.domain.settings.HomeAppearanceSettings,
+    onHomeBackground: (String) -> Unit,
+    onHomeSurface: (String) -> Unit,
+    onHomeAccent: (String) -> Unit,
+    onHomeCardStyle: (HomeCardStyle) -> Unit,
+    onHomeCardOpacity: (Float) -> Unit,
+    onHomeCardRadius: (Float) -> Unit,
+    onHomeIconFamily: (HomeIconFamily) -> Unit,
+    onHomeIconScale: (Float) -> Unit,
     onGlassEnabled: (Boolean) -> Unit,
     onGlassOpacity: (Float) -> Unit,
     onGlassGlow: (Float) -> Unit,
@@ -2635,7 +2664,7 @@ private fun AppearanceSheet(
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 22.dp).padding(bottom = 30.dp)) {
             Text("استوديو المظهر", color = palette.text, fontSize = 22.sp, fontWeight = FontWeight.Bold)
             Text("غيّر الألوان وحجم الخط فورياً من أي شاشة.", color = palette.muted, fontSize = 13.sp)
-            var expandedStudioSections by remember { mutableStateOf(setOf("theme", "typography")) }
+            var expandedStudioSections by remember { mutableStateOf(setOf("theme", "typography", "home")) }
             fun toggleStudioSection(key: String) {
                 expandedStudioSections = if (key in expandedStudioSections) expandedStudioSections - key else expandedStudioSections + key
             }
@@ -2918,6 +2947,60 @@ private fun AppearanceSheet(
                         Text("استدارة البطاقات ${cardCornerRadius.toInt()}", color = palette.text, fontSize = 11.sp)
                     }
                     Slider(value = cardCornerRadius, onValueChange = onCardCornerRadius, valueRange = 8f..30f)
+                }
+            }
+            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(17.dp)).background(palette.surface).border(1.dp, palette.accent.copy(alpha = .16f), RoundedCornerShape(17.dp)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                Row(Modifier.fillMaxWidth().clickable { toggleStudioSection("home") }, verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Default.DashboardCustomize, contentDescription = null, tint = palette.accent, modifier = Modifier.size(22.dp))
+                    Spacer(Modifier.width(10.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text("استوديو الصفحة الرئيسية", color = palette.text, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                        Text("خلفية وكروت وأيقونات مستقلة عن بقية الشاشات", color = palette.muted, fontSize = 10.sp)
+                    }
+                    Icon(if ("home" in expandedStudioSections) Icons.Default.ExpandLess else Icons.Default.ExpandMore, contentDescription = null, tint = palette.accent)
+                }
+                if ("home" in expandedStudioSections) {
+                    var homeBackgroundInput by remember(homeAppearance.backgroundHex) { mutableStateOf(homeAppearance.backgroundHex) }
+                    var homeSurfaceInput by remember(homeAppearance.surfaceHex) { mutableStateOf(homeAppearance.surfaceHex) }
+                    var homeAccentInput by remember(homeAppearance.accentHex) { mutableStateOf(homeAppearance.accentHex) }
+                    OutlinedTextField(value = homeBackgroundInput, onValueChange = { homeBackgroundInput = it.take(7); if (homeBackgroundInput.isEmpty() || homeBackgroundInput.matches(Regex("^#[0-9A-Fa-f]{6}$"))) onHomeBackground(homeBackgroundInput) }, modifier = Modifier.fillMaxWidth(), singleLine = true, leadingIcon = { Icon(Icons.Default.Wallpaper, contentDescription = null) }, label = { Text("خلفية الصفحة الرئيسية — HEX") }, placeholder = { Text("فارغ = لون الثيم") })
+                    OutlinedTextField(value = homeSurfaceInput, onValueChange = { homeSurfaceInput = it.take(7); if (homeSurfaceInput.isEmpty() || homeSurfaceInput.matches(Regex("^#[0-9A-Fa-f]{6}$"))) onHomeSurface(homeSurfaceInput) }, modifier = Modifier.fillMaxWidth(), singleLine = true, leadingIcon = { Icon(Icons.Default.Layers, contentDescription = null) }, label = { Text("لون الكروت — HEX") }, placeholder = { Text("فارغ = لون الثيم") })
+                    OutlinedTextField(value = homeAccentInput, onValueChange = { homeAccentInput = it.take(7); if (homeAccentInput.isEmpty() || homeAccentInput.matches(Regex("^#[0-9A-Fa-f]{6}$"))) onHomeAccent(homeAccentInput) }, modifier = Modifier.fillMaxWidth(), singleLine = true, leadingIcon = { Icon(Icons.Default.ColorLens, contentDescription = null) }, label = { Text("لون الأيقونات والتمييز — HEX") }, placeholder = { Text("فارغ = لون الثيم") })
+                    Text("نمط الكروت", color = palette.text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                        listOf(HomeCardStyle.SOLID to "صلب", HomeCardStyle.GLASS to "زجاجي", HomeCardStyle.OUTLINED to "محدد", HomeCardStyle.ELEVATED to "بارز").forEach { (style, label) ->
+                            FilterChip(selected = homeAppearance.cardStyle == style, onClick = { onHomeCardStyle(style) }, label = { Text(label, fontSize = 10.sp) })
+                        }
+                    }
+                    if (homeAppearance.cardStyle == HomeCardStyle.GLASS) {
+                        Text("شفافية الكروت ${(homeAppearance.cardOpacity * 100).toInt()}%", color = palette.text, fontSize = 11.sp)
+                        Slider(value = homeAppearance.cardOpacity, onValueChange = onHomeCardOpacity, valueRange = .35f..1f)
+                    }
+                    Text("استدارة الكروت ${homeAppearance.cardCornerRadius.toInt()} dp", color = palette.text, fontSize = 11.sp)
+                    Slider(value = homeAppearance.cardCornerRadius, onValueChange = onHomeCardRadius, valueRange = 10f..32f)
+                    Text("مجموعة الأيقونات", color = palette.text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                        listOf(HomeIconFamily.SEMANTIC to "روحانية", HomeIconFamily.ROUNDED to "ناعمة", HomeIconFamily.DUOTONE to "ثنائية").forEach { (family, label) ->
+                            FilterChip(selected = homeAppearance.iconFamily == family, onClick = { onHomeIconFamily(family) }, label = { Text(label, fontSize = 10.sp) })
+                        }
+                    }
+                    Text("حجم أيقونات الرئيسية ${(homeAppearance.iconScale * 100).toInt()}%", color = palette.text, fontSize = 11.sp)
+                    Slider(value = homeAppearance.iconScale, onValueChange = onHomeIconScale, valueRange = .75f..1.6f)
+                    Surface(shape = RoundedCornerShape(homeAppearance.cardCornerRadius.dp), color = (homeAppearance.surfaceHex.takeIf { it.isNotBlank() }?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: palette.surface).copy(alpha = if (homeAppearance.cardStyle == HomeCardStyle.GLASS) homeAppearance.cardOpacity else 1f), border = androidx.compose.foundation.BorderStroke(1.dp, palette.accent.copy(alpha = .25f))) {
+                        Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Default.AutoAwesome, contentDescription = null, tint = homeAppearance.accentHex.takeIf { it.isNotBlank() }?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: palette.accent, modifier = Modifier.size((22f * homeAppearance.iconScale).dp))
+                            Spacer(Modifier.width(9.dp))
+                            Column {
+                                Text("معاينة كارت الصفحة الرئيسية", color = palette.text, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                Text("الخلفية والأيقونات والكروت تتغير هنا بشكل مستقل", color = palette.muted, fontSize = 10.sp)
+                            }
+                        }
+                    }
+                    TextButton(onClick = { onHomeBackground(""); onHomeSurface(""); onHomeAccent(""); onHomeCardStyle(HomeCardStyle.SOLID); onHomeCardOpacity(.92f); onHomeCardRadius(22f); onHomeIconFamily(HomeIconFamily.SEMANTIC); onHomeIconScale(1f) }) {
+                        Icon(Icons.Default.RestartAlt, contentDescription = null)
+                        Spacer(Modifier.width(5.dp))
+                        Text("إعادة ضبط الصفحة الرئيسية فقط")
+                    }
                 }
             }
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(17.dp)).background(palette.surface).border(1.dp, palette.accent.copy(alpha = .16f), RoundedCornerShape(17.dp)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -4516,6 +4599,9 @@ private fun HomeDashboardScreen(
     muted: Color,
     glassGlow: Float,
     glassIconScale: Float,
+    homeCardCornerRadius: Float,
+    homeCardStyle: HomeCardStyle,
+    homeIconFamily: HomeIconFamily,
     isDarkAppearance: Boolean,
     flatDesign: Boolean,
     counterEvents: List<CounterActivityEvent>,
@@ -4540,11 +4626,12 @@ private fun HomeDashboardScreen(
     val tomorrowPlanTasks = DailyPlanStore(context).load(LocalDate.now().plusDays(1))
     val planCompleted = todayPlanTasks.count { dailyPlanTaskProgress(it, counterProgress, counterTargets) >= 1f }
     val planPercent = if (todayPlanTasks.isEmpty()) 0 else (todayPlanTasks.map { dailyPlanTaskProgress(it, counterProgress) }.average() * 100).toInt()
+    val homeLineAlpha = if (homeCardStyle == HomeCardStyle.OUTLINED) 0.62f else 0.20f
     val tokens = AzkarVisualTokens.Colors(
         background = background,
         surface = surface,
         surface2 = surface,
-        line = accent.copy(alpha = .20f),
+        line = accent.copy(alpha = homeLineAlpha),
         text = text,
         muted = muted,
         primary = accent,
@@ -4627,8 +4714,9 @@ private fun HomeDashboardScreen(
             Surface(
                 onClick = onOpenPrayer,
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(AzkarVisualTokens.A_CARD_RADIUS_DP.dp),
+                shape = RoundedCornerShape(homeCardCornerRadius.dp),
                 color = tokens.surface,
+                border = androidx.compose.foundation.BorderStroke(if (homeCardStyle == HomeCardStyle.OUTLINED) 1.5.dp else 1.dp, tokens.line),
                 border = androidx.compose.foundation.BorderStroke(1.dp, tokens.line)
             ) {
                 Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -4657,9 +4745,9 @@ private fun HomeDashboardScreen(
             Surface(
                 onClick = onOpenDailyPlan,
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(20.dp),
+                shape = RoundedCornerShape(homeCardCornerRadius.dp),
                 color = tokens.surface,
-                border = androidx.compose.foundation.BorderStroke(1.dp, tokens.primary.copy(alpha = .22f))
+                border = androidx.compose.foundation.BorderStroke(if (homeCardStyle == HomeCardStyle.OUTLINED) 1.5.dp else 1.dp, tokens.primary.copy(alpha = .22f))
             ) {
                 Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -4700,9 +4788,9 @@ private fun HomeDashboardScreen(
             Surface(
                 onClick = onOpenTomorrowPlan,
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape((homeCardCornerRadius - 3f).coerceAtLeast(10f).dp),
                 color = tokens.surface,
-                border = androidx.compose.foundation.BorderStroke(1.dp, tokens.primary.copy(alpha = .14f))
+                border = androidx.compose.foundation.BorderStroke(if (homeCardStyle == HomeCardStyle.OUTLINED) 1.5.dp else 1.dp, tokens.primary.copy(alpha = .14f))
             ) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 13.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Default.CalendarMonth, contentDescription = null, tint = tokens.primary, modifier = Modifier.size(21.dp))
@@ -4724,7 +4812,10 @@ private fun HomeDashboardScreen(
                     progress = morningProgress,
                     icon = AzkarIconKind.MORNING,
                     onClick = onOpenMorning,
-                    colors = tokens
+                    colors = tokens,
+                    cardCornerRadius = homeCardCornerRadius,
+                    iconFamily = homeIconFamily,
+                    iconScale = glassIconScale
                 )
                 AuroraProgressCard(
                     modifier = Modifier.weight(1f),
@@ -4733,7 +4824,10 @@ private fun HomeDashboardScreen(
                     progress = eveningProgress,
                     icon = AzkarIconKind.EVENING,
                     onClick = onOpenEvening,
-                    colors = tokens
+                    colors = tokens,
+                    cardCornerRadius = homeCardCornerRadius,
+                    iconFamily = homeIconFamily,
+                    iconScale = glassIconScale
                 )
             }
 
@@ -4778,18 +4872,37 @@ private fun HomeDashboardScreen(
 
             Text("مكتبتك وأدواتك", color = tokens.text, fontSize = 16.sp, fontWeight = FontWeight.Bold)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                AuroraFeatureCard("أذكار الصلاة", "ما بعد الصلاة", AzkarIconKind.PRAYER, Modifier.weight(1f), onOpenAfterPrayer, tokens)
-                AuroraFeatureCard("المفضلة", "أذكارك المختارة", AzkarIconKind.FAVORITES, Modifier.weight(1f), onOpenFavorites, tokens)
+                AuroraFeatureCard("أذكار الصلاة", "ما بعد الصلاة", AzkarIconKind.PRAYER, Modifier.weight(1f), onOpenAfterPrayer, tokens, homeCardCornerRadius, homeIconFamily, glassIconScale)
+                AuroraFeatureCard("المفضلة", "أذكارك المختارة", AzkarIconKind.FAVORITES, Modifier.weight(1f), onOpenFavorites, tokens, homeCardCornerRadius, homeIconFamily, glassIconScale)
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                AuroraFeatureCard("استوديو الودجات", "صمم شاشتك", AzkarIconKind.WIDGETS, Modifier.weight(1f), onOpenWidgets, tokens)
-                AuroraFeatureCard("الإعدادات", "خصص تجربتك", AzkarIconKind.SETTINGS, Modifier.weight(1f), onOpenSettings, tokens)
+                AuroraFeatureCard("استوديو الودجات", "صمم شاشتك", AzkarIconKind.WIDGETS, Modifier.weight(1f), onOpenWidgets, tokens, homeCardCornerRadius, homeIconFamily, glassIconScale)
+                AuroraFeatureCard("الإعدادات", "خصص تجربتك", AzkarIconKind.SETTINGS, Modifier.weight(1f), onOpenSettings, tokens, homeCardCornerRadius, homeIconFamily, glassIconScale)
             }
         }
     }
 }
 
 @Composable
+
+@Composable
+private fun HomeDashboardSemanticIcon(icon: AzkarIconKind, tint: Color, family: HomeIconFamily, scale: Float) {
+    val glyphSize = (24f * scale).dp
+    when (family) {
+        HomeIconFamily.SEMANTIC -> AzkarSemanticIcon(icon, tint = tint, modifier = Modifier.size(glyphSize))
+        HomeIconFamily.ROUNDED -> Surface(shape = RoundedCornerShape(12.dp), color = tint.copy(alpha = .13f)) {
+            Box(Modifier.size((glyphSize.value + 14f).dp), contentAlignment = Alignment.Center) {
+                AzkarSemanticIcon(icon, tint = tint, modifier = Modifier.size(glyphSize))
+            }
+        }
+        HomeIconFamily.DUOTONE -> Surface(shape = CircleShape, color = tint.copy(alpha = .18f)) {
+            Box(Modifier.size((glyphSize.value + 14f).dp), contentAlignment = Alignment.Center) {
+                AzkarSemanticIcon(icon, tint = tint, modifier = Modifier.size(glyphSize))
+            }
+        }
+    }
+}
+
 private fun AuroraProgressCard(
     modifier: Modifier,
     title: String,
@@ -4797,16 +4910,19 @@ private fun AuroraProgressCard(
     progress: Float,
     icon: AzkarIconKind,
     onClick: () -> Unit,
-    colors: AzkarVisualTokens.Colors
+    colors: AzkarVisualTokens.Colors,
+    cardCornerRadius: Float,
+    iconFamily: HomeIconFamily,
+    iconScale: Float
 ) {
     Surface(
         onClick = onClick,
         modifier = modifier.heightIn(min = 144.dp),
-        shape = RoundedCornerShape(AzkarVisualTokens.CARD_RADIUS_DP.dp),
+        shape = RoundedCornerShape(cardCornerRadius.dp),
         color = colors.surface
     ) {
         Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            AzkarSemanticIcon(icon, tint = colors.primary, modifier = Modifier.size(25.dp))
+            HomeDashboardSemanticIcon(icon, colors.primary, iconFamily, iconScale)
             Text(title, color = colors.text, fontSize = 13.sp, fontWeight = FontWeight.Bold)
             Text(subtitle, color = colors.muted, fontSize = 10.sp)
             LinearProgressIndicator(
@@ -4827,16 +4943,19 @@ private fun AuroraFeatureCard(
     icon: AzkarIconKind,
     modifier: Modifier,
     onClick: () -> Unit,
-    colors: AzkarVisualTokens.Colors
+    colors: AzkarVisualTokens.Colors,
+    cardCornerRadius: Float,
+    iconFamily: HomeIconFamily,
+    iconScale: Float
 ) {
     Surface(
         onClick = onClick,
         modifier = modifier.heightIn(min = 92.dp),
-        shape = RoundedCornerShape(AzkarVisualTokens.CARD_RADIUS_DP.dp),
+        shape = RoundedCornerShape(cardCornerRadius.dp),
         color = colors.surface
     ) {
         Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-            AzkarSemanticIcon(icon, tint = colors.primary, modifier = Modifier.size(24.dp))
+            HomeDashboardSemanticIcon(icon, colors.primary, iconFamily, iconScale)
             Text(title, color = colors.text, fontSize = 13.sp, fontWeight = FontWeight.Bold)
             Text(subtitle, color = colors.muted, fontSize = 10.sp)
         }
