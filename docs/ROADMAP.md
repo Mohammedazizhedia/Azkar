@@ -80,3 +80,9 @@ A dedicated UX/UI redesign issue now governs the app-wide usability correction b
 - This is a preview-only refinement; the persisted Quran size control remains independent from adhkar size. No religious source text or content data was changed.
 - Commit: `234dab02c6d1cad453aac41cf99625335f4b0760`.
 - GitHub Actions run: `47563605361` (queued at checkpoint; not yet validated). Do not mark Settings Studio complete until build, tests, and tablet acceptance pass.
+
+
+## Design system increment — 2026-12-06
+- Added Aurora A/B as additive theme choices and centralized legacy + new palettes in `AzkarVisualTokens.kt`.
+- Hybrid design direction recorded: A screen composition and palette, B single-dhikr focus experience. This increment supplies tokens/palettes only; screen-by-screen visual redesign remains open.
+- Workflow #1208 is queued after fixing the instrumentation runner's multiline shell invocation. Await CI before marking the phase gate.
