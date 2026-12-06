@@ -361,3 +361,10 @@
 - Persisted task links by stable dhikr ID and added same-date duplicate prevention without dropping Quran tasks.
 - Added JVM test cases for duplicate handling, stable IDs under reordered input, and non-dhikr task retention. Tests were authored but not executed.
 - No build was triggered; app version remains 0.3.0-dev / build 7.
+
+## 2026-12-06 — Daily Plan group rename and reorder
+- Added an edit action beside each adhkar group in Today/Tomorrow to rename the group for that plan date.
+- Added up/down actions to move all adhkar in a group together while preserving their internal order.
+- Group operations retain task IDs, dhikrId links, completion, scheduled time, reminder lead, Quran tasks, and counter/achievement history.
+- Added JVM test cases for rename and reorder behavior; tests were authored but not run.
+- Source/docs only. No build or CI run; version remains 0.3.0-dev / build 7.
