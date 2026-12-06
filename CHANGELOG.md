@@ -501,3 +501,9 @@
 - Added an Android foreground media playback service, audio focus handling, playback volume, test-play and stop controls, and integration with the existing prayer alarm receiver.
 - No network streaming, bundled third-party audio, forced system volume, or DND bypass.
 - Candidate build number advanced to 9; current-HEAD CI validation and physical-device testing remain required before distributing.
+
+
+## 0.3.0-dev — build 10 evaluation (2026-12-06)
+- Completed Android offline Adhan audio source implementation and fixes discovered during full CI review.
+- 151 JVM tests passed; instrumentation sources compiled; lint 0 errors / 33 warnings; Debug APK, metadata, signature and ZIP checksums verified.
+- Debug-only evaluation package generated. Emulator execution and physical-device acceptance remain open.
