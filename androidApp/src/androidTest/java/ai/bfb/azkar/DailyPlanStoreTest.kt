@@ -48,4 +48,37 @@ class DailyPlanStoreTest {
             editor.commit()
         }
     }
+    
+    @Test fun corruptQuranProgressIsReportedAndNeverOverwritten() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val prefs = context.getSharedPreferences("azkar_daily_plans_v1", Context.MODE_PRIVATE)
+        val date = LocalDate.now().plusDays(3651)
+        val key = "quran_progress_$date"
+        val original = prefs.getString(key, null)
+        val corrupt = """{"bad-task":{"first":"not-a-page","last":102,"visited":[100]}}"""
+        try {
+            prefs.edit().putString(key, corrupt).commit()
+            val store = DailyPlanStore(context)
+            var readFailed = false
+            try {
+                store.loadQuranProgress(date)
+            } catch (_: IllegalStateException) {
+                readFailed = true
+            }
+            assertEquals(true, readFailed)
+
+            var writeFailed = false
+            try {
+                store.recordQuranPage(date, "new-task", 100, 100, 102)
+            } catch (_: IllegalStateException) {
+                writeFailed = true
+            }
+            assertEquals(true, writeFailed)
+            assertEquals(corrupt, prefs.getString(key, null))
+        } finally {
+            val editor = prefs.edit()
+            if (original == null) editor.remove(key) else editor.putString(key, original)
+            editor.commit()
+        }
+    }
 }
