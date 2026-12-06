@@ -831,7 +831,7 @@ private fun AzkarApp(openDailyPlan: Boolean = false) {
                             }
                             scope.launch { drawerState.close() }
                         }, icon = { Icon(Icons.Default.PlayCircleOutline, contentDescription = null) })
-                        Text("الإصدار ${BuildConfig.APP_VERSION} • البناء ${BuildConfig.APP_BUILD_NUMBER}", color = palette.muted, fontSize = 10.sp, modifier = Modifier.padding(top = 8.dp))
+                        Text("الإصدار ${BuildConfig.APP_VERSION}\nرقم البناء ${BuildConfig.APP_BUILD_NUMBER}\n${BuildConfig.APPLICATION_ID}", color = palette.text, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 8.dp))
                     }
                 }
             }
