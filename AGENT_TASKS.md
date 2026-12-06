@@ -164,6 +164,7 @@ Do not mark complete until the exact failure is reproduced or isolated, the fix 
 - [ ] Settings Studio audit: [Issue #6](https://github.com/Mohammedazizhedia/Azkar/issues/6)
 - [ ] Cross-app visual system: [Issue #7](https://github.com/Mohammedazizhedia/Azkar/issues/7)
 - [ ] Encyclopedia editorial verification and reviewed export: [Issue #8](https://github.com/Mohammedazizhedia/Azkar/issues/8)
+- [ ] Prayer times and Adhan scheduling/playback validation: [Issue #10](https://github.com/Mohammedazizhedia/Azkar/issues/10)
 
 
 ### M — External Settings References Review (Dropbox) — P1
