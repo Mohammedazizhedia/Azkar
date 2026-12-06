@@ -615,6 +615,10 @@
 - Added a regression test source proving a valid category plus malformed category cannot produce a seemingly successful partial DRAFT package.
 - Test execution and Android SAF/device validation remain pending. No APK generated; version/build unchanged: `0.3.0-dev / 10`.
 
+### 2026-12-06 — Content package storage integrity
+- Corrupt/unreadable staged and current package files now raise an explicit integrity error instead of appearing missing. Staging, draft activation, approval, and rollback can no longer silently replace an unreadable package.
+- Added instrumentation test source for staged/current file preservation. Tests not executed; issue #13 remains open pending validation. No APK generated; version/build unchanged: `0.3.0-dev / 10`.
+
 ### 2026-12-06 — Strict UTF-8 file decoding
 - CSV and JSON files selected through Android's document picker are now decoded with strict UTF-8 validation; malformed byte sequences fail rather than silently corrupting Arabic text.
 - UTF-8 BOM is explicitly handled before parsing. Unit test source covers Arabic diacritics, malformed bytes, and BOM.
