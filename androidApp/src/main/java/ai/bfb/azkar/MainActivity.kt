@@ -3168,7 +3168,7 @@ private fun AppearanceSheet(
                     Slider(value = homeAppearance.iconScale, onValueChange = onHomeIconScale, valueRange = .75f..1.6f)
                     val previewImage by produceState<androidx.compose.ui.graphics.ImageBitmap?>(initialValue = null, homeAppearance.selectedBackgroundImageUri) {
                         value = if (homeAppearance.selectedBackgroundImageUri.isBlank()) null else withContext(Dispatchers.IO) {
-                            loadHomeBackgroundImage(previewContext, homeAppearance.selectedBackgroundImageUri)
+                            loadHomeBackgroundImage(previewContext, homeAppearance.selectedBackgroundImageUri, maxDimension = 900)
                         }
                     }
                     Surface(shape = RoundedCornerShape(homeAppearance.cardCornerRadius.dp), color = (homeAppearance.surfaceHex.takeIf { it.isNotBlank() }?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: palette.surface).copy(alpha = if (homeAppearance.cardStyle == HomeCardStyle.GLASS) homeAppearance.cardOpacity else 1f), border = androidx.compose.foundation.BorderStroke(1.dp, palette.accent.copy(alpha = .25f))) {
@@ -4820,7 +4820,7 @@ private fun deleteHomeBackgroundImage(context: Context, reference: String) {
     }
 }
 
-private fun loadHomeBackgroundImage(context: Context, rawUri: String): androidx.compose.ui.graphics.ImageBitmap? = runCatching {
+private fun loadHomeBackgroundImage(context: Context, rawUri: String, maxDimension: Int = 1800): androidx.compose.ui.graphics.ImageBitmap? = runCatching {
     val appOwnedFile = rawUri.takeIf { it.startsWith("azkar-home://") }?.removePrefix("azkar-home://")
         ?.let { name -> File(File(context.filesDir, "home-backgrounds"), name).takeIf { it.isFile && it.parentFile == File(context.filesDir, "home-backgrounds") } }
     val uri = rawUri.takeIf { it.startsWith("content://") }?.let(Uri::parse)
@@ -4829,7 +4829,7 @@ private fun loadHomeBackgroundImage(context: Context, rawUri: String): androidx.
     else if (uri != null) context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
     if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return@runCatching null
     var sample = 1
-    while (bounds.outWidth / sample > 1800 || bounds.outHeight / sample > 1800) sample *= 2
+    while (bounds.outWidth / sample > maxDimension || bounds.outHeight / sample > maxDimension) sample *= 2
     val options = BitmapFactory.Options().apply { inSampleSize = sample.coerceAtLeast(1) }
     if (appOwnedFile != null) BitmapFactory.decodeFile(appOwnedFile.absolutePath, options)?.asImageBitmap()
     else uri?.let { context.contentResolver.openInputStream(it)?.use { stream -> BitmapFactory.decodeStream(stream, null, options)?.asImageBitmap() } }
@@ -4845,7 +4845,7 @@ private fun HomeImageLibraryItem(
 ) {
     val context = LocalContext.current
     val image by produceState<androidx.compose.ui.graphics.ImageBitmap?>(initialValue = null, uri) {
-        value = withContext(Dispatchers.IO) { loadHomeBackgroundImage(context.applicationContext, uri) }
+        value = withContext(Dispatchers.IO) { loadHomeBackgroundImage(context.applicationContext, uri, maxDimension = 240) }
     }
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
         Surface(
