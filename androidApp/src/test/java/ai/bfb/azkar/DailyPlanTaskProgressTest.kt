@@ -82,6 +82,45 @@ class DailyPlanTaskProgressTest {
         assertEquals(original, moveDailyPlanGroup(original, "الصباح", -1))
     }
 
+    @Test fun editingIndividualTaskPreservesDhikrIdentityProgressAndScheduleIndependentFields() {
+        val original = task(target = 33, completed = true).copy(
+            id = "task-edit",
+            title = "الاسم القديم",
+            detail = "الصباح",
+            scheduledTime = "06:00",
+            reminderMinutes = 10
+        )
+        val updated = updateDailyPlanTaskDetails(listOf(original), "task-edit", "ورد الفجر", "06:30", 20).single()
+        assertEquals("ورد الفجر", updated.title)
+        assertEquals("morning-1", updated.dhikrId)
+        assertEquals(33, updated.target)
+        assertEquals(true, updated.completed)
+        assertEquals("الصباح", updated.detail)
+        assertEquals("06:30", updated.scheduledTime)
+        assertEquals(20, updated.reminderMinutes)
+    }
+
+    @Test fun editingTaskRejectsBlankTitleOrInvalidReminder() {
+        val original = task().copy(id = "task-edit")
+        assertEquals(listOf(original), updateDailyPlanTaskDetails(listOf(original), "task-edit", "  ", "07:00", 10))
+        assertEquals(listOf(original), updateDailyPlanTaskDetails(listOf(original), "task-edit", "صباح", "07:00", 61))
+    }
+
+    @Test fun movingIndividualDhikrOnlySwapsWithinItsGroup() {
+        val first = task().copy(id = "first", detail = "الصباح", title = "أول")
+        val quran = task(dhikrId = null).copy(id = "quran")
+        val second = task().copy(id = "second", detail = "الصباح", dhikrId = "morning-2", title = "ثان")
+        val evening = task().copy(id = "evening", detail = "المساء", dhikrId = "evening-1")
+        val moved = moveDailyPlanTaskWithinGroup(listOf(first, quran, second, evening), "first", 1)
+        assertEquals(listOf("second", "quran", "first", "evening"), moved.map { it.id })
+        assertEquals(listOf("أول", "ثان"), moved.filter { it.detail == "الصباح" }.map { it.title }.reversed())
+    }
+
+    @Test fun movingOnlyDhikrInGroupDoesNothing() {
+        val only = task().copy(id = "only", detail = "الصباح")
+        assertEquals(listOf(only), moveDailyPlanTaskWithinGroup(listOf(only), "only", 1))
+    }
+
     @Test fun mergingPlansDoesNotDropNonDhikrTasks() {
         val quran = task(completed = false, dhikrId = null).copy(id = "quran-task")
         val dhikr = task().copy(id = "dhikr-task")
