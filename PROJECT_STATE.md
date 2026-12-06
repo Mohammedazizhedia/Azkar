@@ -1139,3 +1139,13 @@ The user has authorized closure of genuinely completed work and parallel executi
 - Added regression coverage for full Surah/Juz/Hizb/page intervals and retained the existing start-page API for navigation compatibility.
 - Commits: `ba086b92ff336f45281a05c929f8926d7dd5df5e`, `1513b210f78c39b0ca6f30ea09fcca74992ee8fb`.
 - Tests have not been executed and no build/APK was produced. Version/build remain `0.3.0-dev / 10`.
+
+
+## Quran daily-plan reading progress — 2026-12-06
+- Added date/task-keyed local persistence for Quran page visits, storing the task's resolved first/last page and a distinct set of visited pages.
+- The reader reports the task's opening page and subsequent page changes only after the task's target page has been loaded. Visits outside the assigned interval are ignored.
+- Daily Plan displays visited pages and derives task completion from every page in the assigned range having been opened; the Quran checkbox is display-only. Weekly history uses the same computed progress.
+- The selected plan date is passed into the reader, so switching between today and tomorrow records progress against the correct date.
+- Added JVM test source for distinct-page counting, range filtering, completion, and avoiding manual-checkbox completion. Tests have not been executed; persistence instrumentation and physical-device testing remain pending.
+- Code commits: `043f9f175070fbc653580915ed1c73a0115e2468`, `1494be342102b8628fe0861c4431b42a44c72f92`, `740724c98cc90034f568ca5afd6dbfb601f3cd57`, `4c772e37439828dde64b2f4ed167c974068bd48b`, `1bd4dd2d469bcfe2fd1ef35bf47b036cae6f1b59`, `c0745de0fa1b0e28ef6fd3260e9b868e3535fe15`, `f16e13835beb560d6113c7f6411aae8774c7a629`, `74c91ee7fd05ccb4a4779210290e135692342038`, `46af32646882134087cb72fbeb83d25043614a33`, `d8a55720eca0965e25518ec485784321b6fa4e4d`.
+- Important semantics: this records pages opened in the reader, not proof that the user read or understood every ayah. Version/build remain `0.3.0-dev / 10`; no APK built.
