@@ -532,3 +532,11 @@ The app now bundles IBM Plex Sans Arabic in four weights, Noto Naskh Arabic, and
 - Cleared active Quran task/date/range state when switching destinations through bottom navigation, preventing a stale task context from carrying into another reader session.
 - Commits: `00d65d3dc4c787eab4ecd97e04b7b24386941042`, `8e94758856e1004dfe9eb4bd25e572c063ce47a7`.
 - Not yet validated by tests, lint, build, or device testing. Keep version/build `0.3.0-dev / 10`; no APK/build workflow dispatched.
+
+
+## Repository status reconciliation — 2026-12-06 21:17 UTC
+- Latest code-bearing source checkpoint: `a14b9ae6190f0efd6c3ee780500d787edb106b3f`.
+- Current `main` HEAD: `a56accd5b44a1567d04757356c19716b2239446c` (documentation-only commit after the source checkpoint).
+- Current-HEAD Actions run #1483 (`47701835328`) concluded `skipped`; it is not validation evidence.
+- Quran task page tracking and reader return-navigation corrections are source-implemented but not verified by current-HEAD tests, lint, build, or device testing.
+- Importer end-to-end reproduction and prayer/Adhan runtime acceptance remain open. No workflow dispatch or APK generation was performed. Version/build remain `0.3.0-dev / 10`.
