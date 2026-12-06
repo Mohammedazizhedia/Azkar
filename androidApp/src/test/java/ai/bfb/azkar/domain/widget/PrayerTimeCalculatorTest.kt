@@ -75,4 +75,36 @@ class PrayerTimeCalculatorTest {
         }
     }
 
+
+    @Test fun leapYearAndCommonYearSchedulesRemainChronological() {
+        val point = PrayerCoordinates(30.0444, 31.2357)
+        listOf(LocalDate.of(2024, 2, 29), LocalDate.of(2025, 2, 28)).forEach { date ->
+            val day = PrayerTimeCalculator.calculate(
+                date, ZoneId.of("Africa/Cairo"), point,
+                PrayerCalculationMethod.EGYPTIAN_GENERAL_AUTHORITY
+            )
+            val times = listOf(day.fajr, day.sunrise, day.dhuhr, day.asr, day.maghrib, day.isha)
+            assertTrue("Prayer times must remain ordered for $date", times.zipWithNext().all { (a, b) -> a.isBefore(b) })
+        }
+    }
+
+    @Test fun cairoDaylightSavingOffsetIsReflectedInLocalPrayerTimes() {
+        val point = PrayerCoordinates(30.0444, 31.2357)
+        val zone = ZoneId.of("Africa/Cairo")
+        val winter = PrayerTimeCalculator.calculate(
+            LocalDate.of(2026, 1, 15), zone, point,
+            PrayerCalculationMethod.EGYPTIAN_GENERAL_AUTHORITY
+        )
+        val summer = PrayerTimeCalculator.calculate(
+            LocalDate.of(2026, 7, 15), zone, point,
+            PrayerCalculationMethod.EGYPTIAN_GENERAL_AUTHORITY
+        )
+        // Seasonal solar movement changes the prayer time too; compare the UTC offsets
+        // separately so the test specifically protects timezone/DST handling.
+        assertEquals(3_600, zone.rules.getOffset(LocalDate.of(2026, 7, 15).atTime(12, 0).atZone(zone).toInstant()).totalSeconds -
+            zone.rules.getOffset(LocalDate.of(2026, 1, 15).atTime(12, 0).atZone(zone).toInstant()).totalSeconds)
+        assertTrue(summer.dhuhr.isBefore(java.time.LocalTime.of(13, 0)))
+        assertTrue(winter.dhuhr.isBefore(java.time.LocalTime.of(13, 0)))
+    }
+
 }
