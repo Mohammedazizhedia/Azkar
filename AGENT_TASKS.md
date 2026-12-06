@@ -208,3 +208,15 @@ Do not mark complete until the exact failure is reproduced or isolated, the fix 
 - Avoid concurrent edits to MainActivity.kt and shared settings/navigation files. Each workstream must submit a bounded change, tests/evidence, changed-file list, and unresolved risks before integration.
 - Close an issue only when every mandatory acceptance criterion is evidenced. If implementation exists but current tests/device checks are pending, retain the issue as open and label the completed subtask only.
 - Build/version guardrail: keep 0.3.0-dev / build 10; no build dispatch or APK claim until the user explicitly asks for an evaluation build.
+
+
+## Execution checkpoint — 2026-12-06 20:16 UTC
+- [x] B: static review found CSV repetition wording could be silently coerced to count 1; corrected the importer to retain source wording and mark ambiguous values for editorial review.
+- [x] B: added Arabic-Indic digit parsing for CSV counts while retaining the original text.
+- [x] B: added regression tests for ambiguous Arabic wording and Arabic-Indic digits.
+- [ ] B: execute the new tests/current JVM suite; complete SAF picker-to-stage instrumentation; reproduce on Samsung and Huawei file providers.
+- [x] C: static source/manifest review of Adhan foreground playback and alarm rescheduling; findings recorded in Issue #10.
+- [ ] C: verify URI permission persistence, Android background foreground-service policy, Doze, reboot/timezone, audio focus, and physical Samsung/Huawei behavior.
+- Source commit: `a93a0388fd0c6b6c0b3bc3e0ed724d598900ed5f`; test commit: `9b0a93fa7dba0f6ba3e5246c5450611ca11ff68b`.
+- GitHub Actions run #1414 for the test commit was `skipped`; it is not test evidence. No build or APK was dispatched.
+- Documentation synchronization commit follows this checkpoint. Version/build remain `0.3.0-dev / 10`.
