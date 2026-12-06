@@ -148,7 +148,7 @@ Additional ideas: Ramadan mode, child mode, encrypted dua journal, multiple prof
 - Offline prayer calculation engine and Qibla bearing calculation.
 - Preliminary app/widget theme families, appearance settings, font scale 80–200%, Amiri Quran preview and Quran typography control.
 - Progressive group-first adhkar browser; prayer secondary panels and Settings Studio groups collapse/expand; RTL root direction.
-- Daily plan screen and date-keyed storage exist in source; full workflow and analytics are not yet accepted.
+- Daily plan screen/date-keyed storage, task add/delete, local AlarmManager reminders for today/tomorrow, 7-day plan chart, and task progress exist in source; task editing/reordering, full templates, reminder lifecycle QA, and complete analytics are not yet accepted.
 
 ### Partial or needs review
 - Settings Studio is an initial increment, not a complete polished control center; verify every control is wired and affects intended screens.
@@ -165,7 +165,7 @@ Additional ideas: Ramadan mode, child mode, encrypted dua journal, multiple prof
 ### Not implemented / open
 - Native HarmonyOS app and widgets.
 - Complete licensed offline Quran/Mushaf assets, tafsir corpora, recitation, Adhan.
-- Full reminder scheduling and robust daily-plan templates/goal workflow.
+- Basic local plan reminders are source-implemented for today/tomorrow (scheduled task time, configurable 0–60 minute lead, notification permission); reminder reliability, reboot/reschedule behavior, richer editing, task reorder, and templates/goal workflow still need completion/validation.
 - Complete monthly/yearly analytics/heatmaps.
 - Full custom-group CRUD/reorder and item reorder.
 - Encrypted notes/database, backup/restore, sync/WebDAV/Nextcloud/QR/relay.
