@@ -3,6 +3,9 @@ name: Android Build
 # Builds are manual only. Do not run builds for ordinary source/documentation edits.
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
 
 concurrency:
   group: azkar-android-${{ github.ref }}
@@ -14,7 +17,7 @@ permissions:
 jobs:
   build:
     # Manual dispatch only; source/doc commits never start a build.
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[build]')
     name: Build Debug APK only
     runs-on: ubuntu-latest
 
