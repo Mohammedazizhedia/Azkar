@@ -216,3 +216,14 @@ All listed tests are authored or planned; none are represented as executed until
 - [ ] Verify Home Cancel discards draft image imports and closes without persisting; Apply persists and renders the selected background.
 - [ ] Execute full action regression on Android phone and tablet, RTL, landscape, large text and system permission states.
 - These are pending test cases; none have been run. No build/CI/device validation.
+
+
+## Versioned APK/ZIP and Huawei installation trust checks
+- [ ] On an authorized manual run, verify APK versionName is `0.3.0-dev-debug` and versionCode matches BUILD_NUMBER; verify application ID is `ai.bfb.azkar.debug`.
+- [ ] Verify APK filename and ZIP filename include the exact VERSION and BUILD_NUMBER values.
+- [ ] Open the ZIP and verify it contains the exact APK, BUILD-INFO.txt, SHA256SUMS.txt, and SIGNATURE-INFO.txt; verify APK and ZIP SHA-256 values.
+- [ ] Confirm certificate SHA-256 fingerprint matches the expected signing identity before installing over any existing installation.
+- [ ] Capture Huawei warning's exact text, security app/engine, and date. Distinguish sideloading/untrusted-source warning from malware/PUA detection.
+- [ ] Submit a stable publisher-signed production package through Huawei's official review/false-positive process where appropriate; do not attempt to override installer/security UI.
+- [ ] Install/update on Huawei without uninstalling; confirm app data survives and launch is available after normal installation.
+- Workflow changes are unexecuted; no build, artifact, or Huawei acceptance is claimed.
