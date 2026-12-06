@@ -55,21 +55,24 @@ object AdhkarXlsxImporter {
             val sourceIndex = column("السند", "المصدر", "المرجع", "source", "reference", "referenceText")
             val statusIndex = column("التوثيق", "حالة التوثيق", "درجة الحديث", "hadithGrade")
             val noteIndex = column("ملاحظة التوثيق", "ملاحظات", "ملاحظة", "editorial note")
+            val groupIndex = column("group", "collection", "category", "المجموعة", "القسم")
             if (countIndex == null && benefitIndex == null && sourceIndex == null) return@forEachIndexed
 
             val sectionId = "xlsx-section-${sheetIndex + 1}"
-            val collection = when (normalizeHeader(sheet.name)) {
-                normalizeHeader("أذكار الصباح") -> DhikrCollection.MORNING
-                normalizeHeader("أذكار المساء") -> DhikrCollection.EVENING
-                normalizeHeader("أذكار الصلاة") -> DhikrCollection.AFTER_PRAYER
-                else -> DhikrCollection.GENERAL
-            }
             var position = 0
             rows.drop(1).forEach { (rowNumber, row) ->
                 fun cell(index: Int?): String = index?.let { row.getOrNull(it).orEmpty() }.orEmpty().trim()
                 val body = cell(bodyIndex)
                 if (body.isBlank()) return@forEach
-                val serial = cell(serialIndex).toIntOrNull() ?: rowNumber
+                val sectionLabel = sheet.name.takeUnless { normalizeHeader(it).startsWith("sheet") }
+                    ?: cell(groupIndex).ifBlank { sheet.name }
+                val collection = when (normalizeHeader(sectionLabel)) {
+                    normalizeHeader("أذكار الصباح"), normalizeHeader("morning") -> DhikrCollection.MORNING
+                    normalizeHeader("أذكار المساء"), normalizeHeader("evening") -> DhikrCollection.EVENING
+                    normalizeHeader("أذكار الصلاة"), normalizeHeader("after prayer") -> DhikrCollection.AFTER_PRAYER
+                    else -> DhikrCollection.GENERAL
+                }
+                val serial = cell(serialIndex).toIntOrNull()?.takeIf { it >= 1 } ?: rowNumber
                 val proposedId = "${sectionId}-item-${serial}-row-${rowNumber}"
                 var id = proposedId
                 var suffix = 2
@@ -119,7 +122,7 @@ object AdhkarXlsxImporter {
                         sourceTextAr = rawCount.ifBlank { null }
                     ),
                     sectionId = sectionId,
-                    sectionTitleAr = sheet.name,
+                    sectionTitleAr = sectionLabel,
                     sourceItemId = serial
                 )
                 totalRows++
