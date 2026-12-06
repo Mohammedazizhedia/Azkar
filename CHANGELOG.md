@@ -484,3 +484,5 @@
 - Extended the existing seven-day prayer alarm scheduler with configurable post-prayer follow-up notifications (default 30 minutes when enabled), including the same-day pending-delay case.
 - Added pure domain tests. Tests and build have not been run; no CI or device validation is claimed.
 - No build number or version increment. Version remains 0.3.0-dev; build/versionCode remains 7. No APK/ZIP generated.
+
+- Added three notification actions to post-prayer follow-up: in congregation, on time, or not yet prayed. Actions persist the user's explicit choice without inferring status; the reason and make-up state can be edited later in the dashboard.
