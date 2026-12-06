@@ -23,6 +23,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import java.time.LocalDate
+import java.time.DayOfWeek
+import java.time.temporal.TemporalAdjusters
 
 @Composable
 internal fun PrayerAccountabilityPanel(
@@ -50,7 +52,23 @@ internal fun PrayerAccountabilityPanel(
         mutableStateOf(initial.exceptionOrNull()?.message)
     }
     var configError by remember { mutableStateOf<String?>(null) }
+    var selectedPeriod by remember { mutableStateOf(PrayerAnalyticsPeriod.DAY) }
     val summary = remember(day) { PrayerAccountabilityEngine.summarize(listOf(day)) }
+    val periodRange = remember(date, selectedPeriod) {
+        when (selectedPeriod) {
+            PrayerAnalyticsPeriod.DAY -> date to date
+            PrayerAnalyticsPeriod.WEEK -> date.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)) to
+                date.with(TemporalAdjusters.nextOrSame(DayOfWeek.SUNDAY))
+            PrayerAnalyticsPeriod.MONTH -> date.withDayOfMonth(1) to date.withDayOfMonth(date.lengthOfMonth())
+            PrayerAnalyticsPeriod.YEAR -> date.withDayOfYear(1) to date.withDayOfYear(date.lengthOfYear())
+        }
+    }
+    val periodDays = remember(repository, periodRange, day) {
+        val stored = runCatching { repository.loadRecordedDays(periodRange.first, periodRange.second) }.getOrDefault(emptyList())
+        (stored.filterNot { it.date == day.date } + if (day.date in periodRange.first..periodRange.second) listOf(day) else emptyList())
+            .sortedBy { it.date }
+    }
+    val periodSummary = remember(periodDays) { PrayerAccountabilityEngine.summarize(periodDays) }
 
     fun saveDay(updated: PrayerAccountabilityDay) {
         runCatching { repository.saveDay(updated) }
@@ -282,11 +300,36 @@ internal fun PrayerAccountabilityPanel(
                     }
                 }
                 if (configError != null) Text(configError!!, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                HorizontalDivider(color = muted.copy(alpha = 0.18f))
+                Text("التحليلات والإحصاءات", color = text, fontWeight = FontWeight.SemiBold)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    PrayerAnalyticsPeriod.entries.forEach { period ->
+                        FilterChip(
+                            selected = selectedPeriod == period,
+                            onClick = { selectedPeriod = period },
+                            label = { Text(period.labelAr, maxLines = 1) },
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                }
                 Text(
-                    "ملخص اليوم: في الوقت ${summary.onTimeCount} • جماعة ${summary.jamaahCount} • فوائت غير مقضية ${summary.unresolvedMissedCount}",
+                    "المسجل: ${periodSummary.recordedFards} • الجماعة: ${periodSummary.jamaahPercent}% • في الوقت: ${periodSummary.onTimePercent}%",
+                    color = text,
+                    style = MaterialTheme.typography.bodySmall
+                )
+                Text(
+                    "الفوائت: ${periodSummary.missedCount} • غير المقضية: ${periodSummary.unresolvedMissedCount}",
                     color = muted,
                     style = MaterialTheme.typography.bodySmall
                 )
+                Text(
+                    "الرواتب: ${periodSummary.rawatibCompletedRakaat} / ${periodSummary.rawatibRequiredRakaat} ركعة • الوتر: ${periodSummary.shafAndWitrRakaat} • القيام: ${periodSummary.qiyamRakaat}",
+                    color = muted,
+                    style = MaterialTheme.typography.bodySmall
+                )
+                periodSummary.mostCommonMissedReason?.let { reason ->
+                    Text("أكثر أسباب الفوائت تسجيلاً: ${reason.labelAr}", color = muted, style = MaterialTheme.typography.bodySmall)
+                }
             }
         }
     }
