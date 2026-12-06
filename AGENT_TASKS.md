@@ -311,6 +311,13 @@ Do not mark complete until the exact failure is reproduced or isolated, the fix 
 - Source commit: `eb023768778e4ef6915ad204f5799d6f054de701`; regression test commit: `1b1802f8982ad236c29caf719c8c3ebe6a0ea925`.
 - Issue #12 remains open until tests and end-to-end validation pass. Version/build remain `0.3.0-dev / 10`; no build or APK generated.
 
+## CSV structural integrity correction — 2026-12-06
+- [x] Replaced permissive quote toggling with a strict field-state parser: quotes are accepted only at the beginning of a field; escaped quotes and multiline quoted cells are preserved; malformed quotes and trailing characters after a closing quote now fail with a clear error rather than shifting subsequent columns.
+- [x] Added regression test source for malformed quote placement, trailing characters, and multiline Arabic text.
+- [ ] Execute focused CSV tests and full JVM suite; test real exports from Excel/LibreOffice and Android SAF providers. No passing test is claimed.
+- Parser source commit: `6ca34960e5cb36af6af538fc015200bb88ee38fe`; newline literal correction: `eebdc72ca43b0bec8a723854b5a53a8f7a85dda8`; tests: `6ee27997453d8334098da538c727447c9ac43260`.
+- Issue #4 remains open pending test execution and workbook/device acceptance. Version/build unchanged: `0.3.0-dev / 10`; no build/APK generated.
+
 ## Daily Plan corrupt-data protection — 2026-12-06
 - [x] `DailyPlanStore.load(date)` now reports malformed JSON, missing/invalid task fields, and invalid task kinds instead of converting the saved plan into an empty list.
 - [x] `DailyPlanStore.save(date, ...)` validates the existing saved value before writing, so corrupt raw data cannot be overwritten by normal save operations. Dhikr completion and copy-from-today also pass through guarded reads.
