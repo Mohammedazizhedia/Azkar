@@ -32,6 +32,30 @@ class AdhkarCsvImporterTest {
         assertEquals("٣٣", repetition.sourceTextAr)
     }
 
+    @Test fun parsesEasternArabicIndicRepetitionDigitsWithoutChangingTheOriginalText() {
+        val imported = AdhkarCsvImporter.importDraft(
+            "titleAr,bodyAr,count\\nذكر,نص,۳۳",
+            "eastern-arabic-count"
+        )
+        val repetition = imported.placements.single().repetition
+        assertEquals(33, repetition.defaultCount)
+        assertEquals(CountSelectionPolicy.FIXED, repetition.selectionPolicy)
+        assertEquals("۳۳", repetition.sourceTextAr)
+    }
+
+    @Test fun explicitSelectableOptionsDoNotDiscardAmbiguousSourceWording() {
+        val imported = AdhkarCsvImporter.importDraft(
+            "titleAr,bodyAr,count,options\\nذكر,نص,ثلاث مرات,3;5;7",
+            "ambiguous-selectable-count"
+        )
+        val repetition = imported.placements.single().repetition
+        assertEquals(3, repetition.defaultCount)
+        assertEquals(listOf(3, 5, 7), repetition.options)
+        assertEquals(CountSelectionPolicy.USER_SELECTABLE, repetition.selectionPolicy)
+        assertEquals("ثلاث مرات", repetition.sourceTextAr)
+        assertEquals("ثلاث مرات", repetition.noteAr)
+    }
+
     @Test fun importsAzkarCsvExportAsUnverifiedDraftAndPreservesArabic() {
         val csv = "\uFEFFid,group,title,text,reference,virtue,target,note\n" +
             "morning-one,أذكار الصباح,ذكر الصباح,\"سُبْحَانَ اللَّهِ, وَبِحَمْدِهِ\",مرجع,فضل,33,ملاحظة\n"
