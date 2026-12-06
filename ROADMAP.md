@@ -267,3 +267,8 @@ All [x] entries above mean source implementation exists; they do not imply succe
 - [ ] Add true transactional preview/apply/cancel and contrast guard for custom colors.
 - [ ] Review all Home surfaces, RTL/LTR, phone/tablet, large text, accessibility and persistence on device.
 - No build or CI run; current version/build remains 0.3.0-dev / 7.
+
+### Home Studio implementation follow-up
+- [x] Preserve existing AppSettings positional constructor compatibility by appending the Home settings property.
+- [x] Add a contrast-aware foreground safeguard for Home text and accent roles on custom surfaces.
+- [ ] Validate real-world contrast and visual output on phone/tablet; source-level adjustment is not device acceptance.
