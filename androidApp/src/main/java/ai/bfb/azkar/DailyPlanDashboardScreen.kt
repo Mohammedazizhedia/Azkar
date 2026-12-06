@@ -152,9 +152,14 @@ internal data class QuranTaskPageProgress(val firstPage: Int, val lastPage: Int,
 internal fun dailyPlanTaskProgress(
     task: DailyPlanTask,
     counterProgress: Map<String, Int>,
-    counterTargets: Map<String, Int> = emptyMap()
+    counterTargets: Map<String, Int> = emptyMap(),
+    quranProgress: Map<String, QuranTaskPageProgress> = emptyMap()
 ): Float {
-    val dhikrId = task.dhikrId ?: return if (task.completed) 1f else 0f
+    val dhikrId = task.dhikrId
+    if (dhikrId == null) {
+        if (task.kind.name.startsWith("QURAN_")) return quranProgress[task.id]?.fraction ?: 0f
+        return if (task.completed) 1f else 0f
+    }
     val target = (counterTargets[dhikrId] ?: task.target).coerceAtLeast(1)
     return ((counterProgress[dhikrId] ?: 0).coerceAtLeast(0).toFloat() / target).coerceIn(0f, 1f)
 }
@@ -304,8 +309,8 @@ internal fun DailyPlanDashboardScreen(
             .onFailure { notice = it.message ?: "تعذر حفظ الخطة" }
     }
 
-    val completedCount = tasks.count { dailyPlanTaskProgress(it, counterProgress, counterTargets) >= 1f }
-    val percent = if (tasks.isEmpty()) 0 else (tasks.map { dailyPlanTaskProgress(it, counterProgress, counterTargets) }.average() * 100).toInt()
+    val completedCount = tasks.count { dailyPlanTaskProgress(it, counterProgress, counterTargets, quranProgress) >= 1f }
+    val percent = if (tasks.isEmpty()) 0 else (tasks.map { dailyPlanTaskProgress(it, counterProgress, counterTargets, quranProgress) }.average() * 100).toInt()
     val dateLabel = selectedDate.format(DateTimeFormatter.ofPattern("EEEE d MMMM", Locale("ar", "EG")))
     val weeklyPlans = remember(selectedDate, tasks) {
         (6 downTo 0).map { offset ->
@@ -316,6 +321,7 @@ internal fun DailyPlanDashboardScreen(
         }
     }
     val adhkarGroups = tasks.filter { it.dhikrId != null }.groupBy { it.detail.ifBlank { "أذكار أخرى" } }
+    val quranProgress = remember(store, selectedDate, tasks) { store.loadQuranProgress(selectedDate) }
     val dhikrById = remember(adhkarOptions) { adhkarOptions.associateBy { it.id } }
 
     Column(Modifier.fillMaxSize().background(palette.background).padding(horizontal = 14.dp)) {
@@ -459,8 +465,11 @@ internal fun DailyPlanDashboardScreen(
                             Modifier.fillMaxWidth().padding(horizontal = 9.dp, vertical = 7.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
+                            val isQuranTask = task.kind.name.startsWith("QURAN_")
+                            val readingProgress = quranProgress[task.id]
                             Checkbox(
-                                checked = task.completed,
+                                checked = if (isQuranTask) readingProgress?.isComplete == true else task.completed,
+                                enabled = !isQuranTask,
                                 onCheckedChange = { checked ->
                                     save(tasks.map { if (it.id == task.id) it.copy(completed = checked) else it })
                                 }
@@ -477,8 +486,19 @@ internal fun DailyPlanDashboardScreen(
                                         color = palette.accent, fontSize = 9.sp, fontWeight = FontWeight.Medium
                                     )
                                 }
-                                val taskProgress = dailyPlanTaskProgress(task, counterProgress, counterTargets)
-                                if (task.dhikrId != null) {
+                                val taskProgress = dailyPlanTaskProgress(task, counterProgress, counterTargets, quranProgress)
+                                if (isQuranTask) {
+                                    val visited = readingProgress?.visitedInRange?.size ?: 0
+                                    val total = readingProgress?.let { it.lastPage - it.firstPage + 1 }
+                                        ?: "—"
+                                    Text("الصفحات التي فُتحت: $visited / $total", color = palette.accent, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+                                    LinearProgressIndicator(
+                                        progress = { taskProgress },
+                                        modifier = Modifier.fillMaxWidth().height(4.dp).clip(CircleShape),
+                                        color = palette.accent,
+                                        trackColor = palette.accent.copy(alpha = .12f)
+                                    )
+                                } else if (task.dhikrId != null) {
                                     val current = (counterProgress[task.dhikrId] ?: 0).coerceAtLeast(0)
                                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                         Text("الإنجاز $current / ${counterTargets[task.dhikrId] ?: task.target}", color = palette.accent, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
