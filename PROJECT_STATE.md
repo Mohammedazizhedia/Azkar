@@ -842,3 +842,11 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - Source review removed a duplicate border named argument from the next-prayer card. This was a textual source correction, not compile verification.
 - Still open in Home Studio: device image background and crop/overlay, true icon artwork packs, per-card overrides, Home-only theme mode/palette, transactional Apply/Cancel, full typography controls, and accessibility/device review.
 - No build, tests, CI dispatch, or device validation. **Version 0.3.0-dev / build 7 unchanged.**
+
+
+## Home Studio persistence follow-up — 2026-12-06
+- Completed settings-repository read/write wiring for the full HomeAppearanceSettings contract: image library/selection, fit and overlay, Home theme mode, text/muted colors, font weight, line height, letter spacing, and per-card override map.
+- Added JSON encode/decode for bounded image lists and per-card override values; preference keys are versioned and legacy defaults remain intact.
+- Commit: `3cda278eb2e6e5f68cf909f011cc2574f0d89245`.
+- UI/rendering completeness remains open; this is not a claim that crop positioning, text protection, actual icon art packs, per-card editor, or theme/typography controls are finished.
+- No build, tests, CI, or device validation. Version 0.3.0-dev / build 7 unchanged.
