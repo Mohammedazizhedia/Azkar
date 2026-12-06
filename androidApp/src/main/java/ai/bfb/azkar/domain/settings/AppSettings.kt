@@ -23,7 +23,9 @@ data class HomeCardOverride(
     val paddingDp: Float? = null,
     val sectionSpacingDp: Float? = null,
     val accentHex: String? = null,
-    val surfaceHex: String? = null
+    val surfaceHex: String? = null,
+    val fontScale: Float? = null,
+    val iconScale: Float? = null
 ) {
     init {
         require(opacity == null || opacity.isFinite() && opacity in 0.35f..1f)
@@ -32,6 +34,8 @@ data class HomeCardOverride(
         require(sectionSpacingDp == null || sectionSpacingDp.isFinite() && sectionSpacingDp in 6f..24f)
         require(accentHex == null || accentHex.matches(Regex("^#[0-9A-Fa-f]{6}$")))
         require(surfaceHex == null || surfaceHex.matches(Regex("^#[0-9A-Fa-f]{6}$")))
+        require(fontScale == null || fontScale.isFinite() && fontScale in 0.8f..1.5f)
+        require(iconScale == null || iconScale.isFinite() && iconScale in 0.75f..1.6f)
     }
 }
 
@@ -52,6 +56,8 @@ data class HomeAppearanceSettings(
     val density: HomeDensity = HomeDensity.COMFORTABLE,
     val backgroundImageUris: List<String> = emptyList(),
     val selectedBackgroundImageUri: String = "",
+    val backgroundPositionX: Float = 0.5f,
+    val backgroundPositionY: Float = 0.5f,
     val backgroundFit: HomeBackgroundFit = HomeBackgroundFit.CROP,
     val overlayHex: String = "#07131B",
     val overlayOpacity: Float = 0.38f,
@@ -74,6 +80,8 @@ data class HomeAppearanceSettings(
         require(cardPaddingDp.isFinite() && cardPaddingDp in 8f..24f) { "Home card padding out of range" }
         require(sectionSpacingDp.isFinite() && sectionSpacingDp in 6f..24f) { "Home section spacing out of range" }
         require(backgroundImageUris.size <= 12 && backgroundImageUris.all { it.startsWith("content://") || it.startsWith("azkar-home://") }) { "Invalid Home image library" }
+        require(backgroundPositionX.isFinite() && backgroundPositionX in 0f..1f) { "Invalid Home background horizontal position" }
+        require(backgroundPositionY.isFinite() && backgroundPositionY in 0f..1f) { "Invalid Home background vertical position" }
         require(selectedBackgroundImageUri.isEmpty() || selectedBackgroundImageUri in backgroundImageUris) { "Selected Home image must exist in library" }
         require(overlayHex.matches(Regex("^#[0-9A-Fa-f]{6}$"))) { "Invalid Home overlay color" }
         require(overlayOpacity.isFinite() && overlayOpacity in 0f..0.85f) { "Home overlay opacity out of range" }
