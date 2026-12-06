@@ -163,6 +163,9 @@ class AppSettingsTest {
         assertThrows(IllegalArgumentException::class.java) { HomeCardOverride(cornerRadius = 40f) }
         assertThrows(IllegalArgumentException::class.java) { HomeCardOverride(accentHex = "gold") }
         assertThrows(IllegalArgumentException::class.java) { HomeCardOverride(fontScale = 1.6f) }
+        assertThrows(IllegalArgumentException::class.java) { HomeCardOverride(iconScale = 1.7f) }
+        HomeCardOverride(fontScale = 1.3f, iconScale = 1.4f)
+        assertThrows(IllegalArgumentException::class.java) { HomeCardOverride(fontScale = 1.6f) }
         assertThrows(IllegalArgumentException::class.java) { HomeCardOverride(iconScale = 0.7f) }
         HomeAppearanceSettings(
             backgroundImageUris = listOf("azkar-home://local-background.image"),
