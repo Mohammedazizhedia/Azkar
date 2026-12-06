@@ -373,3 +373,6 @@ Source-only status: implementation is present in Android Compose. No build, test
 - [x] Preserve schedule replenishment even if notification permission is denied.
 - [ ] Verify exact/inexact reminder delivery, denied-permission behavior, midnight rollover, and reboot rescheduling on Samsung and Huawei.
 - No tests/build/CI/device validation. Version 0.3.0-dev / build 7 unchanged.
+
+- [x] Remap Qibla compass sensor axes for current device display rotation.
+- [ ] Validate heading accuracy, sensor calibration, and landscape behavior on Samsung S25 Ultra and Huawei MatePad.
