@@ -496,6 +496,7 @@ internal fun PrayerDashboardScreen(
     if (showPrayerSetup) {
         PrayerSetupDialog(
             initial = settings,
+            externalError = settingsError,
             onDismiss = { if (settings != null) showPrayerSetup = false },
             onSave = { next ->
                 runCatching { repository.save(next) }
@@ -503,7 +504,6 @@ internal fun PrayerDashboardScreen(
                         settings = next
                         settingsError = null
                         showPrayerSetup = false
-                        PrayerAlarmScheduler.scheduleUpcoming(context.applicationContext)
                     }
                     .onFailure { error ->
                         settingsError = error.message ?: "تعذر حفظ إعدادات الصلاة"
@@ -517,6 +517,7 @@ internal fun PrayerDashboardScreen(
 @Composable
 private fun PrayerSetupDialog(
     initial: PrayerDashboardPreferences?,
+    externalError: String?,
     onDismiss: () -> Unit,
     onSave: (PrayerDashboardPreferences) -> Unit
 ) {
@@ -627,7 +628,7 @@ private fun PrayerSetupDialog(
                     Checkbox(checked = use24Hour, onCheckedChange = { use24Hour = it })
                     Text("استخدام نظام 24 ساعة")
                 }
-                error?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 12.sp) }
+                (error ?: externalError)?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 12.sp) }
             }
         },
         confirmButton = {
