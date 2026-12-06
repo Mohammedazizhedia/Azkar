@@ -38,6 +38,7 @@ import ai.bfb.azkar.domain.trash.TrashEntry
 import ai.bfb.azkar.data.widget.SharedPreferencesPrayerDashboardRepository
 import ai.bfb.azkar.data.quran.QuranOfflinePackageRepository
 import ai.bfb.azkar.domain.quran.QuranWirdTargetKind
+import ai.bfb.azkar.domain.quran.QuranWirdPageRange
 import ai.bfb.azkar.domain.quran.QuranWirdTargetResolver
 import ai.bfb.azkar.domain.widget.PrayerDashboardPreferences
 import ai.bfb.azkar.domain.widget.PrayerTimeSource
