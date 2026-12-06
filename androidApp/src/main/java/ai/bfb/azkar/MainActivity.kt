@@ -360,7 +360,7 @@ private fun AzkarApp(openDailyPlan: Boolean = false) {
                 if (imported.isNotEmpty()) {
                     val candidates = (homeAppearanceDraft.backgroundImageUris + imported).distinct()
                     val merged = candidates.takeLast(12)
-                    (candidates - merged.toSet()).forEach { deleteHomeBackgroundImage(context, it) }
+                    (candidates - merged.toSet()).filter { it in imported }.forEach { deleteHomeBackgroundImage(context, it) }
                     val selected = imported.last().takeIf { it in merged } ?: merged.last()
                     homeAppearanceDraft = homeAppearanceDraft.copy(backgroundImageUris = merged, selectedBackgroundImageUri = selected)
                 }
@@ -4779,7 +4779,7 @@ private fun importHomeBackgroundImage(context: Context, source: Uri): String? {
     if (!directory.exists() && !directory.mkdirs()) return null
     val destination = File(directory, UUID.randomUUID().toString() + ".image")
     return try {
-        val input = context.contentResolver.openInputStream(source) ?: return null
+        val input = context.contentResolver.openInputStream(source) ?: throw IllegalStateException("تعذر فتح الصورة")
         input.use { sourceStream ->
             FileOutputStream(destination).use { output ->
                 val buffer = ByteArray(32 * 1024)
