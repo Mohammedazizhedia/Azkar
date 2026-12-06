@@ -31,6 +31,9 @@ import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.DeleteOutline
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.ArrowUpward
+import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.Launch
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -71,6 +74,38 @@ internal fun mergeDailyPlanTasksByDhikrId(
         dhikrId == null || existingDhikrIds.add(dhikrId)
     }
     return existing + additions
+}
+
+internal fun renameDailyPlanGroup(
+    tasks: List<DailyPlanTask>,
+    currentName: String,
+    newName: String
+): List<DailyPlanTask> {
+    val normalizedName = newName.trim()
+    if (normalizedName.isBlank() || normalizedName == currentName) return tasks
+    return tasks.map { task ->
+        if (task.dhikrId != null && task.detail == currentName) task.copy(detail = normalizedName) else task
+    }
+}
+
+internal fun moveDailyPlanGroup(
+    tasks: List<DailyPlanTask>,
+    groupName: String,
+    direction: Int
+): List<DailyPlanTask> {
+    if (direction == 0) return tasks
+    val dhikrTasks = tasks.filter { it.dhikrId != null }
+    val groupOrder = dhikrTasks.map { it.detail }.distinct().toMutableList()
+    val currentIndex = groupOrder.indexOf(groupName)
+    val targetIndex = currentIndex + direction.compareTo(0)
+    if (currentIndex < 0 || targetIndex !in groupOrder.indices) return tasks
+    val movedName = groupOrder.removeAt(currentIndex)
+    groupOrder.add(targetIndex, movedName)
+    val reorderedDhikr = groupOrder.flatMap { name -> dhikrTasks.filter { it.detail == name } }
+    var nextDhikrIndex = 0
+    return tasks.map { task ->
+        if (task.dhikrId != null) reorderedDhikr[nextDhikrIndex++] else task
+    }
 }
 
 internal fun dailyPlanTaskProgress(
@@ -170,6 +205,8 @@ internal fun DailyPlanDashboardScreen(
     }
     var tasks by remember(selectedDate) { mutableStateOf(store.load(selectedDate)) }
     var showAdd by remember { mutableStateOf(false) }
+    var editingGroupName by remember { mutableStateOf<String?>(null) }
+    var groupNameDraft by remember { mutableStateOf("") }
     var notice by remember { mutableStateOf<String?>(null) }
     BackHandler(onBack = onBack)
     val notificationPermissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -272,13 +309,22 @@ internal fun DailyPlanDashboardScreen(
         if (adhkarGroups.isNotEmpty()) {
             Spacer(Modifier.height(8.dp))
             Text("إنجاز مجموعات الأذكار", color = palette.text, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-            adhkarGroups.forEach { (groupName, groupTasks) ->
-                val groupDone = groupTasks.count { it.completed }
+            adhkarGroups.entries.forEachIndexed { groupIndex, (groupName, groupTasks) ->
+                val groupDone = groupTasks.count { dailyPlanTaskProgress(it, counterProgress, counterTargets) >= 1f }
                 Surface(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(13.dp), color = palette.surface) {
-                    Column(Modifier.padding(horizontal = 12.dp, vertical = 9.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Column(Modifier.padding(horizontal = 8.dp, vertical = 7.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(groupName, color = palette.text, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, modifier = Modifier.weight(1f))
+                            Text(groupName.ifBlank { "مجموعة أذكار" }, color = palette.text, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, modifier = Modifier.weight(1f))
                             Text("$groupDone / ${groupTasks.size}", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                            IconButton(onClick = { groupNameDraft = groupName; editingGroupName = groupName }, modifier = Modifier.size(34.dp)) {
+                                Icon(Icons.Default.Edit, contentDescription = "تعديل اسم المجموعة", tint = palette.muted, modifier = Modifier.size(17.dp))
+                            }
+                            IconButton(onClick = { save(moveDailyPlanGroup(tasks, groupName, -1)) }, enabled = groupIndex > 0, modifier = Modifier.size(32.dp)) {
+                                Icon(Icons.Default.ArrowUpward, contentDescription = "تحريك المجموعة لأعلى", tint = palette.muted, modifier = Modifier.size(16.dp))
+                            }
+                            IconButton(onClick = { save(moveDailyPlanGroup(tasks, groupName, 1)) }, enabled = groupIndex < adhkarGroups.size - 1, modifier = Modifier.size(32.dp)) {
+                                Icon(Icons.Default.ArrowDownward, contentDescription = "تحريك المجموعة لأسفل", tint = palette.muted, modifier = Modifier.size(16.dp))
+                            }
                         }
                         LinearProgressIndicator(
                             progress = { if (groupTasks.isEmpty()) 0f else groupDone.toFloat() / groupTasks.size },
@@ -380,6 +426,33 @@ internal fun DailyPlanDashboardScreen(
                     }
                 }
             }
+        }
+
+        editingGroupName?.let { currentName ->
+            AlertDialog(
+                onDismissRequest = { editingGroupName = null },
+                title = { Text("تعديل اسم المجموعة", color = palette.text, fontWeight = FontWeight.Bold) },
+                text = {
+                    OutlinedTextField(
+                        value = groupNameDraft,
+                        onValueChange = { groupNameDraft = it.take(60) },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                        label = { Text("اسم المجموعة") }
+                    )
+                },
+                confirmButton = {
+                    TextButton(
+                        enabled = groupNameDraft.trim().isNotBlank(),
+                        onClick = {
+                            save(renameDailyPlanGroup(tasks, currentName, groupNameDraft))
+                            editingGroupName = null
+                        }
+                    ) { Text("حفظ") }
+                },
+                dismissButton = { TextButton(onClick = { editingGroupName = null }) { Text("إلغاء") } },
+                containerColor = palette.surface
+            )
         }
 
         if (showAdd) {
