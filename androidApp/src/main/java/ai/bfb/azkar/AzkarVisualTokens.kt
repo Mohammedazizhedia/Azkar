@@ -13,6 +13,12 @@ import androidx.compose.ui.Modifier
  */
 internal object AzkarVisualTokens {
     const val CARD_RADIUS_DP = 26
+    const val A_CARD_RADIUS_DP = 22
+    const val B_CARD_RADIUS_DP = 26
+    const val A_BUTTON_RADIUS_DP = 16
+    const val B_ICON_BUTTON_RADIUS_DP = 999
+    const val MIN_TOUCH_TARGET_DP = 44
+    const val REDUCED_MOTION_DURATION_MS = 0
     const val BUTTON_RADIUS_DP = 16
     const val ICON_TOUCH_TARGET_DP = 44
     const val SCREEN_HORIZONTAL_PADDING_DP = 18
@@ -65,10 +71,10 @@ internal object AzkarVisualTokens {
         surface2 = Color(0xFFEFEAF8),
         line = Color(0xFFE0D8F0),
         text = Color(0xFF1B1433),
-        muted = Color(0xFF625A7F),
+        muted = Color(0xFF7A7396),
         primary = Color(0xFF6D4AFF),
         secondary = Color(0xFFC026D3),
-        gold = Color(0xFF8B6500)
+        gold = Color(0xFFB8860B)
     )
 
     val dark = Colors(
@@ -77,7 +83,7 @@ internal object AzkarVisualTokens {
         surface2 = Color(0xFF1B1535),
         line = Color(0xFF2A2150),
         text = Color(0xFFF2EEFF),
-        muted = Color(0xFFB5ACD6),
+        muted = Color(0xFF9A91C0),
         primary = Color(0xFF8B6CFF),
         secondary = Color(0xFFE879F9),
         gold = Color(0xFFF5C55A)
