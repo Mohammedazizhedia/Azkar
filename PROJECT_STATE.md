@@ -694,3 +694,9 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - Added the corresponding SIL Open Font License notices alongside the bundled font assets.
 - Corrected the stale theme-count unit test: Aurora A and Aurora B are additive, so the expected theme count is now 30, not 28.
 - Validation is pending on the next explicit [build] workflow run. Previous run #1232 failed its JVM test phase because that stale assertion still expected 28 themes; APK assembly and signature checks did succeed in that run, but the workflow as a whole was not green.
+
+
+## Typography integration follow-up — 2026-12-06
+- The selected UI font now applies at the main app content root, including the home dashboard, adhkar navigation, daily plan and settings; nested prayer/Quran/widget appearance providers continue to respect the same saved choice.
+- The prior SYSTEM/SANS saved values continue to resolve to the existing bundled Readex Pro face; new IBM Plex Arabic, Noto Naskh Arabic and Noto Kufi Arabic selections are additive.
+- This exact HEAD is queued for full [build] CI validation after correcting the stale 28-theme unit assertion.
