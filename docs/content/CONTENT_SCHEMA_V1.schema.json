@@ -51,7 +51,7 @@
           "minLength": 1
         },
         "submittedAt": {
-          "type": "string"
+          "type": ["string", "null"]
         },
         "supersedesRevision": {
           "type": [
@@ -61,7 +61,7 @@
           "minimum": 1
         },
         "changeSummary": {
-          "type": "string"
+          "type": ["string", "null"]
         }
       }
     },
