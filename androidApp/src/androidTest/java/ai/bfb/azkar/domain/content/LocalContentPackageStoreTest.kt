@@ -98,6 +98,41 @@ class LocalContentPackageStoreTest {
     }
 
     @Test
+    fun corruptStagedRevisionIsNotTreatedAsMissingOrOverwritten() {
+        store.stage(draft())
+        val file = File(context.filesDir, "azkar_content/staged/batch-a-r1.json")
+        val corrupt = """{"schemaVersion":1,"broken":true}"""
+        file.writeText(corrupt, Charsets.UTF_8)
+
+        assertThrows(IllegalStateException::class.java) {
+            store.stage(draft(text = "نص بديل"))
+        }
+        assertEquals(corrupt, file.readText(Charsets.UTF_8))
+    }
+
+    @Test
+    fun activationAndRollbackNeverOverwriteCorruptCurrentPackage() {
+        val first = draft(batchId = "batch-a")
+        store.stage(first)
+        store.activateDraftForPersonalUse("batch-a", 1)
+        val currentFile = File(context.filesDir, "azkar_content/current.json")
+        val corrupt = """{"schemaVersion":1,"broken":true}"""
+        currentFile.writeText(corrupt, Charsets.UTF_8)
+
+        store.stage(draft(batchId = "batch-b"))
+        assertThrows(IllegalStateException::class.java) {
+            store.activateDraftForPersonalUse("batch-b", 1)
+        }
+        assertEquals(corrupt, currentFile.readText(Charsets.UTF_8))
+
+        val approved = approve(draft(batchId = "batch-c"))
+        assertThrows(IllegalStateException::class.java) {
+            store.rollbackTo(approved.batch.id, approved.batch.revision)
+        }
+        assertEquals(corrupt, currentFile.readText(Charsets.UTF_8))
+    }
+
+    @Test
     fun draftMustEnterReviewBeforeDiffAndApproval() {
         store.stage(draft())
         assertThrows(IllegalArgumentException::class.java) {
