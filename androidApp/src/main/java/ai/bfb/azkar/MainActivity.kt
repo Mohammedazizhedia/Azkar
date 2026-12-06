@@ -5133,17 +5133,22 @@ private fun AuroraProgressCard(
     sectionSpacing: Float,
     iconFamily: HomeIconFamily,
     iconScale: Float,
-    cardStyle: HomeCardStyle
+    cardStyle: HomeCardStyle,
+    cardOverride: HomeCardOverride? = null
 ) {
+    val override = cardOverride ?: HomeCardOverride()
+    val resolvedStyle = override.style ?: cardStyle
+    val resolvedSurface = override.surfaceHex?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: colors.surface
+    val resolvedOpacity = override.opacity ?: if (resolvedStyle == HomeCardStyle.GLASS) resolvedSurface.alpha else 1f
     Surface(
         onClick = onClick,
         modifier = modifier.heightIn(min = 144.dp),
-        shape = RoundedCornerShape(cardCornerRadius.dp),
-        color = colors.surface,
-        shadowElevation = if (cardStyle == HomeCardStyle.ELEVATED) 5.dp else 0.dp
+        shape = RoundedCornerShape((override.cornerRadius ?: cardCornerRadius).dp),
+        color = resolvedSurface.copy(alpha = resolvedOpacity),
+        shadowElevation = if (resolvedStyle == HomeCardStyle.ELEVATED) 5.dp else 0.dp
     ) {
-        Column(Modifier.fillMaxWidth().padding(cardPadding.dp), verticalArrangement = Arrangement.spacedBy(sectionSpacing.dp)) {
-            HomeDashboardSemanticIcon(icon, colors.primary, iconFamily, iconScale)
+        Column(Modifier.fillMaxWidth().padding((override.paddingDp ?: cardPadding).dp), verticalArrangement = Arrangement.spacedBy((override.sectionSpacingDp ?: sectionSpacing).dp)) {
+            HomeDashboardSemanticIcon(icon, override.accentHex?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: colors.primary, iconFamily, iconScale)
             Text(title, color = colors.text, fontSize = 13.sp, fontWeight = FontWeight.Bold)
             Text(subtitle, color = colors.muted, fontSize = 10.sp)
             LinearProgressIndicator(
@@ -5170,17 +5175,22 @@ private fun AuroraFeatureCard(
     sectionSpacing: Float,
     iconFamily: HomeIconFamily,
     iconScale: Float,
-    cardStyle: HomeCardStyle
+    cardStyle: HomeCardStyle,
+    cardOverride: HomeCardOverride? = null
 ) {
+    val override = cardOverride ?: HomeCardOverride()
+    val resolvedStyle = override.style ?: cardStyle
+    val resolvedSurface = override.surfaceHex?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: colors.surface
+    val resolvedOpacity = override.opacity ?: if (resolvedStyle == HomeCardStyle.GLASS) resolvedSurface.alpha else 1f
     Surface(
         onClick = onClick,
         modifier = modifier.heightIn(min = 92.dp),
-        shape = RoundedCornerShape(cardCornerRadius.dp),
-        color = colors.surface,
-        shadowElevation = if (cardStyle == HomeCardStyle.ELEVATED) 5.dp else 0.dp
+        shape = RoundedCornerShape((override.cornerRadius ?: cardCornerRadius).dp),
+        color = resolvedSurface.copy(alpha = resolvedOpacity),
+        shadowElevation = if (resolvedStyle == HomeCardStyle.ELEVATED) 5.dp else 0.dp
     ) {
-        Column(Modifier.fillMaxWidth().padding(cardPadding.dp), verticalArrangement = Arrangement.spacedBy(sectionSpacing.dp)) {
-            HomeDashboardSemanticIcon(icon, colors.primary, iconFamily, iconScale)
+        Column(Modifier.fillMaxWidth().padding((override.paddingDp ?: cardPadding).dp), verticalArrangement = Arrangement.spacedBy((override.sectionSpacingDp ?: sectionSpacing).dp)) {
+            HomeDashboardSemanticIcon(icon, override.accentHex?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: colors.primary, iconFamily, iconScale)
             Text(title, color = colors.text, fontSize = 13.sp, fontWeight = FontWeight.Bold)
             Text(subtitle, color = colors.muted, fontSize = 10.sp)
         }
