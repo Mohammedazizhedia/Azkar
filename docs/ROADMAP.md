@@ -151,3 +151,10 @@ A dedicated UX/UI redesign issue now governs the app-wide usability correction b
 - [x] Identify #1273 instrumentation failure as emulator system_server death, not a content assertion; reduce AVD memory and remove Google APIs image for instrumentation.
 - [ ] Verify the latest workflow run with the new emulator image.
 - [ ] Finish Prayer/Qibla HYBRID polish and Settings Studio, then validate RTL, phone/tablet layouts and touch targets on physical devices.
+
+
+## Settings Studio polish — 2026-12-06
+- [x] Add section icons and solid surfaces to Settings Studio without changing persisted settings.
+- [x] Serialize same-branch Android builds and cancel superseded runs.
+- [ ] Validate latest AOSP emulator run and publish latest APK artifacts.
+- [ ] Complete remaining Prayer/Qibla and tablet visual acceptance.
