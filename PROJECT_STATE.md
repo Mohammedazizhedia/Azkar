@@ -1149,3 +1149,6 @@ The user has authorized closure of genuinely completed work and parallel executi
 - Added JVM test source for distinct-page counting, range filtering, completion, and avoiding manual-checkbox completion. Tests have not been executed; persistence instrumentation and physical-device testing remain pending.
 - Code commits: `043f9f175070fbc653580915ed1c73a0115e2468`, `1494be342102b8628fe0861c4431b42a44c72f92`, `740724c98cc90034f568ca5afd6dbfb601f3cd57`, `4c772e37439828dde64b2f4ed167c974068bd48b`, `1bd4dd2d469bcfe2fd1ef35bf47b036cae6f1b59`, `c0745de0fa1b0e28ef6fd3260e9b868e3535fe15`, `f16e13835beb560d6113c7f6411aae8774c7a629`, `74c91ee7fd05ccb4a4779210290e135692342038`, `46af32646882134087cb72fbeb83d25043614a33`, `d8a55720eca0965e25518ec485784321b6fa4e4d`.
 - Important semantics: this records pages opened in the reader, not proof that the user read or understood every ayah. Version/build remain `0.3.0-dev / 10`; no APK built.
+
+- Added Android instrumentation test source for a SharedPreferences round-trip of Quran task page progress, including duplicate/out-of-range page handling. The test preserves any pre-existing plan/preferences and has not been executed.
+- Instrumentation test commit: `538fea7dcddcc2e973a5872ae4f9593653c40a66`; safety correction commit: `695c3df94ffc8c55f02aea62b3e22c524778d893`.
