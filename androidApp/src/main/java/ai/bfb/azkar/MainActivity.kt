@@ -5252,6 +5252,12 @@ private fun HomeDashboardSemanticIcon(icon: AzkarIconKind, tint: Color, family: 
         AzkarIconKind.FAVORITES -> Icons.Outlined.FavoriteBorder
         AzkarIconKind.WIDGETS -> Icons.Outlined.Widgets
         AzkarIconKind.SETTINGS -> Icons.Outlined.Settings
+        AzkarIconKind.QURAN -> Icons.Outlined.MenuBook
+        AzkarIconKind.TIMES -> Icons.Outlined.AccessTime
+        AzkarIconKind.TASBIH -> Icons.Outlined.Fingerprint
+        AzkarIconKind.QIBLA -> Icons.Outlined.Explore
+        AzkarIconKind.PLAN -> Icons.Outlined.EventNote
+        AzkarIconKind.COLLECTIONS -> Icons.Outlined.FolderOpen
     }
     when (family) {
         HomeIconFamily.SEMANTIC -> AzkarSemanticIcon(icon, tint = tint, modifier = Modifier.size(glyphSize))
@@ -5292,6 +5298,12 @@ private fun HomeDashboardSemanticIcon(icon: AzkarIconKind, tint: Color, family: 
                     AzkarIconKind.FAVORITES -> Icons.Default.Favorite
                     AzkarIconKind.WIDGETS -> Icons.Default.Widgets
                     AzkarIconKind.SETTINGS -> Icons.Default.Settings
+                    AzkarIconKind.QURAN -> Icons.Default.MenuBook
+                    AzkarIconKind.TIMES -> Icons.Default.AccessTime
+                    AzkarIconKind.TASBIH -> Icons.Default.Fingerprint
+                    AzkarIconKind.QIBLA -> Icons.Default.Explore
+                    AzkarIconKind.PLAN -> Icons.Default.EventNote
+                    AzkarIconKind.COLLECTIONS -> Icons.Default.FolderOpen
                 }
                 Icon(filled, contentDescription = null, tint = tint, modifier = Modifier.size(glyphSize))
             }
