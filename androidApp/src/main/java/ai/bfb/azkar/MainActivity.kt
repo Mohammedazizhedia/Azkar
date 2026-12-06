@@ -1502,6 +1502,7 @@ private fun AzkarApp(openDailyPlan: Boolean = false) {
                     homeSectionSpacing = appSettings.homeAppearance.sectionSpacingDp,
                     homeDensity = appSettings.homeAppearance.density,
                     homeCardStyle = appSettings.homeAppearance.cardStyle,
+                    homeCardOpacity = appSettings.homeAppearance.cardOpacity,
                     homeIconFamily = appSettings.homeAppearance.iconFamily,
                     isDarkAppearance = when (appSettings.homeAppearance.themeMode) { HomeThemeMode.DARK -> true; HomeThemeMode.LIGHT -> false; HomeThemeMode.FOLLOW_GLOBAL -> isDarkAppearance },
                     flatDesign = appSettings.themeId == ThemeId.AURORA_A,
@@ -3091,8 +3092,8 @@ private fun AppearanceSheet(
                     Slider(value = selectedCardOverride.sectionSpacingDp ?: homeAppearance.sectionSpacingDp, onValueChange = { onHomePatch(homeAppearance.copy(cardOverrides = homeAppearance.cardOverrides + (selectedHomeCardKey to selectedCardOverride.copy(sectionSpacingDp = it)))) }, valueRange = 6f..24f)
                     var cardAccentInput by remember(selectedHomeCardKey, selectedCardOverride.accentHex) { mutableStateOf(selectedCardOverride.accentHex.orEmpty()) }
                     var cardSurfaceInput by remember(selectedHomeCardKey, selectedCardOverride.surfaceHex) { mutableStateOf(selectedCardOverride.surfaceHex.orEmpty()) }
-                    OutlinedTextField(value = cardAccentInput, onValueChange = { value -> cardAccentInput = value.take(7); if (cardAccentInput.isEmpty() || cardAccentInput.matches(Regex("^#[0-9A-Fa-f]{6}$"))) onHomePatch(homeAppearance.copy(cardOverrides = homeAppearance.cardOverrides + (selectedHomeCardKey to selectedCardOverride.copy(accentHex = cardAccentInput.ifBlank { null })))) }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("لون تمييز هذا الكارت — HEX") })
-                    OutlinedTextField(value = cardSurfaceInput, onValueChange = { value -> cardSurfaceInput = value.take(7); if (cardSurfaceInput.isEmpty() || cardSurfaceInput.matches(Regex("^#[0-9A-Fa-f]{6}$"))) onHomePatch(homeAppearance.copy(cardOverrides = homeAppearance.cardOverrides + (selectedHomeCardKey to selectedCardOverride.copy(surfaceHex = cardSurfaceInput.ifBlank { null })))) }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("لون خلفية هذا الكارت — HEX") })
+                    OutlinedTextField(value = cardAccentInput, onValueChange = { value -> cardAccentInput = value.take(7); if (cardAccentInput.isEmpty() || cardAccentInput.matches(Regex("^#[0-9A-Fa-f]{6}$"))) onHomePatch(homeAppearance.copy(cardOverrides = homeAppearance.cardOverrides + (selectedHomeCardKey to selectedCardOverride.copy(accentHex = cardAccentInput.takeIf { it.isNotBlank() })))) }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("لون تمييز هذا الكارت — HEX") })
+                    OutlinedTextField(value = cardSurfaceInput, onValueChange = { value -> cardSurfaceInput = value.take(7); if (cardSurfaceInput.isEmpty() || cardSurfaceInput.matches(Regex("^#[0-9A-Fa-f]{6}$"))) onHomePatch(homeAppearance.copy(cardOverrides = homeAppearance.cardOverrides + (selectedHomeCardKey to selectedCardOverride.copy(surfaceHex = cardSurfaceInput.takeIf { it.isNotBlank() })))) }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("لون خلفية هذا الكارت — HEX") })
                     TextButton(onClick = { onHomePatch(homeAppearance.copy(cardOverrides = homeAppearance.cardOverrides - selectedHomeCardKey)) }, enabled = selectedHomeCardKey in homeAppearance.cardOverrides) { Icon(Icons.Default.Restore, contentDescription = null); Spacer(Modifier.width(5.dp)); Text("إرجاع الكارت للإعدادات العامة") }
                     Text("مجموعة الأيقونات", color = palette.text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                     Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -4775,6 +4776,7 @@ private fun HomeDashboardScreen(
     homeSectionSpacing: Float,
     homeDensity: HomeDensity,
     homeCardStyle: HomeCardStyle,
+    homeCardOpacity: Float,
     homeIconFamily: HomeIconFamily,
     isDarkAppearance: Boolean,
     flatDesign: Boolean,
@@ -4807,7 +4809,7 @@ private fun HomeDashboardScreen(
         val override = cardOverride(key)
         val base = override.surfaceHex?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: surface
         val opacity = override.opacity ?: homeCardOverrides[key]?.opacity ?: when (cardStyleFor(key)) {
-            HomeCardStyle.GLASS -> surface.alpha
+            HomeCardStyle.GLASS -> homeCardOpacity
             HomeCardStyle.OUTLINED -> .18f
             HomeCardStyle.SOLID, HomeCardStyle.ELEVATED -> 1f
         }
@@ -4835,8 +4837,10 @@ private fun HomeDashboardScreen(
         green = background.green * (1f - surface.alpha) + surface.green * surface.alpha,
         blue = background.blue * (1f - surface.alpha) + surface.blue * surface.alpha
     )
-    val readableHomeText = ensureContrast(text, listOf(background, effectiveHomeSurface))
-    val readableHomeMuted = ensureContrast(muted, listOf(background, effectiveHomeSurface), minimum = 3.0)
+    val imageProtectedSurface = imageOverlayColor.copy(alpha = maxOf(homeOverlayOpacity, 0.35f))
+    val textSurfaces = listOf(background, effectiveHomeSurface) + if (homeBackgroundImage != null) listOf(imageProtectedSurface) else emptyList()
+    val readableHomeText = ensureContrast(text, textSurfaces)
+    val readableHomeMuted = ensureContrast(muted, textSurfaces, minimum = 3.0)
     val readableHomeAccent = ensureContrast(accent, listOf(background, effectiveHomeSurface), minimum = 3.0)
     val homeLineAlpha = when (homeCardStyle) {
         HomeCardStyle.OUTLINED -> 0.62f
@@ -5202,12 +5206,13 @@ private fun AuroraProgressCard(
     val override = cardOverride ?: HomeCardOverride()
     val resolvedStyle = override.style ?: cardStyle
     val resolvedSurface = override.surfaceHex?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: colors.surface
-    val resolvedOpacity = override.opacity ?: if (resolvedStyle == HomeCardStyle.GLASS) resolvedSurface.alpha else 1f
+    val resolvedOpacity = override.opacity ?: if (resolvedStyle == HomeCardStyle.GLASS) homeCardOpacity else if (resolvedStyle == HomeCardStyle.OUTLINED) .18f else 1f
     Surface(
         onClick = onClick,
         modifier = modifier.heightIn(min = 144.dp),
         shape = RoundedCornerShape((override.cornerRadius ?: cardCornerRadius).dp),
         color = resolvedSurface.copy(alpha = resolvedOpacity),
+        border = androidx.compose.foundation.BorderStroke(if (resolvedStyle == HomeCardStyle.OUTLINED) 1.5.dp else 1.dp, (override.accentHex?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: colors.primary).copy(alpha = .28f)),
         shadowElevation = if (resolvedStyle == HomeCardStyle.ELEVATED) 5.dp else 0.dp
     ) {
         Column(Modifier.fillMaxWidth().padding((override.paddingDp ?: cardPadding).dp), verticalArrangement = Arrangement.spacedBy((override.sectionSpacingDp ?: sectionSpacing).dp)) {
@@ -5244,12 +5249,13 @@ private fun AuroraFeatureCard(
     val override = cardOverride ?: HomeCardOverride()
     val resolvedStyle = override.style ?: cardStyle
     val resolvedSurface = override.surfaceHex?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: colors.surface
-    val resolvedOpacity = override.opacity ?: if (resolvedStyle == HomeCardStyle.GLASS) resolvedSurface.alpha else 1f
+    val resolvedOpacity = override.opacity ?: if (resolvedStyle == HomeCardStyle.GLASS) homeCardOpacity else if (resolvedStyle == HomeCardStyle.OUTLINED) .18f else 1f
     Surface(
         onClick = onClick,
         modifier = modifier.heightIn(min = 92.dp),
         shape = RoundedCornerShape((override.cornerRadius ?: cardCornerRadius).dp),
         color = resolvedSurface.copy(alpha = resolvedOpacity),
+        border = androidx.compose.foundation.BorderStroke(if (resolvedStyle == HomeCardStyle.OUTLINED) 1.5.dp else 1.dp, (override.accentHex?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: colors.primary).copy(alpha = .28f)),
         shadowElevation = if (resolvedStyle == HomeCardStyle.ELEVATED) 5.dp else 0.dp
     ) {
         Column(Modifier.fillMaxWidth().padding((override.paddingDp ?: cardPadding).dp), verticalArrangement = Arrangement.spacedBy((override.sectionSpacingDp ?: sectionSpacing).dp)) {
