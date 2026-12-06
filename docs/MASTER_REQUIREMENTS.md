@@ -227,3 +227,12 @@ Additional ideas: Ramadan mode, child mode, encrypted dua journal, multiple prof
 ### Home Studio source status addendum
 - Home-only model, persistence, color controls, card presets, icon treatments/scale, optional Home typography, and contrast-aware foreground adjustment are now present in Android source.
 - Implementation remains partial: no image background, true independent icon artwork packs, per-card override, transactional preview, or device acceptance. No build/test run.
+
+### Home Studio source implementation update — 2026-12-06
+- Source now includes device-image background library, image fit and two-axis focal position; editor preview and live Home share the same alignment.
+- Text-protection overlay is rendered and constrained to 25–85% opacity.
+- Five icon artwork treatments are wired through major dashboard icon placements.
+- Per-card controls include style, opacity, radius, padding, spacing, colors, text scale, and icon scale; global values remain fallback.
+- Home-only theme mode and font family/scale/weight/line-height/letter-spacing controls are applied to the dashboard and sample preview.
+- Apply saves; Cancel discards unsaved changes. Source-level validation tests added but not run.
+- Device QA on phone/tablet remains pending. No build/test/CI. Version 0.3.0-dev / build 7 unchanged.
