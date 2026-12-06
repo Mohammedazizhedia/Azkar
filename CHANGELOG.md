@@ -464,3 +464,5 @@
 - Tests/build/device QA not run. Version 0.3.0-dev / build 7 unchanged.
 
 - Corrected Qibla compass heading to account for device display rotation, including landscape/tablet orientations. Hardware QA not run.
+
+- Expanded Daily Plan reminder notification IDs to the full task-ID hash to reduce collisions across larger plans.
