@@ -467,3 +467,13 @@ The app now bundles IBM Plex Sans Arabic in four weights, Noto Naskh Arabic, and
 - Importer validation remains Issue #4; expected source count is 271 records across the nine category sheets.
 - Specialist audit issues: Quran #5, Settings #6, visual system #7.
 - Latest verified main HEAD at this checkpoint: cbde6440d22a6127456b359ee182afb13c3d4f8a. Latest Actions #1369–#1371 were documentation-only and skipped. No build/test run has been performed for the new importer changes.
+
+
+## Handover — 2026-12-06 19:55 UTC
+- Source checkpoint before docs sync: `46b390f46f50ddc4b77a09ce679890ea91811a89`; product version/build remain `0.3.0-dev / 10`.
+- Import flow now has a new content-based detector for generic SAF provider MIME/name responses and runs read/parse/decode/stage work on IO dispatcher. Existing DRAFT-only lifecycle and 10 MiB limit are preserved. New tests are authored but not run.
+- Next import verification: run unit suite; test JSON, CSV and multi-sheet XLSX through actual Android document picker on Huawei MatePad and Samsung; capture URI provider MIME/display-name and error details; verify expected record count and no approved-content or progress loss.
+- Quran now has local durable ayah reflection data and an ayah-sheet editor, plus a sequential wird slice engine with wrap-around and exact ayah lookup. Unit/instrumentation tests are authored but not run.
+- Reflection storage is plain app-private SharedPreferences, not encrypted. Do not sync or back it up until encryption and privacy policy are implemented.
+- Quran remaining: Daily Plan/Glance bridge, full corpus fixture/boundary tests, verified licensed tafsir/asbab/recitation, and Arabic-safe share-card typography review.
+- No Gradle tests, CI, APK build, emulator, or device test was run. No build number, version, package ID, Quran text, workbook or approved content was changed.
