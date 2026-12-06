@@ -581,3 +581,9 @@
 - Daily-plan Quran actions now open the reader at the resolved starting page; the reader stores that page using its existing last-read position preference.
 - Added JVM test source for target lookup, Arabic-Indic digits, and invalid/missing targets. Tests have not been executed.
 - Per-task read-range progress/completion synchronization remains future work. No APK built; version/build remain 0.3.0-dev / 10.
+
+
+### 2026-12-06 — Quran task range resolution
+- Quran daily-plan target resolution now exposes the full page interval for Surah, Juz, Hizb, and explicit page-range targets, derived from the installed Quran corpus.
+- Kept the existing start-page entry point for reader navigation compatibility; added tests for complete ranges and invalid targets.
+- Tests remain unexecuted; no build/APK generated. Version/build remain `0.3.0-dev / 10`.
