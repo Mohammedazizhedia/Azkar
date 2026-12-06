@@ -450,3 +450,9 @@
 - Tests/build/device validation not run. Version 0.3.0-dev / build 7 unchanged.
 
 - Added a source-linked Cairo reference test for 2026-12-06 using the Egyptian Survey Authority's published city timetable; test remains unexecuted. See `docs/PRAYER_TIMING_ACCURACY.md`.
+
+
+## 0.3.0-dev — 2026-12-06 (original Home icon artwork)
+- Added a separate illustrated Home icon family with twelve custom-drawn icon artworks rather than only wrapping existing Material icons in alternate containers.
+- Added model test coverage for the new icon family and documented the icon set in HOME_STUDIO_SPEC.md.
+- Tests/build/device QA not run. Version 0.3.0-dev / build 7 unchanged.
