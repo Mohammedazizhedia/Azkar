@@ -240,3 +240,11 @@ Do not mark complete until the exact failure is reproduced or isolated, the fix 
 - Test commits: `74f31ca9cb0ee0c2b64ea1a43a461fb1b38add37`, `2c59bea6c68ff10bc0155e8f69d3529d8de4c843`.
 - Documentation commit for changelog: `2f644112021f855159dd105f0fa583ab31b86f8c`.
 - No build workflow dispatched, no APK generated, no version/build increment, and no issue closed.
+
+
+## Settings Studio test increment — 2026-12-06 20:31 UTC
+- [x] J: added an instrumentation round-trip test for Home appearance settings, including image-library selection, background positioning/fit, overlay, theme, typography, and per-card overrides.
+- [ ] J: execute instrumentation on emulator/device; inspect actual Settings Studio controls and complete the control-to-model-to-persistence matrix.
+- Existing `AppSettings` and `SharedPreferencesSettingsRepository` remain the single source of truth; no new store or preference migration was introduced.
+- Test commit: `56147c89b0211a5594679a8a4e5a340a2c709673`. Changelog sync commit: `522b283a3ea46c42baa77ad291c1e2734f97ab98`.
+- No build/APK, no version/build increment, and no issue closure.
