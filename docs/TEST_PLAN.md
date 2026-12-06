@@ -236,7 +236,7 @@ All listed tests are authored or planned; none are represented as executed until
 - [ ] Confirm leap-year dates remain chronological and Egypt's DST offset is reflected in local times.
 - [ ] Change prayer settings while automation is enabled; confirm old alarms are cancelled and new ones scheduled.
 - [ ] Disable every prayer automation option; confirm all previously scheduled prayer alarms are cancelled.
-- [ ] Enable all automation modes; confirm the pending alarm count stays within the rolling seven-day window and replenishes after each handled event.
+- [ ] Enable all automation modes; confirm the pending alarm count stays within the rolling seven-day window and replenishes at local midnight without cancelling same-minute sibling alarms.
 - [ ] Validate notification permission, exact-alarm permission fallback, DND permission, boot rescheduling, date change and timezone change on Samsung and Huawei.
 - Tests were authored but not executed; no build/CI/device validation.
 
@@ -253,8 +253,8 @@ All listed tests are authored or planned; none are represented as executed until
 
 ## Daily Plan reminder/progress regression
 - [ ] Change a dhikr target after adding it to the plan; verify task progress, completed count, and Home plan percentage all use the current target.
-- [ ] Trigger a daily-plan reminder and verify the receiver replenishes the today/tomorrow window.
-- [ ] Deny notification permission and verify the reminder is not displayed but future alarms remain scheduled.
+- [ ] Schedule two task reminders for the same minute and verify both notifications are delivered; verify the dedicated midnight refresh advances the today/tomorrow window.
+- [ ] Deny notification permission and verify task notifications are suppressed while the independent midnight refresh remains scheduled.
 - [ ] Verify after midnight and after reboot that the current/tomorrow reminder window is correct.
 - Source fixes are committed; no build or device validation has been run.
 
