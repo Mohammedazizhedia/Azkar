@@ -433,3 +433,10 @@
 - Prayer editor supports calculated/manual schedules, calculation method, Asr method, high-latitude rule, coordinates/time zone, manual timetable, minute adjustments and 24-hour display; saves through the existing local repository.
 - Fixed a malformed Home prayer card Surface call discovered in static source review.
 - No build, tests, CI, or device validation. Version 0.3.0-dev / build 7 unchanged.
+
+
+## 0.3.0-dev — 2026-12-06 (versioned artifacts and Huawei trust)
+- Improved the visible in-app version/build block and included the installed application ID.
+- Updated the manual-only Debug workflow to package a versioned APK ZIP with BUILD-INFO, SHA-256, and signing-certificate details; direct APK and ZIP artifact names include version/build.
+- Added Huawei install-trust guidance covering sideloading warnings, debug-vs-publisher signing, certificate continuity, and the official false-positive/review route.
+- No build, tests, CI, artifact generation, or device validation. Version 0.3.0-dev / build 7 unchanged.
