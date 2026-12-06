@@ -12,7 +12,7 @@
 **Approved platform scope:** Android Native + HarmonyOS Native (separate implementation)
 
 ## Current truth
-The latest verified Android source checkpoint is commit `24fcb2c7bf67748a2b81ea38a70761750b65c8c5` (build 10). GitHub Actions #1325 passed 151 JVM tests, instrumentation-test compilation, lint with 0 errors / 33 warnings, Debug APK assembly, package/version/signature verification, and APK/ZIP/checksum uploads. Emulator instrumentation execution was skipped, and Samsung/Huawei physical-device acceptance remains pending. All commits after the build-10 source checkpoint through the current HEAD changed documentation only. This is an evaluation build, not a release.
+The latest source checkpoint is commit `073e983b280bc962728f4ae927b16c8d60c45700` (version 0.3.0-dev / build 10); it is NOT yet verified by CI. The last verified evaluation build remains GitHub Actions #1325 on source commit `24fcb2c7bf67748a2b81ea38a70761750b65c8c5`: 151 JVM tests passed, instrumentation-test sources compiled, lint had 0 errors / 33 warnings, Debug APK assembly, package/version/signature verification, and APK/ZIP/checksum uploads succeeded. Emulator instrumentation execution was skipped, and Samsung/Huawei physical-device acceptance remains pending. Documentation-only commits now extend through `f4a2ce92744a8dbe80b5afe04843b56e7270701a`. The current source checkpoint is not a newly verified APK and is not a release.
 
 ## Implemented source features (build-10 source checkpoint; physical-device validation pending)
 - Content schema v1, JSON codec/validator, revision staging, review, fingerprint-gated approval, approved snapshots, rollback, and bundled DRAFT fallback.
