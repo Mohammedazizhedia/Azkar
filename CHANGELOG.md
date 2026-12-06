@@ -445,7 +445,7 @@
 ## 0.3.0-dev — 2026-12-06 (prayer setup and alarm hardening)
 - Added offline Egyptian city presets that fill location, timezone, and coordinates together; coordinates remain editable.
 - Reconcile prayer alarms after every saved prayer configuration, including disabled automation, to clear stale alarms.
-- Changed prayer alarms from a 31-day bulk schedule to a rolling seven-day window replenished after each handled event, reducing pending alarm pressure.
+- Changed prayer alarms from a 31-day bulk schedule to a rolling seven-day window replenished by a dedicated local-midnight refresh alarm, reducing pending alarm pressure.
 - Corrected the solar seasonal angle denominator for leap years and added regression test source for leap-year and Cairo DST behavior.
 - Tests/build/device validation not run. Version 0.3.0-dev / build 7 unchanged.
 
@@ -460,7 +460,7 @@
 
 ## 0.3.0-dev — 2026-12-06 (Daily Plan action audit)
 - Corrected Home daily-plan completion percentage to respect live repetition-target overrides.
-- Replenish today/tomorrow plan reminders after each alarm event, including when notification permission is denied, so reminder scheduling continues to roll forward.
+- Advance today/tomorrow plan reminders with a dedicated local-midnight refresh alarm; same-minute task reminders no longer cancel each other, and notification permission denial does not stop rollover.
 - Tests/build/device QA not run. Version 0.3.0-dev / build 7 unchanged.
 
 - Corrected Qibla compass heading to account for device display rotation, including landscape/tablet orientations. Hardware QA not run.
