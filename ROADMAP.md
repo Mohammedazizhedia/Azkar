@@ -319,3 +319,12 @@ All [x] entries above mean source implementation exists; they do not imply succe
 - [ ] Implement equivalent native Home Studio on HarmonyOS.
 
 Source-only status: implementation is present in Android Compose. No build, tests, CI, or device validation were run. Version 0.3.0-dev / build 7 unchanged.
+
+### Cross-screen audit follow-up — 2026-12-06
+- [x] Extend shared typography provider to Content Management, Daily Plan, Settings, Appearance Studio and bottom navigation.
+- [x] Repair Prayer setup action so it opens a functional local schedule editor rather than Widget Studio.
+- [x] Add validation and persistence for calculated/manual prayer setup, location/time zone, methods, manual times and minute corrections.
+- [x] Fix malformed Home prayer-card Surface syntax found by source delimiter review.
+- [ ] Complete action-by-action regression across all dialogs, navigation routes, counter mutations, imports/exports, widgets and reminders.
+- [ ] Phone/tablet visual/accessibility acceptance and authorized build/test/CI.
+- No build/tests/CI/device validation. Version/build remain 0.3.0-dev / 7.
