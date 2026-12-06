@@ -67,8 +67,7 @@ internal object AzkarFonts {
         }
 
     fun forChoice(context: Context, choice: FontFamilyChoice): FontFamily = when (choice) {
-        FontFamilyChoice.SYSTEM -> FontFamily.Default
-        FontFamilyChoice.SANS -> readexPro(context)
+        FontFamilyChoice.SYSTEM, FontFamilyChoice.SANS -> readexPro(context)
         FontFamilyChoice.SERIF -> FontFamily.Serif
         FontFamilyChoice.MONOSPACE -> FontFamily.Monospace
         FontFamilyChoice.AMIRI_QURAN -> amiriQuran(context)
