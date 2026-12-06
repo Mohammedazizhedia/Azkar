@@ -59,7 +59,8 @@ internal fun PrayerDashboardScreen(
     background: Color, surface: Color, accent: Color, text: Color, muted: Color,
     onBack: () -> Unit, cardCornerRadius: Float,
     glassOpacity: Float = 0.76f, glassGlow: Float = 0.24f,
-    isDarkAppearance: Boolean = false
+    isDarkAppearance: Boolean = false,
+    openAccountabilityInitially: Boolean = false
 ) {
     val context = LocalContext.current
     val repository = remember(context) { SharedPreferencesPrayerDashboardRepository(context.applicationContext) }
@@ -357,7 +358,7 @@ internal fun PrayerDashboardScreen(
                     }
                 }
                 }
-                item { PrayerAccountabilityPanel(date = current.first.toLocalDate(), surface = surface, accent = accent, text = text, muted = muted, onFollowUpConfigChanged = { PrayerAlarmScheduler.scheduleUpcoming(context.applicationContext) }) }
+                item { PrayerAccountabilityPanel(date = current.first.toLocalDate(), openInitially = openAccountabilityInitially, surface = surface, accent = accent, text = text, muted = muted, onFollowUpConfigChanged = { PrayerAlarmScheduler.scheduleUpcoming(context.applicationContext) }) }
                 item {
                     PrayerExpandableHeader(
                         title = "التنبيهات والصامت الذكي",
