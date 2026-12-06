@@ -195,3 +195,15 @@ Do not mark complete until the exact failure is reproduced or isolated, the fix 
 - [x] Quran wird engine rejects duplicate/non-sequential corpus entries and test covers surah gaps.
 - [x] CSV detector no longer classifies semicolon text as supported CSV.
 - [ ] Run current source tests/lint. Latest source checkpoint: `073e983b280bc962728f4ae927b16c8d60c45700`; no successful CI evidence yet.
+
+
+## Executive directive — 2026-12-06 19:55 UTC
+- User authorized closing only work that has genuinely passed its acceptance gate; incomplete implementation or unexecuted tests must remain open.
+- Completed subtask M reference retrieval/comparison/compatibility review is closed. Its implementation matrix, floating-bubble feasibility proposal, and integration decisions remain open; Issue #9 stays open.
+- Parallel workstreams are authorized in principle, with the central integrator responsible for dependency order, code ownership, conflict avoidance, review, and status synchronization.
+- This board is a specialist work allocation, not evidence that autonomous background agents are running. Do not claim background execution unless a real agent runtime reports it.
+- Active P0: (B) importer validation and (C) Prayer/Adhan accuracy/runtime validation; (I) encyclopedia source review proceeds in parallel but must not merge unverified content.
+- Parallel P1: (J) Settings Studio audit, (K) Quran/Mushaf integrity and reader integration, (L) visual system audit, (D/F) architecture and data safety, (G) QA matrix, (H) HarmonyOS architecture proposal.
+- Avoid concurrent edits to MainActivity.kt and shared settings/navigation files. Each workstream must submit a bounded change, tests/evidence, changed-file list, and unresolved risks before integration.
+- Close an issue only when every mandatory acceptance criterion is evidenced. If implementation exists but current tests/device checks are pending, retain the issue as open and label the completed subtask only.
+- Build/version guardrail: keep 0.3.0-dev / build 10; no build dispatch or APK claim until the user explicitly asks for an evaluation build.
