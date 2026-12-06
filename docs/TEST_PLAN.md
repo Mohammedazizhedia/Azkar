@@ -241,3 +241,11 @@ All listed tests are authored or planned; none are represented as executed until
 - Tests were authored but not executed; no build/CI/device validation.
 
 - [ ] Execute the Cairo 2026-12-06 source fixture against the Egyptian Survey Authority published reference at https://www.esa.gov.eg/praytimes.aspx; extend to Giza and seasonal dates.
+
+
+## Home Studio illustrated icon regression
+- [ ] Select each of the six icon families, including the new original illustrated pack, and confirm each Home destination uses the expected artwork.
+- [ ] Inspect all twelve illustrated icons at compact and large scales in light/dark modes and RTL.
+- [ ] Verify selected icon family persists after app restart and old stored family names still load.
+- [ ] Confirm icon contrast and touch-target spacing on phone and tablet.
+- New icon family model test authored but not run; no build/device validation.
