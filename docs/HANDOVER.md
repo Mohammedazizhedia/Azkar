@@ -365,3 +365,12 @@ The app now bundles IBM Plex Sans Arabic in four weights, Noto Naskh Arabic, and
 - No tests/build/CI/device validation. Version 0.3.0-dev / build 7 unchanged.
 
 - Official calibration reference: Egyptian Survey Authority page `https://www.esa.gov.eg/praytimes.aspx`; Cairo 2026-12-06 table added to `PrayerTimeCalculatorTest.kt` (05:05, 06:37, 11:46, 14:36, 16:55, 18:17; tolerance 2 minutes). Details in `docs/PRAYER_TIMING_ACCURACY.md`. This test has not been run.
+
+
+## Home Studio illustrated icon follow-up — 2026-12-06
+- `HomeIconFamily.ILLUSTRATED` added and surfaced in Home Studio as "رسومات أصلية".
+- `HomeDashboardSemanticIcon` now has a dedicated `HomeIllustratedIcon` Canvas branch with icon-specific art for morning, evening, prayer, favorites, widgets, settings, Quran, time, tasbih, Qibla, plan, and collections.
+- Existing families remain unchanged. Persistence uses enum names, and the new enum member is appended to preserve prior stored values.
+- Added an unexecuted model test. Static delimiter scan passed for MainActivity/AppSettings; no compile or runtime verification.
+- Home Studio already has source wiring for photo library, crop/fit/focal positioning, overlay, per-card style/opacity/radius/spacing/padding/color/font/icon overrides and reset-to-global. Runtime QA still pending.
+- No build/tests/CI/device validation. Version 0.3.0-dev / build 7 unchanged.
