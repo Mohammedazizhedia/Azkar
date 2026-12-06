@@ -462,3 +462,5 @@
 - Corrected Home daily-plan completion percentage to respect live repetition-target overrides.
 - Replenish today/tomorrow plan reminders after each alarm event, including when notification permission is denied, so reminder scheduling continues to roll forward.
 - Tests/build/device QA not run. Version 0.3.0-dev / build 7 unchanged.
+
+- Corrected Qibla compass heading to account for device display rotation, including landscape/tablet orientations. Hardware QA not run.
