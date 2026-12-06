@@ -353,3 +353,13 @@ The app now bundles IBM Plex Sans Arabic in four weights, Noto Naskh Arabic, and
 - Do not change application ID or signing identity until the fingerprint of the already-installed APK is known. A signing mismatch can block update-over-install. Never commit signing material.
 - No build, tests, CI, APK/ZIP output, signing-key change, or Huawei device validation. Keep version 0.3.0-dev/build 7.
 - Next evidence needed: exact Huawei warning text and the security app/engine that displays it; current installed APK certificate fingerprint; then plan a stable publisher signing path without uninstalling or losing app data.
+
+
+## Prayer accuracy/scheduling follow-up — 2026-12-06
+- `PrayerDashboardScreen.kt`: added an offline Egyptian city dropdown. A selected city fills name/timezone/latitude/longitude; user can still edit coordinates and timezone. No runtime location permission is requested by this selector.
+- The prayer screen's `LaunchedEffect(settings)` now calls scheduler reconciliation for every non-null saved settings state, even if notification/iqama/smart-silent options are all off. Scheduler cancellation runs before checking selected prayers, so obsolete pending alarms are removed.
+- `PrayerAutomation.kt`: prayer scheduler now creates a rolling 7-day window rather than 31 days; handled alarm events trigger a refresh to replenish the window. This avoids the previous worst-case pending-alarm volume when several automation modes are enabled.
+- `PrayerTimeCalculator.kt`: seasonal solar angle uses `date.lengthOfYear()` so leap years use 366 days.
+- Added unexecuted regression tests for chronological times on leap/common-year dates and Cairo DST offset.
+- Still needs real-reference calibration: calculated method is an offline solar estimate; verify against official Egyptian authority timetable for Cairo/Giza and other cities before claiming minute-level accuracy. Device location, exact alarm permissions, reboot, time/timezone change and seven-day rolling replenishment need physical QA.
+- No tests/build/CI/device validation. Version 0.3.0-dev / build 7 unchanged.
