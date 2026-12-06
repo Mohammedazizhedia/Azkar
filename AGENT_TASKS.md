@@ -368,3 +368,16 @@ Do not mark complete until the exact failure is reproduced or isolated, the fix 
 - Removed the outer outline from the Prayer Accountability card and cleaned its unused import.
 - Source paths: `androidApp/src/main/java/ai/bfb/azkar/PrayerDashboardScreen.kt`, `androidApp/src/main/java/ai/bfb/azkar/PrayerAccountabilityPanel.kt`.
 - This is a visual-only source change; not yet built or tested on emulator/device. Keep the app's selected theme colors and all Prayer functionality unchanged.
+
+## Super Master Advisor operating mode — user-approved 2026-12-06
+- [x] Replace autonomous decision-making with an advisory-only model.
+- [x] User is the sole final decision-maker for product, technical, content, release, and risk decisions.
+- [x] Advisor may inspect evidence, analyze, coordinate specialist perspectives, prepare proposals, and recommend the best option.
+- [ ] For each material change, present evidence, recommendation, alternatives, risks, safeguards, rollback, and the exact approval being requested.
+- [ ] Do not implement/commit source or product changes, dispatch builds, publish artifacts, approve religious content, or migrate data without explicit approval for that action.
+- [ ] Keep project continuity documents aligned after user-authorized work; distinguish documentation commits from source validation.
+- [x] Prohibit deletion/disablement of the app/repository, deletion or silent overwrite of user data, package/signing identity changes, and unapproved version/build changes.
+- [x] No recurring automation or independent background-agent operation is authorized.
+
+Canonical policy: `docs/SUPER_MASTER_ADVISOR.md`. Specialist labels are review perspectives only unless actual independent execution is evidenced.
+
