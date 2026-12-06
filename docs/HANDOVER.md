@@ -508,3 +508,10 @@ The app now bundles IBM Plex Sans Arabic in four weights, Noto Naskh Arabic, and
 - Reader persists the resulting page with the existing last-read-page preference. This is a starting-location integration only; per-task read-range progress/completion sync is not yet implemented.
 - Implementation commits: `080c6b7e541ec994354113858dc86ead76fc9859`, `e97892534ca1234f83eaa3d836ce47745cde00d3`, `66211581040290e5192564822a150658f4968024`, `cd1c582322a4a6108f2c26a17ab989c6abcb22ba`, `a14b9ae6190f0efd6c3ee780500d787edb106b3f`.
 - Test source added but not executed; no current-HEAD build/APK is claimed. Version/build remain `0.3.0-dev` / `10`.
+
+
+## Quran target-range resolver — 2026-12-06
+- Resolver now returns `QuranWirdPageRange(firstPage, lastPage)` for all four task kinds, while preserving `resolveStartPage` for the existing navigation path.
+- Surah, Juz, and Hizb bounds are calculated from all matching ayahs in the installed corpus; explicit page tasks use their entered range and require matching corpus records.
+- Regression tests cover full intervals and invalid/missing targets. Source commits: `ba086b92ff336f45281a05c929f8926d7dd5df5e`, `1513b210f78c39b0ca6f30ea09fcca74992ee8fb`.
+- Tests/build remain pending. Per-task progress persistence and reader-to-plan synchronization are still not implemented. Version/build remain `0.3.0-dev / 10`.
