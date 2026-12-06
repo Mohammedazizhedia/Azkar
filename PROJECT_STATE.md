@@ -1016,3 +1016,16 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - Added specialist roles for encyclopedia editorial/source verification, Settings Studio, Quran/mushaf integrity, and cross-app visual system. These are centrally coordinated workstreams, not independently running background agents.
 - Next sequence: reproduce import defect; complete workbook audit and source verification; export validated attributed JSON; import as DRAFT and test approval/data preservation. No workbook edit, content export, or app merge has yet occurred.
 - Workbook editing remains blocked by the prior analysis-tool availability failure; uploaded source was not readable as parsed text through Files. Do not claim completion or use guessed text. Build remains gated on explicit user request.
+
+
+## Import repair checkpoint — 2026-12-06 17:55 UTC
+- Inspected the exact uploaded XLSX package structure (read-only): 12 sheets; category data is in sheets 3–11, with an index at sheet 1, a duplicate consolidated sheet at sheet 2, and a development map at sheet 12. Category sheet headers are مسلسل، الذكر، عدد المرات، الفائدة، السند، التوثيق، ملاحظة التوثيق.
+- Confirmed importer mismatch: previous implementation read only the first worksheet and required separate title/body columns. This workbook's first sheet is not a data sheet and category sheets use one الذكر column.
+- Committed multi-sheet importer and regression test to main. It skips index/consolidated/map sheets, imports matching category sheets, preserves exact text cells and provenance, stores source/benefit/file status/note, and flags nonnumeric repetition wording for editorial review.
+- Also ported CSV groupName support and aligned JSON staging cap to 10 MiB, matching the file picker.
+- Commits in this repair sequence: 9ecd476, e636fe4, eaedafe, e40cf6f, 75320bd, 15c8c2a, 090e497, 0513e2e, b237c66 (all on main; latest SHA must be checked before further edits).
+- Validation remains pending: no Gradle/JVM tests, CI, APK build, Android SAF/device import, edited workbook, JSON content export, or app content merge. Track verification in issue #4.
+- Quran package reader already has checksum/license/114-surah/6236-ayah/604-page integrity checks in domain models and repository; source dataset installation and device acceptance remain open. Tafsir and recitation assets are not installed.
+- SettingsDialog currently has General, Prayer, Groups and Individual Dhikr sections; AppearanceSheet has collapsible theme/typography/home studio panels. Audit of all setting persistence and screen coverage remains open.
+- Issues #4–#7 track import validation, Quran integrity, Settings Studio and visual system. Draft PR #3 was closed as superseded (not merged) after porting its changes to main.
+- No new build was dispatched; keep build number/version unchanged.
