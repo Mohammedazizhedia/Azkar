@@ -1107,3 +1107,10 @@ The user has authorized closure of genuinely completed work and parallel executi
 - Prayer/Adhan work remains static-review/calibration pending; no new prayer calculation change was made in this batch.
 - No APK/build dispatched; no user data or Quran/adhkar source content modified; no issues closed.
 - Source test commits: `74f31ca9cb0ee0c2b64ea1a43a461fb1b38add37`, `2c59bea6c68ff10bc0155e8f69d3529d8de4c843`.
+
+
+## Settings Studio persistence test increment — 2026-12-06 20:31 UTC
+- Added an Android instrumentation round-trip test for Home appearance settings and per-card overrides using the existing `SharedPreferencesSettingsRepository`.
+- Covered custom colors, card style/opacity, icon family, typography, image library/selection, background position/fit, overlay, Home theme, and per-card overrides.
+- Test has not been executed. The UI control-to-model audit and actual emulator/phone/tablet checks remain open. No settings storage implementation changed.
+- Test commit: `56147c89b0211a5594679a8a4e5a340a2c709673`; no build/APK or version change.
