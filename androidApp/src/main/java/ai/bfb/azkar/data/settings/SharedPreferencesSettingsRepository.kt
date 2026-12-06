@@ -7,6 +7,9 @@ import ai.bfb.azkar.domain.settings.AppSettings
 import ai.bfb.azkar.domain.settings.AppearanceMode
 import ai.bfb.azkar.domain.settings.FontFamilyChoice
 import ai.bfb.azkar.domain.settings.GlassMaterial
+import ai.bfb.azkar.domain.settings.HomeAppearanceSettings
+import ai.bfb.azkar.domain.settings.HomeCardStyle
+import ai.bfb.azkar.domain.settings.HomeIconFamily
 import ai.bfb.azkar.domain.settings.CompletionBehavior
 import ai.bfb.azkar.domain.settings.SettingsRepository
 import ai.bfb.azkar.domain.settings.ThemeId
@@ -55,10 +58,22 @@ class SharedPreferencesSettingsRepository(
             glassIconScale = preferences.getFloat(KEY_GLASS_ICON_SCALE, 1.0f).coerceIn(0.8f, 1.4f)
         )
 
+        val homeAppearance = HomeAppearanceSettings(
+            backgroundHex = preferences.getString(KEY_HOME_BACKGROUND, "").orEmpty(),
+            surfaceHex = preferences.getString(KEY_HOME_SURFACE, "").orEmpty(),
+            accentHex = preferences.getString(KEY_HOME_ACCENT, "").orEmpty(),
+            cardStyle = enumOrDefault(preferences.getString(KEY_HOME_CARD_STYLE, null), HomeCardStyle.SOLID),
+            cardOpacity = preferences.getFloat(KEY_HOME_CARD_OPACITY, 0.92f).coerceIn(0.35f, 1.0f),
+            cardCornerRadius = preferences.getFloat(KEY_HOME_CARD_RADIUS, 22f).coerceIn(10f, 32f),
+            iconFamily = enumOrDefault(preferences.getString(KEY_HOME_ICON_FAMILY, null), HomeIconFamily.SEMANTIC),
+            iconScale = preferences.getFloat(KEY_HOME_ICON_SCALE, 1.0f).coerceIn(0.75f, 1.6f)
+        )
+
         return AppSettings(
             appearanceMode = appearance,
             themeId = theme,
             accessibility = accessibility,
+            homeAppearance = homeAppearance,
             globalRepetitionDefault = preferences.getInt(KEY_GLOBAL_TARGET, 33).coerceAtLeast(1),
             completionBehavior = enumOrDefault(
                 preferences.getString(KEY_COMPLETION_BEHAVIOR, null),
@@ -92,6 +107,14 @@ class SharedPreferencesSettingsRepository(
             .putInt(KEY_GLOBAL_TARGET, settings.globalRepetitionDefault)
             .putString(KEY_COMPLETION_BEHAVIOR, settings.completionBehavior.name)
             .putBoolean(KEY_KEEP_SCREEN_ON, settings.keepScreenOnInFocusMode)
+            .putString(KEY_HOME_BACKGROUND, settings.homeAppearance.backgroundHex)
+            .putString(KEY_HOME_SURFACE, settings.homeAppearance.surfaceHex)
+            .putString(KEY_HOME_ACCENT, settings.homeAppearance.accentHex)
+            .putString(KEY_HOME_CARD_STYLE, settings.homeAppearance.cardStyle.name)
+            .putFloat(KEY_HOME_CARD_OPACITY, settings.homeAppearance.cardOpacity)
+            .putFloat(KEY_HOME_CARD_RADIUS, settings.homeAppearance.cardCornerRadius)
+            .putString(KEY_HOME_ICON_FAMILY, settings.homeAppearance.iconFamily.name)
+            .putFloat(KEY_HOME_ICON_SCALE, settings.homeAppearance.iconScale)
 
         // Keep the legacy four-palette UI selection synchronized only for known
         // legacy equivalents; never collapse an unrepresented theme into another.
@@ -144,5 +167,13 @@ class SharedPreferencesSettingsRepository(
         private const val KEY_COMPLETION_BEHAVIOR = "completion_behavior"
         private const val KEY_KEEP_SCREEN_ON = "keep_screen_on_focus"
         private const val KEY_LEGACY_PALETTE = "palette"
+        private const val KEY_HOME_BACKGROUND = "home_background_hex_v1"
+        private const val KEY_HOME_SURFACE = "home_surface_hex_v1"
+        private const val KEY_HOME_ACCENT = "home_accent_hex_v1"
+        private const val KEY_HOME_CARD_STYLE = "home_card_style_v1"
+        private const val KEY_HOME_CARD_OPACITY = "home_card_opacity_v1"
+        private const val KEY_HOME_CARD_RADIUS = "home_card_radius_v1"
+        private const val KEY_HOME_ICON_FAMILY = "home_icon_family_v1"
+        private const val KEY_HOME_ICON_SCALE = "home_icon_scale_v1"
     }
 }
