@@ -561,7 +561,7 @@ internal fun PrayerDashboardScreen(
                         else "المواقيت من الجدول اليدوي الذي أدخلته. راجعها دوريًا مع الجهة الرسمية المحلية.",
                         color = muted, fontSize = 11.sp
                     )
-                    OutlinedButton(onClick = { showPrayerSetup = true }, modifier = Modifier.fillMaxWidth()) { Text("تعديل الموقع وطريقة الحساب والمواقيت") }
+                    TextButton(onClick = { showPrayerSetup = true }, modifier = Modifier.fillMaxWidth()) { Text("تعديل الموقع وطريقة الحساب والمواقيت", color = accent) }
                 }
             }
         }
