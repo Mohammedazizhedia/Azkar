@@ -85,7 +85,7 @@ class SharedPreferencesSettingsRepository(
             backgroundPositionY = preferences.getFloat(KEY_HOME_IMAGE_POSITION_Y, 0.5f).coerceIn(0f, 1f),
             backgroundFit = enumOrDefault(preferences.getString(KEY_HOME_IMAGE_FIT, null), HomeBackgroundFit.CROP),
             overlayHex = preferences.getString(KEY_HOME_OVERLAY_HEX, "#07131B").orEmpty().takeIf { it.matches(Regex("^#[0-9A-Fa-f]{6}$")) } ?: "#07131B",
-            overlayOpacity = preferences.getFloat(KEY_HOME_OVERLAY_OPACITY, 0.38f).coerceIn(0f, 0.85f),
+            overlayOpacity = preferences.getFloat(KEY_HOME_OVERLAY_OPACITY, 0.38f).coerceIn(0.25f, 0.85f),
             themeMode = enumOrDefault(preferences.getString(KEY_HOME_THEME_MODE, null), HomeThemeMode.FOLLOW_GLOBAL),
             textHex = preferences.getString(KEY_HOME_TEXT, "").orEmpty().takeIf { it.isEmpty() || it.matches(Regex("^#[0-9A-Fa-f]{6}$")) }.orEmpty(),
             mutedHex = preferences.getString(KEY_HOME_MUTED, "").orEmpty().takeIf { it.isEmpty() || it.matches(Regex("^#[0-9A-Fa-f]{6}$")) }.orEmpty(),
