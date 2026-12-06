@@ -3007,6 +3007,30 @@ private fun AppearanceSheet(
                     var homeBackgroundInput by remember(homeAppearance.backgroundHex) { mutableStateOf(homeAppearance.backgroundHex) }
                     var homeSurfaceInput by remember(homeAppearance.surfaceHex) { mutableStateOf(homeAppearance.surfaceHex) }
                     var homeAccentInput by remember(homeAppearance.accentHex) { mutableStateOf(homeAppearance.accentHex) }
+                    var selectedHomeCardKey by remember { mutableStateOf("today_plan") }
+                    val homeCardChoices = listOf("next_prayer" to "الصلاة القادمة", "today_plan" to "خطة اليوم", "tomorrow_plan" to "خطة الغد", "morning" to "أذكار الصباح", "evening" to "أذكار المساء", "weekly" to "النشاط الأسبوعي", "quran" to "القرآن", "after_prayer" to "أذكار الصلاة", "favorites" to "المفضلة", "widgets" to "الودجات", "settings" to "الإعدادات")
+                    val selectedCardOverride = homeAppearance.cardOverrides[selectedHomeCardKey] ?: HomeCardOverride()
+                    Text("خلفية الصور", color = palette.text, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    OutlinedButton(onClick = onHomePickImages, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Default.AddPhotoAlternate, contentDescription = null); Spacer(Modifier.width(7.dp)); Text("إضافة صور من الجهاز (حتى 12 صورة)") }
+                    if (homeAppearance.backgroundImageUris.isNotEmpty()) {
+                        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            homeAppearance.backgroundImageUris.forEachIndexed { index, uri ->
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    FilterChip(selected = homeAppearance.selectedBackgroundImageUri == uri, onClick = { onHomeSelectImage(uri) }, label = { Text("صورة " + (index + 1), fontSize = 10.sp) })
+                                    IconButton(onClick = { onHomeRemoveImage(uri) }, modifier = Modifier.size(34.dp)) { Icon(Icons.Default.Close, contentDescription = "حذف الصورة", tint = palette.muted, modifier = Modifier.size(16.dp)) }
+                                }
+                            }
+                        }
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("ملاءمة الصورة", color = palette.text, fontSize = 11.sp, modifier = Modifier.weight(1f))
+                        listOf(HomeBackgroundFit.CROP to "قص", HomeBackgroundFit.FIT to "احتواء", HomeBackgroundFit.FILL_BOUNDS to "ملء").forEach { (fit, label) -> FilterChip(selected = homeAppearance.backgroundFit == fit, onClick = { onHomePatch(homeAppearance.copy(backgroundFit = fit)) }, label = { Text(label, fontSize = 9.sp) }) }
+                    }
+                    Text("طبقة حماية النصوص " + (homeAppearance.overlayOpacity * 100).toInt() + "%", color = palette.text, fontSize = 11.sp)
+                    Slider(value = homeAppearance.overlayOpacity, onValueChange = { onHomePatch(homeAppearance.copy(overlayOpacity = it)) }, valueRange = 0f..0.85f)
+                    OutlinedTextField(value = homeAppearance.overlayHex, onValueChange = { value -> if (value.matches(Regex("^#[0-9A-Fa-f]{0,6}$"))) onHomePatch(homeAppearance.copy(overlayHex = value)) }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("لون طبقة الحماية — HEX") })
+                    Text("ثيم الصفحة الرئيسية", color = palette.text, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) { listOf(HomeThemeMode.FOLLOW_GLOBAL to "عام", HomeThemeMode.LIGHT to "فاتح", HomeThemeMode.DARK to "داكن").forEach { (mode, label) -> FilterChip(selected = homeAppearance.themeMode == mode, onClick = { onHomePatch(homeAppearance.copy(themeMode = mode)) }, label = { Text(label, fontSize = 10.sp) }) } }
                     OutlinedTextField(value = homeBackgroundInput, onValueChange = { homeBackgroundInput = it.take(7); if (homeBackgroundInput.isEmpty() || homeBackgroundInput.matches(Regex("^#[0-9A-Fa-f]{6}$"))) onHomeBackground(homeBackgroundInput) }, modifier = Modifier.fillMaxWidth(), singleLine = true, leadingIcon = { Icon(Icons.Default.Wallpaper, contentDescription = null) }, label = { Text("خلفية الصفحة الرئيسية — HEX") }, placeholder = { Text("فارغ = لون الثيم") })
                     OutlinedTextField(value = homeSurfaceInput, onValueChange = { homeSurfaceInput = it.take(7); if (homeSurfaceInput.isEmpty() || homeSurfaceInput.matches(Regex("^#[0-9A-Fa-f]{6}$"))) onHomeSurface(homeSurfaceInput) }, modifier = Modifier.fillMaxWidth(), singleLine = true, leadingIcon = { Icon(Icons.Default.Layers, contentDescription = null) }, label = { Text("لون الكروت — HEX") }, placeholder = { Text("فارغ = لون الثيم") })
                     OutlinedTextField(value = homeAccentInput, onValueChange = { homeAccentInput = it.take(7); if (homeAccentInput.isEmpty() || homeAccentInput.matches(Regex("^#[0-9A-Fa-f]{6}$"))) onHomeAccent(homeAccentInput) }, modifier = Modifier.fillMaxWidth(), singleLine = true, leadingIcon = { Icon(Icons.Default.ColorLens, contentDescription = null) }, label = { Text("لون الأيقونات والتمييز — HEX") }, placeholder = { Text("فارغ = لون الثيم") })
@@ -3032,9 +3056,18 @@ private fun AppearanceSheet(
                             FilterChip(selected = homeAppearance.density == density, onClick = { onHomeDensity(density) }, label = { Text(label, fontSize = 10.sp) })
                         }
                     }
+                    HorizontalDivider(color = palette.accent.copy(alpha = .16f))
+                    Text("تخصيص كل كارت", color = palette.text, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(5.dp)) { homeCardChoices.forEach { (key, label) -> FilterChip(selected = selectedHomeCardKey == key, onClick = { selectedHomeCardKey = key }, label = { Text(label, fontSize = 9.sp) }) } }
+                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) { HomeCardStyle.entries.forEach { style -> FilterChip(selected = (selectedCardOverride.style ?: homeAppearance.cardStyle) == style, onClick = { onHomePatch(homeAppearance.copy(cardOverrides = homeAppearance.cardOverrides + (selectedHomeCardKey to selectedCardOverride.copy(style = style)))) }, label = { Text(style.name.lowercase(), fontSize = 8.sp) }) } }
+                    Text("شفافية الكارت", color = palette.text, fontSize = 10.sp)
+                    Slider(value = selectedCardOverride.opacity ?: homeAppearance.cardOpacity, onValueChange = { onHomePatch(homeAppearance.copy(cardOverrides = homeAppearance.cardOverrides + (selectedHomeCardKey to selectedCardOverride.copy(opacity = it)))) }, valueRange = .35f..1f)
+                    Text("استدارة الكارت", color = palette.text, fontSize = 10.sp)
+                    Slider(value = selectedCardOverride.cornerRadius ?: homeAppearance.cardCornerRadius, onValueChange = { onHomePatch(homeAppearance.copy(cardOverrides = homeAppearance.cardOverrides + (selectedHomeCardKey to selectedCardOverride.copy(cornerRadius = it)))) }, valueRange = 10f..32f)
+                    TextButton(onClick = { onHomePatch(homeAppearance.copy(cardOverrides = homeAppearance.cardOverrides - selectedHomeCardKey)) }, enabled = selectedHomeCardKey in homeAppearance.cardOverrides) { Icon(Icons.Default.Restore, contentDescription = null); Spacer(Modifier.width(5.dp)); Text("إرجاع الكارت للإعدادات العامة") }
                     Text("مجموعة الأيقونات", color = palette.text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                     Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                        listOf(HomeIconFamily.SEMANTIC to "روحانية", HomeIconFamily.ROUNDED to "ناعمة", HomeIconFamily.DUOTONE to "ثنائية").forEach { (family, label) ->
+                        listOf(HomeIconFamily.SEMANTIC to "أساسية", HomeIconFamily.ROUNDED to "مستديرة", HomeIconFamily.DUOTONE to "ثنائية", HomeIconFamily.ISLAMIC_GEOMETRIC to "هندسية", HomeIconFamily.SOFT_FILLED to "ممتلئة").forEach { (family, label) ->
                             FilterChip(selected = homeAppearance.iconFamily == family, onClick = { onHomeIconFamily(family) }, label = { Text(label, fontSize = 10.sp) })
                         }
                     }
@@ -3063,6 +3096,12 @@ private fun AppearanceSheet(
                         }
                         Text("حجم خط الرئيسية ${(homeAppearance.fontScale * 100).toInt()}%", color = palette.text, fontSize = 11.sp)
                         Slider(value = homeAppearance.fontScale, onValueChange = onHomeFontScale, valueRange = .8f..2f)
+                        Text("وزن الخط " + homeAppearance.fontWeight, color = palette.text, fontSize = 11.sp)
+                        Slider(value = homeAppearance.fontWeight.toFloat(), onValueChange = { onHomePatch(homeAppearance.copy(fontWeight = (it / 100).toInt() * 100)) }, valueRange = 400f..900f, steps = 4)
+                        Text("ارتفاع السطر " + (homeAppearance.lineHeightMultiplier * 100).toInt() + "%", color = palette.text, fontSize = 11.sp)
+                        Slider(value = homeAppearance.lineHeightMultiplier, onValueChange = { onHomePatch(homeAppearance.copy(lineHeightMultiplier = it)) }, valueRange = .9f..1.6f)
+                        Text("تباعد الحروف " + (homeAppearance.letterSpacingEm * 100).toInt() + "%", color = palette.text, fontSize = 11.sp)
+                        Slider(value = homeAppearance.letterSpacingEm, onValueChange = { onHomePatch(homeAppearance.copy(letterSpacingEm = it)) }, valueRange = -.02f..0.12f)
                     }
                     Text("حجم أيقونات الرئيسية ${(homeAppearance.iconScale * 100).toInt()}%", color = palette.text, fontSize = 11.sp)
                     Slider(value = homeAppearance.iconScale, onValueChange = onHomeIconScale, valueRange = .75f..1.6f)
@@ -3076,7 +3115,8 @@ private fun AppearanceSheet(
                             }
                         }
                     }
-                    TextButton(onClick = { onHomeBackground(""); onHomeSurface(""); onHomeAccent(""); onHomeCardStyle(HomeCardStyle.SOLID); onHomeCardOpacity(.92f); onHomeCardRadius(22f); onHomeIconFamily(HomeIconFamily.SEMANTIC); onHomeIconScale(1f); onHomeFollowGlobalTypography(true); onHomeFontScale(1f); onHomeFontFamily(FontFamilyChoice.SYSTEM) }) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) { OutlinedButton(onClick = onHomeCancel, modifier = Modifier.weight(1f)) { Text("إلغاء") }; Button(onClick = onHomeApply, modifier = Modifier.weight(1f)) { Icon(Icons.Default.Check, contentDescription = null); Spacer(Modifier.width(5.dp)); Text("تطبيق") } }
+                    TextButton(onClick = { onHomePatch(ai.bfb.azkar.domain.settings.HomeAppearanceSettings()) }) {
                         Icon(Icons.Default.RestartAlt, contentDescription = null)
                         Spacer(Modifier.width(5.dp))
                         Text("إعادة ضبط الصفحة الرئيسية فقط")
