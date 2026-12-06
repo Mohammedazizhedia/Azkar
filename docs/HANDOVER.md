@@ -363,3 +363,5 @@ The app now bundles IBM Plex Sans Arabic in four weights, Noto Naskh Arabic, and
 - Added unexecuted regression tests for chronological times on leap/common-year dates and Cairo DST offset.
 - Still needs real-reference calibration: calculated method is an offline solar estimate; verify against official Egyptian authority timetable for Cairo/Giza and other cities before claiming minute-level accuracy. Device location, exact alarm permissions, reboot, time/timezone change and seven-day rolling replenishment need physical QA.
 - No tests/build/CI/device validation. Version 0.3.0-dev / build 7 unchanged.
+
+- Official calibration reference: Egyptian Survey Authority page `https://www.esa.gov.eg/praytimes.aspx`; Cairo 2026-12-06 table added to `PrayerTimeCalculatorTest.kt` (05:05, 06:37, 11:46, 14:36, 16:55, 18:17; tolerance 2 minutes). Details in `docs/PRAYER_TIMING_ACCURACY.md`. This test has not been run.
