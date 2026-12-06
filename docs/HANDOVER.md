@@ -599,3 +599,11 @@ The app now bundles IBM Plex Sans Arabic in four weights, Noto Naskh Arabic, and
 - Fixed the import and retained the already validated non-null CSV options list without adding a nullable default.
 - Fix commits: `7965a770f4810b2e7d31aa5349f24e90bd033ca7`, `e885cd382391c25035b72b481ea3908a54ee4f40`.
 - Re-run the Debug build and record actual test/build results; version/build remain `0.3.0-dev / 10`.
+
+
+## Debug build test fixes — 2026-12-06
+- Second build run `47705889763` compiled and produced a verified Debug APK/ZIP, but the JVM suite reported 5 failures out of 188.
+- Four failures shared a CSV importer defect: blank/ambiguous repetition counts were incorrectly marked FIXED despite having no numeric default. They now require editorial review; selectable alternatives remain non-null and unchanged.
+- The remaining failure came from a Daily Plan test fixture labelling a generic non-dhikr task as a Quran page task; the fixture now uses COLLECTION. Quran-specific tests explicitly retain QURAN_PAGES.
+- Fix commits: `7eb1c6029069881100e3018f38c906b5712f6ca3`, `78159a36291a4773e89c48f146264986cfcecca6`.
+- Re-run tests and rebuild; version/build remain `0.3.0-dev / 10`.
