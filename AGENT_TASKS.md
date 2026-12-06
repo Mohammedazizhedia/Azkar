@@ -164,3 +164,12 @@ Do not mark complete until the exact failure is reproduced or isolated, the fix 
 - [ ] Settings Studio audit: [Issue #6](https://github.com/Mohammedazizhedia/Azkar/issues/6)
 - [ ] Cross-app visual system: [Issue #7](https://github.com/Mohammedazizhedia/Azkar/issues/7)
 - [ ] Encyclopedia editorial verification and reviewed export: [Issue #8](https://github.com/Mohammedazizhedia/Azkar/issues/8)
+
+
+### M — External Settings References Review (Dropbox) — P1
+- [x] Inspect both user-provided Dropbox Markdown documents and confirm shared-link targets.
+- [x] Compare supplied paths, settings model, themes, UI snippets, Quran placeholder, and floating-bubble implementation with the current Android module.
+- [x] Record compatibility findings and safe reuse decisions in `docs/DROPBOX_SETTINGS_REFERENCES_REVIEW_2026-12-06.md`.
+- [ ] Settings Studio specialist: create a control-to-model-to-persistence matrix using the existing `AppSettings` and `SharedPreferencesSettingsRepository`; add missing round-trip/reset/preview tests before changing UI.
+- [ ] Android runtime specialist: deliver a separate floating-bubble feasibility and lifecycle proposal for target SDK 35; do not implement until permission, start/stop, notification, background-start, and Huawei checks are accepted.
+- [ ] Project Manager: integrate only accepted requirements; reject duplicate DataStore, stale Home/Quran replacements, and any migration that risks existing preferences.
