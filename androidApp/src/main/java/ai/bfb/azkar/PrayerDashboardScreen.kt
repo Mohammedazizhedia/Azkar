@@ -149,53 +149,37 @@ internal fun PrayerDashboardScreen(
                     val remainingSeconds = seconds % 60
                     Surface(
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(18.dp),
-                        color = Color.Transparent
+                        shape = RoundedCornerShape(20.dp),
+                        color = surface,
+                        border = androidx.compose.foundation.BorderStroke(1.dp, accent.copy(alpha = .22f))
                     ) {
                         Column(
-                            Modifier.fillMaxWidth()
-                                .background(Brush.linearGradient(listOf(accent, accent.copy(alpha = .78f))))
-                                .padding(horizontal = 14.dp, vertical = 13.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                            Modifier.fillMaxWidth().padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(9.dp)
                         ) {
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                                 Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                    Text(settings?.locationLabel.orEmpty(), color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                                    Text(ArabicDashboardDate.weekday(now.toLocalDate()) + " • " + ArabicDashboardDate.gregorian(now.toLocalDate()), color = Color.White.copy(alpha = .82f), fontSize = 10.sp)
+                                    Text("الصلاة القادمة", color = muted, fontSize = 11.sp)
+                                    Text(next.name.arabicLabel, color = text, fontSize = 20.sp, fontWeight = FontWeight.Bold)
                                 }
-                                Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                    Text("التاريخ الهجري", color = Color.White.copy(alpha = .82f), fontSize = 10.sp)
-                                    Text(ArabicDashboardDate.hijriUmmAlQura(now.toLocalDate()) + " هـ", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Medium)
-                                }
+                                Text(next.at.format(formatter), color = accent, fontSize = 34.sp, fontWeight = FontWeight.ExtraBold)
                             }
-                            HorizontalDivider(color = Color.White.copy(alpha = .24f))
-                            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Text("الصلاة القادمة", color = Color.White.copy(alpha = .82f), fontSize = 12.sp)
-                                Text(next.name.arabicLabel, color = Color.White, fontSize = 23.sp, fontWeight = FontWeight.Bold)
-                                Text(next.at.format(formatter), color = Color.White, fontSize = 35.sp, fontWeight = FontWeight.ExtraBold)
-                                Text("باقٍ على الأذان", color = Color.White.copy(alpha = .82f), fontSize = 11.sp)
-                                Row(
-                                    Modifier.clip(RoundedCornerShape(16.dp))
-                                        .background(Color.White.copy(alpha = .16f))
-                                        .padding(horizontal = 16.dp, vertical = 9.dp),
-                                    horizontalArrangement = Arrangement.spacedBy(7.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Text(hours.toString().padStart(2, '0'), color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
-                                    Text("س", color = Color.White.copy(alpha = .82f), fontSize = 11.sp)
-                                    Text(minutes.toString().padStart(2, '0'), color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
-                                    Text("د", color = Color.White.copy(alpha = .82f), fontSize = 11.sp)
-                                    Text(remainingSeconds.toString().padStart(2, '0'), color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
-                                    Text("ث", color = Color.White.copy(alpha = .82f), fontSize = 11.sp)
-                                }
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                                Text("المتبقي على الأذان", color = muted, fontSize = 11.sp)
+                                Text("${hours.toString().padStart(2, '0')} س  ${minutes.toString().padStart(2, '0')} د  ${remainingSeconds.toString().padStart(2, '0')} ث", color = text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                             }
                             LinearProgressIndicator(
                                 progress = { (1f - (seconds / 43_200f)).coerceIn(0f, 1f) },
-                                modifier = Modifier.fillMaxWidth().height(5.dp).clip(CircleShape),
-                                color = Color.White,
-                                trackColor = Color.White.copy(alpha = .24f)
+                                modifier = Modifier.fillMaxWidth().height(6.dp).clip(CircleShape),
+                                color = accent,
+                                trackColor = muted.copy(alpha = .16f)
                             )
-                            Text("التوقيت المحلي • ${now.zone.id}", modifier = Modifier.fillMaxWidth(), color = Color.White.copy(alpha = .82f), fontSize = 10.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                            HorizontalDivider(color = muted.copy(alpha = .16f))
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                                Text(settings?.locationLabel.orEmpty(), color = muted, fontSize = 10.sp)
+                                Text(ArabicDashboardDate.weekday(now.toLocalDate()) + " • " + ArabicDashboardDate.gregorian(now.toLocalDate()) + " • " + ArabicDashboardDate.hijriUmmAlQura(now.toLocalDate()) + " هـ", color = muted, fontSize = 10.sp)
+                            }
+                            Text("التوقيت المحلي • ${now.zone.id}", color = muted, fontSize = 9.sp)
                         }
                     }
                 }
@@ -261,23 +245,26 @@ internal fun PrayerDashboardScreen(
                                 Text("مواقيت اليوم", color = text, fontWeight = FontWeight.Bold, fontSize = 17.sp)
                                 Text("حسب إعداداتك", color = muted, fontSize = 10.sp)
                             }
-                            Row(
-                                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
+                            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                 PrayerName.values().forEach { prayer ->
                                     val isNextPrayer = prayer == next.name
-                                    Column(
-                                        Modifier.width(104.dp).heightIn(min = 88.dp)
-                                            .clip(RoundedCornerShape(18.dp))
-                                            .background(if (isNextPrayer) accent.copy(alpha = .16f) else surface.copy(alpha = .72f))
-                                            .padding(horizontal = 11.dp, vertical = 12.dp),
-                                        horizontalAlignment = Alignment.CenterHorizontally,
-                                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                                    Surface(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        shape = RoundedCornerShape(12.dp),
+                                        color = if (isNextPrayer) accent.copy(alpha = .10f) else surface,
+                                        border = if (isNextPrayer) androidx.compose.foundation.BorderStroke(1.dp, accent.copy(alpha = .35f)) else null
                                     ) {
-                                        Text(prayer.arabicLabel, color = if (isNextPrayer) accent else text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                                        Text(today.prayerTime(prayer).format(formatter), color = text, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                                        if (isNextPrayer) Text("القادمة", color = accent, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                        Row(
+                                            Modifier.fillMaxWidth().padding(horizontal = 13.dp, vertical = 10.dp),
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Text("●", color = if (isNextPrayer) accent else muted, fontSize = 10.sp)
+                                            Spacer(Modifier.width(10.dp))
+                                            Text(prayer.arabicLabel, color = if (isNextPrayer) accent else text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                                            if (isNextPrayer) Text("القادمة", color = accent, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                            Spacer(Modifier.width(12.dp))
+                                            Text(today.prayerTime(prayer).format(formatter), color = text, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                                        }
                                     }
                                 }
                             }
