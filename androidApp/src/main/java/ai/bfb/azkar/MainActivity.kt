@@ -3237,8 +3237,9 @@ private fun AppearanceSheet(
                     }
                     Text("حجم أيقونات الرئيسية ${(homeAppearance.iconScale * 100).toInt()}%", color = palette.text, fontSize = 11.sp)
                     Slider(value = homeAppearance.iconScale, onValueChange = onHomeIconScale, valueRange = .75f..1.6f)
-                    val previewImage by produceState<androidx.compose.ui.graphics.ImageBitmap?>(initialValue = null, homeAppearance.selectedBackgroundImageUri) {
-                        value = if (homeAppearance.selectedBackgroundImageUri.isBlank()) null else withContext(Dispatchers.IO) {
+                    var previewImage by remember(homeAppearance.selectedBackgroundImageUri) { mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(null) }
+                    LaunchedEffect(homeAppearance.selectedBackgroundImageUri) {
+                        previewImage = if (homeAppearance.selectedBackgroundImageUri.isBlank()) null else withContext(Dispatchers.IO) {
                             loadHomeBackgroundImage(previewContext, homeAppearance.selectedBackgroundImageUri, maxDimension = 900)
                         }
                     }
@@ -4952,8 +4953,9 @@ private fun HomeImageLibraryItem(
     onRemove: () -> Unit
 ) {
     val context = LocalContext.current
-    val image by produceState<androidx.compose.ui.graphics.ImageBitmap?>(initialValue = null, uri) {
-        value = withContext(Dispatchers.IO) { loadHomeBackgroundImage(context.applicationContext, uri, maxDimension = 240) }
+    var image by remember(uri) { mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(null) }
+    LaunchedEffect(uri) {
+        image = withContext(Dispatchers.IO) { loadHomeBackgroundImage(context.applicationContext, uri, maxDimension = 240) }
     }
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
         Surface(
@@ -5047,8 +5049,9 @@ private fun HomeDashboardScreen(
         return base.copy(alpha = opacity)
     }
     val context = LocalContext.current
-    val homeBackgroundImage by produceState<androidx.compose.ui.graphics.ImageBitmap?>(initialValue = null, homeBackgroundImageUri) {
-        value = if (homeBackgroundImageUri.isBlank()) null else withContext(Dispatchers.IO) {
+    var homeBackgroundImage by remember(homeBackgroundImageUri) { mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(null) }
+    LaunchedEffect(homeBackgroundImageUri) {
+        homeBackgroundImage = if (homeBackgroundImageUri.isBlank()) null else withContext(Dispatchers.IO) {
             loadHomeBackgroundImage(context.applicationContext, homeBackgroundImageUri)
         }
     }
