@@ -5051,6 +5051,7 @@ private fun HomeDashboardScreen(
                     iconFamily = homeIconFamily,
                     iconScale = glassIconScale,
                     cardStyle = homeCardStyle,
+                    globalCardOpacity = homeCardOpacity,
                     cardOverride = homeCardOverrides["morning"]
                 )
                 AuroraProgressCard(
@@ -5067,6 +5068,7 @@ private fun HomeDashboardScreen(
                     iconFamily = homeIconFamily,
                     iconScale = glassIconScale,
                     cardStyle = homeCardStyle,
+                    globalCardOpacity = homeCardOpacity,
                     cardOverride = homeCardOverrides["evening"]
                 )
             }
@@ -5116,12 +5118,12 @@ private fun HomeDashboardScreen(
 
             Text("مكتبتك وأدواتك", color = tokens.text, fontSize = 16.sp, fontWeight = FontWeight.Bold)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                AuroraFeatureCard("أذكار الصلاة", "ما بعد الصلاة", AzkarIconKind.PRAYER, Modifier.weight(1f), onOpenAfterPrayer, tokens, homeCardCornerRadius, effectiveCardPadding, effectiveSectionSpacing, homeIconFamily, glassIconScale, homeCardStyle, homeCardOverrides["after_prayer"])
-                AuroraFeatureCard("المفضلة", "أذكارك المختارة", AzkarIconKind.FAVORITES, Modifier.weight(1f), onOpenFavorites, tokens, homeCardCornerRadius, effectiveCardPadding, effectiveSectionSpacing, homeIconFamily, glassIconScale, homeCardStyle, homeCardOverrides["favorites"])
+                AuroraFeatureCard("أذكار الصلاة", "ما بعد الصلاة", AzkarIconKind.PRAYER, Modifier.weight(1f), onOpenAfterPrayer, tokens, homeCardCornerRadius, effectiveCardPadding, effectiveSectionSpacing, homeIconFamily, glassIconScale, homeCardStyle, homeCardOpacity, homeCardOverrides["after_prayer"])
+                AuroraFeatureCard("المفضلة", "أذكارك المختارة", AzkarIconKind.FAVORITES, Modifier.weight(1f), onOpenFavorites, tokens, homeCardCornerRadius, effectiveCardPadding, effectiveSectionSpacing, homeIconFamily, glassIconScale, homeCardStyle, homeCardOpacity, homeCardOverrides["favorites"])
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                AuroraFeatureCard("استوديو الودجات", "صمم شاشتك", AzkarIconKind.WIDGETS, Modifier.weight(1f), onOpenWidgets, tokens, homeCardCornerRadius, effectiveCardPadding, effectiveSectionSpacing, homeIconFamily, glassIconScale, homeCardStyle, homeCardOverrides["widgets"])
-                AuroraFeatureCard("الإعدادات", "خصص تجربتك", AzkarIconKind.SETTINGS, Modifier.weight(1f), onOpenSettings, tokens, homeCardCornerRadius, effectiveCardPadding, effectiveSectionSpacing, homeIconFamily, glassIconScale, homeCardStyle, homeCardOverrides["settings"])
+                AuroraFeatureCard("استوديو الودجات", "صمم شاشتك", AzkarIconKind.WIDGETS, Modifier.weight(1f), onOpenWidgets, tokens, homeCardCornerRadius, effectiveCardPadding, effectiveSectionSpacing, homeIconFamily, glassIconScale, homeCardStyle, homeCardOpacity, homeCardOverrides["widgets"])
+                AuroraFeatureCard("الإعدادات", "خصص تجربتك", AzkarIconKind.SETTINGS, Modifier.weight(1f), onOpenSettings, tokens, homeCardCornerRadius, effectiveCardPadding, effectiveSectionSpacing, homeIconFamily, glassIconScale, homeCardStyle, homeCardOpacity, homeCardOverrides["settings"])
             }
         }
         }
@@ -5201,12 +5203,13 @@ private fun AuroraProgressCard(
     iconFamily: HomeIconFamily,
     iconScale: Float,
     cardStyle: HomeCardStyle,
+    globalCardOpacity: Float,
     cardOverride: HomeCardOverride? = null
 ) {
     val override = cardOverride ?: HomeCardOverride()
     val resolvedStyle = override.style ?: cardStyle
     val resolvedSurface = override.surfaceHex?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: colors.surface
-    val resolvedOpacity = override.opacity ?: if (resolvedStyle == HomeCardStyle.GLASS) homeCardOpacity else if (resolvedStyle == HomeCardStyle.OUTLINED) .18f else 1f
+    val resolvedOpacity = override.opacity ?: if (resolvedStyle == HomeCardStyle.GLASS) globalCardOpacity else if (resolvedStyle == HomeCardStyle.OUTLINED) .18f else 1f
     Surface(
         onClick = onClick,
         modifier = modifier.heightIn(min = 144.dp),
@@ -5244,6 +5247,7 @@ private fun AuroraFeatureCard(
     iconFamily: HomeIconFamily,
     iconScale: Float,
     cardStyle: HomeCardStyle,
+    globalCardOpacity: Float,
     cardOverride: HomeCardOverride? = null
 ) {
     val override = cardOverride ?: HomeCardOverride()
