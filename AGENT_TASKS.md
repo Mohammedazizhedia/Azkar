@@ -4,7 +4,7 @@
 **Coordinator:** Central Project Manager (ChatGPT)  
 **Baseline checked:** 2026-12-06  
 **Current branch:** `main`  
-**Current HEAD:** `f4a2ce92744a8dbe80b5afe04843b56e7270701a`  
+**Current HEAD:** `e8442497a5c69a2cf38713addea2bee2f8d894f1`  
 **Product version:** `0.3.0-dev` · **Build:** `10`
 
 > This board defines specialist workstreams and ownership boundaries. It does not claim that independent background agents or parallel workers have been launched. Work is coordinated centrally, with separate reviews and explicit acceptance gates.
@@ -118,8 +118,8 @@
 ## Verified baseline facts
 
 - Repository is public and connected with read/write permission; default branch is `main`.
-- Current HEAD is `65dedaa41e82367eafb9fc31d8a20040bd4c41ff`.
-- The last verified source/build commit is `24fcb2c7bf67748a2b81ea38a70761750b65c8c5`; the eight commits between it and current HEAD changed documentation files only.
+- Current `main` HEAD is `e8442497a5c69a2cf38713addea2bee2f8d894f1`.
+- The last verified source/build commit is `24fcb2c7bf67748a2b81ea38a70761750b65c8c5`; subsequent commits include Android source and test-source changes, so the old build evidence does not validate current HEAD.
 - GitHub Actions run #1325 succeeded on build commit `24fcb2c`: 151 JVM tests passed; instrumentation sources compiled; emulator execution was skipped; lint had 0 errors and 33 warnings; Debug APK, version metadata, signature verification, ZIP, and checksums were uploaded.
 - Version `0.3.0-dev`; `BUILD_NUMBER=10`; Android Debug application ID `ai.bfb.azkar.debug`.
 - Debug signing certificate differs from build 8. Do not assume update-over-install compatibility; do not tell the user to uninstall before backing up local data.
@@ -248,3 +248,11 @@ Do not mark complete until the exact failure is reproduced or isolated, the fix 
 - Existing `AppSettings` and `SharedPreferencesSettingsRepository` remain the single source of truth; no new store or preference migration was introduced.
 - Test commit: `56147c89b0211a5594679a8a4e5a340a2c709673`. Changelog sync commit: `522b283a3ea46c42baa77ad291c1e2734f97ab98`.
 - No build/APK, no version/build increment, and no issue closure.
+
+
+## Reconciled execution checkpoint — 2026-12-06 20:35 UTC
+- [x] Re-read `main`, `VERSION`, and `BUILD_NUMBER`: HEAD `e8442497a5c69a2cf38713addea2bee2f8d894f1`, version `0.3.0-dev`, build/versionCode `10`.
+- [x] Corrected the stale HEAD references in this board and `PROJECT_STATE.md`.
+- [x] Checked Actions for current HEAD: run #47698092501 completed with conclusion `skipped`; it is not a test result.
+- [ ] Current-HEAD JVM tests, lint, instrumentation execution, and Debug build remain unverified. No workflow was dispatched and no APK was generated.
+- [ ] P0 importer and prayer/Adhan runtime acceptance remain open; P1 Quran/Settings integration and device review remain open.
