@@ -215,7 +215,7 @@ object AdhkarXlsxImporter {
             require(!relation.getAttribute("TargetMode").equals("External", ignoreCase = true)) {
                 "External worksheet relationships are not accepted"
             }
-            val target = relation.getAttribute("Target").replace('\\\\', '/')
+            val target = relation.getAttribute("Target").replace('\\', '/')
             require(target.isNotBlank()) { "Worksheet target is empty" }
             val rawSegments = (if (target.startsWith("/")) target.removePrefix("/") else "xl/$target").split('/')
             val normalizedSegments = mutableListOf<String>()
