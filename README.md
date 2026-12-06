@@ -2,7 +2,7 @@
 
 **BFB.AI · Arabic-first native application**
 
-Azkar is an Arabic-first adhkar application under active development. The repository contains implemented Android workflows for adhkar, counters, content review, custom groups, multi-item sharing/export, analytics, and configurable widgets. The current development source still requires build, automated test, and physical-device validation before it can be called release-ready.
+Azkar is an Arabic-first adhkar application under active development. The repository contains implemented Android workflows for adhkar, counters, content review, custom groups, multi-item sharing/export, analytics, and configurable widgets. Current `main` source has not been validated by a fresh build/test run; the last successful evaluation build is historical evidence only. Physical-device acceptance remains pending.
 
 ## Implemented source capabilities
 
@@ -13,10 +13,10 @@ Azkar is an Arabic-first adhkar application under active development. The reposi
 - Counter progress persistence, selectable repetition alternatives, progress-preserving target changes, Focus Mode recovery, favorites, and local personal notes.
 - Multi-select individual adhkar, current collection, several built-in groups, and reusable custom groups.
 - Multi-format Android Sharesheet sharing and TXT, Markdown, JSON, CSV, and HTML export. CSV includes UTF-8 BOM and spreadsheet formula-injection mitigation.
-- JSON and Excel-compatible CSV import into DRAFT packages. Direct XLSX import supports the first worksheet with bounded ZIP/XML parsing; real-workbook compatibility tests remain open.
+- JSON and Excel-compatible CSV import into DRAFT packages. Direct XLSX import iterates eligible category worksheets with bounded ZIP/XML parsing and excludes index/consolidated/development-map sheets; real-workbook and Android provider compatibility tests remain open.
 - Thirty-day trash with Undo and restore; expired entries remain hidden. Canonical content is not mutated by soft deletion.
 - Local counter event history, daily / 7-day / 30-day analytics, activity bars, current streak, and privacy-first time-aware suggestions for unfinished adhkar.
-- Widget Studio with multiple independent widget instances, configurable layouts, sixteen preliminary theme directions, independent text content, and Arabic date/time.
+- Widget Studio with multiple independent widget instances, configurable layouts, twenty-eight named theme directions, independent text content, and Arabic date/time.
 - Dashboard widget with Hijri/Gregorian dates, weekday, prayer times, next prayer, countdown, independent text, and an app-linked counter element using the canonical counter repository.
 - Offline prayer-time calculation methods with manual coordinates, timezone, Asr method, and high-latitude rules. Calculations are estimates and must be checked against a trusted local timetable.
 - System / Light / Dark appearance, sixteen preliminary app palettes, font scaling, reduced motion, and counter haptics.
