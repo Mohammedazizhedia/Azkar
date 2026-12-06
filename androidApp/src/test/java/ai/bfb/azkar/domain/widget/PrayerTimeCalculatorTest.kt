@@ -106,8 +106,9 @@ class PrayerTimeCalculatorTest {
         assertEquals(7_200, winterOffset)
         assertEquals(10_800, summerOffset)
         assertEquals(3_600, summerOffset - winterOffset)
-        assertTrue(winter.dhuhr.isAfter(java.time.LocalTime.of(11, 0)))
-        assertTrue(summer.dhuhr.isAfter(java.time.LocalTime.of(11, 0)))
+        // The calculator must convert solar noon using Cairo's date-specific UTC offset.
+        // Comparing winter and summer local Dhuhr also catches a lost +1h DST adjustment.
+        assertTrue("Summer local Dhuhr must reflect Cairo's DST offset", summer.dhuhr.isAfter(winter.dhuhr))
     }
 
 
