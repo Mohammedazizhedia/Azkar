@@ -709,7 +709,7 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - Verified artifacts exist and are unexpired: Debug APK, signed Release APK, quality reports, and SHA-256 checksum artifact. Run #1259 remains a failed workflow overall because instrumentation did not complete.
 - Added scripts/run-android-instrumentation.sh to verify emulator boot state and always capture logcat diagnostics on exit/interruption.
 - Increased the emulator instrumentation step timeout from 20 to 45 minutes and emulator boot timeout from 600 to 1200 seconds. Workflow run #1261 (47620294949) validates these changes on source ee48b33; status was in progress at this update.
-- GitHub Actions run #1260 (47620286971) was skipped because it was the intermediate diagnostics-script commit without the [build] trigger. The current application BUILD_NUMBER remains 6; workflow run numbers and Android versionCode are separate.
+- GitHub Actions run #1260 (47620286971) was skipped because it was the intermediate diagnostics-script commit without the [build] trigger. The application BUILD_NUMBER was incremented deliberately from 6 to 7 for the current HYBRID review APK; workflow run numbers and Android versionCode remain separate.
 - Phase 0 remains open until a current-head run completes instrumentation, lint, Debug/Release packaging, signature verification, and artifact upload. Do not mark device/tablet acceptance complete from CI alone.
 
 ## Remaining UX/UI work — active scope
@@ -737,3 +737,9 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - Appearance Studio: made its four section panels use the theme's solid surface instead of translucent nested panels; all existing glass controls remain available and were not removed.
 - Commits: `d5cc298` (home), `810b8aa` (prayer), `f4f986d` (appearance panels). The latest source commit is `f4f986d4ed9182aa23807ab5d9ea0621653a1161`; validation must be read from a workflow run built on this exact or later HEAD.
 - This is a screen-level visual pass, not final acceptance. Tablet/device QA, Settings Studio deeper audit, adhkar group/focus flow QA, and remaining widget/Quran work are still open.
+
+
+## Test build 7 — 2026-12-06
+- `BUILD_NUMBER` is now `7` (versionName remains `0.3.0-dev`) so the next signed APK can install as an update over the prior app build.
+- Current source includes the content validator fix, 80%–200% font scaling, solid HYBRID home/prayer/appearance panels, and vertical six-prayer list.
+- Latest build for the exact build-7 source is Actions run #1280: https://github.com/Mohammedazizhedia/Azkar/actions/runs/47625557017. It is in progress; no APK is available from this run yet. Do not distribute artifacts from earlier SHAs as the build-7 package.
