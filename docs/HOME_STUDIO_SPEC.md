@@ -135,3 +135,10 @@ Provide a dedicated Home Studio inside Appearance Studio so the user can control
 - [ ] HarmonyOS native implementation remains a separate platform task; this batch is Android Compose only.
 
 **No build, tests, CI, or device checks were run. Product version remains 0.3.0-dev; build/versionCode remains 7.**
+
+
+## Original illustrated icon family — 2026-12-06
+- Added `HomeIconFamily.ILLUSTRATED` as a distinct selectable family in Home Studio, separate from semantic, rounded, duotone, Islamic-geometric, and soft-filled treatments.
+- The new pack draws dedicated Canvas artwork for morning sun, evening crescent, mosque, heart, widget grid, settings gear, open Quran, clock, tasbih beads, Qibla compass, daily-plan calendar/check, and collections folder. These are original icon drawings rather than the same Material glyph inside a different container.
+- Existing saved icon-family names remain valid; the new enum value is appended for backward compatibility. A model test accepts the new family.
+- Static delimiter review passed for `MainActivity.kt` and `AppSettings.kt`; this is not a Kotlin compile. Tests/build/CI/device QA were not run.
