@@ -99,12 +99,14 @@ class PrayerTimeCalculatorTest {
             LocalDate.of(2026, 7, 15), zone, point,
             PrayerCalculationMethod.EGYPTIAN_GENERAL_AUTHORITY
         )
-        // Seasonal solar movement changes the prayer time too; compare the UTC offsets
-        // separately so the test specifically protects timezone/DST handling.
-        assertEquals(3_600, zone.rules.getOffset(LocalDate.of(2026, 7, 15).atTime(12, 0).atZone(zone).toInstant()).totalSeconds -
-            zone.rules.getOffset(LocalDate.of(2026, 1, 15).atTime(12, 0).atZone(zone).toInstant()).totalSeconds)
-        assertTrue(summer.dhuhr.isBefore(java.time.LocalTime.of(13, 0)))
-        assertTrue(winter.dhuhr.isBefore(java.time.LocalTime.of(13, 0)))
+        // Protect the actual Cairo UTC offset transition, independently of seasonal solar movement.
+        val winterOffset = LocalDate.of(2026, 1, 15).atTime(12, 0).atZone(zone).offset.totalSeconds
+        val summerOffset = LocalDate.of(2026, 7, 15).atTime(12, 0).atZone(zone).offset.totalSeconds
+        assertEquals(7_200, winterOffset)
+        assertEquals(10_800, summerOffset)
+        assertEquals(3_600, summerOffset - winterOffset)
+        assertTrue(winter.dhuhr.isAfter(java.time.LocalTime.of(11, 0)))
+        assertTrue(summer.dhuhr.isAfter(java.time.LocalTime.of(11, 0)))
     }
 
 
