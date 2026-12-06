@@ -1051,3 +1051,15 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - Roadmap checklist snapshot: 47 of 102 items marked source-implemented (46%). This is a source checklist ratio only; it is not a quality, test, or release-readiness score. Stage-level ratios are recorded in `ROADMAP.md`.
 - Planning estimate (not a promise): 2–4 weeks for a carefully validated Android evaluation candidate and priority UX closure; 5–8 weeks for a broader Android v1 candidate, subject to licensed Quran assets and physical-device testing; native HarmonyOS parity is a separate 4–8+ week track after Android contracts stabilize.
 - No source code, Quran text, user data, package identity, or build number was changed in this documentation update. No APK build or device test was run.
+
+
+## Source implementation checkpoint — 2026-12-06 19:55 UTC
+- Current source checkpoint before this documentation sync: `46b390f46f50ddc4b77a09ce679890ea91811a89` on `main`.
+- Product identity remains `0.3.0-dev`, build `10`; package/application ID unchanged. No build number increment.
+- Importer repair batch: new `ContentImportFormat` detects XLSX from ZIP signature and JSON/CSV from content when providers return generic MIME/name; SAF reading, detection, parsing, decoding and repository staging now run on `Dispatchers.IO`; DRAFT-only staging and 10 MiB bound remain. New detector tests were authored.
+- Quran Dropbox adaptation: added `QuranAyahReflection`, local persistent repository, and reader action/editor for personal ayah reflections; added sequential Quran wird slice generation with correct wrap-around and exact Surah/Ayah index resolution. Added model, repository instrumentation, and wird-engine tests.
+- These are source changes and authored tests only. No Gradle test, CI run, APK build, emulator run, or physical-device test has been completed for this checkpoint.
+- Security limitation: reflections are currently stored in app-private SharedPreferences without encryption. Keep them local; do not include in cloud sync or backup until encrypted storage and export policy are implemented.
+- Quran gaps remain: sequential engine is not yet linked to Daily Plan/Glance; no licensed tafsir/asbab/recitation packages installed; share-card Arabic font/shaping still needs visual QA; full corpus fixtures and real package integration are pending.
+- Import gaps remain: real SAF picker-to-stage path must be tested on Samsung/Huawei with actual JSON, CSV and XLSX documents; provider-specific errors are not yet reproduced.
+- No Quran text, supplied workbook, approved content, user data, version, package ID, or build number was changed.
