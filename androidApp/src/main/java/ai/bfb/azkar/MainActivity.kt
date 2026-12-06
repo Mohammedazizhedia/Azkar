@@ -4721,6 +4721,17 @@ private fun IntegrityMetric(label: String, value: String, palette: Palette) {
     }
 }
 
+private fun loadHomeBackgroundImage(context: Context, rawUri: String): androidx.compose.ui.graphics.ImageBitmap? = runCatching {
+    val uri = Uri.parse(rawUri)
+    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+    context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
+    if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return@runCatching null
+    var sample = 1
+    while (bounds.outWidth / sample > 1800 || bounds.outHeight / sample > 1800) sample *= 2
+    val options = BitmapFactory.Options().apply { inSampleSize = sample.coerceAtLeast(1) }
+    context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, options)?.asImageBitmap() }
+}.getOrNull()
+
 @Composable
 private fun HomeDashboardScreen(
     homeBackgroundImageUri: String,
@@ -4770,6 +4781,17 @@ private fun HomeDashboardScreen(
     val effectiveCardPadding = (homeCardPadding * compactFactor).coerceIn(7f, 26f)
     val effectiveSectionSpacing = (homeSectionSpacing * compactFactor).coerceIn(5f, 27f)
     val context = LocalContext.current
+    val homeBackgroundImage by produceState<androidx.compose.ui.graphics.ImageBitmap?>(initialValue = null, homeBackgroundImageUri) {
+        value = if (homeBackgroundImageUri.isBlank()) null else withContext(Dispatchers.IO) {
+            loadHomeBackgroundImage(context.applicationContext, homeBackgroundImageUri)
+        }
+    }
+    val imageOverlayColor = runCatching { Color(android.graphics.Color.parseColor(homeOverlayHex)) }.getOrDefault(Color(0xFF07131B))
+    val imageContentScale = when (homeBackgroundFit) {
+        HomeBackgroundFit.CROP -> ContentScale.Crop
+        HomeBackgroundFit.FIT -> ContentScale.Fit
+        HomeBackgroundFit.FILL_BOUNDS -> ContentScale.FillBounds
+    }
     val todayPlanTasks = DailyPlanStore(context).load(LocalDate.now())
     val tomorrowPlanTasks = DailyPlanStore(context).load(LocalDate.now().plusDays(1))
     val planCompleted = todayPlanTasks.count { dailyPlanTaskProgress(it, counterProgress, counterTargets) >= 1f }
@@ -4837,9 +4859,14 @@ private fun HomeDashboardScreen(
     val remainingHours = remainingSeconds / 3600
     val remainingMinutes = (remainingSeconds % 3600) / 60
 
-    Column(
+    Box(Modifier.fillMaxSize()) {
+        homeBackgroundImage?.let { image ->
+            Image(bitmap = image, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = imageContentScale)
+            Box(Modifier.fillMaxSize().background(imageOverlayColor.copy(alpha = homeOverlayOpacity)))
+        }
+        Column(
         Modifier.fillMaxSize()
-            .then(if (flatDesign) Modifier.background(background) else Modifier.background(Brush.linearGradient(listOf(background, accent.copy(alpha = .055f), background))))
+            .then(if (homeBackgroundImage != null) Modifier.background(Color.Transparent) else if (flatDesign) Modifier.background(background) else Modifier.background(Brush.linearGradient(listOf(background, accent.copy(alpha = .055f), background))))
             .verticalScroll(rememberScrollState())
             .padding(horizontal = AzkarVisualTokens.SCREEN_HORIZONTAL_PADDING_DP.dp, vertical = 16.dp)
             .padding(bottom = 104.dp),
@@ -5051,6 +5078,7 @@ private fun HomeDashboardScreen(
                 AuroraFeatureCard("استوديو الودجات", "صمم شاشتك", AzkarIconKind.WIDGETS, Modifier.weight(1f), onOpenWidgets, tokens, homeCardCornerRadius, effectiveCardPadding, effectiveSectionSpacing, homeIconFamily, glassIconScale, homeCardStyle)
                 AuroraFeatureCard("الإعدادات", "خصص تجربتك", AzkarIconKind.SETTINGS, Modifier.weight(1f), onOpenSettings, tokens, homeCardCornerRadius, effectiveCardPadding, effectiveSectionSpacing, homeIconFamily, glassIconScale, homeCardStyle)
             }
+        }
         }
     }
 }
