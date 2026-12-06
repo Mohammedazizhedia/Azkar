@@ -211,3 +211,9 @@ The app now bundles IBM Plex Sans Arabic in four weights, Noto Naskh Arabic, and
 - Appearance Studio: four section panels are solid surfaces; existing glass settings remain available.
 - Commits: `d5cc298`, `810b8aa`, `f4f986d`. The current latest source head is `f4f986d4ed9182aa23807ab5d9ea0621653a1161`. Only use an APK artifact from a successful workflow for this head or a later one.
 - Remaining: physical-device and tablet acceptance, complete Settings Studio review, adhkar interaction QA, widget studio, and remaining offline Quran/backup items. Not yet complete.
+
+
+## Test build 7 — 2026-12-06
+- `BUILD_NUMBER` is now `7` (versionName remains `0.3.0-dev`) so the next signed APK can install as an update over the prior app build.
+- Current source includes the content validator fix, 80%–200% font scaling, solid HYBRID home/prayer/appearance panels, and vertical six-prayer list.
+- Latest build for the exact build-7 source is Actions run #1280: https://github.com/Mohammedazizhedia/Azkar/actions/runs/47625557017. It is in progress; no APK is available from this run yet. Do not distribute artifacts from earlier SHAs as the build-7 package.
