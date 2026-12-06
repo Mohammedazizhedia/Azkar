@@ -143,3 +143,16 @@ Do not mark complete until the exact failure is reproduced or isolated, the fix 
 - **Active sequence:** B-01 reproduce import failure → I-01 finish and source-audit workbook → export approved content package → integrate via existing DRAFT/review/approval lifecycle with preservation tests → K Quran integrity → J/L UI and settings work. Prayer/Adhan remains parallel P0 validation.
 - Content integration gate: no workbook content is copied into approved app data until the reviewed workbook and machine-readable package pass source checks, duplicate/variant checks, schema validation, and explicit human review. Keep imported content DRAFT until approval.
 - The uploaded workbook was discoverable in this conversation but its parsed content was not readable through Files; Excel editing/analysis was unavailable in the previous attempt. Therefore the workbook remains unchanged and no content package has been produced.
+
+
+## Execution update — 2026-12-06 17:55 UTC
+- [x] B: inspect the exact uploaded XLSX package structure and confirm the import failure mechanism.
+- [x] B: implement multi-worksheet XLSX intake on main; skip the index, consolidated duplicate sheet, and development map; parse the nine category worksheets.
+- [x] B: preserve original Arabic text cell content, benefits, source, file-supplied documentation status/notes, worksheet and row provenance, and raw repetition wording. Ambiguous repetition wording is marked EDITORIAL_REVIEW_REQUIRED rather than guessed.
+- [x] B: add regression coverage for multi-sheet workbooks, consolidated-sheet exclusion, status mapping, and exact whitespace preservation.
+- [x] B: port CSV groupName recognition and JSON staging size-limit alignment from superseded draft PR #3.
+- [ ] B: run unit tests/full JVM suite and Android SAF end-to-end tests. Do not call importer fixed until these pass.
+- [ ] I: finish full editorial/hadith/Quran review and generate reviewed XLSX + attributed JSON package. No workbook edit or content merge has happened yet.
+- [ ] J/K/L: continue Settings, Mushaf, and visual audits; track evidence in issues #5–#7.
+- Coordination: issues #4–#7 now track import validation, Quran integrity, Settings Studio, and cross-app UI respectively.
+- Build policy: no new APK/build was dispatched in this update.
