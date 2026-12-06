@@ -119,12 +119,13 @@ internal fun DailyPlanDashboardScreen(
     adhkarOptions: List<Dhikr>,
     onBack: () -> Unit,
     onOpenDhikr: (String) -> Unit,
-    onOpenQuran: () -> Unit
+    onOpenQuran: () -> Unit,
+    initialDate: LocalDate = LocalDate.now()
 ) {
     val context = LocalContext.current
     val store = remember(context) { DailyPlanStore(context) }
     val today = remember { LocalDate.now() }
-    var selectedDate by remember { mutableStateOf(today) }
+    var selectedDate by remember { mutableStateOf(initialDate) }
     var tasks by remember(selectedDate) { mutableStateOf(store.load(selectedDate)) }
     var showAdd by remember { mutableStateOf(false) }
     var notice by remember { mutableStateOf<String?>(null) }
