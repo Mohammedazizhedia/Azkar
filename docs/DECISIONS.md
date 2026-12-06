@@ -171,6 +171,6 @@ Do not delete or materially weaken an approved requirement without explicit user
 - Outcomes are explicitly user-reported. The app must not infer whether a prayer was performed from elapsed time, notification delivery, or opening the app.
 - A follow-up reminder is disabled by default, uses 30 minutes when enabled, supports per-prayer opt-out and delay overrides, and uses the existing seven-day scheduler. Do not assume exact-alarm access; preserve a graceful inexact fallback.
 - Rawatib, Shaf/Witr, and Qiyam are separate tracking categories. The default 12-rakah rawatib structure is a baseline for tracking only; school-specific differences and religious wording require qualified review.
-- Notification body tap opens the Prayer Dashboard with the accountability panel expanded. Three one-tap actions record congregation / on-time / missed in the scheduled local-date record.
+- Notification body tap opens the Prayer Dashboard with the accountability panel expanded. Three one-tap actions record congregation / on-time / not-yet in the scheduled local-date record; not-yet is not counted as missed.
 
 - Reuse the existing Glance Widget Studio and per-instance `DashboardWidgetConfig`. Add accountability as a new widget element/template; do not copy the sample's static `RemoteViews` providers or create duplicate widgets. Request a best-effort one-time refresh after notification actions.
