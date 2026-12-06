@@ -64,6 +64,7 @@ internal object PrayerAlarmScheduler {
     private const val ACTION_REMINDER = "ai.bfb.azkar.PRAYER_REMINDER"
     private const val ACTION_IQAMA = "ai.bfb.azkar.PRAYER_IQAMA"
     private const val ACTION_QUIET_END = "ai.bfb.azkar.PRAYER_QUIET_END"
+    private const val ACTION_WINDOW_REFRESH = "ai.bfb.azkar.PRAYER_WINDOW_REFRESH"
     private const val TRACKING_PREFS = "azkar_prayer_alarm_ids"
 
     fun scheduleUpcoming(context: Context) {
@@ -71,7 +72,9 @@ internal object PrayerAlarmScheduler {
         val automation = PrayerAutomationRepository(context).load()
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         cancelPreviouslyScheduled(context, alarmManager)
-        if (automation.enabledPrayers.isEmpty()) return
+        if (automation.enabledPrayers.isEmpty() ||
+            !(automation.prayerNotifications || automation.iqamaReminder || automation.smartSilentMode)
+        ) return
         val zone = runCatching { ZoneId.of(prayerSettings.timeZoneId) }.getOrElse { ZoneId.systemDefault() }
         val now = ZonedDateTime.now(zone)
         val ids = mutableSetOf<String>()
@@ -105,6 +108,10 @@ internal object PrayerAlarmScheduler {
                 }
             }
         }
+        // A single midnight refresh safely replenishes the rolling window without
+        // cancelling another prayer event that happens at the same minute.
+        val refreshAt = LocalDate.now(zone).plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
+        schedule(context, alarmManager, refreshAt, ACTION_WINDOW_REFRESH, PrayerName.FAJR, 0, ids)
         context.getSharedPreferences(TRACKING_PREFS, Context.MODE_PRIVATE).edit().putStringSet("ids", ids).apply()
     }
 
@@ -166,10 +173,8 @@ internal class PrayerAlarmReceiver : BroadcastReceiver() {
             "ai.bfb.azkar.PRAYER_REMINDER" -> showPrayerNotification(context, prayer, true)
             "ai.bfb.azkar.PRAYER_IQAMA" -> showIqamaNotification(context, prayer)
             "ai.bfb.azkar.PRAYER_QUIET_END" -> restoreAudioMode(context)
+            "ai.bfb.azkar.PRAYER_WINDOW_REFRESH" -> PrayerAlarmScheduler.scheduleUpcoming(context.applicationContext)
         }
-        // Refill the rolling window after an event fires so reminders continue
-        // beyond the initial seven days without hundreds of pending alarms.
-        PrayerAlarmScheduler.scheduleUpcoming(context.applicationContext)
     }
 
     private fun showPrayerNotification(context: Context, prayer: PrayerName, reminder: Boolean) {
