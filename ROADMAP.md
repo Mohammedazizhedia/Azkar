@@ -549,3 +549,12 @@ The 13-stage checklist above contains 102 primary items: 47 marked source-implem
 - [x] Tighten Quran corpus index checks and test rejection of gaps/duplicates.
 - [x] Keep import format sniffing aligned with the actual comma-delimited CSV parser; unsupported semicolon text is no longer guessed as CSV.
 - [ ] Run tests and lint on current source checkpoint `073e983b280bc962728f4ae927b16c8d60c45700`; no green run exists for this source batch. Previous push workflow was skipped.
+
+
+## Executive parallel-execution directive — 2026-12-06 19:55 UTC
+The user has authorized the project manager to close work only after its acceptance criteria are met and to coordinate the remaining workstreams in parallel. Parallel work must not bypass dependencies or validation.
+- P0: importer end-to-end validation; Prayer/Adhan calculation and device-runtime validation; encyclopedia editorial review and source-attributed export.
+- P1: Quran/Mushaf integrity and Daily Plan/Glance integration; Settings Studio behavior/persistence/RTL; cross-app visual and responsive audit; architecture and data safety.
+- P2: accessibility, performance, security, compatibility, and the separate HarmonyOS Native plan.
+- A source-complete item with tests not run or device acceptance pending is not closed.
+- Preserve 0.3.0-dev / build 10. Do not dispatch an APK build without explicit user request.
