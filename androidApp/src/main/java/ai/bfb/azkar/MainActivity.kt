@@ -4993,6 +4993,13 @@ private fun ContentDiffSummary(diff: ContentPackageDiff, palette: Palette) {
     ) {
         Text("ملخص الفروقات", color = palette.text, fontWeight = FontWeight.Bold, fontSize = 13.sp)
         Text("جديد: $added  •  معدل: $modified  •  محذوف: $removed  •  دون تغيير: $unchanged", color = palette.muted, fontSize = 11.sp)
+        if (diff.removedPlacementIds.isNotEmpty()) {
+            Spacer(Modifier.height(8.dp))
+            Text(
+                "تنبيه لحماية بياناتك: ${diff.removedPlacementIds.size} موضع ذكر سيُزال من الإصدار الجديد. التقدم والمفضلة والملاحظات والتعديلات المرتبطة بمعرّف الموضع القديم لا تُحذف من الجهاز، لكنها لا تنتقل تلقائيًا إلى معرّف بديل. حافظ على معرّفات المواضع أو راجع هذه التغييرات قبل الاعتماد.",
+                color = MaterialTheme.colorScheme.error, fontSize = 11.sp, lineHeight = 17.sp
+            )
+        }
         Spacer(Modifier.height(8.dp))
         (diff.canonicalChanges.map { "ذكر ${it.recordId}: ${it.kind}" } +
             diff.placementChanges.map { "موضع ${it.recordId}: ${it.kind}" })
