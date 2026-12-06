@@ -1,7 +1,7 @@
 # Home Studio — Home dashboard personalization specification
 
 **Date:** 2026-12-06  
-**Status:** Approved direction from the user's explicit request; source implementation pending  
+**Status:** Partially implemented in Android source; full acceptance remains open  
 **Platform scope:** Android Compose first; HarmonyOS native parity is a separate follow-up  
 **Build policy:** Source/GitHub maintenance only. Do not run or trigger builds. Keep version 0.3.0-dev / build 7.
 
@@ -84,3 +84,13 @@ Provide a dedicated Home Studio inside Appearance Studio so the user can control
 ### Source follow-up — constructor compatibility and contrast
 - `AppSettings.homeAppearance` is appended after the existing constructor fields to preserve positional call compatibility.
 - Home text, muted text, and accent roles now pass through contrast adjustment against the chosen background and blended card surface. This is a safeguard, not a substitute for accessibility/device review.
+
+
+## Source continuation checkpoint — 2026-12-06 (layout controls)
+- Added validated Home layout settings: card inner padding (8–24 dp), section spacing (6–24 dp), and density presets (Compact / Comfortable / Spacious).
+- Added backward-compatible versioned preference keys; defaults preserve the previous visual layout.
+- Wired padding and spacing into the prayer, daily-plan, tomorrow-plan, activity, Quran, morning/evening progress, and quick-action cards. Density scales the selected spacing and padding consistently.
+- Added unit-test cases for default values and invalid layout bounds; tests are authored but not run.
+- Source review found and removed a duplicate border named argument in the next-prayer card. This is a source-level correction only and is not a compile/test result.
+- Remaining: photo background and crop/overlay; actual distinct icon artwork catalogs (current icon families still wrap the semantic glyphs); per-card overrides; Home-only theme mode/palette; transactional Apply/Cancel; typography weight/line-height/letter spacing; card border/shadow/label controls; comprehensive contrast and responsive review; HarmonyOS parity.
+- No build, test, CI, or device validation. Version remains 0.3.0-dev / build 7.
