@@ -574,3 +574,10 @@
 - Added diagnostics for foreground-service initialization, denied audio focus, MediaPlayer preparation/start failures, and playback error callbacks.
 - No behavior or permission expansion is claimed. Device delivery and playback remain unverified.
 - Tests/build not run for this change; no APK produced. Version/build remain 0.3.0-dev / 10.
+
+
+## 0.3.0-dev — 2026-12-06 (Quran daily-plan navigation)
+- Added a strict resolver for daily-plan Quran targets: Surah, Juz, Hizb, and page ranges, using the installed verified offline Quran corpus and its Madinah page metadata.
+- Daily-plan Quran actions now open the reader at the resolved starting page; the reader stores that page using its existing last-read position preference.
+- Added JVM test source for target lookup, Arabic-Indic digits, and invalid/missing targets. Tests have not been executed.
+- Per-task read-range progress/completion synchronization remains future work. No APK built; version/build remain 0.3.0-dev / 10.
