@@ -4961,7 +4961,6 @@ private fun HomeDashboardScreen(
         }
         return base.copy(alpha = opacity)
     }
-    fun cardAccentFor(key: String) = cardOverride(key).accentHex?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: accent
     val context = LocalContext.current
     val homeBackgroundImage by produceState<androidx.compose.ui.graphics.ImageBitmap?>(initialValue = null, homeBackgroundImageUri) {
         value = if (homeBackgroundImageUri.isBlank()) null else withContext(Dispatchers.IO) {
@@ -4984,10 +4983,10 @@ private fun HomeDashboardScreen(
         blue = background.blue * (1f - surface.alpha) + surface.blue * surface.alpha
     )
     val imageProtectedSurface = imageOverlayColor.copy(alpha = maxOf(homeOverlayOpacity, 0.35f).coerceIn(0.35f, 0.85f))
-    val textSurfaces = listOf(background, effectiveHomeSurface) + if (homeBackgroundImage != null) listOf(imageProtectedSurface) else emptyList()
+    val textSurfaces = if (homeBackgroundImage != null) listOf(imageProtectedSurface) else listOf(background, effectiveHomeSurface)
     val readableHomeText = ensureContrast(text, textSurfaces)
     val readableHomeMuted = ensureContrast(muted, textSurfaces)
-    val readableHomeAccent = ensureContrast(accent, listOf(background, effectiveHomeSurface), minimum = 3.0)
+    val readableHomeAccent = ensureContrast(accent, textSurfaces, minimum = 3.0)
     val homeLineAlpha = when (homeCardStyle) {
         HomeCardStyle.OUTLINED -> 0.62f
         HomeCardStyle.ELEVATED -> 0.34f
@@ -5025,6 +5024,18 @@ private fun HomeDashboardScreen(
             blue = card.blue * opacity + base.blue * (1f - opacity)
         )
         return ensureContrast(readableHomeMuted, listOf(composite))
+    }
+    fun cardAccentFor(key: String): Color {
+        val card = cardSurfaceFor(key)
+        val opacity = card.alpha
+        val base = if (homeBackgroundImage != null) imageProtectedSurface else background
+        val composite = Color(
+            red = card.red * opacity + base.red * (1f - opacity),
+            green = card.green * opacity + base.green * (1f - opacity),
+            blue = card.blue * opacity + base.blue * (1f - opacity)
+        )
+        val preferred = cardOverride(key).accentHex?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: readableHomeAccent
+        return ensureContrast(preferred, listOf(composite), minimum = 3.0)
     }
     val weeklyActivity = remember(counterEvents) {
         val today = LocalDate.now()
