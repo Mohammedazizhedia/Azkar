@@ -215,3 +215,15 @@ All [x] entries above mean source implementation exists; they do not imply succe
 - [ ] Add unit/UI tests for group selection, partial selection, reorder/rename stability, and Today/Tomorrow isolation.
 - [ ] Validate RTL and touch targets on phone and tablet.
 - Specification: docs/DAILY_PLAN_SELECTION_SPEC.md. This is a requirement backlog item, not an implementation claim.
+
+
+## Daily Plan selection expansion — implementation update 2026-12-06
+- [x] Add whole-group selection to Today and Tomorrow using the selected-date plan dialog.
+- [x] Add expandable main groups and subgroups with independent dhikr checkboxes and mixed selection/exclusion.
+- [x] Persist selected task identity through stable dhikrId, not list position/index.
+- [x] Prevent duplicate dhikr tasks per plan date while preserving non-dhikr tasks.
+- [x] Add JVM unit cases for duplicate protection, stable identity, and Quran task retention (authored; not run).
+- [ ] Run unit tests and compile after the user authorizes a build.
+- [ ] Validate RTL, touch targets, and actual Today/Tomorrow behavior on phone and tablet.
+- [ ] Verify task launch, reminders, and persisted plans on device.
+- Specification: docs/DAILY_PLAN_SELECTION_SPEC.md. Source implementation is present; runtime validation remains pending.
