@@ -404,7 +404,7 @@ The app now bundles IBM Plex Sans Arabic in four weights, Noto Naskh Arabic, and
   - `PrayerDashboardScreen.kt` embeds the panel.
   - `PrayerAutomation.kt` schedules post-prayer follow-up through the existing seven-day rolling scheduler.
 - Follow-up is off by default to avoid unsolicited notifications; when enabled its default delay is 30 minutes. It supports per-prayer disable and optional custom delay. If notification permission is unavailable, no notification is shown; no permission is bypassed.
-- Notification body tap now launches the Prayer Dashboard with the accountability panel expanded. Three notification actions record congregation / on-time / missed directly in the scheduled local-date record; the panel remains available for editing the structured reason and make-up state. Free-text notes are intentionally excluded until encrypted notes storage is implemented.
+- Notification body tap now launches the Prayer Dashboard with the accountability panel expanded. Three notification actions record congregation / on-time / not-yet directly in the scheduled local-date record; the not-yet state is not counted as missed. the panel remains available for editing the structured reason and make-up state. Free-text notes are intentionally excluded until encrypted notes storage is implemented.
 - The accountability repository uses its own SharedPreferences namespace and a schema version. Do not merge it into the general settings blob or change existing user preference keys.
 - No new package/application ID, no duplicate alarm receiver, no copied sample calculator, no build-number change, and no generated artifacts. Tests/build/CI/device validation are pending.
 
