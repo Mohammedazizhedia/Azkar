@@ -930,3 +930,9 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - Hardware compass behavior still requires physical validation and calibration on each device; no sensor tests/build/device QA were run.
 
 - Daily Plan notifications now use the full positive task-ID hash as the notification ID instead of a 10-bit bucket, reducing collisions when many tasks have reminders.
+
+
+## Daily Plan exact-dhikr navigation correction — 2026-12-06
+- Replaced the fixed 220 ms delay and stale captured `visibleAdhkar` lookup with a state-driven `LaunchedEffect` that waits for the selected collection/subgroup list to recompute, then scrolls to the exact stable dhikr ID.
+- Direct plan navigation now always opens the individual dhikr level, including items without a subgroup. It temporarily reveals only the selected completed card from session-hidden/dismissed sets without changing count, completion history, or event log.
+- No build/tests/device validation. Version 0.3.0-dev / build 7 unchanged.
