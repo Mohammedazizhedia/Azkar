@@ -440,3 +440,11 @@
 - Updated the manual-only Debug workflow to package a versioned APK ZIP with BUILD-INFO, SHA-256, and signing-certificate details; direct APK and ZIP artifact names include version/build.
 - Added Huawei install-trust guidance covering sideloading warnings, debug-vs-publisher signing, certificate continuity, and the official false-positive/review route.
 - No build, tests, CI, artifact generation, or device validation. Version 0.3.0-dev / build 7 unchanged.
+
+
+## 0.3.0-dev — 2026-12-06 (prayer setup and alarm hardening)
+- Added offline Egyptian city presets that fill location, timezone, and coordinates together; coordinates remain editable.
+- Reconcile prayer alarms after every saved prayer configuration, including disabled automation, to clear stale alarms.
+- Changed prayer alarms from a 31-day bulk schedule to a rolling seven-day window replenished after each handled event, reducing pending alarm pressure.
+- Corrected the solar seasonal angle denominator for leap years and added regression test source for leap-year and Cairo DST behavior.
+- Tests/build/device validation not run. Version 0.3.0-dev / build 7 unchanged.
