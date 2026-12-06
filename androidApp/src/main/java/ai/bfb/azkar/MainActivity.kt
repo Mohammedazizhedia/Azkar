@@ -5023,7 +5023,8 @@ private fun HomeDashboardScreen(
                     sectionSpacing = effectiveSectionSpacing,
                     iconFamily = homeIconFamily,
                     iconScale = glassIconScale,
-                    cardStyle = homeCardStyle
+                    cardStyle = homeCardStyle,
+                    cardOverride = homeCardOverrides["morning"]
                 )
                 AuroraProgressCard(
                     modifier = Modifier.weight(1f),
@@ -5038,7 +5039,8 @@ private fun HomeDashboardScreen(
                     sectionSpacing = effectiveSectionSpacing,
                     iconFamily = homeIconFamily,
                     iconScale = glassIconScale,
-                    cardStyle = homeCardStyle
+                    cardStyle = homeCardStyle,
+                    cardOverride = homeCardOverrides["evening"]
                 )
             }
 
@@ -5087,12 +5089,12 @@ private fun HomeDashboardScreen(
 
             Text("مكتبتك وأدواتك", color = tokens.text, fontSize = 16.sp, fontWeight = FontWeight.Bold)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                AuroraFeatureCard("أذكار الصلاة", "ما بعد الصلاة", AzkarIconKind.PRAYER, Modifier.weight(1f), onOpenAfterPrayer, tokens, homeCardCornerRadius, effectiveCardPadding, effectiveSectionSpacing, homeIconFamily, glassIconScale, homeCardStyle)
-                AuroraFeatureCard("المفضلة", "أذكارك المختارة", AzkarIconKind.FAVORITES, Modifier.weight(1f), onOpenFavorites, tokens, homeCardCornerRadius, effectiveCardPadding, effectiveSectionSpacing, homeIconFamily, glassIconScale, homeCardStyle)
+                AuroraFeatureCard("أذكار الصلاة", "ما بعد الصلاة", AzkarIconKind.PRAYER, Modifier.weight(1f), onOpenAfterPrayer, tokens, homeCardCornerRadius, effectiveCardPadding, effectiveSectionSpacing, homeIconFamily, glassIconScale, homeCardStyle, homeCardOverrides["after_prayer"])
+                AuroraFeatureCard("المفضلة", "أذكارك المختارة", AzkarIconKind.FAVORITES, Modifier.weight(1f), onOpenFavorites, tokens, homeCardCornerRadius, effectiveCardPadding, effectiveSectionSpacing, homeIconFamily, glassIconScale, homeCardStyle, homeCardOverrides["favorites"])
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                AuroraFeatureCard("استوديو الودجات", "صمم شاشتك", AzkarIconKind.WIDGETS, Modifier.weight(1f), onOpenWidgets, tokens, homeCardCornerRadius, effectiveCardPadding, effectiveSectionSpacing, homeIconFamily, glassIconScale, homeCardStyle)
-                AuroraFeatureCard("الإعدادات", "خصص تجربتك", AzkarIconKind.SETTINGS, Modifier.weight(1f), onOpenSettings, tokens, homeCardCornerRadius, effectiveCardPadding, effectiveSectionSpacing, homeIconFamily, glassIconScale, homeCardStyle)
+                AuroraFeatureCard("استوديو الودجات", "صمم شاشتك", AzkarIconKind.WIDGETS, Modifier.weight(1f), onOpenWidgets, tokens, homeCardCornerRadius, effectiveCardPadding, effectiveSectionSpacing, homeIconFamily, glassIconScale, homeCardStyle, homeCardOverrides["widgets"])
+                AuroraFeatureCard("الإعدادات", "خصص تجربتك", AzkarIconKind.SETTINGS, Modifier.weight(1f), onOpenSettings, tokens, homeCardCornerRadius, effectiveCardPadding, effectiveSectionSpacing, homeIconFamily, glassIconScale, homeCardStyle, homeCardOverrides["settings"])
             }
         }
         }
