@@ -363,8 +363,11 @@ private fun AddDailyPlanTaskDialog(
                 verticalArrangement = Arrangement.spacedBy(9.dp)
             ) {
                 Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                    FilterChip(selected = planType == "adhkar", onClick = { planType = "adhkar" }, label = { Text("مجموعة الأذكار") })
-                    FilterChip(selected = planType == "quran", onClick = { planType = "quran" }, label = { Text("مجموعة القرآن") })
+                    FilterChip(selected = planType == "adhkar", onClick = {
+                        planType = "adhkar"
+                        taskTime = when (selectedCategoryId) { "morning" -> "06:00"; "evening" -> "16:00"; else -> "06:00" }
+                    }, label = { Text("مجموعة الأذكار") })
+                    FilterChip(selected = planType == "quran", onClick = { planType = "quran"; taskTime = "20:00" }, label = { Text("مجموعة القرآن") })
                 }
 
                 if (planType == "adhkar") {
