@@ -19,7 +19,7 @@
 
 ## Latest validation facts
 - The last verified evaluation build remains Actions #1325 on source `24fcb2c7`; 151 JVM tests passed, instrumentation sources compiled, lint had 0 errors / 33 warnings, Debug APK/signature/metadata/checksum artifacts were uploaded, but emulator instrumentation execution was skipped.
-- Latest code-bearing source checkpoint is `a14b9ae6190f0efd6c3ee780500d787edb106b3f` (0.3.0-dev / build 10); documentation reconciliation commits follow it. It includes importer, Quran, Settings Studio, prayer regression-test, Adhan diagnostics, and Quran daily-plan navigation source/test-source updates after the last verified build; current-source tests and build have not been run. Actions run #47698092501 for this HEAD is `skipped`, not a validation result.
+- Latest code-bearing source checkpoint is `a139dcfc029098eb0adf07a6eac2987802dae372` (0.3.0-dev / build 10); documentation-only commits follow it. It includes importer, Quran, Settings Studio, prayer regression-test, Adhan diagnostics, and Quran daily-plan navigation source/test-source updates after the last verified build; current-source tests and build have not been run. Actions run #1490 (`47703350456`) for this source checkpoint is `skipped`, not a validation result.
 - The Actions run triggered by the latest documentation-only push is skipped; it does not validate the source checkpoint. No APK is claimed for current source.
 - Physical tablet acceptance, widget resizing/refresh, prayer time local accuracy, and user-reported crash reproduction remain open.
 
@@ -547,3 +547,8 @@ The app now bundles IBM Plex Sans Arabic in four weights, Noto Naskh Arabic, and
 - `DailyPlanStore.loadQuranProgress` now rejects malformed JSON, invalid ranges, and out-of-range page entries rather than silently returning empty progress. `recordQuranPage` consequently aborts without replacing the corrupt stored payload.
 - Daily Plan shows the read error for the selected date. Weekly history still uses a zero-progress fallback for malformed historical dates; a visible historical-integrity indicator remains open.
 - Added instrumentation source `corruptQuranProgressIsReportedAndNeverOverwritten`; it is not executed. Current-source tests/lint/build/device validation remain pending. No APK generated; version/build remain `0.3.0-dev / 10`.
+
+
+## Daily Plan data-integrity follow-up — 2026-12-06
+- Current-HEAD review found `DailyPlanStore.load(date)` converts malformed task JSON into `emptyList()`, which can conceal a saved plan and allow a later save to overwrite the unreadable value.
+- Tracked as [Issue #11](https://github.com/Mohammedazizhedia/Azkar/issues/11). No fix or passing test is claimed. Preserve the raw preference, show an explicit recoverable error, and block writes to the affected date until recovery is chosen.
