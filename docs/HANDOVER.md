@@ -374,3 +374,9 @@ The app now bundles IBM Plex Sans Arabic in four weights, Noto Naskh Arabic, and
 - Added an unexecuted model test. Static delimiter scan passed for MainActivity/AppSettings; no compile or runtime verification.
 - Home Studio already has source wiring for photo library, crop/fit/focal positioning, overlay, per-card style/opacity/radius/spacing/padding/color/font/icon overrides and reset-to-global. Runtime QA still pending.
 - No build/tests/CI/device validation. Version 0.3.0-dev / build 7 unchanged.
+
+
+## Daily Plan audit follow-up — 2026-12-06
+- `MainActivity.kt`: Home daily-plan percentage now calls `dailyPlanTaskProgress(task, counterProgress, counterTargets)`, so the headline percentage uses the same current per-dhikr target overrides as the completed count and task rows.
+- `DailyPlanAlarmScheduler.kt`: after a reminder is handled, receiver schedules the upcoming today/tomorrow window again. If POST_NOTIFICATIONS is denied, it still replenishes alarms before returning; denial no longer halts the rolling window.
+- Tests/build/device QA not run. Version 0.3.0-dev / build 7 unchanged.
