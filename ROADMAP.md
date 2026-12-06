@@ -1,6 +1,6 @@
 # Azkar — Product & Engineering Roadmap
 
-Last updated: 2026-12-05  
+Last updated: 2026-12-06  
 Repository: https://github.com/Mohammedazizhedia/Azkar
 
 Legend: [x] source implemented (current-HEAD verification pending) · [ ] open / not yet implemented or validated.
