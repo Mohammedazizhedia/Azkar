@@ -61,6 +61,18 @@ internal data class DailyPlanTask(
     val reminderMinutes: Int = 10
 )
 
+internal fun mergeDailyPlanTasksByDhikrId(
+    existing: List<DailyPlanTask>,
+    incoming: List<DailyPlanTask>
+): List<DailyPlanTask> {
+    val existingDhikrIds = existing.mapNotNull { it.dhikrId }.toMutableSet()
+    val additions = incoming.filter { task ->
+        val dhikrId = task.dhikrId
+        dhikrId == null || existingDhikrIds.add(dhikrId)
+    }
+    return existing + additions
+}
+
 internal fun dailyPlanTaskProgress(
     task: DailyPlanTask,
     counterProgress: Map<String, Int>,
@@ -374,11 +386,10 @@ internal fun DailyPlanDashboardScreen(
             AddDailyPlanTaskDialog(
                 palette = palette,
                 adhkarOptions = adhkarOptions,
+                planDate = selectedDate,
                 onDismiss = { showAdd = false },
                 onAdd = { newTasks ->
-                    val existingDhikrIds = tasks.mapNotNull { it.dhikrId }.toSet()
-                    val uniqueTasks = newTasks.filter { it.dhikrId == null || it.dhikrId !in existingDhikrIds }
-                    save(tasks + uniqueTasks)
+                    save(mergeDailyPlanTasksByDhikrId(tasks, newTasks))
                     showAdd = false
                 }
             )
@@ -390,40 +401,38 @@ internal fun DailyPlanDashboardScreen(
 private fun AddDailyPlanTaskDialog(
     palette: Palette,
     adhkarOptions: List<Dhikr>,
+    planDate: LocalDate,
     onDismiss: () -> Unit,
     onAdd: (List<DailyPlanTask>) -> Unit
 ) {
     var planType by remember { mutableStateOf("adhkar") }
-    var selectedCategoryId by remember(adhkarOptions) {
-        mutableStateOf(adhkarOptions.firstOrNull { it.categoryId == "morning" }?.categoryId ?: adhkarOptions.firstOrNull()?.categoryId.orEmpty())
+    var expandedCategoryIds by remember(adhkarOptions) {
+        mutableStateOf(setOf(adhkarOptions.firstOrNull { it.categoryId == "morning" }?.categoryId ?: adhkarOptions.firstOrNull()?.categoryId.orEmpty()))
     }
-    var selectedSubgroupId by remember { mutableStateOf<String?>(null) }
-    var categoryMenu by remember { mutableStateOf(false) }
-    var subgroupMenu by remember { mutableStateOf(false) }
+    var expandedSubgroupIds by remember { mutableStateOf<Set<String>>(emptySet()) }
     var quranKind by remember { mutableStateOf(DailyTaskKind.QURAN_SURAH) }
     var quranTitle by remember { mutableStateOf("") }
     var quranDetail by remember { mutableStateOf("") }
     var quranTarget by remember { mutableStateOf("1") }
     var taskTime by remember { mutableStateOf("06:00") }
     var reminderText by remember { mutableStateOf("10") }
+    // Selection identity is the stable content ID, never a visible list position.
     var selectedDhikrIds by remember { mutableStateOf<Set<String>>(emptySet()) }
     val categories = remember(adhkarOptions) {
-        adhkarOptions.map { it.categoryId to it.categoryLabel }.distinctBy { it.first }
+        adhkarOptions.filter { it.categoryId.isNotBlank() }
+            .groupBy { it.categoryId }
+            .map { (id, items) -> Triple(id, items.first().categoryLabel, items) }
+            .sortedBy { it.first }
     }
-    val selectedCategoryLabel = categories.firstOrNull { it.first == selectedCategoryId }?.second.orEmpty()
-    val categoryItems = remember(adhkarOptions, selectedCategoryId) {
-        adhkarOptions.filter { it.categoryId == selectedCategoryId }
+    val allDhikrIds = remember(adhkarOptions) { adhkarOptions.map { it.id }.toSet() }
+    fun toggleSelection(ids: Set<String>, checked: Boolean) {
+        selectedDhikrIds = if (checked) selectedDhikrIds + ids else selectedDhikrIds - ids
     }
-    val subgroups = remember(categoryItems) {
-        categoryItems.mapNotNull { item -> item.subgroupId?.let { it to item.subgroupLabel.orEmpty() } }.distinctBy { it.first }
-    }
-    val filteredItems = remember(categoryItems, selectedSubgroupId) {
-        if (selectedSubgroupId == null) categoryItems else categoryItems.filter { it.subgroupId == selectedSubgroupId }
-    }
+    fun isGroupSelected(ids: Set<String>): Boolean = ids.isNotEmpty() && ids.all { it in selectedDhikrIds }
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("إضافة إلى خطة اليوم", color = palette.text, fontWeight = FontWeight.Bold) },
+        title = { Text(if (planDate == LocalDate.now()) "إضافة إلى خطة اليوم" else "إضافة إلى خطة الغد", color = palette.text, fontWeight = FontWeight.Bold) },
         text = {
             Column(
                 Modifier.fillMaxWidth().heightIn(max = 520.dp).verticalScroll(rememberScrollState()),
@@ -438,62 +447,78 @@ private fun AddDailyPlanTaskDialog(
                 }
 
                 if (planType == "adhkar") {
-                    Box {
-                        OutlinedButton(onClick = { categoryMenu = true }, modifier = Modifier.fillMaxWidth()) {
-                            Text(selectedCategoryLabel.ifBlank { "اختر مجموعة الأذكار" })
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text("اختر المجموعات والأذكار", color = palette.text, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            Text("يمكن تحديد مجموعات متعددة واستثناء أي ذكر منفرد", color = palette.muted, fontSize = 9.sp)
                         }
-                        DropdownMenu(expanded = categoryMenu, onDismissRequest = { categoryMenu = false }) {
-                            categories.forEach { (id, label) ->
-                                DropdownMenuItem(
-                                    text = { Text(label) },
-                                    onClick = {
-                                        selectedCategoryId = id
-                                        taskTime = when (id) { "morning" -> "06:00"; "evening" -> "16:00"; else -> taskTime }
-                                        selectedSubgroupId = null
-                                        selectedDhikrIds = emptySet()
-                                        categoryMenu = false
-                                    }
-                                )
-                            }
-                        }
+                        Text("${selectedDhikrIds.size} محدد", color = palette.accent, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     }
-                    if (subgroups.isNotEmpty()) {
-                        Box {
-                            OutlinedButton(onClick = { subgroupMenu = true }, modifier = Modifier.fillMaxWidth()) {
-                                Text(subgroups.firstOrNull { it.first == selectedSubgroupId }?.second ?: "كل المجموعات الفرعية")
-                            }
-                            DropdownMenu(expanded = subgroupMenu, onDismissRequest = { subgroupMenu = false }) {
-                                DropdownMenuItem(text = { Text("كل المجموعات الفرعية") }, onClick = { selectedSubgroupId = null; selectedDhikrIds = emptySet(); subgroupMenu = false })
-                                subgroups.forEach { (id, label) ->
-                                    DropdownMenuItem(text = { Text(label) }, onClick = { selectedSubgroupId = id; selectedDhikrIds = emptySet(); subgroupMenu = false })
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        TextButton(onClick = { selectedDhikrIds = allDhikrIds }) { Text("تحديد كل الأذكار", fontSize = 10.sp) }
+                        TextButton(onClick = { selectedDhikrIds = emptySet() }) { Text("إلغاء الكل", fontSize = 10.sp) }
+                    }
+                    Column(
+                        Modifier.fillMaxWidth().heightIn(max = 300.dp).clip(RoundedCornerShape(12.dp))
+                            .background(palette.background.copy(alpha = .55f))
+                            .verticalScroll(rememberScrollState()).padding(7.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        categories.forEach { (categoryId, categoryLabel, categoryItems) ->
+                            val categoryIds = categoryItems.map { it.id }.toSet()
+                            val categoryExpanded = categoryId in expandedCategoryIds
+                            Surface(color = palette.surface, shape = RoundedCornerShape(10.dp)) {
+                                Column(Modifier.fillMaxWidth().padding(horizontal = 7.dp, vertical = 4.dp)) {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Checkbox(checked = isGroupSelected(categoryIds), onCheckedChange = { toggleSelection(categoryIds, it) })
+                                        Text(categoryLabel, color = palette.text, fontWeight = FontWeight.SemiBold, fontSize = 11.sp, modifier = Modifier.weight(1f).clickable {
+                                            expandedCategoryIds = if (categoryExpanded) expandedCategoryIds - categoryId else expandedCategoryIds + categoryId
+                                        })
+                                        TextButton(onClick = {
+                                            expandedCategoryIds = if (categoryExpanded) expandedCategoryIds - categoryId else expandedCategoryIds + categoryId
+                                        }) { Text(if (categoryExpanded) "طي" else "عرض", fontSize = 9.sp) }
+                                    }
+                                    if (categoryExpanded) {
+                                        val subgroups = categoryItems.filter { !it.subgroupId.isNullOrBlank() }.groupBy { it.subgroupId!! }
+                                        val noSubgroup = categoryItems.filter { it.subgroupId.isNullOrBlank() }
+                                        subgroups.forEach { (subgroupId, subgroupItems) ->
+                                            val subgroupIds = subgroupItems.map { it.id }.toSet()
+                                            val subgroupExpanded = subgroupId in expandedSubgroupIds
+                                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                                Spacer(Modifier.width(14.dp))
+                                                Checkbox(checked = isGroupSelected(subgroupIds), onCheckedChange = { toggleSelection(subgroupIds, it) })
+                                                Text(subgroupItems.first().subgroupLabel.orEmpty().ifBlank { "مجموعة فرعية" }, color = palette.text, fontSize = 10.sp, modifier = Modifier.weight(1f).clickable {
+                                                    expandedSubgroupIds = if (subgroupExpanded) expandedSubgroupIds - subgroupId else expandedSubgroupIds + subgroupId
+                                                })
+                                                TextButton(onClick = {
+                                                    expandedSubgroupIds = if (subgroupExpanded) expandedSubgroupIds - subgroupId else expandedSubgroupIds + subgroupId
+                                                }) { Text(if (subgroupExpanded) "طي" else "عرض", fontSize = 9.sp) }
+                                            }
+                                            if (subgroupExpanded) {
+                                                subgroupItems.forEach { item ->
+                                                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().clickable {
+                                                        toggleSelection(setOf(item.id), item.id !in selectedDhikrIds)
+                                                    }.padding(start = 34.dp, vertical = 1.dp)) {
+                                                        Checkbox(checked = item.id in selectedDhikrIds, onCheckedChange = { toggleSelection(setOf(item.id), it) })
+                                                        Text(item.title, color = palette.text, fontSize = 9.sp, modifier = Modifier.weight(1f))
+                                                    }
+                                                }
+                                            }
+                                        }
+                                        noSubgroup.forEach { item ->
+                                            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().clickable {
+                                                toggleSelection(setOf(item.id), item.id !in selectedDhikrIds)
+                                            }.padding(start = 20.dp, vertical = 1.dp)) {
+                                                Checkbox(checked = item.id in selectedDhikrIds, onCheckedChange = { toggleSelection(setOf(item.id), it) })
+                                                Text(item.title, color = palette.text, fontSize = 9.sp, modifier = Modifier.weight(1f))
+                                            }
+                                        }
+                                    }
                                 }
                             }
                         }
                     }
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("اختر الأذكار التي تريد إضافتها", color = palette.text, fontSize = 11.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                        TextButton(onClick = { selectedDhikrIds = filteredItems.map { it.id }.toSet() }) { Text("تحديد الكل", fontSize = 10.sp) }
-                    }
-                    Column(
-                        Modifier.fillMaxWidth().heightIn(max = 230.dp).clip(RoundedCornerShape(12.dp))
-                            .background(palette.background.copy(alpha = .55f))
-                            .verticalScroll(rememberScrollState()).padding(7.dp)
-                    ) {
-                        filteredItems.forEach { item ->
-                            Row(
-                                Modifier.fillMaxWidth().clickable {
-                                    selectedDhikrIds = if (item.id in selectedDhikrIds) selectedDhikrIds - item.id else selectedDhikrIds + item.id
-                                }.padding(vertical = 3.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Checkbox(checked = item.id in selectedDhikrIds, onCheckedChange = { checked ->
-                                    selectedDhikrIds = if (checked) selectedDhikrIds + item.id else selectedDhikrIds - item.id
-                                })
-                                Text(item.title, color = palette.text, fontSize = 10.sp, modifier = Modifier.weight(1f))
-                            }
-                        }
-                    }
-                    Text("سيُضاف كل ذكر كعنصر مستقل؛ وبذلك يظهر إنجاز المجموعة مثل 10 من 22 بدل اعتبار المجموعة مكتملة دفعة واحدة.", color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp)
+                    Text("كل ذكر يُضاف كعنصر مستقل بمعرّفه الثابت؛ تغيير ترتيب القائمة لا يغيّر الذكر المرتبط بالمهمة.", color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp)
                 } else {
                     taskTime = taskTime.takeIf { it.isNotBlank() } ?: "20:00"
                     Box {
@@ -562,7 +587,7 @@ private fun AddDailyPlanTaskDialog(
             TextButton(
                 onClick = {
                     if (planType == "adhkar") {
-                        val chosen = filteredItems.filter { it.id in selectedDhikrIds }
+                        val chosen = adhkarOptions.filter { it.id in selectedDhikrIds }
                         val tasks = chosen.map { item ->
                             val kind = when (item.categoryId) {
                                 "morning" -> DailyTaskKind.MORNING
@@ -592,7 +617,7 @@ private fun AddDailyPlanTaskDialog(
                         }
                     }
                 },
-                enabled = if (planType == "adhkar") selectedDhikrIds.any { id -> filteredItems.any { it.id == id } } else quranTitle.isNotBlank()
+                enabled = if (planType == "adhkar") selectedDhikrIds.any { id -> id in allDhikrIds } else quranTitle.isNotBlank()
             ) { Text("إضافة إلى الخطة") }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("إلغاء") } },
