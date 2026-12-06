@@ -382,3 +382,5 @@ The app now bundles IBM Plex Sans Arabic in four weights, Noto Naskh Arabic, and
 - Tests/build/device QA not run. Version 0.3.0-dev / build 7 unchanged.
 
 - `QiblaCompass.kt`: rotation-vector matrix now remaps axes for display rotation 0/90/180/270 before reading azimuth; this removes the portrait-only assumption. Must be checked with actual sensor hardware and landscape/tablet orientation.
+
+- Daily Plan reminder notification IDs now use the positive 31-bit task-ID hash instead of a 10-bit range, reducing overwrite collisions for larger plans.
