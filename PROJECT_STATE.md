@@ -686,3 +686,11 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - The dhikr text uses the bundled offline Readex Pro font; Quran reader typography remains on the bundled Amiri Quran path.
 - Aurora A now uses an opaque page background and opaque surfaces rather than the default layered glass treatment. Existing themes retain their previous glass preferences.
 - This is the first HYBRID visual slice only. Main/adhkar/prayer/settings layout migration, IBM Plex Sans Arabic asset, and real-device review remain open.
+
+
+## Offline Arabic typography update — 2026-12-06
+- Bundled IBM Plex Sans Arabic (Regular/Medium/SemiBold/Bold), Noto Naskh Arabic, and Noto Kufi Arabic as offline base64 font assets; retained Readex Pro and Amiri Quran.
+- Added font selection choices for UI and adhkar independently. The selected UI family is applied to the home dashboard and screens already using the shared appearance provider; the adhkar body font is selected separately.
+- Added the corresponding SIL Open Font License notices alongside the bundled font assets.
+- Corrected the stale theme-count unit test: Aurora A and Aurora B are additive, so the expected theme count is now 30, not 28.
+- Validation is pending on the next explicit [build] workflow run. Previous run #1232 failed its JVM test phase because that stale assertion still expected 28 themes; APK assembly and signature checks did succeed in that run, but the workflow as a whole was not green.
