@@ -982,3 +982,5 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - Build 10 is the next evaluation candidate. Its current-HEAD JVM tests, lint, Debug APK build, version metadata, ZIP and checksums must all pass before distributing it.
 - Offline Adhan audio source implementation is present; actual alarms, URI permission persistence, audio focus, Huawei/Samsung install and playback still require physical-device acceptance.
 - User will provide the approved Adhkar content package; until received and validated, the current content set is not declared final.
+
+- Build 10 CI trigger: source/test fixes and evaluation metadata are now on main; run the debug-only quality gate on this exact HEAD.
