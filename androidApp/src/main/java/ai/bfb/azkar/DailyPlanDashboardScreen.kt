@@ -428,7 +428,7 @@ internal fun DailyPlanDashboardScreen(
         if (showRecoveryConfirmation) {
             AlertDialog(
                 onDismissRequest = { showRecoveryConfirmation = false },
-                title = { Text("تأكيد استعادة الخطة") },
+                title = { Text("تأكيد تهيئة الخطة") },
                 text = { Text("سيتم استبدال بيانات هذا اليوم التالفة بخطة فارغة. النسخة الاحتياطية التي حفظتها ستظل خارج التطبيق. هل تريد المتابعة؟") },
                 confirmButton = {
                     TextButton(onClick = {
