@@ -1861,12 +1861,17 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
                         text = palette.text,
                         muted = palette.muted,
                         onBack = {
+                            // A reader opened from a Daily Plan task must return to that
+                            // plan so its persisted page progress is visible immediately.
+                            // A reader opened from Home still returns to Home as before.
+                            val returnToDailyPlan = activeQuranTask != null
                             pendingQuranPage = null
                             activeQuranTask = null
                             activeQuranTaskDate = null
                             activeQuranPageRange = null
                             showQuranReader = false
-                            showHomeDashboard = true
+                            showStatistics = returnToDailyPlan
+                            showHomeDashboard = !returnToDailyPlan
                         },
                         initialPage = pendingQuranPage,
                         activeQuranTaskId = activeQuranTask?.id,
