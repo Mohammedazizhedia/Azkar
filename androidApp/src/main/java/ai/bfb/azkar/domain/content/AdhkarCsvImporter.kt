@@ -43,8 +43,10 @@ object AdhkarCsvImporter {
             val rawTarget = cell(targetIndex)
             val parsedTarget = parsePositiveCount(rawTarget)
             val options = cell(optionsIndex).split(';', '|').mapNotNull { parsePositiveCount(it.trim()) }.distinct()
-            val target = parsedTarget ?: 1
-            val default = if (options.isNotEmpty()) target.takeIf { it in options } ?: options.first() else target
+            // An ambiguous source count must not become an invented numeric default.
+            // Keep null until editorial review; selectable alternatives may still supply a valid default.
+            val target = parsedTarget
+            val default = if (options.isNotEmpty()) target?.takeIf { it in options } ?: options.first() else target
             canonical += DhikrContent(
                 id = id,
                 titleAr = title,
