@@ -404,6 +404,7 @@ private fun AzkarApp() {
         mutableFloatStateOf(appSettings.accessibility.fontScale)
     }
     var showUnverifiedContentWarning by remember { mutableStateOf(prefs.getBoolean("show_unverified_content_warning", true)) }
+    var showCompletedDhikr by remember { mutableStateOf(prefs.getBoolean("show_completed_dhikr", false)) }
     var showAppearance by remember { mutableStateOf(false) }
     var showSettings by remember { mutableStateOf(false) }
     val openPlanFromNotification = remember(context) {
@@ -552,7 +553,7 @@ private fun AzkarApp() {
     var dismissedCompletedIds by remember(todayKey) {
         mutableStateOf(prefs.getStringSet(dismissedPreferenceKey, emptySet()).orEmpty().toSet())
     }
-    val visibleAdhkar = remember(allAdhkar, selectedCollection, selectedSubgroupId, favoriteIds, hiddenCompletedIds, dismissedCompletedIds, hiddenDhikrIds, appSettings.completionBehavior, personalizationRevision) {
+    val visibleAdhkar = remember(allAdhkar, selectedCollection, selectedSubgroupId, favoriteIds, hiddenCompletedIds, dismissedCompletedIds, hiddenDhikrIds, showCompletedDhikr, appSettings.completionBehavior, personalizationRevision) {
         val selectedItems = if (selectedCollection == "favorites") {
             allAdhkar.filter { it.id in favoriteIds }
         } else {
@@ -560,10 +561,11 @@ private fun AzkarApp() {
                 (selectedSubgroupId == null || it.subgroupId == selectedSubgroupId) }
         }
         val orderedItems = personalizationRepository.ordered(selectedCollection, selectedItems)
-        val notTrashed = orderedItems.filterNot { it.id in hiddenDhikrIds || it.id in dismissedCompletedIds }
-        if (appSettings.completionBehavior == CompletionBehavior.HIDE_WITH_UNDO) {
-            notTrashed.filterNot { it.id in hiddenCompletedIds }
-        } else notTrashed
+        val notTrashed = orderedItems.filterNot { it.id in hiddenDhikrIds }
+        if (showCompletedDhikr) notTrashed else notTrashed.filterNot { item ->
+            item.id in dismissedCompletedIds ||
+                (appSettings.completionBehavior in setOf(CompletionBehavior.HIDE_WITH_UNDO, CompletionBehavior.HIDE_ON_SWIPE) && item.id in hiddenCompletedIds)
+        }
     }
     var globalTarget by remember(appSettings.globalRepetitionDefault) { mutableIntStateOf(appSettings.globalRepetitionDefault) }
     var categoryTargets by remember {
@@ -1041,14 +1043,19 @@ private fun AzkarApp() {
                     }
                 }
                 val renderedAdhkar = if (focusMode) visibleAdhkar.getOrNull(focusIndex)?.let(::listOf).orEmpty() else visibleAdhkar
-                val rootCategories = remember(allAdhkar, hiddenDhikrIds, hiddenCompletedIds, appSettings.completionBehavior) {
-                    allAdhkar.filterNot { it.id in hiddenDhikrIds || (appSettings.completionBehavior == CompletionBehavior.HIDE_WITH_UNDO && it.id in hiddenCompletedIds) }
+                val rootCategories = remember(allAdhkar, hiddenDhikrIds, hiddenCompletedIds, dismissedCompletedIds, showCompletedDhikr, appSettings.completionBehavior) {
+                    allAdhkar.filterNot { item ->
+                        item.id in hiddenDhikrIds || (!showCompletedDhikr && (item.id in dismissedCompletedIds ||
+                            (appSettings.completionBehavior in setOf(CompletionBehavior.HIDE_WITH_UNDO, CompletionBehavior.HIDE_ON_SWIPE) && item.id in hiddenCompletedIds)))
+                    }
                         .groupBy { it.categoryId }
                         .map { (id, entries) -> Triple(id, entries.first().categoryLabel, entries.size) }
                         .sortedBy { it.second }
                 }
-                val currentSubgroups = remember(allAdhkar, selectedCollection, hiddenDhikrIds, hiddenCompletedIds, appSettings.completionBehavior) {
-                    allAdhkar.filter { it.categoryId == selectedCollection && it.subgroupId != null && it.subgroupLabel != null && it.id !in hiddenDhikrIds && !(appSettings.completionBehavior == CompletionBehavior.HIDE_WITH_UNDO && it.id in hiddenCompletedIds) }
+                val currentSubgroups = remember(allAdhkar, selectedCollection, hiddenDhikrIds, hiddenCompletedIds, dismissedCompletedIds, showCompletedDhikr, appSettings.completionBehavior) {
+                    allAdhkar.filter { it.categoryId == selectedCollection && it.subgroupId != null && it.subgroupLabel != null && it.id !in hiddenDhikrIds &&
+                        (showCompletedDhikr || (it.id !in dismissedCompletedIds &&
+                            !(appSettings.completionBehavior in setOf(CompletionBehavior.HIDE_WITH_UNDO, CompletionBehavior.HIDE_ON_SWIPE) && it.id in hiddenCompletedIds))) }
                         .groupBy { it.subgroupId!! }
                         .map { (id, entries) -> Triple(id, entries.first().subgroupLabel.orEmpty(), entries.size) }
                         .sortedBy { it.second }
@@ -1343,6 +1350,7 @@ private fun AzkarApp() {
                                 if (next > count && next >= target) {
                                     when (appSettings.completionBehavior) {
                                         CompletionBehavior.KEEP_VISIBLE -> Unit
+                                        CompletionBehavior.HIDE_ON_SWIPE -> Unit
                                         CompletionBehavior.HIDE_WITH_UNDO -> {
                                             val hidden = prefs.getStringSet(hiddenPreferenceKey, emptySet())
                                                 .orEmpty().toMutableSet().apply { add(dhikr.id) }
@@ -2086,6 +2094,11 @@ private fun AzkarApp() {
                 onSetCompletionBehavior = { behavior ->
                     appSettings = appSettings.copy(completionBehavior = behavior)
                     persistAppSettings(appSettings)
+                },
+                showCompletedDhikr = showCompletedDhikr,
+                onSetShowCompletedDhikr = { enabled ->
+                    showCompletedDhikr = enabled
+                    prefs.edit().putBoolean("show_completed_dhikr", enabled).apply()
                 },
                 onSetGlobal = { newValue ->
                     globalTarget = newValue
@@ -3142,6 +3155,8 @@ private fun SettingsDialog(
     fontScale: Float,
     completionBehavior: CompletionBehavior,
     onSetCompletionBehavior: (CompletionBehavior) -> Unit,
+    showCompletedDhikr: Boolean,
+    onSetShowCompletedDhikr: (Boolean) -> Unit,
     keepScreenOnInFocusMode: Boolean,
     onSetKeepScreenOnInFocusMode: (Boolean) -> Unit,
     showUnverifiedContentWarning: Boolean,
@@ -3340,8 +3355,21 @@ private fun SettingsDialog(
                             Switch(checked = keepScreenOnInFocusMode, onCheckedChange = onSetKeepScreenOnInFocusMode)
                         }
                         HorizontalDivider(color = palette.accent.copy(alpha = .15f))
-                        Text("عند اكتمال عدّ الذكر", color = palette.text, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
-                        listOf(CompletionBehavior.KEEP_VISIBLE to "إبقاء الذكر ظاهرًا", CompletionBehavior.HIDE_WITH_UNDO to "إخفاؤه مع التراجع لمدة 10 ثوانٍ", CompletionBehavior.ADVANCE_WITH_UNDO to "الانتقال للتالي مع إمكانية التراجع").forEach { (behavior, label) ->
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text("إظهار الأذكار المكتملة", color = palette.text, fontSize = 12.sp)
+                                Text("يمكنك الرجوع للأذكار التي انتهيت منها وإظهارها مرة أخرى.", color = palette.muted, fontSize = 10.sp)
+                            }
+                            Switch(checked = showCompletedDhikr, onCheckedChange = onSetShowCompletedDhikr)
+                        }
+                        HorizontalDivider(color = palette.accent.copy(alpha = .15f))
+                        Text("طريقة التعامل مع الذكر المكتمل", color = palette.text, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                        listOf(
+                            CompletionBehavior.KEEP_VISIBLE to "إبقاؤه ظاهرًا",
+                            CompletionBehavior.HIDE_WITH_UNDO to "إخفاؤه تلقائيًا عند اكتمال العدد",
+                            CompletionBehavior.HIDE_ON_SWIPE to "إخفاؤه بالسحب بعد اكتماله",
+                            CompletionBehavior.ADVANCE_WITH_UNDO to "الانتقال للتالي مع إمكانية التراجع"
+                        ).forEach { (behavior, label) ->
                             Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(9.dp)).clickable { onSetCompletionBehavior(behavior) }.padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                                 RadioButton(selected = completionBehavior == behavior, onClick = { onSetCompletionBehavior(behavior) }); Text(label, color = palette.text, fontSize = 11.sp)
                             }
