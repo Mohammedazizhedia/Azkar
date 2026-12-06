@@ -51,19 +51,22 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.foundation.text.KeyboardOptions
 
 @Composable
 internal fun PrayerDashboardScreen(
     background: Color, surface: Color, accent: Color, text: Color, muted: Color,
-    onBack: () -> Unit, onOpenSetup: () -> Unit, cardCornerRadius: Float,
+    onBack: () -> Unit, cardCornerRadius: Float,
     glassOpacity: Float = 0.76f, glassGlow: Float = 0.24f,
     isDarkAppearance: Boolean = false
 ) {
     val context = LocalContext.current
     val repository = remember(context) { SharedPreferencesPrayerDashboardRepository(context.applicationContext) }
-    val settingsResult = remember(repository) { runCatching { repository.load() } }
-    val settings = settingsResult.getOrNull()
-    val settingsError = settingsResult.exceptionOrNull()?.message
+    val initialSettingsResult = remember(repository) { runCatching { repository.load() } }
+    var settings by remember(repository) { mutableStateOf(initialSettingsResult.getOrNull()) }
+    var settingsError by remember(repository) { mutableStateOf(initialSettingsResult.exceptionOrNull()?.message) }
+    var showPrayerSetup by remember { mutableStateOf(settings == null) }
     val automationRepository = remember(context) { PrayerAutomationRepository(context.applicationContext) }
     var automation by remember(automationRepository) { mutableStateOf(automationRepository.load()) }
     var automationMessage by remember { mutableStateOf<String?>(null) }
@@ -134,7 +137,7 @@ internal fun PrayerDashboardScreen(
                         Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             Text("ابدأ بإعداد مواقيت الصلاة", color = text, fontSize = 19.sp, fontWeight = FontWeight.Bold)
                             Text(settingsError ?: scheduleResult.exceptionOrNull()?.message ?: "اختر جدولًا يدويًا أو أدخل إحداثيات الموقع وطريقة الحساب.", color = muted, fontSize = 13.sp)
-                            Button(onClick = onOpenSetup, modifier = Modifier.fillMaxWidth()) { Text("فتح إعدادات المواقيت") }
+                            Button(onClick = { showPrayerSetup = true }, modifier = Modifier.fillMaxWidth()) { Text("فتح إعدادات المواقيت") }
                         }
                     }
                 }
@@ -485,7 +488,7 @@ internal fun PrayerDashboardScreen(
                         else "المواقيت من الجدول اليدوي الذي أدخلته. راجعها دوريًا مع الجهة الرسمية المحلية.",
                         color = muted, fontSize = 11.sp
                     )
-                    OutlinedButton(onClick = onOpenSetup, modifier = Modifier.fillMaxWidth()) { Text("تعديل الموقع وطريقة الحساب والمواقيت") }
+                    OutlinedButton(onClick = { showPrayerSetup = true }, modifier = Modifier.fillMaxWidth()) { Text("تعديل الموقع وطريقة الحساب والمواقيت") }
                 }
             }
         }
