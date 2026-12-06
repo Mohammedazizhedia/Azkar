@@ -21,7 +21,10 @@ data class HomeAppearanceSettings(
     val cardOpacity: Float = 0.92f,
     val cardCornerRadius: Float = 22f,
     val iconFamily: HomeIconFamily = HomeIconFamily.SEMANTIC,
-    val iconScale: Float = 1.0f
+    val iconScale: Float = 1.0f,
+    val followGlobalTypography: Boolean = true,
+    val fontScale: Float = 1.0f,
+    val fontFamily: FontFamilyChoice = FontFamilyChoice.SYSTEM
 ) {
     init {
         require(backgroundHex.isEmpty() || backgroundHex.matches(Regex("^#[0-9A-Fa-f]{6}$"))) { "Invalid Home background color" }
@@ -30,6 +33,7 @@ data class HomeAppearanceSettings(
         require(cardOpacity.isFinite() && cardOpacity in 0.35f..1.0f) { "Home card opacity out of range" }
         require(cardCornerRadius.isFinite() && cardCornerRadius in 10f..32f) { "Home card radius out of range" }
         require(iconScale.isFinite() && iconScale in 0.75f..1.6f) { "Home icon scale out of range" }
+        require(fontScale.isFinite() && fontScale in AccessibilitySettings.MIN_FONT_SCALE..AccessibilitySettings.MAX_FONT_SCALE) { "Home font scale out of range" }
     }
 }
 
