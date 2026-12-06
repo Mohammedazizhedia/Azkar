@@ -149,4 +149,19 @@ class PrayerTimeCalculatorTest {
         }
     }
 
+
+    @Test fun polarDayWithoutSunriseRequiresVerifiedManualTimetable() {
+        val error = org.junit.Assert.assertThrows(IllegalArgumentException::class.java) {
+            PrayerTimeCalculator.calculate(
+                LocalDate.of(2026, 6, 21),
+                ZoneId.of("Europe/Oslo"),
+                PrayerCoordinates(69.6492, 18.9553),
+                PrayerCalculationMethod.EGYPTIAN_GENERAL_AUTHORITY,
+                highLatitudeRule = HighLatitudeRule.MIDDLE_OF_NIGHT
+            )
+        }
+        assertTrue(error.message.orEmpty().contains("manual timetable"))
+    }
+
+
 }
