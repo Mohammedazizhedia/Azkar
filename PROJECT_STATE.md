@@ -700,3 +700,6 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - The selected UI font now applies at the main app content root, including the home dashboard, adhkar navigation, daily plan and settings; nested prayer/Quran/widget appearance providers continue to respect the same saved choice.
 - The prior SYSTEM/SANS saved values continue to resolve to the existing bundled Readex Pro face; new IBM Plex Arabic, Noto Naskh Arabic and Noto Kufi Arabic selections are additive.
 - This exact HEAD is queued for full [build] CI validation after correcting the stale 28-theme unit assertion.
+
+
+- Added separate live previews for the selected UI font and selected adhkar font in Settings > typography, so the two choices can be compared before saving.
