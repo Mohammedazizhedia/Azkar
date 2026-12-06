@@ -9,11 +9,11 @@
 - Android namespace/application ID: `ai.bfb.azkar`.
 - Debug application ID: `ai.bfb.azkar.debug` because the Debug build type adds `.debug`.
 - Gradle reads the root version files as the single source of truth and sets Android `versionName`, `versionCode`, `BuildConfig.APP_VERSION`, and `BuildConfig.APP_BUILD_NUMBER`.
-- The current test workflow creates a Debug APK. It is a development artifact, not a publisher-reviewed production release.
+- The current evaluation workflow creates a Debug APK only. Build 10 is a development artifact, not a publisher-reviewed production release. Its Debug certificate differs from build 8, so update-over-install continuity is not established.
 
 ## Version visibility and artifact packaging
 
-The navigation drawer displays the app version, build number, and installed application ID. The Android build workflow has been updated (but not executed) so a manually dispatched successful run will produce:
+The navigation drawer displays the app version, build number, and installed application ID. Build 10 metadata was verified by GitHub Actions run #1325. The Android build workflow has been updated (but not executed) so a manually dispatched successful run will produce:
 
 - A direct APK named `Azkar_v{VERSION}_build{BUILD}_debug.apk`.
 - A ZIP package named `Azkar_v{VERSION}_build{BUILD}_debug.zip` containing that APK, `BUILD-INFO.txt`, `SHA256SUMS.txt`, and `SIGNATURE-INFO.txt`.
@@ -54,3 +54,10 @@ The app cannot force HarmonyOS/Huawei's installer or security center to show an 
 - [ ] Test installation/update and first launch on the user's Huawei device.
 
 No build, tests, CI run, APK/ZIP generation, signing-key change, or device validation was performed in this work.
+
+
+## Build 10 audit update — 2026-12-06
+- GitHub Actions run #1325 succeeded for build 10 / source commit `24fcb2c`; Debug APK and versioned ZIP metadata/signature/checksum verification passed.
+- The build's Debug certificate SHA-256 differs from build 8. Do not assume update-over-install compatibility.
+- No Huawei security scan, installation, or physical-device test has been performed. A valid signature does not guarantee that Huawei will remove a sideloading/security warning.
+- Next safe action is to inspect the exact currently installed APK certificate before any update attempt; back up app data before considering a fresh install.
