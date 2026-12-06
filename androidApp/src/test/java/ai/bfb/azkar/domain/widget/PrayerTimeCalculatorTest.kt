@@ -107,4 +107,22 @@ class PrayerTimeCalculatorTest {
         assertTrue(winter.dhuhr.isBefore(java.time.LocalTime.of(13, 0)))
     }
 
+
+    @Test fun everyEgyptianCityPresetProducesOrderedTimesInWinterAndSummer() {
+        val dates = listOf(LocalDate.of(2026, 1, 15), LocalDate.of(2026, 7, 15))
+        assertTrue(EgyptPrayerCities.all.isNotEmpty())
+        EgyptPrayerCities.all.forEach { city ->
+            assertEquals("Africa/Cairo", city.timeZoneId)
+            dates.forEach { date ->
+                val day = PrayerTimeCalculator.calculate(
+                    date, ZoneId.of(city.timeZoneId),
+                    PrayerCoordinates(city.latitude, city.longitude),
+                    PrayerCalculationMethod.EGYPTIAN_GENERAL_AUTHORITY
+                )
+                val times = listOf(day.fajr, day.sunrise, day.dhuhr, day.asr, day.maghrib, day.isha)
+                assertTrue("${city.name} must have ordered times on $date", times.zipWithNext().all { (a, b) -> a.isBefore(b) })
+            }
+        }
+    }
+
 }
