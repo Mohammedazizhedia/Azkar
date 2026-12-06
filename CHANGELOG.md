@@ -375,3 +375,8 @@
 - Saving retains task ID, dhikrId, group, target, counter progress, and completion state, then reschedules upcoming reminders.
 - Added JVM test cases for field preservation, invalid edit rejection, and within-group reorder; tests were not run.
 - No build/CI/device validation; version remains 0.3.0-dev / build 7.
+
+## 2026-12-06 — Home Studio requirements
+- Recorded full Home personalization scope for background/transparency, themes/colors, typography, icon families/size, and card styling.
+- Added live preview/apply/cancel/reset, global inheritance/per-card overrides, persistence safety, and acceptance checklist to `docs/HOME_STUDIO_SPEC.md`.
+- Documentation-only change; no production source, tests, build, or app data changed.
