@@ -507,3 +507,11 @@
 - Completed Android offline Adhan audio source implementation and fixes discovered during full CI review.
 - 151 JVM tests passed; instrumentation sources compiled; lint 0 errors / 33 warnings; Debug APK, metadata, signature and ZIP checksums verified.
 - Debug-only evaluation package generated. Emulator execution and physical-device acceptance remain open.
+
+
+## 0.3.0-dev — 2026-12-06 (centralized execution audit)
+- Added `AGENT_TASKS.md` as the centralized specialist work board and `docs/AGENT_EXECUTION_PLAN_2026-12-06.md` as the execution and acceptance plan.
+- Audited current repository metadata, source tree, Android build workflow, import pipeline, prayer/Adhan source, and automated test coverage.
+- Reconciled project-state, README, roadmap, and handover records with build 10 evidence.
+- Recorded the adhkar picker-to-stage import path as the first P0 repair task; no importer behavior was changed before reproduction.
+- No Android source code changed and no build was dispatched.
