@@ -319,3 +319,15 @@ All listed tests are authored or planned; none are represented as executed until
 - [x] APK application ID, versionCode 10, versionName 0.3.0-dev-debug, and signature verification.
 - [x] Versioned APK ZIP, build manifest, APK SHA-256, and ZIP SHA-256 uploaded.
 - [ ] Physical acceptance on Samsung S25 Ultra and Huawei MatePad; Adhan alarm/audio-focus/URI tests remain open.
+
+
+## Recorded CI execution — Android Build #1325 (2026-12-06)
+- Source commit: `24fcb2c7bf67748a2b81ea38a70761750b65c8c5`.
+- JVM unit tests: 151 passed, 0 failed, 0 ignored.
+- Android instrumentation test sources: compiled successfully.
+- Emulator-backed instrumentation execution: skipped on the fast push build; not passed.
+- Android lint: 0 errors, 33 non-blocking warnings.
+- Debug APK assembly, package/version metadata check, APK signature verification, versioned ZIP, build manifest, and SHA-256 uploads: passed.
+- Physical Samsung/Huawei acceptance: not performed.
+- This run does not cover later source changes; eight commits after its source SHA through the audited checkpoint were documentation-only.
+- Evidence: https://github.com/Mohammedazizhedia/Azkar/actions/runs/47672548672
