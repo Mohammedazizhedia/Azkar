@@ -4,7 +4,7 @@
 **Coordinator:** Central Project Manager (ChatGPT)  
 **Baseline checked:** 2026-12-06  
 **Current branch:** `main`  
-**Current HEAD:** `e8442497a5c69a2cf38713addea2bee2f8d894f1`  
+**Latest code-bearing source checkpoint:** `e8442497a5c69a2cf38713addea2bee2f8d894f1`  
 **Product version:** `0.3.0-dev` · **Build:** `10`
 
 > This board defines specialist workstreams and ownership boundaries. It does not claim that independent background agents or parallel workers have been launched. Work is coordinated centrally, with separate reviews and explicit acceptance gates.
@@ -118,7 +118,7 @@
 ## Verified baseline facts
 
 - Repository is public and connected with read/write permission; default branch is `main`.
-- Current `main` HEAD is `e8442497a5c69a2cf38713addea2bee2f8d894f1`.
+- Latest code-bearing source checkpoint is `e8442497a5c69a2cf38713addea2bee2f8d894f1`; documentation reconciliation commits follow it.
 - The last verified source/build commit is `24fcb2c7bf67748a2b81ea38a70761750b65c8c5`; subsequent commits include Android source and test-source changes, so the old build evidence does not validate current HEAD.
 - GitHub Actions run #1325 succeeded on build commit `24fcb2c`: 151 JVM tests passed; instrumentation sources compiled; emulator execution was skipped; lint had 0 errors and 33 warnings; Debug APK, version metadata, signature verification, ZIP, and checksums were uploaded.
 - Version `0.3.0-dev`; `BUILD_NUMBER=10`; Android Debug application ID `ai.bfb.azkar.debug`.
