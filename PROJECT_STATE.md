@@ -729,3 +729,11 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - Corrected appearance font scaling to honor the full supported 0.80x–2.00x range in `AccessibilitySettings`, instead of the previous 0.85x–1.60x clamp. Added boundary and out-of-range unit tests.
 - Exact source fixes are committed on `main`; current-head CI run is being monitored. Do not distribute the earlier #1265 APK as the fixed build: it predates these fixes. Use only artifacts from a successful run on the latest commit.
 - The current visual increment remains partial: compact HYBRID home/prayer/settings layouts, Settings Studio, and device/tablet acceptance remain open. No completion claim is made for those screens.
+
+
+## HYBRID dashboard visual pass — 2026-12-06
+- Home dashboard: switched secondary surfaces and the tomorrow-plan card to solid theme surfaces; replaced the oversized full-width gradient prayer banner with a compact solid next-prayer card, aligned time and progress, and preserved the existing countdown/calculation source.
+- Prayer dashboard: replaced the large gradient upcoming-prayer block with a solid compact card; changed today's prayer times from a horizontal scroller into a six-row vertical list with a clear next-prayer highlight. Existing calculation settings, weekly/monthly table, sun arc, Qibla and alert scheduling remain in place.
+- Appearance Studio: made its four section panels use the theme's solid surface instead of translucent nested panels; all existing glass controls remain available and were not removed.
+- Commits: `d5cc298` (home), `810b8aa` (prayer), `f4f986d` (appearance panels). The latest source commit is `f4f986d4ed9182aa23807ab5d9ea0621653a1161`; validation must be read from a workflow run built on this exact or later HEAD.
+- This is a screen-level visual pass, not final acceptance. Tablet/device QA, Settings Studio deeper audit, adhkar group/focus flow QA, and remaining widget/Quran work are still open.
