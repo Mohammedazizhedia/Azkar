@@ -33,11 +33,10 @@ class SharedPreferencesPrayerAccountabilityRepositoryTest {
         val missed = PrayerAccountabilityEngine.setOutcome(
             empty.record(FardPrayer.ASR),
             PrayerOutcome.MISSED,
-            MissedPrayerReason.WORK_OR_TRAVEL,
-            "تأخر الطريق"
+            MissedPrayerReason.WORK_OR_TRAVEL
         )
         val day = empty.replace(missed).copy(
-            night = NightPrayerRecord(date, shafAndWitrRakaat = 3, qiyamRakaat = 8, note = "ملاحظة")
+            night = NightPrayerRecord(date, shafAndWitrRakaat = 3, qiyamRakaat = 8)
         )
 
         repository.saveDay(day)
