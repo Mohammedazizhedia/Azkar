@@ -264,3 +264,5 @@ All listed tests are authored or planned; none are represented as executed until
 - [ ] Verify magnetic declination correction and calibration prompts under high/medium/unreliable sensor accuracy.
 - [ ] Confirm unsupported-sensor fallback displays the numeric true-north bearing.
 - No hardware/build validation has been run.
+
+- [ ] Create multiple tasks with reminders at the same minute; verify each notification is visible independently and opens the plan.
