@@ -656,3 +656,6 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 
 
 - Follow-up integrity fix: daily-plan adhkar tasks now synchronize their completed state with the actual per-dhikr counter in normal and Focus Mode counting. Decrementing below target or resetting the counter reopens the plan task; reset also restores a previously hidden/swiped completed dhikr to the visible list. Changing a dhikr target recalculates the linked plan task state.
+
+
+- Home-screen follow-up: added a dedicated compact **خطة الغد** entry alongside today's plan, showing the number of tomorrow's tasks and completed tasks. It opens the plan directly on tomorrow's date; when the calendar day changes, that date-keyed plan naturally becomes today's plan.
