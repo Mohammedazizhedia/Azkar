@@ -586,3 +586,9 @@ The app now bundles IBM Plex Sans Arabic in four weights, Noto Naskh Arabic, and
 - Added backup-gated recovery: export the exact raw JSON through Android's document picker, then explicitly confirm replacing the corrupt date with an empty plan. The reset verifies that the stored value still matches the exported copy. Added instrumentation test source for matching-backup reset and stale-backup rejection.
 - Recovery source commit `ba92f77d3c316c265722bbdc4d0a29375d18865f`; recovery test commit `ad06f4d4057337b7eca9d327861859b5626459a2`.
 - Not yet executed: instrumentation, full JVM suite, lint/compile, or physical-device testing. No build/APK; version/build remain `0.3.0-dev / 10`.
+
+
+## Debug evaluation build request — 2026-12-06
+- User authorized creating an evaluation build from the current `main` source after the content-store integrity changes.
+- Requested output: Debug APK and versioned ZIP only; keep `VERSION=0.3.0-dev` and `BUILD_NUMBER=10` unchanged.
+- Run the repository's Android Build workflow, including its configured tests, lint, APK verification, and artifact packaging. Record actual outcomes and any failures after the run completes.
