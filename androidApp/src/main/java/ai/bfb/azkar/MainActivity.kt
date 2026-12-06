@@ -4900,6 +4900,8 @@ private fun HomeDashboardScreen(
                     onClick = onOpenEvening,
                     colors = tokens,
                     cardCornerRadius = homeCardCornerRadius,
+                    cardPadding = effectiveCardPadding,
+                    sectionSpacing = effectiveSectionSpacing,
                     iconFamily = homeIconFamily,
                     iconScale = glassIconScale,
                     cardStyle = homeCardStyle
