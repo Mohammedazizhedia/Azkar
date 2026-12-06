@@ -35,9 +35,19 @@ internal data class PrayerAutomationPreferences(
     val iqamaDelayMinutes: Int = 15,
     val smartSilentMode: Boolean = false,
     val silentDurationMinutes: Int = 15,
-    val reminderMinutesBefore: Int = 10
+    val reminderMinutesBefore: Int = 10,
+    val adhanEnabled: Boolean = false,
+    val adhanPrayers: Set<PrayerName> = setOf(PrayerName.FAJR, PrayerName.DHUHR, PrayerName.ASR, PrayerName.MAGHRIB, PrayerName.ISHA),
+    val adhanAudioUris: Map<PrayerName, String> = emptyMap(),
+    val adhanVolumePercent: Int = 85
 ) {
-    init { require(silentDurationMinutes in 5..120); require(reminderMinutesBefore in 0..60); require(iqamaDelayMinutes in 5..60) }
+    init {
+        require(silentDurationMinutes in 5..120)
+        require(reminderMinutesBefore in 0..60)
+        require(iqamaDelayMinutes in 5..60)
+        require(adhanVolumePercent in 0..100)
+        require(adhanAudioUris.values.all { it.isNotBlank() })
+    }
 }
 
 internal class PrayerAutomationRepository(context: Context) {
@@ -51,17 +61,35 @@ internal class PrayerAutomationRepository(context: Context) {
             iqamaDelayMinutes = prefs.getInt("iqama_delay_minutes", 15).coerceIn(5, 60),
             smartSilentMode = prefs.getBoolean("smart_silent_mode", false),
             silentDurationMinutes = prefs.getInt("silent_duration_minutes", 15).coerceIn(5, 120),
-            reminderMinutesBefore = prefs.getInt("reminder_minutes_before", 10).coerceIn(0, 60)
+            reminderMinutesBefore = prefs.getInt("reminder_minutes_before", 10).coerceIn(0, 60),
+            adhanEnabled = prefs.getBoolean("adhan_enabled", false),
+            adhanPrayers = prefs.getStringSet("adhan_prayers", null)
+                ?.mapNotNull { runCatching { PrayerName.valueOf(it) }.getOrNull() }?.toSet()
+                ?: PrayerAutomationPreferences().adhanPrayers,
+            adhanAudioUris = PrayerName.values().mapNotNull { prayer ->
+                prefs.getString("adhan_audio_uri_${prayer.name}", null)?.takeIf { it.isNotBlank() }?.let { prayer to it }
+            }.toMap(),
+            adhanVolumePercent = prefs.getInt("adhan_volume_percent", 85).coerceIn(0, 100)
         )
     }
     fun save(value: PrayerAutomationPreferences) {
-        check(prefs.edit().putStringSet("enabled_prayers", value.enabledPrayers.map { it.name }.toSet())
+        val editor = prefs.edit()
+            .putStringSet("enabled_prayers", value.enabledPrayers.map { it.name }.toSet())
             .putBoolean("prayer_notifications", value.prayerNotifications)
             .putBoolean("iqama_reminder", value.iqamaReminder)
             .putInt("iqama_delay_minutes", value.iqamaDelayMinutes)
             .putBoolean("smart_silent_mode", value.smartSilentMode)
             .putInt("silent_duration_minutes", value.silentDurationMinutes)
-            .putInt("reminder_minutes_before", value.reminderMinutesBefore).commit()) { "تعذر حفظ إعدادات تنبيهات الصلاة" }
+            .putInt("reminder_minutes_before", value.reminderMinutesBefore)
+            .putBoolean("adhan_enabled", value.adhanEnabled)
+            .putStringSet("adhan_prayers", value.adhanPrayers.map { it.name }.toSet())
+            .putInt("adhan_volume_percent", value.adhanVolumePercent)
+        PrayerName.values().forEach { prayer ->
+            val key = "adhan_audio_uri_${prayer.name}"
+            val uri = value.adhanAudioUris[prayer]
+            if (uri == null) editor.remove(key) else editor.putString(key, uri)
+        }
+        check(editor.commit()) { "تعذر حفظ إعدادات تنبيهات الصلاة" }
     }
 }
 
@@ -82,7 +110,7 @@ internal object PrayerAlarmScheduler {
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         cancelPreviouslyScheduled(context, alarmManager)
         if (automation.enabledPrayers.isEmpty() ||
-            !(automation.prayerNotifications || automation.iqamaReminder || automation.smartSilentMode || followUpConfig.enabled)
+            !(automation.prayerNotifications || automation.iqamaReminder || automation.smartSilentMode || automation.adhanEnabled || followUpConfig.enabled)
         ) return
         val zone = runCatching { ZoneId.of(prayerSettings.timeZoneId) }.getOrElse { ZoneId.systemDefault() }
         val now = ZonedDateTime.now(zone)
@@ -115,7 +143,7 @@ internal object PrayerAlarmScheduler {
                     val reminderAt = prayerAt.minusMinutes(automation.reminderMinutesBefore.toLong())
                     if (reminderAt.isAfter(now)) schedule(context, alarmManager, reminderAt.toInstant().toEpochMilli(), ACTION_REMINDER, prayer, 0, ids)
                 }
-                if (automation.prayerNotifications || automation.iqamaReminder || automation.smartSilentMode) {
+                if (automation.prayerNotifications || automation.iqamaReminder || automation.smartSilentMode || automation.adhanEnabled) {
                     // One exact event per prayer avoids competing same-minute alarms during Doze.
                     schedule(context, alarmManager, prayerAt.toInstant().toEpochMilli(), ACTION_ALERT, prayer, 0, ids)
                 }
@@ -187,6 +215,14 @@ internal class PrayerAlarmReceiver : BroadcastReceiver() {
             "ai.bfb.azkar.PRAYER_ALERT" -> {
                 val automation = PrayerAutomationRepository(context).load()
                 if (automation.prayerNotifications) showPrayerNotification(context, prayer, false)
+                if (automation.adhanEnabled && prayer in automation.adhanPrayers) {
+                    val audioUri = automation.adhanAudioUris[prayer]
+                    if (audioUri != null) {
+                        runCatching {
+                            AdhanPlaybackService.start(context, prayer, audioUri, automation.adhanVolumePercent)
+                        }
+                    }
+                }
                 if (automation.smartSilentMode) enterQuietMode(context, automation.silentDurationMinutes)
             }
             "ai.bfb.azkar.PRAYER_REMINDER" -> showPrayerNotification(context, prayer, true)
