@@ -245,10 +245,10 @@ All [x] entries above mean source implementation exists; they do not imply succe
 - [ ] Compile/run tests after explicit build authorization; verify UI touch targets, persistence, and alarm behavior on phone/tablet.
 
 ## Home Studio — full dashboard personalization (2026-12-06)
-- [ ] Audit existing appearance model/provider and Home component wiring before adding preferences.
-- [ ] Implement safe, versioned Home-only overrides for background, colors/theme, typography, icon families/size, and card styles.
-- [ ] Add live preview with Apply/Cancel/Reset and per-card inheritance/override.
-- [ ] Add unit tests for validation, migration defaults, override isolation, and cancel/apply semantics.
+- [x] Audit existing appearance model/provider and Home component wiring before adding preferences.
+- [x] Implement safe, versioned Home-only overrides for background, colors/theme, typography, icon families/size, and card styles.
+- [x] Add live preview with Apply/Cancel/Reset and per-card inheritance/override.
+- [x] Add JVM test cases for validation and defaults (authored; execution and cancel/apply integration tests remain pending).
 - [ ] Review RTL/LTR, phone/tablet layouts, contrast, image fallback, large fonts, and touch targets.
 - Detailed acceptance checklist: `docs/HOME_STUDIO_SPEC.md`.
 - Keep current compact HYBRID composition; no build or CI until the user explicitly authorizes it.
@@ -261,10 +261,10 @@ All [x] entries above mean source implementation exists; they do not imply succe
 - [x] Add follow-global typography or Home-only font family/scale.
 - [x] Wire Home settings to major Home dashboard cards and add a preview tile/reset action.
 - [x] Add unit tests for defaults and validation (authored; not run).
-- [ ] Add photo/image background, crop and overlay controls.
-- [ ] Add separate icon artwork families and active/selected icon variants.
-- [ ] Add per-card overrides, padding/density/spacing, and Home-only theme mode/palette.
-- [ ] Add true transactional preview/apply/cancel and contrast guard for custom colors.
+- [x] Add private photo/image library, crop/focal point, and overlay controls.
+- [x] Add separate icon artwork families with selected-state preview.
+- [x] Add per-card overrides, padding/density/spacing, and Home-only theme mode/palette.
+- [x] Add transactional preview/apply/cancel and contrast guard for custom colors.
 - [ ] Review all Home surfaces, RTL/LTR, phone/tablet, large text, accessibility and persistence on device.
 - No build or CI run; current version/build remains 0.3.0-dev / 7.
 
