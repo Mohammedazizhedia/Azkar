@@ -249,14 +249,14 @@ class MainActivity : ComponentActivity() {
                     fontFeatureSettings = "tnum"
                 )
             ) {
-                AzkarApp(openDailyPlan = intent?.getBooleanExtra("open_daily_plan", false) == true)
+                AzkarApp(openDailyPlan = intent?.getBooleanExtra("open_daily_plan", false) == true, openPrayerAccountability = intent?.getBooleanExtra("open_prayer_accountability", false) == true)
             }
         }
     }
 }
 
 @Composable
-private fun AzkarApp(openDailyPlan: Boolean = false) {
+private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: Boolean = false) {
     val context = LocalContext.current
     val view = LocalView.current
     val activityWindow = (view.context as? ComponentActivity)?.window
@@ -389,8 +389,8 @@ private fun AzkarApp(openDailyPlan: Boolean = false) {
     var returnToPrayerAfterWidgetStudio by remember { mutableStateOf(false) }
     var returnToSettingsAfterWidgetStudio by remember { mutableStateOf(false) }
     var returnToSettingsAfterPrayerDashboard by remember { mutableStateOf(false) }
-    var showPrayerDashboard by remember { mutableStateOf(false) }
-    var showHomeDashboard by remember { mutableStateOf(!openPlanFromNotification) }
+    var showPrayerDashboard by remember { mutableStateOf(openPrayerAccountability) }
+    var showHomeDashboard by remember { mutableStateOf(!openPlanFromNotification && !openPrayerAccountability) }
     var showQuranReader by remember { mutableStateOf(false) }
     var selectedDhikrIds by remember { mutableStateOf<Set<String>>(emptySet()) }
     var showGroupSelection by remember { mutableStateOf(false) }
@@ -1836,7 +1836,8 @@ private fun AzkarApp(openDailyPlan: Boolean = false) {
                         cardCornerRadius = appSettings.accessibility.cardCornerRadius,
                         glassOpacity = palette.surface.alpha,
                         glassGlow = palette.glassGlow,
-                        isDarkAppearance = isDarkAppearance
+                        isDarkAppearance = isDarkAppearance,
+                        openAccountabilityInitially = openPrayerAccountability
                     )
                 }
             }
