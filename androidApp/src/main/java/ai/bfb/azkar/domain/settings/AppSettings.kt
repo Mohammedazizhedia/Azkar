@@ -12,6 +12,7 @@ enum class GlassMaterial { FROSTED, CRYSTAL, LIQUID, CLEAR }
 
 enum class HomeCardStyle { SOLID, GLASS, OUTLINED, ELEVATED }
 enum class HomeIconFamily { SEMANTIC, ROUNDED, DUOTONE }
+enum class HomeDensity { COMPACT, COMFORTABLE, SPACIOUS }
 
 data class HomeAppearanceSettings(
     val backgroundHex: String = "",
@@ -24,7 +25,10 @@ data class HomeAppearanceSettings(
     val iconScale: Float = 1.0f,
     val followGlobalTypography: Boolean = true,
     val fontScale: Float = 1.0f,
-    val fontFamily: FontFamilyChoice = FontFamilyChoice.SYSTEM
+    val fontFamily: FontFamilyChoice = FontFamilyChoice.SYSTEM,
+    val cardPaddingDp: Float = 14f,
+    val sectionSpacingDp: Float = 12f,
+    val density: HomeDensity = HomeDensity.COMFORTABLE
 ) {
     init {
         require(backgroundHex.isEmpty() || backgroundHex.matches(Regex("^#[0-9A-Fa-f]{6}$"))) { "Invalid Home background color" }
@@ -34,6 +38,8 @@ data class HomeAppearanceSettings(
         require(cardCornerRadius.isFinite() && cardCornerRadius in 10f..32f) { "Home card radius out of range" }
         require(iconScale.isFinite() && iconScale in 0.75f..1.6f) { "Home icon scale out of range" }
         require(fontScale.isFinite() && fontScale in AccessibilitySettings.MIN_FONT_SCALE..AccessibilitySettings.MAX_FONT_SCALE) { "Home font scale out of range" }
+        require(cardPaddingDp.isFinite() && cardPaddingDp in 8f..24f) { "Home card padding out of range" }
+        require(sectionSpacingDp.isFinite() && sectionSpacingDp in 6f..24f) { "Home section spacing out of range" }
     }
 }
 
