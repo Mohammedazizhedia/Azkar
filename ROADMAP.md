@@ -517,3 +517,29 @@ The 13-stage checklist above contains 102 primary items: 47 marked source-implem
 6. **Native HarmonyOS:** separate ArkTS/ArkUI architecture and implementation, estimated 4–8+ additional weeks for an initial parity track after Android contracts stabilize; device/API constraints may extend this.
 
 **Next active work:** P0 import reproduction and prayer/Adhan validation, while the Quran specialist prepares a file-by-file integration map for Issue #5. Keep build 10 unchanged until the user explicitly asks for a new evaluation build.
+
+
+## Execution checkpoint — 2026-12-06 19:55 UTC
+
+**Source checkpoint:** `46b390f46f50ddc4b77a09ce679890ea91811a89` (before this documentation sync). **Version/build:** `0.3.0-dev / 10`, unchanged.
+
+### Completed in source (not yet validated)
+- [x] Add content-based file-type detection for generic Android SAF MIME/name providers (XLSX ZIP signature, JSON and CSV text detection).
+- [x] Move selected-file read, parsing, decode and DRAFT staging off the Compose main thread.
+- [x] Preserve 10 MiB bound and approved-content isolation.
+- [x] Add unit tests for content type detection and generic provider metadata.
+- [x] Add a persistent local Quran ayah-reflection model/repository and reader write/edit/delete action.
+- [x] Add sequential wird slice engine with wrap-around and exact Surah/Ayah lookup; missing location is an explicit error.
+- [x] Add model, repository instrumentation and wird-engine tests.
+
+### Validation gates still open
+- [ ] Run current-HEAD Gradle unit suite and Android lint; no CI run is present for the source checkpoint.
+- [ ] Run Android instrumentation for reflection persistence.
+- [ ] Test SAF file import on real Samsung and Huawei providers using JSON, CSV and the supplied multi-sheet XLSX; capture exact failure if any.
+- [ ] Connect Quran wird engine to Daily Plan task model, task navigation and Glance widget using the installed verified Quran index.
+- [ ] Add real-corpus range tests, including page/juz/hizb boundaries and end-of-Mushaf wrap.
+- [ ] Move reflections to encrypted storage before cloud backup/sync; current local SharedPreferences implementation is not encrypted.
+- [ ] Validate Arabic share-card typography/shaping and source/license attribution.
+- [ ] Verify prayer/Adhan timetable and runtime on target devices; source tests/docs alone do not constitute device acceptance.
+
+**Next execution order:** current-HEAD static/Gradle validation → SAF device reproduction → prayer/Adhan device checks → Daily Plan/Glance Quran bridge → Arabic share-card QA. Build 10 remains the baseline; no APK build is dispatched without explicit user request.
