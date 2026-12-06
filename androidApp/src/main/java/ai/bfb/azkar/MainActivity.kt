@@ -4779,6 +4779,22 @@ private fun HomeDashboardScreen(
 ) {
     val compactFactor = when (homeDensity) { HomeDensity.COMPACT -> 0.88f; HomeDensity.COMFORTABLE -> 1f; HomeDensity.SPACIOUS -> 1.12f }
     val effectiveCardPadding = (homeCardPadding * compactFactor).coerceIn(7f, 26f)
+    fun cardOverride(key: String) = homeCardOverrides[key] ?: HomeCardOverride()
+    fun cardStyleFor(key: String) = cardOverride(key).style ?: homeCardStyle
+    fun cardRadiusFor(key: String) = cardOverride(key).cornerRadius ?: homeCardCornerRadius
+    fun cardPaddingFor(key: String) = cardOverride(key).paddingDp ?: effectiveCardPadding
+    fun cardSpacingFor(key: String) = cardOverride(key).sectionSpacingDp ?: effectiveSectionSpacing
+    fun cardSurfaceFor(key: String): Color {
+        val override = cardOverride(key)
+        val base = override.surfaceHex?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: surface
+        val opacity = override.opacity ?: homeCardOverrides[key]?.opacity ?: when (cardStyleFor(key)) {
+            HomeCardStyle.GLASS -> surface.alpha
+            HomeCardStyle.OUTLINED -> .18f
+            HomeCardStyle.SOLID, HomeCardStyle.ELEVATED -> 1f
+        }
+        return base.copy(alpha = opacity)
+    }
+    fun cardAccentFor(key: String) = cardOverride(key).accentHex?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: accent
     val effectiveSectionSpacing = (homeSectionSpacing * compactFactor).coerceIn(5f, 27f)
     val context = LocalContext.current
     val homeBackgroundImage by produceState<androidx.compose.ui.graphics.ImageBitmap?>(initialValue = null, homeBackgroundImageUri) {
@@ -4901,12 +4917,12 @@ private fun HomeDashboardScreen(
             Surface(
                 onClick = onOpenPrayer,
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(homeCardCornerRadius.dp),
-                color = tokens.surface,
-                border = androidx.compose.foundation.BorderStroke(if (homeCardStyle == HomeCardStyle.OUTLINED) 1.5.dp else 1.dp, tokens.line),
-                shadowElevation = if (homeCardStyle == HomeCardStyle.ELEVATED) 6.dp else 0.dp)
+                shape = RoundedCornerShape(cardRadiusFor("next_prayer").dp),
+                color = cardSurfaceFor("next_prayer"),
+                border = androidx.compose.foundation.BorderStroke(if (cardStyleFor("next_prayer") == HomeCardStyle.OUTLINED) 1.5.dp else 1.dp, cardAccentFor("next_prayer").copy(alpha = .24f)),
+                shadowElevation = if (cardStyleFor("next_prayer") == HomeCardStyle.ELEVATED) 6.dp else 0.dp)
             ) {
-                Row(Modifier.fillMaxWidth().padding(effectiveCardPadding.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().padding(cardPaddingFor("next_prayer").dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Default.Mosque, contentDescription = null, tint = tokens.primary, modifier = Modifier.size(19.dp))
@@ -4932,12 +4948,12 @@ private fun HomeDashboardScreen(
             Surface(
                 onClick = onOpenDailyPlan,
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(homeCardCornerRadius.dp),
-                color = tokens.surface,
-                border = androidx.compose.foundation.BorderStroke(if (homeCardStyle == HomeCardStyle.OUTLINED) 1.5.dp else 1.dp, tokens.primary.copy(alpha = .22f)),
-                shadowElevation = if (homeCardStyle == HomeCardStyle.ELEVATED) 6.dp else 0.dp
+                shape = RoundedCornerShape(cardRadiusFor("today_plan").dp),
+                color = cardSurfaceFor("today_plan"),
+                border = androidx.compose.foundation.BorderStroke(if (cardStyleFor("today_plan") == HomeCardStyle.OUTLINED) 1.5.dp else 1.dp, cardAccentFor("today_plan").copy(alpha = .24f)),
+                shadowElevation = if (cardStyleFor("today_plan") == HomeCardStyle.ELEVATED) 6.dp else 0.dp
             ) {
-                Column(Modifier.fillMaxWidth().padding(effectiveCardPadding.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                Column(Modifier.fillMaxWidth().padding(cardPaddingFor("today_plan").dp), verticalArrangement = Arrangement.spacedBy(cardSpacingFor("today_plan").dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Surface(shape = RoundedCornerShape(12.dp), color = tokens.primary.copy(alpha = .12f)) {
                             Icon(Icons.Default.EventNote, contentDescription = null, tint = tokens.primary, modifier = Modifier.padding(9.dp).size(21.dp))
@@ -4976,12 +4992,12 @@ private fun HomeDashboardScreen(
             Surface(
                 onClick = onOpenTomorrowPlan,
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape((homeCardCornerRadius - 3f).coerceAtLeast(10f).dp),
-                color = tokens.surface,
-                border = androidx.compose.foundation.BorderStroke(if (homeCardStyle == HomeCardStyle.OUTLINED) 1.5.dp else 1.dp, tokens.primary.copy(alpha = .14f)),
-                shadowElevation = if (homeCardStyle == HomeCardStyle.ELEVATED) 5.dp else 0.dp
+                shape = RoundedCornerShape((cardRadiusFor("tomorrow_plan") - 3f).coerceAtLeast(10f).dp),
+                color = cardSurfaceFor("tomorrow_plan"),
+                border = androidx.compose.foundation.BorderStroke(if (cardStyleFor("tomorrow_plan") == HomeCardStyle.OUTLINED) 1.5.dp else 1.dp, cardAccentFor("tomorrow_plan").copy(alpha = .2f)),
+                shadowElevation = if (cardStyleFor("tomorrow_plan") == HomeCardStyle.ELEVATED) 5.dp else 0.dp
             ) {
-                Row(Modifier.fillMaxWidth().padding(horizontal = effectiveCardPadding.dp, vertical = (effectiveCardPadding * .8f).dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().padding(horizontal = cardPaddingFor("tomorrow_plan").dp, vertical = (cardPaddingFor("tomorrow_plan") * .8f).dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Default.CalendarMonth, contentDescription = null, tint = tokens.primary, modifier = Modifier.size(21.dp))
                     Spacer(Modifier.width(9.dp))
                     Column(Modifier.weight(1f)) {
@@ -5029,12 +5045,12 @@ private fun HomeDashboardScreen(
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Surface(
                     modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(homeCardCornerRadius.dp),
-                    color = tokens.surface,
-                    border = androidx.compose.foundation.BorderStroke(if (homeCardStyle == HomeCardStyle.OUTLINED) 1.5.dp else 1.dp, tokens.line),
-                    shadowElevation = if (homeCardStyle == HomeCardStyle.ELEVATED) 5.dp else 0.dp
+                    shape = RoundedCornerShape(cardRadiusFor("weekly").dp),
+                    color = cardSurfaceFor("weekly"),
+                    border = androidx.compose.foundation.BorderStroke(if (cardStyleFor("weekly") == HomeCardStyle.OUTLINED) 1.5.dp else 1.dp, cardAccentFor("weekly").copy(alpha = .24f)),
+                    shadowElevation = if (cardStyleFor("weekly") == HomeCardStyle.ELEVATED) 5.dp else 0.dp
                 ) {
-                    Column(Modifier.padding(effectiveCardPadding.dp), verticalArrangement = Arrangement.spacedBy(effectiveSectionSpacing.dp)) {
+                    Column(Modifier.padding(cardPaddingFor("weekly").dp), verticalArrangement = Arrangement.spacedBy(cardSpacingFor("weekly").dp)) {
                         Text("نشاط آخر 7 أيام", color = tokens.text, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         val maxActivity = weeklyActivity.maxOrNull()?.coerceAtLeast(1) ?: 1
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.Bottom) {
@@ -5054,12 +5070,12 @@ private fun HomeDashboardScreen(
                 Surface(
                     onClick = onOpenQuran,
                     modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(homeCardCornerRadius.dp),
-                    color = tokens.surface,
-                    border = androidx.compose.foundation.BorderStroke(if (homeCardStyle == HomeCardStyle.OUTLINED) 1.5.dp else 1.dp, tokens.line),
-                    shadowElevation = if (homeCardStyle == HomeCardStyle.ELEVATED) 5.dp else 0.dp
+                    shape = RoundedCornerShape(cardRadiusFor("quran").dp),
+                    color = cardSurfaceFor("quran"),
+                    border = androidx.compose.foundation.BorderStroke(if (cardStyleFor("quran") == HomeCardStyle.OUTLINED) 1.5.dp else 1.dp, cardAccentFor("quran").copy(alpha = .24f)),
+                    shadowElevation = if (cardStyleFor("quran") == HomeCardStyle.ELEVATED) 5.dp else 0.dp
                 ) {
-                    Column(Modifier.padding(effectiveCardPadding.dp), verticalArrangement = Arrangement.spacedBy(effectiveSectionSpacing.dp)) {
+                    Column(Modifier.padding(cardPaddingFor("quran").dp), verticalArrangement = Arrangement.spacedBy(cardSpacingFor("quran").dp)) {
                         Icon(Icons.Default.MenuBook, contentDescription = null, tint = tokens.secondary, modifier = Modifier.size(26.dp))
                         Text("القرآن الكريم", color = tokens.text, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                         Text("أكمل من حيث توقفت", color = tokens.muted, fontSize = 10.sp)
