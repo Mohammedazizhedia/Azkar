@@ -142,3 +142,9 @@ Provide a dedicated Home Studio inside Appearance Studio so the user can control
 - The new pack draws dedicated Canvas artwork for morning sun, evening crescent, mosque, heart, widget grid, settings gear, open Quran, clock, tasbih beads, Qibla compass, daily-plan calendar/check, and collections folder. These are original icon drawings rather than the same Material glyph inside a different container.
 - Existing saved icon-family names remain valid; the new enum value is appended for backward compatibility. A model test accepts the new family.
 - Static delimiter review passed for `MainActivity.kt` and `AppSettings.kt`; this is not a Kotlin compile. Tests/build/CI/device QA were not run.
+
+
+## Selected-card live preview — 2026-12-06
+- The Home Studio preview now reflects the currently selected card's own style, surface/accent colors, opacity, radius, padding, font scale, and icon scale instead of showing only the global card style.
+- Preview contrast is recalculated against the composed card surface, and the preview title names the selected Home destination.
+- Source-only change; no UI runtime validation or build was run.
