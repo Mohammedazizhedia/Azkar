@@ -107,8 +107,7 @@ class SharedPreferencesPrayerAccountabilityRepository(
         })
         put("night", JSONObject()
             .put("shafAndWitrRakaat", day.night.shafAndWitrRakaat)
-            .put("qiyamRakaat", day.night.qiyamRakaat)
-            .put("note", day.night.note))
+            .put("qiyamRakaat", day.night.qiyamRakaat))
     }
 
     private fun decodeDay(date: LocalDate, json: JSONObject): PrayerAccountabilityDay {
