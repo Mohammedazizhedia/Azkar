@@ -782,6 +782,11 @@ internal fun WidgetStudioScreen(
                                     onClick = { config = config!!.copy(elements = listOf(DashboardWidgetElement.QIBLA_BEARING, DashboardWidgetElement.PRAYER_TIMES, DashboardWidgetElement.NEXT_PRAYER)) },
                                     label = { Text("الصلاة والقبلة", fontSize = 10.sp) }
                                 )
+                                FilterChip(
+                                    selected = false,
+                                    onClick = { config = config!!.copy(elements = listOf(DashboardWidgetElement.PRAYER_ACCOUNTABILITY, DashboardWidgetElement.NEXT_PRAYER)) },
+                                    label = { Text("المحاسبة", fontSize = 10.sp) }
+                                )
                             }
                         }
                         Spacer(Modifier.height(8.dp))
@@ -1071,6 +1076,7 @@ private fun elementLabel(element: DashboardWidgetElement): String = when (elemen
     DashboardWidgetElement.SELECTED_TEXT -> "النصوص المختارة"
     DashboardWidgetElement.LINKED_COUNTER -> "عداد ذكر مرتبط بالتطبيق"
     DashboardWidgetElement.QIBLA_BEARING -> "اتجاه القبلة"
+    DashboardWidgetElement.PRAYER_ACCOUNTABILITY -> "ملخص محاسبة الصلاة"
 }
 
 private fun kindLabel(kind: WidgetContentKind): String = when (kind) {
