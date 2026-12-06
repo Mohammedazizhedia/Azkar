@@ -80,7 +80,7 @@ class SharedPreferencesSettingsRepository(
             sectionSpacingDp = preferences.getFloat(KEY_HOME_SECTION_SPACING, 12f).coerceIn(6f, 24f),
             density = enumOrDefault(preferences.getString(KEY_HOME_DENSITY, null), HomeDensity.COMFORTABLE),
             backgroundImageUris = decodeStringList(preferences.getString(KEY_HOME_IMAGE_URIS, null)),
-            selectedBackgroundImageUri = preferences.getString(KEY_HOME_SELECTED_IMAGE, "").orEmpty(),
+            selectedBackgroundImageUri = preferences.getString(KEY_HOME_SELECTED_IMAGE, "").orEmpty().takeIf { it in decodeStringList(preferences.getString(KEY_HOME_IMAGE_URIS, null)) }.orEmpty(),
             backgroundPositionX = preferences.getFloat(KEY_HOME_IMAGE_POSITION_X, 0.5f).coerceIn(0f, 1f),
             backgroundPositionY = preferences.getFloat(KEY_HOME_IMAGE_POSITION_Y, 0.5f).coerceIn(0f, 1f),
             backgroundFit = enumOrDefault(preferences.getString(KEY_HOME_IMAGE_FIT, null), HomeBackgroundFit.CROP),
