@@ -40,4 +40,8 @@ class ContentImportFormatTest {
     @Test fun unknownBinaryDoesNotGetTreatedAsCsv() {
         assertEquals(ContentImportFormat.UNKNOWN, ContentImportFormat.detect("download", "application/octet-stream", byteArrayOf(0, 1, 2)))
     }
+
+    @Test fun doesNotGuessUnsupportedSemicolonDelimitedTextAsCsv() {
+        assertEquals(ContentImportFormat.UNKNOWN, ContentImportFormat.detect("download", "text/plain", "title;text".toByteArray()))
+    }
 }
