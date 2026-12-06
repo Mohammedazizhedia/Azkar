@@ -443,3 +443,19 @@ Source-only status: implementation is present in Android Compose. No build, test
 - [ ] Samsung/Huawei physical install, update-signature continuity, alarm delivery, and Adhan playback acceptance.
 - [ ] HarmonyOS-native Adhan service and audio selection.
 - [ ] Finalize approved Adhkar content package after user supplies/approves it.
+
+
+## Centralized specialist-agent execution — 2026-12-06
+- [x] Inspect repository access, current branch, source tree, project metadata, workflow, latest CI run, importer implementations, prayer/Adhan source, and test coverage.
+- [x] Add the centralized task board: `AGENT_TASKS.md`.
+- [x] Add the detailed execution plan: `docs/AGENT_EXECUTION_PLAN_2026-12-06.md`.
+- [x] Reconcile the top-level project state and handover to version 0.3.0-dev / build 10.
+- [ ] Reproduce and repair the reported adhkar file-import failure; add picker-to-stage instrumentation coverage.
+- [ ] Complete prayer/Adhan alarm, playback, and multi-city accuracy validation.
+- [ ] Complete core adhkar, Daily Plan, Home Studio, Settings Studio, widget, Quran, accessibility, and data-safety acceptance.
+- [ ] Produce a separate native HarmonyOS/ArkTS implementation plan and then source when Android contracts stabilize.
+- [ ] Run the next Debug-only evaluation build only after explicit user authorization.
+
+**Baseline evidence:** Android Build #1325 succeeded on source commit `24fcb2c`: 151 JVM tests passed, instrumentation sources compiled, emulator execution skipped, lint 0 errors / 33 warnings, Debug APK/ZIP and checksums uploaded. The eight commits after that source SHA through the audited HEAD changed documentation only. Physical-device acceptance remains pending.
+
+**Current active task:** P0 — reproduce and repair the user's reported adhkar file-import failure. Do not guess the root cause before reproducing the complete Android document-picker → URI read → format detection → parse → DRAFT staging path.
