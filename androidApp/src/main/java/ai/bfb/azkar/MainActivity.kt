@@ -18,6 +18,9 @@ import ai.bfb.azkar.domain.settings.GlassMaterial
 import ai.bfb.azkar.domain.settings.HomeCardStyle
 import ai.bfb.azkar.domain.settings.HomeIconFamily
 import ai.bfb.azkar.domain.settings.HomeDensity
+import ai.bfb.azkar.domain.settings.HomeThemeMode
+import ai.bfb.azkar.domain.settings.HomeBackgroundFit
+import ai.bfb.azkar.domain.settings.HomeCardOverride
 import ai.bfb.azkar.domain.session.FocusSessionState
 import ai.bfb.azkar.domain.export.DhikrExportFormat
 import ai.bfb.azkar.domain.export.DhikrExportRecord
@@ -45,6 +48,8 @@ import java.util.UUID
 import java.security.MessageDigest
 
 import android.content.Context
+import android.net.Uri
+import android.graphics.BitmapFactory
 import android.content.Intent
 import android.provider.OpenableColumns
 import android.view.HapticFeedbackConstants
@@ -88,6 +93,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.foundation.Image
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.text.font.FontWeight
@@ -336,6 +344,14 @@ private fun AzkarApp(openDailyPlan: Boolean = false) {
     var showUnverifiedContentWarning by remember { mutableStateOf(prefs.getBoolean("show_unverified_content_warning", true)) }
     var showCompletedDhikr by remember { mutableStateOf(prefs.getBoolean("show_completed_dhikr", false)) }
     var showAppearance by remember { mutableStateOf(false) }
+    var homeAppearanceDraft by remember(showAppearance) { mutableStateOf(appSettings.homeAppearance) }
+    val homeImagePickerLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
+        if (uris.isNotEmpty()) {
+            uris.forEach { uri -> runCatching { context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) } }
+            val merged = (homeAppearanceDraft.backgroundImageUris + uris.map(Uri::toString)).distinct().take(12)
+            homeAppearanceDraft = homeAppearanceDraft.copy(backgroundImageUris = merged, selectedBackgroundImageUri = uris.last().toString())
+        }
+    }
     var showSettings by remember { mutableStateOf(false) }
     val openPlanFromNotification = openDailyPlan
     var showStatistics by remember { mutableStateOf(openPlanFromNotification) }
@@ -1849,21 +1865,28 @@ private fun AzkarApp(openDailyPlan: Boolean = false) {
                 glassGlow = appSettings.accessibility.glassGlow,
                 glassIconScale = appSettings.accessibility.glassIconScale,
                 glassMaterial = appSettings.accessibility.glassMaterial,
-                homeAppearance = appSettings.homeAppearance,
-                onHomeBackground = { value -> appSettings = appSettings.copy(homeAppearance = appSettings.homeAppearance.copy(backgroundHex = value)); persistAppSettings(appSettings) },
-                onHomeSurface = { value -> appSettings = appSettings.copy(homeAppearance = appSettings.homeAppearance.copy(surfaceHex = value)); persistAppSettings(appSettings) },
-                onHomeAccent = { value -> appSettings = appSettings.copy(homeAppearance = appSettings.homeAppearance.copy(accentHex = value)); persistAppSettings(appSettings) },
-                onHomeCardStyle = { value -> appSettings = appSettings.copy(homeAppearance = appSettings.homeAppearance.copy(cardStyle = value)); persistAppSettings(appSettings) },
-                onHomeCardOpacity = { value -> appSettings = appSettings.copy(homeAppearance = appSettings.homeAppearance.copy(cardOpacity = value)); persistAppSettings(appSettings) },
-                onHomeCardRadius = { value -> appSettings = appSettings.copy(homeAppearance = appSettings.homeAppearance.copy(cardCornerRadius = value)); persistAppSettings(appSettings) },
-                onHomeCardPadding = { value -> appSettings = appSettings.copy(homeAppearance = appSettings.homeAppearance.copy(cardPaddingDp = value)); persistAppSettings(appSettings) },
-                onHomeSectionSpacing = { value -> appSettings = appSettings.copy(homeAppearance = appSettings.homeAppearance.copy(sectionSpacingDp = value)); persistAppSettings(appSettings) },
-                onHomeDensity = { value -> appSettings = appSettings.copy(homeAppearance = appSettings.homeAppearance.copy(density = value)); persistAppSettings(appSettings) },
-                onHomeIconFamily = { value -> appSettings = appSettings.copy(homeAppearance = appSettings.homeAppearance.copy(iconFamily = value)); persistAppSettings(appSettings) },
-                onHomeIconScale = { value -> appSettings = appSettings.copy(homeAppearance = appSettings.homeAppearance.copy(iconScale = value)); persistAppSettings(appSettings) },
-                onHomeFollowGlobalTypography = { value -> appSettings = appSettings.copy(homeAppearance = appSettings.homeAppearance.copy(followGlobalTypography = value)); persistAppSettings(appSettings) },
-                onHomeFontScale = { value -> appSettings = appSettings.copy(homeAppearance = appSettings.homeAppearance.copy(fontScale = value)); persistAppSettings(appSettings) },
-                onHomeFontFamily = { value -> appSettings = appSettings.copy(homeAppearance = appSettings.homeAppearance.copy(fontFamily = value)); persistAppSettings(appSettings) },
+                homeAppearance = homeAppearanceDraft,
+                onHomePickImages = { homeImagePickerLauncher.launch(arrayOf("image/*")) },
+                onHomeApply = {
+                    appSettings = appSettings.copy(homeAppearance = homeAppearanceDraft)
+                    persistAppSettings(appSettings)
+                    showAppearance = false
+                },
+                onHomeCancel = { homeAppearanceDraft = appSettings.homeAppearance; showAppearance = false },
+                onHomeBackground = { value -> homeAppearanceDraft = homeAppearanceDraft.copy(backgroundHex = value) },
+                onHomeSurface = { value -> homeAppearanceDraft = homeAppearanceDraft.copy(surfaceHex = value) },
+                onHomeAccent = { value -> homeAppearanceDraft = homeAppearanceDraft.copy(accentHex = value) },
+                onHomeCardStyle = { value -> homeAppearanceDraft = homeAppearanceDraft.copy(cardStyle = value) },
+                onHomeCardOpacity = { value -> homeAppearanceDraft = homeAppearanceDraft.copy(cardOpacity = value) },
+                onHomeCardRadius = { value -> homeAppearanceDraft = homeAppearanceDraft.copy(cardCornerRadius = value) },
+                onHomeCardPadding = { value -> homeAppearanceDraft = homeAppearanceDraft.copy(cardPaddingDp = value) },
+                onHomeSectionSpacing = { value -> homeAppearanceDraft = homeAppearanceDraft.copy(sectionSpacingDp = value) },
+                onHomeDensity = { value -> homeAppearanceDraft = homeAppearanceDraft.copy(density = value) },
+                onHomeIconFamily = { value -> homeAppearanceDraft = homeAppearanceDraft.copy(iconFamily = value) },
+                onHomeIconScale = { value -> homeAppearanceDraft = homeAppearanceDraft.copy(iconScale = value) },
+                onHomeFollowGlobalTypography = { value -> homeAppearanceDraft = homeAppearanceDraft.copy(followGlobalTypography = value) },
+                onHomeFontScale = { value -> homeAppearanceDraft = homeAppearanceDraft.copy(fontScale = value) },
+                onHomeFontFamily = { value -> homeAppearanceDraft = homeAppearanceDraft.copy(fontFamily = value) },
                 onGlassEnabled = { enabled ->
                     appSettings = appSettings.copy(accessibility = appSettings.accessibility.copy(glassEnabled = enabled))
                     persistAppSettings(appSettings)
