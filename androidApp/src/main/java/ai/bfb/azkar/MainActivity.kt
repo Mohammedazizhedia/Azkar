@@ -2194,7 +2194,6 @@ private fun DhikrCard(
     focusMode: Boolean = false
 ) {
     val fontContext = LocalContext.current
-    val uiFont = AzkarFonts.readexPro(fontContext)
     var editTarget by remember(dhikr.id) { mutableStateOf(false) }
     var confirmCounterReset by remember(dhikr.id) { mutableStateOf(false) }
     var showCountOptions by remember(dhikr.id) { mutableStateOf(false) }
