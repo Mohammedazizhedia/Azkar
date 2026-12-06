@@ -66,6 +66,7 @@ class ContentPackageDiffTest {
             listOf(ContentChangeKind.ADDED, ContentChangeKind.REMOVED),
             diff.placementChanges.map { it.kind }
         )
+        assertEquals(listOf("morning-1"), diff.removedPlacementIds)
     }
 
     @Test
