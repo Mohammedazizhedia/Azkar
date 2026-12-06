@@ -110,3 +110,14 @@ A dedicated UX/UI redesign issue now governs the app-wide usability correction b
 - [x] Expose independent UI and adhkar font choices in typography settings.
 - [ ] Verify full JVM, instrumentation, lint, Debug APK and signed Release APK workflow after the font bundle changes.
 - [ ] Review Arabic diacritic shaping, Quran text rendering and font scaling on a physical Android device.
+
+## CI instrumentation reliability follow-up — 2026-12-06
+- Run #1259 on 5af720e passed JVM tests, instrumentation compilation, lint, Debug/Release packaging, signature/metadata verification, and artifact upload. Emulator instrumentation alone timed out at the 20-minute step limit after unusually slow emulator boot; no test assertion failure was identified.
+- Added scripts/run-android-instrumentation.sh for emulator boot verification and logcat capture; raised emulator boot timeout to 1200 seconds and instrumentation step timeout to 45 minutes.
+- Run #1260 was skipped (intermediate commit without [build]). Run #1261 (47620294949, SHA ee48b33) is the active validation run at this checkpoint.
+- Phase 0 exit gate remains open until all CI gates pass on the current source. Android BUILD_NUMBER remains 6; Actions run numbers are separate.
+
+## UX/UI remaining work
+- Continue Issue #2 after phase 0 validation: complete compact HYBRID screen layouts, prayer screen visual redesign, navigation audit, Settings Studio search/profiles/undo, safe adhkar editing/reordering, RTL/accessibility/contrast review, and physical phone/tablet acceptance.
+- Keep all existing themes and data; retain current group-first adhkar navigation, daily plan, progress/counter safeguards, focus mode and offline Arabic font selections.
+- Exact custom-theme source previously mentioned by the user is not in the repository/history currently available; do not recreate it by guessing.
