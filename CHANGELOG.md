@@ -490,3 +490,5 @@
 - Added a Prayer Accountability widget element and a new template in the existing Glance Widget Studio, reusing each widget instance's current theme/layout configuration rather than adding duplicate static RemoteViews providers. Widget refresh is requested after notification actions.
 
 - Notification body now deep-links to the Prayer Dashboard and expands the accountability panel; notification actions are bound to the scheduled local prayer date and dismiss the reminder after recording.
+
+- Additional Nawafil counts are now tracked separately from Rawatib and Shaf/Witr/Qiyam; free-text accountability notes were deliberately removed from the unencrypted store pending encrypted notes support.
