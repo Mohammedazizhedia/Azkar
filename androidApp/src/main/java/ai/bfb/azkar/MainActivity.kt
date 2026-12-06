@@ -2003,7 +2003,7 @@ private fun AzkarApp(openDailyPlan: Boolean = false) {
                     )
                     persistAppSettings(appSettings)
                 },
-                onDismiss = { showAppearance = false }
+                onDismiss = { (homeAppearanceDraft.backgroundImageUris - appSettings.homeAppearance.backgroundImageUris).forEach { deleteHomeBackgroundImage(context, it) }; homeAppearanceDraft = appSettings.homeAppearance; showAppearance = false }
             )
         }
 
