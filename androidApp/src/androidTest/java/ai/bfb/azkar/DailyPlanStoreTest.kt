@@ -92,6 +92,37 @@ class DailyPlanStoreTest {
         }
     }
 
+    @Test fun corruptDailyPlanCanOnlyBeResetAfterMatchingBackup() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val prefs = context.getSharedPreferences("azkar_daily_plans_v1", Context.MODE_PRIVATE)
+        val date = LocalDate.now().plusDays(3653)
+        val key = date.toString()
+        val original = prefs.getString(key, null)
+        val corrupt = """[{"id":"bad","kind":"UNKNOWN","title":"خطة"}]"""
+        try {
+            prefs.edit().putString(key, corrupt).commit()
+            val store = DailyPlanStore(context)
+            assertEquals(corrupt, store.rawPlan(date))
+
+            var staleBackupRejected = false
+            try {
+                store.resetCorruptPlanAfterBackup(date, corrupt + "changed")
+            } catch (_: IllegalStateException) {
+                staleBackupRejected = true
+            }
+            assertEquals(true, staleBackupRejected)
+            assertEquals(corrupt, prefs.getString(key, null))
+
+            store.resetCorruptPlanAfterBackup(date, corrupt)
+            assertEquals("[]", prefs.getString(key, null))
+            assertEquals(emptyList<DailyPlanTask>(), store.load(date))
+        } finally {
+            val editor = prefs.edit()
+            if (original == null) editor.remove(key) else editor.putString(key, original)
+            editor.commit()
+        }
+    }
+
     @Test fun corruptQuranProgressIsReportedAndNeverOverwritten() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val prefs = context.getSharedPreferences("azkar_daily_plans_v1", Context.MODE_PRIVATE)
