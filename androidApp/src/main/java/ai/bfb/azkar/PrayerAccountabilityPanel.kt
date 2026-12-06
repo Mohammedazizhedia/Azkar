@@ -177,6 +177,14 @@ internal fun PrayerAccountabilityPanel(
                                 color = muted,
                                 style = MaterialTheme.typography.bodySmall
                             )
+                            OutlinedTextField(
+                                value = record.missedNote,
+                                onValueChange = { updateRecord(record.copy(missedNote = it.take(500))) },
+                                modifier = Modifier.fillMaxWidth(),
+                                label = { Text("ملاحظة اختيارية") },
+                                minLines = 1,
+                                maxLines = 2
+                            )
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text("تم قضاء الفرض", color = text, modifier = Modifier.weight(1f))
                                 Switch(
@@ -187,6 +195,15 @@ internal fun PrayerAccountabilityPanel(
                                 )
                             }
                         }
+                        RakaatStepper(
+                            label = "نوافل إضافية",
+                            value = record.additionalNawafilRakaat,
+                            maximum = 200,
+                            accent = accent,
+                            text = text,
+                            muted = muted,
+                            onChange = { updateRecord(record.copy(additionalNawafilRakaat = it)) }
+                        )
                         if (prayer.rawatibRequired > 0) {
                             if (prayer.rawatibBeforeRequired > 0) {
                                 RakaatStepper(
@@ -329,7 +346,7 @@ internal fun PrayerAccountabilityPanel(
                     style = MaterialTheme.typography.bodySmall
                 )
                 Text(
-                    "الرواتب: ${periodSummary.rawatibCompletedRakaat} / ${periodSummary.rawatibRequiredRakaat} ركعة • الوتر: ${periodSummary.shafAndWitrRakaat} • القيام: ${periodSummary.qiyamRakaat}",
+                    "الرواتب: ${periodSummary.rawatibCompletedRakaat} / ${periodSummary.rawatibRequiredRakaat} • النوافل: ${periodSummary.additionalNawafilRakaat} • الوتر: ${periodSummary.shafAndWitrRakaat} • القيام: ${periodSummary.qiyamRakaat}",
                     color = muted,
                     style = MaterialTheme.typography.bodySmall
                 )
