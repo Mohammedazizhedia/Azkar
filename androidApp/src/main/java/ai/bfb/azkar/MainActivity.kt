@@ -5004,7 +5004,7 @@ private fun HomeDashboardScreen(
     val todayPlanTasks = DailyPlanStore(context).load(LocalDate.now())
     val tomorrowPlanTasks = DailyPlanStore(context).load(LocalDate.now().plusDays(1))
     val planCompleted = todayPlanTasks.count { dailyPlanTaskProgress(it, counterProgress, counterTargets) >= 1f }
-    val planPercent = if (todayPlanTasks.isEmpty()) 0 else (todayPlanTasks.map { dailyPlanTaskProgress(it, counterProgress) }.average() * 100).toInt()
+    val planPercent = if (todayPlanTasks.isEmpty()) 0 else (todayPlanTasks.map { dailyPlanTaskProgress(it, counterProgress, counterTargets) }.average() * 100).toInt()
     val effectiveHomeSurface = Color(
         red = background.red * (1f - surface.alpha) + surface.red * surface.alpha,
         green = background.green * (1f - surface.alpha) + surface.green * surface.alpha,
