@@ -147,6 +147,8 @@ class AppSettingsTest {
         assertThrows(IllegalArgumentException::class.java) { HomeAppearanceSettings(backgroundImageUris = listOf("file:///private/photo.jpg")) }
         assertThrows(IllegalArgumentException::class.java) { HomeAppearanceSettings(backgroundImageUris = listOf("content://photo/1"), selectedBackgroundImageUri = "content://photo/2") }
         assertThrows(IllegalArgumentException::class.java) { HomeAppearanceSettings(overlayOpacity = 0.9f) }
+        assertThrows(IllegalArgumentException::class.java) { HomeAppearanceSettings(backgroundPositionX = 1.1f) }
+        assertThrows(IllegalArgumentException::class.java) { HomeAppearanceSettings(backgroundPositionY = -0.1f) }
         assertThrows(IllegalArgumentException::class.java) { HomeAppearanceSettings(backgroundPositionX = -0.1f) }
         assertThrows(IllegalArgumentException::class.java) { HomeAppearanceSettings(backgroundPositionY = 1.1f) }
         assertThrows(IllegalArgumentException::class.java) { HomeAppearanceSettings(fontWeight = 650) }
