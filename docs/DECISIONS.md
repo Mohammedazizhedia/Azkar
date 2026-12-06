@@ -181,3 +181,12 @@ Do not delete or materially weaken an approved requirement without explicit user
 - Push-triggered `[build]` runs execute JVM tests, compile instrumentation sources, lint, assemble Debug, verify APK metadata/signature, and upload the APK/ZIP/checksums.
 - Emulator-backed instrumentation execution is retained for manual workflow dispatch so a slow emulator boot does not block delivery of the evaluation APK. It remains an explicit QA gate, not a passed test in run #1325.
 - The Debug signing certificate changed between build 8 and build 10. Future update continuity requires a stable keystore managed as a protected GitHub Actions secret; do not advise uninstalling the user's current app without data backup.
+
+## Super Master Advisor — user decision 2026-12-06
+- The user rejected an autonomous Super Master Agent empowered to make and execute project decisions on their behalf.
+- Adopt an advisory-only Super Master Advisor for the Azkar project. It reviews repository/code/CI evidence, coordinates specialist perspectives, analyzes priorities and risks, and recommends the best option with alternatives and rollback considerations.
+- The user alone makes final decisions. Any product/source implementation, commit, build dispatch, release/publication, data migration, religious-content approval, package/signing identity change, or consequential/destructive action requires explicit user authorization.
+- Read-only inspection and preparation of decision briefs/proposals are permitted. No recurring automation, continuous background operation, or control of ChatGPT's New Chat UI is authorized or promised.
+- Absolute boundaries: never delete or disable the app/repository; never delete or silently overwrite user data or approved work; never change package identity/signing identity; never change version/build or dispatch a build without specific approval; never claim unverified evidence.
+- Full operating contract: `docs/SUPER_MASTER_ADVISOR.md`.
+
