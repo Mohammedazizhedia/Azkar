@@ -399,7 +399,7 @@ Source-only status: implementation is present in Android Compose. No build, test
 - [x] Add collapsible accountability UI to the existing Prayer Dashboard.
 - [x] Add configurable post-prayer follow-up with a 30-minute default, per-prayer opt-out/override, and integration with the existing rolling prayer scheduler.
 - [x] Add day/week/month/year summary calculations and domain tests (tests authored; execution pending).
-- [ ] Add one-tap notification actions for congregation / on-time / missed and route notification taps directly to the accountability panel.
+- [x] Add one-tap notification actions for congregation / on-time / missed.\n- [ ] Route notification taps directly to the accountability panel.
 - [ ] Add multi-day persistence tests, alarm/notification behavior tests, and date/timezone boundary tests.
 - [ ] Review religious wording and rawatib presentation with qualified references; support school-specific differences without presenting tracking choices as legal rulings.
 - [ ] Validate on Android phone and Huawei tablet after the user authorizes a build; current source batch is not built or device-tested.
