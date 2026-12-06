@@ -140,8 +140,8 @@ class SharedPreferencesPrayerAccountabilityRepository(
         return PrayerAccountabilityDay(date, records, night)
     }
 
-    private fun JSONObject.putNullable(key: String, value: String?) {
-        if (value == null) put(key, JSONObject.NULL) else put(key, value)
+    private fun JSONObject.putNullable(key: String, value: String?): JSONObject {
+        return if (value == null) put(key, JSONObject.NULL) else put(key, value)
     }
 
     private fun JSONObject.optNullableString(key: String): String? =
