@@ -539,3 +539,9 @@
 - Added sequential Quran wird slice generation with correct wrap-around and explicit exact-location lookup.
 - Added unit and instrumentation test sources for the new paths.
 - No Gradle tests, lint, CI, APK build, emulator run or physical-device acceptance has been performed for this batch. Reflection storage is currently unencrypted and excluded from cloud-sync scope.
+
+
+### Follow-up hardening — 2026-12-06
+- Tightened sequential Quran corpus index validation and added a gap regression test.
+- Prevented import detection from treating unsupported semicolon-delimited text as comma-separated CSV.
+- Validation remains pending; no build or device test.
