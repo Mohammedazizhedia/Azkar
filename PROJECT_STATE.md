@@ -811,3 +811,9 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - Task editing deliberately does not edit canonical dhikr text, stable dhikrId, target count, live counter progress, completion state, or group name. Existing task ID is retained.
 - Added JVM regression tests for preserved task identity/progress fields, title/reminder validation, and within-group reorder. Tests are authored but not run.
 - Source-only; no build, CI dispatch, or device validation. Version remains 0.3.0-dev / build 7.
+
+## Home Studio requirements — 2026-12-06
+- User requested a complete Home appearance control center: transparency, colors, themes, fonts, background, coherent icon families, icon size, and Home card styling.
+- Detailed scope and acceptance criteria are in `docs/HOME_STUDIO_SPEC.md`.
+- Existing global appearance settings must remain compatible; add Home-only overrides with explicit inheritance and safe reset behavior.
+- **Status: spec and roadmap recorded; implementation pending.** No build/tests/device validation performed for this request. Version 0.3.0-dev / build 7 unchanged.
