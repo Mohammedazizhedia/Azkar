@@ -35,12 +35,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalContext
 
-private enum class DailyTaskKind(val label: String) {
+internal enum class DailyTaskKind(val label: String) {
     MORNING("أذكار الصباح"), EVENING("أذكار المساء"), COLLECTION("مجموعة أذكار"),
     FREE_DHIKR("ذكر حر"), QURAN_SURAH("سورة"), QURAN_JUZ("جزء"), QURAN_HIZB("حزب"), QURAN_PAGES("نطاق صفحات")
 }
 
-private data class DailyPlanTask(
+internal data class DailyPlanTask(
     val id: String,
     val kind: DailyTaskKind,
     val title: String,
@@ -52,7 +52,7 @@ private data class DailyPlanTask(
     val reminderMinutes: Int = 10
 )
 
-private class DailyPlanStore(context: Context) {
+internal class DailyPlanStore(context: Context) {
     private val prefs = context.applicationContext.getSharedPreferences("azkar_daily_plans_v1", Context.MODE_PRIVATE)
 
     fun load(date: LocalDate): List<DailyPlanTask> {
@@ -256,6 +256,12 @@ internal fun DailyPlanDashboardScreen(
                                     task.kind.label + if (task.detail.isBlank()) "" else " • " + task.detail,
                                     color = palette.muted, fontSize = 9.sp
                                 )
+                                task.scheduledTime?.let { scheduled ->
+                                    Text(
+                                        "الموعد $scheduled • تنبيه قبلها بـ ${task.reminderMinutes} دقيقة",
+                                        color = palette.accent, fontSize = 9.sp, fontWeight = FontWeight.Medium
+                                    )
+                                }
                                 if (task.kind.name.startsWith("QURAN_")) {
                                     TextButton(onClick = onOpenQuran, contentPadding = PaddingValues(0.dp), modifier = Modifier.heightIn(min = 30.dp)) {
                                         Icon(Icons.Default.Launch, contentDescription = null, modifier = Modifier.size(13.dp))
