@@ -515,3 +515,11 @@ The app now bundles IBM Plex Sans Arabic in four weights, Noto Naskh Arabic, and
 - Surah, Juz, and Hizb bounds are calculated from all matching ayahs in the installed corpus; explicit page tasks use their entered range and require matching corpus records.
 - Regression tests cover full intervals and invalid/missing targets. Source commits: `ba086b92ff336f45281a05c929f8926d7dd5df5e`, `1513b210f78c39b0ca6f30ea09fcca74992ee8fb`.
 - Tests/build remain pending. Per-task progress persistence and reader-to-plan synchronization are still not implemented. Version/build remain `0.3.0-dev / 10`.
+
+
+## Quran daily-plan progress integration — 2026-12-06
+- Daily plan passes the exact selected date and task identity to the reader. Reader records the opening page and subsequent page changes against that task only after the initial target page is applied.
+- `DailyPlanStore` persists distinct visited page numbers under a date/task key with the resolved range. Out-of-range visits are ignored; changing the target range resets incompatible stored progress.
+- Daily Plan shows `opened pages / total pages`, derives Quran task completion from the full range, disables manual checkbox completion for Quran tasks, and includes computed completion in the weekly indicator.
+- This is explicitly a page-open tracker, not proof of reading. JVM regression tests were added but not executed; no instrumentation test/build/APK or physical-device test is claimed.
+- Next: execute current-HEAD unit/lint/instrumentation compile checks, add repository round-trip tests, and verify reader navigation/progress restoration on phone and tablet. Version/build remain `0.3.0-dev / 10`.
