@@ -130,3 +130,25 @@ Four roles have been added to the central workstream map:
 
 ### Current progress truth
 As of 2026-12-06 17:30 UTC, the active task board records the work as not yet executed: no reproducible import failure diagnosis, no workbook modification, no reviewed content package, and no app content merge are claimed. The latest main HEAD is `3fa4794b5d546183906cf85eaa32f990f14b7d2f`; recent Actions #1340–#1345 are documentation-triggered skips. Last verified application CI evidence remains build 10 / run #1325 on `24fcb2c`.
+
+
+## Execution checkpoint — 2026-12-06 17:55 UTC
+### Import investigation result
+The exact uploaded workbook was inspected as an OOXML ZIP without modifying it. It contains 12 sheets:
+1. فهرس الأذكار والإحصائيات (index)
+2. الشيت المجمع الشامل (consolidated view)
+3–11. nine category sheets: morning, evening, prayer, sleep, occasions, ruqyah, daily awrad, treasures, and salat upon the Prophet
+12. خريطة تطوير الأقسام (development map)
+
+The category sheets use seven columns: مسلسل، الذكر، عدد المرات، الفائدة، السند، التوثيق، ملاحظة التوثيق. The previous importer read only worksheet 1 and required distinct title and body columns; this did not match the workbook's layout. The consolidated sheet also duplicates category records and must not be imported alongside them.
+
+### Changes committed to main
+- `AdhkarXlsxImporter` now enumerates worksheets, skips index/consolidated/map sheets, imports matching category sheets, keeps section and row provenance, and preserves exact text cells.
+- Source, benefit, file-provided documentation status and note are retained in the DRAFT record; every record remains USER_SUBMITTED_UNVERIFIED.
+- Exact numeric repetition values are parsed; nonnumeric wording is preserved verbatim and marked EDITORIAL_REVIEW_REQUIRED.
+- Multi-sheet regression test covers skipping index/consolidated sheets, category mapping, source/status preservation, ambiguous count handling, and whitespace preservation.
+- CSV `groupName` support and JSON staging limit alignment were ported to main with regression coverage.
+- Draft PR #3 was closed as superseded because its changes were ported directly to main; it was not merged.
+
+### Verification boundary
+No Gradle tests, CI, APK build, SAF/device test, workbook modification, reviewed JSON export, or content merge has been performed in this checkpoint. Issue #4 is the validation gate. Do not mark B complete until the exact uploaded workbook passes tests and device import with the expected record count and no duplicates/data loss.
