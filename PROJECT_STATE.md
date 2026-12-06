@@ -973,3 +973,12 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - Source changes are committed only after all related files and documentation are updated. Build/test/device validation must be read from the new current-HEAD workflow run; do not treat prior build 8 as validation.
 - Adhan playback uses a user-selected local recording; no copyrighted recording is bundled. Android implementation only; HarmonyOS native playback remains separate.
 - Huawei/Samsung device validation, exact alarm/Doze/reboot tests, audio-focus tests, and accessibility review remain required.
+
+
+## Evaluation candidate — build 10 (2026-12-06)
+- Build 9 did not produce an APK: CI found one failing Cairo DST assertion and three Compose `produceState` lint errors; the build step was therefore blocked.
+- Corrected the DST regression assertion to verify the actual seasonal local-time offset shift and replaced the three non-emitting image `produceState` calls with remembered state plus `LaunchedEffect` image loading.
+- Also corrected the daily-plan padding overloads, prayer-screen scrolling import, and prayer-accountability JSON encoder return type.
+- Build 10 is the next evaluation candidate. Its current-HEAD JVM tests, lint, Debug APK build, version metadata, ZIP and checksums must all pass before distributing it.
+- Offline Adhan audio source implementation is present; actual alarms, URI permission persistence, audio focus, Huawei/Samsung install and playback still require physical-device acceptance.
+- User will provide the approved Adhkar content package; until received and validated, the current content set is not declared final.
