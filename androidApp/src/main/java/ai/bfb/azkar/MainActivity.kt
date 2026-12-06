@@ -2953,7 +2953,7 @@ private fun FocusModeDialog(
     onFinish: () -> Unit
 ) {
     val context = LocalContext.current
-    val quranFont = remember(context) { AzkarFonts.amiriQuran(context) }
+    val focusFont = remember(context) { AzkarFonts.readexPro(context) }
     val fraction = if (target > 0) (count.toFloat() / target).coerceIn(0f, 1f) else 0f
     AlertDialog(
         modifier = Modifier.fillMaxWidth().widthIn(max = AzkarVisualTokens.CONTENT_MAX_WIDTH_DP.dp)
@@ -2986,9 +2986,9 @@ private fun FocusModeDialog(
                 Text(
                     dhikr.text,
                     color = palette.text,
-                    fontFamily = quranFont,
-                    fontSize = AzkarVisualTokens.QURAN_FONT_SIZE_SP.sp,
-                    lineHeight = AzkarVisualTokens.QURAN_LINE_HEIGHT_SP.sp,
+                    fontFamily = focusFont,
+                    fontSize = 23.sp,
+                    lineHeight = 38.sp,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)
                 )
@@ -3016,7 +3016,7 @@ private fun FocusModeDialog(
                     }
                     Box(
                         Modifier.fillMaxSize().padding(12.dp).clip(CircleShape)
-                            .background(AzkarVisualTokens.primaryGradient(isDark = isColorDark(palette.background)))
+                            .background(Brush.linearGradient(listOf(palette.accent, palette.accent.copy(alpha = .78f))))
                             .clickable(onClick = onIncrement),
                         contentAlignment = Alignment.Center
                     ) {
