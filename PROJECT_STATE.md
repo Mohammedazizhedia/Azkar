@@ -716,3 +716,8 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - Preserve the implemented group-first accordion, daily plan/tomorrow plan, live per-task progress, reset-to-zero behavior, completion visibility policy, focus mode, Aurora A/B palettes, offline font library, and existing settings/data keys.
 - Outstanding user acceptance work is tracked in Issue #2: complete navigation audit; finish compact HYBRID home/adhkar/prayer/settings layouts; finish prayer dashboard visual redesign while retaining calculations; finish Settings Studio search/profiles/undo and section organization; verify adhkar edit/reorder flows and data safety; review RTL, typography and tablet layouts; run accessibility and physical-device checks.
 - The previously supplied custom theme source is not present in the repository/history available to this session. Do not fabricate or replace it; retain existing themes and request its original snippet/image only when that specific theme is being restored.
+
+## Documentation sync for extended instrumentation validation — 2026-12-06
+- Repository handover, roadmap, and project-state records were synchronized after adding the instrumentation diagnostics wrapper and longer emulator test window.
+- Source changes remain limited to CI reliability; no application behavior or user data schema was changed in this checkpoint.
+- Run #1261 validates the workflow change on the code commit before this documentation-only sync. A fresh [build] run is triggered for the exact current HEAD so the validation result can be tied to the canonical repository state.
