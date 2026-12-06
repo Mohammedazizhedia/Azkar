@@ -12,7 +12,7 @@
 **Approved platform scope:** Android Native + HarmonyOS Native (separate implementation)
 
 ## Current truth
-The latest code-bearing source checkpoint is `e6efb21eefb804b28688df7363f3502503c6a70d` (version 0.3.0-dev / build 10); documentation reconciliation commits may follow it. This source checkpoint includes adhan playback diagnostics added after the importer/Quran/prayer test-source updates; it has NOT been verified by CI. The last verified evaluation build remains GitHub Actions #1325 on source commit `24fcb2c7bf67748a2b81ea38a70761750b65c8c5`: 151 JVM tests passed, instrumentation-test sources compiled, lint had 0 errors / 33 warnings, Debug APK assembly, package/version/signature verification, and APK/ZIP/checksum uploads succeeded. Emulator instrumentation execution was skipped, and Samsung/Huawei physical-device acceptance remains pending. The push workflow run for current HEAD is #47698092501 and concluded `skipped`; this is not test evidence. No current-HEAD APK or test pass is claimed.
+The latest code-bearing source checkpoint is `a14b9ae6190f0efd6c3ee780500d787edb106b3f` (version 0.3.0-dev / build 10); documentation reconciliation commits may follow it. It adds exact daily-plan Quran target resolution and reader navigation on top of the importer, Quran, prayer regression-test, and Adhan diagnostics updates; it has NOT been verified by CI. The last verified evaluation build remains GitHub Actions #1325 on source commit `24fcb2c7bf67748a2b81ea38a70761750b65c8c5`: 151 JVM tests passed, instrumentation-test sources compiled, lint had 0 errors / 33 warnings, Debug APK assembly, package/version/signature verification, and APK/ZIP/checksum uploads succeeded. Emulator instrumentation execution was skipped, and Samsung/Huawei physical-device acceptance remains pending. The push workflow run for current HEAD is #47698092501 and concluded `skipped`; this is not test evidence. No current-HEAD APK or test pass is claimed.
 
 ## Implemented source features (build-10 source checkpoint; physical-device validation pending)
 - Content schema v1, JSON codec/validator, revision staging, review, fingerprint-gated approval, approved snapshots, rollback, and bundled DRAFT fallback.
@@ -1122,3 +1122,12 @@ The user has authorized closure of genuinely completed work and parallel executi
 - Code commits: `6c62a36c1bd1c6a27edf12cd9c4ae48231c83783` and `e6efb21eefb804b28688df7363f3502503c6a70d`.
 - This is observability work, not proof that Android 14+, Doze, Huawei, Samsung, persisted URI permissions, or actual audio playback now pass. No tests were run, no APK was built, and version/build remain `0.3.0-dev` / `10`.
 - Next validation: build and run current-HEAD JVM/lint/instrumentation compile gates after explicit authorization; then inspect device logs and test URI access, alarm delivery, focus transitions, and playback on physical Huawei/Samsung devices.
+
+
+## Quran daily-plan navigation continuation — 2026-12-06
+- Added `QuranWirdTargetResolver` to resolve a daily-plan target to its first Madinah Mushaf page using the installed validated Quran package: Surah (number or normalized Arabic name), Juz (1–30), Hizb (1–60, mapped from quarter metadata), and page range (start/end 1–604).
+- Arabic-Indic and Eastern Arabic-Indic digits are normalized for target lookup. Invalid, missing, reversed, or unavailable targets fail closed; no page-1 fallback is used.
+- Daily plan now passes the selected Quran task to navigation. MainActivity loads the installed offline package, resolves the target, and opens QuranReaderScreen at that page. The reader persists the selected page using its existing last-read-page preference.
+- Added JVM test source for surah-name/number, Arabic digits, Juz, Hizb, page-range, and invalid-target behavior.
+- Source commits: `080c6b7e541ec994354113858dc86ead76fc9859`, `e97892534ca1234f83eaa3d836ce47745cde00d3`, `66211581040290e5192564822a150658f4968024`, `cd1c582322a4a6108f2c26a17ab989c6abcb22ba`, `a14b9ae6190f0efd6c3ee780500d787edb106b3f`.
+- Scope limit: this connects a task to its starting page and uses the reader's global last-read-page persistence. Per-task read-range progress/completion synchronization is not implemented yet. The resolver tests and current source have NOT been executed by CI; no APK was built. Version/build remain `0.3.0-dev` / `10`.
