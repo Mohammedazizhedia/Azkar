@@ -1,5 +1,6 @@
 package ai.bfb.azkar
 
+import ai.bfb.azkar.domain.settings.AccessibilitySettings
 import ai.bfb.azkar.domain.settings.FontFamilyChoice
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.runtime.Composable
@@ -7,6 +8,9 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.Density
+
+internal fun clampAppearanceFontScale(value: Float): Float =
+    value.coerceIn(AccessibilitySettings.MIN_FONT_SCALE, AccessibilitySettings.MAX_FONT_SCALE)
 
 /**
  * Shared visual measurements for the app's reading and utility surfaces.
@@ -30,7 +34,7 @@ internal fun AzkarAppearanceProvider(
     CompositionLocalProvider(
         LocalDensity provides Density(
             density = density.density,
-            fontScale = density.fontScale * fontScale.coerceIn(0.85f, 1.6f)
+            fontScale = density.fontScale * clampAppearanceFontScale(fontScale)
         ),
         LocalTextStyle provides LocalTextStyle.current.copy(fontFamily = family, fontFeatureSettings = "tnum")
     ) {
