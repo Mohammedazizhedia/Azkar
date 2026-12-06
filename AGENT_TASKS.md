@@ -310,3 +310,12 @@ Do not mark complete until the exact failure is reproduced or isolated, the fix 
 - [ ] Execute the focused importer tests and full JVM suite; add/verify picker-to-stage and real Samsung/Huawei provider coverage. Test source is not evidence of a passing run.
 - Source commit: `eb023768778e4ef6915ad204f5799d6f054de701`; regression test commit: `1b1802f8982ad236c29caf719c8c3ebe6a0ea925`.
 - Issue #12 remains open until tests and end-to-end validation pass. Version/build remain `0.3.0-dev / 10`; no build or APK generated.
+
+## Daily Plan corrupt-data protection — 2026-12-06
+- [x] `DailyPlanStore.load(date)` now reports malformed JSON, missing/invalid task fields, and invalid task kinds instead of converting the saved plan into an empty list.
+- [x] `DailyPlanStore.save(date, ...)` validates the existing saved value before writing, so corrupt raw data cannot be overwritten by normal save operations. Dhikr completion and copy-from-today also pass through guarded reads.
+- [x] Daily Plan shows an explicit error for the selected corrupt date; weekly history marks unreadable dates and shows an integrity warning instead of silently treating them as zero-activity days.
+- [x] Added instrumentation test source proving malformed saved plan is reported and a replacement save leaves the original raw preference unchanged.
+- [ ] Add an explicit user-controlled recovery/export path for corrupt raw data; run the instrumentation test, full JVM suite, lint/compile, and device validation. Issue #11 remains open.
+- Source commits: `c54dbdd8f90ac9f68ad7ec0e5428f8d33077708c`, `136a3fd87c0c48331a55acff2ba9af5d04a2e2cc`; test commit: `ea805fb7070edcaf3efef0d7a81d79165837436d`.
+- No tests executed, no build/APK generated. Version/build unchanged: `0.3.0-dev / 10`.
