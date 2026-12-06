@@ -23,12 +23,14 @@ class AppSettingsTest {
     }
 
     @Test
-    fun allTwentyEightThemeDirectionsAreRepresented() {
-        assertEquals(28, ThemeId.entries.size)
+    fun allThirtyThemeDirectionsAreRepresented() {
+        assertEquals(30, ThemeId.entries.size)
         assertEquals(ThemeId.EMERALD_DIGITAL, ThemeId.entries[16])
         assertEquals(ThemeId.NIGHT_DIGITAL, ThemeId.entries[21])
         assertEquals(ThemeId.MINT_GLASS, ThemeId.entries[22])
         assertEquals(ThemeId.SMOKE_GLASS, ThemeId.entries[27])
+        assertEquals(ThemeId.AURORA_A, ThemeId.entries[28])
+        assertEquals(ThemeId.AURORA_B, ThemeId.entries[29])
     }
 
     @Test
