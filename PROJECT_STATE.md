@@ -787,3 +787,13 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - Plan tasks must persist stable dhikrId identity, never list position or array index. Group selection resolves member IDs at confirmation time; later reordering/renaming must not change which dhikr a task opens.
 - Prevent duplicate dhikr tasks within the same plan date. Keep Today and Tomorrow isolated; preserve task timing/reminders, completion, counter progress, event log, and all historical records.
 - **Status: requirement saved; source implementation and automated/device validation are pending.** No build was run or requested.
+
+
+## Daily Plan multi-group picker implementation — 2026-12-06
+- Source implementation added in androidApp/src/main/java/ai/bfb/azkar/DailyPlanDashboardScreen.kt.
+- The same picker is used for the currently selected date (Today or Tomorrow). It presents expandable main groups and expandable subgroups, with checkboxes to select a whole group/subgroup and independent checkboxes for individual adhkar.
+- Multiple main groups and subgroups can be selected in one pass. Individual adhkar can be excluded after selecting a parent group. The picker displays the selected count and includes Select All / Clear All.
+- Selection is held by stable Dhikr.id values; task creation writes that ID to DailyPlanTask.dhikrId. The plan task opens the selected dhikr by that ID, not by list index/order.
+- Added mergeDailyPlanTasksByDhikrId to prevent duplicate dhikr tasks within the same date while retaining non-dhikr tasks and existing task records.
+- Added JVM test cases for same-date duplicate prevention, stable identity under reordered input, and preserving Quran/non-dhikr tasks.
+- **Status: source and test code authored on main; tests/build/device validation not run.** No build was triggered; version remains 0.3.0-dev / build 7.
