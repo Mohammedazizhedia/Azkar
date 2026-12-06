@@ -87,6 +87,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.outlined.*
+import androidx.compose.ui.graphics.Path
+import androidx.compose.foundation.Canvas
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -5104,16 +5108,55 @@ private fun HomeDashboardScreen(
 @Composable
 private fun HomeDashboardSemanticIcon(icon: AzkarIconKind, tint: Color, family: HomeIconFamily, scale: Float) {
     val glyphSize = (24f * scale).dp
+    val vector = when (icon) {
+        AzkarIconKind.MORNING -> Icons.Outlined.WbSunny
+        AzkarIconKind.EVENING -> Icons.Outlined.NightsStay
+        AzkarIconKind.PRAYER -> Icons.Outlined.AccountBalance
+        AzkarIconKind.FAVORITES -> Icons.Outlined.FavoriteBorder
+        AzkarIconKind.WIDGETS -> Icons.Outlined.Widgets
+        AzkarIconKind.SETTINGS -> Icons.Outlined.Settings
+    }
     when (family) {
         HomeIconFamily.SEMANTIC -> AzkarSemanticIcon(icon, tint = tint, modifier = Modifier.size(glyphSize))
-        HomeIconFamily.ROUNDED -> Surface(shape = RoundedCornerShape(12.dp), color = tint.copy(alpha = .13f)) {
-            Box(Modifier.size((glyphSize.value + 14f).dp), contentAlignment = Alignment.Center) {
-                AzkarSemanticIcon(icon, tint = tint, modifier = Modifier.size(glyphSize))
+        HomeIconFamily.ROUNDED -> Surface(shape = RoundedCornerShape(14.dp), color = tint.copy(alpha = .12f)) {
+            Box(Modifier.size((glyphSize.value + 18f).dp), contentAlignment = Alignment.Center) {
+                Icon(vector, contentDescription = null, tint = tint, modifier = Modifier.size(glyphSize))
             }
         }
-        HomeIconFamily.DUOTONE -> Surface(shape = CircleShape, color = tint.copy(alpha = .18f)) {
-            Box(Modifier.size((glyphSize.value + 14f).dp), contentAlignment = Alignment.Center) {
-                AzkarSemanticIcon(icon, tint = tint, modifier = Modifier.size(glyphSize))
+        HomeIconFamily.DUOTONE -> Surface(shape = CircleShape, color = tint.copy(alpha = .16f)) {
+            Box(Modifier.size((glyphSize.value + 18f).dp), contentAlignment = Alignment.Center) {
+                Icon(vector, contentDescription = null, tint = tint, modifier = Modifier.size(glyphSize))
+                Box(Modifier.align(Alignment.BottomEnd).padding(7.dp).size(6.dp).clip(CircleShape).background(tint.copy(alpha = .65f)))
+            }
+        }
+        HomeIconFamily.ISLAMIC_GEOMETRIC -> Box(Modifier.size((glyphSize.value + 22f).dp), contentAlignment = Alignment.Center) {
+            Canvas(Modifier.fillMaxSize().padding(2.dp)) {
+                val s = size.minDimension
+                val cx = size.width / 2f
+                val cy = size.height / 2f
+                val star = Path().apply {
+                    moveTo(cx, 0f); lineTo(cx + s * .16f, cy - s * .16f)
+                    lineTo(size.width, cy); lineTo(cx + s * .16f, cy + s * .16f)
+                    lineTo(cx, size.height); lineTo(cx - s * .16f, cy + s * .16f)
+                    lineTo(0f, cy); lineTo(cx - s * .16f, cy - s * .16f); close()
+                }
+                drawPath(star, tint.copy(alpha = .18f))
+                drawCircle(tint.copy(alpha = .72f), radius = s * .39f, style = Stroke(width = s * .045f))
+                drawCircle(tint.copy(alpha = .35f), radius = s * .27f, style = Stroke(width = s * .025f))
+            }
+            Icon(vector, contentDescription = null, tint = tint, modifier = Modifier.size(glyphSize * .82f))
+        }
+        HomeIconFamily.SOFT_FILLED -> Surface(shape = RoundedCornerShape(16.dp), color = tint.copy(alpha = .14f)) {
+            Box(Modifier.size((glyphSize.value + 18f).dp), contentAlignment = Alignment.Center) {
+                val filled = when (icon) {
+                    AzkarIconKind.MORNING -> Icons.Default.WbSunny
+                    AzkarIconKind.EVENING -> Icons.Default.NightsStay
+                    AzkarIconKind.PRAYER -> Icons.Default.Mosque
+                    AzkarIconKind.FAVORITES -> Icons.Default.Favorite
+                    AzkarIconKind.WIDGETS -> Icons.Default.Widgets
+                    AzkarIconKind.SETTINGS -> Icons.Default.Settings
+                }
+                Icon(filled, contentDescription = null, tint = tint, modifier = Modifier.size(glyphSize))
             }
         }
     }
