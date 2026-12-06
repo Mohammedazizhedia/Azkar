@@ -289,8 +289,8 @@ Do not mark complete until the exact failure is reproduced or isolated, the fix 
 ## Newly identified data-safety defect — Daily Plan storage
 
 - **Issue #11:** [P1 — Preserve Daily Plan data when saved JSON is malformed](https://github.com/Mohammedazizhedia/Azkar/issues/11).
-- **Evidence:** current-HEAD review at `a139dcfc029098eb0adf07a6eac2987802dae372`; `DailyPlanStore.load(date)` converts any JSON decoding failure to `emptyList()`. A later save can replace the unreadable original plan value.
-- **Status:** identified and tracked; no source fix or tests are claimed yet. Keep the issue open until corrupt-data preservation, visible recovery behavior, write protection, and regression tests are complete.
+- **Evidence:** originally found at `a139dcfc029098eb0adf07a6eac2987802dae372`; corrected in source commits `c54dbdd8f90ac9f68ad7ec0e5428f8d33077708c` and `136a3fd87c0c48331a55acff2ba9af5d04a2e2cc`. The store now rejects corrupt reads/writes, displays an integrity error, and offers backup-gated recovery.
+- **Status:** source and regression-test code are implemented; automated execution and physical-device validation remain pending. Keep issue open until validation evidence is recorded.
 - **Priority:** handle before broad Daily Plan device acceptance because silent loss of user-created schedules is a data-integrity risk.
 
 ## Newly identified XLSX import integrity defect — no silent partial imports
@@ -302,7 +302,7 @@ Do not mark complete until the exact failure is reproduced or isolated, the fix 
 
 ## Daily Plan data-integrity defect
 
-- **Issue #11:** malformed saved task JSON is converted to an empty list in `DailyPlanStore.load(date)`, risking silent overwrite. Preserve the original preference, surface recovery, block writes, and add regression tests. Tracked only; no fix claimed.
+- **Issue #11:** malformed saved task JSON is now reported rather than converted to an empty list. Writes are blocked until a JSON backup is exported and the user explicitly confirms resetting that date. A stale backup cannot reset changed data. Instrumentation test source covers backup-gated reset; execution and device validation remain open.
 
 ## XLSX importer fail-fast correction — 2026-12-06
 - [x] Removed the multi-sheet catch-and-skip behavior: a missing or malformed eligible worksheet now aborts the entire import with an error naming the worksheet. Intentional index/consolidated/taxonomy exclusions remain unchanged.
@@ -316,6 +316,8 @@ Do not mark complete until the exact failure is reproduced or isolated, the fix 
 - [x] `DailyPlanStore.save(date, ...)` validates the existing saved value before writing, so corrupt raw data cannot be overwritten by normal save operations. Dhikr completion and copy-from-today also pass through guarded reads.
 - [x] Daily Plan shows an explicit error for the selected corrupt date; weekly history marks unreadable dates and shows an integrity warning instead of silently treating them as zero-activity days.
 - [x] Added instrumentation test source proving malformed saved plan is reported and a replacement save leaves the original raw preference unchanged.
-- [ ] Add an explicit user-controlled recovery/export path for corrupt raw data; run the instrumentation test, full JVM suite, lint/compile, and device validation. Issue #11 remains open.
-- Source commits: `c54dbdd8f90ac9f68ad7ec0e5428f8d33077708c`, `136a3fd87c0c48331a55acff2ba9af5d04a2e2cc`; test commit: `ea805fb7070edcaf3efef0d7a81d79165837436d`.
+- [x] Added explicit recovery flow: export the exact raw JSON with Android document picker, then separately confirm replacing it with an empty plan; reset verifies the stored value still matches the exported backup.
+- [x] Added instrumentation test source for matching-backup reset and stale-backup rejection.
+- [ ] Run the instrumentation test, full JVM suite, lint/compile, and device validation. Issue #11 remains open.
+- Source commits: `c54dbdd8f90ac9f68ad7ec0e5428f8d33077708c`, `136a3fd87c0c48331a55acff2ba9af5d04a2e2cc`, `ba92f77d3c316c265722bbdc4d0a29375d18865f`; test commits: `ea805fb7070edcaf3efef0d7a81d79165837436d`, `ad06f4d4057337b7eca9d327861859b5626459a2`.
 - No tests executed, no build/APK generated. Version/build unchanged: `0.3.0-dev / 10`.
