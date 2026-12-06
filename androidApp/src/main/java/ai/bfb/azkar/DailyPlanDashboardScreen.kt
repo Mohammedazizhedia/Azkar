@@ -81,6 +81,17 @@ internal class DailyPlanStore(context: Context) {
         }.getOrDefault(emptyList())
     }
 
+    fun setDhikrCompleted(date: LocalDate, dhikrId: String, completed: Boolean) {
+        val current = load(date)
+        val updated = current.map { task ->
+            if (task.dhikrId == dhikrId) task.copy(completed = completed) else task
+        }
+        if (updated != current) {
+            save(date, updated)
+            DailyPlanAlarmScheduler.scheduleUpcoming(context.applicationContext)
+        }
+    }
+
     fun save(date: LocalDate, tasks: List<DailyPlanTask>) {
         val array = JSONArray()
         tasks.forEach { task ->
