@@ -376,3 +376,6 @@ Source-only status: implementation is present in Android Compose. No build, test
 
 - [x] Remap Qibla compass sensor axes for current device display rotation.
 - [ ] Validate heading accuracy, sensor calibration, and landscape behavior on Samsung S25 Ultra and Huawei MatePad.
+
+- [x] Reduce Daily Plan reminder notification-ID collisions by deriving IDs from the full task ID.
+- [ ] Verify multiple same-minute task reminders display independently.
