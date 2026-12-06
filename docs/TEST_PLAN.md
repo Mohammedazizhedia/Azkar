@@ -286,3 +286,6 @@ All listed tests are authored or planned; none are represented as executed until
 - Scheduler tests still required: follow-up for future prayer, follow-up for a prayer that has already entered but whose delay remains pending, disabled prayer, per-prayer override, timezone/DST rollover, exact-alarm denied fallback, notification permission denied, and midnight rolling-window refresh.
 - Compose tests still required: expand/collapse, status changes, missed reason selection, make-up toggle, rawatib counters, Witr/Qiyam counters, per-prayer follow-up settings, and all four analytics periods.
 - No tests, build, CI, or device validation were executed for this source batch.
+
+- Added Android persistence test source for daily snapshot round-trip, date isolation, follow-up configuration round-trip, malformed-record preservation, and unrelated preference-key isolation. These instrumentation tests are authored but have not been run.
+- Added notification-action verification cases: each of the three actions writes only the selected Fard outcome for the selected local date; missed action retains a default editable reason; existing rawatib/night data remains intact; malformed local storage must not crash the receiver.
