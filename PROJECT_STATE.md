@@ -659,3 +659,5 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 
 
 - Home-screen follow-up: added a dedicated compact **خطة الغد** entry alongside today's plan, showing the number of tomorrow's tasks and completed tasks. It opens the plan directly on tomorrow's date; when the calendar day changes, that date-keyed plan naturally becomes today's plan.
+
+- Counter undo safety: undoing automatic hide/advance completion now also reopens the corresponding daily-plan task when the counter drops below its target.
