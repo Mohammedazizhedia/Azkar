@@ -63,3 +63,12 @@ Do not hardcode a correction from one date. Before production acceptance, collec
 - Post-prayer follow-up is stored separately, disabled by default, and uses a 30-minute default delay when enabled. Per-prayer disable and delay overrides are supported. It is scheduled by the existing rolling seven-day alarm scheduler, including the remaining same-day delay window.
 - Android exact-alarm access is not assumed. Existing scheduler fallback remains inexact when the special permission is unavailable; Android documents that exact alarms may be denied by default on fresh installs and recommends graceful fallback. [Android exact-alarm guidance](https://developer.android.com/about/versions/14/changes/schedule-exact-alarms)
 - Notification actions record congregation / on-time / not-yet directly; not-yet is excluded from missed counts and finalized on-time percentages. Tapping the notification body deep-links to the Prayer Dashboard and opens the accountability panel expanded. Qualified religious review, persistence instrumentation tests, scheduler tests, and device validation remain open.
+
+
+## Offline Adhan playback — 2026-12-06
+- Android uses a user-selected local audio URI per prayer, with persisted read permission and no network streaming.
+- `PrayerAutomationPreferences` stores independent audio enablement, prayer selection, local URI mapping, and playback gain.
+- `AdhanPlaybackService` is a foreground mediaPlayback service using alarm audio attributes, audio focus, transient pause/resume, permanent-loss stop, completion cleanup, and a stop notification action.
+- The existing `PrayerAlarmScheduler` and `PrayerAlarmReceiver` remain the single scheduling path. Adhan-only prayer selection is scheduled even when prayer notification and smart-silent options are disabled.
+- No default recording is bundled; users select local audio they are entitled to use. No system volume override or DND bypass.
+- Current-HEAD CI and device verification remain pending; Android implementation does not constitute HarmonyOS-native support.
