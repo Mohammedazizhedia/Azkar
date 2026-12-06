@@ -129,4 +129,33 @@ class DailyPlanTaskProgressTest {
         assertEquals(null, merged.first().dhikrId)
         assertEquals("morning-1", merged.last().dhikrId)
     }
+    @Test fun quranTaskProgressCountsDistinctVisitedPagesWithinItsRange() {
+        val progress = QuranTaskPageProgress(10, 12, setOf(9, 10, 10))
+        assertEquals(setOf(10), progress.visitedInRange)
+        assertEquals(1f / 3f, progress.fraction, 0.001f)
+        assertEquals(false, progress.isComplete)
+    }
+
+    @Test fun visitingEveryPageCompletesQuranTaskAndDuplicatesDoNotInflateProgress() {
+        val initial = QuranTaskPageProgress(20, 21, emptySet())
+        val afterFirst = initial.record(20).record(20)
+        assertEquals(0.5f, afterFirst.fraction, 0.001f)
+        val complete = afterFirst.record(21)
+        assertEquals(1f, complete.fraction, 0.001f)
+        assertEquals(true, complete.isComplete)
+    }
+
+    @Test fun quranProgressIgnoresPagesOutsideTheTaskRange() {
+        val progress = QuranTaskPageProgress(30, 31, emptySet()).record(29).record(32)
+        assertEquals(emptySet<Int>(), progress.visitedInRange)
+        assertEquals(0f, progress.fraction, 0.001f)
+    }
+
+    @Test fun quranTaskProgressUsesVisitedPageSetNotManualCheckbox() {
+        val quran = task(completed = true, dhikrId = null).copy(kind = DailyTaskKind.QURAN_PAGES)
+        assertEquals(0f, dailyPlanTaskProgress(quran, emptyMap(), emptyMap(), emptyMap()), 0.001f)
+        val progress = mapOf(quran.id to QuranTaskPageProgress(1, 2, setOf(1)))
+        assertEquals(0.5f, dailyPlanTaskProgress(quran, emptyMap(), emptyMap(), progress), 0.001f)
+    }
+
 }
