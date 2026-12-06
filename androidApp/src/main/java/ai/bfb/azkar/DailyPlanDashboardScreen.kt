@@ -109,6 +109,23 @@ internal fun moveDailyPlanGroup(
     }
 }
 
+internal fun moveDailyPlanTaskWithinGroup(tasks: List<DailyPlanTask>, taskId: String, direction: Int): List<DailyPlanTask> {
+    if (direction == 0) return tasks
+    val index = tasks.indexOfFirst { it.id == taskId }
+    if (index < 0) return tasks
+    val groupName = tasks[index].detail
+    val groupIndices = tasks.indices.filter { tasks[it].dhikrId != null && tasks[it].detail == groupName }
+    val position = groupIndices.indexOf(index)
+    val targetPosition = position + direction.compareTo(0)
+    if (position < 0 || targetPosition !in groupIndices.indices) return tasks
+    val targetIndex = groupIndices[targetPosition]
+    return tasks.toMutableList().also { mutable ->
+        val current = mutable[index]
+        mutable[index] = mutable[targetIndex]
+        mutable[targetIndex] = current
+    }
+}
+
 internal fun dailyPlanTaskProgress(
     task: DailyPlanTask,
     counterProgress: Map<String, Int>,
@@ -208,6 +225,10 @@ internal fun DailyPlanDashboardScreen(
     var showAdd by remember { mutableStateOf(false) }
     var editingGroupName by remember { mutableStateOf<String?>(null) }
     var groupNameDraft by remember { mutableStateOf("") }
+    var editingTask by remember { mutableStateOf<DailyPlanTask?>(null) }
+    var taskTitleDraft by remember { mutableStateOf("") }
+    var taskTimeDraft by remember { mutableStateOf("") }
+    var taskReminderDraft by remember { mutableStateOf("10") }
     var notice by remember { mutableStateOf<String?>(null) }
     BackHandler(onBack = onBack)
     val notificationPermissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -359,6 +380,8 @@ internal fun DailyPlanDashboardScreen(
                 contentPadding = PaddingValues(bottom = 14.dp)
             ) {
                 items(tasks, key = { it.id }) { task ->
+                    val sameGroupTasks = tasks.filter { it.dhikrId != null && it.detail == task.detail }
+                    val groupPosition = sameGroupTasks.indexOfFirst { it.id == task.id }
                     Surface(
                         onClick = {
                             when {
@@ -420,13 +443,55 @@ internal fun DailyPlanDashboardScreen(
                                     }
                                 }
                             }
-                            IconButton(onClick = { save(tasks.filterNot { it.id == task.id }) }, modifier = Modifier.size(38.dp)) {
-                                Icon(Icons.Default.DeleteOutline, contentDescription = "حذف العنصر", tint = palette.muted)
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                if (task.dhikrId != null) {
+                                    IconButton(onClick = { save(moveDailyPlanTaskWithinGroup(tasks, task.id, -1)) }, enabled = groupPosition > 0, modifier = Modifier.size(32.dp)) {
+                                        Icon(Icons.Default.ArrowUpward, contentDescription = "تحريك الذكر لأعلى", tint = palette.muted, modifier = Modifier.size(16.dp))
+                                    }
+                                    IconButton(onClick = { save(moveDailyPlanTaskWithinGroup(tasks, task.id, 1)) }, enabled = groupPosition in 0 until sameGroupTasks.lastIndex, modifier = Modifier.size(32.dp)) {
+                                        Icon(Icons.Default.ArrowDownward, contentDescription = "تحريك الذكر لأسفل", tint = palette.muted, modifier = Modifier.size(16.dp))
+                                    }
+                                }
+                                IconButton(onClick = {
+                                    editingTask = task
+                                    taskTitleDraft = task.title
+                                    taskTimeDraft = task.scheduledTime.orEmpty()
+                                    taskReminderDraft = task.reminderMinutes.toString()
+                                }, modifier = Modifier.size(34.dp)) {
+                                    Icon(Icons.Default.Edit, contentDescription = "تعديل المهمة", tint = palette.muted, modifier = Modifier.size(17.dp))
+                                }
+                                IconButton(onClick = { save(tasks.filterNot { it.id == task.id }) }, modifier = Modifier.size(34.dp)) {
+                                    Icon(Icons.Default.DeleteOutline, contentDescription = "حذف العنصر", tint = palette.muted, modifier = Modifier.size(17.dp))
+                                }
                             }
                         }
                     }
                 }
             }
+        }
+
+        editingTask?.let { originalTask ->
+            AlertDialog(
+                onDismissRequest = { editingTask = null },
+                title = { Text("تعديل المهمة", color = palette.text, fontWeight = FontWeight.Bold) },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                        OutlinedTextField(value = taskTitleDraft, onValueChange = { taskTitleDraft = it.take(100) }, singleLine = true, modifier = Modifier.fillMaxWidth(), label = { Text("اسم المهمة في الخطة") })
+                        OutlinedTextField(value = taskTimeDraft, onValueChange = { taskTimeDraft = it.filter { ch -> ch.isDigit() || ch == ':' }.take(5) }, singleLine = true, modifier = Modifier.fillMaxWidth(), label = { Text("الموعد (24 ساعة، مثال 06:30)") })
+                        OutlinedTextField(value = taskReminderDraft, onValueChange = { taskReminderDraft = it.filter(Char::isDigit).take(2) }, singleLine = true, modifier = Modifier.fillMaxWidth(), label = { Text("التنبيه قبل الموعد بالدقائق (0–60)") })
+                        Text("التعديل يخص المهمة في هذه الخطة فقط، ولا يغيّر نص الذكر أو عداده الأصلي.", color = palette.muted, fontSize = 10.sp)
+                    }
+                },
+                confirmButton = {
+                    TextButton(enabled = taskTitleDraft.trim().isNotBlank() && (taskTimeDraft.isBlank() || taskTimeDraft.matches(Regex("(?:[01]\\d|2[0-3]):[0-5]\\d"))) && (taskReminderDraft.toIntOrNull() ?: -1) in 0..60, onClick = {
+                        val updated = tasks.map { task -> if (task.id == originalTask.id) task.copy(title = taskTitleDraft.trim(), scheduledTime = taskTimeDraft.takeIf { it.isNotBlank() }, reminderMinutes = taskReminderDraft.toInt()) else task }
+                        save(updated)
+                        editingTask = null
+                    }) { Text("حفظ") }
+                },
+                dismissButton = { TextButton(onClick = { editingTask = null }) { Text("إلغاء") } },
+                containerColor = palette.surface
+            )
         }
 
         editingGroupName?.let { currentName ->
