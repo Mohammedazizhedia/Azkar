@@ -5213,6 +5213,7 @@ private fun HomeDashboardScreen(
                     iconScale = glassIconScale,
                     cardStyle = homeCardStyle,
                     globalCardOpacity = homeCardOpacity,
+                    homeFontWeight = homeFontWeight,
                     cardOverride = homeCardOverrides["morning"]
                 )
                 AuroraProgressCard(
@@ -5230,6 +5231,7 @@ private fun HomeDashboardScreen(
                     iconScale = glassIconScale,
                     cardStyle = homeCardStyle,
                     globalCardOpacity = homeCardOpacity,
+                    homeFontWeight = homeFontWeight,
                     cardOverride = homeCardOverrides["evening"]
                 )
             }
@@ -5279,12 +5281,12 @@ private fun HomeDashboardScreen(
 
             Text("مكتبتك وأدواتك", color = tokens.text, fontSize = 16.sp, fontWeight = FontWeight(homeFontWeight))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                AuroraFeatureCard("أذكار الصلاة", "ما بعد الصلاة", AzkarIconKind.PRAYER, Modifier.weight(1f), onOpenAfterPrayer, tokens, homeCardCornerRadius, effectiveCardPadding, effectiveSectionSpacing, homeIconFamily, glassIconScale, homeCardStyle, homeCardOpacity, homeCardOverrides["after_prayer"])
-                AuroraFeatureCard("المفضلة", "أذكارك المختارة", AzkarIconKind.FAVORITES, Modifier.weight(1f), onOpenFavorites, tokens, homeCardCornerRadius, effectiveCardPadding, effectiveSectionSpacing, homeIconFamily, glassIconScale, homeCardStyle, homeCardOpacity, homeCardOverrides["favorites"])
+                AuroraFeatureCard("أذكار الصلاة", "ما بعد الصلاة", AzkarIconKind.PRAYER, Modifier.weight(1f), onOpenAfterPrayer, tokens, homeCardCornerRadius, effectiveCardPadding, effectiveSectionSpacing, homeIconFamily, glassIconScale, homeCardStyle, homeCardOpacity, homeFontWeight, homeCardOverrides["after_prayer"])
+                AuroraFeatureCard("المفضلة", "أذكارك المختارة", AzkarIconKind.FAVORITES, Modifier.weight(1f), onOpenFavorites, tokens, homeCardCornerRadius, effectiveCardPadding, effectiveSectionSpacing, homeIconFamily, glassIconScale, homeCardStyle, homeCardOpacity, homeFontWeight, homeCardOverrides["favorites"])
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                AuroraFeatureCard("استوديو الودجات", "صمم شاشتك", AzkarIconKind.WIDGETS, Modifier.weight(1f), onOpenWidgets, tokens, homeCardCornerRadius, effectiveCardPadding, effectiveSectionSpacing, homeIconFamily, glassIconScale, homeCardStyle, homeCardOpacity, homeCardOverrides["widgets"])
-                AuroraFeatureCard("الإعدادات", "خصص تجربتك", AzkarIconKind.SETTINGS, Modifier.weight(1f), onOpenSettings, tokens, homeCardCornerRadius, effectiveCardPadding, effectiveSectionSpacing, homeIconFamily, glassIconScale, homeCardStyle, homeCardOpacity, homeCardOverrides["settings"])
+                AuroraFeatureCard("استوديو الودجات", "صمم شاشتك", AzkarIconKind.WIDGETS, Modifier.weight(1f), onOpenWidgets, tokens, homeCardCornerRadius, effectiveCardPadding, effectiveSectionSpacing, homeIconFamily, glassIconScale, homeCardStyle, homeCardOpacity, homeFontWeight, homeCardOverrides["widgets"])
+                AuroraFeatureCard("الإعدادات", "خصص تجربتك", AzkarIconKind.SETTINGS, Modifier.weight(1f), onOpenSettings, tokens, homeCardCornerRadius, effectiveCardPadding, effectiveSectionSpacing, homeIconFamily, glassIconScale, homeCardStyle, homeCardOpacity, homeFontWeight, homeCardOverrides["settings"])
             }
         }
         }
@@ -5377,6 +5379,7 @@ private fun AuroraProgressCard(
     iconScale: Float,
     cardStyle: HomeCardStyle,
     globalCardOpacity: Float,
+    homeFontWeight: Int,
     cardOverride: HomeCardOverride? = null
 ) {
     val override = cardOverride ?: HomeCardOverride()
@@ -5385,8 +5388,6 @@ private fun AuroraProgressCard(
     val resolvedStyle = override.style ?: cardStyle
     val resolvedSurface = override.surfaceHex?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: colors.surface
     val resolvedOpacity = override.opacity ?: if (resolvedStyle == HomeCardStyle.GLASS) globalCardOpacity else if (resolvedStyle == HomeCardStyle.OUTLINED) .18f else 1f
-    val resolvedFontScale = override.fontScale ?: 1f
-    val resolvedIconScale = iconScale * (override.iconScale ?: 1f)
     val composedSurface = Color(
         red = resolvedSurface.red * resolvedOpacity + colors.background.red * (1f - resolvedOpacity),
         green = resolvedSurface.green * resolvedOpacity + colors.background.green * (1f - resolvedOpacity),
@@ -5405,7 +5406,7 @@ private fun AuroraProgressCard(
     ) {
         Column(Modifier.fillMaxWidth().padding((override.paddingDp ?: cardPadding).dp), verticalArrangement = Arrangement.spacedBy((override.sectionSpacingDp ?: sectionSpacing).dp)) {
             HomeDashboardSemanticIcon(icon, resolvedAccent, iconFamily, resolvedIconScale)
-            Text(title, color = resolvedText, fontSize = (13f * resolvedFontScale).sp, fontWeight = FontWeight.Bold)
+            Text(title, color = resolvedText, fontSize = (13f * resolvedFontScale).sp, fontWeight = FontWeight(homeFontWeight))
             Text(subtitle, color = resolvedMuted, fontSize = (10f * resolvedFontScale).sp)
             LinearProgressIndicator(
                 progress = { progress.coerceIn(0f, 1f) },
@@ -5433,6 +5434,7 @@ private fun AuroraFeatureCard(
     iconScale: Float,
     cardStyle: HomeCardStyle,
     globalCardOpacity: Float,
+    homeFontWeight: Int,
     cardOverride: HomeCardOverride? = null
 ) {
     val override = cardOverride ?: HomeCardOverride()
@@ -5459,7 +5461,7 @@ private fun AuroraFeatureCard(
     ) {
         Column(Modifier.fillMaxWidth().padding((override.paddingDp ?: cardPadding).dp), verticalArrangement = Arrangement.spacedBy((override.sectionSpacingDp ?: sectionSpacing).dp)) {
             HomeDashboardSemanticIcon(icon, resolvedAccent, iconFamily, resolvedIconScale)
-            Text(title, color = resolvedText, fontSize = (13f * resolvedFontScale).sp, fontWeight = FontWeight.Bold)
+            Text(title, color = resolvedText, fontSize = (13f * resolvedFontScale).sp, fontWeight = FontWeight(homeFontWeight))
             Text(subtitle, color = resolvedMuted, fontSize = (10f * resolvedFontScale).sp)
         }
     }
