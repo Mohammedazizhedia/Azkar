@@ -1171,6 +1171,12 @@ The user has authorized closure of genuinely completed work and parallel executi
 - Source commit `eb023768778e4ef6915ad204f5799d6f054de701`; test commit `1b1802f8982ad236c29caf719c8c3ebe6a0ea925`.
 - Tests, lint, compile, and device-level picker/import validation have not been run. Issue #12 remains open. Version/build unchanged: `0.3.0-dev / 10`; no APK generated.
 
+## Strict UTF-8 import handling — 2026-12-06
+- SAF CSV and JSON intake now use a strict UTF-8 decoder. Invalid byte sequences fail with an actionable Arabic message rather than silently becoming U+FFFD replacement characters that could corrupt Arabic text.
+- UTF-8 BOM is removed explicitly before CSV/JSON parsing. Added unit test source for Arabic diacritics, malformed bytes, and BOM behavior.
+- MainActivity commit `dfba7e4f5f9591d4bbfcaf48c24903e301cc6374`; decoder commit `9b803577b1dc8f624240430b45273821bb02e090`; test commit `e3c5af646a1bb678f9c6c6ee511cb8416087b32e`.
+- Tests, lint, compile, and actual SAF-provider validation remain unexecuted. Issue #4 remains open. Version/build unchanged: `0.3.0-dev / 10`; no APK generated.
+
 ## CSV importer quote-boundary correction — 2026-12-06
 - Replaced permissive quote toggling in the CSV parser with explicit quoted/unquoted/closed-quote handling. A quote inside an unquoted field and non-whitespace characters after a closing quote now produce a visible parse error instead of silently changing column boundaries.
 - Escaped quotes and newlines inside quoted Arabic text remain supported. Added regression test source for malformed quotes, trailing data after a closing quote, and multiline content.
