@@ -171,4 +171,4 @@ Do not delete or materially weaken an approved requirement without explicit user
 - Outcomes are explicitly user-reported. The app must not infer whether a prayer was performed from elapsed time, notification delivery, or opening the app.
 - A follow-up reminder is disabled by default, uses 30 minutes when enabled, supports per-prayer opt-out and delay overrides, and uses the existing seven-day scheduler. Do not assume exact-alarm access; preserve a graceful inexact fallback.
 - Rawatib, Shaf/Witr, and Qiyam are separate tracking categories. The default 12-rakah rawatib structure is a baseline for tracking only; school-specific differences and religious wording require qualified review.
-- Notification tap currently launches Azkar. Deep-linking and one-tap outcome actions are deferred until navigation/receiver flows can be implemented and tested without altering current prayer scheduling.
+- Notification body tap currently launches Azkar. Three one-tap notification actions record congregation / on-time / missed in the current local-date record; direct navigation to the accountability panel remains deferred until navigation can be tested safely.
