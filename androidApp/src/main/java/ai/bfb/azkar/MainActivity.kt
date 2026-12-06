@@ -1554,11 +1554,16 @@ private fun AzkarApp(openDailyPlan: Boolean = false) {
                 }
             }
             if (showContentManagement) {
-                ContentManagementScreen(
-                    palette = palette,
-                    onBack = { showContentManagement = false },
-                    onContentChanged = { contentRevision++ }
-                )
+                AzkarAppearanceProvider(
+                    fontScale = appSettings.accessibility.fontScale,
+                    fontFamilyChoice = appSettings.accessibility.fontFamily
+                ) {
+                    ContentManagementScreen(
+                        palette = palette,
+                        onBack = { showContentManagement = false },
+                        onContentChanged = { contentRevision++ }
+                    )
+                }
             }
             if (showGroupSelection) {
                 val sectionGroups = allAdhkar.map { it.categoryId to it.categoryLabel }.distinctBy { it.first }
@@ -2131,6 +2136,10 @@ private fun AzkarApp(openDailyPlan: Boolean = false) {
         }
 
         if (showStatistics && !showContentManagement && !showWidgetStudio) {
+            AzkarAppearanceProvider(
+                fontScale = appSettings.accessibility.fontScale,
+                fontFamilyChoice = appSettings.accessibility.fontFamily
+            ) {
             DailyPlanDashboardScreen(
                 palette = palette,
                 adhkarOptions = allAdhkar,
@@ -2166,9 +2175,14 @@ private fun AzkarApp(openDailyPlan: Boolean = false) {
                 },
                 initialDate = if (openTomorrowPlan) LocalDate.now().plusDays(1) else LocalDate.now()
             )
+            }
         }
 
         if (showSettings && !showContentManagement && !showWidgetStudio && !showQuranReader) {
+            AzkarAppearanceProvider(
+                fontScale = appSettings.accessibility.fontScale,
+                fontFamilyChoice = appSettings.accessibility.fontFamily
+            ) {
             SettingsDialog(
                 palette = palette,
                 fontScale = fontScale,
@@ -2254,6 +2268,7 @@ private fun AzkarApp(openDailyPlan: Boolean = false) {
                 },
                 onDismiss = { showSettings = false; reloadCustomGroups() }
             )
+            }
         }
                 }
         }
