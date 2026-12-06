@@ -4521,7 +4521,7 @@ private fun HomeDashboardScreen(
     val tokens = AzkarVisualTokens.Colors(
         background = background,
         surface = surface,
-        surface2 = if (flatDesign) surface else surface.copy(alpha = if (isDarkAppearance) .72f else .78f),
+        surface2 = surface,
         line = accent.copy(alpha = .20f),
         text = text,
         muted = muted,
@@ -4605,45 +4605,28 @@ private fun HomeDashboardScreen(
             Surface(
                 onClick = onOpenPrayer,
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(18.dp),
-                color = Color.Transparent
+                shape = RoundedCornerShape(20.dp),
+                color = tokens.surface,
+                border = androidx.compose.foundation.BorderStroke(1.dp, tokens.primary.copy(alpha = .22f))
             ) {
-                Box(
-                    Modifier.fillMaxWidth().background(Brush.linearGradient(listOf(accent, accent.copy(alpha = .78f))))
-                        .padding(horizontal = 20.dp, vertical = 18.dp)
-                ) {
-                    Column(
-                        Modifier.fillMaxWidth(),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
+                Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.Mosque, contentDescription = null, tint = Color.White)
-                            Spacer(Modifier.width(8.dp))
-                            Text("الصلاة القادمة", color = Color.White.copy(alpha = .88f), fontSize = 12.sp)
-                            Spacer(Modifier.weight(1f))
-                            Text(prayerSettings?.locationLabel ?: "اضبط موقعك", color = Color.White.copy(alpha = .86f), fontSize = 10.sp)
+                            Icon(Icons.Default.Mosque, contentDescription = null, tint = tokens.primary, modifier = Modifier.size(19.dp))
+                            Spacer(Modifier.width(7.dp))
+                            Text("الصلاة القادمة", color = tokens.muted, fontSize = 11.sp)
                         }
-                        Text(nextPrayer?.name?.arabicLabel ?: "مواقيت الصلاة", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-                        Row(verticalAlignment = Alignment.Bottom) {
-                            Text(nextPrayer?.at?.format(formatter) ?: "—:—", color = Color.White, fontSize = 42.sp, fontWeight = FontWeight.ExtraBold)
-                            Spacer(Modifier.width(12.dp))
-                            Column(Modifier.padding(bottom = 6.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                Text("المتبقي", color = Color.White.copy(alpha = .84f), fontSize = 10.sp)
-                                Text(
-                                    if (nextPrayer == null) "افتح إعدادات المواقيت" else "${remainingHours} س  ${remainingMinutes} د",
-                                    color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold
-                                )
-                            }
-                        }
+                        Text(nextPrayer?.name?.arabicLabel ?: "مواقيت الصلاة", color = tokens.text, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                        Text(prayerSettings?.locationLabel ?: "اضبط موقعك", color = tokens.muted, fontSize = 10.sp)
+                        Text(if (nextPrayer == null) "اضغط لإعداد جدولك المحلي" else "متبقي ${remainingHours} س و ${remainingMinutes} د", color = tokens.primary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                    }
+                    Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                        Text(nextPrayer?.at?.format(formatter) ?: "—:—", color = tokens.text, fontSize = 34.sp, fontWeight = FontWeight.ExtraBold)
                         LinearProgressIndicator(
                             progress = { if (nextPrayer == null) 0f else (1f - (remainingSeconds / 43_200f)).coerceIn(0f, 1f) },
-                            modifier = Modifier.fillMaxWidth().height(5.dp).clip(CircleShape),
-                            color = Color.White,
-                            trackColor = Color.White.copy(alpha = .24f)
-                        )
-                        Text(
-                            if (nextPrayer == null) "اضغط لإعداد جدولك المحلي" else "اضغط لعرض المواقيت والقبلة",
-                            color = Color.White.copy(alpha = .84f), fontSize = 10.sp
+                            modifier = Modifier.width(104.dp).height(5.dp).clip(CircleShape),
+                            color = tokens.primary,
+                            trackColor = tokens.surface2
                         )
                     }
                 }
@@ -4696,7 +4679,7 @@ private fun HomeDashboardScreen(
                 onClick = onOpenTomorrowPlan,
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(16.dp),
-                color = tokens.surface.copy(alpha = .86f),
+                color = tokens.surface,
                 border = androidx.compose.foundation.BorderStroke(1.dp, tokens.primary.copy(alpha = .14f))
             ) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 13.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
