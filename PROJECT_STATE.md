@@ -671,3 +671,11 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - Fixed the Android emulator action's instrumentation command: the previous multiline conditional was split by the runner and failed with a shell parse error before Gradle tests ran. New workflow run #1208 is queued; no CI pass is claimed yet.
 - Scope is a design-system/theme foundation increment, not completion of the full HYBRID screen redesign. The bundled offline fonts currently include Readex Pro and Amiri Quran; IBM Plex Sans Arabic is not yet bundled, so do not claim the A typography requirement is complete. Keep the existing font choices and user settings until a licensed/offline IBM Plex asset is added and verified.
 - No counter, prayer-time, Qibla, Quran, widget, group, backup, or user-data logic was intentionally changed.
+
+
+## Daily-plan live task progress — 2026-12-06
+- Connected the canonical live counter-progress map and current per-dhikr targets to the home daily-plan card and the full daily-plan screen.
+- Each dhikr task now displays its actual count/target and a task-level progress bar; the overall plan percentage averages each task's fractional progress rather than treating every dhikr as only complete/not-complete.
+- Resetting a counter to zero is reflected as 0% in the task and overall plan. Non-dhikr tasks retain their explicit completion checkbox semantics.
+- Added JVM tests for partial progress, reset-to-zero, changed target handling, and non-dhikr completion.
+- This increment reads existing counter state only; it does not change counter persistence or target mutation behavior. Validation is pending in the next current-HEAD workflow.
