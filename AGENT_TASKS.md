@@ -76,6 +76,33 @@
 - [ ] Produce a separate ArkTS/ArkUI architecture and feature parity plan.
 - [ ] Do not represent Android APK compatibility as a native HarmonyOS implementation.
 
+
+### I — Adhkar Encyclopedia Editorial & Source Verification Agent — P0
+- [ ] Audit every worksheet and every record in the user's uploaded encyclopedia; preserve source wording and original rows.
+- [ ] Verify Qur'anic text against a trusted mushaf source and hadith wording/attribution/grade against primary or authoritative hadith references; distinguish text authenticity from claimed virtues.
+- [ ] Label each record explicitly: موثوق / غير موثق / اجتهاد, with evidence, exact source, volume/page or hadith identifier, and review date; never upgrade a claim without evidence.
+- [ ] Research missing requested items (including Hizb al-Nasr, Hizb al-Bahr, Hizb al-Ikhfa, Fath al-Aqfal, al-Mishishiyya, and Salat al-In'am); preserve variant recensions separately and mark unresolved items rather than reconstructing text.
+- [ ] Include the user-supplied Salat al-Madad as user-provided ijtihadi wording, not a Prophetic hadith; do not add other user-restricted texts without explicit approval.
+- [ ] Produce a reviewed workbook plus a machine-readable, source-attributed content package and a discrepancy report. No sacred-text normalization or deletion.
+
+### J — Settings Studio & Personalization Agent — P1
+- [ ] Audit every setting against actual behavior, persistence, defaults, inheritance, reset, preview, and accessibility.
+- [ ] Organize settings into collapsible RTL-first sections with an icon and clear description for every item; support global and screen-specific overrides.
+- [ ] Test fonts, Arabic typography, sizes, colors, contrast, motion, haptics, audio, counters, prayer, widgets, and data controls.
+- [ ] Remove or label inert controls; preserve existing user preferences and provide safe migration tests.
+
+### K — Quran / Mushaf Integrity Agent — P1
+- [ ] Audit the Quran reader, surah/ayah navigation, last-position persistence, search, offline availability, and typography.
+- [ ] Verify every Arabic ayah and basmala placement against an identified trusted mushaf dataset; record dataset provenance, edition, license, and checksums.
+- [ ] Keep translation/tafsir clearly separated from the Arabic mushaf; verify licensing before bundling or downloading.
+- [ ] Add integrity tests for surah/ayah counts, ordering, text hashes, basmala handling, and offline operation. Never generate missing Quran text.
+
+### L — Visual System & Cross-App UI Agent — P1
+- [ ] Establish a coherent design-token and component inventory for Spiritual Futurism across Home, Adhkar, Prayer, Quran, Widgets, and Settings.
+- [ ] Review visual hierarchy, density, whitespace, cards, icon artwork, motion, responsive tablet layouts, light/dark themes, and RTL/LTR.
+- [ ] Ensure shared typography and per-screen/per-card overrides behave consistently; maintain readable contrast and touch targets.
+- [ ] Provide screen-by-screen findings and implementation acceptance criteria; do not mark design complete without phone/tablet evidence.
+
 ## Execution order and exit gates
 
 1. **P0 — Baseline and documentation integrity:** align status to version 0.3.0-dev/build 10; preserve the known CI evidence and signing warning.
@@ -106,3 +133,13 @@
 **B-01: Reproduce and repair the reported adhkar file-import failure.**
 
 Do not mark complete until the exact failure is reproduced or isolated, the fix has automated coverage, and a current authorized validation run passes.
+
+
+## Updated coordination checkpoint — 2026-12-06 17:30 UTC
+- Audited current GitHub main HEAD: `3fa4794b5d546183906cf85eaa32f990f14b7d2f`. Recent commits through this HEAD are documentation-only.
+- Latest Actions entries #1340–#1345 are marked `skipped` because these are documentation pushes; they are not new application builds or test runs. Last verified application evaluation remains build 10 / run #1325 on source SHA `24fcb2c7bf67748a2b81ea38a70761750b65c8c5`.
+- The task board is a plan/ownership map, not evidence that autonomous background agents have run. At this checkpoint, no new import fix, workbook edit, source integration, or device validation is recorded.
+- Added specialist roles I–L: encyclopedia editorial/source verification, Settings Studio, Quran/mushaf integrity, and cross-app visual system.
+- **Active sequence:** B-01 reproduce import failure → I-01 finish and source-audit workbook → export approved content package → integrate via existing DRAFT/review/approval lifecycle with preservation tests → K Quran integrity → J/L UI and settings work. Prayer/Adhan remains parallel P0 validation.
+- Content integration gate: no workbook content is copied into approved app data until the reviewed workbook and machine-readable package pass source checks, duplicate/variant checks, schema validation, and explicit human review. Keep imported content DRAFT until approval.
+- The uploaded workbook was discoverable in this conversation but its parsed content was not readable through Files; Excel editing/analysis was unavailable in the previous attempt. Therefore the workbook remains unchanged and no content package has been produced.
