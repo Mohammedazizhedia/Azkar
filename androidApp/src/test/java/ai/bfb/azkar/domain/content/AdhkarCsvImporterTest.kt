@@ -8,6 +8,29 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class AdhkarCsvImporterTest {
+    @Test fun preservesAmbiguousArabicRepetitionForEditorialReviewInsteadOfGuessingOne() {
+        val imported = AdhkarCsvImporter.importDraft(
+            "titleAr,bodyAr,count\nذكر,نص,ثلاث مرات",
+            "ambiguous-count"
+        )
+        val repetition = imported.placements.single().repetition
+        assertEquals(1, repetition.defaultCount)
+        assertEquals(CountSelectionPolicy.EDITORIAL_REVIEW_REQUIRED, repetition.selectionPolicy)
+        assertEquals("ثلاث مرات", repetition.sourceTextAr)
+        assertEquals("ثلاث مرات", repetition.noteAr)
+    }
+
+    @Test fun parsesArabicIndicRepetitionDigitsWithoutChangingTheOriginalText() {
+        val imported = AdhkarCsvImporter.importDraft(
+            "titleAr,bodyAr,count\nذكر,نص,٣٣",
+            "arabic-count"
+        )
+        val repetition = imported.placements.single().repetition
+        assertEquals(33, repetition.defaultCount)
+        assertEquals(CountSelectionPolicy.FIXED, repetition.selectionPolicy)
+        assertEquals("٣٣", repetition.sourceTextAr)
+    }
+
     @Test fun importsAzkarCsvExportAsUnverifiedDraftAndPreservesArabic() {
         val csv = "\uFEFFid,group,title,text,reference,virtue,target,note\n" +
             "morning-one,أذكار الصباح,ذكر الصباح,\"سُبْحَانَ اللَّهِ, وَبِحَمْدِهِ\",مرجع,فضل,33,ملاحظة\n"
