@@ -295,3 +295,9 @@ The app now bundles IBM Plex Sans Arabic in four weights, Noto Naskh Arabic, and
 - Audit existing appearance preferences/provider and Home screen first; avoid duplicate settings and preserve all existing theme IDs/user selections.
 - Implement Home-only inheritance/overrides, live preview, Apply/Cancel/Reset, and per-card customization with safe versioned persistence.
 - No build, no Actions dispatch, no tests run, no BUILD_NUMBER increment until explicitly authorized. Current version/build: 0.3.0-dev / 7.
+
+## Home Studio — source implementation checkpoint (2026-12-06)
+- Home-only appearance model, persistence, and first UI wiring are now present in source. See `docs/HOME_STUDIO_SPEC.md`.
+- Implemented: background/surface/accent HEX colors, solid/glass/outlined/elevated cards, opacity, corner radius, semantic icon treatment/scale, optional independent Home font family/scale, sample preview tile, and Home-only reset.
+- Domain tests were added but not run. No build/CI/device validation. Keep version 0.3.0-dev / build 7.
+- Next: inspect compile-sensitive Compose changes, complete image background and true icon packs, per-card overrides, spacing/density, contrast protection, and transactional Apply/Cancel. Do not build until user explicitly authorizes.
