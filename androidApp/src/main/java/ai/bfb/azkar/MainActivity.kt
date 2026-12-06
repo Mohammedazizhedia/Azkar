@@ -304,14 +304,14 @@ class MainActivity : ComponentActivity() {
                     fontFeatureSettings = "tnum"
                 )
             ) {
-                AzkarApp()
+                AzkarApp(openDailyPlan = intent?.getBooleanExtra("open_daily_plan", false) == true)
             }
         }
     }
 }
 
 @Composable
-private fun AzkarApp() {
+private fun AzkarApp(openDailyPlan: Boolean = false) {
     val context = LocalContext.current
     val view = LocalView.current
     val activityWindow = (view.context as? ComponentActivity)?.window
@@ -407,9 +407,7 @@ private fun AzkarApp() {
     var showCompletedDhikr by remember { mutableStateOf(prefs.getBoolean("show_completed_dhikr", false)) }
     var showAppearance by remember { mutableStateOf(false) }
     var showSettings by remember { mutableStateOf(false) }
-    val openPlanFromNotification = remember(context) {
-        (context as? MainActivity)?.intent?.getBooleanExtra("open_daily_plan", false) == true
-    }
+    val openPlanFromNotification = openDailyPlan
     var showStatistics by remember { mutableStateOf(openPlanFromNotification) }
     var showTrashDialog by remember { mutableStateOf(false) }
     var showContentManagement by remember { mutableStateOf(false) }
