@@ -3050,6 +3050,7 @@ private fun AppearanceSheet(
                     val homeCardChoices = listOf("next_prayer" to "الصلاة القادمة", "today_plan" to "خطة اليوم", "tomorrow_plan" to "خطة الغد", "morning" to "أذكار الصباح", "evening" to "أذكار المساء", "weekly" to "النشاط الأسبوعي", "quran" to "القرآن", "after_prayer" to "أذكار الصلاة", "favorites" to "المفضلة", "widgets" to "الودجات", "settings" to "الإعدادات")
                     val selectedCardOverride = homeAppearance.cardOverrides[selectedHomeCardKey] ?: HomeCardOverride()
                     Text("خلفية الصور", color = palette.text, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Text("تُحفظ الصور داخل التطبيق • حتى 12 صورة • 20 ميجابايت للصورة", color = palette.muted, fontSize = 10.sp)
                     OutlinedButton(onClick = onHomePickImages, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Default.AddPhotoAlternate, contentDescription = null); Spacer(Modifier.width(7.dp)); Text("إضافة صور من الجهاز (حتى 12 صورة)") }
                     if (homeAppearance.backgroundImageUris.isNotEmpty()) {
                         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -3170,7 +3171,7 @@ private fun AppearanceSheet(
                             previewImage?.let { Image(bitmap = it, contentDescription = "معاينة خلفية الصفحة الرئيسية", modifier = Modifier.matchParentSize(), contentScale = when (homeAppearance.backgroundFit) { HomeBackgroundFit.CROP -> ContentScale.Crop; HomeBackgroundFit.FIT -> ContentScale.Fit; HomeBackgroundFit.FILL_BOUNDS -> ContentScale.FillBounds }) }
                             if (previewImage != null) Box(Modifier.matchParentSize().background((runCatching { Color(android.graphics.Color.parseColor(homeAppearance.overlayHex)) }.getOrDefault(Color(0xFF07131B))).copy(alpha = maxOf(homeAppearance.overlayOpacity, .35f))))
                             Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Icon(Icons.Default.AutoAwesome, contentDescription = null, tint = homeAppearance.accentHex.takeIf { it.isNotBlank() }?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: palette.accent, modifier = Modifier.size((22f * homeAppearance.iconScale).dp))
+                                HomeDashboardSemanticIcon(AzkarIconKind.MORNING, homeAppearance.accentHex.takeIf { it.isNotBlank() }?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: palette.accent, homeAppearance.iconFamily, homeAppearance.iconScale)
                                 Spacer(Modifier.width(9.dp))
                                 Column {
                                     Text("معاينة كارت الصفحة الرئيسية", color = palette.text, fontWeight = FontWeight.Bold, fontSize = 12.sp)
