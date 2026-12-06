@@ -2,7 +2,7 @@
 
 **BFB.AI · Arabic-first native application**
 
-Azkar is an Arabic-first adhkar application under active development. The repository contains implemented Android workflows for adhkar, counters, content review, custom groups, multi-item sharing/export, analytics, and configurable widgets. Current `main` source has not been validated by a fresh build/test run; the last successful evaluation build is historical evidence only. Physical-device acceptance remains pending.
+Azkar is an Arabic-first adhkar application under active development. The repository contains implemented Android workflows for adhkar, counters, content review, custom groups, multi-item sharing/export, analytics, and configurable widgets. Current `main` source has not been validated by a fresh build/test run; the last successful evaluation build is historical evidence only. Quran task progress now preserves malformed stored data and surfaces a selected-date read error; the regression instrumentation source is not yet executed. Physical-device acceptance remains pending.
 
 ## Implemented source capabilities
 
