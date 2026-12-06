@@ -280,3 +280,4 @@ The app now bundles IBM Plex Sans Arabic in four weights, Noto Naskh Arabic, and
 - Added JVM tests for rename preservation, group movement, member order, and boundary behavior. They have not been executed.
 - Do not claim compile/runtime success. No build/CI/device validation was run. Keep 0.3.0-dev / build 7.
 - Next: inspect current diff for duplicate display-name collision behavior, run tests only after explicit build authorization, then validate rename/reorder persistence and reminders on phone/tablet.
+- Follow-up guard: duplicate group display names are rejected during rename to prevent two separate groups from silently collapsing into one summary group. A JVM regression test was added; it remains unrun.
