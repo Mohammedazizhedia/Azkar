@@ -39,3 +39,11 @@
 - Last recorded app build number: 7. No build-number increment for this source-only maintenance batch.
 - UX source work: status-bar insets, temporary hidden-adhkar restoration on Home, home-card opacity binding, daily-plan row navigation, target-aware percentage, and local-midnight date refresh.
 - No APK is declared or delivered by this checkpoint. The user explicitly requested no builds; Actions #1295 predates that instruction and is not a release.
+
+## 2026-12-06 — Source-only Home Studio implementation checkpoint (not a release)
+- Added image focal-point controls and consistent crop alignment in preview/live Home; protective overlay is enforced at 25–85%.
+- Connected the five icon artwork treatments across main Home dashboard icon placements.
+- Expanded per-card appearance overrides to include text and icon scale, with global fallback and per-card reset.
+- Completed Home-only theme rendering, typography controls/preview, and Apply/Cancel draft behavior.
+- Added source-level tests but did not run them. No build, APK, CI, or device acceptance.
+- App version remains 0.3.0-dev; build number remains 7.
