@@ -832,3 +832,13 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - Preserved the original positional constructor order of `AppSettings` by placing the new Home settings property last, reducing compatibility risk for existing callers.
 - Added Home-surface contrast adjustment for text, muted text, and accent roles against the selected Home background and effective card surface. This is a source-level safeguard; arbitrary color combinations still require visual review.
 - Still no build/test execution or device validation.
+
+
+## Home Studio continuation — 2026-12-06
+- Added Home-only card padding, section spacing, and Compact / Comfortable / Spacious density preferences to the typed settings model.
+- Added versioned SharedPreferences persistence with backward-compatible defaults.
+- Wired layout controls through the Appearance Sheet and across the Home dashboard's main cards, plan cards, progress cards, Quran/activity cards, and quick-action cards.
+- Added domain test cases for new defaults and range validation. They are authored but **not run**.
+- Source review removed a duplicate border named argument from the next-prayer card. This was a textual source correction, not compile verification.
+- Still open in Home Studio: device image background and crop/overlay, true icon artwork packs, per-card overrides, Home-only theme mode/palette, transactional Apply/Cancel, full typography controls, and accessibility/device review.
+- No build, tests, CI dispatch, or device validation. **Version 0.3.0-dev / build 7 unchanged.**
