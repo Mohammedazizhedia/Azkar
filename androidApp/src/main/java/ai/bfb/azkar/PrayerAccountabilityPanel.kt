@@ -29,7 +29,8 @@ internal fun PrayerAccountabilityPanel(
     surface: Color,
     accent: Color,
     text: Color,
-    muted: Color
+    muted: Color,
+    onFollowUpConfigChanged: () -> Unit
 ) {
     val context = LocalContext.current
     val repository = remember(context) {
@@ -61,7 +62,7 @@ internal fun PrayerAccountabilityPanel(
     }
     fun saveConfig(updated: PostPrayerFollowUpConfig) {
         runCatching { repository.saveFollowUpConfig(updated) }
-            .onSuccess { config = updated; configError = null }
+            .onSuccess { config = updated; configError = null; onFollowUpConfigChanged() }
             .onFailure { configError = it.message ?: "تعذر حفظ إعدادات المتابعة" }
     }
 
