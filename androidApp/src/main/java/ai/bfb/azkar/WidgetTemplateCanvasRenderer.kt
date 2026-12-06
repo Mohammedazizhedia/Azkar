@@ -112,6 +112,7 @@ internal object WidgetTemplateCanvasRenderer {
                         "hijri" -> "١٤٤٨ هـ"
                         "prayer_next" -> "الصلاة القادمة • العصر"
                         "prayer_row", "prayer_list" -> "الفجر     الظهر     العصر     المغرب     العشاء"
+                        "prayer_accountability" -> "المحاسبة • جماعة ٣/٥ • في الوقت ٤/٥"
                         "dhikr_text" -> "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ"
                         "ayah" -> "وَاذْكُر رَّبَّكَ كَثِيرًا"
                         "qibla" -> "اتجاه القبلة"
