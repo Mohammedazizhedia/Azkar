@@ -448,3 +448,5 @@
 - Changed prayer alarms from a 31-day bulk schedule to a rolling seven-day window replenished after each handled event, reducing pending alarm pressure.
 - Corrected the solar seasonal angle denominator for leap years and added regression test source for leap-year and Cairo DST behavior.
 - Tests/build/device validation not run. Version 0.3.0-dev / build 7 unchanged.
+
+- Added a source-linked Cairo reference test for 2026-12-06 using the Egyptian Survey Authority's published city timetable; test remains unexecuted. See `docs/PRAYER_TIMING_ACCURACY.md`.
