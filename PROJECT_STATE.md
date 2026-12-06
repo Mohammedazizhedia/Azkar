@@ -949,3 +949,15 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - Added origin-aware back behavior for Daily Plan. Opening Today/Tomorrow Plan from Home now returns directly to Home when Back is pressed; opening the plan from the Adhkar navigation drawer returns to the previous Adhkar screen. Notification-launched plans also return to Home.
 - This avoids the prior intermediate jump to the Adhkar list after leaving a plan opened from Home.
 - No build/tests/device validation. Version 0.3.0-dev / build 7 unchanged.
+
+
+## Prayer accountability integration — 2026-12-06
+- Reviewed the two user-provided Dropbox Markdown references: the unified Adhan/prayer/accountability product prompt and the three-stage sample-code bundle.
+- Reused the existing `ai.bfb.azkar` package, existing prayer time engine, existing prayer dashboard, and existing rolling alarm scheduler. No parallel app, package ID, scheduler, or prayer calculator was introduced.
+- Added a separate pure-domain prayer accountability model: five obligatory prayers, self-reported outcomes (in congregation / on time / missed), missed-prayer reasons and make-up tracking, the twelve commonly listed confirmed rawatib rakahs as per-prayer before/after counts, and separate Shaf/Witr and Qiyam counts.
+- Added an isolated versioned SharedPreferences repository that stores one atomic JSON snapshot per local date and a separate post-prayer follow-up configuration. It does not rewrite counters, adhkar, notes, content, settings, or widget stores.
+- Added a collapsible accountability panel to the existing Prayer Dashboard with editable daily records, reason selection, make-up status, rawatib counters, Shaf/Witr and Qiyam counters, default 30-minute follow-up, per-prayer enable/disable and optional per-prayer delay, and day/week/month/year summaries.
+- Extended the existing rolling seven-day prayer scheduler to schedule follow-up notifications using the selected prayer timezone and current prayer calculation source. Same-day follow-up remains schedulable after the prayer time if the configured delay has not yet elapsed. When exact-alarm access is unavailable, the existing inexact fallback remains in use.
+- The follow-up notification currently opens Azkar; direct navigation to the accountability panel and one-tap notification actions remain future work. No automatic prayer status is inferred or recorded without a user action.
+- Source-only work. Domain tests were added but not run. No Gradle build, CI run, APK/ZIP, instrumentation, or device validation was performed. Version remains `0.3.0-dev`; build/versionCode remains `7`.
+- Religious-content note: the panel is a personal tracking tool, not a fatwa or judgement. Hadith wording, rawatib presentation, and school-specific variations require qualified review before being presented as definitive religious guidance.
