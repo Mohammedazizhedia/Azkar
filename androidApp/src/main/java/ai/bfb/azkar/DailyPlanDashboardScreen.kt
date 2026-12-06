@@ -169,15 +169,22 @@ internal class DailyPlanStore(context: Context) {
     private val prefs = appContext.getSharedPreferences("azkar_daily_plans_v1", Context.MODE_PRIVATE)
 
     fun load(date: LocalDate): List<DailyPlanTask> {
-        val raw = prefs.getString(date.toString(), null) ?: return emptyList()
-        return runCatching {
+        val raw = try {
+            prefs.getString(date.toString(), null)
+        } catch (failure: Exception) {
+            throw IllegalStateException("تعذر قراءة بيانات خطة $date؛ احتفظنا بالبيانات الأصلية ولم نغيّرها.", failure)
+        } ?: return emptyList()
+        return try {
             val array = JSONArray(raw)
             (0 until array.length()).map { index ->
                 val item = array.getJSONObject(index)
+                val id = item.getString("id")
+                val title = item.getString("title")
+                require(id.isNotBlank() && title.isNotBlank()) { "معرّف أو عنوان مهمة فارغ." }
                 DailyPlanTask(
-                    id = item.getString("id"),
+                    id = id,
                     kind = DailyTaskKind.valueOf(item.getString("kind")),
-                    title = item.getString("title"),
+                    title = title,
                     detail = item.optString("detail"),
                     target = item.optInt("target", 1).coerceAtLeast(1),
                     completed = item.optBoolean("completed"),
@@ -186,7 +193,12 @@ internal class DailyPlanStore(context: Context) {
                     reminderMinutes = item.optInt("reminderMinutes", 10).coerceIn(0, 60)
                 )
             }
-        }.getOrDefault(emptyList())
+        } catch (failure: Exception) {
+            throw IllegalStateException(
+                "تعذر قراءة خطة $date بسبب بيانات تالفة؛ لم يتم تحويلها إلى خطة فارغة أو استبدالها.",
+                failure
+            )
+        }
     }
 
     fun loadQuranProgress(date: LocalDate): Map<String, QuranTaskPageProgress> {
@@ -251,6 +263,9 @@ internal class DailyPlanStore(context: Context) {
     }
 
     fun save(date: LocalDate, tasks: List<DailyPlanTask>) {
+        // Validate the existing payload before writing. If it is corrupt, keep
+        // the original raw value intact until the user explicitly recovers it.
+        load(date)
         val array = JSONArray()
         tasks.forEach { task ->
             array.put(
@@ -299,7 +314,9 @@ internal fun DailyPlanDashboardScreen(
             if (selectedDate == previousToday) selectedDate = newToday
         }
     }
-    var tasks by remember(selectedDate) { mutableStateOf(store.load(selectedDate)) }
+    val selectedPlanLoad = remember(store, selectedDate) { runCatching { store.load(selectedDate) } }
+    var tasks by remember(selectedDate) { mutableStateOf(selectedPlanLoad.getOrDefault(emptyList())) }
+    val selectedPlanError = selectedPlanLoad.exceptionOrNull()?.message
     var showAdd by remember { mutableStateOf(false) }
     var editingGroupName by remember { mutableStateOf<String?>(null) }
     var groupNameDraft by remember { mutableStateOf("") }
@@ -331,12 +348,13 @@ internal fun DailyPlanDashboardScreen(
     val weeklyPlans = remember(selectedDate, tasks) {
         (6 downTo 0).map { offset ->
             val date = selectedDate.minusDays(offset.toLong())
-            val dayTasks = store.load(date)
+            val dayTasks = runCatching { store.load(date) }
             val dayQuranProgress = runCatching { store.loadQuranProgress(date) }.getOrDefault(emptyMap())
-            val ratio = if (dayTasks.isEmpty()) 0f else dayTasks.count {
+            val loadedTasks = dayTasks.getOrDefault(emptyList())
+            val ratio = if (loadedTasks.isEmpty()) 0f else loadedTasks.count {
                 dailyPlanTaskProgress(it, counterProgress, counterTargets, dayQuranProgress) >= 1f
-            }.toFloat() / dayTasks.size
-            Triple(date, dayTasks.size, ratio)
+            }.toFloat() / loadedTasks.size
+            Triple(date, if (dayTasks.isSuccess) loadedTasks.size else -1, ratio)
         }
     }
     val adhkarGroups = tasks.filter { it.dhikrId != null }.groupBy { it.detail.ifBlank { "أذكار أخرى" } }
@@ -349,6 +367,14 @@ internal fun DailyPlanDashboardScreen(
                 Text("خطة الورد اليومية", color = palette.text, fontSize = 19.sp, fontWeight = FontWeight.Bold)
                 Text(dateLabel, color = palette.muted, fontSize = 11.sp)
             }
+        }
+        selectedPlanError?.let { error ->
+            Text(
+                error,
+                color = palette.accent,
+                fontSize = 11.sp,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp)
+            )
         }
         quranProgressError?.let { error ->
             Text(
@@ -374,8 +400,9 @@ internal fun DailyPlanDashboardScreen(
             Spacer(Modifier.weight(1f))
             TextButton(onClick = {
                 if (selectedDate == today.plusDays(1)) {
-                    val copied = store.load(today).map { it.copy(id = UUID.randomUUID().toString(), completed = false) }
-                    save(copied)
+                    runCatching { store.load(today) }
+                        .onSuccess { source -> save(source.map { it.copy(id = UUID.randomUUID().toString(), completed = false) }) }
+                        .onFailure { notice = it.message ?: "تعذر قراءة خطة اليوم؛ لم يتم نسخها" }
                 } else notice = "اختر خطة الغد أولاً لنسخ خطة اليوم إليها"
             }) { Icon(Icons.Default.ContentCopy, contentDescription = null); Text("نسخ اليوم") }
         }
@@ -457,6 +484,13 @@ internal fun DailyPlanDashboardScreen(
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("عناصر الخطة", color = palette.text, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
             FilledTonalButton(onClick = { showAdd = true }) { Icon(Icons.Default.Add, contentDescription = null); Text("إضافة") }
+        }
+        if (weeklyPlans.any { it.second < 0 }) {
+            Text(
+                "بعض بيانات الخطط السابقة غير قابلة للقراءة؛ لم تُحتسب ضمن الإحصاء الأسبوعي.",
+                color = palette.accent,
+                fontSize = 10.sp
+            )
         }
         notice?.let { Text(it, color = palette.muted, fontSize = 10.sp) }
 
