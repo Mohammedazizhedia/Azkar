@@ -126,6 +126,7 @@ internal fun QuranReaderScreen(
     var selectedPage by remember {
         mutableIntStateOf(prefs.getInt("last_read_page", 1).coerceIn(1, 604))
     }
+    var taskInitialPageReady by remember(activeQuranTaskId, initialPage) { mutableStateOf(activeQuranTaskId == null) }
     var packageError by remember { mutableStateOf<String?>(null) }
     val packagePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
@@ -148,11 +149,12 @@ internal fun QuranReaderScreen(
         if (requestedPage != null && activePackage != null && requestedPage in 1..604) {
             selectedPage = requestedPage
             prefs.edit().putInt("last_read_page", requestedPage).apply()
+            taskInitialPageReady = true
             if (activeQuranTaskId != null) onQuranPageViewed(requestedPage)
         }
     }
     LaunchedEffect(selectedPage, activeQuranTaskId, initialPage) {
-        if (activeQuranTaskId != null && activePackage != null && initialPage != null && selectedPage != initialPage) onQuranPageViewed(selectedPage)
+        if (taskInitialPageReady && activeQuranTaskId != null && activePackage != null && initialPage != null && selectedPage != initialPage) onQuranPageViewed(selectedPage)
     }
     fun performQuranSearch(query: String = searchQuery) {
         val surah = searchSurahFilter.toIntOrNull()
