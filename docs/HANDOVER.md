@@ -301,3 +301,8 @@ The app now bundles IBM Plex Sans Arabic in four weights, Noto Naskh Arabic, and
 - Implemented: background/surface/accent HEX colors, solid/glass/outlined/elevated cards, opacity, corner radius, semantic icon treatment/scale, optional independent Home font family/scale, sample preview tile, and Home-only reset.
 - Domain tests were added but not run. No build/CI/device validation. Keep version 0.3.0-dev / build 7.
 - Next: inspect compile-sensitive Compose changes, complete image background and true icon packs, per-card overrides, spacing/density, contrast protection, and transactional Apply/Cancel. Do not build until user explicitly authorizes.
+
+## Home Studio review notes — 2026-12-06
+- Home appearance is stored independently and the new AppSettings property is last in the constructor to preserve existing positional compatibility.
+- Home foreground text/muted/accent colors use a contrast adjustment against the custom background and blended card surface.
+- This does not replace WCAG/device review. No build, tests, or device validation have been performed.
