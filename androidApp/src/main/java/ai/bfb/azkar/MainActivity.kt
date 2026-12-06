@@ -1867,6 +1867,10 @@ private fun AzkarApp(openDailyPlan: Boolean = false) {
                 modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 84.dp)
             )
             if (!showSettings && !showWidgetStudio && !showContentManagement) {
+                AzkarAppearanceProvider(
+                    fontScale = appSettings.accessibility.fontScale,
+                    fontFamilyChoice = appSettings.accessibility.fontFamily
+                ) {
                 AzkarBottomNavigation(
                     selected = when {
                         showHomeDashboard -> AzkarNavDestination.HOME
@@ -1882,6 +1886,7 @@ private fun AzkarApp(openDailyPlan: Boolean = false) {
                     onQuran = { showHomeDashboard = false; showQuranReader = true; showPrayerDashboard = false },
                     onSettings = { showHomeDashboard = false; showSettings = true; showPrayerDashboard = false; showQuranReader = false }
                 )
+                }
             }
         }
 
