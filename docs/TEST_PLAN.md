@@ -205,3 +205,14 @@ All listed tests are authored or planned; none are represented as executed until
 - [x] Added XLSX unit fixtures for Arabic shared strings, formula rejection, unsafe ZIP path, and archive size limit.
 - [x] Linked counter widgets now request refresh across every installed instance after app counter changes and after a linked-widget action.
 - [ ] Execute the new XLSX tests and latest widget sync changes on current HEAD; validate against real Excel and LibreOffice files.
+
+## Cross-screen regression additions — 2026-12-06
+- [ ] From Prayer screen, open schedule setup from both the unconfigured state and the edit action; confirm neither route opens Widget Studio.
+- [ ] Save calculated prayer settings with each supported calculation method; verify invalid coordinates/time zone and unsupported polar date fail visibly without corrupting the previous saved schedule.
+- [ ] Save manual prayer times; verify all six HH:mm values are required and chronological.
+- [ ] Verify Asr method, high-latitude rule, minute adjustments and 24-hour preference survive closing/reopening the Prayer screen.
+- [ ] Verify failed persistence remains visible in the setup dialog and leaves the previous saved schedule intact.
+- [ ] Confirm global font family/scale on Content Management, Daily Plan, Settings, Appearance Studio and bottom navigation, as well as existing primary screens.
+- [ ] Verify Home Cancel discards draft image imports and closes without persisting; Apply persists and renders the selected background.
+- [ ] Execute full action regression on Android phone and tablet, RTL, landscape, large text and system permission states.
+- These are pending test cases; none have been run. No build/CI/device validation.
