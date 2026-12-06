@@ -53,3 +53,9 @@ This document records the requested behavior. It must not be described as implem
 - Rename/reorder must preserve task IDs, stable dhikrId links, current counter progress, completion state, scheduled time, reminder lead time, and all historical analytics/counter events. Quran/non-dhikr tasks must not be dropped.
 - Source implementation and JVM regression tests are now authored. Tests and device checks remain pending; no build was run.
 - A rename that would collide with another group name is rejected rather than merging the groups implicitly.
+
+## Individual plan task controls — added 2026-12-06
+- Each task may have a plan-local display title, scheduled time, and reminder lead edited without changing the canonical adhkar text, stable dhikrId, target count, live counter progress, or completion state.
+- Individual dhikr tasks can move up/down within their own group; movement must not change group membership or other groups' ordering.
+- Saving an edited time/reminder reschedules upcoming plan alarms. Blank time disables that task's scheduled reminder; reminder lead is constrained to 0–60 minutes.
+- Source and regression tests are authored. Tests, compilation, alarm permission/reboot behavior, and physical UI checks remain pending.
