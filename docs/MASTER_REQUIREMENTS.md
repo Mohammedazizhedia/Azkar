@@ -210,3 +210,10 @@ Additional ideas: Ramadan mode, child mode, encrypted dua journal, multiple prof
 - Same-date duplicate dhikr tasks are filtered by identity; non-dhikr tasks such as Quran tasks remain in the plan.
 - JVM tests were added for duplicate prevention, stable IDs under reordered input, and non-dhikr preservation.
 - **Status: source and tests authored; no tests/build/device validation run.** Do not describe this as device-verified.
+
+## 18. Home Studio personalization (2026-12-06)
+- User requested full control over Home transparency, colors, themes, fonts, background, icon families and icon size, and Home card appearance.
+- Canonical detailed specification and acceptance criteria: [HOME_STUDIO_SPEC.md](HOME_STUDIO_SPEC.md).
+- Requirements include Home-only overrides with global inheritance, live preview/apply/cancel/reset, coherent icon families, per-card overrides, safe persistence, responsive RTL/LTR and contrast.
+- Preserve current compact HYBRID Home composition, all existing theme IDs/preferences, and every user-data store.
+- **Status: requirements/specification recorded; source implementation not yet claimed.** Standing instruction remains no build/no build-number increment.
