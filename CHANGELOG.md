@@ -494,3 +494,10 @@
 - Additional Nawafil counts are now tracked separately from Rawatib and Shaf/Witr/Qiyam; free-text accountability notes were deliberately removed from the unencrypted store pending encrypted notes support.
 
 - Follow-up's third action is explicitly `لم أصل بعد` (`NOT_YET`), not `MISSED`; it does not count as missed or enter finalized on-time percentages until the user updates the record.
+
+
+## 0.3.0-dev — 2026-12-06 (offline Adhan playback)
+- Added per-prayer audio file selection from local device storage with persisted URI access and individual prayer enablement.
+- Added an Android foreground media playback service, audio focus handling, playback volume, test-play and stop controls, and integration with the existing prayer alarm receiver.
+- No network streaming, bundled third-party audio, forced system volume, or DND bypass.
+- Candidate build number advanced to 9; current-HEAD CI validation and physical-device testing remain required before distributing.
