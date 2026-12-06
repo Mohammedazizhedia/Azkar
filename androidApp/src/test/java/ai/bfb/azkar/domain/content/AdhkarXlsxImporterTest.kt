@@ -24,6 +24,37 @@ class AdhkarXlsxImporterTest {
         assertEquals(33, imported.placements.single().repetition.defaultCount)
     }
 
+    @Test fun importsCategorySheetsAndSkipsIndexAndConsolidatedSheets() {
+        val headers = listOf("مسلسل", "الذِّكْرُ", "عدد المرات", "الفائدة", "السند", "التوثيق", "ملاحظة التوثيق")
+        val morning = inlineWorksheet(listOf(
+            headers,
+            listOf("1", "ذِكْر الصباح", "3", "فضل الصباح", "صحيح البخاري", "موثوق", "تمت مراجعة المصدر")
+        ))
+        val evening = inlineWorksheet(listOf(
+            headers,
+            listOf("1", "ذِكْر المساء", "ثلاث مرات", "فضل المساء", "مصدر منقول", "غير موثق", "يحتاج تخريج")
+        ))
+        val metadata = inlineWorksheet(listOf(listOf("فهرس الأذكار والإحصائيات"), listOf("ملخص")))
+        val consolidated = inlineWorksheet(listOf(headers, listOf("1", "نسخة مجمعة مكررة", "1", "فائدة", "مصدر", "موثوق", "")))
+        val bytes = workbookWithNamedSheets(listOf(
+            "فهرس الأذكار والإحصائيات" to metadata,
+            "الشيت المجمع الشامل" to consolidated,
+            "أذكار الصباح" to morning,
+            "أذكار المساء" to evening
+        ))
+
+        val imported = AdhkarXlsxImporter.importDraft(bytes, "multi-sheet-batch")
+
+        assertEquals(2, imported.dhikr.size)
+        assertEquals(listOf("ذِكْر الصباح", "ذِكْر المساء"), imported.dhikr.map { it.bodyAr })
+        assertEquals(listOf("موثوق", "غير موثق"), imported.dhikr.map { it.hadithGrade })
+        assertEquals(listOf(DhikrCollection.MORNING, DhikrCollection.EVENING), imported.placements.map { it.collection })
+        assertEquals(3, imported.placements.first().repetition.defaultCount)
+        assertEquals(CountSelectionPolicy.EDITORIAL_REVIEW_REQUIRED, imported.placements.last().repetition.selectionPolicy)
+        assertEquals("ثلاث مرات", imported.placements.last().repetition.sourceTextAr)
+        assertEquals("أذكار الصباح!row 2", imported.dhikr.first().provenance.sourceLocator)
+    }
+
     @Test fun rejectsFormulaCellsAndUnsafeZipPaths() {
         val formulaSheet = """<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData><row r="1"><c r="A1" t="inlineStr"><is><t>titleAr</t></is></c></row><row r="2"><c r="A2"><f>1+1</f><v>2</v></c></row></sheetData></worksheet>"""
         assertThrows(IllegalArgumentException::class.java) {
@@ -48,6 +79,47 @@ class AdhkarXlsxImporterTest {
         assertThrows(IllegalArgumentException::class.java) {
             AdhkarXlsxImporter.importDraft(ByteArray(10 * 1024 * 1024 + 1), "large-batch")
         }
+    }
+
+    private fun workbookWithNamedSheets(sheets: List<Pair<String, String>>): ByteArray {
+        val output = ByteArrayOutputStream()
+        ZipOutputStream(output).use { zip ->
+            val workbookXml = buildString {
+                append("""<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>""")
+                sheets.forEachIndexed { index, sheet ->
+                    append("<sheet name=\"").append(xmlEscape(sheet.first)).append("\" sheetId=\"").append(index + 1)
+                        .append("\" r:id=\"rId").append(index + 1).append("\"/>")
+                }
+                append("</sheets></workbook>")
+            }
+            val relationshipsXml = buildString {
+                append("""<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">""")
+                sheets.forEachIndexed { index, _ ->
+                    append("<Relationship Id=\"rId").append(index + 1)
+                        .append("\" Target=\"worksheets/sheet").append(index + 1)
+                        .append(".xml\" Type=\"worksheet\"/>")
+                }
+                append("</Relationships>")
+            }
+            zip.put("xl/workbook.xml", workbookXml)
+            zip.put("xl/_rels/workbook.xml.rels", relationshipsXml)
+            sheets.forEachIndexed { index, sheet -> zip.put("xl/worksheets/sheet${index + 1}.xml", sheet.second) }
+        }
+        return output.toByteArray()
+    }
+
+    private fun inlineWorksheet(rows: List<List<String>>): String = buildString {
+        append("""<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>""")
+        rows.forEachIndexed { rowIndex, row ->
+            append("<row r=\"").append(rowIndex + 1).append("\">")
+            row.forEachIndexed { column, value ->
+                val letter = ('A'.code + column).toChar()
+                append("<c r=\"").append(letter).append(rowIndex + 1).append("\" t=\"inlineStr\"><is><t>")
+                    .append(xmlEscape(value)).append("</t></is></c>")
+            }
+            append("</row>")
+        }
+        append("</sheetData></worksheet>")
     }
 
     private fun workbook(
