@@ -227,3 +227,11 @@ All [x] entries above mean source implementation exists; they do not imply succe
 - [ ] Validate RTL, touch targets, and actual Today/Tomorrow behavior on phone and tablet.
 - [ ] Verify task launch, reminders, and persisted plans on device.
 - Specification: docs/DAILY_PLAN_SELECTION_SPEC.md. Source implementation is present; runtime validation remains pending.
+
+## Daily Plan group management — implementation update 2026-12-06
+- [x] Rename an adhkar group within the selected date's plan; update its member task labels without changing task IDs or dhikrId identity.
+- [x] Move an entire group up/down in the plan while retaining the group's internal dhikr order.
+- [x] Preserve scheduled times, reminder lead times, completion flags, stable dhikr links, and non-dhikr task records during group operations.
+- [x] Add JVM tests for group rename preservation, group reordering, internal order, and move-boundary behavior (authored; not run).
+- [ ] Run compile/tests only after explicit build authorization; validate the interactions on phone and tablet.
+- Source implementation is present. Runtime and device validation remain pending; no build was triggered.
