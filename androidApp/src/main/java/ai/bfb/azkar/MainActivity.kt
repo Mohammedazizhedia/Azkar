@@ -207,7 +207,9 @@ internal val palettes = listOf(
     Palette("زجاج اللافندر", Color(0xFFF2F0F7), Color(0xFFFFFFFF), Color(0xFF8877A7), Color(0xFF393248), Color(0xFF81798D)),
     Palette("زجاج اللؤلؤ", Color(0xFFF5F4F0), Color(0xFFFFFFFF), Color(0xFF9A9A91), Color(0xFF3D3E3A), Color(0xFF81827B)),
     Palette("زجاج المريمية", Color(0xFFF0F3EC), Color(0xFFFFFFFF), Color(0xFF81957C), Color(0xFF344334), Color(0xFF788675)),
-    Palette("زجاج الدخان", Color(0xFFEFF1F3), Color(0xFFFFFFFF), Color(0xFF788692), Color(0xFF303A43), Color(0xFF75808A))
+    Palette("زجاج الدخان", Color(0xFFEFF1F3), Color(0xFFFFFFFF), Color(0xFF788692), Color(0xFF303A43), Color(0xFF75808A)),
+    Palette("Aurora A", Color(0xFFEEF3F8), Color(0xFFFFFFFF), Color(0xFF0E9F8E), Color(0xFF0E1A2B), Color(0xFF64748B)),
+    Palette("Aurora B", Color(0xFFF6F3FB), Color(0xFFFFFFFF), Color(0xFF6D4AFF), Color(0xFF1B1433), Color(0xFF7A7396))
 )
 
 internal val darkPalettes = listOf(
@@ -238,7 +240,9 @@ internal val darkPalettes = listOf(
     Palette("زجاج اللافندر", Color(0xFF302A3C), Color(0xFF433B52), Color(0xFFCAB9E6), Color(0xFFF5F0FB), Color(0xFFD0C5DD)),
     Palette("زجاج اللؤلؤ", Color(0xFF343638), Color(0xFF484B4D), Color(0xFFD1D0C7), Color(0xFFF7F6F1), Color(0xFFD0D0CA)),
     Palette("زجاج المريمية", Color(0xFF29372D), Color(0xFF3A4A3D), Color(0xFFB8CBB1), Color(0xFFF1F6EF), Color(0xFFC9D4C4)),
-    Palette("زجاج الدخان", Color(0xFF242D35), Color(0xFF36414B), Color(0xFFB5C3CE), Color(0xFFF0F4F7), Color(0xFFC2CCD3))
+    Palette("زجاج الدخان", Color(0xFF242D35), Color(0xFF36414B), Color(0xFFB5C3CE), Color(0xFFF0F4F7), Color(0xFFC2CCD3)),
+    Palette("Aurora A", Color(0xFF060B14), Color(0xFF0E1626), Color(0xFF2DD4BF), Color(0xFFE8EEF8), Color(0xFF8A9AB5)),
+    Palette("Aurora B", Color(0xFF07050F), Color(0xFF120E24), Color(0xFF8B6CFF), Color(0xFFF2EEFF), Color(0xFF9A91C0))
 )
 
 private fun colorLuminance(color: Color): Double {
