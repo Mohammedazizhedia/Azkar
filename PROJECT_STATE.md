@@ -1097,3 +1097,13 @@ The user has authorized closure of genuinely completed work and parallel executi
 - Regression coverage added for both cases. Test execution remains pending; workflow is manual-only and was not dispatched to avoid producing an APK.
 - Source: `ddbb818b80bab545fc685ddc3a669bf45d1844bc`; tests: `2530a7b55c882b259271db0c0b4a08bd6ad92b4a`.
 - Version/build unchanged: `0.3.0-dev / 10`.
+
+
+## Parallel source checkpoint — 2026-12-06 20:28 UTC
+- Confirmed `VERSION=0.3.0-dev` and `BUILD_NUMBER=10`; no version/build change.
+- Added importer regression cases for Eastern Arabic-Indic numerals and ambiguous count wording with explicit selectable alternatives. The original wording remains preserved; no count is inferred from the phrase.
+- Added Quran wird regression cases for Surah-boundary continuity, corpus-end semantics, wrap-around, and invalid ranges.
+- Test sources are authored but unexecuted. The current-source Gradle suite, SAF picker-to-stage tests, and Samsung/Huawei device acceptance remain pending.
+- Prayer/Adhan work remains static-review/calibration pending; no new prayer calculation change was made in this batch.
+- No APK/build dispatched; no user data or Quran/adhkar source content modified; no issues closed.
+- Source test commits: `74f31ca9cb0ee0c2b64ea1a43a461fb1b38add37`, `2c59bea6c68ff10bc0155e8f69d3529d8de4c843`.
