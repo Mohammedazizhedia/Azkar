@@ -1171,6 +1171,13 @@ The user has authorized closure of genuinely completed work and parallel executi
 - Source commit `eb023768778e4ef6915ad204f5799d6f054de701`; test commit `1b1802f8982ad236c29caf719c8c3ebe6a0ea925`.
 - Tests, lint, compile, and device-level picker/import validation have not been run. Issue #12 remains open. Version/build unchanged: `0.3.0-dev / 10`; no APK generated.
 
+## Content package storage integrity — 2026-12-06
+- `LocalContentPackageStore.readIfExists` no longer conflates malformed/unreadable package JSON with a missing file. Corrupt files now surface an explicit error and are preserved.
+- Staging cannot replace an unreadable existing revision. Draft activation and rollback validate the current package before writing a replacement; approval also fails safely when current content is corrupt.
+- Added instrumentation test source for corrupt staged/current file preservation. Not executed.
+- Source commit `fb58b5eb5209bcb10e07d7b98b7948042e4461f2`; test commits `2c8a6cf3cbde6c42ea4c5373ba57628c7197a110`, `6ce2fa61814512790c5940ff660a61dba2787e1d`.
+- Issue #13 open pending test execution, lint/compile, and content-management UI/device validation. Version/build unchanged: `0.3.0-dev / 10`; no APK.
+
 ## Strict UTF-8 import handling — 2026-12-06
 - SAF CSV and JSON intake now use a strict UTF-8 decoder. Invalid byte sequences fail with an actionable Arabic message rather than silently becoming U+FFFD replacement characters that could corrupt Arabic text.
 - UTF-8 BOM is removed explicitly before CSV/JSON parsing. Added unit test source for Arabic diacritics, malformed bytes, and BOM behavior.
