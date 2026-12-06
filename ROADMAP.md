@@ -302,3 +302,20 @@ All [x] entries above mean source implementation exists; they do not imply succe
 - [x] Add source-level validation tests (execution pending).
 - [ ] Physical acceptance on Android phone and tablet, including RTL, landscape, large text, contrast and crop framing.
 - No build/test/CI/device validation. Version/build remain 0.3.0-dev / 7.
+
+
+## Home Studio — complete Android source implementation 2026-12-06
+- [x] Multi-image import from device into app-private storage, up to 12 images / 20 MB each, with thumbnails and bounded decoding.
+- [x] Crop / Fit / Fill, horizontal and vertical focal position, overlay color/opacity, and safe fallback.
+- [x] Distinct icon artwork families: semantic, outlined, duotone, Islamic geometric, soft filled; all semantic kinds mapped.
+- [x] Per-card overrides for 11 cards: style, opacity, radius, padding, spacing, accent/surface colors, font scale, icon scale; reset to general inheritance.
+- [x] Independent Home Follow Global / Light / Dark theme and Home-specific colors.
+- [x] Staged preview with Apply / Cancel; persist before deleting replaced private images; discard uncommitted imports on cancel/close.
+- [x] Home typography family/scale, weight, line height, and letter spacing controls.
+- [x] Source-level contrast safeguards and bounded image handling.
+- [x] Add JVM tests for model defaults and validation (authored; not run).
+- [ ] Run tests/build only after explicit user authorization; no CI dispatched.
+- [ ] Validate phone/tablet, screen-reader behavior, large fonts, and contrast over real photographs on devices.
+- [ ] Implement equivalent native Home Studio on HarmonyOS.
+
+Source-only status: implementation is present in Android Compose. No build, tests, CI, or device validation were run. Version 0.3.0-dev / build 7 unchanged.
