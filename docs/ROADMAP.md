@@ -129,3 +129,12 @@ A dedicated UX/UI redesign issue now governs the app-wide usability correction b
 - [x] Honor the full 80%–200% accessibility font scaling range and add boundary tests.
 - [ ] Verify the exact latest commit through JVM tests, all Android instrumentation tests, lint, Debug/Release packaging, and signed artifact upload.
 - [ ] Continue remaining HYBRID screen redesign and real-device/tablet acceptance; this checkpoint does not mark those tasks complete.
+
+
+## HYBRID screen pass — 2026-12-06
+- [x] Home: remove translucent secondary/tomorrow surfaces and compact the next-prayer card.
+- [x] Prayer dashboard: solid next-prayer card and six-item vertical prayer-time list; preserve existing calculation and timetable logic.
+- [x] Appearance Studio: solid section panels while retaining the optional glass controls.
+- [ ] Validate all screens on a narrow Android phone and a tablet; verify RTL and large font sizes.
+- [ ] Complete Settings Studio, adhkar accordion/focus flow QA, and widget studio.
+- [ ] Verify CI on latest HEAD and publish the resulting test APK only after all required steps pass.
