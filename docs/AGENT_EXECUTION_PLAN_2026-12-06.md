@@ -152,3 +152,12 @@ The category sheets use seven columns: مسلسل، الذكر، عدد المر
 
 ### Verification boundary
 No Gradle tests, CI, APK build, SAF/device test, workbook modification, reviewed JSON export, or content merge has been performed in this checkpoint. Issue #4 is the validation gate. Do not mark B complete until the exact uploaded workbook passes tests and device import with the expected record count and no duplicates/data loss.
+
+
+## Workstream issue routing — 2026-12-06 18:00 UTC
+- Importer code validation / SAF / preservation tests: Issue #4.
+- Quran and mushaf source/data integrity: Issue #5.
+- Settings Studio behavior and persistence audit: Issue #6.
+- Cross-app visual system and responsive UI audit: Issue #7.
+- Editorial review and workbook/JSON preparation: Issue #8.
+These are centrally coordinated work packages; the coordinator remains responsible for dependencies, evidence, integration, and final acceptance.
