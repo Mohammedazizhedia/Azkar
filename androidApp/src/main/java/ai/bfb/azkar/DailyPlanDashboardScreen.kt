@@ -214,7 +214,7 @@ internal fun DailyPlanDashboardScreen(
     counterTargets: Map<String, Int>,
     onBack: () -> Unit,
     onOpenDhikr: (String) -> Unit,
-    onOpenQuran: () -> Unit,
+    onOpenQuran: (DailyPlanTask) -> Unit,
     initialDate: LocalDate = LocalDate.now()
 ) {
     val context = LocalContext.current
@@ -400,7 +400,7 @@ internal fun DailyPlanDashboardScreen(
                         onClick = {
                             when {
                                 task.dhikrId != null -> onOpenDhikr(task.dhikrId)
-                                task.kind.name.startsWith("QURAN_") -> onOpenQuran()
+                                task.kind.name.startsWith("QURAN_") -> onOpenQuran(task)
                             }
                         },
                         modifier = Modifier.fillMaxWidth(),
@@ -444,7 +444,7 @@ internal fun DailyPlanDashboardScreen(
                                     )
                                 }
                                 if (task.kind.name.startsWith("QURAN_")) {
-                                    TextButton(onClick = onOpenQuran, contentPadding = PaddingValues(0.dp), modifier = Modifier.heightIn(min = 30.dp)) {
+                                    TextButton(onClick = { onOpenQuran(task) }, contentPadding = PaddingValues(0.dp), modifier = Modifier.heightIn(min = 30.dp)) {
                                         Icon(Icons.Default.Launch, contentDescription = null, modifier = Modifier.size(13.dp))
                                         Spacer(Modifier.width(4.dp))
                                         Text("فتح المصحف", fontSize = 10.sp)
