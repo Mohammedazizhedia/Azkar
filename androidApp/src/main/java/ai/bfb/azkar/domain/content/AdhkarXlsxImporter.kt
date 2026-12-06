@@ -36,11 +36,15 @@ object AdhkarXlsxImporter {
             if (listOf("فهرس", "الشيت المجمع", "مجمع شامل", "خريطة تطوير").any(normalizedName::contains)) {
                 return@forEachIndexed
             }
-            val xml = entries[sheet.path] ?: return@forEachIndexed
-            val rows = runCatching { parseWorksheetWithNumbers(xml, sharedStrings) }.getOrElse { error ->
-                // A single-sheet workbook should report its actual parsing error.
-                if (worksheets.size == 1) throw error
-                return@forEachIndexed
+            val xml = entries[sheet.path]
+                ?: throw IllegalArgumentException("ورقة «${sheet.name}» غير موجودة داخل ملف XLSX")
+            val rows = try {
+                parseWorksheetWithNumbers(xml, sharedStrings)
+            } catch (cause: Exception) {
+                throw IllegalArgumentException(
+                    "تعذرت قراءة ورقة «${sheet.name}»: ${cause.message ?: "بنية XML غير صالحة"}",
+                    cause
+                )
             }
             if (rows.size < 2) return@forEachIndexed
             val headers = rows.first().second.map(::normalizeHeader)
