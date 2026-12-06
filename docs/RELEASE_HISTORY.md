@@ -47,3 +47,10 @@
 - Completed Home-only theme rendering, typography controls/preview, and Apply/Cancel draft behavior.
 - Added source-level tests but did not run them. No build, APK, CI, or device acceptance.
 - App version remains 0.3.0-dev; build number remains 7.
+
+
+## 2026-12-06 — 0.3.0-dev build 10 (Debug evaluation)
+- CI run #1325 succeeded for source commit `24fcb2c7bf67748a2b81ea38a70761750b65c8c5`.
+- 151 JVM tests passed; instrumentation source compile passed; emulator execution skipped in fast push run; lint 0 errors / 33 warnings.
+- APK: `Azkar_v0.3.0-dev_build10_debug.apk`; package ZIP: `Azkar_v0.3.0-dev_build10_debug.zip`.
+- This is not a production release; Debug certificate differs from build 8 and requires stable signing-key planning before update continuity can be promised.
