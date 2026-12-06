@@ -477,3 +477,10 @@ The app now bundles IBM Plex Sans Arabic in four weights, Noto Naskh Arabic, and
 - Reflection storage is plain app-private SharedPreferences, not encrypted. Do not sync or back it up until encryption and privacy policy are implemented.
 - Quran remaining: Daily Plan/Glance bridge, full corpus fixture/boundary tests, verified licensed tafsir/asbab/recitation, and Arabic-safe share-card typography review.
 - No Gradle tests, CI, APK build, emulator, or device test was run. No build number, version, package ID, Quran text, workbook or approved content was changed.
+
+
+## Follow-up handover — 2026-12-06 20:00 UTC
+- Latest source checkpoint is `073e983b280bc962728f4ae927b16c8d60c45700`.
+- Quran index validation now rejects duplicate/non-sequential ayahs and regression tests include a missing-surah gap.
+- Import detector is intentionally aligned to comma-delimited CSV; semicolon-delimited files are not falsely accepted.
+- All new tests are source-only at this point. No successful current-source CI, Gradle test, APK, or device acceptance is available.
