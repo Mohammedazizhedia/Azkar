@@ -392,3 +392,11 @@
 - Kept the new Home appearance field additive at the end of `AppSettings` to preserve existing positional constructor compatibility.
 - Added contrast-aware Home text/accent colors against the selected page and card surfaces.
 - No build or tests run.
+
+
+## 0.3.0-dev — 2026-12-06 (Home Studio layout)
+- Added persistent Home card padding, section spacing, and Compact / Comfortable / Spacious density controls.
+- Applied layout preferences to the Home dashboard's primary cards, plan cards, progress cards, activity/Quran cards, and quick actions.
+- Added unit-test coverage for layout defaults and validation bounds (not executed).
+- Removed a duplicate named border argument found during source inspection; no compile claim.
+- No build or tests run. Version 0.3.0-dev / build 7 unchanged.
