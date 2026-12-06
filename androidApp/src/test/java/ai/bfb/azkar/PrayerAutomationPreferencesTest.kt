@@ -1,0 +1,45 @@
+package ai.bfb.azkar
+
+import ai.bfb.azkar.domain.widget.PrayerName
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class PrayerAutomationPreferencesTest {
+    @Test
+    fun adhanIsDisabledByDefaultAndAllPrayerSlotsAreAvailable() {
+        val preferences = PrayerAutomationPreferences()
+        assertFalse(preferences.adhanEnabled)
+        assertEquals(85, preferences.adhanVolumePercent)
+        assertEquals(
+            setOf(PrayerName.FAJR, PrayerName.DHUHR, PrayerName.ASR, PrayerName.MAGHRIB, PrayerName.ISHA),
+            preferences.adhanPrayers
+        )
+        assertTrue(preferences.adhanAudioUris.isEmpty())
+    }
+
+    @Test
+    fun localAudioAndPrayerSelectionRemainIndependent() {
+        val preferences = PrayerAutomationPreferences(
+            adhanEnabled = true,
+            adhanPrayers = setOf(PrayerName.FAJR, PrayerName.ISHA),
+            adhanAudioUris = mapOf(PrayerName.FAJR to "content://local/fajr", PrayerName.ISHA to "content://local/isha"),
+            adhanVolumePercent = 65
+        )
+        assertTrue(preferences.adhanEnabled)
+        assertEquals(setOf(PrayerName.FAJR, PrayerName.ISHA), preferences.adhanPrayers)
+        assertEquals("content://local/fajr", preferences.adhanAudioUris[PrayerName.FAJR])
+        assertEquals(65, preferences.adhanVolumePercent)
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun adhanVolumeCannotExceedTheSupportedRange() {
+        PrayerAutomationPreferences(adhanVolumePercent = 101)
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun blankAudioUriIsRejected() {
+        PrayerAutomationPreferences(adhanAudioUris = mapOf(PrayerName.FAJR to " "))
+    }
+}
