@@ -148,3 +148,5 @@ Provide a dedicated Home Studio inside Appearance Studio so the user can control
 - The Home Studio preview now reflects the currently selected card's own style, surface/accent colors, opacity, radius, padding, font scale, and icon scale instead of showing only the global card style.
 - Preview contrast is recalculated against the composed card surface, and the preview title names the selected Home destination.
 - Source-only change; no UI runtime validation or build was run.
+
+- Preview typography now respects the Home Studio inheritance switch: it uses global font scale/family when following the app, and Home-only scale/family when independent.
