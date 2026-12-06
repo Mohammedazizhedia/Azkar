@@ -257,3 +257,10 @@ All listed tests are authored or planned; none are represented as executed until
 - [ ] Deny notification permission and verify the reminder is not displayed but future alarms remain scheduled.
 - [ ] Verify after midnight and after reboot that the current/tomorrow reminder window is correct.
 - Source fixes are committed; no build or device validation has been run.
+
+
+## Qibla compass orientation regression
+- [ ] Verify Qibla direction in portrait and all supported display rotations, including Huawei tablet landscape.
+- [ ] Verify magnetic declination correction and calibration prompts under high/medium/unreliable sensor accuracy.
+- [ ] Confirm unsupported-sensor fallback displays the numeric true-north bearing.
+- No hardware/build validation has been run.
