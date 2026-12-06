@@ -95,3 +95,30 @@
 2. تشغيل اختبارات Android والبناء الموقّع بعد إصلاح تهيئة المحاكي في GitHub Actions.
 3. مراجعة نصوص القرآن والمواضع من مصدر قرآني موثوق، ومراجعة كل رواية حديثية وفضيلة وتخريج على حدة، وتسجيل نتيجة المراجعة لكل عنصر.
 4. لا تُحوّل أي مادة إلى `VERIFIED` ولا تعتمد الحزمة إداريًا إلا بعد اكتمال المراجعة. تبقى الحزمة الحالية مسودة مستقلة، ولا تستبدل حزمة البذور أو أي حزمة معتمدة.
+
+
+## Uploaded workbook v9 — structure and import compatibility audit (2026-12-06)
+The exact uploaded file `موسوعة_الأذكار_الصحيحة_بالتشكيل-v9 (1).xlsx` was inspected read-only at the OOXML level. It contains 12 worksheets:
+- فهرس الأذكار والإحصائيات
+- الشيت المجمع الشامل
+- أذكار الصباح
+- أذكار المساء
+- أذكار الصلاة
+- أذكار النوم
+- أذكار الأحوال والمناسبات
+- رقية العين والحسد والسحر
+- الأوراد اليومية
+- كنوز الأذكار ومضاعفات الأجور
+- الصلاة على النبي
+- خريطة تطوير الأقسام
+
+The nine category sheets (3–11) share columns: مسلسل، الذكر، عدد المرات، الفائدة، السند، التوثيق، ملاحظة التوثيق. Sheet 2 is a consolidated view and must not be imported together with the nine category sheets because it repeats records. Sheet 1 is an index and sheet 12 is a planning map.
+
+### Confirmed previous importer mismatch
+The previous XLSX importer read only the first worksheet and delegated to a CSV parser requiring separate title/name and body/text columns. The first sheet is an index, and category sheets have a single `الذكر` column. This explains why this workbook was not compatible with the old import path.
+
+### Current source-code repair
+The importer now enumerates worksheet names and relationships, skips index/consolidated/development-map sheets, imports matching category sheets, and preserves the exact Arabic text cell, benefits, source, file-provided documentation status and note, plus worksheet/row provenance. Every imported record remains unverified and in DRAFT. Exact numeric repetition strings are parsed; all other repetition wording is preserved and marked for editorial review. CSV `groupName` and JSON staging size alignment were also ported to main.
+
+### Validation status
+This is a source-level repair only. Gradle tests, CI, Android SAF import, record-count reconciliation, workbook editing, reviewed JSON export, and app content integration have not yet been completed. Track validation in GitHub issue #4. Do not treat the file's own label «موثوق» as independent verification; it is a source-file assertion to be checked by the editorial reviewer.
