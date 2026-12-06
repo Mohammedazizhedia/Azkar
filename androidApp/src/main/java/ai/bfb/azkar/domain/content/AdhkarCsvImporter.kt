@@ -72,7 +72,7 @@ object AdhkarCsvImporter {
                         sourceTextAr = rawTarget.ifBlank { null }
                     )
                 } else {
-                    val validOptions = (options + default).distinct()
+                    val validOptions = options
                     RepetitionDefinition(default, validOptions, CountSelectionPolicy.USER_SELECTABLE, noteAr = rawTarget.ifBlank { null }, sourceTextAr = rawTarget.ifBlank { null })
                 },
                 timingNoteAr = cell(timingIndex).ifBlank { null }
