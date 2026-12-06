@@ -634,3 +634,10 @@
 - Weekly history visibly flags unreadable days rather than silently presenting them as zero activity. Copy and completion paths use guarded reads.
 - Added instrumentation regression source for corruption detection and preservation of the original raw preference value after a rejected save; not executed.
 - Explicit recovery/export UX and test/device validation remain pending. No APK generated; version/build unchanged: `0.3.0-dev / 10`.
+
+
+### 2026-12-06 — Debug evaluation build 10 verified
+- GitHub Actions run `47706432584` succeeded: 188/188 JVM tests passed, Android instrumentation tests compiled, Debug lint and APK assembly passed, and APK signature/version metadata were verified.
+- Emulator instrumentation execution was skipped on this push-triggered run. Lint reported 33 warnings and no errors.
+- Generated Debug-only APK and ZIP for version `0.3.0-dev`, build `10`. APK SHA-256: `2baa11e440a308d19a4a51647947465f19dba0c7696118236e9070e5dc872e0d`.
+- Subsequent source commits add visible content-store integrity errors and guarded Content Management reads; they are not included in this artifact and remain unvalidated.
