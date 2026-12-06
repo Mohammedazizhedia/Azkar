@@ -567,3 +567,10 @@
 - Added an Android instrumentation test covering round-trip persistence of Home appearance settings: custom palette, card style/opacity, illustrated icons, typography, image-library URIs and selection, crop position/fit, overlay, Home theme, and per-card overrides.
 - This expands test coverage only; instrumentation has not been executed. Existing settings storage and legacy keys were not changed.
 - Test commit: `56147c89b0211a5594679a8a4e5a340a2c709673`. Version/build unchanged: `0.3.0-dev / 10`.
+
+
+## 0.3.0-dev — 2026-12-06 (Adhan diagnostics)
+- Added safe Android log diagnostics when the prayer alarm receiver cannot launch the Adhan playback foreground service; selected audio content URIs are not written to logs.
+- Added diagnostics for foreground-service initialization, denied audio focus, MediaPlayer preparation/start failures, and playback error callbacks.
+- No behavior or permission expansion is claimed. Device delivery and playback remain unverified.
+- Tests/build not run for this change; no APK produced. Version/build remain 0.3.0-dev / 10.
