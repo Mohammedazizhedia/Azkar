@@ -365,3 +365,11 @@ Source-only status: implementation is present in Android Compose. No build, test
 - [ ] Review every icon at small/large scales and in both light/dark modes on phone/tablet.
 - [ ] Add accessibility descriptions where icons are not paired with visible text.
 - No build/tests/CI/device validation. Version 0.3.0-dev / build 7 unchanged.
+
+
+## Daily Plan reminder and progress audit — 2026-12-06
+- [x] Use live target overrides in Home daily-plan percentage calculation.
+- [x] Replenish today/tomorrow reminders after a reminder event.
+- [x] Preserve schedule replenishment even if notification permission is denied.
+- [ ] Verify exact/inexact reminder delivery, denied-permission behavior, midnight rollover, and reboot rescheduling on Samsung and Huawei.
+- No tests/build/CI/device validation. Version 0.3.0-dev / build 7 unchanged.
