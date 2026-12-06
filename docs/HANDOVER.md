@@ -18,9 +18,9 @@
 - Build workflow permissions are read-only; it validates committed launcher resources without downloading or pushing generated artwork. The one-time bootstrap workflow was removed because signing secrets already exist.
 
 ## Latest validation facts
-- GitHub Actions run `47486463943` targets source commit `b281d891`. JVM unit tests passed; Android emulator instrumentation was still in progress at the last recorded check. This run does not include the subsequent repository cleanup, group storage safety changes, or new instrumentation tests.
-- A fresh CI run must validate the latest `main`: JVM tests, emulator instrumentation, Android lint, Debug APK, signed Release APK, certificate/package metadata verification, checksums, and artifacts.
-- No APK is claimed to represent the latest source until the new run uploads and verifies it.
+- The last verified evaluation build remains Actions #1325 on source `24fcb2c7`; 151 JVM tests passed, instrumentation sources compiled, lint had 0 errors / 33 warnings, Debug APK/signature/metadata/checksum artifacts were uploaded, but emulator instrumentation execution was skipped.
+- Latest source checkpoint `073e983b280bc962728f4ae927b16c8d60c45700` contains later importer and Quran changes; tests were authored but have not been run. Current main documentation HEAD is `f4a2ce92744a8dbe80b5afe04843b56e7270701a`.
+- The Actions run triggered by the latest documentation-only push is skipped; it does not validate the source checkpoint. No APK is claimed for current source.
 - Physical tablet acceptance, widget resizing/refresh, prayer time local accuracy, and user-reported crash reproduction remain open.
 
 ## Engineering guardrails
