@@ -384,3 +384,5 @@ The app now bundles IBM Plex Sans Arabic in four weights, Noto Naskh Arabic, and
 - `QiblaCompass.kt`: rotation-vector matrix now remaps axes for display rotation 0/90/180/270 before reading azimuth; this removes the portrait-only assumption. Must be checked with actual sensor hardware and landscape/tablet orientation.
 
 - Daily Plan reminder notification IDs now use the positive 31-bit task-ID hash instead of a 10-bit range, reducing overwrite collisions for larger plans.
+
+- `MainActivity.kt`: Daily Plan → dhikr navigation no longer sleeps 220 ms and reads a stale captured list. It stores a pending stable dhikr ID and a `LaunchedEffect` waits for `visibleAdhkar` to recompute before scrolling. It now sets browse level 2 even for dhikr with no subgroup. Only the selected completed item is removed from session hide/dismiss sets; counter and history remain unchanged.
