@@ -484,3 +484,12 @@ The app now bundles IBM Plex Sans Arabic in four weights, Noto Naskh Arabic, and
 - Quran index validation now rejects duplicate/non-sequential ayahs and regression tests include a missing-surah gap.
 - Import detector is intentionally aligned to comma-delimited CSV; semicolon-delimited files are not falsely accepted.
 - All new tests are source-only at this point. No successful current-source CI, Gradle test, APK, or device acceptance is available.
+
+
+## Executive handover — 2026-12-06 19:55 UTC
+- User authorized closing only genuinely accepted work and parallel execution of remaining specialist workstreams.
+- Current implementation additions recorded in AGENT_TASKS.md have not yet passed current-HEAD test/device validation; do not close Issues #4 or #5 on code presence alone.
+- Completed Dropbox settings-reference inspection/comparison is a closed subtask. The settings implementation matrix and floating-bubble feasibility work remain open; Issue #9 remains open.
+- Run workstreams with non-overlapping file ownership. Central integration must review changed files, tests, risks, and dependency effects before merging.
+- No autonomous background agent execution is evidenced by the repository board. Do not represent task allocation as background agents running.
+- Keep version 0.3.0-dev / build 10. Do not dispatch a build or claim a new APK until explicitly authorized.
