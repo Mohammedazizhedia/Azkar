@@ -4223,8 +4223,8 @@ private fun ContentManagementScreen(
     }
 
     fun stagePackageJson(rawJson: String) {
-        require(rawJson.toByteArray(Charsets.UTF_8).size <= 5 * 1024 * 1024) {
-            "حجم ملف JSON يتجاوز الحد المسموح (5 ميجابايت)."
+        require(rawJson.toByteArray(Charsets.UTF_8).size <= 10 * 1024 * 1024) {
+            "حجم الملف بعد التحويل يتجاوز الحد المسموح (10 ميجابايت)."
         }
         val decoded = if (AzkarEncyclopediaJsonImporter.isSourceFormat(rawJson)) {
             AzkarEncyclopediaJsonImporter.importDraft(
