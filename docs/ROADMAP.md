@@ -121,3 +121,11 @@ A dedicated UX/UI redesign issue now governs the app-wide usability correction b
 - Continue Issue #2 after phase 0 validation: complete compact HYBRID screen layouts, prayer screen visual redesign, navigation audit, Settings Studio search/profiles/undo, safe adhkar editing/reordering, RTL/accessibility/contrast review, and physical phone/tablet acceptance.
 - Keep all existing themes and data; retain current group-first adhkar navigation, daily plan, progress/counter safeguards, focus mode and offline Arabic font selections.
 - Exact custom-theme source previously mentioned by the user is not in the repository/history currently available; do not recreate it by guessing.
+
+
+## Regression fixes — 2026-12-06
+- [x] Fix content package validator/codec mismatch for nullable batch metadata (`submittedAt`, `changeSummary`).
+- [x] Align JSON schema with nullable batch metadata and add regression coverage.
+- [x] Honor the full 80%–200% accessibility font scaling range and add boundary tests.
+- [ ] Verify the exact latest commit through JVM tests, all Android instrumentation tests, lint, Debug/Release packaging, and signed artifact upload.
+- [ ] Continue remaining HYBRID screen redesign and real-device/tablet acceptance; this checkpoint does not mark those tasks complete.
