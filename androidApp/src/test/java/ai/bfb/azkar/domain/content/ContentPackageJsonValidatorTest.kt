@@ -37,6 +37,15 @@ class ContentPackageJsonValidatorTest {
     }
 
     @Test
+    fun acceptsNullableBatchMetadataWrittenByTheJsonCodec() {
+        val withNullMetadata = validJson().replace(
+            "\"sourceDescription\": \"User submitted test fixture\"",
+            "\"sourceDescription\": \"User submitted test fixture\", \"submittedAt\": null, \"changeSummary\": null"
+        )
+        ContentPackageJsonValidator.validate(withNullMetadata)
+    }
+
+    @Test
     fun rejectsUnknownFieldsInsteadOfSilentlyIgnoringThem() {
         val invalid = validJson().replace(
             "\"contentVersion\": \"1.0.0\",",
