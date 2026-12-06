@@ -117,7 +117,8 @@ object PrayerTimeCalculator {
 
     private fun solarDay(date: LocalDate, zone: ZoneId, point: PrayerCoordinates): SolarDay {
         val day = date.dayOfYear.toDouble()
-        val gamma = 2.0 * PI / 365.0 * (day - 1.0)
+        // Use the actual Gregorian year length so leap years do not shift the solar model.
+        val gamma = 2.0 * PI / date.lengthOfYear().toDouble() * (day - 1.0)
         val equationMinutes = 229.18 * (0.000075 + 0.001868 * cos(gamma) - 0.032077 * sin(gamma) -
             0.014615 * cos(2 * gamma) - 0.040849 * sin(2 * gamma))
         val declination = 0.006918 - 0.399912 * cos(gamma) + 0.070257 * sin(gamma) -
