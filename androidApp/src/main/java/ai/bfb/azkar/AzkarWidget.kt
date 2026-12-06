@@ -468,7 +468,7 @@ class AzkarWidget : GlanceAppWidget() {
                                     style = TextStyle(color = ColorProvider(palette.accent), fontSize = fontSize.sp)
                                 )
                                 Text(
-                                    "جماعة ${accountabilitySummary.jamaahCount} • في الوقت ${accountabilitySummary.onTimeCount} • فائت ${accountabilitySummary.missedCount}",
+                                    "جماعة ${accountabilitySummary.jamaahCount} • في الوقت إجمالًا ${accountabilitySummary.onTimeCount} • لم أصل بعد ${accountabilitySummary.notYetCount} • فائت ${accountabilitySummary.missedCount}",
                                     style = TextStyle(color = ColorProvider(palette.foreground), fontSize = (fontSize - 1).coerceAtLeast(8).sp)
                                 )
                                 Text(
