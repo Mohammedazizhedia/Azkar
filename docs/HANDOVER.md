@@ -427,3 +427,10 @@ The app now bundles IBM Plex Sans Arabic in four weights, Noto Naskh Arabic, and
 - Adhan audio implementation is committed: local audio per prayer, persisted URI access, independent prayer toggles, playback gain, test-play/stop, foreground mediaPlayback service, and audio focus.
 - The APK is a Debug build. Its signing certificate differs from build 8; do not assume in-place update compatibility. Back up app data before any uninstall/reinstall. Establish a stable protected signing key for future update continuity.
 - Still required: manual emulator-backed instrumentation dispatch, physical Samsung/Huawei install and playback tests, Huawei warning review, exact-alarm/Doze/reboot/timezone checks, and HarmonyOS-native audio implementation.
+
+
+## 2026-12-06 — Adhkar import repair handover
+- Work is on draft PR #3 `fix/adhkar-file-import`.
+- Changes: CSV `groupName` alias + regression test; JSON staging limit now 10 MiB to match picker limit.
+- No tests/build/CI/device validation. Keep VERSION 0.3.0-dev and BUILD_NUMBER 10 unchanged.
+- User will upload the adhkar source content later; do not block importer code fixes on that file.
