@@ -388,3 +388,6 @@ Source-only status: implementation is present in Android Compose. No build, test
 - [ ] Validate preview-vs-dashboard parity for every card override on phone/tablet and both themes.
 
 - [x] Align Home Studio preview typography and background with the selected inheritance mode.
+
+- [x] Preserve navigation origin when opening Daily Plan from Home versus the Adhkar drawer; Back returns to the correct parent.
+- [ ] Verify Home/notification/drawer entry and exit paths on phone and tablet.
