@@ -17,7 +17,7 @@ object AdhkarCsvImporter {
         val idIndex = column("id")
         val virtueIndex = column("virtuear", "virtue", "فضل", "الفضل")
         val referenceIndex = column("referencetext", "reference", "source", "المصدر", "المرجع")
-        val groupIndex = column("group", "collection", "category", "المجموعة", "القسم")
+        val groupIndex = column("group", "groupname", "collection", "category", "المجموعة", "القسم", "مجموعة الأذكار", "قسم الأذكار")
         val targetIndex = column("target", "defaultcount", "repetition", "count", "التكرار", "العدد")
         val optionsIndex = column("options", "خيارات التكرار")
         val timingIndex = column("timingnotear", "timing", "التوقيت")
