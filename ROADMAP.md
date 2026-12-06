@@ -291,3 +291,14 @@ All [x] entries above mean source implementation exists; they do not imply succe
 - [ ] Complete the corresponding controls and rendering: crop focal position, protected text overlay, independent icon artwork, per-card editor, Home theme application, and full typography preview.
 - [ ] Accessibility and phone/tablet visual acceptance.
 - No build/tests/CI. Version/build remain 0.3.0-dev / 7.
+
+### Home Studio — implementation follow-up 2026-12-06
+- [x] Add two-axis image focal positioning and use it in editor preview and live dashboard.
+- [x] Apply a protective overlay with an enforced readable minimum and configurable color/strength.
+- [x] Wire the five icon artwork treatments across the main dashboard icon placements.
+- [x] Extend per-card overrides to text/icon scale and apply supported overrides in the dashboard.
+- [x] Connect Home-only theme rendering and all Home typography controls to the preview/live dashboard.
+- [x] Make Apply persist and Cancel discard the draft (including imported images not yet applied).
+- [x] Add source-level validation tests (execution pending).
+- [ ] Physical acceptance on Android phone and tablet, including RTL, landscape, large text, contrast and crop framing.
+- No build/test/CI/device validation. Version/build remain 0.3.0-dev / 7.
