@@ -5083,7 +5083,7 @@ private fun HomeDashboardScreen(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Text("السلام عليكم ورحمة الله", color = tokens.text, fontSize = 21.sp, fontWeight = FontWeight.Bold)
+                    Text("السلام عليكم ورحمة الله", color = tokens.text, fontSize = 21.sp, fontWeight = FontWeight(homeFontWeight))
                     Text("مساحتك اليومية للذكر والقرآن", color = tokens.muted, fontSize = 12.sp)
                     Text(
                         ArabicDashboardDate.weekday(date) + " • " + ArabicDashboardDate.gregorian(date) + " • " + ArabicDashboardDate.hijriUmmAlQura(date) + " هـ",
@@ -5117,12 +5117,12 @@ private fun HomeDashboardScreen(
                             Spacer(Modifier.width(7.dp))
                             Text("الصلاة القادمة", color = cardMutedFor("next_prayer"), fontSize = 11.sp * cardFontScaleFor("next_prayer"))
                         }
-                        Text(nextPrayer?.name?.arabicLabel ?: "مواقيت الصلاة", color = cardTextFor("next_prayer"), fontSize = 18.sp * cardFontScaleFor("next_prayer"), fontWeight = FontWeight.Bold)
+                        Text(nextPrayer?.name?.arabicLabel ?: "مواقيت الصلاة", color = cardTextFor("next_prayer"), fontSize = 18.sp * cardFontScaleFor("next_prayer"), fontWeight = FontWeight(homeFontWeight))
                         Text(prayerSettings?.locationLabel ?: "اضبط موقعك", color = cardMutedFor("next_prayer"), fontSize = 10.sp * cardFontScaleFor("next_prayer"))
-                        Text(if (nextPrayer == null) "اضغط لإعداد جدولك المحلي" else "متبقي ${remainingHours} س و ${remainingMinutes} د", color = cardAccentFor("next_prayer"), fontSize = 11.sp * cardFontScaleFor("next_prayer"), fontWeight = FontWeight.SemiBold)
+                        Text(if (nextPrayer == null) "اضغط لإعداد جدولك المحلي" else "متبقي ${remainingHours} س و ${remainingMinutes} د", color = cardAccentFor("next_prayer"), fontSize = 11.sp * cardFontScaleFor("next_prayer"), fontWeight = FontWeight((homeFontWeight - 100).coerceAtLeast(400)))
                     }
                     Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                        Text(nextPrayer?.at?.format(formatter) ?: "—:—", color = cardTextFor("next_prayer"), fontSize = 30.sp * cardFontScaleFor("next_prayer"), fontWeight = FontWeight.ExtraBold)
+                        Text(nextPrayer?.at?.format(formatter) ?: "—:—", color = cardTextFor("next_prayer"), fontSize = 30.sp * cardFontScaleFor("next_prayer"), fontWeight = FontWeight((homeFontWeight + 100).coerceAtMost(900)))
                         LinearProgressIndicator(
                             progress = { if (nextPrayer == null) 0f else (1f - (remainingSeconds / 43_200f)).coerceIn(0f, 1f) },
                             modifier = Modifier.width(88.dp).height(5.dp).clip(CircleShape),
@@ -5148,17 +5148,17 @@ private fun HomeDashboardScreen(
                         }
                         Spacer(Modifier.width(10.dp))
                         Column(Modifier.weight(1f)) {
-                            Text("خطة الورد اليومية", color = cardTextFor("today_plan"), fontSize = 15.sp * cardFontScaleFor("today_plan"), fontWeight = FontWeight.Bold)
+                            Text("خطة الورد اليومية", color = cardTextFor("today_plan"), fontSize = 15.sp * cardFontScaleFor("today_plan"), fontWeight = FontWeight(homeFontWeight))
                             Text("مواعيدك • تنبيهاتك • إنجازك", color = cardMutedFor("today_plan"), fontSize = 10.sp * cardFontScaleFor("today_plan"))
                         }
-                        Text(if (todayPlanTasks.isEmpty()) "إعداد الخطة ←" else "$planPercent%", color = cardAccentFor("today_plan"), fontSize = 15.sp * cardFontScaleFor("today_plan"), fontWeight = FontWeight.Bold)
+                        Text(if (todayPlanTasks.isEmpty()) "إعداد الخطة ←" else "$planPercent%", color = cardAccentFor("today_plan"), fontSize = 15.sp * cardFontScaleFor("today_plan"), fontWeight = FontWeight(homeFontWeight))
                     }
                     if (todayPlanTasks.isEmpty()) {
-                        Text("رتّب أذكارك ووردك القرآني بمواعيد ثابتة، وجهّز خطة الغد لتصبح خطة اليوم تلقائيًا.", color = cardMutedFor("today_plan"), fontSize = 11.sp * cardFontScaleFor("today_plan"), lineHeight = 17.sp)
+                        Text("رتّب أذكارك ووردك القرآني بمواعيد ثابتة، وجهّز خطة الغد لتصبح خطة اليوم تلقائيًا.", color = cardMutedFor("today_plan"), fontSize = 11.sp * cardFontScaleFor("today_plan"), lineHeight = 17.sp * homeLineHeightMultiplier)
                     } else {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text("$planCompleted من ${todayPlanTasks.size} مهام مكتملة", color = cardMutedFor("today_plan"), fontSize = 10.sp * cardFontScaleFor("today_plan"), modifier = Modifier.weight(1f))
-                            Text("فتح الخطة", color = cardAccentFor("today_plan"), fontSize = 10.sp * cardFontScaleFor("today_plan"), fontWeight = FontWeight.Bold)
+                            Text("فتح الخطة", color = cardAccentFor("today_plan"), fontSize = 10.sp * cardFontScaleFor("today_plan"), fontWeight = FontWeight(homeFontWeight))
                         }
                         LinearProgressIndicator(progress = { planPercent / 100f }, modifier = Modifier.fillMaxWidth().height(6.dp).clip(CircleShape), color = cardAccentFor("today_plan"), trackColor = cardAccentFor("today_plan").copy(alpha = .13f))
                         todayPlanTasks.sortedBy { it.scheduledTime ?: "99:99" }.take(3).forEach { task ->
@@ -5168,7 +5168,7 @@ private fun HomeDashboardScreen(
                                 Text(task.title, color = cardTextFor("today_plan"), fontSize = 10.sp * cardFontScaleFor("today_plan"), modifier = Modifier.weight(1f), maxLines = 1)
                                 task.dhikrId?.let { id ->
                                     val current = (counterProgress[id] ?: 0).coerceAtLeast(0)
-                                    Text("$current/${counterTargets[id] ?: task.target}", color = cardAccentFor("today_plan"), fontSize = 9.sp * cardFontScaleFor("today_plan"), fontWeight = FontWeight.SemiBold)
+                                    Text("$current/${counterTargets[id] ?: task.target}", color = cardAccentFor("today_plan"), fontSize = 9.sp * cardFontScaleFor("today_plan"), fontWeight = FontWeight((homeFontWeight - 100).coerceAtLeast(400)))
                                 }
                                 Text(task.scheduledTime ?: "بدون موعد", color = cardMutedFor("today_plan"), fontSize = 9.sp * cardFontScaleFor("today_plan"))
                             }
@@ -5189,14 +5189,14 @@ private fun HomeDashboardScreen(
                     Icon(Icons.Default.CalendarMonth, contentDescription = null, tint = cardAccentFor("tomorrow_plan"), modifier = Modifier.size((21 * cardIconScaleFor("tomorrow_plan")).dp))
                     Spacer(Modifier.width(9.dp))
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(cardSpacingFor("tomorrow_plan").dp)) {
-                        Text("خطة الغد", color = cardTextFor("tomorrow_plan"), fontSize = 12.sp * cardFontScaleFor("tomorrow_plan"), fontWeight = FontWeight.Bold)
+                        Text("خطة الغد", color = cardTextFor("tomorrow_plan"), fontSize = 12.sp * cardFontScaleFor("tomorrow_plan"), fontWeight = FontWeight(homeFontWeight))
                         Text(if (tomorrowPlanTasks.isEmpty()) "جهّز مهامك ومواعيدك لليوم التالي" else "${tomorrowPlanTasks.size} مهام • ${tomorrowPlanTasks.count { it.completed }} مكتملة", color = cardMutedFor("tomorrow_plan"), fontSize = 10.sp * cardFontScaleFor("tomorrow_plan"))
                     }
-                    Text("تخطيط ←", color = cardAccentFor("tomorrow_plan"), fontSize = 10.sp * cardFontScaleFor("tomorrow_plan"), fontWeight = FontWeight.Bold)
+                    Text("تخطيط ←", color = cardAccentFor("tomorrow_plan"), fontSize = 10.sp * cardFontScaleFor("tomorrow_plan"), fontWeight = FontWeight(homeFontWeight))
                 }
             }
 
-            Text("وردك اليومي", color = tokens.text, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+            Text("وردك اليومي", color = tokens.text, fontSize = 16.sp, fontWeight = FontWeight(homeFontWeight))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 AuroraProgressCard(
                     modifier = Modifier.weight(1f),
@@ -5243,7 +5243,7 @@ private fun HomeDashboardScreen(
                     shadowElevation = if (cardStyleFor("weekly") == HomeCardStyle.ELEVATED) 5.dp else 0.dp
                 ) {
                     Column(Modifier.padding(cardPaddingFor("weekly").dp), verticalArrangement = Arrangement.spacedBy(cardSpacingFor("weekly").dp)) {
-                        Text("نشاط آخر 7 أيام", color = cardTextFor("weekly"), fontSize = 12.sp * cardFontScaleFor("weekly"), fontWeight = FontWeight.Bold)
+                        Text("نشاط آخر 7 أيام", color = cardTextFor("weekly"), fontSize = 12.sp * cardFontScaleFor("weekly"), fontWeight = FontWeight(homeFontWeight))
                         val maxActivity = weeklyActivity.maxOrNull()?.coerceAtLeast(1) ?: 1
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.Bottom) {
                             weeklyActivity.forEachIndexed { index, value ->
@@ -5269,15 +5269,15 @@ private fun HomeDashboardScreen(
                 ) {
                     Column(Modifier.padding(cardPaddingFor("quran").dp), verticalArrangement = Arrangement.spacedBy(cardSpacingFor("quran").dp)) {
                         Icon(Icons.Default.MenuBook, contentDescription = null, tint = cardAccentFor("quran"), modifier = Modifier.size((26 * cardIconScaleFor("quran")).dp))
-                        Text("القرآن الكريم", color = cardTextFor("quran"), fontSize = 13.sp * cardFontScaleFor("quran"), fontWeight = FontWeight.Bold)
+                        Text("القرآن الكريم", color = cardTextFor("quran"), fontSize = 13.sp * cardFontScaleFor("quran"), fontWeight = FontWeight(homeFontWeight))
                         Text("أكمل من حيث توقفت", color = cardMutedFor("quran"), fontSize = 10.sp * cardFontScaleFor("quran"))
                         Text("آخر موضع: صفحة $lastReadPage", color = cardMutedFor("quran"), fontSize = 10.sp * cardFontScaleFor("quran"))
-                        Text("فتح المصحف ←", color = cardAccentFor("quran"), fontSize = 10.sp * cardFontScaleFor("quran"), fontWeight = FontWeight.Bold)
+                        Text("فتح المصحف ←", color = cardAccentFor("quran"), fontSize = 10.sp * cardFontScaleFor("quran"), fontWeight = FontWeight(homeFontWeight))
                     }
                 }
             }
 
-            Text("مكتبتك وأدواتك", color = tokens.text, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+            Text("مكتبتك وأدواتك", color = tokens.text, fontSize = 16.sp, fontWeight = FontWeight(homeFontWeight))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 AuroraFeatureCard("أذكار الصلاة", "ما بعد الصلاة", AzkarIconKind.PRAYER, Modifier.weight(1f), onOpenAfterPrayer, tokens, homeCardCornerRadius, effectiveCardPadding, effectiveSectionSpacing, homeIconFamily, glassIconScale, homeCardStyle, homeCardOpacity, homeCardOverrides["after_prayer"])
                 AuroraFeatureCard("المفضلة", "أذكارك المختارة", AzkarIconKind.FAVORITES, Modifier.weight(1f), onOpenFavorites, tokens, homeCardCornerRadius, effectiveCardPadding, effectiveSectionSpacing, homeIconFamily, glassIconScale, homeCardStyle, homeCardOpacity, homeCardOverrides["favorites"])
