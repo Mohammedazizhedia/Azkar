@@ -1008,3 +1008,11 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - This is a centrally coordinated work model; it does not claim independent background agents have been deployed.
 - Current P0 task: reproduce and repair the reported adhkar file-import failure with picker-to-stage tests.
 - Current version/build remain `0.3.0-dev` / `10`; no new build was dispatched as part of this audit.
+
+
+## Coordination checkpoint — 2026-12-06 17:30 UTC
+- Current GitHub main HEAD: `3fa4794b5d546183906cf85eaa32f990f14b7d2f`; commits since the last app source checkpoint are documentation-only.
+- Latest documentation pushes Actions #1340–#1345 were skipped by the manual-only build workflow; no new app build or tests were run. Last verified app build remains 0.3.0-dev/build 10, run #1325, source SHA `24fcb2c7bf67748a2b81ea38a70761750b65c8c5`.
+- Added specialist roles for encyclopedia editorial/source verification, Settings Studio, Quran/mushaf integrity, and cross-app visual system. These are centrally coordinated workstreams, not independently running background agents.
+- Next sequence: reproduce import defect; complete workbook audit and source verification; export validated attributed JSON; import as DRAFT and test approval/data preservation. No workbook edit, content export, or app merge has yet occurred.
+- Workbook editing remains blocked by the prior analysis-tool availability failure; uploaded source was not readable as parsed text through Files. Do not claim completion or use guessed text. Build remains gated on explicit user request.
