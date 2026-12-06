@@ -272,7 +272,7 @@ internal fun PrayerDashboardScreen(
                                     Surface(
                                         modifier = Modifier.fillMaxWidth(),
                                         shape = RoundedCornerShape(12.dp),
-                                        color = if (isNextPrayer) accent.copy(alpha = .10f) else surface,
+                                        color = if (isNextPrayer) accent.copy(alpha = .10f) else Color.Transparent,
                                     ) {
                                         Row(
                                             Modifier.fillMaxWidth().padding(horizontal = 13.dp, vertical = 10.dp),
