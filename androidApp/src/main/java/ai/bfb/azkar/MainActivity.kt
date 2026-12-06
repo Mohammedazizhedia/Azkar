@@ -452,28 +452,42 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
     var adhkarBrowseLevel by remember { mutableIntStateOf(0) }
     var expandedCategoryIds by remember { mutableStateOf<Set<String>>(emptySet()) }
     var contentPackages by remember(context) { mutableStateOf<List<ContentPackage>>(emptyList()) }
+    var contentStorageError by remember { mutableStateOf<String?>(null) }
     var contentLoading by remember { mutableStateOf(true) }
     LaunchedEffect(context, contentRevision) {
         contentLoading = true
-        contentPackages = withContext(Dispatchers.IO) {
+        val loadResult = withContext(Dispatchers.IO) {
             val repository = LocalContentRepository(context.applicationContext)
-            val currentPackage = runCatching { repository.current() }.getOrNull()
+            val currentResult = runCatching { repository.current() }
+            val currentPackage = currentResult.getOrNull()
+            var storageError = currentResult.exceptionOrNull()?.let {
+                it.message ?: "تعذرت قراءة حزمة الأذكار المحفوظة."
+            }
             val encyclopediaPackage = runCatching {
                 val sourceJson = context.assets.open("content/azkar-encyclopedia-source.v2.json")
                     .bufferedReader(Charsets.UTF_8).use { reader -> reader.readText() }
                 AzkarEncyclopediaJsonImporter.importDraft(sourceJson, stableEncyclopediaBatchId(sourceJson))
             }.getOrNull() ?: runCatching {
                 context.assets.open("content/azkar-encyclopedia-draft.v1.json")
-                    .bufferedReader(Charsets.UTF_8).use { reader -> ContentPackageJsonCodec.decode(reader.readText()) }
+                    .bufferedReader(Charsets.UTF_8).use { reader -> reader.readText() }.let(ContentPackageJsonCodec::decode)
             }.getOrNull()
-            if (encyclopediaPackage?.batch?.status == BatchStatus.DRAFT) runCatching { repository.stage(encyclopediaPackage) }
             val bundledPackage = runCatching {
                 context.assets.open("content/seed-batch-01.v1.json")
-                    .bufferedReader(Charsets.UTF_8).use { reader -> ContentPackageJsonCodec.decode(reader.readText()) }
+                    .bufferedReader(Charsets.UTF_8).use { reader -> reader.readText() }.let(ContentPackageJsonCodec::decode)
             }.getOrNull()
-            if (bundledPackage?.batch?.status == BatchStatus.DRAFT) runCatching { repository.stage(bundledPackage) }
-            listOfNotNull(currentPackage ?: encyclopediaPackage ?: bundledPackage)
+            // Never stage bundled fallbacks when a saved package or staged revision cannot be read.
+            if (storageError == null && encyclopediaPackage?.batch?.status == BatchStatus.DRAFT) {
+                runCatching { repository.stage(encyclopediaPackage) }
+                    .onFailure { storageError = it.message ?: "تعذر حفظ مسودة موسوعة الأذكار." }
+            }
+            if (storageError == null && bundledPackage?.batch?.status == BatchStatus.DRAFT) {
+                runCatching { repository.stage(bundledPackage) }
+                    .onFailure { storageError = it.message ?: "تعذر حفظ حزمة الأذكار المبدئية." }
+            }
+            (listOfNotNull(currentPackage ?: encyclopediaPackage ?: bundledPackage)) to storageError
         }
+        contentPackages = loadResult.first
+        contentStorageError = loadResult.second
         contentLoading = false
     }
     val hasUnapprovedContent = contentPackages.any { it.batch.status != BatchStatus.APPROVED }
@@ -985,6 +999,25 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
                         }
                         IconButton(onClick = { reloadFocusSessionStorage() }) {
                             Icon(Icons.Default.Refresh, contentDescription = "إعادة قراءة جلسة التركيز", tint = palette.accent)
+                        }
+                    }
+                }
+                if (contentStorageError != null) {
+                    Row(
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+                            .background(MaterialTheme.colorScheme.error.copy(alpha = .08f))
+                            .padding(10.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(Modifier.weight(1f)) {
+                            Text("مشكلة في سلامة ملفات الأذكار", color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                            Text(
+                                "لم نستبدل الملف المتعذر قراءته. قد نعرض نسخة مدمجة مؤقتًا، لكن لن نحفظ فوق البيانات المتضررة. ${contentStorageError.orEmpty()}",
+                                color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp
+                            )
+                        }
+                        IconButton(onClick = { contentRevision++ }) {
+                            Icon(Icons.Default.Refresh, contentDescription = "إعادة قراءة ملفات الأذكار", tint = palette.accent)
                         }
                     }
                 }
