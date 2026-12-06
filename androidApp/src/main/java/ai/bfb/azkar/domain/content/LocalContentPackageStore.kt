@@ -51,6 +51,8 @@ class LocalContentPackageStore(context: Context) {
      * The DRAFT status is retained so the UI can continue to disclose its review state.
      */
     fun activateDraftForPersonalUse(batchId: String, revision: Int): ContentPackage {
+        // Never replace an unreadable current package with a draft fallback.
+        readCurrent()
         val draft = readStaged(batchId, revision)
             ?: error("لم يتم العثور على النسخة المستوردة.")
         require(draft.batch.status == BatchStatus.DRAFT || draft.batch.status == BatchStatus.REVIEW) {
@@ -170,6 +172,8 @@ class LocalContentPackageStore(context: Context) {
     }
 
     fun rollbackTo(batchId: String, revision: Int): ContentPackage {
+        // A rollback must not conceal/overwrite a corrupt current package.
+        readCurrent()
         val snapshot = readIfExists(
             AtomicFile(revisionFile(approvedDirectory, batchId, revision))
         ) ?: error("Approved rollback revision was not found")
@@ -197,14 +201,17 @@ class LocalContentPackageStore(context: Context) {
         } catch (_: java.io.FileNotFoundException) {
             null
         } catch (failure: Exception) {
-            // Keep the original file untouched; a malformed local revision must
-            // never crash the home screen or content-management history.
+            // A corrupt file is not equivalent to a missing file. Propagate the
+            // failure so stage/approve/activate/rollback cannot overwrite it.
             Log.e(
                 "AzkarContentStore",
                 "Unable to read content package: ${file.baseFile.name}",
                 failure
             )
-            null
+            throw IllegalStateException(
+                "تعذر قراءة ملف المحتوى «${file.baseFile.name}». تم الحفاظ على الملف الأصلي ومنع استبداله.",
+                failure
+            )
         }
     }
 
