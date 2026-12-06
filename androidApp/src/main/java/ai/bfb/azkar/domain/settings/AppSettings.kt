@@ -6,7 +6,7 @@ package ai.bfb.azkar.domain.settings
  */
 enum class AppearanceMode { SYSTEM, LIGHT, DARK }
 
-enum class FontFamilyChoice { SYSTEM, SANS, SERIF, MONOSPACE, AMIRI_QURAN }
+enum class FontFamilyChoice { SYSTEM, SANS, SERIF, MONOSPACE, AMIRI_QURAN, IBM_PLEX_ARABIC, NOTO_NASKH_ARABIC, NOTO_KUFI_ARABIC }
 
 enum class GlassMaterial { FROSTED, CRYSTAL, LIQUID, CLEAR }
 
