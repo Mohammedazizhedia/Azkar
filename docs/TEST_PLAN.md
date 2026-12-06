@@ -249,3 +249,11 @@ All listed tests are authored or planned; none are represented as executed until
 - [ ] Verify selected icon family persists after app restart and old stored family names still load.
 - [ ] Confirm icon contrast and touch-target spacing on phone and tablet.
 - New icon family model test authored but not run; no build/device validation.
+
+
+## Daily Plan reminder/progress regression
+- [ ] Change a dhikr target after adding it to the plan; verify task progress, completed count, and Home plan percentage all use the current target.
+- [ ] Trigger a daily-plan reminder and verify the receiver replenishes the today/tomorrow window.
+- [ ] Deny notification permission and verify the reminder is not displayed but future alarms remain scheduled.
+- [ ] Verify after midnight and after reboot that the current/tomorrow reminder window is correct.
+- Source fixes are committed; no build or device validation has been run.
