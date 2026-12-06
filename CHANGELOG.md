@@ -529,3 +529,13 @@
 - Added multi-sheet regression coverage including consolidated-sheet exclusion and exact whitespace preservation.
 - Added CSV groupName header recognition and JSON staging size alignment to 10 MiB.
 - No Gradle tests, CI, APK build, device import, workbook edit, or content merge has been completed yet. See issue #4.
+
+
+## 0.3.0-dev — 2026-12-06 (import and Quran source batch; validation pending)
+- Added content-signature and text-based detection for JSON/CSV/XLSX when Android document providers return generic MIME types or incomplete filenames.
+- Moved selected-file reading, parsing, package decoding and DRAFT repository staging to the IO dispatcher.
+- Preserved the import size bound and DRAFT-only staging; approved content is not silently replaced.
+- Added persistent local ayah reflection model/repository and Quran reader write/edit/delete UI.
+- Added sequential Quran wird slice generation with correct wrap-around and explicit exact-location lookup.
+- Added unit and instrumentation test sources for the new paths.
+- No Gradle tests, lint, CI, APK build, emulator run or physical-device acceptance has been performed for this batch. Reflection storage is currently unencrypted and excluded from cloud-sync scope.
