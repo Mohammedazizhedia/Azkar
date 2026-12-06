@@ -266,3 +266,6 @@ All listed tests are authored or planned; none are represented as executed until
 - No hardware/build validation has been run.
 
 - [ ] Create multiple tasks with reminders at the same minute; verify each notification is visible independently and opens the plan.
+
+- [ ] Tap a Daily Plan dhikr in a subgroup and one without a subgroup; confirm the exact card opens without timing-dependent delay.
+- [ ] Repeat for a completed/hidden card; confirm only that card becomes visible and its counter/history remain unchanged.
