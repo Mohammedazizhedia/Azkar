@@ -189,3 +189,9 @@ Do not mark complete until the exact failure is reproduced or isolated, the fix 
 - [ ] Quran integration: connect wird slice to Daily Plan/Glance and add full-corpus page/juz/hizb boundary tests.
 - [ ] Security: encrypt reflection storage before any backup/sync support.
 - Source checkpoint before this docs sync: `46b390f46f50ddc4b77a09ce679890ea91811a89`. Version/build remain `0.3.0-dev / 10`. No build or APK generated.
+
+
+### QA follow-up — 2026-12-06 20:00 UTC
+- [x] Quran wird engine rejects duplicate/non-sequential corpus entries and test covers surah gaps.
+- [x] CSV detector no longer classifies semicolon text as supported CSV.
+- [ ] Run current source tests/lint. Latest source checkpoint: `073e983b280bc962728f4ae927b16c8d60c45700`; no successful CI evidence yet.
