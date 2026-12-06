@@ -39,7 +39,7 @@ These are self-reported states. The app does not infer a state or issue a religi
 - Uses the existing seven-day rolling scheduler and the selected IANA timezone.
 - The same-day reminder is scheduled if prayer time has passed but the configured delay remains in the future.
 - Exact-alarm access is not assumed. The existing scheduler uses its inexact fallback when exact access is unavailable.
-- Current notification tap opens Azkar. Direct panel navigation and one-tap outcome actions remain open.
+- Notification body tap opens Azkar rather than deep-linking to the panel. Three one-tap actions record congregation / on-time / missed in the current local-date record; direct panel navigation remains open.
 
 ## Analytics
 
