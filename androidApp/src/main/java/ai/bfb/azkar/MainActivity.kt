@@ -352,18 +352,20 @@ private fun AzkarApp(openDailyPlan: Boolean = false) {
     var showCompletedDhikr by remember { mutableStateOf(prefs.getBoolean("show_completed_dhikr", false)) }
     var showAppearance by remember { mutableStateOf(false) }
     var homeAppearanceDraft by remember(showAppearance) { mutableStateOf(appSettings.homeAppearance) }
+    var homeImageImportStatus by remember { mutableStateOf<String?>(null) }
     val homeImageImportScope = rememberCoroutineScope()
     val homeImagePickerLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
         if (uris.isNotEmpty()) {
             homeImageImportScope.launch {
                 val imported = withContext(Dispatchers.IO) { uris.mapNotNull { importHomeBackgroundImage(context.applicationContext, it) } }
                 if (imported.isNotEmpty()) {
+                    homeImageImportStatus = if (imported.size < uris.size) "تم استيراد ${imported.size} صور؛ تعذر استيراد بعض الصور أو تجاوزت الحد." else "تمت إضافة ${imported.size} صور إلى مكتبة التطبيق."
                     val candidates = (homeAppearanceDraft.backgroundImageUris + imported).distinct()
                     val merged = candidates.takeLast(12)
                     (candidates - merged.toSet()).filter { it in imported }.forEach { deleteHomeBackgroundImage(context, it) }
                     val selected = imported.last().takeIf { it in merged } ?: merged.last()
                     homeAppearanceDraft = homeAppearanceDraft.copy(backgroundImageUris = merged, selectedBackgroundImageUri = selected)
-                }
+                } else homeImageImportStatus = "تعذر استيراد الصور. جرّب صورًا أصغر من 20 ميجابايت."
             }
         }
     }
@@ -1893,13 +1895,14 @@ private fun AzkarApp(openDailyPlan: Boolean = false) {
                 glassIconScale = appSettings.accessibility.glassIconScale,
                 glassMaterial = appSettings.accessibility.glassMaterial,
                 homeAppearance = homeAppearanceDraft,
+                homeImageImportStatus = homeImageImportStatus,
                 onHomePatch = { homeAppearanceDraft = it },
                 onHomeSelectImage = { uri -> homeAppearanceDraft = homeAppearanceDraft.copy(selectedBackgroundImageUri = uri) },
                 onHomeRemoveImage = { uri ->
                     val remaining = homeAppearanceDraft.backgroundImageUris - uri
                     homeAppearanceDraft = homeAppearanceDraft.copy(backgroundImageUris = remaining, selectedBackgroundImageUri = if (homeAppearanceDraft.selectedBackgroundImageUri == uri) remaining.firstOrNull().orEmpty() else homeAppearanceDraft.selectedBackgroundImageUri)
                 },
-                onHomePickImages = { homeImagePickerLauncher.launch(arrayOf("image/*")) },
+                onHomePickImages = { homeImageImportStatus = null; homeImagePickerLauncher.launch(arrayOf("image/*")) },
                 onHomeApply = {
                     val nextSettings = appSettings.copy(homeAppearance = homeAppearanceDraft)
                     runCatching { settingsRepository.save(nextSettings) }
@@ -2710,6 +2713,7 @@ private fun AppearanceSheet(
     glassIconScale: Float,
     glassMaterial: GlassMaterial,
     homeAppearance: ai.bfb.azkar.domain.settings.HomeAppearanceSettings,
+    homeImageImportStatus: String?,
     onHomePickImages: () -> Unit,
     onHomeApply: () -> Unit,
     onHomeCancel: () -> Unit,
@@ -3052,6 +3056,7 @@ private fun AppearanceSheet(
                     Text("خلفية الصور", color = palette.text, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                     Text("تُحفظ الصور داخل التطبيق • حتى 12 صورة • 20 ميجابايت للصورة", color = palette.muted, fontSize = 10.sp)
                     OutlinedButton(onClick = onHomePickImages, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Default.AddPhotoAlternate, contentDescription = null); Spacer(Modifier.width(7.dp)); Text("إضافة صور من الجهاز (حتى 12 صورة)") }
+                    homeImageImportStatus?.let { Text(it, color = palette.muted, fontSize = 10.sp) }
                     if (homeAppearance.backgroundImageUris.isNotEmpty()) {
                         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             homeAppearance.backgroundImageUris.forEachIndexed { index, uri ->
