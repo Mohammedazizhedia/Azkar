@@ -1160,3 +1160,7 @@ The user has authorized closure of genuinely completed work and parallel executi
 - Corrected reader Back routing: when a task context exists, Back restores Daily Plan; a standalone reader still returns Home. Switching destinations through bottom navigation now clears the task/date/page-range context so a later standalone Quran session cannot inherit a stale task.
 - Commits: `00d65d3dc4c787eab4ecd97e04b7b24386941042`, `8e94758856e1004dfe9eb4bd25e572c063ce47a7`.
 - Static source change only. Tests, lint, current-HEAD build, and physical-device behavior have not been verified. Version/build remain `0.3.0-dev / 10`; no APK or workflow dispatch.
+
+## Additional importer integrity finding — 2026-12-06
+- Review of `AdhkarXlsxImporter.importDraft` at source checkpoint `a139dcfc029098eb0adf07a6eac2987802dae372` found that a worksheet parse exception is silently skipped for multi-sheet workbooks. This can stage an incomplete DRAFT package without clearly reporting a failed category sheet.
+- Tracked as open P0 issue #12. Required behavior: fail with a worksheet-specific error or require explicit confirmation of a complete skipped-sheet report; add regression tests. No fix or test pass is claimed.
