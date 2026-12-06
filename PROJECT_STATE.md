@@ -1210,3 +1210,10 @@ The user has authorized closure of genuinely completed work and parallel executi
 - MainActivity surfaces content-store read errors, shows a retryable integrity warning, and avoids staging bundled fallback content when saved content cannot be read: `abdfaeb6ee78485f4b3cfb5921ea9e37aff803da`.
 - Content Management catches failures during initial current/staged/approved reads and revision refresh, shows an integrity warning, and blocks new imports until storage can be read: `71247f8b45132375f3874e6559aba9b408dd4e5b`.
 - These two commits are newer than the source commit used for Build 10 and require a fresh test/build run before inclusion in a later evaluation package.
+
+
+## User state continuity — 2026-12-06
+- App display identity currently uses `DhikrPlacement.id`. Counter progress, favorites, notes, personalization, and ordering use this placement ID as their key.
+- Unchanged placement IDs preserve user state across content package revisions. Removed keys are not automatically deleted, but a replacement placement with a different ID does not inherit those values automatically.
+- The content diff now exposes removed placement IDs and shows a pre-approval warning. Source commits: `7f464c880ad3f0f8571f24af397481708b723c39`, `37901723d199bdde2ad29c5fd3e6db4ffb309384`, `dc9ff1ff14371f8da0dabaf26598407d8617e632`.
+- Issue #14 tracks a deterministic identity/alias and explicit migration preview. No automatic or heuristic migration has been implemented. New changes are not yet tested or included in Build 10.
