@@ -89,6 +89,8 @@ internal fun QuranReaderScreen(
     lineSpacing: Float,
     quranFontScale: Float = 1.0f,
     initialPage: Int? = null,
+    activeQuranTaskId: String? = null,
+    onQuranPageViewed: (Int) -> Unit = {},
     glassOpacity: Float = 0.76f,
     glassGlow: Float = 0.24f,
     isDarkAppearance: Boolean = false,
@@ -141,6 +143,9 @@ internal fun QuranReaderScreen(
         }
     }
     val activePackage = installedPackage
+    LaunchedEffect(selectedPage, activeQuranTaskId) {
+        if (activeQuranTaskId != null && activePackage != null) onQuranPageViewed(selectedPage)
+    }
     LaunchedEffect(initialPage, activePackage) {
         val requestedPage = initialPage
         if (requestedPage != null && activePackage != null && requestedPage in 1..604) {
