@@ -5253,7 +5253,7 @@ private fun AuroraFeatureCard(
     val override = cardOverride ?: HomeCardOverride()
     val resolvedStyle = override.style ?: cardStyle
     val resolvedSurface = override.surfaceHex?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: colors.surface
-    val resolvedOpacity = override.opacity ?: if (resolvedStyle == HomeCardStyle.GLASS) homeCardOpacity else if (resolvedStyle == HomeCardStyle.OUTLINED) .18f else 1f
+    val resolvedOpacity = override.opacity ?: if (resolvedStyle == HomeCardStyle.GLASS) globalCardOpacity else if (resolvedStyle == HomeCardStyle.OUTLINED) .18f else 1f
     Surface(
         onClick = onClick,
         modifier = modifier.heightIn(min = 92.dp),
