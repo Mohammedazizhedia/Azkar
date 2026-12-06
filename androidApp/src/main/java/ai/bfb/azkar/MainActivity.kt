@@ -2946,6 +2946,9 @@ private fun FocusModeDialog(
     onDismiss: () -> Unit,
     onFinish: () -> Unit
 ) {
+    val context = LocalContext.current
+    val quranFont = remember(context) { AzkarFonts.amiriQuran(context) }
+    val fraction = if (target > 0) (count.toFloat() / target).coerceIn(0f, 1f) else 0f
     AlertDialog(
         modifier = Modifier.fillMaxWidth().widthIn(max = AzkarVisualTokens.CONTENT_MAX_WIDTH_DP.dp)
             .fillMaxHeight(0.94f),
@@ -2958,39 +2961,76 @@ private fun FocusModeDialog(
             }
         },
         text = {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Column(
+                modifier = Modifier.fillMaxWidth().pointerInput(Unit) {
+                    var dragDistance = 0f
+                    detectHorizontalDragGestures(
+                        onHorizontalDrag = { _, amount -> dragDistance += amount },
+                        onDragEnd = {
+                            if (dragDistance > 52f) onPrevious() else if (dragDistance < -52f) onNext()
+                            dragDistance = 0f
+                        },
+                        onDragCancel = { dragDistance = 0f }
+                    )
+                },
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
                 Text(dhikr.title, color = palette.accent, fontWeight = FontWeight.Bold)
-                Spacer(Modifier.height(14.dp))
+                Spacer(Modifier.height(12.dp))
                 Text(
                     dhikr.text,
                     color = palette.text,
-                    fontSize = 25.sp,
-                    lineHeight = 43.sp,
+                    fontFamily = quranFont,
+                    fontSize = AzkarVisualTokens.QURAN_FONT_SIZE_SP.sp,
+                    lineHeight = AzkarVisualTokens.QURAN_LINE_HEIGHT_SP.sp,
                     textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp)
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)
                 )
-                Spacer(Modifier.height(12.dp))
-                Text("$count / $target", color = palette.text, fontSize = 25.sp, fontWeight = FontWeight.Bold)
-                Spacer(Modifier.height(8.dp))
-                LinearProgressIndicator(
-                    progress = { if (target > 0) (count.toFloat() / target).coerceIn(0f, 1f) else 0f },
-                    modifier = Modifier.fillMaxWidth().height(8.dp).clip(CircleShape),
-                    color = palette.accent,
-                    trackColor = palette.accent.copy(alpha = .16f)
-                )
-                Spacer(Modifier.height(12.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(onClick = onDecrement) {
-                        Icon(Icons.Default.RemoveCircleOutline, contentDescription = "إنقاص", tint = palette.accent)
+                Spacer(Modifier.height(10.dp))
+                Box(Modifier.size(190.dp), contentAlignment = Alignment.Center) {
+                    androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
+                        val stroke = 10.dp.toPx()
+                        drawArc(
+                            color = palette.accent.copy(alpha = .18f),
+                            startAngle = -90f,
+                            sweepAngle = 360f,
+                            useCenter = false,
+                            style = androidx.compose.ui.graphics.drawscope.Stroke(width = stroke)
+                        )
+                        drawArc(
+                            color = palette.accent,
+                            startAngle = -90f,
+                            sweepAngle = 360f * fraction,
+                            useCenter = false,
+                            style = androidx.compose.ui.graphics.drawscope.Stroke(
+                                width = stroke,
+                                cap = androidx.compose.ui.graphics.StrokeCap.Round
+                            )
+                        )
                     }
-                    Button(onClick = onIncrement) {
-                        Text(if (count >= target) "مكتمل" else "تسبيح")
-                    }
-                    IconButton(onClick = onIncrement) {
-                        Icon(Icons.Default.AddCircle, contentDescription = "زيادة", tint = palette.accent)
+                    Box(
+                        Modifier.fillMaxSize().padding(12.dp).clip(CircleShape)
+                            .background(AzkarVisualTokens.primaryGradient(isDark = isColorDark(palette.background)))
+                            .clickable(onClick = onIncrement),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                            Text(count.toString(), color = Color.White, fontSize = 38.sp, fontWeight = FontWeight.ExtraBold)
+                            Text("من $target", color = Color.White.copy(alpha = .88f), fontSize = 13.sp)
+                            Text(if (count >= target) "مكتمل" else "اضغط للتسبيح", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                        }
                     }
                 }
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(10.dp))
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(18.dp)) {
+                    IconButton(onClick = onDecrement, modifier = Modifier.size(48.dp)) {
+                        Icon(Icons.Default.RemoveCircleOutline, contentDescription = "إنقاص", tint = palette.accent, modifier = Modifier.size(28.dp))
+                    }
+                    Text("\${(fraction * 100).toInt()}٪", color = palette.muted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    IconButton(onClick = onIncrement, modifier = Modifier.size(48.dp)) {
+                        Icon(Icons.Default.AddCircle, contentDescription = "زيادة", tint = palette.accent, modifier = Modifier.size(28.dp))
+                    }
+                }
                 Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
                     TextButton(onClick = onPrevious) { Text("السابق") }
                     TextButton(onClick = onNext) { Text("التالي") }
