@@ -780,3 +780,10 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - App version remains 0.3.0-dev; last recorded app build remains 7. A previously staged build 8 was not built and has been reverted. Do not increment BUILD_NUMBER until a new installable build is explicitly requested.
 - Actions #1295 (run ID 47643755919) had already started before the no-build instruction. Do not trigger another run; its outcome is not physical-device acceptance.
 - Consolidated requirements and source/validation audit: docs/MASTER_REQUIREMENTS.md.
+
+
+## Daily-plan group and individual dhikr selection — 2026-12-06
+- New user requirement recorded in docs/DAILY_PLAN_SELECTION_SPEC.md: both Today and Tomorrow must support adding a whole adhkar group at once, while allowing individual dhikr selection and deselection inside an expanded group.
+- Plan tasks must persist stable dhikrId identity, never list position or array index. Group selection resolves member IDs at confirmation time; later reordering/renaming must not change which dhikr a task opens.
+- Prevent duplicate dhikr tasks within the same plan date. Keep Today and Tomorrow isolated; preserve task timing/reminders, completion, counter progress, event log, and all historical records.
+- **Status: requirement saved; source implementation and automated/device validation are pending.** No build was run or requested.
