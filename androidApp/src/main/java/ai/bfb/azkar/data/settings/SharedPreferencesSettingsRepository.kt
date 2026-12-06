@@ -138,7 +138,7 @@ class SharedPreferencesSettingsRepository(
 
     private fun decodeStringList(raw: String?): List<String> = runCatching {
         val array = JSONArray(raw ?: "[]")
-        (0 until array.length()).mapNotNull { index -> array.optString(index).takeIf { it.startsWith("content://") } }.distinct().take(12)
+        (0 until array.length()).mapNotNull { index -> array.optString(index).takeIf { it.startsWith("content://") || it.startsWith("azkar-home://") } }.distinct().take(12)
     }.getOrDefault(emptyList())
 
     private fun encodeCardOverrides(overrides: Map<String, HomeCardOverride>): String {
