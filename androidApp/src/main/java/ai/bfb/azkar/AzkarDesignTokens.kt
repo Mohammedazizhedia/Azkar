@@ -27,12 +27,7 @@ internal fun AzkarAppearanceProvider(
 ) {
     val density = LocalDensity.current
     val context = LocalContext.current
-    val family = when (fontFamilyChoice) {
-        FontFamilyChoice.SANS, FontFamilyChoice.SYSTEM -> AzkarFonts.readexPro(context)
-        FontFamilyChoice.SERIF -> FontFamily.Serif
-        FontFamilyChoice.MONOSPACE -> FontFamily.Monospace
-        FontFamilyChoice.AMIRI_QURAN -> AzkarFonts.amiriQuran(context)
-    }
+    val family = AzkarFonts.forChoice(context, fontFamilyChoice)
     CompositionLocalProvider(
         LocalDensity provides Density(
             density = density.density,
