@@ -106,6 +106,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -4783,6 +4784,7 @@ private fun HomeDashboardScreen(
 ) {
     val compactFactor = when (homeDensity) { HomeDensity.COMPACT -> 0.88f; HomeDensity.COMFORTABLE -> 1f; HomeDensity.SPACIOUS -> 1.12f }
     val effectiveCardPadding = (homeCardPadding * compactFactor).coerceIn(7f, 26f)
+    val effectiveSectionSpacing = (homeSectionSpacing * compactFactor).coerceIn(5f, 27f)
     fun cardOverride(key: String) = homeCardOverrides[key] ?: HomeCardOverride()
     fun cardStyleFor(key: String) = cardOverride(key).style ?: homeCardStyle
     fun cardRadiusFor(key: String) = cardOverride(key).cornerRadius ?: homeCardCornerRadius
@@ -4799,7 +4801,6 @@ private fun HomeDashboardScreen(
         return base.copy(alpha = opacity)
     }
     fun cardAccentFor(key: String) = cardOverride(key).accentHex?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: accent
-    val effectiveSectionSpacing = (homeSectionSpacing * compactFactor).coerceIn(5f, 27f)
     val context = LocalContext.current
     val homeBackgroundImage by produceState<androidx.compose.ui.graphics.ImageBitmap?>(initialValue = null, homeBackgroundImageUri) {
         value = if (homeBackgroundImageUri.isBlank()) null else withContext(Dispatchers.IO) {
@@ -4882,8 +4883,13 @@ private fun HomeDashboardScreen(
     Box(Modifier.fillMaxSize()) {
         homeBackgroundImage?.let { image ->
             Image(bitmap = image, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = imageContentScale)
-            Box(Modifier.fillMaxSize().background(imageOverlayColor.copy(alpha = homeOverlayOpacity)))
+            Box(Modifier.fillMaxSize().background(imageOverlayColor.copy(alpha = maxOf(homeOverlayOpacity, 0.35f))))
         }
+        CompositionLocalProvider(LocalTextStyle provides LocalTextStyle.current.copy(
+            fontWeight = FontWeight(homeFontWeight),
+            lineHeight = (16f * homeLineHeightMultiplier).sp,
+            letterSpacing = homeLetterSpacingEm.em
+        )) {
         Column(
         Modifier.fillMaxSize()
             .then(if (homeBackgroundImage != null) Modifier.background(Color.Transparent) else if (flatDesign) Modifier.background(background) else Modifier.background(Brush.linearGradient(listOf(background, accent.copy(alpha = .055f), background))))
@@ -5100,6 +5106,7 @@ private fun HomeDashboardScreen(
                 AuroraFeatureCard("استوديو الودجات", "صمم شاشتك", AzkarIconKind.WIDGETS, Modifier.weight(1f), onOpenWidgets, tokens, homeCardCornerRadius, effectiveCardPadding, effectiveSectionSpacing, homeIconFamily, glassIconScale, homeCardStyle, homeCardOverrides["widgets"])
                 AuroraFeatureCard("الإعدادات", "خصص تجربتك", AzkarIconKind.SETTINGS, Modifier.weight(1f), onOpenSettings, tokens, homeCardCornerRadius, effectiveCardPadding, effectiveSectionSpacing, homeIconFamily, glassIconScale, homeCardStyle, homeCardOverrides["settings"])
             }
+        }
         }
         }
     }
