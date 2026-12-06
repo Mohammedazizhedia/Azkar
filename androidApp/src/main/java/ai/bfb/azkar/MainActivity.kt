@@ -3046,7 +3046,8 @@ private fun AppearanceSheet(
                     }
                     Text("طبقة حماية النصوص " + (homeAppearance.overlayOpacity * 100).toInt() + "%", color = palette.text, fontSize = 11.sp)
                     Slider(value = homeAppearance.overlayOpacity, onValueChange = { onHomePatch(homeAppearance.copy(overlayOpacity = it)) }, valueRange = 0f..0.85f)
-                    OutlinedTextField(value = homeAppearance.overlayHex, onValueChange = { value -> if (value.matches(Regex("^#[0-9A-Fa-f]{0,6}$"))) onHomePatch(homeAppearance.copy(overlayHex = value)) }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("لون طبقة الحماية — HEX") })
+                    var overlayInput by remember(homeAppearance.overlayHex) { mutableStateOf(homeAppearance.overlayHex) }
+                    OutlinedTextField(value = overlayInput, onValueChange = { value -> overlayInput = value.take(7); if (overlayInput.matches(Regex("^#[0-9A-Fa-f]{6}$"))) onHomePatch(homeAppearance.copy(overlayHex = overlayInput)) }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("لون طبقة الحماية — HEX") })
                     Text("ثيم الصفحة الرئيسية", color = palette.text, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                     Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) { listOf(HomeThemeMode.FOLLOW_GLOBAL to "عام", HomeThemeMode.LIGHT to "فاتح", HomeThemeMode.DARK to "داكن").forEach { (mode, label) -> FilterChip(selected = homeAppearance.themeMode == mode, onClick = { onHomePatch(homeAppearance.copy(themeMode = mode)) }, label = { Text(label, fontSize = 10.sp) }) } }
                     OutlinedTextField(value = homeBackgroundInput, onValueChange = { homeBackgroundInput = it.take(7); if (homeBackgroundInput.isEmpty() || homeBackgroundInput.matches(Regex("^#[0-9A-Fa-f]{6}$"))) onHomeBackground(homeBackgroundInput) }, modifier = Modifier.fillMaxWidth(), singleLine = true, leadingIcon = { Icon(Icons.Default.Wallpaper, contentDescription = null) }, label = { Text("خلفية الصفحة الرئيسية — HEX") }, placeholder = { Text("فارغ = لون الثيم") })
@@ -3135,13 +3136,22 @@ private fun AppearanceSheet(
                     }
                     Text("حجم أيقونات الرئيسية ${(homeAppearance.iconScale * 100).toInt()}%", color = palette.text, fontSize = 11.sp)
                     Slider(value = homeAppearance.iconScale, onValueChange = onHomeIconScale, valueRange = .75f..1.6f)
+                    val previewImage by produceState<androidx.compose.ui.graphics.ImageBitmap?>(initialValue = null, homeAppearance.selectedBackgroundImageUri) {
+                        value = if (homeAppearance.selectedBackgroundImageUri.isBlank()) null else withContext(Dispatchers.IO) {
+                            loadHomeBackgroundImage(previewContext, homeAppearance.selectedBackgroundImageUri)
+                        }
+                    }
                     Surface(shape = RoundedCornerShape(homeAppearance.cardCornerRadius.dp), color = (homeAppearance.surfaceHex.takeIf { it.isNotBlank() }?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: palette.surface).copy(alpha = if (homeAppearance.cardStyle == HomeCardStyle.GLASS) homeAppearance.cardOpacity else 1f), border = androidx.compose.foundation.BorderStroke(1.dp, palette.accent.copy(alpha = .25f))) {
-                        Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.AutoAwesome, contentDescription = null, tint = homeAppearance.accentHex.takeIf { it.isNotBlank() }?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: palette.accent, modifier = Modifier.size((22f * homeAppearance.iconScale).dp))
-                            Spacer(Modifier.width(9.dp))
-                            Column {
-                                Text("معاينة كارت الصفحة الرئيسية", color = palette.text, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                                Text("الخلفية والأيقونات والكروت تتغير هنا بشكل مستقل", color = palette.muted, fontSize = 10.sp)
+                        Box {
+                            previewImage?.let { Image(bitmap = it, contentDescription = "معاينة خلفية الصفحة الرئيسية", modifier = Modifier.matchParentSize(), contentScale = when (homeAppearance.backgroundFit) { HomeBackgroundFit.CROP -> ContentScale.Crop; HomeBackgroundFit.FIT -> ContentScale.Fit; HomeBackgroundFit.FILL_BOUNDS -> ContentScale.FillBounds }) }
+                            if (previewImage != null) Box(Modifier.matchParentSize().background((runCatching { Color(android.graphics.Color.parseColor(homeAppearance.overlayHex)) }.getOrDefault(Color(0xFF07131B))).copy(alpha = maxOf(homeAppearance.overlayOpacity, .35f))))
+                            Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Default.AutoAwesome, contentDescription = null, tint = homeAppearance.accentHex.takeIf { it.isNotBlank() }?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: palette.accent, modifier = Modifier.size((22f * homeAppearance.iconScale).dp))
+                                Spacer(Modifier.width(9.dp))
+                                Column {
+                                    Text("معاينة كارت الصفحة الرئيسية", color = palette.text, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                    Text("الخلفية والأيقونات والكروت تتغير هنا بشكل مستقل", color = palette.muted, fontSize = 10.sp)
+                                }
                             }
                         }
                     }
