@@ -227,3 +227,15 @@ All listed tests are authored or planned; none are represented as executed until
 - [ ] Submit a stable publisher-signed production package through Huawei's official review/false-positive process where appropriate; do not attempt to override installer/security UI.
 - [ ] Install/update on Huawei without uninstalling; confirm app data survives and launch is available after normal installation.
 - Workflow changes are unexecuted; no build, artifact, or Huawei acceptance is claimed.
+
+
+## Prayer setup, accuracy and alarm regression
+- [ ] Select Cairo, Giza, Alexandria and another Egyptian city; confirm each fills the expected coordinates and Africa/Cairo timezone; edit coordinates manually and save/reload.
+- [ ] Verify Egyptian General Authority, Umm al-Qura, MWL, North America, Karachi, standard/Hanafi Asr, and high-latitude options with independently verified reference dates.
+- [ ] Compare Cairo/Giza calculated times with the current official Egyptian authority timetable for winter and summer dates; record per-prayer differences before any tuning.
+- [ ] Confirm leap-year dates remain chronological and Egypt's DST offset is reflected in local times.
+- [ ] Change prayer settings while automation is enabled; confirm old alarms are cancelled and new ones scheduled.
+- [ ] Disable every prayer automation option; confirm all previously scheduled prayer alarms are cancelled.
+- [ ] Enable all automation modes; confirm the pending alarm count stays within the rolling seven-day window and replenishes after each handled event.
+- [ ] Validate notification permission, exact-alarm permission fallback, DND permission, boot rescheduling, date change and timezone change on Samsung and Huawei.
+- Tests were authored but not executed; no build/CI/device validation.
