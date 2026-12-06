@@ -119,10 +119,10 @@ data class AppSettings(
     val appearanceMode: AppearanceMode = AppearanceMode.SYSTEM,
     val themeId: ThemeId = ThemeId.EMERALD_SANCTUARY,
     val accessibility: AccessibilitySettings = AccessibilitySettings(),
-    val homeAppearance: HomeAppearanceSettings = HomeAppearanceSettings(),
     val globalRepetitionDefault: Int = 33,
     val completionBehavior: CompletionBehavior = CompletionBehavior.KEEP_VISIBLE,
-    val keepScreenOnInFocusMode: Boolean = false
+    val keepScreenOnInFocusMode: Boolean = false,
+    val homeAppearance: HomeAppearanceSettings = HomeAppearanceSettings()
 ) {
     init {
         require(globalRepetitionDefault >= 1) { "global repetition default must be positive" }
