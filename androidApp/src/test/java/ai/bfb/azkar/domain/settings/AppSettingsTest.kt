@@ -172,6 +172,7 @@ class AppSettingsTest {
             selectedBackgroundImageUri = "azkar-home://local-background.image",
             iconFamily = HomeIconFamily.ISLAMIC_GEOMETRIC
         )
+        HomeAppearanceSettings(iconFamily = HomeIconFamily.ILLUSTRATED)
         HomeAppearanceSettings(
             backgroundImageUris = listOf("content://media/image/1", "content://media/image/2"),
             selectedBackgroundImageUri = "content://media/image/2",
