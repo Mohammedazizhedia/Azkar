@@ -437,7 +437,7 @@ internal fun DailyPlanDashboardScreen(
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.Bottom) {
                     weeklyPlans.forEach { (date, count, ratio) ->
                         Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text(if (count == 0) "—" else "${(ratio * 100).toInt()}%", color = palette.muted, fontSize = 8.sp)
+                            Text(if (count < 0) "!" else if (count == 0) "—" else "${(ratio * 100).toInt()}%", color = palette.muted, fontSize = 8.sp)
                             Box(Modifier.fillMaxWidth().height(48.dp), contentAlignment = Alignment.BottomCenter) {
                                 Box(Modifier.fillMaxWidth(.72f).fillMaxHeight().clip(RoundedCornerShape(5.dp)).background(palette.accent.copy(alpha = .10f)))
                                 Box(Modifier.fillMaxWidth(.72f).fillMaxHeight(ratio.coerceIn(0f, 1f)).clip(RoundedCornerShape(5.dp)).background(palette.accent))
