@@ -6,7 +6,7 @@ import org.junit.Test
 class DailyPlanTaskProgressTest {
     private fun task(target: Int = 100, completed: Boolean = false, dhikrId: String? = "morning-1") = DailyPlanTask(
         id = "task-1",
-        kind = if (dhikrId == null) DailyTaskKind.QURAN_PAGES else DailyTaskKind.FREE_DHIKR,
+        kind = if (dhikrId == null) DailyTaskKind.COLLECTION else DailyTaskKind.FREE_DHIKR,
         title = "اختبار",
         detail = "",
         target = target,
