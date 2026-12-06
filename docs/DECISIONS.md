@@ -172,3 +172,5 @@ Do not delete or materially weaken an approved requirement without explicit user
 - A follow-up reminder is disabled by default, uses 30 minutes when enabled, supports per-prayer opt-out and delay overrides, and uses the existing seven-day scheduler. Do not assume exact-alarm access; preserve a graceful inexact fallback.
 - Rawatib, Shaf/Witr, and Qiyam are separate tracking categories. The default 12-rakah rawatib structure is a baseline for tracking only; school-specific differences and religious wording require qualified review.
 - Notification body tap currently launches Azkar. Three one-tap notification actions record congregation / on-time / missed in the current local-date record; direct navigation to the accountability panel remains deferred until navigation can be tested safely.
+
+- Reuse the existing Glance Widget Studio and per-instance `DashboardWidgetConfig`. Add accountability as a new widget element/template; do not copy the sample's static `RemoteViews` providers or create duplicate widgets. Request a best-effort one-time refresh after notification actions.
