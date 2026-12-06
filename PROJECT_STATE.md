@@ -653,3 +653,6 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - Default plan times: morning 06:00, evening 16:00, Quran 20:00; user can edit each task time and reminder lead.
 - This is source-only until a fresh current-HEAD build, tests, APK signing, and device checks succeed. No release or device validation is claimed.
 - User also requested restoration of a previously supplied custom theme code. The prior context retains the app's Spiritual Futurism design direction but does not contain the exact custom theme source/name/color values; do not invent it. Request the original snippet or screenshot before reconstructing that specific theme.
+
+
+- Follow-up integrity fix: daily-plan adhkar tasks now synchronize their completed state with the actual per-dhikr counter in normal and Focus Mode counting. Decrementing below target or resetting the counter reopens the plan task; reset also restores a previously hidden/swiped completed dhikr to the visible list. Changing a dhikr target recalculates the linked plan task state.
