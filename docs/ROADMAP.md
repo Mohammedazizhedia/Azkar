@@ -144,3 +144,10 @@ A dedicated UX/UI redesign issue now governs the app-wide usability correction b
 - `BUILD_NUMBER` is now `7` (versionName remains `0.3.0-dev`) so the next signed APK can install as an update over the prior app build.
 - Current source includes the content validator fix, 80%–200% font scaling, solid HYBRID home/prayer/appearance panels, and vertical six-prayer list.
 - Latest build for the exact build-7 source is Actions run #1280: https://github.com/Mohammedazizhedia/Azkar/actions/runs/47625557017. It is in progress; no APK is available from this run yet. Do not distribute artifacts from earlier SHAs as the build-7 package.
+
+
+## UI and CI stabilization — 2026-12-06
+- [x] Compact Aurora A home prayer card and remove translucent treatment from tomorrow-plan and non-flat secondary surfaces.
+- [x] Identify #1273 instrumentation failure as emulator system_server death, not a content assertion; reduce AVD memory and remove Google APIs image for instrumentation.
+- [ ] Verify the latest workflow run with the new emulator image.
+- [ ] Finish Prayer/Qibla HYBRID polish and Settings Studio, then validate RTL, phone/tablet layouts and touch targets on physical devices.
