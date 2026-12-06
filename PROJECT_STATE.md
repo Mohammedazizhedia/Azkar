@@ -897,3 +897,13 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - Added `docs/HUAWEI_INSTALL_TRUST.md` documenting the current Debug identity, sideloading/debug-signing warning causes, stable publisher-signing requirements, Huawei false-positive review path, and the system boundary around any "open anyway" choice.
 - Workflow/source edits are not build evidence. No build, tests, CI, APK/ZIP generation, signing-key change, or Huawei device verification was performed.
 - Important: the current Debug variant uses application ID `ai.bfb.azkar.debug`; do not change application ID or signing key as a quick fix. Compare the existing installed APK certificate fingerprint before any signing transition.
+
+
+## Prayer accuracy and scheduling hardening — 2026-12-06
+- Prayer setup now offers an offline Egyptian city selector populated from the curated `EgyptPrayerCities` list. Choosing a city fills its display name, `Africa/Cairo` time zone, latitude, and longitude together; coordinates remain editable for finer local accuracy.
+- Prayer settings changes now always reconcile scheduled alarms when a saved prayer configuration exists. This also runs when all prayer automation switches are off, allowing old alarms to be cancelled rather than left stale.
+- Prayer automation now maintains a rolling seven-day window instead of pre-scheduling 31 days. After a prayer alarm event is handled, the receiver replenishes the window. This reduces the worst-case number of pending AlarmManager events when notifications, iqama, and smart silent mode are all enabled.
+- Solar equation seasonal angle now uses the actual Gregorian year length, including leap years.
+- Added unit-test source for leap-year chronological output and Cairo timezone/DST offset behavior. Tests were authored but not run.
+- Calculation remains an offline astronomical estimate; the Egyptian General Authority option uses the configured Egyptian angles and should be compared with the user's local official timetable before relying on it. Manual timetable remains available.
+- No build, tests, CI, or device validation. Version 0.3.0-dev / build 7 unchanged.
