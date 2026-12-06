@@ -1089,3 +1089,11 @@ The user has authorized closure of genuinely completed work and parallel executi
 - The XLSX importer currently processes eligible category worksheets, not only the first worksheet; index/consolidated/development-map sheets are excluded. Existing tests include multi-sheet mapping.
 - **Not yet validated:** these newest tests have not been executed; SAF picker-to-stage instrumentation and real Samsung/Huawei provider tests are still missing. No build or APK was dispatched. Keep version/build at `0.3.0-dev / 10`.
 - Prayer/Adhan static review confirms the local mediaPlayback service and alarm/reschedule source declarations. Android background-FGS policy, persisted URI permissions, Doze, reboot/timezone, audio focus, and physical-device behavior remain acceptance gates.
+
+
+### 2026-12-06 — CSV repetition integrity follow-up
+- Imported non-numeric repetition wording is retained verbatim and marked `EDITORIAL_REVIEW_REQUIRED` with `defaultCount = null`; no numeric repetition is invented.
+- Arabic-Indic and Eastern Arabic-Indic digits are normalized for numeric parsing while original source text is retained.
+- Regression coverage added for both cases. Test execution remains pending; workflow is manual-only and was not dispatched to avoid producing an APK.
+- Source: `ddbb818b80bab545fc685ddc3a669bf45d1844bc`; tests: `2530a7b55c882b259271db0c0b4a08bd6ad92b4a`.
+- Version/build unchanged: `0.3.0-dev / 10`.
