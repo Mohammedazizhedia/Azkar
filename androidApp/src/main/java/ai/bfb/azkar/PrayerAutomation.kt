@@ -2,6 +2,10 @@ package ai.bfb.azkar
 
 import ai.bfb.azkar.data.prayer.SharedPreferencesPrayerAccountabilityRepository
 import ai.bfb.azkar.domain.prayer.FardPrayer
+import ai.bfb.azkar.domain.prayer.MissedPrayerReason
+import ai.bfb.azkar.domain.prayer.PrayerAccountabilityEngine
+import ai.bfb.azkar.domain.prayer.PrayerOutcome
+import androidx.core.app.NotificationCompat
 
 import android.app.AlarmManager
 import android.app.Notification
@@ -188,6 +192,7 @@ internal class PrayerAlarmReceiver : BroadcastReceiver() {
             "ai.bfb.azkar.PRAYER_REMINDER" -> showPrayerNotification(context, prayer, true)
             "ai.bfb.azkar.PRAYER_IQAMA" -> showIqamaNotification(context, prayer)
             "ai.bfb.azkar.PRAYER_POST_FOLLOWUP" -> showPostPrayerFollowUpNotification(context, prayer, intent.getIntExtra("duration_minutes", 30))
+            ACTION_RECORD_ACCOUNTABILITY -> recordAccountabilityOutcome(context, prayer, intent.getStringExtra("accountability_outcome"))
             "ai.bfb.azkar.PRAYER_QUIET_END" -> restoreAudioMode(context)
             "ai.bfb.azkar.PRAYER_WINDOW_REFRESH" -> PrayerAlarmScheduler.scheduleUpcoming(context.applicationContext)
         }
@@ -219,15 +224,54 @@ internal class PrayerAlarmReceiver : BroadcastReceiver() {
         val contentIntent = launch?.let {
             PendingIntent.getActivity(context, 9300 + prayer.ordinal, it, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         }
-        val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) Notification.Builder(context, channelId) else Notification.Builder(context)
-        builder.setSmallIcon(R.drawable.ic_notification_prayer)
+        val builder = NotificationCompat.Builder(context, channelId)
+            .setSmallIcon(R.drawable.ic_notification_prayer)
             .setContentTitle("متابعة صلاة ${prayer.arabicLabel}")
-            .setContentText("مرّت $delayMinutes دقيقة على دخول الوقت. هل صليت؟ افتح أذكار لتسجيل حالتك.")
+            .setContentText("مرّت $delayMinutes دقيقة على دخول الوقت. اختر حالتك أو افتح أذكار للتعديل.")
             .setAutoCancel(true)
             .setCategory(Notification.CATEGORY_REMINDER)
             .setContentIntent(contentIntent)
-            .setPriority(Notification.PRIORITY_DEFAULT)
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .addAction(0, "في جماعة", accountabilityAction(context, prayer, PrayerOutcome.IN_JAMAAH))
+            .addAction(0, "في الوقت", accountabilityAction(context, prayer, PrayerOutcome.ON_TIME))
+            .addAction(0, "لم أصلِّ", accountabilityAction(context, prayer, PrayerOutcome.MISSED))
         manager.notify(9301 + prayer.ordinal, builder.build())
+    }
+
+    private fun accountabilityAction(
+        context: Context,
+        prayer: PrayerName,
+        outcome: PrayerOutcome
+    ): PendingIntent {
+        val intent = Intent(context, PrayerAlarmReceiver::class.java)
+            .setAction(ACTION_RECORD_ACCOUNTABILITY)
+            .putExtra("prayer_name", prayer.name)
+            .putExtra("accountability_outcome", outcome.name)
+        val requestCode = (("accountability:${prayer.name}:${outcome.name}").hashCode() and 0x7fffffff)
+        return PendingIntent.getBroadcast(
+            context,
+            requestCode,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+    }
+
+    private fun recordAccountabilityOutcome(context: Context, prayer: PrayerName, rawOutcome: String?) {
+        val outcome = runCatching { PrayerOutcome.valueOf(rawOutcome.orEmpty()) }.getOrNull() ?: return
+        val prayerSettings = runCatching { SharedPreferencesPrayerDashboardRepository(context).load() }.getOrNull()
+        val zone = runCatching { ZoneId.of(prayerSettings?.timeZoneId ?: ZoneId.systemDefault().id) }
+            .getOrElse { ZoneId.systemDefault() }
+        val date = ZonedDateTime.now(zone).toLocalDate()
+        val fard = FardPrayer.valueOf(prayer.name)
+        val repository = SharedPreferencesPrayerAccountabilityRepository(context)
+        val day = repository.loadDay(date)
+        val current = day.record(fard)
+        val updated = PrayerAccountabilityEngine.setOutcome(
+            current,
+            outcome,
+            if (outcome == PrayerOutcome.MISSED) current.missedReason ?: MissedPrayerReason.DELAY else null
+        )
+        repository.saveDay(day.replace(updated))
     }
 
     private fun showIqamaNotification(context: Context, prayer: PrayerName) {
@@ -273,6 +317,8 @@ internal class PrayerAlarmReceiver : BroadcastReceiver() {
     }
 
     companion object {
+        private const val ACTION_RECORD_ACCOUNTABILITY = "ai.bfb.azkar.RECORD_PRAYER_ACCOUNTABILITY"
+
         private fun channelId(prayer: PrayerName) = "azkar_prayer_${prayer.name.lowercase()}"
 
         internal fun ensurePrayerNotificationChannel(context: Context, prayer: PrayerName): String {
