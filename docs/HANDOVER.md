@@ -592,3 +592,10 @@ The app now bundles IBM Plex Sans Arabic in four weights, Noto Naskh Arabic, and
 - User authorized creating an evaluation build from the current `main` source after the content-store integrity changes.
 - Requested output: Debug APK and versioned ZIP only; keep `VERSION=0.3.0-dev` and `BUILD_NUMBER=10` unchanged.
 - Run the repository's Android Build workflow, including its configured tests, lint, APK verification, and artifact packaging. Record actual outcomes and any failures after the run completes.
+
+
+## Debug build compile fixes — 2026-12-06
+- First authorized build run `47705569197` exposed compile errors: missing `QuranWirdPageRange` import in `MainActivity.kt`, and nullable default count being concatenated into CSV selectable options.
+- Fixed the import and retained the already validated non-null CSV options list without adding a nullable default.
+- Fix commits: `7965a770f4810b2e7d31aa5349f24e90bd033ca7`, `e885cd382391c25035b72b481ea3908a54ee4f40`.
+- Re-run the Debug build and record actual test/build results; version/build remain `0.3.0-dev / 10`.
