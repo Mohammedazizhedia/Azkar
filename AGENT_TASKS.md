@@ -311,6 +311,14 @@ Do not mark complete until the exact failure is reproduced or isolated, the fix 
 - Source commit: `eb023768778e4ef6915ad204f5799d6f054de701`; regression test commit: `1b1802f8982ad236c29caf719c8c3ebe6a0ea925`.
 - Issue #12 remains open until tests and end-to-end validation pass. Version/build remain `0.3.0-dev / 10`; no build or APK generated.
 
+## Content package storage integrity — 2026-12-06
+- [x] Fixed ambiguity in `LocalContentPackageStore.readIfExists`: only a missing file returns null; malformed/unreadable JSON now raises an explicit integrity error and remains untouched.
+- [x] Staging refuses to replace a corrupt existing revision. Draft activation and rollback validate the current package before replacing it; approval already validates current content through diff calculation.
+- [x] Added instrumentation test source for corrupt staged revision preservation and refusal to overwrite a corrupt current package during activation/rollback.
+- [ ] Run instrumentation tests, full JVM suite, lint/compile, and verify content-management UI handles integrity errors. Issue #13 remains open.
+- Source commit: `fb58b5eb5209bcb10e07d7b98b7948042e4461f2`; test commits: `2c8a6cf3cbde6c42ea4c5373ba57628c7197a110`, `6ce2fa61814512790c5940ff660a61dba2787e1d`.
+- No tests/build/APK. Version/build unchanged: `0.3.0-dev / 10`.
+
 ## Strict UTF-8 import handling — 2026-12-06
 - [x] Added a shared UTF-8 decoder configured to report malformed/unmappable byte sequences instead of silently inserting replacement characters into Arabic CSV/JSON content.
 - [x] Routed SAF CSV and JSON text decoding through the strict decoder; UTF-8 BOM is removed explicitly after successful decoding.
