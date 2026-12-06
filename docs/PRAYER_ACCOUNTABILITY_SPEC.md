@@ -1,0 +1,57 @@
+# Prayer Accountability — Integration Specification
+
+**Date:** 2026-12-06  
+**Status:** Source implementation started; build, tests, and device validation pending.
+
+## Scope
+
+Integrate prayer accountability into Azkar's existing Prayer Dashboard and prayer engine. This is not a second app or a replacement prayer calculator.
+
+## Architecture boundaries
+
+- Existing prayer times remain owned by `domain/widget/PrayerTimeCalculator.kt` and `PrayerDashboardPreferences`.
+- Existing alarm ownership remains in `PrayerAutomation.kt` and `PrayerAlarmScheduler`.
+- Accountability domain: `domain/prayer/PrayerAccountability.kt`.
+- Local persistence: `data/prayer/SharedPreferencesPrayerAccountabilityRepository.kt`.
+- UI: `PrayerAccountabilityPanel.kt`, embedded in `PrayerDashboardScreen.kt`.
+- Daily snapshots are isolated by date and persisted under `azkar_prayer_accountability_v1`. They do not rewrite other preference namespaces.
+
+## Fard outcome model
+
+Each of the five obligatory prayers may be:
+- Not recorded
+- Performed in congregation
+- Performed on time
+- Missed
+
+These are self-reported states. The app does not infer a state or issue a religious ruling. A missed record may include a reason, a private note, and a separate make-up completion flag. Changing the outcome clears stale missed metadata.
+
+## Sunnah and night-prayer tracking
+
+- Rawatib are tracked as rakah counts before/after each relevant Fard, bounded by the default twelve-rakah structure: 2 before Fajr, 4 before and 2 after Dhuhr, 2 after Maghrib, 2 after Isha.
+- Shaf/Witr and Qiyam are separate counters.
+- These defaults are a tracking convention, not a claim that every school or circumstance has identical rulings. Religious content requires qualified review.
+
+## Follow-up reminders
+
+- Disabled by default; default delay is 30 minutes when enabled.
+- Supports per-prayer opt-out and optional delay override.
+- Uses the existing seven-day rolling scheduler and the selected IANA timezone.
+- The same-day reminder is scheduled if prayer time has passed but the configured delay remains in the future.
+- Exact-alarm access is not assumed. The existing scheduler uses its inexact fallback when exact access is unavailable.
+- Current notification tap opens Azkar. Direct panel navigation and one-tap outcome actions remain open.
+
+## Analytics
+
+Day/week/month/year summaries aggregate saved daily records. Unrecorded Fard slots are excluded from outcome percentages. The app does not convert missing entries into missed prayers.
+
+## Remaining work
+
+1. Add notification action buttons and direct navigation to the accountability panel.
+2. Add persistence and scheduler tests, including process death, same-day delay, timezone changes, notification permission denial, and exact-alarm denial.
+3. Review religious wording and school-specific settings with qualified sources.
+4. Validate accessibility, RTL, tablet layout, and behavior on supported devices after an explicitly approved build.
+
+## Validation status
+
+The domain tests are authored but not run. No Gradle build, CI, APK/ZIP, instrumentation, or physical-device validation was performed for this integration batch.
