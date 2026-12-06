@@ -15,6 +15,7 @@ import android.media.MediaPlayer
 import android.net.Uri
 import android.os.Build
 import android.os.IBinder
+import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 
@@ -29,6 +30,7 @@ internal class AdhanPlaybackService : Service() {
     private var focusRequest: AudioFocusRequest? = null
     private var pausedForFocus = false
     private var volume = 0.85f
+    private var activePrayer: ai.bfb.azkar.domain.widget.PrayerName? = null
 
     private val audioAttributes: AudioAttributes
         get() = AudioAttributes.Builder()
@@ -75,8 +77,14 @@ internal class AdhanPlaybackService : Service() {
             return START_NOT_STICKY
         }
         volume = ((intent?.getIntExtra(EXTRA_VOLUME, 85) ?: 85).coerceIn(0, 100) / 100f)
-        startForegroundCompat(prayer)
-        prepareAndPlay(Uri.parse(rawUri))
+        activePrayer = prayer
+        try {
+            startForegroundCompat(prayer)
+            prepareAndPlay(Uri.parse(rawUri))
+        } catch (error: Exception) {
+            Log.e(TAG, "Unable to initialize adhan foreground playback for $prayer", error)
+            stopPlayback()
+        }
         return START_NOT_STICKY
     }
 
@@ -125,6 +133,7 @@ internal class AdhanPlaybackService : Service() {
         } else null
         val focus = requestAudioFocus(manager, request)
         if (focus != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) {
+            Log.w(TAG, "Audio focus was not granted for $activePrayer")
             stopPlayback()
             return
         }
@@ -137,16 +146,23 @@ internal class AdhanPlaybackService : Service() {
                     runCatching {
                         prepared.setVolume(volume, volume)
                         prepared.start()
-                    }.onFailure { stopPlayback() }
+                    }.onFailure {
+                        Log.e(TAG, "Adhan playback failed after preparation for $activePrayer", it)
+                        stopPlayback()
+                    }
                 }
                 media.setOnCompletionListener { stopPlayback() }
-                media.setOnErrorListener { _, _, _ ->
+                media.setOnErrorListener { _, what, extra ->
+                    Log.e(TAG, "MediaPlayer error for $activePrayer (what=$what, extra=$extra)")
                     stopPlayback()
                     true
                 }
                 media.prepareAsync()
             }
-        }.onFailure { stopPlayback() }
+        }.onFailure {
+            Log.e(TAG, "Unable to prepare local adhan audio for $activePrayer", it)
+            stopPlayback()
+        }
     }
 
     private fun requestAudioFocus(manager: AudioManager, request: AudioFocusRequest?): Int =
@@ -190,6 +206,7 @@ internal class AdhanPlaybackService : Service() {
     }
 
     companion object {
+        private const val TAG = "AzkarAdhanPlayback"
         private const val CHANNEL_ID = "azkar_adhan_playback"
         private const val NOTIFICATION_ID = 7710
         private const val ACTION_STOP = "ai.bfb.azkar.STOP_ADHAN_PLAYBACK"
