@@ -400,3 +400,10 @@
 - Added unit-test coverage for layout defaults and validation bounds (not executed).
 - Removed a duplicate named border argument found during source inspection; no compile claim.
 - No build or tests run. Version 0.3.0-dev / build 7 unchanged.
+
+
+## 0.3.0-dev — 2026-12-06 (Home Studio persistence completion)
+- Connected persistence for the image library/selection, image fit, overlay, Home-only theme mode, Home text colors, font weight/line-height/letter spacing, and per-card overrides.
+- Added bounded JSON serialization for image references and card override settings, plus safe defaults and input filtering.
+- This is a persistence milestone only; corresponding editor/rendering controls still require completion and source review.
+- No build, tests, CI, or device validation. Version 0.3.0-dev / build 7 unchanged.
