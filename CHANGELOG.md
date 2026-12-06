@@ -615,6 +615,11 @@
 - Added a regression test source proving a valid category plus malformed category cannot produce a seemingly successful partial DRAFT package.
 - Test execution and Android SAF/device validation remain pending. No APK generated; version/build unchanged: `0.3.0-dev / 10`.
 
+### 2026-12-06 — CSV parser structural validation
+- CSV parsing now rejects quotes embedded in unquoted fields and non-whitespace text after a closing quote, preventing malformed rows from silently shifting columns.
+- Escaped quotes and multiline quoted dhikr text remain supported; added regression test source for both malformed and multiline cases.
+- Tests not executed; Android SAF and real Excel/LibreOffice files remain to be validated. Version/build unchanged: `0.3.0-dev / 10`; no APK generated.
+
 ### 2026-12-06 — Daily Plan data preservation
 - Malformed saved plans now raise a visible read error instead of becoming an empty list. Normal saves validate the existing payload and refuse to overwrite corrupt data.
 - Weekly history visibly flags unreadable days rather than silently presenting them as zero activity. Copy and completion paths use guarded reads.
