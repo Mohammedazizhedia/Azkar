@@ -201,3 +201,12 @@ Additional ideas: Ramadan mode, child mode, encrypted dua journal, multiple prof
 - Keep Today and Tomorrow date-scoped and independent. Preserve task schedules, reminders, completion state, counter progress, counter event history, and daily/weekly/monthly/yearly achievements.
 - Acceptance cases and persistence invariants are recorded in docs/DAILY_PLAN_SELECTION_SPEC.md.
 - **Status: requirement recorded only; implementation and validation are pending.** Do not claim this feature exists until source and tests are updated.
+
+
+## 17.1 Daily Plan multi-group selection — source implementation update (2026-12-06)
+- Source now provides an expandable main-group/subgroup picker for both Today and Tomorrow.
+- Supports selecting multiple whole groups, selecting subgroups, individual adhkar, excluding individual adhkar after selecting a parent group, and Select All / Clear All.
+- Selected records are persisted as individual plan tasks linked by stable Dhikr.id / DailyPlanTask.dhikrId, never by list position.
+- Same-date duplicate dhikr tasks are filtered by identity; non-dhikr tasks such as Quran tasks remain in the plan.
+- JVM tests were added for duplicate prevention, stable IDs under reordered input, and non-dhikr preservation.
+- **Status: source and tests authored; no tests/build/device validation run.** Do not describe this as device-verified.
