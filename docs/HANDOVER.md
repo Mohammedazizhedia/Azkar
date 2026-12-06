@@ -407,3 +407,6 @@ The app now bundles IBM Plex Sans Arabic in four weights, Noto Naskh Arabic, and
 - Notification body tap currently launches Azkar rather than deep-linking to the panel. Three notification actions now record congregation / on-time / missed directly in the current local-date record; the panel remains available for editing reason, make-up state, and other details.
 - The accountability repository uses its own SharedPreferences namespace and a schema version. Do not merge it into the general settings blob or change existing user preference keys.
 - No new package/application ID, no duplicate alarm receiver, no copied sample calculator, no build-number change, and no generated artifacts. Tests/build/CI/device validation are pending.
+
+- Widget integration: `DashboardWidgetElement.PRAYER_ACCOUNTABILITY`, Glance rendering in `AzkarWidget.kt`, Widget Studio preset/element label, canvas template preview, and catalog template `prayer-accountability`. It uses the same accountability repository and widget instance configuration; no additional AppWidgetProvider or static placeholder widget was added.
+- `WidgetRefreshWorker.requestRefresh(context)` enqueues a best-effort one-time refresh after notification actions. WorkManager/widget delivery timing is system-controlled.
