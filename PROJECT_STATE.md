@@ -1171,6 +1171,12 @@ The user has authorized closure of genuinely completed work and parallel executi
 - Source commit `eb023768778e4ef6915ad204f5799d6f054de701`; test commit `1b1802f8982ad236c29caf719c8c3ebe6a0ea925`.
 - Tests, lint, compile, and device-level picker/import validation have not been run. Issue #12 remains open. Version/build unchanged: `0.3.0-dev / 10`; no APK generated.
 
+## CSV importer quote-boundary correction — 2026-12-06
+- Replaced permissive quote toggling in the CSV parser with explicit quoted/unquoted/closed-quote handling. A quote inside an unquoted field and non-whitespace characters after a closing quote now produce a visible parse error instead of silently changing column boundaries.
+- Escaped quotes and newlines inside quoted Arabic text remain supported. Added regression test source for malformed quotes, trailing data after a closing quote, and multiline content.
+- Source commits: `6ca34960e5cb36af6af538fc015200bb88ee38fe`, `eebdc72ca43b0bec8a723854b5a53a8f7a85dda8`; test commit: `6ee27997453d8334098da538c727447c9ac43260`.
+- Tests, lint, compile, and Android SAF validation remain unexecuted. Issue #4 stays open; version/build unchanged: `0.3.0-dev / 10`; no APK generated.
+
 ## Daily Plan saved-data protection — 2026-12-06
 - Corrupt saved task JSON is no longer interpreted as an empty plan. Reads now surface a date-specific integrity error; saves validate the existing payload first and refuse to overwrite it.
 - Selected-day UI displays the error. Weekly history marks unreadable days explicitly and warns that those dates are excluded from its progress calculation.
