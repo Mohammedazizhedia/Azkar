@@ -540,3 +540,10 @@ The app now bundles IBM Plex Sans Arabic in four weights, Noto Naskh Arabic, and
 - Current-HEAD Actions run #1483 (`47701835328`) concluded `skipped`; it is not validation evidence.
 - Quran task page tracking and reader return-navigation corrections are source-implemented but not verified by current-HEAD tests, lint, build, or device testing.
 - Importer end-to-end reproduction and prayer/Adhan runtime acceptance remain open. No workflow dispatch or APK generation was performed. Version/build remain `0.3.0-dev / 10`.
+
+
+## Quran progress integrity correction — 2026-12-06 21:20 UTC
+- Current code-bearing `main` checkpoint: `a139dcfc029098eb0adf07a6eac2987802dae372`.
+- `DailyPlanStore.loadQuranProgress` now rejects malformed JSON, invalid ranges, and out-of-range page entries rather than silently returning empty progress. `recordQuranPage` consequently aborts without replacing the corrupt stored payload.
+- Daily Plan shows the read error for the selected date. Weekly history still uses a zero-progress fallback for malformed historical dates; a visible historical-integrity indicator remains open.
+- Added instrumentation source `corruptQuranProgressIsReportedAndNeverOverwritten`; it is not executed. Current-source tests/lint/build/device validation remain pending. No APK generated; version/build remain `0.3.0-dev / 10`.
