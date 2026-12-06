@@ -191,22 +191,33 @@ internal class DailyPlanStore(context: Context) {
 
     fun loadQuranProgress(date: LocalDate): Map<String, QuranTaskPageProgress> {
         val raw = prefs.getString("quran_progress_$date", null) ?: return emptyMap()
-        return runCatching {
+        return try {
             val root = JSONObject(raw)
             buildMap {
                 val keys = root.keys()
                 while (keys.hasNext()) {
                     val taskId = keys.next()
-                    val item = root.optJSONObject(taskId) ?: continue
-                    val first = item.optInt("first", 0)
-                    val last = item.optInt("last", 0)
-                    if (first !in 1..604 || last !in first..604) continue
-                    val pages = item.optJSONArray("visited") ?: JSONArray()
-                    val visited = (0 until pages.length()).mapNotNull { pages.optInt(it).takeIf { page -> page in first..last } }.toSet()
+                    require(taskId.isNotBlank()) { "معرّف مهمة قرآنية فارغ." }
+                    val item = root.getJSONObject(taskId)
+                    val first = item.getInt("first")
+                    val last = item.getInt("last")
+                    require(first in 1..604 && last in first..604) { "نطاق صفحات محفوظ غير صالح." }
+                    val pages = item.getJSONArray("visited")
+                    val visited = buildSet {
+                        for (index in 0 until pages.length()) {
+                            val page = pages.getInt(index)
+                            require(page in first..last) { "صفحة محفوظة خارج نطاق الورد." }
+                            add(page)
+                        }
+                    }
                     put(taskId, QuranTaskPageProgress(first, last, visited))
                 }
             }
-        }.getOrDefault(emptyMap())
+        } catch (failure: Exception) {
+            // Never turn unreadable progress into an empty map: recordQuranPage
+            // relies on this read before writing and must not overwrite damaged data.
+            throw IllegalStateException("تعذر قراءة تقدم الورد القرآني المحفوظ؛ لم يتم استبدال البيانات.", failure)
+        }
     }
 
     fun recordQuranPage(date: LocalDate, taskId: String, page: Int, firstPage: Int, lastPage: Int) {
@@ -312,11 +323,16 @@ internal fun DailyPlanDashboardScreen(
     val completedCount = tasks.count { dailyPlanTaskProgress(it, counterProgress, counterTargets, quranProgress) >= 1f }
     val percent = if (tasks.isEmpty()) 0 else (tasks.map { dailyPlanTaskProgress(it, counterProgress, counterTargets, quranProgress) }.average() * 100).toInt()
     val dateLabel = selectedDate.format(DateTimeFormatter.ofPattern("EEEE d MMMM", Locale("ar", "EG")))
+    val quranProgressLoad = remember(store, selectedDate, tasks) {
+        runCatching { store.loadQuranProgress(selectedDate) }
+    }
+    val quranProgress = quranProgressLoad.getOrDefault(emptyMap())
+    val quranProgressError = quranProgressLoad.exceptionOrNull()?.message
     val weeklyPlans = remember(selectedDate, tasks) {
         (6 downTo 0).map { offset ->
             val date = selectedDate.minusDays(offset.toLong())
             val dayTasks = store.load(date)
-            val dayQuranProgress = store.loadQuranProgress(date)
+            val dayQuranProgress = runCatching { store.loadQuranProgress(date) }.getOrDefault(emptyMap())
             val ratio = if (dayTasks.isEmpty()) 0f else dayTasks.count {
                 dailyPlanTaskProgress(it, counterProgress, counterTargets, dayQuranProgress) >= 1f
             }.toFloat() / dayTasks.size
@@ -324,7 +340,6 @@ internal fun DailyPlanDashboardScreen(
         }
     }
     val adhkarGroups = tasks.filter { it.dhikrId != null }.groupBy { it.detail.ifBlank { "أذكار أخرى" } }
-    val quranProgress = remember(store, selectedDate, tasks) { store.loadQuranProgress(selectedDate) }
     val dhikrById = remember(adhkarOptions) { adhkarOptions.associateBy { it.id } }
 
     Column(Modifier.fillMaxSize().background(palette.background).padding(horizontal = 14.dp)) {
@@ -334,6 +349,14 @@ internal fun DailyPlanDashboardScreen(
                 Text("خطة الورد اليومية", color = palette.text, fontSize = 19.sp, fontWeight = FontWeight.Bold)
                 Text(dateLabel, color = palette.muted, fontSize = 11.sp)
             }
+        }
+        quranProgressError?.let { error ->
+            Text(
+                error,
+                color = palette.accent,
+                fontSize = 11.sp,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp)
+            )
         }
 
         if (Build.VERSION.SDK_INT >= 33 && context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
