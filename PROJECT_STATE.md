@@ -907,3 +907,5 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - Added unit-test source for leap-year chronological output and Cairo timezone/DST offset behavior. Tests were authored but not run.
 - Calculation remains an offline astronomical estimate; the Egyptian General Authority option uses the configured Egyptian angles and should be compared with the user's local official timetable before relying on it. Manual timetable remains available.
 - No build, tests, CI, or device validation. Version 0.3.0-dev / build 7 unchanged.
+
+- Added `docs/PRAYER_TIMING_ACCURACY.md` and a Cairo 2026-12-06 regression fixture using the Egyptian Survey Authority's published table (Fajr 05:05, sunrise 06:37, Dhuhr 11:46, Asr 14:36, Maghrib 16:55, Isha 18:17; max 2-minute tolerance). The test is authored, not run. Official reference: https://www.esa.gov.eg/praytimes.aspx.
