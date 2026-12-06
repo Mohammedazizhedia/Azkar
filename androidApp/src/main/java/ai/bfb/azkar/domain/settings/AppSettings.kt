@@ -84,7 +84,7 @@ data class HomeAppearanceSettings(
         require(backgroundPositionY.isFinite() && backgroundPositionY in 0f..1f) { "Invalid Home background vertical position" }
         require(selectedBackgroundImageUri.isEmpty() || selectedBackgroundImageUri in backgroundImageUris) { "Selected Home image must exist in library" }
         require(overlayHex.matches(Regex("^#[0-9A-Fa-f]{6}$"))) { "Invalid Home overlay color" }
-        require(overlayOpacity.isFinite() && overlayOpacity in 0f..0.85f) { "Home overlay opacity out of range" }
+        require(overlayOpacity.isFinite() && overlayOpacity in 0.25f..0.85f) { "Home overlay opacity out of range" }
         require(textHex.isEmpty() || textHex.matches(Regex("^#[0-9A-Fa-f]{6}$"))) { "Invalid Home text color" }
         require(mutedHex.isEmpty() || mutedHex.matches(Regex("^#[0-9A-Fa-f]{6}$"))) { "Invalid Home muted color" }
         require(fontWeight in 400..900 && fontWeight % 100 == 0) { "Home font weight out of range" }
