@@ -5368,6 +5368,8 @@ private fun AuroraProgressCard(
     cardOverride: HomeCardOverride? = null
 ) {
     val override = cardOverride ?: HomeCardOverride()
+    val resolvedFontScale = override.fontScale ?: 1f
+    val resolvedIconScale = iconScale * (override.iconScale ?: 1f)
     val resolvedStyle = override.style ?: cardStyle
     val resolvedSurface = override.surfaceHex?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: colors.surface
     val resolvedOpacity = override.opacity ?: if (resolvedStyle == HomeCardStyle.GLASS) globalCardOpacity else if (resolvedStyle == HomeCardStyle.OUTLINED) .18f else 1f
@@ -5388,9 +5390,9 @@ private fun AuroraProgressCard(
         shadowElevation = if (resolvedStyle == HomeCardStyle.ELEVATED) 5.dp else 0.dp
     ) {
         Column(Modifier.fillMaxWidth().padding((override.paddingDp ?: cardPadding).dp), verticalArrangement = Arrangement.spacedBy((override.sectionSpacingDp ?: sectionSpacing).dp)) {
-            HomeDashboardSemanticIcon(icon, resolvedAccent, iconFamily, iconScale)
-            Text(title, color = resolvedText, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-            Text(subtitle, color = resolvedMuted, fontSize = 10.sp)
+            HomeDashboardSemanticIcon(icon, resolvedAccent, iconFamily, resolvedIconScale)
+            Text(title, color = resolvedText, fontSize = (13f * resolvedFontScale).sp, fontWeight = FontWeight.Bold)
+            Text(subtitle, color = resolvedMuted, fontSize = (10f * resolvedFontScale).sp)
             LinearProgressIndicator(
                 progress = { progress.coerceIn(0f, 1f) },
                 modifier = Modifier.fillMaxWidth().height(5.dp).clip(CircleShape),
@@ -5440,9 +5442,9 @@ private fun AuroraFeatureCard(
         shadowElevation = if (resolvedStyle == HomeCardStyle.ELEVATED) 5.dp else 0.dp
     ) {
         Column(Modifier.fillMaxWidth().padding((override.paddingDp ?: cardPadding).dp), verticalArrangement = Arrangement.spacedBy((override.sectionSpacingDp ?: sectionSpacing).dp)) {
-            HomeDashboardSemanticIcon(icon, resolvedAccent, iconFamily, iconScale)
-            Text(title, color = resolvedText, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-            Text(subtitle, color = resolvedMuted, fontSize = 10.sp)
+            HomeDashboardSemanticIcon(icon, resolvedAccent, iconFamily, resolvedIconScale)
+            Text(title, color = resolvedText, fontSize = (13f * resolvedFontScale).sp, fontWeight = FontWeight.Bold)
+            Text(subtitle, color = resolvedMuted, fontSize = (10f * resolvedFontScale).sp)
         }
     }
 }
