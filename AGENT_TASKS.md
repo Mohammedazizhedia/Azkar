@@ -303,3 +303,10 @@ Do not mark complete until the exact failure is reproduced or isolated, the fix 
 ## Daily Plan data-integrity defect
 
 - **Issue #11:** malformed saved task JSON is converted to an empty list in `DailyPlanStore.load(date)`, risking silent overwrite. Preserve the original preference, surface recovery, block writes, and add regression tests. Tracked only; no fix claimed.
+
+## XLSX importer fail-fast correction — 2026-12-06
+- [x] Removed the multi-sheet catch-and-skip behavior: a missing or malformed eligible worksheet now aborts the entire import with an error naming the worksheet. Intentional index/consolidated/taxonomy exclusions remain unchanged.
+- [x] Added regression test source with one valid category and one malformed category; it asserts that import fails and identifies the malformed sheet rather than returning a partial DRAFT package.
+- [ ] Execute the focused importer tests and full JVM suite; add/verify picker-to-stage and real Samsung/Huawei provider coverage. Test source is not evidence of a passing run.
+- Source commit: `eb023768778e4ef6915ad204f5799d6f054de701`; regression test commit: `1b1802f8982ad236c29caf719c8c3ebe6a0ea925`.
+- Issue #12 remains open until tests and end-to-end validation pass. Version/build remain `0.3.0-dev / 10`; no build or APK generated.
