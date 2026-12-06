@@ -1,12 +1,8 @@
 name: Android Build
 
-# Builds are intentionally manual while feature development is in progress.
-# This prevents every documentation/source commit from consuming CI minutes.
+# Builds are manual only. Do not run builds for ordinary source/documentation edits.
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - main
 
 concurrency:
   group: azkar-android-${{ github.ref }}
@@ -20,7 +16,7 @@ jobs:
     # Keep routine commits cheap; add [build] to the final release commit to
     # trigger the full signed APK build automatically. Manual runs remain available.
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[build]')
-    name: Build Debug and Release APKs
+    name: Build Debug APK only
     runs-on: ubuntu-latest
 
     steps:
@@ -153,17 +149,8 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-      - name: Upload signed Release APK
-        if: always() && steps.prepare_apks.outcome == 'success'
-        uses: actions/upload-artifact@v4
-        with:
-          name: azkar-release-apk
-          path: dist/*_release.apk
-          if-no-files-found: error
-          retention-days: 14
-
       - name: Upload checksums and build manifest
-        if: always() && steps.prepare_apks.outcome == 'success'
+        if: always() && steps.prepare_apk.outcome == 'success'
         uses: actions/upload-artifact@v4
         with:
           name: azkar-build-checksums

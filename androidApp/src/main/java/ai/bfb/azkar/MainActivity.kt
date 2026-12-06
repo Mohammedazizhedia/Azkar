@@ -1804,7 +1804,7 @@ private fun AzkarApp(openDailyPlan: Boolean = false) {
                     },
                     palette = palette,
                     modifier = Modifier.align(Alignment.BottomCenter),
-                    onHome = { showHomeDashboard = true; showPrayerDashboard = false; showQuranReader = false; focusMode = false },
+                    onHome = { restoreHiddenAdhkarWhenReturningHome(); showHomeDashboard = true; showPrayerDashboard = false; showQuranReader = false; focusMode = false },
                     onAdhkar = { showHomeDashboard = false; showPrayerDashboard = false; showQuranReader = false; showSettings = false },
                     onPrayer = { showHomeDashboard = false; showPrayerDashboard = true; showQuranReader = false },
                     onQuran = { showHomeDashboard = false; showQuranReader = true; showPrayerDashboard = false },
