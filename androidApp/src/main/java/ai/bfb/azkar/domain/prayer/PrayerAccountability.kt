@@ -1,0 +1,197 @@
+package ai.bfb.azkar.domain.prayer
+
+import ai.bfb.azkar.domain.widget.PrayerName
+import java.time.LocalDate
+
+enum class FardPrayer(
+    val prayerName: PrayerName,
+    val rawatibBeforeRequired: Int,
+    val rawatibAfterRequired: Int
+) {
+    FAJR(PrayerName.FAJR, 2, 0),
+    DHUHR(PrayerName.DHUHR, 4, 2),
+    ASR(PrayerName.ASR, 0, 0),
+    MAGHRIB(PrayerName.MAGHRIB, 0, 2),
+    ISHA(PrayerName.ISHA, 0, 2);
+
+    val arabicLabel: String get() = prayerName.arabicLabel
+    val rawatibRequired: Int get() = rawatibBeforeRequired + rawatibAfterRequired
+}
+
+enum class PrayerOutcome { NOT_RECORDED, IN_JAMAAH, ON_TIME, MISSED }
+
+enum class MissedPrayerReason(val labelAr: String, val preventionTipAr: String) {
+    SLEEP("النوم أو الإرهاق", "مراجعة النوم وضبط تذكير مناسب"),
+    WORK_OR_TRAVEL("العمل أو التنقل", "تحديد استراحة ومكان مناسب للصلاة"),
+    FORGETFULNESS("النسيان أو الانشغال", "تفعيل تذكير قبل خروج الوقت"),
+    DELAY("التأجيل أو التسويف", "تقديم الصلاة على المهام غير العاجلة"),
+    HEALTH_OR_OTHER("عارض صحي أو سبب آخر", "تسجيل ملاحظة وخطوة مناسبة للحالة")
+}
+
+data class PrayerAccountabilityRecord(
+    val date: LocalDate,
+    val prayer: FardPrayer,
+    val outcome: PrayerOutcome = PrayerOutcome.NOT_RECORDED,
+    val missedReason: MissedPrayerReason? = null,
+    val missedNote: String = "",
+    val makeupCompleted: Boolean = false,
+    val rawatibBeforeCompleted: Int = 0,
+    val rawatibAfterCompleted: Int = 0,
+    val additionalNawafilRakaat: Int = 0
+) {
+    init {
+        require((missedReason == null && outcome != PrayerOutcome.MISSED) || outcome == PrayerOutcome.MISSED) {
+            "A missed-prayer reason is only valid for a missed prayer"
+        }
+        require(!makeupCompleted || outcome == PrayerOutcome.MISSED)
+        require(rawatibBeforeCompleted in 0..prayer.rawatibBeforeRequired)
+        require(rawatibAfterCompleted in 0..prayer.rawatibAfterRequired)
+        require(additionalNawafilRakaat in 0..200)
+        require(missedNote.length <= 500)
+    }
+
+    val rawatibCompleted: Int get() = rawatibBeforeCompleted + rawatibAfterCompleted
+}
+
+data class NightPrayerRecord(
+    val date: LocalDate,
+    val shafAndWitrRakaat: Int = 0,
+    val qiyamRakaat: Int = 0,
+    val note: String = ""
+) {
+    init {
+        require(shafAndWitrRakaat in 0..11)
+        require(qiyamRakaat in 0..200)
+        require(note.length <= 500)
+    }
+}
+
+data class PrayerAccountabilityDay(
+    val date: LocalDate,
+    val prayers: List<PrayerAccountabilityRecord>,
+    val night: NightPrayerRecord = NightPrayerRecord(date)
+) {
+    init {
+        require(prayers.size == FardPrayer.entries.size)
+        require(prayers.map { it.prayer }.toSet() == FardPrayer.entries.toSet())
+        require(prayers.all { it.date == date })
+        require(night.date == date)
+    }
+
+    fun record(prayer: FardPrayer): PrayerAccountabilityRecord =
+        prayers.first { it.prayer == prayer }
+
+    fun replace(record: PrayerAccountabilityRecord): PrayerAccountabilityDay {
+        require(record.date == date)
+        return copy(prayers = prayers.map { if (it.prayer == record.prayer) record else it })
+    }
+
+    companion object {
+        fun empty(date: LocalDate) = PrayerAccountabilityDay(
+            date = date,
+            prayers = FardPrayer.entries.map { PrayerAccountabilityRecord(date, it) }
+        )
+    }
+}
+
+data class PostPrayerFollowUpConfig(
+    val enabled: Boolean = false,
+    val defaultDelayMinutes: Int = 30,
+    val perPrayerDelayMinutes: Map<FardPrayer, Int> = emptyMap(),
+    val disabledPrayers: Set<FardPrayer> = emptySet()
+) {
+    init {
+        require(defaultDelayMinutes in 5..180)
+        require(perPrayerDelayMinutes.values.all { it in 5..180 })
+    }
+
+    fun delayFor(prayer: FardPrayer): Int =
+        perPrayerDelayMinutes[prayer] ?: defaultDelayMinutes
+
+    fun isEnabledFor(prayer: FardPrayer): Boolean = enabled && prayer !in disabledPrayers
+}
+
+data class PrayerAccountabilitySummary(
+    val recordedFards: Int,
+    val jamaahCount: Int,
+    val onTimeCount: Int,
+    val missedCount: Int,
+    val unresolvedMissedCount: Int,
+    val jamaahPercent: Int,
+    val onTimePercent: Int,
+    val rawatibCompletedRakaat: Int,
+    val rawatibRequiredRakaat: Int,
+    val shafAndWitrRakaat: Int,
+    val qiyamRakaat: Int,
+    val mostCommonMissedReason: MissedPrayerReason?
+)
+
+object PrayerAccountabilityEngine {
+    fun setOutcome(
+        current: PrayerAccountabilityRecord,
+        outcome: PrayerOutcome,
+        reason: MissedPrayerReason? = null,
+        note: String = current.missedNote
+    ): PrayerAccountabilityRecord {
+        require((outcome == PrayerOutcome.MISSED) || reason == null)
+        return when (outcome) {
+            PrayerOutcome.MISSED -> current.copy(
+                outcome = outcome,
+                missedReason = reason ?: current.missedReason,
+                missedNote = note.trim().take(500),
+                makeupCompleted = false
+            )
+            else -> current.copy(
+                outcome = outcome,
+                missedReason = null,
+                missedNote = "",
+                makeupCompleted = false
+            )
+        }
+    }
+
+    fun setMakeupCompleted(
+        current: PrayerAccountabilityRecord,
+        completed: Boolean
+    ): PrayerAccountabilityRecord {
+        require(current.outcome == PrayerOutcome.MISSED) {
+            "Only a prayer recorded as missed can be marked as made up"
+        }
+        return current.copy(makeupCompleted = completed)
+    }
+
+    fun setRawatib(
+        current: PrayerAccountabilityRecord,
+        before: Int = current.rawatibBeforeCompleted,
+        after: Int = current.rawatibAfterCompleted
+    ): PrayerAccountabilityRecord = current.copy(
+        rawatibBeforeCompleted = before.coerceIn(0, current.prayer.rawatibBeforeRequired),
+        rawatibAfterCompleted = after.coerceIn(0, current.prayer.rawatibAfterRequired)
+    )
+
+    fun summarize(days: List<PrayerAccountabilityDay>): PrayerAccountabilitySummary {
+        val records = days.flatMap { it.prayers }
+        val recorded = records.filter { it.outcome != PrayerOutcome.NOT_RECORDED }
+        val missed = recorded.filter { it.outcome == PrayerOutcome.MISSED }
+        val reasons = missed.mapNotNull { it.missedReason }.groupingBy { it }.eachCount()
+        val rawatibDone = records.sumOf { it.rawatibCompleted }
+        val rawatibRequired = days.sumOf { day -> day.prayers.sumOf { it.prayer.rawatibRequired } }
+        val jamaah = recorded.count { it.outcome == PrayerOutcome.IN_JAMAAH }
+        val onTime = recorded.count { it.outcome == PrayerOutcome.ON_TIME || it.outcome == PrayerOutcome.IN_JAMAAH }
+        val denominator = recorded.size.coerceAtLeast(1)
+        return PrayerAccountabilitySummary(
+            recordedFards = recorded.size,
+            jamaahCount = jamaah,
+            onTimeCount = onTime,
+            missedCount = missed.size,
+            unresolvedMissedCount = missed.count { !it.makeupCompleted },
+            jamaahPercent = (jamaah * 100 / denominator),
+            onTimePercent = (onTime * 100 / denominator),
+            rawatibCompletedRakaat = rawatibDone,
+            rawatibRequiredRakaat = rawatibRequired,
+            shafAndWitrRakaat = days.sumOf { it.night.shafAndWitrRakaat },
+            qiyamRakaat = days.sumOf { it.night.qiyamRakaat },
+            mostCommonMissedReason = reasons.maxByOrNull { it.value }?.key
+        )
+    }
+}
