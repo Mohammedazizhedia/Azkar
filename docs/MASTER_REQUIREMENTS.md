@@ -191,3 +191,13 @@ Additional ideas: Ramadan mode, child mode, encrypted dua journal, multiple prof
 - Never commit signing material, secrets, API tokens, or keystore bytes.
 - Never claim build success, APK availability, installation, or device validation without direct evidence.
 - Do not call the project approved or release-ready before user says **اعتمد**.
+
+
+## 17. Daily and tomorrow plan — bulk group and individual dhikr selection (2026-12-06)
+- Add a complete adhkar group to Today or Tomorrow with one explicit action.
+- Expand a group to select/deselect individual adhkar; support mixed selection (whole group plus exclusions) and individual-only selection.
+- Use stable dhikr IDs in plan tasks, never visible order/index. Reordering or renaming source content must not retarget saved plan tasks.
+- Resolve group membership to stable IDs when selection is confirmed; prevent duplicate dhikr entries for the same plan date.
+- Keep Today and Tomorrow date-scoped and independent. Preserve task schedules, reminders, completion state, counter progress, counter event history, and daily/weekly/monthly/yearly achievements.
+- Acceptance cases and persistence invariants are recorded in docs/DAILY_PLAN_SELECTION_SPEC.md.
+- **Status: requirement recorded only; implementation and validation are pending.** Do not claim this feature exists until source and tests are updated.
