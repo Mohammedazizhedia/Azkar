@@ -984,3 +984,18 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - User will provide the approved Adhkar content package; until received and validated, the current content set is not declared final.
 
 - Build 10 CI trigger: source/test fixes and evaluation metadata are now on main; run the debug-only quality gate on this exact HEAD.
+
+
+## Build 10 evaluation result — 2026-12-06
+- CI workflow: Android Build #1325 — SUCCESS. Source commit: `24fcb2c7bf67748a2b81ea38a70761750b65c8c5`.
+- Version: `0.3.0-dev`; build number / Android `versionCode=10`; Android `versionName=0.3.0-dev-debug`; application ID `ai.bfb.azkar.debug`.
+- JVM unit tests: 151 passed, 0 failed, 0 ignored.
+- Android instrumentation sources: compiled successfully. Emulator-backed execution was skipped on the fast push build; it remains available through manual workflow dispatch and is not claimed as passed.
+- Android lint: 0 errors, 33 non-blocking warnings. Warnings mainly concern dependency freshness, redundant SDK guards given minSdk 26, target-SDK freshness, and duplicate launcher icon resources.
+- Debug APK assembly, APK signature verification, application ID/version metadata verification, versioned APK ZIP, build manifest, and SHA-256 upload: all succeeded.
+- APK SHA-256: `2fdaa2627114a6fd948f7389a8c88916a148cccf376b41d019feb91e8a0a162d`.
+- Evaluation ZIP SHA-256: `502bd658495262b2be746f0fe5b4c213627807b4740871a481d330e755c9e4d1`.
+- Debug certificate SHA-256: `9c8301bda85eec22ad1b89bdeb875cec33388639f10dbd4a1ce0a5fa19113fa5`.
+- Important signing note: the Debug certificate differs from the older build 8 certificate (`d248d260818796e80e9cb688916671033b433cc05c2d6cf1670e9947fc186384`). Android may reject an in-place update from that earlier APK. Do not uninstall an existing app with important local data before exporting/backing it up. A stable signing key must be configured for future update continuity.
+- This is a Debug evaluation build, not a production release. Huawei security reputation and physical-device install/playback are not verified by CI.
+- Device acceptance still open: Samsung S25 Ultra, Huawei MatePad, Adhan local URI persistence/playback, exact alarms/Doze/reboot/timezone behavior, and HarmonyOS-native playback.
