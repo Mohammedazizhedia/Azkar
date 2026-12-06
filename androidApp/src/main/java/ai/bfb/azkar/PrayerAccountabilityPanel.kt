@@ -241,6 +241,46 @@ internal fun PrayerAccountabilityPanel(
                     steps = 34,
                     enabled = config.enabled
                 )
+                Text("تخصيص المتابعة لكل صلاة", color = text, fontWeight = FontWeight.SemiBold)
+                FardPrayer.entries.forEach { prayer ->
+                    val hasCustomDelay = prayer in config.perPrayerDelayMinutes
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(prayer.arabicLabel, color = text, modifier = Modifier.weight(1f))
+                        Text("تفعيل", color = muted, style = MaterialTheme.typography.labelSmall)
+                        Switch(
+                            checked = prayer !in config.disabledPrayers,
+                            onCheckedChange = { enabled ->
+                                val disabled = if (enabled) config.disabledPrayers - prayer else config.disabledPrayers + prayer
+                                saveConfig(config.copy(disabledPrayers = disabled))
+                            },
+                            enabled = config.enabled
+                        )
+                        Text("مدة خاصة", color = muted, style = MaterialTheme.typography.labelSmall)
+                        Switch(
+                            checked = hasCustomDelay,
+                            onCheckedChange = { custom ->
+                                val delays = if (custom) config.perPrayerDelayMinutes + (prayer to config.defaultDelayMinutes)
+                                    else config.perPrayerDelayMinutes - prayer
+                                saveConfig(config.copy(perPrayerDelayMinutes = delays))
+                            },
+                            enabled = config.enabled && prayer !in config.disabledPrayers
+                        )
+                    }
+                    if (hasCustomDelay) {
+                        Text("بعد ${config.delayFor(prayer)} دقيقة", color = muted, style = MaterialTheme.typography.labelSmall)
+                        Slider(
+                            value = config.delayFor(prayer).toFloat(),
+                            onValueChange = { value ->
+                                val delays = config.perPrayerDelayMinutes + (prayer to ((value / 5f).toInt() * 5).coerceIn(5, 180))
+                                config = config.copy(perPrayerDelayMinutes = delays)
+                            },
+                            onValueChangeFinished = { saveConfig(config) },
+                            valueRange = 5f..180f,
+                            steps = 34,
+                            enabled = config.enabled && prayer !in config.disabledPrayers
+                        )
+                    }
+                }
                 if (configError != null) Text(configError!!, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                 Text(
                     "ملخص اليوم: في الوقت ${summary.onTimeCount} • جماعة ${summary.jamaahCount} • فوائت غير مقضية ${summary.unresolvedMissedCount}",
