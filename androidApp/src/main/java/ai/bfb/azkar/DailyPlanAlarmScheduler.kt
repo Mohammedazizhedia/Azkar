@@ -140,6 +140,7 @@ internal class DailyPlanAlarmReceiver : BroadcastReceiver() {
             .setAutoCancel(true)
             .setContentIntent(contentIntent)
             .setPriority(Notification.PRIORITY_HIGH)
-        manager.notify(8402 + (intent.getStringExtra("task_id").orEmpty().hashCode() and 0x3ff), builder.build())
+        val notificationId = intent.getStringExtra("task_id").orEmpty().hashCode() and 0x7fffffff
+        manager.notify(notificationId, builder.build())
     }
 }
