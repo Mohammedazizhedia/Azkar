@@ -1,6 +1,9 @@
 package ai.bfb.azkar
 
+import android.Manifest
 import android.content.Context
+import android.content.pm.PackageManager
+import android.os.Build
 import org.json.JSONArray
 import org.json.JSONObject
 import java.time.LocalDate
@@ -8,6 +11,8 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 import java.util.UUID
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -112,6 +117,10 @@ internal fun DailyPlanDashboardScreen(
     var showAdd by remember { mutableStateOf(false) }
     var notice by remember { mutableStateOf<String?>(null) }
     BackHandler(onBack = onBack)
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) DailyPlanAlarmScheduler.scheduleUpcoming(context)
+    }
+    LaunchedEffect(selectedDate) { DailyPlanAlarmScheduler.scheduleUpcoming(context) }
 
     fun save(next: List<DailyPlanTask>) {
         runCatching { store.save(selectedDate, next) }
@@ -139,6 +148,15 @@ internal fun DailyPlanDashboardScreen(
             Column(Modifier.weight(1f)) {
                 Text("خطة الورد اليومية", color = palette.text, fontSize = 19.sp, fontWeight = FontWeight.Bold)
                 Text(dateLabel, color = palette.muted, fontSize = 11.sp)
+            }
+        }
+
+        if (Build.VERSION.SDK_INT >= 33 && context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            OutlinedButton(
+                onClick = { notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS) },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("تفعيل تنبيهات مواعيد الخطة")
             }
         }
 
