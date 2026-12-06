@@ -34,6 +34,14 @@ class AppSettingsTest {
     }
 
     @Test
+    fun arabicFontChoicesIncludeClearInterfaceAndReadingFamilies() {
+        assertEquals(true, FontFamilyChoice.IBM_PLEX_ARABIC in FontFamilyChoice.entries)
+        assertEquals(true, FontFamilyChoice.NOTO_NASKH_ARABIC in FontFamilyChoice.entries)
+        assertEquals(true, FontFamilyChoice.NOTO_KUFI_ARABIC in FontFamilyChoice.entries)
+        assertEquals(true, FontFamilyChoice.AMIRI_QURAN in FontFamilyChoice.entries)
+    }
+
+    @Test
     fun fontScaleAcceptsDocumentedBounds() {
         AccessibilitySettings(fontScale = AccessibilitySettings.MIN_FONT_SCALE)
         AccessibilitySettings(fontScale = AccessibilitySettings.MAX_FONT_SCALE)
