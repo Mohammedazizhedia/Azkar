@@ -409,6 +409,7 @@ private fun AzkarApp(openDailyPlan: Boolean = false) {
     var showSettings by remember { mutableStateOf(false) }
     val openPlanFromNotification = openDailyPlan
     var showStatistics by remember { mutableStateOf(openPlanFromNotification) }
+    var openTomorrowPlan by remember { mutableStateOf(false) }
     var showTrashDialog by remember { mutableStateOf(false) }
     var showContentManagement by remember { mutableStateOf(false) }
     var contentRevision by remember { mutableIntStateOf(0) }
@@ -1524,7 +1525,8 @@ private fun AzkarApp(openDailyPlan: Boolean = false) {
                     onOpenPrayer = { showHomeDashboard = false; showPrayerDashboard = true },
                     onOpenWidgets = { returnToPrayerAfterWidgetStudio = false; showHomeDashboard = false; showWidgetStudio = true },
                     onOpenSettings = { showHomeDashboard = false; showSettings = true },
-                    onOpenDailyPlan = { showHomeDashboard = false; showStatistics = true }
+                    onOpenDailyPlan = { showHomeDashboard = false; openTomorrowPlan = false; showStatistics = true },
+                    onOpenTomorrowPlan = { showHomeDashboard = false; openTomorrowPlan = true; showStatistics = true }
                 )
             }
             if (showContentManagement) {
@@ -2072,7 +2074,7 @@ private fun AzkarApp(openDailyPlan: Boolean = false) {
             DailyPlanDashboardScreen(
                 palette = palette,
                 adhkarOptions = allAdhkar,
-                onBack = { showStatistics = false },
+                onBack = { showStatistics = false; openTomorrowPlan = false },
                 onOpenDhikr = { dhikrId ->
                     val targetDhikr = allAdhkar.firstOrNull { it.id == dhikrId }
                     if (targetDhikr != null) {
@@ -2099,7 +2101,8 @@ private fun AzkarApp(openDailyPlan: Boolean = false) {
                     showStatistics = false
                     showHomeDashboard = false
                     showQuranReader = true
-                }
+                },
+                initialDate = if (openTomorrowPlan) LocalDate.now().plusDays(1) else LocalDate.now()
             )
         }
 
@@ -4489,10 +4492,12 @@ private fun HomeDashboardScreen(
     onOpenPrayer: () -> Unit,
     onOpenWidgets: () -> Unit,
     onOpenSettings: () -> Unit,
-    onOpenDailyPlan: () -> Unit
+    onOpenDailyPlan: () -> Unit,
+    onOpenTomorrowPlan: () -> Unit
 ) {
     val context = LocalContext.current
     val todayPlanTasks = DailyPlanStore(context).load(LocalDate.now())
+    val tomorrowPlanTasks = DailyPlanStore(context).load(LocalDate.now().plusDays(1))
     val planCompleted = todayPlanTasks.count { it.completed }
     val planPercent = if (todayPlanTasks.isEmpty()) 0 else planCompleted * 100 / todayPlanTasks.size
     val tokens = AzkarVisualTokens.Colors(
@@ -4662,6 +4667,24 @@ private fun HomeDashboardScreen(
                             }
                         }
                     }
+                }
+            }
+
+            Surface(
+                onClick = onOpenTomorrowPlan,
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp),
+                color = tokens.surface.copy(alpha = .86f),
+                border = androidx.compose.foundation.BorderStroke(1.dp, tokens.primary.copy(alpha = .14f))
+            ) {
+                Row(Modifier.fillMaxWidth().padding(horizontal = 13.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Default.CalendarMonth, contentDescription = null, tint = tokens.primary, modifier = Modifier.size(21.dp))
+                    Spacer(Modifier.width(9.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text("خطة الغد", color = tokens.text, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Text(if (tomorrowPlanTasks.isEmpty()) "جهّز مهامك ومواعيدك لليوم التالي" else "${tomorrowPlanTasks.size} مهام • ${tomorrowPlanTasks.count { it.completed }} مكتملة", color = tokens.muted, fontSize = 10.sp)
+                    }
+                    Text("تخطيط ←", color = tokens.primary, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                 }
             }
 
