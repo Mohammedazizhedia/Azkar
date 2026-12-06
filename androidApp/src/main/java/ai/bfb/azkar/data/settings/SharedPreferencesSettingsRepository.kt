@@ -10,6 +10,7 @@ import ai.bfb.azkar.domain.settings.GlassMaterial
 import ai.bfb.azkar.domain.settings.HomeAppearanceSettings
 import ai.bfb.azkar.domain.settings.HomeCardStyle
 import ai.bfb.azkar.domain.settings.HomeIconFamily
+import ai.bfb.azkar.domain.settings.HomeDensity
 import ai.bfb.azkar.domain.settings.CompletionBehavior
 import ai.bfb.azkar.domain.settings.SettingsRepository
 import ai.bfb.azkar.domain.settings.ThemeId
@@ -69,7 +70,10 @@ class SharedPreferencesSettingsRepository(
             iconScale = preferences.getFloat(KEY_HOME_ICON_SCALE, 1.0f).coerceIn(0.75f, 1.6f),
             followGlobalTypography = preferences.getBoolean(KEY_HOME_FOLLOW_GLOBAL_TYPOGRAPHY, true),
             fontScale = preferences.getFloat(KEY_HOME_FONT_SCALE, 1.0f).coerceIn(AccessibilitySettings.MIN_FONT_SCALE, AccessibilitySettings.MAX_FONT_SCALE),
-            fontFamily = enumOrDefault(preferences.getString(KEY_HOME_FONT_FAMILY, null), FontFamilyChoice.SYSTEM)
+            fontFamily = enumOrDefault(preferences.getString(KEY_HOME_FONT_FAMILY, null), FontFamilyChoice.SYSTEM),
+            cardPaddingDp = preferences.getFloat(KEY_HOME_CARD_PADDING, 14f).coerceIn(8f, 24f),
+            sectionSpacingDp = preferences.getFloat(KEY_HOME_SECTION_SPACING, 12f).coerceIn(6f, 24f),
+            density = enumOrDefault(preferences.getString(KEY_HOME_DENSITY, null), HomeDensity.COMFORTABLE)
         )
 
         return AppSettings(
@@ -121,6 +125,9 @@ class SharedPreferencesSettingsRepository(
             .putBoolean(KEY_HOME_FOLLOW_GLOBAL_TYPOGRAPHY, settings.homeAppearance.followGlobalTypography)
             .putFloat(KEY_HOME_FONT_SCALE, settings.homeAppearance.fontScale)
             .putString(KEY_HOME_FONT_FAMILY, settings.homeAppearance.fontFamily.name)
+            .putFloat(KEY_HOME_CARD_PADDING, settings.homeAppearance.cardPaddingDp)
+            .putFloat(KEY_HOME_SECTION_SPACING, settings.homeAppearance.sectionSpacingDp)
+            .putString(KEY_HOME_DENSITY, settings.homeAppearance.density.name)
 
         // Keep the legacy four-palette UI selection synchronized only for known
         // legacy equivalents; never collapse an unrepresented theme into another.
@@ -184,5 +191,8 @@ class SharedPreferencesSettingsRepository(
         private const val KEY_HOME_FOLLOW_GLOBAL_TYPOGRAPHY = "home_follow_global_typography_v1"
         private const val KEY_HOME_FONT_SCALE = "home_font_scale_v1"
         private const val KEY_HOME_FONT_FAMILY = "home_font_family_v1"
+        private const val KEY_HOME_CARD_PADDING = "home_card_padding_v1"
+        private const val KEY_HOME_SECTION_SPACING = "home_section_spacing_v1"
+        private const val KEY_HOME_DENSITY = "home_density_v1"
     }
 }
