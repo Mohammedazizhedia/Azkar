@@ -316,7 +316,10 @@ internal fun DailyPlanDashboardScreen(
         (6 downTo 0).map { offset ->
             val date = selectedDate.minusDays(offset.toLong())
             val dayTasks = store.load(date)
-            val ratio = if (dayTasks.isEmpty()) 0f else dayTasks.count { it.completed }.toFloat() / dayTasks.size
+            val dayQuranProgress = store.loadQuranProgress(date)
+            val ratio = if (dayTasks.isEmpty()) 0f else dayTasks.count {
+                dailyPlanTaskProgress(it, counterProgress, counterTargets, dayQuranProgress) >= 1f
+            }.toFloat() / dayTasks.size
             Triple(date, dayTasks.size, ratio)
         }
     }
