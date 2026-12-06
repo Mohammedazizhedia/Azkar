@@ -3106,7 +3106,7 @@ private fun AppearanceSheet(
                     HorizontalDivider(color = palette.accent.copy(alpha = .16f))
                     Text("تخصيص كل كارت", color = palette.text, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                     Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(5.dp)) { homeCardChoices.forEach { (key, label) -> FilterChip(selected = selectedHomeCardKey == key, onClick = { selectedHomeCardKey = key }, label = { Text(label, fontSize = 9.sp) }) } }
-                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) { HomeCardStyle.entries.forEach { style -> FilterChip(selected = (selectedCardOverride.style ?: homeAppearance.cardStyle) == style, onClick = { onHomePatch(homeAppearance.copy(cardOverrides = homeAppearance.cardOverrides + (selectedHomeCardKey to selectedCardOverride.copy(style = style)))) }, label = { Text(style.name.lowercase(), fontSize = 8.sp) }) } }
+                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) { listOf(HomeCardStyle.SOLID to "صلب", HomeCardStyle.GLASS to "زجاجي", HomeCardStyle.OUTLINED to "محدد", HomeCardStyle.ELEVATED to "بارز").forEach { (style, label) -> FilterChip(selected = (selectedCardOverride.style ?: homeAppearance.cardStyle) == style, onClick = { onHomePatch(homeAppearance.copy(cardOverrides = homeAppearance.cardOverrides + (selectedHomeCardKey to selectedCardOverride.copy(style = style)))) }, label = { Text(label, fontSize = 8.sp) }) } }
                     Text("شفافية الكارت", color = palette.text, fontSize = 10.sp)
                     Slider(value = selectedCardOverride.opacity ?: homeAppearance.cardOpacity, onValueChange = { onHomePatch(homeAppearance.copy(cardOverrides = homeAppearance.cardOverrides + (selectedHomeCardKey to selectedCardOverride.copy(opacity = it)))) }, valueRange = .35f..1f)
                     Text("استدارة الكارت", color = palette.text, fontSize = 10.sp)
@@ -5060,7 +5060,7 @@ private fun HomeDashboardScreen(
                 shadowElevation = if (cardStyleFor("next_prayer") == HomeCardStyle.ELEVATED) 6.dp else 0.dp)
             ) {
                 Row(Modifier.fillMaxWidth().padding(cardPaddingFor("next_prayer").dp), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(cardSpacingFor("next_prayer").dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Default.Mosque, contentDescription = null, tint = cardAccentFor("next_prayer"), modifier = Modifier.size(19.dp))
                             Spacer(Modifier.width(7.dp))
@@ -5137,7 +5137,7 @@ private fun HomeDashboardScreen(
                 Row(Modifier.fillMaxWidth().padding(horizontal = cardPaddingFor("tomorrow_plan").dp, vertical = (cardPaddingFor("tomorrow_plan") * .8f).dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Default.CalendarMonth, contentDescription = null, tint = cardAccentFor("tomorrow_plan"), modifier = Modifier.size(21.dp))
                     Spacer(Modifier.width(9.dp))
-                    Column(Modifier.weight(1f)) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(cardSpacingFor("tomorrow_plan").dp)) {
                         Text("خطة الغد", color = tokens.text, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         Text(if (tomorrowPlanTasks.isEmpty()) "جهّز مهامك ومواعيدك لليوم التالي" else "${tomorrowPlanTasks.size} مهام • ${tomorrowPlanTasks.count { it.completed }} مكتملة", color = tokens.muted, fontSize = 10.sp)
                     }
@@ -5199,7 +5199,7 @@ private fun HomeDashboardScreen(
                                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                     Box(Modifier.fillMaxWidth().height(38.dp), contentAlignment = Alignment.BottomCenter) {
                                         Box(Modifier.fillMaxWidth(.72f).fillMaxHeight().clip(RoundedCornerShape(4.dp)).background(tokens.surface2))
-                                        Box(Modifier.fillMaxWidth(.72f).fillMaxHeight(value.toFloat() / maxActivity).clip(RoundedCornerShape(4.dp)).background(tokens.primary))
+                                        Box(Modifier.fillMaxWidth(.72f).fillMaxHeight(value.toFloat() / maxActivity).clip(RoundedCornerShape(4.dp)).background(cardAccentFor("weekly")))
                                     }
                                     Text(LocalDate.now().minusDays((6 - index).toLong()).dayOfWeek.getDisplayName(java.time.format.TextStyle.SHORT, Locale("ar", "EG")), color = tokens.muted, fontSize = 7.sp)
                                 }
@@ -5217,11 +5217,11 @@ private fun HomeDashboardScreen(
                     shadowElevation = if (cardStyleFor("quran") == HomeCardStyle.ELEVATED) 5.dp else 0.dp
                 ) {
                     Column(Modifier.padding(cardPaddingFor("quran").dp), verticalArrangement = Arrangement.spacedBy(cardSpacingFor("quran").dp)) {
-                        Icon(Icons.Default.MenuBook, contentDescription = null, tint = tokens.secondary, modifier = Modifier.size(26.dp))
+                        Icon(Icons.Default.MenuBook, contentDescription = null, tint = cardAccentFor("quran"), modifier = Modifier.size(26.dp))
                         Text("القرآن الكريم", color = tokens.text, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                         Text("أكمل من حيث توقفت", color = tokens.muted, fontSize = 10.sp)
                         Text("آخر موضع: صفحة $lastReadPage", color = tokens.muted, fontSize = 10.sp)
-                        Text("فتح المصحف ←", color = tokens.primary, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                        Text("فتح المصحف ←", color = cardAccentFor("quran"), fontSize = 10.sp, fontWeight = FontWeight.Bold)
                     }
                 }
             }
