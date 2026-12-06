@@ -3187,7 +3187,7 @@ private fun AppearanceSheet(
                     }
                     Surface(shape = RoundedCornerShape(homeAppearance.cardCornerRadius.dp), color = (homeAppearance.surfaceHex.takeIf { it.isNotBlank() }?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: palette.surface).copy(alpha = if (homeAppearance.cardStyle == HomeCardStyle.GLASS) homeAppearance.cardOpacity else 1f), border = androidx.compose.foundation.BorderStroke(1.dp, palette.accent.copy(alpha = .25f))) {
                         Box {
-                            previewImage?.let { Image(bitmap = it, contentDescription = "معاينة خلفية الصفحة الرئيسية", modifier = Modifier.matchParentSize(), contentScale = when (homeAppearance.backgroundFit) { HomeBackgroundFit.CROP -> ContentScale.Crop; HomeBackgroundFit.FIT -> ContentScale.Fit; HomeBackgroundFit.FILL_BOUNDS -> ContentScale.FillBounds }, alignment = Alignment(homeAppearance.backgroundPositionX * 2f - 1f, homeAppearance.backgroundPositionY * 2f - 1f)) }
+                            previewImage?.let { Image(bitmap = it, contentDescription = "معاينة خلفية الصفحة الرئيسية", modifier = Modifier.matchParentSize(), contentScale = when (homeAppearance.backgroundFit) { HomeBackgroundFit.CROP -> ContentScale.Crop; HomeBackgroundFit.FIT -> ContentScale.Fit; HomeBackgroundFit.FILL_BOUNDS -> ContentScale.FillBounds }, alignment = androidx.compose.ui.BiasAlignment(homeAppearance.backgroundPositionX * 2f - 1f, homeAppearance.backgroundPositionY * 2f - 1f)) }
                             if (previewImage != null) Box(Modifier.matchParentSize().background((runCatching { Color(android.graphics.Color.parseColor(homeAppearance.overlayHex)) }.getOrDefault(Color(0xFF07131B))).copy(alpha = homeAppearance.overlayOpacity.coerceIn(.25f, .85f))))
                             Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                                 HomeDashboardSemanticIcon(AzkarIconKind.MORNING, homeAppearance.accentHex.takeIf { it.isNotBlank() }?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: palette.accent, homeAppearance.iconFamily, homeAppearance.iconScale)
@@ -4953,8 +4953,6 @@ private fun HomeDashboardScreen(
         return base.copy(alpha = opacity)
     }
     fun cardAccentFor(key: String) = cardOverride(key).accentHex?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: accent
-    fun cardFontScaleFor(key: String) = cardOverride(key).fontScale ?: 1f
-    fun cardIconScaleFor(key: String) = cardOverride(key).iconScale ?: 1f
     val context = LocalContext.current
     val homeBackgroundImage by produceState<androidx.compose.ui.graphics.ImageBitmap?>(initialValue = null, homeBackgroundImageUri) {
         value = if (homeBackgroundImageUri.isBlank()) null else withContext(Dispatchers.IO) {
@@ -4976,7 +4974,7 @@ private fun HomeDashboardScreen(
         green = background.green * (1f - surface.alpha) + surface.green * surface.alpha,
         blue = background.blue * (1f - surface.alpha) + surface.blue * surface.alpha
     )
-    val imageProtectedSurface = imageOverlayColor.copy(alpha = homeOverlayOpacity.coerceIn(0.25f, 0.85f))
+    val imageProtectedSurface = imageOverlayColor.copy(alpha = maxOf(homeOverlayOpacity, 0.35f).coerceIn(0.35f, 0.85f))
     val textSurfaces = listOf(background, effectiveHomeSurface) + if (homeBackgroundImage != null) listOf(imageProtectedSurface) else emptyList()
     val readableHomeText = ensureContrast(text, textSurfaces)
     val readableHomeMuted = ensureContrast(muted, textSurfaces)
@@ -5060,7 +5058,7 @@ private fun HomeDashboardScreen(
 
     Box(Modifier.fillMaxSize().background(background)) {
         homeBackgroundImage?.let { image ->
-            Image(bitmap = image, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = imageContentScale, alignment = Alignment(homeBackgroundPositionX * 2f - 1f, homeBackgroundPositionY * 2f - 1f))
+            Image(bitmap = image, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = imageContentScale, alignment = androidx.compose.ui.BiasAlignment(homeBackgroundPositionX * 2f - 1f, homeBackgroundPositionY * 2f - 1f))
             Box(Modifier.fillMaxSize().background(imageOverlayColor.copy(alpha = homeOverlayOpacity.coerceIn(0.25f, 0.85f))))
         }
         CompositionLocalProvider(LocalTextStyle provides LocalTextStyle.current.copy(
