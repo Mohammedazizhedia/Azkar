@@ -225,6 +225,7 @@ internal class PrayerAlarmReceiver : BroadcastReceiver() {
         val accountabilityDate = java.time.Instant.ofEpochMilli(scheduledAtMillis).atZone(zone).toLocalDate()
         val launch = context.packageManager.getLaunchIntentForPackage(context.packageName)
         val contentIntent = launch?.let {
+            it.putExtra("open_prayer_accountability", true)
             PendingIntent.getActivity(context, 9300 + prayer.ordinal, it, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         }
         val builder = NotificationCompat.Builder(context, channelId)
@@ -279,6 +280,7 @@ internal class PrayerAlarmReceiver : BroadcastReceiver() {
             )
             repository.saveDay(day.replace(updated))
             WidgetRefreshWorker.requestRefresh(context)
+            (context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).cancel(9301 + prayer.ordinal)
         }
     }
 
