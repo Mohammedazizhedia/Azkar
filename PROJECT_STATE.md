@@ -943,3 +943,9 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - No build/tests/device validation. Version 0.3.0-dev / build 7 unchanged.
 
 - Corrected Home Studio preview typography inheritance: preview now follows global font scale/family when the Home page is set to inherit, and uses Home-specific values only when independent. Solid-background preview also uses the selected Home background color.
+
+
+## Home ↔ Daily Plan back-navigation correction — 2026-12-06
+- Added origin-aware back behavior for Daily Plan. Opening Today/Tomorrow Plan from Home now returns directly to Home when Back is pressed; opening the plan from the Adhkar navigation drawer returns to the previous Adhkar screen. Notification-launched plans also return to Home.
+- This avoids the prior intermediate jump to the Adhkar list after leaving a plan opened from Home.
+- No build/tests/device validation. Version 0.3.0-dev / build 7 unchanged.
