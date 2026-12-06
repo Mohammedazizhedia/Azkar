@@ -357,6 +357,7 @@ internal fun PrayerDashboardScreen(
                     }
                 }
                 }
+                item { PrayerAccountabilityPanel(surface = surface, accent = accent, text = text, muted = muted) }
                 item {
                     PrayerExpandableHeader(
                         title = "التنبيهات والصامت الذكي",
