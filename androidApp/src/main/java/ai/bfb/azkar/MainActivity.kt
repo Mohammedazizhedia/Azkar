@@ -380,6 +380,7 @@ private fun AzkarApp(openDailyPlan: Boolean = false) {
     var showSettings by remember { mutableStateOf(false) }
     val openPlanFromNotification = openDailyPlan
     var showStatistics by remember { mutableStateOf(openPlanFromNotification) }
+    var returnHomeAfterStatistics by remember { mutableStateOf(openPlanFromNotification) }
     var openTomorrowPlan by remember { mutableStateOf(false) }
     var showTrashDialog by remember { mutableStateOf(false) }
     var showContentManagement by remember { mutableStateOf(false) }
@@ -825,7 +826,7 @@ private fun AzkarApp(openDailyPlan: Boolean = false) {
                         NavigationDrawerItem(label = { Text("إدارة المجموعات المخصصة") }, selected = false, onClick = { selectedGroupsForBatch = emptySet(); showGroupSelection = true; scope.launch { drawerState.close() } }, icon = { Icon(Icons.Default.FolderSpecial, contentDescription = null) })
                         HorizontalDivider(color = palette.accent.copy(alpha = .2f))
                         Text("الأدوات", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                        NavigationDrawerItem(label = { Text("لوحة الإحصائيات والخطة اليومية") }, selected = false, onClick = { showStatistics = true; scope.launch { drawerState.close() } }, icon = { Icon(Icons.Default.Insights, contentDescription = null) })
+                        NavigationDrawerItem(label = { Text("لوحة الإحصائيات والخطة اليومية") }, selected = false, onClick = { returnHomeAfterStatistics = false; showStatistics = true; scope.launch { drawerState.close() } }, icon = { Icon(Icons.Default.Insights, contentDescription = null) })
                         NavigationDrawerItem(label = { Text("المظهر والخط") }, selected = false, onClick = { showAppearance = true; scope.launch { drawerState.close() } }, icon = { Icon(Icons.Default.Palette, contentDescription = null) })
                         NavigationDrawerItem(label = { Text("الإعدادات") }, selected = false, onClick = { showSettings = true; scope.launch { drawerState.close() } }, icon = { Icon(Icons.Default.Settings, contentDescription = null) })
                         NavigationDrawerItem(label = { Text("مواقيت الصلاة") }, selected = false, onClick = { showPrayerDashboard = true; scope.launch { drawerState.close() } }, icon = { Icon(Icons.Default.Mosque, contentDescription = null) })
@@ -1564,8 +1565,8 @@ private fun AzkarApp(openDailyPlan: Boolean = false) {
                     onOpenPrayer = { showHomeDashboard = false; showPrayerDashboard = true },
                     onOpenWidgets = { returnToPrayerAfterWidgetStudio = false; showHomeDashboard = false; showWidgetStudio = true },
                     onOpenSettings = { showHomeDashboard = false; showSettings = true },
-                    onOpenDailyPlan = { showHomeDashboard = false; openTomorrowPlan = false; showStatistics = true },
-                    onOpenTomorrowPlan = { showHomeDashboard = false; openTomorrowPlan = true; showStatistics = true }
+                    onOpenDailyPlan = { returnHomeAfterStatistics = true; showHomeDashboard = false; openTomorrowPlan = false; showStatistics = true },
+                    onOpenTomorrowPlan = { returnHomeAfterStatistics = true; showHomeDashboard = false; openTomorrowPlan = true; showStatistics = true }
                     )
                 }
             }
@@ -2172,7 +2173,15 @@ private fun AzkarApp(openDailyPlan: Boolean = false) {
                 adhkarOptions = allAdhkar,
                 counterProgress = progress,
                 counterTargets = targets,
-                onBack = { showStatistics = false; openTomorrowPlan = false },
+                onBack = {
+                    showStatistics = false
+                    openTomorrowPlan = false
+                    if (returnHomeAfterStatistics) {
+                        restoreHiddenAdhkarWhenReturningHome()
+                        showHomeDashboard = true
+                        returnHomeAfterStatistics = false
+                    }
+                },
                 onOpenDhikr = { dhikrId ->
                     val targetDhikr = allAdhkar.firstOrNull { it.id == dhikrId }
                     if (targetDhikr != null) {
