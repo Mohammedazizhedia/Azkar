@@ -7,7 +7,11 @@ import android.os.Build
 import org.json.JSONArray
 import org.json.JSONObject
 import java.time.LocalDate
+import java.time.ZoneId
+import java.time.ZonedDateTime
+import java.time.Duration
 import java.time.format.DateTimeFormatter
+import kotlinx.coroutines.delay
 import java.util.Locale
 import java.util.UUID
 import androidx.activity.compose.BackHandler
@@ -136,8 +140,22 @@ internal fun DailyPlanDashboardScreen(
 ) {
     val context = LocalContext.current
     val store = remember(context) { DailyPlanStore(context) }
-    val today = remember { LocalDate.now() }
+    var today by remember { mutableStateOf(LocalDate.now()) }
     var selectedDate by remember { mutableStateOf(initialDate) }
+    // Plans are date-keyed, so tomorrow's plan naturally becomes today's at
+    // midnight. Refresh the visible date without copying or deleting history.
+    LaunchedEffect(today) {
+        val zone = ZoneId.systemDefault()
+        val nextMidnight = today.plusDays(1).atStartOfDay(zone)
+        val waitMillis = Duration.between(ZonedDateTime.now(zone), nextMidnight).toMillis().coerceAtLeast(1_000L)
+        delay(waitMillis)
+        val newToday = LocalDate.now(zone)
+        if (newToday != today) {
+            val previousToday = today
+            today = newToday
+            if (selectedDate == previousToday) selectedDate = newToday
+        }
+    }
     var tasks by remember(selectedDate) { mutableStateOf(store.load(selectedDate)) }
     var showAdd by remember { mutableStateOf(false) }
     var notice by remember { mutableStateOf<String?>(null) }
@@ -154,7 +172,7 @@ internal fun DailyPlanDashboardScreen(
     }
 
     val completedCount = tasks.count { dailyPlanTaskProgress(it, counterProgress, counterTargets) >= 1f }
-    val percent = if (tasks.isEmpty()) 0 else (tasks.map { dailyPlanTaskProgress(it, counterProgress) }.average() * 100).toInt()
+    val percent = if (tasks.isEmpty()) 0 else (tasks.map { dailyPlanTaskProgress(it, counterProgress, counterTargets) }.average() * 100).toInt()
     val dateLabel = selectedDate.format(DateTimeFormatter.ofPattern("EEEE d MMMM", Locale("ar", "EG")))
     val weeklyPlans = remember(selectedDate, tasks) {
         (6 downTo 0).map { offset ->
@@ -282,7 +300,17 @@ internal fun DailyPlanDashboardScreen(
                 contentPadding = PaddingValues(bottom = 14.dp)
             ) {
                 items(tasks, key = { it.id }) { task ->
-                    Surface(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(13.dp), color = palette.surface) {
+                    Surface(
+                        onClick = {
+                            when {
+                                task.dhikrId != null -> onOpenDhikr(task.dhikrId)
+                                task.kind.name.startsWith("QURAN_") -> onOpenQuran()
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(13.dp),
+                        color = palette.surface
+                    ) {
                         Row(
                             Modifier.fillMaxWidth().padding(horizontal = 9.dp, vertical = 7.dp),
                             verticalAlignment = Alignment.CenterVertically

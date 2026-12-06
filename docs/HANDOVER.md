@@ -230,3 +230,10 @@ The app now bundles IBM Plex Sans Arabic in four weights, Noto Naskh Arabic, and
 - Settings section tabs now have matching icons and settings cards use solid surfaces. No setting keys, persisted values, or callbacks were changed.
 - CI runs are serialized per branch; a new build cancels superseded runs so only the latest commit consumes emulator resources.
 - Continue final visual QA on Settings, Prayer/Qibla, and tablet widths; current APK artifact from #1273 is build-valid but its instrumentation run failed due emulator system-server death.
+
+
+## 2026-12-06 — Next validation handover
+- UX patch is based on the previously successful main-branch commit 0d030b32e00dab9f9cc9fdd458cb82c922f897a8: safe system-bar insets; temporary hide reset on home return; home opacity binding; plan-row navigation; target-aware percentage; midnight local-date refresh.
+- Inspect the new Android Build workflow run and every job, including instrumentation. Do not distribute a new debug APK until CI status and artifact are verified.
+- Physical acceptance: portrait phone and tablet header/tap targets; hide a completed dhikr, use Undo before leaving, then return home and reopen to confirm it reappears with its count intact; change Appearance Studio opacity and confirm home cards respond; tap a plan item and verify the correct destination; leave the plan open across midnight and verify tomorrow's date becomes today.
+- Existing analytics/counter records must remain intact; verify daily, weekly, monthly, and yearly history after the patch.

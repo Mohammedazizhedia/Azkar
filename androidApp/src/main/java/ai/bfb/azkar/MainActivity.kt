@@ -480,6 +480,13 @@ private fun AzkarApp(openDailyPlan: Boolean = false) {
     var dismissedCompletedIds by remember(todayKey) {
         mutableStateOf(prefs.getStringSet(dismissedPreferenceKey, emptySet()).orEmpty().toSet())
     }
+    // Completed-card hiding is temporary for the current reading session.
+    // Returning home restores visibility without changing counter progress/history.
+    fun restoreHiddenAdhkarWhenReturningHome() {
+        prefs.edit().remove(hiddenPreferenceKey).remove(dismissedPreferenceKey).apply()
+        hiddenCompletedIds = emptySet()
+        dismissedCompletedIds = emptySet()
+    }
     val visibleAdhkar = remember(allAdhkar, selectedCollection, selectedSubgroupId, favoriteIds, hiddenCompletedIds, dismissedCompletedIds, hiddenDhikrIds, showCompletedDhikr, appSettings.completionBehavior, personalizationRevision) {
         val selectedItems = if (selectedCollection == "favorites") {
             allAdhkar.filter { it.id in favoriteIds }
@@ -638,6 +645,7 @@ private fun AzkarApp(openDailyPlan: Boolean = false) {
     BackHandler(enabled = !showHomeDashboard && !showQuranReader && !showPrayerDashboard && !showWidgetStudio && !showSettings && !showContentManagement) {
         selectionMode = false
         selectedDhikrIds = emptySet()
+        restoreHiddenAdhkarWhenReturningHome()
         showHomeDashboard = true
     }
 
@@ -787,9 +795,9 @@ private fun AzkarApp(openDailyPlan: Boolean = false) {
         ) {
         Box(
             if (appSettings.themeId == ThemeId.AURORA_A) {
-                Modifier.fillMaxSize().background(customBackground ?: palette.background)
+                Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().background(customBackground ?: palette.background)
             } else {
-                with(AzkarVisualTokens) { Modifier.fillMaxSize().auroraBackground(isDarkAppearance, customBackground ?: palette.background) }
+                with(AzkarVisualTokens) { Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().auroraBackground(isDarkAppearance, customBackground ?: palette.background) }
             }
         ) {
             AzkarAppearanceProvider(
@@ -1440,7 +1448,9 @@ private fun AzkarApp(openDailyPlan: Boolean = false) {
                 ) {
                     HomeDashboardScreen(
                     background = palette.background,
-                    surface = palette.surface,
+                    surface = palette.surface.copy(
+                        alpha = if (appSettings.accessibility.glassEnabled) appSettings.accessibility.glassOpacity else 1f
+                    ),
                     accent = palette.accent,
                     text = palette.text,
                     muted = palette.muted,
@@ -2712,7 +2722,7 @@ private fun AppearanceSheet(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Default.Opacity, contentDescription = null, tint = palette.accent, modifier = Modifier.size(17.dp))
                         Spacer(Modifier.width(7.dp))
-                        Text("الشفافية ${(glassOpacity * 100).toInt()}%", color = palette.text, fontSize = 11.sp)
+                        Text("شفافية بطاقات الشاشة الرئيسية ${(glassOpacity * 100).toInt()}%", color = palette.text, fontSize = 11.sp)
                     }
                     Slider(value = glassOpacity, onValueChange = onGlassOpacity, valueRange = .35f..0.95f, enabled = glassEnabled)
                     Row(verticalAlignment = Alignment.CenterVertically) {

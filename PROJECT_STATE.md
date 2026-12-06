@@ -757,3 +757,9 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - Settings panels and section strip now use opaque surfaces rather than translucent background overlays; saved preferences, section state, and setting callbacks are unchanged.
 - Android CI now has a per-branch concurrency group with cancellation of superseded builds, preventing multiple full emulator builds from competing for the same GitHub runner.
 - These changes are committed on `main`; verify the newest CI run before sharing its APK.
+
+
+## 2026-12-06 — Follow-up UX patch (awaiting validation)
+- Added safe system-bar insets to the main content, temporary completed-card visibility reset on home return, home-card opacity binding, clickable daily-plan task rows, target-aware completion percentage, and local-midnight plan-date refresh.
+- Previous verified baseline: Android Build run #1293 succeeded on commit 0d030b32e00dab9f9cc9fdd458cb82c922f897a8. This new patch is not yet validated.
+- Preserve existing counter activity records and all daily/weekly/monthly/yearly achievement history. Do not reset or migrate analytics as part of these UI fixes.

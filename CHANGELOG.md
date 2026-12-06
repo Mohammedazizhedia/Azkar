@@ -324,3 +324,13 @@
 - Added a JSON widget catalog with 24 templates, a versioned schema, category filters, A/B selection, Canvas preview, and template identity persistence.
 - Launcher widgets now use the shared Canvas background renderer for Aurora A/B surfaces; live text and actions continue through Glance.
 - Full coordinate-driven Canvas/RemoteViews rendering, encrypted widget configuration, template-pack import, HarmonyOS HAP output, and device verification remain open.
+
+
+## 2026-12-06 — Navigation, home transparency, and daily-plan polish
+- Added safe top and bottom system-bar insets to the main content so the adhkar header and action icons remain visible and tappable below the phone status bar.
+- Returning from the adhkar area to the home screen clears only temporary completed-card hide markers; saved counts and counter history remain untouched, and the existing Undo action remains available during the active reading session.
+- Connected the Appearance Studio glass-opacity control to home dashboard cards and clarified its label.
+- Made each daily-plan task row open its linked dhikr or Quran destination.
+- Corrected daily-plan percentage calculation to use each dhikr's current target.
+- Added a local-midnight refresh. Plans are already keyed by calendar date, so tomorrow's plan becomes today's automatically without copying, overwriting, or deleting historical records.
+- Current-head CI and physical phone/tablet acceptance are required before distributing a new APK.
