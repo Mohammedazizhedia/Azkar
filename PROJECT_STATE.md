@@ -12,7 +12,7 @@
 **Approved platform scope:** Android Native + HarmonyOS Native (separate implementation)
 
 ## Current truth
-The latest source checkpoint is commit `073e983b280bc962728f4ae927b16c8d60c45700` (version 0.3.0-dev / build 10); it is NOT yet verified by CI. The last verified evaluation build remains GitHub Actions #1325 on source commit `24fcb2c7bf67748a2b81ea38a70761750b65c8c5`: 151 JVM tests passed, instrumentation-test sources compiled, lint had 0 errors / 33 warnings, Debug APK assembly, package/version/signature verification, and APK/ZIP/checksum uploads succeeded. Emulator instrumentation execution was skipped, and Samsung/Huawei physical-device acceptance remains pending. Documentation-only commits now extend through `f4a2ce92744a8dbe80b5afe04843b56e7270701a`. The current source checkpoint is not a newly verified APK and is not a release.
+The current `main` HEAD is `e8442497a5c69a2cf38713addea2bee2f8d894f1` (version 0.3.0-dev / build 10). This HEAD includes Android source and test-source changes made after the last verified evaluation build; it has NOT been verified by CI. The last verified evaluation build remains GitHub Actions #1325 on source commit `24fcb2c7bf67748a2b81ea38a70761750b65c8c5`: 151 JVM tests passed, instrumentation-test sources compiled, lint had 0 errors / 33 warnings, Debug APK assembly, package/version/signature verification, and APK/ZIP/checksum uploads succeeded. Emulator instrumentation execution was skipped, and Samsung/Huawei physical-device acceptance remains pending. The push workflow run for current HEAD is #47698092501 and concluded `skipped`; this is not test evidence. No current-HEAD APK or test pass is claimed.
 
 ## Implemented source features (build-10 source checkpoint; physical-device validation pending)
 - Content schema v1, JSON codec/validator, revision staging, review, fingerprint-gated approval, approved snapshots, rollback, and bundled DRAFT fallback.
@@ -21,7 +21,7 @@ The latest source checkpoint is commit `073e983b280bc962728f4ae927b16c8d60c45700
 - Favorites and per-dhikr local notes (notes are currently plaintext on-device).
 - Multi-select individual adhkar, select the current collection, select multiple built-in groups and custom groups, save selected adhkar as custom groups, share via Android Sharesheet, and export TXT, Markdown, JSON, CSV, and HTML. CSV includes UTF-8 BOM and spreadsheet formula-injection mitigation.
 - Reading-screen selection mode now exposes Save as Group, Export, and Share directly in a compact action panel, alongside Select All and Clear; batch actions are disabled when nothing is selected. Completed dhikr cards show a small completion indicator beside the title when the personal counter reaches its target. These are presentation/usability changes only.
-- CSV import from Excel-compatible files into DRAFT content packages; JSON import remains supported. Direct XLSX import is implemented for the first worksheet; compatibility validation remains open.
+- CSV and JSON import into DRAFT content packages; XLSX intake iterates eligible category worksheets and excludes index/consolidated/development-map sheets. Real-workbook/provider compatibility validation remains open.
 - Custom dhikr groups in a separate local store.
 - 30-day soft-delete trash with restore, Undo after deletion, and expired-item hiding. Canonical seed content is not mutated.
 - Counter event history, daily/7-day/30-day summaries, 7-day activity bars, and current streak calculation.
@@ -53,7 +53,7 @@ The latest source checkpoint is commit `073e983b280bc962728f4ae927b16c8d60c45700
 - Evaluation workflow is Debug-only. Do not build or distribute a Release APK in this phase.
 - Last successful evaluation run: [Android Build #1325](https://github.com/Mohammedazizhedia/Azkar/actions/runs/47672548672), source commit `24fcb2c7bf67748a2b81ea38a70761750b65c8c5`.
 - Run #1325: 151 JVM tests passed; instrumentation sources compiled; emulator execution was skipped; lint had 0 errors / 33 warnings; Debug APK, version metadata, signature verification, ZIP, manifest, and checksums uploaded.
-- The eight commits after the build source SHA and through the audited HEAD changed documentation only. A later docs-only commit does not change the APK's source code, but no fresh CI run has been executed on the new documentation HEAD.
+- Source changes after build #1325 include importer provider detection/IO staging and CSV repetition safeguards, Quran reflection and sequential wird logic, and additional regression-test sources. These changes have not been executed or validated by a current-HEAD build.
 - Build 10 Debug signing certificate differs from build 8. Do not assume update-over-install compatibility and do not recommend uninstalling before backing up user data. A stable protected signing key and device-side fingerprint comparison remain required.
 - Huawei security reputation, actual installation, emulator instrumentation execution, and physical-device acceptance have not been verified.
 
