@@ -407,3 +407,12 @@
 - Added bounded JSON serialization for image references and card override settings, plus safe defaults and input filtering.
 - This is a persistence milestone only; corresponding editor/rendering controls still require completion and source review.
 - No build, tests, CI, or device validation. Version 0.3.0-dev / build 7 unchanged.
+
+## 0.3.0-dev — 2026-12-06 (Home Studio controls completion)
+- Added two-axis background focal positioning and synchronized preview/live image alignment for Crop/Fit/Fill.
+- Connected a visible 25–85% protective text overlay and contrast-aware foreground safeguards.
+- Wired five icon artwork treatments across primary Home dashboard icon placements.
+- Expanded per-card overrides with independent text and icon scaling, in addition to style, opacity, radius, padding, spacing, and colors; reset-to-global remains available per card.
+- Completed Home-only theme rendering and typography preview for font family/scale/weight/line-height/letter spacing.
+- Apply saves the Home draft; Cancel discards unsaved changes and newly imported draft images.
+- Added validation tests; not executed. No build, CI, or device validation. Version 0.3.0-dev / build 7 unchanged.
