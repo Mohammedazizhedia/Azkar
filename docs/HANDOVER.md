@@ -388,3 +388,5 @@ The app now bundles IBM Plex Sans Arabic in four weights, Noto Naskh Arabic, and
 - `MainActivity.kt`: Daily Plan → dhikr navigation no longer sleeps 220 ms and reads a stale captured list. It stores a pending stable dhikr ID and a `LaunchedEffect` waits for `visibleAdhkar` to recompute before scrolling. It now sets browse level 2 even for dhikr with no subgroup. Only the selected completed item is removed from session hide/dismiss sets; counter and history remain unchanged.
 
 - Home Studio preview now resolves selected card style/surface/opacity/radius/padding/accent/font/icon overrides and contrast. It is still source-only; verify preview parity against the actual Home dashboard during device QA.
+
+- Home preview now uses the global font family/scale when Home typography follows global settings, and independent Home font settings otherwise; solid-color preview uses the configured Home background.
