@@ -311,6 +311,14 @@ Do not mark complete until the exact failure is reproduced or isolated, the fix 
 - Source commit: `eb023768778e4ef6915ad204f5799d6f054de701`; regression test commit: `1b1802f8982ad236c29caf719c8c3ebe6a0ea925`.
 - Issue #12 remains open until tests and end-to-end validation pass. Version/build remain `0.3.0-dev / 10`; no build or APK generated.
 
+## Strict UTF-8 import handling — 2026-12-06
+- [x] Added a shared UTF-8 decoder configured to report malformed/unmappable byte sequences instead of silently inserting replacement characters into Arabic CSV/JSON content.
+- [x] Routed SAF CSV and JSON text decoding through the strict decoder; UTF-8 BOM is removed explicitly after successful decoding.
+- [x] Added unit test source for Arabic diacritics round-trip, malformed byte rejection, and BOM handling.
+- [ ] Run strict-decoder and importer tests, full JVM suite, lint/compile, and actual file-provider tests. No passing test is claimed.
+- MainActivity commit: `dfba7e4f5f9591d4bbfcaf48c24903e301cc6374`; decoder commit: `9b803577b1dc8f624240430b45273821bb02e090`; tests: `e3c5af646a1bb678f9c6c6ee511cb8416087b32e`.
+- Issue #4 remains open; version/build unchanged: `0.3.0-dev / 10`; no APK generated.
+
 ## CSV structural integrity correction — 2026-12-06
 - [x] Replaced permissive quote toggling with a strict field-state parser: quotes are accepted only at the beginning of a field; escaped quotes and multiline quoted cells are preserved; malformed quotes and trailing characters after a closing quote now fail with a clear error rather than shifting subsequent columns.
 - [x] Added regression test source for malformed quote placement, trailing characters, and multiline Arabic text.
