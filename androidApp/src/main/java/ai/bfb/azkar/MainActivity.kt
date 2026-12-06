@@ -406,7 +406,10 @@ private fun AzkarApp() {
     var showUnverifiedContentWarning by remember { mutableStateOf(prefs.getBoolean("show_unverified_content_warning", true)) }
     var showAppearance by remember { mutableStateOf(false) }
     var showSettings by remember { mutableStateOf(false) }
-    var showStatistics by remember { mutableStateOf(false) }
+    val openPlanFromNotification = remember(context) {
+        (context as? MainActivity)?.intent?.getBooleanExtra("open_daily_plan", false) == true
+    }
+    var showStatistics by remember { mutableStateOf(openPlanFromNotification) }
     var showTrashDialog by remember { mutableStateOf(false) }
     var showContentManagement by remember { mutableStateOf(false) }
     var contentRevision by remember { mutableIntStateOf(0) }
@@ -415,7 +418,7 @@ private fun AzkarApp() {
     var returnToSettingsAfterWidgetStudio by remember { mutableStateOf(false) }
     var returnToSettingsAfterPrayerDashboard by remember { mutableStateOf(false) }
     var showPrayerDashboard by remember { mutableStateOf(false) }
-    var showHomeDashboard by remember { mutableStateOf(true) }
+    var showHomeDashboard by remember { mutableStateOf(!openPlanFromNotification) }
     var showQuranReader by remember { mutableStateOf(false) }
     var selectedDhikrIds by remember { mutableStateOf<Set<String>>(emptySet()) }
     var showGroupSelection by remember { mutableStateOf(false) }
@@ -1475,7 +1478,8 @@ private fun AzkarApp() {
                     onOpenQuran = { showHomeDashboard = false; showQuranReader = true },
                     onOpenPrayer = { showHomeDashboard = false; showPrayerDashboard = true },
                     onOpenWidgets = { returnToPrayerAfterWidgetStudio = false; showHomeDashboard = false; showWidgetStudio = true },
-                    onOpenSettings = { showHomeDashboard = false; showSettings = true }
+                    onOpenSettings = { showHomeDashboard = false; showSettings = true },
+                    onOpenDailyPlan = { showHomeDashboard = false; showStatistics = true }
                 )
             }
             if (showContentManagement) {
@@ -4397,9 +4401,13 @@ private fun HomeDashboardScreen(
     onOpenQuran: () -> Unit,
     onOpenPrayer: () -> Unit,
     onOpenWidgets: () -> Unit,
-    onOpenSettings: () -> Unit
+    onOpenSettings: () -> Unit,
+    onOpenDailyPlan: () -> Unit
 ) {
     val context = LocalContext.current
+    val todayPlanTasks = DailyPlanStore(context).load(LocalDate.now())
+    val planCompleted = todayPlanTasks.count { it.completed }
+    val planPercent = if (todayPlanTasks.isEmpty()) 0 else planCompleted * 100 / todayPlanTasks.size
     val tokens = AzkarVisualTokens.Colors(
         background = background,
         surface = surface,
@@ -4527,6 +4535,45 @@ private fun HomeDashboardScreen(
                             if (nextPrayer == null) "اضغط لإعداد جدولك المحلي" else "اضغط لعرض المواقيت والقبلة",
                             color = Color.White.copy(alpha = .84f), fontSize = 10.sp
                         )
+                    }
+                }
+            }
+
+            Surface(
+                onClick = onOpenDailyPlan,
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(20.dp),
+                color = tokens.surface,
+                border = androidx.compose.foundation.BorderStroke(1.dp, tokens.primary.copy(alpha = .22f))
+            ) {
+                Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Surface(shape = RoundedCornerShape(12.dp), color = tokens.primary.copy(alpha = .12f)) {
+                            Icon(Icons.Default.EventNote, contentDescription = null, tint = tokens.primary, modifier = Modifier.padding(9.dp).size(21.dp))
+                        }
+                        Spacer(Modifier.width(10.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text("خطة الورد اليومية", color = tokens.text, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                            Text("مواعيدك • تنبيهاتك • إنجازك", color = tokens.muted, fontSize = 10.sp)
+                        }
+                        Text(if (todayPlanTasks.isEmpty()) "إعداد الخطة ←" else "$planPercent%", color = tokens.primary, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                    }
+                    if (todayPlanTasks.isEmpty()) {
+                        Text("رتّب أذكارك ووردك القرآني بمواعيد ثابتة، وجهّز خطة الغد لتصبح خطة اليوم تلقائيًا.", color = tokens.muted, fontSize = 11.sp, lineHeight = 17.sp)
+                    } else {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text("$planCompleted من ${todayPlanTasks.size} مهام مكتملة", color = tokens.muted, fontSize = 10.sp, modifier = Modifier.weight(1f))
+                            Text("فتح الخطة", color = tokens.primary, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                        }
+                        LinearProgressIndicator(progress = { planPercent / 100f }, modifier = Modifier.fillMaxWidth().height(6.dp).clip(CircleShape), color = tokens.primary, trackColor = tokens.primary.copy(alpha = .13f))
+                        todayPlanTasks.sortedBy { it.scheduledTime ?: "99:99" }.take(3).forEach { task ->
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(if (task.completed) Icons.Default.CheckCircle else Icons.Default.Schedule, contentDescription = null, tint = if (task.completed) tokens.primary else tokens.muted, modifier = Modifier.size(15.dp))
+                                Spacer(Modifier.width(7.dp))
+                                Text(task.title, color = tokens.text, fontSize = 10.sp, modifier = Modifier.weight(1f), maxLines = 1)
+                                Text(task.scheduledTime ?: "بدون موعد", color = tokens.muted, fontSize = 9.sp)
+                            }
+                        }
                     }
                 }
             }
