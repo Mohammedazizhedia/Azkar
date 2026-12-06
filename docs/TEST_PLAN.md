@@ -291,3 +291,6 @@ All listed tests are authored or planned; none are represented as executed until
 - Added notification-action verification cases: each of the three actions writes only the selected Fard outcome for the selected local date; missed action retains a default editable structured reason; existing rawatib/night data remains intact; no free-text note is stored; malformed local storage must not crash the receiver.
 
 - Widget tests added for accountability element persistence in per-instance configuration and catalog template mapping. Compose/Glance render and physical launcher refresh tests remain pending.
+
+- Notification deep-link: body tap opens Prayer Dashboard and expands the accountability panel; Back returns to Home without leaving the panel forced open on later manual visits.
+- Widget refresh: notification action enqueues one-time refresh and Glance renders the same saved local-date summary; launcher timing may be deferred by Android.
