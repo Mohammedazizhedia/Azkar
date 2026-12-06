@@ -1818,7 +1818,6 @@ private fun AzkarApp(openDailyPlan: Boolean = false) {
                         text = palette.text,
                         muted = palette.muted,
                         onBack = { showPrayerDashboard = false; if (returnToSettingsAfterPrayerDashboard) { returnToSettingsAfterPrayerDashboard = false; showSettings = true } else showHomeDashboard = true },
-                        onOpenSetup = { returnToPrayerAfterWidgetStudio = true; showPrayerDashboard = false; showWidgetStudio = true },
                         cardCornerRadius = appSettings.accessibility.cardCornerRadius,
                         glassOpacity = palette.surface.alpha,
                         glassGlow = palette.glassGlow,
