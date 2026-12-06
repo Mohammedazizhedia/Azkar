@@ -476,3 +476,44 @@ Source-only status: implementation is present in Android Compose. No build, test
 - **المصحف:** توجد بنية استيراد حزمة أوفلاين تتحقق من المصدر والترخيص والـchecksums وعدد الآيات والسور والصفحات؛ تثبيت الحزمة الفعلية واختبار الجهاز ما زالا مطلوبين. التفسير والتلاوة غير مثبتين.
 - **الإعدادات والواجهة:** الإعدادات الحالية تضم عام/الصلاة/المجموعات/كل ذكر، واستوديو مظهر قابلًا للطي؛ المراجعة الشاملة لكل عنصر وسلوك RTL والتخصيص ما زالت مفتوحة.
 - المتابعة التفصيلية: Issues #4–#7. لم يتم تشغيل بناء APK جديد.
+
+
+## Live coordination snapshot — 2026-12-06 19:45 UTC
+
+**Version/build:** `0.3.0-dev` / `10` (unchanged). **Branch:** `main`. Latest coordinated HEAD recorded by `AGENT_TASKS.md`: `65dedaa41e82367eafb9fc31d8a20040bd4c41ff`. Last verified application source remains `24fcb2c7bf67748a2b81ea38a70761750b65c8c5` / Actions #1325; do not confuse later documentation commits with a new build.
+
+### Checklist progress snapshot
+The 13-stage checklist above contains 102 primary items: 47 marked source-implemented and 55 still open (**46% source-checklist completion**). This is not a tested-feature or release-readiness percentage; many checked items still need current-HEAD CI and device acceptance.
+
+| Stage | Source checklist | Main remaining gate |
+|---|---:|---|
+| Foundation/content lifecycle | 67% | Editorial verification, diff/audit trail |
+| Brand identity | 43% | Full-screen Light/Dark, Arabic type and final approval |
+| Screens/interaction | 50% | Phone/tablet RTL acceptance and final mockups |
+| Architecture/settings/accessibility | 33% | Settings audit, persistence/migration, accessibility |
+| Adhkar/counters/content exchange | 67% | SAF import tests, group/item management, search |
+| Analytics/Daily Plan | 43% | Templates, charts, history and recovery |
+| Widgets/Widget Studio | 64% | Device discovery, resize, templates and actions |
+| Prayer/spiritual utilities | 63% | Official timetable comparison, alarm/Adhan device tests |
+| Quran/recitation | 29% | Licensed corpus/assets, reader completion, tafsir/audio |
+| Backup/sync/security | 0% | Encryption, recovery, WebDAV/Nextcloud and threat model |
+| Professional differentiation | 29% | Intelligence, recovery, presets, compatibility engine |
+| Quality/compatibility/security | 38% | Current CI, instrumentation, physical devices, security |
+| Build/release/delivery | 29% | Current evaluation build, install/update, final acceptance |
+
+### Dropbox Mushaf reference decision
+- Full source and integration prompt fetched from `/AZKAR/Elmoshaf/`; review remains attached to Issue #5.
+- Adapt, do not paste: paper themes, word-meaning/action-sheet UX, durable reflections, fixed/variable wird, Daily Plan and Glance linkage, package integrity metadata.
+- Before integration, fix and test wrap-around semantics and true page/juz/hizb-to-ayah deep links; persist reflections using the app's existing data layer; use Arabic-safe share rendering and source/license provenance.
+- Do not surface unverified virtues, fabricated reminders, tafsir, asbab, or difficult-word meanings. These remain unavailable until an identified source/edition and editorial approval exist.
+- No duplicate Quran issue, settings store, reader screen, or package installer is to be created.
+
+### Prioritized remaining execution and planning range
+1. **P0 stabilization (2–4 working days):** reproduce Android SAF import failures, test JSON/CSV/multi-sheet XLSX and DRAFT safety; verify prayer/Adhan alarm/audio path and Egyptian timetable fixtures.
+2. **Core experience (4–7 working days):** adhkar tree/group/item management, Daily Plan navigation/reminders/history, Settings Studio behavior, and phone/tablet RTL/accessibility corrections.
+3. **Quran integration slice (5–8 working days after source mapping):** safe wird engine and tests, durable reflections, ayah actions, correct deep links, source-aware package/download UI, and existing Daily Plan/Glance integration. Licensed Quran/tafsir/audio data availability may extend this materially.
+4. **Widgets, security and quality (5–10 working days):** physical launcher behavior, backup/recovery design, notes/privacy, current CI/instrumentation, performance/accessibility and regression closure.
+5. **Evaluation candidate:** target 2–4 weeks for a Debug-only candidate after P0 and core acceptance; target 5–8 weeks for a broader Android v1 candidate. These are planning estimates, not guarantees, and depend on user/device testing and licensed content availability.
+6. **Native HarmonyOS:** separate ArkTS/ArkUI architecture and implementation, estimated 4–8+ additional weeks for an initial parity track after Android contracts stabilize; device/API constraints may extend this.
+
+**Next active work:** P0 import reproduction and prayer/Adhan validation, while the Quran specialist prepares a file-by-file integration map for Issue #5. Keep build 10 unchanged until the user explicitly asks for a new evaluation build.
