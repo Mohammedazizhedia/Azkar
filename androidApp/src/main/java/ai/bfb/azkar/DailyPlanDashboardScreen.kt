@@ -262,6 +262,14 @@ internal class DailyPlanStore(context: Context) {
         }
     }
 
+    fun rawPlan(date: LocalDate): String? = prefs.getString(date.toString(), null)
+
+    fun resetCorruptPlanAfterBackup(date: LocalDate, expectedRaw: String) {
+        val currentRaw = prefs.getString(date.toString(), null)
+        check(currentRaw == expectedRaw) { "تغيرت بيانات الخطة منذ إنشاء النسخة الاحتياطية؛ لم يتم تعديلها." }
+        check(prefs.edit().putString(date.toString(), "[]").commit()) { "تعذر تهيئة الخطة بعد النسخ الاحتياطي." }
+    }
+
     fun save(date: LocalDate, tasks: List<DailyPlanTask>) {
         // Validate the existing payload before writing. If it is corrupt, keep
         // the original raw value intact until the user explicitly recovers it.
@@ -314,7 +322,8 @@ internal fun DailyPlanDashboardScreen(
             if (selectedDate == previousToday) selectedDate = newToday
         }
     }
-    val selectedPlanLoad = remember(store, selectedDate) { runCatching { store.load(selectedDate) } }
+    var planReloadToken by remember(selectedDate) { mutableIntStateOf(0) }
+    val selectedPlanLoad = remember(store, selectedDate, planReloadToken) { runCatching { store.load(selectedDate) } }
     var tasks by remember(selectedDate) { mutableStateOf(selectedPlanLoad.getOrDefault(emptyList())) }
     val selectedPlanError = selectedPlanLoad.exceptionOrNull()?.message
     var showAdd by remember { mutableStateOf(false) }
@@ -325,6 +334,28 @@ internal fun DailyPlanDashboardScreen(
     var taskTimeDraft by remember { mutableStateOf("") }
     var taskReminderDraft by remember { mutableStateOf("10") }
     var notice by remember { mutableStateOf<String?>(null) }
+    var backupRaw by remember(selectedDate) { mutableStateOf<String?>(null) }
+    var showRecoveryConfirmation by remember { mutableStateOf(false) }
+    val corruptPlanExportLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/json")
+    ) { uri ->
+        if (uri != null) {
+            runCatching {
+                val raw = store.rawPlan(selectedDate)
+                    ?: throw IllegalStateException("لم تعد هناك بيانات تالفة لهذا التاريخ.")
+                context.contentResolver.openOutputStream(uri)?.use { output ->
+                    output.write(raw.toByteArray(Charsets.UTF_8))
+                } ?: throw IllegalStateException("تعذر فتح ملف النسخة الاحتياطية للكتابة.")
+                raw
+            }.onSuccess { raw ->
+                backupRaw = raw
+                notice = "تم حفظ النسخة الأصلية للخطة التالفة"
+            }.onFailure { failure ->
+                backupRaw = null
+                notice = failure.message ?: "تعذر تصدير النسخة الاحتياطية"
+            }
+        }
+    }
     BackHandler(onBack = onBack)
     val notificationPermissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) DailyPlanAlarmScheduler.scheduleUpcoming(context)
@@ -374,6 +405,52 @@ internal fun DailyPlanDashboardScreen(
                 color = palette.accent,
                 fontSize = 11.sp,
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp)
+            )
+            OutlinedButton(
+                onClick = {
+                    corruptPlanExportLauncher.launch("azkar-daily-plan-$selectedDate-backup.json")
+                },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Icon(Icons.Default.ContentCopy, contentDescription = null)
+                Text("تصدير نسخة من البيانات الأصلية")
+            }
+            if (backupRaw != null) {
+                Button(
+                    onClick = { showRecoveryConfirmation = true },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Icon(Icons.Default.DeleteOutline, contentDescription = null)
+                    Text("تهيئة الخطة بعد حفظ النسخة")
+                }
+            }
+        }
+        if (showRecoveryConfirmation) {
+            AlertDialog(
+                onDismissRequest = { showRecoveryConfirmation = false },
+                title = { Text("تأكيد استعادة الخطة") },
+                text = { Text("سيتم استبدال بيانات هذا اليوم التالفة بخطة فارغة. النسخة الاحتياطية التي حفظتها ستظل خارج التطبيق. هل تريد المتابعة؟") },
+                confirmButton = {
+                    TextButton(onClick = {
+                        val expected = backupRaw
+                        if (expected == null) {
+                            notice = "احفظ النسخة الاحتياطية أولاً"
+                        } else {
+                            runCatching { store.resetCorruptPlanAfterBackup(selectedDate, expected) }
+                                .onSuccess {
+                                    tasks = emptyList()
+                                    backupRaw = null
+                                    planReloadToken += 1
+                                    notice = "تمت تهيئة الخطة بعد حفظ النسخة الاحتياطية"
+                                }
+                                .onFailure { notice = it.message ?: "تعذرت تهيئة الخطة" }
+                        }
+                        showRecoveryConfirmation = false
+                    }) { Text("تأكيد التهيئة") }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showRecoveryConfirmation = false }) { Text("إلغاء") }
+                }
             )
         }
         quranProgressError?.let { error ->
