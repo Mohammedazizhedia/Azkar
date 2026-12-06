@@ -55,6 +55,28 @@ class AdhkarXlsxImporterTest {
         assertEquals("أذكار الصباح!row 2", imported.dhikr.first().provenance.sourceLocator)
     }
 
+    @Test fun rejectsMalformedCategoryWorksheetInsteadOfReturningPartialImport() {
+        val headers = listOf("الذكر", "عدد المرات", "الفائدة", "السند")
+        val validCategory = inlineWorksheet(listOf(
+            headers,
+            listOf("ذكر صحيح", "3", "فضل", "مصدر")
+        ))
+        val malformedCategory = "<worksheet><sheetData><row"
+
+        val error = assertThrows(IllegalArgumentException::class.java) {
+            AdhkarXlsxImporter.importDraft(
+                workbookWithNamedSheets(listOf(
+                    "أذكار الصباح" to validCategory,
+                    "أذكار المساء" to malformedCategory
+                )),
+                "malformed-multi-sheet-batch"
+            )
+        }
+
+        assertEquals(true, error.message.orEmpty().contains("أذكار المساء"))
+        assertEquals(true, error.message.orEmpty().contains("تعذرت قراءة ورقة"))
+    }
+
     @Test fun rejectsFormulaCellsAndUnsafeZipPaths() {
         val formulaSheet = """<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData><row r="1"><c r="A1" t="inlineStr"><is><t>titleAr</t></is></c></row><row r="2"><c r="A2"><f>1+1</f><v>2</v></c></row></sheetData></worksheet>"""
         assertThrows(IllegalArgumentException::class.java) {
