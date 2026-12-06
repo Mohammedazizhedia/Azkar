@@ -380,3 +380,5 @@ The app now bundles IBM Plex Sans Arabic in four weights, Noto Naskh Arabic, and
 - `MainActivity.kt`: Home daily-plan percentage now calls `dailyPlanTaskProgress(task, counterProgress, counterTargets)`, so the headline percentage uses the same current per-dhikr target overrides as the completed count and task rows.
 - `DailyPlanAlarmScheduler.kt`: after a reminder is handled, receiver schedules the upcoming today/tomorrow window again. If POST_NOTIFICATIONS is denied, it still replenishes alarms before returning; denial no longer halts the rolling window.
 - Tests/build/device QA not run. Version 0.3.0-dev / build 7 unchanged.
+
+- `QiblaCompass.kt`: rotation-vector matrix now remaps axes for display rotation 0/90/180/270 before reading azimuth; this removes the portrait-only assumption. Must be checked with actual sensor hardware and landscape/tablet orientation.
