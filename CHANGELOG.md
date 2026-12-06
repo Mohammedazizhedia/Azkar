@@ -660,3 +660,9 @@
 ### Prayer screen visual refinement
 - Replaced the outlined edit-prayer-settings action with a borderless text action using the existing accent color, reducing another prominent frame on the Prayer dashboard.
 - Source commit: `294905ba40ef7c1af38a340f42fee6c70cbb15ff`. Not yet built or device-tested; version/build remain `0.3.0-dev / 10`.
+
+
+### Prayer times row de-cluttering — 2026-12-07
+- Non-selected prayer-time rows now use a transparent background instead of drawing a second nested panel inside the main times card; the upcoming prayer retains its soft accent highlight.
+- Source commit: `df8e07b207985dd94ac53fd791a5f14847885db6`.
+- Visual-only; not yet built, linted, or device-tested. Version/build remain `0.3.0-dev / 10`.
