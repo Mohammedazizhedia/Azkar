@@ -62,7 +62,8 @@ object AdhkarXlsxImporter {
             var position = 0
             rows.drop(1).forEach { (rowNumber, row) ->
                 fun cell(index: Int?): String = index?.let { row.getOrNull(it).orEmpty() }.orEmpty().trim()
-                val body = cell(bodyIndex)
+                // Preserve the exact sacred-text cell, including intentional spacing and diacritics.
+                val body = row.getOrNull(bodyIndex).orEmpty()
                 if (body.isBlank()) return@forEach
                 val sectionLabel = sheet.name.takeUnless { normalizeHeader(it).startsWith("sheet") }
                     ?: cell(groupIndex).ifBlank { sheet.name }
