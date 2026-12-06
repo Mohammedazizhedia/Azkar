@@ -271,3 +271,5 @@ All listed tests are authored or planned; none are represented as executed until
 - [ ] Repeat for a completed/hidden card; confirm only that card becomes visible and its counter/history remain unchanged.
 
 - [ ] Change each selected card override and confirm the live preview reflects style, opacity, radius, padding, colors, text/icon scale, and text contrast before Apply.
+
+- [ ] Toggle Home typography inheritance on/off and compare preview font family/scale with the actual Home dashboard.
