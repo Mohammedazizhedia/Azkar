@@ -122,3 +122,7 @@ The importer now enumerates worksheet names and relationships, skips index/conso
 
 ### Validation status
 This is a source-level repair only. Gradle tests, CI, Android SAF import, record-count reconciliation, workbook editing, reviewed JSON export, and app content integration have not yet been completed. Track validation in GitHub issue #4. Do not treat the file's own label «موثوق» as independent verification; it is a source-file assertion to be checked by the editorial reviewer.
+
+
+### Verified source worksheet counts
+The actual non-empty dhikr text cells in the nine category worksheets total 271: morning 26, evening 24, prayer 14, sleep 18, occasions 24, ruqyah 33, daily awrad 100, treasures 15, and salat upon the Prophet 17. The consolidated sheet is not included in this count to avoid duplicate records. Editorial review is tracked separately in issue #8; import validation is tracked in issue #4.
