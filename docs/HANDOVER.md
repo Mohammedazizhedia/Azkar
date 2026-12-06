@@ -217,3 +217,10 @@ The app now bundles IBM Plex Sans Arabic in four weights, Noto Naskh Arabic, and
 - `BUILD_NUMBER` is now `7` (versionName remains `0.3.0-dev`) so the next signed APK can install as an update over the prior app build.
 - Current source includes the content validator fix, 80%–200% font scaling, solid HYBRID home/prayer/appearance panels, and vertical six-prayer list.
 - Latest build for the exact build-7 source is Actions run #1280: https://github.com/Mohammedazizhedia/Azkar/actions/runs/47625557017. It is in progress; no APK is available from this run yet. Do not distribute artifacts from earlier SHAs as the build-7 package.
+
+
+## Home layout and emulator test environment — 2026-12-06
+- Home dashboard compact pass: solid surfaces (including tomorrow plan), Aurora A neutral borders, 22dp A card radius, 30sp prayer time and shorter progress bar. This addresses the earlier complaint about translucent/oversized home cards without changing prayer calculations or plan data.
+- Run #1273: JVM tests passed, instrumentation test compilation passed, lint passed, Debug/Release APKs built, signature/metadata verification passed, and all APK/checksum/report artifacts uploaded. Instrumentation failed because Android `system_server` died in the emulator; logcat shows `DeadSystemException`, then `Can't find service: package` while installing the test APK. No Kotlin assertion was reported in this attempt.
+- Changed emulator test image to Android `default` (no Google APIs) and guest RAM to 1536M to reduce background services/memory use. Confirm the latest run before marking phase 0 green.
+- Continue prayer/Qibla and Settings Studio visual work and test on a physical Android device/tablet. No claim of full visual acceptance yet.
