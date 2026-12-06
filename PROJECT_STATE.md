@@ -12,7 +12,7 @@
 **Approved platform scope:** Android Native + HarmonyOS Native (separate implementation)
 
 ## Current truth
-The latest code-bearing source checkpoint is `e8442497a5c69a2cf38713addea2bee2f8d894f1` (version 0.3.0-dev / build 10); documentation reconciliation commits follow it. This source checkpoint includes Android source and test-source changes made after the last verified evaluation build; it has NOT been verified by CI. The last verified evaluation build remains GitHub Actions #1325 on source commit `24fcb2c7bf67748a2b81ea38a70761750b65c8c5`: 151 JVM tests passed, instrumentation-test sources compiled, lint had 0 errors / 33 warnings, Debug APK assembly, package/version/signature verification, and APK/ZIP/checksum uploads succeeded. Emulator instrumentation execution was skipped, and Samsung/Huawei physical-device acceptance remains pending. The push workflow run for current HEAD is #47698092501 and concluded `skipped`; this is not test evidence. No current-HEAD APK or test pass is claimed.
+The latest code-bearing source checkpoint is `e6efb21eefb804b28688df7363f3502503c6a70d` (version 0.3.0-dev / build 10); documentation reconciliation commits may follow it. This source checkpoint includes adhan playback diagnostics added after the importer/Quran/prayer test-source updates; it has NOT been verified by CI. The last verified evaluation build remains GitHub Actions #1325 on source commit `24fcb2c7bf67748a2b81ea38a70761750b65c8c5`: 151 JVM tests passed, instrumentation-test sources compiled, lint had 0 errors / 33 warnings, Debug APK assembly, package/version/signature verification, and APK/ZIP/checksum uploads succeeded. Emulator instrumentation execution was skipped, and Samsung/Huawei physical-device acceptance remains pending. The push workflow run for current HEAD is #47698092501 and concluded `skipped`; this is not test evidence. No current-HEAD APK or test pass is claimed.
 
 ## Implemented source features (build-10 source checkpoint; physical-device validation pending)
 - Content schema v1, JSON codec/validator, revision staging, review, fingerprint-gated approval, approved snapshots, rollback, and bundled DRAFT fallback.
@@ -1114,3 +1114,11 @@ The user has authorized closure of genuinely completed work and parallel executi
 - Covered custom colors, card style/opacity, icon family, typography, image library/selection, background position/fit, overlay, Home theme, and per-card overrides.
 - Test has not been executed. The UI control-to-model audit and actual emulator/phone/tablet checks remain open. No settings storage implementation changed.
 - Test commit: `56147c89b0211a5594679a8a4e5a340a2c709673`; no build/APK or version change.
+
+
+## Adhan diagnostics continuation — 2026-12-06
+- Added structured Android log diagnostics when the prayer alarm receiver cannot launch the adhan foreground service; the selected content URI is deliberately excluded from log messages.
+- Added service diagnostics for foreground initialization exceptions, denied audio focus, MediaPlayer preparation/playback failures, and MediaPlayer error callbacks. Cleanup behavior remains in place.
+- Code commits: `6c62a36c1bd1c6a27edf12cd9c4ae48231c83783` and `e6efb21eefb804b28688df7363f3502503c6a70d`.
+- This is observability work, not proof that Android 14+, Doze, Huawei, Samsung, persisted URI permissions, or actual audio playback now pass. No tests were run, no APK was built, and version/build remain `0.3.0-dev` / `10`.
+- Next validation: build and run current-HEAD JVM/lint/instrumentation compile gates after explicit authorization; then inspect device logs and test URI access, alarm delivery, focus transitions, and playback on physical Huawei/Samsung devices.
