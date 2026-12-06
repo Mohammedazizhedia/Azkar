@@ -1036,3 +1036,18 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - Importer validation remains Issue #4; expected source count is 271 records across the nine category sheets.
 - Specialist audit issues: Quran #5, Settings #6, visual system #7.
 - Latest verified main HEAD at this checkpoint: cbde6440d22a6127456b359ee182afb13c3d4f8a. Latest Actions #1369–#1371 were documentation-only and skipped. No build/test run has been performed for the new importer changes.
+
+
+## Coordination snapshot — 2026-12-06 19:45 UTC
+- Repository branch: `main`; latest coordinated HEAD recorded in `AGENT_TASKS.md`: `65dedaa41e82367eafb9fc31d8a20040bd4c41ff`.
+- Product identity is unchanged: `VERSION=0.3.0-dev`, `BUILD_NUMBER=10`, Android application ID `ai.bfb.azkar` (Debug suffix `.debug`). Do not increment the build number or dispatch a build without the user's explicit request.
+- Last verified Android evaluation remains Build 10 / Actions #1325 on source commit `24fcb2c7bf67748a2b81ea38a70761750b65c8c5`: 151 JVM tests passed; instrumentation sources compiled but emulator execution was skipped; lint reported 0 errors / 33 warnings; Debug APK/ZIP and checksums were uploaded. This is not proof that the later source tree or devices are validated.
+- Dropbox Mushaf references were fetched in full from `/AZKAR/Elmoshaf/`: `برومبت دمج تجربة المصحف والورد اليومي في تطبيق أذكار.md` and `الكود الكامل المجمع بصيغة Markdown.md`. They are review inputs, not merged code.
+- Accepted for adaptation: Mushaf paper themes, difficult-word metadata, ayah action sheet, source-attributed tafsir/asbab packages, durable ayah reflections, sequential/fixed Quran wird, Daily Plan/Glance integration, and SHA-256 package verification as part of the existing package lifecycle.
+- Rejected as-is / requires redesign: in-memory-only reflection store; simplistic Canvas Arabic share renderer; cursor range truncation/wrap defects; page/juz/hizb bridge fallback to Surah 1/Ayah 1; and unverified surah-virtue / targhib-tarhib alert text. Do not add religious claims without verified sources and editorial approval.
+- Existing Quran workstream is Issue #5; do not create a duplicate. Existing importer issue #4, encyclopedia editorial issue #8, settings issue #6, visual audit issue #7, and Settings Dropbox review issue #9 remain open.
+- Current P0: reproduce and validate the Android SAF file-import path (JSON/CSV/XLSX) and validate prayer/Adhan scheduling/audio. The multi-sheet XLSX source fix is committed but not yet verified by current-HEAD tests or device flow.
+- Current project-wide validation gaps: no full current-HEAD CI after the latest source batches, no physical Samsung/Huawei acceptance, no confirmed Huawei warning diagnosis, no verified licensed Quran data/tafsir/recitation packages, and no native HarmonyOS source.
+- Roadmap checklist snapshot: 47 of 102 items marked source-implemented (46%). This is a source checklist ratio only; it is not a quality, test, or release-readiness score. Stage-level ratios are recorded in `ROADMAP.md`.
+- Planning estimate (not a promise): 2–4 weeks for a carefully validated Android evaluation candidate and priority UX closure; 5–8 weeks for a broader Android v1 candidate, subject to licensed Quran assets and physical-device testing; native HarmonyOS parity is a separate 4–8+ week track after Android contracts stabilize.
+- No source code, Quran text, user data, package identity, or build number was changed in this documentation update. No APK build or device test was run.
