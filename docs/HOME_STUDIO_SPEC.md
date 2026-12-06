@@ -1,0 +1,73 @@
+# Home Studio — Home dashboard personalization specification
+
+**Date:** 2026-12-06  
+**Status:** Approved direction from the user's explicit request; source implementation pending  
+**Platform scope:** Android Compose first; HarmonyOS native parity is a separate follow-up  
+**Build policy:** Source/GitHub maintenance only. Do not run or trigger builds. Keep version 0.3.0-dev / build 7.
+
+## Goal
+Provide a dedicated Home Studio inside Appearance Studio so the user can control the complete visual appearance of the Home dashboard, not just choose a global palette. Every setting must have an observable effect, persist safely, and preview before applying.
+
+## 1. Home background
+- Background source: theme default, solid custom color, gradient/mesh gradient, or user-selected local image.
+- For image backgrounds: crop/fit mode, focal position where feasible, and overlay tint.
+- Controls: background opacity/overlay strength, blur only where platform/runtime supports it, and reset-to-theme.
+- Preserve readable content by applying contrast-aware surfaces behind text; do not promise legibility from arbitrary images without an overlay.
+- A missing/unreadable image must fall back to the previous valid background without resetting preferences.
+
+## 2. Theme and colors
+- Keep all existing theme IDs and user selections; add no destructive migration.
+- Home may follow the global theme or use a Home-only appearance override.
+- Light / Dark / System mode, accent, page background, card surface, text, muted text, border, and highlight colors.
+- Color presets and custom HEX inputs must show a live sample and validate input.
+- Maintain WCAG 4.5:1 normal-text contrast as a design target; automatically correct or warn on unsafe combinations.
+
+## 3. Typography
+- Independent Home typography override: follow global or select a Home-specific bundled font.
+- Font family, size, weight, line height, letter spacing where meaningful, and numeric/counter font treatment.
+- Live Arabic preview using representative Home labels, adhkar, and numerals.
+- Never use DejaVu Sans. Preserve offline font availability and do not silently substitute an unbundled family.
+
+## 4. Icon system
+- Provide multiple coherent icon families (not arbitrary per-icon mismatches), with preview tiles and consistent geometry/optical weight.
+- Each family covers the Home quick actions and relevant dashboard actions: adhkar, Quran, prayer, counter, favorites, widgets, settings, daily plan, and navigation.
+- Controls: icon family, size, stroke/weight or filled/duotone style where supported, container shape, container fill, active/selected state, and optional label visibility.
+- Global Home icon style with optional per-action override; default behavior remains consistent.
+- Minimum accessible touch target remains independent of glyph size. Larger glyphs must not shrink the hit area.
+- Avoid the previously rejected generic thin-line set. Use the Azkar Spiritual Futurism icon language and restrained Islamic motifs.
+
+## 5. Home cards and components
+- Global card preset plus optional per-card overrides.
+- Controls: card style (solid, soft glass, outlined, elevated), opacity, corner radius, border visibility/weight, shadow/elevation, internal padding, spacing, and compact/comfortable density.
+- Card-specific controls for the daily plan, next prayer, progress, quick actions, adhkar preview, Quran/reading, and shortcuts.
+- Content size and hierarchy remain responsive; customization must not cause clipping, overlap, or inaccessible controls.
+- Keep the current compact HYBRID composition as the baseline; do not restore oversized gradient banners or excessive empty space.
+
+## 6. Studio interaction and persistence
+- Organize as expandable sections: Background, Theme & Colors, Typography, Icons, Cards & Layout.
+- Every setting has a meaningful icon, clear Arabic label, current value, and reset action where applicable.
+- Provide live preview, Apply, Cancel, Reset current section, and Reset Home appearance. Reset requires confirmation and must not reset counters, plans, notes, or other user data.
+- Support global defaults and per-component overrides. Show when a value is inherited versus overridden.
+- Persist using additive, versioned preference keys with safe defaults. Legacy settings remain intact; parse errors must not silently erase preferences.
+- Preview/cancel must not mutate persisted values until Apply.
+- Settings must have actual visual effect; remove or disable controls that are not wired.
+
+## 7. Acceptance checklist
+- [ ] Changing Home background, opacity, and overlay visibly changes the Home screen after navigation/restart.
+- [ ] Home-only theme override does not alter prayer, Quran, adhkar reader, widgets, or global appearance.
+- [ ] Font selection, size, weight, and line spacing update all applicable Home text without changing independent Quran/adhkar settings unless the user selects global inheritance.
+- [ ] Each icon family is visually coherent across every Home action; size and active state update correctly.
+- [ ] Card style, transparency, radius, spacing, and density work on every Home card including the daily plan and next-prayer card.
+- [ ] Per-card override is isolated and can be reset to inherited global values.
+- [ ] RTL Arabic and LTR layouts, phone portrait, tablet widths, large fonts, contrast, touch targets, and image fallback are reviewed.
+- [ ] Cancel leaves saved values unchanged; Apply persists; reset changes appearance only and preserves all user data.
+- [ ] No build/test/device validation claim until separately performed with explicit user authorization.
+
+## Implementation order
+1. Audit current AppSettings, Appearance Studio, AzkarAppearanceProvider, and Home dashboard rendering to identify existing settings and avoid duplicate keys.
+2. Add versioned Home appearance model/repository and pure validation/merge helpers with tests.
+3. Wire background and card surface/opacity consistently across every Home component.
+4. Add typography inheritance/overrides and live preview.
+5. Add icon-family catalog, Home action mapping, size and active states.
+6. Add card presets and per-card overrides.
+7. Update documentation and perform source review; wait for explicit authorization before any build.
