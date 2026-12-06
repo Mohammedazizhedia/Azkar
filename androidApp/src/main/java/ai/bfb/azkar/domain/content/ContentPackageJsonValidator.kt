@@ -28,8 +28,9 @@ internal object ContentPackageJsonValidator {
         positiveInt(obj.get("revision"), "$path.revision")
         enum(obj.get("status"), setOf("draft", "review", "approved", "superseded"), "$path.status")
         nonBlank(obj.get("sourceDescription"), "$path.sourceDescription")
-        optionalString(obj, "submittedAt", path)
-        optionalString(obj, "changeSummary", path)
+        // The codec persists nullable model fields explicitly as JSON null.
+        optionalNullableString(obj, "submittedAt", path)
+        optionalNullableString(obj, "changeSummary", path)
         optionalNullablePositiveInt(obj, "supersedesRevision", path)
     }
 
@@ -120,9 +121,6 @@ internal object ContentPackageJsonValidator {
     private fun string(value: Any, path: String): String {
         require(value is String) { "$path must be a string" }
         return value
-    }
-    private fun optionalString(obj: JSONObject, key: String, path: String) {
-        if (obj.has(key)) string(obj.get(key), "$path.$key")
     }
     private fun optionalNullableString(obj: JSONObject, key: String, path: String) {
         if (obj.has(key) && !obj.isNull(key)) string(obj.get(key), "$path.$key")
