@@ -351,3 +351,11 @@ Do not mark complete until the exact failure is reproduced or isolated, the fix 
 - **Version/build:** unchanged at `0.3.0-dev / 10`.
 - **New unvalidated source commits:** `abdfaeb6ee78485f4b3cfb5921ea9e37aff803da` surfaces content-store read errors on the home screen and blocks fallback staging after read failure; `71247f8b45132375f3874e6559aba9b408dd4e5b` adds safe error handling in Content Management and blocks imports while storage integrity is uncertain.
 - **Next gate:** run JVM tests, instrumentation compilation, lint, and a new Debug build for these newer source commits; then inspect the five remaining lint warning groups and conduct Huawei/Samsung device validation. Do not claim device/runtime validation from emulator-source compilation alone.
+
+
+## User-data continuity gate — 2026-12-06
+- Reviewed counters, favorites, notes, personalization, content identity, and revision diff behavior.
+- Confirmed user state is keyed by placement IDs. Same IDs preserve values; changed/removed IDs can leave existing values orphaned (retained locally but not automatically mapped to a new ID).
+- Added removed-placement detection and a warning in the pre-approval diff. Commits: `7f464c880ad3f0f8571f24af397481708b723c39`, `37901723d199bdde2ad29c5fd3e6db4ffb309384`, `dc9ff1ff14371f8da0dabaf26598407d8617e632`.
+- Issue #14 tracks deterministic ID migration and a preview covering progress, favorites, notes, edits, custom groups, and daily plans. Do not implement fuzzy migration without explicit identity policy and regression tests.
+- These UI/source changes are not included in Build 10 and have not yet been tested.
