@@ -340,3 +340,16 @@ Source-only status: implementation is present in Android Compose. No build, test
 - [ ] After explicit build authorization, verify APK/ZIP metadata, signature, checksums, and artifact names.
 - [ ] Validate a stable publisher-signed package through Huawei's normal review/distribution channel and test install/update on device.
 - No build/CI/device validation. Version 0.3.0-dev / build 7 unchanged.
+
+
+## Prayer accuracy and scheduling hardening — 2026-12-06
+- [x] Add offline Egyptian city presets that populate city label, time zone, and coordinates.
+- [x] Keep city coordinates editable for more precise local configuration.
+- [x] Reconcile/cancel stale prayer alarms when prayer settings change, including when automation is disabled.
+- [x] Replace 31-day pending alarm burst with a rolling seven-day schedule replenished after a handled prayer event.
+- [x] Account for leap-year length in solar seasonal-angle calculation.
+- [x] Add source-level regression tests for leap-year output and Cairo DST offset.
+- [ ] Compare calculated Cairo/Giza timings against current official Egyptian authority timetable across winter/summer dates and tune only from verified reference data.
+- [ ] Add optional device-location acquisition with explicit permission, clear location preview, and manual city/coordinate fallback.
+- [ ] Test notification permission, exact-alarm access, reboot, timezone/date changes, and rolling-window replenishment on Samsung and Huawei devices.
+- No tests/build/CI/device validation. Version 0.3.0-dev / build 7 unchanged.
