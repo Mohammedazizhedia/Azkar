@@ -25,12 +25,12 @@ Azkar is an Arabic-first adhkar application under active development. The reposi
 
 - The selected bilingual Arabic/English launcher artwork is stored at `brand/icon/azkar-launcher-original.png`; Android density and adaptive icon resources are generated from it. The repository artwork was recovered from the previously shared Dropbox copy and has not been verified byte-for-byte against the separate Google Drive file.
 - Final visual mockups, user design approval, Arabic typography/diacritics review, full accessibility audit, and phone/tablet UI verification remain open.
-- Prayer location is opt-in from Widget Studio: the user can grant coarse/fine location permission to fill coordinates, or enter them manually. Calculated prayer times are estimates; no official local timetable feed or Adhan scheduling is implemented.
+- Prayer location is opt-in: the user can select a curated Egyptian city or enter coordinates manually. Calculated prayer times are estimates and require comparison with official local timetables. Local-file Adhan selection, per-prayer settings, and Android foreground playback source are implemented, but alarm delivery, URI persistence, audio focus, and physical-device playback remain unverified.
 - Android may defer widget refresh. Countdown updates are best-effort, not minute-accurate. Widget resizing and multi-instance behavior need physical-device testing.
 - Direct XLSX import is source-implemented for the first worksheet; real Excel/LibreOffice compatibility validation remains open.
 - Content batch 1 is still DRAFT and unverified. No religious text or attribution is claimed to be editorially approved.
 - Personal notes are stored locally in plaintext. Encrypted backup/restore, sync, and full security review are not implemented.
-- A complete licensed Quran/Hafs, tafsir, recitation package, and native HarmonyOS application/widgets are not yet present.
+- A complete licensed Quran/Hafs, tafsir, and recitation package, and native HarmonyOS application/widgets are not yet present. The repository currently contains Android Kotlin/Compose source only.
 - Professional additions such as Azkar Intelligence, Smart Counter Recovery, Content Integrity Center, design preset marketplace, and compatibility diagnostics remain open.
 
 ## Project status and continuity
