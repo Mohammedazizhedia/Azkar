@@ -11,7 +11,7 @@ enum class FontFamilyChoice { SYSTEM, SANS, SERIF, MONOSPACE, AMIRI_QURAN, IBM_P
 enum class GlassMaterial { FROSTED, CRYSTAL, LIQUID, CLEAR }
 
 enum class HomeCardStyle { SOLID, GLASS, OUTLINED, ELEVATED }
-enum class HomeIconFamily { SEMANTIC, ROUNDED, DUOTONE, ISLAMIC_GEOMETRIC, SOFT_FILLED }
+enum class HomeIconFamily { SEMANTIC, ROUNDED, DUOTONE, ISLAMIC_GEOMETRIC, SOFT_FILLED, ILLUSTRATED }
 enum class HomeDensity { COMPACT, COMFORTABLE, SPACIOUS }
 enum class HomeThemeMode { FOLLOW_GLOBAL, LIGHT, DARK }
 enum class HomeBackgroundFit { CROP, FIT, FILL_BOUNDS }
