@@ -65,6 +65,26 @@ internal object DailyPlanAlarmScheduler {
                 scheduledIds += requestCode.toString()
             }
         }
+        if (scheduledIds.isNotEmpty()) {
+            // One midnight refresh advances the two-day window without cancelling
+            // other tasks that may have reminders scheduled for the same minute.
+            val refreshDate = LocalDate.now(zone).plusDays(1)
+            val refreshAt = refreshDate.atStartOfDay(zone).toInstant().toEpochMilli()
+            val refreshId = ("window-refresh:$refreshDate").hashCode() and 0x7fffffff
+            val refreshIntent = Intent(app, DailyPlanAlarmReceiver::class.java)
+                .setAction(ACTION)
+                .putExtra("window_refresh", true)
+            val refreshPending = PendingIntent.getBroadcast(
+                app, refreshId, refreshIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && manager.canScheduleExactAlarms()) {
+                manager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, refreshAt, refreshPending)
+            } else {
+                manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, refreshAt, refreshPending)
+            }
+            scheduledIds += refreshId.toString()
+        }
         app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putStringSet("ids", scheduledIds).apply()
     }
 
@@ -84,13 +104,13 @@ internal object DailyPlanAlarmScheduler {
 
 internal class DailyPlanAlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        if (Build.VERSION.SDK_INT >= 33 &&
-            context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED
-        ) {
-            // Permission denial must not stop the rolling reminder window from advancing.
+        if (intent.getBooleanExtra("window_refresh", false)) {
             DailyPlanAlarmScheduler.scheduleUpcoming(context.applicationContext)
             return
         }
+        if (Build.VERSION.SDK_INT >= 33 &&
+            context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED
+        ) return
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         val channelId = "azkar_daily_plan_reminders"
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -121,7 +141,5 @@ internal class DailyPlanAlarmReceiver : BroadcastReceiver() {
             .setContentIntent(contentIntent)
             .setPriority(Notification.PRIORITY_HIGH)
         manager.notify(8402 + (intent.getStringExtra("task_id").orEmpty().hashCode() and 0x3ff), builder.build())
-        // Refresh today/tomorrow reminders after this event so the schedule rolls forward.
-        DailyPlanAlarmScheduler.scheduleUpcoming(context.applicationContext)
     }
 }
