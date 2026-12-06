@@ -827,3 +827,8 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - Remaining: photo background/crop/overlay, true separate icon artwork packs, per-card overrides, Home-specific theme mode/palette, preview Apply/Cancel transaction, density/padding controls, contrast guard for arbitrary user colors, and phone/tablet acceptance.
 - Source commits: `f22f49e`, `6030f1d`, `fdf5d6f`, `0a9d67c`, `931db9a`, `95ffe0f`, `d29af76`, `c4d3702` (tests).
 - No build/CI/test/device validation. Version remains 0.3.0-dev / build 7.
+
+## Home Studio source review follow-up — 2026-12-06
+- Preserved the original positional constructor order of `AppSettings` by placing the new Home settings property last, reducing compatibility risk for existing callers.
+- Added Home-surface contrast adjustment for text, muted text, and accent roles against the selected Home background and effective card surface. This is a source-level safeguard; arbitrary color combinations still require visual review.
+- Still no build/test execution or device validation.
