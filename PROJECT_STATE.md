@@ -1197,3 +1197,16 @@ The user has authorized closure of genuinely completed work and parallel executi
 - Source commits `c54dbdd8f90ac9f68ad7ec0e5428f8d33077708c`, `136a3fd87c0c48331a55acff2ba9af5d04a2e2cc`; test commit `ea805fb7070edcaf3efef0d7a81d79165837436d`.
 - Added backup-gated recovery: export the exact raw JSON through Android's document picker, then explicitly confirm replacing the corrupt date with an empty plan. Reset is refused if the stored value changed after export. Instrumentation test source covers successful matching-backup reset and stale-backup rejection. Test execution, lint, compile, and device checks remain pending. Issue #11 remains open. Version/build unchanged: `0.3.0-dev / 10`; no APK generated.
 - Recovery source commit `ba92f77d3c316c265722bbdc4d0a29375d18865f`; recovery test commit `ad06f4d4057337b7eca9d327861859b5626459a2`.
+
+
+## 2026-12-06 verified Debug evaluation build
+- GitHub Actions run `47706432584` succeeded on source commit `a42d16e8b6591eebe209a789ee5e2e5de3d8918f`.
+- 188/188 JVM unit tests passed; Android instrumentation Kotlin compilation passed; emulator instrumentation execution was skipped for the push-triggered run.
+- Debug lint and APK assembly passed; APK signature and version metadata were verified. Lint reported 33 warnings and 0 errors.
+- Generated artifacts: `Azkar_v0.3.0-dev_build10_debug.apk` and `Azkar_v0.3.0-dev_build10_debug.zip`. APK SHA-256 `2baa11e440a308d19a4a51647947465f19dba0c7696118236e9070e5dc872e0d`; ZIP SHA-256 `dbc1e20536e655a0dc20110b1d0b16219d7d02ae86cd2c92db69af5d9dd37654`.
+- Version/build remain `0.3.0-dev / 10`. This is a development Debug build, not a production release.
+
+## Current source changes after Build 10 — not yet validated
+- MainActivity surfaces content-store read errors, shows a retryable integrity warning, and avoids staging bundled fallback content when saved content cannot be read: `abdfaeb6ee78485f4b3cfb5921ea9e37aff803da`.
+- Content Management catches failures during initial current/staged/approved reads and revision refresh, shows an integrity warning, and blocks new imports until storage can be read: `71247f8b45132375f3874e6559aba9b408dd4e5b`.
+- These two commits are newer than the source commit used for Build 10 and require a fresh test/build run before inclusion in a later evaluation package.
