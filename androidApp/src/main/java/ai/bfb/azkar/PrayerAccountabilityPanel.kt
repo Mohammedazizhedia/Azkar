@@ -28,6 +28,7 @@ import java.time.temporal.TemporalAdjusters
 
 @Composable
 internal fun PrayerAccountabilityPanel(
+    date: LocalDate,
     surface: Color,
     accent: Color,
     text: Color,
@@ -38,7 +39,6 @@ internal fun PrayerAccountabilityPanel(
     val repository = remember(context) {
         SharedPreferencesPrayerAccountabilityRepository(context.applicationContext)
     }
-    val date = remember { LocalDate.now() }
     val initial = remember(repository, date) { runCatching { repository.loadDay(date) } }
     var day by remember(repository, date) {
         mutableStateOf(initial.getOrNull() ?: PrayerAccountabilityDay.empty(date))
