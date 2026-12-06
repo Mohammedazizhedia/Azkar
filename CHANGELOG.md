@@ -507,3 +507,9 @@
 - Completed Android offline Adhan audio source implementation and fixes discovered during full CI review.
 - 151 JVM tests passed; instrumentation sources compiled; lint 0 errors / 33 warnings; Debug APK, metadata, signature and ZIP checksums verified.
 - Debug-only evaluation package generated. Emulator execution and physical-device acceptance remain open.
+
+
+## 2026-12-06 — Adhkar import compatibility
+- Added CSV `groupName` header support to match the app's own export format, with a regression test.
+- Aligned JSON staging size limit with the file picker at 10 MiB.
+- Draft PR #3: https://github.com/Mohammedazizhedia/Azkar/pull/3. Tests/build/device verification pending.
