@@ -4953,6 +4953,8 @@ private fun HomeDashboardScreen(
         return base.copy(alpha = opacity)
     }
     fun cardAccentFor(key: String) = cardOverride(key).accentHex?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: accent
+    fun cardFontScaleFor(key: String) = cardOverride(key).fontScale ?: 1f
+    fun cardIconScaleFor(key: String) = cardOverride(key).iconScale ?: 1f
     val context = LocalContext.current
     val homeBackgroundImage by produceState<androidx.compose.ui.graphics.ImageBitmap?>(initialValue = null, homeBackgroundImageUri) {
         value = if (homeBackgroundImageUri.isBlank()) null else withContext(Dispatchers.IO) {
