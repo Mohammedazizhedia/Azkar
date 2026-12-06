@@ -111,6 +111,10 @@ class AppSettingsTest {
         assertEquals(14f, home.cardPaddingDp)
         assertEquals(12f, home.sectionSpacingDp)
         assertEquals(HomeDensity.COMFORTABLE, home.density)
+        assertEquals(HomeThemeMode.FOLLOW_GLOBAL, home.themeMode)
+        assertEquals(0.38f, home.overlayOpacity)
+        assertEquals(700, home.fontWeight)
+        assertEquals(1.12f, home.lineHeightMultiplier)
     }
 
     @Test
@@ -138,6 +142,22 @@ class AppSettingsTest {
         assertThrows(IllegalArgumentException::class.java) { HomeAppearanceSettings(fontScale = 2.1f) }
         assertThrows(IllegalArgumentException::class.java) { HomeAppearanceSettings(cardPaddingDp = 7f) }
         assertThrows(IllegalArgumentException::class.java) { HomeAppearanceSettings(sectionSpacingDp = 25f) }
+        assertThrows(IllegalArgumentException::class.java) { HomeAppearanceSettings(backgroundImageUris = listOf("file:///private/photo.jpg")) }
+        assertThrows(IllegalArgumentException::class.java) { HomeAppearanceSettings(backgroundImageUris = listOf("content://photo/1"), selectedBackgroundImageUri = "content://photo/2") }
+        assertThrows(IllegalArgumentException::class.java) { HomeAppearanceSettings(overlayOpacity = 0.9f) }
+        assertThrows(IllegalArgumentException::class.java) { HomeAppearanceSettings(fontWeight = 650) }
+        assertThrows(IllegalArgumentException::class.java) { HomeAppearanceSettings(lineHeightMultiplier = 1.7f) }
+        assertThrows(IllegalArgumentException::class.java) { HomeAppearanceSettings(letterSpacingEm = 0.2f) }
+        HomeAppearanceSettings(
+            backgroundImageUris = listOf("content://media/image/1", "content://media/image/2"),
+            selectedBackgroundImageUri = "content://media/image/2",
+            backgroundFit = HomeBackgroundFit.FIT,
+            themeMode = HomeThemeMode.DARK,
+            fontWeight = 800,
+            lineHeightMultiplier = 1.3f,
+            letterSpacingEm = 0.04f,
+            cardOverrides = mapOf("today_plan" to HomeCardOverride(style = HomeCardStyle.GLASS, opacity = 0.72f))
+        )
     }
 
     @Test
