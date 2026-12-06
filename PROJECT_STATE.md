@@ -750,3 +750,10 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - Investigated instrumentation failure in run #1273: the emulator's Android system_server was killed, followed by `DeadSystemException` and `cmd: Can't find service: package` during test APK installation. This is an emulator/system-image resource failure, not a Kotlin assertion. Switched the test AVD from `google_apis` to the plain Android `default` image and reduced configured guest RAM to 1536M to reduce background Google services and memory pressure. The project does not depend on Google Play services for these tests.
 - Home UI and emulator configuration changes are committed to main. Validate the latest commit through the new workflow before declaring instrumentation green. Debug and signed Release APKs from #1273 exist, with JVM tests, lint, APK packaging, signature and metadata verification passing; instrumentation remains failed on that run.
 - Remaining HYBRID work (Prayer/Qibla final visual acceptance, Settings Studio completion, full device/tablet review) remains open.
+
+
+## Settings Studio visual pass — 2026-12-06
+- Settings dialog section navigation now shows a distinct icon beside each section label (General, Prayer, Groups, Dhikr list), improving scanability and satisfying the per-item icon requirement.
+- Settings panels and section strip now use opaque surfaces rather than translucent background overlays; saved preferences, section state, and setting callbacks are unchanged.
+- Android CI now has a per-branch concurrency group with cancellation of superseded builds, preventing multiple full emulator builds from competing for the same GitHub runner.
+- These changes are committed on `main`; verify the newest CI run before sharing its APK.
