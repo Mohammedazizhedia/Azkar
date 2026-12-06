@@ -92,11 +92,11 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
-          target: google_apis
+          target: default
           arch: x86_64
           profile: pixel_2
           disable-animations: true
-          ram-size: 2048M
+          ram-size: 1536M
           emulator-options: -no-window -gpu swiftshader_indirect -no-audio -no-boot-anim -no-snapshot
           # This action requires a script path here, not an inline shell block.
           pre-emulator-launch-script: ./scripts/configure-android-avd.sh
