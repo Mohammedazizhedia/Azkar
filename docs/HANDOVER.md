@@ -358,7 +358,7 @@ The app now bundles IBM Plex Sans Arabic in four weights, Noto Naskh Arabic, and
 ## Prayer accuracy/scheduling follow-up — 2026-12-06
 - `PrayerDashboardScreen.kt`: added an offline Egyptian city dropdown. A selected city fills name/timezone/latitude/longitude; user can still edit coordinates and timezone. No runtime location permission is requested by this selector.
 - The prayer screen's `LaunchedEffect(settings)` now calls scheduler reconciliation for every non-null saved settings state, even if notification/iqama/smart-silent options are all off. Scheduler cancellation runs before checking selected prayers, so obsolete pending alarms are removed.
-- `PrayerAutomation.kt`: prayer scheduler now creates a rolling 7-day window rather than 31 days; handled alarm events trigger a refresh to replenish the window. This avoids the previous worst-case pending-alarm volume when several automation modes are enabled.
+- `PrayerAutomation.kt`: prayer scheduler now creates a rolling 7-day window rather than 31 days; a dedicated local-midnight refresh alarm replenishes the window without cancelling same-minute sibling events. This avoids the previous worst-case pending-alarm volume when several automation modes are enabled.
 - `PrayerTimeCalculator.kt`: seasonal solar angle uses `date.lengthOfYear()` so leap years use 366 days.
 - Added unexecuted regression tests for chronological times on leap/common-year dates and Cairo DST offset.
 - Still needs real-reference calibration: calculated method is an offline solar estimate; verify against official Egyptian authority timetable for Cairo/Giza and other cities before claiming minute-level accuracy. Device location, exact alarm permissions, reboot, time/timezone change and seven-day rolling replenishment need physical QA.
@@ -378,7 +378,7 @@ The app now bundles IBM Plex Sans Arabic in four weights, Noto Naskh Arabic, and
 
 ## Daily Plan audit follow-up — 2026-12-06
 - `MainActivity.kt`: Home daily-plan percentage now calls `dailyPlanTaskProgress(task, counterProgress, counterTargets)`, so the headline percentage uses the same current per-dhikr target overrides as the completed count and task rows.
-- `DailyPlanAlarmScheduler.kt`: after a reminder is handled, receiver schedules the upcoming today/tomorrow window again. If POST_NOTIFICATIONS is denied, it still replenishes alarms before returning; denial no longer halts the rolling window.
+- `DailyPlanAlarmScheduler.kt`: a dedicated local-midnight refresh alarm advances the today/tomorrow window. Normal task reminders do not reschedule the whole set, avoiding collisions when multiple tasks share a reminder time. The refresh is independent of POST_NOTIFICATIONS permission.
 - Tests/build/device QA not run. Version 0.3.0-dev / build 7 unchanged.
 
 - `QiblaCompass.kt`: rotation-vector matrix now remaps axes for display rotation 0/90/180/270 before reading azimuth; this removes the portrait-only assumption. Must be checked with actual sensor hardware and landscape/tablet orientation.
