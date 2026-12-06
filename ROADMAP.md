@@ -353,3 +353,6 @@ Source-only status: implementation is present in Android Compose. No build, test
 - [ ] Add optional device-location acquisition with explicit permission, clear location preview, and manual city/coordinate fallback.
 - [ ] Test notification permission, exact-alarm access, reboot, timezone/date changes, and rolling-window replenishment on Samsung and Huawei devices.
 - No tests/build/CI/device validation. Version 0.3.0-dev / build 7 unchanged.
+
+- [x] Add a dated Cairo reference fixture against the Egyptian Survey Authority's published 2026-12-06 times (test authored, not executed).
+- [ ] Extend independent reference fixtures to Giza and more Egyptian cities and multiple seasonal dates.
