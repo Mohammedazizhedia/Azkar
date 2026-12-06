@@ -2171,5 +2171,62 @@
       },
       "appearance": "system"
     }
+     ,
+    {
+      "id": "prayer-accountability",
+      "name_ar": "محاسبة الصلاة",
+      "name_en": "Prayer Accountability",
+      "category": "prayer",
+      "sizes": ["4x2", "4x4"],
+      "background": {
+        "type": "glass",
+        "colors": ["$surface", "$primary", "$secondary"],
+        "angle": 140,
+        "opacity": 0.92,
+        "radius": 26,
+        "border": { "w": 1, "color": "$line" }
+      },
+      "elements": [
+        {
+          "type": "prayer_accountability",
+          "x": 4,
+          "y": 4,
+          "w": 92,
+          "h": 34,
+          "font": "Readex Pro",
+          "size": 14,
+          "weight": 600,
+          "color": "$text",
+          "align": "center",
+          "digits": "arabic",
+          "lang": "ar",
+          "action": "none"
+        },
+        {
+          "type": "prayer_next",
+          "x": 4,
+          "y": 42,
+          "w": 92,
+          "h": 20,
+          "font": "Readex Pro",
+          "size": 14,
+          "weight": 500,
+          "color": "$text",
+          "align": "center",
+          "digits": "arabic",
+          "lang": "ar",
+          "action": "none"
+        }
+      ],
+      "locale_variants": {
+        "ar": { "name": "محاسبة الصلاة", "dir": "rtl" },
+        "en": { "name": "Prayer Accountability", "dir": "ltr" }
+      },
+      "theme_variants": {
+        "A": { "primary": "#2DD4BF", "secondary": "#4C9AFF", "surface": "#0E1626", "text": "#E8EEF8" },
+        "B": { "primary": "#8B6CFF", "secondary": "#E879F9", "surface": "#120E24", "text": "#F2EEFF" }
+      },
+      "appearance": "system"
+    }
   ]
 }
