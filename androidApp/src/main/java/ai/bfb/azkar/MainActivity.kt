@@ -1465,6 +1465,17 @@ private fun AzkarApp(openDailyPlan: Boolean = false) {
                     fontFamilyChoice = if (appSettings.homeAppearance.followGlobalTypography) appSettings.accessibility.fontFamily else appSettings.homeAppearance.fontFamily
                 ) {
                     HomeDashboardScreen(
+                    homeBackgroundImageUri = appSettings.homeAppearance.selectedBackgroundImageUri,
+                    homeBackgroundFit = appSettings.homeAppearance.backgroundFit,
+                    homeOverlayHex = appSettings.homeAppearance.overlayHex,
+                    homeOverlayOpacity = appSettings.homeAppearance.overlayOpacity,
+                    homeThemeMode = appSettings.homeAppearance.themeMode,
+                    homeTextHex = appSettings.homeAppearance.textHex,
+                    homeMutedHex = appSettings.homeAppearance.mutedHex,
+                    homeFontWeight = appSettings.homeAppearance.fontWeight,
+                    homeLineHeightMultiplier = appSettings.homeAppearance.lineHeightMultiplier,
+                    homeLetterSpacingEm = appSettings.homeAppearance.letterSpacingEm,
+                    homeCardOverrides = appSettings.homeAppearance.cardOverrides,
                     background = appSettings.homeAppearance.backgroundHex.takeIf { it.isNotBlank() }
                         ?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: palette.background,
                     surface = (appSettings.homeAppearance.surfaceHex.takeIf { it.isNotBlank() }
@@ -4712,6 +4723,17 @@ private fun IntegrityMetric(label: String, value: String, palette: Palette) {
 
 @Composable
 private fun HomeDashboardScreen(
+    homeBackgroundImageUri: String,
+    homeBackgroundFit: HomeBackgroundFit,
+    homeOverlayHex: String,
+    homeOverlayOpacity: Float,
+    homeThemeMode: HomeThemeMode,
+    homeTextHex: String,
+    homeMutedHex: String,
+    homeFontWeight: Int,
+    homeLineHeightMultiplier: Float,
+    homeLetterSpacingEm: Float,
+    homeCardOverrides: Map<String, HomeCardOverride>,
     background: Color,
     surface: Color,
     accent: Color,
