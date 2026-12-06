@@ -1914,7 +1914,7 @@ private fun AzkarApp(openDailyPlan: Boolean = false) {
                         }
                         .onFailure { appSettingsLoadError = it.message ?: "تعذر حفظ إعدادات الصفحة الرئيسية" }
                 },
-                onHomeCancel = { (homeAppearanceDraft.backgroundImageUris - appSettings.homeAppearance.backgroundImageUris).forEach { deleteHomeBackgroundImage(context, it) }; homeAppearanceDraft = appSettings.homeAppearance; showAppearance = false },
+                onHomeCancel = { (homeAppearanceDraft.backgroundImageUris - appSettings.homeAppearance.backgroundImageUris).forEach { deleteHomeBackgroundImage(context, it) }; homeAppearanceDraft = appSettings.homeAppearance },
                 onHomeBackground = { value -> homeAppearanceDraft = homeAppearanceDraft.copy(backgroundHex = value) },
                 onHomeSurface = { value -> homeAppearanceDraft = homeAppearanceDraft.copy(surfaceHex = value) },
                 onHomeAccent = { value -> homeAppearanceDraft = homeAppearanceDraft.copy(accentHex = value) },
@@ -3185,7 +3185,6 @@ private fun AppearanceSheet(
                             }
                         }
                     }
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) { OutlinedButton(onClick = onHomeCancel, modifier = Modifier.weight(1f)) { Text("إلغاء") }; Button(onClick = onHomeApply, modifier = Modifier.weight(1f)) { Icon(Icons.Default.Check, contentDescription = null); Spacer(Modifier.width(5.dp)); Text("تطبيق") } }
                     TextButton(onClick = { onHomePatch(ai.bfb.azkar.domain.settings.HomeAppearanceSettings()) }) {
                         Icon(Icons.Default.RestartAlt, contentDescription = null)
                         Spacer(Modifier.width(5.dp))
@@ -3229,6 +3228,10 @@ private fun AppearanceSheet(
                         Text("صوت خفيف عند الضغط على العداد", color = palette.text, fontSize = 12.sp)
                     }
                 }
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = onHomeCancel, modifier = Modifier.weight(1f)) { Text("تراجع عن تعديلات الرئيسية") }
+                Button(onClick = onHomeApply, modifier = Modifier.weight(1f)) { Icon(Icons.Default.Check, contentDescription = null); Spacer(Modifier.width(5.dp)); Text("تطبيق الرئيسية") }
             }
             Spacer(Modifier.height(12.dp))
             OutlinedButton(onClick = { showResetConfirmation = true }, modifier = Modifier.fillMaxWidth()) {
