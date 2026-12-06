@@ -397,6 +397,9 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
     var showHomeDashboard by remember { mutableStateOf(!openPlanFromNotification && !openPrayerAccountability) }
     var showQuranReader by remember { mutableStateOf(false) }
     var pendingQuranPage by remember { mutableStateOf<Int?>(null) }
+    var activeQuranTask by remember { mutableStateOf<DailyPlanTask?>(null) }
+    var activeQuranTaskDate by remember { mutableStateOf<LocalDate?>(null) }
+    var activeQuranPageRange by remember { mutableStateOf<QuranWirdPageRange?>(null) }
     var selectedDhikrIds by remember { mutableStateOf<Set<String>>(emptySet()) }
     var showGroupSelection by remember { mutableStateOf(false) }
     var selectedGroupsForBatch by remember { mutableStateOf<Set<String>>(emptySet()) }
@@ -1857,8 +1860,30 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
                         accent = palette.accent,
                         text = palette.text,
                         muted = palette.muted,
-                        onBack = { pendingQuranPage = null; showQuranReader = false; showHomeDashboard = true },
+                        onBack = {
+                            pendingQuranPage = null
+                            activeQuranTask = null
+                            activeQuranTaskDate = null
+                            activeQuranPageRange = null
+                            showQuranReader = false
+                            showHomeDashboard = true
+                        },
                         initialPage = pendingQuranPage,
+                        activeQuranTaskId = activeQuranTask?.id,
+                        onQuranPageViewed = { page ->
+                            val task = activeQuranTask
+                            val date = activeQuranTaskDate
+                            val range = activeQuranPageRange
+                            if (task != null && date != null && range != null) {
+                                runCatching {
+                                    DailyPlanStore(context.applicationContext).recordQuranPage(
+                                        date, task.id, page, range.firstPage, range.lastPage
+                                    )
+                                }.onFailure { error ->
+                                    android.widget.Toast.makeText(context, error.message ?: "تعذر حفظ تقدم ورد القرآن.", android.widget.Toast.LENGTH_SHORT).show()
+                                }
+                            }
+                        },
                         cardCornerRadius = appSettings.accessibility.cardCornerRadius,
                         lineSpacing = appSettings.accessibility.lineSpacing,
                         quranFontScale = appSettings.accessibility.quranFontScale,
@@ -2216,12 +2241,12 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
                         DailyTaskKind.QURAN_PAGES -> QuranWirdTargetKind.PAGES
                         else -> null
                     }
-                    val resolvedPage = runCatching {
+                    val resolvedRange = runCatching {
                         val installed = requireNotNull(QuranOfflinePackageRepository(context.applicationContext).load()) {
                             "ثبّت حزمة المصحف دون إنترنت أولاً حتى نفتح موضع الورد الصحيح."
                         }
                         requireNotNull(targetKind) { "نوع ورد القرآن غير مدعوم." }
-                        QuranWirdTargetResolver.resolveStartPage(
+                        QuranWirdTargetResolver.resolvePageRange(
                             corpus = installed.ayahs,
                             surahArabicNames = installed.surahArabicNames,
                             kind = targetKind,
@@ -2229,8 +2254,11 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
                             detail = task.detail
                         )
                     }
-                    resolvedPage.onSuccess { page ->
-                        pendingQuranPage = page
+                    resolvedRange.onSuccess { range ->
+                        activeQuranTask = task
+                        activeQuranTaskDate = if (openTomorrowPlan) LocalDate.now().plusDays(1) else LocalDate.now()
+                        activeQuranPageRange = range
+                        pendingQuranPage = range.firstPage
                         showStatistics = false
                         showHomeDashboard = false
                         showQuranReader = true
