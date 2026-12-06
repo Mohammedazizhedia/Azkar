@@ -1891,6 +1891,12 @@ private fun AzkarApp(openDailyPlan: Boolean = false) {
                 glassIconScale = appSettings.accessibility.glassIconScale,
                 glassMaterial = appSettings.accessibility.glassMaterial,
                 homeAppearance = homeAppearanceDraft,
+                onHomePatch = { homeAppearanceDraft = it },
+                onHomeSelectImage = { uri -> homeAppearanceDraft = homeAppearanceDraft.copy(selectedBackgroundImageUri = uri) },
+                onHomeRemoveImage = { uri ->
+                    val remaining = homeAppearanceDraft.backgroundImageUris - uri
+                    homeAppearanceDraft = homeAppearanceDraft.copy(backgroundImageUris = remaining, selectedBackgroundImageUri = if (homeAppearanceDraft.selectedBackgroundImageUri == uri) remaining.firstOrNull().orEmpty() else homeAppearanceDraft.selectedBackgroundImageUri)
+                },
                 onHomePickImages = { homeImagePickerLauncher.launch(arrayOf("image/*")) },
                 onHomeApply = {
                     (appSettings.homeAppearance.backgroundImageUris - homeAppearanceDraft.backgroundImageUris).forEach { deleteHomeBackgroundImage(context, it) }
