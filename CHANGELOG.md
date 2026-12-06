@@ -609,3 +609,8 @@
 - Page recording refuses to write when the existing progress payload is malformed, preserving the original bytes for recovery.
 - Added an Android instrumentation regression test for corruption detection and non-overwrite behavior; not executed.
 - Corrected Daily Plan progress initialization order. Version/build unchanged: `0.3.0-dev / 10`; no APK generated.
+
+### 2026-12-06 — XLSX partial-import safety
+- Malformed or missing eligible worksheets now fail the complete workbook import with a sheet-specific error instead of being silently skipped in multi-sheet workbooks.
+- Added a regression test source proving a valid category plus malformed category cannot produce a seemingly successful partial DRAFT package.
+- Test execution and Android SAF/device validation remain pending. No APK generated; version/build unchanged: `0.3.0-dev / 10`.
