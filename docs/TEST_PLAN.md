@@ -296,3 +296,15 @@ All listed tests are authored or planned; none are represented as executed until
 - Widget refresh: notification action enqueues one-time refresh and Glance renders the same saved local-date summary; launcher timing may be deferred by Android.
 
 - Follow-up action `لم أصل بعد` records `NOT_YET`, does not increment missed counts, and remains excluded from finalized on-time percentages until the user updates the state.
+
+
+## Offline Adhan audio — automated/manual verification status
+- Source implementation: per-prayer local URI mapping, persisted read grants, foreground mediaPlayback service, audio focus, test-play/stop controls, and scheduler integration.
+- [ ] Compile and run JVM tests on the current HEAD.
+- [ ] Verify instrumentation and lint on the current HEAD.
+- [ ] Select a distinct local recording for each prayer and verify persistence after process restart.
+- [ ] Verify selected prayer only, disabled state, test-play, stop notification action, completion cleanup, and missing/revoked URI behavior.
+- [ ] Verify audio-focus transient pause/resume, permanent loss, ducking, and overlap prevention.
+- [ ] Verify alarm timing under exact/inexact scheduling, Doze, reboot, timezone/date changes, notification denial, and OEM battery restrictions.
+- [ ] Test on Samsung S25 Ultra and Huawei MatePad; Android foreground service is not HarmonyOS-native support.
+- [ ] Verify the user-selected recording is locally accessible and appropriately licensed; no default audio is bundled.
