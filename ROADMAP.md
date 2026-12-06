@@ -386,3 +386,5 @@ Source-only status: implementation is present in Android Compose. No build, test
 
 - [x] Make the Home Studio preview reflect the selected card's individual overrides and contrast.
 - [ ] Validate preview-vs-dashboard parity for every card override on phone/tablet and both themes.
+
+- [x] Align Home Studio preview typography and background with the selected inheritance mode.
