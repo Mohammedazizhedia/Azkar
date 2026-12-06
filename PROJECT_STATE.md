@@ -743,3 +743,10 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - `BUILD_NUMBER` is now `7` (versionName remains `0.3.0-dev`) so the next signed APK can install as an update over the prior app build.
 - Current source includes the content validator fix, 80%–200% font scaling, solid HYBRID home/prayer/appearance panels, and vertical six-prayer list.
 - Latest build for the exact build-7 source is Actions run #1280: https://github.com/Mohammedazizhedia/Azkar/actions/runs/47625557017. It is in progress; no APK is available from this run yet. Do not distribute artifacts from earlier SHAs as the build-7 package.
+
+
+## Home compact pass and emulator stability update — 2026-12-06
+- Home dashboard tightened for Aurora A: prayer card now uses the smaller A radius, compact 30sp time, narrower progress indicator, and the neutral line token; tomorrow-plan card now uses an opaque surface. The non-flat surface2 no longer uses translucent surface alpha, preventing the washed/translucent cards previously reported.
+- Investigated instrumentation failure in run #1273: the emulator's Android system_server was killed, followed by `DeadSystemException` and `cmd: Can't find service: package` during test APK installation. This is an emulator/system-image resource failure, not a Kotlin assertion. Switched the test AVD from `google_apis` to the plain Android `default` image and reduced configured guest RAM to 1536M to reduce background Google services and memory pressure. The project does not depend on Google Play services for these tests.
+- Home UI and emulator configuration changes are committed to main. Validate the latest commit through the new workflow before declaring instrumentation green. Debug and signed Release APKs from #1273 exist, with JVM tests, lint, APK packaging, signature and metadata verification passing; instrumentation remains failed on that run.
+- Remaining HYBRID work (Prayer/Qibla final visual acceptance, Settings Studio completion, full device/tablet review) remains open.
