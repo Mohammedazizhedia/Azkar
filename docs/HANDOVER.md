@@ -288,3 +288,10 @@ The app now bundles IBM Plex Sans Arabic in four weights, Noto Naskh Arabic, and
 - `updateDailyPlanTaskDetails` rejects blank titles and reminder values outside 0–60; UI validates time as HH:mm or blank.
 - Editing is plan-local: it does not change canonical dhikr text, dhikrId, target, completed state, counter values, or group label.
 - Regression tests authored in DailyPlanTaskProgressTest.kt; not executed. No build or device validation. Keep 0.3.0-dev / build 7.
+
+## Home Studio handover — 2026-12-06
+- Read `docs/HOME_STUDIO_SPEC.md` before implementation.
+- User wants controls for Home transparency, theme/colors, fonts, background, icon families/size, and card appearance.
+- Audit existing appearance preferences/provider and Home screen first; avoid duplicate settings and preserve all existing theme IDs/user selections.
+- Implement Home-only inheritance/overrides, live preview, Apply/Cancel/Reset, and per-card customization with safe versioned persistence.
+- No build, no Actions dispatch, no tests run, no BUILD_NUMBER increment until explicitly authorized. Current version/build: 0.3.0-dev / 7.
