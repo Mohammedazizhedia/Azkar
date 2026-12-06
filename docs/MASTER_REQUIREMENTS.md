@@ -247,3 +247,11 @@ Additional ideas: Ramadan mode, child mode, encrypted dua journal, multiple prof
 - Never commit keystore bytes, private keys, passwords, aliases, or tokens. A production publisher key must be stored as protected CI secrets and remain stable.
 - Detailed status and acceptance gates: [HUAWEI_INSTALL_TRUST.md](HUAWEI_INSTALL_TRUST.md).
 - No build/test/CI/device validation was performed; version/build unchanged.
+
+
+## 20. Offline Adhan audio — source implementation update (2026-12-06)
+- Added user-selected local audio per prayer, persisted URI grants, independent prayer toggles, playback gain, test-play and stop controls.
+- Added Android foreground mediaPlayback service with audio focus; it uses the existing rolling prayer alarm scheduler and does not download or bundle audio.
+- Adhan-only scheduling is independent of the notification/smart-silent prayer selection. The audio feature is disabled by default.
+- Build/test/device validation is pending the current-HEAD run. This explicit user request supersedes the older no-build instruction; candidate build number is 9.
+- HarmonyOS-native implementation and actual device acceptance remain separate gates.
