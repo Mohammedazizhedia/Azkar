@@ -20,6 +20,7 @@ Integrate prayer accountability into Azkar's existing Prayer Dashboard and praye
 
 Each of the five obligatory prayers may be:
 - Not recorded
+- Explicitly not yet prayed (pending, not counted as missed)
 - Performed in congregation
 - Performed on time
 - Missed
