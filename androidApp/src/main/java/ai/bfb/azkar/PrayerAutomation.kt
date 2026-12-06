@@ -1,5 +1,8 @@
 package ai.bfb.azkar
 
+import ai.bfb.azkar.data.prayer.SharedPreferencesPrayerAccountabilityRepository
+import ai.bfb.azkar.domain.prayer.FardPrayer
+
 import android.app.AlarmManager
 import android.app.Notification
 import android.app.NotificationChannel
@@ -63,6 +66,7 @@ internal object PrayerAlarmScheduler {
     private const val ACTION_ALERT = "ai.bfb.azkar.PRAYER_ALERT"
     private const val ACTION_REMINDER = "ai.bfb.azkar.PRAYER_REMINDER"
     private const val ACTION_IQAMA = "ai.bfb.azkar.PRAYER_IQAMA"
+    private const val ACTION_POST_PRAYER_FOLLOWUP = "ai.bfb.azkar.PRAYER_POST_FOLLOWUP"
     private const val ACTION_QUIET_END = "ai.bfb.azkar.PRAYER_QUIET_END"
     private const val ACTION_WINDOW_REFRESH = "ai.bfb.azkar.PRAYER_WINDOW_REFRESH"
     private const val TRACKING_PREFS = "azkar_prayer_alarm_ids"
@@ -70,10 +74,11 @@ internal object PrayerAlarmScheduler {
     fun scheduleUpcoming(context: Context) {
         val prayerSettings = runCatching { SharedPreferencesPrayerDashboardRepository(context).load() }.getOrNull() ?: return
         val automation = PrayerAutomationRepository(context).load()
+        val followUpConfig = SharedPreferencesPrayerAccountabilityRepository(context).loadFollowUpConfig()
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         cancelPreviouslyScheduled(context, alarmManager)
         if (automation.enabledPrayers.isEmpty() ||
-            !(automation.prayerNotifications || automation.iqamaReminder || automation.smartSilentMode)
+            !(automation.prayerNotifications || automation.iqamaReminder || automation.smartSilentMode || followUpConfig.enabled)
         ) return
         val zone = runCatching { ZoneId.of(prayerSettings.timeZoneId) }.getOrElse { ZoneId.systemDefault() }
         val now = ZonedDateTime.now(zone)
@@ -92,6 +97,14 @@ internal object PrayerAlarmScheduler {
                 if (prayer !in automation.enabledPrayers) continue
                 val prayerAt = ZonedDateTime.of(date, day.prayerTime(prayer), zone)
                 if (!prayerAt.isAfter(now)) continue
+                val accountabilityPrayer = FardPrayer.valueOf(prayer.name)
+                if (followUpConfig.isEnabledFor(accountabilityPrayer)) {
+                    val delayMinutes = followUpConfig.delayFor(accountabilityPrayer)
+                    val followUpAt = prayerAt.plusMinutes(delayMinutes.toLong())
+                    if (followUpAt.isAfter(now)) {
+                        schedule(context, alarmManager, followUpAt.toInstant().toEpochMilli(), ACTION_POST_PRAYER_FOLLOWUP, prayer, delayMinutes, ids)
+                    }
+                }
                 if (automation.prayerNotifications && automation.reminderMinutesBefore > 0) {
                     val reminderAt = prayerAt.minusMinutes(automation.reminderMinutesBefore.toLong())
                     if (reminderAt.isAfter(now)) schedule(context, alarmManager, reminderAt.toInstant().toEpochMilli(), ACTION_REMINDER, prayer, 0, ids)
@@ -172,6 +185,7 @@ internal class PrayerAlarmReceiver : BroadcastReceiver() {
             }
             "ai.bfb.azkar.PRAYER_REMINDER" -> showPrayerNotification(context, prayer, true)
             "ai.bfb.azkar.PRAYER_IQAMA" -> showIqamaNotification(context, prayer)
+            "ai.bfb.azkar.PRAYER_POST_FOLLOWUP" -> showPostPrayerFollowUpNotification(context, prayer, intent.getIntExtra("duration_minutes", 30))
             "ai.bfb.azkar.PRAYER_QUIET_END" -> restoreAudioMode(context)
             "ai.bfb.azkar.PRAYER_WINDOW_REFRESH" -> PrayerAlarmScheduler.scheduleUpcoming(context.applicationContext)
         }
@@ -190,6 +204,28 @@ internal class PrayerAlarmReceiver : BroadcastReceiver() {
             .setAutoCancel(true)
             .setCategory(Notification.CATEGORY_ALARM).setContentIntent(contentIntent).setPriority(Notification.PRIORITY_HIGH)
         manager.notify(9101 + prayer.ordinal, builder.build())
+    }
+
+    private fun showPostPrayerFollowUpNotification(context: Context, prayer: PrayerName, delayMinutes: Int) {
+        val config = SharedPreferencesPrayerAccountabilityRepository(context).loadFollowUpConfig()
+        val fard = FardPrayer.valueOf(prayer.name)
+        if (!config.isEnabledFor(fard)) return
+        if (Build.VERSION.SDK_INT >= 33 && context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) return
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        val channelId = ensurePrayerNotificationChannel(context, prayer)
+        val launch = context.packageManager.getLaunchIntentForPackage(context.packageName)
+        val contentIntent = launch?.let {
+            PendingIntent.getActivity(context, 9300 + prayer.ordinal, it, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        }
+        val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) Notification.Builder(context, channelId) else Notification.Builder(context)
+        builder.setSmallIcon(R.drawable.ic_notification_prayer)
+            .setContentTitle("متابعة صلاة ${prayer.arabicLabel}")
+            .setContentText("مرّت $delayMinutes دقيقة على دخول الوقت. هل صليت؟ افتح أذكار لتسجيل حالتك.")
+            .setAutoCancel(true)
+            .setCategory(Notification.CATEGORY_REMINDER)
+            .setContentIntent(contentIntent)
+            .setPriority(Notification.PRIORITY_DEFAULT)
+        manager.notify(9301 + prayer.ordinal, builder.build())
     }
 
     private fun showIqamaNotification(context: Context, prayer: PrayerName) {
