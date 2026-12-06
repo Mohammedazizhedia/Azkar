@@ -493,6 +493,205 @@ internal fun PrayerDashboardScreen(
             }
         }
     }
+    if (showPrayerSetup) {
+        PrayerSetupDialog(
+            initial = settings,
+            onDismiss = { if (settings != null) showPrayerSetup = false },
+            onSave = { next ->
+                runCatching { repository.save(next) }
+                    .onSuccess {
+                        settings = next
+                        settingsError = null
+                        showPrayerSetup = false
+                        PrayerAlarmScheduler.scheduleUpcoming(context.applicationContext)
+                    }
+                    .onFailure { error ->
+                        settingsError = error.message ?: "تعذر حفظ إعدادات الصلاة"
+                    }
+            }
+        )
+    }
+}
+
+
+@Composable
+private fun PrayerSetupDialog(
+    initial: PrayerDashboardPreferences?,
+    onDismiss: () -> Unit,
+    onSave: (PrayerDashboardPreferences) -> Unit
+) {
+    var location by remember(initial) { mutableStateOf(initial?.locationLabel ?: "القاهرة") }
+    var timeZone by remember(initial) { mutableStateOf(initial?.timeZoneId ?: "Africa/Cairo") }
+    var source by remember(initial) { mutableStateOf(initial?.source ?: PrayerTimeSource.CALCULATED) }
+    var method by remember(initial) { mutableStateOf(initial?.calculationMethod?.takeIf { it != PrayerCalculationMethod.MANUAL } ?: PrayerCalculationMethod.EGYPTIAN_GENERAL_AUTHORITY) }
+    var asrMethod by remember(initial) { mutableStateOf(initial?.asrMethod ?: AsrJuristicMethod.STANDARD) }
+    var highLatitude by remember(initial) { mutableStateOf(initial?.highLatitudeRule ?: HighLatitudeRule.MIDDLE_OF_NIGHT) }
+    var latitude by remember(initial) { mutableStateOf((initial?.latitude ?: 30.0444).toString()) }
+    var longitude by remember(initial) { mutableStateOf((initial?.longitude ?: 31.2357).toString()) }
+    var use24Hour by remember(initial) { mutableStateOf(initial?.use24HourClock ?: true) }
+    var fajr by remember(initial) { mutableStateOf(initial?.manualFajr.orEmpty()) }
+    var sunrise by remember(initial) { mutableStateOf(initial?.manualSunrise.orEmpty()) }
+    var dhuhr by remember(initial) { mutableStateOf(initial?.manualDhuhr.orEmpty()) }
+    var asr by remember(initial) { mutableStateOf(initial?.manualAsr.orEmpty()) }
+    var maghrib by remember(initial) { mutableStateOf(initial?.manualMaghrib.orEmpty()) }
+    var isha by remember(initial) { mutableStateOf(initial?.manualIsha.orEmpty()) }
+    var adjustFajr by remember(initial) { mutableStateOf((initial?.minuteAdjustments?.fajr ?: 0).toString()) }
+    var adjustDhuhr by remember(initial) { mutableStateOf((initial?.minuteAdjustments?.dhuhr ?: 0).toString()) }
+    var adjustAsr by remember(initial) { mutableStateOf((initial?.minuteAdjustments?.asr ?: 0).toString()) }
+    var adjustMaghrib by remember(initial) { mutableStateOf((initial?.minuteAdjustments?.maghrib ?: 0).toString()) }
+    var adjustIsha by remember(initial) { mutableStateOf((initial?.minuteAdjustments?.isha ?: 0).toString()) }
+    var error by remember { mutableStateOf<String?>(null) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("إعداد مواقيت الصلاة") },
+        text = {
+            Column(
+                Modifier.fillMaxWidth().heightIn(max = 520.dp).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                OutlinedTextField(location, { location = it }, label = { Text("اسم المدينة أو الموقع") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(timeZone, { timeZone = it }, label = { Text("المنطقة الزمنية (مثل Africa/Cairo)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                Text("مصدر المواقيت", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    FilterChip(selected = source == PrayerTimeSource.CALCULATED, onClick = { source = PrayerTimeSource.CALCULATED }, label = { Text("حساب فلكي") })
+                    FilterChip(selected = source == PrayerTimeSource.MANUAL, onClick = { source = PrayerTimeSource.MANUAL }, label = { Text("جدول يدوي") })
+                }
+                if (source == PrayerTimeSource.CALCULATED) {
+                    OutlinedTextField(latitude, { latitude = it }, label = { Text("خط العرض") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(longitude, { longitude = it }, label = { Text("خط الطول") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth())
+                    Text("طريقة الحساب", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        PrayerCalculationMethod.values().filter { it != PrayerCalculationMethod.MANUAL }.forEach { option ->
+                            FilterChip(selected = method == option, onClick = { method = option }, label = { Text(option.arabicLabel()) })
+                        }
+                    }
+                    Text("طريقة حساب العصر", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        FilterChip(selected = asrMethod == AsrJuristicMethod.STANDARD, onClick = { asrMethod = AsrJuristicMethod.STANDARD }, label = { Text("قياسي") })
+                        FilterChip(selected = asrMethod == AsrJuristicMethod.HANAFI, onClick = { asrMethod = AsrJuristicMethod.HANAFI }, label = { Text("حنفي") })
+                    }
+                    Text("قاعدة خطوط العرض المرتفعة", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        HighLatitudeRule.values().forEach { option ->
+                            FilterChip(selected = highLatitude == option, onClick = { highLatitude = option }, label = { Text(option.arabicLabel()) })
+                        }
+                    }
+                    Text("تصحيح الدقائق (من -30 إلى +30)", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                    listOf(
+                        "الفجر" to adjustFajr, "الظهر" to adjustDhuhr, "العصر" to adjustAsr,
+                        "المغرب" to adjustMaghrib, "العشاء" to adjustIsha
+                    ).forEach { (label, value) ->
+                        OutlinedTextField(
+                            value = value,
+                            onValueChange = { next ->
+                                when (label) {
+                                    "الفجر" -> adjustFajr = next
+                                    "الظهر" -> adjustDhuhr = next
+                                    "العصر" -> adjustAsr = next
+                                    "المغرب" -> adjustMaghrib = next
+                                    else -> adjustIsha = next
+                                }
+                            },
+                            label = { Text(label) },
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                } else {
+                    Text("أدخل المواقيت المعتمدة من الجهة المحلية لديك بصيغة HH:mm.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    listOf(
+                        "الفجر" to fajr, "الشروق" to sunrise, "الظهر" to dhuhr,
+                        "العصر" to asr, "المغرب" to maghrib, "العشاء" to isha
+                    ).forEach { (label, value) ->
+                        OutlinedTextField(
+                            value = value,
+                            onValueChange = { next ->
+                                when (label) {
+                                    "الفجر" -> fajr = next
+                                    "الشروق" -> sunrise = next
+                                    "الظهر" -> dhuhr = next
+                                    "العصر" -> asr = next
+                                    "المغرب" -> maghrib = next
+                                    else -> isha = next
+                                }
+                            },
+                            label = { Text("$label (HH:mm)") },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Checkbox(checked = use24Hour, onCheckedChange = { use24Hour = it })
+                    Text("استخدام نظام 24 ساعة")
+                }
+                error?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 12.sp) }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                val result = runCatching {
+                    require(location.isNotBlank()) { "أدخل اسم المدينة أو الموقع." }
+                    val zone = ZoneId.of(timeZone.trim())
+                    val coordinates = if (source == PrayerTimeSource.CALCULATED) {
+                        PrayerCoordinates(
+                            requireNotNull(latitude.toDoubleOrNull()) { "خط العرض غير صحيح." },
+                            requireNotNull(longitude.toDoubleOrNull()) { "خط الطول غير صحيح." }
+                        )
+                    } else null
+                    val adjustments = PrayerMinuteAdjustments(
+                        fajr = parsePrayerMinuteAdjustment(adjustFajr),
+                        dhuhr = parsePrayerMinuteAdjustment(adjustDhuhr),
+                        asr = parsePrayerMinuteAdjustment(adjustAsr),
+                        maghrib = parsePrayerMinuteAdjustment(adjustMaghrib),
+                        isha = parsePrayerMinuteAdjustment(adjustIsha)
+                    )
+                    val next = PrayerDashboardPreferences(
+                        locationLabel = location.trim(),
+                        timeZoneId = zone.id,
+                        source = source,
+                        calculationMethod = if (source == PrayerTimeSource.CALCULATED) method else PrayerCalculationMethod.MANUAL,
+                        asrMethod = asrMethod,
+                        highLatitudeRule = highLatitude,
+                        use24HourClock = use24Hour,
+                        manualFajr = fajr.takeIf { source == PrayerTimeSource.MANUAL },
+                        manualSunrise = sunrise.takeIf { source == PrayerTimeSource.MANUAL },
+                        manualDhuhr = dhuhr.takeIf { source == PrayerTimeSource.MANUAL },
+                        manualAsr = asr.takeIf { source == PrayerTimeSource.MANUAL },
+                        manualMaghrib = maghrib.takeIf { source == PrayerTimeSource.MANUAL },
+                        manualIsha = isha.takeIf { source == PrayerTimeSource.MANUAL },
+                        latitude = coordinates?.latitude,
+                        longitude = coordinates?.longitude,
+                        minuteAdjustments = adjustments
+                    )
+                    if (source == PrayerTimeSource.CALCULATED) {
+                        PrayerTimeCalculator.calculate(LocalDate.now(zone), zone, requireNotNull(coordinates), method, asrMethod, highLatitude, adjustments)
+                    }
+                    next
+                }
+                result.onSuccess(onSave).onFailure { error = it.message ?: "راجع البيانات المدخلة." }
+            }) { Text("حفظ الإعدادات") }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("إلغاء") } },
+        containerColor = MaterialTheme.colorScheme.surface
+    )
+}
+
+private fun PrayerCalculationMethod.arabicLabel(): String = when (this) {
+    PrayerCalculationMethod.EGYPTIAN_GENERAL_AUTHORITY -> "الهيئة المصرية العامة للمساحة"
+    PrayerCalculationMethod.UMM_AL_QURA -> "أم القرى"
+    PrayerCalculationMethod.MUSLIM_WORLD_LEAGUE -> "رابطة العالم الإسلامي"
+    PrayerCalculationMethod.NORTH_AMERICA -> "أمريكا الشمالية"
+    PrayerCalculationMethod.KARACHI -> "كراتشي"
+    PrayerCalculationMethod.MANUAL -> "يدوي"
+}
+
+private fun HighLatitudeRule.arabicLabel(): String = when (this) {
+    HighLatitudeRule.MIDDLE_OF_NIGHT -> "منتصف الليل"
+    HighLatitudeRule.ONE_SEVENTH -> "سبع الليل"
+    HighLatitudeRule.ANGLE_BASED -> "حسب الزاوية"
 }
 
 
