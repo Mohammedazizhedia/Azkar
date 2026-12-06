@@ -1,7 +1,7 @@
 # Home Studio — Home dashboard personalization specification
 
 **Date:** 2026-12-06  
-**Status:** Partially implemented in Android source; full acceptance remains open  
+**Status:** Android source implementation complete; device/CI validation and HarmonyOS parity remain open  
 **Platform scope:** Android Compose first; HarmonyOS native parity is a separate follow-up  
 **Build policy:** Source/GitHub maintenance only. Do not run or trigger builds. Keep version 0.3.0-dev / build 7.
 
