@@ -553,3 +553,11 @@
 - Regression coverage added for both cases. Test execution remains pending; workflow is manual-only and was not dispatched to avoid producing an APK.
 - Source: `ddbb818b80bab545fc685ddc3a669bf45d1844bc`; tests: `2530a7b55c882b259271db0c0b4a08bd6ad92b4a`.
 - Version/build unchanged: `0.3.0-dev / 10`.
+
+
+### 2026-12-06 — Import and Quran boundary regression expansion
+- Added CSV regression coverage for Eastern Arabic-Indic digits (۰–۹) and for ambiguous repetition wording accompanied by explicit selectable numeric alternatives; source wording must remain intact.
+- Added Quran wird tests for sequential Surah transitions, exact corpus-end behavior versus wrap-around, and invalid range rejection.
+- These are test-source additions only. Tests have not been executed; no APK/build was generated and no device acceptance is claimed.
+- Test commits: `74f31ca9cb0ee0c2b64ea1a43a461fb1b38add37` and `2c59bea6c68ff10bc0155e8f69d3529d8de4c843`.
+- Version/build unchanged: `0.3.0-dev / 10`.
