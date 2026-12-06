@@ -158,3 +158,7 @@ A dedicated UX/UI redesign issue now governs the app-wide usability correction b
 - [x] Serialize same-branch Android builds and cancel superseded runs.
 - [ ] Validate latest AOSP emulator run and publish latest APK artifacts.
 - [ ] Complete remaining Prayer/Qibla and tablet visual acceptance.
+
+
+## Executive execution directive — 2026-12-06 19:55 UTC
+User authorization: close only work that has passed its acceptance gate; continue remaining workstreams in parallel under central integration. Implementation alone is not acceptance. Keep importer, Quran, prayer/Adhan, settings, visual UX, security, and HarmonyOS gates open until their evidence is recorded. Preserve 0.3.0-dev / build 10; no APK build is authorized by this directive.
