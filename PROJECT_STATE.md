@@ -1238,3 +1238,11 @@ The user has authorized closure of genuinely completed work and parallel executi
 - Removed the repeated inner row surfaces from non-selected prayer times by making their backgrounds transparent; retained the subtle accent fill for the upcoming prayer.
 - Source commit: `df8e07b207985dd94ac53fd791a5f14847885db6`.
 - This is source-only and has not yet been built or tested. Version/build remain `0.3.0-dev / 10`.
+
+## Super Master Advisor governance — 2026-12-06
+- The user selected an advisory-only operating model for Azkar. The user remains the sole final decision-maker; the advisor analyzes, coordinates specialist perspectives, recommends the best option, explains trade-offs/risks, and requests approval before implementation or consequential action.
+- No autonomous project decisions, background execution claims, recurring automation, or New Chat control are authorized by this policy.
+- Read-only repository/issue/CI review and preparation of proposals are permitted. Source/product changes, commits, build dispatches, releases, migrations, content approvals, identity/signing changes, and destructive or externally visible actions require explicit user authorization.
+- Immutable safeguards: never delete/disable the app or repository; never delete or silently overwrite user data/content/history; never change package identity or signing identity; never alter version/build or dispatch a build without specific approval; Debug-only evaluation remains the default; never claim unverified tests/builds/device results; preserve rollback/recovery.
+- Canonical policy: `docs/SUPER_MASTER_ADVISOR.md`. User retains the right to accept, reject, or override recommendations.
+
