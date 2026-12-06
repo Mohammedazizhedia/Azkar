@@ -344,3 +344,10 @@ Do not mark complete until the exact failure is reproduced or isolated, the fix 
 - [ ] Run the instrumentation test, full JVM suite, lint/compile, and device validation. Issue #11 remains open.
 - Source commits: `c54dbdd8f90ac9f68ad7ec0e5428f8d33077708c`, `136a3fd87c0c48331a55acff2ba9af5d04a2e2cc`, `ba92f77d3c316c265722bbdc4d0a29375d18865f`; test commits: `ea805fb7070edcaf3efef0d7a81d79165837436d`, `ad06f4d4057337b7eca9d327861859b5626459a2`.
 - No tests executed, no build/APK generated. Version/build unchanged: `0.3.0-dev / 10`.
+
+
+## Execution update — 2026-12-06
+- **Build 10:** workflow `47706432584` succeeded for source commit `a42d16e8b6591eebe209a789ee5e2e5de3d8918f`. 188/188 JVM tests passed; instrumentation test sources compiled; emulator tests were skipped because the run was push-triggered. Debug lint and APK verification succeeded (33 warnings, 0 errors). Debug APK and ZIP artifacts were uploaded.
+- **Version/build:** unchanged at `0.3.0-dev / 10`.
+- **New unvalidated source commits:** `abdfaeb6ee78485f4b3cfb5921ea9e37aff803da` surfaces content-store read errors on the home screen and blocks fallback staging after read failure; `71247f8b45132375f3874e6559aba9b408dd4e5b` adds safe error handling in Content Management and blocks imports while storage integrity is uncertain.
+- **Next gate:** run JVM tests, instrumentation compilation, lint, and a new Debug build for these newer source commits; then inspect the five remaining lint warning groups and conduct Huawei/Samsung device validation. Do not claim device/runtime validation from emulator-source compilation alone.
