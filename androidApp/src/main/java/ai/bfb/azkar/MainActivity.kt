@@ -2233,7 +2233,7 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
                         pendingPlanDhikrId = dhikrId
                     }
                 },
-                onOpenQuran = { task ->
+                onOpenQuran = { task, taskDate ->
                     val targetKind = when (task.kind) {
                         DailyTaskKind.QURAN_SURAH -> QuranWirdTargetKind.SURAH
                         DailyTaskKind.QURAN_JUZ -> QuranWirdTargetKind.JUZ
@@ -2256,7 +2256,7 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
                     }
                     resolvedRange.onSuccess { range ->
                         activeQuranTask = task
-                        activeQuranTaskDate = if (openTomorrowPlan) LocalDate.now().plusDays(1) else LocalDate.now()
+                        activeQuranTaskDate = taskDate
                         activeQuranPageRange = range
                         pendingQuranPage = range.firstPage
                         showStatistics = false
