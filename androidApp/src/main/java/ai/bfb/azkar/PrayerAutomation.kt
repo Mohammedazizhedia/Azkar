@@ -80,7 +80,9 @@ internal object PrayerAlarmScheduler {
         if (quietState.contains("previous_filter") && activeQuietUntil > System.currentTimeMillis()) {
             schedule(context, alarmManager, activeQuietUntil, ACTION_QUIET_END, PrayerName.ISHA, 0, ids)
         }
-        for (offset in 0..30) {
+        // Keep the pending-alarm count comfortably below Android's per-app alarm limit.
+        // Each fired prayer event replenishes the rolling seven-day window.
+        for (offset in 0..6) {
             val date = LocalDate.now(zone).plusDays(offset.toLong())
             val day = runCatching { calculateDay(prayerSettings, date, zone) }.getOrNull() ?: continue
             for (prayer in listOf(PrayerName.FAJR, PrayerName.DHUHR, PrayerName.ASR, PrayerName.MAGHRIB, PrayerName.ISHA)) {
@@ -165,6 +167,9 @@ internal class PrayerAlarmReceiver : BroadcastReceiver() {
             "ai.bfb.azkar.PRAYER_IQAMA" -> showIqamaNotification(context, prayer)
             "ai.bfb.azkar.PRAYER_QUIET_END" -> restoreAudioMode(context)
         }
+        // Refill the rolling window after an event fires so reminders continue
+        // beyond the initial seven days without hundreds of pending alarms.
+        PrayerAlarmScheduler.scheduleUpcoming(context.applicationContext)
     }
 
     private fun showPrayerNotification(context: Context, prayer: PrayerName, reminder: Boolean) {
