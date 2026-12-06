@@ -88,6 +88,7 @@ class PrayerTimeCalculatorTest {
         }
     }
 
+    // CI regression: assert Cairo's actual UTC+2/UTC+3 offsets across DST.
     @Test fun cairoDaylightSavingOffsetIsReflectedInLocalPrayerTimes() {
         val point = PrayerCoordinates(30.0444, 31.2357)
         val zone = ZoneId.of("Africa/Cairo")
