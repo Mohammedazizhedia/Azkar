@@ -342,3 +342,14 @@ The app now bundles IBM Plex Sans Arabic in four weights, Noto Naskh Arabic, and
 - Prayer setup was previously misrouted into Widget Studio. It now opens an in-screen editor, validates the schedule, and persists via SharedPreferencesPrayerDashboardRepository.
 - Corrected an extra parenthesis in the Home prayer card Surface call. Static delimiter checks passed for the modified MainActivity and PrayerDashboardScreen source files; no compiler/build claim.
 - Continue source-only review unless the user explicitly authorizes a build. Do not change VERSION or BUILD_NUMBER. Remaining gate: regression of every action and physical device QA on phone/tablet.
+
+
+## Version/artifact and Huawei warning handover — 2026-12-06
+- User requires the app version to be visible in the APK/ZIP deliverables and reports Huawei marks the APK as a threat, requesting an option to open it.
+- Current source: VERSION 0.3.0-dev, BUILD_NUMBER 7; Gradle uses these for versionName/versionCode and BuildConfig. Debug application ID is `ai.bfb.azkar.debug` (suffix from build.gradle.kts); base application ID remains `ai.bfb.azkar`.
+- Updated drawer version block shows version, build number, and installed application ID with stronger visual hierarchy.
+- Updated `.github/workflows/build-android.yml` to remain manual-dispatch only and Debug-only. On a future authorized run it creates a versioned APK plus a ZIP containing APK, BUILD-INFO, SHA256SUMS, and SIGNATURE-INFO; ZIP gets its own checksum and artifact names include version/build.
+- Read `docs/HUAWEI_INSTALL_TRUST.md` before any signing change. Do not promise or attempt to force an "open anyway" choice; the system installer/security center owns that UI. A debug signature/sideloading warning cannot be solved by hiding app behavior.
+- Do not change application ID or signing identity until the fingerprint of the already-installed APK is known. A signing mismatch can block update-over-install. Never commit signing material.
+- No build, tests, CI, APK/ZIP output, signing-key change, or Huawei device validation. Keep version 0.3.0-dev/build 7.
+- Next evidence needed: exact Huawei warning text and the security app/engine that displays it; current installed APK certificate fingerprint; then plan a stable publisher signing path without uninstalling or losing app data.
