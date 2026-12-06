@@ -21,6 +21,10 @@ data class ContentPackageDiff(
     val hasChanges: Boolean
         get() = canonicalChanges.any { it.kind != ContentChangeKind.UNCHANGED } ||
             placementChanges.any { it.kind != ContentChangeKind.UNCHANGED }
+
+    /** Removed placement IDs may still own local counters, favorites, notes, or edits. */
+    val removedPlacementIds: List<String>
+        get() = placementChanges.filter { it.kind == ContentChangeKind.REMOVED }.map { it.recordId }
 }
 
 object ContentPackageDiffer {
