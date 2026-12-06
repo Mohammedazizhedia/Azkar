@@ -368,3 +368,10 @@
 - Group operations retain task IDs, dhikrId links, completion, scheduled time, reminder lead, Quran tasks, and counter/achievement history.
 - Added JVM test cases for rename and reorder behavior; tests were authored but not run.
 - Source/docs only. No build or CI run; version remains 0.3.0-dev / build 7.
+
+## 2026-12-06 — Daily Plan individual task controls
+- Added per-task editing for the plan title, scheduled time, and reminder lead minutes.
+- Added per-dhikr up/down controls scoped to its current group.
+- Saving retains task ID, dhikrId, group, target, counter progress, and completion state, then reschedules upcoming reminders.
+- Added JVM test cases for field preservation, invalid edit rejection, and within-group reorder; tests were not run.
+- No build/CI/device validation; version remains 0.3.0-dev / build 7.
