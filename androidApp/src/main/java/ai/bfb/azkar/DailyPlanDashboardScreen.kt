@@ -57,9 +57,13 @@ internal data class DailyPlanTask(
     val reminderMinutes: Int = 10
 )
 
-internal fun dailyPlanTaskProgress(task: DailyPlanTask, counterProgress: Map<String, Int>): Float {
+internal fun dailyPlanTaskProgress(
+    task: DailyPlanTask,
+    counterProgress: Map<String, Int>,
+    counterTargets: Map<String, Int> = emptyMap()
+): Float {
     val dhikrId = task.dhikrId ?: return if (task.completed) 1f else 0f
-    val target = task.target.coerceAtLeast(1)
+    val target = (counterTargets[dhikrId] ?: task.target).coerceAtLeast(1)
     return ((counterProgress[dhikrId] ?: 0).coerceAtLeast(0).toFloat() / target).coerceIn(0f, 1f)
 }
 
@@ -124,6 +128,7 @@ internal fun DailyPlanDashboardScreen(
     palette: Palette,
     adhkarOptions: List<Dhikr>,
     counterProgress: Map<String, Int>,
+    counterTargets: Map<String, Int>,
     onBack: () -> Unit,
     onOpenDhikr: (String) -> Unit,
     onOpenQuran: () -> Unit,
@@ -148,7 +153,7 @@ internal fun DailyPlanDashboardScreen(
             .onFailure { notice = it.message ?: "تعذر حفظ الخطة" }
     }
 
-    val completedCount = tasks.count { dailyPlanTaskProgress(it, counterProgress) >= 1f }
+    val completedCount = tasks.count { dailyPlanTaskProgress(it, counterProgress, counterTargets) >= 1f }
     val percent = if (tasks.isEmpty()) 0 else (tasks.map { dailyPlanTaskProgress(it, counterProgress) }.average() * 100).toInt()
     val dateLabel = selectedDate.format(DateTimeFormatter.ofPattern("EEEE d MMMM", Locale("ar", "EG")))
     val weeklyPlans = remember(selectedDate, tasks) {
@@ -300,11 +305,11 @@ internal fun DailyPlanDashboardScreen(
                                         color = palette.accent, fontSize = 9.sp, fontWeight = FontWeight.Medium
                                     )
                                 }
-                                val taskProgress = dailyPlanTaskProgress(task, counterProgress)
+                                val taskProgress = dailyPlanTaskProgress(task, counterProgress, counterTargets)
                                 if (task.dhikrId != null) {
                                     val current = (counterProgress[task.dhikrId] ?: 0).coerceAtLeast(0)
                                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                        Text("الإنجاز $current / ${task.target}", color = palette.accent, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                                        Text("الإنجاز $current / ${counterTargets[task.dhikrId] ?: task.target}", color = palette.accent, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
                                         Text("${(taskProgress * 100).toInt()}٪", color = palette.muted, fontSize = 9.sp)
                                     }
                                     LinearProgressIndicator(
