@@ -410,6 +410,7 @@ private fun AddDailyPlanTaskDialog(
         mutableStateOf(setOf(adhkarOptions.firstOrNull { it.categoryId == "morning" }?.categoryId ?: adhkarOptions.firstOrNull()?.categoryId.orEmpty()))
     }
     var expandedSubgroupIds by remember { mutableStateOf<Set<String>>(emptySet()) }
+    var quranMenuExpanded by remember { mutableStateOf(false) }
     var quranKind by remember { mutableStateOf(DailyTaskKind.QURAN_SURAH) }
     var quranTitle by remember { mutableStateOf("") }
     var quranDetail by remember { mutableStateOf("") }
@@ -441,7 +442,7 @@ private fun AddDailyPlanTaskDialog(
                 Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                     FilterChip(selected = planType == "adhkar", onClick = {
                         planType = "adhkar"
-                        taskTime = when (selectedCategoryId) { "morning" -> "06:00"; "evening" -> "16:00"; else -> "06:00" }
+                        taskTime = "06:00"
                     }, label = { Text("مجموعة الأذكار") })
                     FilterChip(selected = planType == "quran", onClick = { planType = "quran"; taskTime = "20:00" }, label = { Text("مجموعة القرآن") })
                 }
@@ -522,17 +523,17 @@ private fun AddDailyPlanTaskDialog(
                 } else {
                     taskTime = taskTime.takeIf { it.isNotBlank() } ?: "20:00"
                     Box {
-                        OutlinedButton(onClick = { categoryMenu = true }, modifier = Modifier.fillMaxWidth()) {
+                        OutlinedButton(onClick = { quranMenuExpanded = true }, modifier = Modifier.fillMaxWidth()) {
                             Text(quranKind.label)
                         }
-                        DropdownMenu(expanded = categoryMenu, onDismissRequest = { categoryMenu = false }) {
+                        DropdownMenu(expanded = quranMenuExpanded, onDismissRequest = { quranMenuExpanded = false }) {
                             listOf(
                                 DailyTaskKind.QURAN_SURAH,
                                 DailyTaskKind.QURAN_JUZ,
                                 DailyTaskKind.QURAN_HIZB,
                                 DailyTaskKind.QURAN_PAGES
                             ).forEach { option ->
-                                DropdownMenuItem(text = { Text(option.label) }, onClick = { quranKind = option; categoryMenu = false })
+                                DropdownMenuItem(text = { Text(option.label) }, onClick = { quranKind = option; quranMenuExpanded = false })
                             }
                         }
                     }
