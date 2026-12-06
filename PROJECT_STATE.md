@@ -1063,3 +1063,11 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - Quran gaps remain: sequential engine is not yet linked to Daily Plan/Glance; no licensed tafsir/asbab/recitation packages installed; share-card Arabic font/shaping still needs visual QA; full corpus fixtures and real package integration are pending.
 - Import gaps remain: real SAF picker-to-stage path must be tested on Samsung/Huawei with actual JSON, CSV and XLSX documents; provider-specific errors are not yet reproduced.
 - No Quran text, supplied workbook, approved content, user data, version, package ID, or build number was changed.
+
+
+## Follow-up source delta — 2026-12-06 20:00 UTC
+- Latest source checkpoint: `073e983b280bc962728f4ae927b16c8d60c45700` on `main`.
+- Tightened Quran wird corpus validation to reject non-sequential ayah order, duplicates, and surah gaps; added a regression case.
+- Tightened CSV detection so semicolon-delimited text is not misidentified as CSV while the parser supports comma-separated files only.
+- All new test files remain authored but unexecuted. The push workflow for the preceding source checkpoint was skipped; no successful current-source CI is available.
+- Version/build remain `0.3.0-dev / 10`. No APK or device test.
