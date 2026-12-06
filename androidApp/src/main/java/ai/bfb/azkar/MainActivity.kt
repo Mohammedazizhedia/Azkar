@@ -3185,6 +3185,8 @@ private fun AppearanceSheet(
                             loadHomeBackgroundImage(previewContext, homeAppearance.selectedBackgroundImageUri, maxDimension = 900)
                         }
                     }
+                    val previewHomeText = homeAppearance.textHex.takeIf { it.isNotBlank() }?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: palette.text
+                    val previewHomeMuted = homeAppearance.mutedHex.takeIf { it.isNotBlank() }?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: palette.muted
                     Surface(shape = RoundedCornerShape(homeAppearance.cardCornerRadius.dp), color = (homeAppearance.surfaceHex.takeIf { it.isNotBlank() }?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: palette.surface).copy(alpha = if (homeAppearance.cardStyle == HomeCardStyle.GLASS) homeAppearance.cardOpacity else 1f), border = androidx.compose.foundation.BorderStroke(1.dp, palette.accent.copy(alpha = .25f))) {
                         Box {
                             previewImage?.let { Image(bitmap = it, contentDescription = "معاينة خلفية الصفحة الرئيسية", modifier = Modifier.matchParentSize(), contentScale = when (homeAppearance.backgroundFit) { HomeBackgroundFit.CROP -> ContentScale.Crop; HomeBackgroundFit.FIT -> ContentScale.Fit; HomeBackgroundFit.FILL_BOUNDS -> ContentScale.FillBounds }, alignment = androidx.compose.ui.BiasAlignment(homeAppearance.backgroundPositionX * 2f - 1f, homeAppearance.backgroundPositionY * 2f - 1f)) }
@@ -3193,8 +3195,8 @@ private fun AppearanceSheet(
                                 HomeDashboardSemanticIcon(AzkarIconKind.MORNING, homeAppearance.accentHex.takeIf { it.isNotBlank() }?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: palette.accent, homeAppearance.iconFamily, homeAppearance.iconScale)
                                 Spacer(Modifier.width(9.dp))
                                 Column {
-                                    Text("معاينة كارت الصفحة الرئيسية", color = palette.text, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                                    Text("الخلفية والأيقونات والكروت تتغير هنا بشكل مستقل", color = palette.muted, fontSize = 10.sp)
+                                    Text("معاينة كارت الصفحة الرئيسية", color = previewHomeText, fontWeight = FontWeight(homeAppearance.fontWeight), fontSize = (12f * homeAppearance.fontScale).sp, lineHeight = (16f * homeAppearance.lineHeightMultiplier).sp, letterSpacing = homeAppearance.letterSpacingEm.em)
+                                    Text("الخلفية والأيقونات والكروت تتغير هنا بشكل مستقل", color = previewHomeMuted, fontSize = (10f * homeAppearance.fontScale).sp, lineHeight = (14f * homeAppearance.lineHeightMultiplier).sp, letterSpacing = homeAppearance.letterSpacingEm.em)
                                 }
                             }
                         }
