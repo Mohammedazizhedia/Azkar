@@ -4397,9 +4397,9 @@ private fun ContentManagementScreen(
                             ContentImportFormat.XLSX ->
                                 ContentPackageJsonCodec.encode(AdhkarXlsxImporter.importDraft(bytes, batchId))
                             ContentImportFormat.CSV ->
-                                ContentPackageJsonCodec.encode(AdhkarCsvImporter.importDraft(bytes.toString(Charsets.UTF_8), batchId))
+                                ContentPackageJsonCodec.encode(AdhkarCsvImporter.importDraft(StrictUtf8.decode(bytes).removePrefix("\uFEFF"), batchId))
                             ContentImportFormat.JSON -> {
-                                val jsonText = bytes.toString(Charsets.UTF_8).removePrefix("\uFEFF")
+                                val jsonText = StrictUtf8.decode(bytes).removePrefix("\uFEFF")
                                 if (AzkarEncyclopediaJsonImporter.isSourceFormat(jsonText)) {
                                     ContentPackageJsonCodec.encode(
                                         AzkarEncyclopediaJsonImporter.importDraft(jsonText, stableEncyclopediaBatchId(jsonText))
