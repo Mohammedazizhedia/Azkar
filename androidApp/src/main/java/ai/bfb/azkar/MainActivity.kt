@@ -649,6 +649,7 @@ private fun AzkarApp(openDailyPlan: Boolean = false) {
     var selectionMode by remember { mutableStateOf(false) }
     var focusMode by remember { mutableStateOf(false) }
     var focusIndex by remember { mutableIntStateOf(0) }
+    var pendingPlanDhikrId by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(selectedCollection, selectedSubgroupId, visibleAdhkar.size) { focusIndex = 0 }
     fun syncDailyPlanDhikr(dhikrId: String, completed: Boolean) {
         DailyPlanStore(context).setDhikrCompleted(LocalDate.now(), dhikrId, completed)
@@ -683,6 +684,19 @@ private fun AzkarApp(openDailyPlan: Boolean = false) {
         }
     }
     val listState = rememberLazyListState()
+    LaunchedEffect(pendingPlanDhikrId, visibleAdhkar) {
+        val targetId = pendingPlanDhikrId ?: return@LaunchedEffect
+        val targetIndex = visibleAdhkar.indexOfFirst { it.id == targetId }
+        if (targetIndex >= 0) {
+            if (focusMode) {
+                focusIndex = targetIndex
+                listState.scrollToItem(0)
+            } else {
+                listState.animateScrollToItem(targetIndex)
+            }
+            pendingPlanDhikrId = null
+        }
+    }
     val snackbarHostState = remember { SnackbarHostState() }
     BackHandler(enabled = showContentManagement) { showContentManagement = false }
     BackHandler(enabled = !showHomeDashboard && !showQuranReader && !showPrayerDashboard && !showWidgetStudio && !showSettings && !showContentManagement) {
@@ -2164,21 +2178,18 @@ private fun AzkarApp(openDailyPlan: Boolean = false) {
                     if (targetDhikr != null) {
                         showStatistics = false
                         showHomeDashboard = false
+                        // Reveal only this completed card for direct plan navigation;
+                        // its count, completion event, and history remain untouched.
+                        hiddenCompletedIds = hiddenCompletedIds - dhikrId
+                        dismissedCompletedIds = dismissedCompletedIds - dhikrId
+                        prefs.edit()
+                            .putStringSet(hiddenPreferenceKey, hiddenCompletedIds)
+                            .putStringSet(dismissedPreferenceKey, dismissedCompletedIds)
+                            .apply()
                         selectedCollection = targetDhikr.categoryId
                         selectedSubgroupId = targetDhikr.subgroupId
-                        adhkarBrowseLevel = if (targetDhikr.subgroupId == null) 1 else 2
-                        scope.launch {
-                            delay(220)
-                            val targetIndex = visibleAdhkar.indexOfFirst { it.id == dhikrId }
-                            if (targetIndex >= 0) {
-                                if (focusMode) {
-                                    focusIndex = targetIndex
-                                    listState.scrollToItem(0)
-                                } else {
-                                    listState.animateScrollToItem(targetIndex)
-                                }
-                            }
-                        }
+                        adhkarBrowseLevel = 2
+                        pendingPlanDhikrId = dhikrId
                     }
                 },
                 onOpenQuran = {
