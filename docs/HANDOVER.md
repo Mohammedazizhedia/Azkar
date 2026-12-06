@@ -144,3 +144,22 @@
 - This is a preview-only refinement; the persisted Quran size control remains independent from adhkar size. No religious source text or content data was changed.
 - Commit: `234dab02c6d1cad453aac41cf99625335f4b0760`.
 - GitHub Actions run: `47563605361` (queued at checkpoint; not yet validated). Do not mark Settings Studio complete until build, tests, and tablet acceptance pass.
+
+
+## Aurora A/B theme library increment — 2026-12-06
+- Confirmed the app is native Android Kotlin + Jetpack Compose + Glance.
+- Added additive theme IDs `AURORA_A` and `AURORA_B`; all 28 existing theme IDs remain present and in their original order. Matching light/dark palette entries are available through Appearance Studio.
+- Centralized the existing 30 light/dark app palettes (28 legacy + A/B) in `AzkarVisualTokens.kt` alongside shared spacing, radius, motion, touch-target, Quran typography, and A/B color tokens. Existing screen references continue to resolve through the shared palette lists.
+- Corrected Aurora B muted/gold light tokens to the requested values. A/B palette values follow the supplied specifications.
+- Fixed the Android emulator action's instrumentation command: the previous multiline conditional was split by the runner and failed with a shell parse error before Gradle tests ran. New workflow run #1208 is queued; no CI pass is claimed yet.
+- Scope is a design-system/theme foundation increment, not completion of the full HYBRID screen redesign. The bundled offline fonts currently include Readex Pro and Amiri Quran; IBM Plex Sans Arabic is not yet bundled, so do not claim the A typography requirement is complete. Keep the existing font choices and user settings until a licensed/offline IBM Plex asset is added and verified.
+- No counter, prayer-time, Qibla, Quran, widget, group, backup, or user-data logic was intentionally changed.
+
+
+### Next implementation sequence
+1. Verify workflow #1208 and inspect the instrumentation runner result.
+2. Complete the HYBRID Compose screen work in small screen-by-screen increments; keep B focus mode and A palette as the hybrid default while retaining selectable A and B theme presets.
+3. Bundle IBM Plex Sans Arabic (400/500/600/700) as an offline asset before assigning it to A; retain Readex Pro and Amiri Quran.
+4. Replace remaining translucent/outlined prayer surfaces with the shared solid token surface where appropriate, and inspect the reported wide frame on device before changing its geometry.
+5. Revisit daily-plan task progress against the actual counter target and add focused tests for reset/undo/hide/show-completed flows.
+6. Ask for the original custom theme snippet/screenshot before restoring that specific user-provided theme; do not reconstruct it from memory.
