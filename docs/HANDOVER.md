@@ -1,6 +1,6 @@
 # Handover — Azkar
 
-**Last updated:** 2026-12-05  
+**Last updated:** 2026-12-06  
 **Repository:** https://github.com/Mohammedazizhedia/Azkar  
 **Branch:** `main` · **Visibility:** Public  
 **Version:** `0.3.0-dev` · **Build number / versionCode:** `7`  
