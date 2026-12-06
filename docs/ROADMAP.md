@@ -138,3 +138,9 @@ A dedicated UX/UI redesign issue now governs the app-wide usability correction b
 - [ ] Validate all screens on a narrow Android phone and a tablet; verify RTL and large font sizes.
 - [ ] Complete Settings Studio, adhkar accordion/focus flow QA, and widget studio.
 - [ ] Verify CI on latest HEAD and publish the resulting test APK only after all required steps pass.
+
+
+## Test build 7 — 2026-12-06
+- `BUILD_NUMBER` is now `7` (versionName remains `0.3.0-dev`) so the next signed APK can install as an update over the prior app build.
+- Current source includes the content validator fix, 80%–200% font scaling, solid HYBRID home/prayer/appearance panels, and vertical six-prayer list.
+- Latest build for the exact build-7 source is Actions run #1280: https://github.com/Mohammedazizhedia/Azkar/actions/runs/47625557017. It is in progress; no APK is available from this run yet. Do not distribute artifacts from earlier SHAs as the build-7 package.
