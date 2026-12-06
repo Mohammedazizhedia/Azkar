@@ -1,0 +1,121 @@
+package ai.bfb.azkar
+
+import android.app.AlarmManager
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.os.Build
+import org.json.JSONArray
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.LocalTime
+import java.time.ZoneId
+
+/**
+ * Local reminders for the user's saved daily plan. Only today and tomorrow are
+ * scheduled; saving a plan replaces the previous pending reminders.
+ */
+internal object DailyPlanAlarmScheduler {
+    private const val PREFS = "azkar_daily_plan_alarm_ids"
+    private const val PLAN_PREFS = "azkar_daily_plans_v1"
+    private const val ACTION = "ai.bfb.azkar.DAILY_PLAN_REMINDER"
+
+    fun scheduleUpcoming(context: Context) {
+        val app = context.applicationContext
+        val manager = app.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        cancelExisting(app, manager)
+        val now = System.currentTimeMillis()
+        val zone = ZoneId.systemDefault()
+        val scheduledIds = mutableSetOf<String>()
+        for (offset in 0..1) {
+            val date = LocalDate.now(zone).plusDays(offset.toLong())
+            val raw = app.getSharedPreferences(PLAN_PREFS, Context.MODE_PRIVATE).getString(date.toString(), null) ?: continue
+            val tasks = runCatching { JSONArray(raw) }.getOrNull() ?: continue
+            for (index in 0 until tasks.length()) {
+                val task = runCatching { tasks.getJSONObject(index) }.getOrNull() ?: continue
+                if (task.optBoolean("completed", false)) continue
+                val time = runCatching { LocalTime.parse(task.optString("scheduledTime")) }.getOrNull() ?: continue
+                val lead = task.optInt("reminderMinutes", 10).coerceIn(0, 60).toLong()
+                val triggerAt = LocalDateTime.of(date, time).atZone(zone).minusMinutes(lead).toInstant().toEpochMilli()
+                if (triggerAt <= now) continue
+                val taskId = task.optString("id").takeIf { it.isNotBlank() } ?: continue
+                val requestCode = ("$date:$taskId").hashCode() and 0x7fffffff
+                val title = task.optString("title", "مهمة من خطة اليوم")
+                val detail = task.optString("detail")
+                val intent = Intent(app, DailyPlanAlarmReceiver::class.java)
+                    .setAction(ACTION)
+                    .putExtra("task_title", title)
+                    .putExtra("task_detail", detail)
+                    .putExtra("task_time", time.toString())
+                    .putExtra("reminder_minutes", lead.toInt())
+                    .putExtra("task_id", taskId)
+                val pending = PendingIntent.getBroadcast(
+                    app, requestCode, intent,
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                )
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && manager.canScheduleExactAlarms()) {
+                    manager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pending)
+                } else {
+                    manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pending)
+                }
+                scheduledIds += requestCode.toString()
+            }
+        }
+        app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putStringSet("ids", scheduledIds).apply()
+    }
+
+    private fun cancelExisting(context: Context, manager: AlarmManager) {
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        prefs.getStringSet("ids", emptySet()).orEmpty().forEach { raw ->
+            val id = raw.toIntOrNull() ?: return@forEach
+            val pending = PendingIntent.getBroadcast(
+                context, id, Intent(context, DailyPlanAlarmReceiver::class.java).setAction(ACTION),
+                PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE
+            )
+            if (pending != null) { manager.cancel(pending); pending.cancel() }
+        }
+        prefs.edit().remove("ids").apply()
+    }
+}
+
+internal class DailyPlanAlarmReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        if (Build.VERSION.SDK_INT >= 33 &&
+            context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED
+        ) return
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        val channelId = "azkar_daily_plan_reminders"
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            manager.createNotificationChannel(
+                NotificationChannel(channelId, "تذكيرات خطة الورد", NotificationManager.IMPORTANCE_HIGH).apply {
+                    description = "تنبيهات قبل مواعيد الأذكار والورد القرآني في خطتك اليومية"
+                }
+            )
+        }
+        val title = intent.getStringExtra("task_title") ?: "موعد وردك"
+        val detail = intent.getStringExtra("task_detail").orEmpty()
+        val time = intent.getStringExtra("task_time").orEmpty()
+        val lead = intent.getIntExtra("reminder_minutes", 0)
+        val launch = Intent(context, MainActivity::class.java)
+            .putExtra("open_daily_plan", true)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+        val contentIntent = PendingIntent.getActivity(
+            context, 8401, launch,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) Notification.Builder(context, channelId)
+            else Notification.Builder(context)
+        builder.setSmallIcon(R.drawable.ic_notification_prayer)
+            .setContentTitle(if (lead > 0) "اقترب موعد: $title" else "حان موعد: $title")
+            .setContentText(listOf(detail, time).filter { it.isNotBlank() }.joinToString(" • "))
+            .setCategory(Notification.CATEGORY_REMINDER)
+            .setAutoCancel(true)
+            .setContentIntent(contentIntent)
+            .setPriority(Notification.PRIORITY_HIGH)
+        manager.notify(8402 + (intent.getStringExtra("task_id").orEmpty().hashCode() and 0x3ff), builder.build())
+    }
+}
