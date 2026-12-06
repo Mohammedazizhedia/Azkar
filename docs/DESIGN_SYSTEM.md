@@ -45,3 +45,16 @@ Do not reorder enum values because palette selection and legacy preferences use 
 - This is an initial HYBRID slice, not completion of the app-wide redesign. Main, adhkar-list, prayer, and settings screens still need their full A layouts and device review.
 
 Complete and validate screens incrementally, without changing domain logic or user-owned data.
+
+
+## Arabic typography — offline families
+
+The app bundles its Arabic font files in `androidApp/src/main/assets/fonts`; font loading decodes them once to app-private storage, so typography works offline.
+
+- **IBM Plex Sans Arabic** — interface text, navigation, labels and dense information. Four bundled weights: 400, 500, 600 and 700.
+- **Readex Pro** — alternative modern interface and dhikr typeface.
+- **Noto Kufi Arabic** — short headings and section labels.
+- **Noto Naskh Arabic** — long-form Arabic reading with clear traditional Naskh shapes and diacritics.
+- **Amiri Quran** — Quranic text styling; retained as the dedicated Quranic face.
+
+The UI font and adhkar font remain independently selectable in Settings > typography. Existing saved choices remain valid; new choices are additive. Font binaries and their OFL notices are stored with the app assets.
