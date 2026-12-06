@@ -1477,9 +1477,9 @@ private fun AzkarApp(openDailyPlan: Boolean = false) {
                     homeLetterSpacingEm = appSettings.homeAppearance.letterSpacingEm,
                     homeCardOverrides = appSettings.homeAppearance.cardOverrides,
                     background = appSettings.homeAppearance.backgroundHex.takeIf { it.isNotBlank() }
-                        ?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: palette.background,
+                        ?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: when (appSettings.homeAppearance.themeMode) { HomeThemeMode.DARK -> Color(0xFF0B1220); HomeThemeMode.LIGHT -> Color(0xFFF6F4ED); HomeThemeMode.FOLLOW_GLOBAL -> palette.background },
                     surface = (appSettings.homeAppearance.surfaceHex.takeIf { it.isNotBlank() }
-                        ?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: palette.surface)
+                        ?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: when (appSettings.homeAppearance.themeMode) { HomeThemeMode.DARK -> Color(0xFF172334); HomeThemeMode.LIGHT -> Color(0xFFFFFFFF); HomeThemeMode.FOLLOW_GLOBAL -> palette.surface })
                         .copy(alpha = when (appSettings.homeAppearance.cardStyle) {
                             HomeCardStyle.GLASS -> appSettings.homeAppearance.cardOpacity
                             HomeCardStyle.OUTLINED -> 0.18f
@@ -1487,8 +1487,8 @@ private fun AzkarApp(openDailyPlan: Boolean = false) {
                         }),
                     accent = appSettings.homeAppearance.accentHex.takeIf { it.isNotBlank() }
                         ?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: palette.accent,
-                    text = palette.text,
-                    muted = palette.muted,
+                    text = appSettings.homeAppearance.textHex.takeIf { it.isNotBlank() }?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: when (appSettings.homeAppearance.themeMode) { HomeThemeMode.DARK -> Color(0xFFF3F5F8); HomeThemeMode.LIGHT -> Color(0xFF1A2430); HomeThemeMode.FOLLOW_GLOBAL -> palette.text },
+                    muted = appSettings.homeAppearance.mutedHex.takeIf { it.isNotBlank() }?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: when (appSettings.homeAppearance.themeMode) { HomeThemeMode.DARK -> Color(0xFFB7C3D0); HomeThemeMode.LIGHT -> Color(0xFF526171); HomeThemeMode.FOLLOW_GLOBAL -> palette.muted },
                     glassGlow = palette.glassGlow,
                     glassIconScale = appSettings.homeAppearance.iconScale,
                     homeCardCornerRadius = appSettings.homeAppearance.cardCornerRadius,
@@ -1497,7 +1497,7 @@ private fun AzkarApp(openDailyPlan: Boolean = false) {
                     homeDensity = appSettings.homeAppearance.density,
                     homeCardStyle = appSettings.homeAppearance.cardStyle,
                     homeIconFamily = appSettings.homeAppearance.iconFamily,
-                    isDarkAppearance = isDarkAppearance,
+                    isDarkAppearance = when (appSettings.homeAppearance.themeMode) { HomeThemeMode.DARK -> true; HomeThemeMode.LIGHT -> false; HomeThemeMode.FOLLOW_GLOBAL -> isDarkAppearance },
                     flatDesign = appSettings.themeId == ThemeId.AURORA_A,
                     counterEvents = counterEvents,
                     counterProgress = progress,
