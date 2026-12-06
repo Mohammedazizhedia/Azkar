@@ -125,4 +125,24 @@ class PrayerTimeCalculatorTest {
         }
     }
 
+
+    @Test fun cairoCalculationTracksEgyptianSurveyAuthorityPublishedTimesForDecemberSixth2026() {
+        val day = PrayerTimeCalculator.calculate(
+            LocalDate.of(2026, 12, 6), ZoneId.of("Africa/Cairo"),
+            PrayerCoordinates(30.0444, 31.2357),
+            PrayerCalculationMethod.EGYPTIAN_GENERAL_AUTHORITY
+        )
+        // Reference: Egyptian Survey Authority, https://www.esa.gov.eg/praytimes.aspx
+        val calculated = listOf(day.fajr, day.sunrise, day.dhuhr, day.asr, day.maghrib, day.isha)
+        val official = listOf(
+            java.time.LocalTime.of(5, 5), java.time.LocalTime.of(6, 37),
+            java.time.LocalTime.of(11, 46), java.time.LocalTime.of(14, 36),
+            java.time.LocalTime.of(16, 55), java.time.LocalTime.of(18, 17)
+        )
+        calculated.zip(official).forEach { (actual, expected) ->
+            val difference = kotlin.math.abs(java.time.Duration.between(actual, expected).toMinutes())
+            assertTrue("Expected <= 2 minute difference; got $difference for $actual vs $expected", difference <= 2)
+        }
+    }
+
 }
