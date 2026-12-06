@@ -35,7 +35,6 @@ data class PrayerAccountabilityRecord(
     val prayer: FardPrayer,
     val outcome: PrayerOutcome = PrayerOutcome.NOT_RECORDED,
     val missedReason: MissedPrayerReason? = null,
-    val missedNote: String = "",
     val makeupCompleted: Boolean = false,
     val rawatibBeforeCompleted: Int = 0,
     val rawatibAfterCompleted: Int = 0,
@@ -49,7 +48,6 @@ data class PrayerAccountabilityRecord(
         require(rawatibBeforeCompleted in 0..prayer.rawatibBeforeRequired)
         require(rawatibAfterCompleted in 0..prayer.rawatibAfterRequired)
         require(additionalNawafilRakaat in 0..200)
-        require(missedNote.length <= 500)
     }
 
     val rawatibCompleted: Int get() = rawatibBeforeCompleted + rawatibAfterCompleted
@@ -58,13 +56,11 @@ data class PrayerAccountabilityRecord(
 data class NightPrayerRecord(
     val date: LocalDate,
     val shafAndWitrRakaat: Int = 0,
-    val qiyamRakaat: Int = 0,
-    val note: String = ""
+    val qiyamRakaat: Int = 0
 ) {
     init {
         require(shafAndWitrRakaat in 0..11)
         require(qiyamRakaat in 0..200)
-        require(note.length <= 500)
     }
 }
 
@@ -133,21 +129,18 @@ object PrayerAccountabilityEngine {
     fun setOutcome(
         current: PrayerAccountabilityRecord,
         outcome: PrayerOutcome,
-        reason: MissedPrayerReason? = null,
-        note: String = current.missedNote
+        reason: MissedPrayerReason? = null
     ): PrayerAccountabilityRecord {
         require((outcome == PrayerOutcome.MISSED) || reason == null)
         return when (outcome) {
             PrayerOutcome.MISSED -> current.copy(
                 outcome = outcome,
                 missedReason = reason ?: current.missedReason,
-                missedNote = note.trim().take(500),
                 makeupCompleted = false
             )
             else -> current.copy(
                 outcome = outcome,
                 missedReason = null,
-                missedNote = "",
                 makeupCompleted = false
             )
         }
