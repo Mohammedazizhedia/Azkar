@@ -8,6 +8,14 @@ import ai.bfb.azkar.domain.settings.AppSettings
 import ai.bfb.azkar.domain.settings.AppearanceMode
 import ai.bfb.azkar.domain.settings.CompletionBehavior
 import ai.bfb.azkar.domain.settings.GlassMaterial
+import ai.bfb.azkar.domain.settings.HomeAppearanceSettings
+import ai.bfb.azkar.domain.settings.HomeCardStyle
+import ai.bfb.azkar.domain.settings.HomeCardOverride
+import ai.bfb.azkar.domain.settings.HomeIconFamily
+import ai.bfb.azkar.domain.settings.HomeDensity
+import ai.bfb.azkar.domain.settings.HomeThemeMode
+import ai.bfb.azkar.domain.settings.HomeBackgroundFit
+import ai.bfb.azkar.domain.settings.FontFamilyChoice
 import ai.bfb.azkar.domain.settings.ThemeId
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -87,6 +95,52 @@ class SharedPreferencesSettingsRepositoryTest {
             accessibility = AccessibilitySettings(glassOpacity = 0.58f, glassGlow = 0.91f, glassMaterial = GlassMaterial.LIQUID, glassIconScale = 0.9f)
         )
         repository.save(expected)
+        assertEquals(expected, repository.load())
+    }
+
+    @Test
+    fun homeAppearanceOverridesAndImageLibraryRoundTrip() {
+        val home = HomeAppearanceSettings(
+            backgroundHex = "#102030",
+            surfaceHex = "#203040",
+            accentHex = "#D6B56D",
+            cardStyle = HomeCardStyle.GLASS,
+            cardOpacity = 0.68f,
+            cardCornerRadius = 26f,
+            iconFamily = HomeIconFamily.ILLUSTRATED,
+            iconScale = 1.25f,
+            followGlobalTypography = false,
+            fontScale = 1.3f,
+            fontFamily = FontFamilyChoice.IBM_PLEX_ARABIC,
+            cardPaddingDp = 18f,
+            sectionSpacingDp = 16f,
+            density = HomeDensity.COMPACT,
+            backgroundImageUris = listOf("content://media/image/11", "content://media/image/12"),
+            selectedBackgroundImageUri = "content://media/image/12",
+            backgroundPositionX = 0.2f,
+            backgroundPositionY = 0.8f,
+            backgroundFit = HomeBackgroundFit.FIT,
+            overlayHex = "#07131B",
+            overlayOpacity = 0.52f,
+            themeMode = HomeThemeMode.DARK,
+            textHex = "#FFFFFF",
+            mutedHex = "#D0D0D0",
+            fontWeight = 800,
+            lineHeightMultiplier = 1.25f,
+            letterSpacingEm = 0.03f,
+            cardOverrides = mapOf(
+                "today_plan" to HomeCardOverride(
+                    style = HomeCardStyle.OUTLINED,
+                    opacity = 0.74f,
+                    fontScale = 1.2f,
+                    iconScale = 1.1f
+                )
+            )
+        )
+        val expected = AppSettings(homeAppearance = home)
+
+        repository.save(expected)
+
         assertEquals(expected, repository.load())
     }
 
