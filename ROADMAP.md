@@ -410,3 +410,15 @@ Source-only status: implementation is present in Android Compose. No build, test
 - [ ] Add offline Adhan audio playback, per-prayer sound selection, volume/quiet behavior, and audio-focus handling; this batch adds follow-up reminders, not Adhan audio playback.
 - [ ] Add optional location acquisition with explicit Android permission and a no-Google implementation; current city/coordinate selection remains the safe manual baseline.
 - [ ] Add direct navigation from the accountability panel to after-prayer adhkar and connect the prayer record with the daily plan without duplicating dhikr counters.
+
+
+## Offline Adhan audio — source implementation 2026-12-06
+- [x] Add per-prayer local audio file selection with persisted document URI permission.
+- [x] Add independent Adhan enablement and per-prayer selection, playback gain, test-play, and stop action.
+- [x] Add Android mediaPlayback foreground service with audio-focus handling and integrate with the existing prayer alarm receiver.
+- [x] Ensure Adhan-only selection schedules independently of prayer notification/smart-silent checkboxes.
+- [x] Add model tests for safe defaults, prayer mapping, volume bounds, and invalid local URI values (authored; execution pending).
+- [ ] Run current-HEAD JVM, instrumentation, lint, and Debug build; inspect APK metadata/signature and uploaded ZIP/checksums.
+- [ ] Test file permission persistence, audio focus, stop/completion, exact/inexact alarms, Doze, reboot, and time/timezone changes.
+- [ ] Verify on Samsung S25 Ultra and Huawei MatePad; HarmonyOS-native playback remains a separate implementation.
+- Specification: `docs/ADHAN_AUDIO_SPEC.md`.
