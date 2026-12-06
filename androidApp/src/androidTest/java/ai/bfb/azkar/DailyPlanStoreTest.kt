@@ -49,6 +49,49 @@ class DailyPlanStoreTest {
         }
     }
     
+    @Test fun corruptDailyPlanIsReportedAndSaveNeverOverwritesOriginalPayload() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val prefs = context.getSharedPreferences("azkar_daily_plans_v1", Context.MODE_PRIVATE)
+        val date = LocalDate.now().plusDays(3652)
+        val key = date.toString()
+        val original = prefs.getString(key, null)
+        val corrupt = """[{"id":"task-1","kind":"NOT_A_TASK_KIND","title":"خطة محفوظة"}]"""
+        try {
+            prefs.edit().putString(key, corrupt).commit()
+            val store = DailyPlanStore(context)
+
+            var readFailed = false
+            try {
+                store.load(date)
+            } catch (_: IllegalStateException) {
+                readFailed = true
+            }
+            assertEquals(true, readFailed)
+
+            var writeFailed = false
+            try {
+                store.save(date, listOf(
+                    DailyPlanTask(
+                        id = "replacement",
+                        kind = DailyTaskKind.MORNING,
+                        title = "خطة بديلة",
+                        detail = "",
+                        target = 1,
+                        completed = false
+                    )
+                ))
+            } catch (_: IllegalStateException) {
+                writeFailed = true
+            }
+            assertEquals(true, writeFailed)
+            assertEquals(corrupt, prefs.getString(key, null))
+        } finally {
+            val editor = prefs.edit()
+            if (original == null) editor.remove(key) else editor.putString(key, original)
+            editor.commit()
+        }
+    }
+
     @Test fun corruptQuranProgressIsReportedAndNeverOverwritten() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val prefs = context.getSharedPreferences("azkar_daily_plans_v1", Context.MODE_PRIVATE)
