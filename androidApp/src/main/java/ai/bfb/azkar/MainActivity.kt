@@ -1435,6 +1435,7 @@ private fun AzkarApp(openDailyPlan: Boolean = false) {
                     glassIconScale = appSettings.accessibility.glassIconScale,
                     isDarkAppearance = isDarkAppearance,
                     counterEvents = counterEvents,
+                    counterProgress = progress,
                     morningProgress = allAdhkar.filter { it.categoryId == "morning" }.let { items -> if (items.isEmpty()) 0f else items.count { (progress[it.id] ?: 0) >= (targets[it.id] ?: it.initialTarget) }.toFloat() / items.size },
                     eveningProgress = allAdhkar.filter { it.categoryId == "evening" }.let { items -> if (items.isEmpty()) 0f else items.count { (progress[it.id] ?: 0) >= (targets[it.id] ?: it.initialTarget) }.toFloat() / items.size },
                     streakDays = remember(counterEvents) {
@@ -2004,6 +2005,7 @@ private fun AzkarApp(openDailyPlan: Boolean = false) {
             DailyPlanDashboardScreen(
                 palette = palette,
                 adhkarOptions = allAdhkar,
+                counterProgress = progress,
                 onBack = { showStatistics = false; openTomorrowPlan = false },
                 onOpenDhikr = { dhikrId ->
                     val targetDhikr = allAdhkar.firstOrNull { it.id == dhikrId }
@@ -4411,6 +4413,7 @@ private fun HomeDashboardScreen(
     glassIconScale: Float,
     isDarkAppearance: Boolean,
     counterEvents: List<CounterActivityEvent>,
+    counterProgress: Map<String, Int>,
     morningProgress: Float,
     eveningProgress: Float,
     streakDays: Int,
@@ -4428,8 +4431,8 @@ private fun HomeDashboardScreen(
     val context = LocalContext.current
     val todayPlanTasks = DailyPlanStore(context).load(LocalDate.now())
     val tomorrowPlanTasks = DailyPlanStore(context).load(LocalDate.now().plusDays(1))
-    val planCompleted = todayPlanTasks.count { it.completed }
-    val planPercent = if (todayPlanTasks.isEmpty()) 0 else planCompleted * 100 / todayPlanTasks.size
+    val planCompleted = todayPlanTasks.count { dailyPlanTaskProgress(it, counterProgress) >= 1f }
+    val planPercent = if (todayPlanTasks.isEmpty()) 0 else (todayPlanTasks.map { dailyPlanTaskProgress(it, counterProgress) }.average() * 100).toInt()
     val tokens = AzkarVisualTokens.Colors(
         background = background,
         surface = surface,
@@ -4593,6 +4596,10 @@ private fun HomeDashboardScreen(
                                 Icon(if (task.completed) Icons.Default.CheckCircle else Icons.Default.Schedule, contentDescription = null, tint = if (task.completed) tokens.primary else tokens.muted, modifier = Modifier.size(15.dp))
                                 Spacer(Modifier.width(7.dp))
                                 Text(task.title, color = tokens.text, fontSize = 10.sp, modifier = Modifier.weight(1f), maxLines = 1)
+                                task.dhikrId?.let { id ->
+                                    val current = (counterProgress[id] ?: 0).coerceAtLeast(0)
+                                    Text("$current/${task.target}", color = tokens.primary, fontSize = 9.sp, fontWeight = FontWeight.SemiBold)
+                                }
                                 Text(task.scheduledTime ?: "بدون موعد", color = tokens.muted, fontSize = 9.sp)
                             }
                         }
