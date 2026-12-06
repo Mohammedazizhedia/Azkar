@@ -74,7 +74,7 @@ internal object PrayerAlarmScheduler {
     fun scheduleUpcoming(context: Context) {
         val prayerSettings = runCatching { SharedPreferencesPrayerDashboardRepository(context).load() }.getOrNull() ?: return
         val automation = PrayerAutomationRepository(context).load()
-        val followUpConfig = SharedPreferencesPrayerAccountabilityRepository(context).loadFollowUpConfig()
+        val followUpConfig = runCatching { SharedPreferencesPrayerAccountabilityRepository(context).loadFollowUpConfig() }.getOrDefault(ai.bfb.azkar.domain.prayer.PostPrayerFollowUpConfig())
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         cancelPreviouslyScheduled(context, alarmManager)
         if (automation.enabledPrayers.isEmpty() ||
@@ -96,8 +96,9 @@ internal object PrayerAlarmScheduler {
             for (prayer in listOf(PrayerName.FAJR, PrayerName.DHUHR, PrayerName.ASR, PrayerName.MAGHRIB, PrayerName.ISHA)) {
                 if (prayer !in automation.enabledPrayers) continue
                 val prayerAt = ZonedDateTime.of(date, day.prayerTime(prayer), zone)
-                if (!prayerAt.isAfter(now)) continue
                 val accountabilityPrayer = FardPrayer.valueOf(prayer.name)
+                // Schedule the follow-up even when the prayer time has passed, as long
+                // as its configured delay has not elapsed yet.
                 if (followUpConfig.isEnabledFor(accountabilityPrayer)) {
                     val delayMinutes = followUpConfig.delayFor(accountabilityPrayer)
                     val followUpAt = prayerAt.plusMinutes(delayMinutes.toLong())
@@ -105,6 +106,7 @@ internal object PrayerAlarmScheduler {
                         schedule(context, alarmManager, followUpAt.toInstant().toEpochMilli(), ACTION_POST_PRAYER_FOLLOWUP, prayer, delayMinutes, ids)
                     }
                 }
+                if (!prayerAt.isAfter(now)) continue
                 if (automation.prayerNotifications && automation.reminderMinutesBefore > 0) {
                     val reminderAt = prayerAt.minusMinutes(automation.reminderMinutesBefore.toLong())
                     if (reminderAt.isAfter(now)) schedule(context, alarmManager, reminderAt.toInstant().toEpochMilli(), ACTION_REMINDER, prayer, 0, ids)
@@ -207,7 +209,7 @@ internal class PrayerAlarmReceiver : BroadcastReceiver() {
     }
 
     private fun showPostPrayerFollowUpNotification(context: Context, prayer: PrayerName, delayMinutes: Int) {
-        val config = SharedPreferencesPrayerAccountabilityRepository(context).loadFollowUpConfig()
+        val config = runCatching { SharedPreferencesPrayerAccountabilityRepository(context).loadFollowUpConfig() }.getOrDefault(ai.bfb.azkar.domain.prayer.PostPrayerFollowUpConfig())
         val fard = FardPrayer.valueOf(prayer.name)
         if (!config.isEnabledFor(fard)) return
         if (Build.VERSION.SDK_INT >= 33 && context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) return
