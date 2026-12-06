@@ -62,3 +62,10 @@ The domain tests are authored but not run. No Gradle build, CI, APK/ZIP, instrum
 - Added a dedicated `PRAYER_ACCOUNTABILITY` element and a `prayer-accountability` template. It reads the same date-scoped repository and shows Fard recording, congregation/on-time/missed counts, and rawatib progress.
 - Widget Studio keeps per-instance configuration and themes. No duplicate static `RemoteViews` providers are introduced.
 - Notification actions request a best-effort one-time WorkManager widget refresh; Android may defer delivery.
+
+## Explicitly not included in this batch
+
+- Actual Adhan audio playback, mu'adhdhin/recording selection, and per-prayer volume settings. Current work adds follow-up notifications only.
+- Automatic location permission flow. Existing city presets/manual coordinates remain the current source; no Google location dependency was added.
+- Free-text accountability notes. They remain excluded until encrypted personal-note storage is implemented.
+- A dedicated after-prayer-adhkar deep link from the panel. The app's existing adhkar and daily-plan flows remain unchanged.
