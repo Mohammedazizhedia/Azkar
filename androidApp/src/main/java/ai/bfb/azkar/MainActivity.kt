@@ -1933,11 +1933,55 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
                     },
                     palette = palette,
                     modifier = Modifier.align(Alignment.BottomCenter),
-                    onHome = { restoreHiddenAdhkarWhenReturningHome(); showHomeDashboard = true; showPrayerDashboard = false; showQuranReader = false; focusMode = false },
-                    onAdhkar = { showHomeDashboard = false; showPrayerDashboard = false; showQuranReader = false; showSettings = false },
-                    onPrayer = { showHomeDashboard = false; showPrayerDashboard = true; showQuranReader = false },
-                    onQuran = { showHomeDashboard = false; showQuranReader = true; showPrayerDashboard = false },
-                    onSettings = { showHomeDashboard = false; showSettings = true; showPrayerDashboard = false; showQuranReader = false }
+                    onHome = {
+                        pendingQuranPage = null
+                        activeQuranTask = null
+                        activeQuranTaskDate = null
+                        activeQuranPageRange = null
+                        restoreHiddenAdhkarWhenReturningHome()
+                        showHomeDashboard = true
+                        showPrayerDashboard = false
+                        showQuranReader = false
+                        focusMode = false
+                    },
+                    onAdhkar = {
+                        pendingQuranPage = null
+                        activeQuranTask = null
+                        activeQuranTaskDate = null
+                        activeQuranPageRange = null
+                        showHomeDashboard = false
+                        showPrayerDashboard = false
+                        showQuranReader = false
+                        showSettings = false
+                    },
+                    onPrayer = {
+                        pendingQuranPage = null
+                        activeQuranTask = null
+                        activeQuranTaskDate = null
+                        activeQuranPageRange = null
+                        showHomeDashboard = false
+                        showPrayerDashboard = true
+                        showQuranReader = false
+                    },
+                    onQuran = {
+                        pendingQuranPage = null
+                        activeQuranTask = null
+                        activeQuranTaskDate = null
+                        activeQuranPageRange = null
+                        showHomeDashboard = false
+                        showQuranReader = true
+                        showPrayerDashboard = false
+                    },
+                    onSettings = {
+                        pendingQuranPage = null
+                        activeQuranTask = null
+                        activeQuranTaskDate = null
+                        activeQuranPageRange = null
+                        showHomeDashboard = false
+                        showSettings = true
+                        showPrayerDashboard = false
+                        showQuranReader = false
+                    }
                 )
                 }
             }
