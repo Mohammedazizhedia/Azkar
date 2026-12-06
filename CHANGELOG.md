@@ -387,3 +387,8 @@
 - Wired the settings into the main dashboard cards while preserving global settings and user data.
 - Added Home appearance model validation tests; authored but not run.
 - Photo backgrounds, full icon packs, per-card overrides, transactional preview, and device validation remain open. No build/CI; version 0.3.0-dev / build 7.
+
+## 2026-12-06 — Home Studio contrast and compatibility follow-up
+- Kept the new Home appearance field additive at the end of `AppSettings` to preserve existing positional constructor compatibility.
+- Added contrast-aware Home text/accent colors against the selected page and card surfaces.
+- No build or tests run.
