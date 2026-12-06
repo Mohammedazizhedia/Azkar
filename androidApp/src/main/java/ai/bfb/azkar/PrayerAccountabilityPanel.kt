@@ -177,14 +177,6 @@ internal fun PrayerAccountabilityPanel(
                                 color = muted,
                                 style = MaterialTheme.typography.bodySmall
                             )
-                            OutlinedTextField(
-                                value = record.missedNote,
-                                onValueChange = { updateRecord(record.copy(missedNote = it.take(500))) },
-                                modifier = Modifier.fillMaxWidth(),
-                                label = { Text("ملاحظة اختيارية") },
-                                minLines = 1,
-                                maxLines = 2
-                            )
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text("تم قضاء الفرض", color = text, modifier = Modifier.weight(1f))
                                 Switch(
