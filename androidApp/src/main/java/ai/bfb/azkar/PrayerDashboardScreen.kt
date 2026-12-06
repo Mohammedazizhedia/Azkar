@@ -80,9 +80,9 @@ internal fun PrayerDashboardScreen(
     val quietPermissionGranted = notificationManager.isNotificationPolicyAccessGranted
     val exactAlarmsGranted = Build.VERSION.SDK_INT < 31 || alarmManager.canScheduleExactAlarms()
     LaunchedEffect(settings) {
-        if (settings != null && (automation.prayerNotifications || automation.iqamaReminder || automation.smartSilentMode)) {
-            PrayerAlarmScheduler.scheduleUpcoming(context.applicationContext)
-        }
+        // Always reconcile alarms after a settings change, including the all-disabled
+        // state, so previously scheduled reminders are cancelled instead of going stale.
+        if (settings != null) PrayerAlarmScheduler.scheduleUpcoming(context.applicationContext)
     }
     var clock by remember { mutableLongStateOf(System.currentTimeMillis()) }
     BackHandler(onBack = onBack)
@@ -541,6 +541,7 @@ private fun PrayerSetupDialog(
     var adjustAsr by remember(initial) { mutableStateOf((initial?.minuteAdjustments?.asr ?: 0).toString()) }
     var adjustMaghrib by remember(initial) { mutableStateOf((initial?.minuteAdjustments?.maghrib ?: 0).toString()) }
     var adjustIsha by remember(initial) { mutableStateOf((initial?.minuteAdjustments?.isha ?: 0).toString()) }
+    var showEgyptCities by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
 
     AlertDialog(
@@ -552,6 +553,25 @@ private fun PrayerSetupDialog(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 OutlinedTextField(location, { location = it }, label = { Text("اسم المدينة أو الموقع") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                Box(Modifier.fillMaxWidth()) {
+                    OutlinedButton(onClick = { showEgyptCities = true }, modifier = Modifier.fillMaxWidth()) {
+                        Text("اختيار مدينة مصرية لتعبئة الإحداثيات تلقائيًا")
+                    }
+                    DropdownMenu(expanded = showEgyptCities, onDismissRequest = { showEgyptCities = false }) {
+                        EgyptPrayerCities.all.forEach { city ->
+                            DropdownMenuItem(
+                                text = { Text(city.name) },
+                                onClick = {
+                                    location = city.name
+                                    timeZone = city.timeZoneId
+                                    latitude = city.latitude.toString()
+                                    longitude = city.longitude.toString()
+                                    showEgyptCities = false
+                                }
+                            )
+                        }
+                    }
+                }
                 OutlinedTextField(timeZone, { timeZone = it }, label = { Text("المنطقة الزمنية (مثل Africa/Cairo)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 Text("مصدر المواقيت", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
