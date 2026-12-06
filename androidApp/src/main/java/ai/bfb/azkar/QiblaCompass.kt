@@ -6,6 +6,8 @@ import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import android.hardware.GeomagneticField
+import android.view.Surface
+import android.view.WindowManager
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -55,9 +57,21 @@ internal fun QiblaCompass(
         val listener = object : SensorEventListener {
             override fun onSensorChanged(event: SensorEvent) {
                 val matrix = FloatArray(9)
+                val remappedMatrix = FloatArray(9)
                 val orientation = FloatArray(3)
                 SensorManager.getRotationMatrixFromVector(matrix, event.values)
-                SensorManager.getOrientation(matrix, orientation)
+                val displayRotation = (context.getSystemService(Context.WINDOW_SERVICE) as WindowManager)
+                    .defaultDisplay.rotation
+                val axes = when (displayRotation) {
+                    Surface.ROTATION_90 -> SensorManager.AXIS_Y to SensorManager.AXIS_MINUS_X
+                    Surface.ROTATION_180 -> SensorManager.AXIS_MINUS_X to SensorManager.AXIS_MINUS_Y
+                    Surface.ROTATION_270 -> SensorManager.AXIS_MINUS_Y to SensorManager.AXIS_X
+                    else -> SensorManager.AXIS_X to SensorManager.AXIS_Y
+                }
+                val orientationMatrix = if (SensorManager.remapCoordinateSystem(matrix, axes.first, axes.second, remappedMatrix)) {
+                    remappedMatrix
+                } else matrix
+                SensorManager.getOrientation(orientationMatrix, orientation)
                 val magneticAzimuth = Math.toDegrees(orientation[0].toDouble()).toFloat()
                 val field = GeomagneticField(coordinates.latitude.toFloat(), coordinates.longitude.toFloat(), 0f, System.currentTimeMillis())
                 trueHeading = (magneticAzimuth + field.declination + 360f) % 360f
