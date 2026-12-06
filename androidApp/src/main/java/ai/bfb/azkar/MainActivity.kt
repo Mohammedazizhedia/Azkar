@@ -3233,16 +3233,46 @@ private fun AppearanceSheet(
                     }
                     val previewHomeText = homeAppearance.textHex.takeIf { it.isNotBlank() }?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: palette.text
                     val previewHomeMuted = homeAppearance.mutedHex.takeIf { it.isNotBlank() }?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: palette.muted
-                    Surface(shape = RoundedCornerShape(homeAppearance.cardCornerRadius.dp), color = (homeAppearance.surfaceHex.takeIf { it.isNotBlank() }?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: palette.surface).copy(alpha = if (homeAppearance.cardStyle == HomeCardStyle.GLASS) homeAppearance.cardOpacity else 1f), border = androidx.compose.foundation.BorderStroke(1.dp, palette.accent.copy(alpha = .25f))) {
+                    val previewCardStyle = selectedCardOverride.style ?: homeAppearance.cardStyle
+                    val previewCardSurface = selectedCardOverride.surfaceHex?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() }
+                        ?: homeAppearance.surfaceHex.takeIf { it.isNotBlank() }?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() }
+                        ?: palette.surface
+                    val previewCardOpacity = selectedCardOverride.opacity ?: when (previewCardStyle) {
+                        HomeCardStyle.GLASS -> homeAppearance.cardOpacity
+                        HomeCardStyle.OUTLINED -> .18f
+                        HomeCardStyle.SOLID, HomeCardStyle.ELEVATED -> 1f
+                    }
+                    val previewOverlay = runCatching { Color(android.graphics.Color.parseColor(homeAppearance.overlayHex)) }.getOrDefault(Color(0xFF07131B))
+                    val previewBase = if (previewImage != null) previewOverlay.copy(alpha = homeAppearance.overlayOpacity) else palette.background
+                    val previewComposite = Color(
+                        red = previewCardSurface.red * previewCardOpacity + previewBase.red * (1f - previewCardOpacity),
+                        green = previewCardSurface.green * previewCardOpacity + previewBase.green * (1f - previewCardOpacity),
+                        blue = previewCardSurface.blue * previewCardOpacity + previewBase.blue * (1f - previewCardOpacity)
+                    )
+                    val previewText = ensureContrast(previewHomeText, listOf(previewComposite))
+                    val previewMuted = ensureContrast(previewHomeMuted, listOf(previewComposite))
+                    val previewAccent = ensureContrast(
+                        selectedCardOverride.accentHex?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() }
+                            ?: homeAppearance.accentHex.takeIf { it.isNotBlank() }?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() }
+                            ?: palette.accent,
+                        listOf(previewComposite), minimum = 3.0
+                    )
+                    val previewFontScale = (homeAppearance.fontScale * (selectedCardOverride.fontScale ?: 1f)).coerceIn(.6f, 2.5f)
+                    Surface(
+                        shape = RoundedCornerShape((selectedCardOverride.cornerRadius ?: homeAppearance.cardCornerRadius).dp),
+                        color = previewCardSurface.copy(alpha = previewCardOpacity),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, previewAccent.copy(alpha = .3f)),
+                        shadowElevation = if (previewCardStyle == HomeCardStyle.ELEVATED) 5.dp else 0.dp
+                    ) {
                         Box {
                             previewImage?.let { Image(bitmap = it, contentDescription = "معاينة خلفية الصفحة الرئيسية", modifier = Modifier.matchParentSize(), contentScale = when (homeAppearance.backgroundFit) { HomeBackgroundFit.CROP -> ContentScale.Crop; HomeBackgroundFit.FIT -> ContentScale.Fit; HomeBackgroundFit.FILL_BOUNDS -> ContentScale.FillBounds }, alignment = androidx.compose.ui.BiasAlignment(homeAppearance.backgroundPositionX * 2f - 1f, homeAppearance.backgroundPositionY * 2f - 1f)) }
-                            if (previewImage != null) Box(Modifier.matchParentSize().background((runCatching { Color(android.graphics.Color.parseColor(homeAppearance.overlayHex)) }.getOrDefault(Color(0xFF07131B))).copy(alpha = homeAppearance.overlayOpacity.coerceIn(.25f, .85f))))
-                            Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                                HomeDashboardSemanticIcon(AzkarIconKind.MORNING, homeAppearance.accentHex.takeIf { it.isNotBlank() }?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: palette.accent, homeAppearance.iconFamily, homeAppearance.iconScale)
+                            if (previewImage != null) Box(Modifier.matchParentSize().background(previewOverlay.copy(alpha = homeAppearance.overlayOpacity.coerceIn(.25f, .85f))))
+                            Row(Modifier.fillMaxWidth().padding((selectedCardOverride.paddingDp ?: homeAppearance.cardPaddingDp).dp), verticalAlignment = Alignment.CenterVertically) {
+                                HomeDashboardSemanticIcon(AzkarIconKind.MORNING, previewAccent, homeAppearance.iconFamily, homeAppearance.iconScale * (selectedCardOverride.iconScale ?: 1f))
                                 Spacer(Modifier.width(9.dp))
                                 Column {
-                                    Text("معاينة كارت الصفحة الرئيسية", color = previewHomeText, fontWeight = FontWeight(homeAppearance.fontWeight), fontSize = (12f * homeAppearance.fontScale).sp, lineHeight = (16f * homeAppearance.lineHeightMultiplier).sp, letterSpacing = homeAppearance.letterSpacingEm.em)
-                                    Text("الخلفية والأيقونات والكروت تتغير هنا بشكل مستقل", color = previewHomeMuted, fontSize = (10f * homeAppearance.fontScale).sp, lineHeight = (14f * homeAppearance.lineHeightMultiplier).sp, letterSpacing = homeAppearance.letterSpacingEm.em)
+                                    Text("معاينة: ${homeCardChoices.firstOrNull { it.first == selectedHomeCardKey }?.second ?: "الكارت"}", color = previewText, fontWeight = FontWeight(homeAppearance.fontWeight), fontSize = (12f * previewFontScale).sp, lineHeight = (16f * homeAppearance.lineHeightMultiplier).sp, letterSpacing = homeAppearance.letterSpacingEm.em)
+                                    Text("الخلفية والأيقونات والكروت تتغير هنا بشكل مستقل", color = previewMuted, fontSize = (10f * previewFontScale).sp, lineHeight = (14f * homeAppearance.lineHeightMultiplier).sp, letterSpacing = homeAppearance.letterSpacingEm.em)
                                 }
                             }
                         }
