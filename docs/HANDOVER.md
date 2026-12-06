@@ -336,3 +336,9 @@ The app now bundles IBM Plex Sans Arabic in four weights, Noto Naskh Arabic, and
 - Model tests were added but not run. No Gradle build, CI run, or physical device QA was performed.
 - Remaining acceptance: device testing on phone and tablet, photo permission/storage lifecycle checks, large text and screen-reader checks, and native HarmonyOS parity.
 - Preserve the source-only policy: do not build or increment version/build without explicit user instruction. Version 0.3.0-dev / build 7.
+
+## Cross-screen review handover — 2026-12-06
+- Shared typography now reaches Content Management, Daily Plan, Settings, Appearance Studio and bottom navigation in addition to the main Adhkar/Home/Prayer/Quran/Widget screens.
+- Prayer setup was previously misrouted into Widget Studio. It now opens an in-screen editor, validates the schedule, and persists via SharedPreferencesPrayerDashboardRepository.
+- Corrected an extra parenthesis in the Home prayer card Surface call. Static delimiter checks passed for the modified MainActivity and PrayerDashboardScreen source files; no compiler/build claim.
+- Continue source-only review unless the user explicitly authorizes a build. Do not change VERSION or BUILD_NUMBER. Remaining gate: regression of every action and physical device QA on phone/tablet.
