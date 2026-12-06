@@ -113,6 +113,8 @@ class AppSettingsTest {
         assertEquals(HomeDensity.COMFORTABLE, home.density)
         assertEquals(HomeThemeMode.FOLLOW_GLOBAL, home.themeMode)
         assertEquals(0.38f, home.overlayOpacity)
+        assertEquals(0.5f, home.backgroundPositionX)
+        assertEquals(0.5f, home.backgroundPositionY)
         assertEquals(700, home.fontWeight)
         assertEquals(1.12f, home.lineHeightMultiplier)
     }
@@ -145,6 +147,8 @@ class AppSettingsTest {
         assertThrows(IllegalArgumentException::class.java) { HomeAppearanceSettings(backgroundImageUris = listOf("file:///private/photo.jpg")) }
         assertThrows(IllegalArgumentException::class.java) { HomeAppearanceSettings(backgroundImageUris = listOf("content://photo/1"), selectedBackgroundImageUri = "content://photo/2") }
         assertThrows(IllegalArgumentException::class.java) { HomeAppearanceSettings(overlayOpacity = 0.9f) }
+        assertThrows(IllegalArgumentException::class.java) { HomeAppearanceSettings(backgroundPositionX = -0.1f) }
+        assertThrows(IllegalArgumentException::class.java) { HomeAppearanceSettings(backgroundPositionY = 1.1f) }
         assertThrows(IllegalArgumentException::class.java) { HomeAppearanceSettings(fontWeight = 650) }
         assertThrows(IllegalArgumentException::class.java) { HomeAppearanceSettings(lineHeightMultiplier = 1.7f) }
         assertThrows(IllegalArgumentException::class.java) { HomeAppearanceSettings(letterSpacingEm = 0.2f) }
@@ -155,6 +159,8 @@ class AppSettingsTest {
         assertThrows(IllegalArgumentException::class.java) { HomeCardOverride(opacity = 1.1f) }
         assertThrows(IllegalArgumentException::class.java) { HomeCardOverride(cornerRadius = 40f) }
         assertThrows(IllegalArgumentException::class.java) { HomeCardOverride(accentHex = "gold") }
+        assertThrows(IllegalArgumentException::class.java) { HomeCardOverride(fontScale = 1.6f) }
+        assertThrows(IllegalArgumentException::class.java) { HomeCardOverride(iconScale = 0.7f) }
         HomeAppearanceSettings(
             backgroundImageUris = listOf("azkar-home://local-background.image"),
             selectedBackgroundImageUri = "azkar-home://local-background.image",
@@ -168,7 +174,7 @@ class AppSettingsTest {
             fontWeight = 800,
             lineHeightMultiplier = 1.3f,
             letterSpacingEm = 0.04f,
-            cardOverrides = mapOf("today_plan" to HomeCardOverride(style = HomeCardStyle.GLASS, opacity = 0.72f))
+            cardOverrides = mapOf("today_plan" to HomeCardOverride(style = HomeCardStyle.GLASS, opacity = 0.72f, fontScale = 1.2f, iconScale = 1.3f))
         )
     }
 
