@@ -26,7 +26,6 @@ enum class ContentImportFormat {
 
             val firstLine = text.lineSequence().firstOrNull().orEmpty()
             if (firstLine.contains(',') && firstLine.length <= 16_384) return CSV
-            if (mime == "text/plain" && firstLine.contains(';') && firstLine.length <= 16_384) return CSV
 
             return UNKNOWN
         }
