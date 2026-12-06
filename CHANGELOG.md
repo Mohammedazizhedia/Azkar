@@ -641,3 +641,9 @@
 - Emulator instrumentation execution was skipped on this push-triggered run. Lint reported 33 warnings and no errors.
 - Generated Debug-only APK and ZIP for version `0.3.0-dev`, build `10`. APK SHA-256: `2baa11e440a308d19a4a51647947465f19dba0c7696118236e9070e5dc872e0d`.
 - Subsequent source commits add visible content-store integrity errors and guarded Content Management reads; they are not included in this artifact and remain unvalidated.
+
+
+### 2026-12-06 — Content revision user-state warning
+- Content review diff now identifies removed placement IDs and warns that local progress, favorites, notes, and edits tied to those IDs are not automatically transferred to replacement IDs.
+- Existing user-state records are kept outside content packages and are not automatically deleted. A safe identity migration policy remains open in issue #14; no heuristic migration is performed.
+- Added after Build 10 and not yet validated in a new build.
