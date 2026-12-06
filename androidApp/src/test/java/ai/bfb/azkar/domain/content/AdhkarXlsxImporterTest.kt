@@ -28,7 +28,7 @@ class AdhkarXlsxImporterTest {
         val headers = listOf("مسلسل", "الذِّكْرُ", "عدد المرات", "الفائدة", "السند", "التوثيق", "ملاحظة التوثيق")
         val morning = inlineWorksheet(listOf(
             headers,
-            listOf("1", "ذِكْر الصباح", "3", "فضل الصباح", "صحيح البخاري", "موثوق", "تمت مراجعة المصدر")
+            listOf("1", "\u00A0ذِكْر الصباح\u00A0", "3", "فضل الصباح", "صحيح البخاري", "موثوق", "تمت مراجعة المصدر")
         ))
         val evening = inlineWorksheet(listOf(
             headers,
@@ -46,7 +46,7 @@ class AdhkarXlsxImporterTest {
         val imported = AdhkarXlsxImporter.importDraft(bytes, "multi-sheet-batch")
 
         assertEquals(2, imported.dhikr.size)
-        assertEquals(listOf("ذِكْر الصباح", "ذِكْر المساء"), imported.dhikr.map { it.bodyAr })
+        assertEquals(listOf("\u00A0ذِكْر الصباح\u00A0", "ذِكْر المساء"), imported.dhikr.map { it.bodyAr })
         assertEquals(listOf("موثوق", "غير موثق"), imported.dhikr.map { it.hadithGrade })
         assertEquals(listOf(DhikrCollection.MORNING, DhikrCollection.EVENING), imported.placements.map { it.collection })
         assertEquals(3, imported.placements.first().repetition.defaultCount)
