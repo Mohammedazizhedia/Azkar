@@ -43,15 +43,16 @@ internal fun PrayerAccountabilityPanel(
     var day by remember(repository, date) {
         mutableStateOf(initial.getOrNull() ?: PrayerAccountabilityDay.empty(date))
     }
+    val initialConfigLoad = remember(repository) { runCatching { repository.loadFollowUpConfig() } }
     var config by remember(repository) {
-        mutableStateOf(runCatching { repository.loadFollowUpConfig() }.getOrDefault(PostPrayerFollowUpConfig()))
+        mutableStateOf(initialConfigLoad.getOrDefault(PostPrayerFollowUpConfig()))
     }
     var expanded by remember { mutableStateOf(false) }
     var reasonMenuPrayer by remember { mutableStateOf<FardPrayer?>(null) }
     var storageError by remember {
         mutableStateOf(initial.exceptionOrNull()?.message)
     }
-    var configError by remember { mutableStateOf<String?>(null) }
+    var configError by remember { mutableStateOf(initialConfigLoad.exceptionOrNull()?.message) }
     var selectedPeriod by remember { mutableStateOf(PrayerAnalyticsPeriod.DAY) }
     val summary = remember(day) { PrayerAccountabilityEngine.summarize(listOf(day)) }
     val periodRange = remember(date, selectedPeriod) {
@@ -63,8 +64,11 @@ internal fun PrayerAccountabilityPanel(
             PrayerAnalyticsPeriod.YEAR -> date.withDayOfYear(1) to date.withDayOfYear(date.lengthOfYear())
         }
     }
-    val periodDays = remember(repository, periodRange, day) {
-        val stored = runCatching { repository.loadRecordedDays(periodRange.first, periodRange.second) }.getOrDefault(emptyList())
+    val periodLoad = remember(repository, periodRange, day) {
+        runCatching { repository.loadRecordedDays(periodRange.first, periodRange.second) }
+    }
+    val periodDays = remember(periodLoad, day) {
+        val stored = periodLoad.getOrDefault(emptyList())
         (stored.filterNot { it.date == day.date } + if (day.date in periodRange.first..periodRange.second) listOf(day) else emptyList())
             .sortedBy { it.date }
     }
@@ -302,6 +306,7 @@ internal fun PrayerAccountabilityPanel(
                 if (configError != null) Text(configError!!, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                 HorizontalDivider(color = muted.copy(alpha = 0.18f))
                 Text("التحليلات والإحصاءات", color = text, fontWeight = FontWeight.SemiBold)
+                periodLoad.exceptionOrNull()?.message?.let { Text("تعذر تحميل سجل الفترة: $it", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     PrayerAnalyticsPeriod.entries.forEach { period ->
                         FilterChip(
