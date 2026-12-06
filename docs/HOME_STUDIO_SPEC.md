@@ -94,3 +94,11 @@ Provide a dedicated Home Studio inside Appearance Studio so the user can control
 - Source review found and removed a duplicate border named argument in the next-prayer card. This is a source-level correction only and is not a compile/test result.
 - Remaining: photo background and crop/overlay; actual distinct icon artwork catalogs (current icon families still wrap the semantic glyphs); per-card overrides; Home-only theme mode/palette; transactional Apply/Cancel; typography weight/line-height/letter spacing; card border/shadow/label controls; comprehensive contrast and responsive review; HarmonyOS parity.
 - No build, test, CI, or device validation. Version remains 0.3.0-dev / build 7.
+
+
+## Persistence completion — 2026-12-06
+- Completed the previously declared but disconnected Home Studio persistence contract for image library references, selected image, background fit, overlay color/strength, Home-only theme mode, foreground/muted colors, font weight, line-height, letter spacing, and per-card override maps.
+- Added bounded JSON encoding/decoding for the image list and card override map, with versioned preference keys already reserved by the settings adapter.
+- Added safe defaults and range/color filtering when loading user preferences. Invalid or missing selected image references fall back through the settings model's existing validation path; image files remain app-owned.
+- This closes persistence only. It does **not** claim that every corresponding UI control or rendering behavior is wired. Crop focal-point editing, text-protection overlay rendering, actual icon artwork packs, per-card editor UI, full typography UI, and Home-only theme application remain under implementation/review.
+- Source commit: `3cda278eb2e6e5f68cf909f011cc2574f0d89245`. No build, tests, CI, or device validation. Version/build remain 0.3.0-dev / 7.
