@@ -3047,10 +3047,13 @@ private fun AppearanceSheet(
                     if (homeAppearance.backgroundImageUris.isNotEmpty()) {
                         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             homeAppearance.backgroundImageUris.forEachIndexed { index, uri ->
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    FilterChip(selected = homeAppearance.selectedBackgroundImageUri == uri, onClick = { onHomeSelectImage(uri) }, label = { Text("صورة " + (index + 1), fontSize = 10.sp) })
-                                    IconButton(onClick = { onHomeRemoveImage(uri) }, modifier = Modifier.size(34.dp)) { Icon(Icons.Default.Close, contentDescription = "حذف الصورة", tint = palette.muted, modifier = Modifier.size(16.dp)) }
-                                }
+                                HomeImageLibraryItem(
+                                    uri = uri,
+                                    label = "صورة " + (index + 1),
+                                    selected = homeAppearance.selectedBackgroundImageUri == uri,
+                                    onSelect = { onHomeSelectImage(uri) },
+                                    onRemove = { onHomeRemoveImage(uri) }
+                                )
                             }
                         }
                     }
@@ -4815,6 +4818,41 @@ private fun loadHomeBackgroundImage(context: Context, rawUri: String): androidx.
     if (appOwnedFile != null) BitmapFactory.decodeFile(appOwnedFile.absolutePath, options)?.asImageBitmap()
     else uri?.let { context.contentResolver.openInputStream(it)?.use { stream -> BitmapFactory.decodeStream(stream, null, options)?.asImageBitmap() } }
 }.getOrNull()
+
+@Composable
+private fun HomeImageLibraryItem(
+    uri: String,
+    label: String,
+    selected: Boolean,
+    onSelect: () -> Unit,
+    onRemove: () -> Unit
+) {
+    val context = LocalContext.current
+    val image by produceState<androidx.compose.ui.graphics.ImageBitmap?>(initialValue = null, uri) {
+        value = withContext(Dispatchers.IO) { loadHomeBackgroundImage(context.applicationContext, uri) }
+    }
+    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        Surface(
+            onClick = onSelect,
+            shape = RoundedCornerShape(12.dp),
+            color = MaterialTheme.colorScheme.surface,
+            border = androidx.compose.foundation.BorderStroke(if (selected) 2.dp else 1.dp, if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant),
+            modifier = Modifier.size(76.dp)
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                if (image != null) Image(bitmap = image!!, contentDescription = label, modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(10.dp)), contentScale = ContentScale.Crop)
+                else Icon(Icons.Default.BrokenImage, contentDescription = "تعذر تحميل $label", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (selected) Icon(Icons.Default.CheckCircle, contentDescription = "الصورة المختارة", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.align(Alignment.TopEnd).padding(3.dp).size(18.dp))
+            }
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(label, fontSize = 9.sp)
+            IconButton(onClick = onRemove, modifier = Modifier.size(30.dp)) {
+                Icon(Icons.Default.DeleteOutline, contentDescription = "حذف $label", modifier = Modifier.size(15.dp))
+            }
+        }
+    }
+}
 
 @Composable
 private fun HomeDashboardScreen(
