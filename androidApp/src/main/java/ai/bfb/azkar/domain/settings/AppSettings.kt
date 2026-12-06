@@ -44,6 +44,7 @@ enum class ThemeId {
 enum class CompletionBehavior {
     KEEP_VISIBLE,
     HIDE_WITH_UNDO,
+    HIDE_ON_SWIPE,
     ADVANCE_WITH_UNDO
 }
 
