@@ -1,0 +1,40 @@
+# Daily Plan — Group and Individual Dhikr Selection
+
+**Status:** Required product behavior / implementation pending  
+**Recorded:** 2026-12-06  
+**Scope:** Today's plan and Tomorrow's plan
+
+## User requirement
+The user must be able to add a whole adhkar group to either today's or tomorrow's plan in one action, while also choosing individual adhkar from within that group.
+
+## Selection experience
+1. Show available adhkar groups in a compact, expandable hierarchy.
+2. Each group has a clear **Select group** action. Selecting it adds all eligible adhkar in that group to the chosen plan.
+3. Expanding a group reveals its individual adhkar with independent checkboxes.
+4. The user can select only some adhkar, deselect individual items after selecting the whole group, or select all again.
+5. Show the selected-item count and prevent duplicate plan entries for the same dhikr identity and plan date.
+6. Apply the same flow to Today and Tomorrow; make the destination explicit before saving.
+
+## Identity and persistence invariants
+- Store the stable dhikr ID (dhikrId) in each plan task. Never use visible list position, array index, or current sort order as identity.
+- Resolve group selection to the stable IDs of its members when the user confirms selection.
+- Reordering a group or its adhkar must not retarget an existing plan task.
+- Renaming a dhikr must not break the task link.
+- If an item becomes unavailable, retain the plan record and show a safe unavailable-item state; never replace it with the item now occupying the old position.
+- Preserve task schedule, reminder lead time, completion state, counter progress, event history, and date-keyed plan history when editing selections.
+- Adding/removing items in one date's plan must not mutate another date's plan or historical records.
+- Never reset lifetime counter history when a plan task is added, removed, or reselected.
+
+## Acceptance checks
+- Add an entire group to Today; all expected dhikr IDs appear once.
+- Add an entire group to Tomorrow; Today remains unchanged.
+- Select a group, deselect two individual adhkar, and save; only the remaining selected IDs are added.
+- Select one individual dhikr without selecting its group.
+- Reorder the source group and its items; saved plan tasks still open the exact same dhikr.
+- Rename a selected dhikr; its plan task still resolves by ID.
+- Attempt to add the same dhikr twice to the same date; no duplicate task is created.
+- Existing completion/progress/reminders and daily/weekly/monthly/yearly history remain intact.
+- Verify RTL selection controls, touch targets, and compact behavior on phone and tablet.
+
+## Implementation boundary
+This document records the requested behavior. It must not be described as implemented or validated until source changes, automated tests, and device checks demonstrate it. No build is authorized by this requirement record.
