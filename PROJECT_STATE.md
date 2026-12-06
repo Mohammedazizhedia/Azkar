@@ -881,3 +881,10 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - [ ] HarmonyOS native implementation remains a separate platform task; this batch is Android Compose only.
 
 **No build, tests, CI, or device checks were run. Product version remains 0.3.0-dev; build/versionCode remains 7.**
+
+## Cross-screen source audit — 2026-12-06
+- Shared typography provider now wraps Content Management, Daily Plan, Settings, Appearance Studio, and bottom navigation. Existing wrappers remain on Adhkar, Home, Prayer, Quran, and Widget Studio.
+- Prayer setup was a broken route: its setup buttons previously opened Widget Studio. Added an in-screen setup dialog with calculated/manual source, Egyptian General Authority/Umm al-Qura/MWL/North America/Karachi methods, Asr standard/Hanafi, high-latitude rule, coordinates/time zone, manual HH:mm timetable, minute adjustments, 24-hour preference, validation, and local persistence. MainActivity no longer routes this action to Widget Studio.
+- Fixed malformed Home prayer-card Surface call (extra closing parenthesis) found during source delimiter review.
+- Static delimiter checks pass for MainActivity.kt and PrayerDashboardScreen.kt after these edits. This is not a compiler or build result.
+- Remaining: full functional regression, permission/notification checks, responsive visual QA on phone/tablet, and CI/build after explicit authorization. No build/tests/CI/device validation. Version 0.3.0-dev / build 7 unchanged.
