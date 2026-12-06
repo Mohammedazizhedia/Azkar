@@ -86,3 +86,11 @@ A dedicated UX/UI redesign issue now governs the app-wide usability correction b
 - Added Aurora A/B as additive theme choices and centralized legacy + new palettes in `AzkarVisualTokens.kt`.
 - Hybrid design direction recorded: A screen composition and palette, B single-dhikr focus experience. This increment supplies tokens/palettes only; screen-by-screen visual redesign remains open.
 - Workflow #1208 is queued after fixing the instrumentation runner's multiline shell invocation. Await CI before marking the phase gate.
+
+
+## Daily-plan live task progress — 2026-12-06
+- Connected the canonical live counter-progress map and current per-dhikr targets to the home daily-plan card and the full daily-plan screen.
+- Each dhikr task now displays its actual count/target and a task-level progress bar; the overall plan percentage averages each task's fractional progress rather than treating every dhikr as only complete/not-complete.
+- Resetting a counter to zero is reflected as 0% in the task and overall plan. Non-dhikr tasks retain their explicit completion checkbox semantics.
+- Added JVM tests for partial progress, reset-to-zero, changed target handling, and non-dhikr completion.
+- This increment reads existing counter state only; it does not change counter persistence or target mutation behavior. Validation is pending in the next current-HEAD workflow.
