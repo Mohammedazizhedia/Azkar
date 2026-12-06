@@ -1152,3 +1152,10 @@ The user has authorized closure of genuinely completed work and parallel executi
 
 - Added Android instrumentation test source for a SharedPreferences round-trip of Quran task page progress, including duplicate/out-of-range page handling. The test preserves any pre-existing plan/preferences and has not been executed.
 - Instrumentation test commit: `538fea7dcddcc2e973a5872ae4f9593653c40a66`; safety correction commit: `695c3df94ffc8c55f02aea62b3e22c524778d893`.
+
+
+## Quran reader return-navigation correction — 2026-12-06
+- Static review found that opening a Quran task from Daily Plan hid the plan, but the reader's Back action always returned Home. The user therefore could not immediately see the page-progress just recorded for that task.
+- Corrected reader Back routing: when a task context exists, Back restores Daily Plan; a standalone reader still returns Home. Switching destinations through bottom navigation now clears the task/date/page-range context so a later standalone Quran session cannot inherit a stale task.
+- Commits: `00d65d3dc4c787eab4ecd97e04b7b24386941042`, `8e94758856e1004dfe9eb4bd25e572c063ce47a7`.
+- Static source change only. Tests, lint, current-HEAD build, and physical-device behavior have not been verified. Version/build remain `0.3.0-dev / 10`; no APK or workflow dispatch.
