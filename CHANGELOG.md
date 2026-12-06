@@ -470,3 +470,5 @@
 - Fixed Daily Plan → exact dhikr navigation: removed a timing-dependent 220 ms delay, wait for the destination list to update, open the individual dhikr level, and reveal only the selected completed card without resetting its count/history.
 
 - Home Studio's live preview now follows the selected card's own overrides and recalculates text contrast, making per-card tuning visible before Apply.
+
+- Fixed Home Studio preview so typography and solid background accurately follow the selected Home/global inheritance settings.
