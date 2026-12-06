@@ -74,7 +74,7 @@ internal class AdhanPlaybackService : Service() {
             stopSelf()
             return START_NOT_STICKY
         }
-        volume = (intent.getIntExtra(EXTRA_VOLUME, 85).coerceIn(0, 100) / 100f)
+        volume = ((intent?.getIntExtra(EXTRA_VOLUME, 85) ?: 85).coerceIn(0, 100) / 100f)
         startForegroundCompat(prayer)
         prepareAndPlay(Uri.parse(rawUri))
         return START_NOT_STICKY
