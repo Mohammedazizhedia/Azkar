@@ -73,7 +73,7 @@ data class HomeAppearanceSettings(
         require(fontScale.isFinite() && fontScale in AccessibilitySettings.MIN_FONT_SCALE..AccessibilitySettings.MAX_FONT_SCALE) { "Home font scale out of range" }
         require(cardPaddingDp.isFinite() && cardPaddingDp in 8f..24f) { "Home card padding out of range" }
         require(sectionSpacingDp.isFinite() && sectionSpacingDp in 6f..24f) { "Home section spacing out of range" }
-        require(backgroundImageUris.size <= 12 && backgroundImageUris.all { it.startsWith("content://") }) { "Invalid Home image library" }
+        require(backgroundImageUris.size <= 12 && backgroundImageUris.all { it.startsWith("content://") || it.startsWith("azkar-home://") }) { "Invalid Home image library" }
         require(selectedBackgroundImageUri.isEmpty() || selectedBackgroundImageUri in backgroundImageUris) { "Selected Home image must exist in library" }
         require(overlayHex.matches(Regex("^#[0-9A-Fa-f]{6}$"))) { "Invalid Home overlay color" }
         require(overlayOpacity.isFinite() && overlayOpacity in 0f..0.85f) { "Home overlay opacity out of range" }
