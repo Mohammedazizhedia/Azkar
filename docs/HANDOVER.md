@@ -558,6 +558,13 @@ The app now bundles IBM Plex Sans Arabic in four weights, Noto Naskh Arabic, and
 - Commits: source `eb023768778e4ef6915ad204f5799d6f054de701`; test `1b1802f8982ad236c29caf719c8c3ebe6a0ea925`.
 - Not yet executed: focused tests, full JVM suite, lint/compile, SAF picker-to-stage, or physical Samsung/Huawei validation. Keep issue #12 open until acceptance evidence exists. No build/APK; version/build remain `0.3.0-dev / 10`.
 
+## CSV parser integrity correction — 2026-12-06
+- Static review found the CSV parser toggled quote state whenever it encountered a double quote, including quotes embedded in unquoted fields. Malformed input could therefore be accepted with shifted cell boundaries.
+- Parser now tracks quoted and post-closing-quote states, rejects quotes inside unquoted fields and unexpected trailing characters, and preserves escaped quotes/multiline cells.
+- Regression test source covers malformed quoting and multiline Arabic text.
+- Source commits: `6ca34960e5cb36af6af538fc015200bb88ee38fe`, `eebdc72ca43b0bec8a723854b5a53a8f7a85dda8`; test commit: `6ee27997453d8334098da538c727447c9ac43260`.
+- Not executed: focused tests, full JVM suite, lint/compile, or real-file SAF validation. Issue #4 remains open; no build/APK; version/build remain `0.3.0-dev / 10`.
+
 ## Daily Plan data-loss protection — 2026-12-06
 - `DailyPlanStore.load(date)` now surfaces malformed task JSON/fields as an integrity error; it no longer silently returns an empty list.
 - `save(date, ...)` first validates the existing saved payload and refuses to replace corrupt data. Copy-from-today and completion updates also use guarded reads.
