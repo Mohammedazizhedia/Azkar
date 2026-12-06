@@ -308,3 +308,14 @@ All listed tests are authored or planned; none are represented as executed until
 - [ ] Verify alarm timing under exact/inexact scheduling, Doze, reboot, timezone/date changes, notification denial, and OEM battery restrictions.
 - [ ] Test on Samsung S25 Ultra and Huawei MatePad; Android foreground service is not HarmonyOS-native support.
 - [ ] Verify the user-selected recording is locally accessible and appropriately licensed; no default audio is bundled.
+
+
+## Build 10 CI result — 2026-12-06
+- [x] JVM unit tests: 151 passed, 0 failed.
+- [x] Android instrumentation test source compilation.
+- [ ] Emulator-backed instrumentation execution: skipped in push-triggered fast build; run via manual workflow dispatch.
+- [x] Android lint: 0 errors (33 warnings remain; see `docs/BUILD_REVIEW_2026-12-06.md`).
+- [x] Debug APK assembly.
+- [x] APK application ID, versionCode 10, versionName 0.3.0-dev-debug, and signature verification.
+- [x] Versioned APK ZIP, build manifest, APK SHA-256, and ZIP SHA-256 uploaded.
+- [ ] Physical acceptance on Samsung S25 Ultra and Huawei MatePad; Adhan alarm/audio-focus/URI tests remain open.
