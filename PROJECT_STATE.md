@@ -1232,3 +1232,9 @@ The user has authorized closure of genuinely completed work and parallel executi
 - Removed the prominent outline from the bottom edit-prayer-settings action by switching it to a borderless accent text action.
 - Source commit: `294905ba40ef7c1af38a340f42fee6c70cbb15ff`.
 - Source-only; no build/test/device validation yet. Version/build unchanged: `0.3.0-dev / 10`.
+
+
+## Prayer times row de-cluttering — 2026-12-07
+- Removed the repeated inner row surfaces from non-selected prayer times by making their backgrounds transparent; retained the subtle accent fill for the upcoming prayer.
+- Source commit: `df8e07b207985dd94ac53fd791a5f14847885db6`.
+- This is source-only and has not yet been built or tested. Version/build remain `0.3.0-dev / 10`.
