@@ -2,6 +2,8 @@ package ai.bfb.azkar
 
 import android.content.Context
 import android.content.res.Configuration
+import ai.bfb.azkar.data.prayer.SharedPreferencesPrayerAccountabilityRepository
+import ai.bfb.azkar.domain.prayer.PrayerAccountabilityEngine
 import ai.bfb.azkar.data.widget.SharedPreferencesDashboardWidgetConfigRepository
 import ai.bfb.azkar.data.widget.SharedPreferencesPrayerDashboardRepository
 import ai.bfb.azkar.data.widget.SharedPreferencesWidgetContentLibrary
@@ -276,6 +278,10 @@ class AzkarWidget : GlanceAppWidget() {
             .getOrDefault(ZoneId.systemDefault())
         val now = ZonedDateTime.now(zone)
         val today = now.toLocalDate()
+        val accountabilitySummary = runCatching {
+            val day = SharedPreferencesPrayerAccountabilityRepository(context).loadDay(today)
+            PrayerAccountabilityEngine.summarize(listOf(day))
+        }.getOrNull()
         val todaySchedule = prayerSettings?.toSchedule(today)
         val tomorrowSchedule = prayerSettings?.toSchedule(today.plusDays(1))
         val nextPrayer = if (todaySchedule != null && tomorrowSchedule != null) {
@@ -453,6 +459,24 @@ class AzkarWidget : GlanceAppWidget() {
                             } ?: "العدّ التنازلي غير متاح",
                             style = TextStyle(color = ColorProvider(palette.foreground), fontSize = fontSize.sp)
                         )
+                        DashboardWidgetElement.PRAYER_ACCOUNTABILITY -> {
+                            if (accountabilitySummary == null) {
+                                Text("ملخص المحاسبة غير متاح", style = TextStyle(color = ColorProvider(palette.muted), fontSize = fontSize.sp))
+                            } else {
+                                Text(
+                                    "محاسبة اليوم • ${accountabilitySummary.recordedFards} / 5",
+                                    style = TextStyle(color = ColorProvider(palette.accent), fontSize = fontSize.sp)
+                                )
+                                Text(
+                                    "جماعة ${accountabilitySummary.jamaahCount} • في الوقت ${accountabilitySummary.onTimeCount} • فائت ${accountabilitySummary.missedCount}",
+                                    style = TextStyle(color = ColorProvider(palette.foreground), fontSize = (fontSize - 1).coerceAtLeast(8).sp)
+                                )
+                                Text(
+                                    "رواتب ${accountabilitySummary.rawatibCompletedRakaat} / 12 ركعة",
+                                    style = TextStyle(color = ColorProvider(palette.muted), fontSize = (fontSize - 1).coerceAtLeast(8).sp)
+                                )
+                            }
+                        }
                         DashboardWidgetElement.QIBLA_BEARING -> {
                             val latitude = prayerSettings?.latitude
                             val longitude = prayerSettings?.longitude
