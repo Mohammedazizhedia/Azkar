@@ -17,6 +17,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
+import android.util.Log
 import android.provider.Settings
 import ai.bfb.azkar.data.widget.SharedPreferencesPrayerDashboardRepository
 import ai.bfb.azkar.domain.widget.PrayerDashboardPreferences
@@ -224,6 +225,9 @@ internal class PrayerAlarmReceiver : BroadcastReceiver() {
                     if (audioUri != null) {
                         runCatching {
                             AdhanPlaybackService.start(context, prayer, audioUri, automation.adhanVolumePercent)
+                        }.onFailure { error ->
+                            // Do not log the selected content URI; it may contain provider-specific identifiers.
+                            Log.e("AzkarPrayerAlarm", "Unable to launch adhan playback for $prayer", error)
                         }
                     }
                 }
