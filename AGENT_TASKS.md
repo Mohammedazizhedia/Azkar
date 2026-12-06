@@ -285,3 +285,10 @@ Do not mark complete until the exact failure is reproduced or isolated, the fix 
 - [ ] Weekly-history summaries currently use a zero-progress fallback for malformed historical-day data; add a visible integrity warning before marking the data-safety task complete.
 - Source commits: `4ce59f2769aadf9eb0c9090973249a4643507bc7`, `53bf3836a731f43da1d4840d9073894d8a032fd4`, `a139dcfc029098eb0adf07a6eac2987802dae372`.
 - Version/build unchanged: `0.3.0-dev / 10`.
+
+## Newly identified data-safety defect — Daily Plan storage
+
+- **Issue #11:** [P1 — Preserve Daily Plan data when saved JSON is malformed](https://github.com/Mohammedazizhedia/Azkar/issues/11).
+- **Evidence:** current-HEAD review at `a139dcfc029098eb0adf07a6eac2987802dae372`; `DailyPlanStore.load(date)` converts any JSON decoding failure to `emptyList()`. A later save can replace the unreadable original plan value.
+- **Status:** identified and tracked; no source fix or tests are claimed yet. Keep the issue open until corrupt-data preservation, visible recovery behavior, write protection, and regression tests are complete.
+- **Priority:** handle before broad Daily Plan device acceptance because silent loss of user-created schedules is a data-integrity risk.
