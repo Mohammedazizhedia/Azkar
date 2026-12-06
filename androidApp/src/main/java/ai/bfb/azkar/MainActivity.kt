@@ -3123,6 +3123,10 @@ private fun AppearanceSheet(
                     Slider(value = selectedCardOverride.opacity ?: homeAppearance.cardOpacity, onValueChange = { onHomePatch(homeAppearance.copy(cardOverrides = homeAppearance.cardOverrides + (selectedHomeCardKey to selectedCardOverride.copy(opacity = it)))) }, valueRange = .35f..1f)
                     Text("استدارة الكارت", color = palette.text, fontSize = 10.sp)
                     Slider(value = selectedCardOverride.cornerRadius ?: homeAppearance.cardCornerRadius, onValueChange = { onHomePatch(homeAppearance.copy(cardOverrides = homeAppearance.cardOverrides + (selectedHomeCardKey to selectedCardOverride.copy(cornerRadius = it)))) }, valueRange = 10f..32f)
+                    Text("حجم خط هذا الكارت", color = palette.text, fontSize = 10.sp)
+                    Slider(value = selectedCardOverride.fontScale ?: 1f, onValueChange = { onHomePatch(homeAppearance.copy(cardOverrides = homeAppearance.cardOverrides + (selectedHomeCardKey to selectedCardOverride.copy(fontScale = it)))) }, valueRange = .8f..1.5f)
+                    Text("حجم أيقونة هذا الكارت", color = palette.text, fontSize = 10.sp)
+                    Slider(value = selectedCardOverride.iconScale ?: 1f, onValueChange = { onHomePatch(homeAppearance.copy(cardOverrides = homeAppearance.cardOverrides + (selectedHomeCardKey to selectedCardOverride.copy(iconScale = it)))) }, valueRange = .75f..1.6f)
                     Text("الحشو الداخلي للكارت", color = palette.text, fontSize = 10.sp)
                     Slider(value = selectedCardOverride.paddingDp ?: homeAppearance.cardPaddingDp, onValueChange = { onHomePatch(homeAppearance.copy(cardOverrides = homeAppearance.cardOverrides + (selectedHomeCardKey to selectedCardOverride.copy(paddingDp = it)))) }, valueRange = 8f..24f)
                     Text("المسافة داخل الكارت", color = palette.text, fontSize = 10.sp)
@@ -4932,6 +4936,8 @@ private fun HomeDashboardScreen(
     fun cardRadiusFor(key: String) = cardOverride(key).cornerRadius ?: homeCardCornerRadius
     fun cardPaddingFor(key: String) = cardOverride(key).paddingDp ?: effectiveCardPadding
     fun cardSpacingFor(key: String) = cardOverride(key).sectionSpacingDp ?: effectiveSectionSpacing
+    fun cardFontScaleFor(key: String) = cardOverride(key).fontScale ?: 1f
+    fun cardIconScaleFor(key: String) = cardOverride(key).iconScale ?: 1f
     fun cardSurfaceFor(key: String): Color {
         val override = cardOverride(key)
         val base = override.surfaceHex?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: surface
@@ -5373,6 +5379,8 @@ private fun AuroraProgressCard(
     val resolvedStyle = override.style ?: cardStyle
     val resolvedSurface = override.surfaceHex?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: colors.surface
     val resolvedOpacity = override.opacity ?: if (resolvedStyle == HomeCardStyle.GLASS) globalCardOpacity else if (resolvedStyle == HomeCardStyle.OUTLINED) .18f else 1f
+    val resolvedFontScale = override.fontScale ?: 1f
+    val resolvedIconScale = iconScale * (override.iconScale ?: 1f)
     val composedSurface = Color(
         red = resolvedSurface.red * resolvedOpacity + colors.background.red * (1f - resolvedOpacity),
         green = resolvedSurface.green * resolvedOpacity + colors.background.green * (1f - resolvedOpacity),
@@ -5399,7 +5407,7 @@ private fun AuroraProgressCard(
                 color = resolvedAccent,
                 trackColor = colors.surface2
             )
-            Text("${(progress.coerceIn(0f, 1f) * 100).toInt()}%", color = resolvedAccent, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            Text("${(progress.coerceIn(0f, 1f) * 100).toInt()}%", color = resolvedAccent, fontSize = 11.sp * resolvedFontScale, fontWeight = FontWeight.Bold)
         }
     }
 }
@@ -5425,6 +5433,8 @@ private fun AuroraFeatureCard(
     val resolvedStyle = override.style ?: cardStyle
     val resolvedSurface = override.surfaceHex?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: colors.surface
     val resolvedOpacity = override.opacity ?: if (resolvedStyle == HomeCardStyle.GLASS) globalCardOpacity else if (resolvedStyle == HomeCardStyle.OUTLINED) .18f else 1f
+    val resolvedFontScale = override.fontScale ?: 1f
+    val resolvedIconScale = iconScale * (override.iconScale ?: 1f)
     val composedSurface = Color(
         red = resolvedSurface.red * resolvedOpacity + colors.background.red * (1f - resolvedOpacity),
         green = resolvedSurface.green * resolvedOpacity + colors.background.green * (1f - resolvedOpacity),
