@@ -4987,7 +4987,7 @@ private fun HomeDashboardScreen(
         HomeCardStyle.SOLID, HomeCardStyle.GLASS -> 0.20f
     }
     val tokens = AzkarVisualTokens.Colors(
-        background = background,
+        background = if (homeBackgroundImage != null) imageProtectedSurface else background,
         surface = surface,
         surface2 = surface,
         line = readableHomeAccent.copy(alpha = homeLineAlpha),
