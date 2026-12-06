@@ -38,7 +38,9 @@ enum class ThemeId {
     LAVENDER_GLASS,
     PEARL_GLASS,
     SAGE_GLASS,
-    SMOKE_GLASS
+    SMOKE_GLASS,
+    AURORA_A,
+    AURORA_B
 }
 
 enum class CompletionBehavior {
