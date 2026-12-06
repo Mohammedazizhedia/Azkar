@@ -36,6 +36,9 @@ import ai.bfb.azkar.domain.suggestions.SmartDhikrSuggestionEngine
 import ai.bfb.azkar.data.trash.SharedPreferencesDhikrTrashRepository
 import ai.bfb.azkar.domain.trash.TrashEntry
 import ai.bfb.azkar.data.widget.SharedPreferencesPrayerDashboardRepository
+import ai.bfb.azkar.data.quran.QuranOfflinePackageRepository
+import ai.bfb.azkar.domain.quran.QuranWirdTargetKind
+import ai.bfb.azkar.domain.quran.QuranWirdTargetResolver
 import ai.bfb.azkar.domain.widget.PrayerDashboardPreferences
 import ai.bfb.azkar.domain.widget.PrayerTimeSource
 import ai.bfb.azkar.domain.widget.PrayerTimeCalculator
@@ -393,6 +396,7 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
     var openPrayerAccountabilityPanel by remember { mutableStateOf(openPrayerAccountability) }
     var showHomeDashboard by remember { mutableStateOf(!openPlanFromNotification && !openPrayerAccountability) }
     var showQuranReader by remember { mutableStateOf(false) }
+    var pendingQuranPage by remember { mutableStateOf<Int?>(null) }
     var selectedDhikrIds by remember { mutableStateOf<Set<String>>(emptySet()) }
     var showGroupSelection by remember { mutableStateOf(false) }
     var selectedGroupsForBatch by remember { mutableStateOf<Set<String>>(emptySet()) }
@@ -1853,7 +1857,8 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
                         accent = palette.accent,
                         text = palette.text,
                         muted = palette.muted,
-                        onBack = { showQuranReader = false; showHomeDashboard = true },
+                        onBack = { pendingQuranPage = null; showQuranReader = false; showHomeDashboard = true },
+                        initialPage = pendingQuranPage,
                         cardCornerRadius = appSettings.accessibility.cardCornerRadius,
                         lineSpacing = appSettings.accessibility.lineSpacing,
                         quranFontScale = appSettings.accessibility.quranFontScale,
@@ -2203,10 +2208,39 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
                         pendingPlanDhikrId = dhikrId
                     }
                 },
-                onOpenQuran = {
-                    showStatistics = false
-                    showHomeDashboard = false
-                    showQuranReader = true
+                onOpenQuran = { task ->
+                    val targetKind = when (task.kind) {
+                        DailyTaskKind.QURAN_SURAH -> QuranWirdTargetKind.SURAH
+                        DailyTaskKind.QURAN_JUZ -> QuranWirdTargetKind.JUZ
+                        DailyTaskKind.QURAN_HIZB -> QuranWirdTargetKind.HIZB
+                        DailyTaskKind.QURAN_PAGES -> QuranWirdTargetKind.PAGES
+                        else -> null
+                    }
+                    val resolvedPage = runCatching {
+                        val installed = requireNotNull(QuranOfflinePackageRepository(context.applicationContext).load()) {
+                            "ثبّت حزمة المصحف دون إنترنت أولاً حتى نفتح موضع الورد الصحيح."
+                        }
+                        requireNotNull(targetKind) { "نوع ورد القرآن غير مدعوم." }
+                        QuranWirdTargetResolver.resolveStartPage(
+                            corpus = installed.ayahs,
+                            surahArabicNames = installed.surahArabicNames,
+                            kind = targetKind,
+                            title = task.title,
+                            detail = task.detail
+                        )
+                    }
+                    resolvedPage.onSuccess { page ->
+                        pendingQuranPage = page
+                        showStatistics = false
+                        showHomeDashboard = false
+                        showQuranReader = true
+                    }.onFailure { error ->
+                        android.widget.Toast.makeText(
+                            context,
+                            error.message ?: "تعذر تحديد موضع الورد في المصحف المثبت.",
+                            android.widget.Toast.LENGTH_LONG
+                        ).show()
+                    }
                 },
                 initialDate = if (openTomorrowPlan) LocalDate.now().plusDays(1) else LocalDate.now()
             )
