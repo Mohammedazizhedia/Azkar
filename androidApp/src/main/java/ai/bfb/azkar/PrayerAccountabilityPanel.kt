@@ -29,6 +29,7 @@ import java.time.temporal.TemporalAdjusters
 @Composable
 internal fun PrayerAccountabilityPanel(
     date: LocalDate,
+    openInitially: Boolean = false,
     surface: Color,
     accent: Color,
     text: Color,
@@ -47,7 +48,7 @@ internal fun PrayerAccountabilityPanel(
     var config by remember(repository) {
         mutableStateOf(initialConfigLoad.getOrDefault(PostPrayerFollowUpConfig()))
     }
-    var expanded by remember { mutableStateOf(false) }
+    var expanded by remember { mutableStateOf(openInitially) }
     var reasonMenuPrayer by remember { mutableStateOf<FardPrayer?>(null) }
     var storageError by remember {
         mutableStateOf(initial.exceptionOrNull()?.message)
