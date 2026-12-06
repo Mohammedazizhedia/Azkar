@@ -320,3 +320,11 @@ The app now bundles IBM Plex Sans Arabic in four weights, Noto Naskh Arabic, and
 - JSON decoding is bounded and validates image-reference shape and card override keys/values; defaults preserve older installs.
 - Do not infer UI completeness from persistence: crop focal point, protected overlay rendering, icon artwork catalogs, per-card editing UI, theme rendering, typography controls, and accessibility/device review remain open.
 - No build/test/CI/device validation. Do not trigger builds. Version 0.3.0-dev / build 7 unchanged.
+
+## Home Studio source implementation handover — 2026-12-06
+- Current source now includes image focal-point X/Y controls, consistent preview/live image alignment, selectable image fit, and a 25–85% protective overlay.
+- Five icon artwork treatments are connected across primary dashboard icon placements. Per-card controls include visual style, opacity, radius, padding, spacing, colors, text scale and icon scale; global settings remain fallback and reset-to-global removes the selected override.
+- Home-only theme mode and foreground colors are applied; font family, scale, weight, line-height and letter spacing are reflected in the preview/live dashboard.
+- Apply saves the draft. Cancel closes the editor after discarding unsaved settings and cleaning up newly imported draft images.
+- Tests were extended but are not run. No build/CI/device validation. Version 0.3.0-dev / build 7 unchanged.
+- Next gate is source review plus authorized test/build, followed by physical phone/tablet review. Do not claim device acceptance before that review.
