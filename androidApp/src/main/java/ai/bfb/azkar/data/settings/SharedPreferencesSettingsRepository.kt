@@ -81,6 +81,8 @@ class SharedPreferencesSettingsRepository(
             density = enumOrDefault(preferences.getString(KEY_HOME_DENSITY, null), HomeDensity.COMFORTABLE),
             backgroundImageUris = decodeStringList(preferences.getString(KEY_HOME_IMAGE_URIS, null)),
             selectedBackgroundImageUri = preferences.getString(KEY_HOME_SELECTED_IMAGE, "").orEmpty(),
+            backgroundPositionX = preferences.getFloat(KEY_HOME_IMAGE_POSITION_X, 0.5f).coerceIn(0f, 1f),
+            backgroundPositionY = preferences.getFloat(KEY_HOME_IMAGE_POSITION_Y, 0.5f).coerceIn(0f, 1f),
             backgroundFit = enumOrDefault(preferences.getString(KEY_HOME_IMAGE_FIT, null), HomeBackgroundFit.CROP),
             overlayHex = preferences.getString(KEY_HOME_OVERLAY_HEX, "#07131B").orEmpty().takeIf { it.matches(Regex("^#[0-9A-Fa-f]{6}$")) } ?: "#07131B",
             overlayOpacity = preferences.getFloat(KEY_HOME_OVERLAY_OPACITY, 0.38f).coerceIn(0f, 0.85f),
@@ -147,6 +149,8 @@ class SharedPreferencesSettingsRepository(
             .putString(KEY_HOME_DENSITY, settings.homeAppearance.density.name)
             .putString(KEY_HOME_IMAGE_URIS, encodeStringList(settings.homeAppearance.backgroundImageUris))
             .putString(KEY_HOME_SELECTED_IMAGE, settings.homeAppearance.selectedBackgroundImageUri)
+            .putFloat(KEY_HOME_IMAGE_POSITION_X, settings.homeAppearance.backgroundPositionX)
+            .putFloat(KEY_HOME_IMAGE_POSITION_Y, settings.homeAppearance.backgroundPositionY)
             .putString(KEY_HOME_IMAGE_FIT, settings.homeAppearance.backgroundFit.name)
             .putString(KEY_HOME_OVERLAY_HEX, settings.homeAppearance.overlayHex)
             .putFloat(KEY_HOME_OVERLAY_OPACITY, settings.homeAppearance.overlayOpacity)
@@ -184,6 +188,8 @@ class SharedPreferencesSettingsRepository(
             value.sectionSpacingDp?.let { item.put("spacing", it.toDouble()) }
             value.accentHex?.let { item.put("accent", it) }
             value.surfaceHex?.let { item.put("surface", it) }
+            value.fontScale?.let { item.put("fontScale", it.toDouble()) }
+            value.iconScale?.let { item.put("iconScale", it.toDouble()) }
             root.put(key, item)
         }
         return root.toString()
@@ -205,7 +211,9 @@ class SharedPreferencesSettingsRepository(
                 paddingDp = item.optDouble("padding", Double.NaN).takeIf { it.isFinite() && it in 8.0..24.0 }?.toFloat(),
                 sectionSpacingDp = item.optDouble("spacing", Double.NaN).takeIf { it.isFinite() && it in 6.0..24.0 }?.toFloat(),
                 accentHex = item.optString("accent").takeIf { it.matches(Regex("^#[0-9A-Fa-f]{6}$")) },
-                surfaceHex = item.optString("surface").takeIf { it.matches(Regex("^#[0-9A-Fa-f]{6}$")) }
+                surfaceHex = item.optString("surface").takeIf { it.matches(Regex("^#[0-9A-Fa-f]{6}$")) },
+                fontScale = item.optDouble("fontScale", Double.NaN).takeIf { it.isFinite() }?.toFloat()?.coerceIn(.8f, 1.5f),
+                iconScale = item.optDouble("iconScale", Double.NaN).takeIf { it.isFinite() }?.toFloat()?.coerceIn(.75f, 1.6f)
             )
         }
         result
@@ -270,6 +278,8 @@ class SharedPreferencesSettingsRepository(
         private const val KEY_HOME_DENSITY = "home_density_v1"
         private const val KEY_HOME_IMAGE_URIS = "home_image_uris_v1"
         private const val KEY_HOME_SELECTED_IMAGE = "home_selected_image_v1"
+        private const val KEY_HOME_IMAGE_POSITION_X = "home_image_position_x_v1"
+        private const val KEY_HOME_IMAGE_POSITION_Y = "home_image_position_y_v1"
         private const val KEY_HOME_IMAGE_FIT = "home_image_fit_v1"
         private const val KEY_HOME_OVERLAY_HEX = "home_overlay_hex_v1"
         private const val KEY_HOME_OVERLAY_OPACITY = "home_overlay_opacity_v1"
