@@ -923,3 +923,8 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - Fixed the Home dashboard's daily-plan percentage to use live per-dhikr target overrides, matching the completed-task count and individual task progress.
 - Daily Plan reminder receiver now replenishes the today/tomorrow alarm window after a reminder fires. If Android notification permission is denied, it still refreshes future reminders before returning; a permission denial no longer stalls the rolling schedule.
 - No build, tests, CI, or device validation. Version 0.3.0-dev / build 7 unchanged.
+
+
+## Qibla compass orientation audit — 2026-12-06
+- Qibla sensor heading now remaps the rotation-vector matrix according to the current display rotation (0/90/180/270) before deriving azimuth. This addresses the prior portrait-only assumption and improves tablet/landscape behavior.
+- Hardware compass behavior still requires physical validation and calibration on each device; no sensor tests/build/device QA were run.
