@@ -492,3 +492,5 @@
 - Notification body now deep-links to the Prayer Dashboard and expands the accountability panel; notification actions are bound to the scheduled local prayer date and dismiss the reminder after recording.
 
 - Additional Nawafil counts are now tracked separately from Rawatib and Shaf/Witr/Qiyam; free-text accountability notes were deliberately removed from the unencrypted store pending encrypted notes support.
+
+- Follow-up's third action is explicitly `لم أصل بعد` (`NOT_YET`), not `MISSED`; it does not count as missed or enter finalized on-time percentages until the user updates the record.
