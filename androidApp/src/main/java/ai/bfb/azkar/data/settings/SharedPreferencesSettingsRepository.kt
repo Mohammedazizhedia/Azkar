@@ -136,6 +136,48 @@ class SharedPreferencesSettingsRepository(
         check(editor.commit()) { "Unable to persist Azkar settings" }
     }
 
+    private fun decodeStringList(raw: String?): List<String> = runCatching {
+        val array = JSONArray(raw ?: "[]")
+        (0 until array.length()).mapNotNull { index -> array.optString(index).takeIf { it.startsWith("content://") } }.distinct().take(12)
+    }.getOrDefault(emptyList())
+
+    private fun encodeCardOverrides(overrides: Map<String, HomeCardOverride>): String {
+        val root = JSONObject()
+        overrides.forEach { (key, value) ->
+            val item = JSONObject()
+            value.style?.let { item.put("style", it.name) }
+            value.opacity?.let { item.put("opacity", it.toDouble()) }
+            value.cornerRadius?.let { item.put("radius", it.toDouble()) }
+            value.paddingDp?.let { item.put("padding", it.toDouble()) }
+            value.sectionSpacingDp?.let { item.put("spacing", it.toDouble()) }
+            value.accentHex?.let { item.put("accent", it) }
+            value.surfaceHex?.let { item.put("surface", it) }
+            root.put(key, item)
+        }
+        return root.toString()
+    }
+
+    private fun decodeCardOverrides(raw: String?): Map<String, HomeCardOverride> = runCatching {
+        val root = JSONObject(raw ?: "{}")
+        val result = linkedMapOf<String, HomeCardOverride>()
+        val keys = root.keys()
+        while (keys.hasNext() && result.size < 12) {
+            val key = keys.next()
+            if (!key.matches(Regex("^[a-z_]{2,32}$"))) continue
+            val item = root.optJSONObject(key) ?: continue
+            val styleName = item.optString("style")
+            result[key] = HomeCardOverride(
+                style = styleName.takeIf { it.isNotBlank() }?.let { runCatching { HomeCardStyle.valueOf(it) }.getOrNull() },
+                opacity = item.optDouble("opacity", Double.NaN).takeIf { it.isFinite() }?.toFloat(),
+                cornerRadius = item.optDouble("radius", Double.NaN).takeIf { it.isFinite() }?.toFloat(),
+                paddingDp = item.optDouble("padding", Double.NaN).takeIf { it.isFinite() }?.toFloat(),
+                sectionSpacingDp = item.optDouble("spacing", Double.NaN).takeIf { it.isFinite() }?.toFloat(),
+                accentHex = item.optString("accent").takeIf { it.matches(Regex("^#[0-9A-Fa-f]{6}$")) },
+                surfaceHex = item.optString("surface").takeIf { it.matches(Regex("^#[0-9A-Fa-f]{6}$")) }
+            )
+        }
+        result
+    }.getOrDefault(emptyMap())
     private inline fun <reified T : Enum<T>> enumOrDefault(value: String?, default: T): T =
         value?.let { runCatching { enumValueOf<T>(it) }.getOrNull() } ?: default
 
@@ -194,5 +236,17 @@ class SharedPreferencesSettingsRepository(
         private const val KEY_HOME_CARD_PADDING = "home_card_padding_v1"
         private const val KEY_HOME_SECTION_SPACING = "home_section_spacing_v1"
         private const val KEY_HOME_DENSITY = "home_density_v1"
+        private const val KEY_HOME_IMAGE_URIS = "home_image_uris_v1"
+        private const val KEY_HOME_SELECTED_IMAGE = "home_selected_image_v1"
+        private const val KEY_HOME_IMAGE_FIT = "home_image_fit_v1"
+        private const val KEY_HOME_OVERLAY_HEX = "home_overlay_hex_v1"
+        private const val KEY_HOME_OVERLAY_OPACITY = "home_overlay_opacity_v1"
+        private const val KEY_HOME_THEME_MODE = "home_theme_mode_v1"
+        private const val KEY_HOME_TEXT = "home_text_hex_v1"
+        private const val KEY_HOME_MUTED = "home_muted_hex_v1"
+        private const val KEY_HOME_FONT_WEIGHT = "home_font_weight_v1"
+        private const val KEY_HOME_LINE_HEIGHT = "home_line_height_v1"
+        private const val KEY_HOME_LETTER_SPACING = "home_letter_spacing_v1"
+        private const val KEY_HOME_CARD_OVERRIDES = "home_card_overrides_v1"
     }
 }
