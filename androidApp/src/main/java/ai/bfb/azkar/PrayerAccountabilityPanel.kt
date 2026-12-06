@@ -105,7 +105,7 @@ internal fun PrayerAccountabilityPanel(
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                     Text("المحاسبة والمتابعة", color = text, fontWeight = FontWeight.Bold)
                     Text(
-                        "تم تسجيل ${summary.recordedFards} من 5 • جماعة ${summary.jamaahCount} • فائت ${summary.missedCount}",
+                        "تم تسجيل ${summary.recordedFards} من 5 • لم أصل بعد ${summary.notYetCount} • فائت ${summary.missedCount}",
                         color = muted,
                         style = MaterialTheme.typography.bodySmall
                     )
@@ -133,6 +133,7 @@ internal fun PrayerAccountabilityPanel(
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                             PrayerOutcome.entries.filter { it != PrayerOutcome.NOT_RECORDED }.forEach { outcome ->
                                 val label = when (outcome) {
+                                    PrayerOutcome.NOT_YET -> "لم أصل بعد"
                                     PrayerOutcome.IN_JAMAAH -> "جماعة"
                                     PrayerOutcome.ON_TIME -> "في الوقت"
                                     PrayerOutcome.MISSED -> "فائت"
@@ -330,7 +331,7 @@ internal fun PrayerAccountabilityPanel(
                     }
                 }
                 Text(
-                    "المسجل: ${periodSummary.recordedFards} • الجماعة: ${periodSummary.jamaahPercent}% • في الوقت: ${periodSummary.onTimePercent}%",
+                    "المسجل: ${periodSummary.recordedFards} • لم أصل بعد: ${periodSummary.notYetCount} • الجماعة: ${periodSummary.jamaahPercent}% • في الوقت إجمالًا: ${periodSummary.onTimePercent}%",
                     color = text,
                     style = MaterialTheme.typography.bodySmall
                 )
