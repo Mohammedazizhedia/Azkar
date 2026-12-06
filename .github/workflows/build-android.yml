@@ -101,14 +101,7 @@ jobs:
           # This action requires a script path here, not an inline shell block.
           pre-emulator-launch-script: ./scripts/configure-android-avd.sh
           emulator-boot-timeout: 600
-          script: |
-            set -o pipefail
-            adb logcat -c
-            if ! gradle --no-daemon :androidApp:connectedDebugAndroidTest; then
-              echo "Android instrumentation failed; collecting emulator logcat for diagnosis."
-              adb logcat -d -v threadtime > "$RUNNER_TEMP/azkar-instrumentation-logcat.txt" || true
-              exit 1
-            fi
+          script: gradle --no-daemon :androidApp:connectedDebugAndroidTest
 
       - name: Build Debug and signed Release APKs
         id: build_apks
