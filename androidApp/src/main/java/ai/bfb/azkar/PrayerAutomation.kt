@@ -278,6 +278,7 @@ internal class PrayerAlarmReceiver : BroadcastReceiver() {
                 if (outcome == PrayerOutcome.MISSED) current.missedReason ?: MissedPrayerReason.DELAY else null
             )
             repository.saveDay(day.replace(updated))
+            WidgetRefreshWorker.requestRefresh(context)
         }
     }
 
