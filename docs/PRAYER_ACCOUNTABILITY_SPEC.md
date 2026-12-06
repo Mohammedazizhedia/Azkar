@@ -39,7 +39,7 @@ These are self-reported states. The app does not infer a state or issue a religi
 - Uses the existing seven-day rolling scheduler and the selected IANA timezone.
 - The same-day reminder is scheduled if prayer time has passed but the configured delay remains in the future.
 - Exact-alarm access is not assumed. The existing scheduler uses its inexact fallback when exact access is unavailable.
-- Notification body tap opens the Prayer Dashboard with the accountability panel expanded. Three one-tap actions record congregation / on-time / missed in the scheduled local-date record.
+- Notification body tap opens the Prayer Dashboard with the accountability panel expanded. Three one-tap actions record congregation / on-time / not-yet in the scheduled local-date record. Not-yet is not a missed prayer; users must explicitly mark missed in the panel.
 
 ## Analytics
 
