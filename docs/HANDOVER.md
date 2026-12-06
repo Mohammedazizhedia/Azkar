@@ -392,3 +392,18 @@ The app now bundles IBM Plex Sans Arabic in four weights, Noto Naskh Arabic, and
 - Home preview now uses the global font family/scale when Home typography follows global settings, and independent Home font settings otherwise; solid-color preview uses the configured Home background.
 
 - `MainActivity.kt`: introduced `returnHomeAfterStatistics`. Home Today/Tomorrow cards and notification-launched Daily Plan return to Home on Back; drawer-launched plan returns to the previous Adhkar view. The selected task's direct navigation still leaves the plan and opens the dhikr/Quran screen.
+
+
+## Prayer accountability source batch — 2026-12-06
+- Source files added:
+  - `domain/prayer/PrayerAccountability.kt` — pure models and state/summary rules.
+  - `data/prayer/SharedPreferencesPrayerAccountabilityRepository.kt` — isolated local per-day JSON snapshots and follow-up settings.
+  - `PrayerAccountabilityPanel.kt` — collapsible daily UI and period summaries.
+  - `domain/prayer/PrayerAccountabilityTest.kt` — domain tests authored, not run.
+- Existing files integrated:
+  - `PrayerDashboardScreen.kt` embeds the panel.
+  - `PrayerAutomation.kt` schedules post-prayer follow-up through the existing seven-day rolling scheduler.
+- Follow-up is off by default to avoid unsolicited notifications; when enabled its default delay is 30 minutes. It supports per-prayer disable and optional custom delay. If notification permission is unavailable, no notification is shown; no permission is bypassed.
+- Notification taps currently launch Azkar rather than deep-linking to the panel. Quick-action recording buttons are not implemented yet.
+- The accountability repository uses its own SharedPreferences namespace and a schema version. Do not merge it into the general settings blob or change existing user preference keys.
+- No new package/application ID, no duplicate alarm receiver, no copied sample calculator, no build-number change, and no generated artifacts. Tests/build/CI/device validation are pending.
