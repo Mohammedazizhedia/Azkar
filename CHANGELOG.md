@@ -456,3 +456,9 @@
 - Added a separate illustrated Home icon family with twelve custom-drawn icon artworks rather than only wrapping existing Material icons in alternate containers.
 - Added model test coverage for the new icon family and documented the icon set in HOME_STUDIO_SPEC.md.
 - Tests/build/device QA not run. Version 0.3.0-dev / build 7 unchanged.
+
+
+## 0.3.0-dev — 2026-12-06 (Daily Plan action audit)
+- Corrected Home daily-plan completion percentage to respect live repetition-target overrides.
+- Replenish today/tomorrow plan reminders after each alarm event, including when notification permission is denied, so reminder scheduling continues to roll forward.
+- Tests/build/device QA not run. Version 0.3.0-dev / build 7 unchanged.
