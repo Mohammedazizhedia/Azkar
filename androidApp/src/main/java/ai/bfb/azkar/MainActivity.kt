@@ -566,6 +566,7 @@ private fun AzkarApp(openDailyPlan: Boolean = false) {
         )
     } ?: basePalette.surface
     val glassSettings = appSettings.accessibility
+    val useGlassSurfaces = appSettings.themeId != ThemeId.AURORA_A && glassSettings.glassEnabled
     val opaqueGlassSurface = customSurface
     val materialOpacityFactor = when (glassSettings.glassMaterial) {
         GlassMaterial.FROSTED -> 1.0f
@@ -573,8 +574,8 @@ private fun AzkarApp(openDailyPlan: Boolean = false) {
         GlassMaterial.LIQUID -> 0.95f
         GlassMaterial.CLEAR -> 0.72f
     }
-    val effectiveGlassOpacity = (glassSettings.glassOpacity * materialOpacityFactor).coerceIn(0.35f, 0.95f)
-    val glassSurface = if (glassSettings.glassEnabled) opaqueGlassSurface.copy(alpha = effectiveGlassOpacity) else opaqueGlassSurface
+    val effectiveGlassOpacity = if (useGlassSurfaces) (glassSettings.glassOpacity * materialOpacityFactor).coerceIn(0.35f, 0.95f) else 1f
+    val glassSurface = if (useGlassSurfaces) opaqueGlassSurface.copy(alpha = effectiveGlassOpacity) else opaqueGlassSurface
     val effectiveGlassSurface = Color(
         red = (customBackground ?: basePalette.background).red * (1f - glassSurface.alpha) + glassSurface.red * glassSurface.alpha,
         green = (customBackground ?: basePalette.background).green * (1f - glassSurface.alpha) + glassSurface.green * glassSurface.alpha,
@@ -588,7 +589,7 @@ private fun AzkarApp(openDailyPlan: Boolean = false) {
     )
     // Keep custom page/card surfaces in the same luminance family so one readable text role works on both.
     val palette = requestedPalette.copy(
-        glassGlow = if (glassSettings.glassEnabled) glassSettings.glassGlow else 0f,
+        glassGlow = if (useGlassSurfaces) glassSettings.glassGlow else 0f,
         text = ensureContrast(requestedPalette.text, listOf(requestedPalette.background, effectiveGlassSurface)),
         accent = ensureContrast(requestedPalette.accent, listOf(requestedPalette.background, effectiveGlassSurface)),
         muted = ensureContrast(requestedPalette.muted, listOf(requestedPalette.background, effectiveGlassSurface))
@@ -785,7 +786,11 @@ private fun AzkarApp(openDailyPlan: Boolean = false) {
             }
         ) {
         Box(
-            with(AzkarVisualTokens) { Modifier.fillMaxSize().auroraBackground(isDarkAppearance, customBackground ?: palette.background) }
+            if (appSettings.themeId == ThemeId.AURORA_A) {
+                Modifier.fillMaxSize().background(customBackground ?: palette.background)
+            } else {
+                with(AzkarVisualTokens) { Modifier.fillMaxSize().auroraBackground(isDarkAppearance, customBackground ?: palette.background) }
+            }
         ) {
             Column(Modifier.fillMaxSize().padding(horizontal = 12.dp)) {
                 Row(
@@ -1434,6 +1439,7 @@ private fun AzkarApp(openDailyPlan: Boolean = false) {
                     glassGlow = palette.glassGlow,
                     glassIconScale = appSettings.accessibility.glassIconScale,
                     isDarkAppearance = isDarkAppearance,
+                    flatDesign = appSettings.themeId == ThemeId.AURORA_A,
                     counterEvents = counterEvents,
                     counterProgress = progress,
                     counterTargets = targets,
@@ -4454,6 +4460,7 @@ private fun HomeDashboardScreen(
     glassGlow: Float,
     glassIconScale: Float,
     isDarkAppearance: Boolean,
+    flatDesign: Boolean,
     counterEvents: List<CounterActivityEvent>,
     counterProgress: Map<String, Int>,
     counterTargets: Map<String, Int>,
@@ -4479,7 +4486,7 @@ private fun HomeDashboardScreen(
     val tokens = AzkarVisualTokens.Colors(
         background = background,
         surface = surface,
-        surface2 = surface.copy(alpha = if (isDarkAppearance) .72f else .78f),
+        surface2 = if (flatDesign) surface else surface.copy(alpha = if (isDarkAppearance) .72f else .78f),
         line = accent.copy(alpha = .20f),
         text = text,
         muted = muted,
@@ -4528,7 +4535,7 @@ private fun HomeDashboardScreen(
 
     Column(
         Modifier.fillMaxSize()
-            .background(Brush.linearGradient(listOf(background, accent.copy(alpha = .055f), background)))
+            .then(if (flatDesign) Modifier.background(background) else Modifier.background(Brush.linearGradient(listOf(background, accent.copy(alpha = .055f), background))))
             .verticalScroll(rememberScrollState())
             .padding(horizontal = AzkarVisualTokens.SCREEN_HORIZONTAL_PADDING_DP.dp, vertical = 16.dp)
             .padding(bottom = 104.dp),
