@@ -525,3 +525,10 @@ The app now bundles IBM Plex Sans Arabic in four weights, Noto Naskh Arabic, and
 - Next: execute current-HEAD unit/lint/instrumentation compile checks, add repository round-trip tests, and verify reader navigation/progress restoration on phone and tablet. Version/build remain `0.3.0-dev / 10`.
 
 - Added `DailyPlanStoreTest` instrumentation source to verify Quran page progress survives repository reload and ignores duplicate/out-of-range visits. The test uses an isolated future date/random task ID and restores any prior preference values. It remains unexecuted.
+
+
+## Quran reader return-navigation correction — 2026-12-06
+- Fixed the Daily Plan → Quran → Back path: it now returns to the originating plan instead of Home, allowing the persisted page-visit progress to be seen immediately. Standalone Quran reader still returns Home.
+- Cleared active Quran task/date/range state when switching destinations through bottom navigation, preventing a stale task context from carrying into another reader session.
+- Commits: `00d65d3dc4c787eab4ecd97e04b7b24386941042`, `8e94758856e1004dfe9eb4bd25e572c063ce47a7`.
+- Not yet validated by tests, lint, build, or device testing. Keep version/build `0.3.0-dev / 10`; no APK/build workflow dispatched.
