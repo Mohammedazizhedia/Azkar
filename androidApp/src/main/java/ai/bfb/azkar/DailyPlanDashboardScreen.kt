@@ -140,6 +140,15 @@ internal fun moveDailyPlanTaskWithinGroup(tasks: List<DailyPlanTask>, taskId: St
     }
 }
 
+internal data class QuranTaskPageProgress(val firstPage: Int, val lastPage: Int, val visitedPages: Set<Int>) {
+    init { require(firstPage in 1..604 && lastPage in firstPage..604) }
+    val visitedInRange: Set<Int> get() = visitedPages.filter { it in firstPage..lastPage }.toSet()
+    val fraction: Float get() = (visitedInRange.size.toFloat() / (lastPage - firstPage + 1)).coerceIn(0f, 1f)
+    val isComplete: Boolean get() = visitedInRange.size == lastPage - firstPage + 1
+    fun record(page: Int): QuranTaskPageProgress =
+        if (page !in firstPage..lastPage) this else copy(visitedPages = visitedPages + page)
+}
+
 internal fun dailyPlanTaskProgress(
     task: DailyPlanTask,
     counterProgress: Map<String, Int>,
@@ -173,6 +182,45 @@ internal class DailyPlanStore(context: Context) {
                 )
             }
         }.getOrDefault(emptyList())
+    }
+
+    fun loadQuranProgress(date: LocalDate): Map<String, QuranTaskPageProgress> {
+        val raw = prefs.getString("quran_progress_$date", null) ?: return emptyMap()
+        return runCatching {
+            val root = JSONObject(raw)
+            buildMap {
+                val keys = root.keys()
+                while (keys.hasNext()) {
+                    val taskId = keys.next()
+                    val item = root.optJSONObject(taskId) ?: continue
+                    val first = item.optInt("first", 0)
+                    val last = item.optInt("last", 0)
+                    if (first !in 1..604 || last !in first..604) continue
+                    val pages = item.optJSONArray("visited") ?: JSONArray()
+                    val visited = (0 until pages.length()).mapNotNull { pages.optInt(it).takeIf { page -> page in first..last } }.toSet()
+                    put(taskId, QuranTaskPageProgress(first, last, visited))
+                }
+            }
+        }.getOrDefault(emptyMap())
+    }
+
+    fun recordQuranPage(date: LocalDate, taskId: String, page: Int, firstPage: Int, lastPage: Int) {
+        require(taskId.isNotBlank() && firstPage in 1..604 && lastPage in firstPage..604)
+        if (page !in firstPage..lastPage) return
+        val progress = loadQuranProgress(date).toMutableMap()
+        val current = progress[taskId]?.takeIf { it.firstPage == firstPage && it.lastPage == lastPage }
+            ?: QuranTaskPageProgress(firstPage, lastPage, emptySet())
+        val updated = current.record(page)
+        if (updated == current) return
+        progress[taskId] = updated
+        val root = JSONObject()
+        progress.forEach { (id, value) ->
+            root.put(id, JSONObject()
+                .put("first", value.firstPage)
+                .put("last", value.lastPage)
+                .put("visited", JSONArray().also { array -> value.visitedInRange.sorted().forEach(array::put) }))
+        }
+        check(prefs.edit().putString("quran_progress_$date", root.toString()).commit()) { "تعذر حفظ تقدم ورد القرآن" }
     }
 
     fun setDhikrCompleted(date: LocalDate, dhikrId: String, completed: Boolean) {
