@@ -331,3 +331,16 @@ All listed tests are authored or planned; none are represented as executed until
 - Physical Samsung/Huawei acceptance: not performed.
 - This run does not cover later source changes; eight commits after its source SHA through the audited checkpoint were documentation-only.
 - Evidence: https://github.com/Mohammedazizhedia/Azkar/actions/runs/47672548672
+
+
+## Import regression plan — 2026-12-06
+- [ ] Run `:androidApp:testDebugUnitTest` including `AdhkarXlsxImporterTest` and `AdhkarCsvImporterTest`.
+- [ ] Run the full JVM test suite after the multi-sheet importer changes.
+- [ ] Import the exact uploaded workbook through Android SAF on a phone and tablet.
+- [ ] Confirm only the nine category sheets are imported; index, consolidated sheet, and development map are excluded.
+- [ ] Compare category counts and total expected records against the source workbook; no silent row drops or duplicates.
+- [ ] Verify Arabic diacritics and exact body whitespace, benefits, source, file status/note, worksheet/row locator, and repetition source text.
+- [ ] Verify ambiguous repetition strings do not receive an invented count and remain editorial-review-required.
+- [ ] Verify all imported records remain DRAFT/USER_SUBMITTED_UNVERIFIED and approval gate blocks unverified content.
+- [ ] Verify existing counters, favorites, notes, custom groups and current approved package are unchanged.
+- [ ] Verify CSV round-trip with groupName and JSON staging up to the file picker's 10 MiB limit.
