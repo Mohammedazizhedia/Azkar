@@ -3335,34 +3335,46 @@ private fun SettingsDialog(
                 Row(
                     Modifier.fillMaxWidth()
                         .clip(RoundedCornerShape(16.dp))
-                        .background(palette.background.copy(alpha = .62f))
+                        .background(palette.surface)
                         .horizontalScroll(rememberScrollState())
                         .padding(5.dp),
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     settingsSections.forEach { (key, label) ->
                         val selected = selectedSection == key
+                        val sectionIcon = when (key) {
+                            "general" -> Icons.Default.Settings
+                            "prayer" -> Icons.Default.Mosque
+                            "groups" -> Icons.Default.Folder
+                            else -> Icons.Default.List
+                        }
                         Surface(
                             modifier = Modifier.clip(RoundedCornerShape(12.dp))
                                 .clickable { selectedSection = key },
-                            color = if (selected) palette.accent.copy(alpha = .17f) else Color.Transparent,
+                            color = if (selected) palette.accent.copy(alpha = .14f) else Color.Transparent,
                             shape = RoundedCornerShape(12.dp)
                         ) {
-                            Text(
-                                label,
-                                modifier = Modifier.widthIn(min = 82.dp).padding(horizontal = 13.dp, vertical = 12.dp),
-                                color = if (selected) palette.accent else palette.muted,
-                                fontSize = 12.sp,
-                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                                textAlign = TextAlign.Center
-                            )
+                            Row(
+                                modifier = Modifier.widthIn(min = 82.dp).padding(horizontal = 12.dp, vertical = 11.dp),
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(sectionIcon, contentDescription = null, tint = if (selected) palette.accent else palette.muted, modifier = Modifier.size(15.dp))
+                                Text(
+                                    label,
+                                    color = if (selected) palette.accent else palette.muted,
+                                    fontSize = 12.sp,
+                                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                    textAlign = TextAlign.Center
+                                )
+                            }
                         }
                     }
                 }
                 if (selectedSection == "general") {
                     Column(
                         Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
-                            .background(palette.background.copy(alpha = .48f))
+                            .background(palette.surface)
                             .border(1.dp, palette.accent.copy(alpha = .16f), RoundedCornerShape(16.dp))
                             .padding(12.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -3457,7 +3469,7 @@ private fun SettingsDialog(
                                     row.forEach { (name, time) ->
                                         Column(
                                             Modifier.weight(1f).clip(RoundedCornerShape(10.dp))
-                                                .background(palette.surface.copy(alpha = .72f)).padding(8.dp),
+                                                .background(palette.surface).padding(8.dp),
                                             horizontalAlignment = Alignment.CenterHorizontally
                                         ) {
                                             Text(name.arabicLabel, color = palette.muted, fontSize = 10.sp)
