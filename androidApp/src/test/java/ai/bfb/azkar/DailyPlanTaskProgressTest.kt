@@ -58,6 +58,13 @@ class DailyPlanTaskProgressTest {
         assertEquals(true, renamed.last().completed)
     }
 
+    @Test fun renamingPlanGroupCannotMergeItIntoAnotherGroup() {
+        val morning = task().copy(detail = "الصباح")
+        val evening = task().copy(id = "evening", dhikrId = "evening-1", detail = "المساء")
+        val original = listOf(morning, evening)
+        assertEquals(original, renameDailyPlanGroup(original, "الصباح", "المساء"))
+    }
+
     @Test fun movingPlanGroupReordersAllItsDhikrAndKeepsInternalOrder() {
         val morningA = task().copy(id = "m-a", detail = "الصباح", title = "صباح أ")
         val evening = task().copy(id = "e-a", detail = "المساء", dhikrId = "evening-1", title = "مساء")
