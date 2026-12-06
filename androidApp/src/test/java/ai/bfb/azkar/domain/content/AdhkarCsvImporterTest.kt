@@ -50,6 +50,12 @@ class AdhkarCsvImporterTest {
         assertEquals(DhikrCollection.MORNING, imported.placements.single().collection)
     }
 
+    @Test fun importsGroupNameHeaderUsedByAzkarExporter() {
+        val csv = "id,groupName,title,text,target\\nitem-1,أذكار الصباح,ذكر الصباح,نص الذكر,3"
+        val imported = AdhkarCsvImporter.importDraft(csv, "group-name-roundtrip")
+        assertEquals(DhikrCollection.MORNING, imported.placements.single().collection)
+    }
+
     @Test fun preservesExactBodyWhitespaceAndDiacritics() {
         val csv = "titleAr,bodyAr\nذكر,\"  سُبْحَانَ اللَّهِ  \""
         val imported = AdhkarCsvImporter.importDraft(csv, "exact-body")
