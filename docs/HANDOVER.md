@@ -328,3 +328,11 @@ The app now bundles IBM Plex Sans Arabic in four weights, Noto Naskh Arabic, and
 - Apply saves the draft. Cancel closes the editor after discarding unsaved settings and cleaning up newly imported draft images.
 - Tests were extended but are not run. No build/CI/device validation. Version 0.3.0-dev / build 7 unchanged.
 - Next gate is source review plus authorized test/build, followed by physical phone/tablet review. Do not claim device acceptance before that review.
+
+
+## Home Studio handover — 2026-12-06
+- The Android Compose Home Studio source now includes app-private multi-image backgrounds (12 max / 20 MB each), crop/focal positioning/overlay, five icon artwork families, per-card inheritance/overrides for 11 dashboard cards, independent Home theme, and expanded typography.
+- Home Studio edits are staged in memory; Apply persists before cleaning replaced private assets, Cancel/close discards the draft and its newly imported images.
+- Model tests were added but not run. No Gradle build, CI run, or physical device QA was performed.
+- Remaining acceptance: device testing on phone and tablet, photo permission/storage lifecycle checks, large text and screen-reader checks, and native HarmonyOS parity.
+- Preserve the source-only policy: do not build or increment version/build without explicit user instruction. Version 0.3.0-dev / build 7.
