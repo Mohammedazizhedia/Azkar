@@ -607,3 +607,17 @@ The app now bundles IBM Plex Sans Arabic in four weights, Noto Naskh Arabic, and
 - The remaining failure came from a Daily Plan test fixture labelling a generic non-dhikr task as a Quran page task; the fixture now uses COLLECTION. Quran-specific tests explicitly retain QURAN_PAGES.
 - Fix commits: `7eb1c6029069881100e3018f38c906b5712f6ca3`, `78159a36291a4773e89c48f146264986cfcecca6`.
 - Re-run tests and rebuild; version/build remain `0.3.0-dev / 10`.
+
+
+## Verified evaluation build 10 — 2026-12-06
+- Successful GitHub Actions run: `47706432584` — https://github.com/Mohammedazizhedia/Azkar/actions/runs/47706432584
+- Source commit built: `a42d16e8b6591eebe209a789ee5e2e5de3d8918f`; current subsequent UI source fixes are in `abdfaeb6ee78485f4b3cfb5921ea9e37aff803da` and `71247f8b45132375f3874e6559aba9b408dd4e5b` and are NOT included in this APK.
+- JVM unit tests: 188/188 passed. Android instrumentation Kotlin compilation passed. Emulator instrumentation execution was skipped because this run was push-triggered, not manual-dispatch.
+- Debug lint and APK assembly passed; APK signature and package version metadata verification passed. 33 lint warnings, 0 lint errors.
+- Output: `Azkar_v0.3.0-dev_build10_debug.apk` and `Azkar_v0.3.0-dev_build10_debug.zip`. APK SHA-256: `2baa11e440a308d19a4a51647947465f19dba0c7696118236e9070e5dc872e0d`. ZIP SHA-256: `dbc1e20536e655a0dc20110b1d0b16219d7d02ae86cd2c92db69af5d9dd37654`.
+- Artifacts are retained by GitHub Actions until 2026-12-20. Version/build unchanged: `0.3.0-dev / 10`.
+
+## Content integrity UI follow-up — 2026-12-06
+- Main content loading now retains and surfaces read failures rather than silently swallowing them. Bundled fallback content may remain visible as a temporary read-only fallback, with a visible warning and retry action; fallback staging is blocked while saved content is unreadable.
+- Content Management initial reads and revision refreshes now capture storage failures and show an integrity warning. Import is blocked while the store cannot be read, protecting existing corrupt revisions.
+- Source commits: `abdfaeb6ee78485f4b3cfb5921ea9e37aff803da`, `71247f8b45132375f3874e6559aba9b408dd4e5b`. Not yet rebuilt or tested; these changes are not in Build 10.
