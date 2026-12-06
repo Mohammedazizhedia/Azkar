@@ -803,3 +803,4 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - Added move-up/move-down controls for a whole plan group. All dhikr tasks belonging to that group move together; their internal order is preserved. Non-dhikr tasks keep their relative placement/slots, and no counter or achievement records are rewritten.
 - Added pure helper functions and JVM test cases for rename invariants, whole-group reordering, internal order preservation, and boundary behavior. Tests have not been run.
 - Source-only change on main. No build, CI dispatch, or device validation was performed. Version remains 0.3.0-dev / build 7.
+- Follow-up safety: renaming to another existing group name is rejected to avoid silently merging two distinct groups. Added a regression test; still unrun.
