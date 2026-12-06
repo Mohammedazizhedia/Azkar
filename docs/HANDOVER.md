@@ -203,3 +203,11 @@ The app now bundles IBM Plex Sans Arabic in four weights, Noto Naskh Arabic, and
 - Fixed `AzkarAppearanceProvider` so user font scale 0.80x–2.00x is honored, matching `AccessibilitySettings`; added tests for boundaries and clamping.
 - Latest fixes are committed to `main`. Wait for a successful CI run tied to the exact latest SHA before sharing a replacement APK. Artifacts from run #1265 predate the fixes and must not be represented as fixed.
 - HYBRID visual work remains in progress: home/prayer/settings compact layouts, Settings Studio and physical phone/tablet review are still open.
+
+
+## HYBRID home, prayer and appearance visual pass — 2026-12-06
+- Home: solid secondary/tomorrow surfaces and a compact solid next-prayer card; the countdown and calculation logic were preserved.
+- Prayer: solid upcoming-prayer card and a vertical six-prayer list with next prayer highlighted. Weekly/monthly timetable, sun path, Qibla and alert settings remain intact.
+- Appearance Studio: four section panels are solid surfaces; existing glass settings remain available.
+- Commits: `d5cc298`, `810b8aa`, `f4f986d`. The current latest source head is `f4f986d4ed9182aa23807ab5d9ea0621653a1161`. Only use an APK artifact from a successful workflow for this head or a later one.
+- Remaining: physical-device and tablet acceptance, complete Settings Studio review, adhkar interaction QA, widget studio, and remaining offline Quran/backup items. Not yet complete.
