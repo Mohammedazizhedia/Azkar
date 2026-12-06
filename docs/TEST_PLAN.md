@@ -273,3 +273,7 @@ All listed tests are authored or planned; none are represented as executed until
 - [ ] Change each selected card override and confirm the live preview reflects style, opacity, radius, padding, colors, text/icon scale, and text contrast before Apply.
 
 - [ ] Toggle Home typography inheritance on/off and compare preview font family/scale with the actual Home dashboard.
+
+- [ ] Open Daily Plan from Home and press Back; confirm direct return to Home.
+- [ ] Open Daily Plan from Adhkar drawer and press Back; confirm return to the same Adhkar screen.
+- [ ] Open Daily Plan from a notification and press Back; confirm return to Home.
