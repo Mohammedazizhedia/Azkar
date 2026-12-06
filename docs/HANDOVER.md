@@ -2,8 +2,8 @@
 
 **Last updated:** 2026-12-05  
 **Repository:** https://github.com/Mohammedazizhedia/Azkar  
-**Branch:** `main` · **Visibility:** Private  
-**Version:** `0.3.0-dev` · **Build number / versionCode:** `6`  
+**Branch:** `main` · **Visibility:** Public  
+**Version:** `0.3.0-dev` · **Build number / versionCode:** `7`  
 **Application ID:** `ai.bfb.azkar`  
 **Canonical status file:** [PROJECT_STATE.md](../PROJECT_STATE.md)
 
@@ -306,3 +306,10 @@ The app now bundles IBM Plex Sans Arabic in four weights, Noto Naskh Arabic, and
 - Home appearance is stored independently and the new AppSettings property is last in the constructor to preserve existing positional compatibility.
 - Home foreground text/muted/accent colors use a contrast adjustment against the custom background and blended card surface.
 - This does not replace WCAG/device review. No build, tests, or device validation have been performed.
+
+
+## Home Studio continuation — 2026-12-06
+- Home Studio now includes persistent card padding, section spacing, and three density presets in addition to the previously recorded colors, card styles, radius, icon treatment/scale, and typography controls.
+- The latest source edits are recorded in the repository history; tests/build/device validation have not been run.
+- Remaining Home Studio scope is explicitly listed in docs/HOME_STUDIO_SPEC.md. Do not mark the feature complete until the image background, real icon packs, per-card overrides, transactional preview, typography controls, and accessibility/device checks are addressed.
+- Build policy remains source/doc-only. Do not trigger CI or change version/build number without the user's explicit instruction.
