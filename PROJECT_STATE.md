@@ -1131,3 +1131,11 @@ The user has authorized closure of genuinely completed work and parallel executi
 - Added JVM test source for surah-name/number, Arabic digits, Juz, Hizb, page-range, and invalid-target behavior.
 - Source commits: `080c6b7e541ec994354113858dc86ead76fc9859`, `e97892534ca1234f83eaa3d836ce47745cde00d3`, `66211581040290e5192564822a150658f4968024`, `cd1c582322a4a6108f2c26a17ab989c6abcb22ba`, `a14b9ae6190f0efd6c3ee780500d787edb106b3f`.
 - Scope limit: this connects a task to its starting page and uses the reader's global last-read-page persistence. Per-task read-range progress/completion synchronization is not implemented yet. The resolver tests and current source have NOT been executed by CI; no APK was built. Version/build remain `0.3.0-dev` / `10`.
+
+
+## Quran target-range resolution — 2026-12-06
+- Extended the Quran daily-plan resolver to return the complete page interval, not only the first page, for Surah, Juz, Hizb, and explicit page-range tasks.
+- Surah/Juz/Hizb intervals are derived from all matching ayahs in the installed Quran corpus; page-range tasks use the requested bounds and require matching corpus content. Missing targets fail closed.
+- Added regression coverage for full Surah/Juz/Hizb/page intervals and retained the existing start-page API for navigation compatibility.
+- Commits: `ba086b92ff336f45281a05c929f8926d7dd5df5e`, `1513b210f78c39b0ca6f30ea09fcca74992ee8fb`.
+- Tests have not been executed and no build/APK was produced. Version/build remain `0.3.0-dev / 10`.
