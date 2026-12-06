@@ -390,6 +390,7 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
     var returnToSettingsAfterWidgetStudio by remember { mutableStateOf(false) }
     var returnToSettingsAfterPrayerDashboard by remember { mutableStateOf(false) }
     var showPrayerDashboard by remember { mutableStateOf(openPrayerAccountability) }
+    var openPrayerAccountabilityPanel by remember { mutableStateOf(openPrayerAccountability) }
     var showHomeDashboard by remember { mutableStateOf(!openPlanFromNotification && !openPrayerAccountability) }
     var showQuranReader by remember { mutableStateOf(false) }
     var selectedDhikrIds by remember { mutableStateOf<Set<String>>(emptySet()) }
@@ -1832,12 +1833,12 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
                         accent = palette.accent,
                         text = palette.text,
                         muted = palette.muted,
-                        onBack = { showPrayerDashboard = false; if (returnToSettingsAfterPrayerDashboard) { returnToSettingsAfterPrayerDashboard = false; showSettings = true } else showHomeDashboard = true },
+                        onBack = { openPrayerAccountabilityPanel = false; showPrayerDashboard = false; if (returnToSettingsAfterPrayerDashboard) { returnToSettingsAfterPrayerDashboard = false; showSettings = true } else showHomeDashboard = true },
                         cardCornerRadius = appSettings.accessibility.cardCornerRadius,
                         glassOpacity = palette.surface.alpha,
                         glassGlow = palette.glassGlow,
                         isDarkAppearance = isDarkAppearance,
-                        openAccountabilityInitially = openPrayerAccountability
+                        openAccountabilityInitially = openPrayerAccountabilityPanel
                     )
                 }
             }
