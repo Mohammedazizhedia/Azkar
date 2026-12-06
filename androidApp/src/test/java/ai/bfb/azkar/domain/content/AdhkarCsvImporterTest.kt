@@ -34,7 +34,7 @@ class AdhkarCsvImporterTest {
 
     @Test fun parsesEasternArabicIndicRepetitionDigitsWithoutChangingTheOriginalText() {
         val imported = AdhkarCsvImporter.importDraft(
-            "titleAr,bodyAr,count\\nذكر,نص,۳۳",
+            "titleAr,bodyAr,count\nذكر,نص,۳۳",
             "eastern-arabic-count"
         )
         val repetition = imported.placements.single().repetition
@@ -45,7 +45,7 @@ class AdhkarCsvImporterTest {
 
     @Test fun explicitSelectableOptionsDoNotDiscardAmbiguousSourceWording() {
         val imported = AdhkarCsvImporter.importDraft(
-            "titleAr,bodyAr,count,options\\nذكر,نص,ثلاث مرات,3;5;7",
+            "titleAr,bodyAr,count,options\nذكر,نص,ثلاث مرات,3;5;7",
             "ambiguous-selectable-count"
         )
         val repetition = imported.placements.single().repetition
