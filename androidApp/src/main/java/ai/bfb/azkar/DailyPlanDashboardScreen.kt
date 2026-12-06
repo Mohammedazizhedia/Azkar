@@ -83,6 +83,7 @@ internal fun renameDailyPlanGroup(
 ): List<DailyPlanTask> {
     val normalizedName = newName.trim()
     if (normalizedName.isBlank() || normalizedName == currentName) return tasks
+    if (tasks.any { it.dhikrId != null && it.detail == normalizedName && it.detail != currentName }) return tasks
     return tasks.map { task ->
         if (task.dhikrId != null && task.detail == currentName) task.copy(detail = normalizedName) else task
     }
@@ -445,7 +446,12 @@ internal fun DailyPlanDashboardScreen(
                     TextButton(
                         enabled = groupNameDraft.trim().isNotBlank(),
                         onClick = {
-                            save(renameDailyPlanGroup(tasks, currentName, groupNameDraft))
+                            val normalizedName = groupNameDraft.trim()
+                            if (normalizedName != currentName) {
+                                val renamed = renameDailyPlanGroup(tasks, currentName, normalizedName)
+                                if (renamed == tasks) notice = "يوجد مجموعة أخرى بهذا الاسم؛ اختر اسمًا مختلفًا"
+                                else save(renamed)
+                            }
                             editingGroupName = null
                         }
                     ) { Text("حفظ") }
