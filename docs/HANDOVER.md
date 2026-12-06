@@ -638,3 +638,10 @@ The app now bundles IBM Plex Sans Arabic in four weights, Noto Naskh Arabic, and
 - Removed the outer outline from the Prayer Accountability card and cleaned its unused import.
 - Source paths: `androidApp/src/main/java/ai/bfb/azkar/PrayerDashboardScreen.kt`, `androidApp/src/main/java/ai/bfb/azkar/PrayerAccountabilityPanel.kt`.
 - This is a visual-only source change; not yet built or tested on emulator/device. Keep the app's selected theme colors and all Prayer functionality unchanged.
+
+
+## Prayer dashboard visual follow-up — 2026-12-07
+- Replaced the bottom outlined edit-settings button with a borderless accent `TextButton`; action and destination are unchanged.
+- Source commit: `294905ba40ef7c1af38a340f42fee6c70cbb15ff`.
+- Combined with the previous cleanup, Prayer dashboard cards/sections no longer draw the thick grey-blue outlines reported by the user. The remaining outlined text fields are confined to the setup dialog where field boundaries communicate input affordances.
+- Not yet built, linted, or tested on a device. Keep `VERSION=0.3.0-dev` and `BUILD_NUMBER=10`.
