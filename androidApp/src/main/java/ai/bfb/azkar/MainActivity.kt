@@ -1225,6 +1225,24 @@ private fun AzkarApp(openDailyPlan: Boolean = false) {
                                 }
                             }
                         } else {
+                            item(key = "show-all-category-adhkar") {
+                                Surface(
+                                    modifier = Modifier.fillMaxWidth().clickable {
+                                        selectedSubgroupId = null
+                                        adhkarBrowseLevel = 2
+                                    },
+                                    shape = RoundedCornerShape(15.dp),
+                                    color = palette.accent.copy(alpha = .09f),
+                                    border = androidx.compose.foundation.BorderStroke(1.dp, palette.accent.copy(alpha = .22f))
+                                ) {
+                                    Row(Modifier.padding(horizontal = 14.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
+                                        Icon(Icons.Default.AutoStories, contentDescription = null, tint = palette.accent)
+                                        Spacer(Modifier.width(10.dp))
+                                        Text("عرض كل أذكار المجموعة بما فيها المجموعات الفرعية", color = palette.text, modifier = Modifier.weight(1f), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                                        Icon(Icons.Default.ChevronLeft, contentDescription = null, tint = palette.accent)
+                                    }
+                                }
+                            }
                             items(currentSubgroups, key = { it.first }) { (subgroupId, subgroupLabel, count) ->
                                 Surface(
                                     modifier = Modifier.fillMaxWidth().clickable {
