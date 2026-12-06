@@ -2287,7 +2287,7 @@ private fun DhikrCard(
         Text(
             dhikr.text, color = palette.text, fontSize = (25 * fontScale).sp,
             lineHeight = (41 * fontScale * lineSpacing).sp, letterSpacing = (letterSpacing * fontScale).sp, fontWeight = if (fontFamilyChoice == FontFamilyChoice.AMIRI_QURAN) FontWeight.Bold else FontWeight.SemiBold, textAlign = TextAlign.Center,
-            fontFamily = when (fontFamilyChoice) { FontFamilyChoice.SANS, FontFamilyChoice.SYSTEM -> uiFont; FontFamilyChoice.SERIF -> androidx.compose.ui.text.font.FontFamily.Serif; FontFamilyChoice.MONOSPACE -> androidx.compose.ui.text.font.FontFamily.Monospace; FontFamilyChoice.AMIRI_QURAN -> AzkarFonts.amiriQuran(fontContext) },
+            fontFamily = AzkarFonts.forChoice(fontContext, fontFamilyChoice),
             modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
                 .pointerInput(dhikr.id) { detectTapGestures(onLongPress = { onLongPressSelect() }) }
         )
@@ -2736,8 +2736,15 @@ private fun AppearanceSheet(
                         Spacer(Modifier.width(7.dp))
                         Text("عائلة الخط", color = palette.text, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
                     }
-                    Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                        listOf(FontFamilyChoice.SYSTEM to "افتراضي", FontFamilyChoice.SANS to "حديث", FontFamilyChoice.SERIF to "نسخي", FontFamilyChoice.MONOSPACE to "ثابت").forEach { (choice, label) ->
+                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                        listOf(
+                            FontFamilyChoice.SYSTEM to "افتراضي",
+                            FontFamilyChoice.SANS to "Readex",
+                            FontFamilyChoice.IBM_PLEX_ARABIC to "IBM Plex",
+                            FontFamilyChoice.NOTO_KUFI_ARABIC to "كوفي",
+                            FontFamilyChoice.SERIF to "نسخي",
+                            FontFamilyChoice.MONOSPACE to "ثابت"
+                        ).forEach { (choice, label) ->
                             FilterChip(selected = fontFamily == choice, onClick = { onFontFamily(choice) }, label = { Text(label, fontSize = 10.sp) })
                         }
                     }
@@ -2746,7 +2753,15 @@ private fun AppearanceSheet(
                     Text("خط الأذكار بشكل مستقل", color = palette.text, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
                     Text("يغيّر نصوص الأذكار فقط دون تغيير خط القوائم والإعدادات.", color = palette.muted, fontSize = 10.sp)
                     Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                        listOf(FontFamilyChoice.SYSTEM to "افتراضي", FontFamilyChoice.SANS to "حديث", FontFamilyChoice.SERIF to "نسخي", FontFamilyChoice.MONOSPACE to "ثابت", FontFamilyChoice.AMIRI_QURAN to "أميري قرآني عريض").forEach { (choice, label) ->
+                        listOf(
+                            FontFamilyChoice.SYSTEM to "افتراضي",
+                            FontFamilyChoice.SANS to "Readex",
+                            FontFamilyChoice.IBM_PLEX_ARABIC to "IBM Plex",
+                            FontFamilyChoice.NOTO_NASKH_ARABIC to "نسخ واضح",
+                            FontFamilyChoice.NOTO_KUFI_ARABIC to "كوفي",
+                            FontFamilyChoice.AMIRI_QURAN to "أميري قرآن",
+                            FontFamilyChoice.SERIF to "نسخي"
+                        ).forEach { (choice, label) ->
                             FilterChip(selected = adhkarFontFamily == choice, onClick = { onAdhkarFontFamily(choice) }, label = { Text(label, fontSize = 10.sp) })
                         }
                     }
@@ -2780,7 +2795,7 @@ private fun AppearanceSheet(
                             Text("معاينة مباشرة", color = palette.muted, fontSize = 10.sp, modifier = Modifier.weight(1f))
                             Text("${(fontScale * 100).toInt()}%", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 16.sp)
                         }
-                        Text("سُبْحَانَ اللَّهِ وَبِحَمْدِهِ", color = palette.text, fontSize = (18 * fontScale).sp, lineHeight = (31 * fontScale * lineSpacing).sp, fontFamily = when (fontFamily) { FontFamilyChoice.SYSTEM -> androidx.compose.ui.text.font.FontFamily.Default; FontFamilyChoice.SANS -> androidx.compose.ui.text.font.FontFamily.SansSerif; FontFamilyChoice.SERIF -> androidx.compose.ui.text.font.FontFamily.Serif; FontFamilyChoice.MONOSPACE -> androidx.compose.ui.text.font.FontFamily.Monospace; FontFamilyChoice.AMIRI_QURAN -> AzkarFonts.amiriQuran(previewContext) }, fontWeight = if (fontFamily == FontFamilyChoice.AMIRI_QURAN) FontWeight.Bold else FontWeight.Medium, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+                        Text("سُبْحَانَ اللَّهِ وَبِحَمْدِهِ", color = palette.text, fontSize = (18 * fontScale).sp, lineHeight = (31 * fontScale * lineSpacing).sp, fontFamily = AzkarFonts.forChoice(previewContext, fontFamily), fontWeight = if (fontFamily == FontFamilyChoice.AMIRI_QURAN) FontWeight.Bold else FontWeight.Medium, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
                         Text("ذكر تجريبي لمعاينة وضوح القراءة.", color = palette.muted, fontSize = (10 * fontScale).sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
