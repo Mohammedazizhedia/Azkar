@@ -57,6 +57,8 @@ import android.view.SoundEffectConstants
 import android.os.Bundle
 import java.io.ByteArrayOutputStream
 import java.io.InputStream
+import java.io.File
+import java.io.FileOutputStream
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
@@ -350,12 +352,17 @@ private fun AzkarApp(openDailyPlan: Boolean = false) {
     var showCompletedDhikr by remember { mutableStateOf(prefs.getBoolean("show_completed_dhikr", false)) }
     var showAppearance by remember { mutableStateOf(false) }
     var homeAppearanceDraft by remember(showAppearance) { mutableStateOf(appSettings.homeAppearance) }
+    val homeImageImportScope = rememberCoroutineScope()
     val homeImagePickerLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
         if (uris.isNotEmpty()) {
-            uris.forEach { uri -> runCatching { context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) } }
-            val merged = (homeAppearanceDraft.backgroundImageUris + uris.map(Uri::toString)).distinct().takeLast(12)
-            val selected = uris.last().toString().takeIf { it in merged } ?: merged.last()
-            homeAppearanceDraft = homeAppearanceDraft.copy(backgroundImageUris = merged, selectedBackgroundImageUri = selected)
+            homeImageImportScope.launch {
+                val imported = withContext(Dispatchers.IO) { uris.mapNotNull { importHomeBackgroundImage(context.applicationContext, it) } }
+                if (imported.isNotEmpty()) {
+                    val merged = (homeAppearanceDraft.backgroundImageUris + imported).distinct().takeLast(12)
+                    val selected = imported.last().takeIf { it in merged } ?: merged.last()
+                    homeAppearanceDraft = homeAppearanceDraft.copy(backgroundImageUris = merged, selectedBackgroundImageUri = selected)
+                }
+            }
         }
     }
     var showSettings by remember { mutableStateOf(false) }
@@ -1886,11 +1893,12 @@ private fun AzkarApp(openDailyPlan: Boolean = false) {
                 homeAppearance = homeAppearanceDraft,
                 onHomePickImages = { homeImagePickerLauncher.launch(arrayOf("image/*")) },
                 onHomeApply = {
+                    (appSettings.homeAppearance.backgroundImageUris - homeAppearanceDraft.backgroundImageUris).forEach { deleteHomeBackgroundImage(context, it) }
                     appSettings = appSettings.copy(homeAppearance = homeAppearanceDraft)
                     persistAppSettings(appSettings)
                     showAppearance = false
                 },
-                onHomeCancel = { homeAppearanceDraft = appSettings.homeAppearance; showAppearance = false },
+                onHomeCancel = { (homeAppearanceDraft.backgroundImageUris - appSettings.homeAppearance.backgroundImageUris).forEach { deleteHomeBackgroundImage(context, it) }; homeAppearanceDraft = appSettings.homeAppearance; showAppearance = false },
                 onHomeBackground = { value -> homeAppearanceDraft = homeAppearanceDraft.copy(backgroundHex = value) },
                 onHomeSurface = { value -> homeAppearanceDraft = homeAppearanceDraft.copy(surfaceHex = value) },
                 onHomeAccent = { value -> homeAppearanceDraft = homeAppearanceDraft.copy(accentHex = value) },
@@ -4750,15 +4758,56 @@ private fun IntegrityMetric(label: String, value: String, palette: Palette) {
     }
 }
 
+private fun importHomeBackgroundImage(context: Context, source: Uri): String? {
+    val directory = File(context.filesDir, "home-backgrounds")
+    if (!directory.exists() && !directory.mkdirs()) return null
+    val destination = File(directory, UUID.randomUUID().toString() + ".image")
+    return try {
+        val input = context.contentResolver.openInputStream(source) ?: return null
+        input.use { sourceStream ->
+            FileOutputStream(destination).use { output ->
+                val buffer = ByteArray(32 * 1024)
+                var total = 0L
+                while (true) {
+                    val count = sourceStream.read(buffer)
+                    if (count < 0) break
+                    total += count
+                    require(total <= 20L * 1024L * 1024L) { "حجم الصورة أكبر من 20 ميجابايت" }
+                    output.write(buffer, 0, count)
+                }
+            }
+        }
+        "azkar-home://" + destination.name
+    } catch (_: Exception) {
+        destination.delete()
+        null
+    }
+}
+
+private fun deleteHomeBackgroundImage(context: Context, reference: String) {
+    if (reference.startsWith("azkar-home://")) {
+        val name = reference.removePrefix("azkar-home://")
+        if (name.matches(Regex("^[A-Za-z0-9-]+\\.image$"))) {
+            File(File(context.filesDir, "home-backgrounds"), name).delete()
+        }
+    } else if (reference.startsWith("content://")) {
+        runCatching { context.contentResolver.releasePersistableUriPermission(Uri.parse(reference), Intent.FLAG_GRANT_READ_URI_PERMISSION) }
+    }
+}
+
 private fun loadHomeBackgroundImage(context: Context, rawUri: String): androidx.compose.ui.graphics.ImageBitmap? = runCatching {
-    val uri = Uri.parse(rawUri)
+    val appOwnedFile = rawUri.takeIf { it.startsWith("azkar-home://") }?.removePrefix("azkar-home://")
+        ?.let { name -> File(File(context.filesDir, "home-backgrounds"), name).takeIf { it.isFile && it.parentFile == File(context.filesDir, "home-backgrounds") } }
+    val uri = rawUri.takeIf { it.startsWith("content://") }?.let(Uri::parse)
     val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-    context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
+    if (appOwnedFile != null) BitmapFactory.decodeFile(appOwnedFile.absolutePath, bounds)
+    else if (uri != null) context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
     if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return@runCatching null
     var sample = 1
     while (bounds.outWidth / sample > 1800 || bounds.outHeight / sample > 1800) sample *= 2
     val options = BitmapFactory.Options().apply { inSampleSize = sample.coerceAtLeast(1) }
-    context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, options)?.asImageBitmap() }
+    if (appOwnedFile != null) BitmapFactory.decodeFile(appOwnedFile.absolutePath, options)?.asImageBitmap()
+    else uri?.let { context.contentResolver.openInputStream(it)?.use { stream -> BitmapFactory.decodeStream(stream, null, options)?.asImageBitmap() } }
 }.getOrNull()
 
 @Composable
