@@ -558,3 +558,11 @@ The user has authorized the project manager to close work only after its accepta
 - P2: accessibility, performance, security, compatibility, and the separate HarmonyOS Native plan.
 - A source-complete item with tests not run or device acceptance pending is not closed.
 - Preserve 0.3.0-dev / build 10. Do not dispatch an APK build without explicit user request.
+
+## Project governance — 2026-12-06
+- [x] Adopt user-led Super Master Advisor: analysis, specialist-perspective review, prioritization, recommendations, risks, and rollback proposals.
+- [x] Preserve the user's final authority over every material product and technical decision.
+- [ ] Use explicit approval gates before implementing source/product changes, dispatching builds, publishing artifacts, migrating data, approving religious content, or changing identity/signing/version.
+- [x] Prohibit app/repository deletion or disablement and deletion/silent overwrite of user-owned data.
+- Operating contract: `docs/SUPER_MASTER_ADVISOR.md`. This governance documentation does not change app source or validate a build.
+
