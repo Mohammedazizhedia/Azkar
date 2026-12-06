@@ -488,3 +488,5 @@
 - Added three notification actions to post-prayer follow-up: in congregation, on time, or not yet prayed. Actions persist the user's explicit choice without inferring status; the reason and make-up state can be edited later in the dashboard.
 
 - Added a Prayer Accountability widget element and a new template in the existing Glance Widget Studio, reusing each widget instance's current theme/layout configuration rather than adding duplicate static RemoteViews providers. Widget refresh is requested after notification actions.
+
+- Notification body now deep-links to the Prayer Dashboard and expands the accountability panel; notification actions are bound to the scheduled local prayer date and dismiss the reminder after recording.
