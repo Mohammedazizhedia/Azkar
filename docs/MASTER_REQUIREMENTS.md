@@ -236,3 +236,14 @@ Additional ideas: Ramadan mode, child mode, encrypted dua journal, multiple prof
 - Home-only theme mode and font family/scale/weight/line-height/letter-spacing controls are applied to the dashboard and sample preview.
 - Apply saves; Cancel discards unsaved changes. Source-level validation tests added but not run.
 - Device QA on phone/tablet remains pending. No build/test/CI. Version 0.3.0-dev / build 7 unchanged.
+
+
+## 19. Version visibility, versioned ZIP/APK, and Huawei installation trust (2026-12-06)
+- Keep root VERSION and BUILD_NUMBER as the only version/build source of truth. Current values remain 0.3.0-dev / 7 until a new installable build is explicitly requested.
+- Show version and build number visibly in the app, Android APK metadata (versionName/versionCode), APK filename, ZIP filename, and ZIP build manifest. Artifact names must also include version/build.
+- The manual Debug workflow source now prepares a versioned APK and a ZIP containing APK, BUILD-INFO.txt, SHA256SUMS.txt, and SIGNATURE-INFO.txt; it also emits a ZIP checksum. This is workflow code only, not an already-generated artifact.
+- Huawei threat warnings must be handled through traceable package identity, signing-certificate continuity, transparent permissions, and Huawei's normal false-positive review/AppGallery process. Never suppress or bypass platform security checks or claim the app can force an "open anyway" option.
+- Preserve the existing application ID and signing key. Before changing signing configuration, inspect the certificate fingerprint of the currently installed APK; do not ask the user to uninstall to work around signing mismatch.
+- Never commit keystore bytes, private keys, passwords, aliases, or tokens. A production publisher key must be stored as protected CI secrets and remain stable.
+- Detailed status and acceptance gates: [HUAWEI_INSTALL_TRUST.md](HUAWEI_INSTALL_TRUST.md).
+- No build/test/CI/device validation was performed; version/build unchanged.
