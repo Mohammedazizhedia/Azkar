@@ -10,6 +10,29 @@ enum class FontFamilyChoice { SYSTEM, SANS, SERIF, MONOSPACE, AMIRI_QURAN, IBM_P
 
 enum class GlassMaterial { FROSTED, CRYSTAL, LIQUID, CLEAR }
 
+enum class HomeCardStyle { SOLID, GLASS, OUTLINED, ELEVATED }
+enum class HomeIconFamily { SEMANTIC, ROUNDED, DUOTONE }
+
+data class HomeAppearanceSettings(
+    val backgroundHex: String = "",
+    val surfaceHex: String = "",
+    val accentHex: String = "",
+    val cardStyle: HomeCardStyle = HomeCardStyle.SOLID,
+    val cardOpacity: Float = 0.92f,
+    val cardCornerRadius: Float = 22f,
+    val iconFamily: HomeIconFamily = HomeIconFamily.SEMANTIC,
+    val iconScale: Float = 1.0f
+) {
+    init {
+        require(backgroundHex.isEmpty() || backgroundHex.matches(Regex("^#[0-9A-Fa-f]{6}$"))) { "Invalid Home background color" }
+        require(surfaceHex.isEmpty() || surfaceHex.matches(Regex("^#[0-9A-Fa-f]{6}$"))) { "Invalid Home surface color" }
+        require(accentHex.isEmpty() || accentHex.matches(Regex("^#[0-9A-Fa-f]{6}$"))) { "Invalid Home accent color" }
+        require(cardOpacity.isFinite() && cardOpacity in 0.35f..1.0f) { "Home card opacity out of range" }
+        require(cardCornerRadius.isFinite() && cardCornerRadius in 10f..32f) { "Home card radius out of range" }
+        require(iconScale.isFinite() && iconScale in 0.75f..1.6f) { "Home icon scale out of range" }
+    }
+}
+
 enum class ThemeId {
     EMERALD_SANCTUARY,
     MOONLIT_INDIGO,
@@ -92,6 +115,7 @@ data class AppSettings(
     val appearanceMode: AppearanceMode = AppearanceMode.SYSTEM,
     val themeId: ThemeId = ThemeId.EMERALD_SANCTUARY,
     val accessibility: AccessibilitySettings = AccessibilitySettings(),
+    val homeAppearance: HomeAppearanceSettings = HomeAppearanceSettings(),
     val globalRepetitionDefault: Int = 33,
     val completionBehavior: CompletionBehavior = CompletionBehavior.KEEP_VISIBLE,
     val keepScreenOnInFocusMode: Boolean = false
