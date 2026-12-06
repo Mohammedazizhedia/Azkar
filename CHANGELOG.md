@@ -426,3 +426,10 @@
 - Made Home Studio edits transactional with draft preview, Apply and Cancel; private image cleanup follows successful save/cancel boundaries.
 - Added source-level contrast safeguards and model validation test cases (not executed).
 - No build, tests, CI, or device validation. Version 0.3.0-dev / build 7 unchanged.
+
+## 0.3.0-dev — 2026-12-06 (cross-screen review fixes)
+- Applied the shared font family and scale provider to Content Management, Daily Plan, Settings, Appearance Studio and bottom navigation.
+- Repaired Prayer setup navigation: schedule setup now opens a dedicated validated local editor instead of incorrectly opening Widget Studio.
+- Prayer editor supports calculated/manual schedules, calculation method, Asr method, high-latitude rule, coordinates/time zone, manual timetable, minute adjustments and 24-hour display; saves through the existing local repository.
+- Fixed a malformed Home prayer card Surface call discovered in static source review.
+- No build, tests, CI, or device validation. Version 0.3.0-dev / build 7 unchanged.
