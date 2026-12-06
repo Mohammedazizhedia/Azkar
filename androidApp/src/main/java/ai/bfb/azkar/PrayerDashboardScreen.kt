@@ -13,6 +13,7 @@ import android.app.AlarmManager
 import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.content.pm.PackageManager
 import android.os.Build
 import android.provider.Settings
@@ -71,6 +72,20 @@ internal fun PrayerDashboardScreen(
     val automationRepository = remember(context) { PrayerAutomationRepository(context.applicationContext) }
     var automation by remember(automationRepository) { mutableStateOf(automationRepository.load()) }
     var automationMessage by remember { mutableStateOf<String?>(null) }
+    var adhanTargetPrayer by remember { mutableStateOf<PrayerName?>(null) }
+    val adhanAudioPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        val targetPrayer = adhanTargetPrayer
+        if (uri != null && targetPrayer != null) {
+            runCatching {
+                context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                automation = automation.copy(adhanAudioUris = automation.adhanAudioUris + (targetPrayer to uri.toString()))
+                automationMessage = "تم ربط ملف الأذان بصلاة ${targetPrayer.arabicLabel}."
+            }.onFailure {
+                automationMessage = "تعذر حفظ صلاحية ملف الصوت. اختر الملف مرة أخرى."
+            }
+        }
+        adhanTargetPrayer = null
+    }
     val notificationPermissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         automationMessage = if (granted) "تم السماح بتنبيهات الصلاة." else "إذن الإشعارات غير متاح؛ يمكنك تغييره من إعدادات النظام."
     }
@@ -381,6 +396,61 @@ internal fun PrayerDashboardScreen(
                                 }
                                 Switch(checked = automation.prayerNotifications, onCheckedChange = { automation = automation.copy(prayerNotifications = it) })
                             }
+                            HorizontalDivider(color = muted.copy(alpha = .18f))
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Column(Modifier.weight(1f)) {
+                                    Text("تشغيل الأذان الصوتي دون اتصال", color = text, fontWeight = FontWeight.SemiBold)
+                                    Text("شغّل ملفًا صوتيًا محفوظًا على جهازك عند دخول وقت الصلاة", color = muted, fontSize = 11.sp)
+                                }
+                                Switch(checked = automation.adhanEnabled, onCheckedChange = { automation = automation.copy(adhanEnabled = it) })
+                            }
+                            Text("تخصيص صوت الأذان لكل صلاة", color = muted, fontSize = 12.sp)
+                            val adhanPrayerChoices = listOf(PrayerName.FAJR, PrayerName.DHUHR, PrayerName.ASR, PrayerName.MAGHRIB, PrayerName.ISHA)
+                            adhanPrayerChoices.forEach { prayer ->
+                                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Checkbox(
+                                            checked = prayer in automation.adhanPrayers,
+                                            onCheckedChange = { checked ->
+                                                automation = automation.copy(adhanPrayers = if (checked) automation.adhanPrayers + prayer else automation.adhanPrayers - prayer)
+                                            },
+                                            enabled = automation.adhanEnabled
+                                        )
+                                        Text(prayer.arabicLabel, color = text, modifier = Modifier.weight(1f), fontSize = 12.sp)
+                                        TextButton(
+                                            enabled = automation.adhanEnabled,
+                                            onClick = {
+                                                adhanTargetPrayer = prayer
+                                                adhanAudioPicker.launch(arrayOf("audio/*"))
+                                            }
+                                        ) { Text(if (automation.adhanAudioUris[prayer] == null) "اختيار ملف" else "تغيير الملف") }
+                                        TextButton(
+                                            enabled = automation.adhanEnabled && automation.adhanAudioUris[prayer] != null,
+                                            onClick = {
+                                                runCatching {
+                                                    AdhanPlaybackService.start(context, prayer, requireNotNull(automation.adhanAudioUris[prayer]), automation.adhanVolumePercent)
+                                                    automationMessage = "بدأ اختبار صوت أذان ${prayer.arabicLabel}."
+                                                }.onFailure { automationMessage = "تعذر تشغيل الملف الصوتي على هذا الجهاز." }
+                                            }
+                                        ) { Text("تجربة") }
+                                    }
+                                    Text(
+                                        if (automation.adhanAudioUris[prayer] == null) "لم يتم اختيار ملف صوتي لهذه الصلاة" else "ملف محلي محفوظ • يعمل دون إنترنت",
+                                        color = muted, fontSize = 10.sp, modifier = Modifier.padding(start = 44.dp)
+                                    )
+                                }
+                            }
+                            Text("مستوى صوت الأذان: ${automation.adhanVolumePercent}%", color = text, fontSize = 12.sp)
+                            Slider(
+                                value = automation.adhanVolumePercent.toFloat(),
+                                onValueChange = { automation = automation.copy(adhanVolumePercent = (it / 5f).toInt() * 5) },
+                                valueRange = 0f..100f, steps = 19, enabled = automation.adhanEnabled
+                            )
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                                TextButton(onClick = { AdhanPlaybackService.stop(context) }) { Text("إيقاف الأذان الجاري") }
+                            }
+                            Text("يُحترم مستوى صوت الجهاز وتركيز الصوت. قد تمنع إعدادات عدم الإزعاج أو قيود الشركة المصنّعة التشغيل في بعض الحالات.", color = muted, fontSize = 10.sp, lineHeight = 15.sp)
+                            HorizontalDivider(color = muted.copy(alpha = .18f))
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Column(Modifier.weight(1f)) {
                                     Text("تذكير الإقامة", color = text, fontWeight = FontWeight.SemiBold)
@@ -399,7 +469,7 @@ internal fun PrayerDashboardScreen(
                                 }
                                 Switch(checked = automation.smartSilentMode, onCheckedChange = { automation = automation.copy(smartSilentMode = it) })
                             }
-                            Text("الصلاة التي تريد تفعيل التنبيه والصامت لها", color = muted, fontSize = 12.sp)
+                            Text("الصلاة التي تريد تفعيل الإشعارات والصامت الذكي لها", color = muted, fontSize = 12.sp)
                             val prayerChoices = listOf(PrayerName.FAJR, PrayerName.DHUHR, PrayerName.ASR, PrayerName.MAGHRIB, PrayerName.ISHA)
                             prayerChoices.chunked(2).forEach { group ->
                                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
