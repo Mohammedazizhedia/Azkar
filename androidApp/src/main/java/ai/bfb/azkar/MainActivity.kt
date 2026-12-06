@@ -1916,7 +1916,7 @@ private fun AzkarApp(openDailyPlan: Boolean = false) {
                         }
                         .onFailure { appSettingsLoadError = it.message ?: "تعذر حفظ إعدادات الصفحة الرئيسية" }
                 },
-                onHomeCancel = { (homeAppearanceDraft.backgroundImageUris - appSettings.homeAppearance.backgroundImageUris).forEach { deleteHomeBackgroundImage(context, it) }; homeAppearanceDraft = appSettings.homeAppearance; showAppearance = false },
+                onHomeCancel = { (homeAppearanceDraft.backgroundImageUris - appSettings.homeAppearance.backgroundImageUris).forEach { deleteHomeBackgroundImage(context, it) }; homeAppearanceDraft = appSettings.homeAppearance },
                 onHomeBackground = { value -> homeAppearanceDraft = homeAppearanceDraft.copy(backgroundHex = value) },
                 onHomeSurface = { value -> homeAppearanceDraft = homeAppearanceDraft.copy(surfaceHex = value) },
                 onHomeAccent = { value -> homeAppearanceDraft = homeAppearanceDraft.copy(accentHex = value) },
