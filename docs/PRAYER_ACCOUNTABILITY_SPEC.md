@@ -55,3 +55,10 @@ Day/week/month/year summaries aggregate saved daily records. Unrecorded Fard slo
 ## Validation status
 
 The domain tests are authored but not run. No Gradle build, CI, APK/ZIP, instrumentation, or physical-device validation was performed for this integration batch.
+
+## Widget integration
+
+- The prayer, Qibla, selected-text, and linked-dhikr widget capabilities remain in the existing Glance widget system.
+- Added a dedicated `PRAYER_ACCOUNTABILITY` element and a `prayer-accountability` template. It reads the same date-scoped repository and shows Fard recording, congregation/on-time/missed counts, and rawatib progress.
+- Widget Studio keeps per-instance configuration and themes. No duplicate static `RemoteViews` providers are introduced.
+- Notification actions request a best-effort one-time WorkManager widget refresh; Android may defer delivery.
