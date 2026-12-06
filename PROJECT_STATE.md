@@ -703,3 +703,16 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 
 
 - Added separate live previews for the selected UI font and selected adhkar font in Settings > typography, so the two choices can be compared before saving.
+
+## CI instrumentation reliability follow-up — 2026-12-06
+- Inspected exact current-head run #1259 (47616797799, source 5af720e): JVM unit tests passed; instrumentation test compilation passed; lint, Debug/Release packaging, APK signature/metadata verification, and all artifact uploads passed. The only failed step was emulator instrumentation, terminated by the 20-minute action timeout after the emulator took an unusually long time to boot. No application test assertion failure was reported in the available log.
+- Verified artifacts exist and are unexpired: Debug APK, signed Release APK, quality reports, and SHA-256 checksum artifact. Run #1259 remains a failed workflow overall because instrumentation did not complete.
+- Added scripts/run-android-instrumentation.sh to verify emulator boot state and always capture logcat diagnostics on exit/interruption.
+- Increased the emulator instrumentation step timeout from 20 to 45 minutes and emulator boot timeout from 600 to 1200 seconds. Workflow run #1261 (47620294949) validates these changes on source ee48b33; status was in progress at this update.
+- GitHub Actions run #1260 (47620286971) was skipped because it was the intermediate diagnostics-script commit without the [build] trigger. The current application BUILD_NUMBER remains 6; workflow run numbers and Android versionCode are separate.
+- Phase 0 remains open until a current-head run completes instrumentation, lint, Debug/Release packaging, signature verification, and artifact upload. Do not mark device/tablet acceptance complete from CI alone.
+
+## Remaining UX/UI work — active scope
+- Preserve the implemented group-first accordion, daily plan/tomorrow plan, live per-task progress, reset-to-zero behavior, completion visibility policy, focus mode, Aurora A/B palettes, offline font library, and existing settings/data keys.
+- Outstanding user acceptance work is tracked in Issue #2: complete navigation audit; finish compact HYBRID home/adhkar/prayer/settings layouts; finish prayer dashboard visual redesign while retaining calculations; finish Settings Studio search/profiles/undo and section organization; verify adhkar edit/reorder flows and data safety; review RTL, typography and tablet layouts; run accessibility and physical-device checks.
+- The previously supplied custom theme source is not present in the repository/history available to this session. Do not fabricate or replace it; retain existing themes and request its original snippet/image only when that specific theme is being restored.
