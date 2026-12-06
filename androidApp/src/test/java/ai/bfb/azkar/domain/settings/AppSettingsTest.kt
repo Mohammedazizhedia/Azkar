@@ -108,6 +108,9 @@ class AppSettingsTest {
         assertEquals(1.0f, home.iconScale)
         assertEquals(true, home.followGlobalTypography)
         assertEquals(1.0f, home.fontScale)
+        assertEquals(14f, home.cardPaddingDp)
+        assertEquals(12f, home.sectionSpacingDp)
+        assertEquals(HomeDensity.COMFORTABLE, home.density)
     }
 
     @Test
@@ -123,13 +126,18 @@ class AppSettingsTest {
             iconScale = 1.4f,
             followGlobalTypography = false,
             fontScale = 1.5f,
-            fontFamily = FontFamilyChoice.IBM_PLEX_ARABIC
+            fontFamily = FontFamilyChoice.IBM_PLEX_ARABIC,
+            cardPaddingDp = 20f,
+            sectionSpacingDp = 18f,
+            density = HomeDensity.COMPACT
         )
         assertThrows(IllegalArgumentException::class.java) { HomeAppearanceSettings(backgroundHex = "green") }
         assertThrows(IllegalArgumentException::class.java) { HomeAppearanceSettings(cardOpacity = 1.01f) }
         assertThrows(IllegalArgumentException::class.java) { HomeAppearanceSettings(cardCornerRadius = 9f) }
         assertThrows(IllegalArgumentException::class.java) { HomeAppearanceSettings(iconScale = 1.7f) }
         assertThrows(IllegalArgumentException::class.java) { HomeAppearanceSettings(fontScale = 2.1f) }
+        assertThrows(IllegalArgumentException::class.java) { HomeAppearanceSettings(cardPaddingDp = 7f) }
+        assertThrows(IllegalArgumentException::class.java) { HomeAppearanceSettings(sectionSpacingDp = 25f) }
     }
 
     @Test
