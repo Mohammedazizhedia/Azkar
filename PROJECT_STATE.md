@@ -928,3 +928,5 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 ## Qibla compass orientation audit — 2026-12-06
 - Qibla sensor heading now remaps the rotation-vector matrix according to the current display rotation (0/90/180/270) before deriving azimuth. This addresses the prior portrait-only assumption and improves tablet/landscape behavior.
 - Hardware compass behavior still requires physical validation and calibration on each device; no sensor tests/build/device QA were run.
+
+- Daily Plan notifications now use the full positive task-ID hash as the notification ID instead of a 10-bit bucket, reducing collisions when many tasks have reminders.
