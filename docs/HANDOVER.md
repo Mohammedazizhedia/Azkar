@@ -645,3 +645,9 @@ The app now bundles IBM Plex Sans Arabic in four weights, Noto Naskh Arabic, and
 - Source commit: `294905ba40ef7c1af38a340f42fee6c70cbb15ff`.
 - Combined with the previous cleanup, Prayer dashboard cards/sections no longer draw the thick grey-blue outlines reported by the user. The remaining outlined text fields are confined to the setup dialog where field boundaries communicate input affordances.
 - Not yet built, linted, or tested on a device. Keep `VERSION=0.3.0-dev` and `BUILD_NUMBER=10`.
+
+
+### Prayer times row de-cluttering — 2026-12-07
+- Changed non-selected prayer-time rows to transparent backgrounds so the main times card reads as one clean surface rather than nested grey-blue boxes. The upcoming prayer still has a subtle accent highlight.
+- Source commit: `df8e07b207985dd94ac53fd791a5f14847885db6`.
+- Not yet built, linted, or device-tested. Keep version/build `0.3.0-dev / 10`.
