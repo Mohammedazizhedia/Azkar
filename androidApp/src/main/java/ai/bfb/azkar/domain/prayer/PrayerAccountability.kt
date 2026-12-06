@@ -20,6 +20,8 @@ enum class FardPrayer(
 
 enum class PrayerOutcome { NOT_RECORDED, IN_JAMAAH, ON_TIME, MISSED }
 
+enum class PrayerAnalyticsPeriod(val labelAr: String) { DAY("اليوم"), WEEK("الأسبوع"), MONTH("الشهر"), YEAR("السنة") }
+
 enum class MissedPrayerReason(val labelAr: String, val preventionTipAr: String) {
     SLEEP("النوم أو الإرهاق", "مراجعة النوم وضبط تذكير مناسب"),
     WORK_OR_TRAVEL("العمل أو التنقل", "تحديد استراحة ومكان مناسب للصلاة"),
