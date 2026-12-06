@@ -1029,3 +1029,10 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - SettingsDialog currently has General, Prayer, Groups and Individual Dhikr sections; AppearanceSheet has collapsible theme/typography/home studio panels. Audit of all setting persistence and screen coverage remains open.
 - Issues #4–#7 track import validation, Quran integrity, Settings Studio and visual system. Draft PR #3 was closed as superseded (not merged) after porting its changes to main.
 - No new build was dispatched; keep build number/version unchanged.
+
+
+## Workstream routing addendum — 2026-12-06 18:02 UTC
+- Editorial workbook verification and reviewed XLSX/JSON export: Issue #8.
+- Importer validation remains Issue #4; expected source count is 271 records across the nine category sheets.
+- Specialist audit issues: Quran #5, Settings #6, visual system #7.
+- Latest verified main HEAD at this checkpoint: cbde6440d22a6127456b359ee182afb13c3d4f8a. Latest Actions #1369–#1371 were documentation-only and skipped. No build/test run has been performed for the new importer changes.
