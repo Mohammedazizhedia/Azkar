@@ -243,3 +243,12 @@ All [x] entries above mean source implementation exists; they do not imply succe
 - [x] Preserve canonical dhikr content, target count, counter progress, completion state, and group membership during plan-task edits.
 - [x] Add JVM tests for edit preservation/validation and within-group movement (authored; not run).
 - [ ] Compile/run tests after explicit build authorization; verify UI touch targets, persistence, and alarm behavior on phone/tablet.
+
+## Home Studio — full dashboard personalization (2026-12-06)
+- [ ] Audit existing appearance model/provider and Home component wiring before adding preferences.
+- [ ] Implement safe, versioned Home-only overrides for background, colors/theme, typography, icon families/size, and card styles.
+- [ ] Add live preview with Apply/Cancel/Reset and per-card inheritance/override.
+- [ ] Add unit tests for validation, migration defaults, override isolation, and cancel/apply semantics.
+- [ ] Review RTL/LTR, phone/tablet layouts, contrast, image fallback, large fonts, and touch targets.
+- Detailed acceptance checklist: `docs/HOME_STUDIO_SPEC.md`.
+- Keep current compact HYBRID composition; no build or CI until the user explicitly authorizes it.
