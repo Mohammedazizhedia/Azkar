@@ -281,3 +281,10 @@ The app now bundles IBM Plex Sans Arabic in four weights, Noto Naskh Arabic, and
 - Do not claim compile/runtime success. No build/CI/device validation was run. Keep 0.3.0-dev / build 7.
 - Next: inspect current diff for duplicate display-name collision behavior, run tests only after explicit build authorization, then validate rename/reorder persistence and reminders on phone/tablet.
 - Follow-up guard: duplicate group display names are rejected during rename to prevent two separate groups from silently collapsing into one summary group. A JVM regression test was added; it remains unrun.
+
+## 2026-12-06 — Daily Plan individual task controls
+- DailyPlanDashboardScreen.kt now has an edit action on each task row. It edits the task's plan title, scheduledTime, and reminderMinutes; the save path persists to the currently selected date and calls DailyPlanAlarmScheduler.scheduleUpcoming.
+- Each dhikr row has up/down controls. `moveDailyPlanTaskWithinGroup` swaps the item with its adjacent member in the same `detail` group; it does not intentionally move it into another group.
+- `updateDailyPlanTaskDetails` rejects blank titles and reminder values outside 0–60; UI validates time as HH:mm or blank.
+- Editing is plan-local: it does not change canonical dhikr text, dhikrId, target, completed state, counter values, or group label.
+- Regression tests authored in DailyPlanTaskProgressTest.kt; not executed. No build or device validation. Keep 0.3.0-dev / build 7.
