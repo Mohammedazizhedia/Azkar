@@ -1445,8 +1445,8 @@ private fun AzkarApp(openDailyPlan: Boolean = false) {
             }
             if (showHomeDashboard) {
                 AzkarAppearanceProvider(
-                    fontScale = appSettings.accessibility.fontScale,
-                    fontFamilyChoice = appSettings.accessibility.fontFamily
+                    fontScale = if (appSettings.homeAppearance.followGlobalTypography) appSettings.accessibility.fontScale else appSettings.homeAppearance.fontScale,
+                    fontFamilyChoice = if (appSettings.homeAppearance.followGlobalTypography) appSettings.accessibility.fontFamily else appSettings.homeAppearance.fontFamily
                 ) {
                     HomeDashboardScreen(
                     background = appSettings.homeAppearance.backgroundHex.takeIf { it.isNotBlank() }
@@ -1855,6 +1855,9 @@ private fun AzkarApp(openDailyPlan: Boolean = false) {
                 onHomeCardRadius = { value -> appSettings = appSettings.copy(homeAppearance = appSettings.homeAppearance.copy(cardCornerRadius = value)); persistAppSettings(appSettings) },
                 onHomeIconFamily = { value -> appSettings = appSettings.copy(homeAppearance = appSettings.homeAppearance.copy(iconFamily = value)); persistAppSettings(appSettings) },
                 onHomeIconScale = { value -> appSettings = appSettings.copy(homeAppearance = appSettings.homeAppearance.copy(iconScale = value)); persistAppSettings(appSettings) },
+                onHomeFollowGlobalTypography = { value -> appSettings = appSettings.copy(homeAppearance = appSettings.homeAppearance.copy(followGlobalTypography = value)); persistAppSettings(appSettings) },
+                onHomeFontScale = { value -> appSettings = appSettings.copy(homeAppearance = appSettings.homeAppearance.copy(fontScale = value)); persistAppSettings(appSettings) },
+                onHomeFontFamily = { value -> appSettings = appSettings.copy(homeAppearance = appSettings.homeAppearance.copy(fontFamily = value)); persistAppSettings(appSettings) },
                 onGlassEnabled = { enabled ->
                     appSettings = appSettings.copy(accessibility = appSettings.accessibility.copy(glassEnabled = enabled))
                     persistAppSettings(appSettings)
@@ -2647,6 +2650,9 @@ private fun AppearanceSheet(
     onHomeCardRadius: (Float) -> Unit,
     onHomeIconFamily: (HomeIconFamily) -> Unit,
     onHomeIconScale: (Float) -> Unit,
+    onHomeFollowGlobalTypography: (Boolean) -> Unit,
+    onHomeFontScale: (Float) -> Unit,
+    onHomeFontFamily: (FontFamilyChoice) -> Unit,
     onGlassEnabled: (Boolean) -> Unit,
     onGlassOpacity: (Float) -> Unit,
     onGlassGlow: (Float) -> Unit,
@@ -2984,6 +2990,32 @@ private fun AppearanceSheet(
                             FilterChip(selected = homeAppearance.iconFamily == family, onClick = { onHomeIconFamily(family) }, label = { Text(label, fontSize = 10.sp) })
                         }
                     }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text("اتباع خط التطبيق العام", color = palette.text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                            Text("أوقفه لتخصيص خط وحجم الصفحة الرئيسية فقط", color = palette.muted, fontSize = 10.sp)
+                        }
+                        Switch(checked = homeAppearance.followGlobalTypography, onCheckedChange = onHomeFollowGlobalTypography)
+                    }
+                    if (!homeAppearance.followGlobalTypography) {
+                        Text("خط الصفحة الرئيسية", color = palette.text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                        listOf(
+                            FontFamilyChoice.SYSTEM to "النظام",
+                            FontFamilyChoice.IBM_PLEX_ARABIC to "IBM Plex Arabic",
+                            FontFamilyChoice.NOTO_NASKH_ARABIC to "نسخ",
+                            FontFamilyChoice.NOTO_KUFI_ARABIC to "كوفي",
+                            FontFamilyChoice.SANS to "Sans",
+                            FontFamilyChoice.SERIF to "نسخي"
+                        ).chunked(3).forEach { row ->
+                            Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                                row.forEach { (choice, label) ->
+                                    FilterChip(selected = homeAppearance.fontFamily == choice, onClick = { onHomeFontFamily(choice) }, label = { Text(label, fontSize = 9.sp) })
+                                }
+                            }
+                        }
+                        Text("حجم خط الرئيسية ${(homeAppearance.fontScale * 100).toInt()}%", color = palette.text, fontSize = 11.sp)
+                        Slider(value = homeAppearance.fontScale, onValueChange = onHomeFontScale, valueRange = .8f..2f)
+                    }
                     Text("حجم أيقونات الرئيسية ${(homeAppearance.iconScale * 100).toInt()}%", color = palette.text, fontSize = 11.sp)
                     Slider(value = homeAppearance.iconScale, onValueChange = onHomeIconScale, valueRange = .75f..1.6f)
                     Surface(shape = RoundedCornerShape(homeAppearance.cardCornerRadius.dp), color = (homeAppearance.surfaceHex.takeIf { it.isNotBlank() }?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: palette.surface).copy(alpha = if (homeAppearance.cardStyle == HomeCardStyle.GLASS) homeAppearance.cardOpacity else 1f), border = androidx.compose.foundation.BorderStroke(1.dp, palette.accent.copy(alpha = .25f))) {
@@ -2996,7 +3028,7 @@ private fun AppearanceSheet(
                             }
                         }
                     }
-                    TextButton(onClick = { onHomeBackground(""); onHomeSurface(""); onHomeAccent(""); onHomeCardStyle(HomeCardStyle.SOLID); onHomeCardOpacity(.92f); onHomeCardRadius(22f); onHomeIconFamily(HomeIconFamily.SEMANTIC); onHomeIconScale(1f) }) {
+                    TextButton(onClick = { onHomeBackground(""); onHomeSurface(""); onHomeAccent(""); onHomeCardStyle(HomeCardStyle.SOLID); onHomeCardOpacity(.92f); onHomeCardRadius(22f); onHomeIconFamily(HomeIconFamily.SEMANTIC); onHomeIconScale(1f); onHomeFollowGlobalTypography(true); onHomeFontScale(1f); onHomeFontFamily(FontFamilyChoice.SYSTEM) }) {
                         Icon(Icons.Default.RestartAlt, contentDescription = null)
                         Spacer(Modifier.width(5.dp))
                         Text("إعادة ضبط الصفحة الرئيسية فقط")
@@ -4626,7 +4658,11 @@ private fun HomeDashboardScreen(
     val tomorrowPlanTasks = DailyPlanStore(context).load(LocalDate.now().plusDays(1))
     val planCompleted = todayPlanTasks.count { dailyPlanTaskProgress(it, counterProgress, counterTargets) >= 1f }
     val planPercent = if (todayPlanTasks.isEmpty()) 0 else (todayPlanTasks.map { dailyPlanTaskProgress(it, counterProgress) }.average() * 100).toInt()
-    val homeLineAlpha = if (homeCardStyle == HomeCardStyle.OUTLINED) 0.62f else 0.20f
+    val homeLineAlpha = when (homeCardStyle) {
+        HomeCardStyle.OUTLINED -> 0.62f
+        HomeCardStyle.ELEVATED -> 0.34f
+        HomeCardStyle.SOLID, HomeCardStyle.GLASS -> 0.20f
+    }
     val tokens = AzkarVisualTokens.Colors(
         background = background,
         surface = surface,
@@ -4717,6 +4753,7 @@ private fun HomeDashboardScreen(
                 shape = RoundedCornerShape(homeCardCornerRadius.dp),
                 color = tokens.surface,
                 border = androidx.compose.foundation.BorderStroke(if (homeCardStyle == HomeCardStyle.OUTLINED) 1.5.dp else 1.dp, tokens.line),
+                shadowElevation = if (homeCardStyle == HomeCardStyle.ELEVATED) 6.dp else 0.dp,
                 border = androidx.compose.foundation.BorderStroke(1.dp, tokens.line)
             ) {
                 Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -4747,7 +4784,8 @@ private fun HomeDashboardScreen(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(homeCardCornerRadius.dp),
                 color = tokens.surface,
-                border = androidx.compose.foundation.BorderStroke(if (homeCardStyle == HomeCardStyle.OUTLINED) 1.5.dp else 1.dp, tokens.primary.copy(alpha = .22f))
+                border = androidx.compose.foundation.BorderStroke(if (homeCardStyle == HomeCardStyle.OUTLINED) 1.5.dp else 1.dp, tokens.primary.copy(alpha = .22f)),
+                shadowElevation = if (homeCardStyle == HomeCardStyle.ELEVATED) 6.dp else 0.dp
             ) {
                 Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -4790,7 +4828,8 @@ private fun HomeDashboardScreen(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape((homeCardCornerRadius - 3f).coerceAtLeast(10f).dp),
                 color = tokens.surface,
-                border = androidx.compose.foundation.BorderStroke(if (homeCardStyle == HomeCardStyle.OUTLINED) 1.5.dp else 1.dp, tokens.primary.copy(alpha = .14f))
+                border = androidx.compose.foundation.BorderStroke(if (homeCardStyle == HomeCardStyle.OUTLINED) 1.5.dp else 1.dp, tokens.primary.copy(alpha = .14f)),
+                shadowElevation = if (homeCardStyle == HomeCardStyle.ELEVATED) 5.dp else 0.dp
             ) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 13.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Default.CalendarMonth, contentDescription = null, tint = tokens.primary, modifier = Modifier.size(21.dp))
