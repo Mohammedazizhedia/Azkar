@@ -3,7 +3,7 @@
 **Last updated:** 2026-12-06  
 **Repository:** https://github.com/Mohammedazizhedia/Azkar  
 **Branch:** `main` · **Visibility:** Public  
-**Version:** `0.3.0-dev` · **Build number / versionCode:** `7`  
+**Version:** `0.3.0-dev` · **Build number / versionCode:** `10`  
 **Application ID:** `ai.bfb.azkar`  
 **Canonical status file:** [PROJECT_STATE.md](../PROJECT_STATE.md)
 
@@ -427,3 +427,12 @@ The app now bundles IBM Plex Sans Arabic in four weights, Noto Naskh Arabic, and
 - Adhan audio implementation is committed: local audio per prayer, persisted URI access, independent prayer toggles, playback gain, test-play/stop, foreground mediaPlayback service, and audio focus.
 - The APK is a Debug build. Its signing certificate differs from build 8; do not assume in-place update compatibility. Back up app data before any uninstall/reinstall. Establish a stable protected signing key for future update continuity.
 - Still required: manual emulator-backed instrumentation dispatch, physical Samsung/Huawei install and playback tests, Huawei warning review, exact-alarm/Doze/reboot/timezone checks, and HarmonyOS-native audio implementation.
+
+
+## Centralized agent handover — 2026-12-06
+- Active board: [`AGENT_TASKS.md`](../AGENT_TASKS.md).
+- Execution plan: [`docs/AGENT_EXECUTION_PLAN_2026-12-06.md`](AGENT_EXECUTION_PLAN_2026-12-06.md).
+- Current priority: reproduce the user's report that adhkar file import is not working; inspect the complete Android document-picker → URI read → format detection → parser → DRAFT stage path and add instrumentation tests.
+- Last verified evaluation: build 10 / run #1325 on source SHA `24fcb2c`; 151 JVM tests passed, lint 0 errors / 33 warnings, instrumentation sources compiled, emulator execution skipped, Debug APK/ZIP and checksums uploaded.
+- Debug certificate differs from build 8; do not promise update-over-install or advise uninstalling without a data backup.
+- No new build was dispatched. Keep Debug-only and wait for explicit user authorization before the next build.
