@@ -235,3 +235,11 @@ All [x] entries above mean source implementation exists; they do not imply succe
 - [x] Add JVM tests for group rename preservation, group reordering, internal order, and move-boundary behavior (authored; not run).
 - [ ] Run compile/tests only after explicit build authorization; validate the interactions on phone and tablet.
 - Source implementation is present. Runtime and device validation remain pending; no build was triggered.
+
+## Daily Plan individual task controls — implementation update 2026-12-06
+- [x] Edit a task's plan display title, scheduled time, and reminder lead (0–60 minutes).
+- [x] Reschedule upcoming alarms after a task edit is saved.
+- [x] Move a dhikr task up/down within its own group while retaining its stable task ID and dhikrId.
+- [x] Preserve canonical dhikr content, target count, counter progress, completion state, and group membership during plan-task edits.
+- [x] Add JVM tests for edit preservation/validation and within-group movement (authored; not run).
+- [ ] Compile/run tests after explicit build authorization; verify UI touch targets, persistence, and alarm behavior on phone/tablet.
