@@ -1170,3 +1170,10 @@ The user has authorized closure of genuinely completed work and parallel executi
 - Added regression test source for a valid morning sheet plus malformed evening sheet; expected result is an exception naming the evening sheet, not a partial DRAFT package.
 - Source commit `eb023768778e4ef6915ad204f5799d6f054de701`; test commit `1b1802f8982ad236c29caf719c8c3ebe6a0ea925`.
 - Tests, lint, compile, and device-level picker/import validation have not been run. Issue #12 remains open. Version/build unchanged: `0.3.0-dev / 10`; no APK generated.
+
+## Daily Plan saved-data protection — 2026-12-06
+- Corrupt saved task JSON is no longer interpreted as an empty plan. Reads now surface a date-specific integrity error; saves validate the existing payload first and refuse to overwrite it.
+- Selected-day UI displays the error. Weekly history marks unreadable days explicitly and warns that those dates are excluded from its progress calculation.
+- Copying a plan and dhikr completion updates use guarded reads. Added instrumentation test source that verifies corrupt raw JSON survives a rejected replacement save unchanged.
+- Source commits `c54dbdd8f90ac9f68ad7ec0e5428f8d33077708c`, `136a3fd87c0c48331a55acff2ba9af5d04a2e2cc`; test commit `ea805fb7070edcaf3efef0d7a81d79165837436d`.
+- Explicit user-directed recovery/export is still needed; test execution, lint, compile, and device checks remain pending. Issue #11 remains open. Version/build unchanged: `0.3.0-dev / 10`; no APK generated.
