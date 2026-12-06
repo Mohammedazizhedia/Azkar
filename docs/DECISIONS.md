@@ -174,3 +174,10 @@ Do not delete or materially weaken an approved requirement without explicit user
 - Notification body tap opens the Prayer Dashboard with the accountability panel expanded. Three one-tap actions record congregation / on-time / not-yet in the scheduled local-date record; not-yet is not counted as missed.
 
 - Reuse the existing Glance Widget Studio and per-instance `DashboardWidgetConfig`. Add accountability as a new widget element/template; do not copy the sample's static `RemoteViews` providers or create duplicate widgets. Request a best-effort one-time refresh after notification actions.
+
+
+## 2026-12-06 — Evaluation build and emulator gate
+- Decision: keep the Android evaluation package Debug-only; do not generate a Release APK without the user's separate approval and a verified stable signing key.
+- Push-triggered `[build]` runs execute JVM tests, compile instrumentation sources, lint, assemble Debug, verify APK metadata/signature, and upload the APK/ZIP/checksums.
+- Emulator-backed instrumentation execution is retained for manual workflow dispatch so a slow emulator boot does not block delivery of the evaluation APK. It remains an explicit QA gate, not a passed test in run #1325.
+- The Debug signing certificate changed between build 8 and build 10. Future update continuity requires a stable keystore managed as a protected GitHub Actions secret; do not advise uninstalling the user's current app without data backup.
