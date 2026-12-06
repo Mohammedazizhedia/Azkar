@@ -1409,6 +1409,14 @@ private fun AzkarApp() {
                                 refreshLinkedWidgets()
                                 recordCounterEvent(dhikr.id, if (next < count) -1 else 0, next, target)
                             },
+                            onResetCounter = {
+                                if (count > 0) {
+                                    progress = progress + (dhikr.id to 0)
+                                    counterProgressRepository.save(dhikr.id, 0)
+                                    refreshLinkedWidgets()
+                                    recordCounterEvent(dhikr.id, -count, 0, target)
+                                }
+                            },
                             onSetTarget = { newTarget ->
                                 val updated = CounterProgress(count.coerceAtLeast(0), target.coerceAtLeast(1))
                                     .changeTarget(newTarget.coerceAtLeast(1))
@@ -2190,12 +2198,13 @@ private fun DhikrCard(
     onMoveToTrash: () -> Unit,
     fontScale: Float, fontFamilyChoice: FontFamilyChoice, letterSpacing: Float, lineSpacing: Float, cardCornerRadius: Float, reduceMotion: Boolean, palette: Palette,
     onLongPressSelect: () -> Unit,
-    onIncrement: () -> Unit, onDecrement: () -> Unit, onSetTarget: (Int) -> Unit,
+    onIncrement: () -> Unit, onDecrement: () -> Unit, onResetCounter: () -> Unit, onSetTarget: (Int) -> Unit,
     focusMode: Boolean = false
 ) {
     val fontContext = LocalContext.current
     val uiFont = AzkarFonts.readexPro(fontContext)
     var editTarget by remember(dhikr.id) { mutableStateOf(false) }
+    var confirmCounterReset by remember(dhikr.id) { mutableStateOf(false) }
     var showCountOptions by remember(dhikr.id) { mutableStateOf(false) }
     var showNoteDialog by remember(dhikr.id) { mutableStateOf(false) }
     var showTrashConfirm by remember(dhikr.id) { mutableStateOf(false) }
@@ -2337,6 +2346,9 @@ private fun DhikrCard(
                         Icon(Icons.Default.Replay, contentDescription = "تراجع عن العدّ", tint = palette.muted)
                     }
                     Text("العداد الشخصي", color = palette.muted, fontSize = 12.sp)
+                    IconButton(onClick = { confirmCounterReset = true }, modifier = Modifier.size(42.dp)) {
+                        Icon(Icons.Default.RestartAlt, contentDescription = "تصفير العداد", tint = palette.muted)
+                    }
                     IconButton(onClick = { editTarget = true }, modifier = Modifier.size(48.dp)) {
                         Icon(Icons.Default.Tune, contentDescription = "تعديل العدد", tint = palette.accent)
                     }
@@ -2351,6 +2363,9 @@ private fun DhikrCard(
                 Text("$count / $target", color = palette.text, fontSize = (17 * fontScale).sp, fontWeight = FontWeight.Bold)
                 IconButton(onClick = onIncrement, modifier = Modifier.size(34.dp)) {
                     Icon(Icons.Default.AddCircle, contentDescription = "زيادة", tint = palette.accent)
+                }
+                IconButton(onClick = { confirmCounterReset = true }, modifier = Modifier.size(34.dp)) {
+                    Icon(Icons.Default.RestartAlt, contentDescription = "تصفير العداد", tint = palette.muted)
                 }
                 IconButton(onClick = { editTarget = true }, modifier = Modifier.size(34.dp)) {
                     Icon(Icons.Default.Edit, contentDescription = "تعديل العدد", tint = palette.muted)
@@ -2491,6 +2506,19 @@ private fun DhikrCard(
             confirmButton = {
                 TextButton(onClick = { showCountOptions = false }) { Text("إغلاق") }
             },
+            containerColor = palette.surface
+        )
+    }
+
+    if (confirmCounterReset) {
+        AlertDialog(
+            onDismissRequest = { confirmCounterReset = false },
+            title = { Text("تصفير عدّاد الذكر؟", color = palette.text) },
+            text = { Text("سيُعاد العدد من $count إلى صفر، مع الاحتفاظ بالذكر والهدف ($target مرة).", color = palette.muted) },
+            confirmButton = {
+                TextButton(onClick = { onResetCounter(); confirmCounterReset = false }) { Text("تصفير العداد") }
+            },
+            dismissButton = { TextButton(onClick = { confirmCounterReset = false }) { Text("إلغاء") } },
             containerColor = palette.surface
         )
     }
