@@ -909,3 +909,11 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - No build, tests, CI, or device validation. Version 0.3.0-dev / build 7 unchanged.
 
 - Added `docs/PRAYER_TIMING_ACCURACY.md` and a Cairo 2026-12-06 regression fixture using the Egyptian Survey Authority's published table (Fajr 05:05, sunrise 06:37, Dhuhr 11:46, Asr 14:36, Maghrib 16:55, Isha 18:17; max 2-minute tolerance). The test is authored, not run. Official reference: https://www.esa.gov.eg/praytimes.aspx.
+
+
+## Home Studio illustrated icon pack — 2026-12-06
+- Added `HomeIconFamily.ILLUSTRATED` as a distinct Home Studio choice. It draws twelve icon-specific Canvas illustrations (sun, crescent, mosque, heart, widgets, settings, open Quran, clock, tasbih, Qibla compass, daily plan, collections) instead of reusing a Material glyph with only a different background/container.
+- Existing Home Studio source already includes device photo import/library (up to 12 internal copies), crop/fit/focal position, protective overlay, independent Home theme/colors/typography, global card layout, and per-card overrides/reset. These remain source-level features pending runtime QA.
+- Added a model test for the new icon family; test not run.
+- Static delimiter scan passed for MainActivity.kt and AppSettings.kt; not a Kotlin compiler check.
+- No build, tests, CI, or device validation. Version 0.3.0-dev / build 7 unchanged.
