@@ -71,3 +71,12 @@ Provide a dedicated Home Studio inside Appearance Studio so the user can control
 5. Add icon-family catalog, Home action mapping, size and active states.
 6. Add card presets and per-card overrides.
 7. Update documentation and perform source review; wait for explicit authorization before any build.
+
+## 8. Source implementation checkpoint — 2026-12-06
+- Added `HomeAppearanceSettings` with validated Home-only background/surface/accent colors, card style/opacity/radius, icon family/scale, and optional independent typography.
+- Added backward-compatible SharedPreferences keys with versioned `_v1` suffixes and safe defaults. Existing global appearance preferences remain separate.
+- Added Home Studio controls in Appearance Sheet: HEX colors, solid/glass/outlined/elevated card presets, glass opacity, radius, three icon treatments, icon scale, follow-global typography toggle, Home font family and 80–200% size, preview tile, and Home-only reset.
+- Wired Home background/accent/surface and card styling into the dashboard. Card radius and elevated/outlined treatments now affect the main prayer, daily plan, tomorrow plan, weekly activity, Quran, morning/evening progress, and feature cards.
+- Added domain tests for defaults and validation boundaries. Tests have been authored but **not run**.
+- **Still open:** image/photo background and crop/overlay, actual separate icon artwork catalogs (current three options style existing semantic icons), per-card overrides, theme palette override beyond independent Home color overrides, transactional Apply/Cancel, card density/padding/spacing, broader icon mapping, contrast review for user HEX combinations, device review.
+- No build, test execution, CI dispatch, or device validation. Version 0.3.0-dev / build 7 unchanged.
