@@ -963,3 +963,13 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - Religious-content note: the panel is a personal tracking tool, not a fatwa or judgement. Hadith wording, rawatib presentation, and school-specific variations require qualified review before being presented as definitive religious guidance.
 
 - Added a dedicated `PRAYER_ACCOUNTABILITY` element and an accountability template to the existing per-instance Android Glance Widget Studio. The widget reads the same daily repository and shows recorded Fard count, congregation/on-time/not-yet/missed counts, and rawatib progress; notification actions request a one-time widget refresh through WorkManager. The existing prayer, Qibla, selected-text, and linked-dhikr widget architecture remains in place.
+
+
+## Offline Adhan audio implementation — 2026-12-06
+- Added per-prayer local audio URI selection through the system document picker, persisted URI grants, individual prayer toggles, playback volume, test-play and stop controls.
+- Added a dedicated mediaPlayback foreground service using the existing prayer alarm receiver/scheduler, Android audio focus, a persistent stop notification, and no network access or system-volume override.
+- Added foreground-service manifest permissions and a push-triggered [build] CI gate while preserving manual workflow dispatch.
+- Candidate build number advanced from 7 to 9 because build 8 was already generated on an earlier source checkpoint and must not be reused.
+- Source changes are committed only after all related files and documentation are updated. Build/test/device validation must be read from the new current-HEAD workflow run; do not treat prior build 8 as validation.
+- Adhan playback uses a user-selected local recording; no copyrighted recording is bundled. Android implementation only; HarmonyOS native playback remains separate.
+- Huawei/Samsung device validation, exact alarm/Doze/reboot tests, audio-focus tests, and accessibility review remain required.
