@@ -94,3 +94,10 @@ A dedicated UX/UI redesign issue now governs the app-wide usability correction b
 - Resetting a counter to zero is reflected as 0% in the task and overall plan. Non-dhikr tasks retain their explicit completion checkbox semantics.
 - Added JVM tests for partial progress, reset-to-zero, changed target handling, and non-dhikr completion.
 - This increment reads existing counter state only; it does not change counter persistence or target mutation behavior. Validation is pending in the next current-HEAD workflow.
+
+
+## HYBRID focus-mode visual slice — 2026-12-06
+- Reworked the dedicated Focus Mode dialog to a 190dp circular progress control with a selected-theme color gradient, tappable center, decrement/increment controls, and horizontal swipe navigation between adhkar.
+- The dhikr text uses the bundled offline Readex Pro font; Quran reader typography remains on the bundled Amiri Quran path.
+- Aurora A now uses an opaque page background and opaque surfaces rather than the default layered glass treatment. Existing themes retain their previous glass preferences.
+- This is the first HYBRID visual slice only. Main/adhkar/prayer/settings layout migration, IBM Plex Sans Arabic asset, and real-device review remain open.
