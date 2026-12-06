@@ -46,7 +46,7 @@ Azkar is an Arabic-first adhkar application under active development. The reposi
 
 ## Build and release
 
-GitHub Actions → **Android Build** is manual-dispatch only and Debug-only. Ordinary source/documentation commits do not trigger builds. The user has explicitly requested no builds during the current requirements consolidation and code-editing phase.
+GitHub Actions → **Android Build** is Debug-only. Push commits containing `[build]` and manual dispatch can trigger the workflow; ordinary documentation/source commits do not. Do not dispatch another build until the user explicitly requests an evaluation build.
 
 Prerequisites for local development:
 - JDK 17
@@ -60,7 +60,7 @@ Release signing material is supplied through GitHub Secrets/environment variable
 ## Version
 
 - Version: 0.3.0-dev
-- Build number / Android versionCode: 7
+- Build number / Android versionCode: 10
 - Application ID: ai.bfb.azkar
 
 
@@ -86,3 +86,10 @@ Release signing material is supplied through GitHub Secrets/environment variable
 
 ## Complete product requirements
 See docs/MASTER_REQUIREMENTS.md for the consolidated cross-conversation requirements, implementation audit, open work, and acceptance criteria.
+
+
+## Centralized agent execution
+- Work board: [AGENT_TASKS.md](AGENT_TASKS.md).
+- Specialist execution plan: [docs/AGENT_EXECUTION_PLAN_2026-12-06.md](docs/AGENT_EXECUTION_PLAN_2026-12-06.md).
+- Active P0: reproduce and repair the reported adhkar file-import failure. JSON, CSV, and first-sheet XLSX parser source exists, but the complete picker-to-stage flow lacks dedicated instrumentation coverage.
+- Native HarmonyOS/ArkTS source is not yet present; it is a separate platform deliverable.
