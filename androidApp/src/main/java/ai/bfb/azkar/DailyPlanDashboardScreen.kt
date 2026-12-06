@@ -109,6 +109,20 @@ internal fun moveDailyPlanGroup(
     }
 }
 
+internal fun updateDailyPlanTaskDetails(
+    tasks: List<DailyPlanTask>,
+    taskId: String,
+    title: String,
+    scheduledTime: String?,
+    reminderMinutes: Int
+): List<DailyPlanTask> {
+    val normalizedTitle = title.trim()
+    if (normalizedTitle.isBlank() || reminderMinutes !in 0..60) return tasks
+    return tasks.map { task ->
+        if (task.id == taskId) task.copy(title = normalizedTitle, scheduledTime = scheduledTime, reminderMinutes = reminderMinutes) else task
+    }
+}
+
 internal fun moveDailyPlanTaskWithinGroup(tasks: List<DailyPlanTask>, taskId: String, direction: Int): List<DailyPlanTask> {
     if (direction == 0) return tasks
     val index = tasks.indexOfFirst { it.id == taskId }
@@ -484,7 +498,7 @@ internal fun DailyPlanDashboardScreen(
                 },
                 confirmButton = {
                     TextButton(enabled = taskTitleDraft.trim().isNotBlank() && (taskTimeDraft.isBlank() || taskTimeDraft.matches(Regex("(?:[01]\\d|2[0-3]):[0-5]\\d"))) && (taskReminderDraft.toIntOrNull() ?: -1) in 0..60, onClick = {
-                        val updated = tasks.map { task -> if (task.id == originalTask.id) task.copy(title = taskTitleDraft.trim(), scheduledTime = taskTimeDraft.takeIf { it.isNotBlank() }, reminderMinutes = taskReminderDraft.toInt()) else task }
+                        val updated = updateDailyPlanTaskDetails(tasks, originalTask.id, taskTitleDraft, taskTimeDraft.takeIf { it.isNotBlank() }, taskReminderDraft.toInt())
                         save(updated)
                         editingTask = null
                     }) { Text("حفظ") }
