@@ -474,3 +474,13 @@
 - Fixed Home Studio preview so typography and solid background accurately follow the selected Home/global inheritance settings.
 
 - Fixed Daily Plan back navigation so a plan opened from Home returns directly to Home, while a plan opened from the Adhkar drawer returns to the prior Adhkar screen.
+
+
+## 0.3.0-dev — 2026-12-06 (prayer accountability integration)
+- Reviewed both user-provided Dropbox references and adapted their useful requirements to Azkar's existing architecture rather than copying the standalone sample app.
+- Added isolated prayer-accountability domain models and a versioned local repository for daily records and follow-up preferences.
+- Added self-reported Fard outcomes, missed-prayer reason and make-up tracking, per-prayer rawatib rakah counts, and separate Shaf/Witr and Qiyam tracking.
+- Added a collapsible accountability panel inside the existing Prayer Dashboard, including per-prayer follow-up toggles/delays and day/week/month/year summaries.
+- Extended the existing seven-day prayer alarm scheduler with configurable post-prayer follow-up notifications (default 30 minutes when enabled), including the same-day pending-delay case.
+- Added pure domain tests. Tests and build have not been run; no CI or device validation is claimed.
+- No build number or version increment. Version remains 0.3.0-dev; build/versionCode remains 7. No APK/ZIP generated.
