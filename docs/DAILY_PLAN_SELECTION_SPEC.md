@@ -38,3 +38,11 @@ The user must be able to add a whole adhkar group to either today's or tomorrow'
 
 ## Implementation boundary
 This document records the requested behavior. It must not be described as implemented or validated until source changes, automated tests, and device checks demonstrate it. No build is authorized by this requirement record.
+
+
+## Implementation status update — 2026-12-06
+- Source implementation is now present in DailyPlanDashboardScreen.kt: expandable main groups and subgroups, multi-group selection, individual inclusion/exclusion, selected count, Select All, and Clear All.
+- Each generated task stores Dhikr.id in dhikrId. Same-date merge logic prevents duplicate dhikr IDs and retains non-dhikr tasks.
+- JVM test cases have been authored for duplicate prevention, identity stability with reordered input, and Quran/non-dhikr retention.
+- Remaining: run tests/compile when explicitly authorized, then physical RTL/touch/navigation/reminder verification on phone and tablet.
+- No build was run as part of this implementation.
