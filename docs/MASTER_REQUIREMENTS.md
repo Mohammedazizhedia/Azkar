@@ -223,3 +223,7 @@ Additional ideas: Ramadan mode, child mode, encrypted dua journal, multiple prof
 - Wired settings into major Home dashboard surfaces; global theme and non-Home screen settings remain independent.
 - Added model validation tests; not executed. No build/CI/device validation.
 - Remaining requirements and acceptance gates remain in `docs/HOME_STUDIO_SPEC.md`; source implementation is partial, not a completed Home Studio.
+
+### Home Studio source status addendum
+- Home-only model, persistence, color controls, card presets, icon treatments/scale, optional Home typography, and contrast-aware foreground adjustment are now present in Android source.
+- Implementation remains partial: no image background, true independent icon artwork packs, per-card override, transactional preview, or device acceptance. No build/test run.
