@@ -817,3 +817,13 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - Detailed scope and acceptance criteria are in `docs/HOME_STUDIO_SPEC.md`.
 - Existing global appearance settings must remain compatible; add Home-only overrides with explicit inheritance and safe reset behavior.
 - **Status: spec and roadmap recorded; implementation pending.** No build/tests/device validation performed for this request. Version 0.3.0-dev / build 7 unchanged.
+
+## Home Studio — first source implementation slice (2026-12-06)
+- Added a separate `HomeAppearanceSettings` model; global appearance and Home-only overrides are stored independently.
+- Persisted Home background/surface/accent HEX values, card style (solid/glass/outlined/elevated), glass opacity, radius, icon family treatment/scale, and optional Home-only font family/scale with versioned SharedPreferences keys and safe defaults.
+- Appearance Sheet now includes an expandable Home Studio section with live controls and a sample card, including a Home-only reset action.
+- Home dashboard consumes these values for its page background, card surfaces, accent, corner radii, card outlines/elevation, semantic icon treatments, and optional typography override.
+- Added AppSettingsTest cases for Home defaults and validation. Tests are authored but not executed.
+- Remaining: photo background/crop/overlay, true separate icon artwork packs, per-card overrides, Home-specific theme mode/palette, preview Apply/Cancel transaction, density/padding controls, contrast guard for arbitrary user colors, and phone/tablet acceptance.
+- Source commits: `f22f49e`, `6030f1d`, `fdf5d6f`, `0a9d67c`, `931db9a`, `95ffe0f`, `d29af76`, `c4d3702` (tests).
+- No build/CI/test/device validation. Version remains 0.3.0-dev / build 7.
