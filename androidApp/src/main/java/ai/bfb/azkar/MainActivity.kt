@@ -4216,33 +4216,35 @@ private fun ContentManagementScreen(
     var packageJson by remember { mutableStateOf("") }
     var errorMessage by remember { mutableStateOf<String?>(null) }
     var infoMessage by remember { mutableStateOf<String?>(null) }
+    var isImportingFile by remember { mutableStateOf(false) }
+    val importScope = rememberCoroutineScope()
 
-    fun refreshRevisionHistory() {
-        stagedRevisions = repository.stagedRevisions()
-        approvedRevisions = repository.approvedRevisions()
-    }
-
-    fun stagePackageJson(rawJson: String) {
+    suspend fun stagePackageJson(rawJson: String) {
         require(rawJson.toByteArray(Charsets.UTF_8).size <= 10 * 1024 * 1024) {
             "حجم الملف بعد التحويل يتجاوز الحد المسموح (10 ميجابايت)."
         }
-        val decoded = if (AzkarEncyclopediaJsonImporter.isSourceFormat(rawJson)) {
-            AzkarEncyclopediaJsonImporter.importDraft(
-                rawJson,
-                stableEncyclopediaBatchId(rawJson)
+        val result = withContext(Dispatchers.IO) {
+            val decoded = if (AzkarEncyclopediaJsonImporter.isSourceFormat(rawJson)) {
+                AzkarEncyclopediaJsonImporter.importDraft(rawJson, stableEncyclopediaBatchId(rawJson))
+            } else {
+                ContentPackageJsonCodec.decode(rawJson)
+            }
+            require(decoded.batch.status == BatchStatus.DRAFT) {
+                "يجب استيراد الحزمة بحالة draft حتى تبدأ دورة المراجعة من البداية."
+            }
+            repository.stage(decoded)
+            Triple(
+                repository.staged(decoded.batch.id, decoded.batch.revision),
+                repository.stagedRevisions(),
+                repository.approvedRevisions()
             )
-        } else {
-            ContentPackageJsonCodec.decode(rawJson)
         }
-        require(decoded.batch.status == BatchStatus.DRAFT) {
-            "يجب استيراد الحزمة بحالة draft حتى تبدأ دورة المراجعة من البداية."
-        }
-        repository.stage(decoded)
-        staged = repository.staged(decoded.batch.id, decoded.batch.revision)
-        refreshRevisionHistory()
+        staged = result.first
+        stagedRevisions = result.second
+        approvedRevisions = result.third
         screenPrefs.edit()
-            .putString("staged_batch_id", decoded.batch.id)
-            .putInt("staged_revision", decoded.batch.revision)
+            .putString("staged_batch_id", result.first?.batch?.id)
+            .putInt("staged_revision", result.first?.batch?.revision ?: -1)
             .apply()
         preview = null
         infoMessage = "تم التحقق من الحزمة وحفظها كمسودة. لم يتغير المحتوى المعتمد."
@@ -4255,42 +4257,50 @@ private fun ContentManagementScreen(
         contract = ActivityResultContracts.OpenDocument()
     ) { uri ->
         if (uri != null) {
-            runCatching {
-                val input = requireNotNull(context.contentResolver.openInputStream(uri)) {
-                    "تعذر فتح الملف المحدد."
-                }
-                val bytes = input.use { readBytesLimited(it, 10 * 1024 * 1024) }
-                require(bytes.isNotEmpty()) { "الملف المحدد فارغ." }
-                val mime = context.contentResolver.getType(uri).orEmpty()
-                val displayName = context.contentResolver.query(
-                    uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null
-                )?.use { cursor ->
-                    if (cursor.moveToFirst()) cursor.getString(0).orEmpty() else ""
-                }.orEmpty().ifBlank { uri.lastPathSegment.orEmpty().substringAfterLast('/') }
-                val normalizedName = displayName.lowercase()
-                val batchId = "spreadsheet-import-${System.currentTimeMillis()}"
-                val packageJson = when {
-                    normalizedName.endsWith(".xls") ->
-                        error("ملفات Excel القديمة بصيغة .xls غير مدعومة. افتح الملف واحفظ نسخة بصيغة .xlsx ثم أعد الاستيراد.")
-                    mime.contains("spreadsheetml", ignoreCase = true) || normalizedName.endsWith(".xlsx") ->
-                        ContentPackageJsonCodec.encode(AdhkarXlsxImporter.importDraft(bytes, batchId))
-                    mime.contains("csv", ignoreCase = true) || normalizedName.endsWith(".csv") ->
-                        ContentPackageJsonCodec.encode(AdhkarCsvImporter.importDraft(bytes.toString(Charsets.UTF_8), batchId))
-                    normalizedName.endsWith(".json") || mime.contains("json", ignoreCase = true) -> {
-                        val jsonText = bytes.toString(Charsets.UTF_8)
-                        if (AzkarEncyclopediaJsonImporter.isSourceFormat(jsonText)) {
-                            ContentPackageJsonCodec.encode(
-                                AzkarEncyclopediaJsonImporter.importDraft(jsonText, stableEncyclopediaBatchId(jsonText))
-                            )
-                        } else {
-                            jsonText
+            importScope.launch {
+                isImportingFile = true
+                errorMessage = null
+                infoMessage = "جارٍ قراءة الملف والتحقق منه..."
+                try {
+                    val packageJson = withContext(Dispatchers.IO) {
+                        val input = requireNotNull(context.contentResolver.openInputStream(uri)) {
+                            "تعذر فتح الملف المحدد من مزود الملفات."
+                        }
+                        val bytes = input.use { readBytesLimited(it, 10 * 1024 * 1024) }
+                        require(bytes.isNotEmpty()) { "الملف المحدد فارغ." }
+                        val mime = context.contentResolver.getType(uri).orEmpty()
+                        val displayName = context.contentResolver.query(
+                            uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null
+                        )?.use { cursor ->
+                            if (cursor.moveToFirst()) cursor.getString(0).orEmpty() else ""
+                        }.orEmpty().ifBlank { uri.lastPathSegment.orEmpty().substringAfterLast('/') }
+                        val batchId = "file-import-${System.currentTimeMillis()}"
+                        when (ContentImportFormat.detect(displayName, mime, bytes)) {
+                            ContentImportFormat.LEGACY_XLS ->
+                                error("ملفات Excel القديمة بصيغة .xls غير مدعومة. افتح الملف واحفظ نسخة بصيغة .xlsx ثم أعد الاستيراد.")
+                            ContentImportFormat.XLSX ->
+                                ContentPackageJsonCodec.encode(AdhkarXlsxImporter.importDraft(bytes, batchId))
+                            ContentImportFormat.CSV ->
+                                ContentPackageJsonCodec.encode(AdhkarCsvImporter.importDraft(bytes.toString(Charsets.UTF_8), batchId))
+                            ContentImportFormat.JSON -> {
+                                val jsonText = bytes.toString(Charsets.UTF_8).removePrefix("\uFEFF")
+                                if (AzkarEncyclopediaJsonImporter.isSourceFormat(jsonText)) {
+                                    ContentPackageJsonCodec.encode(
+                                        AzkarEncyclopediaJsonImporter.importDraft(jsonText, stableEncyclopediaBatchId(jsonText))
+                                    )
+                                } else jsonText
+                            }
+                            ContentImportFormat.UNKNOWN ->
+                                error("تعذر تحديد نوع الملف. اختر ملف XLSX أو CSV أو JSON غير مشفر.")
                         }
                     }
-                    else -> error("صيغة الملف غير معروفة. الصيغ المدعومة: XLSX وCSV وJSON. حجم الملف الأقصى 10 ميجابايت.")
+                    stagePackageJson(packageJson)
+                } catch (failure: Exception) {
+                    errorMessage = failure.message ?: "تعذر استيراد الملف المحدد."
+                    infoMessage = null
+                } finally {
+                    isImportingFile = false
                 }
-                stagePackageJson(packageJson)
-            }.onFailure {
-                errorMessage = it.message ?: "تعذر استيراد الملف المحدد."
             }
         }
     }
@@ -4367,10 +4377,19 @@ private fun ContentManagementScreen(
                         }
                         Spacer(Modifier.height(8.dp))
                         OutlinedButton(
+                            enabled = !isImportingFile,
                             onClick = {
                                 errorMessage = null
                                 infoMessage = null
-                                jsonFilePicker.launch(arrayOf("*/*"))
+                                jsonFilePicker.launch(
+                                    arrayOf(
+                                        "application/json",
+                                        "text/csv",
+                                        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                                        "application/octet-stream",
+                                        "*/*"
+                                    )
+                                )
                             },
                             modifier = Modifier.fillMaxWidth()
                         ) {
@@ -4709,13 +4728,21 @@ private fun ContentManagementScreen(
                 }
             },
             confirmButton = {
-                TextButton(onClick = {
-                    runCatching {
-                        stagePackageJson(packageJson)
-                    }.onFailure {
-                        errorMessage = it.message ?: "الحزمة غير صالحة أو تعذر حفظها."
+                TextButton(
+                    enabled = !isImportingFile,
+                    onClick = {
+                        importScope.launch {
+                            isImportingFile = true
+                            try {
+                                stagePackageJson(packageJson)
+                            } catch (failure: Exception) {
+                                errorMessage = failure.message ?: "الحزمة غير صالحة أو تعذر حفظها."
+                            } finally {
+                                isImportingFile = false
+                            }
+                        }
                     }
-                }) { Text("تحقق واحفظ كمسودة") }
+                ) { Text(if (isImportingFile) "جارٍ التحقق..." else "تحقق واحفظ كمسودة") }
             },
             dismissButton = { TextButton(onClick = { showImportDialog = false }) { Text("إلغاء") } },
             containerColor = palette.surface
