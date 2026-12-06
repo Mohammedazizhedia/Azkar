@@ -459,3 +459,10 @@ Source-only status: implementation is present in Android Compose. No build, test
 **Baseline evidence:** Android Build #1325 succeeded on source commit `24fcb2c`: 151 JVM tests passed, instrumentation sources compiled, emulator execution skipped, lint 0 errors / 33 warnings, Debug APK/ZIP and checksums uploaded. The eight commits after that source SHA through the audited HEAD changed documentation only. Physical-device acceptance remains pending.
 
 **Current active task:** P0 — reproduce and repair the user's reported adhkar file-import failure. Do not guess the root cause before reproducing the complete Android document-picker → URI read → format detection → parse → DRAFT staging path.
+
+
+## تحديث تنسيق الفريق وموسوعة الأذكار — 2026-12-06
+- أضيفت مسارات مستقلة لمراجعة موسوعة الأذكار ومصادرها، Settings Studio، سلامة المصحف، والتصميم العام متعدد الشاشات. التفاصيل في `AGENT_TASKS.md` وخطة التنفيذ.
+- خط سير الموسوعة أصبح: مراجعة كل ورقة وسجل ← توثيق المصدر والحالة ← تسوية الاختلافات دون حذف أو تخمين ← تصدير JSON موثق ← استيراد DRAFT ← مراجعة واعتماد ← دمج المحتوى المعتمد بالتطبيق.
+- الحالة الفعلية الآن: لم يتم تعديل ملف Excel ولم يتم تصدير أو دمج محتواه بعد. إصلاح استيراد الملفات P0 ما زال مفتوحًا. لا تُعتبر أي مادة معتمدة قبل المراجعة البشرية.
+- لا يوجد بناء جديد؛ آخر تحقق تطبيق موثق هو build 10 / Actions #1325 على SHA `24fcb2c`، أما Actions #1340–#1345 فكانت skipped لكونها دفعات توثيق فقط.
