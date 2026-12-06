@@ -47,7 +47,9 @@ private data class DailyPlanTask(
     val detail: String,
     val target: Int,
     val completed: Boolean,
-    val dhikrId: String? = null
+    val dhikrId: String? = null,
+    val scheduledTime: String? = null,
+    val reminderMinutes: Int = 10
 )
 
 private class DailyPlanStore(context: Context) {
@@ -66,7 +68,9 @@ private class DailyPlanStore(context: Context) {
                     detail = item.optString("detail"),
                     target = item.optInt("target", 1).coerceAtLeast(1),
                     completed = item.optBoolean("completed"),
-                    dhikrId = item.optString("dhikrId").takeIf { it.isNotBlank() }
+                    dhikrId = item.optString("dhikrId").takeIf { it.isNotBlank() },
+                    scheduledTime = item.optString("scheduledTime").takeIf { it.matches(Regex("\\d{2}:\\d{2}")) },
+                    reminderMinutes = item.optInt("reminderMinutes", 10).coerceIn(0, 60)
                 )
             }
         }.getOrDefault(emptyList())
@@ -84,6 +88,8 @@ private class DailyPlanStore(context: Context) {
                     .put("target", task.target)
                     .put("completed", task.completed)
                     .put("dhikrId", task.dhikrId)
+                    .put("scheduledTime", task.scheduledTime)
+                    .put("reminderMinutes", task.reminderMinutes)
             )
         }
         check(prefs.edit().putString(date.toString(), array.toString()).commit()) { "تعذر حفظ خطة اليوم" }
@@ -109,7 +115,7 @@ internal fun DailyPlanDashboardScreen(
 
     fun save(next: List<DailyPlanTask>) {
         runCatching { store.save(selectedDate, next) }
-            .onSuccess { tasks = next; notice = "تم حفظ الخطة" }
+            .onSuccess { tasks = next; DailyPlanAlarmScheduler.scheduleUpcoming(context); notice = "تم حفظ الخطة" }
             .onFailure { notice = it.message ?: "تعذر حفظ الخطة" }
     }
 
@@ -307,6 +313,8 @@ private fun AddDailyPlanTaskDialog(
     var quranTitle by remember { mutableStateOf("") }
     var quranDetail by remember { mutableStateOf("") }
     var quranTarget by remember { mutableStateOf("1") }
+    var taskTime by remember { mutableStateOf("06:00") }
+    var reminderText by remember { mutableStateOf("10") }
     var selectedDhikrIds by remember { mutableStateOf<Set<String>>(emptySet()) }
     val categories = remember(adhkarOptions) {
         adhkarOptions.map { it.categoryId to it.categoryLabel }.distinctBy { it.first }
@@ -346,6 +354,7 @@ private fun AddDailyPlanTaskDialog(
                                     text = { Text(label) },
                                     onClick = {
                                         selectedCategoryId = id
+                                        taskTime = when (id) { "morning" -> "06:00"; "evening" -> "16:00"; else -> taskTime }
                                         selectedSubgroupId = null
                                         selectedDhikrIds = emptySet()
                                         categoryMenu = false
@@ -392,6 +401,7 @@ private fun AddDailyPlanTaskDialog(
                     }
                     Text("سيُضاف كل ذكر كعنصر مستقل؛ وبذلك يظهر إنجاز المجموعة مثل 10 من 22 بدل اعتبار المجموعة مكتملة دفعة واحدة.", color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp)
                 } else {
+                    taskTime = taskTime.takeIf { it.isNotBlank() } ?: "20:00"
                     Box {
                         OutlinedButton(onClick = { categoryMenu = true }, modifier = Modifier.fillMaxWidth()) {
                             Text(quranKind.label)
@@ -437,6 +447,21 @@ private fun AddDailyPlanTaskDialog(
                     )
                     Text("سيظهر رابط «فتح المصحف» بجوار المهمة للانتقال إلى قارئ القرآن.", color = palette.muted, fontSize = 10.sp)
                 }
+                HorizontalDivider(color = palette.accent.copy(alpha = .15f))
+                OutlinedTextField(
+                    value = taskTime,
+                    onValueChange = { value -> taskTime = value.filter { it.isDigit() || it == ':' }.take(5) },
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text("موعد المهمة (24 ساعة، مثال 06:00)") },
+                    singleLine = true
+                )
+                OutlinedTextField(
+                    value = reminderText,
+                    onValueChange = { reminderText = it.filter(Char::isDigit).take(2) },
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text("التنبيه قبل الموعد بدقائق (0 إلى 60)") },
+                    singleLine = true
+                )
             }
         },
         confirmButton = {
@@ -457,7 +482,9 @@ private fun AddDailyPlanTaskDialog(
                                 detail = item.categoryLabel,
                                 target = 1,
                                 completed = false,
-                                dhikrId = item.id
+                                dhikrId = item.id,
+                                scheduledTime = taskTime.takeIf { it.matches(Regex("(?:[01]\\d|2[0-3]):[0-5]\\d")) },
+                                reminderMinutes = reminderText.toIntOrNull()?.coerceIn(0, 60) ?: 10
                             )
                         }
                         if (tasks.isNotEmpty()) onAdd(tasks)
@@ -465,7 +492,9 @@ private fun AddDailyPlanTaskDialog(
                         val title = quranTitle.trim()
                         val target = quranTarget.toIntOrNull()?.coerceAtLeast(1) ?: 1
                         if (title.isNotBlank()) {
-                            onAdd(listOf(DailyPlanTask(UUID.randomUUID().toString(), quranKind, title, quranDetail, target, false)))
+                            onAdd(listOf(DailyPlanTask(UUID.randomUUID().toString(), quranKind, title, quranDetail, target, false,
+                                scheduledTime = taskTime.takeIf { it.matches(Regex("(?:[01]\\d|2[0-3]):[0-5]\\d")) },
+                                reminderMinutes = reminderText.toIntOrNull()?.coerceIn(0, 60) ?: 10)))
                         }
                     }
                 },
