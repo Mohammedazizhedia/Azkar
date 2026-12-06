@@ -254,3 +254,12 @@ The app now bundles IBM Plex Sans Arabic in four weights, Noto Naskh Arabic, and
 5. Restore hidden completed adhkar on both system Back and bottom-navigation Home. Preserve current-session Undo and all counts/events/achievement history.
 6. Next source-only work: audit daily-plan persistence for editable/reorderable tasks, scheduled reminders, date-key continuity, and analytics retention; then complete adhkar/group edit/reorder workflows and Settings Studio controls. Keep the improved visual direction.
 7. Do not claim portrait header, opacity, daily-plan navigation, midnight rollover, or analytics retention have passed device acceptance.
+
+
+## 2026-12-06 — Daily Plan group-selection handover
+- Read docs/DAILY_PLAN_SELECTION_SPEC.md before implementing this requirement.
+- Implement the same picker for Today and Tomorrow: expandable groups, select-whole-group action, per-dhikr checkboxes, and mixed selection with individual exclusions.
+- Persist dhikrId as the task identity. Never store or resolve a task by list position/index. Existing tasks must continue to open the same dhikr after source group reorder or dhikr rename.
+- Prevent duplicate dhikr tasks within a date and do not cross-mutate Today/Tomorrow or historical days.
+- Preserve reminder settings, task completion, counter state, counter events, and analytics history.
+- The requirement is recorded but **not yet implemented or validated**. User's standing instruction: source/GitHub work only; do not trigger or run builds unless explicitly requested.
