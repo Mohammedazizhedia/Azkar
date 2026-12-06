@@ -289,3 +289,5 @@ All listed tests are authored or planned; none are represented as executed until
 
 - Added Android persistence test source for daily snapshot round-trip, date isolation, follow-up configuration round-trip, malformed-record preservation, and unrelated preference-key isolation. These instrumentation tests are authored but have not been run.
 - Added notification-action verification cases: each of the three actions writes only the selected Fard outcome for the selected local date; missed action retains a default editable reason; existing rawatib/night data remains intact; malformed local storage must not crash the receiver.
+
+- Widget tests added for accountability element persistence in per-instance configuration and catalog template mapping. Compose/Glance render and physical launcher refresh tests remain pending.
