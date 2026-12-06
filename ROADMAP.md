@@ -346,7 +346,7 @@ Source-only status: implementation is present in Android Compose. No build, test
 - [x] Add offline Egyptian city presets that populate city label, time zone, and coordinates.
 - [x] Keep city coordinates editable for more precise local configuration.
 - [x] Reconcile/cancel stale prayer alarms when prayer settings change, including when automation is disabled.
-- [x] Replace 31-day pending alarm burst with a rolling seven-day schedule replenished after a handled prayer event.
+- [x] Replace 31-day pending alarm burst with a rolling seven-day schedule replenished by a dedicated local-midnight refresh alarm.
 - [x] Account for leap-year length in solar seasonal-angle calculation.
 - [x] Add source-level regression tests for leap-year output and Cairo DST offset.
 - [ ] Compare calculated Cairo/Giza timings against current official Egyptian authority timetable across winter/summer dates and tune only from verified reference data.
@@ -369,8 +369,8 @@ Source-only status: implementation is present in Android Compose. No build, test
 
 ## Daily Plan reminder and progress audit — 2026-12-06
 - [x] Use live target overrides in Home daily-plan percentage calculation.
-- [x] Replenish today/tomorrow reminders after a reminder event.
-- [x] Preserve schedule replenishment even if notification permission is denied.
+- [x] Advance today/tomorrow reminders with a dedicated local-midnight refresh alarm.
+- [x] Keep midnight rollover independent of notification permission and avoid same-minute task-alarm collisions.
 - [ ] Verify exact/inexact reminder delivery, denied-permission behavior, midnight rollover, and reboot rescheduling on Samsung and Huawei.
 - No tests/build/CI/device validation. Version 0.3.0-dev / build 7 unchanged.
 
