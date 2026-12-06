@@ -2,17 +2,17 @@
 
 **Last updated:** 2026-12-06  
 **Product version:** 0.3.0-dev  
-**Build number:** 7  
-**Android versionCode:** 7  
+**Build number:** 10  
+**Android versionCode:** 10  
 **Repository:** https://github.com/Mohammedazizhedia/Azkar  
 **Visibility:** Public · **Branch:** main
 **Interactive execution roadmap:** https://github.com/Mohammedazizhedia/Azkar/issues/1
-**Roadmap mirror:** `docs/ROADMAP.md` · **Active phase:** 0 — baseline and current build validation  
+**Roadmap mirror:** `docs/ROADMAP.md` · **Active phase:** P0 — reproduce and repair adhkar file import  
 **Current native implementation:** Android Kotlin + Jetpack Compose + Glance  
 **Approved platform scope:** Android Native + HarmonyOS Native (separate implementation)
 
 ## Current truth
-The repository contains substantial implementation increments across the counter, content lifecycle, widget studio, prayer calculation, batch selection/export, analytics, themes, and user data. JVM unit tests passed on the immediately preceding code checkpoint, but the newest group-safety fixes and repository cleanup still require a fresh current-HEAD build, lint, instrumentation, signed APK verification, and device testing. Do not describe this source state as a verified release.
+The latest verified Android source checkpoint is commit `24fcb2c7bf67748a2b81ea38a70761750b65c8c5` (build 10). GitHub Actions #1325 passed 151 JVM tests, instrumentation-test compilation, lint with 0 errors / 33 warnings, Debug APK assembly, package/version/signature verification, and APK/ZIP/checksum uploads. Emulator instrumentation execution was skipped, and Samsung/Huawei physical-device acceptance remains pending. Eight later commits through the audited HEAD changed documentation only. This is an evaluation build, not a release.
 
 ## Implemented source features (not yet validated on the current HEAD)
 - Content schema v1, JSON codec/validator, revision staging, review, fingerprint-gated approval, approved snapshots, rollback, and bundled DRAFT fallback.
@@ -48,23 +48,24 @@ The repository contains substantial implementation increments across the counter
 - Professional additions (Azkar Intelligence, Smart Counter Recovery, Universal Widget Actions beyond the linked counter, Content Integrity Center, design preset marketplace, compatibility engine) are not complete.
 
 ## Build and signing
-- Android application ID: ai.bfb.azkar; Debug adds .debug.
-- Release signing uses repository secrets only; never expose or change them.
-- Workflow .github/workflows/build-android.yml now includes :androidApp:testDebugUnitTest, :androidApp:lintDebug, Debug APK, and signed Release APK tasks. Push build remains guarded by a commit message containing [build]; manual workflow_dispatch remains available in GitHub UI.
-- Historical CI success on earlier commits is not evidence for current HEAD.
-- Current-HEAD run #1059 (`41ea68ccf2ed9cb4a9ed448901d20df6c12ff1f9`) is still `in_progress` as of 2026-12-05 18:05 UTC. JVM unit tests and instrumentation-test compilation passed; emulator instrumentation step concluded `failure`. Debug/Release APK build step remains `in_progress`; signature verification and artifact uploads are pending. No current-HEAD signed APK or checksum is yet verified.
+- Android application ID: `ai.bfb.azkar`; Debug adds `.debug` and is distributed as `ai.bfb.azkar.debug`.
+- Current product version/build: `0.3.0-dev` / `10`; Gradle reads the root `VERSION` and `BUILD_NUMBER` files.
+- Evaluation workflow is Debug-only. Do not build or distribute a Release APK in this phase.
+- Last successful evaluation run: [Android Build #1325](https://github.com/Mohammedazizhedia/Azkar/actions/runs/47672548672), source commit `24fcb2c7bf67748a2b81ea38a70761750b65c8c5`.
+- Run #1325: 151 JVM tests passed; instrumentation sources compiled; emulator execution was skipped; lint had 0 errors / 33 warnings; Debug APK, version metadata, signature verification, ZIP, manifest, and checksums uploaded.
+- The eight commits after the build source SHA and through the audited HEAD changed documentation only. A later docs-only commit does not change the APK's source code, but no fresh CI run has been executed on the new documentation HEAD.
+- Build 10 Debug signing certificate differs from build 8. Do not assume update-over-install compatibility and do not recommend uninstalling before backing up user data. A stable protected signing key and device-side fingerprint comparison remain required.
+- Huawei security reputation, actual installation, emulator instrumentation execution, and physical-device acceptance have not been verified.
 
 ## Immediate validation and remaining work
-1. Resolve the emulator instrumentation failure from run #1059, then complete lint, Debug and signed Release CI; inspect test diagnostics before changing production code.
-2. Run instrumentation tests on an emulator and smoke-test on the user's tablet; verify widget add/configure/resize, counter sync, prayer calculation, multi-select/share/export/import, and trash recovery.
-3. Validate CSV import/export round trip, Arabic text/diacritics, references, target alternatives, malformed rows, and large files. Validate direct XLSX import against real Excel/LibreOffice workbooks and malformed files.
-4. Complete visual mockups, approved launcher icon asset, full contrast/accessibility and tablet review.
-5. Add a proper encrypted backup/restore and sync design; keep user-owned data separate from canonical content.
-6. Complete Quran/recitation/Qibla only with trustworthy, licensed sources and verification.
-7. Build and validate a separate native HarmonyOS implementation.
-8. Finish threat model, dependency review, SBOM/SAST, privacy/permissions documentation, and final acceptance.
-9. Final user acceptance still requires the user to say **اعتمد**.
-
+1. Reproduce the reported adhkar file-import failure end-to-end on Android Storage Access Framework providers before changing the importer; add picker-to-stage instrumentation coverage.
+2. Verify JSON, CSV, and real XLSX workbooks (including Huawei provider MIME/display-name behavior), DRAFT staging, error visibility, and data preservation. Legacy .xls is explicitly unsupported.
+3. Complete prayer and Adhan validation: multi-date/city comparison with official Egyptian tables, alarm delivery, URI permission persistence, audio focus, Doze, reboot, and timezone changes.
+4. Run the manual emulator-backed instrumentation workflow only when authorized; physical Samsung/Huawei testing remains a separate acceptance gate.
+5. Complete responsive phone/tablet RTL, typography, accessibility, Home/Daily Plan, Settings Studio, widget, and Quran acceptance.
+6. Keep HarmonyOS native development as a separate ArkTS/ArkUI deliverable; no native HarmonyOS source is present yet.
+7. Continue security/privacy review, including plaintext local notes, backup/restore design, signing continuity, and corrupt-storage recovery.
+8. Use `AGENT_TASKS.md` and `docs/AGENT_EXECUTION_PLAN_2026-12-06.md` as the centralized work board and execution plan. Do not dispatch a build until the user explicitly requests an evaluation build.
 ## Data safety invariants
 - Never overwrite counter progress, favorites, notes, sessions, custom groups, trash, or widget configuration during content imports or seed updates.
 - A new imported content package is always DRAFT. Only explicit review and fingerprint-gated approval may update the active package.
@@ -999,3 +1000,11 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - Important signing note: the Debug certificate differs from the older build 8 certificate (`d248d260818796e80e9cb688916671033b433cc05c2d6cf1670e9947fc186384`). Android may reject an in-place update from that earlier APK. Do not uninstall an existing app with important local data before exporting/backing it up. A stable signing key must be configured for future update continuity.
 - This is a Debug evaluation build, not a production release. Huawei security reputation and physical-device install/playback are not verified by CI.
 - Device acceptance still open: Samsung S25 Ultra, Huawei MatePad, Adhan local URI persistence/playback, exact alarms/Doze/reboot/timezone behavior, and HarmonyOS-native playback.
+
+
+## Centralized specialist-agent execution — 2026-12-06
+- Added `AGENT_TASKS.md` and `docs/AGENT_EXECUTION_PLAN_2026-12-06.md` to coordinate bounded specialist workstreams under one project manager.
+- Workstreams: integration, adhkar/content import, prayer/Adhan, Android architecture, UI/UX/accessibility, data safety/security, QA/compatibility, and HarmonyOS feasibility.
+- This is a centrally coordinated work model; it does not claim independent background agents have been deployed.
+- Current P0 task: reproduce and repair the reported adhkar file-import failure with picker-to-stage tests.
+- Current version/build remain `0.3.0-dev` / `10`; no new build was dispatched as part of this audit.
