@@ -466,3 +466,5 @@
 - Corrected Qibla compass heading to account for device display rotation, including landscape/tablet orientations. Hardware QA not run.
 
 - Expanded Daily Plan reminder notification IDs to the full task-ID hash to reduce collisions across larger plans.
+
+- Fixed Daily Plan → exact dhikr navigation: removed a timing-dependent 220 ms delay, wait for the destination list to update, open the individual dhikr level, and reveal only the selected completed card without resetting its count/history.
