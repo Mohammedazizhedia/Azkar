@@ -4,7 +4,7 @@
 **Coordinator:** Central Project Manager (ChatGPT)  
 **Baseline checked:** 2026-12-06  
 **Current branch:** `main`  
-**Current HEAD:** `65dedaa41e82367eafb9fc31d8a20040bd4c41ff`  
+**Current HEAD:** `f4a2ce92744a8dbe80b5afe04843b56e7270701a`  
 **Product version:** `0.3.0-dev` · **Build:** `10`
 
 > This board defines specialist workstreams and ownership boundaries. It does not claim that independent background agents or parallel workers have been launched. Work is coordinated centrally, with separate reviews and explicit acceptance gates.
