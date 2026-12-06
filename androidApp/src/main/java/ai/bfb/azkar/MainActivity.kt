@@ -4340,17 +4340,36 @@ private fun ContentManagementScreen(
     val context = LocalContext.current
     val repository = remember(context) { LocalContentRepository(context.applicationContext) }
     val screenPrefs = remember(context) { context.getSharedPreferences("azkar_content_ui", Context.MODE_PRIVATE) }
-    var current by remember { mutableStateOf(repository.current()) }
+    var storageError by remember { mutableStateOf<String?>(null) }
+    var current by remember {
+        mutableStateOf(runCatching { repository.current() }.getOrElse {
+            storageError = it.message ?: "تعذرت قراءة الإصدار المعتمد."
+            null
+        })
+    }
     var staged by remember(repository) {
-        mutableStateOf(
+        mutableStateOf(runCatching {
             screenPrefs.getString("staged_batch_id", null)?.let { batchId ->
                 val revision = screenPrefs.getInt("staged_revision", -1)
                 if (revision > 0) repository.staged(batchId, revision) else null
             }
-        )
+        }.getOrElse {
+            storageError = it.message ?: "تعذرت قراءة المسودة المحفوظة."
+            null
+        })
     }
-    var stagedRevisions by remember(repository) { mutableStateOf(repository.stagedRevisions()) }
-    var approvedRevisions by remember(repository) { mutableStateOf(repository.approvedRevisions()) }
+    var stagedRevisions by remember(repository) {
+        mutableStateOf(runCatching { repository.stagedRevisions() }.getOrElse {
+            storageError = it.message ?: "تعذرت قراءة سجل المسودات."
+            emptyList()
+        })
+    }
+    var approvedRevisions by remember(repository) {
+        mutableStateOf(runCatching { repository.approvedRevisions() }.getOrElse {
+            storageError = it.message ?: "تعذرت قراءة سجل الإصدارات المعتمدة."
+            emptyList()
+        })
+    }
     var rollbackCandidate by remember { mutableStateOf<ContentPackage?>(null) }
     var preview by remember { mutableStateOf<ContentPackageDiff?>(null) }
     var showImportDialog by remember { mutableStateOf(false) }
@@ -4365,11 +4384,25 @@ private fun ContentManagementScreen(
     val importScope = rememberCoroutineScope()
 
     fun refreshRevisionHistory() {
-        stagedRevisions = repository.stagedRevisions()
-        approvedRevisions = repository.approvedRevisions()
+        runCatching {
+            val refreshedCurrent = repository.current()
+            val refreshedStaged = repository.stagedRevisions()
+            val refreshedApproved = repository.approvedRevisions()
+            Triple(refreshedCurrent, refreshedStaged, refreshedApproved)
+        }.onSuccess { refreshed ->
+            current = refreshed.first
+            stagedRevisions = refreshed.second
+            approvedRevisions = refreshed.third
+            storageError = null
+        }.onFailure { failure ->
+            storageError = failure.message ?: "تعذرت قراءة سجل حزم المحتوى؛ لم نغيّر الملفات."
+        }
     }
 
     suspend fun stagePackageJson(rawJson: String) {
+        check(storageError == null) {
+            "توجد مشكلة في ملفات المحتوى المحفوظة. أصلح القراءة أو أعد المحاولة قبل استيراد أي حزمة جديدة."
+        }
         require(rawJson.toByteArray(Charsets.UTF_8).size <= 10 * 1024 * 1024) {
             "حجم الملف بعد التحويل يتجاوز الحد المسموح (10 ميجابايت)."
         }
@@ -4476,6 +4509,27 @@ private fun ContentManagementScreen(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
                 contentPadding = PaddingValues(bottom = 24.dp)
             ) {
+                if (storageError != null) {
+                    item {
+                        Row(
+                            Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
+                                .background(MaterialTheme.colorScheme.error.copy(alpha = .08f))
+                                .padding(12.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(Modifier.weight(1f)) {
+                                Text("تعذر التحقق من سلامة ملفات المحتوى", color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                Text(
+                                    "لم نستبدل الملفات التالفة، وتم إيقاف الاستيراد مؤقتًا لحماية الإصدارات المحفوظة. ${storageError.orEmpty()}",
+                                    color = palette.muted, fontSize = 11.sp, lineHeight = 17.sp
+                                )
+                            }
+                            IconButton(onClick = { refreshRevisionHistory() }) {
+                                Icon(Icons.Default.Refresh, contentDescription = "إعادة فحص ملفات المحتوى", tint = palette.accent)
+                            }
+                        }
+                    }
+                }
                 item {
                     ContentStatusCard(
                         title = "الإصدار المعتمد حالياً",
@@ -4517,6 +4571,7 @@ private fun ContentManagementScreen(
                         )
                         Spacer(Modifier.height(12.dp))
                         Button(
+                            enabled = storageError == null,
                             onClick = { errorMessage = null; infoMessage = null; showImportDialog = true },
                             modifier = Modifier.fillMaxWidth(),
                             colors = ButtonDefaults.buttonColors(containerColor = palette.accent, contentColor = palette.background)
@@ -4527,7 +4582,7 @@ private fun ContentManagementScreen(
                         }
                         Spacer(Modifier.height(8.dp))
                         OutlinedButton(
-                            enabled = !isImportingFile,
+                            enabled = !isImportingFile && storageError == null,
                             onClick = {
                                 errorMessage = null
                                 infoMessage = null
