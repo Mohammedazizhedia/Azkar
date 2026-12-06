@@ -641,3 +641,15 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - Added four one-tap line-spacing presets (Compact 90%, Balanced 100%, Comfortable 120%, Wide 140%) alongside the existing fine-grained slider. The control writes through the same validated settings repository and retains the 0.85–1.60 slider range.
 - Source commit: 5c11260ae52ddcbccc6fe23e22045a9297ff929f.
 - Current-HEAD CI is required; no APK or device acceptance is claimed yet.
+
+
+## Daily plan and counter usability increment — 2026-12-06
+- Promoted the daily worship plan to a primary home-dashboard card. It summarizes today's saved tasks, their completion count/percentage, scheduled times, and opens the full plan.
+- Daily plan remains date-keyed: tomorrow's saved plan is loaded as today's plan when the local date changes. Task times and per-task reminder lead time are shown in the plan.
+- Added local Android alarm scheduling for today's and tomorrow's incomplete plan tasks. Saving or opening the plan refreshes pending reminders; reminders are restored after reboot, time changes, timezone changes, package replacement, or exact-alarm permission changes. Tapping a reminder opens the daily plan screen. Android 13+ notification permission is requested from the plan screen when needed. Exact delivery still depends on Android alarm/notification permissions and device power policy.
+- Added a per-dhikr explicit reset-to-zero action. It preserves the target, saves zero through the canonical counter repository, refreshes linked widgets, and records the negative counter event.
+- Added a setting to show completed adhkar again, plus a distinct hide-on-swipe policy alongside automatic hide-on-completion, keep-visible, and advance-with-undo.
+- Added a parent-category action to show every dhikr in the category, including entries organized under subgroups, without removing the subgroup organization.
+- Default plan times: morning 06:00, evening 16:00, Quran 20:00; user can edit each task time and reminder lead.
+- This is source-only until a fresh current-HEAD build, tests, APK signing, and device checks succeed. No release or device validation is claimed.
+- User also requested restoration of a previously supplied custom theme code. The prior context retains the app's Spiritual Futurism design direction but does not contain the exact custom theme source/name/color values; do not invent it. Request the original snippet or screenshot before reconstructing that specific theme.
