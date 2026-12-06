@@ -340,3 +340,10 @@
 - Incremented the app build number from 7 to 8; app version remains 0.3.0-dev.
 - Changed GitHub Actions delivery to produce, verify, and upload only the Debug APK plus SHA-256 checksum. Release signing secrets and Release APK packaging are no longer required for development test builds.
 - The workflow is explicitly triggered by this commit's [build] marker; the prior UX commit's run #1294 was skipped by the workflow's intentional CI gate.
+
+
+## 2026-12-06 — Requirements consolidation and no-build UX follow-up
+- Consolidated the user's cross-conversation Azkar requirements and current implementation/validation status in docs/MASTER_REQUIREMENTS.md.
+- Corrected bottom-navigation Home so temporarily hidden completed adhkar are restored just like system Back; counter progress and activity history remain untouched.
+- Updated Android workflow to manual-dispatch only and Debug-only for future explicitly requested test builds; removed stale Release upload references.
+- No build or tests were run/requested for this source/documentation maintenance batch. App version remains 0.3.0-dev / build 7.

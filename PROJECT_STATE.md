@@ -1,11 +1,11 @@
 # Azkar — Project State
 
-**Last updated:** 2026-12-05  
+**Last updated:** 2026-12-06  
 **Product version:** 0.3.0-dev  
-**Build number:** 6  
-**Android versionCode:** 6  
+**Build number:** 7  
+**Android versionCode:** 7  
 **Repository:** https://github.com/Mohammedazizhedia/Azkar  
-**Visibility:** Private · **Branch:** main
+**Visibility:** Public · **Branch:** main
 **Interactive execution roadmap:** https://github.com/Mohammedazizhedia/Azkar/issues/1
 **Roadmap mirror:** `docs/ROADMAP.md` · **Active phase:** 0 — baseline and current build validation  
 **Current native implementation:** Android Kotlin + Jetpack Compose + Glance  
@@ -770,3 +770,13 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - Previous app build number: 7. Current candidate build number: 8.
 - Development workflow now packages Debug APK only. Release APK output is intentionally disabled until the user asks to resume release builds.
 - The UX patch at 936858c3e5946a27d155f3bf3150f0aed5b3de20 has not yet passed CI; the build-only follow-up commit will run full tests, instrumentation, lint, and Debug packaging.
+
+
+## Authoritative continuation update — 2026-12-06 11:33 UTC
+- Latest user instruction: do not start or request any build. Continue source edits, repository cleanup, requirements consolidation, and roadmap maintenance only until explicitly asked to build.
+- Preserve the improved current UI direction; do not roll back prior visual work.
+- Latest UX requirements: portrait adhkar header must clear system status bar; hidden completed adhkar reappear after Home while current-session Undo and count remain intact; home transparency visibly affects cards; daily-plan rows open the selected dhikr/Quran task; tomorrow's date-keyed plan becomes today's after local midnight; preserve daily/weekly/monthly/yearly history.
+- UX source commit 936858c3e5946a27d155f3bf3150f0aed5b3de20 includes safe insets, system-Back hide restoration, home opacity, task-row navigation, target-aware percentage, and midnight refresh. Source-only follow-up 4c7f33a adds hide restoration to bottom-navigation Home. These edits are not build- or device-validated.
+- App version remains 0.3.0-dev; last recorded app build remains 7. A previously staged build 8 was not built and has been reverted. Do not increment BUILD_NUMBER until a new installable build is explicitly requested.
+- Actions #1295 (run ID 47643755919) had already started before the no-build instruction. Do not trigger another run; its outcome is not physical-device acceptance.
+- Consolidated requirements and source/validation audit: docs/MASTER_REQUIREMENTS.md.

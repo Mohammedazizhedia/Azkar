@@ -46,7 +46,7 @@ Azkar is an Arabic-first adhkar application under active development. The reposi
 
 ## Build and release
 
-GitHub Actions → **Android Build** runs unit tests, Android lint, Debug packaging, and signed Release packaging when triggered. Push builds are gated by a commit message containing [build]; manual workflow dispatch is also configured in GitHub.
+GitHub Actions → **Android Build** is manual-dispatch only and Debug-only. Ordinary source/documentation commits do not trigger builds. The user has explicitly requested no builds during the current requirements consolidation and code-editing phase.
 
 Prerequisites for local development:
 - JDK 17
@@ -60,7 +60,7 @@ Release signing material is supplied through GitHub Secrets/environment variable
 ## Version
 
 - Version: 0.3.0-dev
-- Build number / Android versionCode: 6
+- Build number / Android versionCode: 7
 - Application ID: ai.bfb.azkar
 
 
@@ -82,3 +82,7 @@ Release signing material is supplied through GitHub Secrets/environment variable
 - The Android build workflow has read-only repository permission and verifies committed launcher assets without downloading remote artwork or pushing generated commits back to `main`.
 - The obsolete nested 0.1.0 project snapshot and 0.2.0-dev ZIP archive were removed from the active tree; the current root Gradle project is the single build source.
 - The identical seed JSON in `docs/content` and Android assets is intentional: one is the review/source copy and one is the packaged runtime asset. Launcher round/square resource pairs are also retained because Android references them independently.
+
+
+## Complete product requirements
+See docs/MASTER_REQUIREMENTS.md for the consolidated cross-conversation requirements, implementation audit, open work, and acceptance criteria.

@@ -147,3 +147,12 @@ Do not delete or materially weaken an approved requirement without explicit user
 - Personal notes are excluded by default. A user may opt in to include notes in text/CSV/HTML; JSON content-package export excludes notes to keep private user notes outside canonical content.
 - CSV includes UTF-8 BOM and prefixes formula-leading cells to reduce spreadsheet formula injection. Import is currently JSON package or CSV; direct XLSX parsing remains pending.
 - Imported content is always DRAFT / USER_SUBMITTED_UNVERIFIED. Import does not approve or replace the active package.
+
+
+## 2026-12-06 — No-build development and continuity decisions
+- Current user instruction supersedes earlier build cadence: continue code and GitHub edits, but do not initiate builds until explicitly requested.
+- Keep app version 0.3.0-dev and BUILD_NUMBER 7; do not consume a versionCode merely for source edits.
+- Development workflow is manual-dispatch only and Debug-only. Release packaging is excluded from the active test workflow; preserve existing signing identity/secrets for any future explicitly approved release process.
+- Temporary completed-card hiding is presentation state only. Returning Home restores visibility but must not alter counter progress, events, session history, or daily/weekly/monthly/yearly achievements. Existing Undo remains available before leaving the reading session.
+- Daily plans are calendar-date keyed. Midnight rollover changes which date is presented as today; it must not copy/delete plan records or mutate prior achievement history.
+- Status-bar, home opacity, plan-row navigation, and midnight-refresh source edits await verification and physical-device acceptance.

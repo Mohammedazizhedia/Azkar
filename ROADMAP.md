@@ -196,3 +196,12 @@ All [x] entries above mean source implementation exists; they do not imply succe
 - This is a preview-only refinement; the persisted Quran size control remains independent from adhkar size. No religious source text or content data was changed.
 - Commit: `234dab02c6d1cad453aac41cf99625335f4b0760`.
 - GitHub Actions run: `47563605361` (queued at checkpoint; not yet validated). Do not mark Settings Studio complete until build, tests, and tablet acceptance pass.
+
+
+## 2026-12-06 — Consolidated requirements and current UX follow-up
+- Canonical cross-conversation requirements and implementation/validation matrix: docs/MASTER_REQUIREMENTS.md.
+- Latest user instruction: no builds. Source edits and GitHub documentation only until explicitly requested.
+- Latest UX source changes: system-bar insets; temporarily hidden completed adhkar restore on system Back and bottom Home while preserving counts/Undo; home opacity binding; full-row daily-plan navigation; target-aware completion percentage; local-midnight plan-date refresh. Physical acceptance remains pending.
+- Preserve daily/weekly/monthly/yearly achievement history and counter event records. No analytics reset or destructive plan migration.
+- App version remains 0.3.0-dev; app build number remains 7. Do not increment until an installable build is explicitly requested.
+- Actions run #1295 (ID 47643755919) had already started before the no-build instruction; do not trigger another build or distribute an artifact based only on that run.

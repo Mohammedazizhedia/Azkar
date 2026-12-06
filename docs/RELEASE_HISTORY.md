@@ -32,3 +32,10 @@
 - Bundled the first-batch JSON asset and connected morning/evening home cards to the 46 placements.
 - Added DRAFT preview warning and first-launch local staging; approved local content takes precedence.
 - This is an unbuilt development change, not a release. No APK/build/test result is claimed; version/build remain 0.2.0-dev / 5.
+
+
+## 2026-12-06 — Development source checkpoint (not a release)
+- App version: 0.3.0-dev.
+- Last recorded app build number: 7. No build-number increment for this source-only maintenance batch.
+- UX source work: status-bar insets, temporary hidden-adhkar restoration on Home, home-card opacity binding, daily-plan row navigation, target-aware percentage, and local-midnight date refresh.
+- No APK is declared or delivered by this checkpoint. The user explicitly requested no builds; Actions #1295 predates that instruction and is not a release.

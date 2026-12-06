@@ -244,3 +244,13 @@ The app now bundles IBM Plex Sans Arabic in four weights, Noto Naskh Arabic, and
 - Build workflow changed to Debug-only packaging and artifact upload; no Release APK is produced for this test cycle.
 - The UX patch commit 936858c3e5946a27d155f3bf3150f0aed5b3de20 triggered run #1294 but was skipped because its commit message lacked [build]. This follow-up commit includes [build] to run validation.
 - Verify workflow run result and artifact before telling the user a new APK is ready.
+
+
+## 2026-12-06 — Mandatory handover after requirements consolidation
+1. Read docs/MASTER_REQUIREMENTS.md first. It consolidates user requirements and distinguishes source-implemented, partial, open, and unverified work.
+2. Read this file, PROJECT_STATE.md, ROADMAP.md, docs/DECISIONS.md, and docs/USER_ACCEPTANCE_REWORK_2026-12-05.md.
+3. Latest user instruction: do not build anything. Continue code edits and GitHub maintenance only. Do not dispatch or trigger Actions. Existing #1295 was already active before this instruction.
+4. App version is 0.3.0-dev; BUILD_NUMBER remains 7. Increment only when a new installable build is explicitly requested.
+5. Restore hidden completed adhkar on both system Back and bottom-navigation Home. Preserve current-session Undo and all counts/events/achievement history.
+6. Next source-only work: audit daily-plan persistence for editable/reorderable tasks, scheduled reminders, date-key continuity, and analytics retention; then complete adhkar/group edit/reorder workflows and Settings Studio controls. Keep the improved visual direction.
+7. Do not claim portrait header, opacity, daily-plan navigation, midnight rollover, or analytics retention have passed device acceptance.
