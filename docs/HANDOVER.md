@@ -418,3 +418,12 @@ The app now bundles IBM Plex Sans Arabic in four weights, Noto Naskh Arabic, and
 - No network audio, bundled recording, forced system volume, or DND bypass. User-selected local audio only.
 - Build number is advanced to 9; run a fresh current-HEAD [build] workflow before distributing. Previous build 8 is stale relative to current main.
 - Verify URI permission persistence, all five prayer mappings, alarm delivery, stop/completion, focus changes, denied permissions, reboot/timezone changes, and Huawei/Samsung behavior. HarmonyOS requires a separate native implementation.
+
+
+## Build 10 handover — 2026-12-06
+- Current verified evaluation build: `0.3.0-dev`, build 10, Debug package ID `ai.bfb.azkar.debug`.
+- Run #1325 succeeded: 151/151 JVM tests passed; instrumentation sources compiled; emulator execution was skipped on push; lint reported 0 errors and 33 warnings; Debug APK and ZIP metadata/signature/checksum verification succeeded.
+- APK and ZIP hashes, certificate fingerprint, and run source commit are recorded in `docs/BUILD_REVIEW_2026-12-06.md`.
+- Adhan audio implementation is committed: local audio per prayer, persisted URI access, independent prayer toggles, playback gain, test-play/stop, foreground mediaPlayback service, and audio focus.
+- The APK is a Debug build. Its signing certificate differs from build 8; do not assume in-place update compatibility. Back up app data before any uninstall/reinstall. Establish a stable protected signing key for future update continuity.
+- Still required: manual emulator-backed instrumentation dispatch, physical Samsung/Huawei install and playback tests, Huawei warning review, exact-alarm/Doze/reboot/timezone checks, and HarmonyOS-native audio implementation.
