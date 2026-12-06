@@ -558,6 +558,12 @@ The app now bundles IBM Plex Sans Arabic in four weights, Noto Naskh Arabic, and
 - Commits: source `eb023768778e4ef6915ad204f5799d6f054de701`; test `1b1802f8982ad236c29caf719c8c3ebe6a0ea925`.
 - Not yet executed: focused tests, full JVM suite, lint/compile, SAF picker-to-stage, or physical Samsung/Huawei validation. Keep issue #12 open until acceptance evidence exists. No build/APK; version/build remain `0.3.0-dev / 10`.
 
+## Content package storage integrity — 2026-12-06
+- Static review found corrupt package JSON was returned as null by `readIfExists`, making an unreadable existing revision indistinguishable from an absent file. `stage()` could overwrite it; activation/rollback also needed to validate the current snapshot.
+- Corrupt files now raise an explicit integrity error; only missing files return null. Staging, activation, approval, and rollback fail safely without replacing corrupt content.
+- Added instrumentation test source for preserving corrupt staged/current files. Source `fb58b5eb5209bcb10e07d7b98b7948042e4461f2`; tests `2c8a6cf3cbde6c42ea4c5373ba57628c7197a110`, `6ce2fa61814512790c5940ff660a61dba2787e1d`.
+- Issue [#13](https://github.com/Mohammedazizhedia/Azkar/issues/13) remains open. Tests, lint/compile, and UI/device validation not run. No APK; version/build remain `0.3.0-dev / 10`.
+
 ## Strict UTF-8 import handling — 2026-12-06
 - SAF CSV/JSON input now uses a strict UTF-8 decoder with malformed/unmappable input reporting. This prevents silent replacement-character corruption of Arabic source text.
 - UTF-8 BOM is removed explicitly before parsing; test source covers Arabic diacritics, invalid byte sequences, and BOM.
