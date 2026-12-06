@@ -95,7 +95,6 @@ internal fun PrayerAccountabilityPanel(
         modifier = Modifier.fillMaxWidth().animateContentSize(),
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = surface),
-        border = BorderStroke(1.dp, accent.copy(alpha = 0.22f))
     ) {
         Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(
