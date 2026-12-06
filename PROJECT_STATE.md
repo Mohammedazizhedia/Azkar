@@ -797,3 +797,9 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - Added mergeDailyPlanTasksByDhikrId to prevent duplicate dhikr tasks within the same date while retaining non-dhikr tasks and existing task records.
 - Added JVM test cases for same-date duplicate prevention, stable identity under reordered input, and preserving Quran/non-dhikr tasks.
 - **Status: source and test code authored on main; tests/build/device validation not run.** No build was triggered; version remains 0.3.0-dev / build 7.
+
+## Daily Plan group management — 2026-12-06
+- Added rename controls to each adhkar group in the Today/Tomorrow plan summary. Renaming updates the display/group label on its plan tasks while preserving each task ID, stable dhikrId, completion, schedule, and reminder lead.
+- Added move-up/move-down controls for a whole plan group. All dhikr tasks belonging to that group move together; their internal order is preserved. Non-dhikr tasks keep their relative placement/slots, and no counter or achievement records are rewritten.
+- Added pure helper functions and JVM test cases for rename invariants, whole-group reordering, internal order preservation, and boundary behavior. Tests have not been run.
+- Source-only change on main. No build, CI dispatch, or device validation was performed. Version remains 0.3.0-dev / build 7.
