@@ -150,7 +150,7 @@ internal fun PrayerDashboardScreen(
         LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(bottom = 112.dp)) {
             if (settings == null || current == null) {
                 item {
-                    AzkarGlassSurface(modifier = Modifier.fillMaxWidth(), tint = surface.copy(alpha = 1f), accent = accent, opacity = glassOpacity, glow = glassGlow, cornerRadius = cardCornerRadius.coerceIn(8f, 30f).dp) {
+                    AzkarGlassSurface(modifier = Modifier.fillMaxWidth(), tint = surface.copy(alpha = 1f), accent = accent, opacity = glassOpacity, glow = glassGlow, cornerRadius = cardCornerRadius.coerceIn(8f, 30f).dp, borderWidth = 0.dp) {
                         Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             Text("ابدأ بإعداد مواقيت الصلاة", color = text, fontSize = 19.sp, fontWeight = FontWeight.Bold)
                             Text(settingsError ?: scheduleResult.exceptionOrNull()?.message ?: "اختر جدولًا يدويًا أو أدخل إحداثيات الموقع وطريقة الحساب.", color = muted, fontSize = 13.sp)
@@ -171,7 +171,6 @@ internal fun PrayerDashboardScreen(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(20.dp),
                         color = surface,
-                        border = androidx.compose.foundation.BorderStroke(1.dp, accent.copy(alpha = .22f))
                     ) {
                         Column(
                             Modifier.fillMaxWidth().padding(16.dp),
@@ -225,7 +224,8 @@ internal fun PrayerDashboardScreen(
                         accent = accent,
                         opacity = 1f,
                         glow = 0f,
-                        cornerRadius = 16.dp
+                        cornerRadius = 16.dp,
+                        borderWidth = 0.dp
                     ) {
                         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text("مسار الشمس اليوم", color = text, fontSize = 14.sp, fontWeight = FontWeight.Bold)
@@ -251,7 +251,8 @@ internal fun PrayerDashboardScreen(
                         accent = accent,
                         opacity = glassOpacity,
                         glow = glassGlow,
-                        cornerRadius = 16.dp
+                        cornerRadius = 16.dp,
+                        borderWidth = 0.dp
                     ) {
                         Column(
                             Modifier.fillMaxWidth().padding(16.dp),
@@ -272,7 +273,6 @@ internal fun PrayerDashboardScreen(
                                         modifier = Modifier.fillMaxWidth(),
                                         shape = RoundedCornerShape(12.dp),
                                         color = if (isNextPrayer) accent.copy(alpha = .10f) else surface,
-                                        border = if (isNextPrayer) androidx.compose.foundation.BorderStroke(1.dp, accent.copy(alpha = .35f)) else null
                                     ) {
                                         Row(
                                             Modifier.fillMaxWidth().padding(horizontal = 13.dp, vertical = 10.dp),
@@ -320,7 +320,7 @@ internal fun PrayerDashboardScreen(
                     } else {
                         List(7) { timetableStart.plusDays(it.toLong()) }
                     }
-                    AzkarGlassSurface(modifier = Modifier.fillMaxWidth(), tint = surface.copy(alpha = 1f), accent = accent, opacity = glassOpacity, glow = glassGlow, cornerRadius = 16.dp) {
+                    AzkarGlassSurface(modifier = Modifier.fillMaxWidth(), tint = surface.copy(alpha = 1f), accent = accent, opacity = glassOpacity, glow = glassGlow, cornerRadius = 16.dp, borderWidth = 0.dp) {
                         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             Text("جدول المواقيت", color = text, fontWeight = FontWeight.Bold, fontSize = 17.sp)
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -386,7 +386,7 @@ internal fun PrayerDashboardScreen(
                 }
                 if (showAutomationDetails) {
                 item {
-                    AzkarGlassSurface(modifier = Modifier.fillMaxWidth(), tint = surface.copy(alpha = 1f), accent = accent, opacity = glassOpacity, glow = glassGlow, cornerRadius = 16.dp) {
+                    AzkarGlassSurface(modifier = Modifier.fillMaxWidth(), tint = surface.copy(alpha = 1f), accent = accent, opacity = glassOpacity, glow = glassGlow, cornerRadius = 16.dp, borderWidth = 0.dp) {
                         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             Text("التنبيهات والصامت الذكي", color = text, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                             Text("تنبيه قبل الصلاة، ثم تفعيل وضع عدم الإزعاج وقت الصلاة وإرجاع وضع الهاتف السابق تلقائيًا بعد المدة التي تحددها.", color = muted, fontSize = 12.sp, lineHeight = 18.sp)
@@ -538,7 +538,7 @@ internal fun PrayerDashboardScreen(
                 }
                 }
                 item {
-                    AzkarGlassSurface(modifier = Modifier.fillMaxWidth(), tint = surface.copy(alpha = 1f), accent = accent, opacity = glassOpacity, glow = glassGlow, cornerRadius = (AzkarDesignTokens.STANDARD_CARD_RADIUS_DP.dp)) {
+                    AzkarGlassSurface(modifier = Modifier.fillMaxWidth(), tint = surface.copy(alpha = 1f), accent = accent, opacity = glassOpacity, glow = glassGlow, cornerRadius = (AzkarDesignTokens.STANDARD_CARD_RADIUS_DP.dp), borderWidth = 0.dp) {
                         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text("اتجاه القبلة", color = text, fontSize = 17.sp, fontWeight = FontWeight.Bold)
                             val config = settings
@@ -815,7 +815,6 @@ private fun PrayerExpandableHeader(
             .clickable { onToggle(!expanded) },
         shape = RoundedCornerShape(15.dp),
         color = accent.copy(alpha = .07f),
-        border = androidx.compose.foundation.BorderStroke(1.dp, accent.copy(alpha = .16f)),
         shadowElevation = 0.dp
     ) {
         Row(
