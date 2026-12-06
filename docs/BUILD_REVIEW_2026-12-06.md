@@ -27,3 +27,8 @@
 - Verify app version/build label and APK/ZIP metadata on the actual install.
 - Huawei security reputation/signature continuity must be checked on device; CI cannot guarantee that Huawei will suppress a warning.
 - HarmonyOS-native playback is not delivered by this Android foreground service.
+
+
+## CI execution split
+- Push-triggered `[build]` evaluation runs execute JVM unit tests, compile Android instrumentation tests, run lint, assemble the Debug APK, and verify package metadata.
+- The emulator-backed instrumentation execution is retained for manual workflow dispatch to avoid holding the evaluation APK behind emulator boot/runtime on every source push. It remains a required device/emulator QA gate before broader release acceptance.
