@@ -614,3 +614,9 @@
 - Malformed or missing eligible worksheets now fail the complete workbook import with a sheet-specific error instead of being silently skipped in multi-sheet workbooks.
 - Added a regression test source proving a valid category plus malformed category cannot produce a seemingly successful partial DRAFT package.
 - Test execution and Android SAF/device validation remain pending. No APK generated; version/build unchanged: `0.3.0-dev / 10`.
+
+### 2026-12-06 — Daily Plan data preservation
+- Malformed saved plans now raise a visible read error instead of becoming an empty list. Normal saves validate the existing payload and refuse to overwrite corrupt data.
+- Weekly history visibly flags unreadable days rather than silently presenting them as zero activity. Copy and completion paths use guarded reads.
+- Added instrumentation regression source for corruption detection and preservation of the original raw preference value after a rejected save; not executed.
+- Explicit recovery/export UX and test/device validation remain pending. No APK generated; version/build unchanged: `0.3.0-dev / 10`.
