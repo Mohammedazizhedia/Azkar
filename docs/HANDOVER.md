@@ -195,3 +195,11 @@ The app now bundles IBM Plex Sans Arabic in four weights, Noto Naskh Arabic, and
 - Existing source increments include hierarchical adhkar browsing, collapsible prayer/settings sections, daily plan and tomorrow plan, live counter progress, counter reset/undo consistency, completion visibility settings, Focus Mode, and separate UI/adhkar font choices.
 - Remaining Issue #2 work: navigation simplification, complete compact screen-by-screen redesign, prayer visual hierarchy, Settings Studio completion, editing/reordering adhkar and groups, typography/RTL/contrast/accessibility review, and phone/tablet acceptance.
 - The exact earlier custom-theme code is not available in the current repo/history; do not invent it. Preserve existing theme choices until the original source is supplied.
+
+
+## Content-store and accessibility regression fix — 2026-12-06
+- Current-head instrumentation run #1265 did not merely time out: the emulator completed all 47 tests and reported 11 failures in `LocalContentPackageStoreTest`. Logcat identified the cause: nullable `batch.submittedAt` / `batch.changeSummary` values were encoded as JSON null, but the validator rejected null for these optional model fields. The resulting staged packages could not be read.
+- Fixed the validator and aligned the JSON schema with the codec's nullable metadata contract; added a JVM regression test covering explicit null values. Required metadata and strict unknown-field validation remain unchanged.
+- Fixed `AzkarAppearanceProvider` so user font scale 0.80x–2.00x is honored, matching `AccessibilitySettings`; added tests for boundaries and clamping.
+- Latest fixes are committed to `main`. Wait for a successful CI run tied to the exact latest SHA before sharing a replacement APK. Artifacts from run #1265 predate the fixes and must not be represented as fixed.
+- HYBRID visual work remains in progress: home/prayer/settings compact layouts, Settings Studio and physical phone/tablet review are still open.
