@@ -101,7 +101,7 @@ jobs:
           # This action requires a script path here, not an inline shell block.
           pre-emulator-launch-script: ./scripts/configure-android-avd.sh
           emulator-boot-timeout: 600
-          script: gradle --no-daemon --console=plain :androidApp:connectedDebugAndroidTest
+          script: gradle --no-daemon --console=plain --stacktrace :androidApp:connectedDebugAndroidTest
 
       - name: Build Debug and signed Release APKs
         id: build_apks
