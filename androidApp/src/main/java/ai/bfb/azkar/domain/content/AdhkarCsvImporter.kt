@@ -127,25 +127,53 @@ object AdhkarCsvImporter {
         var row = mutableListOf<String>()
         val field = StringBuilder()
         var quoted = false
+        var closedQuote = false
         var index = 0
+
+        fun finishField() {
+            row += field.toString()
+            field.setLength(0)
+            closedQuote = false
+        }
+
+        fun finishRow() {
+            finishField()
+            if (row.any { it.isNotBlank() }) rows += row
+            row = mutableListOf()
+        }
+
         while (index < source.length) {
             val ch = source[index]
             when {
-                quoted && ch == '"' && source.getOrNull(index + 1) == '"' -> { field.append('"'); index++ }
-                ch == '"' -> quoted = !quoted
-                !quoted && ch == ',' -> { row += field.toString(); field.setLength(0) }
-                !quoted && (ch == '\n' || ch == '\r') -> {
-                    row += field.toString(); field.setLength(0)
-                    if (row.any { it.isNotBlank() }) rows += row
-                    row = mutableListOf()
-                    if (ch == '\r' && source.getOrNull(index + 1) == '\n') index++
+                quoted && ch == '"' && source.getOrNull(index + 1) == '"' -> {
+                    field.append('"')
+                    index++
                 }
+                quoted && ch == '"' -> {
+                    quoted = false
+                    closedQuote = true
+                }
+                quoted -> field.append(ch)
+                closedQuote && ch == ',' -> finishField()
+                closedQuote && (ch == '\\n' || ch == '\\r') -> {
+                    finishRow()
+                    if (ch == '\\r' && source.getOrNull(index + 1) == '\\n') index++
+                }
+                closedQuote && ch.isWhitespace() -> Unit
+                closedQuote -> throw IllegalArgumentException("CSV contains characters after a closing quote")
+                ch == ',' -> finishField()
+                ch == '\\n' || ch == '\\r' -> {
+                    finishRow()
+                    if (ch == '\\r' && source.getOrNull(index + 1) == '\\n') index++
+                }
+                ch == '"' && field.isEmpty() -> quoted = true
+                ch == '"' -> throw IllegalArgumentException("CSV contains a quote inside an unquoted field")
                 else -> field.append(ch)
             }
             index++
         }
         require(!quoted) { "CSV contains an unclosed quoted field" }
-        row += field.toString()
+        finishField()
         if (row.any { it.isNotBlank() }) rows += row
         return rows
     }
