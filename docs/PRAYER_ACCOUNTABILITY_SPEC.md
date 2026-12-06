@@ -24,7 +24,7 @@ Each of the five obligatory prayers may be:
 - Performed on time
 - Missed
 
-These are self-reported states. The app does not infer a state or issue a religious ruling. A missed record may include a reason, a private note, and a separate make-up completion flag. Changing the outcome clears stale missed metadata.
+These are self-reported states. The app does not infer a state or issue a religious ruling. A missed record may include a structured reason and a separate make-up completion flag. Free-text notes are intentionally excluded until the app's encrypted personal-notes storage is available. Changing the outcome clears stale missed metadata.
 
 ## Sunnah and night-prayer tracking
 
