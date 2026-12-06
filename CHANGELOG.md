@@ -347,3 +347,9 @@
 - Corrected bottom-navigation Home so temporarily hidden completed adhkar are restored just like system Back; counter progress and activity history remain untouched.
 - Updated Android workflow to manual-dispatch only and Debug-only for future explicitly requested test builds; removed stale Release upload references.
 - No build or tests were run/requested for this source/documentation maintenance batch. App version remains 0.3.0-dev / build 7.
+
+
+## 2026-12-06 — Daily Plan selection requirement recorded
+- Documented bulk selection of an entire adhkar group and mixed individual-dhikr selection for both Today and Tomorrow.
+- Specified stable dhikr-ID task identity, duplicate prevention, date isolation, and preservation of reminders, progress, and historical analytics.
+- Documentation only: no application source code changed and no build was run.
