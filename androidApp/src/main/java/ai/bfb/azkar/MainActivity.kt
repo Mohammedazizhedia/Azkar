@@ -236,12 +236,6 @@ private fun ensureContrast(foreground: Color, backgrounds: List<Color>, minimum:
 private fun bestOnColor(background: Color): Color =
     if (contrastRatio(Color.White, background) >= contrastRatio(Color.Black, background)) Color.White else Color.Black
 
-private data class DhikrCompletionUndoAction(
-    val dhikrId: String,
-    val previousCount: Int,
-    val target: Int
-)
-
 private fun isColorDark(color: Color): Boolean {
     val luminance = 0.2126 * color.red + 0.7152 * color.green + 0.0722 * color.blue
     return luminance < 0.48
@@ -749,15 +743,11 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
         }
     }
     fun undoDhikrCompletion(dhikrId: String? = null) {
-        val undoIndex = if (dhikrId == null) completionUndoStack.lastIndex
-            else completionUndoStack.indexOfLast { it.dhikrId == dhikrId }
-        if (undoIndex !in completionUndoStack.indices) return
-        val action = completionUndoStack[undoIndex]
+        val (remainingActions, action) = popDhikrCompletionUndoAction(completionUndoStack, dhikrId)
+        completionUndoStack = remainingActions
+        action ?: return
         val current = progress[action.dhikrId] ?: 0
-        if (current <= action.previousCount) {
-            completionUndoStack = completionUndoStack.toMutableList().also { it.removeAt(undoIndex) }
-            return
-        }
+        if (current <= action.previousCount) return
         val undone = action.previousCount
         val effectiveTarget = targets[action.dhikrId] ?: action.target
         progress = progress + (action.dhikrId to undone)
@@ -771,7 +761,6 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
             .putStringSet(hiddenPreferenceKey, hiddenCompletedIds)
             .putStringSet(dismissedPreferenceKey, dismissedCompletedIds)
             .apply()
-        completionUndoStack = completionUndoStack.toMutableList().also { it.removeAt(undoIndex) }
     }
     val listState = rememberLazyListState()
     LaunchedEffect(pendingPlanDhikrId, visibleAdhkar) {
