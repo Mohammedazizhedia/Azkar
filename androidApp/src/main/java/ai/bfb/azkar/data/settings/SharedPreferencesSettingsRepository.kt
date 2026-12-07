@@ -105,7 +105,8 @@ class SharedPreferencesSettingsRepository(
                 preferences.getString(KEY_COMPLETION_BEHAVIOR, null),
                 CompletionBehavior.KEEP_VISIBLE
             ),
-            keepScreenOnInFocusMode = preferences.getBoolean(KEY_KEEP_SCREEN_ON, false)
+            keepScreenOnInFocusMode = preferences.getBoolean(KEY_KEEP_SCREEN_ON, false),
+            useIjtihadiCounts = preferences.getBoolean(KEY_USE_IJTIHADI_COUNTS, false)
         )
     }
 
@@ -133,6 +134,7 @@ class SharedPreferencesSettingsRepository(
             .putInt(KEY_GLOBAL_TARGET, settings.globalRepetitionDefault)
             .putString(KEY_COMPLETION_BEHAVIOR, settings.completionBehavior.name)
             .putBoolean(KEY_KEEP_SCREEN_ON, settings.keepScreenOnInFocusMode)
+            .putBoolean(KEY_USE_IJTIHADI_COUNTS, settings.useIjtihadiCounts)
             .putString(KEY_HOME_BACKGROUND, settings.homeAppearance.backgroundHex)
             .putString(KEY_HOME_SURFACE, settings.homeAppearance.surfaceHex)
             .putString(KEY_HOME_ACCENT, settings.homeAppearance.accentHex)
@@ -261,6 +263,7 @@ class SharedPreferencesSettingsRepository(
         private const val KEY_GLOBAL_TARGET = "global_target"
         private const val KEY_COMPLETION_BEHAVIOR = "completion_behavior"
         private const val KEY_KEEP_SCREEN_ON = "keep_screen_on_focus"
+        private const val KEY_USE_IJTIHADI_COUNTS = "use_ijtihadi_counts_v1"
         private const val KEY_LEGACY_PALETTE = "palette"
         private const val KEY_HOME_BACKGROUND = "home_background_hex_v1"
         private const val KEY_HOME_SURFACE = "home_surface_hex_v1"
