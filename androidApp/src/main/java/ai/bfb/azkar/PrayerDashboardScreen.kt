@@ -15,8 +15,13 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.location.Geocoder
+import android.location.Location
+import android.location.LocationListener
+import android.location.LocationManager
 import android.content.pm.PackageManager
 import android.os.Build
+import android.os.Bundle
+import android.os.Looper
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -698,6 +703,7 @@ private fun PrayerSetupDialog(
     onDismiss: () -> Unit,
     onSave: (PrayerDashboardPreferences) -> Unit
 ) {
+    val context = LocalContext.current
     var location by remember(initial) { mutableStateOf(initial?.locationLabel ?: "القاهرة") }
     var timeZone by remember(initial) { mutableStateOf(initial?.timeZoneId ?: "Africa/Cairo") }
     var source by remember(initial) { mutableStateOf(initial?.source ?: PrayerTimeSource.CALCULATED) }
@@ -723,7 +729,58 @@ private fun PrayerSetupDialog(
     var citySearchResults by remember { mutableStateOf<List<android.location.Address>>(emptyList()) }
     var citySearchMessage by remember { mutableStateOf<String?>(null) }
     var isSearchingCities by remember { mutableStateOf(false) }
+    var locateAfterPermission by remember { mutableStateOf(false) }
+    var locationStatus by remember { mutableStateOf<String?>(null) }
     val citySearchScope = rememberCoroutineScope()
+    val locationPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { grants ->
+        if (grants.values.any { it }) locateAfterPermission = true
+        else locationStatus = "لم يتم منح إذن الموقع. يمكنك إدخال الإحداثيات يدويًا."
+    }
+    LaunchedEffect(locateAfterPermission) {
+        if (locateAfterPermission) {
+            locateAfterPermission = false
+            val fineGranted = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+            val coarseGranted = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
+            val manager = context.getSystemService(Context.LOCATION_SERVICE) as LocationManager
+            val providers = if (fineGranted) {
+                listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER)
+            } else if (coarseGranted) {
+                listOf(LocationManager.NETWORK_PROVIDER)
+            } else emptyList()
+            val provider = providers.firstOrNull { runCatching { manager.isProviderEnabled(it) }.getOrDefault(false) }
+            if (provider == null) {
+                locationStatus = "فعّل خدمات الموقع في الجهاز، أو أدخل الإحداثيات يدويًا."
+            } else {
+                locationStatus = "جارٍ تحديد موقعك الحالي…"
+                fun applyLocation(fix: Location) {
+                    location = "موقعي الحالي"
+                    latitude = fix.latitude.toString()
+                    longitude = fix.longitude.toString()
+                    source = PrayerTimeSource.CALCULATED
+                    locationStatus = "تم تحديد الإحداثيات. تأكد من المنطقة الزمنية قبل الحفظ."
+                }
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    runCatching {
+                        manager.getCurrentLocation(provider, null, context.mainExecutor) { fix ->
+                            if (fix != null) applyLocation(fix)
+                            else locationStatus = "لم يصل موقع حديث. تحقق من GPS أو جرّب البحث عن المدينة."
+                        }
+                    }.onFailure { locationStatus = "تعذر تحديد الموقع: ${it.message}" }
+                } else {
+                    runCatching {
+                        manager.requestSingleUpdate(provider, object : LocationListener {
+                            override fun onLocationChanged(fix: Location) = applyLocation(fix)
+                            @Deprecated("Deprecated in Android") override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) {}
+                            override fun onProviderEnabled(provider: String) {}
+                            override fun onProviderDisabled(provider: String) {}
+                        }, Looper.getMainLooper())
+                    }.onFailure { locationStatus = "تعذر تحديد الموقع: ${it.message}" }
+                }
+            }
+        }
+    }
     var error by remember { mutableStateOf<String?>(null) }
 
     AlertDialog(
@@ -788,6 +845,16 @@ private fun PrayerSetupDialog(
                     }
                 }
                 citySearchMessage?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp) }
+                OutlinedButton(
+                    onClick = {
+                        val fineGranted = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+                        val coarseGranted = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
+                        if (fineGranted || coarseGranted) locateAfterPermission = true
+                        else locationPermissionLauncher.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                ) { Text("استخدم موقعي الحالي") }
+                locationStatus?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp) }
                 Box(Modifier.fillMaxWidth()) {
                     OutlinedButton(onClick = { showEgyptCities = true }, modifier = Modifier.fillMaxWidth()) {
                         Text("اختيار مدينة مصرية لتعبئة الإحداثيات تلقائيًا")
