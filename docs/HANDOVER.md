@@ -4,9 +4,9 @@ The correct workbook is V10, not V9: `/AZKAR/Alzekr Encyclopedia/موسوعة_ا
 
 # Handover — Azkar
 
-**Last updated:** 2026-12-07  
+**Last updated:** 2026-12-07 11:20 UTC  
 **Repository:** https://github.com/Mohammedazizhedia/Azkar  
-**Branch:** `main` · **Visibility:** Public  
+**Branch:** `feature/mushaf-json-merge-2026-12-07` (PR #21; not merged) · **Visibility:** Public  
 **Version:** `0.3.0-dev` · **Build number / versionCode:** `10`  
 **Application ID:** `ai.bfb.azkar`  
 **Canonical status file:** [PROJECT_STATE.md](../PROJECT_STATE.md)
@@ -21,7 +21,6 @@ The correct workbook is V10, not V9: `/AZKAR/Alzekr Encyclopedia/موسوعة_ا
 - Settings can open categories with no subgroups directly. Categories with subgroups retain the hierarchy and the explicit show-all action.
 - Dhikr cards use a shared Quran-aware text presentation parser: curly braces are displayed around Quranic text, basmala is centered separately, and trailing surah/ayah citations appear beneath the text. Category/subgroup path is shown on each card.
 - Custom group edits preserve list position; unreadable group storage is shown as an error and is not silently treated as empty; color swatches have 44dp hit areas.
-- The duplicate JSON in docs and Android assets is intentional. Launcher square/round resource names are also intentional.
 - Build workflow permissions are read-only; it validates committed launcher resources without downloading or pushing generated artwork. The one-time bootstrap workflow was removed because signing secrets already exist.
 
 ## Latest source checkpoint
@@ -35,8 +34,8 @@ The correct workbook is V10, not V9: `/AZKAR/Alzekr Encyclopedia/موسوعة_ا
 
 ## Engineering guardrails
 - Repetition inheritance is per-dhikr override > subgroup override > category override > sheet-provided default > unresolved placeholder. Group-wide edits preserve completed counts and explicit per-dhikr overrides.
-- Preserve all user-owned counters, favorites, notes, custom groups, sessions, trash, and widget settings. Never reset storage to recover from parse errors.
-- Do not remove or rename a file based only on a similar name; inspect build references, runtime references, and duplicate hashes first.
+- Preserve user-owned counters, favorites, notes, custom groups, sessions, trash, and widget settings. The V10_2 one-time content migration may replace old content-package revisions only; it must not reset those separate user stores.
+- Keep only `azkar-encyclopedia-v10_2.source.json` as the packaged adhkar source. Do not reintroduce legacy content copies or merge them with V10_2.
 - Keep the documentation copy and packaged runtime content asset separate unless the content pipeline is deliberately changed.
 - Never commit keystores, passwords, API tokens, or signing material. Preserve the existing release signing identity.
 - Religious content remains DRAFT/unverified until human review; do not imply religious validation.
