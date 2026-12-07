@@ -1646,6 +1646,7 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
                     counterEvents = counterEvents,
                     counterProgress = progress,
                     counterTargets = targets,
+                    allAdhkar = allAdhkar,
                     morningProgress = allAdhkar.filter { it.categoryId == "morning" }.let { items -> if (items.isEmpty()) 0f else items.count { (progress[it.id] ?: 0) >= (targets[it.id] ?: it.initialTarget) }.toFloat() / items.size },
                     eveningProgress = allAdhkar.filter { it.categoryId == "evening" }.let { items -> if (items.isEmpty()) 0f else items.count { (progress[it.id] ?: 0) >= (targets[it.id] ?: it.initialTarget) }.toFloat() / items.size },
                     streakDays = remember(counterEvents) {
@@ -2930,68 +2931,6 @@ private fun DhikrCard(
             text = { Text("سيختفي من القوائم، ويمكنك استعادته خلال 30 يومًا من سلة المحذوفات. لن يُحذف النص الأصلي من حزمة المحتوى.", color = palette.muted) },
             confirmButton = { TextButton(onClick = { onMoveToTrash(); showTrashConfirm = false }) { Text("نقل إلى السلة") } },
             dismissButton = { TextButton(onClick = { showTrashConfirm = false }) { Text("إلغاء") } },
-            containerColor = palette.surface
-        )
-    }
-
-    if (showGroupTargetDialog) {
-        val groupItems = allAdhkar.filter { item ->
-            item.categoryId == selectedCollection &&
-                (selectedSubgroupId == null || item.subgroupId == selectedSubgroupId)
-        }
-        AlertDialog(
-            onDismissRequest = { showGroupTargetDialog = false },
-            title = { Text("تغيير عدد المجموعة بالكامل", color = palette.text) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        if (selectedSubgroupId == null) "سيُطبّق العدد على أذكار المجموعة الرئيسية كلها." else "سيُطبّق العدد على جميع أذكار هذه المجموعة الفرعية.",
-                        color = palette.muted,
-                        fontSize = 12.sp
-                    )
-                    OutlinedTextField(
-                        value = groupTargetInput,
-                        onValueChange = { value -> groupTargetInput = value.filter(Char::isDigit).take(4) },
-                        label = { Text("العدد الجديد") },
-                        singleLine = true,
-                        keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    Text("سيُطبّق على ${groupItems.size} ذكر. سيظل العدد الحالي المنجَز محفوظًا، كما ستظل التعديلات الفردية الخاصة بكل ذكر كما هي.", color = palette.muted, fontSize = 10.sp)
-                    if (groupTargetInput.isNotBlank() && groupTargetInput.toIntOrNull()?.let { it in 1..9999 } != true) {
-                        Text("أدخل عددًا صحيحًا من 1 إلى 9999.", color = MaterialTheme.colorScheme.error, fontSize = 11.sp)
-                    }
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = {
-                    val newTarget = groupTargetInput.toIntOrNull()?.takeIf { it in 1..9999 }
-                    if (newTarget != null && groupItems.isNotEmpty()) {
-                        if (selectedSubgroupId != null) {
-                            subgroupTargets = subgroupTargets + (selectedSubgroupId!! to newTarget)
-                            prefs.edit().putInt("subgroup_target_$selectedSubgroupId", newTarget).apply()
-                        } else {
-                            categoryTargets = categoryTargets + (selectedCollection to newTarget)
-                            val affectedSubgroups = groupItems.mapNotNull { it.subgroupId }.distinct()
-                            affectedSubgroups.forEach { subgroupId ->
-                                subgroupTargets = subgroupTargets + (subgroupId to newTarget)
-                                prefs.edit().putInt("subgroup_target_$subgroupId", newTarget).apply()
-                            }
-                            prefs.edit().putInt("category_target_$selectedCollection", newTarget).apply()
-                        }
-                        groupItems.filterNot { customTargets[it.id] == true }.forEach { item ->
-                            val inherited = item.subgroupId?.let { subgroupTargets[it] }
-                                ?: categoryTargets[item.categoryId]
-                                ?: item.initialTarget
-                            targets = targets + (item.id to inherited)
-                        }
-                        showGroupTargetDialog = false
-                    }
-                }) { Text("تطبيق على المجموعة") }
-            },
-            dismissButton = {
-                TextButton(onClick = { showGroupTargetDialog = false }) { Text("إلغاء") }
-            },
             containerColor = palette.surface
         )
     }
@@ -5729,6 +5668,7 @@ private fun HomeDashboardScreen(
     counterEvents: List<CounterActivityEvent>,
     counterProgress: Map<String, Int>,
     counterTargets: Map<String, Int>,
+    allAdhkar: List<Dhikr>,
     morningProgress: Float,
     eveningProgress: Float,
     streakDays: Int,
