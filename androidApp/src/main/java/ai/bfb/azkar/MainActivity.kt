@@ -2335,12 +2335,16 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
                                 refreshLinkedWidgets()
                         recordCounterEvent(currentDhikr.id, if (next > current) 1 else 0, next, target)
                         syncDailyPlanDhikr(currentDhikr.id, next >= target)
+                        if (next > current && next >= target) {
+                            completionUndoStack = (completionUndoStack + DhikrCompletionUndoAction(currentDhikr.id, current, target)).takeLast(100)
+                        }
                         val now = System.currentTimeMillis()
                         persistFocusSession(session.copy(
                             lastActivityAtEpochMillis = now,
                             totalIncrements = session.totalIncrements + if (next > current) 1 else 0
                         ))
                     },
+                    onUndo = { undoDhikrCompletion(currentDhikr.id) },
                     onDecrement = {
                         val target = targets[currentDhikr.id] ?: currentDhikr.initialTarget
                         val current = progress[currentDhikr.id] ?: 0
@@ -3765,6 +3769,7 @@ private fun FocusModeDialog(
     totalIncrements: Int,
     onIncrement: () -> Unit,
     onDecrement: () -> Unit,
+    onUndo: () -> Unit,
     onPrevious: () -> Unit,
     onNext: () -> Unit,
     onDismiss: () -> Unit,
@@ -3854,6 +3859,9 @@ private fun FocusModeDialog(
                     IconButton(onClick = onIncrement, modifier = Modifier.size(48.dp)) {
                         Icon(Icons.Default.AddCircle, contentDescription = "زيادة", tint = palette.accent, modifier = Modifier.size(28.dp))
                     }
+                }
+                if (count >= target) {
+                    TextButton(onClick = onUndo) { Text("تراجع عن آخر إكمال") }
                 }
                 Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
                     TextButton(onClick = onPrevious) { Text("السابق") }
