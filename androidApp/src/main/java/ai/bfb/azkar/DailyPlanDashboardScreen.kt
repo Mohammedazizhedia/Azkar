@@ -321,6 +321,13 @@ internal fun DailyPlanDashboardScreen(
     val store = remember(context) { DailyPlanStore(context) }
     var today by remember { mutableStateOf(LocalDate.now()) }
     var selectedDate by remember { mutableStateOf(initialDate) }
+    var planClock by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(60_000L)
+            planClock = System.currentTimeMillis()
+        }
+    }
     val lifecycleOwner = LocalLifecycleOwner.current
     val latestToday by rememberUpdatedState(today)
     val latestSelectedDate by rememberUpdatedState(selectedDate)
@@ -454,6 +461,16 @@ internal fun DailyPlanDashboardScreen(
     val quranProgress = quranProgressLoad.getOrDefault(emptyMap())
     val quranProgressError = quranProgressLoad.exceptionOrNull()?.message
     val completedCount = tasks.count { dailyPlanTaskProgress(it, counterProgress, counterTargets, quranProgress) >= 1f }
+    val partialCount = tasks.count {
+        val value = dailyPlanTaskProgress(it, counterProgress, counterTargets, quranProgress)
+        value > 0f && value < 1f
+    }
+    val currentLocalTime = java.time.Instant.ofEpochMilli(planClock).atZone(ZoneId.systemDefault()).toLocalTime()
+    val missedTasks = if (selectedDate <= today) tasks.filter { task ->
+        val scheduled = task.scheduledTime?.let { runCatching { LocalTime.parse(it) }.getOrNull() }
+        task.dhikrId != null && scheduled != null && scheduled.isBefore(currentLocalTime) &&
+            dailyPlanTaskProgress(task, counterProgress, counterTargets, quranProgress) < 1f
+    } else emptyList()
     val percent = if (tasks.isEmpty()) 0 else (tasks.map { dailyPlanTaskProgress(it, counterProgress, counterTargets, quranProgress) }.average() * 100).toInt()
     val dateLabel = selectedDate.format(DateTimeFormatter.ofPattern("EEEE d MMMM", Locale("ar", "EG")))
     val weeklyPlans = remember(selectedDate, tasks) {
@@ -583,7 +600,17 @@ internal fun DailyPlanDashboardScreen(
                     color = palette.accent,
                     trackColor = palette.accent.copy(alpha = .14f)
                 )
-                Text("تقدم الأذكار يُحسب من العداد الفعلي، والمهام الأخرى تُحسب عند تعليمها كمكتملة.", color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp)
+                Text(
+                    "$partialCount عنصر قيد الإنجاز • ${missedTasks.size} ذكر تجاوز موعده دون اكتمال",
+                    color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp
+                )
+                Text("إعادة إظهار الذكر لا تصفّر العداد ولا تمحو سجل الإنجاز.", color = palette.muted, fontSize = 9.sp, lineHeight = 14.sp)
+                if (missedTasks.isNotEmpty()) {
+                    Text("أذكار لم يُسجّل إنجازها بعد موعدها:", color = palette.accent, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+                    missedTasks.take(2).forEach { missed ->
+                        Text("• ${missed.title} — يمكنك استكماله الآن", color = palette.text, fontSize = 10.sp, maxLines = 2)
+                    }
+                }
             }
         }
 
