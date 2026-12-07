@@ -799,20 +799,48 @@ internal fun DailyPlanDashboardScreen(
         }
 
         editingTask?.let { originalTask ->
+            var taskReminderEnabled by remember(originalTask.id) { mutableStateOf(originalTask.scheduledTime != null) }
             AlertDialog(
                 onDismissRequest = { editingTask = null },
                 title = { Text("تعديل المهمة", color = palette.text, fontWeight = FontWeight.Bold) },
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
                         OutlinedTextField(value = taskTitleDraft, onValueChange = { taskTitleDraft = it.take(100) }, singleLine = true, modifier = Modifier.fillMaxWidth(), label = { Text("اسم المهمة في الخطة") })
-                        OutlinedTextField(value = taskTimeDraft, onValueChange = { taskTimeDraft = it.filter { ch -> ch.isDigit() || ch == ':' }.take(5) }, singleLine = true, modifier = Modifier.fillMaxWidth(), label = { Text("الموعد (24 ساعة، مثال 06:30)") })
-                        OutlinedTextField(value = taskReminderDraft, onValueChange = { taskReminderDraft = it.filter(Char::isDigit).take(2) }, singleLine = true, modifier = Modifier.fillMaxWidth(), label = { Text("التنبيه قبل الموعد بالدقائق (0–60)") })
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text("تفعيل التنبيه لهذه المهمة", color = palette.text, fontSize = 12.sp)
+                                Text("يمكن إيقاف تنبيه هذه المهمة دون حذفها من الخطة.", color = palette.muted, fontSize = 10.sp)
+                            }
+                            Switch(checked = taskReminderEnabled, onCheckedChange = { taskReminderEnabled = it })
+                        }
+                        OutlinedTextField(
+                            value = taskTimeDraft,
+                            onValueChange = { taskTimeDraft = it.filter { ch -> ch.isDigit() || ch == ':' }.take(5) },
+                            enabled = taskReminderEnabled,
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth(),
+                            label = { Text("الموعد (24 ساعة، مثال 06:30)") }
+                        )
+                        OutlinedTextField(
+                            value = taskReminderDraft,
+                            onValueChange = { taskReminderDraft = it.filter(Char::isDigit).take(2) },
+                            enabled = taskReminderEnabled,
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth(),
+                            label = { Text("التنبيه قبل الموعد بالدقائق (0–60)") }
+                        )
                         Text("التعديل يخص المهمة في هذه الخطة فقط، ولا يغيّر نص الذكر أو عداده الأصلي.", color = palette.muted, fontSize = 10.sp)
                     }
                 },
                 confirmButton = {
                     TextButton(enabled = taskTitleDraft.trim().isNotBlank() && (taskTimeDraft.isBlank() || taskTimeDraft.matches(Regex("(?:[01]\\d|2[0-3]):[0-5]\\d"))) && (taskReminderDraft.toIntOrNull() ?: -1) in 0..60, onClick = {
-                        val updated = updateDailyPlanTaskDetails(tasks, originalTask.id, taskTitleDraft, taskTimeDraft.takeIf { it.isNotBlank() }, taskReminderDraft.toInt())
+                        val updated = updateDailyPlanTaskDetails(
+                            tasks,
+                            originalTask.id,
+                            taskTitleDraft,
+                            taskTimeDraft.takeIf { taskReminderEnabled && it.isNotBlank() },
+                            taskReminderDraft.toInt()
+                        )
                         save(updated)
                         editingTask = null
                     }) { Text("حفظ") }
