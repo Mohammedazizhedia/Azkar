@@ -25,7 +25,7 @@
 
 ## Latest validation facts
 - The last verified evaluation build remains Actions #1325 on source `24fcb2c7`; 151 JVM tests passed, instrumentation sources compiled, lint had 0 errors / 33 warnings, Debug APK/signature/metadata/checksum artifacts were uploaded, but emulator instrumentation execution was skipped.
-- Latest code-bearing source checkpoint is `b27dfe7e6854907475a9380da78bb343c3d1f857` (0.3.0-dev / build 10). It includes sheet-derived repetition defaults, persistent subgroup target overrides, validated group-wide target editing, and a parser audit (174 fixed / 42 selectable / 38 open or conditional) in addition to the importer, Quran, Settings Studio, prayer, and Adhan work. Current-source tests and build have not been run.
+- Earlier source checkpoint `b27dfe7e6854907475a9380da78bb343c3d1f857` introduced sheet-derived repetition defaults and group-wide target editing; the current source checkpoint and its additional changes are recorded above. Current-source tests and build have not been run.
 - The Actions run triggered by the latest documentation-only push is skipped; it does not validate the source checkpoint. No APK is claimed for current source.
 - Physical tablet acceptance, widget resizing/refresh, prayer time local accuracy, and user-reported crash reproduction remain open.
 
