@@ -366,6 +366,7 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
     }
     var showUnverifiedContentWarning by remember { mutableStateOf(prefs.getBoolean("show_unverified_content_warning", true)) }
     var dhikrRemindersEnabled by remember { mutableStateOf(prefs.getBoolean("daily_plan_dhikr_reminders_enabled", true)) }
+    var missedDhikrRemindersEnabled by remember { mutableStateOf(prefs.getBoolean("daily_plan_missed_dhikr_reminders_enabled", false)) }
     var showVerificationColors by remember { mutableStateOf(prefs.getBoolean("show_verification_colors", true)) }
     var verificationColorStyle by remember { mutableStateOf((prefs.getString("verification_color_style", "SIDE_BAR") ?: "SIDE_BAR").takeIf { it in setOf("SIDE_BAR", "CORNER", "BORDER") } ?: "SIDE_BAR") }
     var showCompletedDhikr by remember { mutableStateOf(prefs.getBoolean("show_completed_dhikr", false)) }
@@ -2484,6 +2485,12 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
                     prefs.edit().putBoolean("daily_plan_dhikr_reminders_enabled", enabled).apply()
                     DailyPlanAlarmScheduler.scheduleUpcoming(context)
                 },
+                missedDhikrRemindersEnabled = missedDhikrRemindersEnabled,
+                onSetMissedDhikrRemindersEnabled = { enabled ->
+                    missedDhikrRemindersEnabled = enabled
+                    prefs.edit().putBoolean("daily_plan_missed_dhikr_reminders_enabled", enabled).apply()
+                    DailyPlanAlarmScheduler.scheduleUpcoming(context)
+                },
                 showVerificationColors = showVerificationColors,
                 onSetShowVerificationColors = { enabled ->
                     showVerificationColors = enabled
@@ -3966,6 +3973,8 @@ private fun SettingsDialog(
     onSetUnverifiedContentWarning: (Boolean) -> Unit,
     dhikrRemindersEnabled: Boolean,
     onSetDhikrRemindersEnabled: (Boolean) -> Unit,
+    missedDhikrRemindersEnabled: Boolean,
+    onSetMissedDhikrRemindersEnabled: (Boolean) -> Unit,
     showVerificationColors: Boolean,
     onSetShowVerificationColors: (Boolean) -> Unit,
     verificationColorStyle: String,
@@ -4194,6 +4203,14 @@ private fun SettingsDialog(
                                 Text("يمكن إيقاف تنبيهات الأذكار كلها من هنا، مع بقاء تنبيهات القرآن منفصلة.", color = palette.muted, fontSize = 10.sp)
                             }
                             Switch(checked = dhikrRemindersEnabled, onCheckedChange = onSetDhikrRemindersEnabled)
+                        }
+                        HorizontalDivider(color = palette.accent.copy(alpha = .15f))
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text("التنبيه عند فوات موعد الذكر", color = palette.text, fontSize = 12.sp)
+                                Text("تنبيه اختياري بعد الموعد إذا لم يُسجّل اكتمال الذكر؛ يمكنك استكماله لاحقًا.", color = palette.muted, fontSize = 10.sp)
+                            }
+                            Switch(checked = missedDhikrRemindersEnabled, onCheckedChange = onSetMissedDhikrRemindersEnabled)
                         }
                         HorizontalDivider(color = palette.accent.copy(alpha = .15f))
                         Row(verticalAlignment = Alignment.CenterVertically) {
