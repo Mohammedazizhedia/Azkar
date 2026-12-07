@@ -129,6 +129,7 @@
             "user_submitted_unverified",
             "under_review",
             "verified",
+            "ijtihad",
             "rejected"
           ]
         },
@@ -254,6 +255,21 @@
                 "null"
               ],
               "description": "Exact source repetition wording preserved verbatim."
+            },
+            "ijtihadiCount": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1,
+              "description": "Separate optional user-approved ijtihadi target; never replaces the source default."
+            },
+            "sourceIjtihadiTextAr": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Original ijtihadi repetition wording from the source, retained for audit."
             }
           }
         },
