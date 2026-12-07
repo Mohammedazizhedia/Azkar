@@ -103,6 +103,7 @@ internal fun QuranReaderScreen(
     tajweedEnabled: Boolean = true,
     highlightDifficultWords: Boolean = true,
     difficultWordColorIndex: Int = 0,
+    onDifficultWordColorIndexChange: (Int) -> Unit = {},
     initialPage: Int? = null,
     activeQuranTaskId: String? = null,
     onQuranPageViewed: (Int) -> Unit = {},
@@ -539,6 +540,7 @@ internal fun QuranReaderScreen(
                                 .background(surface).clickable {
                                     highlightColorIndex = index
                                     prefs.edit().putInt("difficult_word_color", index).apply()
+                                    onDifficultWordColorIndexChange(index)
                                 }.padding(10.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
@@ -548,6 +550,7 @@ internal fun QuranReaderScreen(
                             RadioButton(selected = highlightColorIndex == index, onClick = {
                                 highlightColorIndex = index
                                 prefs.edit().putInt("difficult_word_color", index).apply()
+                                onDifficultWordColorIndexChange(index)
                             })
                         }
                     }
