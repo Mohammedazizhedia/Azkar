@@ -7,6 +7,7 @@ import android.os.Build
 import org.json.JSONArray
 import org.json.JSONObject
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.time.Duration
@@ -186,6 +187,52 @@ internal fun dailyPlanTaskProgress(
     }
     val target = (counterTargets[dhikrId] ?: task.target).coerceAtLeast(1)
     return ((counterProgress[dhikrId] ?: 0).coerceAtLeast(0).toFloat() / target).coerceIn(0f, 1f)
+}
+
+internal data class DailyPlanProgressSummary(
+    val completed: Int,
+    val partial: Int,
+    val notStarted: Int,
+    val missed: Int,
+    val percent: Int
+)
+
+internal fun dailyPlanHistoricalTaskProgress(
+    task: DailyPlanTask,
+    date: LocalDate,
+    today: LocalDate,
+    counterProgress: Map<String, Int>,
+    counterTargets: Map<String, Int>,
+    quranProgress: Map<String, QuranTaskPageProgress>
+): Float {
+    // Dhikr counters are stored as the current user state, not date-scoped
+    // snapshots. Historical charts must use the completion flag saved for
+    // that plan date instead of today's counter value.
+    if (task.dhikrId != null && date != today) return if (task.completed) 1f else 0f
+    return dailyPlanTaskProgress(task, counterProgress, counterTargets, quranProgress)
+}
+
+internal fun summarizeDailyPlanProgress(
+    tasks: List<DailyPlanTask>,
+    counterProgress: Map<String, Int>,
+    counterTargets: Map<String, Int>,
+    quranProgress: Map<String, QuranTaskPageProgress>,
+    planDate: LocalDate,
+    now: LocalDateTime
+): DailyPlanProgressSummary {
+    if (tasks.isEmpty()) return DailyPlanProgressSummary(0, 0, 0, 0, 0)
+    val progress = tasks.map { dailyPlanTaskProgress(it, counterProgress, counterTargets, quranProgress) }
+    val completed = progress.count { it >= 1f }
+    val partial = progress.count { it > 0f && it < 1f }
+    val notStarted = progress.count { it <= 0f }
+    val missed = tasks.count { task ->
+        val time = task.scheduledTime?.let { runCatching { LocalTime.parse(it) }.getOrNull() }
+        val due = time?.let { LocalDateTime.of(planDate, it) }
+        val fraction = dailyPlanTaskProgress(task, counterProgress, counterTargets, quranProgress)
+        fraction < 1f && due != null && !due.isAfter(now)
+    }
+    val percent = (progress.average() * 100).toInt()
+    return DailyPlanProgressSummary(completed, partial, notStarted, missed, percent)
 }
 
 internal class DailyPlanStore(context: Context) {
@@ -479,18 +526,21 @@ internal fun DailyPlanDashboardScreen(
     }
     val quranProgress = quranProgressLoad.getOrDefault(emptyMap())
     val quranProgressError = quranProgressLoad.exceptionOrNull()?.message
-    val completedCount = tasks.count { dailyPlanTaskProgress(it, counterProgress, counterTargets, quranProgress) >= 1f }
-    val percent = if (tasks.isEmpty()) 0 else (tasks.map { dailyPlanTaskProgress(it, counterProgress, counterTargets, quranProgress) }.average() * 100).toInt()
+    val progressSummary = summarizeDailyPlanProgress(
+        tasks, counterProgress, counterTargets, quranProgress, selectedDate, LocalDateTime.now()
+    )
+    val completedCount = progressSummary.completed
+    val percent = progressSummary.percent
     val dateLabel = selectedDate.format(DateTimeFormatter.ofPattern("EEEE d MMMM", Locale("ar", "EG")))
-    val weeklyPlans = remember(selectedDate, tasks) {
+    val weeklyPlans = remember(selectedDate, tasks, today, counterProgress, counterTargets) {
         (6 downTo 0).map { offset ->
             val date = selectedDate.minusDays(offset.toLong())
             val dayTasks = runCatching { store.load(date) }
             val dayQuranProgress = runCatching { store.loadQuranProgress(date) }.getOrDefault(emptyMap())
             val loadedTasks = dayTasks.getOrDefault(emptyList())
-            val ratio = if (loadedTasks.isEmpty()) 0f else loadedTasks.count {
-                dailyPlanTaskProgress(it, counterProgress, counterTargets, dayQuranProgress) >= 1f
-            }.toFloat() / loadedTasks.size
+            val ratio = if (loadedTasks.isEmpty()) 0f else loadedTasks.map {
+                dailyPlanHistoricalTaskProgress(it, date, today, counterProgress, counterTargets, dayQuranProgress)
+            }.average().toFloat()
             Triple(date, if (dayTasks.isSuccess) loadedTasks.size else -1, ratio)
         }
     }
@@ -612,14 +662,18 @@ internal fun DailyPlanDashboardScreen(
                     color = palette.accent,
                     trackColor = palette.accent.copy(alpha = .14f)
                 )
-                Text("تقدم الأذكار يُحسب من العداد الفعلي، والمهام الأخرى تُحسب عند تعليمها كمكتملة.", color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp)
+                Text(
+                    "مكتمل: ${progressSummary.completed} • جزئي: ${progressSummary.partial} • لم يبدأ: ${progressSummary.notStarted} • فائت: ${progressSummary.missed}",
+                    color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp
+                )
+                Text("تقدم اليوم يُحسب من العداد الفعلي. سجل الأيام السابقة يعتمد على حالة الإكمال المحفوظة لكل يوم.", color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp)
             }
         }
 
         Spacer(Modifier.height(8.dp))
         Surface(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), color = palette.surface) {
             Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("مؤشر آخر 7 أيام", color = palette.text, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                Text("نسبة إنجاز المهام خلال آخر 7 أيام", color = palette.text, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.Bottom) {
                     weeklyPlans.forEach { (date, count, ratio) ->
                         Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
