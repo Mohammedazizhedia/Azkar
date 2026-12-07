@@ -32,6 +32,7 @@ The object uses the fields of `QuranPackageManifest` plus `surahsSha256`:
 - `ayahCount`: 6236
 - `includesTajweedMetadata`: boolean (defaults to false)
 - `tajweedSha256`: required 64-character SHA-256 of exact raw `tajweed-ranges.json` bytes when tajweed metadata is included
+- `tajweedSourceName`, `tajweedSourceUrl`, `tajweedLicenseName`, `tajweedLicenseUrl`: all required when tajweed metadata is included; the source/license names must appear in `LICENSE.txt`
 - `includesWordMeanings`: boolean (defaults to false)
 - `wordMeaningsSha256`: required 64-character SHA-256 of exact raw `word-meanings.json` bytes when included
 - `includesTranslation`: boolean (defaults to false)
@@ -86,7 +87,7 @@ A UTF-8 JSON array of source-verified character ranges. The package manifest mus
 ]
 ```
 
-Supported rule identifiers: `GHUNNAH`, `IDGHAM`, `IQLAB`, `IKHFA`, `QALQALAH`, `MADD`, `LAFZ_JALALAH`, and `OTHER`. Offsets are Kotlin/Java UTF-16 offsets into the exact source ayah. Every range must reference an existing ayah, remain within that ayah's exact string length, and be sorted by start offset. The app does not infer tajweed rules or color positions; only supplied ranges are rendered, and the reader provides an off switch.
+Supported rule identifiers: `GHUNNAH`, `IDGHAM`, `IQLAB`, `IKHFA`, `QALQALAH`, `MADD`, `LAFZ_JALALAH`, and `OTHER`. Offsets are Kotlin/Java UTF-16 offsets into the exact source ayah. Every range must reference an existing ayah, remain within that ayah's exact string length, and be sorted by start offset. The app does not infer tajweed rules or color positions; only supplied ranges are rendered, and the reader provides an off switch. Tajweed source and redistribution-license attribution are mandatory and are checked against `LICENSE.txt`.
 
 ## Optional translation.json
 
