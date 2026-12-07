@@ -12,10 +12,16 @@
 - The root Gradle project is the only active build source.
 - The old nested `extracted/Azkar_Android_0.1.0` project and stale `Azkar_Android_0.2.0-dev.zip` archive were removed in commit `f951cc2`; obsolete bootstrap-signing and ZIP-extraction workflows were also removed.
 - The selected bilingual launcher source image is `brand/icon/azkar-launcher-original.png`. Its source came from the previously shared Dropbox copy; byte-for-byte identity with the separate Google Drive file has not been verified.
-- Custom group manager supports create/edit/name/description/color/member search/delete. Existing groups remain backward-compatible with default appearance metadata.
+- Custom group manager supports create/edit/name/description/color/member search/delete and reorder. Duplicate names are rejected; edit operations preserve stable group IDs and list position. Existing groups remain backward-compatible with default appearance metadata.
+- Daily-plan task rows and Home preview display the linked dhikr body instead of its numbered source title; schedule, reminders, counters, and completion behavior are unchanged.
+- Settings can open categories with no subgroups directly. Categories with subgroups retain the hierarchy and the explicit show-all action.
+- Dhikr cards use a shared Quran-aware text presentation parser: curly braces are displayed around Quranic text, basmala is centered separately, and trailing surah/ayah citations appear beneath the text. Category/subgroup path is shown on each card.
 - Custom group edits preserve list position; unreadable group storage is shown as an error and is not silently treated as empty; color swatches have 44dp hit areas.
 - The duplicate JSON in docs and Android assets is intentional. Launcher square/round resource names are also intentional.
 - Build workflow permissions are read-only; it validates committed launcher resources without downloading or pushing generated artwork. The one-time bootstrap workflow was removed because signing secrets already exist.
+
+## Latest source checkpoint
+- Latest code-bearing source checkpoint: `5d545579e3fdbf8bba53dea16c91d4048986ce76` (0.3.0-dev / build 10). Added daily-plan text labels, leaf-category navigation preference, Quran-aware content presentation, and custom-group duplicate-name validation. Parser unit tests and group repository instrumentation-test source were added; current source has not been built or tested.
 
 ## Latest validation facts
 - The last verified evaluation build remains Actions #1325 on source `24fcb2c7`; 151 JVM tests passed, instrumentation sources compiled, lint had 0 errors / 33 warnings, Debug APK/signature/metadata/checksum artifacts were uploaded, but emulator instrumentation execution was skipped.
