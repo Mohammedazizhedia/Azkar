@@ -297,3 +297,8 @@ The above rawatib arrangement totals twelve rakahs and is the user's tracking ba
 - Adhan audio spec: `docs/ADHAN_AUDIO_SPEC.md`
 
 Athanotify is a product-quality and feature-coverage reference only. Wadiget remains the later widget reference; Widget Studio integration is intentionally deferred until the prayer, Quran and Dhikr data contracts are stable.
+
+
+## Expanded prayer bundle and product roadmap — 2026-12-08
+
+The authoritative execution instructions are now in [PRAYER_MASTER_EXECUTION_PROMPT.md](PRAYER_MASTER_EXECUTION_PROMPT.md). This document remains the concise product requirements reference. Added explicit per-prayer outcome states (congregation, on-time alone, missed, plus neutral states), separate first-jama'ah target, Adhan response, dua after Adhan asking Al-Wasilah, post-prayer canonical adhkar links, twelve rawatib, Qiyam, Shaf/Witr and per-prayer evaluation. Widget Studio remains deferred.
