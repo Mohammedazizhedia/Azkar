@@ -1,3 +1,10 @@
+## 2026-12-07 — V10_2 becomes the sole adhkar source
+- Corrected the startup pipeline to import only `azkar-encyclopedia-v10_2.source.json` (291 declared unique master records); no old adhkar JSON or seed package is merged.
+- Removed the legacy 235-placement package, older/duplicate source copies, the previous seed batch, and the obsolete content-merger implementation.
+- Added a one-time local content-store migration to replace previous package revisions with the V10_2 DRAFT. Counter progress, favorites, notes, and personalization remain in separate stores; later revisions for the same source batch are preserved.
+- Added instrumentation-test source for the one-time replacement and idempotent subsequent launches.
+- PR #21 remains draft/open on `feature/mushaf-json-merge-2026-12-07`. No CI pass or APK is claimed; version/build remain 0.3.0-dev / 10.
+
 ## 2026-12-07 — V10 workbook located; device import remains pending
 
 - Located the exact latest workbook in Dropbox: `موسوعة_الأذكار_الشاملة_V10_محدث.xlsx` (129,039 bytes; modified 2026-12-07 06:30:42 UTC).
