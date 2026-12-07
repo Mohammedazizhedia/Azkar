@@ -138,6 +138,7 @@ internal fun PrayerDashboardScreen(
     )
     var showMonthlyTimetable by remember { mutableStateOf(false) }
     var showSolarDetails by remember { mutableStateOf(false) }
+    var showAdhanFollowUp by remember { mutableStateOf(false) }
     var showTimetableDetails by remember { mutableStateOf(false) }
     var showAutomationDetails by remember { mutableStateOf(false) }
     Column(
@@ -230,6 +231,41 @@ internal fun PrayerDashboardScreen(
                     }
                 }
 
+                item {
+                    PrayerExpandableHeader(
+                        title = "الاستجابة للأذان والدعاء بعده",
+                        subtitle = "تذكير بالذكر الوارد بعد الأذان",
+                        expanded = showAdhanFollowUp,
+                        accent = accent, text = text, muted = muted,
+                        onToggle = { showAdhanFollowUp = it }
+                    )
+                }
+                if (showAdhanFollowUp) {
+                    item {
+                        AzkarGlassSurface(
+                            modifier = Modifier.fillMaxWidth(),
+                            tint = surface.copy(alpha = 1f),
+                            accent = accent,
+                            opacity = glassOpacity,
+                            glow = glassGlow,
+                            cornerRadius = 16.dp,
+                            borderWidth = 0.dp
+                        ) {
+                            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                Text("أجب المؤذن بمثل ما يقول، وعند الحيعلتين قل: لا حول ولا قوة إلا بالله، ثم صلِّ على النبي ﷺ.", color = text, fontSize = 13.sp, lineHeight = 21.sp)
+                                HorizontalDivider(color = muted.copy(alpha = .18f))
+                                Text("الدعاء بعد الأذان", color = accent, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                                Text(
+                                    "اللهم رب هذه الدعوة التامة، والصلاة القائمة، آتِ محمدًا الوسيلة والفضيلة، وابعثه مقامًا محمودًا الذي وعدته.",
+                                    color = text,
+                                    fontSize = 16.sp,
+                                    lineHeight = 28.sp
+                                )
+                                Text("المصدر: صحيح البخاري، حديث 614.", color = muted, fontSize = 10.sp)
+                            }
+                        }
+                    }
+                }
                 item {
                     PrayerExpandableHeader(
                         title = "مسار الشمس اليوم",
