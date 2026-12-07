@@ -99,7 +99,7 @@ class AzkarEncyclopediaJsonImporterTest {
     @Test
     fun importerRejectsDeclaredTotalThatDoesNotMatchActualItems() {
         val invalid = originalSourceFile().readText(Charsets.UTF_8)
-            .replaceFirst("\"total\": 235", "\"total\": 234")
+            .replaceFirst("\"total_unique_items\":291", "\"total_unique_items\":290")
         assertThrows(IllegalArgumentException::class.java) {
             AzkarEncyclopediaJsonImporter.importDraft(invalid, "invalid-encyclopedia")
         }
