@@ -27,7 +27,7 @@ object AdhkarXlsxImporter {
         val sharedStrings = entries["xl/sharedStrings.xml"]?.let(::parseSharedStrings).orEmpty()
         val worksheets = workbookWorksheets(entries)
         val consolidatedSheet = worksheets.firstOrNull { normalizeHeader(it.name).contains("الشيت المجمع") || normalizeHeader(it.name).contains("مجمع شامل") }
-        if (consolidatedSheet != null) {
+        if (consolidatedSheet != null && hasConsolidatedMembershipColumns(entries, sharedStrings, consolidatedSheet)) {
             return importConsolidatedWorkbook(entries, sharedStrings, worksheets, consolidatedSheet, batchId, submittedAt)
         }
         val canonicalByBody = linkedMapOf<String, DhikrContent>()
@@ -198,6 +198,39 @@ object AdhkarXlsxImporter {
         )
     }
 
+    private fun hasConsolidatedMembershipColumns(
+        entries: Map<String, ByteArray>,
+        sharedStrings: List<String>,
+        sheet: WorkbookSheet
+    ): Boolean {
+        val xml = entries[sheet.path] ?: return false
+        val rows = parseWorksheetWithNumbers(xml, sharedStrings)
+        val headerIndex = rows.indexOfFirst { (_, row) ->
+            row.map(::normalizeHeader).any { it in setOf("الذكر", "نص الذكر", "النص", "bodyar", "text", "dhikr") }
+        }
+        if (headerIndex < 0) return false
+        val headers = rows[headerIndex].second
+        fun column(vararg aliases: String): Int? {
+            val normalizedAliases = aliases.map(::normalizeHeader).toSet()
+            return headers.map(::normalizeHeader).indexOfFirst { it in normalizedAliases }.takeIf { it >= 0 }
+        }
+        val metadataEnd = listOfNotNull(
+            column("مسلسل", "م", "رقم", "id"),
+            column("الذكر", "نص الذكر", "النص", "bodyAr", "text", "dhikr"),
+            column("الأعداد الافتراضية", "العدد الافتراضي", "عدد المرات", "count", "defaultCount"),
+            column("الأعداد الاجتهادية", "العدد الاجتهادي", "ijtihadiCount"),
+            column("الفائدة", "الفضل", "benefit", "virtue"),
+            column("السند", "المصدر", "المرجع", "source", "reference"),
+            column("التوثيق", "حالة التوثيق", "hadithGrade"),
+            column("ملاحظة التوثيق", "ملاحظات", "ملاحظة", "editorial note")
+        ).maxOrNull() ?: return false
+        return headers.mapIndexedNotNull { index, raw ->
+            val normalized = normalizeHeader(raw)
+            if (index > metadataEnd && raw.isNotBlank() &&
+                !normalized.contains("الاقسام") && !normalized.contains("نص")) raw else null
+        }.isNotEmpty()
+    }
+
     private data class SectionRowMetadata(
         val rowNumber: Int,
         val serial: Int?,
@@ -250,8 +283,8 @@ object AdhkarXlsxImporter {
         val sectionColumns = rawHeaders.mapIndexedNotNull { index, rawName ->
             val name = rawName.trim()
             val normalized = normalizeHeader(name)
-            if (index > lastMetadataColumn && name.isNotBlank() && !normalized.contains("الأقسام") &&
-                !normalized.contains("نصا") && !normalized.contains("نص")) index to name else null
+            if (index > lastMetadataColumn && name.isNotBlank() && !normalized.contains("الاقسام") &&
+                !normalized.contains("نص")) index to name else null
         }
         require(sectionColumns.isNotEmpty()) { "لم يتم العثور على أعمدة الأقسام في الشيت المجمع." }
 

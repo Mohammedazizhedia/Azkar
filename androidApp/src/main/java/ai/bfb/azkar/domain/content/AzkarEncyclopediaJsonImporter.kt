@@ -188,14 +188,15 @@ object AzkarEncyclopediaJsonImporter {
             val item = master.getJSONObject(index)
             val sourceId = positiveInt(item.get("id"), "$.master_items[$index].id")
             require(!sourceItemById.containsKey(sourceId)) { "معرّف master_items مكرر: $sourceId" }
-            val body = nonBlank(item.get("text"), "$.master_items[$index].text")
-            val benefit = nonBlank(item.get("benefit"), "$.master_items[$index].benefit")
-            val source = nonBlank(item.get("source"), "$.master_items[$index].source")
-            val reliability = item.optString("reliability", "").trim().takeIf { it.isNotBlank() }
             val groupsJson = item.optJSONArray("groups") ?: org.json.JSONArray()
             val rawGroups = buildList { for (groupIndex in 0 until groupsJson.length()) add(groupsJson.getString(groupIndex).trim()) }.filter { it.isNotBlank() }.distinct()
             val groups = rawGroups.filterNot { it == technicalGroup }
+            // Exclude technical-only rows before validating their editorial fields.
             if (rawGroups.isNotEmpty() && groups.isEmpty()) continue
+            val body = nonBlank(item.get("text"), "$.master_items[$index].text")
+            val benefit = item.optString("benefit", "").trim().takeIf { it.isNotBlank() }
+            val source = nonBlank(item.get("source"), "$.master_items[$index].source")
+            val reliability = item.optString("reliability", "").trim().takeIf { it.isNotBlank() }
             sourceGroupById[sourceId] = groups
             sourceItemById[sourceId] = item
             val status = if (reliability == "اجتهاد") EditorialStatus.IJTIHAD else EditorialStatus.USER_SUBMITTED_UNVERIFIED
