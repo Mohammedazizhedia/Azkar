@@ -192,3 +192,11 @@ A dedicated UX/UI redesign issue now governs the app-wide usability correction b
 
 ## Executive execution directive — 2026-12-06 19:55 UTC
 User authorization: close only work that has passed its acceptance gate; continue remaining workstreams in parallel under central integration. Implementation alone is not acceptance. Keep importer, Quran, prayer/Adhan, settings, visual UX, security, and HarmonyOS gates open until their evidence is recorded. Preserve 0.3.0-dev / build 10; no APK build is authorized by this directive.
+
+
+## Prayer bundle + Dhikr navigation additions — 2026-12-08
+
+- Daily Plan prayer bundle now explicitly includes Adhan response, the post-Adhan dua asking Allah for Al-Wasilah, and after-prayer adhkar linked to canonical Azkar records.
+- The current Library content source `azkar-encyclopedia-v10_2.source.json` contains an `أذكار الصلاة` category (14 records per indexed metadata) with source/reliability fields; use its canonical records rather than copying dhikr text into Prayer. Audit individual source/count fields before surfacing them.
+- The Adhan-response and post-Adhan Al-Wasilah dua were not found in the Dropbox Elmoshaf folder or the searched V10_2 snippets; do not assume they are already present. Source and verify these texts before adding content.
+- User-reported Dhikr task navigation issue is separately tracked in Issue #24: tapping a saved plan item must open the selected normal Dhikr list/session, not the plan dashboard.
