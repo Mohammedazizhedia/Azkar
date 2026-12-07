@@ -1,0 +1,40 @@
+package ai.bfb.azkar
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class DhikrTextPresentationTest {
+    @Test
+    fun parsesQuranAyahBracesAndSurahReference() {
+        val result = presentDhikrText("{وَبَيْنَهُمَا حِجَابٌ ۚ وَعَلَى الْأَعْرَافِ رِجَالٌ يَعْرِفُونَ كُلًّا بِسِيمَاهُمْ ۚ (46)} [الأعراف : 46]")
+
+        assertTrue(result.isQuranic)
+        assertEquals("وَبَيْنَهُمَا حِجَابٌ ۚ وَعَلَى الْأَعْرَافِ رِجَالٌ يَعْرِفُونَ كُلًّا بِسِيمَاهُمْ ۚ (46)", result.contentText)
+        assertEquals("{وَبَيْنَهُمَا حِجَابٌ ۚ وَعَلَى الْأَعْرَافِ رِجَالٌ يَعْرِفُونَ كُلًّا بِسِيمَاهُمْ ۚ (46)}", result.displayContent)
+        assertEquals("الأعراف", result.surahName)
+        assertEquals("46", result.ayahReference)
+        assertEquals("السورة: الأعراف • الآية/الآيات: 46", result.referenceLabel)
+    }
+
+    @Test
+    fun separatesBasmalaFromSurahBodyAndKeepsItCenteredAsItsOwnElement() {
+        val result = presentDhikrText("{بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ قُلْ هُوَ اللَّهُ أَحَدٌ} [الإخلاص : 1-4]")
+
+        assertEquals("بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ", result.basmala)
+        assertEquals("قُلْ هُوَ اللَّهُ أَحَدٌ", result.contentText)
+        assertEquals("{قُلْ هُوَ اللَّهُ أَحَدٌ}", result.displayContent)
+        assertEquals("الإخلاص", result.surahName)
+        assertEquals("1-4", result.ayahReference)
+    }
+
+    @Test
+    fun leavesOrdinaryDhikrTextUnwrapped() {
+        val result = presentDhikrText("سُبْحَانَ اللَّهِ وَبِحَمْدِهِ")
+
+        assertFalse(result.isQuranic)
+        assertEquals("سُبْحَانَ اللَّهِ وَبِحَمْدِهِ", result.displayContent)
+        assertEquals(null, result.referenceLabel)
+    }
+}
