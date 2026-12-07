@@ -804,6 +804,8 @@ private fun AzkarApp(
         selectedCollection = targetDhikr.categoryId
         selectedSubgroupId = targetDhikr.subgroupId
         adhkarBrowseLevel = 2
+        showStatistics = false
+        returnHomeAfterStatistics = false
         showHomeDashboard = false
         pendingPlanDhikrId = targetId
         initialPlanDeepLinkConsumed = true
