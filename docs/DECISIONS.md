@@ -14,7 +14,7 @@
 | Language | Follow device language. |
 | App lock | Optional and disabled by default. |
 | Settings engine | Build independently, then evaluate reuse in SuperHub. |
-| Repository | `Mohammedazizhedia/Azkar`, private, default branch `main`. |
+| Repository | `Mohammedazizhedia/Azkar`, public, default branch `main`. |
 | Package ID | Current observed Android ID is `ai.bfb.azkar`; final identity remains subject to user confirmation. Do not change without approval. |
 | Widgets | Expandable library without a fixed 30-template ceiling; Widget Studio is required. |
 | Dashboard | Daily/weekly/monthly/yearly dashboard and editable reusable daily plans. |
@@ -56,8 +56,8 @@
 - Final delivery is not approved until the user explicitly says: **اعتمد**.
 
 ## Current observed technical facts (not final product decisions)
-- Current repository version: `0.2.0-dev`.
-- Current build number / Android versionCode: `5` (root `BUILD_NUMBER`).
+- Current repository version: `0.3.0-dev`.
+- Current build number / Android versionCode: `10` (root `BUILD_NUMBER`).
 - Current Android applicationId: `ai.bfb.azkar`.
 - Debug build currently appends `.debug` to applicationId and `-debug` to versionName.
 - Android build workflow is manual-only (`workflow_dispatch`) during feature development.
@@ -209,3 +209,15 @@ Do not delete or materially weaken an approved requirement without explicit user
 - Use one Quran-aware dhikr text presentation for all entries: retain Quranic curly braces, center a detected basmala on its own line, and show a trailing bracketed surah/ayah citation below the text. Do not alter stored source text or references.
 - Custom group names must be unique (case-insensitive); renaming the same group remains valid and must preserve its stable ID and position.
 - No build/version increment or test pass is claimed until CI is run.
+
+
+## Dynamic content sections and V10 intake — 2026-12-07
+- The content taxonomy must have no fixed maximum number of sections. Section IDs are generated from stable section names; the import pipeline discovers section membership from workbook headers rather than enumerating known categories.
+- For V10 workbooks with a consolidated membership matrix, the matrix is authoritative for canonical records and section placements. Individual section tabs provide order, subgroup headings, and local count wording. Exact-text duplicate records share one canonical record but keep separate placements.
+- Non-dhikr planning material (currently the single `مقترح - خصائص التطبيق` row) must not be presented as a countable dhikr. Proposed spiritual-content sections remain visibly prefixed as `مقترح` and remain DRAFT until review.
+- V10 index reports 322 placements and 264 unique materials; individual sheet totals are inconsistent, so import must use the consolidated membership matrix and surface the generated counts for review. Never silently reconcile by dropping or inventing content.
+
+## Ijtihadi repetition and editorial status display — 2026-12-07
+- Ijtihadi target defaults are derived from the parsed source default: preserve 4, 7, or 100; use 7 for every other or unresolved default. Keep the source's ijtihadi wording separately as audit metadata.
+- Ijtihadi mode is disabled by default. It is a separate setting from the existing default-count mode and has persisted per-section and per-subgroup overrides. Toggling modes must not reset progress or overwrite explicit per-dhikr targets.
+- Editorial status colors are presentation only, never a substitute for the actual status text. The UI offers side-bar, corner-mark, and colored-border styles, plus a global disable switch. The status label remains available in expanded details.
