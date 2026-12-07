@@ -479,14 +479,31 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
             var storageError = currentResult.exceptionOrNull()?.let {
                 it.message ?: "تعذرت قراءة حزمة الأذكار المحفوظة."
             }
-            val encyclopediaPackage = runCatching {
+            val v10EncyclopediaPackage = runCatching {
                 val sourceJson = context.assets.open("content/azkar-encyclopedia-v10_2.source.json")
                     .bufferedReader(Charsets.UTF_8).use { reader -> reader.readText() }
                 AzkarEncyclopediaJsonImporter.importDraft(sourceJson, stableEncyclopediaBatchId(sourceJson))
-            }.getOrNull() ?: runCatching {
-                context.assets.open("content/azkar-encyclopedia-draft.v1.json")
-                    .bufferedReader(Charsets.UTF_8).use { reader -> reader.readText() }.let(ContentPackageJsonCodec::decode)
             }.getOrNull()
+            // The original 235-record Dropbox JSON is already represented by this immutable
+            // imported DRAFT asset. Merge it with V10 by exact body text while retaining every
+            // placement and both sets of source references; never overwrite an approved package.
+            val legacyDropboxPackage = runCatching {
+                context.assets.open("content/azkar-encyclopedia-draft.v1.json")
+                    .bufferedReader(Charsets.UTF_8).use { reader -> reader.readText() }
+                    .let(ContentPackageJsonCodec::decode)
+            }.getOrNull()
+            val encyclopediaPackage = when {
+                v10EncyclopediaPackage != null && legacyDropboxPackage != null -> runCatching {
+                    ContentPackageMerger.mergeDrafts(
+                        primary = v10EncyclopediaPackage,
+                        secondary = legacyDropboxPackage,
+                        batchId = "azkar-encyclopedia-merged-2026-12-07"
+                    )
+                }.onFailure { failure ->
+                    storageError = failure.message ?: "تعذر دمج موسوعة الأذكار الأصلية مع إصدار V10."
+                }.getOrNull()
+                else -> v10EncyclopediaPackage ?: legacyDropboxPackage
+            }
             val bundledPackage = runCatching {
                 context.assets.open("content/seed-batch-01.v1.json")
                     .bufferedReader(Charsets.UTF_8).use { reader -> reader.readText() }.let(ContentPackageJsonCodec::decode)
