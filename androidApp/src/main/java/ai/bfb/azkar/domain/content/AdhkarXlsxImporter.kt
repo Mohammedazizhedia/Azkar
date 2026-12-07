@@ -227,7 +227,7 @@ object AdhkarXlsxImporter {
         return headers.mapIndexedNotNull { index, raw ->
             val normalized = normalizeHeader(raw)
             if (index > metadataEnd && raw.isNotBlank() &&
-                !normalized.contains("الاقسام") && !normalized.contains("نص")) raw else null
+                !normalized.contains("الأقسام") && !normalized.contains("نص") && !normalized.contains("خصائص التطبيق")) raw else null
         }.isNotEmpty()
     }
 
@@ -283,8 +283,8 @@ object AdhkarXlsxImporter {
         val sectionColumns = rawHeaders.mapIndexedNotNull { index, rawName ->
             val name = rawName.trim()
             val normalized = normalizeHeader(name)
-            if (index > lastMetadataColumn && name.isNotBlank() && !normalized.contains("الاقسام") &&
-                !normalized.contains("نص")) index to name else null
+            if (index > lastMetadataColumn && name.isNotBlank() && !normalized.contains("الأقسام") &&
+                !normalized.contains("نص") && !normalized.contains("خصائص التطبيق")) index to name else null
         }
         require(sectionColumns.isNotEmpty()) { "لم يتم العثور على أعمدة الأقسام في الشيت المجمع." }
 
@@ -296,8 +296,8 @@ object AdhkarXlsxImporter {
         }
         val canonicalByBody = linkedMapOf<String, DhikrContent>()
         val candidatesBySection = sectionColumns.associate { it.second to linkedMapOf<String, ConsolidatedPlacementCandidate>() }
-        val excludedNonDhikrSections = sectionColumns.map { it.second }.filter {
-            normalizeHeader(it).contains("خصائص التطبيق")
+        val excludedNonDhikrSections = rawHeaders.map { it.trim() }.filter {
+            it.isNotBlank() && normalizeHeader(it).contains("خصائص التطبيق")
         }.toMutableSet()
         var featureOnlyRows = 0
 
