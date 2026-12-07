@@ -64,6 +64,17 @@ object ContentPackageMerger {
 
         val placements = primary.placements.toMutableList()
         val usedPlacementIds = placements.mapTo(mutableSetOf()) { it.id }
+        val primarySections = primary.placements.mapNotNull { placement ->
+            val id = placement.sectionId ?: return@mapNotNull null
+            val title = placement.sectionTitleAr ?: return@mapNotNull null
+            normalizeSectionTitle(title).let { it to (id to title) }
+        }.toMap()
+        val primarySubgroups = primary.placements.mapNotNull { placement ->
+            val sectionId = placement.sectionId ?: return@mapNotNull null
+            val subgroupId = placement.subgroupId ?: return@mapNotNull null
+            val title = placement.subgroupTitleAr ?: return@mapNotNull null
+            "$sectionId|${normalizeSectionTitle(title)}" to (subgroupId to title)
+        }.toMap()
         val maxPositionBySection = mutableMapOf<String, Int>()
         placements.forEach { placement ->
             val key = placement.sectionId ?: "collection:${placement.collection.name}"
@@ -71,7 +82,20 @@ object ContentPackageMerger {
         }
 
         secondary.placements.forEach { placement ->
-            val sectionKey = placement.sectionId ?: "collection:${placement.collection.name}"
+            val matchingSection = placement.sectionTitleAr?.let { primarySections[normalizeSectionTitle(it)] }
+            val mappedSectionId = matchingSection?.first ?: placement.sectionId
+            val mappedSectionTitle = matchingSection?.second ?: placement.sectionTitleAr
+            val subgroupTitle = placement.subgroupTitleAr
+            val matchingSubgroup = if (mappedSectionId != null && subgroupTitle != null) {
+                primarySubgroups["$mappedSectionId|${normalizeSectionTitle(subgroupTitle)}"]
+            } else null
+            val mappedSubgroupId = when {
+                subgroupTitle == null -> null
+                matchingSubgroup != null -> matchingSubgroup.first
+                mappedSectionId != null -> "merged-subgroup-${shortHash("$mappedSectionId|${normalizeSectionTitle(subgroupTitle)}")}"
+                else -> placement.subgroupId
+            }
+            val sectionKey = mappedSectionId ?: "collection:${placement.collection.name}"
             val nextId = "merged-${shortHash(secondary.batch.id)}-${placement.id}"
             require(nextId !in usedPlacementIds) { "معرّف موضع مكرر أثناء الدمج: $nextId" }
             val offset = maxPositionBySection[sectionKey] ?: 0
@@ -79,7 +103,11 @@ object ContentPackageMerger {
                 id = nextId,
                 dhikrId = secondaryIdMap[placement.dhikrId]
                     ?: error("موضع يشير إلى ذكر غير موجود في الحزمة الثانية: ${placement.dhikrId}"),
-                position = offset + placement.position
+                position = offset + placement.position,
+                sectionId = mappedSectionId,
+                sectionTitleAr = mappedSectionTitle,
+                subgroupId = mappedSubgroupId,
+                subgroupTitleAr = matchingSubgroup?.second ?: subgroupTitle
             )
             usedPlacementIds += nextId
             maxPositionBySection[sectionKey] = offset + placement.position
@@ -100,6 +128,14 @@ object ContentPackageMerger {
             placements = placements
         )
     }
+
+    private fun normalizeSectionTitle(value: String): String =
+        java.text.Normalizer.normalize(value, java.text.Normalizer.Form.NFC)
+            .replace(Regex("[\\u064B-\\u065F\\u0670\\u0640]"), "")
+            .replace('أ', 'ا').replace('إ', 'ا').replace('آ', 'ا')
+            .replace('ى', 'ي')
+            .replace(Regex("\\s+"), " ")
+            .trim()
 
     private fun mergeText(first: String?, second: String?): String? {
         val values = listOfNotNull(first?.takeIf(String::isNotBlank), second?.takeIf(String::isNotBlank)).distinct()
