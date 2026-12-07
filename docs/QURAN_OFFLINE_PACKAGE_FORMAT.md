@@ -4,7 +4,7 @@ This format is used by the Android reader's document-picker importer. It is desi
 
 ## ZIP entries
 
-The archive must contain these four required files and may contain optional word-meaning and translation files:
+The archive must contain these four required files and may contain optional tajweed, word-meaning, and translation files:
 
 - `manifest.json`
 - `ayahs.json`
@@ -12,6 +12,7 @@ The archive must contain these four required files and may contain optional word
 - `LICENSE.txt`
 - `word-meanings.json` (optional; required when `includesWordMeanings` is true)
 - `translation.json` (optional; required when `includesTranslation` is true)
+- `tajweed-ranges.json` (optional; required when `includesTajweedMetadata` is true)
 
 No nested paths, duplicate entries, or other extra files are accepted. Limits are 20 MiB compressed archive, 32 MiB per entry, and 48 MiB total expanded data.
 
@@ -29,7 +30,8 @@ The object uses the fields of `QuranPackageManifest` plus `surahsSha256`:
 - `surahsSha256`: lowercase/uppercase 64-character SHA-256 of the exact raw bytes of `surahs.json`
 - `surahCount`: 114
 - `ayahCount`: 6236
-- `includesTajweedMetadata`: must be `false` for this importer version; Tajweed package import is not implemented yet
+- `includesTajweedMetadata`: boolean (defaults to false)
+- `tajweedSha256`: required 64-character SHA-256 of exact raw `tajweed-ranges.json` bytes when tajweed metadata is included
 - `includesWordMeanings`: boolean (defaults to false)
 - `wordMeaningsSha256`: required 64-character SHA-256 of exact raw `word-meanings.json` bytes when included
 - `includesTranslation`: boolean (defaults to false)
@@ -67,6 +69,24 @@ A UTF-8 JSON array with exactly 114 records:
 Names must be source-attributed and cover surah numbers 1 through 114 exactly once.
 
 
+
+## Optional tajweed-ranges.json
+
+A UTF-8 JSON array of source-verified character ranges. The package manifest must set `includesTajweedMetadata` to true and include `tajweedSha256`.
+
+```json
+[
+  {
+    "surahNumber": 1,
+    "ayahNumber": 1,
+    "startInclusive": 0,
+    "endExclusive": 4,
+    "rule": "GHUNNAH"
+  }
+]
+```
+
+Supported rule identifiers: `GHUNNAH`, `IDGHAM`, `IQLAB`, `IKHFA`, `QALQALAH`, `MADD`, `LAFZ_JALALAH`, and `OTHER`. Offsets are Kotlin/Java UTF-16 offsets into the exact source ayah. Every range must reference an existing ayah, remain within that ayah's exact string length, and be sorted by start offset. The app does not infer tajweed rules or color positions; only supplied ranges are rendered, and the reader provides an off switch.
 
 ## Optional translation.json
 
@@ -122,7 +142,7 @@ The complete, unchanged source notice and redistribution terms must be included.
 - The importer checks archive size, entry count, allowed entry names, expanded size, source/license metadata, SHA-256, exact ayah count, unique and ordered ayah IDs, all 114 surahs, and all 604 page numbers before activating the package.
 - The previous installed package is backed up during replacement and restored if activation fails.
 - No package is auto-downloaded. The user explicitly chooses a local ZIP file through Android's document picker.
-- Word glosses, tajweed segments, translations, tafsir editions, and audio are separate versioned/licensed resources and are not implied by this base package.
+- Tajweed ranges, word glosses, translations, tafsir editions, and audio are separate versioned/licensed resources. The importer now supports checksummed tajweed ranges; this does not mean a tajweed dataset is bundled with the app.
 
 
 ## Integrity boundary
