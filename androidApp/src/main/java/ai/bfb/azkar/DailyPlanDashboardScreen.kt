@@ -49,6 +49,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import ai.bfb.azkar.domain.quran.QuranWirdScheduleConfig
+import ai.bfb.azkar.domain.quran.QuranWirdPlanGenerator
+import ai.bfb.azkar.domain.quran.QuranWirdTargetKind
 
 internal enum class DailyTaskKind(val label: String) {
     MORNING("أذكار الصباح"), EVENING("أذكار المساء"), COLLECTION("مجموعة أذكار"),
@@ -306,7 +309,8 @@ internal fun DailyPlanDashboardScreen(
     onBack: () -> Unit,
     onOpenDhikr: (String) -> Unit,
     onOpenQuran: (DailyPlanTask, LocalDate) -> Unit,
-    initialDate: LocalDate = LocalDate.now()
+    initialDate: LocalDate = LocalDate.now(),
+    quranWirdConfig: QuranWirdScheduleConfig = QuranWirdScheduleConfig()
 ) {
     val context = LocalContext.current
     val store = remember(context) { DailyPlanStore(context) }
@@ -390,6 +394,47 @@ internal fun DailyPlanDashboardScreen(
         runCatching { store.save(selectedDate, next) }
             .onSuccess { tasks = next; DailyPlanAlarmScheduler.scheduleUpcoming(context); notice = "تم حفظ الخطة" }
             .onFailure { notice = it.message ?: "تعذر حفظ الخطة" }
+    }
+
+    // Generate missing Quran tasks for today/tomorrow only. Existing tasks and progress
+    // are never rewritten, so user edits and completed page history remain intact.
+    LaunchedEffect(selectedDate, today, quranWirdConfig, planReloadToken) {
+        if (!quranWirdConfig.enabled || selectedDate < today || selectedDate > today.plusDays(1)) return@LaunchedEffect
+        val dayOffset = if (selectedDate == today.plusDays(1)) 1 else 0
+        val existing = runCatching { store.load(selectedDate) }.getOrNull() ?: return@LaunchedEffect
+        val existingIds = existing.mapTo(mutableSetOf()) { it.id }
+        val additions = QuranWirdPlanGenerator.generateForDate(quranWirdConfig, selectedDate, dayOffset)
+            .filterNot { it.stableTaskId in existingIds }
+            .map { generated ->
+                val kind = when (generated.targetKind) {
+                    QuranWirdTargetKind.SURAH -> DailyTaskKind.QURAN_SURAH
+                    QuranWirdTargetKind.JUZ -> DailyTaskKind.QURAN_JUZ
+                    QuranWirdTargetKind.HIZB -> DailyTaskKind.QURAN_HIZB
+                    QuranWirdTargetKind.PAGES -> DailyTaskKind.QURAN_PAGES
+                }
+                DailyPlanTask(
+                    id = generated.stableTaskId,
+                    kind = kind,
+                    title = generated.titleAr,
+                    detail = if (kind == DailyTaskKind.QURAN_PAGES) {
+                        "${generated.rangeStart} - ${generated.rangeEnd}"
+                    } else generated.subtitleAr,
+                    target = 1,
+                    completed = false,
+                    scheduledTime = generated.scheduledTimeHHmm,
+                    reminderMinutes = 10
+                )
+            }
+        if (additions.isNotEmpty()) {
+            val updated = existing + additions
+            runCatching { store.save(selectedDate, updated) }
+                .onSuccess {
+                    tasks = updated
+                    DailyPlanAlarmScheduler.scheduleUpcoming(context)
+                    notice = "أُضيف الورد القرآني المجدول إلى الخطة دون تكرار المهام الموجودة."
+                }
+                .onFailure { notice = it.message ?: "تعذر إضافة الورد القرآني إلى الخطة." }
+        }
     }
 
     val quranProgressLoad = remember(store, selectedDate, tasks) {
