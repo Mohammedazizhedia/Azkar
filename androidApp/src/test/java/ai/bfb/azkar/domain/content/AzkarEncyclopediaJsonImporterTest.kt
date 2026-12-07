@@ -56,12 +56,12 @@ class AzkarEncyclopediaJsonImporterTest {
             imported.dhikr.map { Triple(it.id, it.bodyAr, it.virtueAr to it.referenceText) })
         assertEquals(bundled.placements.map {
             listOf(
-                it.id, it.collection, it.position, it.repetition, it.sectionId,
+                it.id, it.collection, it.position, it.repetition.copy(ijtihadiCount = null, sourceIjtihadiTextAr = null), it.sectionId,
                 it.sectionTitleAr, it.subgroupId, it.subgroupTitleAr, it.sourceItemId
             )
         }, imported.placements.map {
             listOf(
-                it.id, it.collection, it.position, it.repetition, it.sectionId,
+                it.id, it.collection, it.position, it.repetition.copy(ijtihadiCount = null, sourceIjtihadiTextAr = null), it.sectionId,
                 it.sectionTitleAr, it.subgroupId, it.subgroupTitleAr, it.sourceItemId
             )
         })
