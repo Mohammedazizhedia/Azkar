@@ -53,7 +53,6 @@ import ai.bfb.azkar.domain.widget.PrayerTimeCalculator
 import ai.bfb.azkar.domain.widget.PrayerCoordinates
 import ai.bfb.azkar.domain.widget.PrayerTimesDay
 import ai.bfb.azkar.domain.widget.PrayerName
-import ai.bfb.azkar.domain.prayer.PrayerDhikrBundles
 import ai.bfb.azkar.domain.widget.PrayerCountdownCalculator
 import ai.bfb.azkar.domain.widget.ArabicDashboardDate
 import java.util.UUID
