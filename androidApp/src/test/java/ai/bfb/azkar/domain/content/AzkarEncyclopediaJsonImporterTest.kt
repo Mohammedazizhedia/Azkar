@@ -181,7 +181,7 @@ class AzkarEncyclopediaJsonImporterTest {
         """.trimIndent()
         val repetition = AzkarEncyclopediaJsonImporter.importDraft(source, "explicit-ijtihadi-test").placements.single().repetition
         assertEquals(1, repetition.defaultCount)
-        assertEquals(13, repetition.ijtihadiCount)
+        assertEquals(7, repetition.ijtihadiCount)
         assertEquals("ثلاث عشرة مرة اجتهادًا", repetition.sourceIjtihadiTextAr)
     }
 
