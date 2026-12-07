@@ -218,6 +218,7 @@ class DailyPlanTaskProgressTest {
             emptyMap(),
             emptyMap(),
             date,
+            date,
             LocalDateTime.of(date, java.time.LocalTime.of(9, 0))
         )
         assertEquals(1, summary.completed)
@@ -230,7 +231,7 @@ class DailyPlanTaskProgressTest {
     @Test fun emptyDailyPlanSummaryIsZeroed() {
         val summary = summarizeDailyPlanProgress(
             emptyList(), emptyMap(), emptyMap(), emptyMap(),
-            LocalDate.of(2026, 12, 7), LocalDateTime.of(2026, 12, 7, 9, 0)
+            LocalDate.of(2026, 12, 7), LocalDate.of(2026, 12, 7), LocalDateTime.of(2026, 12, 7, 9, 0)
         )
         assertEquals(DailyPlanProgressSummary(0, 0, 0, 0, 0), summary)
     }
@@ -242,12 +243,12 @@ class DailyPlanTaskProgressTest {
         val incompleteYesterday = task(completed = false).copy(dhikrId = "morning-2", target = 10)
         assertEquals(
             1f,
-            dailyPlanHistoricalTaskProgress(completedYesterday, yesterday, today, mapOf("morning-1" to 0), emptyMap(), emptyMap()),
+            dailyPlanDateScopedTaskProgress(completedYesterday, yesterday, today, mapOf("morning-1" to 0), emptyMap(), emptyMap()),
             0.001f
         )
         assertEquals(
             0f,
-            dailyPlanHistoricalTaskProgress(incompleteYesterday, yesterday, today, mapOf("morning-2" to 10), emptyMap(), emptyMap()),
+            dailyPlanDateScopedTaskProgress(incompleteYesterday, yesterday, today, mapOf("morning-2" to 10), emptyMap(), emptyMap()),
             0.001f
         )
     }
@@ -257,7 +258,7 @@ class DailyPlanTaskProgressTest {
         val current = task(completed = false).copy(dhikrId = "morning-1", target = 10)
         assertEquals(
             0.5f,
-            dailyPlanHistoricalTaskProgress(current, today, today, mapOf("morning-1" to 5), emptyMap(), emptyMap()),
+            dailyPlanDateScopedTaskProgress(current, today, today, mapOf("morning-1" to 5), emptyMap(), emptyMap()),
             0.001f
         )
     }
