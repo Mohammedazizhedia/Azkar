@@ -72,6 +72,20 @@ class AzkarEncyclopediaJsonImporterTest {
 
 
     @Test
+    fun canonicalJsonTemplateImportsWithOptionalEditorialFieldsBlank() {
+        val candidates = listOf(
+            File("../docs/content/templates/azkar-import.template.json"),
+            File("docs/content/templates/azkar-import.template.json")
+        )
+        val template = candidates.firstOrNull { it.isFile }?.readText(Charsets.UTF_8)
+            ?: error("Canonical Azkar JSON template was not found.")
+        val imported = AzkarEncyclopediaJsonImporter.importDraft(template, "canonical-template-test")
+        assertEquals(2, imported.dhikr.size)
+        assertEquals(2, imported.placements.size)
+        assertEquals(null, imported.dhikr.last().virtueAr)
+    }
+
+    @Test
     fun importerAcceptsAdditionalSectionsWithoutAFixedSectionLimit() {
         val source = """
             {
