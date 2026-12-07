@@ -1437,3 +1437,15 @@ This checkpoint records source changes already present on `main` and separates t
 - Daily Plan target baseline: five Fard prayers in congregation; first congregation is a separate user target; twelve rawatib (2 before Fajr, 4 before + 2 after Dhuhr, 2 after Maghrib, 2 after Isha), plus configurable Qiyam and Shaf/Witr.
 - Widget Studio remains explicitly deferred to the final cross-domain integration phase. No source code, app version, build number, or APK was changed/dispatched in this documentation batch.
 - Version remains `0.3.0-dev` / build `10`; device acceptance is not claimed.
+
+
+## Prayer execution prompt expanded — 2026-12-08
+
+- Authoritative execution prompt and detailed phased roadmap: `docs/PRAYER_MASTER_EXECUTION_PROMPT.md`.
+- Supporting product spec: `docs/PRAYER_EXPERIENCE_MASTER_SPEC.md`.
+- Prayer workstream tracked in Issue #27; Dhikr plan navigation defect separately tracked in Issue #24; prayer runtime validation remains Issue #10.
+- Expanded prayer bundle requirements: five Fard prayers with primary congregation goal; three primary outcomes (in congregation / on time alone / missed), plus neutral not-yet/not-recorded/excused states; first congregation is a separate target; twelve rawatib; Adhan response; dua after Adhan asking Al-Wasilah; post-prayer adhkar linked to canonical Azkar records; Qiyam; Shaf/Witr; per-prayer evaluation and separate Fard/Sunnah analytics.
+- User-reported Dhikr navigation defect recorded: tapping a saved plan task currently reopens the plan/dashboard instead of the selected Dhikr list/session. Expected behavior and regression tests added to Issue #24.
+- Dropbox folder link was resolved as `/AZKAR/Elmoshaf` (folder name Elmoshaf). Four Markdown files are present and concern Mushaf integration/compiled Quran code/instructions; no Adhan-specific audio files or Adhan prompt material were found in this folder. A Dropbox search for Arabic Adhan/prayer terms and English `adhan audio` returned no matching files. No other Adhan-specific Dropbox URL was recoverable from available prior conversation context; do not claim that the shared folder contained Adhan assets.
+- Public product research benchmarked Athanotify, Pillars and Muslim Pro; feature selection and Azkar-specific value-add decisions are documented in the master prompt.
+- No app source code changed in this documentation batch. No APK built or dispatched. Version remains `0.3.0-dev` / build `10`; physical device acceptance remains pending.
