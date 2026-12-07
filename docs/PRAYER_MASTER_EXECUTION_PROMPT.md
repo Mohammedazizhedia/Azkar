@@ -369,3 +369,11 @@ Track this independently under the existing Dhikr plan issue; do not mix this bu
 - This execution prompt: `docs/PRAYER_MASTER_EXECUTION_PROMPT.md`
 
 **Definition of done:** all user-facing states are functional, persisted, accessible and tested; source/license provenance is documented; no existing data is lost; all project docs reflect actual merged code; no build/device claims are made without evidence.
+
+
+## 19. Existing canonical prayer-adhkar content and evidence
+
+- The current Library source `azkar-encyclopedia-v10_2.source.json` includes the `أذكار الصلاة` category; indexed metadata reports 14 entries. Its entries carry source and reliability fields. Prayer bundles must reference canonical content IDs from the approved package, not duplicate their Arabic text into a parallel prayer table.
+- Audit the source, reliability, count and applicability of each record before assigning it to a particular prayer. Some records are before-salam (e.g. final tashahhud supplications), some are after-prayer, and some have special Fajr/Maghrib counts; do not flatten them into one generic after-prayer list.
+- The Adhan response and the post-Adhan dua for Al-Wasilah are distinct from post-prayer adhkar. They require separate canonical content records or reviewed references; current Dropbox Elmoshaf materials did not contain Adhan audio/text assets, and the V10_2 search did not surface these two items.
+- Historical workbook context from 2026-12-06 included a 12-sheet adhkar workbook with a prayer sheet and prayer-on-the-Prophet sheet; the exact workbook file and sheet columns are not currently available as a citeable artifact. Do not invent table fields from that historical summary.
