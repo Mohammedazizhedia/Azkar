@@ -572,10 +572,13 @@ private fun AzkarApp(
     var initialPlanDeepLinkConsumed by remember { mutableStateOf(false) }
     // Completed-card hiding is temporary for the current reading session.
     // Returning home restores visibility without changing counter progress/history.
-    fun restoreHiddenAdhkarWhenReturningHome() {
+    fun restoreHiddenAdhkarForListSwitch() {
         prefs.edit().remove(hiddenPreferenceKey).remove(dismissedPreferenceKey).apply()
         hiddenCompletedIds = emptySet()
         dismissedCompletedIds = emptySet()
+    }
+    fun restoreHiddenAdhkarWhenReturningHome() {
+        restoreHiddenAdhkarForListSwitch()
         completionUndoStack = emptyList()
         activePlanDhikrDate = null
     }
@@ -893,7 +896,7 @@ private fun AzkarApp(
                                     label = { Text(label) },
                                     selected = selectedCollection == id,
                                     onClick = {
-                                        restoreHiddenAdhkarWhenReturningHome()
+                                        restoreHiddenAdhkarForListSwitch()
                                         selectedCollection = id
                                         selectedSubgroupId = null
                                         val hasSubgroups = id != "favorites" && allAdhkar.any { it.categoryId == id && !it.subgroupId.isNullOrBlank() }
@@ -936,14 +939,14 @@ private fun AzkarApp(
                             NavigationDrawerItem(
                                 label = { Text("كل التصنيفات") },
                                 selected = selectedSubgroupId == null,
-                                onClick = { restoreHiddenAdhkarWhenReturningHome(); selectedSubgroupId = null; adhkarBrowseLevel = 1; scope.launch { drawerState.close() } }
+                                onClick = { restoreHiddenAdhkarForListSwitch(); selectedSubgroupId = null; adhkarBrowseLevel = 1; scope.launch { drawerState.close() } }
                             )
                             drawerSubgroups.forEach { sub ->
                                 NavigationDrawerItem(
                                     label = { Text(sub.subgroupLabel.orEmpty()) },
                                     selected = selectedSubgroupId == sub.subgroupId,
                                     icon = { Text("📂", fontSize = 16.sp) },
-                                    onClick = { restoreHiddenAdhkarWhenReturningHome(); selectedSubgroupId = sub.subgroupId; adhkarBrowseLevel = 2; scope.launch { drawerState.close() } }
+                                    onClick = { restoreHiddenAdhkarForListSwitch(); selectedSubgroupId = sub.subgroupId; adhkarBrowseLevel = 2; scope.launch { drawerState.close() } }
                                 )
                             }
                         }
@@ -1012,10 +1015,11 @@ private fun AzkarApp(
                     if (adhkarBrowseLevel > 0) {
                         IconButton(onClick = {
                             if (adhkarBrowseLevel == 2) {
-                                restoreHiddenAdhkarWhenReturningHome()
+                                restoreHiddenAdhkarForListSwitch()
                                 adhkarBrowseLevel = 1
                                 selectedSubgroupId = null
                             } else {
+                                restoreHiddenAdhkarForListSwitch()
                                 adhkarBrowseLevel = 0
                                 selectedSubgroupId = null
                             }
