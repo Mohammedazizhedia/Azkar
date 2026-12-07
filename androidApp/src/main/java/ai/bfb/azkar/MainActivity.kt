@@ -568,6 +568,7 @@ private fun AzkarApp(
     var activePlanDhikrDate by remember {
         mutableStateOf(initialPlanDate?.let { runCatching { LocalDate.parse(it) }.getOrNull() })
     }
+    var returnToDailyPlanAfterDhikr by remember { mutableStateOf(false) }
     var initialPlanDeepLinkConsumed by remember { mutableStateOf(false) }
     // Completed-card hiding is temporary for the current reading session.
     // Returning home restores visibility without changing counter progress/history.
@@ -577,6 +578,7 @@ private fun AzkarApp(
         dismissedCompletedIds = emptySet()
         completionUndoStack = emptyList()
         activePlanDhikrDate = null
+        returnToDailyPlanAfterDhikr = false
     }
     val visibleAdhkar = remember(allAdhkar, selectedCollection, selectedSubgroupId, favoriteIds, hiddenCompletedIds, dismissedCompletedIds, hiddenDhikrIds, showCompletedDhikr, appSettings.completionBehavior, personalizationRevision) {
         val selectedItems = if (selectedCollection == "favorites") {
@@ -800,6 +802,8 @@ private fun AzkarApp(
         val targetDhikr = allAdhkar.firstOrNull { it.id == targetId } ?: return@LaunchedEffect
         restoreHiddenAdhkarWhenReturningHome()
         activePlanDhikrDate = initialPlanDate?.let { runCatching { LocalDate.parse(it) }.getOrNull() } ?: LocalDate.now()
+        returnToDailyPlanAfterDhikr = true
+        openTomorrowPlan = activePlanDhikrDate == LocalDate.now().plusDays(1)
         selectedCollection = targetDhikr.categoryId
         selectedSubgroupId = targetDhikr.subgroupId
         adhkarBrowseLevel = 2
@@ -814,8 +818,14 @@ private fun AzkarApp(
     BackHandler(enabled = !showHomeDashboard && !showQuranReader && !showPrayerDashboard && !showWidgetStudio && !showSettings && !showContentManagement) {
         selectionMode = false
         selectedDhikrIds = emptySet()
+        val shouldReturnToDailyPlan = returnToDailyPlanAfterDhikr
         restoreHiddenAdhkarWhenReturningHome()
-        showHomeDashboard = true
+        if (shouldReturnToDailyPlan) {
+            showStatistics = true
+            showHomeDashboard = false
+        } else {
+            showHomeDashboard = true
+        }
     }
 
     SideEffect {
@@ -2522,6 +2532,8 @@ private fun AzkarApp(
                         // Reopen the full original list; retain the counter and history.
                         restoreHiddenAdhkarWhenReturningHome()
                         activePlanDhikrDate = taskDate
+                        returnToDailyPlanAfterDhikr = true
+                        openTomorrowPlan = taskDate == LocalDate.now().plusDays(1)
                         selectedCollection = targetDhikr.categoryId
                         selectedSubgroupId = targetDhikr.subgroupId
                         adhkarBrowseLevel = 2
