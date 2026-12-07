@@ -869,7 +869,7 @@ private fun AddDailyPlanTaskDialog(
                                                         toggleSelection(setOf(item.id), item.id !in selectedDhikrIds)
                                                     }.padding(start = 34.dp, top = 1.dp, bottom = 1.dp)) {
                                                         Checkbox(checked = item.id in selectedDhikrIds, onCheckedChange = { toggleSelection(setOf(item.id), it) })
-                                                        Text(item.title, color = palette.text, fontSize = 9.sp, modifier = Modifier.weight(1f))
+                                                        Text(item.text, color = palette.text, fontSize = 9.sp, lineHeight = 13.sp, maxLines = 2, modifier = Modifier.weight(1f))
                                                     }
                                                 }
                                             }
@@ -879,7 +879,7 @@ private fun AddDailyPlanTaskDialog(
                                                 toggleSelection(setOf(item.id), item.id !in selectedDhikrIds)
                                             }.padding(start = 20.dp, top = 1.dp, bottom = 1.dp)) {
                                                 Checkbox(checked = item.id in selectedDhikrIds, onCheckedChange = { toggleSelection(setOf(item.id), it) })
-                                                Text(item.title, color = palette.text, fontSize = 9.sp, modifier = Modifier.weight(1f))
+                                                Text(item.text, color = palette.text, fontSize = 9.sp, lineHeight = 13.sp, maxLines = 2, modifier = Modifier.weight(1f))
                                             }
                                         }
                                     }
