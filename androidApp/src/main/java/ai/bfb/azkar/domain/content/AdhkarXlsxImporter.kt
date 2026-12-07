@@ -323,10 +323,12 @@ object AdhkarXlsxImporter {
             }
 
             dhikrSections.forEach { sectionName ->
-                candidatesBySection.getValue(sectionName).putIfAbsent(
-                    body,
-                    ConsolidatedPlacementCandidate(body, canonicalId, rowNumber, serial, rawCount, rawIjtihadi)
-                )
+                val sectionCandidates = candidatesBySection.getValue(sectionName)
+                if (!sectionCandidates.containsKey(body)) {
+                    sectionCandidates[body] = ConsolidatedPlacementCandidate(
+                        body, canonicalId, rowNumber, serial, rawCount, rawIjtihadi
+                    )
+                }
             }
         }
 
@@ -423,16 +425,15 @@ object AdhkarXlsxImporter {
                 return@forEach
             }
             fun cell(index: Int?): String = index?.let { row.getOrNull(it).orEmpty() }.orEmpty().trim()
-            result.putIfAbsent(
-                body,
-                SectionRowMetadata(
+            if (!result.containsKey(body)) {
+                result[body] = SectionRowMetadata(
                     rowNumber = rowNumber,
                     serial = cell(serialIndex).toIntOrNull()?.takeIf { it > 0 },
                     rawCount = cell(countIndex),
                     rawIjtihadi = cell(ijtihadiIndex),
                     subgroupTitle = subgroupTitle
                 )
-            )
+            }
         }
         return result
     }
