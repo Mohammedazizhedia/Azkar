@@ -1342,3 +1342,12 @@ This checkpoint records source changes already present on `main` and separates t
 - No new build or APK is authorized by this checkpoint. Tests listed above remain authored/unexecuted unless a later run explicitly records otherwise.
 - Keep issues #5 (Quran), #6 (Settings), #7 (cross-app UI), and #10 (Prayer/Adhan) open until their acceptance evidence is attached.
 - The coordinator integrates specialist findings centrally; no autonomous or always-on agent execution is claimed.
+
+
+## Execution update — 2026-12-07 11:32 UTC
+- User explicitly authorized fixing, merging, and producing the evaluation APK.
+- PR #21 was moved from Draft to Ready for review to permit validation. It is still open and not merged.
+- Current PR head before this status update: `2723116497aa31f9310a092a0bfbd3fd81278965`; comparison with `main` reports 59 commits ahead and 6 behind (diverged), so GitHub currently reports the PR as not mergeable. Reconcile the six base-branch commits and resolve any conflicts before merge.
+- Confirmed the sole V10_2 source asset exists at `androidApp/src/main/assets/content/azkar-encyclopedia-v10_2.source.json`; parsed source declares 291 unique records, with one technical-only row excluded from dhikr import. No legacy JSON source is to be merged.
+- No workflow run exists for the current PR head and no current-head APK is available yet. Do not merge or report a build as successful until the Debug-only verification workflow passes and its versioned APK/ZIP artifacts are available.
+- Product version remains `0.3.0-dev`; build/versionCode remain `10`; Release builds remain out of scope.
