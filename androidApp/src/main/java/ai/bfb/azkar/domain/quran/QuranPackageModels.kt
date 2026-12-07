@@ -21,7 +21,11 @@ data class QuranPackageManifest(
     val ayahCount: Int,
     val includesTajweedMetadata: Boolean,
     val includesWordMeanings: Boolean = false,
-    val includesTranslation: Boolean = false
+    val includesTranslation: Boolean = false,
+    val tajweedSourceName: String? = null,
+    val tajweedSourceUrl: String? = null,
+    val tajweedLicenseName: String? = null,
+    val tajweedLicenseUrl: String? = null
 ) {
     init {
         require(packageId.isNotBlank() && displayName.isNotBlank())
@@ -31,6 +35,10 @@ data class QuranPackageManifest(
         require(sha256.matches(Regex("^[a-fA-F0-9]{64}$"))) { "A 64-character SHA-256 is required" }
         require(surahCount == 114) { "A complete Mushaf package must contain 114 surahs" }
         require(ayahCount == 6236) { "Hafs Mushaf package must contain 6236 ayahs" }
+        if (includesTajweedMetadata) {
+            require(!tajweedSourceName.isNullOrBlank() && !tajweedLicenseName.isNullOrBlank())
+            require(tajweedSourceUrl?.startsWith("https://") == true && tajweedLicenseUrl?.startsWith("https://") == true)
+        }
     }
 }
 
