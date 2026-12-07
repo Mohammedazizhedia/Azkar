@@ -80,6 +80,7 @@ enum class EditorialStatus {
     USER_SUBMITTED_UNVERIFIED,
     UNDER_REVIEW,
     VERIFIED,
+    IJTIHAD,
     REJECTED
 }
 
