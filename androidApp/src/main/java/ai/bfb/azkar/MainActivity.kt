@@ -932,7 +932,7 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
                         NavigationDrawerItem(label = { Text("الإعدادات") }, selected = false, onClick = { showSettings = true; scope.launch { drawerState.close() } }, icon = { Icon(Icons.Default.Settings, contentDescription = null) })
                         NavigationDrawerItem(label = { Text("مواقيت الصلاة") }, selected = false, onClick = { showPrayerDashboard = true; scope.launch { drawerState.close() } }, icon = { Icon(Icons.Default.Mosque, contentDescription = null) })
                         NavigationDrawerItem(label = { Text("الصلاة والودجات") }, selected = false, onClick = { returnToPrayerAfterWidgetStudio = false; showWidgetStudio = true; scope.launch { drawerState.close() } }, icon = { Icon(Icons.Default.Widgets, contentDescription = null) })
-                        NavigationDrawerItem(label = { Text("المصحف الشريف") }, selected = false, onClick = { showQuranReader = true; scope.launch { drawerState.close() } }, icon = { Icon(Icons.Default.MenuBook, contentDescription = null) })
+                        NavigationDrawerItem(label = { Text("المصحف الشريف") }, selected = false, onClick = { showQuranReader = true; scope.launch { drawerState.close() } }, icon = { Icon(Icons.Default.Book, contentDescription = null) })
                         NavigationDrawerItem(label = { Text("إدارة المحتوى") }, selected = false, onClick = { showContentManagement = true; scope.launch { drawerState.close() } }, icon = { Icon(Icons.Default.FolderOpen, contentDescription = null) })
                         NavigationDrawerItem(label = { Text("سلة المحذوفات") }, selected = false, onClick = { showTrashDialog = true; scope.launch { drawerState.close() } }, icon = { Icon(Icons.Default.DeleteOutline, contentDescription = null) })
                         NavigationDrawerItem(label = { Text(if (focusSessionStorageError != null) "جلسة التركيز غير متاحة" else if (focusSession == null) "بدء جلسة تركيز" else "استئناف جلسة التركيز") }, selected = false, onClick = {
@@ -3410,7 +3410,7 @@ private fun AppearanceSheet(
                     }
                     HorizontalDivider(color = palette.accent.copy(alpha = .14f))
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.MenuBook, contentDescription = null, tint = palette.accent, modifier = Modifier.size(18.dp))
+                        Icon(Icons.Default.Book, contentDescription = null, tint = palette.accent, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(7.dp))
                         Text("حجم خط القرآن بشكل مستقل", color = palette.text, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
                         Spacer(Modifier.weight(1f))
@@ -4110,7 +4110,7 @@ private fun SettingsDialog(
                         val sectionIcon = when (key) {
                             "general" -> Icons.Default.Settings
                             "prayer" -> Icons.Default.Mosque
-                            "quran" -> Icons.Default.MenuBook
+                            "quran" -> Icons.Default.Book
                             "groups" -> Icons.Default.Folder
                             else -> Icons.Default.List
                         }
@@ -4294,7 +4294,7 @@ private fun SettingsDialog(
                         HorizontalDivider(color = palette.accent.copy(alpha = .14f))
                         Text("أدوات التطبيق", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                         OutlinedButton(onClick = onOpenWidgetStudio, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Default.Widgets, contentDescription = null); Spacer(Modifier.width(8.dp)); Text("استوديو الودجات", color = palette.text) }
-                        OutlinedButton(onClick = onOpenQuranReader, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Default.MenuBook, contentDescription = null); Spacer(Modifier.width(8.dp)); Text("المصحف الشريف والتفسير", color = palette.text) }
+                        OutlinedButton(onClick = onOpenQuranReader, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Default.Book, contentDescription = null); Spacer(Modifier.width(8.dp)); Text("المصحف الشريف والتفسير", color = palette.text) }
                     }
                 }
                 if (selectedSection == "quran") {
@@ -4342,7 +4342,7 @@ private fun SettingsDialog(
                             Column(Modifier.weight(1f)) { Text("إظهار بطاقة فضل السورة", color = palette.text, fontSize = 12.sp); Text("لن تُعرض فضائل غير موثقة أو نصوص مولدة.", color = palette.muted, fontSize = 10.sp) }
                             Switch(checked = quranReadingPreferences.showSurahVirtueBanner, onCheckedChange = { onUpdateQuranReadingPreferences(quranReadingPreferences.copy(showSurahVirtueBanner = it)) })
                         }
-                        OutlinedButton(onClick = onOpenQuranReader, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Default.MenuBook, contentDescription = null); Spacer(Modifier.width(7.dp)); Text("فتح المصحف") }
+                        OutlinedButton(onClick = onOpenQuranReader, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Default.Book, contentDescription = null); Spacer(Modifier.width(7.dp)); Text("فتح المصحف") }
                     }
                     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(palette.background.copy(alpha = .48f)).border(1.dp, palette.accent.copy(alpha = .16f), RoundedCornerShape(16.dp)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Text("الورد القرآني وخطة اليوم والغد", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 14.sp)
@@ -6177,7 +6177,7 @@ private fun HomeDashboardScreen(
                     shadowElevation = if (cardStyleFor("quran") == HomeCardStyle.ELEVATED) 5.dp else 0.dp
                 ) {
                     Column(Modifier.padding(cardPaddingFor("quran").dp), verticalArrangement = Arrangement.spacedBy(cardSpacingFor("quran").dp)) {
-                        Icon(Icons.Default.MenuBook, contentDescription = null, tint = cardAccentFor("quran"), modifier = Modifier.size((26 * cardIconScaleFor("quran")).dp))
+                        Icon(Icons.Default.Book, contentDescription = null, tint = cardAccentFor("quran"), modifier = Modifier.size((26 * cardIconScaleFor("quran")).dp))
                         Text("القرآن الكريم", color = cardTextFor("quran"), fontSize = 13.sp * cardFontScaleFor("quran"), fontWeight = FontWeight(homeFontWeight))
                         Text("أكمل من حيث توقفت", color = cardMutedFor("quran"), fontSize = 10.sp * cardFontScaleFor("quran"))
                         Text("آخر موضع: صفحة $lastReadPage", color = cardMutedFor("quran"), fontSize = 10.sp * cardFontScaleFor("quran"))
@@ -6257,7 +6257,7 @@ private fun HomeDashboardSemanticIcon(icon: AzkarIconKind, tint: Color, family: 
                     AzkarIconKind.FAVORITES -> Icons.Default.Favorite
                     AzkarIconKind.WIDGETS -> Icons.Default.Widgets
                     AzkarIconKind.SETTINGS -> Icons.Default.Settings
-                    AzkarIconKind.QURAN -> Icons.Default.MenuBook
+                    AzkarIconKind.QURAN -> Icons.Default.Book
                     AzkarIconKind.TIMES -> Icons.Default.AccessTime
                     AzkarIconKind.TASBIH -> Icons.Default.Fingerprint
                     AzkarIconKind.QIBLA -> Icons.Default.Explore
