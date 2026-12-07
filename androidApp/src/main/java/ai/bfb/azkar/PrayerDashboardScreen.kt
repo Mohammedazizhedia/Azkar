@@ -497,6 +497,26 @@ internal fun PrayerDashboardScreen(
                                 }
                                 Switch(checked = automation.smartSilentMode, onCheckedChange = { automation = automation.copy(smartSilentMode = it) })
                             }
+                            HorizontalDivider(color = muted.copy(alpha = .16f))
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Column(Modifier.weight(1f)) {
+                                    Text("وضع الجمعة", color = text, fontWeight = FontWeight.SemiBold)
+                                    Text("صامت تلقائي حول الظهر يوم الجمعة فقط", color = muted, fontSize = 11.sp)
+                                }
+                                Switch(checked = automation.fridayModeEnabled, onCheckedChange = { automation = automation.copy(fridayModeEnabled = it) })
+                            }
+                            Text("بدء الصامت قبل الظهر: ${automation.fridayQuietMinutesBefore} دقيقة", color = text, fontSize = 12.sp)
+                            Slider(
+                                value = automation.fridayQuietMinutesBefore.toFloat(),
+                                onValueChange = { automation = automation.copy(fridayQuietMinutesBefore = (it / 5f).toInt() * 5) },
+                                valueRange = 0f..60f, steps = 11, enabled = automation.fridayModeEnabled
+                            )
+                            Text("مدة الصامت بعد الظهر: ${automation.fridaySilentDurationMinutes} دقيقة", color = text, fontSize = 12.sp)
+                            Slider(
+                                value = automation.fridaySilentDurationMinutes.toFloat(),
+                                onValueChange = { automation = automation.copy(fridaySilentDurationMinutes = ((it / 5f).toInt() * 5).coerceIn(30, 180)) },
+                                valueRange = 30f..180f, steps = 29, enabled = automation.fridayModeEnabled
+                            )
                             Text("الصلاة التي تريد تفعيل الإشعارات والصامت الذكي لها", color = muted, fontSize = 12.sp)
                             val prayerChoices = listOf(PrayerName.FAJR, PrayerName.DHUHR, PrayerName.ASR, PrayerName.MAGHRIB, PrayerName.ISHA)
                             prayerChoices.chunked(2).forEach { group ->
@@ -553,7 +573,7 @@ internal fun PrayerDashboardScreen(
                                 runCatching {
                                     automationRepository.save(automation)
                                     PrayerAlarmScheduler.scheduleUpcoming(context.applicationContext)
-                                    automationMessage = if (automation.smartSilentMode && !quietPermissionGranted) {
+                                    automationMessage = if ((automation.smartSilentMode || automation.fridayModeEnabled) && !quietPermissionGranted) {
                                         "تم الحفظ. فعّل صلاحية عدم الإزعاج حتى يعمل الصامت الذكي."
                                     } else if (!exactAlarmsGranted) {
                                         "تم الحفظ؛ قد تتأخر التنبيهات لأن أندرويد لم يمنح إذن التنبيهات الدقيقة."
