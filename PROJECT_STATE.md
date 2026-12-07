@@ -1334,3 +1334,15 @@ This checkpoint records source changes already present on `main` and separates t
 - No new build or APK is authorized by this checkpoint. Tests listed above remain authored/unexecuted unless a later run explicitly records otherwise.
 - Keep issues #5 (Quran), #6 (Settings), #7 (cross-app UI), and #10 (Prayer/Adhan) open until their acceptance evidence is attached.
 - The coordinator integrates specialist findings centrally; no autonomous or always-on agent execution is claimed.
+
+
+## 2026-12-07 — Dropbox JSON merge and Mushaf integration
+
+- Merged PR #20 at `76dccd43bd0be3a3cf98f2d7553382b2bc2ce5da`. The original Dropbox adhkar JSON (235 placements / 8 sections) is now merged at startup with the V10 imported DRAFT using exact Arabic body matching; placements are retained, duplicate source references are merged, primary V10 IDs remain stable, and the resulting batch remains DRAFT/unverified.
+- Fixed the NFC Arabic count normalization issue that caused vocalized "مائة مرة" to parse incorrectly, fixed the normalized XLSX taxonomy header `الاقسام`, and preserved explicitly unverified editorial status when parsing repetition counts.
+- Added independent Mushaf paper themes, tajweed and difficult-word display preferences, persistent highlight color, and saved default tafsir selection.
+- Added checksummed optional `tajweed-ranges.json` support with exact ayah offsets and separate source/license provenance.
+- Added scheduled Quran wird generation for pages, hizb, juz, and surahs, plus fixed/weekday surah rules. Today/tomorrow plans append missing tasks only, preserve existing entries/progress, schedule reminders, and advance the variable cursor once after all variable units are fully read when enabled.
+- Dropbox Elmoshaf folder audit found only the requirements prompt and consolidated code reference; no Quran text, page images/font, tajweed dataset, tafsir, glossary, translation, or audio assets are present. The exact prompt/code are archived in `docs/quran/`; the audit is in `docs/quran/MUSHAF_INTEGRATION_STATUS.md`.
+- Current validation run: Actions #47806199349, source `76dccd4`, queued. Do not claim build success or provide an APK until unit tests, Android test compilation, lint, Debug assembly, signature/version checks, and artifact upload all succeed.
+- Version/build remain `0.3.0-dev` / `10`; Debug only.
