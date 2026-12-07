@@ -538,19 +538,36 @@ internal fun PrayerDashboardScreen(
                 }
                 }
                 item {
-                    AzkarGlassSurface(modifier = Modifier.fillMaxWidth(), tint = surface.copy(alpha = 1f), accent = accent, opacity = glassOpacity, glow = glassGlow, cornerRadius = (AzkarDesignTokens.STANDARD_CARD_RADIUS_DP.dp), borderWidth = 0.dp) {
-                        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text("اتجاه القبلة", color = text, fontSize = 17.sp, fontWeight = FontWeight.Bold)
-                            val config = settings
-                            val coords = if (config?.latitude != null && config.longitude != null) PrayerCoordinates(config.latitude, config.longitude) else null
-                            if (coords == null) Text("أضف إحداثيات موقعك يدويًا من إعدادات المواقيت لحساب اتجاه القبلة.", color = muted, fontSize = 13.sp)
-                            else QiblaCompass(
-                                qiblaBearing = QiblaBearingCalculator.bearingFrom(coords),
-                                coordinates = coords,
-                                accent = accent,
-                                text = text,
-                                muted = muted
-                            )
+                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                        AzkarGlassSurface(
+                            modifier = Modifier.widthIn(max = 380.dp).fillMaxWidth(),
+                            tint = surface.copy(alpha = 1f),
+                            accent = accent,
+                            opacity = glassOpacity,
+                            glow = glassGlow,
+                            cornerRadius = AzkarDesignTokens.STANDARD_CARD_RADIUS_DP.dp,
+                            borderWidth = 0.dp
+                        ) {
+                            Column(
+                                Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 16.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Text("اتجاه القبلة", color = text, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                                val config = settings
+                                val coords = if (config?.latitude != null && config.longitude != null) PrayerCoordinates(config.latitude, config.longitude) else null
+                                if (coords == null) {
+                                    Text("أضف إحداثيات موقعك يدويًا من إعدادات المواقيت لحساب اتجاه القبلة.", color = muted, fontSize = 13.sp)
+                                } else {
+                                    QiblaCompass(
+                                        qiblaBearing = QiblaBearingCalculator.bearingFrom(coords),
+                                        coordinates = coords,
+                                        accent = accent,
+                                        text = text,
+                                        muted = muted
+                                    )
+                                }
+                            }
                         }
                     }
                 }
