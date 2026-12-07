@@ -4595,12 +4595,24 @@ private fun SettingsDialog(
                                         if (group.description.isNotBlank()) Text(group.description, color = palette.muted, fontSize = 10.sp, maxLines = 2, lineHeight = 14.sp)
                                         Text("${group.dhikrIds.size} ذكر • لون مخصص", color = groupTint, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
                                     }
-                                    Column {
-                                        IconButton(enabled = index > 0, onClick = { moveCustomGroup(group.id, -1) }, modifier = Modifier.size(28.dp)) {
-                                            Icon(Icons.Default.ArrowUpward, contentDescription = "تحريك المجموعة لأعلى", tint = palette.muted, modifier = Modifier.size(15.dp))
+                                    Box {
+                                        IconButton(onClick = { dashboardGroupOrderMenuId = group.id }, modifier = Modifier.size(32.dp)) {
+                                            Icon(Icons.Default.SwapVert, contentDescription = "خيارات ترتيب المجموعة", tint = palette.muted)
                                         }
-                                        IconButton(enabled = index < orderedCustomGroups.lastIndex, onClick = { moveCustomGroup(group.id, 1) }, modifier = Modifier.size(28.dp)) {
-                                            Icon(Icons.Default.ArrowDownward, contentDescription = "تحريك المجموعة لأسفل", tint = palette.muted, modifier = Modifier.size(15.dp))
+                                        DropdownMenu(
+                                            expanded = dashboardGroupOrderMenuId == group.id,
+                                            onDismissRequest = { dashboardGroupOrderMenuId = null }
+                                        ) {
+                                            DropdownMenuItem(
+                                                text = { Text("رفع المجموعة") },
+                                                enabled = index > 0,
+                                                onClick = { dashboardGroupOrderMenuId = null; moveCustomGroup(group.id, -1) }
+                                            )
+                                            DropdownMenuItem(
+                                                text = { Text("خفض المجموعة") },
+                                                enabled = index < orderedCustomGroups.lastIndex,
+                                                onClick = { dashboardGroupOrderMenuId = null; moveCustomGroup(group.id, 1) }
+                                            )
                                         }
                                     }
                                     IconButton(onClick = { openGroupEditor(group) }) {
