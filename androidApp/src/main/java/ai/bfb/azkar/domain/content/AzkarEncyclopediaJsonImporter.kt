@@ -339,6 +339,18 @@ object AzkarEncyclopediaJsonImporter {
                 sourceIjtihadiTextAr = preservedIjtihadiText
             )
         }
+        // Resolve the hundred-times expression before the generic "مرة" token.
+        // This avoids interpreting "مئة مرة" as a single repetition.
+        if (containsHundredCount(normalizedSource)) {
+            return RepetitionDefinition(
+                defaultCount = 100,
+                selectionPolicy = CountSelectionPolicy.FIXED,
+                noteAr = sourceText,
+                sourceTextAr = sourceText,
+                ijtihadiCount = 100,
+                sourceIjtihadiTextAr = preservedIjtihadiText
+            )
+        }
         if (Regex("عدد مفتوح|يكثر|حسب التيسر|يكررها|ما تيسر|او اكثر|او ما تيسر|اسبوعيا").containsMatchIn(normalizedSource)) {
             return unresolvedRepetition(sourceText, ijtihadi, preservedIjtihadiText)
         }
@@ -399,8 +411,12 @@ object AzkarEncyclopediaJsonImporter {
             .lowercase()
 
 
+    private fun containsHundredCount(normalized: String): Boolean =
+        Regex("(^|\\\\s)(مائة|مئة|مائه|مئه)(?=\\\\s|$|[،؛,.])").containsMatchIn(normalized)
+
     private fun extractSimpleCount(sourceText: String): Int? {
         val normalized = normalizeCountText(sourceText)
+        if (containsHundredCount(normalized)) return 100
         val tokens = listOf("مائة" to 100, "مئة" to 100, "عشر" to 10, "سبع" to 7, "اربع" to 4, "ثلاث" to 3, "مرة" to 1)
         val matches = tokens.flatMap { (token, value) ->
             Regex(Regex.escape(token)).findAll(normalized).map { it.range.first to value }.toList()
