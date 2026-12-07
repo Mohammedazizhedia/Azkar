@@ -33,6 +33,8 @@ internal object DailyPlanAlarmScheduler {
         if (!remindersEnabled) return
         val now = System.currentTimeMillis()
         val zone = ZoneId.systemDefault()
+        val missedRemindersEnabled = app.getSharedPreferences("azkar_preferences", Context.MODE_PRIVATE)
+            .getBoolean("missed_dhikr_reminders_enabled", false)
         val scheduledIds = mutableSetOf<String>()
         for (offset in 0..1) {
             val date = LocalDate.now(zone).plusDays(offset.toLong())
@@ -42,30 +44,64 @@ internal object DailyPlanAlarmScheduler {
                 val task = runCatching { tasks.getJSONObject(index) }.getOrNull() ?: continue
                 if (task.optBoolean("completed", false)) continue
                 val time = runCatching { LocalTime.parse(task.optString("scheduledTime")) }.getOrNull() ?: continue
-                val lead = task.optInt("reminderMinutes", 10).coerceIn(0, 60).toLong()
-                val triggerAt = LocalDateTime.of(date, time).atZone(zone).minusMinutes(lead).toInstant().toEpochMilli()
-                if (triggerAt <= now) continue
                 val taskId = task.optString("id").takeIf { it.isNotBlank() } ?: continue
-                val requestCode = ("$date:$taskId").hashCode() and 0x7fffffff
                 val title = task.optString("title", "مهمة من خطة اليوم")
                 val detail = task.optString("detail")
-                val intent = Intent(app, DailyPlanAlarmReceiver::class.java)
-                    .setAction(ACTION)
-                    .putExtra("task_title", title)
-                    .putExtra("task_detail", detail)
-                    .putExtra("task_time", time.toString())
-                    .putExtra("reminder_minutes", lead.toInt())
-                    .putExtra("task_id", taskId)
-                val pending = PendingIntent.getBroadcast(
-                    app, requestCode, intent,
-                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-                )
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && manager.canScheduleExactAlarms()) {
-                    manager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pending)
-                } else {
-                    manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pending)
+                val benefit = task.optString("benefit")
+                val source = task.optString("source")
+                val dhikrId = task.optString("dhikrId").takeIf { it.isNotBlank() }
+                val lead = task.optInt("reminderMinutes", 10).coerceIn(0, 60).toLong()
+                val dueAt = LocalDateTime.of(date, time).atZone(zone).toInstant().toEpochMilli()
+                val triggerAt = dueAt - lead * 60_000L
+                if (triggerAt > now) {
+                    val requestCode = ("$date:$taskId:scheduled").hashCode() and 0x7fffffff
+                    val intent = Intent(app, DailyPlanAlarmReceiver::class.java)
+                        .setAction(ACTION)
+                        .putExtra("task_title", title)
+                        .putExtra("task_detail", detail)
+                        .putExtra("task_time", time.toString())
+                        .putExtra("reminder_minutes", lead.toInt())
+                        .putExtra("task_id", taskId)
+                        .putExtra("task_date", date.toString())
+                    val pending = PendingIntent.getBroadcast(
+                        app, requestCode, intent,
+                        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                    )
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && manager.canScheduleExactAlarms()) {
+                        manager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pending)
+                    } else {
+                        manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pending)
+                    }
+                    scheduledIds += requestCode.toString()
                 }
-                scheduledIds += requestCode.toString()
+                // Only explicitly prioritized Dhikr tasks receive the additional
+                // gentle missed-task reminder. Quran tasks are not changed here.
+                if (missedRemindersEnabled && dhikrId != null && task.optBoolean("priority", false)) {
+                    val missedAt = dueAt + 30L * 60_000L
+                    if (missedAt > now) {
+                        val requestCode = ("$date:$taskId:missed").hashCode() and 0x7fffffff
+                        val missedIntent = Intent(app, DailyPlanAlarmReceiver::class.java)
+                            .setAction(ACTION)
+                            .putExtra("task_title", title)
+                            .putExtra("task_detail", detail)
+                            .putExtra("task_time", time.toString())
+                            .putExtra("task_id", taskId)
+                            .putExtra("task_date", date.toString())
+                            .putExtra("missed_reminder", true)
+                            .putExtra("task_benefit", benefit)
+                            .putExtra("task_source", source)
+                        val missedPending = PendingIntent.getBroadcast(
+                            app, requestCode, missedIntent,
+                            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                        )
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && manager.canScheduleExactAlarms()) {
+                            manager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, missedAt, missedPending)
+                        } else {
+                            manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, missedAt, missedPending)
+                        }
+                        scheduledIds += requestCode.toString()
+                    }
+                }
             }
         }
         if (scheduledIds.isNotEmpty()) {
@@ -127,8 +163,14 @@ internal class DailyPlanAlarmReceiver : BroadcastReceiver() {
         val detail = intent.getStringExtra("task_detail").orEmpty()
         val time = intent.getStringExtra("task_time").orEmpty()
         val lead = intent.getIntExtra("reminder_minutes", 0)
+        val missedReminder = intent.getBooleanExtra("missed_reminder", false)
+        val benefit = intent.getStringExtra("task_benefit").orEmpty()
+        val source = intent.getStringExtra("task_source").orEmpty()
+        val taskDate = intent.getStringExtra("task_date").orEmpty()
+        val tomorrow = taskDate == LocalDate.now(ZoneId.systemDefault()).plusDays(1).toString()
         val launch = Intent(context, MainActivity::class.java)
             .putExtra("open_daily_plan", true)
+            .putExtra("open_tomorrow_plan", tomorrow)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
         val contentIntent = PendingIntent.getActivity(
             context, 8401, launch,
@@ -136,9 +178,19 @@ internal class DailyPlanAlarmReceiver : BroadcastReceiver() {
         )
         val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) Notification.Builder(context, channelId)
             else Notification.Builder(context)
+        val reminderTitle = if (missedReminder) "فاتك ذكر مهم: $title"
+            else if (lead > 0) "اقترب موعد: $title" else "حان موعد: $title"
+        val reminderText = if (missedReminder) {
+            listOf(
+                "لم يُسجّل إكمال هذا الذكر في موعده. يمكنك استكماله الآن.",
+                benefit.takeIf { it.isNotBlank() }?.let { "الفائدة المذكورة في الموسوعة: $it" },
+                source.takeIf { it.isNotBlank() }?.let { "المصدر: $it" }
+            ).filterNotNull().joinToString(" • ")
+        } else listOf(detail, time).filter { it.isNotBlank() }.joinToString(" • ")
         builder.setSmallIcon(R.drawable.ic_notification_prayer)
-            .setContentTitle(if (lead > 0) "اقترب موعد: $title" else "حان موعد: $title")
-            .setContentText(listOf(detail, time).filter { it.isNotBlank() }.joinToString(" • "))
+            .setContentTitle(reminderTitle)
+            .setContentText(reminderText)
+            .setStyle(Notification.BigTextStyle().bigText(reminderText))
             .setCategory(Notification.CATEGORY_REMINDER)
             .setAutoCancel(true)
             .setContentIntent(contentIntent)
