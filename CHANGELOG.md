@@ -1,7 +1,7 @@
-## 2026-12-07 — V10_2 becomes the sole adhkar source
-- Corrected the startup pipeline to import only `azkar-encyclopedia-v10_2.source.json` (291 declared unique master records); no old adhkar JSON or seed package is merged.
+## 2026-12-07 — V11 becomes the sole adhkar source
+- Corrected the startup pipeline to import only `azkar-encyclopedia-v11.source.json` (291 declared unique master records); no old adhkar JSON or seed package is merged.
 - Removed the legacy 235-placement package, older/duplicate source copies, the previous seed batch, and the obsolete content-merger implementation.
-- Added a one-time local content-store migration to replace previous package revisions with the V10_2 DRAFT. Counter progress, favorites, notes, and personalization remain in separate stores; later revisions for the same source batch are preserved.
+- Added a one-time local content-store migration to replace previous package revisions with the V11 DRAFT. Counter progress, favorites, notes, and personalization remain in separate stores; later revisions for the same source batch are preserved.
 - Added instrumentation-test source for the one-time replacement and idempotent subsequent launches.
 - PR #21 remains draft/open on `feature/mushaf-json-merge-2026-12-07`. No CI pass or APK is claimed; version/build remain 0.3.0-dev / 10.
 
@@ -717,7 +717,15 @@
 - Visual-only; not yet built, linted, or device-tested. Version/build remain `0.3.0-dev / 10`.
 
 
-### V10_2 source + matrix membership support — 2026-12-07
-- Added the V10_2 source JSON to Android assets and extended the importer to its `master_items` / `total_unique_items` `by_sheet` format.
+### V11 source + matrix membership support — 2026-12-07
+- Added the V11 source JSON to Android assets and extended the importer to its `master_items` / `total_unique_items` `by_sheet` format.
 - Added in-app matrix editing with checkbox membership updates and new DRAFT revisions.
 - Appends only; no build or device validation has been performed. Version/build remain 0.3.0-dev / 10.
+
+
+## 2026-12-07 — V11 content source
+
+- The latest Dropbox upload `موسوعة_الأذكار_الشاملة_V11.json` is the sole bundled encyclopedia source: `androidApp/src/main/assets/content/azkar-encyclopedia-v11.source.json`.
+- The uploaded V11 records, sheets, and `by_sheet` mapping are structurally identical to the previously reviewed V10_2 dataset; only the title was normalized to V11. 291 unique source records; the importer excludes the one technical app-feature record, leaving 290 dhikr records.
+- No V10/V10_2/235-item legacy JSON assets are used by the app.
+- Validation and Debug APK build are pending CI; do not label a build as successful before the workflow finishes.
