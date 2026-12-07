@@ -151,7 +151,8 @@ internal object PrayerAlarmScheduler {
                 val quietEnd = dhuhrAt.plusMinutes(automation.fridaySilentDurationMinutes.toLong())
                 if (quietEnd.isAfter(now)) {
                     val startAt = if (quietStart.isAfter(now)) quietStart else now.plusSeconds(2)
-                    schedule(context, alarmManager, startAt.toInstant().toEpochMilli(), ACTION_FRIDAY_QUIET_START, PrayerName.DHUHR, automation.fridaySilentDurationMinutes, ids)
+                    val quietDuration = java.time.Duration.between(startAt, quietEnd).toMinutes().toInt().coerceAtLeast(1)
+                    schedule(context, alarmManager, startAt.toInstant().toEpochMilli(), ACTION_FRIDAY_QUIET_START, PrayerName.DHUHR, quietDuration, ids)
                     schedule(context, alarmManager, quietEnd.toInstant().toEpochMilli(), ACTION_QUIET_END, PrayerName.DHUHR, 0, ids)
                 }
             }
