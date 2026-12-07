@@ -221,3 +221,7 @@ Do not delete or materially weaken an approved requirement without explicit user
 - Ijtihadi target defaults are derived from the parsed source default: preserve 4, 7, or 100; use 7 for every other or unresolved default. Keep the source's ijtihadi wording separately as audit metadata.
 - Ijtihadi mode is disabled by default. It is a separate setting from the existing default-count mode and has persisted per-section and per-subgroup overrides. Toggling modes must not reset progress or overwrite explicit per-dhikr targets.
 - Editorial status colors are presentation only, never a substitute for the actual status text. The UI offers side-bar, corner-mark, and colored-border styles, plus a global disable switch. The status label remains available in expanded details.
+
+
+## Workbook technical proposals are not dhikr — 2026-12-07
+- The V10 `مقترح - خصائص التطبيق` sheet describes application metadata (material type: Quran/Hadith/Wird, time, search tags, Durrar al-Sunniyyah source link, audio reading). Do not present that row as a countable dhikr. Preserve the requirements in the roadmap and implement them as structured content metadata when scheduled.
