@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -84,7 +85,7 @@ internal fun QiblaCompass(
 
     val hasHeading = trueHeading.isFinite()
     val relativeBearing = if (hasHeading) (qiblaBearing.toFloat() - trueHeading + 360f) % 360f else 0f
-    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(Modifier.widthIn(max = 320.dp).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         if (sensorAvailable == 1) {
             Canvas(Modifier.size(216.dp)) {
                 val center = Offset(size.width / 2f, size.height / 2f)
