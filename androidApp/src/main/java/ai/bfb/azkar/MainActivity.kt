@@ -2416,7 +2416,7 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
                     appSettings = appSettings.copy(globalRepetitionDefault = newValue)
                     persistAppSettings(appSettings)
                     allAdhkar.forEach { item ->
-                        if (customTargets[item.id] != true && categoryTargets[item.categoryId] == null) {
+                        if (customTargets[item.id] != true && categoryTargets[item.categoryId] == null && item.subgroupId?.let { subgroupTargets[it] } == null) {
                             targets = targets + (item.id to newValue)
                         }
                     }
@@ -2442,7 +2442,7 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
                 },
                 onResetItem = { id ->
                     val item = allAdhkar.first { it.id == id }
-                    val inherited = categoryTargets[item.categoryId] ?: item.initialTarget
+                    val inherited = item.subgroupId?.let { subgroupTargets[it] } ?: categoryTargets[item.categoryId] ?: item.initialTarget
                     targets = targets + (id to inherited)
                     customTargets = customTargets + (id to false)
                     prefs.edit().remove("target_${id}").putBoolean("custom_${id}", false).apply()
@@ -2866,7 +2866,7 @@ private fun DhikrCard(
                         onValueChange = { value -> groupTargetInput = value.filter(Char::isDigit).take(4) },
                         label = { Text("العدد الجديد") },
                         singleLine = true,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
                         modifier = Modifier.fillMaxWidth()
                     )
                     Text("سيظل العدد الحالي المنجَز محفوظًا، كما ستظل التعديلات الفردية الخاصة بكل ذكر كما هي.", color = palette.muted, fontSize = 10.sp)
@@ -2881,6 +2881,11 @@ private fun DhikrCard(
                             prefs.edit().putInt("subgroup_target_$selectedSubgroupId", newTarget).apply()
                         } else {
                             categoryTargets = categoryTargets + (selectedCollection to newTarget)
+                            val affectedSubgroups = groupItems.mapNotNull { it.subgroupId }.distinct()
+                            affectedSubgroups.forEach { subgroupId ->
+                                subgroupTargets = subgroupTargets + (subgroupId to newTarget)
+                                prefs.edit().putInt("subgroup_target_$subgroupId", newTarget).apply()
+                            }
                             prefs.edit().putInt("category_target_$selectedCollection", newTarget).apply()
                         }
                         groupItems.filterNot { customTargets[it.id] == true }.forEach { item ->
