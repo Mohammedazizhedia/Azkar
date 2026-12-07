@@ -180,4 +180,31 @@ class DailyPlanTaskProgressTest {
         assertEquals("أذكار الصباح • الاستغفار", dailyPlanDhikrGroupLabel("أذكار الصباح", "الاستغفار"))
         assertEquals("أذكار الصباح", dailyPlanDhikrGroupLabel("أذكار الصباح", "  "))
     }
+
+    @Test fun completionUndoStackPopsLatestActionsInReverseOrder() {
+        val first = DhikrCompletionUndoAction("a", 2, 3)
+        val second = DhikrCompletionUndoAction("b", 0, 1)
+        val third = DhikrCompletionUndoAction("c", 4, 5)
+        val (afterThird, poppedThird) = popDhikrCompletionUndoAction(listOf(first, second, third))
+        assertEquals(third, poppedThird)
+        assertEquals(listOf(first, second), afterThird)
+        val (afterSecond, poppedSecond) = popDhikrCompletionUndoAction(afterThird)
+        assertEquals(second, poppedSecond)
+        assertEquals(listOf(first), afterSecond)
+    }
+
+    @Test fun snackbarUndoTargetsDhikrWithoutRemovingOtherUndoActions() {
+        val first = DhikrCompletionUndoAction("a", 2, 3)
+        val second = DhikrCompletionUndoAction("b", 0, 1)
+        val third = DhikrCompletionUndoAction("a", 5, 6)
+        val (remaining, popped) = popDhikrCompletionUndoAction(listOf(first, second, third), "a")
+        assertEquals(third, popped)
+        assertEquals(listOf(first, second), remaining)
+    }
+
+    @Test fun emptyUndoStackReturnsNoAction() {
+        val (remaining, action) = popDhikrCompletionUndoAction(emptyList())
+        assertEquals(emptyList<DhikrCompletionUndoAction>(), remaining)
+        assertEquals(null, action)
+    }
 }
