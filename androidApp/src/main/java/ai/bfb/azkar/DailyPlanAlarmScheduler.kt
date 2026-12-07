@@ -28,6 +28,9 @@ internal object DailyPlanAlarmScheduler {
         val app = context.applicationContext
         val manager = app.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         cancelExisting(app, manager)
+        val remindersEnabled = app.getSharedPreferences("azkar_preferences", Context.MODE_PRIVATE)
+            .getBoolean("daily_plan_reminders_enabled", true)
+        if (!remindersEnabled) return
         val now = System.currentTimeMillis()
         val zone = ZoneId.systemDefault()
         val scheduledIds = mutableSetOf<String>()
