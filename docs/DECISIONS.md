@@ -264,3 +264,12 @@ Do not delete or materially weaken an approved requirement without explicit user
 - Optional missed reminders are only scheduled for explicitly prioritized Dhikr tasks, 30 minutes after their scheduled time, and only while they remain incomplete. The feature is disabled by default and controlled separately from ordinary plan reminders.
 - The reminder may show the benefit and reference exactly as stored in the source, with wording that identifies it as source-provided text. The app must not claim that a user definitely lost a divine reward or spiritual benefit.
 - A notification opens the date-specific Today/Tomorrow plan. Device acceptance of notification delivery, permissions, exact-alarm fallback, and navigation remains required.
+
+
+## 2026-12-08 — Prayer product scope decisions
+- Adopt the prayer master execution prompt as the implementation source of truth: `docs/PRAYER_MASTER_EXECUTION_PROMPT.md`.
+- Prayer tasks in Daily Plan are prayer bundles with independent Fard, rawatib, Adhan response, dua, post-prayer adhkar, Qiyam and Shaf/Witr subtasks; no duplicate prayer database.
+- Fard primary outcomes: congregation, on-time alone, missed. Not-yet/not-recorded/excused remain neutral and distinct. First congregation is a separate target.
+- Canonical Azkar records are reused for religious text to avoid duplicated or drifting wording.
+- Widget Studio is deferred to the final cross-domain integration phase.
+- The Elmoshaf Dropbox folder contains Mushaf materials, not verified Adhan audio/assets; do not infer Adhan content from it.
