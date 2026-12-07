@@ -2051,6 +2051,7 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
                         tajweedEnabled = quranReadingPreferences.tajweedEnabled,
                         highlightDifficultWords = quranReadingPreferences.highlightDifficultWords,
                         difficultWordColorIndex = quranReadingPreferences.difficultWordColorIndex,
+                        selectedTafsirId = quranReadingPreferences.selectedTafsirId,
                         onDifficultWordColorIndexChange = { index ->
                             val updated = quranReadingPreferences.copy(difficultWordColorIndex = index)
                             runCatching { quranReadingSettingsRepository.saveReading(updated) }
