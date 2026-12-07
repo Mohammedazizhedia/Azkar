@@ -89,3 +89,5 @@ This document records the requested behavior. It must not be described as implem
 - The seven-day chart is labelled as a completion rate for saved tasks, not a claim about reading time or devotional quality.
 - Missed reminders are eligible only when the global plan-reminder switch and missed-Dhikr switch are enabled, the task is a Dhikr task marked priority, it is still incomplete, and the grace-period reminder is still in the future.
 - Added unit coverage for progress status classification, historical/current chart behavior, and missed-reminder eligibility. Physical phone/tablet notification delivery and visual acceptance remain a separate device check.
+
+- Current/future/historical plan progress is date-scoped: live counters are used only for today's plan; other dates use the completion state stored with that date's task. This avoids today's counter leaking into tomorrow's plan or historical charts.
