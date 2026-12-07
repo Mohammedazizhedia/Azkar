@@ -570,10 +570,11 @@ The user has authorized the project manager to close work only after its accepta
 
 ## 2026-12-07 — Content integration checkpoint
 
-- [x] Add latest encyclopedia source as app DRAFT v3, preserving original 253 entries and appending the two requested salawat with IJTIHAD classification (255 total).
+- [x] Add latest encyclopedia source as app DRAFT v3, preserving original 253 entries exactly and appending only the supplied Salat al-Madad with IJTIHAD classification (254 total). Salat al-Inam remains pending exact wording/source.
 - [x] Importer preserves IJTIHAD status and the الصلاة على النبي subgroup.
 - [x] Add instrumentation assertions for source count and classification (source updated; execution pending).
 - [x] Limit normal Debug workflow to 20 minutes and remove emulator boot from the standard build path.
 - [ ] Collate and review a complete source for الصلاة المشيشية.
 - [ ] Establish complete reliable texts for أحزاب النصر والبحر والإخفاء وفتح الأقفال.
-- [ ] Render Qur'anic basmala as a separate centered line and visually verify Arabic typography.
+- [x] Implement separate centered basmala rendering in adhkar cards.
+- [ ] Visually verify basmala typography and spacing on MatePad/Samsung.
