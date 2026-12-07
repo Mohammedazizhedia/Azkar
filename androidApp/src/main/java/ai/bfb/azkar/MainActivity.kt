@@ -1756,8 +1756,8 @@ private fun AzkarApp(
                     onOpenPrayer = { showHomeDashboard = false; showPrayerDashboard = true },
                     onOpenWidgets = { returnToPrayerAfterWidgetStudio = false; showHomeDashboard = false; showWidgetStudio = true },
                     onOpenSettings = { showHomeDashboard = false; showSettings = true },
-                    onOpenDailyPlan = { returnHomeAfterStatistics = true; showHomeDashboard = false; openTomorrowPlan = false; showStatistics = true },
-                    onOpenTomorrowPlan = { returnHomeAfterStatistics = true; showHomeDashboard = false; openTomorrowPlan = true; showStatistics = true }
+                    onOpenDailyPlan = { returnToDailyPlanAfterDhikr = false; returnHomeAfterStatistics = true; showHomeDashboard = false; openTomorrowPlan = false; showStatistics = true },
+                    onOpenTomorrowPlan = { returnToDailyPlanAfterDhikr = false; returnHomeAfterStatistics = true; showHomeDashboard = false; openTomorrowPlan = true; showStatistics = true }
                     )
                 }
             }
@@ -2193,6 +2193,7 @@ private fun AzkarApp(
                     palette = palette,
                     modifier = Modifier.align(Alignment.BottomCenter),
                     onHome = {
+                        returnToDailyPlanAfterDhikr = false
                         pendingQuranPage = null
                         activeQuranTask = null
                         activeQuranTaskDate = null
