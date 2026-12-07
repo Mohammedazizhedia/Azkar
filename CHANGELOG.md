@@ -714,3 +714,13 @@
 - Added the V10_2 source JSON to Android assets and extended the importer to its `master_items` / `total_unique_items` `by_sheet` format.
 - Added in-app matrix editing with checkbox membership updates and new DRAFT revisions.
 - Appends only; no build or device validation has been performed. Version/build remain 0.3.0-dev / 10.
+
+
+## 0.3.0-dev — 2026-12-07 (Dropbox JSON merge and Mushaf integration)
+- Merged the original Dropbox 235-placement adhkar JSON with the V10 imported DRAFT by exact Arabic body text, preserving all placements, source references, and primary identifiers. The merged content remains DRAFT/unverified.
+- Corrected Arabic count normalization for vocalized hundred-count phrases and repaired XLSX taxonomy-header filtering and explicit unverified-count review.
+- Added persisted Mushaf paper themes, tajweed/difficult-word display controls, highlight color, and selected default tafsir preference.
+- Added checksum- and license-attributed optional tajweed range ingestion.
+- Added configurable Quran wird generation for pages, hizb, juz, and surahs; fixed and weekday surah schedules; today/tomorrow plan insertion; reminders; page-progress tracking; and cursor advancement after completion.
+- Added source and code reference archives under `docs/quran/` and a Dropbox source audit.
+- Build verification pending Actions run #47806199349. Version/build remain 0.3.0-dev / 10; Debug only. No APK is claimed yet.
