@@ -2,7 +2,8 @@
 
 - Added the latest versioned 255-record encyclopedia asset while preserving all 253 original source entries.
 - Added user-specified Salat al-Madad and requested Salat al-Inam under the Prophet-salawat subgroup; both are explicitly classified as **ijtihad / unverified**, with no invented repetition count or special virtue.
-- Added importer support and an instrumentation assertion for the ijtihad editorial status.
+- Added importer support and instrumentation assertions for both ijtihad entries and their subgroup placement.
+- Updated adhkar cards to render Qur'anic basmala as a separate centered line and content review to label اجتهاد distinctly.
 - Reduced the standard Debug workflow to a 20-minute job cap; normal path no longer boots an emulator.
 - The encyclopedia remains DRAFT. Mashishiyya and the requested ahzab remain pending complete-source collation.
 - No APK/ZIP build was started; version/build number unchanged.
