@@ -400,11 +400,17 @@ internal fun DailyPlanDashboardScreen(
     // are never rewritten, so user edits and completed page history remain intact.
     LaunchedEffect(selectedDate, today, quranWirdConfig, planReloadToken) {
         if (!quranWirdConfig.enabled || selectedDate < today || selectedDate > today.plusDays(1)) return@LaunchedEffect
-        val dayOffset = if (selectedDate == today.plusDays(1)) 1 else 0
+        val cursorAdvancedForToday = context.getSharedPreferences("azkar_preferences", Context.MODE_PRIVATE)
+            .getBoolean("quran_wird_cursor_advanced_$today", false)
+        val dayOffset = if (selectedDate == today.plusDays(1) && !cursorAdvancedForToday) 1 else 0
         val existing = runCatching { store.load(selectedDate) }.getOrNull() ?: return@LaunchedEffect
         val existingIds = existing.mapTo(mutableSetOf()) { it.id }
+        val hasVariableWird = existing.any { it.id.startsWith("quran_wird_var_${selectedDate}_") }
         val additions = QuranWirdPlanGenerator.generateForDate(quranWirdConfig, selectedDate, dayOffset)
-            .filterNot { it.stableTaskId in existingIds }
+            .filterNot { generated ->
+                if (generated.isVariableSequential) hasVariableWird
+                else generated.stableTaskId in existingIds
+            }
             .map { generated ->
                 val kind = when (generated.targetKind) {
                     QuranWirdTargetKind.SURAH -> DailyTaskKind.QURAN_SURAH
