@@ -186,7 +186,7 @@ object AzkarEncyclopediaJsonImporter {
         }
     }
 
-    private fun parseRepetition(
+    internal fun parseRepetition(
         sourceText: String,
         explicitIjtihadiCount: Int? = null,
         sourceIjtihadiTextAr: String? = null
