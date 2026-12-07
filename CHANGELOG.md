@@ -761,3 +761,10 @@
 - The uploaded V11 records, sheets, and `by_sheet` mapping are structurally identical to the previously reviewed V10_2 dataset; only the title was normalized to V11. 291 unique source records; the importer excludes the one technical app-feature record, leaving 290 dhikr records.
 - No V10/V10_2/235-item legacy JSON assets are used by the app.
 - Validation and Debug APK build are pending CI; do not label a build as successful before the workflow finishes.
+
+
+## 2026-12-08 — Prayer experience planning
+- Added `docs/PRAYER_MASTER_EXECUTION_PROMPT.md` with research-backed product strategy, detailed execution phases and acceptance criteria.
+- Expanded prayer bundle requirements to include Fard outcome states, congregation/first-jama'ah, rawatib, Adhan response, dua after Adhan, post-prayer adhkar, Qiyam, Shaf/Witr and separate analytics.
+- Recorded the separate Dhikr plan navigation defect in Issue #24.
+- No app code or APK changed in this planning batch.
