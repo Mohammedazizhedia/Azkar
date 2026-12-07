@@ -65,10 +65,13 @@ internal object DailyPlanAlarmScheduler {
                 scheduledIds += requestCode.toString()
             }
         }
-        if (scheduledIds.isNotEmpty()) {
-            // One midnight refresh advances the two-day window without cancelling
-            // other tasks that may have reminders scheduled for the same minute.
-            val refreshDate = LocalDate.now(zone).plusDays(1)
+        val tomorrow = LocalDate.now(zone).plusDays(1)
+        val tomorrowPlanRaw = app.getSharedPreferences(PLAN_PREFS, Context.MODE_PRIVATE).getString(tomorrow.toString(), null)
+        val hasTomorrowPlan = runCatching { JSONArray(tomorrowPlanRaw ?: "[]").length() > 0 }.getOrDefault(false)
+        if (scheduledIds.isNotEmpty() || hasTomorrowPlan) {
+            // Refresh the two-day reminder window at midnight. If tomorrow has a
+            // saved plan, the receiver also announces that it is now today's plan.
+            val refreshDate = tomorrow
             val refreshAt = refreshDate.atStartOfDay(zone).toInstant().toEpochMilli()
             val refreshId = ("window-refresh:$refreshDate").hashCode() and 0x7fffffff
             val refreshIntent = Intent(app, DailyPlanAlarmReceiver::class.java)
@@ -102,9 +105,54 @@ internal object DailyPlanAlarmScheduler {
     }
 }
 
+private fun notifyDailyPlanActivated(context: Context) {
+    if (Build.VERSION.SDK_INT >= 33 &&
+        context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED
+    ) return
+    val today = LocalDate.now(ZoneId.systemDefault())
+    val preferences = context.getSharedPreferences("azkar_daily_plans_v1", Context.MODE_PRIVATE)
+    val taskCount = runCatching {
+        JSONArray(preferences.getString(today.toString(), null) ?: "[]").length()
+    }.getOrDefault(0)
+    if (taskCount == 0) return
+
+    val state = context.getSharedPreferences("azkar_daily_plan_alarm_ids", Context.MODE_PRIVATE)
+    val marker = "activated_$today"
+    if (state.getBoolean(marker, false)) return
+    if (!state.edit().putBoolean(marker, true).commit()) return
+
+    val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+    val channelId = "azkar_daily_plan_reminders"
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        manager.createNotificationChannel(
+            NotificationChannel(channelId, "تذكيرات خطة الورد", NotificationManager.IMPORTANCE_DEFAULT).apply {
+                description = "تنبيه عند بدء خطة اليوم الجديدة"
+            }
+        )
+    }
+    val launch = Intent(context, MainActivity::class.java)
+        .putExtra("open_daily_plan", true)
+        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+    val contentIntent = PendingIntent.getActivity(
+        context, 8402, launch,
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+    )
+    val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) Notification.Builder(context, channelId)
+        else Notification.Builder(context)
+    builder.setSmallIcon(R.drawable.ic_notification_prayer)
+        .setContentTitle("خطة اليوم جاهزة")
+        .setContentText("بدأ يوم جديد بخطتك • $taskCount مهمة")
+        .setCategory(Notification.CATEGORY_REMINDER)
+        .setAutoCancel(true)
+        .setContentIntent(contentIntent)
+        .setPriority(Notification.PRIORITY_DEFAULT)
+    manager.notify(("daily-plan-activated:$today").hashCode() and 0x7fffffff, builder.build())
+}
+
 internal class DailyPlanAlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.getBooleanExtra("window_refresh", false)) {
+            notifyDailyPlanActivated(context.applicationContext)
             DailyPlanAlarmScheduler.scheduleUpcoming(context.applicationContext)
             return
         }
