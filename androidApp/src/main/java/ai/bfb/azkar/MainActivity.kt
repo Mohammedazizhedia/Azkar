@@ -2490,6 +2490,25 @@ private fun GreetingPanel(p: Palette, scale: Float) {
     }
 }
 
+private fun splitBasmalaForDisplay(rawText: String): Pair<String, String>? {
+    val text = rawText.trim().removePrefix("{").trim()
+    val basmala = listOf(
+        "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
+        "بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ",
+        "بسم الله الرحمن الرحيم"
+    ).firstOrNull { text.contains(it) } ?: return null
+    val start = text.indexOf(basmala)
+    val prefix = text.substring(0, start).trim()
+    val surah = text.substring(start + basmala.length)
+        .trim()
+        .removePrefix("*")
+        .trim()
+        .replaceFirst("}", "")
+        .trim()
+    if (surah.isBlank()) return null
+    return prefix to surah
+}
+
 @Composable
 private fun DhikrCard(
     dhikr: Dhikr,
@@ -2601,13 +2620,36 @@ private fun DhikrCard(
             Text(it, color = palette.muted, fontSize = (10 * fontScale).sp, lineHeight = (15 * fontScale).sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
             Spacer(Modifier.height(5.dp))
         }
-        Text(
-            dhikr.text, color = palette.text, fontSize = (25 * fontScale).sp,
-            lineHeight = (41 * fontScale * lineSpacing).sp, letterSpacing = (letterSpacing * fontScale).sp, fontWeight = if (fontFamilyChoice == FontFamilyChoice.AMIRI_QURAN) FontWeight.Bold else FontWeight.SemiBold, textAlign = TextAlign.Center,
-            fontFamily = AzkarFonts.forChoice(fontContext, fontFamilyChoice),
-            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
-                .pointerInput(dhikr.id) { detectTapGestures(onLongPress = { onLongPressSelect() }) }
-        )
+        val separatedBasmala = remember(dhikr.id, dhikr.text) { splitBasmalaForDisplay(dhikr.text) }
+        val quranTextModifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
+            .pointerInput(dhikr.id) { detectTapGestures(onLongPress = { onLongPressSelect() }) }
+        if (separatedBasmala == null) {
+            Text(
+                dhikr.text, color = palette.text, fontSize = (25 * fontScale).sp,
+                lineHeight = (41 * fontScale * lineSpacing).sp, letterSpacing = (letterSpacing * fontScale).sp,
+                fontWeight = if (fontFamilyChoice == FontFamilyChoice.AMIRI_QURAN) FontWeight.Bold else FontWeight.SemiBold,
+                textAlign = TextAlign.Center, fontFamily = AzkarFonts.forChoice(fontContext, fontFamilyChoice),
+                modifier = quranTextModifier
+            )
+        } else {
+            val (prefix, surahText) = separatedBasmala
+            if (prefix.isNotBlank()) {
+                Text(prefix, color = palette.muted, fontSize = (12 * fontScale).sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+            }
+            Text(
+                "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ", color = palette.accent,
+                fontSize = (18 * fontScale).sp, fontWeight = FontWeight.SemiBold,
+                textAlign = TextAlign.Center, fontFamily = AzkarFonts.forChoice(fontContext, fontFamilyChoice),
+                modifier = Modifier.fillMaxWidth().padding(top = 5.dp, bottom = 2.dp)
+            )
+            Text(
+                surahText, color = palette.text, fontSize = (25 * fontScale).sp,
+                lineHeight = (41 * fontScale * lineSpacing).sp, letterSpacing = (letterSpacing * fontScale).sp,
+                fontWeight = if (fontFamilyChoice == FontFamilyChoice.AMIRI_QURAN) FontWeight.Bold else FontWeight.SemiBold,
+                textAlign = TextAlign.Center, fontFamily = AzkarFonts.forChoice(fontContext, fontFamilyChoice),
+                modifier = quranTextModifier
+            )
+        }
         Spacer(Modifier.height(6.dp))
         TextButton(onClick = { showDetails = !showDetails }, contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp), modifier = Modifier.align(Alignment.Start).heightIn(min = 32.dp)) {
             Text(if (showDetails) "إخفاء الفائدة والمصدر" else "عرض الفائدة والمصدر", fontSize = 11.sp)
@@ -4865,7 +4907,19 @@ private fun ContentManagementScreen(
                                         Text(record.titleAr, color = palette.text, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                                         Text((placement?.sectionTitleAr ?: "") + " • " + (placement?.subgroupTitleAr ?: ""), color = palette.muted, fontSize = 10.sp)
                                     }
-                                    Text(if (record.id in reviewCheckedIds) "VERIFIED" else "غير موثق", color = if (record.id in reviewCheckedIds) palette.accent else MaterialTheme.colorScheme.error, fontSize = 9.sp)
+                                    Text(
+                                        when {
+                                            record.id in reviewCheckedIds -> "موثوق بعد المراجعة"
+                                            record.editorialStatus == EditorialStatus.IJTIHAD -> "اجتهاد"
+                                            else -> "غير موثق"
+                                        },
+                                        color = when {
+                                            record.id in reviewCheckedIds -> palette.accent
+                                            record.editorialStatus == EditorialStatus.IJTIHAD -> Color(0xFFB7791F)
+                                            else -> MaterialTheme.colorScheme.error
+                                        },
+                                        fontSize = 9.sp
+                                    )
                                 }
                                 Text(record.bodyAr, color = palette.text, fontSize = 15.sp, lineHeight = 25.sp)
                                 Text("التكرار: " + (placement?.repetition?.sourceTextAr ?: ""), color = palette.muted, fontSize = 10.sp)
