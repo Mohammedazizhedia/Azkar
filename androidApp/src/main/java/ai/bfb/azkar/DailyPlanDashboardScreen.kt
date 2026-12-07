@@ -56,6 +56,9 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import ai.bfb.azkar.domain.quran.QuranWirdScheduleConfig
 import ai.bfb.azkar.domain.quran.QuranWirdPlanGenerator
 import ai.bfb.azkar.domain.quran.QuranWirdTargetKind
+import ai.bfb.azkar.domain.prayer.FardPrayer
+import ai.bfb.azkar.domain.prayer.PrayerOutcome
+import ai.bfb.azkar.data.prayer.SharedPreferencesPrayerAccountabilityRepository
 import ai.bfb.azkar.data.prayer.SharedPreferencesPrayerAccountabilityRepository
 import ai.bfb.azkar.data.widget.SharedPreferencesPrayerDashboardRepository
 import ai.bfb.azkar.domain.prayer.*
@@ -552,6 +555,13 @@ internal fun DailyPlanDashboardScreen(
     }
     val quranProgress = quranProgressLoad.getOrDefault(emptyMap())
     val quranProgressError = quranProgressLoad.exceptionOrNull()?.message
+    val prayerAccountabilityRepository = remember(context) {
+        SharedPreferencesPrayerAccountabilityRepository(context.applicationContext)
+    }
+    val prayerDayLoad = remember(prayerAccountabilityRepository, selectedDate) {
+        runCatching { prayerAccountabilityRepository.loadDay(selectedDate) }
+    }
+    val prayerDay = prayerDayLoad.getOrNull()
     val progressSummary = summarizeDailyPlanProgress(
         tasks, counterProgress, counterTargets, quranProgress, selectedDate, today, LocalDateTime.now()
     )
@@ -754,6 +764,14 @@ internal fun DailyPlanDashboardScreen(
                 Text("تقدم اليوم يُحسب من العداد الفعلي. سجل الأيام السابقة يعتمد على حالة الإكمال المحفوظة لكل يوم.", color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp)
             }
         }
+
+        PrayerDailyPlanSummaryCard(
+            date = selectedDate,
+            day = prayerDay,
+            loadError = prayerDayLoad.exceptionOrNull()?.message,
+            palette = palette,
+            onOpenAccountability = onOpenPrayerAccountability
+        )
 
         Spacer(Modifier.height(8.dp))
         Surface(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), color = palette.surface) {
@@ -1277,4 +1295,66 @@ private fun AddDailyPlanTaskDialog(
         dismissButton = { TextButton(onClick = onDismiss) { Text("إلغاء") } },
         containerColor = palette.surface
     )
+}
+
+@Composable
+private fun PrayerDailyPlanSummaryCard(
+    date: LocalDate,
+    day: ai.bfb.azkar.domain.prayer.PrayerAccountabilityDay?,
+    loadError: String?,
+    palette: Palette,
+    onOpenAccountability: () -> Unit
+) {
+    val dateLabel = if (date == LocalDate.now()) "اليوم" else "خطة الغد"
+    fun statusLabel(outcome: PrayerOutcome): String = when (outcome) {
+        PrayerOutcome.IN_JAMAAH -> "جماعة"
+        PrayerOutcome.ON_TIME -> "في الوقت"
+        PrayerOutcome.MISSED -> "فاتت"
+        PrayerOutcome.NOT_YET -> "لم أصل بعد"
+        PrayerOutcome.NOT_RECORDED -> "لم يُسجل"
+    }
+    fun statusColor(outcome: PrayerOutcome): Color = when (outcome) {
+        PrayerOutcome.IN_JAMAAH -> Color(0xFF27865A)
+        PrayerOutcome.ON_TIME -> palette.accent
+        PrayerOutcome.MISSED -> MaterialTheme.colorScheme.error
+        PrayerOutcome.NOT_YET, PrayerOutcome.NOT_RECORDED -> palette.muted
+    }
+    Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), color = palette.surface) {
+        Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("الصلاة والسنن", color = palette.text, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                    Text("ملخص مستقل عن إنجاز الأذكار والورد القرآني • $dateLabel", color = palette.muted, fontSize = 9.sp)
+                }
+                TextButton(onClick = onOpenAccountability) { Text("تسجيل ومراجعة", fontSize = 10.sp) }
+            }
+            if (loadError != null) {
+                Text("تعذرت قراءة سجل الصلاة: $loadError", color = MaterialTheme.colorScheme.error, fontSize = 10.sp)
+            } else {
+                FardPrayer.entries.forEach { prayer ->
+                    val outcome = day?.record(prayer)?.outcome ?: PrayerOutcome.NOT_RECORDED
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(prayer.arabicLabel, color = palette.text, fontSize = 11.sp, modifier = Modifier.weight(1f))
+                        Text(statusLabel(outcome), color = statusColor(outcome), fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+                    }
+                }
+                HorizontalDivider(color = palette.accent.copy(alpha = .14f))
+                val rawatibDone = day?.prayers?.sumOf { it.rawatibCompleted } ?: 0
+                val rawatibRequired = day?.prayers?.sumOf { it.prayer.rawatibRequired } ?: FardPrayer.entries.sumOf { it.rawatibRequired }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("السنن الرواتب", color = palette.text, fontSize = 10.sp, modifier = Modifier.weight(1f))
+                    Text("$rawatibDone / $rawatibRequired ركعة", color = palette.accent, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("قيام الليل", color = palette.text, fontSize = 10.sp, modifier = Modifier.weight(1f))
+                    Text("${day?.night?.qiyamRakaat ?: 0} ركعة", color = palette.muted, fontSize = 10.sp)
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("الشفع والوتر", color = palette.text, fontSize = 10.sp, modifier = Modifier.weight(1f))
+                    Text("${day?.night?.shafAndWitrRakaat ?: 0} ركعة", color = palette.muted, fontSize = 10.sp)
+                }
+                Text("حالة الفريضة تُسجل من لوحة المحاسبة؛ عدم التسجيل لا يُحسب صلاة فائتة.", color = palette.muted, fontSize = 9.sp, lineHeight = 13.sp)
+            }
+        }
+    }
 }
