@@ -235,3 +235,13 @@ Do not delete or materially weaken an approved requirement without explicit user
 - All category names beginning with the source proposal prefix are displayed as normal group names; the technical feature sheet is not imported as dhikr.
 - Reliability labels are preserved as supplied. The source label `موثوق` is not treated as independent verification by the application.
 - This is structural reconciliation only, not independent religious review.
+
+
+## Daily Plan and Dhikr completion UX — 2026-12-07
+- Selecting parent groups, subgroups, and individual adhkar creates one date-specific plan membership set. Deduplication uses stable Dhikr IDs; removing a plan item must never delete canonical content.
+- Today and Tomorrow are independent date-keyed plans. At local midnight, tomorrow's date becomes today's without copying or resetting historical completion.
+- A Dhikr task opened from a dated plan must retain that plan date for completion synchronization.
+- Completed-item hiding is presentation/session state, not content deletion or counter reset. Reopening a list restores visibility while preserving count and history.
+- Undo is a reverse-ordered session action and must be available for multiple completed items while the list remains open.
+- Secondary Dhikr toolbar actions are grouped in a clearly labeled menu to reduce unexplained icons and crowding.
+- This records the user's requested behavior; implementation remains subject to automated and physical-device validation.
