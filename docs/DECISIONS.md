@@ -28,6 +28,8 @@
 - Keep target count and completed count as separate values.
 - A lower target must not silently erase completed progress.
 - Increment actions must not clamp an already-completed count down to a newly lowered target.
+- Default targets come from each entry's repetition definition in the supplied content sheet. Open-ended or unresolved wording is not to be misrepresented as a verified numeric count.
+- Repetition inheritance order: per-dhikr override > subgroup override > parent category override > sheet-provided default. A group-wide edit updates the current group while preserving progress and explicit per-dhikr overrides.
 - Global repetition default is persisted. Domain resolution is implemented as item override > category override > global default.
 - Changing a parent default must not overwrite explicit category or item overrides. Null overrides restore inheritance.
 - Category override editing is persisted for the current demonstration category; reset returns to the global default.
