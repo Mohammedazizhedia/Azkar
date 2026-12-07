@@ -2497,8 +2497,9 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
                     appSettings = appSettings.copy(globalRepetitionDefault = newValue)
                     persistAppSettings(appSettings)
                     allAdhkar.forEach { item ->
-                        if (customTargets[item.id] != true && categoryTargets[item.categoryId] == null && item.subgroupId?.let { subgroupTargets[it] } == null) {
-                            targets = targets + (item.id to newValue)
+                        val hasNormalGroupOverride = categoryTargets[item.categoryId] != null || item.subgroupId?.let { subgroupTargets[it] } != null
+                        if (customTargets[item.id] != true && (appSettings.useIjtihadiCounts || !hasNormalGroupOverride)) {
+                            targets = targets + (item.id to if (appSettings.useIjtihadiCounts) ijtihadiDefaultTarget(item) else newValue)
                         }
                     }
                 },
