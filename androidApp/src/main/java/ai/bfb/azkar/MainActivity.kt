@@ -2417,16 +2417,11 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
                 onOpenDhikr = { dhikrId, taskDate ->
                     val targetDhikr = allAdhkar.firstOrNull { it.id == dhikrId }
                     if (targetDhikr != null) {
-                        activePlanDhikrDate = taskDate
                         showStatistics = false
                         showHomeDashboard = false
-                        // Reveal only this completed card for direct plan navigation;
-                        // its count, completion event, and history remain untouched.
+                        // Reopen the full original list; retain the counter and history.
                         restoreHiddenAdhkarWhenReturningHome()
-                        prefs.edit()
-                            .putStringSet(hiddenPreferenceKey, hiddenCompletedIds)
-                            .putStringSet(dismissedPreferenceKey, dismissedCompletedIds)
-                            .apply()
+                        activePlanDhikrDate = taskDate
                         selectedCollection = targetDhikr.categoryId
                         selectedSubgroupId = targetDhikr.subgroupId
                         adhkarBrowseLevel = 2
