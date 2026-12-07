@@ -259,7 +259,9 @@ class MainActivity : ComponentActivity() {
                 AzkarApp(
                     openDailyPlan = intent?.getBooleanExtra("open_daily_plan", false) == true,
                     openPrayerAccountability = intent?.getBooleanExtra("open_prayer_accountability", false) == true,
-                    openTomorrowPlanInitially = intent?.getBooleanExtra("open_tomorrow_plan", false) == true
+                    openTomorrowPlanInitially = intent?.getBooleanExtra("open_tomorrow_plan", false) == true,
+                    initialPlanDhikrId = intent?.getStringExtra("open_plan_task_dhikr_id"),
+                    initialPlanDate = intent?.getStringExtra("open_plan_task_date")
                 )
             }
         }
@@ -267,7 +269,13 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: Boolean = false, openTomorrowPlanInitially: Boolean = false) {
+private fun AzkarApp(
+    openDailyPlan: Boolean = false,
+    openPrayerAccountability: Boolean = false,
+    openTomorrowPlanInitially: Boolean = false,
+    initialPlanDhikrId: String? = null,
+    initialPlanDate: String? = null
+) {
     val context = LocalContext.current
     val view = LocalView.current
     val activityWindow = (view.context as? ComponentActivity)?.window
@@ -557,7 +565,10 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
         mutableStateOf(prefs.getStringSet(dismissedPreferenceKey, emptySet()).orEmpty().toSet())
     }
     var completionUndoStack by remember { mutableStateOf<List<DhikrCompletionUndo>>(emptyList()) }
-    var activePlanDhikrDate by remember { mutableStateOf<LocalDate?>(null) }
+    var activePlanDhikrDate by remember {
+        mutableStateOf(initialPlanDate?.let { runCatching { LocalDate.parse(it) }.getOrNull() })
+    }
+    var initialPlanDeepLinkConsumed by remember { mutableStateOf(false) }
     // Completed-card hiding is temporary for the current reading session.
     // Returning home restores visibility without changing counter progress/history.
     fun restoreHiddenAdhkarWhenReturningHome() {
@@ -716,7 +727,7 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
     var groupMemberOrderMenuId by remember { mutableStateOf<String?>(null) }
     var dashboardGroupOrderMenuId by remember { mutableStateOf<String?>(null) }
     var focusIndex by remember { mutableIntStateOf(0) }
-    var pendingPlanDhikrId by remember { mutableStateOf<String?>(null) }
+    var pendingPlanDhikrId by remember { mutableStateOf(initialPlanDhikrId) }
     LaunchedEffect(selectedCollection, selectedSubgroupId, visibleAdhkar.size) { focusIndex = 0 }
     fun syncDailyPlanDhikr(dhikrId: String, completed: Boolean) {
         DailyPlanStore(context).setDhikrCompleted(activePlanDhikrDate ?: LocalDate.now(), dhikrId, completed)
@@ -783,6 +794,19 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
             }
             pendingPlanDhikrId = null
         }
+    }
+    LaunchedEffect(initialPlanDhikrId, allAdhkar, initialPlanDeepLinkConsumed) {
+        val targetId = initialPlanDhikrId ?: return@LaunchedEffect
+        if (initialPlanDeepLinkConsumed) return@LaunchedEffect
+        val targetDhikr = allAdhkar.firstOrNull { it.id == targetId } ?: return@LaunchedEffect
+        restoreHiddenAdhkarWhenReturningHome()
+        activePlanDhikrDate = initialPlanDate?.let { runCatching { LocalDate.parse(it) }.getOrNull() } ?: LocalDate.now()
+        selectedCollection = targetDhikr.categoryId
+        selectedSubgroupId = targetDhikr.subgroupId
+        adhkarBrowseLevel = 2
+        showHomeDashboard = false
+        pendingPlanDhikrId = targetId
+        initialPlanDeepLinkConsumed = true
     }
     val snackbarHostState = remember { SnackbarHostState() }
     BackHandler(enabled = showContentManagement) { showContentManagement = false }
