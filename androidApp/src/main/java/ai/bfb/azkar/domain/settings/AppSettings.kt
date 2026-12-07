@@ -179,6 +179,8 @@ data class AppSettings(
     val globalRepetitionDefault: Int = 33,
     val completionBehavior: CompletionBehavior = CompletionBehavior.KEEP_VISIBLE,
     val keepScreenOnInFocusMode: Boolean = false,
+    /** Uses the separate personal/ijtihadi repetition values only when explicitly enabled. */
+    val useIjtihadiCounts: Boolean = false,
     val homeAppearance: HomeAppearanceSettings = HomeAppearanceSettings()
 ) {
     init {
