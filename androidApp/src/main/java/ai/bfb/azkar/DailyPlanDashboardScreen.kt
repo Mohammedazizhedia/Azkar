@@ -56,6 +56,10 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import ai.bfb.azkar.domain.quran.QuranWirdScheduleConfig
 import ai.bfb.azkar.domain.quran.QuranWirdPlanGenerator
 import ai.bfb.azkar.domain.quran.QuranWirdTargetKind
+import ai.bfb.azkar.data.prayer.SharedPreferencesPrayerAccountabilityRepository
+import ai.bfb.azkar.data.widget.SharedPreferencesPrayerDashboardRepository
+import ai.bfb.azkar.domain.prayer.*
+import ai.bfb.azkar.domain.widget.PrayerName
 
 internal enum class DailyTaskKind(val label: String) {
     MORNING("أذكار الصباح"), EVENING("أذكار المساء"), COLLECTION("مجموعة أذكار"),
@@ -381,11 +385,31 @@ internal fun DailyPlanDashboardScreen(
     onBack: () -> Unit,
     onOpenDhikr: (String, LocalDate) -> Unit,
     onOpenQuran: (DailyPlanTask, LocalDate) -> Unit,
+    onOpenPrayer: () -> Unit = {},
     initialDate: LocalDate = LocalDate.now(),
     quranWirdConfig: QuranWirdScheduleConfig = QuranWirdScheduleConfig()
 ) {
     val context = LocalContext.current
     val store = remember(context) { DailyPlanStore(context) }
+    val prayerAccountabilityRepository = remember(context) {
+        SharedPreferencesPrayerAccountabilityRepository(context.applicationContext)
+    }
+    val prayerDashboardRepository = remember(context) {
+        SharedPreferencesPrayerDashboardRepository(context.applicationContext)
+    }
+    val prayerDayResult = remember(prayerAccountabilityRepository, selectedDate) {
+        runCatching { prayerAccountabilityRepository.loadDay(selectedDate) }
+    }
+    val prayerDay = prayerDayResult.getOrDefault(PrayerAccountabilityDay.empty(selectedDate))
+    val prayerSummary = remember(prayerDay) { PrayerAccountabilityEngine.summarize(listOf(prayerDay)) }
+    val prayerSettingsResult = remember(prayerDashboardRepository) {
+        runCatching { prayerDashboardRepository.load() }
+    }
+    val prayerSchedule = remember(prayerSettingsResult, selectedDate) {
+        prayerSettingsResult.getOrNull()?.let { config ->
+            runCatching { prayerTimesFor(config, selectedDate) }.getOrNull()
+        }
+    }
     var today by remember { mutableStateOf(LocalDate.now()) }
     var selectedDate by remember { mutableStateOf(initialDate) }
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -643,6 +667,65 @@ internal fun DailyPlanDashboardScreen(
                         .onFailure { notice = it.message ?: "تعذر قراءة خطة اليوم؛ لم يتم نسخها" }
                 } else notice = "اختر خطة الغد أولاً لنسخ خطة اليوم إليها"
             }) { Icon(Icons.Default.ContentCopy, contentDescription = null); Text("نسخ اليوم") }
+        }
+
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(18.dp),
+            color = palette.surface,
+            onClick = onOpenPrayer
+        ) {
+            Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("الصلوات والسنن اليوم", color = palette.text, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                        Text("متابعة الفروض والرواتب وقيام الليل", color = palette.muted, fontSize = 10.sp)
+                    }
+                    TextButton(onClick = onOpenPrayer) { Text("التفاصيل") }
+                }
+                FardPrayer.entries.forEach { prayer ->
+                    val record = prayerDay.record(prayer)
+                    val time = prayerSchedule?.let { schedule ->
+                        when (prayer.prayerName) {
+                            PrayerName.FAJR -> schedule.fajr
+                            PrayerName.DHUHR -> schedule.dhuhr
+                            PrayerName.ASR -> schedule.asr
+                            PrayerName.MAGHRIB -> schedule.maghrib
+                            PrayerName.ISHA -> schedule.isha
+                            PrayerName.SUNRISE -> null
+                        }
+                    }
+                    val outcomeLabel = when (record.outcome) {
+                        PrayerOutcome.NOT_RECORDED -> "لم يسجل"
+                        PrayerOutcome.NOT_YET -> "لم أصل بعد"
+                        PrayerOutcome.IN_JAMAAH -> "جماعة"
+                        PrayerOutcome.ON_TIME -> "في الوقت"
+                        PrayerOutcome.MISSED -> "فائت"
+                    }
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Text(prayer.arabicLabel, color = palette.text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                        Text(time?.format(DateTimeFormatter.ofPattern("HH:mm")) ?: "—", color = palette.muted, fontSize = 11.sp)
+                        Spacer(Modifier.width(10.dp))
+                        Text(outcomeLabel, color = if (record.outcome == PrayerOutcome.MISSED) MaterialTheme.colorScheme.error else palette.accent, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+                    }
+                }
+                HorizontalDivider(color = palette.muted.copy(alpha = .16f))
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text("السنن الرواتب", color = palette.muted, fontSize = 10.sp)
+                    Text("${prayerSummary.rawatibCompletedRakaat} / 12 ركعة", color = palette.text, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+                }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text("الشفع والوتر", color = palette.muted, fontSize = 10.sp)
+                    Text("${prayerDay.night.shafAndWitrRakaat} ركعة", color = palette.text, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+                }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text("قيام الليل", color = palette.muted, fontSize = 10.sp)
+                    Text("${prayerDay.night.qiyamRakaat} ركعة", color = palette.text, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+                }
+                if (prayerDayResult.isFailure) {
+                    Text("تعذر قراءة سجل الصلاة: ${prayerDayResult.exceptionOrNull()?.message}", color = MaterialTheme.colorScheme.error, fontSize = 10.sp)
+                }
+            }
         }
 
         Surface(
