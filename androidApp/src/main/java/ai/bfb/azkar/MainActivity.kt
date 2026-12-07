@@ -365,6 +365,7 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
         mutableFloatStateOf(appSettings.accessibility.fontScale)
     }
     var showUnverifiedContentWarning by remember { mutableStateOf(prefs.getBoolean("show_unverified_content_warning", true)) }
+    var dhikrRemindersEnabled by remember { mutableStateOf(prefs.getBoolean("daily_plan_dhikr_reminders_enabled", true)) }
     var showVerificationColors by remember { mutableStateOf(prefs.getBoolean("show_verification_colors", true)) }
     var verificationColorStyle by remember { mutableStateOf((prefs.getString("verification_color_style", "SIDE_BAR") ?: "SIDE_BAR").takeIf { it in setOf("SIDE_BAR", "CORNER", "BORDER") } ?: "SIDE_BAR") }
     var showCompletedDhikr by remember { mutableStateOf(prefs.getBoolean("show_completed_dhikr", false)) }
@@ -2477,6 +2478,12 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
                     showUnverifiedContentWarning = enabled
                     prefs.edit().putBoolean("show_unverified_content_warning", enabled).apply()
                 },
+                dhikrRemindersEnabled = dhikrRemindersEnabled,
+                onSetDhikrRemindersEnabled = { enabled ->
+                    dhikrRemindersEnabled = enabled
+                    prefs.edit().putBoolean("daily_plan_dhikr_reminders_enabled", enabled).apply()
+                    DailyPlanAlarmScheduler.scheduleUpcoming(context)
+                },
                 showVerificationColors = showVerificationColors,
                 onSetShowVerificationColors = { enabled ->
                     showVerificationColors = enabled
@@ -3957,6 +3964,8 @@ private fun SettingsDialog(
     onSetKeepScreenOnInFocusMode: (Boolean) -> Unit,
     showUnverifiedContentWarning: Boolean,
     onSetUnverifiedContentWarning: (Boolean) -> Unit,
+    dhikrRemindersEnabled: Boolean,
+    onSetDhikrRemindersEnabled: (Boolean) -> Unit,
     showVerificationColors: Boolean,
     onSetShowVerificationColors: (Boolean) -> Unit,
     verificationColorStyle: String,
@@ -4177,6 +4186,14 @@ private fun SettingsDialog(
                                 Text("إخفاء التنبيه لا يغيّر حالة المراجعة أو اعتماد المحتوى.", color = palette.muted, fontSize = 10.sp)
                             }
                             Switch(checked = showUnverifiedContentWarning, onCheckedChange = onSetUnverifiedContentWarning)
+                        }
+                        HorizontalDivider(color = palette.accent.copy(alpha = .15f))
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text("تفعيل تنبيهات الأذكار في الخطة اليومية", color = palette.text, fontSize = 12.sp)
+                                Text("يمكن إيقاف تنبيهات الأذكار كلها من هنا، مع بقاء تنبيهات القرآن منفصلة.", color = palette.muted, fontSize = 10.sp)
+                            }
+                            Switch(checked = dhikrRemindersEnabled, onCheckedChange = onSetDhikrRemindersEnabled)
                         }
                         HorizontalDivider(color = palette.accent.copy(alpha = .15f))
                         Row(verticalAlignment = Alignment.CenterVertically) {
