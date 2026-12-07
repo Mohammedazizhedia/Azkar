@@ -198,9 +198,9 @@ private fun ContentPackage.toDisplayAdhkar(): List<Dhikr> {
 private fun editorialStatusColor(status: ai.bfb.azkar.domain.content.EditorialStatus): Color = when (status) {
     ai.bfb.azkar.domain.content.EditorialStatus.VERIFIED -> Color(0xFF27865A)
     ai.bfb.azkar.domain.content.EditorialStatus.IJTIHAD -> Color(0xFF8067B8)
-    ai.bfb.azkar.domain.content.EditorialStatus.USER_SUBMITTED_UNVERIFIED,
-    ai.bfb.azkar.domain.content.EditorialStatus.UNDER_REVIEW,
-    ai.bfb.azkar.domain.content.EditorialStatus.REJECTED -> Color(0xFFB87524)
+    ai.bfb.azkar.domain.content.EditorialStatus.USER_SUBMITTED_UNVERIFIED -> Color(0xFFB87524)
+    ai.bfb.azkar.domain.content.EditorialStatus.UNDER_REVIEW -> Color(0xFF3976B8)
+    ai.bfb.azkar.domain.content.EditorialStatus.REJECTED -> Color(0xFFB94C52)
 }
 
 private fun colorLuminance(color: Color): Double {
@@ -367,7 +367,7 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
     }
     var showUnverifiedContentWarning by remember { mutableStateOf(prefs.getBoolean("show_unverified_content_warning", true)) }
     var showVerificationColors by remember { mutableStateOf(prefs.getBoolean("show_verification_colors", true)) }
-    var verificationColorStyle by remember { mutableStateOf(prefs.getString("verification_color_style", "SIDE_BAR") ?: "SIDE_BAR") }
+    var verificationColorStyle by remember { mutableStateOf((prefs.getString("verification_color_style", "SIDE_BAR") ?: "SIDE_BAR").takeIf { it in setOf("SIDE_BAR", "CORNER", "BORDER") } ?: "SIDE_BAR") }
     var showCompletedDhikr by remember { mutableStateOf(prefs.getBoolean("show_completed_dhikr", false)) }
     var showAppearance by remember { mutableStateOf(false) }
     var homeAppearanceDraft by remember(showAppearance) { mutableStateOf(appSettings.homeAppearance) }
@@ -4184,7 +4184,7 @@ private fun SettingsDialog(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
                                 Text("تمييز حالة التوثيق على بطاقات الأذكار", color = palette.text, fontSize = 12.sp)
-                                Text("أخضر للموثّق، كهرماني لغير المتحقق أو المرفوض، وبنفسجي للاجتهاد. يمكنك اختيار موضع العلامة أو إخفاؤها.", color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp)
+                                Text("أخضر للموثّق، كهرماني لغير الموثّق، بنفسجي للاجتهاد، أزرق للمراجعة، وأحمر للمرفوض. يمكنك اختيار الموضع أو إيقاف التمييز.", color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp)
                             }
                             Switch(checked = showVerificationColors, onCheckedChange = onSetShowVerificationColors)
                         }
