@@ -4361,9 +4361,10 @@ private fun SettingsDialog(
                             }
                         }
                         Text("اختيار التفسير يُحفظ كتفضيل فقط؛ ملفات التفاسير نفسها لم تُحمّل بعد لعدم وجود حزم موثقة في ملفات Dropbox المتاحة.", color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp)
+                        Text("بطاقات فضل السورة: مؤجلة حتى تتوفر قاعدة فضائل موثقة بمصادر وتراخيص واضحة؛ لن نعرض نصوصًا مولدة.", color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp)
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Column(Modifier.weight(1f)) { Text("إظهار بطاقة فضل السورة", color = palette.text, fontSize = 12.sp); Text("لن تُعرض فضائل غير موثقة أو نصوص مولدة.", color = palette.muted, fontSize = 10.sp) }
-                            Switch(checked = quranReadingPreferences.showSurahVirtueBanner, onCheckedChange = { onUpdateQuranReadingPreferences(quranReadingPreferences.copy(showSurahVirtueBanner = it)) })
+                            Column(Modifier.weight(1f)) { Text("إكمال الورد تلقائيًا عند قراءة نطاقه كاملًا", color = palette.text, fontSize = 12.sp); Text("يتقدم موضع الورد المتغير بعد اكتمال جميع وحداته في خطة ذلك اليوم.", color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp) }
+                            Switch(checked = quranReadingPreferences.autoCompleteWirdOnReachEnd, onCheckedChange = { onUpdateQuranReadingPreferences(quranReadingPreferences.copy(autoCompleteWirdOnReachEnd = it)) })
                         }
                         OutlinedButton(onClick = onOpenQuranReader, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Default.Book, contentDescription = null); Spacer(Modifier.width(7.dp)); Text("فتح المصحف") }
                     }
