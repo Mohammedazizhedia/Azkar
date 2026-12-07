@@ -48,8 +48,8 @@ object AzkarEncyclopediaJsonImporter {
         require(root.getString("title").isNotBlank()) { "$.title لا يجوز أن يكون فارغًا." }
         val declaredTotal = positiveInt(root.get("total"), "$.total")
         val sheetArray = root.getJSONArray("sheets")
-        require(sheetArray.length() == sections.size) {
-            "يجب أن تحتوي الموسوعة على الأقسام الثمانية المعروفة."
+        require(sheetArray.length() >= 1) {
+            "يجب أن تحتوي الموسوعة على قسم واحد على الأقل."
         }
 
         val canonical = mutableListOf<DhikrContent>()
@@ -61,8 +61,9 @@ object AzkarEncyclopediaJsonImporter {
             val sheetPath = "$.sheets[$sheetIndex]"
             requireKeys(sheet, setOf("sheet", "total", "groups"), sheetPath)
             val title = sheet.getString("sheet")
-            val section = sections[title] ?: error("$sheetPath.sheet يحتوي اسم قسم غير معروف: $title")
-            require(seenSections.add(section.id)) { "القسم مكرر في الملف: $title" }
+            require(title.isNotBlank()) { "$sheetPath.sheet لا يجوز أن يكون فارغًا." }
+            val section = sections[title] ?: SectionDefinition(dynamicSectionId(title), DhikrCollection.GENERAL)
+            require(seenSections.add(section.id)) { "القسم مكرر أو متعارض في الملف: $title" }
             val declaredSectionTotal = positiveInt(sheet.get("total"), "$sheetPath.total")
             val groups = sheet.getJSONArray("groups")
             require(groups.length() >= 1) { "$sheetPath.groups لا يجوز أن تكون فارغة." }
@@ -103,7 +104,10 @@ object AzkarEncyclopediaJsonImporter {
                         virtueAr = benefit,
                         referenceText = source,
                         editorialStatus = when (item.optString("editorialStatus", "")) {
-                            "ijtihad" -> EditorialStatus.IJTIHAD
+                            "verified", "موثوق", "موثّق" -> EditorialStatus.VERIFIED
+                            "under_review", "قيد المراجعة" -> EditorialStatus.UNDER_REVIEW
+                            "ijtihad", "اجتهاد", "اجتهادي" -> EditorialStatus.IJTIHAD
+                            "rejected", "مرفوض" -> EditorialStatus.REJECTED
                             else -> EditorialStatus.USER_SUBMITTED_UNVERIFIED
                         },
                         provenance = ContentProvenance(
@@ -132,9 +136,6 @@ object AzkarEncyclopediaJsonImporter {
             }
         }
 
-        require(seenSections == sections.values.map { it.id }.toSet()) {
-            "هناك قسم أو أكثر مفقود من الموسوعة."
-        }
         require(canonical.size == declaredTotal) {
             "إجمالي العناصر الفعلي ${canonical.size} لا يطابق العدد المعلن $declaredTotal."
         }
@@ -155,6 +156,9 @@ object AzkarEncyclopediaJsonImporter {
         )
     }
 
+    private fun dynamicSectionId(title: String): String =
+        "section-${java.lang.Integer.toUnsignedString(title.hashCode(), 16)}"
+
     private fun subgroupFor(
         sectionId: String,
         sourceGroupTitle: String?,
@@ -171,7 +175,10 @@ object AzkarEncyclopediaJsonImporter {
             } else null
             "daily_awrad", "hijab_verses" ->
                 SubgroupDefinition("${sectionId}_group_${groupIndex + 1}", sourceGroupTitle)
-            else -> null
+            else -> SubgroupDefinition(
+                "${sectionId}-group-${java.lang.Integer.toUnsignedString(sourceGroupTitle.hashCode(), 16)}",
+                sourceGroupTitle
+            )
         }
     }
 
