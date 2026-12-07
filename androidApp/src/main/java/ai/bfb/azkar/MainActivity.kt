@@ -983,7 +983,7 @@ private fun AzkarApp(
                         NavigationDrawerItem(label = { Text("لوحة الإحصائيات والخطة اليومية") }, selected = false, onClick = { returnHomeAfterStatistics = false; showStatistics = true; scope.launch { drawerState.close() } }, icon = { Icon(Icons.Default.Insights, contentDescription = null) })
                         NavigationDrawerItem(label = { Text("المظهر والخط") }, selected = false, onClick = { showAppearance = true; scope.launch { drawerState.close() } }, icon = { Icon(Icons.Default.Palette, contentDescription = null) })
                         NavigationDrawerItem(label = { Text("الإعدادات") }, selected = false, onClick = { showSettings = true; scope.launch { drawerState.close() } }, icon = { Icon(Icons.Default.Settings, contentDescription = null) })
-                        NavigationDrawerItem(label = { Text("مواقيت الصلاة") }, selected = false, onClick = { showPrayerDashboard = true; scope.launch { drawerState.close() } }, icon = { Icon(Icons.Default.Mosque, contentDescription = null) })
+                        NavigationDrawerItem(label = { Text("مواقيت الصلاة") }, selected = false, onClick = { returnToDailyPlanAfterPrayerDashboard = false; showPrayerDashboard = true; scope.launch { drawerState.close() } }, icon = { Icon(Icons.Default.Mosque, contentDescription = null) })
                         NavigationDrawerItem(label = { Text("الصلاة والودجات") }, selected = false, onClick = { returnToPrayerAfterWidgetStudio = false; showWidgetStudio = true; scope.launch { drawerState.close() } }, icon = { Icon(Icons.Default.Widgets, contentDescription = null) })
                         NavigationDrawerItem(label = { Text("المصحف الشريف") }, selected = false, onClick = { showQuranReader = true; scope.launch { drawerState.close() } }, icon = { Icon(Icons.Default.Book, contentDescription = null) })
                         NavigationDrawerItem(label = { Text("إدارة المحتوى") }, selected = false, onClick = { showContentManagement = true; scope.launch { drawerState.close() } }, icon = { Icon(Icons.Default.FolderOpen, contentDescription = null) })
@@ -1770,7 +1770,7 @@ private fun AzkarApp(
                     onOpenAfterPrayer = { returnToDailyPlanAfterDhikr = false; restoreHiddenAdhkarWhenReturningHome(); showHomeDashboard = false; selectedCollection = "after_prayer"; selectedSubgroupId = null; adhkarBrowseLevel = if (openLeafGroupsDirectly && allAdhkar.none { it.categoryId == "after_prayer" && !it.subgroupId.isNullOrBlank() }) 2 else 1 },
                     onOpenFavorites = { returnToDailyPlanAfterDhikr = false; restoreHiddenAdhkarWhenReturningHome(); showHomeDashboard = false; selectedCollection = "favorites"; selectedSubgroupId = null; adhkarBrowseLevel = 2 },
                     onOpenQuran = { showHomeDashboard = false; showQuranReader = true },
-                    onOpenPrayer = { showHomeDashboard = false; showPrayerDashboard = true },
+                    onOpenPrayer = { returnToDailyPlanAfterPrayerDashboard = false; showHomeDashboard = false; showPrayerDashboard = true },
                     onOpenWidgets = { returnToPrayerAfterWidgetStudio = false; showHomeDashboard = false; showWidgetStudio = true },
                     onOpenSettings = { showHomeDashboard = false; showSettings = true },
                     onOpenDailyPlan = { returnToDailyPlanAfterDhikr = false; returnHomeAfterStatistics = true; showHomeDashboard = false; openTomorrowPlan = false; showStatistics = true },
@@ -2245,6 +2245,7 @@ private fun AzkarApp(
                     palette = palette,
                     modifier = Modifier.align(Alignment.BottomCenter),
                     onHome = {
+                        returnToDailyPlanAfterPrayerDashboard = false
                         returnToDailyPlanAfterDhikr = false
                         pendingQuranPage = null
                         activeQuranTask = null
@@ -2271,6 +2272,7 @@ private fun AzkarApp(
                         showSettings = false
                     },
                     onPrayer = {
+                        returnToDailyPlanAfterPrayerDashboard = false
                         pendingQuranPage = null
                         activeQuranTask = null
                         activeQuranTaskDate = null
@@ -2789,6 +2791,7 @@ private fun AzkarApp(
                     showWidgetStudio = true
                 },
                 onOpenPrayerDashboard = {
+                    returnToDailyPlanAfterPrayerDashboard = false
                     showSettings = false
                     returnToSettingsAfterPrayerDashboard = true
                     showPrayerDashboard = true
