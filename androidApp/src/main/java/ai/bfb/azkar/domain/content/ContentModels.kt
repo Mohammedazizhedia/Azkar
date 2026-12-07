@@ -132,14 +132,20 @@ data class RepetitionDefinition(
     val selectionPolicy: CountSelectionPolicy,
     val noteAr: String? = null,
     /** Exact repetition wording from the submitted source; never inferred or normalized. */
-    val sourceTextAr: String? = null
+    val sourceTextAr: String? = null,
+    /** Optional personal/editorial count, separate from the source default. */
+    val ijtihadiCount: Int? = null,
+    /** Original ijtihadi-count wording retained for audit and provenance. */
+    val sourceIjtihadiTextAr: String? = null
 ) {
     init {
         require(defaultCount == null || defaultCount >= 1)
         require(options.all { it >= 1 })
         require(options.distinct().size == options.size)
         require(defaultCount == null || options.isEmpty() || defaultCount in options)
+        require(ijtihadiCount == null || ijtihadiCount >= 1)
         require(sourceTextAr == null || sourceTextAr.isNotBlank())
+        require(sourceIjtihadiTextAr == null || sourceIjtihadiTextAr.isNotBlank())
         require(
             selectionPolicy != CountSelectionPolicy.FIXED ||
                 (defaultCount != null && options.isEmpty())
