@@ -42,6 +42,7 @@ import ai.bfb.azkar.domain.quran.QuranReadingPreferences
 import ai.bfb.azkar.domain.quran.MushafPaperTheme
 import ai.bfb.azkar.domain.quran.QuranWirdScheduleConfig
 import ai.bfb.azkar.domain.quran.QuranWirdUnit
+import ai.bfb.azkar.domain.quran.QuranScheduledSurahRule
 import ai.bfb.azkar.domain.quran.QuranWirdPlanGenerator
 import ai.bfb.azkar.domain.quran.QuranWirdTargetKind
 import ai.bfb.azkar.domain.quran.QuranWirdPageRange
@@ -4391,15 +4392,48 @@ private fun SettingsDialog(
                         HorizontalDivider(color = palette.accent.copy(alpha = .14f))
                         Text("السور الثابتة والمجدولة", color = palette.text, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
                         quranWirdScheduleConfig.fixedAndDayRules.forEach { rule ->
+                            var ruleTimeText by remember(rule.id, rule.preferredTimeHHmm) { mutableStateOf(rule.preferredTimeHHmm) }
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Column(Modifier.weight(1f)) {
                                     Text("سورة ${rule.surahNameAr}", color = palette.text, fontSize = 12.sp)
                                     val days = if (rule.daysOfWeek.isEmpty()) "كل يوم" else rule.daysOfWeek.sortedBy { it.value }.joinToString(" و ") { day -> when (day) { java.time.DayOfWeek.SATURDAY -> "السبت"; java.time.DayOfWeek.SUNDAY -> "الأحد"; java.time.DayOfWeek.MONDAY -> "الإثنين"; java.time.DayOfWeek.TUESDAY -> "الثلاثاء"; java.time.DayOfWeek.WEDNESDAY -> "الأربعاء"; java.time.DayOfWeek.THURSDAY -> "الخميس"; java.time.DayOfWeek.FRIDAY -> "الجمعة" } }
-                                    Text("$days • ${rule.preferredTimeHHmm}", color = palette.muted, fontSize = 9.sp)
+                                    Text(days, color = palette.muted, fontSize = 9.sp)
+                                    OutlinedTextField(value = ruleTimeText, onValueChange = { raw ->
+                                        ruleTimeText = raw.filter { it.isDigit() || it == ':' }.take(5)
+                                        if (ruleTimeText.matches(Regex("^(?:[01]\\d|2[0-3]):[0-5]\\d$"))) {
+                                            onUpdateQuranWirdScheduleConfig(quranWirdScheduleConfig.copy(fixedAndDayRules = quranWirdScheduleConfig.fixedAndDayRules.map { if (it.id == rule.id) it.copy(preferredTimeHHmm = ruleTimeText) else it }))
+                                        }
+                                    }, modifier = Modifier.width(120.dp), label = { Text("الوقت") }, singleLine = true)
                                 }
                                 Switch(checked = rule.enabled, onCheckedChange = { enabled -> onUpdateQuranWirdScheduleConfig(quranWirdScheduleConfig.copy(fixedAndDayRules = quranWirdScheduleConfig.fixedAndDayRules.map { if (it.id == rule.id) it.copy(enabled = enabled) else it })) })
+                                IconButton(onClick = { onUpdateQuranWirdScheduleConfig(quranWirdScheduleConfig.copy(fixedAndDayRules = quranWirdScheduleConfig.fixedAndDayRules.filterNot { it.id == rule.id })) }) {
+                                    Icon(Icons.Default.Delete, contentDescription = "حذف قاعدة السورة", tint = palette.muted)
+                                }
                             }
                         }
+                        var customSurahNumberText by remember { mutableStateOf("") }
+                        var customSurahNameText by remember { mutableStateOf("") }
+                        Row(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) {
+                            OutlinedTextField(value = customSurahNumberText, onValueChange = { customSurahNumberText = it.filter(Char::isDigit).take(3) }, modifier = Modifier.width(88.dp), label = { Text("رقم السورة") }, singleLine = true)
+                            OutlinedTextField(value = customSurahNameText, onValueChange = { customSurahNameText = it.take(40) }, modifier = Modifier.weight(1f), label = { Text("اسم السورة") }, singleLine = true)
+                        }
+                        Button(
+                            onClick = {
+                                val number = customSurahNumberText.toIntOrNull() ?: return@Button
+                                val rule = QuranScheduledSurahRule(
+                                    id = "rule_custom_${number}_${quranWirdScheduleConfig.fixedAndDayRules.size + 1}",
+                                    surahNumber = number,
+                                    surahNameAr = customSurahNameText.trim(),
+                                    preferredTimeHHmm = "21:00"
+                                )
+                                onUpdateQuranWirdScheduleConfig(quranWirdScheduleConfig.copy(fixedAndDayRules = quranWirdScheduleConfig.fixedAndDayRules + rule))
+                                customSurahNumberText = ""
+                                customSurahNameText = ""
+                            },
+                            enabled = customSurahNumberText.toIntOrNull() in 1..114 && customSurahNameText.isNotBlank() &&
+                                quranWirdScheduleConfig.fixedAndDayRules.none { it.surahNumber == customSurahNumberText.toIntOrNull() },
+                            modifier = Modifier.fillMaxWidth()
+                        ) { Text("إضافة سورة إلى الجدول اليومي") }
                     }
                 }
                 if (selectedSection == "groups") {
