@@ -772,3 +772,15 @@ This checkpoint records source changes already present on `main` and separates t
 ## Latest content handover — V11
 
 Use only `androidApp/src/main/assets/content/azkar-encyclopedia-v11.source.json`. It comes from the user's latest Dropbox upload on 2026-12-07. The uploaded content matches the previously reviewed V10_2 records, sheets, and group mappings exactly; the internal title was normalized to V11. The importer uses the V11 asset and V11 content version. One technical app-feature record is excluded; 290 dhikr records are imported.
+
+
+## Handover — Prayer workstream expanded 2026-12-08
+
+Read first: `docs/PRAYER_MASTER_EXECUTION_PROMPT.md`, then `docs/PRAYER_EXPERIENCE_MASTER_SPEC.md`.
+
+- Continue Issue #27 in phases; first reproduce and fix the oversized Qibla parent/child layout.
+- Reuse current calculator, scheduler, playback service and accountability repository.
+- Integrate prayer bundles in the existing Daily Plan, not a duplicate database.
+- Issue #24 contains a separate user-reported defect: tapping a Dhikr plan task reopens the plan instead of the selected Dhikr list/session. Fix and test navigation independently.
+- Dropbox shared folder reviewed: `/AZKAR/Elmoshaf`; its four Markdown files are Mushaf material. No Adhan-specific files/audio were found.
+- No code/build/device validation performed in this planning update. Version 0.3.0-dev / build 10 remains unchanged.
