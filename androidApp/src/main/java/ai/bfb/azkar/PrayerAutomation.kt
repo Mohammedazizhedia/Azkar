@@ -329,7 +329,7 @@ internal class PrayerAlarmReceiver : BroadcastReceiver() {
         val builder = NotificationCompat.Builder(context, channelId)
             .setSmallIcon(R.drawable.ic_notification_prayer)
             .setContentTitle("متابعة صلاة ${prayer.arabicLabel}")
-            .setContentText("مرّت $delayMinutes دقيقة على دخول الوقت. اختر حالتك أو افتح أذكار للتعديل.")
+            .setContentText("مرّت $delayMinutes دقيقة على دخول الوقت. سجّل الحالة أو افتح المحاسبة؛ «لم أصل بعد» حالة محايدة.")
             .setAutoCancel(true)
             .setCategory(Notification.CATEGORY_REMINDER)
             .setContentIntent(contentIntent)
@@ -337,7 +337,6 @@ internal class PrayerAlarmReceiver : BroadcastReceiver() {
             .addAction(0, "في جماعة", accountabilityAction(context, prayer, accountabilityDate, PrayerOutcome.IN_JAMAAH))
             .addAction(0, "في الوقت", accountabilityAction(context, prayer, accountabilityDate, PrayerOutcome.ON_TIME))
             .addAction(0, "فاتتني", accountabilityAction(context, prayer, accountabilityDate, PrayerOutcome.MISSED))
-            .addAction(0, "لم أصل بعد", accountabilityAction(context, prayer, accountabilityDate, PrayerOutcome.NOT_YET))
         manager.notify(9301 + prayer.ordinal, builder.build())
     }
 
