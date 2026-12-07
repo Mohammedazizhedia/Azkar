@@ -91,8 +91,8 @@ object AzkarEncyclopediaJsonImporter {
                     }
                     val body = nonBlank(item.get("text"), "$itemPath.text")
                     val countText = nonBlank(item.get("count"), "$itemPath.count")
-                    val benefit = nonBlank(item.get("benefit"), "$itemPath.benefit")
-                    val source = nonBlank(item.get("source"), "$itemPath.source")
+                    val benefit = item.optString("benefit", "").trim().takeIf { it.isNotBlank() }
+                    val source = item.optString("source", "").trim().takeIf { it.isNotBlank() } ?: ""
                     val stableId = "encyclopedia-${section.id}-${sourceItemId.toString().padStart(3, '0')}"
                     val subgroup = subgroupFor(section.id, groupTitle, groupIndex, sourceItemId)
                     val titleAr = body.substringBefore(':').substringBefore('：').trim()
