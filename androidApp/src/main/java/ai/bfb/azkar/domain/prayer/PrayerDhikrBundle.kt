@@ -3,8 +3,8 @@ package ai.bfb.azkar.domain.prayer
 import ai.bfb.azkar.domain.widget.PrayerName
 
 /**
- * References canonical Dhikr IDs from azkar-encyclopedia-v11.source.json.
- * This mapping deliberately stores IDs only; the source text, counts, benefits,
+ * References the stable V11 display-placement IDs derived from canonical source records.
+ * The importer creates IDs in the form encyclopedia-v11-NNN--after_prayer. This mapping stores IDs only; source text, counts, benefits,
  * citations and reliability labels remain owned by the content repository.
  */
 enum class PrayerDhikrPhase {
@@ -16,7 +16,7 @@ enum class PrayerDhikrPhase {
 }
 
 data class PrayerDhikrReference(
-    val canonicalDhikrId: String,
+    val placementId: String,
     val phase: PrayerDhikrPhase
 )
 
