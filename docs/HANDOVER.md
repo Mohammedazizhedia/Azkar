@@ -784,3 +784,31 @@ Read first: `docs/PRAYER_MASTER_EXECUTION_PROMPT.md`, then `docs/PRAYER_EXPERIEN
 - Issue #24 contains a separate user-reported defect: tapping a Dhikr plan task reopens the plan instead of the selected Dhikr list/session. Fix and test navigation independently.
 - Dropbox shared folder reviewed: `/AZKAR/Elmoshaf`; its four Markdown files are Mushaf material. No Adhan-specific files/audio were found.
 - No code/build/device validation performed in this planning update. Version 0.3.0-dev / build 10 remains unchanged.
+
+
+## 2026-12-08 — Prayer implementation batch 1
+
+Implementation branch: `feature/prayer-experience-implementation` (based on `main` at `a21e4bff695955e54bfe215e2a3b84f199ebb16b`).
+
+### Implemented in source
+- Constrained and centered the Qibla card to a maximum width of 380dp; constrained compass content to 320dp to remove the oversized empty horizontal area.
+- Added a domain calculation for the previous obligatory prayer and elapsed time, including yesterday's Isha before today's Fajr. Added unit coverage for both boundary cases.
+- Replaced the dashboard's fixed 12-hour progress assumption with progress measured between the previous and next obligatory prayers.
+- Added a live countdown to the user's configured personal iqama reminder. The UI explicitly says this is a user-defined reminder after Adhan, not a verified mosque iqama time.
+- Added configurable Friday quiet mode around Dhuhr, including lead time and duration, persisted preferences, scheduled activation, and restoration handling. Quiet-mode restoration alarms are retained even when all automations are subsequently disabled.
+- Added an expandable Adhan response and post-Adhan supplication reminder, citing Sahih al-Bukhari 614.
+- Added worldwide place lookup through the Android platform Geocoder; selected results fill coordinates. The time zone remains a user-verified field because Geocoder does not reliably provide an IANA time-zone identifier. Manual coordinate entry and Egypt offline city presets remain available.
+
+### Files changed
+- `androidApp/src/main/AndroidManifest.xml`
+- `androidApp/src/main/java/ai/bfb/azkar/PrayerAutomation.kt`
+- `androidApp/src/main/java/ai/bfb/azkar/PrayerDashboardScreen.kt`
+- `androidApp/src/main/java/ai/bfb/azkar/QiblaCompass.kt`
+- `androidApp/src/main/java/ai/bfb/azkar/domain/widget/PrayerDashboardData.kt`
+- `androidApp/src/test/java/ai/bfb/azkar/PrayerAutomationPreferencesTest.kt`
+- `androidApp/src/test/java/ai/bfb/azkar/domain/widget/PrayerDashboardDataTest.kt`
+
+### Not yet completed / verification status
+- GPS/current-device-location acquisition, a timezone database-backed global city selector, downloadable licensed Adhan catalogue, per-prayer bundled voice catalogue, post-prayer adhkar session integration, and full Daily Plan prayer bundles remain pending.
+- No Gradle tests, lint, device checks, or APK build have been run in this batch. The repository's PR workflow automatically assembles a Debug APK, so no PR was opened and no build was triggered without separate authorization.
+- Version remains `0.3.0-dev`, Build `10`; no version/build metadata was changed.
