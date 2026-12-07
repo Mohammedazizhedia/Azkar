@@ -4430,7 +4430,7 @@ private fun SettingsDialog(
                                 customSurahNumberText = ""
                                 customSurahNameText = ""
                             },
-                            enabled = customSurahNumberText.toIntOrNull() in 1..114 && customSurahNameText.isNotBlank() &&
+                            enabled = customSurahNumberText.toIntOrNull()?.let { it in 1..114 } == true && customSurahNameText.isNotBlank() &&
                                 quranWirdScheduleConfig.fixedAndDayRules.none { it.surahNumber == customSurahNumberText.toIntOrNull() },
                             modifier = Modifier.fillMaxWidth()
                         ) { Text("إضافة سورة إلى الجدول اليومي") }
