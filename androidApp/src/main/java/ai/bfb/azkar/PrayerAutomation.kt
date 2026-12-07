@@ -151,9 +151,15 @@ internal object PrayerAlarmScheduler {
                 val quietEnd = dhuhrAt.plusMinutes(automation.fridaySilentDurationMinutes.toLong())
                 if (quietEnd.isAfter(now)) {
                     val startAt = if (quietStart.isAfter(now)) quietStart else now.plusSeconds(2)
-                    val quietDuration = java.time.Duration.between(startAt, quietEnd).toMinutes().toInt().coerceAtLeast(1)
-                    schedule(context, alarmManager, startAt.toInstant().toEpochMilli(), ACTION_FRIDAY_QUIET_START, PrayerName.DHUHR, quietDuration, ids)
-                    schedule(context, alarmManager, quietEnd.toInstant().toEpochMilli(), ACTION_QUIET_END, PrayerName.DHUHR, 0, ids)
+                    if (quietEnd.isAfter(startAt)) {
+                        val quietEndMillis = quietEnd.toInstant().toEpochMilli()
+                        schedule(
+                            context, alarmManager, startAt.toInstant().toEpochMilli(),
+                            ACTION_FRIDAY_QUIET_START, PrayerName.DHUHR,
+                            automation.fridaySilentDurationMinutes, ids, quietEndMillis
+                        )
+                        schedule(context, alarmManager, quietEndMillis, ACTION_QUIET_END, PrayerName.DHUHR, 0, ids)
+                    }
                 }
             }
             for (prayer in listOf(PrayerName.FAJR, PrayerName.DHUHR, PrayerName.ASR, PrayerName.MAGHRIB, PrayerName.ISHA)) {
@@ -207,10 +213,22 @@ internal object PrayerAlarmScheduler {
                 java.time.LocalTime.parse(requireNotNull(settings.manualIsha)), "جدول يدوي • " + settings.locationLabel)
         }
 
-    private fun schedule(context: Context, manager: AlarmManager, atMillis: Long, action: String, prayer: PrayerName, duration: Int, ids: MutableSet<String>) {
+    private fun schedule(
+        context: Context,
+        manager: AlarmManager,
+        atMillis: Long,
+        action: String,
+        prayer: PrayerName,
+        duration: Int,
+        ids: MutableSet<String>,
+        quietUntilMillis: Long? = null
+    ) {
         val requestCode = (("${prayer.name}:$action:$atMillis").hashCode() and 0x7fffffff)
         val intent = Intent(context, PrayerAlarmReceiver::class.java).setAction(action)
-            .putExtra("prayer_name", prayer.name).putExtra("duration_minutes", duration).putExtra("scheduled_at_millis", atMillis)
+            .putExtra("prayer_name", prayer.name)
+            .putExtra("duration_minutes", duration)
+            .putExtra("scheduled_at_millis", atMillis)
+        if (quietUntilMillis != null) intent.putExtra("quiet_until_millis", quietUntilMillis)
         val pending = PendingIntent.getBroadcast(context, requestCode, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && manager.canScheduleExactAlarms()) {
             manager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, atMillis, pending)
@@ -270,7 +288,8 @@ internal class PrayerAlarmReceiver : BroadcastReceiver() {
                 context,
                 intent.getIntExtra("duration_minutes", 90),
                 requireSmartSilentMode = false,
-                scheduledAtMillis = intent.getLongExtra("scheduled_at_millis", System.currentTimeMillis())
+                scheduledAtMillis = intent.getLongExtra("scheduled_at_millis", System.currentTimeMillis()),
+                quietUntilMillis = intent.getLongExtra("quiet_until_millis", 0L).takeIf { it > 0L }
             )
             "ai.bfb.azkar.PRAYER_QUIET_END" -> restoreAudioMode(context)
             "ai.bfb.azkar.PRAYER_WINDOW_REFRESH" -> PrayerAlarmScheduler.scheduleUpcoming(context.applicationContext)
@@ -383,7 +402,8 @@ internal class PrayerAlarmReceiver : BroadcastReceiver() {
         context: Context,
         durationMinutes: Int,
         requireSmartSilentMode: Boolean = true,
-        scheduledAtMillis: Long = System.currentTimeMillis()
+        scheduledAtMillis: Long = System.currentTimeMillis(),
+        quietUntilMillis: Long? = null
     ) {
         val automation = PrayerAutomationRepository(context).load()
         if (requireSmartSilentMode && !automation.smartSilentMode) return
@@ -398,7 +418,12 @@ internal class PrayerAlarmReceiver : BroadcastReceiver() {
             } else currentFilter
             prefs.edit().putInt("previous_filter", restorableFilter).apply()
         }
-        val until = scheduledAtMillis + durationMinutes.coerceIn(1, 180) * 60_000L
+        val until = if (quietUntilMillis != null) {
+            if (quietUntilMillis <= System.currentTimeMillis()) return
+            quietUntilMillis
+        } else {
+            scheduledAtMillis + durationMinutes.coerceIn(5, 120) * 60_000L
+        }
         prefs.edit().putLong("quiet_until", maxOf(prefs.getLong("quiet_until", 0L), until)).apply()
         runCatching { manager.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_NONE) }
     }
