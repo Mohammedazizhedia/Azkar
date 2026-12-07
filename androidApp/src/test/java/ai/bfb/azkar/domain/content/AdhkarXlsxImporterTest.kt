@@ -119,7 +119,6 @@ class AdhkarXlsxImporterTest {
         ))
         val bytes = workbookWithNamedSheets(listOf(
             "فهرس الأذكار والإحصائيات" to inlineWorksheet(listOf(listOf("فهرس"), listOf("ملخص"))),
-            "الشيت المجمع الشامل" to inlineWorksheet(listOf(headers, listOf("", "1", "نسخة مجمعة", "1", "1", "فائدة", "مصدر", "موثوق", ""))),
             "أذكار الصباح" to morning,
             "أذكار المساء" to evening
         ))
@@ -137,6 +136,53 @@ class AdhkarXlsxImporterTest {
         assertEquals("أَوَّلًا: المجموعة الأولى", imported.placements.first().subgroupTitleAr)
         assertEquals("أذكار الصباح", imported.placements.first().sectionTitleAr)
         assertEquals("أذكار المساء", imported.placements.last().sectionTitleAr)
+    }
+
+    @Test fun importsConsolidatedMembershipMatrixAndUsesSectionSheetsForPlacementDetails() {
+        val aggregateHeaders = listOf(
+            "", "مُسَلْسَلٌ", "الذِّكْرُ", "الْأَعْدَادُ الِافْتِرَاضِيَّةُ",
+            "الْأَعْدَادُ الِاجْتِهَادِيَّةُ", "الْفَائِدَةُ", "السَّنَدُ", "التَّوْثِيقُ",
+            "مُلَاحَظَةُ التَّوْثِيقِ", "أذكار الصباح", "أذكار المساء",
+            "مقترح - خصائص التطبيق", "الأقسام (نصًا)"
+        )
+        val aggregate = inlineWorksheet(listOf(
+            aggregateHeaders,
+            listOf("", "1", "ذكر مكرر", "أَرْبَعُ مَرَّاتٍ", "99", "فائدة أولى", "مصدر أول", "موثوق", "", "✓", "✓", "", "أذكار الصباح، أذكار المساء"),
+            listOf("", "2", "ذكر اجتهادي", "مِائَةَ مَرَّةٍ", "13", "فائدة ثانية", "مصدر ثان", "اجتهاد", "", "✓", "", "", "أذكار الصباح"),
+            listOf("", "3", "مقترح تقني", "مرجع تقني", "7", "وصف تقني", "خارطة التطوير", "اجتهاد", "", "", "", "✓", "مقترح - خصائص التطبيق")
+        ))
+        val sectionHeaders = listOf(
+            "", "مُسَلْسَلٌ", "الذِّكْرُ", "الْأَعْدَادُ الِافْتِرَاضِيَّةُ",
+            "الْأَعْدَادُ الِاجْتِهَادِيَّةُ", "الْفَائِدَةُ", "السَّنَدُ", "التَّوْثِيقُ", "مُلَاحَظَةُ التَّوْثِيقِ"
+        )
+        val morning = inlineWorksheet(listOf(
+            listOf("أذكار الصباح"), sectionHeaders, listOf("", "مجموعة صباحية"),
+            listOf("", "1", "ذكر مكرر", "أَرْبَعُ مَرَّاتٍ", "99", "فائدة أولى", "مصدر أول", "موثوق", ""),
+            listOf("", "2", "ذكر اجتهادي", "مِائَةَ مَرَّةٍ", "13", "فائدة ثانية", "مصدر ثان", "اجتهاد", "")
+        ))
+        val evening = inlineWorksheet(listOf(
+            listOf("أذكار المساء"), sectionHeaders,
+            listOf("", "1", "ذكر مكرر", "سَبْعُ مَرَّاتٍ", "5", "فائدة مساء", "مصدر مساء", "موثوق", "")
+        ))
+        val bytes = workbookWithNamedSheets(listOf(
+            "فهرس الأذكار والإحصائيات" to inlineWorksheet(listOf(listOf("فهرس"), listOf("ملخص"))),
+            "الشيت المجمع الشامل" to aggregate,
+            "أذكار الصباح" to morning,
+            "أذكار المساء" to evening
+        ))
+
+        val imported = AdhkarXlsxImporter.importDraft(bytes, "consolidated-v10-test")
+
+        assertEquals(2, imported.dhikr.size)
+        assertEquals(3, imported.placements.size)
+        assertEquals(listOf(4, 100, 7), imported.placements.map { it.repetition.defaultCount })
+        assertEquals(listOf(4, 100, 7), imported.placements.map { it.repetition.ijtihadiCount })
+        assertEquals(listOf("99", "13", "5"), imported.placements.map { it.repetition.sourceIjtihadiTextAr })
+        assertEquals("مجموعة صباحية", imported.placements.first().subgroupTitleAr)
+        assertEquals(null, imported.placements.last().subgroupTitleAr)
+        assertEquals(EditorialStatus.VERIFIED, imported.dhikr.first().editorialStatus)
+        assertEquals(EditorialStatus.IJTIHAD, imported.dhikr.last().editorialStatus)
+        assertEquals(true, imported.batch.sourceDescription.contains("خصائص التطبيق"))
     }
 
     private fun workbookWithNamedSheets(sheets: List<Pair<String, String>>): ByteArray {
