@@ -1,3 +1,14 @@
+## 2026-12-07 — Dynamic XLSX intake, ijtihadi count mode, and verification markers
+
+- Added a multi-sheet XLSX importer for Arabic workbooks with a title row, Arabic header aliases, default/ijtihadi count columns, editorial status, source notes, and subgroup headings.
+- When a consolidated membership matrix exists, it is the placement authority: canonical dhikr records are deduplicated by exact text, and placements are created only for checked section memberships. Individual section sheets supply their local order, subgroup, and count wording.
+- Added a no-fixed-section-limit path; the JSON importer is covered by a 100-dynamic-section test source. XLSX section columns are discovered from workbook headers rather than a hard-coded category list.
+- Added the requested ijtihadi count policy: initial ijtihadi value equals the default only when the default is 4, 7, or 100; otherwise it is 7. Source ijtihadi wording is retained separately for audit. User-defined per-section and per-subgroup overrides are persisted.
+- Added an opt-in setting for ijtihadi counts, disabled by default. Switching modes changes targets without resetting saved counter progress or overwriting explicit per-dhikr targets; normal count settings remain independent.
+- Added five distinct status colors (verified, unverified, ijtihad, under review, rejected) and three display styles (side bar, corner mark, colored border), with a master disable switch. The text status remains available in card details.
+- The V10 workbook index reports 322 section placements and 264 unique materials. Its individual section tabs contain conflicting row totals in at least two sections; the importer therefore uses the consolidated membership matrix as the source of truth. The app-feature proposal row is excluded from the dhikr list rather than shown as a countable dhikr.
+- Added regression-test source for V10-style title rows, consolidated membership, exact-text deduplication, subgroup metadata, source ijtihadi wording, and the count policy. Tests and build have not been run. No APK generated. Version/build remain 0.3.0-dev / 10.
+
 ## 2026-12-07 — Daily plan labels, group navigation, and unified content template
 
 - Daily-plan selection lists, task rows, and the Home plan preview now display the linked dhikr text instead of the encyclopedia's numbered title; timing, reminder, completion, progress, and editing data remain unchanged.
