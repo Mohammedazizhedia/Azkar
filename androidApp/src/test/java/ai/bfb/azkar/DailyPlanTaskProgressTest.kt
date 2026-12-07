@@ -174,4 +174,32 @@ class DailyPlanTaskProgressTest {
         assertEquals(0.5f, dailyPlanTaskProgress(quran, emptyMap(), emptyMap(), progress), 0.001f)
     }
 
+
+    @Test fun dailyPlanAllowsAtMostTwoPriorityDhikrTasks() {
+        val tasks = listOf(
+            task().copy(id = "one"),
+            task().copy(id = "two", dhikrId = "morning-2"),
+            task().copy(id = "three", dhikrId = "morning-3")
+        )
+        val (one, firstAccepted) = setDailyPlanTaskPriority(tasks, "one", true)
+        val (two, secondAccepted) = setDailyPlanTaskPriority(one, "two", true)
+        val (three, thirdAccepted) = setDailyPlanTaskPriority(two, "three", true)
+        assertEquals(true, firstAccepted)
+        assertEquals(true, secondAccepted)
+        assertEquals(false, thirdAccepted)
+        assertEquals(2, three.count { it.priority })
+    }
+
+    @Test fun removingPriorityFreesOneOfTheTwoSlots() {
+        val tasks = listOf(
+            task().copy(id = "one", priority = true),
+            task().copy(id = "two", dhikrId = "morning-2", priority = true),
+            task().copy(id = "three", dhikrId = "morning-3")
+        )
+        val (withoutFirst, accepted) = setDailyPlanTaskPriority(tasks, "one", false)
+        val (withThird, thirdAccepted) = setDailyPlanTaskPriority(withoutFirst, "three", true)
+        assertEquals(true, accepted)
+        assertEquals(true, thirdAccepted)
+        assertEquals(setOf("two", "three"), withThird.filter { it.priority }.map { it.id }.toSet())
+    }
 }
