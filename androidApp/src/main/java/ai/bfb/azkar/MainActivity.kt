@@ -449,6 +449,7 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
     }
     var selectedCollection by remember { mutableStateOf("morning") }
     var selectedSubgroupId by remember { mutableStateOf<String?>(null) }
+    var openLeafGroupsDirectly by remember { mutableStateOf(prefs.getBoolean("open_leaf_groups_directly", false)) }
     var adhkarBrowseLevel by remember { mutableIntStateOf(0) }
     var expandedCategoryIds by remember { mutableStateOf<Set<String>>(emptySet()) }
     var contentPackages by remember(context) { mutableStateOf<List<ContentPackage>>(emptyList()) }
@@ -806,7 +807,13 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
                                     modifier = Modifier.weight(1f),
                                     label = { Text(label) },
                                     selected = selectedCollection == id,
-                                    onClick = { selectedCollection = id; selectedSubgroupId = null; adhkarBrowseLevel = 1; scope.launch { drawerState.close() } },
+                                    onClick = {
+                                        selectedCollection = id
+                                        selectedSubgroupId = null
+                                        val hasSubgroups = id != "favorites" && allAdhkar.any { it.categoryId == id && !it.subgroupId.isNullOrBlank() }
+                                        adhkarBrowseLevel = if (openLeafGroupsDirectly && !hasSubgroups && id != "favorites") 2 else 1
+                                        scope.launch { drawerState.close() }
+                                    },
                                     icon = { Text(adhkarCategoryEmoji(id), fontSize = 18.sp) },
                                     colors = NavigationDrawerItemDefaults.colors(
                                         selectedContainerColor = palette.accent.copy(alpha = .16f),
@@ -2402,6 +2409,11 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
                 globalTarget = globalTarget,
                 categoryTargets = categoryTargets,
                 completionBehavior = appSettings.completionBehavior,
+                openLeafGroupsDirectly = openLeafGroupsDirectly,
+                onSetOpenLeafGroupsDirectly = { enabled ->
+                    openLeafGroupsDirectly = enabled
+                    prefs.edit().putBoolean("open_leaf_groups_directly", enabled).apply()
+                },
                 onSetCompletionBehavior = { behavior ->
                     appSettings = appSettings.copy(completionBehavior = behavior)
                     persistAppSettings(appSettings)
@@ -2511,25 +2523,6 @@ private fun GreetingPanel(p: Palette, scale: Float) {
     }
 }
 
-private fun splitBasmalaForDisplay(rawText: String): Pair<String, String>? {
-    val text = rawText.trim().removePrefix("{").trim()
-    val basmala = listOf(
-        "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
-        "بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ",
-        "بسم الله الرحمن الرحيم"
-    ).firstOrNull { text.contains(it) } ?: return null
-    val start = text.indexOf(basmala)
-    val prefix = text.substring(0, start).trim()
-    val surah = text.substring(start + basmala.length)
-        .trim()
-        .removePrefix("*")
-        .trim()
-        .replaceFirst("}", "")
-        .trim()
-    if (surah.isBlank()) return null
-    return prefix to surah
-}
-
 @Composable
 private fun DhikrCard(
     dhikr: Dhikr,
@@ -2637,39 +2630,40 @@ private fun DhikrCard(
             }
         }
         Spacer(Modifier.height(5.dp))
-        dhikr.subgroupLabel?.takeIf { it.isNotBlank() }?.let {
-            Text(it, color = palette.muted, fontSize = (10 * fontScale).sp, lineHeight = (15 * fontScale).sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
-            Spacer(Modifier.height(5.dp))
-        }
-        val separatedBasmala = remember(dhikr.id, dhikr.text) { splitBasmalaForDisplay(dhikr.text) }
+        Text(
+            buildString {
+                append(dhikr.categoryLabel)
+                dhikr.subgroupLabel?.takeIf { it.isNotBlank() }?.let { append(" / ").append(it) }
+            },
+            color = palette.muted, fontSize = (10 * fontScale).sp, lineHeight = (15 * fontScale).sp,
+            textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()
+        )
+        Spacer(Modifier.height(5.dp))
+        val textPresentation = remember(dhikr.id, dhikr.text) { presentDhikrText(dhikr.text) }
         val quranTextModifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
             .pointerInput(dhikr.id) { detectTapGestures(onLongPress = { onLongPressSelect() }) }
-        if (separatedBasmala == null) {
+        if (textPresentation.leadingText.isNotBlank()) {
+            Text(textPresentation.leadingText, color = palette.muted, fontSize = (12 * fontScale).sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+        }
+        textPresentation.basmala?.let { basmala ->
             Text(
-                dhikr.text, color = palette.text, fontSize = (25 * fontScale).sp,
-                lineHeight = (41 * fontScale * lineSpacing).sp, letterSpacing = (letterSpacing * fontScale).sp,
-                fontWeight = if (fontFamilyChoice == FontFamilyChoice.AMIRI_QURAN) FontWeight.Bold else FontWeight.SemiBold,
-                textAlign = TextAlign.Center, fontFamily = AzkarFonts.forChoice(fontContext, fontFamilyChoice),
-                modifier = quranTextModifier
-            )
-        } else {
-            val (prefix, surahText) = separatedBasmala
-            if (prefix.isNotBlank()) {
-                Text(prefix, color = palette.muted, fontSize = (12 * fontScale).sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
-            }
-            Text(
-                "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ", color = palette.accent,
+                basmala, color = palette.accent,
                 fontSize = (18 * fontScale).sp, fontWeight = FontWeight.SemiBold,
                 textAlign = TextAlign.Center, fontFamily = AzkarFonts.forChoice(fontContext, fontFamilyChoice),
                 modifier = Modifier.fillMaxWidth().padding(top = 5.dp, bottom = 2.dp)
             )
-            Text(
-                surahText, color = palette.text, fontSize = (25 * fontScale).sp,
-                lineHeight = (41 * fontScale * lineSpacing).sp, letterSpacing = (letterSpacing * fontScale).sp,
-                fontWeight = if (fontFamilyChoice == FontFamilyChoice.AMIRI_QURAN) FontWeight.Bold else FontWeight.SemiBold,
-                textAlign = TextAlign.Center, fontFamily = AzkarFonts.forChoice(fontContext, fontFamilyChoice),
-                modifier = quranTextModifier
-            )
+        }
+        Text(
+            textPresentation.displayContent, color = palette.text, fontSize = (25 * fontScale).sp,
+            lineHeight = (41 * fontScale * lineSpacing).sp, letterSpacing = (letterSpacing * fontScale).sp,
+            fontWeight = if (fontFamilyChoice == FontFamilyChoice.AMIRI_QURAN) FontWeight.Bold else FontWeight.SemiBold,
+            textAlign = TextAlign.Center, fontFamily = AzkarFonts.forChoice(fontContext, fontFamilyChoice),
+            modifier = quranTextModifier
+        )
+        textPresentation.referenceLabel?.let { reference ->
+            Text(reference, color = palette.accent, fontSize = (11 * fontScale).sp,
+                fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth().padding(top = 2.dp, bottom = 4.dp))
         }
         Spacer(Modifier.height(6.dp))
         TextButton(onClick = { showDetails = !showDetails }, contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp), modifier = Modifier.align(Alignment.Start).heightIn(min = 32.dp)) {
@@ -3868,6 +3862,8 @@ private fun SettingsDialog(
     palette: Palette,
     fontScale: Float,
     completionBehavior: CompletionBehavior,
+    openLeafGroupsDirectly: Boolean,
+    onSetOpenLeafGroupsDirectly: (Boolean) -> Unit,
     onSetCompletionBehavior: (CompletionBehavior) -> Unit,
     showCompletedDhikr: Boolean,
     onSetShowCompletedDhikr: (Boolean) -> Unit,
@@ -4171,6 +4167,15 @@ private fun SettingsDialog(
                 }
                 if (selectedSection == "groups") {
                     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(palette.background.copy(alpha = .48f)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("طريقة فتح المجموعات", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text("عرض أذكار المجموعات التي لا تحتوي مجموعات فرعية مباشرة", color = palette.text, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                                Text("عند التفعيل تفتح هذه المجموعات على الأذكار مباشرة. المجموعات التي تحتوي مجموعات فرعية تظل كما هي، مع خيار عرض كل أذكارها.", color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp)
+                            }
+                            Switch(checked = openLeafGroupsDirectly, onCheckedChange = onSetOpenLeafGroupsDirectly)
+                        }
+                        HorizontalDivider(color = palette.accent.copy(alpha = .12f))
                         Text("تكرار كل مجموعة", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                         Text("حدد عددًا مخصصًا للمجموعة، أو أزل التخصيص للعودة إلى الأعداد الأصلية المحفوظة مع كل ذكر.", color = palette.muted, fontSize = 11.sp)
                         adhkar.map { it.categoryId }.distinct().forEach { categoryId ->
@@ -4376,10 +4381,17 @@ private fun SettingsDialog(
                                     runCatching {
                                         val now = System.currentTimeMillis()
                                         val existing = editingGroup
+                                        val normalizedName = groupName.trim()
+                                        require(customGroups.none { it.id != existing?.id && it.name.equals(normalizedName, ignoreCase = true) }) {
+                                            "يوجد بالفعل مجموعة بالاسم نفسه؛ اختر اسمًا مختلفًا."
+                                        }
+                                        require(groupDhikrIds.all { selectedId -> adhkar.any { it.id == selectedId } }) {
+                                            "بعض الأذكار المحددة لم تعد موجودة؛ راجع الاختيار قبل الحفظ."
+                                        }
                                         customGroupRepository.upsert(
                                             CustomDhikrGroup(
                                                 id = existing?.id ?: UUID.randomUUID().toString(),
-                                                name = groupName.trim(),
+                                                name = normalizedName,
                                                 dhikrIds = adhkar.filter { it.id in groupDhikrIds }.map { it.id },
                                                 createdAtEpochMillis = existing?.createdAtEpochMillis ?: now,
                                                 updatedAtEpochMillis = now,
