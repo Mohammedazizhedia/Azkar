@@ -45,7 +45,7 @@ class AdhkarXlsxImporterTest {
 
         val imported = AdhkarXlsxImporter.importDraft(bytes, "multi-sheet-batch")
 
-        assertEquals(2, imported.dhikr.size)
+        assertEquals("Unexpected imported records: ${imported.dhikr.map { it.bodyAr }}", 2, imported.dhikr.size)
         assertEquals(listOf("\u00A0ذِكْر الصباح\u00A0", "ذِكْر المساء"), imported.dhikr.map { it.bodyAr })
         assertEquals(listOf("موثوق", "غير موثق"), imported.dhikr.map { it.hadithGrade })
         assertEquals(listOf(DhikrCollection.MORNING, DhikrCollection.EVENING), imported.placements.map { it.collection })
