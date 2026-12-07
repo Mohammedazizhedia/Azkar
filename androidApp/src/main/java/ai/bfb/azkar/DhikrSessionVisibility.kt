@@ -18,3 +18,19 @@ internal fun clearCompletedDhikrVisibility(
             .commit()
     ) { "تعذر استعادة ظهور الأذكار المكتملة" }
 }
+
+internal data class DhikrCompletionUndoAction(
+    val dhikrId: String,
+    val previousCount: Int,
+    val target: Int
+)
+
+internal fun popDhikrCompletionUndoAction(
+    stack: List<DhikrCompletionUndoAction>,
+    dhikrId: String? = null
+): Pair<List<DhikrCompletionUndoAction>, DhikrCompletionUndoAction?> {
+    val index = if (dhikrId == null) stack.lastIndex else stack.indexOfLast { it.dhikrId == dhikrId }
+    if (index !in stack.indices) return stack to null
+    val action = stack[index]
+    return stack.toMutableList().also { it.removeAt(index) } to action
+}
