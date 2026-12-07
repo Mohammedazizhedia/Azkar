@@ -1,3 +1,13 @@
+## 2026-12-07 — Daily Plan & Dhikr workstream (in progress)
+
+- Opened focused tracker [Issue #25](https://github.com/Mohammedazizhedia/Azkar/issues/25); implementation is isolated to Daily Plan and Dhikr behavior.
+- Added bounded in-session completion undo state and a visible multi-step Undo action; existing snackbar Undo uses the same reversal path.
+- Restore temporarily hidden completed adhkar when reopening or switching Dhikr lists, without resetting counter history.
+- Carry the selected plan date through Dhikr deep links so completion updates the date the user opened, including Tomorrow.
+- Clarify that a saved Tomorrow plan becomes today's plan after local midnight.
+- Consolidate secondary Dhikr toolbar actions into a labeled menu.
+- These source changes are not yet CI-validated, built, merged, or tested on a physical device. No APK is claimed.
+
 ## 2026-12-07 — V11 becomes the sole adhkar source
 - Corrected the startup pipeline to import only `azkar-encyclopedia-v11.source.json` (291 declared unique master records); no old adhkar JSON or seed package is merged.
 - Removed the legacy 235-placement package, older/duplicate source copies, the previous seed batch, and the obsolete content-merger implementation.
