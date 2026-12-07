@@ -20,6 +20,9 @@ class LocalContentRepository(context: Context) : ContentRepository {
 
     override fun stage(content: ContentPackage) = store.stage(content)
 
+    override fun installAuthoritativeDraft(content: ContentPackage): ContentPackage =
+        store.installAuthoritativeDraft(content)
+
     override fun activateDraftForPersonalUse(batchId: String, revision: Int): ContentPackage =
         store.activateDraftForPersonalUse(batchId, revision)
 
