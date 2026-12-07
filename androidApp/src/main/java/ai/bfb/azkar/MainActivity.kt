@@ -559,12 +559,14 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
     var dismissedCompletedIds by remember(todayKey) {
         mutableStateOf(prefs.getStringSet(dismissedPreferenceKey, emptySet()).orEmpty().toSet())
     }
+    var completionUndoStack by remember { mutableStateOf<List<DhikrCompletionUndoAction>>(emptyList()) }
     // Completed-card hiding is temporary for the current reading session.
     // Returning home restores visibility without changing counter progress/history.
     fun restoreHiddenAdhkarWhenReturningHome() {
         clearCompletedDhikrVisibility(prefs, hiddenPreferenceKey, dismissedPreferenceKey)
         hiddenCompletedIds = emptySet()
         dismissedCompletedIds = emptySet()
+        completionUndoStack = emptyList()
     }
     // A process restart starts a fresh visibility session, but leaves counters and history intact.
     LaunchedEffect(todayKey) { restoreHiddenAdhkarWhenReturningHome() }
@@ -713,7 +715,6 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
     var focusMode by remember { mutableStateOf(false) }
     var focusIndex by remember { mutableIntStateOf(0) }
     var pendingPlanDhikrId by remember { mutableStateOf<String?>(null) }
-    var completionUndoStack by remember { mutableStateOf<List<DhikrCompletionUndoAction>>(emptyList()) }
     LaunchedEffect(selectedCollection, selectedSubgroupId, visibleAdhkar.size) { focusIndex = 0 }
     fun syncDailyPlanDhikr(dhikrId: String, completed: Boolean) {
         DailyPlanStore(context).setDhikrCompleted(LocalDate.now(), dhikrId, completed)
