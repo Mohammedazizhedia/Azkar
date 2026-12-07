@@ -2760,6 +2760,14 @@ private fun DhikrCard(
                 Text("الفائدة والفضل", color = palette.accent, fontSize = (12 * fontScale).sp, fontWeight = FontWeight.Bold)
                 Text(dhikr.virtue, color = palette.text, fontSize = (12 * fontScale).sp, lineHeight = (19 * fontScale).sp)
                 Text("المصدر: ${dhikr.source}", color = palette.muted, fontSize = (10 * fontScale).sp, lineHeight = (15 * fontScale).sp)
+                val editorialStatusLabel = when (dhikr.editorialStatus) {
+                    ai.bfb.azkar.domain.content.EditorialStatus.VERIFIED -> "موثّق"
+                    ai.bfb.azkar.domain.content.EditorialStatus.IJTIHAD -> "اجتهادي"
+                    ai.bfb.azkar.domain.content.EditorialStatus.UNDER_REVIEW -> "قيد المراجعة"
+                    ai.bfb.azkar.domain.content.EditorialStatus.REJECTED -> "مرفوض"
+                    ai.bfb.azkar.domain.content.EditorialStatus.USER_SUBMITTED_UNVERIFIED -> "غير موثّق"
+                }
+                Text("حالة التوثيق: $editorialStatusLabel", color = verificationColor, fontSize = (10 * fontScale).sp, fontWeight = FontWeight.SemiBold)
                 dhikr.repetitionDescription?.takeIf { it.isNotBlank() }?.let { Text("وصف التكرار في المصدر: $it", color = palette.muted, fontSize = (10 * fontScale).sp, lineHeight = (15 * fontScale).sp) }
                 if (dhikr.repetitionNeedsReview) Text("العدد يحتاج مراجعة؛ القيمة الحالية للعداد الشخصي وليست اعتمادًا للعدد.", color = Color(0xFF9A6419), fontSize = (10 * fontScale).sp, lineHeight = (15 * fontScale).sp)
             }
@@ -4176,7 +4184,7 @@ private fun SettingsDialog(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
                                 Text("تمييز حالة التوثيق على بطاقات الأذكار", color = palette.text, fontSize = 12.sp)
-                                Text("شريط جانبي رفيع: أخضر للموثّق، كهرماني لغير المتحقق، وبنفسجي للاجتهاد.", color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp)
+                                Text("أخضر للموثّق، كهرماني لغير المتحقق أو المرفوض، وبنفسجي للاجتهاد. يمكنك اختيار موضع العلامة أو إخفاؤها.", color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp)
                             }
                             Switch(checked = showVerificationColors, onCheckedChange = onSetShowVerificationColors)
                         }
