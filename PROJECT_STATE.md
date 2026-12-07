@@ -1,15 +1,23 @@
 # Azkar — Project State
 
-**Last updated:** 2026-12-07 07:50 UTC
+**Last updated:** 2026-12-07 11:20 UTC
 **Product version:** 0.3.0-dev  
 **Build number:** 10  
 **Android versionCode:** 10  
 **Repository:** https://github.com/Mohammedazizhedia/Azkar  
-**Visibility:** Public · **Branch:** main
+**Visibility:** Public · **Branch:** feature/mushaf-json-merge-2026-12-07 (PR #21; not merged)
 **Interactive execution roadmap:** https://github.com/Mohammedazizhedia/Azkar/issues/1
 **Roadmap mirror:** `docs/ROADMAP.md` · **Active phase:** P0 — reproduce and repair adhkar file import  
 **Current native implementation:** Android Kotlin + Jetpack Compose + Glance  
 **Approved platform scope:** Android Native + HarmonyOS Native (separate implementation)
+
+## Latest branch execution — 2026-12-07 11:20 UTC
+- Active review branch: `feature/mushaf-json-merge-2026-12-07`; PR #21 remains draft/open and is not merged.
+- **Single adhkar source:** `androidApp/src/main/assets/content/azkar-encyclopedia-v10_2.source.json`, sourced from the user's `موسوعة_الأذكار_الشاملة_V10_2.json` (declared 291 unique master records).
+- Removed the older draft/source copies, the legacy seed batch, the old imported Dropbox DRAFT package, and the JSON merge implementation. The branch's content asset folder now contains only the V10_2 source JSON.
+- App startup imports this source directly. A one-time local migration removes previous content-package revisions and installs the V10_2 DRAFT; counters, favorites, notes, and personalization remain in their separate stores. The migration marker prevents later launches from overwriting subsequent user revisions for the same source batch.
+- The previous PR implementation that merged V10_2 with the legacy 235-placement package is superseded and must not be merged.
+- No CI validation or APK has been produced for this branch yet. Target remains `0.3.0-dev`, build 10, Debug only.
 
 ## Current truth
 The latest code-bearing source checkpoint is `ea25f9134fd90ccb32a86d1410d70661b5456404` (version 0.3.0-dev / build 10). It adds a V10-aware multi-sheet XLSX intake path, consolidated membership-matrix import, exact-text canonical deduplication, dynamic section discovery, subgroup metadata recovery, the opt-in ijtihadi count mode, persisted per-section/per-subgroup ijtihadi overrides, and configurable editorial-status markers. Regression-test sources were added for 100 dynamic JSON sections and V10-style XLSX structure. No build or tests have been run for this checkpoint. The V10 workbook's own index reports 322 placements / 264 unique materials, while some individual worksheet row totals conflict with that index; the new importer treats the consolidated membership matrix as authoritative and excludes the app-feature proposal from countable dhikr. The original XLSX has not yet been imported through the app or approved as content. The last verified evaluation build remains GitHub Actions #1325 on source commit `24fcb2c7bf67748a2b81ea38a70761750b65c8c5`: 151 JVM tests passed, instrumentation-test sources compiled, lint had 0 errors / 33 warnings, Debug APK assembly, package/version/signature verification, and APK/ZIP/checksum uploads succeeded. Emulator instrumentation execution was skipped, and Samsung/Huawei physical-device acceptance remains pending. No current-HEAD APK or test pass is claimed.
@@ -1336,13 +1344,16 @@ This checkpoint records source changes already present on `main` and separates t
 - The coordinator integrates specialist findings centrally; no autonomous or always-on agent execution is claimed.
 
 
-## 2026-12-07 — Dropbox JSON merge and Mushaf integration
+## Execution update — 2026-12-07 11:32 UTC
+- User explicitly authorized fixing, merging, and producing the evaluation APK.
+- PR #21 was moved from Draft to Ready for review to permit validation. It is still open and not merged.
+- Current PR head before this status update: `2723116497aa31f9310a092a0bfbd3fd81278965`; comparison with `main` reports 59 commits ahead and 6 behind (diverged), so GitHub currently reports the PR as not mergeable. Reconcile the six base-branch commits and resolve any conflicts before merge.
+- Confirmed the sole V10_2 source asset exists at `androidApp/src/main/assets/content/azkar-encyclopedia-v10_2.source.json`; parsed source declares 291 unique records, with one technical-only row excluded from dhikr import. No legacy JSON source is to be merged.
+- No workflow run exists for the current PR head and no current-head APK is available yet. Do not merge or report a build as successful until the Debug-only verification workflow passes and its versioned APK/ZIP artifacts are available.
+- Product version remains `0.3.0-dev`; build/versionCode remain `10`; Release builds remain out of scope.
 
-- Merged PR #20 at `76dccd43bd0be3a3cf98f2d7553382b2bc2ce5da`. The original Dropbox adhkar JSON (235 placements / 8 sections) is now merged at startup with the V10 imported DRAFT using exact Arabic body matching; placements are retained, duplicate source references are merged, primary V10 IDs remain stable, and the resulting batch remains DRAFT/unverified.
-- Fixed the NFC Arabic count normalization issue that caused vocalized "مائة مرة" to parse incorrectly, fixed the normalized XLSX taxonomy header `الاقسام`, and preserved explicitly unverified editorial status when parsing repetition counts.
-- Added independent Mushaf paper themes, tajweed and difficult-word display preferences, persistent highlight color, and saved default tafsir selection.
-- Added checksummed optional `tajweed-ranges.json` support with exact ayah offsets and separate source/license provenance.
-- Added scheduled Quran wird generation for pages, hizb, juz, and surahs, plus fixed/weekday surah rules. Today/tomorrow plans append missing tasks only, preserve existing entries/progress, schedule reminders, and advance the variable cursor once after all variable units are fully read when enabled.
-- Dropbox Elmoshaf folder audit found only the requirements prompt and consolidated code reference; no Quran text, page images/font, tajweed dataset, tafsir, glossary, translation, or audio assets are present. The exact prompt/code are archived in `docs/quran/`; the audit is in `docs/quran/MUSHAF_INTEGRATION_STATUS.md`.
-- Current validation run: Actions #47806199349, source `76dccd4`, queued. Do not claim build success or provide an APK until unit tests, Android test compilation, lint, Debug assembly, signature/version checks, and artifact upload all succeed.
-- Version/build remain `0.3.0-dev` / `10`; Debug only.
+
+## Merge blocker detail — 2026-12-07 11:34 UTC
+- Compared the common ancestor against both `main` and the feature branch. The branches have overlapping edits in 19 paths, including `MainActivity.kt`, `DailyPlanDashboardScreen.kt`, Quran reader/package code, importers, tests, and project documentation. A blind tree overwrite would discard or silently replace concurrent main-branch work; it is not a safe merge strategy.
+- The connected GitHub actions available in this session expose PR metadata, file/commit operations, run inspection, and artifact download, but no branch-update/rebase or workflow-dispatch action. The base-branch workflow on `main` is manual-dispatch or push-to-main only; marking the PR ready did not create a CI run.
+- Required next gate: reconcile/rebase the PR against current `main`, then manually dispatch the Debug-only workflow against the reconciled branch (or add an authorized PR validation trigger), confirm all tests/lint/APK checks, and only then merge. No APK is claimed.
