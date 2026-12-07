@@ -4,9 +4,9 @@ The correct workbook is V10, not V9: `/AZKAR/Alzekr Encyclopedia/موسوعة_ا
 
 # Handover — Azkar
 
-**Last updated:** 2026-12-07  
+**Last updated:** 2026-12-07 11:20 UTC  
 **Repository:** https://github.com/Mohammedazizhedia/Azkar  
-**Branch:** `main` · **Visibility:** Public  
+**Branch:** `feature/mushaf-json-merge-2026-12-07` (PR #21; not merged) · **Visibility:** Public  
 **Version:** `0.3.0-dev` · **Build number / versionCode:** `10`  
 **Application ID:** `ai.bfb.azkar`  
 **Canonical status file:** [PROJECT_STATE.md](../PROJECT_STATE.md)
@@ -21,7 +21,6 @@ The correct workbook is V10, not V9: `/AZKAR/Alzekr Encyclopedia/موسوعة_ا
 - Settings can open categories with no subgroups directly. Categories with subgroups retain the hierarchy and the explicit show-all action.
 - Dhikr cards use a shared Quran-aware text presentation parser: curly braces are displayed around Quranic text, basmala is centered separately, and trailing surah/ayah citations appear beneath the text. Category/subgroup path is shown on each card.
 - Custom group edits preserve list position; unreadable group storage is shown as an error and is not silently treated as empty; color swatches have 44dp hit areas.
-- The duplicate JSON in docs and Android assets is intentional. Launcher square/round resource names are also intentional.
 - Build workflow permissions are read-only; it validates committed launcher resources without downloading or pushing generated artwork. The one-time bootstrap workflow was removed because signing secrets already exist.
 
 ## Latest source checkpoint
@@ -35,8 +34,8 @@ The correct workbook is V10, not V9: `/AZKAR/Alzekr Encyclopedia/موسوعة_ا
 
 ## Engineering guardrails
 - Repetition inheritance is per-dhikr override > subgroup override > category override > sheet-provided default > unresolved placeholder. Group-wide edits preserve completed counts and explicit per-dhikr overrides.
-- Preserve all user-owned counters, favorites, notes, custom groups, sessions, trash, and widget settings. Never reset storage to recover from parse errors.
-- Do not remove or rename a file based only on a similar name; inspect build references, runtime references, and duplicate hashes first.
+- Preserve user-owned counters, favorites, notes, custom groups, sessions, trash, and widget settings. The V11 one-time content migration may replace old content-package revisions only; it must not reset those separate user stores.
+- Keep only `azkar-encyclopedia-v11.source.json` as the packaged adhkar source. Do not reintroduce legacy content copies or merge them with V11.
 - Keep the documentation copy and packaged runtime content asset separate unless the content pipeline is deliberately changed.
 - Never commit keystores, passwords, API tokens, or signing material. Preserve the existing release signing identity.
 - Religious content remains DRAFT/unverified until human review; do not imply religious validation.
@@ -675,7 +674,7 @@ The app now bundles IBM Plex Sans Arabic in four weights, Noto Naskh Arabic, and
 
 ## 2026-12-07 handover
 
-Latest content asset is `androidApp/src/main/assets/content/azkar-encyclopedia-v10_2.source.json` (254 records, DRAFT). Original 253 records preserved; Salat al-Madad is IJTIHAD; Salat al-Inam awaits exact text/source and grouped under الصلاة على النبي. See `docs/ADHKAR_CONTENT_INTEGRATION.md`. Fast Debug workflow has a 20-minute job cap; no build was triggered. Pending source collation: Mashishiyya and the requested ahzab; pending UI validation: visually verify the standalone centered basmala on target devices.
+Latest content asset is `androidApp/src/main/assets/content/azkar-encyclopedia-v11.source.json` (254 records, DRAFT). Original 253 records preserved; Salat al-Madad is IJTIHAD; Salat al-Inam awaits exact text/source and grouped under الصلاة على النبي. See `docs/ADHKAR_CONTENT_INTEGRATION.md`. Fast Debug workflow has a 20-minute job cap; no build was triggered. Pending source collation: Mashishiyya and the requested ahzab; pending UI validation: visually verify the standalone centered basmala on target devices.
 
 
 ## Latest continuation — 2026-12-07 (build 10 remains unchanged)
@@ -688,8 +687,8 @@ Latest content asset is `androidApp/src/main/assets/content/azkar-encyclopedia-v
 
 
 ## Handover update — 2026-12-07 08:30 UTC
-- User approved `موسوعة_الأذكار_الشاملة_V10_2.json` as the source. The exact JSON is bundled as `androidApp/src/main/assets/content/azkar-encyclopedia-v10_2.source.json`; startup importer stages it as DRAFT and does not replace an existing current package automatically.
-- V10_2 importer reads `master_items.groups` as the authoritative matrix. 291 source records include one technical-only record (excluded), leaving 290 dhikr. There are 25 groups and 347 non-technical membership marks; one dhikr is retained unassigned. Category-sheet `by_sheet` rows disagree (346 vs 347 matrix marks), so matrix marks are authoritative per user instruction.
+- User approved `موسوعة_الأذكار_الشاملة_V11.json` as the source. The exact JSON is bundled as `androidApp/src/main/assets/content/azkar-encyclopedia-v11.source.json`; startup importer stages it as DRAFT and does not replace an existing current package automatically.
+- V11 importer reads `master_items.groups` as the authoritative matrix. 291 source records include one technical-only record (excluded), leaving 290 dhikr. There are 25 groups and 347 non-technical membership marks; one dhikr is retained unassigned. Category-sheet `by_sheet` rows disagree (346 vs 347 matrix marks), so matrix marks are authoritative per user instruction.
 - Added in-app matrix editing and immutable DRAFT revision storage. Group display names omit the source proposal prefix. The technical feature row is not a dhikr.
 - Daily Plan now deduplicates dhikr by stable ID across overlapping group selections and refreshes local date at midnight/on resume without moving or resetting historical data.
 - Test sources were updated but not executed. No build was run. Keep version/build at `0.3.0-dev / 10` until a successful, explicitly authorized build.
@@ -697,7 +696,7 @@ Latest content asset is `androidApp/src/main/assets/content/azkar-encyclopedia-v
 
 ## Final GitHub checkpoint — 2026-12-07
 - Current `main` HEAD: `ad829bd87bd090039b21d77c50d43b8c43af0411`.
-- The V10_2 source asset is `androidApp/src/main/assets/content/azkar-encyclopedia-v10_2.source.json`; the previous v3 source asset remains in the repository for rollback/reference.
+- The V11 source asset is `androidApp/src/main/assets/content/azkar-encyclopedia-v11.source.json`; the previous v3 source asset remains in the repository for rollback/reference.
 - The matrix importer/UI and Daily Plan changes are source commits only. Automated tests have not been run and no APK/build artifact is claimed. Version/build remain `0.3.0-dev / 10`.
 
 
@@ -737,11 +736,6 @@ This checkpoint records source changes already present on `main` and separates t
 - The coordinator integrates specialist findings centrally; no autonomous or always-on agent execution is claimed.
 
 
-## Handover update — 2026-12-07 11:05 UTC
+## Latest content handover — V11
 
-- PR #20 merged to `main`: `76dccd43bd0be3a3cf98f2d7553382b2bc2ce5da` (Dropbox JSON merge, importer fixes, Mushaf settings, tajweed package support, Quran daily-wird scheduling).
-- Current build run: [Actions #47806199349](https://github.com/Mohammedazizhedia/Azkar/actions/runs/47806199349), queued at last check. This is the first build intended to validate the new source; no APK is ready until it completes successfully.
-- The legacy Dropbox JSON contains 235 placements across 8 sections. It is merged with V10 at runtime into one DRAFT package; exact matching bodies share canonical records while source placements and provenance are preserved.
-- Dropbox `/AZKAR/Elmoshaf` contains only the Mushaf prompt and consolidated code reference. There is no Quran text ZIP, page artwork/font, tajweed data, tafsir, word glossary, translation, or audio package in that folder.
-- New settings and plan integration are in main. Remaining work: actual licensed Quran/page/tafsir/glossary/translation/audio assets, Quran widget integration, and device acceptance on the Huawei tablet/phone.
-- Version/build remain `0.3.0-dev` / `10`; Debug only. Do not create a release APK or claim page-faithful Madinah rendering until the official assets are acquired and verified.
+Use only `androidApp/src/main/assets/content/azkar-encyclopedia-v11.source.json`. It comes from the user's latest Dropbox upload on 2026-12-07. The uploaded content matches the previously reviewed V10_2 records, sheets, and group mappings exactly; the internal title was normalized to V11. The importer uses the V11 asset and V11 content version. One technical app-feature record is excluded; 290 dhikr records are imported.

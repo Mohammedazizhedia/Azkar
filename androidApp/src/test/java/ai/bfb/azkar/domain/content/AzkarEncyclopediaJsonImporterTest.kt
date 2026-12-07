@@ -8,12 +8,9 @@ import org.junit.Test
 
 class AzkarEncyclopediaJsonImporterTest {
     private fun originalSourceFile(): File {
-        val candidates = listOf(
-            File("../docs/content/source/azkar_encyclopedia.source.v1.json"),
-            File("docs/content/source/azkar_encyclopedia.source.v1.json")
-        )
-        return candidates.firstOrNull { it.isFile }
-            ?: error("Original encyclopedia source fixture was not found.")
+        val source = File("src/main/assets/content/azkar-encyclopedia-v11.source.json")
+        return source.takeIf { it.isFile }
+            ?: error("The authoritative V11 encyclopedia source asset was not found.")
     }
 
     @Test
@@ -23,53 +20,19 @@ class AzkarEncyclopediaJsonImporterTest {
 
         val imported = AzkarEncyclopediaJsonImporter.importDraft(
             sourceText,
-            "azkar-encyclopedia-2026-12-05"
-        )
-        val bundled = ContentPackageJsonCodec.decode(
-            File("src/main/assets/content/azkar-encyclopedia-draft.v1.json")
-                .readText(Charsets.UTF_8)
+            "azkar-encyclopedia-v11-test"
         )
 
-        // The importer now supplies suggested ijtihadi counts; these are intentionally
-        // excluded from the legacy bundle comparison below.
-        assertEquals(bundled.batch, imported.batch)
-        assertEquals(bundled.contentVersion, imported.contentVersion)
-        assertEquals(235, imported.dhikr.size)
-        assertEquals(235, imported.placements.size)
+        assertEquals(290, imported.dhikr.size)
+        assertEquals(349, imported.placements.size)
+        assertEquals(348, imported.placements.count { it.sectionId != null })
+        assertEquals(1, imported.placements.count { it.sectionId == null })
+        assertEquals(25, imported.placements.mapNotNull { it.sectionId }.distinct().size)
         assertEquals(BatchStatus.DRAFT, imported.batch.status)
-        assertEquals(235, imported.dhikr.count {
-            it.editorialStatus == EditorialStatus.USER_SUBMITTED_UNVERIFIED
-        })
-        assertEquals(
-            setOf("morning", "evening", "after_prayer", "sleep", "occasions", "ruqyah", "daily_awrad", "hijab_verses"),
-            imported.placements.mapNotNull { it.sectionId }.toSet()
-        )
-        assertEquals(18, imported.placements.mapNotNull { it.subgroupId }.distinct().size)
-        assertEquals(160, imported.placements.count {
-            it.repetition.selectionPolicy == CountSelectionPolicy.FIXED
-        })
-        assertEquals(40, imported.placements.count {
-            it.repetition.selectionPolicy == CountSelectionPolicy.USER_SELECTABLE
-        })
-        assertEquals(35, imported.placements.count {
-            it.repetition.selectionPolicy == CountSelectionPolicy.EDITORIAL_REVIEW_REQUIRED
-        })
-
-        assertEquals(bundled.dhikr.map { Triple(it.id, it.bodyAr, it.virtueAr to it.referenceText) },
-            imported.dhikr.map { Triple(it.id, it.bodyAr, it.virtueAr to it.referenceText) })
-        assertEquals(bundled.placements.map {
-            listOf(
-                it.id, it.collection, it.position, it.repetition.copy(ijtihadiCount = null, sourceIjtihadiTextAr = null), it.sectionId,
-                it.sectionTitleAr, it.subgroupId, it.subgroupTitleAr, it.sourceItemId
-            )
-        }, imported.placements.map {
-            listOf(
-                it.id, it.collection, it.position, it.repetition.copy(ijtihadiCount = null, sourceIjtihadiTextAr = null), it.sectionId,
-                it.sectionTitleAr, it.subgroupId, it.subgroupTitleAr, it.sourceItemId
-            )
-        })
+        assertTrue(imported.dhikr.all { it.bodyAr.isNotBlank() && it.referenceText?.isNotBlank() == true })
+        assertTrue(imported.dhikr.none { it.bodyAr.contains("حقل نوع المادة") })
+        assertTrue(imported.placements.none { it.sectionTitleAr.orEmpty().contains("خصائص التطبيق") })
     }
-
 
     @Test
     fun canonicalJsonTemplateImportsWithOptionalEditorialFieldsBlank() {
@@ -120,9 +83,9 @@ class AzkarEncyclopediaJsonImporterTest {
     }
 
     @Test
-    fun bundledV10_2SourceImportsTheFullMatrixWithoutTechnicalFeatureContent() {
-        val source = File("src/main/assets/content/azkar-encyclopedia-v10_2.source.json").readText(Charsets.UTF_8)
-        val imported = AzkarEncyclopediaJsonImporter.importDraft(source, "v10-2-bundled-source-test")
+    fun bundledV11SourceImportsTheFullMatrixWithoutTechnicalFeatureContent() {
+        val source = File("src/main/assets/content/azkar-encyclopedia-v11.source.json").readText(Charsets.UTF_8)
+        val imported = AzkarEncyclopediaJsonImporter.importDraft(source, "v11-bundled-source-test")
         assertEquals(290, imported.dhikr.size)
         assertEquals(349, imported.placements.size)
         assertEquals(348, imported.placements.count { it.sectionId != null })
@@ -136,7 +99,7 @@ class AzkarEncyclopediaJsonImporterTest {
     @Test
     fun importerRejectsDeclaredTotalThatDoesNotMatchActualItems() {
         val invalid = originalSourceFile().readText(Charsets.UTF_8)
-            .replaceFirst("\"total\": 235", "\"total\": 234")
+            .replaceFirst(Regex("\"total_unique_items\"\\s*:\\s*291"), "\"total_unique_items\": 290")
         assertThrows(IllegalArgumentException::class.java) {
             AzkarEncyclopediaJsonImporter.importDraft(invalid, "invalid-encyclopedia")
         }

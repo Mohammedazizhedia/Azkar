@@ -9,11 +9,11 @@ import org.junit.Test
 
 class AdhkarXlsxImporterTest {
     @Test fun importsFirstWorksheetAndPreservesArabicCells() {
-        val shared = listOf("titleAr", "bodyAr", "group", "target", "reference", "virtue", "ذكر الصباح", "سُبْحَانَ اللَّهِ، وَبِحَمْدِهِ", "أذكار الصباح", "33", "مرجع", "فضل")
+        val shared = listOf("titleAr", "bodyAr", "group", "target", "reference", "virtue", "hadithGrade", "ذكر الصباح", "سُبْحَانَ اللَّهِ، وَبِحَمْدِهِ", "أذكار الصباح", "33", "مرجع", "فضل", "موثوق")
         val xml = sharedStrings(shared)
         val rows = listOf(
-            listOf(0, 1, 2, 3, 4, 5),
-            listOf(6, 7, 8, 9, 10, 11)
+            listOf(0, 1, 2, 3, 4, 5, 6),
+            listOf(7, 8, 9, 10, 11, 12, 13)
         )
         val bytes = workbook(xml, worksheet(rows))
         val imported = AdhkarXlsxImporter.importDraft(bytes, "xlsx-batch")

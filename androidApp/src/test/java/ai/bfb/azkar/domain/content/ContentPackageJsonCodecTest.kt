@@ -90,40 +90,17 @@ class ContentPackageJsonCodecTest {
     }
 
     @Test
-    fun encyclopediaDraftAssetPreservesAllSectionsAndRecords() {
-        val asset = java.io.File("src/main/assets/content/azkar-encyclopedia-draft.v1.json")
-        assertEquals(true, asset.isFile)
-        val decoded = ContentPackageJsonCodec.decode(asset.readText(Charsets.UTF_8))
-        assertEquals(235, decoded.dhikr.size)
-        assertEquals(235, decoded.placements.size)
-        assertEquals(
-            setOf("morning", "evening", "after_prayer", "sleep", "occasions", "ruqyah", "daily_awrad", "hijab_verses"),
-            decoded.placements.mapNotNull { it.sectionId }.toSet()
-        )
-        assertEquals(9, decoded.placements.filter { it.sectionId == "daily_awrad" }.mapNotNull { it.subgroupId }.distinct().size)
-        assertEquals(4, decoded.placements.filter { it.sectionId == "hijab_verses" }.mapNotNull { it.subgroupId }.distinct().size)
-        assertEquals(5, decoded.placements.filter { it.sectionId == "ruqyah" }.mapNotNull { it.subgroupId }.distinct().size)
-        assertEquals(235, decoded.dhikr.count { it.editorialStatus == EditorialStatus.USER_SUBMITTED_UNVERIFIED })
-        assertEquals("مَرَّةً وَاحِدَةً", decoded.placements.first().repetition.sourceTextAr)
-        assertEquals(40, decoded.placements.count { it.repetition.selectionPolicy == CountSelectionPolicy.USER_SELECTABLE })
-        assertEquals(35, decoded.placements.count { it.repetition.selectionPolicy == CountSelectionPolicy.EDITORIAL_REVIEW_REQUIRED })
-        val threeWay = decoded.placements.first { it.id == "encyclopedia-ruqyah-001" }.repetition
-        assertEquals(listOf(1, 3, 7), threeWay.options)
-        assertEquals(1, threeWay.defaultCount)
-        val mixed = decoded.placements.first { it.id == "encyclopedia-after_prayer-003" }.repetition
-        assertEquals(null, mixed.defaultCount)
-        assertEquals(CountSelectionPolicy.EDITORIAL_REVIEW_REQUIRED, mixed.selectionPolicy)
-        assertEquals(3, decoded.placements.count { it.repetition.selectionPolicy == CountSelectionPolicy.EDITORIAL_REVIEW_REQUIRED && it.repetition.sourceTextAr?.contains("يُكَرِّرُهَا") == true })
+    fun v11SourceImportsAsTheOnlyCurrentEncyclopedia() {
+        val source = java.io.File("src/main/assets/content/azkar-encyclopedia-v11.source.json")
+            .readText(Charsets.UTF_8)
+        val imported = AzkarEncyclopediaJsonImporter.importDraft(source, "codec-v11-source-test")
+        assertEquals(290, imported.dhikr.size)
+        assertEquals(349, imported.placements.size)
+        assertEquals(1, imported.placements.count { it.sectionId == null })
+        assertEquals(false, imported.dhikr.any { it.bodyAr.contains("حقل نوع المادة") })
+        assertEquals(false, imported.placements.any { it.sectionTitleAr.orEmpty().contains("خصائص التطبيق") })
     }
 
-    @Test
-    fun legacySeedPackageStillDecodesWithoutNewOptionalFields() {
-        val asset = java.io.File("src/main/assets/content/seed-batch-01.v1.json")
-        val decoded = ContentPackageJsonCodec.decode(asset.readText(Charsets.UTF_8))
-        assertEquals(47, decoded.dhikr.size)
-        assertEquals(null, decoded.placements.first().sectionId)
-        assertEquals(null, decoded.placements.first().repetition.sourceTextAr)
-    }
 
     @Test
     fun sharedCanonicalDhikrCanBePlacedInMultipleCollections() {

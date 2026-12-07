@@ -45,7 +45,7 @@ object AzkarEncyclopediaJsonImporter {
     fun importDraft(json: String, batchId: String): ContentPackage {
         require(batchId.matches(Regex("^[a-z0-9][a-z0-9._-]*$"))) { "معرّف دفعة الاستيراد غير صالح." }
         val root = JSONObject(json)
-        if (root.has("master_items")) return importV10_2Draft(root, batchId)
+        if (root.has("master_items")) return importV11Draft(root, batchId)
         requireKeys(root, setOf("title", "total", "sheets"), "$")
         require(root.getString("title").isNotBlank()) { "$.title لا يجوز أن يكون فارغًا." }
         val declaredTotal = positiveInt(root.get("total"), "$.total")
@@ -163,10 +163,10 @@ object AzkarEncyclopediaJsonImporter {
     }
 
     /**
-     * Import the V10_2 matrix-first format. master_items.groups is the
+     * Import the V11 matrix-first format. master_items.groups is the
      * authoritative membership matrix; the app-feature row is excluded.
      */
-    private fun importV10_2Draft(root: JSONObject, batchId: String): ContentPackage {
+    private fun importV11Draft(root: JSONObject, batchId: String): ContentPackage {
         require(root.getString("title").isNotBlank()) { "$.title لا يجوز أن يكون فارغًا." }
         val declaredTotal = positiveInt(root.get("total_unique_items"), "$.total_unique_items")
         val master = root.getJSONArray("master_items")
@@ -200,14 +200,14 @@ object AzkarEncyclopediaJsonImporter {
             sourceGroupById[sourceId] = groups
             sourceItemById[sourceId] = item
             val status = if (reliability == "اجتهاد") EditorialStatus.IJTIHAD else EditorialStatus.USER_SUBMITTED_UNVERIFIED
-            val stableId = "encyclopedia-v10-${sourceId.toString().padStart(3, '0')}"
+            val stableId = "encyclopedia-v11-${sourceId.toString().padStart(3, '0')}"
             val titleAr = body.substringBefore(':').substringBefore('：').trim().takeIf { it.isNotBlank() && it.length < 100 } ?: "ذكر $sourceId"
             canonicalBySourceId[sourceId] = DhikrContent(
                 id = stableId, titleAr = titleAr, bodyAr = body, virtueAr = benefit,
                 referenceText = source, hadithGrade = reliability, editorialStatus = status,
                 provenance = ContentProvenance(
                     kind = ProvenanceKind.USER_FILE, batchId = batchId,
-                    sourceLocator = "V10_2 / master_items / $sourceId",
+                    sourceLocator = "V11 / master_items / $sourceId",
                     submittedAt = root.optString("generated_at", "").takeIf { it.isNotBlank() }
                 )
             )
@@ -275,10 +275,10 @@ object AzkarEncyclopediaJsonImporter {
         }
         val displayGroups = orderedGroups.map(::cleanGroupTitle)
         return ContentPackage(
-            schemaVersion = ContentPackage.CURRENT_SCHEMA_VERSION, contentVersion = "encyclopedia-v10.2-draft",
+            schemaVersion = ContentPackage.CURRENT_SCHEMA_VERSION, contentVersion = "encyclopedia-v11-draft",
             batch = ContentBatch(
                 id = batchId, revision = 1, status = BatchStatus.DRAFT,
-                sourceDescription = "موسوعة V10_2 المرسلة من المستخدم؛ تم استبعاد قسم خصائص التطبيق التقني ($excludedTechnical سجل). النصوص والمصادر لم تخضع لتحقق شرعي مستقل.",
+                sourceDescription = "موسوعة V11 المرسلة من المستخدم؛ تم استبعاد قسم خصائص التطبيق التقني ($excludedTechnical سجل). النصوص والمصادر لم تخضع لتحقق شرعي مستقل.",
                 submittedAt = root.optString("generated_at", "").takeIf { it.isNotBlank() },
                 changeSummary = "استيراد ${canonicalBySourceId.size} سجلًا و${placements.count { it.sectionId != null }} موضعًا ضمن ${displayGroups.size} مجموعة؛ أسماء الأقسام معروضة بصيغتها النهائية."
             ),
@@ -336,6 +336,18 @@ object AzkarEncyclopediaJsonImporter {
                 noteAr = sourceText,
                 sourceTextAr = sourceText,
                 ijtihadiCount = suggestedIjtihadiCount(numericSourceCount),
+                sourceIjtihadiTextAr = preservedIjtihadiText
+            )
+        }
+        // Resolve the hundred-times expression before the generic "مرة" token.
+        // This avoids interpreting "مئة مرة" as a single repetition.
+        if (containsHundredCount(normalizedSource)) {
+            return RepetitionDefinition(
+                defaultCount = 100,
+                selectionPolicy = CountSelectionPolicy.FIXED,
+                noteAr = sourceText,
+                sourceTextAr = sourceText,
+                ijtihadiCount = 100,
                 sourceIjtihadiTextAr = preservedIjtihadiText
             )
         }
@@ -399,8 +411,15 @@ object AzkarEncyclopediaJsonImporter {
             .lowercase()
 
 
+    private fun containsHundredCount(normalized: String): Boolean {
+        val hasHundred = listOf("مائة", "مئة", "مائه", "مئه").any(normalized::contains)
+        val hasRepetition = listOf("مرة", "مرات", "مره").any(normalized::contains)
+        return hasHundred && hasRepetition
+    }
+
     private fun extractSimpleCount(sourceText: String): Int? {
         val normalized = normalizeCountText(sourceText)
+        if (containsHundredCount(normalized)) return 100
         val tokens = listOf("مائة" to 100, "مئة" to 100, "عشر" to 10, "سبع" to 7, "اربع" to 4, "ثلاث" to 3, "مرة" to 1)
         val matches = tokens.flatMap { (token, value) ->
             Regex(Regex.escape(token)).findAll(normalized).map { it.range.first to value }.toList()
@@ -411,7 +430,7 @@ object AzkarEncyclopediaJsonImporter {
 
     private fun matchesHundredBefore(text: String, index: Int): Boolean {
         val start = (index - 16).coerceAtLeast(0)
-        return text.substring(start, index).contains("مائة") || text.substring(start, index).contains("مئة")
+        return listOf("مائة", "مئة", "مائه", "مئه").any(text.substring(start, index)::contains)
     }
 
     private fun unresolvedRepetition(

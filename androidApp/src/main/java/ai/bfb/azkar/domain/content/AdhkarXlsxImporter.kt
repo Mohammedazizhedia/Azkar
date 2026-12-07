@@ -287,7 +287,7 @@ object AdhkarXlsxImporter {
             val name = rawName.trim()
             val normalized = normalizeHeader(name)
             if (index > lastMetadataColumn && name.isNotBlank() && !normalized.contains("الاقسام") &&
-                !normalized.contains("نص") && !normalized.contains("خصائص التطبيق")) index to name else null
+                !normalized.contains("نص") && !normalized.contains("خصائص التطبيق") && !normalized.startsWith("مقترح")) index to name else null
         }
         require(sectionColumns.isNotEmpty()) { "لم يتم العثور على أعمدة الأقسام في الشيت المجمع." }
 
@@ -300,7 +300,7 @@ object AdhkarXlsxImporter {
         val canonicalByBody = linkedMapOf<String, DhikrContent>()
         val candidatesBySection = sectionColumns.associate { it.second to linkedMapOf<String, ConsolidatedPlacementCandidate>() }
         val excludedNonDhikrSections = rawHeaders.map { it.trim() }.filter {
-            it.isNotBlank() && normalizeHeader(it).contains("خصائص التطبيق")
+            it.isNotBlank() && (normalizeHeader(it).contains("خصائص التطبيق") || normalizeHeader(it).startsWith("مقترح"))
         }.toMutableSet()
         var featureOnlyRows = 0
 
@@ -311,7 +311,7 @@ object AdhkarXlsxImporter {
             val selectedSections = sectionColumns.filter { (index, _) -> isMembershipSelected(row.getOrNull(index).orEmpty()) }
                 .map { it.second }
             if (selectedSections.isEmpty()) return@forEach
-            val dhikrSections = selectedSections.filterNot { normalizeHeader(it).contains("خصائص التطبيق") }
+            val dhikrSections = selectedSections.filterNot { normalizeHeader(it).contains("خصائص التطبيق") || normalizeHeader(it).startsWith("مقترح") }
             if (dhikrSections.isEmpty()) {
                 featureOnlyRows++
                 return@forEach
@@ -371,7 +371,7 @@ object AdhkarXlsxImporter {
         val placements = mutableListOf<DhikrPlacement>()
         val acceptedSections = mutableListOf<String>()
         sectionColumns.forEach { (_, sectionName) ->
-            if (normalizeHeader(sectionName).contains("خصائص التطبيق")) return@forEach
+            if (normalizeHeader(sectionName).contains("خصائص التطبيق") || normalizeHeader(sectionName).startsWith("مقترح")) return@forEach
             val metadata = sectionMetadata[sectionName].orEmpty()
             val candidates = candidatesBySection.getValue(sectionName).values.sortedWith(
                 compareBy<ConsolidatedPlacementCandidate> { metadata[it.body]?.rowNumber ?: it.aggregateRowNumber }
@@ -646,9 +646,12 @@ object AdhkarXlsxImporter {
             sourceText,
             sourceIjtihadiTextAr = sourceIjtihadiTextAr
         )
-        val explicitlyUnverified = editorialStatusText.isNotBlank() &&
-            editorialStatusFromSource(editorialStatusText) == EditorialStatus.USER_SUBMITTED_UNVERIFIED
-        if (!explicitlyUnverified) return parsed
+        val status = editorialStatusFromSource(editorialStatusText)
+        // Only explicitly verified or ijtihadi source labels may activate an imported count.
+        // Missing, unclear, under-review, or unverified labels keep the count pending review.
+        val requiresEditorialReview = status != EditorialStatus.VERIFIED &&
+            status != EditorialStatus.IJTIHAD
+        if (!requiresEditorialReview) return parsed
         return parsed.copy(
             defaultCount = null,
             options = emptyList(),
@@ -661,6 +664,8 @@ object AdhkarXlsxImporter {
     private fun normalizeHeader(value: String): String =
         java.text.Normalizer.normalize(value, java.text.Normalizer.Form.NFD)
             .replace(Regex("[\\u064B-\\u065F\\u0670\\u0640]"), "")
+            .replace('أ', 'ا').replace('إ', 'ا').replace('آ', 'ا')
+            .replace('ى', 'ي')
             .replace(Regex("[\\s\\u00A0]+"), " ")
             .trim()
             .lowercase()

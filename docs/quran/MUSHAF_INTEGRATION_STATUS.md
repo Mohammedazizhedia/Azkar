@@ -10,17 +10,9 @@ Reviewed the exact files in `/AZKAR/Elmoshaf`:
 
 The Elmoshaf folder contains the prompt and the consolidated code document, but **no Quran text package, Madinah page images, font files, tajweed dataset, tafsir files, word-glossary files, translation package, or recitation audio**. The only JSON found at the Azkar root is the adhkar encyclopedia, not Quran text.
 
-The Dropbox JSON is 133,034 characters and contains 235 adhkar placements across 8 sections. Its imported DRAFT representation already exists at `androidApp/src/main/assets/content/azkar-encyclopedia-draft.v1.json`, and the source copy is retained at `docs/content/source/azkar_encyclopedia.source.v1.json`.
+The only active adhkar source in the application is now `androidApp/src/main/assets/content/azkar-encyclopedia-v11.source.json`, copied from the user's `موسوعة_الأذكار_الشاملة_V11.json`. It declares 291 unique master records. The importer uses `master_items` and its group-membership matrix as the source of truth; no older JSON, imported legacy package, or seed batch is merged into it.
 
-## Implemented in this branch
-
-### Adhkar JSON merge
-- Added `ContentPackageMerger` and startup integration to merge the legacy Dropbox DRAFT package with the V10 imported DRAFT package.
-- Exact Arabic body matches share one canonical content record; distinct section placements are retained and receive collision-safe IDs.
-- Existing primary V10 IDs are preserved to avoid changing their saved counter-personalization keys.
-- Duplicate benefits, references, narrators, grades, and source locators are retained as distinct source text rather than silently overwritten.
-- The merged batch remains `DRAFT`; this is data consolidation, not hadith grading or religious approval.
-- Regression test currently asserts 389 canonical texts and 584 placements. This is an expected test result, not yet a passed CI result.
+Older adhkar JSON assets and duplicate source copies were removed from the branch. On first launch after this migration, the local content store replaces old content-package revisions with this single DRAFT source. Counter progress, favorites, notes, and personalization remain in their separate stores. Later user revisions for this same source batch are preserved.
 
 ### Reader settings and tajweed package support
 - Added independent persisted Mushaf paper themes: app theme, cream, white, sepia, and night.
@@ -60,5 +52,11 @@ The existing official source references are recorded in `docs/QURAN_TAFSIR_SOURC
 - No APK is claimed for this branch until its own workflow completes and artifacts are checked.
 
 
-## Build retry — 2026-12-07 11:06 UTC
-- The first post-merge workflow run #47806199349 was cancelled during Gradle setup after subsequent documentation pushes to main interrupted its concurrency group. This does not indicate a source-code test result. A fresh current-HEAD Debug verification is triggered by this commit.
+## Build validation
+
+- Android PR verification is triggered by pull-request synchronization. Final merge and APK packaging remain pending a successful test, lint, and debug-build run.
+
+
+## Content source alignment
+
+The bundled Azkar encyclopedia source is now V11 (`azkar-encyclopedia-v11.source.json`), taken from the user's latest Dropbox upload on 2026-12-07. Quran/Mushaf implementation status above remains unchanged; this source update does not imply Quran text, page images, tafsir, tajweed data, or recitation audio have been bundled.

@@ -30,6 +30,42 @@ class LocalContentPackageStore(context: Context) {
 
     fun listApproved(): List<ContentPackage> = listPackages(approvedDirectory)
 
+    /**
+     * Installs the one repository-designated source package on first migration.
+     * Older bundled/current/staged/approved content packages are removed once;
+     * counters, favorites, notes, and personalization live in separate stores.
+     * Later launches preserve user-reviewed revisions for this same source batch.
+     */
+    fun installAuthoritativeDraft(packageToInstall: ContentPackage): ContentPackage {
+        require(packageToInstall.batch.status == BatchStatus.DRAFT) {
+            "The authoritative source must be imported as DRAFT"
+        }
+        val marker = File(root, "authoritative-source-batch.txt")
+        if (marker.isFile && marker.readText(Charsets.UTF_8) == packageToInstall.batch.id) {
+            return readCurrent() ?: run {
+                stage(packageToInstall)
+                writeAtomically(currentFile, ContentPackageJsonCodec.encode(packageToInstall))
+                packageToInstall
+            }
+        }
+
+        // Validate an existing current package before destructive migration.
+        readCurrent()
+        stagedDirectory.listFiles().orEmpty().filter { it.isFile }.forEach { file ->
+            check(file.delete()) { "تعذر حذف حزمة أذكار قديمة: ${file.name}" }
+        }
+        approvedDirectory.listFiles().orEmpty().filter { it.isFile }.forEach { file ->
+            check(file.delete()) { "تعذر حذف نسخة أذكار معتمدة قديمة: ${file.name}" }
+        }
+        currentFile.delete()
+        stage(packageToInstall)
+        writeAtomically(currentFile, ContentPackageJsonCodec.encode(packageToInstall))
+        val temporaryMarker = File(root, "authoritative-source-batch.tmp")
+        temporaryMarker.writeText(packageToInstall.batch.id, Charsets.UTF_8)
+        check(temporaryMarker.renameTo(marker)) { "تعذر حفظ علامة مصدر الأذكار المعتمد." }
+        return packageToInstall
+    }
+
     fun stage(packageToStage: ContentPackage) {
         require(packageToStage.batch.status == BatchStatus.DRAFT ||
             packageToStage.batch.status == BatchStatus.REVIEW) {
