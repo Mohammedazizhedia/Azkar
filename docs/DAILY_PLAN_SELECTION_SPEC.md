@@ -80,3 +80,12 @@ This document records the requested behavior. It must not be described as implem
 - Reordering controls in Dhikr lists and custom-group management are being consolidated into labeled menus instead of persistent paired arrows.
 - The top-level background modifier now paints behind system-bar insets before applying safe-area padding; physical phone/tablet verification is still required.
 - Current branch head: `a83ceacb5b80db70cb16e252fd1294ae346f8393`. The previous successful Debug build #1740 validated earlier SHA `cbca52bc81b9c5fa710b74d319d79b8b4523817d`, not this later expanded checkpoint. A fresh PR build is required.
+
+## Progress and reminder validation follow-up — 2026-12-07
+
+- The selected plan reports completed, partially completed, not-started, and overdue tasks separately. The overdue count is a subset of unfinished tasks whose scheduled time has passed.
+- Today's Dhikr progress is read from the live counter and current target. Historical daily-chart values must use the completion state saved on that date; current counter values are not historical snapshots.
+- Historical Quran task progress continues to use the page-visit progress stored for that plan date.
+- The seven-day chart is labelled as a completion rate for saved tasks, not a claim about reading time or devotional quality.
+- Missed reminders are eligible only when the global plan-reminder switch and missed-Dhikr switch are enabled, the task is a Dhikr task marked priority, it is still incomplete, and the grace-period reminder is still in the future.
+- Added unit coverage for progress status classification, historical/current chart behavior, and missed-reminder eligibility. Physical phone/tablet notification delivery and visual acceptance remain a separate device check.
