@@ -67,6 +67,41 @@ class AzkarEncyclopediaJsonImporterTest {
         })
     }
 
+
+    @Test
+    fun importerAcceptsAdditionalSectionsWithoutAFixedSectionLimit() {
+        val source = """
+            {
+              "title": "اختبار أقسام ديناميكية",
+              "total": 2,
+              "sheets": [
+                {
+                  "sheet": "قسم جديد خارج القائمة القديمة",
+                  "total": 2,
+                  "groups": [
+                    {
+                      "group": "مجموعة فرعية جديدة",
+                      "items": [
+                        {"id": 1, "text": "ذكر تجريبي أول", "count": "مَرَّةً وَاحِدَةً", "benefit": "فائدة", "source": "مصدر", "editorialStatus": "موثوق"},
+                        {"id": 2, "text": "ذكر تجريبي ثان", "count": "مَرَّةً وَاحِدَةً", "benefit": "فائدة", "source": "مصدر", "editorialStatus": "اجتهاد"}
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+        """.trimIndent()
+
+        val imported = AzkarEncyclopediaJsonImporter.importDraft(source, "dynamic-sections-test")
+        assertEquals(2, imported.dhikr.size)
+        assertEquals(2, imported.placements.size)
+        assertEquals("قسم جديد خارج القائمة القديمة", imported.placements.first().sectionTitleAr)
+        assertEquals("مجموعة فرعية جديدة", imported.placements.first().subgroupTitleAr)
+        assertEquals(EditorialStatus.VERIFIED, imported.dhikr.first().editorialStatus)
+        assertEquals(EditorialStatus.IJTIHAD, imported.dhikr.last().editorialStatus)
+        assertTrue(imported.placements.all { it.collection == DhikrCollection.GENERAL })
+    }
+
     @Test
     fun importerRejectsDeclaredTotalThatDoesNotMatchActualItems() {
         val invalid = originalSourceFile().readText(Charsets.UTF_8)
