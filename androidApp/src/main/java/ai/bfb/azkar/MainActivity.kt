@@ -128,6 +128,7 @@ internal data class Dhikr(
     val virtue: String,
     val source: String,
     val initialTarget: Int,
+    val ijtihadiTarget: Int = suggestedIjtihadiCount(initialTarget),
     val targetOptions: List<Int> = emptyList(),
     val categoryId: String = "sample",
     val categoryLabel: String = "أذكار",
@@ -168,6 +169,8 @@ private fun ContentPackage.toDisplayAdhkar(): List<Dhikr> {
                 source = item.referenceText ?: "لم يُدرج مصدر لهذا الذكر في الحزمة.",
                 initialTarget = placement.repetition.defaultCount
                     ?: placement.repetition.options.firstOrNull() ?: 1,
+                ijtihadiTarget = placement.repetition.ijtihadiCount
+                    ?: suggestedIjtihadiCount(placement.repetition.defaultCount),
                 targetOptions = if (placement.repetition.selectionPolicy == CountSelectionPolicy.USER_SELECTABLE) {
                     placement.repetition.options.distinct()
                 } else emptyList(),
@@ -356,6 +359,7 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
     }
     var showUnverifiedContentWarning by remember { mutableStateOf(prefs.getBoolean("show_unverified_content_warning", true)) }
     var showVerificationColors by remember { mutableStateOf(prefs.getBoolean("show_verification_colors", true)) }
+    var verificationColorStyle by remember { mutableStateOf(prefs.getString("verification_color_style", "SIDE_BAR") ?: "SIDE_BAR") }
     var showCompletedDhikr by remember { mutableStateOf(prefs.getBoolean("show_completed_dhikr", false)) }
     var showAppearance by remember { mutableStateOf(false) }
     var homeAppearanceDraft by remember(showAppearance) { mutableStateOf(appSettings.homeAppearance) }
@@ -592,6 +596,19 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
             }.toMap()
         )
     }
+    var ijtihadiGroupTargets by remember {
+        mutableStateOf(prefs.all.entries.mapNotNull { (key, value) ->
+            if (key.startsWith("ijtihadi_group_target_") && value is Int && value > 0) key.removePrefix("ijtihadi_group_target_") to value else null
+        }.toMap())
+    }
+    fun normalDefaultTarget(item: Dhikr): Int =
+        (item.subgroupId?.let { subgroupTargets[it] } ?: categoryTargets[item.categoryId] ?: item.initialTarget).coerceAtLeast(1)
+    fun ijtihadiDefaultTarget(item: Dhikr): Int =
+        (item.subgroupId?.let { ijtihadiGroupTargets["subgroup:$it"] }
+            ?: ijtihadiGroupTargets["section:${item.categoryId}"]
+            ?: item.ijtihadiTarget).coerceAtLeast(1)
+    fun effectiveDefaultTarget(item: Dhikr): Int =
+        if (appSettings.useIjtihadiCounts) ijtihadiDefaultTarget(item) else normalDefaultTarget(item)
     var showGroupTargetDialog by remember { mutableStateOf(false) }
     var groupTargetInput by remember { mutableStateOf("") }
     var customTargets by remember {
@@ -602,7 +619,7 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
             item.id to if (customTargets[item.id] == true) {
                 prefs.getInt("target_${item.id}", item.initialTarget).coerceAtLeast(1)
             } else {
-                (item.subgroupId?.let { subgroupTargets[it] } ?: categoryTargets[item.categoryId] ?: item.initialTarget).coerceAtLeast(1)
+                effectiveDefaultTarget(item)
             }
         })
     }
@@ -1356,6 +1373,7 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
                         DhikrCard(
                             dhikr = dhikr,
                             showVerificationColors = showVerificationColors,
+                            verificationColorStyle = verificationColorStyle,
                             onEditDhikr = { edited -> personalizationRepository.save(edited); personalizationRevision++ },
                             onDismissCompleted = {
                                 if (count >= target) {
@@ -2414,6 +2432,39 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
                     showVerificationColors = enabled
                     prefs.edit().putBoolean("show_verification_colors", enabled).apply()
                 },
+                verificationColorStyle = verificationColorStyle,
+                onSetVerificationColorStyle = { style ->
+                    verificationColorStyle = style
+                    prefs.edit().putString("verification_color_style", style).apply()
+                },
+                useIjtihadiCounts = appSettings.useIjtihadiCounts,
+                onSetUseIjtihadiCounts = { enabled ->
+                    appSettings = appSettings.copy(useIjtihadiCounts = enabled)
+                    persistAppSettings(appSettings)
+                    allAdhkar.filter { customTargets[it.id] != true }.forEach { item ->
+                        targets = targets + (item.id to if (enabled) ijtihadiDefaultTarget(item) else normalDefaultTarget(item))
+                    }
+                },
+                ijtihadiGroupTargets = ijtihadiGroupTargets,
+                onSetIjtihadiGroupCount = { groupKey, value ->
+                    val updated = ijtihadiGroupTargets.toMutableMap()
+                    if (value == null) {
+                        updated.remove(groupKey)
+                        prefs.edit().remove("ijtihadi_group_target_$groupKey").apply()
+                    } else {
+                        updated[groupKey] = value
+                        prefs.edit().putInt("ijtihadi_group_target_$groupKey", value).apply()
+                    }
+                    ijtihadiGroupTargets = updated
+                    if (appSettings.useIjtihadiCounts) {
+                        allAdhkar.filter { item ->
+                            customTargets[item.id] != true && when {
+                                groupKey.startsWith("subgroup:") -> item.subgroupId == groupKey.removePrefix("subgroup:")
+                                else -> item.categoryId == groupKey.removePrefix("section:") && item.subgroupId == null
+                            }
+                        }.forEach { item -> targets = targets + (item.id to ijtihadiDefaultTarget(item)) }
+                    }
+                },
                 targets = targets,
                 customTargets = customTargets,
                 globalTarget = globalTarget,
@@ -2537,6 +2588,7 @@ private fun GreetingPanel(p: Palette, scale: Float) {
 private fun DhikrCard(
     dhikr: Dhikr,
     showVerificationColors: Boolean = true,
+    verificationColorStyle: String = "SIDE_BAR",
     onEditDhikr: (Dhikr) -> Unit,
     onDismissCompleted: () -> Unit,
     onMoveUp: () -> Unit,
@@ -2585,17 +2637,21 @@ private fun DhikrCard(
             }
     ) {
         var showDetails by remember(dhikr.id) { mutableStateOf(false) }
+        val verificationColor = when (dhikr.editorialStatus) {
+            ai.bfb.azkar.domain.content.EditorialStatus.VERIFIED -> Color(0xFF27865A)
+            ai.bfb.azkar.domain.content.EditorialStatus.IJTIHAD -> Color(0xFF8067B8)
+            ai.bfb.azkar.domain.content.EditorialStatus.USER_SUBMITTED_UNVERIFIED,
+            ai.bfb.azkar.domain.content.EditorialStatus.UNDER_REVIEW,
+            ai.bfb.azkar.domain.content.EditorialStatus.REJECTED -> Color(0xFFB87524)
+        }
         Row(verticalAlignment = Alignment.CenterVertically) {
-            if (showVerificationColors) {
-                val verificationColor = when (dhikr.editorialStatus) {
-                    ai.bfb.azkar.domain.content.EditorialStatus.VERIFIED -> Color(0xFF4F9B75)
-                    ai.bfb.azkar.domain.content.EditorialStatus.IJTIHAD -> Color(0xFF8877C9)
-                    ai.bfb.azkar.domain.content.EditorialStatus.USER_SUBMITTED_UNVERIFIED,
-                    ai.bfb.azkar.domain.content.EditorialStatus.UNDER_REVIEW,
-                    ai.bfb.azkar.domain.content.EditorialStatus.REJECTED -> Color(0xFFD69B3D)
-                }
+            if (showVerificationColors && verificationColorStyle == "SIDE_BAR") {
                 Box(Modifier.width(4.dp).height(22.dp).clip(RoundedCornerShape(4.dp)).background(verificationColor))
                 Spacer(Modifier.width(8.dp))
+            }
+            if (showVerificationColors && verificationColorStyle == "CORNER") {
+                Box(Modifier.size(8.dp).clip(CircleShape).background(verificationColor))
+                Spacer(Modifier.width(7.dp))
             }
             Text(dhikr.title, color = palette.accent, fontSize = (13 * fontScale).sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
             if (count >= target) {
@@ -3895,6 +3951,12 @@ private fun SettingsDialog(
     onSetUnverifiedContentWarning: (Boolean) -> Unit,
     showVerificationColors: Boolean,
     onSetShowVerificationColors: (Boolean) -> Unit,
+    verificationColorStyle: String,
+    onSetVerificationColorStyle: (String) -> Unit,
+    useIjtihadiCounts: Boolean,
+    onSetUseIjtihadiCounts: (Boolean) -> Unit,
+    ijtihadiGroupTargets: Map<String, Int>,
+    onSetIjtihadiGroupCount: (String, Int?) -> Unit,
     targets: Map<String, Int>,
     customTargets: Map<String, Boolean>,
     globalTarget: Int, categoryTargets: Map<String, Int>,
