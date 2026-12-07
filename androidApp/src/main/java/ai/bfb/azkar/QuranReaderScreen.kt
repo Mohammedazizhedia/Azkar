@@ -104,6 +104,7 @@ internal fun QuranReaderScreen(
     highlightDifficultWords: Boolean = true,
     difficultWordColorIndex: Int = 0,
     onDifficultWordColorIndexChange: (Int) -> Unit = {},
+    selectedTafsirId: String = "ar.muyassar",
     initialPage: Int? = null,
     activeQuranTaskId: String? = null,
     onQuranPageViewed: (Int) -> Unit = {},
@@ -615,7 +616,13 @@ internal fun QuranReaderScreen(
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     tafsirTargetWord?.let { Text("الكلمة: ${it.exactWord}", color = accent, fontWeight = FontWeight.Bold) }
-                    Text("اختر الطبعة التي تريد الرجوع إليها. لا يظهر نص تفسير حتى تُثبت نسخته المرخّصة.", color = muted, fontSize = 12.sp)
+                    Text("الاختيار الافتراضي: " + when (selectedTafsirId) {
+                        "ar.ibn-kathir" -> "تفسير ابن كثير"
+                        "ar.tabari" -> "تفسير الطبري"
+                        "ar.saddi" -> "تفسير السعدي"
+                        else -> "التفسير الميسر"
+                    }, color = accent, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                    Text("اختر الطبعة التي تريد الرجوع إليها من إعدادات المصحف. لا يظهر نص تفسير حتى تُثبت نسخته المرخّصة.", color = muted, fontSize = 12.sp)
                     listOf("تفسير ابن كثير", "تفسير الطبري", "تفسير السعدي", "التفسير الميسر").forEach { edition ->
                         Row(
                             Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(surface).padding(10.dp),
