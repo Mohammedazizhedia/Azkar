@@ -42,6 +42,7 @@ import ai.bfb.azkar.domain.quran.QuranReadingPreferences
 import ai.bfb.azkar.domain.quran.MushafPaperTheme
 import ai.bfb.azkar.domain.quran.QuranWirdScheduleConfig
 import ai.bfb.azkar.domain.quran.QuranWirdUnit
+import ai.bfb.azkar.domain.quran.QuranWirdPlanGenerator
 import ai.bfb.azkar.domain.quran.QuranWirdTargetKind
 import ai.bfb.azkar.domain.quran.QuranWirdPageRange
 import ai.bfb.azkar.domain.quran.QuranWirdTargetResolver
@@ -2016,6 +2017,28 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
                                     DailyPlanStore(context.applicationContext).recordQuranPage(
                                         date, task.id, page, range.firstPage, range.lastPage
                                     )
+                                }.onSuccess {
+                                    if (quranReadingPreferences.autoCompleteWirdOnReachEnd &&
+                                        task.id.startsWith("quran_wird_var_${date}_")
+                                    ) {
+                                        runCatching {
+                                            val store = DailyPlanStore(context.applicationContext)
+                                            val variableTasks = store.load(date).filter { it.id.startsWith("quran_wird_var_${date}_") }
+                                            val progressForDate = store.loadQuranProgress(date)
+                                            val marker = "quran_wird_cursor_advanced_${date}"
+                                            if (variableTasks.isNotEmpty() &&
+                                                variableTasks.all { progressForDate[it.id]?.isComplete == true } &&
+                                                !prefs.getBoolean(marker, false)
+                                            ) {
+                                                val nextConfig = QuranWirdPlanGenerator.advanceCursorAfterCompletion(quranWirdScheduleConfig)
+                                                quranReadingSettingsRepository.saveWird(nextConfig)
+                                                quranWirdScheduleConfig = nextConfig
+                                                prefs.edit().putBoolean(marker, true).apply()
+                                            }
+                                        }.onFailure { error ->
+                                            android.widget.Toast.makeText(context, error.message ?: "تعذر تحديث موضع الورد التالي.", android.widget.Toast.LENGTH_SHORT).show()
+                                        }
+                                    }
                                 }.onFailure { error ->
                                     android.widget.Toast.makeText(context, error.message ?: "تعذر حفظ تقدم ورد القرآن.", android.widget.Toast.LENGTH_SHORT).show()
                                 }
