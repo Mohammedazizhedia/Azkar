@@ -27,6 +27,7 @@ object AdhkarXlsxImporter {
         val canonicalByBody = linkedMapOf<String, DhikrContent>()
         val placements = mutableListOf<DhikrPlacement>()
         val acceptedSheets = mutableListOf<String>()
+        val excludedNonDhikrSheets = mutableListOf<String>()
         var totalRows = 0
 
         worksheets.forEachIndexed { sheetIndex, sheet ->
@@ -34,6 +35,10 @@ object AdhkarXlsxImporter {
             // category sheets are the placement source; the consolidated sheet is not imported twice.
             val normalizedName = normalizeHeader(sheet.name)
             if (listOf("فهرس", "الشيت المجمع", "مجمع شامل", "خريطة تطوير").any(normalizedName::contains)) {
+                return@forEachIndexed
+            }
+            if (normalizedName.contains("خصائص التطبيق")) {
+                excludedNonDhikrSheets += sheet.name
                 return@forEachIndexed
             }
             val xml = entries[sheet.path]
@@ -178,9 +183,9 @@ object AdhkarXlsxImporter {
                 id = safeBatchId(batchId),
                 revision = 1,
                 status = BatchStatus.DRAFT,
-                sourceDescription = "XLSX workbook import; worksheets: ${acceptedSheets.joinToString("، ")}; all records retain their source status",
+                sourceDescription = "XLSX workbook import; worksheets: ${acceptedSheets.joinToString("، ")}; non-dhikr planning sheets excluded: ${excludedNonDhikrSheets.joinToString("، ")}; source status retained",
                 submittedAt = submittedAt,
-                changeSummary = "Imported $totalRows placements across ${acceptedSheets.size} sections; deduplicated to ${canonicalByBody.size} exact-text canonical records"
+                changeSummary = "Imported $totalRows placements across ${acceptedSheets.size} sections; deduplicated to ${canonicalByBody.size} exact-text canonical records; excluded non-dhikr sheets: ${excludedNonDhikrSheets.size}"
             ),
             dhikr = canonicalByBody.values.toList(),
             placements = placements
