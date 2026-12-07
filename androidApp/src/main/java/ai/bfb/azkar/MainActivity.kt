@@ -421,6 +421,7 @@ private fun AzkarApp(
     var returnToPrayerAfterWidgetStudio by remember { mutableStateOf(false) }
     var returnToSettingsAfterWidgetStudio by remember { mutableStateOf(false) }
     var returnToSettingsAfterPrayerDashboard by remember { mutableStateOf(false) }
+    var returnToDailyPlanAfterPrayerDashboard by remember { mutableStateOf(false) }
     var showPrayerDashboard by remember { mutableStateOf(openPrayerAccountability) }
     var openPrayerAccountabilityPanel by remember { mutableStateOf(openPrayerAccountability) }
     var showHomeDashboard by remember { mutableStateOf(!openPlanFromNotification && !openPrayerAccountability) }
@@ -2077,7 +2078,22 @@ private fun AzkarApp(
                         accent = palette.accent,
                         text = palette.text,
                         muted = palette.muted,
-                        onBack = { openPrayerAccountabilityPanel = false; showPrayerDashboard = false; if (returnToSettingsAfterPrayerDashboard) { returnToSettingsAfterPrayerDashboard = false; showSettings = true } else showHomeDashboard = true },
+                        onBack = {
+                            openPrayerAccountabilityPanel = false
+                            showPrayerDashboard = false
+                            when {
+                                returnToSettingsAfterPrayerDashboard -> {
+                                    returnToSettingsAfterPrayerDashboard = false
+                                    showSettings = true
+                                }
+                                returnToDailyPlanAfterPrayerDashboard -> {
+                                    returnToDailyPlanAfterPrayerDashboard = false
+                                    showStatistics = true
+                                    showHomeDashboard = false
+                                }
+                                else -> showHomeDashboard = true
+                            }
+                        },
                         cardCornerRadius = appSettings.accessibility.cardCornerRadius,
                         glassOpacity = palette.surface.alpha,
                         glassGlow = palette.glassGlow,
@@ -2578,6 +2594,14 @@ private fun AzkarApp(
                         adhkarBrowseLevel = 2
                         pendingPlanDhikrId = dhikrId
                     }
+                },
+                onOpenPrayerAccountability = {
+                    returnToDailyPlanAfterPrayerDashboard = true
+                    returnToSettingsAfterPrayerDashboard = false
+                    openPrayerAccountabilityPanel = true
+                    showStatistics = false
+                    showPrayerDashboard = true
+                    showHomeDashboard = false
                 },
                 onOpenQuran = { task, taskDate ->
                     val targetKind = when (task.kind) {
