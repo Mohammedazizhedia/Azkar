@@ -740,23 +740,24 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
             }
         }
     }
-    fun undoLastDhikrCompletion(expectedDhikrId: String? = null): Boolean {
-        val entry = completionUndoStack.lastOrNull() ?: return false
-        if (expectedDhikrId != null && entry.dhikrId != expectedDhikrId) return false
-        completionUndoStack = completionUndoStack.dropLast(1)
-        val restoredHidden = hiddenCompletedIds - entry.dhikrId
-        val restoredDismissed = dismissedCompletedIds - entry.dhikrId
+    fun undoLastDhikrCompletion(expectedEventId: String? = null): Boolean {
+        val (entry, remainingHistory) = popDhikrCompletionUndo(completionUndoStack)
+        val completedEntry = entry ?: return false
+        if (expectedEventId != null && completedEntry.eventId != expectedEventId) return false
+        completionUndoStack = remainingHistory
+        val restoredHidden = hiddenCompletedIds - completedEntry.dhikrId
+        val restoredDismissed = dismissedCompletedIds - completedEntry.dhikrId
         hiddenCompletedIds = restoredHidden
         dismissedCompletedIds = restoredDismissed
         prefs.edit()
             .putStringSet(hiddenPreferenceKey, restoredHidden)
             .putStringSet(dismissedPreferenceKey, restoredDismissed)
             .apply()
-        progress = progress + (entry.dhikrId to entry.previousCount)
-        counterProgressRepository.save(entry.dhikrId, entry.previousCount)
+        progress = progress + (completedEntry.dhikrId to completedEntry.previousCount)
+        counterProgressRepository.save(completedEntry.dhikrId, completedEntry.previousCount)
         refreshLinkedWidgets()
-        recordCounterEvent(entry.dhikrId, -1, entry.previousCount, entry.target)
-        syncDailyPlanDhikr(entry.dhikrId, entry.previousCount >= entry.target)
+        recordCounterEvent(completedEntry.dhikrId, -1, completedEntry.previousCount, completedEntry.target)
+        syncDailyPlanDhikr(completedEntry.dhikrId, completedEntry.previousCount >= completedEntry.target)
         return true
     }
     val listState = rememberLazyListState()
@@ -935,9 +936,9 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
         ) {
         Box(
             if (appSettings.themeId == ThemeId.AURORA_A) {
-                Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().background(customBackground ?: palette.background)
+                Modifier.fillMaxSize().background(customBackground ?: palette.background).statusBarsPadding().navigationBarsPadding()
             } else {
-                with(AzkarVisualTokens) { Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().auroraBackground(isDarkAppearance, customBackground ?: palette.background) }
+                with(AzkarVisualTokens) { Modifier.fillMaxSize().auroraBackground(isDarkAppearance, customBackground ?: palette.background).statusBarsPadding().navigationBarsPadding() }
             }
         ) {
             AzkarAppearanceProvider(
@@ -1520,14 +1521,12 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
                                 recordCounterEvent(dhikr.id, if (next > count) 1 else 0, next, target)
                                 syncDailyPlanDhikr(dhikr.id, next >= target)
                                 if (next > count && next >= target) {
-                                    completionUndoStack = pushDhikrCompletionUndo(
-                                        completionUndoStack,
-                                        DhikrCompletionUndo(
-                                            dhikrId = dhikr.id,
-                                            previousCount = count.coerceAtLeast(0),
-                                            target = target.coerceAtLeast(1)
-                                        )
+                                    val undoEntry = DhikrCompletionUndo(
+                                        dhikrId = dhikr.id,
+                                        previousCount = count.coerceAtLeast(0),
+                                        target = target.coerceAtLeast(1)
                                     )
+                                    completionUndoStack = pushDhikrCompletionUndo(completionUndoStack, undoEntry)
                                     when (appSettings.completionBehavior) {
                                         CompletionBehavior.KEEP_VISIBLE -> Unit
                                         CompletionBehavior.HIDE_ON_SWIPE -> Unit
@@ -1544,7 +1543,7 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
                                                     duration = SnackbarDuration.Long
                                                 )
                                                 if (result == SnackbarResult.ActionPerformed) {
-                                                    undoLastDhikrCompletion(dhikr.id)
+                                                    undoLastDhikrCompletion(undoEntry.eventId)
                                                 }
                                             }
                                         }
