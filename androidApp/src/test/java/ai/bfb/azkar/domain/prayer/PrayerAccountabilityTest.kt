@@ -1,11 +1,21 @@
 package ai.bfb.azkar.domain.prayer
 
 import java.time.LocalDate
+import java.time.Instant
+import java.time.ZoneId
 import org.junit.Assert.*
 import org.junit.Test
 
 class PrayerAccountabilityTest {
     private val date = LocalDate.of(2026, 12, 6)
+
+    @Test fun followUpAfterMidnightRemainsAttachedToOriginalPrayerDate() {
+        val zone = ZoneId.of("Africa/Cairo")
+        val prayerAt = Instant.parse("2026-12-06T21:50:00Z") // 23:50 local time
+        val followUpAt = prayerAt.plusSeconds(30 * 60L) // crosses midnight locally
+        assertEquals(LocalDate.of(2026, 12, 6), accountabilityDateForPrayer(prayerAt, zone))
+        assertEquals(LocalDate.of(2026, 12, 7), followUpAt.atZone(zone).toLocalDate())
+    }
 
     @Test fun emptyDayContainsExactlyFiveDistinctFards() {
         val day = PrayerAccountabilityDay.empty(date)
