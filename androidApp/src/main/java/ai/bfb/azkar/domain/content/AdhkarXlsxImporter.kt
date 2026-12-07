@@ -2,6 +2,7 @@ package ai.bfb.azkar.domain.content
 
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
+import java.security.MessageDigest
 import java.util.zip.ZipInputStream
 import javax.xml.parsers.DocumentBuilderFactory
 import org.w3c.dom.Element
@@ -23,15 +24,14 @@ object AdhkarXlsxImporter {
         val entries = readEntries(bytes)
         val sharedStrings = entries["xl/sharedStrings.xml"]?.let(::parseSharedStrings).orEmpty()
         val worksheets = workbookWorksheets(entries)
-        val imported = mutableListOf<DhikrContent>()
+        val canonicalByBody = linkedMapOf<String, DhikrContent>()
         val placements = mutableListOf<DhikrPlacement>()
-        val usedIds = mutableSetOf<String>()
         val acceptedSheets = mutableListOf<String>()
         var totalRows = 0
 
         worksheets.forEachIndexed { sheetIndex, sheet ->
             // Index, consolidated and taxonomy sheets are intentionally excluded:
-            // importing the consolidated sheet together with category sheets duplicates records.
+            // category sheets are the placement source; the consolidated sheet is not imported twice.
             val normalizedName = normalizeHeader(sheet.name)
             if (listOf("فهرس", "الشيت المجمع", "مجمع شامل", "خريطة تطوير").any(normalizedName::contains)) {
                 return@forEachIndexed
@@ -46,113 +46,160 @@ object AdhkarXlsxImporter {
                     cause
                 )
             }
-            if (rows.size < 2) return@forEachIndexed
-            val headers = rows.first().second.map(::normalizeHeader)
-            fun column(vararg aliases: String): Int? =
-                headers.indexOfFirst { it in aliases.map(::normalizeHeader) }.takeIf { it >= 0 }
+            // V10-style workbooks place a title row above the actual header row.
+            val headerIndex = rows.indexOfFirst { (_, row) ->
+                row.map(::normalizeHeader).any { it in setOf("الذكر", "نص الذكر", "النص", "bodyar", "text", "dhikr", "arabic text") }
+            }
+            if (headerIndex < 0) return@forEachIndexed
+            val headers = rows[headerIndex].second.map(::normalizeHeader)
+            fun column(vararg aliases: String): Int? {
+                val normalizedAliases = aliases.map(::normalizeHeader).toSet()
+                return headers.indexOfFirst { it in normalizedAliases }.takeIf { it >= 0 }
+            }
             val bodyIndex = column("الذكر", "نص الذكر", "النص", "bodyAr", "text", "dhikr", "arabic text")
                 ?: return@forEachIndexed
             val titleIndex = column("اسم الذكر", "العنوان", "titleAr", "title", "name")
             val serialIndex = column("مسلسل", "م", "رقم", "id")
-            val countIndex = column("عدد المرات", "العدد", "التكرار", "count", "target", "defaultCount")
+            val countIndex = column(
+                "عدد المرات", "العدد", "التكرار", "count", "target", "defaultCount",
+                "الأعداد الافتراضية", "العدد الافتراضي"
+            )
+            val ijtihadiIndex = column("الأعداد الاجتهادية", "العدد الاجتهادي", "ijtihadiCount")
             val benefitIndex = column("الفائدة", "الفضل", "benefit", "virtue", "virtueAr")
             val sourceIndex = column("السند", "المصدر", "المرجع", "source", "reference", "referenceText")
             val statusIndex = column("التوثيق", "حالة التوثيق", "درجة الحديث", "hadithGrade")
             val noteIndex = column("ملاحظة التوثيق", "ملاحظات", "ملاحظة", "editorial note")
-            val groupIndex = column("group", "collection", "category", "المجموعة", "القسم")
             if (countIndex == null && benefitIndex == null && sourceIndex == null) return@forEachIndexed
 
-            val sectionId = "xlsx-section-${sheetIndex + 1}"
+            val sectionLabel = sheet.name.takeUnless { normalizeHeader(it).startsWith("sheet") } ?: "قسم ${sheetIndex + 1}"
+            val sectionId = "xlsx-section-${stableHash(sectionLabel)}"
+            val sectionHash = stableHash(sectionLabel)
+            val collection = when (normalizeHeader(sectionLabel)) {
+                normalizeHeader("أذكار الصباح"), normalizeHeader("morning") -> DhikrCollection.MORNING
+                normalizeHeader("أذكار المساء"), normalizeHeader("evening") -> DhikrCollection.EVENING
+                normalizeHeader("أذكار الصلاة"), normalizeHeader("after prayer") -> DhikrCollection.AFTER_PRAYER
+                else -> DhikrCollection.GENERAL
+            }
+            var subgroupTitle: String? = null
             var position = 0
-            rows.drop(1).forEach { (rowNumber, row) ->
+            rows.drop(headerIndex + 1).forEach { (rowNumber, row) ->
                 fun cell(index: Int?): String = index?.let { row.getOrNull(it).orEmpty() }.orEmpty().trim()
-                // Preserve the exact sacred-text cell, including intentional spacing and diacritics.
                 val body = row.getOrNull(bodyIndex).orEmpty()
-                if (body.isBlank()) return@forEach
-                val sectionLabel = sheet.name.takeUnless { normalizeHeader(it).startsWith("sheet") }
-                    ?: cell(groupIndex).ifBlank { sheet.name }
-                val collection = when (normalizeHeader(sectionLabel)) {
-                    normalizeHeader("أذكار الصباح"), normalizeHeader("morning") -> DhikrCollection.MORNING
-                    normalizeHeader("أذكار المساء"), normalizeHeader("evening") -> DhikrCollection.EVENING
-                    normalizeHeader("أذكار الصلاة"), normalizeHeader("after prayer") -> DhikrCollection.AFTER_PRAYER
-                    else -> DhikrCollection.GENERAL
+                if (body.isBlank()) {
+                    // Section worksheets use standalone rows for subgroup headings (usually column B).
+                    val heading = row.take(bodyIndex).asReversed()
+                        .firstOrNull { value -> value.isNotBlank() && value.toIntOrNull() == null }
+                        ?.trim()
+                    if (!heading.isNullOrBlank() && !heading.equals(sectionLabel, ignoreCase = true)) {
+                        subgroupTitle = heading
+                    }
+                    return@forEach
                 }
+
                 val serial = cell(serialIndex).toIntOrNull()?.takeIf { it >= 1 } ?: rowNumber
-                val proposedId = "${sectionId}-item-${serial}-row-${rowNumber}"
-                var id = proposedId
-                var suffix = 2
-                while (!usedIds.add(id)) {
-                    id = "${proposedId.take(52)}-${suffix++}"
-                }
                 val rawCount = cell(countIndex)
-                val numericCount = parseUnambiguousCount(rawCount)
+                val rawIjtihadi = cell(ijtihadiIndex)
+                val benefit = cell(benefitIndex).ifBlank { null }
                 val source = cell(sourceIndex)
-                val status = cell(statusIndex)
+                val statusText = cell(statusIndex)
                 val note = cell(noteIndex)
                 val reference = buildList {
                     if (source.isNotBlank()) add("السند/المصدر: $source")
-                    if (status.isNotBlank()) add("حالة التوثيق كما وردت في الملف: $status")
+                    if (statusText.isNotBlank()) add("حالة التوثيق كما وردت في الملف: $statusText")
                     if (note.isNotBlank()) add("ملاحظة التوثيق كما وردت في الملف: $note")
+                    if (rawIjtihadi.isNotBlank()) add("العدد الاجتهادي الأصلي في الملف: $rawIjtihadi")
                 }.joinToString("\n").ifBlank { null }
-                val title = cell(titleIndex).ifBlank { "${sheet.name} — ${serial}" }
-                imported += DhikrContent(
-                    id = id,
-                    titleAr = title,
-                    bodyAr = body,
-                    virtueAr = cell(benefitIndex).ifBlank { null },
-                    referenceText = reference,
-                    hadithGrade = status.ifBlank { null },
-                    editorialStatus = EditorialStatus.USER_SUBMITTED_UNVERIFIED,
-                    provenance = ContentProvenance(
-                        ProvenanceKind.USER_FILE,
-                        batchId,
-                        "${sheet.name}!row ${rowNumber}",
-                        submittedAt
+                val title = cell(titleIndex).ifBlank { "$sectionLabel — $serial" }
+                val editorialStatus = editorialStatusFromSource(statusText)
+                val canonicalId = "xlsx-dhikr-${stableHash(body)}"
+                val locator = "${sheet.name}!row $rowNumber"
+                val existing = canonicalByBody[body]
+                if (existing == null) {
+                    canonicalByBody[body] = DhikrContent(
+                        id = canonicalId,
+                        titleAr = title,
+                        bodyAr = body,
+                        virtueAr = benefit,
+                        referenceText = reference,
+                        hadithGrade = statusText.ifBlank { null },
+                        editorialStatus = editorialStatus,
+                        provenance = ContentProvenance(
+                            ProvenanceKind.USER_FILE,
+                            safeBatchId(batchId),
+                            locator,
+                            submittedAt
+                        )
                     )
-                )
-                position++
+                } else {
+                    canonicalByBody[body] = existing.copy(
+                        virtueAr = mergeSourceText(existing.virtueAr, benefit),
+                        referenceText = mergeSourceText(existing.referenceText, reference),
+                        hadithGrade = mergeSourceText(existing.hadithGrade, statusText.ifBlank { null }),
+                        editorialStatus = if (existing.editorialStatus == editorialStatus) existing.editorialStatus
+                            else EditorialStatus.USER_SUBMITTED_UNVERIFIED,
+                        provenance = existing.provenance.copy(
+                            sourceLocator = mergeSourceText(existing.provenance.sourceLocator, locator)
+                        )
+                    )
+                }
+
+                val placementId = "xlsx-placement-$sectionHash-$rowNumber"
+                val subgroupId = subgroupTitle?.let { "xlsx-subgroup-${stableHash("$sectionId|$it")}" }
                 placements += DhikrPlacement(
-                    id = id,
-                    dhikrId = id,
+                    id = placementId,
+                    dhikrId = canonicalId,
                     collection = collection,
-                    position = position,
-                    repetition = RepetitionDefinition(
-                        defaultCount = numericCount,
-                        selectionPolicy = if (numericCount == null) {
-                            CountSelectionPolicy.EDITORIAL_REVIEW_REQUIRED
-                        } else {
-                            CountSelectionPolicy.FIXED
-                        },
-                        noteAr = rawCount.ifBlank { null },
-                        sourceTextAr = rawCount.ifBlank { null }
+                    position = ++position,
+                    repetition = AzkarEncyclopediaJsonImporter.parseRepetition(
+                        rawCount.ifBlank { "عدد غير محدد في المصدر" },
+                        sourceIjtihadiTextAr = rawIjtihadi.ifBlank { null }
                     ),
                     sectionId = sectionId,
                     sectionTitleAr = sectionLabel,
+                    subgroupId = subgroupId,
+                    subgroupTitleAr = subgroupTitle,
                     sourceItemId = serial
                 )
                 totalRows++
             }
-            if (position > 0) acceptedSheets += sheet.name
+            if (position > 0) acceptedSheets += sectionLabel
         }
 
-        require(imported.isNotEmpty()) {
+        require(placements.isNotEmpty()) {
             "لم يتم العثور على أوراق أذكار قابلة للاستيراد. يجب أن تحتوي الورقة على عمود الذكر مع العدد أو الفائدة أو المصدر."
         }
         return ContentPackage(
             schemaVersion = ContentPackage.CURRENT_SCHEMA_VERSION,
-            contentVersion = "xlsx-workbook-v2",
+            contentVersion = "xlsx-workbook-v3",
             batch = ContentBatch(
                 id = safeBatchId(batchId),
                 revision = 1,
                 status = BatchStatus.DRAFT,
-                sourceDescription = "XLSX workbook import; worksheets: ${acceptedSheets.joinToString("، ")}; all records remain unverified",
+                sourceDescription = "XLSX workbook import; worksheets: ${acceptedSheets.joinToString("، ")}; all records retain their source status",
                 submittedAt = submittedAt,
-                changeSummary = "Imported $totalRows dhikr records from ${acceptedSheets.size} category worksheets"
+                changeSummary = "Imported $totalRows placements across ${acceptedSheets.size} sections; deduplicated to ${canonicalByBody.size} exact-text canonical records"
             ),
-            dhikr = imported,
+            dhikr = canonicalByBody.values.toList(),
             placements = placements
         )
     }
+
+    private fun editorialStatusFromSource(value: String): EditorialStatus = when (normalizeHeader(value)) {
+        "موثوق", "موثق", "verified" -> EditorialStatus.VERIFIED
+        "اجتهاد", "اجتهادي", "ijtihad" -> EditorialStatus.IJTIHAD
+        "قيد المراجعة", "under review" -> EditorialStatus.UNDER_REVIEW
+        "مرفوض", "rejected" -> EditorialStatus.REJECTED
+        else -> EditorialStatus.USER_SUBMITTED_UNVERIFIED
+    }
+
+    private fun mergeSourceText(first: String?, second: String?): String? {
+        val values = listOfNotNull(first?.takeIf { it.isNotBlank() }, second?.takeIf { it.isNotBlank() }).distinct()
+        return values.takeIf { it.isNotEmpty() }?.joinToString("\n")
+    }
+
+    private fun stableHash(value: String): String =
+        MessageDigest.getInstance("SHA-256").digest(value.toByteArray(Charsets.UTF_8))
+            .take(8).joinToString("") { byte -> "%02x".format(byte) }
 
     private fun readEntries(bytes: ByteArray): Map<String, ByteArray> {
         val result = linkedMapOf<String, ByteArray>()
