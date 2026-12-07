@@ -1,3 +1,9 @@
+## Active focused scope — 2026-12-07
+- [Issue #24 — Daily Plan & Dhikr](https://github.com/Mohammedazizhedia/Azkar/issues/24) governs this work.
+- Work only on Dhikr list/session behavior, unified daily-plan selection, Today/Tomorrow lifecycle, reminders and achievement reporting. Exclude Mushaf, prayer/Adhan, widgets and unrelated settings.
+- Core invariants: canonical-ID deduplication; plan removal never deletes source content; tomorrow becomes today at local midnight without losing date-keyed history; list reopening restores visibility but not counter progress; sequential undo reverses each latest completion once.
+- Validation: focused JVM/instrumentation tests, lint, Debug CI, then user device acceptance.
+
 # Azkar — Execution Roadmap
 
 > **Live interactive checklist:** [Open the master roadmap issue](https://github.com/Mohammedazizhedia/Azkar/issues/1)  
