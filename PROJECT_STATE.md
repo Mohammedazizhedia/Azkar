@@ -1255,5 +1255,5 @@ The user has authorized closure of genuinely completed work and parallel executi
 - Importer now accepts the optional editorialStatus field and maps ijtihad to EditorialStatus.IJTIHAD; after-prayer subgroup mapping supports الصلاة على النبي.
 - Instrumentation test updated to assert 255 records and both ijtihad entries/subgroup placement. Not yet executed.
 - Normal Debug workflow is capped at 20 minutes (Gradle task timeout 15 minutes) and no longer boots an emulator; it still runs JVM unit tests, compiles Android instrumentation tests, runs lint, and assembles Debug APK.
-- Pending: collate a complete source for الصلاة المشيشية and the requested أحزاب النصر والبحر والإخفاء وفتح الأقفال; implement and visually verify centered standalone basmala rendering.
+- Pending: collate a complete source for الصلاة المشيشية and the requested أحزاب النصر والبحر والإخفاء وفتح الأقفال; visually verify the basmala presentation on devices.
 - No APK/ZIP build was triggered. VERSION and BUILD_NUMBER unchanged.
