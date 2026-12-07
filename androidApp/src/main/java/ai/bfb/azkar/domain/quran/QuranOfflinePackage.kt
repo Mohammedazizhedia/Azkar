@@ -34,7 +34,8 @@ data class QuranOfflinePackage(
     val ayahs: List<QuranAyah>,
     val surahArabicNames: Map<Int, String>,
     val wordMeanings: Map<Pair<Int, Int>, QuranAyahWordMeanings> = emptyMap(),
-    val translation: QuranTranslationPackage? = null
+    val translation: QuranTranslationPackage? = null,
+    val tajweedRanges: Map<Pair<Int, Int>, List<TajweedRange>> = emptyMap()
 ) {
     init {
         require(ayahs.size == manifest.ayahCount)
@@ -64,13 +65,20 @@ data class QuranOfflinePackage(
         require(manifest.includesWordMeanings == wordMeanings.isNotEmpty())
         require(manifest.includesTranslation == (translation != null))
         require(translation == null || translation.ayahTexts.keys == ayahByKey.keys)
+        require(manifest.includesTajweedMetadata == tajweedRanges.isNotEmpty())
+        require(tajweedRanges.keys.all { it in ayahByKey })
+        require(tajweedRanges.all { (key, ranges) ->
+            val ayah = ayahByKey[key] ?: return@all false
+            ranges.all { it.endExclusive <= ayah.text.length } &&
+                ranges.zipWithNext().all { (a, b) -> a.startInclusive <= b.startInclusive }
+        })
     }
 
     fun page(pageNumber: Int): List<QuranAyahDisplay> {
         require(pageNumber in 1..604)
         return ayahs.asSequence()
             .filter { it.pageNumber == pageNumber }
-            .map { QuranAyahDisplay(it) }
+            .map { ayah -> QuranAyahDisplay(ayah, tajweedRanges[ayah.surahNumber to ayah.ayahNumber].orEmpty()) }
             .toList()
     }
 
