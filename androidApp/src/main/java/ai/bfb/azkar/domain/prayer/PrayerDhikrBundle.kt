@@ -22,18 +22,18 @@ data class PrayerDhikrReference(
 
 object PrayerDhikrBundles {
     private val commonAfterPrayer = listOf(
-        PrayerDhikrReference("104", PrayerDhikrPhase.AFTER_SALAM),
-        PrayerDhikrReference("105", PrayerDhikrPhase.AFTER_SALAM),
-        PrayerDhikrReference("106", PrayerDhikrPhase.AFTER_SALAM),
-        PrayerDhikrReference("107", PrayerDhikrPhase.AFTER_SALAM),
-        PrayerDhikrReference("108", PrayerDhikrPhase.AFTER_SALAM),
-        PrayerDhikrReference("109", PrayerDhikrPhase.FLEXIBLE_BEFORE_OR_AFTER_SALAM),
-        PrayerDhikrReference("112", PrayerDhikrPhase.AFTER_SALAM)
+        PrayerDhikrReference("encyclopedia-v11-104--after_prayer", PrayerDhikrPhase.AFTER_SALAM),
+        PrayerDhikrReference("encyclopedia-v11-105--after_prayer", PrayerDhikrPhase.AFTER_SALAM),
+        PrayerDhikrReference("encyclopedia-v11-106--after_prayer", PrayerDhikrPhase.AFTER_SALAM),
+        PrayerDhikrReference("encyclopedia-v11-107--after_prayer", PrayerDhikrPhase.AFTER_SALAM),
+        PrayerDhikrReference("encyclopedia-v11-108--after_prayer", PrayerDhikrPhase.AFTER_SALAM),
+        PrayerDhikrReference("encyclopedia-v11-109--after_prayer", PrayerDhikrPhase.FLEXIBLE_BEFORE_OR_AFTER_SALAM),
+        PrayerDhikrReference("encyclopedia-v11-112--after_prayer", PrayerDhikrPhase.AFTER_SALAM)
     )
 
-    private val beforeSalam = PrayerDhikrReference("111", PrayerDhikrPhase.BEFORE_SALAM)
-    private val fajrMaghribSpecific = PrayerDhikrReference("113", PrayerDhikrPhase.AFTER_FAJR_OR_MAGHRIB)
-    val afterWitr = PrayerDhikrReference("110", PrayerDhikrPhase.AFTER_WITR)
+    private val beforeSalam = PrayerDhikrReference("encyclopedia-v11-111--after_prayer", PrayerDhikrPhase.BEFORE_SALAM)
+    private val fajrMaghribSpecific = PrayerDhikrReference("encyclopedia-v11-113--after_prayer", PrayerDhikrPhase.AFTER_FAJR_OR_MAGHRIB)
+    val afterWitr = PrayerDhikrReference("encyclopedia-v11-110--after_prayer", PrayerDhikrPhase.AFTER_WITR)
 
     fun forPrayer(prayer: PrayerName): List<PrayerDhikrReference> = buildList {
         add(beforeSalam)
