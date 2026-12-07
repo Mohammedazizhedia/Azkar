@@ -1351,3 +1351,9 @@ This checkpoint records source changes already present on `main` and separates t
 - Confirmed the sole V10_2 source asset exists at `androidApp/src/main/assets/content/azkar-encyclopedia-v10_2.source.json`; parsed source declares 291 unique records, with one technical-only row excluded from dhikr import. No legacy JSON source is to be merged.
 - No workflow run exists for the current PR head and no current-head APK is available yet. Do not merge or report a build as successful until the Debug-only verification workflow passes and its versioned APK/ZIP artifacts are available.
 - Product version remains `0.3.0-dev`; build/versionCode remain `10`; Release builds remain out of scope.
+
+
+## Merge blocker detail — 2026-12-07 11:34 UTC
+- Compared the common ancestor against both `main` and the feature branch. The branches have overlapping edits in 19 paths, including `MainActivity.kt`, `DailyPlanDashboardScreen.kt`, Quran reader/package code, importers, tests, and project documentation. A blind tree overwrite would discard or silently replace concurrent main-branch work; it is not a safe merge strategy.
+- The connected GitHub actions available in this session expose PR metadata, file/commit operations, run inspection, and artifact download, but no branch-update/rebase or workflow-dispatch action. The base-branch workflow on `main` is manual-dispatch or push-to-main only; marking the PR ready did not create a CI run.
+- Required next gate: reconcile/rebase the PR against current `main`, then manually dispatch the Debug-only workflow against the reconciled branch (or add an authorized PR validation trigger), confirm all tests/lint/APK checks, and only then merge. No APK is claimed.
