@@ -134,7 +134,8 @@ internal data class Dhikr(
     val subgroupId: String? = null,
     val subgroupLabel: String? = null,
     val repetitionDescription: String? = null,
-    val repetitionNeedsReview: Boolean = false
+    val repetitionNeedsReview: Boolean = false,
+    val editorialStatus: ai.bfb.azkar.domain.content.EditorialStatus = ai.bfb.azkar.domain.content.EditorialStatus.USER_SUBMITTED_UNVERIFIED
 )
 
 private val sampleAdhkar = listOf(
@@ -185,7 +186,8 @@ private fun ContentPackage.toDisplayAdhkar(): List<Dhikr> {
                 subgroupId = placement.subgroupId,
                 subgroupLabel = placement.subgroupTitleAr,
                 repetitionDescription = placement.repetition.sourceTextAr ?: placement.repetition.noteAr,
-                repetitionNeedsReview = placement.repetition.selectionPolicy == CountSelectionPolicy.EDITORIAL_REVIEW_REQUIRED
+                repetitionNeedsReview = placement.repetition.selectionPolicy == CountSelectionPolicy.EDITORIAL_REVIEW_REQUIRED,
+                editorialStatus = item.editorialStatus
             )
         }
 }
@@ -353,6 +355,7 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
         mutableFloatStateOf(appSettings.accessibility.fontScale)
     }
     var showUnverifiedContentWarning by remember { mutableStateOf(prefs.getBoolean("show_unverified_content_warning", true)) }
+    var showVerificationColors by remember { mutableStateOf(prefs.getBoolean("show_verification_colors", true)) }
     var showCompletedDhikr by remember { mutableStateOf(prefs.getBoolean("show_completed_dhikr", false)) }
     var showAppearance by remember { mutableStateOf(false) }
     var homeAppearanceDraft by remember(showAppearance) { mutableStateOf(appSettings.homeAppearance) }
@@ -1352,6 +1355,7 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
                         ) {
                         DhikrCard(
                             dhikr = dhikr,
+                            showVerificationColors = showVerificationColors,
                             onEditDhikr = { edited -> personalizationRepository.save(edited); personalizationRevision++ },
                             onDismissCompleted = {
                                 if (count >= target) {
@@ -2405,6 +2409,11 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
                     showUnverifiedContentWarning = enabled
                     prefs.edit().putBoolean("show_unverified_content_warning", enabled).apply()
                 },
+                showVerificationColors = showVerificationColors,
+                onSetShowVerificationColors = { enabled ->
+                    showVerificationColors = enabled
+                    prefs.edit().putBoolean("show_verification_colors", enabled).apply()
+                },
                 targets = targets,
                 customTargets = customTargets,
                 globalTarget = globalTarget,
@@ -2527,6 +2536,7 @@ private fun GreetingPanel(p: Palette, scale: Float) {
 @Composable
 private fun DhikrCard(
     dhikr: Dhikr,
+    showVerificationColors: Boolean = true,
     onEditDhikr: (Dhikr) -> Unit,
     onDismissCompleted: () -> Unit,
     onMoveUp: () -> Unit,
@@ -2576,6 +2586,17 @@ private fun DhikrCard(
     ) {
         var showDetails by remember(dhikr.id) { mutableStateOf(false) }
         Row(verticalAlignment = Alignment.CenterVertically) {
+            if (showVerificationColors) {
+                val verificationColor = when (dhikr.editorialStatus) {
+                    ai.bfb.azkar.domain.content.EditorialStatus.VERIFIED -> Color(0xFF4F9B75)
+                    ai.bfb.azkar.domain.content.EditorialStatus.IJTIHAD -> Color(0xFF8877C9)
+                    ai.bfb.azkar.domain.content.EditorialStatus.USER_SUBMITTED_UNVERIFIED,
+                    ai.bfb.azkar.domain.content.EditorialStatus.UNDER_REVIEW,
+                    ai.bfb.azkar.domain.content.EditorialStatus.REJECTED -> Color(0xFFD69B3D)
+                }
+                Box(Modifier.width(4.dp).height(22.dp).clip(RoundedCornerShape(4.dp)).background(verificationColor))
+                Spacer(Modifier.width(8.dp))
+            }
             Text(dhikr.title, color = palette.accent, fontSize = (13 * fontScale).sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
             if (count >= target) {
                 Surface(
@@ -3872,6 +3893,8 @@ private fun SettingsDialog(
     onSetKeepScreenOnInFocusMode: (Boolean) -> Unit,
     showUnverifiedContentWarning: Boolean,
     onSetUnverifiedContentWarning: (Boolean) -> Unit,
+    showVerificationColors: Boolean,
+    onSetShowVerificationColors: (Boolean) -> Unit,
     targets: Map<String, Int>,
     customTargets: Map<String, Boolean>,
     globalTarget: Int, categoryTargets: Map<String, Int>,
@@ -4071,6 +4094,14 @@ private fun SettingsDialog(
                                 Text("إخفاء التنبيه لا يغيّر حالة المراجعة أو اعتماد المحتوى.", color = palette.muted, fontSize = 10.sp)
                             }
                             Switch(checked = showUnverifiedContentWarning, onCheckedChange = onSetUnverifiedContentWarning)
+                        }
+                        HorizontalDivider(color = palette.accent.copy(alpha = .15f))
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text("تمييز حالة التوثيق على بطاقات الأذكار", color = palette.text, fontSize = 12.sp)
+                                Text("شريط جانبي رفيع: أخضر للموثّق، كهرماني لغير المتحقق، وبنفسجي للاجتهاد.", color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp)
+                            }
+                            Switch(checked = showVerificationColors, onCheckedChange = onSetShowVerificationColors)
                         }
                         HorizontalDivider(color = palette.accent.copy(alpha = .15f))
                         Row(verticalAlignment = Alignment.CenterVertically) {
