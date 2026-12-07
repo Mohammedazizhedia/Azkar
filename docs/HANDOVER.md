@@ -735,3 +735,13 @@ This checkpoint records source changes already present on `main` and separates t
 - No new build or APK is authorized by this checkpoint. Tests listed above remain authored/unexecuted unless a later run explicitly records otherwise.
 - Keep issues #5 (Quran), #6 (Settings), #7 (cross-app UI), and #10 (Prayer/Adhan) open until their acceptance evidence is attached.
 - The coordinator integrates specialist findings centrally; no autonomous or always-on agent execution is claimed.
+
+
+## Handover update — 2026-12-07 11:05 UTC
+
+- PR #20 merged to `main`: `76dccd43bd0be3a3cf98f2d7553382b2bc2ce5da` (Dropbox JSON merge, importer fixes, Mushaf settings, tajweed package support, Quran daily-wird scheduling).
+- Current build run: [Actions #47806199349](https://github.com/Mohammedazizhedia/Azkar/actions/runs/47806199349), queued at last check. This is the first build intended to validate the new source; no APK is ready until it completes successfully.
+- The legacy Dropbox JSON contains 235 placements across 8 sections. It is merged with V10 at runtime into one DRAFT package; exact matching bodies share canonical records while source placements and provenance are preserved.
+- Dropbox `/AZKAR/Elmoshaf` contains only the Mushaf prompt and consolidated code reference. There is no Quran text ZIP, page artwork/font, tajweed data, tafsir, word glossary, translation, or audio package in that folder.
+- New settings and plan integration are in main. Remaining work: actual licensed Quran/page/tafsir/glossary/translation/audio assets, Quran widget integration, and device acceptance on the Huawei tablet/phone.
+- Version/build remain `0.3.0-dev` / `10`; Debug only. Do not create a release APK or claim page-faithful Madinah rendering until the official assets are acquired and verified.
