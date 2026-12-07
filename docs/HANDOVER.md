@@ -699,3 +699,39 @@ Latest content asset is `androidApp/src/main/assets/content/azkar-encyclopedia-v
 - Current `main` HEAD: `ad829bd87bd090039b21d77c50d43b8c43af0411`.
 - The V10_2 source asset is `androidApp/src/main/assets/content/azkar-encyclopedia-v10_2.source.json`; the previous v3 source asset remains in the repository for rollback/reference.
 - The matrix importer/UI and Daily Plan changes are source commits only. Automated tests have not been run and no APK/build artifact is claimed. Version/build remain `0.3.0-dev / 10`.
+
+
+## 2026-12-07 — Consolidated carry-over from 2026-12-06 (Widgets / Prayer / Quran / Settings)
+
+This checkpoint records source changes already present on `main` and separates them from unvalidated or still-missing work. Specialist labels remain review workstreams, not autonomous background agents.
+
+### Widgets / Glance
+- Existing Android Widget Studio source includes multiple independent AppWidget instances, per-instance layout/elements/theme/text choices, preview/pinning/order, Arabic clock/date/Hijri date, prayer timetable/next prayer/countdown, selected text, and linked dhikr counter actions.
+- Existing refresh is best-effort (WorkManager request about every 15 minutes plus provider fallback); Android may defer it. Minute-accurate countdown is not guaranteed.
+- **Still open from yesterday:** connect Quran wird tasks and their task-specific page progress to Glance; validate widget instance isolation, actions, resize/layout, backgrounds/transparency and refresh on real launchers/devices. HarmonyOS requires a separate native ArkTS/ArkUI widget.
+- Do not call Widget Studio complete based on source presence alone.
+
+### Prayer / Adhan
+- Existing source includes offline solar calculation choices, Asr/high-latitude rules, manual coordinate/timetable fallback, per-prayer schedule/audio mapping, local-URI foreground media playback, audio focus and cleanup, exact/inexact alarm fallback, and boot/date/time/timezone rescheduling.
+- 2026-12-06/07 visual cleanup removed distracting outlines from Prayer panels, selected/upcoming rows and edit-settings action; non-selected prayer rows now share the main surface.
+- **Still open:** official Egyptian timetable comparisons across cities/seasons; URI permission persistence; Android 14+ foreground-service start restrictions; exact/inexact delivery under Doze; reboot/timezone/force-stop/permission-denial paths; audio focus and Huawei/Samsung playback. Keep calculated times labelled as estimates.
+- Source commits include `6f0609d`, `6c62a36`, `e6efb21`, `294905b`, and `df8e07b`. These do not constitute device validation.
+
+### Quran / Mushaf
+- Existing source includes a local ayah-reflection repository and reader write/edit/delete action; sequential fixed/variable wird engine; full page-range resolver for Surah/Juz/Hizb/page targets; Daily Plan navigation into the reader; date/task-scoped unique page-open progress; and return-to-origin navigation when leaving the reader.
+- Page-range tests, boundary tests, instrumentation persistence tests and progress tests were authored. They have not been executed.
+- **Still open:** connect the Quran wird/progress to Glance; verify page/juz/hizb boundaries against the actual licensed corpus; verify the installed offline corpus provenance, riwaya/script, 6,236 ayahs, 114 surahs, page map and checksums; encrypt reflections before backup/sync; test on phone/tablet. Progress currently records pages opened in range, not proof of reading or reflection.
+- Tafsir, asbab and audio recitation remain unavailable until sourced/licensed packages are verified. Never generate or silently repair Quran text.
+- Relevant source commits include `ba086b9`, `1513b21`, `695c3df`, `00d65d3`, and `8e94758`.
+
+### Settings Studio / Home Studio
+- Existing settings work includes a collapsible Appearance Studio, typed settings repository over existing preferences, global typography and Quran/adhkar font scaling, Home theme, backgrounds/image-library URIs, background positioning/fit/overlay, card style/opacity, icon-family selection, and per-card overrides.
+- An Android instrumentation round-trip test was authored for Home Studio custom colors, card style/opacity, icon family, typography, image-library URI/selection, background fit/position/overlay, Home theme and per-card overrides.
+- **Still open:** finish the control → model → persistence → preview/reset matrix; verify every visible control is live; ensure global and per-screen/per-card inheritance and reset isolation; audit RTL, icons/descriptions, contrast and tablet layout. The test is not run, and device evidence is absent.
+- Keep existing SharedPreferences stores; do not introduce a duplicate DataStore or destructive migration.
+
+### Validation and governance
+- Current product version remains `0.3.0-dev`; build/versionCode remain `10`.
+- No new build or APK is authorized by this checkpoint. Tests listed above remain authored/unexecuted unless a later run explicitly records otherwise.
+- Keep issues #5 (Quran), #6 (Settings), #7 (cross-app UI), and #10 (Prayer/Adhan) open until their acceptance evidence is attached.
+- The coordinator integrates specialist findings centrally; no autonomous or always-on agent execution is claimed.
