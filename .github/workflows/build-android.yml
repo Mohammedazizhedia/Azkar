@@ -1,9 +1,12 @@
 name: Android Build
 
-# Builds are manual only. Do not run builds for ordinary source/documentation edits.
+# Run the Android verification/build for pull requests and manual requests; ordinary main edits stay opt-in.
 on:
   workflow_dispatch:
   push:
+    branches:
+      - main
+  pull_request:
     branches:
       - main
 
@@ -16,8 +19,8 @@ permissions:
 
 jobs:
   build:
-    # Manual dispatch only; source/doc commits never start a build.
-    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[build]')
+    # Verify PRs; main pushes remain opt-in via [build], and manual runs are always allowed.
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request' || contains(github.event.head_commit.message, '[build]')
     name: Build Debug APK only
     runs-on: ubuntu-latest
     timeout-minutes: 20
