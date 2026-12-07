@@ -1292,3 +1292,9 @@ The user has authorized closure of genuinely completed work and parallel executi
 - Content Management now exposes a searchable, horizontally scrollable checkbox matrix. Editing membership creates a new immutable DRAFT revision and preserves canonical text, benefits, sources, and repetition definitions.
 - Daily-plan merging now deduplicates repeated dhikr IDs across overlapping selected groups and repairs legacy duplicates without dropping Quran tasks. Date rollover refreshes at local midnight and on app resume, without moving or resetting date-keyed progress/history.
 - Tests were authored for V10_2 import, matrix revision persistence, and overlapping-group deduplication. They have not yet been executed. No build was run; version/build remain `0.3.0-dev / 10`.
+
+
+## Final GitHub checkpoint — 2026-12-07
+- Current `main` HEAD: `ad829bd87bd090039b21d77c50d43b8c43af0411`.
+- The V10_2 source asset is `androidApp/src/main/assets/content/azkar-encyclopedia-v10_2.source.json`; the previous v3 source asset remains in the repository for rollback/reference.
+- The matrix importer/UI and Daily Plan changes are source commits only. Automated tests have not been run and no APK/build artifact is claimed. Version/build remain `0.3.0-dev / 10`.

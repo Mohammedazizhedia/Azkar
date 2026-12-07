@@ -693,3 +693,9 @@ Latest content asset is `androidApp/src/main/assets/content/azkar-encyclopedia-v
 - Added in-app matrix editing and immutable DRAFT revision storage. Group display names omit the source proposal prefix. The technical feature row is not a dhikr.
 - Daily Plan now deduplicates dhikr by stable ID across overlapping group selections and refreshes local date at midnight/on resume without moving or resetting historical data.
 - Test sources were updated but not executed. No build was run. Keep version/build at `0.3.0-dev / 10` until a successful, explicitly authorized build.
+
+
+## Final GitHub checkpoint — 2026-12-07
+- Current `main` HEAD: `ad829bd87bd090039b21d77c50d43b8c43af0411`.
+- The V10_2 source asset is `androidApp/src/main/assets/content/azkar-encyclopedia-v10_2.source.json`; the previous v3 source asset remains in the repository for rollback/reference.
+- The matrix importer/UI and Daily Plan changes are source commits only. Automated tests have not been run and no APK/build artifact is claimed. Version/build remain `0.3.0-dev / 10`.

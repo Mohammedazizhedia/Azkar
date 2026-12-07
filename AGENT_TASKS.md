@@ -399,3 +399,9 @@ Canonical policy: `docs/SUPER_MASTER_ADVISOR.md`. Specialist labels are review p
 - Daily Plan now deduplicates by stable dhikr ID across both saved tasks and a newly selected multi-group batch. It retains Quran/non-dhikr tasks.
 - Daily Plan date refresh now checks local midnight and app resume. The plan stored under tomorrow's date becomes today's naturally; history and counters are not copied or reset.
 - Unit/instrumentation test sources updated; not executed. No build dispatched. Version/build remain 0.3.0-dev / 10.
+
+
+## Final GitHub checkpoint — 2026-12-07
+- Current `main` HEAD: `ad829bd87bd090039b21d77c50d43b8c43af0411`.
+- The V10_2 source asset is `androidApp/src/main/assets/content/azkar-encyclopedia-v10_2.source.json`; the previous v3 source asset remains in the repository for rollback/reference.
+- The matrix importer/UI and Daily Plan changes are source commits only. Automated tests have not been run and no APK/build artifact is claimed. Version/build remain `0.3.0-dev / 10`.
