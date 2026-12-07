@@ -550,12 +550,14 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
     var dismissedCompletedIds by remember(todayKey) {
         mutableStateOf(prefs.getStringSet(dismissedPreferenceKey, emptySet()).orEmpty().toSet())
     }
+    var completionUndoStack by remember { mutableStateOf<List<DhikrCompletionUndo>>(emptyList()) }
     // Completed-card hiding is temporary for the current reading session.
     // Returning home restores visibility without changing counter progress/history.
     fun restoreHiddenAdhkarWhenReturningHome() {
         prefs.edit().remove(hiddenPreferenceKey).remove(dismissedPreferenceKey).apply()
         hiddenCompletedIds = emptySet()
         dismissedCompletedIds = emptySet()
+        completionUndoStack = emptyList()
     }
     val visibleAdhkar = remember(allAdhkar, selectedCollection, selectedSubgroupId, favoriteIds, hiddenCompletedIds, dismissedCompletedIds, hiddenDhikrIds, showCompletedDhikr, appSettings.completionBehavior, personalizationRevision) {
         val selectedItems = if (selectedCollection == "favorites") {
@@ -706,6 +708,24 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
     fun syncDailyPlanDhikr(dhikrId: String, completed: Boolean) {
         DailyPlanStore(context).setDhikrCompleted(LocalDate.now(), dhikrId, completed)
     }
+    fun undoLastDhikrCompletion(): Boolean {
+        val entry = completionUndoStack.lastOrNull() ?: return false
+        completionUndoStack = completionUndoStack.dropLast(1)
+        val restoredHidden = hiddenCompletedIds - entry.dhikrId
+        val restoredDismissed = dismissedCompletedIds - entry.dhikrId
+        hiddenCompletedIds = restoredHidden
+        dismissedCompletedIds = restoredDismissed
+        prefs.edit()
+            .putStringSet(hiddenPreferenceKey, restoredHidden)
+            .putStringSet(dismissedPreferenceKey, restoredDismissed)
+            .apply()
+        progress = progress + (entry.dhikrId to entry.previousCount)
+        counterProgressRepository.save(entry.dhikrId, entry.previousCount)
+        refreshLinkedWidgets()
+        recordCounterEvent(entry.dhikrId, -1, entry.previousCount, entry.target)
+        syncDailyPlanDhikr(entry.dhikrId, entry.previousCount >= entry.target)
+        return true
+    }
     fun recordCounterEvent(dhikrId: String, delta: Int, resultingCount: Int, target: Int) {
         if (delta == 0) return
         val event = CounterActivityEvent(
@@ -823,6 +843,7 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
                                     label = { Text(label) },
                                     selected = selectedCollection == id,
                                     onClick = {
+                                        restoreHiddenAdhkarWhenReturningHome()
                                         selectedCollection = id
                                         selectedSubgroupId = null
                                         val hasSubgroups = id != "favorites" && allAdhkar.any { it.categoryId == id && !it.subgroupId.isNullOrBlank() }
@@ -930,6 +951,7 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
                     if (adhkarBrowseLevel > 0) {
                         IconButton(onClick = {
                             if (adhkarBrowseLevel == 2) {
+                                restoreHiddenAdhkarWhenReturningHome()
                                 adhkarBrowseLevel = 1
                                 selectedSubgroupId = null
                             } else {
@@ -983,6 +1005,25 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
                     IconButton(onClick = { showAppearance = true }) { Icon(Icons.Default.Palette, contentDescription = "المظهر", tint = palette.accent) }
                     IconButton(enabled = adhkarBrowseLevel == 2, onClick = { focusMode = !focusMode; focusIndex = 0 }) {
                         Icon(Icons.Default.CenterFocusStrong, contentDescription = if (focusMode) "إنهاء وضع التركيز" else "وضع التركيز", tint = if (focusMode) palette.accent else palette.muted)
+                    }
+                }
+                if (completionUndoStack.isNotEmpty()) {
+                    Row(
+                        Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.End
+                    ) {
+                        Text(
+                            "يمكنك التراجع عن آخر ${completionUndoStack.size} أذكار مكتملة",
+                            color = palette.muted,
+                            fontSize = 10.sp,
+                            modifier = Modifier.weight(1f)
+                        )
+                        TextButton(onClick = { undoLastDhikrCompletion() }) {
+                            Icon(Icons.Default.Undo, contentDescription = null)
+                            Spacer(Modifier.width(4.dp))
+                            Text("تراجع (${completionUndoStack.size})")
+                        }
                     }
                 }
                 Surface(
@@ -1460,6 +1501,11 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
                                 recordCounterEvent(dhikr.id, if (next > count) 1 else 0, next, target)
                                 syncDailyPlanDhikr(dhikr.id, next >= target)
                                 if (next > count && next >= target) {
+                                    completionUndoStack = (completionUndoStack + DhikrCompletionUndo(
+                                        dhikrId = dhikr.id,
+                                        previousCount = count.coerceAtLeast(0),
+                                        target = target.coerceAtLeast(1)
+                                    )).takeLast(100)
                                     when (appSettings.completionBehavior) {
                                         CompletionBehavior.KEEP_VISIBLE -> Unit
                                         CompletionBehavior.HIDE_ON_SWIPE -> Unit
@@ -1476,19 +1522,7 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
                                                     duration = SnackbarDuration.Long
                                                 )
                                                 if (result == SnackbarResult.ActionPerformed) {
-                                                    val restored = prefs.getStringSet(hiddenPreferenceKey, emptySet())
-                                                        .orEmpty().toMutableSet().apply { remove(dhikr.id) }
-                                                    prefs.edit().putStringSet(hiddenPreferenceKey, restored).apply()
-                                                    hiddenCompletedIds = restored
-                                                    val undone = CounterProgress(
-                                                        progress[dhikr.id] ?: next,
-                                                        target.coerceAtLeast(1)
-                                                    ).decrement().completed
-                                                    progress = progress + (dhikr.id to undone)
-                                                    counterProgressRepository.save(dhikr.id, undone)
-                                refreshLinkedWidgets()
-                                                    recordCounterEvent(dhikr.id, -1, undone, target)
-                                                    syncDailyPlanDhikr(dhikr.id, undone >= target)
+                                                    undoLastDhikrCompletion()
                                                 }
                                             }
                                         }
@@ -1505,15 +1539,7 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
                                                     duration = SnackbarDuration.Long
                                                 )
                                                 if (result == SnackbarResult.ActionPerformed) {
-                                                    val undone = CounterProgress(
-                                                        progress[dhikr.id] ?: next,
-                                                        target.coerceAtLeast(1)
-                                                    ).decrement().completed
-                                                    progress = progress + (dhikr.id to undone)
-                                                    counterProgressRepository.save(dhikr.id, undone)
-                                refreshLinkedWidgets()
-                                                    recordCounterEvent(dhikr.id, -1, undone, target)
-                                                    syncDailyPlanDhikr(dhikr.id, undone >= target)
+                                                    undoLastDhikrCompletion()
                                                     if (currentIndex >= 0) listState.animateScrollToItem(currentIndex)
                                                 }
                                             }
@@ -1646,10 +1672,10 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
                         while (day in activeDays && streak < 365) { streak++; day = day.minusDays(1) }
                         streak
                     },
-                    onOpenMorning = { showHomeDashboard = false; selectedCollection = "morning"; selectedSubgroupId = null; adhkarBrowseLevel = if (openLeafGroupsDirectly && allAdhkar.none { it.categoryId == "morning" && !it.subgroupId.isNullOrBlank() }) 2 else 1 },
-                    onOpenEvening = { showHomeDashboard = false; selectedCollection = "evening"; selectedSubgroupId = null; adhkarBrowseLevel = if (openLeafGroupsDirectly && allAdhkar.none { it.categoryId == "evening" && !it.subgroupId.isNullOrBlank() }) 2 else 1 },
-                    onOpenAfterPrayer = { showHomeDashboard = false; selectedCollection = "after_prayer"; selectedSubgroupId = null; adhkarBrowseLevel = if (openLeafGroupsDirectly && allAdhkar.none { it.categoryId == "after_prayer" && !it.subgroupId.isNullOrBlank() }) 2 else 1 },
-                    onOpenFavorites = { showHomeDashboard = false; selectedCollection = "favorites"; selectedSubgroupId = null; adhkarBrowseLevel = 2 },
+                    onOpenMorning = { restoreHiddenAdhkarWhenReturningHome(); showHomeDashboard = false; selectedCollection = "morning"; selectedSubgroupId = null; adhkarBrowseLevel = if (openLeafGroupsDirectly && allAdhkar.none { it.categoryId == "morning" && !it.subgroupId.isNullOrBlank() }) 2 else 1 },
+                    onOpenEvening = { restoreHiddenAdhkarWhenReturningHome(); showHomeDashboard = false; selectedCollection = "evening"; selectedSubgroupId = null; adhkarBrowseLevel = if (openLeafGroupsDirectly && allAdhkar.none { it.categoryId == "evening" && !it.subgroupId.isNullOrBlank() }) 2 else 1 },
+                    onOpenAfterPrayer = { restoreHiddenAdhkarWhenReturningHome(); showHomeDashboard = false; selectedCollection = "after_prayer"; selectedSubgroupId = null; adhkarBrowseLevel = if (openLeafGroupsDirectly && allAdhkar.none { it.categoryId == "after_prayer" && !it.subgroupId.isNullOrBlank() }) 2 else 1 },
+                    onOpenFavorites = { restoreHiddenAdhkarWhenReturningHome(); showHomeDashboard = false; selectedCollection = "favorites"; selectedSubgroupId = null; adhkarBrowseLevel = 2 },
                     onOpenQuran = { showHomeDashboard = false; showQuranReader = true },
                     onOpenPrayer = { showHomeDashboard = false; showPrayerDashboard = true },
                     onOpenWidgets = { returnToPrayerAfterWidgetStudio = false; showHomeDashboard = false; showWidgetStudio = true },
@@ -2064,6 +2090,7 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
                         focusMode = false
                     },
                     onAdhkar = {
+                        restoreHiddenAdhkarWhenReturningHome()
                         pendingQuranPage = null
                         activeQuranTask = null
                         activeQuranTaskDate = null
@@ -2389,8 +2416,7 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
                         showHomeDashboard = false
                         // Reveal only this completed card for direct plan navigation;
                         // its count, completion event, and history remain untouched.
-                        hiddenCompletedIds = hiddenCompletedIds - dhikrId
-                        dismissedCompletedIds = dismissedCompletedIds - dhikrId
+                        restoreHiddenAdhkarWhenReturningHome()
                         prefs.edit()
                             .putStringSet(hiddenPreferenceKey, hiddenCompletedIds)
                             .putStringSet(dismissedPreferenceKey, dismissedCompletedIds)
