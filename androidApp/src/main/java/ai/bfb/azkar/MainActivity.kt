@@ -2643,6 +2643,7 @@ private fun AzkarApp(
                     }
                 },
                 onOpenPrayer = {
+                    returnToDailyPlanAfterPrayerDashboard = true
                     showStatistics = false
                     showHomeDashboard = false
                     showPrayerDashboard = true
