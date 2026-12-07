@@ -13,6 +13,12 @@ class DhikrCompletionUndoTest {
         assertEquals(listOf(first), remaining)
     }
 
+    @Test fun repeatedCompletionOfSameDhikrGetsDistinctEventIds() {
+        val first = DhikrCompletionUndo("same-dhikr", 0, 1)
+        val second = DhikrCompletionUndo("same-dhikr", 1, 1)
+        org.junit.Assert.assertNotEquals(first.eventId, second.eventId)
+    }
+
     @Test fun emptyHistoryIsSafe() {
         val (last, remaining) = popDhikrCompletionUndo(emptyList())
         assertNull(last)
