@@ -12,6 +12,7 @@ class AppSettingsTest {
         assertEquals(AppearanceMode.SYSTEM, settings.appearanceMode)
         assertEquals(ThemeId.EMERALD_SANCTUARY, settings.themeId)
         assertEquals(33, settings.globalRepetitionDefault)
+        assertEquals(false, settings.useIjtihadiCounts)
         assertEquals(CompletionBehavior.KEEP_VISIBLE, settings.completionBehavior)
         assertEquals(1.0f, settings.accessibility.fontScale)
         assertEquals(true, settings.accessibility.glassEnabled)
