@@ -950,7 +950,10 @@ private fun AddDailyPlanTaskDialog(
         adhkarOptions.filter { it.categoryId.isNotBlank() }
             .groupBy { it.categoryId }
             .map { (id, items) -> Triple(id, items.first().categoryLabel, items) }
-            .sortedBy { it.first }
+            .sortedWith(compareBy<Triple<String, String, List<Dhikr>>>(
+                { when (it.first) { "morning" -> 0; "evening" -> 1; "after_prayer" -> 2; else -> 3 } },
+                { it.second }
+            ))
     }
     val allDhikrIds = remember(adhkarOptions) { adhkarOptions.map { it.id }.toSet() }
     fun toggleSelection(ids: Set<String>, checked: Boolean) {
@@ -983,7 +986,14 @@ private fun AddDailyPlanTaskDialog(
                         Text("${selectedDhikrIds.size} محدد", color = palette.accent, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        TextButton(onClick = { selectedDhikrIds = allDhikrIds }) { Text("تحديد كل الأذكار", fontSize = 10.sp) }
+                        TextButton(onClick = {
+                            val commonIds = adhkarOptions.filter { item ->
+                                item.categoryId in setOf("morning", "evening", "after_prayer") ||
+                                    item.categoryLabel.contains("أوراد") || item.categoryLabel.contains("الأوراد")
+                            }.mapTo(mutableSetOf()) { it.id }
+                            selectedDhikrIds = selectedDhikrIds + commonIds
+                        }) { Text("الورد اليومي المقترح", fontSize = 10.sp) }
+                        TextButton(onClick = { selectedDhikrIds = allDhikrIds }) { Text("تحديد الكل", fontSize = 10.sp) }
                         TextButton(onClick = { selectedDhikrIds = emptySet() }) { Text("إلغاء الكل", fontSize = 10.sp) }
                     }
                     Column(
