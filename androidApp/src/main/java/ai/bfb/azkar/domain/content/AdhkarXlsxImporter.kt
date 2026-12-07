@@ -167,7 +167,7 @@ object AdhkarXlsxImporter {
                     repetition = parseReviewedRepetition(
                         sourceText = rawCount.ifBlank { "عدد غير محدد في المصدر" },
                         sourceIjtihadiTextAr = rawIjtihadi.ifBlank { null },
-                        editorialStatusText = statusText
+                        editorialStatusText = rowMeta?.statusText?.takeIf { it.isNotBlank() } ?: candidate.aggregateStatusText
                     ),
                     sectionId = sectionId,
                     sectionTitleAr = sectionLabel,
@@ -237,7 +237,8 @@ object AdhkarXlsxImporter {
         val serial: Int?,
         val rawCount: String,
         val rawIjtihadi: String,
-        val subgroupTitle: String?
+        val subgroupTitle: String?,
+        val statusText: String
     )
 
     private data class ConsolidatedPlacementCandidate(
@@ -246,7 +247,8 @@ object AdhkarXlsxImporter {
         val aggregateRowNumber: Int,
         val aggregateSerial: Int?,
         val aggregateCount: String,
-        val aggregateIjtihadi: String
+        val aggregateIjtihadi: String,
+        val aggregateStatusText: String
     )
 
     private fun importConsolidatedWorkbook(
@@ -360,7 +362,7 @@ object AdhkarXlsxImporter {
                 val sectionCandidates = candidatesBySection.getValue(sectionName)
                 if (!sectionCandidates.containsKey(body)) {
                     sectionCandidates[body] = ConsolidatedPlacementCandidate(
-                        body, canonicalId, rowNumber, serial, rawCount, rawIjtihadi
+                        body, canonicalId, rowNumber, serial, rawCount, rawIjtihadi, statusText
                     )
                 }
             }
@@ -446,6 +448,7 @@ object AdhkarXlsxImporter {
         val serialIndex = column("مسلسل", "م", "رقم", "id")
         val countIndex = column("الأعداد الافتراضية", "العدد الافتراضي", "عدد المرات", "العدد", "count", "defaultCount")
         val ijtihadiIndex = column("الأعداد الاجتهادية", "العدد الاجتهادي", "ijtihadiCount")
+        val statusIndex = column("التوثيق", "حالة التوثيق", "hadithGrade")
         val result = linkedMapOf<String, SectionRowMetadata>()
         var subgroupTitle: String? = null
         rows.drop(headerIndex + 1).forEach { (rowNumber, row) ->
@@ -467,7 +470,8 @@ object AdhkarXlsxImporter {
                     serial = cell(serialIndex).toIntOrNull()?.takeIf { it > 0 },
                     rawCount = cell(countIndex),
                     rawIjtihadi = cell(ijtihadiIndex),
-                    subgroupTitle = subgroupTitle
+                    subgroupTitle = subgroupTitle,
+                    statusText = cell(statusIndex)
                 )
             }
         }
