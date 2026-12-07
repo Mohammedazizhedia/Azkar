@@ -12,6 +12,7 @@ interface ContentRepository {
     fun stagedRevisions(): List<ContentPackage>
     fun approvedRevisions(): List<ContentPackage>
     fun stage(content: ContentPackage)
+    fun installAuthoritativeDraft(content: ContentPackage): ContentPackage
     fun activateDraftForPersonalUse(batchId: String, revision: Int): ContentPackage
     fun reviseStaged(batchId: String, revision: Int, updatedDhikr: List<DhikrContent>): ContentPackage
     fun reviseStagedPlacements(batchId: String, revision: Int, updatedPlacements: List<DhikrPlacement>): ContentPackage
