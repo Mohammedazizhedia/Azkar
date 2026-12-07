@@ -69,6 +69,12 @@ internal data class DailyPlanTask(
     val reminderMinutes: Int = 10
 )
 
+internal fun dailyPlanDhikrGroupLabel(categoryLabel: String, subgroupLabel: String?): String {
+    val category = categoryLabel.trim()
+    val subgroup = subgroupLabel?.trim().orEmpty()
+    return if (subgroup.isBlank()) category else "$category • $subgroup"
+}
+
 internal fun mergeDailyPlanTasksByDhikrId(
     existing: List<DailyPlanTask>,
     incoming: List<DailyPlanTask>
@@ -1065,7 +1071,7 @@ private fun AddDailyPlanTaskDialog(
                                 id = UUID.randomUUID().toString(),
                                 kind = kind,
                                 title = item.title,
-                                detail = item.categoryLabel,
+                                detail = dailyPlanDhikrGroupLabel(item.categoryLabel, item.subgroupLabel),
                                 target = 1,
                                 completed = false,
                                 dhikrId = item.id,
