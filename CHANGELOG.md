@@ -1,3 +1,8 @@
+## 2026-12-07 — Daily Plan & Dhikr workflow scope approved
+- Captured the user's focused requirements in [Issue #24](https://github.com/Mohammedazizhedia/Azkar/issues/24) and `docs/DAILY_PLAN_SELECTION_SPEC.md`.
+- Scope is limited to Dhikr selection/lists, daily and tomorrow plans, completion visibility/undo, Dhikr reminders and achievement reporting.
+- No code implementation or build result is claimed by this planning entry. V11 remains the only bundled content source.
+
 ## 2026-12-07 — V11 becomes the sole adhkar source
 - Corrected the startup pipeline to import only `azkar-encyclopedia-v11.source.json` (291 declared unique master records); no old adhkar JSON or seed package is merged.
 - Removed the legacy 235-placement package, older/duplicate source copies, the previous seed batch, and the obsolete content-merger implementation.
