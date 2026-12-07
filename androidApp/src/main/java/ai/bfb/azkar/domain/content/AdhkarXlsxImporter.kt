@@ -646,9 +646,12 @@ object AdhkarXlsxImporter {
             sourceText,
             sourceIjtihadiTextAr = sourceIjtihadiTextAr
         )
-        val explicitlyUnverified = editorialStatusText.isNotBlank() &&
-            editorialStatusFromSource(editorialStatusText) == EditorialStatus.USER_SUBMITTED_UNVERIFIED
-        if (!explicitlyUnverified) return parsed
+        val status = editorialStatusFromSource(editorialStatusText)
+        // Only explicitly verified or ijtihadi source labels may activate an imported count.
+        // Missing, unclear, under-review, or unverified labels keep the count pending review.
+        val requiresEditorialReview = status != EditorialStatus.VERIFIED &&
+            status != EditorialStatus.IJTIHAD
+        if (!requiresEditorialReview) return parsed
         return parsed.copy(
             defaultCount = null,
             options = emptyList(),
@@ -661,6 +664,8 @@ object AdhkarXlsxImporter {
     private fun normalizeHeader(value: String): String =
         java.text.Normalizer.normalize(value, java.text.Normalizer.Form.NFD)
             .replace(Regex("[\\u064B-\\u065F\\u0670\\u0640]"), "")
+            .replace('أ', 'ا').replace('إ', 'ا').replace('آ', 'ا')
+            .replace('ى', 'ي')
             .replace(Regex("[\\s\\u00A0]+"), " ")
             .trim()
             .lowercase()
