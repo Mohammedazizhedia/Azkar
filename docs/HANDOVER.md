@@ -1,6 +1,6 @@
 # Handover — Azkar
 
-**Last updated:** 2026-12-06  
+**Last updated:** 2026-12-07  
 **Repository:** https://github.com/Mohammedazizhedia/Azkar  
 **Branch:** `main` · **Visibility:** Public  
 **Version:** `0.3.0-dev` · **Build number / versionCode:** `10`  
@@ -24,6 +24,7 @@
 - Physical tablet acceptance, widget resizing/refresh, prayer time local accuracy, and user-reported crash reproduction remain open.
 
 ## Engineering guardrails
+- Repetition inheritance is per-dhikr override > subgroup override > category override > sheet-provided default > unresolved placeholder. Group-wide edits preserve completed counts and explicit per-dhikr overrides.
 - Preserve all user-owned counters, favorites, notes, custom groups, sessions, trash, and widget settings. Never reset storage to recover from parse errors.
 - Do not remove or rename a file based only on a similar name; inspect build references, runtime references, and duplicate hashes first.
 - Keep the documentation copy and packaged runtime content asset separate unless the content pipeline is deliberately changed.
