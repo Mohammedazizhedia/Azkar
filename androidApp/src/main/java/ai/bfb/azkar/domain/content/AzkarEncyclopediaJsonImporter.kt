@@ -246,6 +246,7 @@ object AzkarEncyclopediaJsonImporter {
     private fun extractSimpleCount(sourceText: String): Int? {
         val tokens = listOf("مِائَة" to 100, "عَشْر" to 10, "سَبْع" to 7, "أَرْبَع" to 4, "ثَلَاث" to 3, "مَرَّة" to 1)
         val matches = tokens.flatMap { (token, value) -> Regex(Regex.escape(token)).findAll(sourceText).map { it.range.first to value }.toList() }.sortedBy { it.first }
+            .filter { (index, value) -> value != 1 || !matchesHundredBefore(sourceText, index) }
         val values = matches.map { it.second }.distinct()
         return values.singleOrNull()
     }
