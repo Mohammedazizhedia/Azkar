@@ -209,7 +209,7 @@ internal fun dailyPlanDateScopedTaskProgress(
     // snapshots. Historical charts must use the completion flag saved for
     // that plan date instead of today's counter value.
     if (task.dhikrId != null && date != today) return if (task.completed) 1f else 0f
-    return dailyPlanDateScopedTaskProgress(task, selectedDate, today, counterProgress, counterTargets, quranProgress)
+    return dailyPlanTaskProgress(task, counterProgress, counterTargets, quranProgress)
 }
 
 internal fun summarizeDailyPlanProgress(
@@ -801,7 +801,7 @@ internal fun DailyPlanDashboardScreen(
                                         color = palette.accent, fontSize = 9.sp, fontWeight = FontWeight.Medium
                                     )
                                 }
-                                val taskProgress = dailyPlanTaskProgress(task, counterProgress, counterTargets, quranProgress)
+                                val taskProgress = dailyPlanDateScopedTaskProgress(task, selectedDate, today, counterProgress, counterTargets, quranProgress)
                                 if (isQuranTask) {
                                     val visited = readingProgress?.visitedInRange?.size ?: 0
                                     val total = readingProgress?.let { it.lastPage - it.firstPage + 1 }
