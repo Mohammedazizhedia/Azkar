@@ -1424,3 +1424,16 @@ This checkpoint records source changes already present on `main` and separates t
 - The uploaded V11 records, sheets, and `by_sheet` mapping are structurally identical to the previously reviewed V10_2 dataset; only the title was normalized to V11. 291 unique source records; the importer excludes the one technical app-feature record, leaving 290 dhikr records.
 - No V10/V10_2/235-item legacy JSON assets are used by the app.
 - Validation and Debug APK build are pending CI; do not label a build as successful before the workflow finishes.
+
+
+## Prayer / Adhan / Qibla master brief — 2026-12-08
+
+- Added `docs/PRAYER_EXPERIENCE_MASTER_SPEC.md` as the consolidated product and implementation baseline for the built-in prayer experience.
+- Created [Issue #27 — Prayer UX redesign](https://github.com/Mohammedazizhedia/Azkar/issues/27), covering compact Qibla layout, previous/next prayer context, location methods, licensed Adhan catalogue, iqama, Friday/quiet profiles, and Daily Plan integration.
+- Updated [Issue #10](https://github.com/Mohammedazizhedia/Azkar/issues/10) with a link to the master spec. Issue #10 remains open for calculation/scheduling/audio runtime and physical-device validation.
+- Source audit confirms the oversized Qibla panel comes from a full-width parent `AzkarGlassSurface` plus `QiblaCompass`'s `fillMaxWidth()`; the dial itself is fixed at 216dp. Both parent and child constraints must be corrected.
+- Existing implementation already has prayer calculation methods, manual coordinates, Egypt city-centre presets, next-prayer countdown, five-prayer list, local per-prayer Adhan audio URIs, alarm/iqama/smart-silent scheduling, and date-scoped accountability with rawatib/Qiyam/Shaf-Witr tracking.
+- Gaps recorded: previous-prayer state, true configured iqama countdown, global online city search, optional platform location flow, curated licensed 4–5 (maximum 10) downloadable Adhan catalogue, Friday profile, and first-class Tomorrow Daily Plan prayer routine.
+- Daily Plan target baseline: five Fard prayers in congregation; first congregation is a separate user target; twelve rawatib (2 before Fajr, 4 before + 2 after Dhuhr, 2 after Maghrib, 2 after Isha), plus configurable Qiyam and Shaf/Witr.
+- Widget Studio remains explicitly deferred to the final cross-domain integration phase. No source code, app version, build number, or APK was changed/dispatched in this documentation batch.
+- Version remains `0.3.0-dev` / build `10`; device acceptance is not claimed.
