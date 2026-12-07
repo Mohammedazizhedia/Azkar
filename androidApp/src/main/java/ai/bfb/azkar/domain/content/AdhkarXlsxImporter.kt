@@ -60,6 +60,7 @@ object AdhkarXlsxImporter {
                 ?: return@forEachIndexed
             val titleIndex = column("اسم الذكر", "العنوان", "titleAr", "title", "name")
             val serialIndex = column("مسلسل", "م", "رقم", "id")
+            val groupIndex = column("group", "collection", "category", "المجموعة", "القسم")
             val countIndex = column(
                 "عدد المرات", "العدد", "التكرار", "count", "target", "defaultCount",
                 "الأعداد الافتراضية", "العدد الافتراضي"
@@ -71,7 +72,8 @@ object AdhkarXlsxImporter {
             val noteIndex = column("ملاحظة التوثيق", "ملاحظات", "ملاحظة", "editorial note")
             if (countIndex == null && benefitIndex == null && sourceIndex == null) return@forEachIndexed
 
-            val sectionLabel = sheet.name.takeUnless { normalizeHeader(it).startsWith("sheet") } ?: "قسم ${sheetIndex + 1}"
+            val inferredSectionLabel = rows.drop(headerIndex + 1).mapNotNull { (_, row) -> row.getOrNull(groupIndex ?: -1)?.takeIf { it.isNotBlank() } }.firstOrNull()
+            val sectionLabel = sheet.name.takeUnless { normalizeHeader(it).startsWith("sheet") } ?: inferredSectionLabel ?: "قسم ${sheetIndex + 1}"
             val sectionId = "xlsx-section-${stableHash(sectionLabel)}"
             val sectionHash = stableHash(sectionLabel)
             val collection = when (normalizeHeader(sectionLabel)) {
