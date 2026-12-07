@@ -1,5 +1,7 @@
 package ai.bfb.azkar
 
+import java.util.UUID
+
 /**
  * One completed dhikr action that can be reversed while the current reading
  * list remains open. This is session UI state; the durable counter and event
@@ -8,12 +10,14 @@ package ai.bfb.azkar
 internal data class DhikrCompletionUndo(
     val dhikrId: String,
     val previousCount: Int,
-    val target: Int
+    val target: Int,
+    val eventId: String = UUID.randomUUID().toString()
 ) {
     init {
         require(dhikrId.isNotBlank())
         require(previousCount >= 0)
         require(target >= 1)
+        require(eventId.isNotBlank())
     }
 }
 
