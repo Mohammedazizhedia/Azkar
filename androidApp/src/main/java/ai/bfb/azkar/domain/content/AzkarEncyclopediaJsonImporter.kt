@@ -392,7 +392,7 @@ object AzkarEncyclopediaJsonImporter {
     }
 
     private fun normalizeCountText(value: String): String =
-        java.text.Normalizer.normalize(value, java.text.Normalizer.Form.NFD)
+        java.text.Normalizer.normalize(value, java.text.Normalizer.Form.NFC)
             .replace(Regex("[\\u064B-\\u065F\\u0670\\u0640]"), "")
             .replace('أ', 'ا').replace('إ', 'ا').replace('آ', 'ا')
             .replace('ى', 'ي')
