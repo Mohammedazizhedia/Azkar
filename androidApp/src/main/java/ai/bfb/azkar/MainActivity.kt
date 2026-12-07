@@ -844,6 +844,7 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
                         drawerCategories.forEachIndexed { index, pair ->
                             val id = pair.first
                             val label = pair.second
+                            var categoryReorderMenuExpanded by remember(id) { mutableStateOf(false) }
                             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                 NavigationDrawerItem(
                                     modifier = Modifier.weight(1f),
@@ -866,12 +867,13 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
                                         unselectedIconColor = palette.muted
                                     )
                                 )
-                                Column {
-                                    IconButton(enabled = index > 0, onClick = { moveDrawerCategory(id, -1) }, modifier = Modifier.size(30.dp)) {
-                                        Icon(Icons.Default.ArrowUpward, contentDescription = "تحريك لأعلى", tint = palette.muted, modifier = Modifier.size(16.dp))
+                                Box {
+                                    IconButton(onClick = { categoryReorderMenuExpanded = true }, modifier = Modifier.size(34.dp)) {
+                                        Icon(Icons.Default.MoreVert, contentDescription = "خيارات ترتيب القسم", tint = palette.muted)
                                     }
-                                    IconButton(enabled = index < drawerCategories.lastIndex, onClick = { moveDrawerCategory(id, 1) }, modifier = Modifier.size(30.dp)) {
-                                        Icon(Icons.Default.ArrowDownward, contentDescription = "تحريك لأسفل", tint = palette.muted, modifier = Modifier.size(16.dp))
+                                    DropdownMenu(expanded = categoryReorderMenuExpanded, onDismissRequest = { categoryReorderMenuExpanded = false }) {
+                                        DropdownMenuItem(enabled = index > 0, text = { Text("نقل القسم لأعلى") }, onClick = { categoryReorderMenuExpanded = false; moveDrawerCategory(id, -1) })
+                                        DropdownMenuItem(enabled = index < drawerCategories.lastIndex, text = { Text("نقل القسم لأسفل") }, onClick = { categoryReorderMenuExpanded = false; moveDrawerCategory(id, 1) })
                                     }
                                 }
                             }
@@ -1821,14 +1823,32 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
                                 editingGroupMemberOrder.forEachIndexed { index, id ->
                                     val item = allAdhkar.firstOrNull { it.id == id }
                                     if (item != null && id in selectedDhikrIds) {
+                                        var memberOrderMenuExpanded by remember(id) { mutableStateOf(false) }
                                         Row(verticalAlignment = Alignment.CenterVertically) {
                                             Text(item.title, color = palette.text, modifier = Modifier.weight(1f), fontSize = 12.sp)
-                                            IconButton(onClick = {
-                                                if (index > 0) editingGroupMemberOrder = editingGroupMemberOrder.toMutableList().also { java.util.Collections.swap(it, index, index - 1) }
-                                            }, enabled = index > 0) { Icon(Icons.Default.ArrowUpward, contentDescription = "رفع الذكر") }
-                                            IconButton(onClick = {
-                                                if (index < editingGroupMemberOrder.lastIndex) editingGroupMemberOrder = editingGroupMemberOrder.toMutableList().also { java.util.Collections.swap(it, index, index + 1) }
-                                            }, enabled = index < editingGroupMemberOrder.lastIndex) { Icon(Icons.Default.ArrowDownward, contentDescription = "خفض الذكر") }
+                                            Box {
+                                                IconButton(onClick = { memberOrderMenuExpanded = true }) {
+                                                    Icon(Icons.Default.MoreVert, contentDescription = "خيارات ترتيب الذكر")
+                                                }
+                                                DropdownMenu(expanded = memberOrderMenuExpanded, onDismissRequest = { memberOrderMenuExpanded = false }) {
+                                                    DropdownMenuItem(
+                                                        enabled = index > 0,
+                                                        text = { Text("نقل الذكر لأعلى") },
+                                                        onClick = {
+                                                            memberOrderMenuExpanded = false
+                                                            if (index > 0) editingGroupMemberOrder = editingGroupMemberOrder.toMutableList().also { java.util.Collections.swap(it, index, index - 1) }
+                                                        }
+                                                    )
+                                                    DropdownMenuItem(
+                                                        enabled = index < editingGroupMemberOrder.lastIndex,
+                                                        text = { Text("نقل الذكر لأسفل") },
+                                                        onClick = {
+                                                            memberOrderMenuExpanded = false
+                                                            if (index < editingGroupMemberOrder.lastIndex) editingGroupMemberOrder = editingGroupMemberOrder.toMutableList().also { java.util.Collections.swap(it, index, index + 1) }
+                                                        }
+                                                    )
+                                                }
+                                            }
                                             IconButton(onClick = { selectedDhikrIds = selectedDhikrIds - id }, modifier = Modifier.size(36.dp)) { Icon(Icons.Default.Close, contentDescription = "إزالة الذكر") }
                                         }
                                     }
@@ -2785,12 +2805,10 @@ private fun DhikrCard(
                     )
                     DropdownMenuItem(
                         text = { Text("تحريك لأعلى") },
-                        leadingIcon = { Icon(Icons.Default.ArrowUpward, contentDescription = null) },
                         onClick = { showMoreMenu = false; onMoveUp() }
                     )
                     DropdownMenuItem(
                         text = { Text("تحريك لأسفل") },
-                        leadingIcon = { Icon(Icons.Default.ArrowDownward, contentDescription = null) },
                         onClick = { showMoreMenu = false; onMoveDown() }
                     )
                     DropdownMenuItem(
@@ -4555,6 +4573,7 @@ private fun SettingsDialog(
                             Text("لسه ما أنشأتش مجموعات مخصصة. ابدأ بمجموعة تجمع الأذكار التي تحبها.", color = palette.muted, fontSize = 11.sp, lineHeight = 17.sp)
                         } else {
                             orderedCustomGroups.forEachIndexed { index, group ->
+                                var customGroupReorderMenuExpanded by remember(group.id) { mutableStateOf(false) }
                                 val groupTint = runCatching { Color(android.graphics.Color.parseColor(group.colorHex)) }.getOrDefault(palette.accent)
                                 Row(
                                     Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
@@ -4570,12 +4589,13 @@ private fun SettingsDialog(
                                         if (group.description.isNotBlank()) Text(group.description, color = palette.muted, fontSize = 10.sp, maxLines = 2, lineHeight = 14.sp)
                                         Text("${group.dhikrIds.size} ذكر • لون مخصص", color = groupTint, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
                                     }
-                                    Column {
-                                        IconButton(enabled = index > 0, onClick = { moveCustomGroup(group.id, -1) }, modifier = Modifier.size(28.dp)) {
-                                            Icon(Icons.Default.ArrowUpward, contentDescription = "تحريك المجموعة لأعلى", tint = palette.muted, modifier = Modifier.size(15.dp))
+                                    Box {
+                                        IconButton(onClick = { customGroupReorderMenuExpanded = true }) {
+                                            Icon(Icons.Default.MoreVert, contentDescription = "خيارات ترتيب المجموعة", tint = palette.muted)
                                         }
-                                        IconButton(enabled = index < orderedCustomGroups.lastIndex, onClick = { moveCustomGroup(group.id, 1) }, modifier = Modifier.size(28.dp)) {
-                                            Icon(Icons.Default.ArrowDownward, contentDescription = "تحريك المجموعة لأسفل", tint = palette.muted, modifier = Modifier.size(15.dp))
+                                        DropdownMenu(expanded = customGroupReorderMenuExpanded, onDismissRequest = { customGroupReorderMenuExpanded = false }) {
+                                            DropdownMenuItem(enabled = index > 0, text = { Text("نقل المجموعة لأعلى") }, onClick = { customGroupReorderMenuExpanded = false; moveCustomGroup(group.id, -1) })
+                                            DropdownMenuItem(enabled = index < orderedCustomGroups.lastIndex, text = { Text("نقل المجموعة لأسفل") }, onClick = { customGroupReorderMenuExpanded = false; moveCustomGroup(group.id, 1) })
                                         }
                                     }
                                     IconButton(onClick = { openGroupEditor(group) }) {
