@@ -735,6 +735,18 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
             runCatching { counterActivityRepository.record(event) }
         }
     }
+    var widgetRefreshJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
+    fun refreshLinkedWidgets() {
+        // A tap should never wait for Glance to rebuild every installed widget.
+        // Coalesce rapid taps into one background refresh.
+        widgetRefreshJob?.cancel()
+        widgetRefreshJob = scope.launch {
+            kotlinx.coroutines.delay(400)
+            withContext(Dispatchers.IO) {
+                runCatching { updateAllAzkarWidgets(context) }
+            }
+        }
+    }
     fun undoDhikrCompletion(dhikrId: String? = null) {
         val undoIndex = if (dhikrId == null) completionUndoStack.lastIndex
             else completionUndoStack.indexOfLast { it.dhikrId == dhikrId }
@@ -759,18 +771,6 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
             .putStringSet(dismissedPreferenceKey, dismissedCompletedIds)
             .apply()
         completionUndoStack = completionUndoStack.toMutableList().also { it.removeAt(undoIndex) }
-    }
-    var widgetRefreshJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
-    fun refreshLinkedWidgets() {
-        // A tap should never wait for Glance to rebuild every installed widget.
-        // Coalesce rapid taps into one background refresh.
-        widgetRefreshJob?.cancel()
-        widgetRefreshJob = scope.launch {
-            kotlinx.coroutines.delay(400)
-            withContext(Dispatchers.IO) {
-                runCatching { updateAllAzkarWidgets(context) }
-            }
-        }
     }
     val listState = rememberLazyListState()
     LaunchedEffect(pendingPlanDhikrId, visibleAdhkar) {
