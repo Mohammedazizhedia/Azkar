@@ -1,5 +1,34 @@
 # Azkar — Project State
 
+**Last updated:** 2026-12-07 14:32 UTC  
+**Product version:** 0.3.0-dev  
+**Build number / Android versionCode:** 10  
+**Repository:** https://github.com/Mohammedazizhedia/Azkar  
+**Branch:** main  
+**Latest merged change:** PR #22 — https://github.com/Mohammedazizhedia/Azkar/pull/22  
+**Merge commit:** 38b23c18d41c280ae33c74a8007d8e3ad20156ef
+
+## Current verified state
+- V11 is the sole bundled adhkar encyclopedia source: `androidApp/src/main/assets/content/azkar-encyclopedia-v11.source.json`, copied from Dropbox `/AZKAR/Alzekr Encyclopedia/موسوعة_الأذكار_الشاملة_V11.json`.
+- The bundled title is normalized to V11. The source declares 291 master records; the importer excludes the one technical application-feature record and stages 290 dhikr records.
+- Importer regression assertions: 349 placements total, 348 assigned to sections and one retained as unassigned; 25 distinct section IDs. Source reliability labels are preserved as metadata and are not treated as independent religious verification.
+- Old V10/V10_2/235-placement source packages and legacy seed data are not merged into the active startup content. The one-time migration replaces old content package revisions while keeping counters, favorites, notes, and personalization in separate stores.
+- JSON source importer supports the V11 `master_items` / `total_unique_items` / `by_sheet` matrix format; canonical user-import JSON is schema v1 and remains a separate format. CSV/XLSX import paths and Arabic repetition parsing include regression coverage; real device/provider import acceptance is still pending.
+- PR #22 was merged into main at `38b23c18d41c280ae33c74a8007d8e3ad20156ef`.
+- GitHub Actions Android Build run #1736 (run ID `47837461222`) completed successfully on 2026-12-07. The Debug APK, versioned ZIP, metadata/checksum package, and quality reports were uploaded. Verified APK: `Azkar_v0.3.0-dev_build10_debug.apk`; application ID `ai.bfb.azkar.debug`; version `0.3.0-dev`; build/versionCode `10`; SHA-256 `58c27092fe66add4ac353fd94974aeaa5a231a90ac30b374e4449d48c3652e0f`. Artifacts expire 2026-12-21.
+- No Release APK was built. Physical installation and runtime acceptance on Huawei MatePad/Samsung devices have not been verified by this CI run.
+- The V11 source is bundled as DRAFT content. No religious verification or editorial approval is implied.
+
+## Immediate remaining gates
+1. Test JSON, CSV, and XLSX import end-to-end through Android's Storage Access Framework on real Huawei/Samsung devices, including MIME type and display-name variations.
+2. Review importer diagnostics and user-visible errors for malformed/unsupported files; legacy XLS remains unsupported.
+3. Complete Mushaf acceptance. Dropbox `/AZKAR/Elmoshaf` contains the integration prompt and consolidated code reference only; no Quran text/page package, tafsir, tajweed data, glossary, translation, or recitation audio assets were found there.
+4. Validate prayer/Adhan delivery, RTL phone/tablet UI, accessibility, widget actions, and data safety on physical devices.
+
+---
+
+> Historical checkpoints below are retained for traceability. Any older status, branch, build, or validation statement below is superseded by the verified execution record above.
+
 **Last updated:** 2026-12-07 11:20 UTC
 **Product version:** 0.3.0-dev  
 **Build number:** 10  
