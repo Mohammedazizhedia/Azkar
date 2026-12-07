@@ -81,7 +81,7 @@ object AzkarEncyclopediaJsonImporter {
                 for (itemIndex in 0 until items.length()) {
                     val item = items.getJSONObject(itemIndex)
                     val itemPath = "$groupPath.items[$itemIndex]"
-                    requireKeys(item, setOf("id", "text", "count", "benefit", "source"), itemPath)
+                    requireKeys(item, setOf("id", "text", "count", "benefit", "source"), itemPath, setOf("editorialStatus"))
                     val sourceItemId = positiveInt(item.get("id"), "$itemPath.id")
                     require(sectionItemIds.add(sourceItemId)) {
                         "رقم العنصر $sourceItemId مكرر داخل قسم $title."
@@ -102,7 +102,10 @@ object AzkarEncyclopediaJsonImporter {
                         bodyAr = body,
                         virtueAr = benefit,
                         referenceText = source,
-                        editorialStatus = EditorialStatus.USER_SUBMITTED_UNVERIFIED,
+                        editorialStatus = when (item.optString("editorialStatus", "")) {
+                            "ijtihad" -> EditorialStatus.IJTIHAD
+                            else -> EditorialStatus.USER_SUBMITTED_UNVERIFIED
+                        },
                         provenance = ContentProvenance(
                             kind = ProvenanceKind.USER_FILE,
                             batchId = batchId,
@@ -163,6 +166,9 @@ object AzkarEncyclopediaJsonImporter {
         }
         if (sourceGroupTitle == null) return null
         return when (sectionId) {
+            "after_prayer" -> if (sourceGroupTitle == "الصلاة على النبي") {
+                SubgroupDefinition("after_prayer_salat_alan_nabi", sourceGroupTitle)
+            } else null
             "daily_awrad", "hijab_verses" ->
                 SubgroupDefinition("${sectionId}_group_${groupIndex + 1}", sourceGroupTitle)
             else -> null
@@ -229,11 +235,16 @@ object AzkarEncyclopediaJsonImporter {
         sourceTextAr = sourceText
     )
 
-    private fun requireKeys(obj: JSONObject, expected: Set<String>, path: String) {
+    private fun requireKeys(
+        obj: JSONObject,
+        expected: Set<String>,
+        path: String,
+        optional: Set<String> = emptySet()
+    ) {
         val actual = mutableSetOf<String>()
         val iterator = obj.keys()
         while (iterator.hasNext()) actual += iterator.next()
-        require(actual == expected) {
+        require(actual.containsAll(expected) && actual.all { it in expected || it in optional }) {
             "$path يحتوي حقولًا غير متوقعة أو يفتقد حقولًا مطلوبة."
         }
     }
