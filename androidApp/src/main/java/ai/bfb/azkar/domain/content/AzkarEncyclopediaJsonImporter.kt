@@ -193,7 +193,7 @@ object AzkarEncyclopediaJsonImporter {
     ): RepetitionDefinition {
         val ijtihadi = explicitIjtihadiCount ?: suggestedIjtihadiCount(extractSimpleCount(sourceText))
         if (Regex("عَدَدٌ مَفْتُوحٌ|يُكْثِرُ|حَسَبَ التَّيَسُّرِ|يُكَرِّرُهَا").containsMatchIn(sourceText)) {
-            return unresolvedRepetition(sourceText)
+            return unresolvedRepetition(sourceText, ijtihadi, sourceIjtihadiTextAr)
         }
 
         val patterns = listOf(
@@ -240,7 +240,7 @@ object AzkarEncyclopediaJsonImporter {
                 sourceIjtihadiTextAr = sourceIjtihadiTextAr
             )
         }
-        return unresolvedRepetition(sourceText)
+        return unresolvedRepetition(sourceText, ijtihadi, sourceIjtihadiTextAr)
     }
 
     private fun extractSimpleCount(sourceText: String): Int? {
@@ -255,12 +255,17 @@ object AzkarEncyclopediaJsonImporter {
         return text.substring(start, index).contains("مِائَة")
     }
 
-    private fun unresolvedRepetition(sourceText: String) = RepetitionDefinition(
+    private fun unresolvedRepetition(
+        sourceText: String,
+        ijtihadiCount: Int = suggestedIjtihadiCount(null),
+        sourceIjtihadiTextAr: String? = null
+    ) = RepetitionDefinition(
         defaultCount = null,
         selectionPolicy = CountSelectionPolicy.EDITORIAL_REVIEW_REQUIRED,
         noteAr = sourceText,
         sourceTextAr = sourceText,
-        ijtihadiCount = suggestedIjtihadiCount(null)
+        ijtihadiCount = ijtihadiCount,
+        sourceIjtihadiTextAr = sourceIjtihadiTextAr
     )
 
     private fun requireKeys(
