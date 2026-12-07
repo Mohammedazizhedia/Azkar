@@ -2027,6 +2027,11 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
                         tajweedEnabled = quranReadingPreferences.tajweedEnabled,
                         highlightDifficultWords = quranReadingPreferences.highlightDifficultWords,
                         difficultWordColorIndex = quranReadingPreferences.difficultWordColorIndex,
+                        onDifficultWordColorIndexChange = { index ->
+                            val updated = quranReadingPreferences.copy(difficultWordColorIndex = index)
+                            runCatching { quranReadingSettingsRepository.saveReading(updated) }
+                                .onSuccess { quranReadingPreferences = updated }
+                        },
                         glassOpacity = palette.surface.alpha,
                         glassGlow = palette.glassGlow,
                         isDarkAppearance = isDarkAppearance
