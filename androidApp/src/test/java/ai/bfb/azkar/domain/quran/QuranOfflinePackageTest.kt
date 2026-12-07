@@ -47,6 +47,25 @@ class QuranOfflinePackageTest {
         assertEquals(604, pkg.page(604).last().ayah.pageNumber)
     }
 
+    @Test fun exposesVerifiedTajweedRangesOnPageDisplay() {
+        val base = validPackage()
+        val ranges = mapOf((1 to 1) to listOf(TajweedRange(0, 2, TajweedRule.GHUNNAH)))
+        val withTajweed = base.copy(
+            manifest = base.manifest.copy(
+                includesTajweedMetadata = true,
+                tajweedSourceName = "Test tajweed source",
+                tajweedSourceUrl = "https://example.org/tajweed",
+                tajweedLicenseName = "Test tajweed license",
+                tajweedLicenseUrl = "https://example.org/tajweed-license"
+            ),
+            tajweedRanges = ranges
+        )
+        assertEquals(ranges.getValue(1 to 1), withTajweed.page(1).first().tajweedRanges)
+        assertThrows(IllegalArgumentException::class.java) {
+            base.copy(tajweedRanges = ranges)
+        }
+    }
+
     @Test fun createsSharePayloadWithSourceAndSurahName() {
         val pkg = validPackage()
         val first = pkg.ayahs.first()

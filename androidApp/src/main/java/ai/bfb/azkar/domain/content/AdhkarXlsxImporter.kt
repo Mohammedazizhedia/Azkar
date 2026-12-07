@@ -164,9 +164,10 @@ object AdhkarXlsxImporter {
                     dhikrId = canonicalId,
                     collection = collection,
                     position = ++position,
-                    repetition = AzkarEncyclopediaJsonImporter.parseRepetition(
-                        rawCount.ifBlank { "عدد غير محدد في المصدر" },
-                        sourceIjtihadiTextAr = rawIjtihadi.ifBlank { null }
+                    repetition = parseReviewedRepetition(
+                        sourceText = rawCount.ifBlank { "عدد غير محدد في المصدر" },
+                        sourceIjtihadiTextAr = rawIjtihadi.ifBlank { null },
+                        editorialStatusText = statusText
                     ),
                     sectionId = sectionId,
                     sectionTitleAr = sectionLabel,
@@ -236,7 +237,8 @@ object AdhkarXlsxImporter {
         val serial: Int?,
         val rawCount: String,
         val rawIjtihadi: String,
-        val subgroupTitle: String?
+        val subgroupTitle: String?,
+        val statusText: String
     )
 
     private data class ConsolidatedPlacementCandidate(
@@ -245,7 +247,8 @@ object AdhkarXlsxImporter {
         val aggregateRowNumber: Int,
         val aggregateSerial: Int?,
         val aggregateCount: String,
-        val aggregateIjtihadi: String
+        val aggregateIjtihadi: String,
+        val aggregateStatusText: String
     )
 
     private fun importConsolidatedWorkbook(
@@ -283,7 +286,7 @@ object AdhkarXlsxImporter {
         val sectionColumns = rawHeaders.mapIndexedNotNull { index, rawName ->
             val name = rawName.trim()
             val normalized = normalizeHeader(name)
-            if (index > lastMetadataColumn && name.isNotBlank() && !normalized.contains("الأقسام") &&
+            if (index > lastMetadataColumn && name.isNotBlank() && !normalized.contains("الاقسام") &&
                 !normalized.contains("نص") && !normalized.contains("خصائص التطبيق")) index to name else null
         }
         require(sectionColumns.isNotEmpty()) { "لم يتم العثور على أعمدة الأقسام في الشيت المجمع." }
@@ -359,7 +362,7 @@ object AdhkarXlsxImporter {
                 val sectionCandidates = candidatesBySection.getValue(sectionName)
                 if (!sectionCandidates.containsKey(body)) {
                     sectionCandidates[body] = ConsolidatedPlacementCandidate(
-                        body, canonicalId, rowNumber, serial, rawCount, rawIjtihadi
+                        body, canonicalId, rowNumber, serial, rawCount, rawIjtihadi, statusText
                     )
                 }
             }
@@ -389,9 +392,10 @@ object AdhkarXlsxImporter {
                     dhikrId = candidate.canonicalId,
                     collection = collection,
                     position = index + 1,
-                    repetition = AzkarEncyclopediaJsonImporter.parseRepetition(
-                        rawCount.ifBlank { "عدد غير محدد في المصدر" },
-                        sourceIjtihadiTextAr = rawIjtihadi.ifBlank { null }
+                    repetition = parseReviewedRepetition(
+                        sourceText = rawCount.ifBlank { "عدد غير محدد في المصدر" },
+                        sourceIjtihadiTextAr = rawIjtihadi.ifBlank { null },
+                        editorialStatusText = rowMeta?.statusText?.takeIf { it.isNotBlank() } ?: candidate.aggregateStatusText
                     ),
                     sectionId = sectionId,
                     sectionTitleAr = sectionName,
@@ -444,6 +448,7 @@ object AdhkarXlsxImporter {
         val serialIndex = column("مسلسل", "م", "رقم", "id")
         val countIndex = column("الأعداد الافتراضية", "العدد الافتراضي", "عدد المرات", "العدد", "count", "defaultCount")
         val ijtihadiIndex = column("الأعداد الاجتهادية", "العدد الاجتهادي", "ijtihadiCount")
+        val statusIndex = column("التوثيق", "حالة التوثيق", "hadithGrade")
         val result = linkedMapOf<String, SectionRowMetadata>()
         var subgroupTitle: String? = null
         rows.drop(headerIndex + 1).forEach { (rowNumber, row) ->
@@ -465,7 +470,8 @@ object AdhkarXlsxImporter {
                     serial = cell(serialIndex).toIntOrNull()?.takeIf { it > 0 },
                     rawCount = cell(countIndex),
                     rawIjtihadi = cell(ijtihadiIndex),
-                    subgroupTitle = subgroupTitle
+                    subgroupTitle = subgroupTitle,
+                    statusText = cell(statusIndex)
                 )
             }
         }
@@ -629,6 +635,27 @@ object AdhkarXlsxImporter {
             }
         }
         return rows
+    }
+
+    private fun parseReviewedRepetition(
+        sourceText: String,
+        sourceIjtihadiTextAr: String?,
+        editorialStatusText: String
+    ): RepetitionDefinition {
+        val parsed = AzkarEncyclopediaJsonImporter.parseRepetition(
+            sourceText,
+            sourceIjtihadiTextAr = sourceIjtihadiTextAr
+        )
+        val explicitlyUnverified = editorialStatusText.isNotBlank() &&
+            editorialStatusFromSource(editorialStatusText) == EditorialStatus.USER_SUBMITTED_UNVERIFIED
+        if (!explicitlyUnverified) return parsed
+        return parsed.copy(
+            defaultCount = null,
+            options = emptyList(),
+            selectionPolicy = CountSelectionPolicy.EDITORIAL_REVIEW_REQUIRED,
+            noteAr = sourceText,
+            sourceTextAr = sourceText
+        )
     }
 
     private fun normalizeHeader(value: String): String =

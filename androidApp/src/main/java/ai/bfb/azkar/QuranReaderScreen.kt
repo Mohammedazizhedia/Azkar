@@ -11,6 +11,7 @@ import ai.bfb.azkar.domain.quran.QuranAyahReflection
 import ai.bfb.azkar.domain.quran.QuranAyahShareTemplate
 import ai.bfb.azkar.domain.quran.QuranAyahWordMeanings
 import ai.bfb.azkar.domain.quran.QuranWordMeaning
+import ai.bfb.azkar.domain.quran.TajweedRule
 import ai.bfb.azkar.domain.quran.QuranBookmark
 import ai.bfb.azkar.domain.quran.QuranSearchEngine
 import ai.bfb.azkar.domain.quran.QuranSearchHit
@@ -63,6 +64,17 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 
+private fun tajweedRuleColor(rule: TajweedRule): Color = when (rule) {
+    TajweedRule.GHUNNAH -> Color(0xFF218A63)
+    TajweedRule.IDGHAM -> Color(0xFF2876B8)
+    TajweedRule.IQLAB -> Color(0xFF9A5AB5)
+    TajweedRule.IKHFA -> Color(0xFFB87926)
+    TajweedRule.QALQALAH -> Color(0xFFC34F55)
+    TajweedRule.MADD -> Color(0xFF267F9B)
+    TajweedRule.LAFZ_JALALAH -> Color(0xFF9A6A21)
+    TajweedRule.OTHER -> Color(0xFF526D87)
+}
+
 private data class DifficultWordColor(val label: String, val value: Color)
 private val difficultWordColors = listOf(
     DifficultWordColor("ذهبي", Color(0xFFFFE1A3)),
@@ -88,6 +100,11 @@ internal fun QuranReaderScreen(
     cardCornerRadius: Float,
     lineSpacing: Float,
     quranFontScale: Float = 1.0f,
+    tajweedEnabled: Boolean = true,
+    highlightDifficultWords: Boolean = true,
+    difficultWordColorIndex: Int = 0,
+    onDifficultWordColorIndexChange: (Int) -> Unit = {},
+    selectedTafsirId: String = "ar.muyassar",
     initialPage: Int? = null,
     activeQuranTaskId: String? = null,
     onQuranPageViewed: (Int) -> Unit = {},
@@ -186,7 +203,7 @@ internal fun QuranReaderScreen(
             }
         }.orEmpty()
     }
-    var highlightColorIndex by remember { mutableIntStateOf(prefs.getInt("difficult_word_color", 0).coerceIn(difficultWordColors.indices)) }
+    var highlightColorIndex by remember(difficultWordColorIndex) { mutableIntStateOf(difficultWordColorIndex.coerceIn(difficultWordColors.indices)) }
     var showColorOptions by remember { mutableStateOf(false) }
     var showSurahPicker by remember { mutableStateOf(false) }
     var selectedMeaning by remember { mutableStateOf<QuranWordMeaning?>(null) }
@@ -310,6 +327,8 @@ internal fun QuranReaderScreen(
                         cardCornerRadius = cardCornerRadius,
                         lineSpacing = lineSpacing,
                         quranFontScale = quranFontScale,
+                        tajweedEnabled = tajweedEnabled,
+                        highlightDifficultWords = highlightDifficultWords,
                         glassOpacity = glassOpacity,
                         glassGlow = glassGlow,
                         onMeaning = { selectedMeaning = it },
@@ -522,6 +541,7 @@ internal fun QuranReaderScreen(
                                 .background(surface).clickable {
                                     highlightColorIndex = index
                                     prefs.edit().putInt("difficult_word_color", index).apply()
+                                    onDifficultWordColorIndexChange(index)
                                 }.padding(10.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
@@ -531,6 +551,7 @@ internal fun QuranReaderScreen(
                             RadioButton(selected = highlightColorIndex == index, onClick = {
                                 highlightColorIndex = index
                                 prefs.edit().putInt("difficult_word_color", index).apply()
+                                onDifficultWordColorIndexChange(index)
                             })
                         }
                     }
@@ -595,7 +616,13 @@ internal fun QuranReaderScreen(
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     tafsirTargetWord?.let { Text("الكلمة: ${it.exactWord}", color = accent, fontWeight = FontWeight.Bold) }
-                    Text("اختر الطبعة التي تريد الرجوع إليها. لا يظهر نص تفسير حتى تُثبت نسخته المرخّصة.", color = muted, fontSize = 12.sp)
+                    Text("الاختيار الافتراضي: " + when (selectedTafsirId) {
+                        "ar.ibn-kathir" -> "تفسير ابن كثير"
+                        "ar.tabari" -> "تفسير الطبري"
+                        "ar.saddi" -> "تفسير السعدي"
+                        else -> "التفسير الميسر"
+                    }, color = accent, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                    Text("اختر الطبعة التي تريد الرجوع إليها من إعدادات المصحف. لا يظهر نص تفسير حتى تُثبت نسخته المرخّصة.", color = muted, fontSize = 12.sp)
                     listOf("تفسير ابن كثير", "تفسير الطبري", "تفسير السعدي", "التفسير الميسر").forEach { edition ->
                         Row(
                             Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(surface).padding(10.dp),
@@ -797,6 +824,8 @@ private fun QuranAyahInteractionCard(
     cardCornerRadius: Float,
     lineSpacing: Float,
     quranFontScale: Float,
+    tajweedEnabled: Boolean,
+    highlightDifficultWords: Boolean,
     glassOpacity: Float,
     glassGlow: Float,
     onMeaning: (QuranWordMeaning) -> Unit,
@@ -808,19 +837,32 @@ private fun QuranAyahInteractionCard(
 ) {
     val quranFont = AzkarFonts.amiriQuran(LocalContext.current)
     var layoutResult by remember { mutableStateOf<TextLayoutResult?>(null) }
-    val annotated = remember(display.ayah.text, meanings, highlightColor) {
+    val annotated = remember(display.ayah.text, display.tajweedRanges, meanings, highlightColor, tajweedEnabled, highlightDifficultWords) {
         buildAnnotatedString {
             append(display.ayah.text)
-            meanings?.words?.filter { it.isDifficultWord }?.forEach { word ->
-                addStyle(
-                    SpanStyle(background = highlightColor, color = Color(0xFF1C2925), fontWeight = FontWeight.SemiBold),
-                    word.startInclusive,
-                    word.endExclusive
-                )
+            if (tajweedEnabled) {
+                display.tajweedRanges.forEach { range ->
+                    addStyle(
+                        SpanStyle(color = tajweedRuleColor(range.rule), fontWeight = FontWeight.SemiBold),
+                        range.startInclusive,
+                        range.endExclusive
+                    )
+                }
+            }
+            if (highlightDifficultWords) {
+                meanings?.words?.filter { it.isDifficultWord }?.forEach { word ->
+                    addStyle(
+                        SpanStyle(background = highlightColor, fontWeight = FontWeight.SemiBold),
+                        word.startInclusive,
+                        word.endExclusive
+                    )
+                }
             }
         }
     }
-    val meaningAt = { offset: Int -> meanings?.meaningAtOffset(offset)?.takeIf { it.isDifficultWord } }
+    val meaningAt = { offset: Int ->
+        if (highlightDifficultWords) meanings?.meaningAtOffset(offset)?.takeIf { it.isDifficultWord } else null
+    }
     AzkarGlassSurface(
         modifier = Modifier.fillMaxWidth(),
         tint = surfaceColor.copy(alpha = 1f),
@@ -860,7 +902,7 @@ private fun QuranAyahInteractionCard(
                 }
                 .semantics {
                     customActions = buildList {
-                        meanings?.words?.filter { it.isDifficultWord }?.forEach { word ->
+                        if (highlightDifficultWords) meanings?.words?.filter { it.isDifficultWord }?.forEach { word ->
                             add(CustomAccessibilityAction("معنى ${word.exactWord}") { onMeaning(word); true })
                             add(CustomAccessibilityAction("خيارات ${word.exactWord}") { onWordLongPress(word); true })
                         }
@@ -876,7 +918,7 @@ private fun QuranAyahInteractionCard(
             onTextLayout = { layoutResult = it }
         )
         Spacer(Modifier.height(8.dp))
-        Text("اضغط على الكلمة الملوّنة لمعناها، واضغط مطولًا عليها لخياراتها. اضغط مطولًا على بقية الآية للمشاركة.", color = accent, fontSize = 10.sp, lineHeight = 15.sp)
+        Text(if (highlightDifficultWords) "اضغط على الكلمة الملوّنة لمعناها، واضغط مطولًا عليها لخياراتها. اضغط مطولًا على بقية الآية للمشاركة." else "اضغط مطولًا على الآية لمشاركتها.", color = accent, fontSize = 10.sp, lineHeight = 15.sp)
         }
     }
 }

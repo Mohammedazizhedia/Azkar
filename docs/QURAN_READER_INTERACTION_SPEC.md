@@ -55,3 +55,12 @@ Status: interaction contract / implementation in progress; this document does no
 - Ayah bookmarks can be toggled from the verse card and revisited from a local bookmarks panel.
 - Search/bookmark persistence is local-only. Cloud sync, exact ayah scroll targeting, notes/folders, and reading-history timeline remain open.
 - See `docs/QURAN_SEARCH_BOOKMARKS_SPEC.md` for acceptance criteria and remaining work.
+
+
+## Implementation update — 2026-12-07
+
+- Added independent persisted Mushaf paper themes (follow-app, cream, white, sepia, and night), a persisted difficult-word highlight color, and switches for tajweed overlays and difficult-word highlighting.
+- Added checksummed optional `tajweed-ranges.json` package support. Exact UTF-16 ranges are validated against the unchanged ayah string and are exposed to the reader; the reader only colors ranges supplied by the installed package.
+- Added a configurable sequential Quran wird generator for pages, hizb, juz, or surahs, plus weekday-specific fixed-surah rules. Today/tomorrow plan generation appends only missing tasks, keeps existing plan entries/progress, schedules reminders, and advances the variable cursor after all variable tasks are fully read when enabled.
+- Added exact-text DRAFT package merging for the original Dropbox 235-record JSON and the current V10 source. Exact matching bodies share one canonical record; all section placements remain distinct; primary V10 identifiers remain stable; duplicate source benefits/references are retained together; no religious approval is implied.
+- The official page-faithful Madinah artwork/font, complete Quran text ZIP, tafsir corpora, licensed word glossary, translation, and recitation audio are still separate assets and are not bundled by this code change. See `docs/quran/MUSHAF_INTEGRATION_STATUS.md`.
