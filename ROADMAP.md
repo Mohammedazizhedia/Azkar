@@ -674,3 +674,20 @@ This checkpoint records source changes already present on `main` and separates t
 Master requirements: [docs/PRAYER_EXPERIENCE_MASTER_SPEC.md](docs/PRAYER_EXPERIENCE_MASTER_SPEC.md) · [Issue #27](https://github.com/Mohammedazizhedia/Azkar/issues/27) · [P0 validation Issue #10](https://github.com/Mohammedazizhedia/Azkar/issues/10).
 
 **Scope lock:** Widget Studio implementation is deferred to the final cross-domain integration phase. No APK build/dispatch without explicit user authorization. Version/build remain 0.3.0-dev / 10.
+
+
+## Prayer & Adhan master execution roadmap — 2026-12-08
+
+Authoritative prompt: [docs/PRAYER_MASTER_EXECUTION_PROMPT.md](docs/PRAYER_MASTER_EXECUTION_PROMPT.md). Supporting spec: [docs/PRAYER_EXPERIENCE_MASTER_SPEC.md](docs/PRAYER_EXPERIENCE_MASTER_SPEC.md).
+
+- [ ] Phase 0 — audit navigation, calculator, scheduler, persistence, permissions, test coverage and audio licensing; reproduce Qibla layout.
+- [ ] Phase 1 — P0 compact Qibla parent/child constraints; dashboard previous/next prayer and countdown; responsive RTL phone/tablet.
+- [ ] Phase 2 — global city search, opt-in Android platform location, manual/saved locations, offline calculation and Egypt multi-city/season accuracy fixtures.
+- [ ] Phase 3 — per-prayer Adhan/notifications, 4–5 licensed featured audio files (maximum 10), download/verification/offline playback, iqama, Friday and safe quiet mode.
+- [ ] Phase 4 — Daily Plan prayer bundles: five Fard, congregation and first-jama'ah targets, three core outcomes + neutral states, twelve rawatib, Adhan response, dua after Adhan, post-prayer adhkar, Qiyam, Shaf/Witr.
+- [ ] Phase 5 — analytics, unit/instrumentation/UI tests, accessibility, Huawei/Samsung device acceptance and documentation.
+- [ ] Final cross-domain phase — integrate Widget Studio only after Dhikr, Prayer and Mushaf contracts stabilize.
+
+Issues: [#27 Prayer UX](https://github.com/Mohammedazizhedia/Azkar/issues/27), [#10 Prayer runtime validation](https://github.com/Mohammedazizhedia/Azkar/issues/10), [#24 Dhikr plan navigation/session](https://github.com/Mohammedazizhedia/Azkar/issues/24).
+
+**Scope lock:** no widget implementation now; no APK build/dispatch without explicit authorization; version/build remain 0.3.0-dev / 10.
