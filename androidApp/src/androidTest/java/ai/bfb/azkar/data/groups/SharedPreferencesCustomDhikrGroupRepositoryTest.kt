@@ -108,6 +108,23 @@ class SharedPreferencesCustomDhikrGroupRepositoryTest {
         assertEquals(raw, prefs.getString("custom_dhikr_groups_v1", null))
     }
 
+    @Test fun rejectsDuplicateGroupNamesButAllowsRenamingTheSameGroup() {
+        val now = System.currentTimeMillis()
+        repository.upsert(CustomDhikrGroup("g1", "أذكار الصباح", listOf("d1"), now, now))
+        repository.upsert(CustomDhikrGroup("g2", "أذكار المساء", listOf("d2"), now, now))
+
+        org.junit.Assert.assertThrows(IllegalArgumentException::class.java) {
+            repository.upsert(CustomDhikrGroup("g3", "أذكار الصباح", listOf("d3"), now, now))
+        }
+        org.junit.Assert.assertThrows(IllegalArgumentException::class.java) {
+            repository.upsert(CustomDhikrGroup("g3", "أَذْكَارُ الْمَسَاءِ", listOf("d3"), now, now))
+        }
+
+        repository.upsert(repository.loadAll().first().copy(name = "صباحي", updatedAtEpochMillis = now + 1))
+        assertEquals("صباحي", repository.loadAll().first().name)
+        assertEquals(listOf("g1", "g2"), repository.loadAll().map { it.id })
+    }
+
     @Test fun rejectsDuplicateMembersAndEmptyGroups() {
         val now = System.currentTimeMillis()
         org.junit.Assert.assertThrows(IllegalArgumentException::class.java) {
