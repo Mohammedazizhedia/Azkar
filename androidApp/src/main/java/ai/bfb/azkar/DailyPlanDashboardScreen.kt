@@ -394,6 +394,8 @@ internal fun DailyPlanDashboardScreen(
 ) {
     val context = LocalContext.current
     val store = remember(context) { DailyPlanStore(context) }
+    var today by remember { mutableStateOf(LocalDate.now()) }
+    var selectedDate by remember { mutableStateOf(initialDate) }
     val prayerAccountabilityRepository = remember(context) {
         SharedPreferencesPrayerAccountabilityRepository(context.applicationContext)
     }
@@ -413,8 +415,6 @@ internal fun DailyPlanDashboardScreen(
             runCatching { prayerTimesFor(config, selectedDate) }.getOrNull()
         }
     }
-    var today by remember { mutableStateOf(LocalDate.now()) }
-    var selectedDate by remember { mutableStateOf(initialDate) }
     val lifecycleOwner = LocalLifecycleOwner.current
     val latestToday by rememberUpdatedState(today)
     val latestSelectedDate by rememberUpdatedState(selectedDate)
