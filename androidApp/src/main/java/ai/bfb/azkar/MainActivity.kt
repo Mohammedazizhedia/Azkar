@@ -2768,7 +2768,7 @@ private fun DhikrCard(
                     ai.bfb.azkar.domain.content.EditorialStatus.REJECTED -> "مرفوض"
                     ai.bfb.azkar.domain.content.EditorialStatus.USER_SUBMITTED_UNVERIFIED -> "غير موثّق"
                 }
-                Text("حالة التوثيق: $editorialStatusLabel", color = if (showVerificationColors) ensureContrast(verificationColor, listOf(palette.surface, palette.background)) else palette.muted, fontSize = (10 * fontScale).sp, fontWeight = FontWeight.SemiBold)
+                Text("حالة التوثيق: $editorialStatusLabel", color = if (showVerificationColors) ensureContrast(verificationColor, listOf(palette.surface)) else palette.muted, fontSize = (10 * fontScale).sp, fontWeight = FontWeight.SemiBold)
                 dhikr.repetitionDescription?.takeIf { it.isNotBlank() }?.let { Text("وصف التكرار في المصدر: $it", color = palette.muted, fontSize = (10 * fontScale).sp, lineHeight = (15 * fontScale).sp) }
                 if (dhikr.repetitionNeedsReview) Text("العدد يحتاج مراجعة؛ القيمة الحالية للعداد الشخصي وليست اعتمادًا للعدد.", color = Color(0xFF9A6419), fontSize = (10 * fontScale).sp, lineHeight = (15 * fontScale).sp)
             }
