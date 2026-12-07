@@ -17,9 +17,11 @@
 - **أحزاب النصر والبحر والإخفاء وفتح الأقفال**: full exact text and dependable source have not yet been established for this integration. Keep pending; do not fabricate or truncate.
 - Any other proposed wird remains pending until a complete source text and provenance are available.
 
-## Formatting requirement still to implement/verify
+## Qur'anic presentation
 
-For Qur'anic surahs, the basmala should be rendered as a separate centered line above the surah text, matching the user's instruction. The source text is preserved; presentation rendering still requires a dedicated UI change and visual test.
+- Implemented a dedicated rendering split in the adhkar card: when a text contains the basmala, it is rendered as its own centered line above the surah text.
+- The content-review screen now distinguishes IJTIHAD from generic unverified content.
+- Visual verification on the MatePad/Samsung device is still pending.
 
 ## Build policy
 
