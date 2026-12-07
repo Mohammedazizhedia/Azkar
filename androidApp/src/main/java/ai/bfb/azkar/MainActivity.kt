@@ -4377,7 +4377,7 @@ private fun SettingsDialog(
                         Text("وحدة الورد المتغير", color = palette.text, fontSize = 12.sp)
                         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             QuranWirdUnit.values().forEach { unit ->
-                                FilterChip(selected = quranWirdScheduleConfig.variableUnit == unit, onClick = { onUpdateQuranWirdScheduleConfig(quranWirdScheduleConfig.copy(variableUnit = unit, variableAmountPerDay = quranWirdScheduleConfig.variableAmountPerDay.coerceAtMost(unit.maxTotal), currentCursor = quranWirdScheduleConfig.currentCursor.coerceAtMost(unit.maxTotal))) }, label = { Text(unit.labelAr, fontSize = 10.sp) })
+                                FilterChip(selected = quranWirdScheduleConfig.variableUnit == unit, onClick = { onUpdateQuranWirdScheduleConfig(quranWirdScheduleConfig.copy(variableUnit = unit, variableAmountPerDay = quranWirdScheduleConfig.variableAmountPerDay.coerceAtMost(unit.maxTotal), currentCursor = 1)) }, label = { Text(unit.labelAr, fontSize = 10.sp) })
                             }
                         }
                         var amountText by remember(quranWirdScheduleConfig.variableAmountPerDay) { mutableStateOf(quranWirdScheduleConfig.variableAmountPerDay.toString()) }
