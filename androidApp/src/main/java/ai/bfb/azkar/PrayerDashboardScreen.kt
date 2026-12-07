@@ -2,6 +2,7 @@ package ai.bfb.azkar
 
 import ai.bfb.azkar.data.widget.SharedPreferencesPrayerDashboardRepository
 import ai.bfb.azkar.domain.widget.*
+import ai.bfb.azkar.domain.prayer.PrayerDhikrBundles
 import java.time.LocalDate
 import java.time.Instant
 import java.time.LocalTime
@@ -71,7 +72,8 @@ internal fun PrayerDashboardScreen(
     onBack: () -> Unit, cardCornerRadius: Float,
     glassOpacity: Float = 0.76f, glassGlow: Float = 0.24f,
     isDarkAppearance: Boolean = false,
-    openAccountabilityInitially: Boolean = false
+    openAccountabilityInitially: Boolean = false,
+    onOpenPrayerDhikr: (List<String>) -> Unit = {}
 ) {
     val context = LocalContext.current
     val repository = remember(context) { SharedPreferencesPrayerDashboardRepository(context.applicationContext) }
@@ -240,6 +242,52 @@ internal fun PrayerDashboardScreen(
                     }
                 }
 
+                item {
+                    AzkarGlassSurface(
+                        modifier = Modifier.fillMaxWidth(),
+                        tint = surface.copy(alpha = 1f),
+                        accent = accent,
+                        opacity = glassOpacity,
+                        glow = glassGlow,
+                        cornerRadius = 16.dp,
+                        borderWidth = 0.dp
+                    ) {
+                        Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                            Text("أذكار الصلاة", color = text, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                            Text("افتح أذكار الصلاة المناسبة، مع الاحتفاظ بالنصوص والمصادر والأعداد من موسوعة الأذكار المعتمدة.", color = muted, fontSize = 11.sp)
+                            val prayers = listOf(
+                                PrayerName.FAJR,
+                                PrayerName.DHUHR,
+                                PrayerName.ASR,
+                                PrayerName.MAGHRIB,
+                                PrayerName.ISHA
+                            )
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                prayers.take(3).forEach { prayer ->
+                                    OutlinedButton(
+                                        onClick = { onOpenPrayerDhikr(PrayerDhikrBundles.forPrayer(prayer).map { it.canonicalDhikrId }) },
+                                        modifier = Modifier.weight(1f),
+                                        contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp)
+                                    ) { Text(prayer.arabicLabel, fontSize = 11.sp, maxLines = 1) }
+                                }
+                            }
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                prayers.drop(3).forEach { prayer ->
+                                    OutlinedButton(
+                                        onClick = { onOpenPrayerDhikr(PrayerDhikrBundles.forPrayer(prayer).map { it.canonicalDhikrId }) },
+                                        modifier = Modifier.weight(1f),
+                                        contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp)
+                                    ) { Text(prayer.arabicLabel, fontSize = 11.sp, maxLines = 1) }
+                                }
+                                OutlinedButton(
+                                    onClick = { onOpenPrayerDhikr(listOf(PrayerDhikrBundles.afterWitr.canonicalDhikrId)) },
+                                    modifier = Modifier.weight(1f),
+                                    contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp)
+                                ) { Text("الوتر", fontSize = 11.sp, maxLines = 1) }
+                            }
+                        }
+                    }
+                }
                 item {
                     PrayerExpandableHeader(
                         title = "الاستجابة للأذان والدعاء بعده",
