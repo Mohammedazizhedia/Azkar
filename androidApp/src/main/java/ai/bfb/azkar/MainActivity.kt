@@ -259,7 +259,7 @@ class MainActivity : ComponentActivity() {
                 AzkarApp(
                     openDailyPlan = intent?.getBooleanExtra("open_daily_plan", false) == true,
                     openPrayerAccountability = intent?.getBooleanExtra("open_prayer_accountability", false) == true,
-                    openTomorrowPlan = intent?.getBooleanExtra("open_tomorrow_plan", false) == true
+                    openTomorrowPlanInitially = intent?.getBooleanExtra("open_tomorrow_plan", false) == true
                 )
             }
         }
@@ -267,7 +267,7 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: Boolean = false, openTomorrowPlan: Boolean = false) {
+private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: Boolean = false, openTomorrowPlanInitially: Boolean = false) {
     val context = LocalContext.current
     val view = LocalView.current
     val activityWindow = (view.context as? ComponentActivity)?.window
@@ -405,7 +405,7 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
     val openPlanFromNotification = openDailyPlan
     var showStatistics by remember { mutableStateOf(openPlanFromNotification) }
     var returnHomeAfterStatistics by remember { mutableStateOf(openPlanFromNotification) }
-    var openTomorrowPlan by remember { mutableStateOf(openTomorrowPlan) }
+    var openTomorrowPlan by remember { mutableStateOf(openTomorrowPlanInitially) }
     var showTrashDialog by remember { mutableStateOf(false) }
     var showContentManagement by remember { mutableStateOf(false) }
     var contentRevision by remember { mutableIntStateOf(0) }
