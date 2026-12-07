@@ -39,6 +39,22 @@ class DailyPlanTaskProgressTest {
         assertEquals(listOf("existing-task", "different-task"), merged.map { it.id })
     }
 
+    @Test fun overlappingSelectedGroupsDoNotDuplicateTheSameDhikr() {
+        val morning = task().copy(id = "morning-copy", dhikrId = "shared", detail = "الصباح")
+        val evening = task().copy(id = "evening-copy", dhikrId = "shared", detail = "المساء")
+        val unique = task().copy(id = "unique-copy", dhikrId = "evening-only")
+        val merged = mergeDailyPlanTasksByDhikrId(emptyList(), listOf(morning, evening, unique))
+        assertEquals(listOf("morning-copy", "unique-copy"), merged.map { it.id })
+    }
+
+    @Test fun mergingAlsoRemovesLegacyDuplicatesButKeepsQuranTasks() {
+        val first = task().copy(id = "first", dhikrId = "same")
+        val duplicate = task().copy(id = "duplicate", dhikrId = "same")
+        val quran = task(dhikrId = null).copy(id = "quran", kind = DailyTaskKind.QURAN_SURAH)
+        val merged = mergeDailyPlanTasksByDhikrId(listOf(first, duplicate), listOf(quran))
+        assertEquals(listOf("first", "quran"), merged.map { it.id })
+    }
+
     @Test fun mergingPlansKeepsStableDhikrIdentityInsteadOfListPosition() {
         val first = task().copy(id = "task-a", dhikrId = "dhikr-a", title = "ذكر أ")
         val second = task().copy(id = "task-b", dhikrId = "dhikr-b", title = "ذكر ب")

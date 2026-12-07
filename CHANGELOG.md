@@ -708,3 +708,9 @@
 - Non-selected prayer-time rows now use a transparent background instead of drawing a second nested panel inside the main times card; the upcoming prayer retains its soft accent highlight.
 - Source commit: `df8e07b207985dd94ac53fd791a5f14847885db6`.
 - Visual-only; not yet built, linted, or device-tested. Version/build remain `0.3.0-dev / 10`.
+
+
+### V10_2 source + matrix membership support — 2026-12-07
+- Added the V10_2 source JSON to Android assets and extended the importer to its `master_items` / `total_unique_items` `by_sheet` format.
+- Added in-app matrix editing with checkbox membership updates and new DRAFT revisions.
+- Appends only; no build or device validation has been performed. Version/build remain 0.3.0-dev / 10.

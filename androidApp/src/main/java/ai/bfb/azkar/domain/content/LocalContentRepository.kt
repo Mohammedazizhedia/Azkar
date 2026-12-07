@@ -29,6 +29,12 @@ class LocalContentRepository(context: Context) : ContentRepository {
         updatedDhikr: List<DhikrContent>
     ): ContentPackage = store.reviseStaged(batchId, revision, updatedDhikr)
 
+    override fun reviseStagedPlacements(
+        batchId: String,
+        revision: Int,
+        updatedPlacements: List<DhikrPlacement>
+    ): ContentPackage = store.reviseStagedPlacements(batchId, revision, updatedPlacements)
+
     override fun submitForReview(batchId: String, revision: Int): ContentPackage =
         store.submitForReview(batchId, revision)
 

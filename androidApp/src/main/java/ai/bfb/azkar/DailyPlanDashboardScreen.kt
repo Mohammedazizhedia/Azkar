@@ -46,6 +46,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 
 internal enum class DailyTaskKind(val label: String) {
     MORNING("أذكار الصباح"), EVENING("أذكار المساء"), COLLECTION("مجموعة أذكار"),
@@ -68,12 +71,13 @@ internal fun mergeDailyPlanTasksByDhikrId(
     existing: List<DailyPlanTask>,
     incoming: List<DailyPlanTask>
 ): List<DailyPlanTask> {
-    val existingDhikrIds = existing.mapNotNull { it.dhikrId }.toMutableSet()
-    val additions = incoming.filter { task ->
+    val seenDhikrIds = mutableSetOf<String>()
+    // Deduplicate both saved tasks and a batch assembled from overlapping groups.
+    // Non-dhikr tasks remain independent.
+    return (existing + incoming).filter { task ->
         val dhikrId = task.dhikrId
-        dhikrId == null || existingDhikrIds.add(dhikrId)
+        dhikrId == null || seenDhikrIds.add(dhikrId)
     }
-    return existing + additions
 }
 
 internal fun renameDailyPlanGroup(
@@ -308,19 +312,39 @@ internal fun DailyPlanDashboardScreen(
     val store = remember(context) { DailyPlanStore(context) }
     var today by remember { mutableStateOf(LocalDate.now()) }
     var selectedDate by remember { mutableStateOf(initialDate) }
-    // Plans are date-keyed, so tomorrow's plan naturally becomes today's at
-    // midnight. Refresh the visible date without copying or deleting history.
-    LaunchedEffect(today) {
-        val zone = ZoneId.systemDefault()
-        val nextMidnight = today.plusDays(1).atStartOfDay(zone)
-        val waitMillis = Duration.between(ZonedDateTime.now(zone), nextMidnight).toMillis().coerceAtLeast(1_000L)
-        delay(waitMillis)
-        val newToday = LocalDate.now(zone)
-        if (newToday != today) {
-            val previousToday = today
-            today = newToday
-            if (selectedDate == previousToday) selectedDate = newToday
+    val lifecycleOwner = LocalLifecycleOwner.current
+    val latestToday by rememberUpdatedState(today)
+    val latestSelectedDate by rememberUpdatedState(selectedDate)
+    // Tomorrow's date-keyed plan becomes today's at midnight without copying,
+    // deleting, or resetting progress. ON_RESUME catches sleep through midnight.
+    LaunchedEffect(Unit) {
+        while (true) {
+            val zone = ZoneId.systemDefault()
+            val now = ZonedDateTime.now(zone)
+            val nextMidnight = now.toLocalDate().plusDays(1).atStartOfDay(zone)
+            val untilMidnight = Duration.between(now, nextMidnight).toMillis().coerceAtLeast(1_000L)
+            delay(minOf(untilMidnight, 60_000L))
+            val newToday = LocalDate.now(ZoneId.systemDefault())
+            if (newToday != today) {
+                val previousToday = today
+                today = newToday
+                if (selectedDate == previousToday) selectedDate = newToday
+            }
         }
+    }
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                val newToday = LocalDate.now(ZoneId.systemDefault())
+                if (newToday != latestToday) {
+                    val previousToday = latestToday
+                    today = newToday
+                    if (latestSelectedDate == previousToday) selectedDate = newToday
+                }
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
     var planReloadToken by remember(selectedDate) { mutableIntStateOf(0) }
     val selectedPlanLoad = remember(store, selectedDate, planReloadToken) { runCatching { store.load(selectedDate) } }

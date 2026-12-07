@@ -4644,10 +4644,11 @@ private fun ContentManagementScreen(
     }
     var staged by remember(repository) {
         mutableStateOf(runCatching {
-            screenPrefs.getString("staged_batch_id", null)?.let { batchId ->
-                val revision = screenPrefs.getInt("staged_revision", -1)
-                if (revision > 0) repository.staged(batchId, revision) else null
-            }
+            repository.stagedRevisions().lastOrNull { it.contentVersion == "encyclopedia-v10.2-draft" }
+                ?: screenPrefs.getString("staged_batch_id", null)?.let { batchId ->
+                    val revision = screenPrefs.getInt("staged_revision", -1)
+                    if (revision > 0) repository.staged(batchId, revision) else null
+                } ?: repository.stagedRevisions().lastOrNull()
         }.getOrElse {
             storageError = it.message ?: "تعذرت قراءة المسودة المحفوظة."
             null
@@ -4669,6 +4670,7 @@ private fun ContentManagementScreen(
     var preview by remember { mutableStateOf<ContentPackageDiff?>(null) }
     var showImportDialog by remember { mutableStateOf(false) }
     var showRecordReview by remember { mutableStateOf(false) }
+    var showMembershipMatrix by remember { mutableStateOf(false) }
     var reviewCheckedIds by remember(staged?.batch?.id, staged?.batch?.revision) {
         mutableStateOf(staged?.dhikr?.filter { it.editorialStatus == EditorialStatus.VERIFIED }?.map { it.id }?.toSet().orEmpty())
     }
@@ -4917,6 +4919,15 @@ private fun ContentManagementScreen(
                                 "السجلات: ${staged!!.dhikr.size}  •  مواضع العرض: ${staged!!.placements.size}",
                                 color = palette.muted, fontSize = 11.sp
                             )
+                            Spacer(Modifier.height(8.dp))
+                            OutlinedButton(
+                                onClick = { showMembershipMatrix = true },
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Icon(Icons.Default.GridView, contentDescription = null)
+                                Spacer(Modifier.width(7.dp))
+                                Text("مصفوفة توزيع الأذكار والمجموعات", color = palette.text)
+                            }
                             Spacer(Modifier.height(10.dp))
                             Button(
                                 onClick = {
@@ -5213,6 +5224,164 @@ private fun ContentManagementScreen(
                 }) { Text("حفظ حالات المراجعة") }
             },
             dismissButton = { TextButton(onClick = { showRecordReview = false }) { Text("إغلاق") } },
+            containerColor = palette.surface
+        )
+    }
+
+    if (showMembershipMatrix && staged != null) {
+        val matrixPackage = staged!!
+        val matrixGroups = remember(matrixPackage.batch.id, matrixPackage.batch.revision) {
+            matrixPackage.placements
+                .filter { it.sectionId != null && !it.sectionTitleAr.isNullOrBlank() }
+                .groupBy { it.sectionId!! }
+                .map { (id, entries) -> id to entries.first().sectionTitleAr.orEmpty() }
+        }
+        var matrixMembership by remember(matrixPackage.batch.id, matrixPackage.batch.revision) {
+            mutableStateOf(matrixGroups.associate { (groupId, _) ->
+                groupId to matrixPackage.placements.filter { it.sectionId == groupId }.map { it.dhikrId }.toSet()
+            })
+        }
+        var matrixQuery by remember(matrixPackage.batch.id, matrixPackage.batch.revision) { mutableStateOf("") }
+        val matrixHorizontalScroll = rememberScrollState()
+        val filteredRecords = matrixPackage.dhikr.filter { record ->
+            matrixQuery.isBlank() || record.titleAr.contains(matrixQuery, ignoreCase = true) ||
+                record.bodyAr.contains(matrixQuery, ignoreCase = true)
+        }
+        AlertDialog(
+            onDismissRequest = { showMembershipMatrix = false },
+            title = { Text("مصفوفة توزيع الأذكار", color = palette.text, fontWeight = FontWeight.Bold) },
+            text = {
+                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        "كل صف ذكر واحد، وكل عمود مجموعة. علامة الصح تعني أن الذكر عضو في المجموعة. يمكنك الإضافة أو الإزالة ثم حفظ نسخة جديدة من المسودة.",
+                        color = palette.muted, fontSize = 11.sp, lineHeight = 17.sp
+                    )
+                    OutlinedTextField(
+                        value = matrixQuery,
+                        onValueChange = { matrixQuery = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                        label = { Text("ابحث عن ذكر") },
+                        leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) }
+                    )
+                    Text(
+                        "${matrixPackage.dhikr.size} ذكرًا • ${matrixGroups.size} مجموعة • ${matrixPackage.placements.count { it.sectionId != null }} عضوية",
+                        color = palette.accent, fontSize = 10.sp, fontWeight = FontWeight.Bold
+                    )
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Text("الذكر", Modifier.width(148.dp), color = palette.text, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                        Row(Modifier.weight(1f).horizontalScroll(matrixHorizontalScroll)) {
+                            matrixGroups.forEach { (_, groupTitle) ->
+                                Box(Modifier.width(112.dp).padding(4.dp), contentAlignment = Alignment.Center) {
+                                    Text(groupTitle, color = palette.text, fontSize = 10.sp, textAlign = TextAlign.Center, lineHeight = 14.sp)
+                                }
+                            }
+                        }
+                    }
+                    HorizontalDivider(color = palette.accent.copy(alpha = .3f))
+                    LazyColumn(
+                        Modifier.fillMaxWidth().heightIn(max = 390.dp),
+                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
+                        items(filteredRecords, key = { it.id }) { record ->
+                            Row(Modifier.fillMaxWidth().heightIn(min = 54.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Column(Modifier.width(148.dp).padding(end = 6.dp)) {
+                                    Text(record.titleAr, color = palette.text, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, maxLines = 2)
+                                    Text(record.bodyAr, color = palette.muted, fontSize = 8.sp, maxLines = 2, lineHeight = 11.sp)
+                                }
+                                Row(Modifier.weight(1f).horizontalScroll(matrixHorizontalScroll), verticalAlignment = Alignment.CenterVertically) {
+                                    matrixGroups.forEach { (groupId, _) ->
+                                        val checked = record.id in matrixMembership[groupId].orEmpty()
+                                        Box(Modifier.width(112.dp), contentAlignment = Alignment.Center) {
+                                            Checkbox(
+                                                checked = checked,
+                                                onCheckedChange = { nextChecked ->
+                                                    matrixMembership = matrixMembership.toMutableMap().also { updated ->
+                                                        val members = updated[groupId].orEmpty()
+                                                        updated[groupId] = if (nextChecked) members + record.id else members - record.id
+                                                    }
+                                                }
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                            HorizontalDivider(color = palette.muted.copy(alpha = .12f))
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    runCatching {
+                        val updatedPlacements = buildList {
+                            matrixGroups.forEach { (groupId, groupTitle) ->
+                                val members = matrixMembership[groupId].orEmpty()
+                                val existing = matrixPackage.placements
+                                    .filter { it.sectionId == groupId && it.dhikrId in members }
+                                    .sortedBy { it.position }
+                                val existingIds = existing.map { it.dhikrId }.toSet()
+                                val additions = members - existingIds
+                                val combined = existing + additions.mapNotNull { dhikrId ->
+                                    matrixPackage.placements.firstOrNull { it.dhikrId == dhikrId }
+                                        ?.copy(
+                                            id = "${dhikrId}--${groupId}",
+                                            collection = when (groupTitle) {
+                                                "أذكار الصباح" -> DhikrCollection.MORNING
+                                                "أذكار المساء" -> DhikrCollection.EVENING
+                                                "أذكار الصلاة" -> DhikrCollection.AFTER_PRAYER
+                                                else -> DhikrCollection.GENERAL
+                                            },
+                                            sectionId = groupId,
+                                            sectionTitleAr = groupTitle,
+                                            subgroupId = null,
+                                            subgroupTitleAr = null
+                                        )
+                                }
+                                combined.forEachIndexed { index, placement ->
+                                    add(placement.copy(position = index + 1, sectionTitleAr = groupTitle))
+                                }
+                            }
+                            matrixPackage.dhikr.forEach { record ->
+                                val hasGroup = matrixGroups.any { (groupId, _) -> record.id in matrixMembership[groupId].orEmpty() }
+                                if (!hasGroup) {
+                                    val fallback = matrixPackage.placements.firstOrNull { it.dhikrId == record.id }
+                                        ?: error("لا يوجد موضع مصدر محفوظ للذكر: ${record.id}")
+                                    add(
+                                        fallback.copy(
+                                            id = record.id,
+                                            collection = DhikrCollection.GENERAL,
+                                            position = 1,
+                                            sectionId = null,
+                                            sectionTitleAr = null,
+                                            subgroupId = null,
+                                            subgroupTitleAr = null
+                                        )
+                                    )
+                                }
+                            }
+                        }
+                        val revised = repository.reviseStagedPlacements(
+                            matrixPackage.batch.id,
+                            matrixPackage.batch.revision,
+                            updatedPlacements
+                        )
+                        staged = revised
+                        screenPrefs.edit()
+                            .putString("staged_batch_id", revised.batch.id)
+                            .putInt("staged_revision", revised.batch.revision)
+                            .apply()
+                        refreshRevisionHistory()
+                        preview = null
+                        infoMessage = "تم حفظ مصفوفة المجموعات في مراجعة جديدة. لم تتغير نصوص الأذكار أو مصادرها أو التكرارات."
+                        errorMessage = null
+                        showMembershipMatrix = false
+                    }.onFailure { failure ->
+                        errorMessage = failure.message ?: "تعذر حفظ مصفوفة المجموعات."
+                    }
+                }) { Text("حفظ التوزيع") }
+            },
+            dismissButton = { TextButton(onClick = { showMembershipMatrix = false }) { Text("إغلاق") } },
             containerColor = palette.surface
         )
     }

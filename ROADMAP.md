@@ -57,7 +57,8 @@ Legend: [x] source implemented (current-HEAD verification pending) · [ ] open /
 - [x] Multi-sheet XLSX import source: Arabic title/header rows, default and ijtihadi count columns, status/source notes, subgroup headings, consolidated membership matrix, exact-text deduplication, and dynamic section columns.
 - [ ] Import the user's V10 workbook on-device, confirm the consolidated 322-placement / 264-source-material index against the generated DRAFT, and complete editorial review before approval.
 - [ ] Import/export round-trip and large-file/device tests.
-- [ ] User-managed group creation/editing/rename/reorder, item reorder and membership editing; current picker exposes delete but not the required management workflow.
+- [x] V10_2 membership matrix source implementation: searchable rows, group columns, editable checkmarks, and immutable DRAFT revision persistence (build/device validation pending).
+- [ ] Complete custom-group management, rename/reorder, and per-item reorder workflow.
 - [ ] Tap-card selection mode, explicit Select all / Clear all for the current filtered list, and selection UX without relying on a small checkbox.
 - [ ] Complete content library search, tags, filters, and editorial source drill-down.
 
@@ -65,7 +66,8 @@ Legend: [x] source implemented (current-HEAD verification pending) · [ ] open /
 - [x] Counter activity event log.
 - [x] Daily, rolling 7-day, rolling 30-day totals and current streak.
 - [x] Session history and duration summaries.
-- [ ] Daily plans, goals, reusable templates, and reminder schedules (including adhkar groups/free text and Quran surah/juz/hizb/page ranges once verified page mapping is installed).
+- [x] Today/Tomorrow plan task selection with multi-group selection, stable-ID duplicate prevention, date-keyed history, and local-midnight rollover source (tests/device validation pending).
+- [ ] Reusable plan templates, advanced goals, and full reminder/analytics coverage.
 - [ ] Full-screen analytics dashboard with planned-vs-completed percentages, per-task progress, weekly/monthly charts, plan history, and tomorrow-plan creation/copy/edit.
 - [ ] Month/year reports, heatmaps, goal-vs-completion, timezone/DST edge tests.
 - [ ] Smart Counter Recovery from validated activity snapshots.

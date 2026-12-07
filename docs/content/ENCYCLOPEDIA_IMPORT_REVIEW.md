@@ -126,3 +126,4 @@ This is a source-level repair only. Gradle tests, CI, Android SAF import, record
 
 ### Verified source worksheet counts
 The actual non-empty dhikr text cells in the nine category worksheets total 271: morning 26, evening 24, prayer 14, sleep 18, occasions 24, ruqyah 33, daily awrad 100, treasures 15, and salat upon the Prophet 17. The consolidated sheet is not included in this count to avoid duplicate records. Editorial review is tracked separately in issue #8; import validation is tracked in issue #4.
+undefined

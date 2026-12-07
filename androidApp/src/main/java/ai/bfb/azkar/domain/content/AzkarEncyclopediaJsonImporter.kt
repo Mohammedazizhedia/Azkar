@@ -38,12 +38,14 @@ object AzkarEncyclopediaJsonImporter {
 
     fun isSourceFormat(json: String): Boolean = runCatching {
         val root = JSONObject(json)
-        root.has("sheets") && root.has("total") && !root.has("schemaVersion")
+        (root.has("master_items") && root.has("total_unique_items") && root.has("by_sheet")) ||
+            (root.has("sheets") && root.has("total") && !root.has("schemaVersion"))
     }.getOrDefault(false)
 
     fun importDraft(json: String, batchId: String): ContentPackage {
         require(batchId.matches(Regex("^[a-z0-9][a-z0-9._-]*$"))) { "معرّف دفعة الاستيراد غير صالح." }
         val root = JSONObject(json)
+        if (root.has("master_items")) return importV10_2Draft(root, batchId)
         requireKeys(root, setOf("title", "total", "sheets"), "$")
         require(root.getString("title").isNotBlank()) { "$.title لا يجوز أن يكون فارغًا." }
         val declaredTotal = positiveInt(root.get("total"), "$.total")
@@ -160,6 +162,128 @@ object AzkarEncyclopediaJsonImporter {
         )
     }
 
+    /**
+     * Import the V10_2 matrix-first format. master_items.groups is the
+     * authoritative membership matrix; the app-feature row is excluded.
+     */
+    private fun importV10_2Draft(root: JSONObject, batchId: String): ContentPackage {
+        require(root.getString("title").isNotBlank()) { "$.title لا يجوز أن يكون فارغًا." }
+        val declaredTotal = positiveInt(root.get("total_unique_items"), "$.total_unique_items")
+        val master = root.getJSONArray("master_items")
+        require(master.length() == declaredTotal) { "عدد السجلات في master_items لا يطابق total_unique_items." }
+        val sheets = root.getJSONArray("sheets")
+        val bySheet = root.optJSONObject("by_sheet") ?: JSONObject()
+        val technicalGroup = "مقترح - خصائص التطبيق"
+        fun cleanGroupTitle(value: String): String = value.removePrefix("مقترح - ").removePrefix("مَقْتَرَحٌ — ").removePrefix("مَقْتَرَحٌ - ").trim()
+        fun sectionId(title: String): String {
+            val clean = cleanGroupTitle(title)
+            return sections[clean]?.id ?: dynamicSectionId(clean)
+        }
+        fun collectionFor(title: String): DhikrCollection = sections[cleanGroupTitle(title)]?.collection ?: DhikrCollection.GENERAL
+
+        val canonicalBySourceId = linkedMapOf<Int, DhikrContent>()
+        val sourceGroupById = linkedMapOf<Int, List<String>>()
+        val sourceItemById = linkedMapOf<Int, JSONObject>()
+        for (index in 0 until master.length()) {
+            val item = master.getJSONObject(index)
+            val sourceId = positiveInt(item.get("id"), "$.master_items[$index].id")
+            require(!sourceItemById.containsKey(sourceId)) { "معرّف master_items مكرر: $sourceId" }
+            val body = nonBlank(item.get("text"), "$.master_items[$index].text")
+            val benefit = nonBlank(item.get("benefit"), "$.master_items[$index].benefit")
+            val source = nonBlank(item.get("source"), "$.master_items[$index].source")
+            val reliability = item.optString("reliability", "").trim().takeIf { it.isNotBlank() }
+            val groupsJson = item.optJSONArray("groups") ?: org.json.JSONArray()
+            val rawGroups = buildList { for (groupIndex in 0 until groupsJson.length()) add(groupsJson.getString(groupIndex).trim()) }.filter { it.isNotBlank() }.distinct()
+            val groups = rawGroups.filterNot { it == technicalGroup }
+            if (rawGroups.isNotEmpty() && groups.isEmpty()) continue
+            sourceGroupById[sourceId] = groups
+            sourceItemById[sourceId] = item
+            val status = if (reliability == "اجتهاد") EditorialStatus.IJTIHAD else EditorialStatus.USER_SUBMITTED_UNVERIFIED
+            val stableId = "encyclopedia-v10-${sourceId.toString().padStart(3, '0')}"
+            val titleAr = body.substringBefore(':').substringBefore('：').trim().takeIf { it.isNotBlank() && it.length < 100 } ?: "ذكر $sourceId"
+            canonicalBySourceId[sourceId] = DhikrContent(
+                id = stableId, titleAr = titleAr, bodyAr = body, virtueAr = benefit,
+                referenceText = source, hadithGrade = reliability, editorialStatus = status,
+                provenance = ContentProvenance(
+                    kind = ProvenanceKind.USER_FILE, batchId = batchId,
+                    sourceLocator = "V10_2 / master_items / $sourceId",
+                    submittedAt = root.optString("generated_at", "").takeIf { it.isNotBlank() }
+                )
+            )
+        }
+
+        // Subgroup headings are optional metadata from by_sheet; group membership
+        // itself always comes from the matrix checkmarks above.
+        val subgroupByGroupAndSourceId = mutableMapOf<Pair<String, Int>, String>()
+        val bodyToSourceId = canonicalBySourceId.entries.associate { it.value.bodyAr to it.key }
+        val sheetTitles = buildList {
+            for (index in 0 until sheets.length()) {
+                val title = sheets.optString(index).trim()
+                if (title.isNotBlank() && title != "الشيت المجمع الشامل" && title != technicalGroup) add(title)
+            }
+        }
+        sheetTitles.forEach { rawTitle ->
+            val entries = bySheet.optJSONArray(rawTitle) ?: return@forEach
+            var activeSubgroup: String? = null
+            for (entryIndex in 0 until entries.length()) {
+                val entry = entries.optJSONObject(entryIndex) ?: continue
+                when (entry.optString("type")) {
+                    "section" -> activeSubgroup = cleanGroupTitle(entry.optString("title")).takeIf { it.isNotBlank() }
+                    "item" -> {
+                        val sourceId = bodyToSourceId[entry.optString("text")] ?: continue
+                        if (!activeSubgroup.isNullOrBlank()) subgroupByGroupAndSourceId[rawTitle to sourceId] = activeSubgroup!!
+                    }
+                }
+            }
+        }
+
+        val orderedGroups = buildList {
+            sheetTitles.forEach { title -> if (sourceGroupById.values.any { title in it }) add(title) }
+            sourceGroupById.values.flatten().distinct().forEach { title -> if (title !in this) add(title) }
+        }.distinct()
+        val positions = mutableMapOf<String, Int>()
+        val placements = mutableListOf<DhikrPlacement>()
+        canonicalBySourceId.forEach { (sourceId, record) ->
+            val sourceItem = sourceItemById.getValue(sourceId)
+            val repetition = parseRepetition(
+                nonBlank(sourceItem.get("default_count"), "$.master_items[$sourceId].default_count"),
+                null, sourceItem.optString("custom_count", "").trim().takeIf { it.isNotBlank() }
+            )
+            val groups = sourceGroupById[sourceId].orEmpty()
+            groups.forEach { rawGroup ->
+                val groupId = sectionId(rawGroup)
+                val position = (positions[groupId] ?: 0) + 1
+                positions[groupId] = position
+                val subgroup = subgroupByGroupAndSourceId[rawGroup to sourceId]
+                placements += DhikrPlacement(
+                    id = "${record.id}--$groupId", dhikrId = record.id, collection = collectionFor(rawGroup),
+                    position = position, repetition = repetition, sectionId = groupId,
+                    sectionTitleAr = cleanGroupTitle(rawGroup),
+                    subgroupId = subgroup?.let { "subgroup-${java.lang.Integer.toUnsignedString(it.hashCode(), 16)}" },
+                    subgroupTitleAr = subgroup, sourceItemId = sourceId
+                )
+            }
+            if (groups.isEmpty()) placements += DhikrPlacement(
+                id = record.id, dhikrId = record.id, collection = DhikrCollection.GENERAL,
+                position = 1, repetition = repetition, sourceItemId = sourceId
+            )
+        }
+        val excludedTechnical = (0 until master.length()).count { index ->
+            val groups = master.getJSONObject(index).optJSONArray("groups") ?: org.json.JSONArray()
+            groups.length() > 0 && (0 until groups.length()).all { groups.getString(it) == technicalGroup }
+        }
+        val displayGroups = orderedGroups.map(::cleanGroupTitle)
+        return ContentPackage(
+            schemaVersion = ContentPackage.CURRENT_SCHEMA_VERSION, contentVersion = "encyclopedia-v10.2-draft",
+            batch = ContentBatch(
+                id = batchId, revision = 1, status = BatchStatus.DRAFT,
+                sourceDescription = "موسوعة V10_2 المرسلة من المستخدم؛ تم استبعاد قسم خصائص التطبيق التقني ($excludedTechnical سجل). النصوص والمصادر لم تخضع لتحقق شرعي مستقل.",
+                submittedAt = root.optString("generated_at", "").takeIf { it.isNotBlank() },
+                changeSummary = "استيراد ${canonicalBySourceId.size} سجلًا و${placements.count { it.sectionId != null }} موضعًا ضمن ${displayGroups.size} مجموعة؛ أسماء الأقسام معروضة بصيغتها النهائية."
+            ),
+            dhikr = canonicalBySourceId.values.toList(), placements = placements
+        )
+    }
     private fun dynamicSectionId(title: String): String =
         "section-${java.lang.Integer.toUnsignedString(title.hashCode(), 16)}"
 

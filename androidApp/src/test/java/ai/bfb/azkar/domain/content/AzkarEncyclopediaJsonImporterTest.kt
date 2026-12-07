@@ -103,6 +103,20 @@ class AzkarEncyclopediaJsonImporterTest {
     }
 
     @Test
+    fun bundledV10_2SourceImportsTheFullMatrixWithoutTechnicalFeatureContent() {
+        val source = File("src/main/assets/content/azkar-encyclopedia-source.v3.json").readText(Charsets.UTF_8)
+        val imported = AzkarEncyclopediaJsonImporter.importDraft(source, "v10-2-bundled-source-test")
+        assertEquals(290, imported.dhikr.size)
+        assertEquals(348, imported.placements.size)
+        assertEquals(347, imported.placements.count { it.sectionId != null })
+        assertEquals(1, imported.placements.count { it.sectionId == null })
+        assertEquals(25, imported.placements.mapNotNull { it.sectionId }.distinct().size)
+        assertTrue(imported.dhikr.none { it.bodyAr.contains("حقل نوع المادة") })
+        assertTrue(imported.placements.all { !it.sectionTitleAr.orEmpty().contains("مقترح") })
+        assertEquals(BatchStatus.DRAFT, imported.batch.status)
+    }
+
+    @Test
     fun importerRejectsDeclaredTotalThatDoesNotMatchActualItems() {
         val invalid = originalSourceFile().readText(Charsets.UTF_8)
             .replaceFirst("\"total\": 235", "\"total\": 234")

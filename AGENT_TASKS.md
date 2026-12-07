@@ -389,3 +389,13 @@ Canonical policy: `docs/SUPER_MASTER_ADVISOR.md`. Specialist labels are review p
 - Existing Android XLSX importer on source checkpoint `ea25f9134fd90ccb32a86d1410d70661b5456404` already includes V10 title-row handling, consolidated membership matrix, dynamic section columns, section-sheet subgroup/count recovery, exact-text deduplication, and excludes the technical-only `مقترح - خصائص التطبيق` row from countable adhkar.
 - **Not yet done:** the V10 workbook has not been run through Android SAF and staged into the app's local DRAFT content repository. Do not claim workbook data is bundled/merged into the app until that succeeds. The next real acceptance step is import the exact V10 file on-device, verify counts/sections/text/repetition and DRAFT staging, then build/validate current HEAD.
 - Current main HEAD before this handoff: `9bcf99edfdbf7598d9a12267386721d1f403fc1f`. Latest source-bearing checkpoint: `ea25f9134fd90ccb32a86d1410d70661b5456404`. Product version/build remain `0.3.0-dev / 10`.
+
+
+## V10_2 + Daily Plan execution update — 2026-12-07
+- Implemented V10_2 matrix-first JSON import support and bundled the exact user-provided source as an Android asset. The app's existing startup importer stages it as a DRAFT; it does not silently replace an existing current package.
+- Added searchable in-app membership matrix editing with immutable revision creation. Canonical dhikr text and source fields are preserved.
+- Import accounting: 291 source master records; 1 technical-only row excluded; 290 canonical dhikr; 25 groups; 347 membership checkmarks plus 1 unassigned record placement.
+- Source discrepancy: 346 category-sheet rows versus 347 non-technical matrix marks; two matrix marks have no corresponding category-sheet row; item 69 is listed in a category sheet but has no matrix mark. Matrix is authoritative for membership.
+- Daily Plan now deduplicates by stable dhikr ID across both saved tasks and a newly selected multi-group batch. It retains Quran/non-dhikr tasks.
+- Daily Plan date refresh now checks local midnight and app resume. The plan stored under tomorrow's date becomes today's naturally; history and counters are not copied or reset.
+- Unit/instrumentation test sources updated; not executed. No build dispatched. Version/build remain 0.3.0-dev / 10.

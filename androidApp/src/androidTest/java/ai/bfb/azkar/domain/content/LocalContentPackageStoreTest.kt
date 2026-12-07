@@ -133,6 +133,24 @@ class LocalContentPackageStoreTest {
     }
 
     @Test
+    fun matrixMembershipEditCreatesANewDraftRevisionWithoutChangingCanonicalText() {
+        val original = draft()
+        store.stage(original)
+        val updatedPlacement = original.placements.single().copy(
+            id = "dhikr-a--new-group",
+            collection = DhikrCollection.GENERAL,
+            sectionId = "new-group",
+            sectionTitleAr = "مجموعة جديدة"
+        )
+        val revised = store.reviseStagedPlacements("batch-a", 1, listOf(updatedPlacement))
+        assertEquals(2, revised.batch.revision)
+        assertEquals(BatchStatus.DRAFT, revised.batch.status)
+        assertEquals(original.dhikr, revised.dhikr)
+        assertEquals(listOf(updatedPlacement), revised.placements)
+        assertEquals(BatchStatus.SUPERSEDED, store.readStaged("batch-a", 1)?.batch?.status)
+    }
+
+    @Test
     fun draftMustEnterReviewBeforeDiffAndApproval() {
         store.stage(draft())
         assertThrows(IllegalArgumentException::class.java) {

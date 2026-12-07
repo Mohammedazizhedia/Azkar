@@ -685,3 +685,11 @@ Latest content asset is `androidApp/src/main/assets/content/azkar-encyclopedia-s
 - Verification markers: green verified, amber unverified, purple ijtihad, blue under review, red rejected; selectable side bar/corner/border and a global off switch.
 - Existing content is not replaced automatically. V10 import remains DRAFT until the user reviews and approves it. User progress and personal overrides remain separate.
 - Tests and build were not run; no APK was generated. Version/build remain 0.3.0-dev / 10.
+
+
+## Handover update — 2026-12-07 08:30 UTC
+- User approved `موسوعة_الأذكار_الشاملة_V10_2.json` as the source. The exact JSON is bundled as `androidApp/src/main/assets/content/azkar-encyclopedia-source.v3.json`; startup importer stages it as DRAFT and does not replace an existing current package automatically.
+- V10_2 importer reads `master_items.groups` as the authoritative matrix. 291 source records include one technical-only record (excluded), leaving 290 dhikr. There are 25 groups and 347 non-technical membership marks; one dhikr is retained unassigned. Category-sheet `by_sheet` rows disagree (346 vs 347 matrix marks), so matrix marks are authoritative per user instruction.
+- Added in-app matrix editing and immutable DRAFT revision storage. Group display names omit the source proposal prefix. The technical feature row is not a dhikr.
+- Daily Plan now deduplicates dhikr by stable ID across overlapping group selections and refreshes local date at midnight/on resume without moving or resetting historical data.
+- Test sources were updated but not executed. No build was run. Keep version/build at `0.3.0-dev / 10` until a successful, explicitly authorized build.

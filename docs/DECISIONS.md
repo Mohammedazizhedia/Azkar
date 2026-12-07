@@ -225,3 +225,13 @@ Do not delete or materially weaken an approved requirement without explicit user
 
 ## Workbook technical proposals are not dhikr — 2026-12-07
 - The V10 `مقترح - خصائص التطبيق` sheet describes application metadata (material type: Quran/Hadith/Wird, time, search tags, Durrar al-Sunniyyah source link, audio reading). Do not present that row as a countable dhikr. Preserve the requirements in the roadmap and implement them as structured content metadata when scheduled.
+
+
+## V10_2 JSON matrix reconciliation — 2026-12-07
+- Imported source format: `موسوعة_الأذكار_الشاملة_V10_2.json` (291 master records).
+- The source matrix (`master_items.groups`) contains 348 membership marks including one technical-only membership. After excluding the technical row, 347 dhikr memberships remain across 25 groups.
+- One additional source dhikr (ID 69) has an empty matrix membership list; it is preserved as an unassigned row. The technical-only feature row (ID 260) is excluded.
+- The category-sheet representation contains 346 item rows, two fewer than the non-technical matrix memberships. Those two matrix-only memberships are retained because the user explicitly requested the matrix checkmarks to drive the application.
+- All category names beginning with the source proposal prefix are displayed as normal group names; the technical feature sheet is not imported as dhikr.
+- Reliability labels are preserved as supplied. The source label `موثوق` is not treated as independent verification by the application.
+- This is structural reconciliation only, not independent religious review.

@@ -110,6 +110,46 @@ class LocalContentPackageStore(context: Context) {
     }
 
     /**
+     * Creates a new immutable draft revision after changing matrix membership.
+     * Canonical text and repetition/source data are kept untouched.
+     */
+    fun reviseStagedPlacements(
+        batchId: String,
+        revision: Int,
+        updatedPlacements: List<DhikrPlacement>
+    ): ContentPackage {
+        val current = readStaged(batchId, revision)
+            ?: error("Staged content revision was not found")
+        require(current.batch.status == BatchStatus.DRAFT || current.batch.status == BatchStatus.REVIEW) {
+            "Only a draft or review revision can be edited"
+        }
+        require(updatedPlacements.map { it.id }.distinct().size == updatedPlacements.size) {
+            "Matrix placement IDs must be unique"
+        }
+        val canonicalIds = current.dhikr.mapTo(mutableSetOf()) { it.id }
+        require(updatedPlacements.all { it.dhikrId in canonicalIds }) {
+            "Every matrix placement must reference an existing dhikr"
+        }
+        require(updatedPlacements.all { it.position >= 1 }) { "Matrix placement positions must be positive" }
+        val next = current.copy(
+            batch = current.batch.copy(
+                revision = revision + 1,
+                status = BatchStatus.DRAFT,
+                supersedesRevision = revision,
+                changeSummary = "تم تحديث عضويات مجموعات الأذكار من مصفوفة التوزيع؛ النصوص والمصادر والتكرارات لم تتغير."
+            ),
+            placements = updatedPlacements
+        )
+        stage(next)
+        val superseded = current.copy(batch = current.batch.copy(status = BatchStatus.SUPERSEDED))
+        writeAtomically(
+            AtomicFile(revisionFile(stagedDirectory, batchId, revision)),
+            ContentPackageJsonCodec.encode(superseded)
+        )
+        return next
+    }
+
+    /**
      * Explicitly advances an immutable draft's lifecycle state to review.
      * Content fields and revision number remain unchanged.
      */
