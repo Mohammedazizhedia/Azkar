@@ -32,9 +32,8 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.ArrowUpward
-import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.Launch
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -605,6 +604,7 @@ internal fun DailyPlanDashboardScreen(
             Spacer(Modifier.height(8.dp))
             Text("إنجاز مجموعات الأذكار", color = palette.text, fontWeight = FontWeight.Bold, fontSize = 13.sp)
             adhkarGroups.entries.forEachIndexed { groupIndex, (groupName, groupTasks) ->
+                var groupReorderMenuExpanded by remember(groupName) { mutableStateOf(false) }
                 val groupDone = groupTasks.count { dailyPlanTaskProgress(it, counterProgress, counterTargets) >= 1f }
                 Surface(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(13.dp), color = palette.surface) {
                     Column(Modifier.padding(horizontal = 8.dp, vertical = 7.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -614,11 +614,22 @@ internal fun DailyPlanDashboardScreen(
                             IconButton(onClick = { groupNameDraft = groupName; editingGroupName = groupName }, modifier = Modifier.size(34.dp)) {
                                 Icon(Icons.Default.Edit, contentDescription = "تعديل اسم المجموعة", tint = palette.muted, modifier = Modifier.size(17.dp))
                             }
-                            IconButton(onClick = { save(moveDailyPlanGroup(tasks, groupName, -1)) }, enabled = groupIndex > 0, modifier = Modifier.size(32.dp)) {
-                                Icon(Icons.Default.ArrowUpward, contentDescription = "تحريك المجموعة لأعلى", tint = palette.muted, modifier = Modifier.size(16.dp))
-                            }
-                            IconButton(onClick = { save(moveDailyPlanGroup(tasks, groupName, 1)) }, enabled = groupIndex < adhkarGroups.size - 1, modifier = Modifier.size(32.dp)) {
-                                Icon(Icons.Default.ArrowDownward, contentDescription = "تحريك المجموعة لأسفل", tint = palette.muted, modifier = Modifier.size(16.dp))
+                            Box {
+                                IconButton(onClick = { groupReorderMenuExpanded = true }, modifier = Modifier.size(32.dp)) {
+                                    Icon(Icons.Default.MoreVert, contentDescription = "خيارات ترتيب المجموعة", tint = palette.muted, modifier = Modifier.size(17.dp))
+                                }
+                                DropdownMenu(expanded = groupReorderMenuExpanded, onDismissRequest = { groupReorderMenuExpanded = false }) {
+                                    DropdownMenuItem(
+                                        enabled = groupIndex > 0,
+                                        text = { Text("نقل المجموعة لأعلى") },
+                                        onClick = { groupReorderMenuExpanded = false; save(moveDailyPlanGroup(tasks, groupName, -1)) }
+                                    )
+                                    DropdownMenuItem(
+                                        enabled = groupIndex < adhkarGroups.size - 1,
+                                        text = { Text("نقل المجموعة لأسفل") },
+                                        onClick = { groupReorderMenuExpanded = false; save(moveDailyPlanGroup(tasks, groupName, 1)) }
+                                    )
+                                }
                             }
                         }
                         LinearProgressIndicator(
@@ -660,6 +671,7 @@ internal fun DailyPlanDashboardScreen(
                 contentPadding = PaddingValues(bottom = 14.dp)
             ) {
                 items(tasks, key = { it.id }) { task ->
+                    var taskReorderMenuExpanded by remember(task.id) { mutableStateOf(false) }
                     val sameGroupTasks = tasks.filter { it.dhikrId != null && it.detail == task.detail }
                     val groupPosition = sameGroupTasks.indexOfFirst { it.id == task.id }
                     Surface(
@@ -744,11 +756,22 @@ internal fun DailyPlanDashboardScreen(
                             }
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 if (task.dhikrId != null) {
-                                    IconButton(onClick = { save(moveDailyPlanTaskWithinGroup(tasks, task.id, -1)) }, enabled = groupPosition > 0, modifier = Modifier.size(32.dp)) {
-                                        Icon(Icons.Default.ArrowUpward, contentDescription = "تحريك الذكر لأعلى", tint = palette.muted, modifier = Modifier.size(16.dp))
-                                    }
-                                    IconButton(onClick = { save(moveDailyPlanTaskWithinGroup(tasks, task.id, 1)) }, enabled = groupPosition in 0 until sameGroupTasks.lastIndex, modifier = Modifier.size(32.dp)) {
-                                        Icon(Icons.Default.ArrowDownward, contentDescription = "تحريك الذكر لأسفل", tint = palette.muted, modifier = Modifier.size(16.dp))
+                                    Box {
+                                        IconButton(onClick = { taskReorderMenuExpanded = true }, modifier = Modifier.size(32.dp)) {
+                                            Icon(Icons.Default.MoreVert, contentDescription = "خيارات ترتيب الذكر", tint = palette.muted, modifier = Modifier.size(17.dp))
+                                        }
+                                        DropdownMenu(expanded = taskReorderMenuExpanded, onDismissRequest = { taskReorderMenuExpanded = false }) {
+                                            DropdownMenuItem(
+                                                enabled = groupPosition > 0,
+                                                text = { Text("نقل الذكر لأعلى") },
+                                                onClick = { taskReorderMenuExpanded = false; save(moveDailyPlanTaskWithinGroup(tasks, task.id, -1)) }
+                                            )
+                                            DropdownMenuItem(
+                                                enabled = groupPosition in 0 until sameGroupTasks.lastIndex,
+                                                text = { Text("نقل الذكر لأسفل") },
+                                                onClick = { taskReorderMenuExpanded = false; save(moveDailyPlanTaskWithinGroup(tasks, task.id, 1)) }
+                                            )
+                                        }
                                     }
                                 }
                                 IconButton(onClick = {
