@@ -16,7 +16,9 @@ object AdhkarXlsxImporter {
     private const val MAX_UNCOMPRESSED_BYTES = 30 * 1024 * 1024
     private const val MAX_ENTRIES = 2000
     private const val MAX_ROWS = 10000
-    private const val MAX_COLUMNS = 64
+    // XLSX's native worksheet column ceiling; section taxonomy is not capped at 26 or 64.
+    private const val MAX_COLUMNS = 16_384
+    private const val MAX_DENSE_CELLS = 500_000
     private const val MAX_CELL_LENGTH = 10000
 
     fun importDraft(bytes: ByteArray, batchId: String, submittedAt: String = java.time.Instant.now().toString()): ContentPackage {
@@ -555,6 +557,7 @@ object AdhkarXlsxImporter {
         val rowNodes = document.getElementsByTagName("row")
         require(rowNodes.length in 1..MAX_ROWS) { "Worksheet row count is empty or exceeds the limit" }
         val rows = mutableListOf<Pair<Int, List<String>>>()
+        var denseCellBudget = 0
         for (rowIndex in 0 until rowNodes.length) {
             val rowNode = rowNodes.item(rowIndex) as Element
             val rowNumber = rowNode.getAttribute("r").toIntOrNull() ?: (rowIndex + 1)
@@ -585,6 +588,8 @@ object AdhkarXlsxImporter {
             }
             if (values.isNotEmpty()) {
                 val lastColumn = values.lastKey()
+                denseCellBudget += lastColumn + 1
+                require(denseCellBudget <= MAX_DENSE_CELLS) { "Worksheet exceeds the supported total cell budget" }
                 rows += rowNumber to (0..lastColumn).map { values[it].orEmpty() }
             }
         }
