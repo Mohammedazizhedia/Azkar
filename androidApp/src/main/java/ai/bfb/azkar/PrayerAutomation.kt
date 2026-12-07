@@ -123,17 +123,22 @@ internal object PrayerAlarmScheduler {
         val followUpConfig = runCatching { SharedPreferencesPrayerAccountabilityRepository(context).loadFollowUpConfig() }.getOrDefault(ai.bfb.azkar.domain.prayer.PostPrayerFollowUpConfig())
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         cancelPreviouslyScheduled(context, alarmManager)
-        val hasAdhanPrayer = automation.adhanEnabled && automation.adhanPrayers.any { automation.adhanAudioUris[it] != null }
-        if (!(automation.enabledPrayers.isNotEmpty() || hasAdhanPrayer || followUpConfig.enabled || automation.fridayModeEnabled) ||
-            !(automation.prayerNotifications || automation.iqamaReminder || automation.smartSilentMode || hasAdhanPrayer || followUpConfig.enabled || automation.fridayModeEnabled)
-        ) return
         val zone = runCatching { ZoneId.of(prayerSettings.timeZoneId) }.getOrElse { ZoneId.systemDefault() }
         val now = ZonedDateTime.now(zone)
         val ids = mutableSetOf<String>()
         val quietState = context.getSharedPreferences("azkar_prayer_quiet_restore", Context.MODE_PRIVATE)
         val activeQuietUntil = quietState.getLong("quiet_until", 0L)
+        // Always preserve the restoration alarm, even when the user disables every
+        // prayer automation option while a quiet window is already active.
         if (quietState.contains("previous_filter") && activeQuietUntil > System.currentTimeMillis()) {
             schedule(context, alarmManager, activeQuietUntil, ACTION_QUIET_END, PrayerName.ISHA, 0, ids)
+        }
+        val hasAdhanPrayer = automation.adhanEnabled && automation.adhanPrayers.any { automation.adhanAudioUris[it] != null }
+        if (!(automation.enabledPrayers.isNotEmpty() || hasAdhanPrayer || followUpConfig.enabled || automation.fridayModeEnabled) ||
+            !(automation.prayerNotifications || automation.iqamaReminder || automation.smartSilentMode || hasAdhanPrayer || followUpConfig.enabled || automation.fridayModeEnabled)
+        ) {
+            context.getSharedPreferences(TRACKING_PREFS, Context.MODE_PRIVATE).edit().putStringSet("ids", ids).apply()
+            return
         }
         // Keep the pending-alarm count comfortably below Android's per-app alarm limit.
         // Each fired prayer event replenishes the rolling seven-day window.
