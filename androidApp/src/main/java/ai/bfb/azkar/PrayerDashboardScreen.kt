@@ -119,14 +119,19 @@ internal fun PrayerDashboardScreen(
         runCatching {
             val config = requireNotNull(settings) { "لم يتم إعداد مواقيت الصلاة بعد." }
             val date = requireNotNull(now?.toLocalDate())
+            val yesterday = prayerTimesFor(config, date.minusDays(1))
             val today = prayerTimesFor(config, date)
             val tomorrow = prayerTimesFor(config, date.plusDays(1))
-            today to tomorrow
+            Triple(yesterday, today, tomorrow)
         }
     }
     val current = if (now != null && scheduleResult.isSuccess) {
-        val (today, tomorrow) = scheduleResult.getOrThrow()
+        val (_, today, tomorrow) = scheduleResult.getOrThrow()
         Triple(now, today, PrayerCountdownCalculator.nextPrayer(now, today, tomorrow))
+    } else null
+    val previous = if (now != null && scheduleResult.isSuccess) {
+        val (yesterday, today, _) = scheduleResult.getOrThrow()
+        PrayerCountdownCalculator.previousPrayer(now, yesterday, today)
     } else null
     val formatter = DateTimeFormatter.ofPattern(
         if (settings?.use24HourClock == false) "hh:mm a" else "HH:mm", Locale("ar", "EG")
@@ -162,8 +167,11 @@ internal fun PrayerDashboardScreen(
                 val now = current.first
                 val today = current.second
                 val next = current.third
+                val lastPrayer = requireNotNull(previous)
                 item {
                     val seconds = next.remaining.seconds.coerceAtLeast(0)
+                    val intervalSeconds = java.time.Duration.between(lastPrayer.at, next.at).seconds.coerceAtLeast(1)
+                    val elapsedSeconds = lastPrayer.elapsed.seconds.coerceIn(0, intervalSeconds)
                     val hours = seconds / 3600
                     val minutes = (seconds % 3600) / 60
                     val remainingSeconds = seconds % 60
@@ -187,8 +195,12 @@ internal fun PrayerDashboardScreen(
                                 Text("المتبقي على الأذان", color = muted, fontSize = 11.sp)
                                 Text("${hours.toString().padStart(2, '0')} س  ${minutes.toString().padStart(2, '0')} د  ${remainingSeconds.toString().padStart(2, '0')} ث", color = text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                             }
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                                Text("الصلاة السابقة", color = muted, fontSize = 11.sp)
+                                Text("${lastPrayer.name.arabicLabel} • ${lastPrayer.at.format(formatter)} • منذ ${lastPrayer.elapsed.toHours()} س ${lastPrayer.elapsed.toMinutesPart()} د", color = text, fontSize = 11.sp, fontWeight = FontWeight.Medium)
+                            }
                             LinearProgressIndicator(
-                                progress = { (1f - (seconds / 43_200f)).coerceIn(0f, 1f) },
+                                progress = { (elapsedSeconds.toFloat() / intervalSeconds.toFloat()).coerceIn(0f, 1f) },
                                 modifier = Modifier.fillMaxWidth().height(6.dp).clip(CircleShape),
                                 color = accent,
                                 trackColor = muted.copy(alpha = .16f)
