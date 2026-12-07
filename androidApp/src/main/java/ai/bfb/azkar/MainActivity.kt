@@ -2869,7 +2869,10 @@ private fun DhikrCard(
                         keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
                         modifier = Modifier.fillMaxWidth()
                     )
-                    Text("سيظل العدد الحالي المنجَز محفوظًا، كما ستظل التعديلات الفردية الخاصة بكل ذكر كما هي.", color = palette.muted, fontSize = 10.sp)
+                    Text("سيُطبّق على ${groupItems.size} ذكر. سيظل العدد الحالي المنجَز محفوظًا، كما ستظل التعديلات الفردية الخاصة بكل ذكر كما هي.", color = palette.muted, fontSize = 10.sp)
+                    if (groupTargetInput.isNotBlank() && groupTargetInput.toIntOrNull()?.let { it in 1..9999 } != true) {
+                        Text("أدخل عددًا صحيحًا من 1 إلى 9999.", color = MaterialTheme.colorScheme.error, fontSize = 11.sp)
+                    }
                 }
             },
             confirmButton = {
@@ -2894,8 +2897,8 @@ private fun DhikrCard(
                                 ?: item.initialTarget
                             targets = targets + (item.id to inherited)
                         }
+                        showGroupTargetDialog = false
                     }
-                    showGroupTargetDialog = false
                 }) { Text("تطبيق على المجموعة") }
             },
             dismissButton = {
