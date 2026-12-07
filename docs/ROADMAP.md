@@ -200,3 +200,13 @@ User authorization: close only work that has passed its acceptance gate; continu
 - The current Library content source `azkar-encyclopedia-v10_2.source.json` contains an `أذكار الصلاة` category (14 records per indexed metadata) with source/reliability fields; use its canonical records rather than copying dhikr text into Prayer. Audit individual source/count fields before surfacing them.
 - The Adhan-response and post-Adhan Al-Wasilah dua were not found in the Dropbox Elmoshaf folder or the searched V10_2 snippets; do not assume they are already present. Source and verify these texts before adding content.
 - User-reported Dhikr task navigation issue is separately tracked in Issue #24: tapping a saved plan item must open the selected normal Dhikr list/session, not the plan dashboard.
+
+
+## 2026-12-08 — Prayer implementation decisions
+
+- Keep the prayer work on a dedicated feature branch until source verification is complete; do not open a pull request while the only repository PR workflow automatically builds and packages a Debug APK.
+- Use Android's platform Geocoder for optional city-name lookup instead of adding a Google Play Services dependency. A selected result only fills the city label and coordinates; the user must verify the IANA time zone. Manual coordinates remain the fallback on devices without a geocoder backend.
+- Treat the iqama countdown as a personal reminder based on the user's configured delay. Never represent it as the actual mosque iqama schedule.
+- Friday quiet mode is opt-in and independently configurable; preserve a restoration alarm so disabling automations cannot leave Do Not Disturb active indefinitely.
+- Keep Adhan recordings user-selected and local until a catalogue's redistribution licences and attribution are verified. No unverified audio source is bundled.
+- Keep the after-Adhan supplication in a sourced reminder card; do not duplicate it into the canonical adhkar dataset without the separate content-integrity review.
