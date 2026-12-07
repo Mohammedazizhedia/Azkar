@@ -38,7 +38,7 @@ internal fun presentDhikrText(rawText: String): DhikrTextPresentation {
         "بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ",
         "بسم الله الرحمن الرحيم"
     ).firstOrNull { body.contains(it) }
-    val basmalaIndex = basmala?.let(body::indexOf) ?: -1
+    val basmalaIndex = basmala?.let { body.indexOf(it) } ?: -1
     val leading = if (basmalaIndex > 0) body.substring(0, basmalaIndex).trim() else ""
     val content = if (basmalaIndex >= 0) {
         body.substring(basmalaIndex + requireNotNull(basmala).length).trim().removePrefix("*").trim()
