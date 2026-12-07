@@ -1,3 +1,13 @@
+## Prayer experience — Daily Plan integration checkpoint (2026-12-08)
+
+- Branch: `feature/prayer-experience-implementation`; isolated from `main`. No PR opened or merge performed.
+- Confirmed the canonical prayer-dhikr session navigation is already connected: prayer bundles resolve to V11 canonical IDs, open the matching Dhikr session, and return to the Prayer Dashboard.
+- Added a Prayer & Sunnah summary to the date-selected Daily Plan. It reads the existing local prayer-accountability repository for that exact date and displays all five fard outcomes, rawatib progress, Qiyam rak'ahs, and Shaf/Witr rak'ahs.
+- Added a direct action from the Daily Plan summary into the Prayer Dashboard's accountability panel, with a dedicated return path back to the same Daily Plan. Ordinary Prayer Dashboard entry points clear that return flag to avoid stale navigation.
+- The summary keeps prayer accountability separate from Dhikr/Quran task completion. `NOT_RECORDED` is displayed as not recorded, never as missed. Read failures are shown rather than silently replaced by an empty status.
+- Scope still open: prayer times are not yet generated as individually scheduled Daily Plan tasks; this increment provides the linked prayer-accountability summary and navigation. Iqama remains a personal reminder, not a mosque timetable.
+- Validation: source edits and GitHub commits are confirmed. No Gradle tests, lint, build, APK, PR, merge, or physical-device test has been run for this checkpoint. Product version remains 0.3.0-dev / build 10; Debug only.
+
 ## Daily Plan & Dhikr — merged and CI-validated (2026-12-07)
 
 - PR [#26](https://github.com/Mohammedazizhedia/Azkar/pull/26) was squash-merged into `main` as commit `c5465fa8d71bb7d28f30c59fe90cfbd49384027b`.
