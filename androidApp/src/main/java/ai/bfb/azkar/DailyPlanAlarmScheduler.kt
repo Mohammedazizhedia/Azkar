@@ -63,6 +63,7 @@ internal object DailyPlanAlarmScheduler {
                         .putExtra("reminder_minutes", lead.toInt())
                         .putExtra("task_id", taskId)
                         .putExtra("task_date", date.toString())
+                        .putExtra("task_dhikr_id", dhikrId)
                     val pending = PendingIntent.getBroadcast(
                         app, requestCode, intent,
                         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
@@ -87,6 +88,7 @@ internal object DailyPlanAlarmScheduler {
                             .putExtra("task_time", time.toString())
                             .putExtra("task_id", taskId)
                             .putExtra("task_date", date.toString())
+                            .putExtra("task_dhikr_id", dhikrId)
                             .putExtra("missed_reminder", true)
                             .putExtra("task_benefit", benefit)
                             .putExtra("task_source", source)
@@ -168,12 +170,16 @@ internal class DailyPlanAlarmReceiver : BroadcastReceiver() {
         val source = intent.getStringExtra("task_source").orEmpty()
         val taskDate = intent.getStringExtra("task_date").orEmpty()
         val tomorrow = taskDate == LocalDate.now(ZoneId.systemDefault()).plusDays(1).toString()
+        val taskDhikrId = intent.getStringExtra("task_dhikr_id").orEmpty()
         val launch = Intent(context, MainActivity::class.java)
-            .putExtra("open_daily_plan", true)
+            .putExtra("open_daily_plan", taskDhikrId.isBlank())
             .putExtra("open_tomorrow_plan", tomorrow)
+            .putExtra("open_plan_task_dhikr_id", taskDhikrId)
+            .putExtra("open_plan_task_date", taskDate)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+        val launchRequestCode = ("open:$taskDate:$taskDhikrId").hashCode() and 0x7fffffff
         val contentIntent = PendingIntent.getActivity(
-            context, 8401, launch,
+            context, launchRequestCode, launch,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) Notification.Builder(context, channelId)
