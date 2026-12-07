@@ -936,14 +936,14 @@ private fun AzkarApp(
                             NavigationDrawerItem(
                                 label = { Text("كل التصنيفات") },
                                 selected = selectedSubgroupId == null,
-                                onClick = { selectedSubgroupId = null; adhkarBrowseLevel = 1; scope.launch { drawerState.close() } }
+                                onClick = { restoreHiddenAdhkarWhenReturningHome(); selectedSubgroupId = null; adhkarBrowseLevel = 1; scope.launch { drawerState.close() } }
                             )
                             drawerSubgroups.forEach { sub ->
                                 NavigationDrawerItem(
                                     label = { Text(sub.subgroupLabel.orEmpty()) },
                                     selected = selectedSubgroupId == sub.subgroupId,
                                     icon = { Text("📂", fontSize = 16.sp) },
-                                    onClick = { selectedSubgroupId = sub.subgroupId; adhkarBrowseLevel = 2; scope.launch { drawerState.close() } }
+                                    onClick = { restoreHiddenAdhkarWhenReturningHome(); selectedSubgroupId = sub.subgroupId; adhkarBrowseLevel = 2; scope.launch { drawerState.close() } }
                                 )
                             }
                         }
