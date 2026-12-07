@@ -705,6 +705,10 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
     var selectionMode by remember { mutableStateOf(false) }
     var focusMode by remember { mutableStateOf(false) }
     var showDhikrToolsMenu by remember { mutableStateOf(false) }
+    var categoryOrderMenuId by remember { mutableStateOf<String?>(null) }
+    var customGroupOrderMenuId by remember { mutableStateOf<String?>(null) }
+    var groupMemberOrderMenuId by remember { mutableStateOf<String?>(null) }
+    var dashboardGroupOrderMenuId by remember { mutableStateOf<String?>(null) }
     var focusIndex by remember { mutableIntStateOf(0) }
     var pendingPlanDhikrId by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(selectedCollection, selectedSubgroupId, visibleAdhkar.size) { focusIndex = 0 }
@@ -864,12 +868,23 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
                                         unselectedIconColor = palette.muted
                                     )
                                 )
-                                Column {
-                                    IconButton(enabled = index > 0, onClick = { moveDrawerCategory(id, -1) }, modifier = Modifier.size(30.dp)) {
-                                        Icon(Icons.Default.ArrowUpward, contentDescription = "تحريك لأعلى", tint = palette.muted, modifier = Modifier.size(16.dp))
+                                Box {
+                                    IconButton(onClick = { categoryOrderMenuId = id }, modifier = Modifier.size(34.dp)) {
+                                        Icon(Icons.Default.SwapVert, contentDescription = "خيارات ترتيب المجموعة", tint = palette.muted, modifier = Modifier.size(18.dp))
                                     }
-                                    IconButton(enabled = index < drawerCategories.lastIndex, onClick = { moveDrawerCategory(id, 1) }, modifier = Modifier.size(30.dp)) {
-                                        Icon(Icons.Default.ArrowDownward, contentDescription = "تحريك لأسفل", tint = palette.muted, modifier = Modifier.size(16.dp))
+                                    DropdownMenu(expanded = categoryOrderMenuId == id, onDismissRequest = { categoryOrderMenuId = null }) {
+                                        DropdownMenuItem(
+                                            text = { Text("رفع المجموعة") },
+                                            leadingIcon = { Icon(Icons.Default.ArrowUpward, contentDescription = null) },
+                                            enabled = index > 0,
+                                            onClick = { categoryOrderMenuId = null; moveDrawerCategory(id, -1) }
+                                        )
+                                        DropdownMenuItem(
+                                            text = { Text("خفض المجموعة") },
+                                            leadingIcon = { Icon(Icons.Default.ArrowDownward, contentDescription = null) },
+                                            enabled = index < drawerCategories.lastIndex,
+                                            onClick = { categoryOrderMenuId = null; moveDrawerCategory(id, 1) }
+                                        )
                                     }
                                 }
                             }
@@ -1771,24 +1786,43 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
                                             selectedDhikrIds = group.dhikrIds.toSet()
                                             showCreateCustomGroup = true
                                         }, contentPadding = PaddingValues(horizontal = 2.dp)) { Text("تعديل", fontSize = 10.sp) }
-                                        IconButton(onClick = {
-                                            val ids = customGroups.map { it.id }.toMutableList()
-                                            val index = ids.indexOf(group.id)
-                                            if (index > 0) {
-                                                java.util.Collections.swap(ids, index, index - 1)
-                                                customGroupRepository.reorder(ids)
-                                                customGroups = customGroupRepository.loadAll()
+                                        Box {
+                                            IconButton(onClick = { customGroupOrderMenuId = group.id }) {
+                                                Icon(Icons.Default.SwapVert, contentDescription = "خيارات ترتيب المجموعة", tint = palette.muted)
                                             }
-                                        }, enabled = customGroups.indexOfFirst { it.id == group.id } > 0) { Icon(Icons.Default.ArrowUpward, contentDescription = "رفع المجموعة") }
-                                        IconButton(onClick = {
-                                            val ids = customGroups.map { it.id }.toMutableList()
-                                            val index = ids.indexOf(group.id)
-                                            if (index >= 0 && index < ids.lastIndex) {
-                                                java.util.Collections.swap(ids, index, index + 1)
-                                                customGroupRepository.reorder(ids)
-                                                customGroups = customGroupRepository.loadAll()
+                                            DropdownMenu(expanded = customGroupOrderMenuId == group.id, onDismissRequest = { customGroupOrderMenuId = null }) {
+                                                DropdownMenuItem(
+                                                    text = { Text("رفع المجموعة") },
+                                                    leadingIcon = { Icon(Icons.Default.ArrowUpward, contentDescription = null) },
+                                                    enabled = customGroups.indexOfFirst { it.id == group.id } > 0,
+                                                    onClick = {
+                                                        customGroupOrderMenuId = null
+                                                        val ids = customGroups.map { it.id }.toMutableList()
+                                                        val index = ids.indexOf(group.id)
+                                                        if (index > 0) {
+                                                            java.util.Collections.swap(ids, index, index - 1)
+                                                            customGroupRepository.reorder(ids)
+                                                            customGroups = customGroupRepository.loadAll()
+                                                        }
+                                                    }
+                                                )
+                                                DropdownMenuItem(
+                                                    text = { Text("خفض المجموعة") },
+                                                    leadingIcon = { Icon(Icons.Default.ArrowDownward, contentDescription = null) },
+                                                    enabled = customGroups.indexOfFirst { it.id == group.id } in 0 until (customGroups.size - 1),
+                                                    onClick = {
+                                                        customGroupOrderMenuId = null
+                                                        val ids = customGroups.map { it.id }.toMutableList()
+                                                        val index = ids.indexOf(group.id)
+                                                        if (index >= 0 && index < ids.lastIndex) {
+                                                            java.util.Collections.swap(ids, index, index + 1)
+                                                            customGroupRepository.reorder(ids)
+                                                            customGroups = customGroupRepository.loadAll()
+                                                        }
+                                                    }
+                                                )
                                             }
-                                        }, enabled = customGroups.indexOfFirst { it.id == group.id } in 0 until (customGroups.size - 1)) { Icon(Icons.Default.ArrowDownward, contentDescription = "خفض المجموعة") }
+                                        }
                                         TextButton(onClick = {
                                             customGroupRepository.delete(group.id)
                                             customGroups = runCatching { customGroupRepository.loadAll() }.getOrDefault(customGroups)
@@ -1835,12 +1869,31 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
                                     if (item != null && id in selectedDhikrIds) {
                                         Row(verticalAlignment = Alignment.CenterVertically) {
                                             Text(item.title, color = palette.text, modifier = Modifier.weight(1f), fontSize = 12.sp)
-                                            IconButton(onClick = {
-                                                if (index > 0) editingGroupMemberOrder = editingGroupMemberOrder.toMutableList().also { java.util.Collections.swap(it, index, index - 1) }
-                                            }, enabled = index > 0) { Icon(Icons.Default.ArrowUpward, contentDescription = "رفع الذكر") }
-                                            IconButton(onClick = {
-                                                if (index < editingGroupMemberOrder.lastIndex) editingGroupMemberOrder = editingGroupMemberOrder.toMutableList().also { java.util.Collections.swap(it, index, index + 1) }
-                                            }, enabled = index < editingGroupMemberOrder.lastIndex) { Icon(Icons.Default.ArrowDownward, contentDescription = "خفض الذكر") }
+                                            Box {
+                                                IconButton(onClick = { groupMemberOrderMenuId = id }) {
+                                                    Icon(Icons.Default.SwapVert, contentDescription = "خيارات ترتيب الذكر", tint = palette.muted)
+                                                }
+                                                DropdownMenu(expanded = groupMemberOrderMenuId == id, onDismissRequest = { groupMemberOrderMenuId = null }) {
+                                                    DropdownMenuItem(
+                                                        text = { Text("رفع الذكر") },
+                                                        leadingIcon = { Icon(Icons.Default.ArrowUpward, contentDescription = null) },
+                                                        enabled = index > 0,
+                                                        onClick = {
+                                                            groupMemberOrderMenuId = null
+                                                            if (index > 0) editingGroupMemberOrder = editingGroupMemberOrder.toMutableList().also { java.util.Collections.swap(it, index, index - 1) }
+                                                        }
+                                                    )
+                                                    DropdownMenuItem(
+                                                        text = { Text("خفض الذكر") },
+                                                        leadingIcon = { Icon(Icons.Default.ArrowDownward, contentDescription = null) },
+                                                        enabled = index < editingGroupMemberOrder.lastIndex,
+                                                        onClick = {
+                                                            groupMemberOrderMenuId = null
+                                                            if (index < editingGroupMemberOrder.lastIndex) editingGroupMemberOrder = editingGroupMemberOrder.toMutableList().also { java.util.Collections.swap(it, index, index + 1) }
+                                                        }
+                                                    )
+                                                }
+                                            }
                                             IconButton(onClick = { selectedDhikrIds = selectedDhikrIds - id }, modifier = Modifier.size(36.dp)) { Icon(Icons.Default.Close, contentDescription = "إزالة الذكر") }
                                         }
                                     }
