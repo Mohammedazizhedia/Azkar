@@ -823,6 +823,7 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
                                     label = { Text(label) },
                                     selected = selectedCollection == id,
                                     onClick = {
+                                        restoreHiddenAdhkarWhenReturningHome()
                                         selectedCollection = id
                                         selectedSubgroupId = null
                                         val hasSubgroups = id != "favorites" && allAdhkar.any { it.categoryId == id && !it.subgroupId.isNullOrBlank() }
@@ -1231,6 +1232,7 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
                                 Column(Modifier.fillMaxWidth()) {
                                     Row(
                                         Modifier.fillMaxWidth().clickable {
+                                            restoreHiddenAdhkarWhenReturningHome()
                                             selectedCollection = categoryId
                                             selectedSubgroupId = null
                                             val hasSubgroups = allAdhkar.any { it.categoryId == categoryId && !it.subgroupId.isNullOrBlank() }
@@ -1262,6 +1264,7 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
                                         subgroups.forEach { (subgroupId, subgroupLabel, subgroupCount) ->
                                             Row(
                                                 Modifier.fillMaxWidth().clickable {
+                                                    restoreHiddenAdhkarWhenReturningHome()
                                                     selectedCollection = categoryId
                                                     selectedSubgroupId = subgroupId
                                                     adhkarBrowseLevel = 2
@@ -1283,6 +1286,7 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
                             item(key = "favorites-entry") {
                                 Surface(
                                     modifier = Modifier.fillMaxWidth().clickable {
+                                        restoreHiddenAdhkarWhenReturningHome()
                                         selectedCollection = "favorites"
                                         selectedSubgroupId = null
                                         adhkarBrowseLevel = 2
@@ -1646,10 +1650,10 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
                         while (day in activeDays && streak < 365) { streak++; day = day.minusDays(1) }
                         streak
                     },
-                    onOpenMorning = { showHomeDashboard = false; selectedCollection = "morning"; selectedSubgroupId = null; adhkarBrowseLevel = if (openLeafGroupsDirectly && allAdhkar.none { it.categoryId == "morning" && !it.subgroupId.isNullOrBlank() }) 2 else 1 },
-                    onOpenEvening = { showHomeDashboard = false; selectedCollection = "evening"; selectedSubgroupId = null; adhkarBrowseLevel = if (openLeafGroupsDirectly && allAdhkar.none { it.categoryId == "evening" && !it.subgroupId.isNullOrBlank() }) 2 else 1 },
-                    onOpenAfterPrayer = { showHomeDashboard = false; selectedCollection = "after_prayer"; selectedSubgroupId = null; adhkarBrowseLevel = if (openLeafGroupsDirectly && allAdhkar.none { it.categoryId == "after_prayer" && !it.subgroupId.isNullOrBlank() }) 2 else 1 },
-                    onOpenFavorites = { showHomeDashboard = false; selectedCollection = "favorites"; selectedSubgroupId = null; adhkarBrowseLevel = 2 },
+                    onOpenMorning = { restoreHiddenAdhkarWhenReturningHome(); showHomeDashboard = false; selectedCollection = "morning"; selectedSubgroupId = null; adhkarBrowseLevel = if (openLeafGroupsDirectly && allAdhkar.none { it.categoryId == "morning" && !it.subgroupId.isNullOrBlank() }) 2 else 1 },
+                    onOpenEvening = { restoreHiddenAdhkarWhenReturningHome(); showHomeDashboard = false; selectedCollection = "evening"; selectedSubgroupId = null; adhkarBrowseLevel = if (openLeafGroupsDirectly && allAdhkar.none { it.categoryId == "evening" && !it.subgroupId.isNullOrBlank() }) 2 else 1 },
+                    onOpenAfterPrayer = { restoreHiddenAdhkarWhenReturningHome(); showHomeDashboard = false; selectedCollection = "after_prayer"; selectedSubgroupId = null; adhkarBrowseLevel = if (openLeafGroupsDirectly && allAdhkar.none { it.categoryId == "after_prayer" && !it.subgroupId.isNullOrBlank() }) 2 else 1 },
+                    onOpenFavorites = { restoreHiddenAdhkarWhenReturningHome(); showHomeDashboard = false; selectedCollection = "favorites"; selectedSubgroupId = null; adhkarBrowseLevel = 2 },
                     onOpenQuran = { showHomeDashboard = false; showQuranReader = true },
                     onOpenPrayer = { showHomeDashboard = false; showPrayerDashboard = true },
                     onOpenWidgets = { returnToPrayerAfterWidgetStudio = false; showHomeDashboard = false; showWidgetStudio = true },
@@ -2387,14 +2391,9 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
                     if (targetDhikr != null) {
                         showStatistics = false
                         showHomeDashboard = false
-                        // Reveal only this completed card for direct plan navigation;
-                        // its count, completion event, and history remain untouched.
-                        hiddenCompletedIds = hiddenCompletedIds - dhikrId
-                        dismissedCompletedIds = dismissedCompletedIds - dhikrId
-                        prefs.edit()
-                            .putStringSet(hiddenPreferenceKey, hiddenCompletedIds)
-                            .putStringSet(dismissedPreferenceKey, dismissedCompletedIds)
-                            .apply()
+                        // Reopening a list restores visibility for every non-trashed Dhikr.
+                        // Counter values, counter events and date-plan history remain untouched.
+                        restoreHiddenAdhkarWhenReturningHome()
                         selectedCollection = targetDhikr.categoryId
                         selectedSubgroupId = targetDhikr.subgroupId
                         adhkarBrowseLevel = 2
