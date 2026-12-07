@@ -4404,8 +4404,11 @@ private fun SettingsDialog(
                                         groupLoadError = null
                                         groupEditorOpen = false
                                     }.onFailure { error ->
-                                        groupLoadError = error.message ?: "تعذر حفظ المجموعة"
-                                        android.widget.Toast.makeText(context, groupLoadError, android.widget.Toast.LENGTH_LONG).show()
+                                        android.widget.Toast.makeText(
+                                            context,
+                                            error.message ?: "تعذر حفظ المجموعة",
+                                            android.widget.Toast.LENGTH_LONG
+                                        ).show()
                                     }
                                 },
                                 enabled = groupName.isNotBlank() && groupDhikrIds.isNotEmpty()
