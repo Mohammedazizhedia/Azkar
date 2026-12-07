@@ -307,7 +307,7 @@ internal fun DailyPlanDashboardScreen(
     counterProgress: Map<String, Int>,
     counterTargets: Map<String, Int>,
     onBack: () -> Unit,
-    onOpenDhikr: (String) -> Unit,
+    onOpenDhikr: (String, LocalDate) -> Unit,
     onOpenQuran: (DailyPlanTask, LocalDate) -> Unit,
     initialDate: LocalDate = LocalDate.now(),
     quranWirdConfig: QuranWirdScheduleConfig = QuranWirdScheduleConfig()
@@ -392,7 +392,13 @@ internal fun DailyPlanDashboardScreen(
 
     fun save(next: List<DailyPlanTask>) {
         runCatching { store.save(selectedDate, next) }
-            .onSuccess { tasks = next; DailyPlanAlarmScheduler.scheduleUpcoming(context); notice = "تم حفظ الخطة" }
+            .onSuccess {
+                tasks = next
+                DailyPlanAlarmScheduler.scheduleUpcoming(context)
+                notice = if (selectedDate == today.plusDays(1)) {
+                    "تم حفظ خطة الغد؛ ستصبح خطة اليوم تلقائيًا بعد منتصف الليل."
+                } else "تم حفظ خطة اليوم"
+            }
             .onFailure { notice = it.message ?: "تعذر حفظ الخطة" }
     }
 
@@ -665,7 +671,7 @@ internal fun DailyPlanDashboardScreen(
                     Surface(
                         onClick = {
                             when {
-                                task.dhikrId != null -> onOpenDhikr(task.dhikrId)
+                                task.dhikrId != null -> onOpenDhikr(task.dhikrId, selectedDate)
                                 task.kind.name.startsWith("QURAN_") -> onOpenQuran(task, selectedDate)
                             }
                         },
@@ -735,7 +741,7 @@ internal fun DailyPlanDashboardScreen(
                                         Text("فتح المصحف", fontSize = 10.sp)
                                     }
                                 } else if (task.dhikrId != null) {
-                                    TextButton(onClick = { onOpenDhikr(task.dhikrId) }, contentPadding = PaddingValues(0.dp), modifier = Modifier.heightIn(min = 30.dp)) {
+                                    TextButton(onClick = { onOpenDhikr(task.dhikrId, selectedDate) }, contentPadding = PaddingValues(0.dp), modifier = Modifier.heightIn(min = 30.dp)) {
                                         Icon(Icons.Default.Launch, contentDescription = null, modifier = Modifier.size(13.dp))
                                         Spacer(Modifier.width(4.dp))
                                         Text("فتح الذكر", fontSize = 10.sp)
