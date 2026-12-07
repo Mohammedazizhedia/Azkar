@@ -4,9 +4,9 @@ The correct workbook is V10, not V9: `/AZKAR/Alzekr Encyclopedia/موسوعة_ا
 
 # Handover — Azkar
 
-**Last updated:** 2026-12-07  
+**Last updated:** 2026-12-07 11:20 UTC  
 **Repository:** https://github.com/Mohammedazizhedia/Azkar  
-**Branch:** `main` · **Visibility:** Public  
+**Branch:** `feature/mushaf-json-merge-2026-12-07` (PR #21; not merged) · **Visibility:** Public  
 **Version:** `0.3.0-dev` · **Build number / versionCode:** `10`  
 **Application ID:** `ai.bfb.azkar`  
 **Canonical status file:** [PROJECT_STATE.md](../PROJECT_STATE.md)
@@ -21,7 +21,6 @@ The correct workbook is V10, not V9: `/AZKAR/Alzekr Encyclopedia/موسوعة_ا
 - Settings can open categories with no subgroups directly. Categories with subgroups retain the hierarchy and the explicit show-all action.
 - Dhikr cards use a shared Quran-aware text presentation parser: curly braces are displayed around Quranic text, basmala is centered separately, and trailing surah/ayah citations appear beneath the text. Category/subgroup path is shown on each card.
 - Custom group edits preserve list position; unreadable group storage is shown as an error and is not silently treated as empty; color swatches have 44dp hit areas.
-- The duplicate JSON in docs and Android assets is intentional. Launcher square/round resource names are also intentional.
 - Build workflow permissions are read-only; it validates committed launcher resources without downloading or pushing generated artwork. The one-time bootstrap workflow was removed because signing secrets already exist.
 
 ## Latest source checkpoint
@@ -35,8 +34,8 @@ The correct workbook is V10, not V9: `/AZKAR/Alzekr Encyclopedia/موسوعة_ا
 
 ## Engineering guardrails
 - Repetition inheritance is per-dhikr override > subgroup override > category override > sheet-provided default > unresolved placeholder. Group-wide edits preserve completed counts and explicit per-dhikr overrides.
-- Preserve all user-owned counters, favorites, notes, custom groups, sessions, trash, and widget settings. Never reset storage to recover from parse errors.
-- Do not remove or rename a file based only on a similar name; inspect build references, runtime references, and duplicate hashes first.
+- Preserve user-owned counters, favorites, notes, custom groups, sessions, trash, and widget settings. The V10_2 one-time content migration may replace old content-package revisions only; it must not reset those separate user stores.
+- Keep only `azkar-encyclopedia-v10_2.source.json` as the packaged adhkar source. Do not reintroduce legacy content copies or merge them with V10_2.
 - Keep the documentation copy and packaged runtime content asset separate unless the content pipeline is deliberately changed.
 - Never commit keystores, passwords, API tokens, or signing material. Preserve the existing release signing identity.
 - Religious content remains DRAFT/unverified until human review; do not imply religious validation.
@@ -735,13 +734,3 @@ This checkpoint records source changes already present on `main` and separates t
 - No new build or APK is authorized by this checkpoint. Tests listed above remain authored/unexecuted unless a later run explicitly records otherwise.
 - Keep issues #5 (Quran), #6 (Settings), #7 (cross-app UI), and #10 (Prayer/Adhan) open until their acceptance evidence is attached.
 - The coordinator integrates specialist findings centrally; no autonomous or always-on agent execution is claimed.
-
-
-## Handover update — 2026-12-07 11:05 UTC
-
-- PR #20 merged to `main`: `76dccd43bd0be3a3cf98f2d7553382b2bc2ce5da` (Dropbox JSON merge, importer fixes, Mushaf settings, tajweed package support, Quran daily-wird scheduling).
-- Current build run: [Actions #47806199349](https://github.com/Mohammedazizhedia/Azkar/actions/runs/47806199349), queued at last check. This is the first build intended to validate the new source; no APK is ready until it completes successfully.
-- The legacy Dropbox JSON contains 235 placements across 8 sections. It is merged with V10 at runtime into one DRAFT package; exact matching bodies share canonical records while source placements and provenance are preserved.
-- Dropbox `/AZKAR/Elmoshaf` contains only the Mushaf prompt and consolidated code reference. There is no Quran text ZIP, page artwork/font, tajweed data, tafsir, word glossary, translation, or audio package in that folder.
-- New settings and plan integration are in main. Remaining work: actual licensed Quran/page/tafsir/glossary/translation/audio assets, Quran widget integration, and device acceptance on the Huawei tablet/phone.
-- Version/build remain `0.3.0-dev` / `10`; Debug only. Do not create a release APK or claim page-faithful Madinah rendering until the official assets are acquired and verified.
