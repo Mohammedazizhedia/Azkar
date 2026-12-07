@@ -21,7 +21,7 @@
 - Build workflow permissions are read-only; it validates committed launcher resources without downloading or pushing generated artwork. The one-time bootstrap workflow was removed because signing secrets already exist.
 
 ## Latest source checkpoint
-- Latest code-bearing source checkpoint: `258871523c21875a7cdb6d154328b22efb182ac5` (0.3.0-dev / build 10). Added V10 consolidated-matrix XLSX import, exact-text canonical deduplication, dynamic section discovery, subgroup metadata recovery, ijtihadi count mode and per-group overrides, plus three editorial marker styles and a disable switch. Regression-test sources were added; current source has not been built or tested.
+- Latest code-bearing source checkpoint: `ea25f9134fd90ccb32a86d1410d70661b5456404` (0.3.0-dev / build 10). Added V10 consolidated-matrix XLSX import, exact-text canonical deduplication, dynamic section discovery, subgroup metadata recovery, ijtihadi count mode and per-group overrides, plus three editorial marker styles and a disable switch. Regression-test sources were added; current source has not been built or tested.
 
 ## Latest validation facts
 - The last verified evaluation build remains Actions #1325 on source `24fcb2c7`; 151 JVM tests passed, instrumentation sources compiled, lint had 0 errors / 33 warnings, Debug APK/signature/metadata/checksum artifacts were uploaded, but emulator instrumentation execution was skipped.
@@ -675,7 +675,7 @@ Latest content asset is `androidApp/src/main/assets/content/azkar-encyclopedia-s
 
 
 ## Latest continuation — 2026-12-07 (build 10 remains unchanged)
-- V10 workbook index: 322 placements / 264 unique materials. Some individual worksheet tabs contain inconsistent row totals; the consolidated membership matrix is the import authority. The technical `مقترح - خصائص التطبيق` item is excluded from countable dhikr cards.
+- V10 workbook index: 322 placements / 264 unique materials. Some individual worksheet tabs contain inconsistent row totals; the consolidated membership matrix is the import authority. The technical `مقترح - خصائص التطبيق` item is excluded from countable dhikr cards; its material-type, timing, search-tag, source-link, and audio-reading fields are tracked as roadmap work.
 - XLSX importer: detects the title/header row, discovers section columns dynamically (up to the XLSX format's native column ceiling, with a total-cell safety budget), reads source/default/ijtihadi wording, maps source editorial states, and creates separate canonical records and section placements. Section tabs enrich placement order and subgroup labels.
 - Count policy: initial ijtihadi value is 4/7/100 only when the parsed default is 4/7/100; otherwise 7. Source ijtihadi wording is retained. The mode is opt-in/off by default and has separate persisted overrides for each section/subgroup.
 - Verification markers: green verified, amber unverified, purple ijtihad, blue under review, red rejected; selectable side bar/corner/border and a global off switch.
