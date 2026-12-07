@@ -411,8 +411,11 @@ object AzkarEncyclopediaJsonImporter {
             .lowercase()
 
 
-    private fun containsHundredCount(normalized: String): Boolean =
-        Regex("(^|\\\\s)(مائة|مئة|مائه|مئه)(?=\\\\s|$|[،؛,.])").containsMatchIn(normalized)
+    private fun containsHundredCount(normalized: String): Boolean {
+        val hasHundred = listOf("مائة", "مئة", "مائه", "مئه").any(normalized::contains)
+        val hasRepetition = listOf("مرة", "مرات", "مره").any(normalized::contains)
+        return hasHundred && hasRepetition
+    }
 
     private fun extractSimpleCount(sourceText: String): Int? {
         val normalized = normalizeCountText(sourceText)
@@ -427,7 +430,7 @@ object AzkarEncyclopediaJsonImporter {
 
     private fun matchesHundredBefore(text: String, index: Int): Boolean {
         val start = (index - 16).coerceAtLeast(0)
-        return text.substring(start, index).contains("مائة") || text.substring(start, index).contains("مئة")
+        return listOf("مائة", "مئة", "مائه", "مئه").any(text.substring(start, index)::contains)
     }
 
     private fun unresolvedRepetition(
