@@ -283,3 +283,6 @@ Do not delete or materially weaken an approved requirement without explicit user
 - Friday quiet mode is opt-in and independently configurable; preserve a restoration alarm so disabling automations cannot leave Do Not Disturb active indefinitely.
 - Keep Adhan recordings user-selected and local until a catalogue's redistribution licences and attribution are verified. No unverified audio source is bundled.
 - Keep the after-Adhan supplication in a sourced reminder card; do not duplicate it into the canonical adhkar dataset without the separate content-integrity review.
+
+
+- Add native current-device location selection using Android `LocationManager` with runtime coarse/fine permission handling. Do not assume the device's time zone matches a manually selected remote city; require the user to verify it before saving.
