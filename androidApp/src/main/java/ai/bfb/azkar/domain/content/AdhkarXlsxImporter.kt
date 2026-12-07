@@ -227,7 +227,7 @@ object AdhkarXlsxImporter {
         return headers.mapIndexedNotNull { index, raw ->
             val normalized = normalizeHeader(raw)
             if (index > metadataEnd && raw.isNotBlank() &&
-                !normalized.contains("الأقسام") && !normalized.contains("نص") && !normalized.contains("خصائص التطبيق")) raw else null
+                !normalized.contains("الاقسام") && !normalized.contains("نص") && !normalized.contains("خصائص التطبيق")) raw else null
         }.isNotEmpty()
     }
 

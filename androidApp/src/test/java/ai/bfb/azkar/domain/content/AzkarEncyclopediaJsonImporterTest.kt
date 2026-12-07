@@ -72,6 +72,20 @@ class AzkarEncyclopediaJsonImporterTest {
 
 
     @Test
+    fun canonicalJsonTemplateImportsWithOptionalEditorialFieldsBlank() {
+        val candidates = listOf(
+            File("../docs/content/templates/azkar-import.template.json"),
+            File("docs/content/templates/azkar-import.template.json")
+        )
+        val template = candidates.firstOrNull { it.isFile }?.readText(Charsets.UTF_8)
+            ?: error("Canonical Azkar JSON template was not found.")
+        val imported = AzkarEncyclopediaJsonImporter.importDraft(template, "canonical-template-test")
+        assertEquals(2, imported.dhikr.size)
+        assertEquals(2, imported.placements.size)
+        assertEquals(null, imported.dhikr.last().virtueAr)
+    }
+
+    @Test
     fun importerAcceptsAdditionalSectionsWithoutAFixedSectionLimit() {
         val source = """
             {
@@ -141,6 +155,18 @@ class AzkarEncyclopediaJsonImporterTest {
         )
         assertEquals(false, AzkarEncyclopediaJsonImporter.isSourceFormat(appPackage))
     }
+    @Test
+    fun repetitionParserAcceptsVocalizedAndUnvocalizedArabicWithoutChangingSourceText() {
+        val vocalized = AzkarEncyclopediaJsonImporter.parseRepetition("ثَلَاثَ مَرَّاتٍ")
+        val unvocalized = AzkarEncyclopediaJsonImporter.parseRepetition("ثلاث مرات")
+        assertEquals(3, vocalized.defaultCount)
+        assertEquals(3, unvocalized.defaultCount)
+        assertEquals(CountSelectionPolicy.FIXED, unvocalized.selectionPolicy)
+        assertEquals("ثلاث مرات", unvocalized.sourceTextAr)
+        val hundred = AzkarEncyclopediaJsonImporter.parseRepetition("مئة مرة")
+        assertEquals(100, hundred.defaultCount)
+    }
+
     @Test
     fun suggestedIjtihadiCountFollowsTheSpecifiedDefaults() {
         assertEquals(4, suggestedIjtihadiCount(4))
