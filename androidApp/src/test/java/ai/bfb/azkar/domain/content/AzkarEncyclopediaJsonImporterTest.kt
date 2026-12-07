@@ -29,7 +29,7 @@ class AzkarEncyclopediaJsonImporterTest {
         assertEquals(1, imported.placements.count { it.sectionId == null })
         assertEquals(25, imported.placements.mapNotNull { it.sectionId }.distinct().size)
         assertEquals(BatchStatus.DRAFT, imported.batch.status)
-        assertTrue(imported.dhikr.all { it.bodyAr.isNotBlank() && !it.referenceText.isNullOrBlank() })
+        assertTrue(imported.dhikr.all { it.bodyAr.isNotBlank() && it.referenceText?.isNotBlank() == true })
         assertTrue(imported.dhikr.none { it.bodyAr.contains("حقل نوع المادة") })
         assertTrue(imported.placements.none { it.sectionTitleAr.orEmpty().contains("خصائص التطبيق") })
     }
