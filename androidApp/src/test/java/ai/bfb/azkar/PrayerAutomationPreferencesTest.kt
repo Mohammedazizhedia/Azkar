@@ -8,6 +8,19 @@ import org.junit.Test
 
 class PrayerAutomationPreferencesTest {
     @Test
+    fun FridayModeIsOffByDefaultAndHasSafeConfigurableWindow() {
+        val preferences = PrayerAutomationPreferences()
+        assertFalse(preferences.fridayModeEnabled)
+        assertEquals(20, preferences.fridayQuietMinutesBefore)
+        assertEquals(90, preferences.fridaySilentDurationMinutes)
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun FridayQuietDurationCannotBeTooShort() {
+        PrayerAutomationPreferences(fridaySilentDurationMinutes = 10)
+    }
+
+    @Test
     fun adhanIsDisabledByDefaultAndAllPrayerSlotsAreAvailable() {
         val preferences = PrayerAutomationPreferences()
         assertFalse(preferences.adhanEnabled)
