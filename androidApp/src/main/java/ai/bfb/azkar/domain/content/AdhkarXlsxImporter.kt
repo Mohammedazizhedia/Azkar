@@ -164,9 +164,10 @@ object AdhkarXlsxImporter {
                     dhikrId = canonicalId,
                     collection = collection,
                     position = ++position,
-                    repetition = AzkarEncyclopediaJsonImporter.parseRepetition(
-                        rawCount.ifBlank { "عدد غير محدد في المصدر" },
-                        sourceIjtihadiTextAr = rawIjtihadi.ifBlank { null }
+                    repetition = parseReviewedRepetition(
+                        sourceText = rawCount.ifBlank { "عدد غير محدد في المصدر" },
+                        sourceIjtihadiTextAr = rawIjtihadi.ifBlank { null },
+                        editorialStatusText = statusText
                     ),
                     sectionId = sectionId,
                     sectionTitleAr = sectionLabel,
@@ -283,7 +284,7 @@ object AdhkarXlsxImporter {
         val sectionColumns = rawHeaders.mapIndexedNotNull { index, rawName ->
             val name = rawName.trim()
             val normalized = normalizeHeader(name)
-            if (index > lastMetadataColumn && name.isNotBlank() && !normalized.contains("الأقسام") &&
+            if (index > lastMetadataColumn && name.isNotBlank() && !normalized.contains("الاقسام") &&
                 !normalized.contains("نص") && !normalized.contains("خصائص التطبيق")) index to name else null
         }
         require(sectionColumns.isNotEmpty()) { "لم يتم العثور على أعمدة الأقسام في الشيت المجمع." }
@@ -389,9 +390,10 @@ object AdhkarXlsxImporter {
                     dhikrId = candidate.canonicalId,
                     collection = collection,
                     position = index + 1,
-                    repetition = AzkarEncyclopediaJsonImporter.parseRepetition(
-                        rawCount.ifBlank { "عدد غير محدد في المصدر" },
-                        sourceIjtihadiTextAr = rawIjtihadi.ifBlank { null }
+                    repetition = parseReviewedRepetition(
+                        sourceText = rawCount.ifBlank { "عدد غير محدد في المصدر" },
+                        sourceIjtihadiTextAr = rawIjtihadi.ifBlank { null },
+                        editorialStatusText = statusText
                     ),
                     sectionId = sectionId,
                     sectionTitleAr = sectionName,
@@ -629,6 +631,27 @@ object AdhkarXlsxImporter {
             }
         }
         return rows
+    }
+
+    private fun parseReviewedRepetition(
+        sourceText: String,
+        sourceIjtihadiTextAr: String?,
+        editorialStatusText: String
+    ): RepetitionDefinition {
+        val parsed = AzkarEncyclopediaJsonImporter.parseRepetition(
+            sourceText,
+            sourceIjtihadiTextAr = sourceIjtihadiTextAr
+        )
+        val explicitlyUnverified = editorialStatusText.isNotBlank() &&
+            editorialStatusFromSource(editorialStatusText) == EditorialStatus.USER_SUBMITTED_UNVERIFIED
+        if (!explicitlyUnverified) return parsed
+        return parsed.copy(
+            defaultCount = null,
+            options = emptyList(),
+            selectionPolicy = CountSelectionPolicy.EDITORIAL_REVIEW_REQUIRED,
+            noteAr = sourceText,
+            sourceTextAr = sourceText
+        )
     }
 
     private fun normalizeHeader(value: String): String =
