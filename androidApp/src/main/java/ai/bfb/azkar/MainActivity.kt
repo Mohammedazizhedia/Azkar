@@ -2468,7 +2468,7 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
                         allAdhkar.filter { item ->
                             customTargets[item.id] != true && when {
                                 groupKey.startsWith("subgroup:") -> item.subgroupId == groupKey.removePrefix("subgroup:")
-                                else -> item.categoryId == groupKey.removePrefix("section:") && item.subgroupId == null
+                                else -> item.categoryId == groupKey.removePrefix("section:") && (item.subgroupId == null || ijtihadiGroupTargets["subgroup:${item.subgroupId}"] == null)
                             }
                         }.forEach { item -> targets = targets + (item.id to ijtihadiDefaultTarget(item)) }
                     }
