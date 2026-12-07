@@ -5,6 +5,7 @@ import ai.bfb.azkar.domain.prayer.FardPrayer
 import ai.bfb.azkar.domain.prayer.MissedPrayerReason
 import ai.bfb.azkar.domain.prayer.PrayerAccountabilityEngine
 import ai.bfb.azkar.domain.prayer.PrayerOutcome
+import ai.bfb.azkar.domain.prayer.accountabilityDateForPrayer
 import androidx.core.app.NotificationCompat
 
 import android.app.AlarmManager
@@ -334,7 +335,7 @@ internal class PrayerAlarmReceiver : BroadcastReceiver() {
         val channelId = ensurePrayerNotificationChannel(context, prayer)
         val prayerSettings = runCatching { SharedPreferencesPrayerDashboardRepository(context).load() }.getOrNull()
         val zone = runCatching { ZoneId.of(prayerSettings?.timeZoneId ?: ZoneId.systemDefault().id) }.getOrElse { ZoneId.systemDefault() }
-        val accountabilityDate = java.time.Instant.ofEpochMilli(accountabilityPrayerAtMillis).atZone(zone).toLocalDate()
+        val accountabilityDate = accountabilityDateForPrayer(java.time.Instant.ofEpochMilli(accountabilityPrayerAtMillis), zone)
         val launch = context.packageManager.getLaunchIntentForPackage(context.packageName)
         val contentIntent = launch?.let {
             it.putExtra("open_prayer_accountability", true)
