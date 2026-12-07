@@ -591,3 +591,7 @@ The user has authorized the project manager to close work only after its accepta
 ## 2026-12-07 — Content import and editorial display follow-up
 - Source now supports consolidated V10 membership matrices as the authority for canonical-to-section placements; per-section worksheets provide subgroup/order/count details.
 - The V10 workbook is not yet approved or bundled as active content. The next verification gate is importing the original XLSX on a device, reconciling its index counts, and reviewing the resulting DRAFT.
+
+
+## V10 technical proposal captured separately
+- [ ] Add structured material type (Quran / Hadith / Wird), timing, search tags, source-link metadata (including Durrar al-Sunniyyah where appropriate), and audio-reading metadata to content records and filters. This comes from the workbook's `مقترح - خصائص التطبيق` sheet and is intentionally not imported as a countable dhikr.
