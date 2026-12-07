@@ -57,6 +57,26 @@ class QuranWirdPlanGeneratorTest {
     }
 
     @Test
+    fun wrapsAtTheEndWithoutSkippingRemainingPagesOrUnits() {
+        val date = LocalDate.of(2026, 12, 7)
+        val config = QuranWirdScheduleConfig(
+            variableUnit = QuranWirdUnit.PAGES,
+            variableAmountPerDay = 10,
+            currentCursor = 601,
+            fixedAndDayRules = emptyList()
+        )
+        val ranges = QuranWirdPlanGenerator.generateForDate(config, date)
+        assertEquals(listOf(601 to 604, 1 to 6), ranges.map { it.rangeStart to it.rangeEnd })
+        assertEquals(7, QuranWirdPlanGenerator.advanceCursorAfterCompletion(config).currentCursor)
+
+        val juz = QuranWirdPlanGenerator.generateForDate(
+            QuranWirdScheduleConfig(variableUnit = QuranWirdUnit.JUZ, variableAmountPerDay = 4, currentCursor = 29, fixedAndDayRules = emptyList()),
+            date
+        )
+        assertEquals(listOf(29, 30, 1, 2), juz.map { it.rangeStart })
+    }
+
+    @Test
     fun advancesSequentialCursorWithoutChangingUnit() {
         val config = QuranWirdScheduleConfig(variableUnit = QuranWirdUnit.PAGES, variableAmountPerDay = 10, currentCursor = 1)
         val next = QuranWirdPlanGenerator.advanceCursorAfterCompletion(config)
