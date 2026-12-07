@@ -47,7 +47,7 @@ internal object ContentPackageJsonValidator {
                 optionalNullableString(item, it, path)
             }
             enum(item.get("editorialStatus"),
-                setOf("user_submitted_unverified", "under_review", "verified", "rejected"), "$path.editorialStatus")
+                setOf("user_submitted_unverified", "under_review", "verified", "ijtihad", "rejected"), "$path.editorialStatus")
             if (item.has("revision")) positiveInt(item.get("revision"), "$path.revision")
             val provenance = item.getJSONObject("provenance")
             objectFields(provenance, setOf("kind", "batchId"), setOf("sourceLocator", "submittedAt"), "$path.provenance")
@@ -76,7 +76,7 @@ internal object ContentPackageJsonValidator {
 
             val repetition = item.getJSONObject("repetition")
             val repPath = "$path.repetition"
-            objectFields(repetition, setOf("default", "options"), setOf("selectionPolicy", "noteAr", "sourceTextAr"), repPath)
+            objectFields(repetition, setOf("default", "options"), setOf("selectionPolicy", "noteAr", "sourceTextAr", "ijtihadiCount", "sourceIjtihadiTextAr"), repPath)
             optionalNullablePositiveInt(repetition, "default", repPath)
             val options = repetition.getJSONArray("options")
             val seen = mutableSetOf<Int>()
@@ -91,6 +91,8 @@ internal object ContentPackageJsonValidator {
             }
             optionalNullableString(repetition, "noteAr", repPath)
             optionalNullableString(repetition, "sourceTextAr", repPath)
+            optionalNullablePositiveInt(repetition, "ijtihadiCount", repPath)
+            optionalNullableString(repetition, "sourceIjtihadiTextAr", repPath)
             val policy = repetition.optString("selectionPolicy", "fixed")
             val defaultCount = if (repetition.isNull("default")) null else positiveInt(repetition.get("default"), "$repPath.default")
             if (policy == "fixed") require(defaultCount != null && options.length() == 0) {
