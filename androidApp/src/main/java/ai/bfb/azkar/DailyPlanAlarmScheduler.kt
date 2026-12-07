@@ -19,6 +19,15 @@ import java.time.ZoneId
  * Local reminders for the user's saved daily plan. Only today and tomorrow are
  * scheduled; saving a plan replaces the previous pending reminders.
  */
+internal fun shouldScheduleMissedDhikrReminder(
+    remindersEnabled: Boolean,
+    isDhikr: Boolean,
+    isPriority: Boolean,
+    isCompleted: Boolean,
+    missedAtMillis: Long,
+    nowMillis: Long
+): Boolean = remindersEnabled && isDhikr && isPriority && !isCompleted && missedAtMillis > nowMillis
+
 internal object DailyPlanAlarmScheduler {
     private const val PREFS = "azkar_daily_plan_alarm_ids"
     private const val PLAN_PREFS = "azkar_daily_plans_v1"
@@ -77,9 +86,15 @@ internal object DailyPlanAlarmScheduler {
                 }
                 // Only explicitly prioritized Dhikr tasks receive the additional
                 // gentle missed-task reminder. Quran tasks are not changed here.
-                if (missedRemindersEnabled && dhikrId != null && task.optBoolean("priority", false)) {
-                    val missedAt = dueAt + 30L * 60_000L
-                    if (missedAt > now) {
+                val missedAt = dueAt + 30L * 60_000L
+                if (shouldScheduleMissedDhikrReminder(
+                        remindersEnabled = missedRemindersEnabled,
+                        isDhikr = dhikrId != null,
+                        isPriority = task.optBoolean("priority", false),
+                        isCompleted = task.optBoolean("completed", false),
+                        missedAtMillis = missedAt,
+                        nowMillis = now
+                    )) {
                         val requestCode = ("$date:$taskId:missed").hashCode() and 0x7fffffff
                         val missedIntent = Intent(app, DailyPlanAlarmReceiver::class.java)
                             .setAction(ACTION)
