@@ -6,6 +6,9 @@ on:
   push:
     branches:
       - main
+  pull_request:
+    branches:
+      - main
 
 concurrency:
   group: azkar-android-${{ github.ref }}
@@ -16,8 +19,8 @@ permissions:
 
 jobs:
   build:
-    # Manual dispatch only; source/doc commits never start a build.
-    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[build]')
+    # Validate pull requests, manual dispatches, and explicitly tagged main builds.
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request' || contains(github.event.head_commit.message, '[build]')
     name: Build Debug APK only
     runs-on: ubuntu-latest
     timeout-minutes: 20
