@@ -40,6 +40,9 @@ class SharedPreferencesCustomDhikrGroupRepository(
     @Synchronized
     override fun upsert(group: CustomDhikrGroup) {
         val existing = loadAll()
+        require(existing.none { it.id != group.id && it.name.equals(group.name.trim(), ignoreCase = true) }) {
+            "A custom group with this name already exists"
+        }
         val existingIndex = existing.indexOfFirst { it.id == group.id }
         val groups = if (existingIndex >= 0) {
             existing.toMutableList().apply { this[existingIndex] = group }
