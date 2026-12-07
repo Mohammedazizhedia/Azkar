@@ -725,7 +725,6 @@ private fun AzkarApp(
     var categoryOrderMenuId by remember { mutableStateOf<String?>(null) }
     var customGroupOrderMenuId by remember { mutableStateOf<String?>(null) }
     var groupMemberOrderMenuId by remember { mutableStateOf<String?>(null) }
-    var dashboardGroupOrderMenuId by remember { mutableStateOf<String?>(null) }
     var focusIndex by remember { mutableIntStateOf(0) }
     var pendingPlanDhikrId by remember { mutableStateOf(initialPlanDhikrId) }
     LaunchedEffect(selectedCollection, selectedSubgroupId, visibleAdhkar.size) { focusIndex = 0 }
@@ -4114,6 +4113,7 @@ private fun SettingsDialog(
 ) {
     var globalText by remember(globalTarget) { mutableStateOf(globalTarget.toString()) }
     var selectedSection by remember { mutableStateOf("general") }
+    var dashboardGroupOrderMenuId by remember { mutableStateOf<String?>(null) }
     var itemSearch by remember { mutableStateOf("") }
     val context = LocalContext.current
     val prayerRepository = remember(context) { SharedPreferencesPrayerDashboardRepository(context.applicationContext) }
