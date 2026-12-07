@@ -197,7 +197,7 @@ internal data class DailyPlanProgressSummary(
     val percent: Int
 )
 
-internal fun dailyPlanHistoricalTaskProgress(
+internal fun dailyPlanDateScopedTaskProgress(
     task: DailyPlanTask,
     date: LocalDate,
     today: LocalDate,
@@ -209,7 +209,7 @@ internal fun dailyPlanHistoricalTaskProgress(
     // snapshots. Historical charts must use the completion flag saved for
     // that plan date instead of today's counter value.
     if (task.dhikrId != null && date != today) return if (task.completed) 1f else 0f
-    return dailyPlanTaskProgress(task, counterProgress, counterTargets, quranProgress)
+    return dailyPlanDateScopedTaskProgress(task, selectedDate, today, counterProgress, counterTargets, quranProgress)
 }
 
 internal fun summarizeDailyPlanProgress(
@@ -218,17 +218,18 @@ internal fun summarizeDailyPlanProgress(
     counterTargets: Map<String, Int>,
     quranProgress: Map<String, QuranTaskPageProgress>,
     planDate: LocalDate,
+    today: LocalDate,
     now: LocalDateTime
 ): DailyPlanProgressSummary {
     if (tasks.isEmpty()) return DailyPlanProgressSummary(0, 0, 0, 0, 0)
-    val progress = tasks.map { dailyPlanTaskProgress(it, counterProgress, counterTargets, quranProgress) }
+    val progress = tasks.map { dailyPlanDateScopedTaskProgress(it, planDate, today, counterProgress, counterTargets, quranProgress) }
     val completed = progress.count { it >= 1f }
     val partial = progress.count { it > 0f && it < 1f }
     val notStarted = progress.count { it <= 0f }
     val missed = tasks.count { task ->
         val time = task.scheduledTime?.let { runCatching { LocalTime.parse(it) }.getOrNull() }
         val due = time?.let { LocalDateTime.of(planDate, it) }
-        val fraction = dailyPlanTaskProgress(task, counterProgress, counterTargets, quranProgress)
+        val fraction = dailyPlanDateScopedTaskProgress(task, planDate, today, counterProgress, counterTargets, quranProgress)
         fraction < 1f && due != null && !due.isAfter(now)
     }
     val percent = (progress.average() * 100).toInt()
@@ -527,7 +528,7 @@ internal fun DailyPlanDashboardScreen(
     val quranProgress = quranProgressLoad.getOrDefault(emptyMap())
     val quranProgressError = quranProgressLoad.exceptionOrNull()?.message
     val progressSummary = summarizeDailyPlanProgress(
-        tasks, counterProgress, counterTargets, quranProgress, selectedDate, LocalDateTime.now()
+        tasks, counterProgress, counterTargets, quranProgress, selectedDate, today, LocalDateTime.now()
     )
     val completedCount = progressSummary.completed
     val percent = progressSummary.percent
@@ -539,7 +540,7 @@ internal fun DailyPlanDashboardScreen(
             val dayQuranProgress = runCatching { store.loadQuranProgress(date) }.getOrDefault(emptyMap())
             val loadedTasks = dayTasks.getOrDefault(emptyList())
             val ratio = if (loadedTasks.isEmpty()) 0f else loadedTasks.map {
-                dailyPlanHistoricalTaskProgress(it, date, today, counterProgress, counterTargets, dayQuranProgress)
+                dailyPlanDateScopedTaskProgress(it, date, today, counterProgress, counterTargets, dayQuranProgress)
             }.average().toFloat()
             Triple(date, if (dayTasks.isSuccess) loadedTasks.size else -1, ratio)
         }
@@ -693,7 +694,7 @@ internal fun DailyPlanDashboardScreen(
             Spacer(Modifier.height(8.dp))
             Text("إنجاز مجموعات الأذكار", color = palette.text, fontWeight = FontWeight.Bold, fontSize = 13.sp)
             adhkarGroups.entries.forEachIndexed { groupIndex, (groupName, groupTasks) ->
-                val groupDone = groupTasks.count { dailyPlanTaskProgress(it, counterProgress, counterTargets) >= 1f }
+                val groupDone = groupTasks.count { dailyPlanDateScopedTaskProgress(it, selectedDate, today, counterProgress, counterTargets, quranProgress) >= 1f }
                 Surface(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(13.dp), color = palette.surface) {
                     Column(Modifier.padding(horizontal = 8.dp, vertical = 7.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
