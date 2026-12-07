@@ -8,9 +8,9 @@ import org.junit.Test
 
 class AzkarEncyclopediaJsonImporterTest {
     private fun originalSourceFile(): File {
-        val source = File("src/main/assets/content/azkar-encyclopedia-v10_2.source.json")
+        val source = File("src/main/assets/content/azkar-encyclopedia-v11.source.json")
         return source.takeIf { it.isFile }
-            ?: error("The authoritative V10_2 encyclopedia source asset was not found.")
+            ?: error("The authoritative V11 encyclopedia source asset was not found.")
     }
 
     @Test
@@ -20,7 +20,7 @@ class AzkarEncyclopediaJsonImporterTest {
 
         val imported = AzkarEncyclopediaJsonImporter.importDraft(
             sourceText,
-            "azkar-encyclopedia-v10-2-test"
+            "azkar-encyclopedia-v11-test"
         )
 
         assertEquals(290, imported.dhikr.size)
@@ -83,9 +83,9 @@ class AzkarEncyclopediaJsonImporterTest {
     }
 
     @Test
-    fun bundledV10_2SourceImportsTheFullMatrixWithoutTechnicalFeatureContent() {
-        val source = File("src/main/assets/content/azkar-encyclopedia-v10_2.source.json").readText(Charsets.UTF_8)
-        val imported = AzkarEncyclopediaJsonImporter.importDraft(source, "v10-2-bundled-source-test")
+    fun bundledV11SourceImportsTheFullMatrixWithoutTechnicalFeatureContent() {
+        val source = File("src/main/assets/content/azkar-encyclopedia-v11.source.json").readText(Charsets.UTF_8)
+        val imported = AzkarEncyclopediaJsonImporter.importDraft(source, "v11-bundled-source-test")
         assertEquals(290, imported.dhikr.size)
         assertEquals(349, imported.placements.size)
         assertEquals(348, imported.placements.count { it.sectionId != null })
