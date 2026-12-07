@@ -195,7 +195,7 @@ object AzkarEncyclopediaJsonImporter {
         // Any workbook-supplied ijtihadi value is retained as audit text, not used as the active value.
         val ijtihadi = suggestedIjtihadiCount(extractSimpleCount(sourceText))
         val preservedIjtihadiText = sourceIjtihadiTextAr ?: explicitIjtihadiCount?.toString()
-        if (Regex("عَدَدٌ مَفْتُوحٌ|يُكْثِرُ|حَسَبَ التَّيَسُّرِ|يُكَرِّرُهَا").containsMatchIn(sourceText)) {
+        if (Regex("عَدَدٌ مَفْتُوحٌ|يُكْثِرُ|حَسَبَ التَّيَسُّرِ|يُكَرِّرُهَا|مَا تَيَسَّرَ|أَوْ أَكْثَرَ|أَوْ مَا تَيَسَّرَ|أُسْبُوعِيًّا").containsMatchIn(sourceText)) {
             return unresolvedRepetition(sourceText, ijtihadi, preservedIjtihadiText)
         }
 
