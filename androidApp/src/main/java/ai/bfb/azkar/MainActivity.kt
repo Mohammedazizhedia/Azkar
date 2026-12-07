@@ -368,6 +368,7 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
     var showVerificationColors by remember { mutableStateOf(prefs.getBoolean("show_verification_colors", true)) }
     var verificationColorStyle by remember { mutableStateOf((prefs.getString("verification_color_style", "SIDE_BAR") ?: "SIDE_BAR").takeIf { it in setOf("SIDE_BAR", "CORNER", "BORDER") } ?: "SIDE_BAR") }
     var showCompletedDhikr by remember { mutableStateOf(prefs.getBoolean("show_completed_dhikr", false)) }
+    var dailyPlanRemindersEnabled by remember { mutableStateOf(prefs.getBoolean("daily_plan_reminders_enabled", true)) }
     var showAppearance by remember { mutableStateOf(false) }
     var homeAppearanceDraft by remember(showAppearance) { mutableStateOf(appSettings.homeAppearance) }
     var homeImageImportStatus by remember { mutableStateOf<String?>(null) }
@@ -2615,6 +2616,12 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
                     showCompletedDhikr = enabled
                     prefs.edit().putBoolean("show_completed_dhikr", enabled).apply()
                 },
+                dailyPlanRemindersEnabled = dailyPlanRemindersEnabled,
+                onSetDailyPlanRemindersEnabled = { enabled ->
+                    dailyPlanRemindersEnabled = enabled
+                    prefs.edit().putBoolean("daily_plan_reminders_enabled", enabled).apply()
+                    DailyPlanAlarmScheduler.scheduleUpcoming(context)
+                },
                 onSetGlobal = { newValue ->
                     globalTarget = newValue
                     appSettings = appSettings.copy(globalRepetitionDefault = newValue)
@@ -4034,6 +4041,8 @@ private fun SettingsDialog(
     onSetCompletionBehavior: (CompletionBehavior) -> Unit,
     showCompletedDhikr: Boolean,
     onSetShowCompletedDhikr: (Boolean) -> Unit,
+    dailyPlanRemindersEnabled: Boolean,
+    onSetDailyPlanRemindersEnabled: (Boolean) -> Unit,
     keepScreenOnInFocusMode: Boolean,
     onSetKeepScreenOnInFocusMode: (Boolean) -> Unit,
     showUnverifiedContentWarning: Boolean,
@@ -4290,6 +4299,14 @@ private fun SettingsDialog(
                                 Text("يمكنك الرجوع للأذكار التي انتهيت منها وإظهارها مرة أخرى.", color = palette.muted, fontSize = 10.sp)
                             }
                             Switch(checked = showCompletedDhikr, onCheckedChange = onSetShowCompletedDhikr)
+                        }
+                        HorizontalDivider(color = palette.accent.copy(alpha = .15f))
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text("تنبيهات الخطة اليومية", color = palette.text, fontSize = 12.sp)
+                                Text("تحكم في تذكيرات مواعيد الأذكار المحفوظة في خطة اليوم والغد.", color = palette.muted, fontSize = 10.sp)
+                            }
+                            Switch(checked = dailyPlanRemindersEnabled, onCheckedChange = onSetDailyPlanRemindersEnabled)
                         }
                         HorizontalDivider(color = palette.accent.copy(alpha = .15f))
                         Text("طريقة التعامل مع الذكر المكتمل", color = palette.text, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
