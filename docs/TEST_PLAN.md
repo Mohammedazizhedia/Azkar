@@ -344,3 +344,25 @@ All listed tests are authored or planned; none are represented as executed until
 - [ ] Verify all imported records remain DRAFT/USER_SUBMITTED_UNVERIFIED and approval gate blocks unverified content.
 - [ ] Verify existing counters, favorites, notes, custom groups and current approved package are unchanged.
 - [ ] Verify CSV round-trip with groupName and JSON staging up to the file picker's 10 MiB limit.
+
+
+## Build 10 continuation — V10 import, ijtihadi counts, and editorial markers
+
+### Automated test source added (not yet executed)
+- JSON importer accepts 100 dynamic sections without a fixed section-count limit.
+- Ijtihadi policy preserves defaults 4, 7, and 100; all other values default to 7; explicit source ijtihadi wording is retained separately.
+- XLSX importer handles V10-style title rows and Arabic headers, parses numeric and Arabic-word repetition values, and retains source editorial status and subgroup labels.
+- Consolidated XLSX membership matrix deduplicates exact-text canonical records while creating separate section placements; per-section tabs supply order, subgroup, and count wording.
+- Technical app-feature proposal is not emitted as a countable dhikr.
+
+### Manual device verification required
+1. Import the original V10 XLSX through Content Management. Confirm it stages as DRAFT and does not replace the active content automatically.
+2. Compare the generated canonical/placement counts with the workbook index (322 placements / 264 materials), accounting for the single non-dhikr technical proposal excluded from the app catalogue. Investigate any mismatch before approval.
+3. Verify the three source states: موثوق, غير موثق, اجتهاد; verify under-review/rejected states remain distinct if present.
+4. Verify count examples: default 4 → ijtihadi 4; 100 → 100; 7 → 7; 3/10/1/open-ended → 7. Confirm source ijtihadi wording is retained.
+5. Toggle ijtihadi mode on/off. Confirm it is off on a fresh install, standard counts remain unchanged, counter progress is preserved, and custom per-dhikr targets remain in control.
+6. Set different ijtihadi values for two sections and two subgroups; confirm each override affects only its own placement group and survives app restart.
+7. Try side bar, corner, border, and global disable. Confirm color is not the sole status cue and expanded details show the status text.
+8. Confirm favorites, notes, custom groups, order, trash, widget selections, and counters remain intact after staging/review/approval.
+
+**Validation status:** no build or tests have been run for this source checkpoint; physical-device validation is pending.
