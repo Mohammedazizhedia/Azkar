@@ -58,3 +58,7 @@ The existing official source references are recorded in `docs/QURAN_TAFSIR_SOURC
 - Previous current-main build run `47803574031` failed: 203 tests executed, 6 failed. The Arabic hundred-count normalization and XLSX taxonomy/unverified-count defects have been corrected on this feature branch.
 - New tests and this integration still require CI verification.
 - No APK is claimed for this branch until its own workflow completes and artifacts are checked.
+
+
+## Build retry — 2026-12-07 11:06 UTC
+- The first post-merge workflow run #47806199349 was cancelled during Gradle setup after subsequent documentation pushes to main interrupted its concurrency group. This does not indicate a source-code test result. A fresh current-HEAD Debug verification is triggered by this commit.
