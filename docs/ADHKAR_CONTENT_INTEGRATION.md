@@ -5,9 +5,9 @@
 - Source: user-provided `azkar_encyclopedia v3.json` (253 source records across eight sections).
 - Comparison: its 253 records and the four source fields (text, count, benefit, source) match the repository's previous `source.v2.json` record-for-record; v3 is a versioned continuation, not a different 253-record dataset.
 - App asset: `androidApp/src/main/assets/content/azkar-encyclopedia-source.v3.json`.
-- Integrated records: 255 total; the original 253 are preserved, with two requested salawat appended under `أذكار الصلاة / الصلاة على النبي`.
+- Integrated records: 254 total; all original 253 records are preserved exactly, with one user-specified salawat appended under `أذكار الصلاة / الصلاة على النبي`.
   1. **صلاة المدد** — exact wording supplied by the user. Editorial status: `IJTIHAD` / اجتهاد. No count is imposed because the user did not specify one.
-  2. **صلاة الإنعام** — wording used for the requested entry: «اللهم صل وسلم وبارك على سيدنا محمد وعلى آله عدد إنعام الله وإفضاله». Editorial status: `IJTIHAD` / اجتهاد. No special virtue or fixed repetition is claimed.
+- **صلاة الإنعام** remains pending: its exact wording and source were not present in the supplied sheet, so no text has been invented or inserted.
 - Importer now preserves the `ijtihad` status and the `الصلاة على النبي` subgroup.
 - All content remains a DRAFT; this is not a religious approval or verification.
 
