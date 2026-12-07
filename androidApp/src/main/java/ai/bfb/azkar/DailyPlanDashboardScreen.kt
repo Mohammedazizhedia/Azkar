@@ -611,8 +611,13 @@ internal fun DailyPlanDashboardScreen(
                                     save(tasks.map { if (it.id == task.id) it.copy(completed = checked) else it })
                                 }
                             )
+                            val linkedDhikr = task.dhikrId?.let { dhikrId -> adhkarOptions.firstOrNull { it.id == dhikrId } }
                             Column(Modifier.weight(1f)) {
-                                Text(task.title, color = palette.text, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                                Text(
+                                    linkedDhikr?.text ?: task.title,
+                                    color = palette.text, fontWeight = FontWeight.SemiBold, fontSize = 12.sp,
+                                    lineHeight = 18.sp, maxLines = 3
+                                )
                                 Text(
                                     task.kind.label + if (task.detail.isBlank()) "" else " • " + task.detail,
                                     color = palette.muted, fontSize = 9.sp
