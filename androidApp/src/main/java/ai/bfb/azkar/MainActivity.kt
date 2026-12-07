@@ -818,6 +818,7 @@ private fun AzkarApp(
         selectionMode = false
         selectedDhikrIds = emptySet()
         val shouldReturnToDailyPlan = returnToDailyPlanAfterDhikr
+        returnToDailyPlanAfterDhikr = false
         restoreHiddenAdhkarWhenReturningHome()
         if (shouldReturnToDailyPlan) {
             showStatistics = true
