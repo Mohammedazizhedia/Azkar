@@ -2513,7 +2513,7 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
                     }
                     categoryTargets = updated
                     allAdhkar.filter { it.categoryId == categoryId && customTargets[it.id] != true }.forEach { item ->
-                        targets = targets + (item.id to (item.subgroupId?.let { subgroupTargets[it] } ?: value ?: item.initialTarget))
+                        targets = targets + (item.id to if (appSettings.useIjtihadiCounts) ijtihadiDefaultTarget(item) else normalDefaultTarget(item))
                     }
                 },
                 onSetItem = { id, value ->
@@ -2523,7 +2523,7 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
                 },
                 onResetItem = { id ->
                     val item = allAdhkar.first { it.id == id }
-                    val inherited = item.subgroupId?.let { subgroupTargets[it] } ?: categoryTargets[item.categoryId] ?: item.initialTarget
+                    val inherited = if (appSettings.useIjtihadiCounts) ijtihadiDefaultTarget(item) else normalDefaultTarget(item)
                     targets = targets + (id to inherited)
                     customTargets = customTargets + (id to false)
                     prefs.edit().remove("target_${id}").putBoolean("custom_${id}", false).apply()
