@@ -543,7 +543,10 @@ internal fun DailyPlanDashboardScreen(
             )
         }
 
-        if (Build.VERSION.SDK_INT >= 33 && context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+        if (context.getSharedPreferences("azkar_preferences", Context.MODE_PRIVATE).getBoolean("daily_plan_reminders_enabled", true) &&
+            Build.VERSION.SDK_INT >= 33 &&
+            context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
             OutlinedButton(
                 onClick = { notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS) },
                 modifier = Modifier.fillMaxWidth()
