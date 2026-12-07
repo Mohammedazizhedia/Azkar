@@ -474,12 +474,12 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
         val loadResult = withContext(Dispatchers.IO) {
             val repository = LocalContentRepository(context.applicationContext)
             val sourceResult = runCatching {
-                val sourceJson = context.assets.open("content/azkar-encyclopedia-v10_2.source.json")
+                val sourceJson = context.assets.open("content/azkar-encyclopedia-v11.source.json")
                     .bufferedReader(Charsets.UTF_8).use { reader -> reader.readText() }
                 AzkarEncyclopediaJsonImporter.importDraft(sourceJson, stableEncyclopediaBatchId(sourceJson))
             }
             var storageError = sourceResult.exceptionOrNull()?.let {
-                it.message ?: "تعذرت قراءة ملف الأذكار المعتمد azkar-encyclopedia-v10_2.source.json."
+                it.message ?: "تعذرت قراءة ملف الأذكار المعتمد azkar-encyclopedia-v11.source.json."
             }
             val authoritativePackage = sourceResult.getOrNull()
             val installedPackage = if (authoritativePackage != null) {
@@ -4741,7 +4741,7 @@ private fun ContentManagementScreen(
     }
     var staged by remember(repository) {
         mutableStateOf(runCatching {
-            repository.stagedRevisions().lastOrNull { it.contentVersion == "encyclopedia-v10.2-draft" }
+            repository.stagedRevisions().lastOrNull { it.contentVersion == "encyclopedia-v11-draft" }
                 ?: screenPrefs.getString("staged_batch_id", null)?.let { batchId ->
                     val revision = screenPrefs.getInt("staged_revision", -1)
                     if (revision > 0) repository.staged(batchId, revision) else null
