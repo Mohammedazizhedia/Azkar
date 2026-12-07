@@ -708,24 +708,6 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
     fun syncDailyPlanDhikr(dhikrId: String, completed: Boolean) {
         DailyPlanStore(context).setDhikrCompleted(LocalDate.now(), dhikrId, completed)
     }
-    fun undoLastDhikrCompletion(): Boolean {
-        val entry = completionUndoStack.lastOrNull() ?: return false
-        completionUndoStack = completionUndoStack.dropLast(1)
-        val restoredHidden = hiddenCompletedIds - entry.dhikrId
-        val restoredDismissed = dismissedCompletedIds - entry.dhikrId
-        hiddenCompletedIds = restoredHidden
-        dismissedCompletedIds = restoredDismissed
-        prefs.edit()
-            .putStringSet(hiddenPreferenceKey, restoredHidden)
-            .putStringSet(dismissedPreferenceKey, restoredDismissed)
-            .apply()
-        progress = progress + (entry.dhikrId to entry.previousCount)
-        counterProgressRepository.save(entry.dhikrId, entry.previousCount)
-        refreshLinkedWidgets()
-        recordCounterEvent(entry.dhikrId, -1, entry.previousCount, entry.target)
-        syncDailyPlanDhikr(entry.dhikrId, entry.previousCount >= entry.target)
-        return true
-    }
     fun recordCounterEvent(dhikrId: String, delta: Int, resultingCount: Int, target: Int) {
         if (delta == 0) return
         val event = CounterActivityEvent(
@@ -754,6 +736,24 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
                 runCatching { updateAllAzkarWidgets(context) }
             }
         }
+    }
+    fun undoLastDhikrCompletion(): Boolean {
+        val entry = completionUndoStack.lastOrNull() ?: return false
+        completionUndoStack = completionUndoStack.dropLast(1)
+        val restoredHidden = hiddenCompletedIds - entry.dhikrId
+        val restoredDismissed = dismissedCompletedIds - entry.dhikrId
+        hiddenCompletedIds = restoredHidden
+        dismissedCompletedIds = restoredDismissed
+        prefs.edit()
+            .putStringSet(hiddenPreferenceKey, restoredHidden)
+            .putStringSet(dismissedPreferenceKey, restoredDismissed)
+            .apply()
+        progress = progress + (entry.dhikrId to entry.previousCount)
+        counterProgressRepository.save(entry.dhikrId, entry.previousCount)
+        refreshLinkedWidgets()
+        recordCounterEvent(entry.dhikrId, -1, entry.previousCount, entry.target)
+        syncDailyPlanDhikr(entry.dhikrId, entry.previousCount >= entry.target)
+        return true
     }
     val listState = rememberLazyListState()
     LaunchedEffect(pendingPlanDhikrId, visibleAdhkar) {
@@ -1501,11 +1501,14 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
                                 recordCounterEvent(dhikr.id, if (next > count) 1 else 0, next, target)
                                 syncDailyPlanDhikr(dhikr.id, next >= target)
                                 if (next > count && next >= target) {
-                                    completionUndoStack = (completionUndoStack + DhikrCompletionUndo(
-                                        dhikrId = dhikr.id,
-                                        previousCount = count.coerceAtLeast(0),
-                                        target = target.coerceAtLeast(1)
-                                    )).takeLast(100)
+                                    completionUndoStack = pushDhikrCompletionUndo(
+                                        completionUndoStack,
+                                        DhikrCompletionUndo(
+                                            dhikrId = dhikr.id,
+                                            previousCount = count.coerceAtLeast(0),
+                                            target = target.coerceAtLeast(1)
+                                        )
+                                    )
                                     when (appSettings.completionBehavior) {
                                         CompletionBehavior.KEEP_VISIBLE -> Unit
                                         CompletionBehavior.HIDE_ON_SWIPE -> Unit
