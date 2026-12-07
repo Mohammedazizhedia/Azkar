@@ -201,3 +201,11 @@ Do not delete or materially weaken an approved requirement without explicit user
 - Mashishiyya and the requested ahzab must not be added from partial, conflicting, or uncollated text; retain them as pending until a complete source and human collation are available.
 - Standard Debug build workflow is hard-capped at 20 minutes. To achieve this, the default workflow runs JVM tests, compiles Android instrumentation tests, lint, and APK assembly without emulator boot/run. This reduces runtime coverage; instrumentation tests remain compiled but are not executed in this fast path.
 - No version/build-number change and no build dispatch in this integration batch.
+
+
+## 2026-12-07 — Daily plan and shared dhikr presentation
+- In daily-plan rows and the Home plan preview, display the linked dhikr body instead of its numbered source title. Do not change the saved schedule, reminder, counter, completion, or ordering settings.
+- Add a persisted opt-in setting to open categories with no subgroups directly on their adhkar. Categories with subgroups keep the existing hierarchy and explicit show-all action; this setting never flattens a branched category.
+- Use one Quran-aware dhikr text presentation for all entries: retain Quranic curly braces, center a detected basmala on its own line, and show a trailing bracketed surah/ayah citation below the text. Do not alter stored source text or references.
+- Custom group names must be unique (case-insensitive); renaming the same group remains valid and must preserve its stable ID and position.
+- No build/version increment or test pass is claimed until CI is run.
