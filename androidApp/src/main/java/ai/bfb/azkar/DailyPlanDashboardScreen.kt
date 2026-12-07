@@ -722,7 +722,7 @@ internal fun DailyPlanDashboardScreen(
                 HorizontalDivider(color = palette.muted.copy(alpha = .16f))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text("السنن الرواتب", color = palette.muted, fontSize = 10.sp)
-                    Text("${prayerSummary.rawatibCompletedRakaat} / 12 ركعة", color = palette.text, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+                    Text("${prayerSummary.rawatibCompletedRakaat} / ${prayerSummary.rawatibRequiredRakaat} ركعة", color = palette.text, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text("الشفع والوتر", color = palette.muted, fontSize = 10.sp)
