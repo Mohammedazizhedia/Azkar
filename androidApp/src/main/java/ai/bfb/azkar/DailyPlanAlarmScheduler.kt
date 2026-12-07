@@ -120,7 +120,6 @@ internal object DailyPlanAlarmScheduler {
                     }
                 }
             }
-        }
         if (scheduledIds.isNotEmpty()) {
             // One midnight refresh advances the two-day window without cancelling
             // other tasks that may have reminders scheduled for the same minute.
