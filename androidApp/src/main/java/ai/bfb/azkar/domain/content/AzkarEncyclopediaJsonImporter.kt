@@ -320,10 +320,14 @@ object AzkarEncyclopediaJsonImporter {
         // Any workbook-supplied ijtihadi value is retained as audit text, not used as the active value.
         val ijtihadi = suggestedIjtihadiCount(extractSimpleCount(sourceText))
         val preservedIjtihadiText = sourceIjtihadiTextAr ?: explicitIjtihadiCount?.toString()
-        val numericSourceCount = sourceText.trim()
+        val normalizedSource = normalizeCountText(sourceText)
+        val numericSourceCount = normalizedSource
             .replace('٠', '0').replace('١', '1').replace('٢', '2').replace('٣', '3')
             .replace('٤', '4').replace('٥', '5').replace('٦', '6').replace('٧', '7')
             .replace('٨', '8').replace('٩', '9')
+            .replace('۰', '0').replace('۱', '1').replace('۲', '2').replace('۳', '3')
+            .replace('۴', '4').replace('۵', '5').replace('۶', '6').replace('۷', '7')
+            .replace('۸', '8').replace('۹', '9')
             .toIntOrNull()?.takeIf { it in 1..100_000 }
         if (numericSourceCount != null) {
             return RepetitionDefinition(
@@ -335,31 +339,32 @@ object AzkarEncyclopediaJsonImporter {
                 sourceIjtihadiTextAr = preservedIjtihadiText
             )
         }
-        if (Regex("عَدَدٌ مَفْتُوحٌ|يُكْثِرُ|حَسَبَ التَّيَسُّرِ|يُكَرِّرُهَا|مَا تَيَسَّرَ|أَوْ أَكْثَرَ|أَوْ مَا تَيَسَّرَ|أُسْبُوعِيًّا").containsMatchIn(sourceText)) {
+        if (Regex("عدد مفتوح|يكثر|حسب التيسر|يكررها|ما تيسر|او اكثر|او ما تيسر|اسبوعيا").containsMatchIn(normalizedSource)) {
             return unresolvedRepetition(sourceText, ijtihadi, preservedIjtihadiText)
         }
 
         val patterns = listOf(
-            "مِائَة" to 100,
-            "عَشْر" to 10,
-            "سَبْع" to 7,
-            "أَرْبَع" to 4,
-            "ثَلَاث" to 3,
-            "مَرَّة" to 1
+            "مائة" to 100,
+            "مئة" to 100,
+            "عشر" to 10,
+            "سبع" to 7,
+            "اربع" to 4,
+            "ثلاث" to 3,
+            "مرة" to 1
         )
         val matches = patterns.flatMap { (token, value) ->
-            Regex(Regex.escape(token)).findAll(sourceText).map { CountToken(it.range.first, value) }.toList()
+            Regex(Regex.escape(token)).findAll(normalizedSource).map { CountToken(it.range.first, value) }.toList()
         }.sortedBy { it.index }
             .filter { token ->
-                !(token.value == 1 && matchesHundredBefore(sourceText, token.index))
+                !(token.value == 1 && matchesHundredBefore(normalizedSource, token.index))
             }
         val values = matches.map { it.value }.distinct()
 
-        if (sourceText.contains("أَوْ") && values.size > 1) {
+        if (normalizedSource.contains("او") && values.size > 1) {
             val optionsFollowSourceOrder = matches.drop(1).indices.all { index ->
                 val start = matches[index].index
                 val end = matches[index + 1].index
-                sourceText.substring(start, end).contains("أَوْ")
+                normalizedSource.substring(start, end).contains("او")
             }
             if (optionsFollowSourceOrder) {
                 return RepetitionDefinition(
@@ -386,6 +391,14 @@ object AzkarEncyclopediaJsonImporter {
         return unresolvedRepetition(sourceText, ijtihadi, preservedIjtihadiText)
     }
 
+    private fun normalizeCountText(value: String): String =
+        java.text.Normalizer.normalize(value, java.text.Normalizer.Form.NFD)
+            .replace(Regex("[\\u064B-\\u065F\\u0670\\u0640]"), "")
+            .replace('أ', 'ا').replace('إ', 'ا').replace('آ', 'ا')
+            .replace('ى', 'ي')
+            .lowercase()
+
+
     private fun extractSimpleCount(sourceText: String): Int? {
         val tokens = listOf("مِائَة" to 100, "عَشْر" to 10, "سَبْع" to 7, "أَرْبَع" to 4, "ثَلَاث" to 3, "مَرَّة" to 1)
         val matches = tokens.flatMap { (token, value) -> Regex(Regex.escape(token)).findAll(sourceText).map { it.range.first to value }.toList() }.sortedBy { it.first }
@@ -396,7 +409,7 @@ object AzkarEncyclopediaJsonImporter {
 
     private fun matchesHundredBefore(text: String, index: Int): Boolean {
         val start = (index - 16).coerceAtLeast(0)
-        return text.substring(start, index).contains("مِائَة")
+        return text.substring(start, index).contains("مائة") || text.substring(start, index).contains("مئة")
     }
 
     private fun unresolvedRepetition(
