@@ -578,6 +578,18 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
             }.toMap()
         )
     }
+    // A subgroup override sits between its parent category and individual dhikr overrides.
+    var subgroupTargets by remember {
+        mutableStateOf(
+            allAdhkar.mapNotNull { it.subgroupId }.distinct().mapNotNull { subgroupId ->
+                if (prefs.contains("subgroup_target_$subgroupId")) {
+                    subgroupId to prefs.getInt("subgroup_target_$subgroupId", globalTarget).coerceAtLeast(1)
+                } else null
+            }.toMap()
+        )
+    }
+    var showGroupTargetDialog by remember { mutableStateOf(false) }
+    var groupTargetInput by remember { mutableStateOf("") }
     var customTargets by remember {
         mutableStateOf(allAdhkar.associate { it.id to prefs.getBoolean("custom_${it.id}", false) })
     }
@@ -586,7 +598,7 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
             item.id to if (customTargets[item.id] == true) {
                 prefs.getInt("target_${item.id}", item.initialTarget).coerceAtLeast(1)
             } else {
-                (categoryTargets[item.categoryId] ?: item.initialTarget).coerceAtLeast(1)
+                (item.subgroupId?.let { subgroupTargets[it] } ?: categoryTargets[item.categoryId] ?: item.initialTarget).coerceAtLeast(1)
             }
         })
     }
@@ -936,6 +948,15 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
                             contentDescription = if (selectionMode) "إنهاء تحديد الأذكار" else "تحديد الأذكار",
                             tint = if (selectionMode) palette.accent else palette.muted
                         )
+                    }
+                    IconButton(
+                        enabled = adhkarBrowseLevel == 2 && selectedCollection != "favorites" && visibleAdhkar.isNotEmpty(),
+                        onClick = {
+                            groupTargetInput = ""
+                            showGroupTargetDialog = true
+                        }
+                    ) {
+                        Icon(Icons.Default.Tune, contentDescription = "تغيير عدد المجموعة بالكامل", tint = palette.accent)
                     }
                     IconButton(onClick = { showAppearance = true }) { Icon(Icons.Default.Palette, contentDescription = "المظهر", tint = palette.accent) }
                     IconButton(enabled = adhkarBrowseLevel == 2, onClick = { focusMode = !focusMode; focusIndex = 0 }) {
@@ -2411,7 +2432,7 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
                     }
                     categoryTargets = updated
                     allAdhkar.filter { it.categoryId == categoryId && customTargets[it.id] != true }.forEach { item ->
-                        targets = targets + (item.id to (value ?: item.initialTarget))
+                        targets = targets + (item.id to (item.subgroupId?.let { subgroupTargets[it] } ?: value ?: item.initialTarget))
                     }
                 },
                 onSetItem = { id, value ->
@@ -2821,6 +2842,60 @@ private fun DhikrCard(
             text = { Text("سيختفي من القوائم، ويمكنك استعادته خلال 30 يومًا من سلة المحذوفات. لن يُحذف النص الأصلي من حزمة المحتوى.", color = palette.muted) },
             confirmButton = { TextButton(onClick = { onMoveToTrash(); showTrashConfirm = false }) { Text("نقل إلى السلة") } },
             dismissButton = { TextButton(onClick = { showTrashConfirm = false }) { Text("إلغاء") } },
+            containerColor = palette.surface
+        )
+    }
+
+    if (showGroupTargetDialog) {
+        val groupItems = allAdhkar.filter { item ->
+            item.categoryId == selectedCollection &&
+                (selectedSubgroupId == null || item.subgroupId == selectedSubgroupId)
+        }
+        AlertDialog(
+            onDismissRequest = { showGroupTargetDialog = false },
+            title = { Text("تغيير عدد المجموعة بالكامل", color = palette.text) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        if (selectedSubgroupId == null) "سيُطبّق العدد على أذكار المجموعة الرئيسية كلها." else "سيُطبّق العدد على جميع أذكار هذه المجموعة الفرعية.",
+                        color = palette.muted,
+                        fontSize = 12.sp
+                    )
+                    OutlinedTextField(
+                        value = groupTargetInput,
+                        onValueChange = { value -> groupTargetInput = value.filter(Char::isDigit).take(4) },
+                        label = { Text("العدد الجديد") },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Text("سيظل العدد الحالي المنجَز محفوظًا، كما ستظل التعديلات الفردية الخاصة بكل ذكر كما هي.", color = palette.muted, fontSize = 10.sp)
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    val newTarget = groupTargetInput.toIntOrNull()?.takeIf { it in 1..9999 }
+                    if (newTarget != null && groupItems.isNotEmpty()) {
+                        if (selectedSubgroupId != null) {
+                            subgroupTargets = subgroupTargets + (selectedSubgroupId!! to newTarget)
+                            prefs.edit().putInt("subgroup_target_$selectedSubgroupId", newTarget).apply()
+                        } else {
+                            categoryTargets = categoryTargets + (selectedCollection to newTarget)
+                            prefs.edit().putInt("category_target_$selectedCollection", newTarget).apply()
+                        }
+                        groupItems.filterNot { customTargets[it.id] == true }.forEach { item ->
+                            val inherited = item.subgroupId?.let { subgroupTargets[it] }
+                                ?: categoryTargets[item.categoryId]
+                                ?: item.initialTarget
+                            targets = targets + (item.id to inherited)
+                        }
+                    }
+                    showGroupTargetDialog = false
+                }) { Text("تطبيق على المجموعة") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showGroupTargetDialog = false }) { Text("إلغاء") }
+            },
             containerColor = palette.surface
         )
     }
