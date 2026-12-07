@@ -1,6 +1,6 @@
 # Azkar — Project State
 
-**Last updated:** 2026-12-06  
+**Last updated:** 2026-12-07  
 **Product version:** 0.3.0-dev  
 **Build number:** 10  
 **Android versionCode:** 10  
@@ -12,12 +12,12 @@
 **Approved platform scope:** Android Native + HarmonyOS Native (separate implementation)
 
 ## Current truth
-The latest code-bearing source checkpoint is `a139dcfc029098eb0adf07a6eac2987802dae372` (version 0.3.0-dev / build 10); subsequent commits reconcile documentation only. It adds fail-safe Quran progress decoding and a regression test source; the test has not been executed. It adds exact daily-plan Quran target resolution and reader navigation on top of the importer, Quran, prayer regression-test, and Adhan diagnostics updates; it has NOT been verified by CI. The last verified evaluation build remains GitHub Actions #1325 on source commit `24fcb2c7bf67748a2b81ea38a70761750b65c8c5`: 151 JVM tests passed, instrumentation-test sources compiled, lint had 0 errors / 33 warnings, Debug APK assembly, package/version/signature verification, and APK/ZIP/checksum uploads succeeded. Emulator instrumentation execution was skipped, and Samsung/Huawei physical-device acceptance remains pending. The latest observed push workflow run #1495 (`47703426461`) concluded `skipped`; it is not test evidence. No current-HEAD APK or test pass is claimed.
+The latest code-bearing source checkpoint is `83c70b0195ec7ae1d7287e6c817adf94ac37619b` (version 0.3.0-dev / build 10). It adds persistent subgroup-level repetition overrides and a group-wide target editor; no build or tests have been run for this checkpoint. It adds fail-safe Quran progress decoding and a regression test source; the test has not been executed. It adds exact daily-plan Quran target resolution and reader navigation on top of the importer, Quran, prayer regression-test, and Adhan diagnostics updates; it has NOT been verified by CI. The last verified evaluation build remains GitHub Actions #1325 on source commit `24fcb2c7bf67748a2b81ea38a70761750b65c8c5`: 151 JVM tests passed, instrumentation-test sources compiled, lint had 0 errors / 33 warnings, Debug APK assembly, package/version/signature verification, and APK/ZIP/checksum uploads succeeded. Emulator instrumentation execution was skipped, and Samsung/Huawei physical-device acceptance remains pending. The latest observed push workflow run #1495 (`47703426461`) concluded `skipped`; it is not test evidence. No current-HEAD APK or test pass is claimed.
 
 ## Implemented source features (build-10 source checkpoint; physical-device validation pending)
 - Content schema v1, JSON codec/validator, revision staging, review, fingerprint-gated approval, approved snapshots, rollback, and bundled DRAFT fallback.
 - First batch: 47 canonical records and 46 placements (24 morning / 22 evening). Religious text, virtues, and references remain user-submitted and not independently reviewed.
-- Counter progress repository retaining legacy preference keys; selectable repetition alternatives; progress-preserving target changes; list completion policies with Undo; Focus Mode recovery and session history.
+- Counter progress repository retaining legacy preference keys; sheet-derived initial repetition defaults and selectable alternatives; progress-preserving target changes; persistent global/category/subgroup/per-item target inheritance; group-wide target editing; list completion policies with Undo; Focus Mode recovery and session history.
 - Favorites and per-dhikr local notes (notes are currently plaintext on-device).
 - Multi-select individual adhkar, select the current collection, select multiple built-in groups and custom groups, save selected adhkar as custom groups, share via Android Sharesheet, and export TXT, Markdown, JSON, CSV, and HTML. CSV includes UTF-8 BOM and spreadsheet formula-injection mitigation.
 - Reading-screen selection mode now exposes Save as Group, Export, and Share directly in a compact action panel, alongside Select All and Clear; batch actions are disabled when nothing is selected. Completed dhikr cards show a small completion indicator beside the title when the personal counter reaches its target. These are presentation/usability changes only.
