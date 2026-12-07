@@ -1,6 +1,6 @@
 # Azkar — Product & Engineering Roadmap
 
-Last updated: 2026-12-06  
+Last updated: 2026-12-07  
 Repository: https://github.com/Mohammedazizhedia/Azkar
 
 Legend: [x] source implemented (current-HEAD verification pending) · [ ] open / not yet implemented or validated.
@@ -26,6 +26,10 @@ Legend: [x] source implemented (current-HEAD verification pending) · [ ] open /
 - [x] Initial screen design and wireframe specifications.
 - [x] Initial Home, collection filters, statistics dialog, settings dialog, content management, and Widget Studio source foundations (not accepted as finished UI).
 - [ ] Final visual mockups and user review.
+- [x] Daily-plan tasks display the linked dhikr text instead of numbered source titles; existing schedule/reminder/progress controls remain intact (device validation pending).
+- [x] Configurable direct opening for categories without subgroups; categories with subgroups retain nested navigation and the show-all action.
+- [x] Shared Quran-aware dhikr card template: curly-braced ayah text, centered basmala, and surah/ayah reference footer; source/virtue details remain expandable.
+- [x] Custom-group create/edit validation rejects duplicate names and preserves stable group identity/order.
 - [ ] Full responsive phone/tablet validation, RTL/LTR, font scaling, screen readers, and touch-target audit.
 
 ## Stage 4 — Architecture, settings, accessibility
