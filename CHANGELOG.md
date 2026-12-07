@@ -1,3 +1,12 @@
+## 2026-12-07 — Adhkar encyclopedia DRAFT integration
+
+- Added the latest versioned 255-record encyclopedia asset while preserving all 253 original source entries.
+- Added user-specified Salat al-Madad and requested Salat al-Inam under the Prophet-salawat subgroup; both are explicitly classified as **ijtihad / unverified**, with no invented repetition count or special virtue.
+- Added importer support and an instrumentation assertion for the ijtihad editorial status.
+- Reduced the standard Debug workflow to a 20-minute job cap; normal path no longer boots an emulator.
+- The encyclopedia remains DRAFT. Mashishiyya and the requested ahzab remain pending complete-source collation.
+- No APK/ZIP build was started; version/build number unchanged.
+
 # Changelog
 
 ## 0.2.0-dev — 2026-12-04
