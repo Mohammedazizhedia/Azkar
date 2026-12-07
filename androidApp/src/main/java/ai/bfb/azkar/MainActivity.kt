@@ -146,23 +146,6 @@ internal data class Dhikr(
     val editorialStatus: ai.bfb.azkar.domain.content.EditorialStatus = ai.bfb.azkar.domain.content.EditorialStatus.USER_SUBMITTED_UNVERIFIED
 )
 
-private val sampleAdhkar = listOf(
-    Dhikr(
-        "tasbeeh", "التسبيح", "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ",
-        "من الأذكار العظيمة التي ورد فضلها في السنة النبوية.",
-        "صحيح البخاري وصحيح مسلم — يُراجع توثيق النص قبل اعتماد قاعدة المحتوى النهائية.", 100
-    ),
-    Dhikr(
-        "istighfar", "الاستغفار", "أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ",
-        "ذكر يتضمن طلب المغفرة والتوبة إلى الله.",
-        "ورد في السنة النبوية؛ يُستكمل التخريج التفصيلي في قاعدة المحتوى.", 100
-    ),
-    Dhikr(
-        "hawqala", "الحوقلة", "لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ",
-        "كنز من كنوز الجنة كما ورد في الحديث الصحيح.",
-        "صحيح البخاري وصحيح مسلم.", 10
-    )
-)
 private fun ContentPackage.toDisplayAdhkar(): List<Dhikr> {
     val byId = dhikr.associateBy { it.id }
     return placements.sortedWith(compareBy<DhikrPlacement>({ it.collection.ordinal }, { it.position }))
@@ -490,50 +473,22 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
         contentLoading = true
         val loadResult = withContext(Dispatchers.IO) {
             val repository = LocalContentRepository(context.applicationContext)
-            val currentResult = runCatching { repository.current() }
-            val currentPackage = currentResult.getOrNull()
-            var storageError = currentResult.exceptionOrNull()?.let {
-                it.message ?: "تعذرت قراءة حزمة الأذكار المحفوظة."
-            }
-            val v10EncyclopediaPackage = runCatching {
+            val sourceResult = runCatching {
                 val sourceJson = context.assets.open("content/azkar-encyclopedia-v10_2.source.json")
                     .bufferedReader(Charsets.UTF_8).use { reader -> reader.readText() }
                 AzkarEncyclopediaJsonImporter.importDraft(sourceJson, stableEncyclopediaBatchId(sourceJson))
-            }.getOrNull()
-            // The original 235-record Dropbox JSON is already represented by this immutable
-            // imported DRAFT asset. Merge it with V10 by exact body text while retaining every
-            // placement and both sets of source references; never overwrite an approved package.
-            val legacyDropboxPackage = runCatching {
-                context.assets.open("content/azkar-encyclopedia-draft.v1.json")
-                    .bufferedReader(Charsets.UTF_8).use { reader -> reader.readText() }
-                    .let(ContentPackageJsonCodec::decode)
-            }.getOrNull()
-            val encyclopediaPackage = when {
-                v10EncyclopediaPackage != null && legacyDropboxPackage != null -> runCatching {
-                    ContentPackageMerger.mergeDrafts(
-                        primary = v10EncyclopediaPackage,
-                        secondary = legacyDropboxPackage,
-                        batchId = "azkar-encyclopedia-merged-2026-12-07"
-                    )
-                }.onFailure { failure ->
-                    storageError = failure.message ?: "تعذر دمج موسوعة الأذكار الأصلية مع إصدار V10."
-                }.getOrNull()
-                else -> v10EncyclopediaPackage ?: legacyDropboxPackage
             }
-            val bundledPackage = runCatching {
-                context.assets.open("content/seed-batch-01.v1.json")
-                    .bufferedReader(Charsets.UTF_8).use { reader -> reader.readText() }.let(ContentPackageJsonCodec::decode)
-            }.getOrNull()
-            // Never stage bundled fallbacks when a saved package or staged revision cannot be read.
-            if (storageError == null && encyclopediaPackage?.batch?.status == BatchStatus.DRAFT) {
-                runCatching { repository.stage(encyclopediaPackage) }
-                    .onFailure { storageError = it.message ?: "تعذر حفظ مسودة موسوعة الأذكار." }
+            var storageError = sourceResult.exceptionOrNull()?.let {
+                it.message ?: "تعذرت قراءة ملف الأذكار المعتمد azkar-encyclopedia-v10_2.source.json."
             }
-            if (storageError == null && bundledPackage?.batch?.status == BatchStatus.DRAFT) {
-                runCatching { repository.stage(bundledPackage) }
-                    .onFailure { storageError = it.message ?: "تعذر حفظ حزمة الأذكار المبدئية." }
-            }
-            (listOfNotNull(currentPackage ?: encyclopediaPackage ?: bundledPackage)) to storageError
+            val authoritativePackage = sourceResult.getOrNull()
+            val installedPackage = if (authoritativePackage != null) {
+                runCatching { repository.installAuthoritativeDraft(authoritativePackage) }
+                    .onFailure { failure ->
+                        storageError = failure.message ?: "تعذر تثبيت ملف الأذكار المعتمد."
+                    }.getOrNull()
+            } else null
+            (listOfNotNull(installedPackage)) to storageError
         }
         contentPackages = loadResult.first
         contentStorageError = loadResult.second
@@ -545,7 +500,6 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
     val allAdhkar = remember(contentPackages, personalizationRevision) {
         contentPackages.flatMap { it.toDisplayAdhkar() }
             .distinctBy { it.id }
-            .ifEmpty { sampleAdhkar }
             .map(personalizationRepository::apply)
     }
     var adhkarCategoryOrder by remember(context) {
