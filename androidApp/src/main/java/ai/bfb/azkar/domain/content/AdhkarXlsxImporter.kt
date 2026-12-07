@@ -287,7 +287,7 @@ object AdhkarXlsxImporter {
             val name = rawName.trim()
             val normalized = normalizeHeader(name)
             if (index > lastMetadataColumn && name.isNotBlank() && !normalized.contains("الاقسام") &&
-                !normalized.contains("نص") && !normalized.contains("خصائص التطبيق")) index to name else null
+                !normalized.contains("نص") && !normalized.contains("خصائص التطبيق") && !normalized.startsWith("مقترح")) index to name else null
         }
         require(sectionColumns.isNotEmpty()) { "لم يتم العثور على أعمدة الأقسام في الشيت المجمع." }
 
@@ -300,7 +300,7 @@ object AdhkarXlsxImporter {
         val canonicalByBody = linkedMapOf<String, DhikrContent>()
         val candidatesBySection = sectionColumns.associate { it.second to linkedMapOf<String, ConsolidatedPlacementCandidate>() }
         val excludedNonDhikrSections = rawHeaders.map { it.trim() }.filter {
-            it.isNotBlank() && normalizeHeader(it).contains("خصائص التطبيق")
+            it.isNotBlank() && (normalizeHeader(it).contains("خصائص التطبيق") || normalizeHeader(it).startsWith("مقترح"))
         }.toMutableSet()
         var featureOnlyRows = 0
 
@@ -311,7 +311,7 @@ object AdhkarXlsxImporter {
             val selectedSections = sectionColumns.filter { (index, _) -> isMembershipSelected(row.getOrNull(index).orEmpty()) }
                 .map { it.second }
             if (selectedSections.isEmpty()) return@forEach
-            val dhikrSections = selectedSections.filterNot { normalizeHeader(it).contains("خصائص التطبيق") }
+            val dhikrSections = selectedSections.filterNot { normalizeHeader(it).contains("خصائص التطبيق") || normalizeHeader(it).startsWith("مقترح") }
             if (dhikrSections.isEmpty()) {
                 featureOnlyRows++
                 return@forEach
@@ -371,7 +371,7 @@ object AdhkarXlsxImporter {
         val placements = mutableListOf<DhikrPlacement>()
         val acceptedSections = mutableListOf<String>()
         sectionColumns.forEach { (_, sectionName) ->
-            if (normalizeHeader(sectionName).contains("خصائص التطبيق")) return@forEach
+            if (normalizeHeader(sectionName).contains("خصائص التطبيق") || normalizeHeader(sectionName).startsWith("مقترح")) return@forEach
             val metadata = sectionMetadata[sectionName].orEmpty()
             val candidates = candidatesBySection.getValue(sectionName).values.sortedWith(
                 compareBy<ConsolidatedPlacementCandidate> { metadata[it.body]?.rowNumber ?: it.aggregateRowNumber }
