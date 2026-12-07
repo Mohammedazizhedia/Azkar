@@ -174,4 +174,10 @@ class DailyPlanTaskProgressTest {
         assertEquals(0.5f, dailyPlanTaskProgress(quran, emptyMap(), emptyMap(), progress), 0.001f)
     }
 
+
+    @Test fun dailyPlanKeepsMainAndSubgroupNamesTogether() {
+        assertEquals("أذكار الصباح", dailyPlanDhikrGroupLabel("أذكار الصباح", null))
+        assertEquals("أذكار الصباح • الاستغفار", dailyPlanDhikrGroupLabel("أذكار الصباح", "الاستغفار"))
+        assertEquals("أذكار الصباح", dailyPlanDhikrGroupLabel("أذكار الصباح", "  "))
+    }
 }
