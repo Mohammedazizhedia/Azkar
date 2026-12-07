@@ -103,6 +103,42 @@ class AdhkarXlsxImporterTest {
         }
     }
 
+    @Test fun importsV10TitleRowsDynamicSectionsAndSeparateRepetitionColumns() {
+        val headers = listOf("مُسَلْسَلٌ", "الذِّكْرُ", "الْأَعْدَادُ الِافْتِرَاضِيَّةُ", "الْأَعْدَادُ الِاجْتِهَادِيَّةُ", "الْفَائِدَةُ", "السَّنَدُ", "التَّوْثِيقُ", "مُلَاحَظَةُ التَّوْثِيقِ")
+        val morning = inlineWorksheet(listOf(
+            listOf("أذكار الصباح"),
+            headers,
+            listOf("", "أَوَّلًا: المجموعة الأولى"),
+            listOf("1", "نص مكرر", "أَرْبَعُ مَرَّاتٍ", "99", "فائدة صباح", "مصدر صباح", "موثوق", "ملاحظة صباح"),
+            listOf("2", "نص اجتهادي", "مِائَةَ مَرَّةٍ", "12", "فائدة اجتهادية", "مصدر اجتهادي", "اجتهاد", "ملاحظة اجتهادية")
+        ))
+        val evening = inlineWorksheet(listOf(
+            listOf("أذكار المساء"),
+            headers,
+            listOf("1", "نص مكرر", "سَبْعُ مَرَّاتٍ", "5", "فائدة مساء", "مصدر مساء", "موثوق", "ملاحظة مساء")
+        ))
+        val bytes = workbookWithNamedSheets(listOf(
+            "فهرس الأذكار والإحصائيات" to inlineWorksheet(listOf(listOf("فهرس"), listOf("ملخص"))),
+            "الشيت المجمع الشامل" to inlineWorksheet(listOf(headers, listOf("1", "نسخة مجمعة", "1", "1", "فائدة", "مصدر", "موثوق", ""))),
+            "أذكار الصباح" to morning,
+            "أذكار المساء" to evening
+        ))
+
+        val imported = AdhkarXlsxImporter.importDraft(bytes, "v10-workbook-test")
+
+        assertEquals(3, imported.placements.size)
+        assertEquals(2, imported.dhikr.size)
+        assertEquals(listOf(4, 100, 7), imported.placements.map { it.repetition.defaultCount })
+        assertEquals(listOf(4, 100, 7), imported.placements.map { it.repetition.ijtihadiCount })
+        assertEquals(listOf("99", "12", "5"), imported.placements.map { it.repetition.sourceIjtihadiTextAr })
+        assertEquals(EditorialStatus.VERIFIED, imported.dhikr.first().editorialStatus)
+        assertEquals(EditorialStatus.IJTIHAD, imported.dhikr.last().editorialStatus)
+        assertEquals(imported.placements.first().dhikrId, imported.placements.last().dhikrId)
+        assertEquals("أَوَّلًا: المجموعة الأولى", imported.placements.first().subgroupTitleAr)
+        assertEquals("أذكار الصباح", imported.placements.first().sectionTitleAr)
+        assertEquals("أذكار المساء", imported.placements.last().sectionTitleAr)
+    }
+
     private fun workbookWithNamedSheets(sheets: List<Pair<String, String>>): ByteArray {
         val output = ByteArrayOutputStream()
         ZipOutputStream(output).use { zip ->
