@@ -79,7 +79,9 @@ object ContentPackageJsonCodec {
                             selectionPolicy = repetitionJson.optString("selectionPolicy", "fixed")
                                 .let(::countPolicyFromJson),
                             noteAr = repetitionJson.nullableString("noteAr"),
-                            sourceTextAr = repetitionJson.nullableString("sourceTextAr")
+                            sourceTextAr = repetitionJson.nullableString("sourceTextAr"),
+                            ijtihadiCount = repetitionJson.nullableInt("ijtihadiCount"),
+                            sourceIjtihadiTextAr = repetitionJson.nullableString("sourceIjtihadiTextAr")
                         ),
                         timingNoteAr = item.nullableString("timingNoteAr"),
                         sectionId = item.nullableString("sectionId"),
@@ -142,6 +144,8 @@ object ContentPackageJsonCodec {
                 .put("selectionPolicy", item.repetition.selectionPolicy.toJson())
                 .putNullable("noteAr", item.repetition.noteAr)
                 .putNullable("sourceTextAr", item.repetition.sourceTextAr)
+                .putNullable("ijtihadiCount", item.repetition.ijtihadiCount)
+                .putNullable("sourceIjtihadiTextAr", item.repetition.sourceIjtihadiTextAr)
             placements.put(
                 JSONObject()
                     .put("id", item.id)
@@ -195,6 +199,7 @@ object ContentPackageJsonCodec {
         EditorialStatus.USER_SUBMITTED_UNVERIFIED -> "user_submitted_unverified"
         EditorialStatus.UNDER_REVIEW -> "under_review"
         EditorialStatus.VERIFIED -> "verified"
+        EditorialStatus.IJTIHAD -> "ijtihad"
         EditorialStatus.REJECTED -> "rejected"
     }
 
@@ -202,6 +207,7 @@ object ContentPackageJsonCodec {
         "user_submitted_unverified" -> EditorialStatus.USER_SUBMITTED_UNVERIFIED
         "under_review" -> EditorialStatus.UNDER_REVIEW
         "verified" -> EditorialStatus.VERIFIED
+        "ijtihad" -> EditorialStatus.IJTIHAD
         "rejected" -> EditorialStatus.REJECTED
         else -> error("Unknown editorial status: $value")
     }
