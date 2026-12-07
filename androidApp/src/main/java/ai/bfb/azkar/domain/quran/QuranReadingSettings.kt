@@ -100,27 +100,42 @@ object QuranWirdPlanGenerator {
         val max = config.variableUnit.maxTotal
         val amount = config.variableAmountPerDay
         val start = (((config.currentCursor - 1) + (dayOffset * amount)) % max) + 1
-        val end = (start + amount - 1).coerceAtMost(max)
+        val values = (0 until amount).map { offset -> ((start - 1 + offset) % max) + 1 }
 
         when (config.variableUnit) {
-            QuranWirdUnit.PAGES -> result += GeneratedQuranWirdItem(
-                stableTaskId = "quran_wird_var_${targetDate}_PAGES_$start",
-                date = targetDate,
-                titleAr = "الورد القرآني المتتابع",
-                subtitleAr = "من صفحة $start إلى $end",
-                scheduledTimeHHmm = config.variablePreferredTimeHHmm,
-                targetKind = QuranWirdTargetKind.PAGES,
-                rangeStart = start,
-                rangeEnd = end,
-                isVariableSequential = true
-            )
+            QuranWirdUnit.PAGES -> {
+                val ranges = mutableListOf<IntRange>()
+                var rangeStart = values.first()
+                var previous = rangeStart
+                values.drop(1).forEach { value ->
+                    if (value != previous + 1) {
+                        ranges += rangeStart..previous
+                        rangeStart = value
+                    }
+                    previous = value
+                }
+                ranges += rangeStart..previous
+                ranges.forEachIndexed { index, range ->
+                    result += GeneratedQuranWirdItem(
+                        stableTaskId = "quran_wird_var_${targetDate}_PAGES_$start-$index",
+                        date = targetDate,
+                        titleAr = "الورد القرآني المتتابع",
+                        subtitleAr = "من صفحة ${range.first} إلى ${range.last}",
+                        scheduledTimeHHmm = config.variablePreferredTimeHHmm,
+                        targetKind = QuranWirdTargetKind.PAGES,
+                        rangeStart = range.first,
+                        rangeEnd = range.last,
+                        isVariableSequential = true
+                    )
+                }
+            }
             QuranWirdUnit.HIZB, QuranWirdUnit.JUZ, QuranWirdUnit.SURAHS -> {
                 val kind = when (config.variableUnit) {
                     QuranWirdUnit.HIZB -> QuranWirdTargetKind.HIZB
                     QuranWirdUnit.JUZ -> QuranWirdTargetKind.JUZ
                     else -> QuranWirdTargetKind.SURAH
                 }
-                (start..end).forEach { value ->
+                values.forEach { value ->
                     val label = when (config.variableUnit) {
                         QuranWirdUnit.HIZB -> "الحزب"
                         QuranWirdUnit.JUZ -> "الجزء"
@@ -159,8 +174,8 @@ object QuranWirdPlanGenerator {
 
     fun advanceCursorAfterCompletion(config: QuranWirdScheduleConfig): QuranWirdScheduleConfig {
         val max = config.variableUnit.maxTotal
-        val end = (config.currentCursor + config.variableAmountPerDay - 1).coerceAtMost(max)
-        return config.copy(currentCursor = if (end >= max) 1 else end + 1)
+        val next = ((config.currentCursor - 1 + config.variableAmountPerDay) % max) + 1
+        return config.copy(currentCursor = next)
     }
 }
 
