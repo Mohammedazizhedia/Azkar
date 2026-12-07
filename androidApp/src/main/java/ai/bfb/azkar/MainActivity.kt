@@ -1569,6 +1569,7 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
                                 if (appSettings.accessibility.soundEnabled) view.playSoundEffect(SoundEffectConstants.CLICK)
                                 val next = CounterProgress(count.coerceAtLeast(0), target.coerceAtLeast(1))
                                     .decrement().completed
+                                if (next < count) completionUndoStack = completionUndoStack.filterNot { it.dhikrId == dhikr.id }
                                 progress = progress + (dhikr.id to next)
                                 counterProgressRepository.save(dhikr.id, next)
                                 refreshLinkedWidgets()
@@ -1577,6 +1578,7 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
                             },
                             onResetCounter = {
                                 if (count > 0) {
+                                    completionUndoStack = completionUndoStack.filterNot { it.dhikrId == dhikr.id }
                                     progress = progress + (dhikr.id to 0)
                                     counterProgressRepository.save(dhikr.id, 0)
                                     refreshLinkedWidgets()
@@ -2343,6 +2345,7 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
                         val target = targets[currentDhikr.id] ?: currentDhikr.initialTarget
                         val current = progress[currentDhikr.id] ?: 0
                         val next = CounterProgress(current.coerceAtLeast(0), target.coerceAtLeast(1)).decrement().completed
+                        if (next < current) completionUndoStack = completionUndoStack.filterNot { it.dhikrId == currentDhikr.id }
                         progress = progress + (currentDhikr.id to next)
                         counterProgressRepository.save(currentDhikr.id, next)
                                 refreshLinkedWidgets()
