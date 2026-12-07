@@ -1,3 +1,10 @@
+## 2026-12-07 — V10_2 becomes the sole adhkar source
+- Corrected the startup pipeline to import only `azkar-encyclopedia-v10_2.source.json` (291 declared unique master records); no old adhkar JSON or seed package is merged.
+- Removed the legacy 235-placement package, older/duplicate source copies, the previous seed batch, and the obsolete content-merger implementation.
+- Added a one-time local content-store migration to replace previous package revisions with the V10_2 DRAFT. Counter progress, favorites, notes, and personalization remain in separate stores; later revisions for the same source batch are preserved.
+- Added instrumentation-test source for the one-time replacement and idempotent subsequent launches.
+- PR #21 remains draft/open on `feature/mushaf-json-merge-2026-12-07`. No CI pass or APK is claimed; version/build remain 0.3.0-dev / 10.
+
 ## 2026-12-07 — V10 workbook located; device import remains pending
 
 - Located the exact latest workbook in Dropbox: `موسوعة_الأذكار_الشاملة_V10_محدث.xlsx` (129,039 bytes; modified 2026-12-07 06:30:42 UTC).
@@ -714,13 +721,3 @@
 - Added the V10_2 source JSON to Android assets and extended the importer to its `master_items` / `total_unique_items` `by_sheet` format.
 - Added in-app matrix editing with checkbox membership updates and new DRAFT revisions.
 - Appends only; no build or device validation has been performed. Version/build remain 0.3.0-dev / 10.
-
-
-## 0.3.0-dev — 2026-12-07 (Dropbox JSON merge and Mushaf integration)
-- Merged the original Dropbox 235-placement adhkar JSON with the V10 imported DRAFT by exact Arabic body text, preserving all placements, source references, and primary identifiers. The merged content remains DRAFT/unverified.
-- Corrected Arabic count normalization for vocalized hundred-count phrases and repaired XLSX taxonomy-header filtering and explicit unverified-count review.
-- Added persisted Mushaf paper themes, tajweed/difficult-word display controls, highlight color, and selected default tafsir preference.
-- Added checksum- and license-attributed optional tajweed range ingestion.
-- Added configurable Quran wird generation for pages, hizb, juz, and surahs; fixed and weekday surah schedules; today/tomorrow plan insertion; reminders; page-progress tracking; and cursor advancement after completion.
-- Added source and code reference archives under `docs/quran/` and a Dropbox source audit.
-- Build verification pending Actions run #47806199349. Version/build remain 0.3.0-dev / 10; Debug only. No APK is claimed yet.
