@@ -633,3 +633,17 @@ This checkpoint records source changes already present on `main` and separates t
 - No new build or APK is authorized by this checkpoint. Tests listed above remain authored/unexecuted unless a later run explicitly records otherwise.
 - Keep issues #5 (Quran), #6 (Settings), #7 (cross-app UI), and #10 (Prayer/Adhan) open until their acceptance evidence is attached.
 - The coordinator integrates specialist findings centrally; no autonomous or always-on agent execution is claimed.
+
+
+## Phase 6 — Quran/Mushaf and daily wird integration (2026-12-07)
+
+- [x] Archive the Dropbox Mushaf prompt and consolidated Kotlin reference in `docs/quran/`.
+- [x] Add persisted Mushaf paper themes and reader display preferences.
+- [x] Add checksummed, source/license-attributed tajweed-range import support (data package itself still pending).
+- [x] Add variable daily Quran wird generation across pages/hizb/juz/surahs and fixed weekday surah rules.
+- [x] Connect generated Quran tasks to today/tomorrow plans, existing reminders, page progress, and once-only cursor advancement.
+- [x] Merge the 235-placement Dropbox adhkar JSON with V10 as a single review DRAFT while retaining placements and source provenance.
+- [ ] Acquire and verify complete licensed Quran text ZIP, official Madinah page/font assets, tajweed data, word glossary, tafsir editions, translation, and recitation audio.
+- [ ] Integrate Quran widget content with Glance/Widget Studio.
+- [ ] Complete tablet and phone visual/interaction acceptance for the Mushaf.
+- [ ] Verify Actions run #47806199349 before accepting this batch as build-validated.
