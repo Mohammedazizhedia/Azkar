@@ -245,3 +245,10 @@ Do not delete or materially weaken an approved requirement without explicit user
 - Undo is a reverse-ordered session action and must be available for multiple completed items while the list remains open.
 - Secondary Dhikr toolbar actions are grouped in a clearly labeled menu to reduce unexplained icons and crowding.
 - This records the user's requested behavior; implementation remains subject to automated and physical-device validation.
+
+
+## Priority Dhikr and reminder behavior — 2026-12-07
+- A daily plan may mark at most two Dhikr tasks as priority. This is a plan-local flag and does not alter source content or repetition counts.
+- Optional missed reminders are only scheduled for explicitly prioritized Dhikr tasks, 30 minutes after their scheduled time, and only while they remain incomplete. The feature is disabled by default and controlled separately from ordinary plan reminders.
+- The reminder may show the benefit and reference exactly as stored in the source, with wording that identifies it as source-provided text. The app must not claim that a user definitely lost a divine reward or spiritual benefit.
+- A notification opens the date-specific Today/Tomorrow plan. Device acceptance of notification delivery, permissions, exact-alarm fallback, and navigation remains required.
