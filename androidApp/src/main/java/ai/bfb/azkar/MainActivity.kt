@@ -740,8 +740,9 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
             }
         }
     }
-    fun undoLastDhikrCompletion(): Boolean {
+    fun undoLastDhikrCompletion(expectedDhikrId: String? = null): Boolean {
         val entry = completionUndoStack.lastOrNull() ?: return false
+        if (expectedDhikrId != null && entry.dhikrId != expectedDhikrId) return false
         completionUndoStack = completionUndoStack.dropLast(1)
         val restoredHidden = hiddenCompletedIds - entry.dhikrId
         val restoredDismissed = dismissedCompletedIds - entry.dhikrId
@@ -1543,7 +1544,7 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
                                                     duration = SnackbarDuration.Long
                                                 )
                                                 if (result == SnackbarResult.ActionPerformed) {
-                                                    undoLastDhikrCompletion()
+                                                    undoLastDhikrCompletion(dhikr.id)
                                                 }
                                             }
                                         }
@@ -1560,7 +1561,7 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
                                                     duration = SnackbarDuration.Long
                                                 )
                                                 if (result == SnackbarResult.ActionPerformed) {
-                                                    undoLastDhikrCompletion()
+                                                    undoLastDhikrCompletion(dhikr.id)
                                                     if (currentIndex >= 0) listState.animateScrollToItem(currentIndex)
                                                 }
                                             }
