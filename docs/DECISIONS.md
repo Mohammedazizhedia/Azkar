@@ -190,3 +190,12 @@ Do not delete or materially weaken an approved requirement without explicit user
 - Absolute boundaries: never delete or disable the app/repository; never delete or silently overwrite user data or approved work; never change package identity/signing identity; never change version/build or dispatch a build without specific approval; never claim unverified evidence.
 - Full operating contract: `docs/SUPER_MASTER_ADVISOR.md`.
 
+
+
+## 2026-12-07 — Adhkar DRAFT provenance and fast-build policy
+
+- Preserve the user's 253-record source exactly; append user-requested salawat only with explicit editorial classification and provenance.
+- Salat al-Madad and Salat al-Inam are stored as `IJTIHAD`, not as verified hadith/sunnah. No fixed count or special virtue is asserted.
+- Mashishiyya and the requested ahzab must not be added from partial, conflicting, or uncollated text; retain them as pending until a complete source and human collation are available.
+- Standard Debug build workflow is hard-capped at 20 minutes. To achieve this, the default workflow runs JVM tests, compiles Android instrumentation tests, lint, and APK assembly without emulator boot/run. This reduces runtime coverage; instrumentation tests remain compiled but are not executed in this fast path.
+- No version/build-number change and no build dispatch in this integration batch.
