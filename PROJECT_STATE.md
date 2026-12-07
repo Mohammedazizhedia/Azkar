@@ -1246,3 +1246,14 @@ The user has authorized closure of genuinely completed work and parallel executi
 - Immutable safeguards: never delete/disable the app or repository; never delete or silently overwrite user data/content/history; never change package identity or signing identity; never alter version/build or dispatch a build without specific approval; Debug-only evaluation remains the default; never claim unverified tests/builds/device results; preserve rollback/recovery.
 - Canonical policy: `docs/SUPER_MASTER_ADVISOR.md`. User retains the right to accept, reject, or override recommendations.
 
+
+
+## Latest execution checkpoint — 2026-12-07
+
+- Latest adhkar source file was inspected: 253 source records across eight sheets; it matches the previous repository source v2 record-for-record in text, count, benefit, and source.
+- Added application source asset v3 with 255 DRAFT records: the original 253 plus user-specified Salat al-Madad and requested Salat al-Inam, both tagged IJTIHAD and grouped under الصلاة على النبي. No default repetition count is imposed.
+- Importer now accepts the optional editorialStatus field and maps ijtihad to EditorialStatus.IJTIHAD; after-prayer subgroup mapping supports الصلاة على النبي.
+- Instrumentation test updated to assert 255 records and both ijtihad entries/subgroup placement. Not yet executed.
+- Normal Debug workflow is capped at 20 minutes (Gradle task timeout 15 minutes) and no longer boots an emulator; it still runs JVM unit tests, compiles Android instrumentation tests, runs lint, and assembles Debug APK.
+- Pending: collate a complete source for الصلاة المشيشية and the requested أحزاب النصر والبحر والإخفاء وفتح الأقفال; implement and visually verify centered standalone basmala rendering.
+- No APK/ZIP build was triggered. VERSION and BUILD_NUMBER unchanged.
