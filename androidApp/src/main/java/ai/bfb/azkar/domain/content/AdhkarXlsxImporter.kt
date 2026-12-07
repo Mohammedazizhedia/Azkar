@@ -167,7 +167,7 @@ object AdhkarXlsxImporter {
                     repetition = parseReviewedRepetition(
                         sourceText = rawCount.ifBlank { "عدد غير محدد في المصدر" },
                         sourceIjtihadiTextAr = rawIjtihadi.ifBlank { null },
-                        editorialStatusText = rowMeta?.statusText?.takeIf { it.isNotBlank() } ?: candidate.aggregateStatusText
+                        editorialStatusText = statusText
                     ),
                     sectionId = sectionId,
                     sectionTitleAr = sectionLabel,
@@ -395,7 +395,7 @@ object AdhkarXlsxImporter {
                     repetition = parseReviewedRepetition(
                         sourceText = rawCount.ifBlank { "عدد غير محدد في المصدر" },
                         sourceIjtihadiTextAr = rawIjtihadi.ifBlank { null },
-                        editorialStatusText = statusText
+                        editorialStatusText = rowMeta?.statusText?.takeIf { it.isNotBlank() } ?: candidate.aggregateStatusText
                     ),
                     sectionId = sectionId,
                     sectionTitleAr = sectionName,
