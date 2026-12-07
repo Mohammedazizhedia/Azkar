@@ -1,3 +1,12 @@
+## Focused workstream — Daily Plan & Dhikr (2026-12-07)
+
+- Tracker: [Issue #25](https://github.com/Mohammedazizhedia/Azkar/issues/25), linked from master [Issue #1](https://github.com/Mohammedazizhedia/Azkar/issues/1).
+- Scope is deliberately limited to parent/subgroup/individual Dhikr selection, stable-ID deduplication, Today/Tomorrow plan behavior, date-aware plan deep links, completion/undo/visibility, Dhikr toolbar clarity, and Dhikr plan reminders/achievement reporting.
+- Do not change Mushaf, prayer, widgets, or unrelated settings/features in this workstream.
+- Current branch: `feature/daily-plan-dhikr-experience-2026-12-07`.
+- First source slice: in-session completion undo stack + visible undo action; restore completed items when reopening/changing Dhikr lists; carry the selected plan date through task navigation; clearer tomorrow-save confirmation; consolidate Dhikr toolbar controls into a labeled menu.
+- **Status:** implementation in progress; automated tests, lint, instrumentation compilation, Debug APK and physical-device acceptance are pending. Do not call this work complete or distribute a build yet.
+
 # Azkar — Execution Roadmap
 
 > **Live interactive checklist:** [Open the master roadmap issue](https://github.com/Mohammedazizhedia/Azkar/issues/1)  
