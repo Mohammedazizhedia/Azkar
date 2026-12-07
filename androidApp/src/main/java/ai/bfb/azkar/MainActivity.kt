@@ -554,7 +554,7 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
     // Completed-card hiding is temporary for the current reading session.
     // Returning home restores visibility without changing counter progress/history.
     fun restoreHiddenAdhkarWhenReturningHome() {
-        prefs.edit().remove(hiddenPreferenceKey).remove(dismissedPreferenceKey).apply()
+        clearCompletedDhikrVisibility(prefs, hiddenPreferenceKey, dismissedPreferenceKey)
         hiddenCompletedIds = emptySet()
         dismissedCompletedIds = emptySet()
     }
