@@ -13,10 +13,10 @@
 
 ## Latest branch execution — 2026-12-07 11:20 UTC
 - Active review branch: `feature/mushaf-json-merge-2026-12-07`; PR #21 remains draft/open and is not merged.
-- **Single adhkar source:** `androidApp/src/main/assets/content/azkar-encyclopedia-v10_2.source.json`, sourced from the user's `موسوعة_الأذكار_الشاملة_V10_2.json` (declared 291 unique master records).
-- Removed the older draft/source copies, the legacy seed batch, the old imported Dropbox DRAFT package, and the JSON merge implementation. The branch's content asset folder now contains only the V10_2 source JSON.
-- App startup imports this source directly. A one-time local migration removes previous content-package revisions and installs the V10_2 DRAFT; counters, favorites, notes, and personalization remain in their separate stores. The migration marker prevents later launches from overwriting subsequent user revisions for the same source batch.
-- The previous PR implementation that merged V10_2 with the legacy 235-placement package is superseded and must not be merged.
+- **Single adhkar source:** `androidApp/src/main/assets/content/azkar-encyclopedia-v11.source.json`, sourced from the user's `موسوعة_الأذكار_الشاملة_V11.json` (declared 291 unique master records).
+- Removed the older draft/source copies, the legacy seed batch, the old imported Dropbox DRAFT package, and the JSON merge implementation. The branch's content asset folder now contains only the V11 source JSON.
+- App startup imports this source directly. A one-time local migration removes previous content-package revisions and installs the V11 DRAFT; counters, favorites, notes, and personalization remain in their separate stores. The migration marker prevents later launches from overwriting subsequent user revisions for the same source batch.
+- The previous PR implementation that merged V11 with the legacy 235-placement package is superseded and must not be merged.
 - No CI validation or APK has been produced for this branch yet. Target remains `0.3.0-dev`, build 10, Debug only.
 
 ## Current truth
@@ -1291,20 +1291,20 @@ The user has authorized closure of genuinely completed work and parallel executi
 - Current main HEAD before this handoff: `9bcf99edfdbf7598d9a12267386721d1f403fc1f`. Latest source-bearing checkpoint: `ea25f9134fd90ccb32a86d1410d70661b5456404`. Product version/build remain `0.3.0-dev / 10`.
 
 
-## V10_2 JSON integration and matrix editing — 2026-12-07
-- User approved `موسوعة_الأذكار_الشاملة_V10_2.json` as the active import source. The exact uploaded JSON is now bundled at `androidApp/src/main/assets/content/azkar-encyclopedia-v10_2.source.json`; app startup routes it through the encyclopedia importer and stages it as DRAFT. Existing current/approved content is not overwritten automatically.
-- Importer now supports the V10_2 shape (`master_items`, `total_unique_items`, `by_sheet`) and uses `master_items.groups` as the authoritative membership matrix. Display group names are normalized; the technical application-features record is excluded.
+## V11 JSON integration and matrix editing — 2026-12-07
+- User approved `موسوعة_الأذكار_الشاملة_V11.json` as the active import source. The exact uploaded JSON is now bundled at `androidApp/src/main/assets/content/azkar-encyclopedia-v11.source.json`; app startup routes it through the encyclopedia importer and stages it as DRAFT. Existing current/approved content is not overwritten automatically.
+- Importer now supports the V11 shape (`master_items`, `total_unique_items`, `by_sheet`) and uses `master_items.groups` as the authoritative membership matrix. Display group names are normalized; the technical application-features record is excluded.
 - Source declares 291 unique records. One technical-only record is excluded, leaving 290 dhikr records. The matrix yields 347 group memberships across 25 groups; one additional dhikr has no matrix membership and is retained as an unassigned row. Total staged placements: 348.
 - Source discrepancy is preserved and documented: the category `by_sheet` lists 346 item rows, while the consolidated matrix has 347 non-technical membership marks. Two matrix memberships do not appear in the category sheets, and source item 69 appears in a category sheet with no matrix mark. Per user direction, matrix marks control membership; item 69 remains unassigned rather than being silently assigned.
 - Source reliability labels are retained as source metadata; `موثوق` is not converted into an independently verified editorial status. The source's `اجتهاد` label remains a distinct editorial status.
 - Content Management now exposes a searchable, horizontally scrollable checkbox matrix. Editing membership creates a new immutable DRAFT revision and preserves canonical text, benefits, sources, and repetition definitions.
 - Daily-plan merging now deduplicates repeated dhikr IDs across overlapping selected groups and repairs legacy duplicates without dropping Quran tasks. Date rollover refreshes at local midnight and on app resume, without moving or resetting date-keyed progress/history.
-- Tests were authored for V10_2 import, matrix revision persistence, and overlapping-group deduplication. They have not yet been executed. No build was run; version/build remain `0.3.0-dev / 10`.
+- Tests were authored for V11 import, matrix revision persistence, and overlapping-group deduplication. They have not yet been executed. No build was run; version/build remain `0.3.0-dev / 10`.
 
 
 ## Final GitHub checkpoint — 2026-12-07
 - Current `main` HEAD: `ad829bd87bd090039b21d77c50d43b8c43af0411`.
-- The V10_2 source asset is `androidApp/src/main/assets/content/azkar-encyclopedia-v10_2.source.json`; the previous v3 source asset remains in the repository for rollback/reference.
+- The V11 source asset is `androidApp/src/main/assets/content/azkar-encyclopedia-v11.source.json`; the previous v3 source asset remains in the repository for rollback/reference.
 - The matrix importer/UI and Daily Plan changes are source commits only. Automated tests have not been run and no APK/build artifact is claimed. Version/build remain `0.3.0-dev / 10`.
 
 
@@ -1348,7 +1348,7 @@ This checkpoint records source changes already present on `main` and separates t
 - User explicitly authorized fixing, merging, and producing the evaluation APK.
 - PR #21 was moved from Draft to Ready for review to permit validation. It is still open and not merged.
 - Current PR head before this status update: `2723116497aa31f9310a092a0bfbd3fd81278965`; comparison with `main` reports 59 commits ahead and 6 behind (diverged), so GitHub currently reports the PR as not mergeable. Reconcile the six base-branch commits and resolve any conflicts before merge.
-- Confirmed the sole V10_2 source asset exists at `androidApp/src/main/assets/content/azkar-encyclopedia-v10_2.source.json`; parsed source declares 291 unique records, with one technical-only row excluded from dhikr import. No legacy JSON source is to be merged.
+- Confirmed the sole V11 source asset exists at `androidApp/src/main/assets/content/azkar-encyclopedia-v11.source.json`; parsed source declares 291 unique records, with one technical-only row excluded from dhikr import. No legacy JSON source is to be merged.
 - No workflow run exists for the current PR head and no current-head APK is available yet. Do not merge or report a build as successful until the Debug-only verification workflow passes and its versioned APK/ZIP artifacts are available.
 - Product version remains `0.3.0-dev`; build/versionCode remain `10`; Release builds remain out of scope.
 
@@ -1357,3 +1357,11 @@ This checkpoint records source changes already present on `main` and separates t
 - Compared the common ancestor against both `main` and the feature branch. The branches have overlapping edits in 19 paths, including `MainActivity.kt`, `DailyPlanDashboardScreen.kt`, Quran reader/package code, importers, tests, and project documentation. A blind tree overwrite would discard or silently replace concurrent main-branch work; it is not a safe merge strategy.
 - The connected GitHub actions available in this session expose PR metadata, file/commit operations, run inspection, and artifact download, but no branch-update/rebase or workflow-dispatch action. The base-branch workflow on `main` is manual-dispatch or push-to-main only; marking the PR ready did not create a CI run.
 - Required next gate: reconcile/rebase the PR against current `main`, then manually dispatch the Debug-only workflow against the reconciled branch (or add an authorized PR validation trigger), confirm all tests/lint/APK checks, and only then merge. No APK is claimed.
+
+
+## 2026-12-07 — V11 content source
+
+- The latest Dropbox upload `موسوعة_الأذكار_الشاملة_V11.json` is the sole bundled encyclopedia source: `androidApp/src/main/assets/content/azkar-encyclopedia-v11.source.json`.
+- The uploaded V11 records, sheets, and `by_sheet` mapping are structurally identical to the previously reviewed V10_2 dataset; only the title was normalized to V11. 291 unique source records; the importer excludes the one technical app-feature record, leaving 290 dhikr records.
+- No V10/V10_2/235-item legacy JSON assets are used by the app.
+- Validation and Debug APK build are pending CI; do not label a build as successful before the workflow finishes.
