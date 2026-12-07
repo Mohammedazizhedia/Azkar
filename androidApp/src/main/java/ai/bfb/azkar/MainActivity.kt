@@ -551,6 +551,7 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
         mutableStateOf(prefs.getStringSet(dismissedPreferenceKey, emptySet()).orEmpty().toSet())
     }
     var completionUndoStack by remember { mutableStateOf<List<DhikrCompletionUndo>>(emptyList()) }
+    var activePlanDhikrDate by remember { mutableStateOf<LocalDate?>(null) }
     // Completed-card hiding is temporary for the current reading session.
     // Returning home restores visibility without changing counter progress/history.
     fun restoreHiddenAdhkarWhenReturningHome() {
@@ -558,6 +559,7 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
         hiddenCompletedIds = emptySet()
         dismissedCompletedIds = emptySet()
         completionUndoStack = emptyList()
+        activePlanDhikrDate = null
     }
     val visibleAdhkar = remember(allAdhkar, selectedCollection, selectedSubgroupId, favoriteIds, hiddenCompletedIds, dismissedCompletedIds, hiddenDhikrIds, showCompletedDhikr, appSettings.completionBehavior, personalizationRevision) {
         val selectedItems = if (selectedCollection == "favorites") {
@@ -706,7 +708,7 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
     var pendingPlanDhikrId by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(selectedCollection, selectedSubgroupId, visibleAdhkar.size) { focusIndex = 0 }
     fun syncDailyPlanDhikr(dhikrId: String, completed: Boolean) {
-        DailyPlanStore(context).setDhikrCompleted(LocalDate.now(), dhikrId, completed)
+        DailyPlanStore(context).setDhikrCompleted(activePlanDhikrDate ?: LocalDate.now(), dhikrId, completed)
     }
     fun recordCounterEvent(dhikrId: String, delta: Int, resultingCount: Int, target: Int) {
         if (delta == 0) return
@@ -2412,9 +2414,10 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
                         returnHomeAfterStatistics = false
                     }
                 },
-                onOpenDhikr = { dhikrId ->
+                onOpenDhikr = { dhikrId, taskDate ->
                     val targetDhikr = allAdhkar.firstOrNull { it.id == dhikrId }
                     if (targetDhikr != null) {
+                        activePlanDhikrDate = taskDate
                         showStatistics = false
                         showHomeDashboard = false
                         // Reveal only this completed card for direct plan navigation;
