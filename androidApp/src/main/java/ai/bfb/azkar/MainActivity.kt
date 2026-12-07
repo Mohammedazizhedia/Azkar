@@ -369,6 +369,7 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
     var verificationColorStyle by remember { mutableStateOf((prefs.getString("verification_color_style", "SIDE_BAR") ?: "SIDE_BAR").takeIf { it in setOf("SIDE_BAR", "CORNER", "BORDER") } ?: "SIDE_BAR") }
     var showCompletedDhikr by remember { mutableStateOf(prefs.getBoolean("show_completed_dhikr", false)) }
     var showAppearance by remember { mutableStateOf(false) }
+    var listActionsExpanded by remember { mutableStateOf(false) }
     var homeAppearanceDraft by remember(showAppearance) { mutableStateOf(appSettings.homeAppearance) }
     var homeImageImportStatus by remember { mutableStateOf<String?>(null) }
     var homeImageImportGeneration by remember { mutableIntStateOf(0) }
@@ -959,31 +960,46 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
                             color = palette.muted, fontSize = 10.sp
                         )
                     }
-                    IconButton(
-                        enabled = adhkarBrowseLevel == 2,
-                        onClick = {
-                            selectionMode = !selectionMode
-                            if (!selectionMode) selectedDhikrIds = emptySet()
+                    Box {
+                        IconButton(onClick = { listActionsExpanded = true }) {
+                            Icon(Icons.Default.MoreVert, contentDescription = "إجراءات قائمة الأذكار", tint = palette.accent)
                         }
-                    ) {
-                        Icon(
-                            Icons.Default.Checklist,
-                            contentDescription = if (selectionMode) "إنهاء تحديد الأذكار" else "تحديد الأذكار",
-                            tint = if (selectionMode) palette.accent else palette.muted
-                        )
-                    }
-                    IconButton(
-                        enabled = adhkarBrowseLevel == 2 && selectedCollection != "favorites" && visibleAdhkar.isNotEmpty(),
-                        onClick = {
-                            groupTargetInput = ""
-                            showGroupTargetDialog = true
+                        DropdownMenu(
+                            expanded = listActionsExpanded,
+                            onDismissRequest = { listActionsExpanded = false }
+                        ) {
+                            DropdownMenuItem(
+                                text = { Text("تغيير المظهر والخط") },
+                                leadingIcon = { Icon(Icons.Default.Palette, contentDescription = null) },
+                                onClick = { listActionsExpanded = false; showAppearance = true }
+                            )
+                            DropdownMenuItem(
+                                enabled = adhkarBrowseLevel == 2,
+                                text = { Text(if (focusMode) "إنهاء وضع التركيز" else "وضع التركيز") },
+                                leadingIcon = { Icon(Icons.Default.CenterFocusStrong, contentDescription = null) },
+                                onClick = { listActionsExpanded = false; focusMode = !focusMode; focusIndex = 0 }
+                            )
+                            DropdownMenuItem(
+                                enabled = adhkarBrowseLevel == 2,
+                                text = { Text(if (selectionMode) "إنهاء تحديد الأذكار" else "تحديد الأذكار") },
+                                leadingIcon = { Icon(Icons.Default.Checklist, contentDescription = null) },
+                                onClick = {
+                                    listActionsExpanded = false
+                                    selectionMode = !selectionMode
+                                    if (!selectionMode) selectedDhikrIds = emptySet()
+                                }
+                            )
+                            DropdownMenuItem(
+                                enabled = adhkarBrowseLevel == 2 && selectedCollection != "favorites" && visibleAdhkar.isNotEmpty(),
+                                text = { Text("تعديل عدد المجموعة") },
+                                leadingIcon = { Icon(Icons.Default.Tune, contentDescription = null) },
+                                onClick = {
+                                    listActionsExpanded = false
+                                    groupTargetInput = ""
+                                    showGroupTargetDialog = true
+                                }
+                            )
                         }
-                    ) {
-                        Icon(Icons.Default.Tune, contentDescription = "تغيير عدد المجموعة بالكامل", tint = palette.accent)
-                    }
-                    IconButton(onClick = { showAppearance = true }) { Icon(Icons.Default.Palette, contentDescription = "المظهر", tint = palette.accent) }
-                    IconButton(enabled = adhkarBrowseLevel == 2, onClick = { focusMode = !focusMode; focusIndex = 0 }) {
-                        Icon(Icons.Default.CenterFocusStrong, contentDescription = if (focusMode) "إنهاء وضع التركيز" else "وضع التركيز", tint = if (focusMode) palette.accent else palette.muted)
                     }
                 }
                 Surface(
