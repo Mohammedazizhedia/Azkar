@@ -1305,7 +1305,12 @@ private fun PrayerDailyPlanSummaryCard(
     palette: Palette,
     onOpenAccountability: () -> Unit
 ) {
-    val dateLabel = if (date == LocalDate.now()) "اليوم" else "خطة الغد"
+    val today = LocalDate.now()
+    val dateLabel = when (date) {
+        today -> "اليوم"
+        today.plusDays(1) -> "خطة الغد"
+        else -> date.format(DateTimeFormatter.ofPattern("d MMMM", Locale("ar", "EG")))
+    }
     fun statusLabel(outcome: PrayerOutcome): String = when (outcome) {
         PrayerOutcome.IN_JAMAAH -> "جماعة"
         PrayerOutcome.ON_TIME -> "في الوقت"
