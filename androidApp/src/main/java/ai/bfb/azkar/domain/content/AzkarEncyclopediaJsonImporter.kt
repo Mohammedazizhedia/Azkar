@@ -82,7 +82,7 @@ object AzkarEncyclopediaJsonImporter {
                 for (itemIndex in 0 until items.length()) {
                     val item = items.getJSONObject(itemIndex)
                     val itemPath = "$groupPath.items[$itemIndex]"
-                    requireKeys(item, setOf("id", "text", "count", "benefit", "source"), itemPath, setOf("editorialStatus"))
+                    requireKeys(item, setOf("id", "text", "count", "benefit", "source"), itemPath, setOf("editorialStatus", "ijtihadiCount", "sourceIjtihadiTextAr"))
                     val sourceItemId = positiveInt(item.get("id"), "$itemPath.id")
                     require(sectionItemIds.add(sourceItemId)) {
                         "رقم العنصر $sourceItemId مكرر داخل قسم $title."
@@ -122,7 +122,11 @@ object AzkarEncyclopediaJsonImporter {
                         dhikrId = stableId,
                         collection = section.collection,
                         position = ++position,
-                        repetition = parseRepetition(countText),
+                        repetition = parseRepetition(
+                            countText,
+                            item.optInt("ijtihadiCount", -1).takeIf { it > 0 },
+                            item.optString("sourceIjtihadiTextAr", "").takeIf { it.isNotBlank() }
+                        ),
                         sectionId = section.id,
                         sectionTitleAr = title,
                         subgroupId = subgroup?.id,
@@ -182,7 +186,12 @@ object AzkarEncyclopediaJsonImporter {
         }
     }
 
-    private fun parseRepetition(sourceText: String): RepetitionDefinition {
+    private fun parseRepetition(
+        sourceText: String,
+        explicitIjtihadiCount: Int? = null,
+        sourceIjtihadiTextAr: String? = null
+    ): RepetitionDefinition {
+        val ijtihadi = explicitIjtihadiCount ?: suggestedIjtihadiCount(extractSimpleCount(sourceText))
         if (Regex("عَدَدٌ مَفْتُوحٌ|يُكْثِرُ|حَسَبَ التَّيَسُّرِ|يُكَرِّرُهَا").containsMatchIn(sourceText)) {
             return unresolvedRepetition(sourceText)
         }
@@ -215,7 +224,9 @@ object AzkarEncyclopediaJsonImporter {
                     options = values,
                     selectionPolicy = CountSelectionPolicy.USER_SELECTABLE,
                     noteAr = sourceText,
-                    sourceTextAr = sourceText
+                    sourceTextAr = sourceText,
+                    ijtihadiCount = ijtihadi,
+                    sourceIjtihadiTextAr = sourceIjtihadiTextAr
                 )
             }
         }
@@ -224,10 +235,19 @@ object AzkarEncyclopediaJsonImporter {
                 defaultCount = values.single(),
                 selectionPolicy = CountSelectionPolicy.FIXED,
                 noteAr = sourceText,
-                sourceTextAr = sourceText
+                sourceTextAr = sourceText,
+                ijtihadiCount = ijtihadi,
+                sourceIjtihadiTextAr = sourceIjtihadiTextAr
             )
         }
         return unresolvedRepetition(sourceText)
+    }
+
+    private fun extractSimpleCount(sourceText: String): Int? {
+        val tokens = listOf("مِائَة" to 100, "عَشْر" to 10, "سَبْع" to 7, "أَرْبَع" to 4, "ثَلَاث" to 3, "مَرَّة" to 1)
+        val matches = tokens.flatMap { (token, value) -> Regex(Regex.escape(token)).findAll(sourceText).map { it.range.first to value }.toList() }.sortedBy { it.first }
+        val values = matches.map { it.second }.distinct()
+        return values.singleOrNull()
     }
 
     private fun matchesHundredBefore(text: String, index: Int): Boolean {
@@ -239,7 +259,8 @@ object AzkarEncyclopediaJsonImporter {
         defaultCount = null,
         selectionPolicy = CountSelectionPolicy.EDITORIAL_REVIEW_REQUIRED,
         noteAr = sourceText,
-        sourceTextAr = sourceText
+        sourceTextAr = sourceText,
+        ijtihadiCount = suggestedIjtihadiCount(null)
     )
 
     private fun requireKeys(
