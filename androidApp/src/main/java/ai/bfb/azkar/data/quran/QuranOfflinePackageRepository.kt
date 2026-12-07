@@ -18,6 +18,7 @@ import java.util.zip.ZipInputStream
  * - manifest.json: QuranPackageManifest fields; sha256 is the SHA-256 of ayahs.json bytes.
  * - ayahs.json: JSON array with exact source strings and Madinah page/juz/hizb mapping.
  * - surahs.json: JSON array of {surahNumber, arabicName}.
+ * - tajweed-ranges.json (optional): verified character ranges keyed by surah/ayah/rule.
  */
 class QuranOfflinePackageRepository(context: Context) {
     private val packageFile = File(context.filesDir, "quran/offline-hafs-package.zip")
@@ -88,7 +89,6 @@ class QuranOfflinePackageRepository(context: Context) {
             includesWordMeanings = manifestJson.optBoolean("includesWordMeanings", false),
             includesTranslation = manifestJson.optBoolean("includesTranslation", false)
         )
-        require(!manifest.includesTajweedMetadata) { "Tajweed metadata packages are not supported by this importer yet" }
         val licenseNotice = entries.getValue("LICENSE.txt").toString(Charsets.UTF_8)
         require(licenseNotice.isNotBlank()) { "The source license notice is required" }
         require(licenseNotice.contains(manifest.sourceName, ignoreCase = true)) { "The source attribution is missing from LICENSE.txt" }
@@ -119,6 +119,32 @@ class QuranOfflinePackageRepository(context: Context) {
             val item = surahArray.getJSONObject(i)
             val number = item.getInt("surahNumber")
             require(names.put(number, item.getString("arabicName")) == null) { "Duplicate surah metadata" }
+        }
+        val tajweedBytes = entries["tajweed-ranges.json"]
+        val tajweedRanges = if (manifest.includesTajweedMetadata) {
+            requireNotNull(tajweedBytes) { "Tajweed is marked as included but tajweed-ranges.json is missing" }
+            val expectedHash = manifestJson.getString("tajweedSha256")
+            require(expectedHash.matches(Regex("^[a-fA-F0-9]{64}$"))) { "Tajweed checksum is invalid" }
+            require(QuranPackageIntegrity.sha256(tajweedBytes).equals(expectedHash, ignoreCase = true)) { "Tajweed checksum mismatch" }
+            val ayahByKey = ayahs.associateBy { it.surahNumber to it.ayahNumber }
+            val records = JSONArray(tajweedBytes.toString(Charsets.UTF_8))
+            val grouped = linkedMapOf<Pair<Int, Int>, MutableList<TajweedRange>>()
+            for (i in 0 until records.length()) {
+                val item = records.getJSONObject(i)
+                val key = item.getInt("surahNumber") to item.getInt("ayahNumber")
+                val ayah = requireNotNull(ayahByKey[key]) { "Tajweed range references an unknown ayah" }
+                val range = TajweedRange(
+                    startInclusive = item.getInt("startInclusive"),
+                    endExclusive = item.getInt("endExclusive"),
+                    rule = TajweedRule.valueOf(item.getString("rule"))
+                )
+                require(range.endExclusive <= ayah.text.length) { "Tajweed range exceeds the exact ayah text" }
+                grouped.getOrPut(key) { mutableListOf() }.add(range)
+            }
+            grouped.mapValues { (_, ranges) -> ranges.sortedBy { it.startInclusive } }
+        } else {
+            require(tajweedBytes == null) { "Tajweed data exists but is not declared in the manifest" }
+            emptyMap()
         }
         val wordMeaningBytes = entries["word-meanings.json"]
         val wordMeanings = if (manifest.includesWordMeanings) {
@@ -191,7 +217,7 @@ class QuranOfflinePackageRepository(context: Context) {
             require(licenseNotice.contains(it.translatorOrPublisher, ignoreCase = true)) { "Translation publisher is missing from LICENSE.txt" }
             require(licenseNotice.contains(it.licenseName, ignoreCase = true)) { "Translation license is missing from LICENSE.txt" }
         }
-        return QuranOfflinePackage(manifest, ayahs, names, wordMeanings, translation)
+        return QuranOfflinePackage(manifest, ayahs, names, wordMeanings, translation, tajweedRanges)
     }
 
     private fun readBounded(input: InputStream, maxBytes: Int): ByteArray {
@@ -212,6 +238,6 @@ class QuranOfflinePackageRepository(context: Context) {
         const val MAX_ARCHIVE_BYTES = 20 * 1024 * 1024
         const val MAX_ENTRY_BYTES = 32 * 1024 * 1024
         const val MAX_EXPANDED_BYTES = 48 * 1024 * 1024
-        val ALLOWED_ENTRIES = setOf("manifest.json", "ayahs.json", "surahs.json", "LICENSE.txt", "word-meanings.json", "translation.json")
+        val ALLOWED_ENTRIES = setOf("manifest.json", "ayahs.json", "surahs.json", "LICENSE.txt", "word-meanings.json", "translation.json", "tajweed-ranges.json")
     }
 }
