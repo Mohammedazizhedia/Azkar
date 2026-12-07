@@ -44,6 +44,9 @@ class ContentPackageMergerTest {
         assertEquals(2, merged.placements.size)
         assertEquals("primary-id", merged.placements.last().dhikrId)
         assertNotEquals(primary.placements.first().id, merged.placements.last().id)
+        assertEquals(setOf("section-primary"), merged.placements.map { it.sectionId }.toSet())
+        assertEquals(setOf("subgroup-primary"), merged.placements.map { it.subgroupId }.toSet())
+        assertEquals(listOf(1, 2), merged.placements.map { it.position })
     }
 
     private fun samplePackage(batchId: String, body: String, itemId: String): ContentPackage {
@@ -64,7 +67,11 @@ class ContentPackageMergerTest {
                     dhikrId = itemId,
                     collection = DhikrCollection.GENERAL,
                     position = 1,
-                    repetition = RepetitionDefinition(1, selectionPolicy = CountSelectionPolicy.FIXED)
+                    repetition = RepetitionDefinition(1, selectionPolicy = CountSelectionPolicy.FIXED),
+                    sectionId = "section-$batchId",
+                    sectionTitleAr = "أذكار الصباح",
+                    subgroupId = "subgroup-$batchId",
+                    subgroupTitleAr = "بعد الفجر"
                 )
             )
         )
