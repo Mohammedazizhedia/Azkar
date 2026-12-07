@@ -8,7 +8,7 @@ import javax.xml.parsers.DocumentBuilderFactory
 import org.w3c.dom.Element
 
 /**
- * Bounded, formula-rejecting XLSX reader for simple first-sheet adhkar workbooks.
+ * Bounded, formula-rejecting XLSX reader for multi-sheet adhkar workbooks.
  * It reads cached cell values only and never evaluates workbook formulas or macros.
  */
 object AdhkarXlsxImporter {
@@ -90,7 +90,8 @@ object AdhkarXlsxImporter {
                     val heading = row.take(bodyIndex).asReversed()
                         .firstOrNull { value -> value.isNotBlank() && value.toIntOrNull() == null }
                         ?.trim()
-                    if (!heading.isNullOrBlank() && !heading.equals(sectionLabel, ignoreCase = true)) {
+                    if (!heading.isNullOrBlank() && !heading.equals(sectionLabel, ignoreCase = true) &&
+                        !(normalizeHeader(sectionLabel).startsWith("مقترح") && normalizeHeader(heading).startsWith("مقترح"))) {
                         subgroupTitle = heading
                     }
                     return@forEach
