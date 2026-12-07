@@ -16,15 +16,17 @@ class AzkarEncyclopediaAssetImportTest {
         val json = context.assets.open("content/azkar-encyclopedia-source.v3.json")
             .bufferedReader(Charsets.UTF_8).use { it.readText() }
 
-        val imported = AzkarEncyclopediaJsonImporter.importDraft(json, "asset-v2-test")
+        val imported = AzkarEncyclopediaJsonImporter.importDraft(json, "asset-v3-test")
 
         assertEquals(255, imported.dhikr.size)
         assertEquals(255, imported.placements.size)
         assertEquals(8, imported.dhikr.mapNotNull { it.provenance.sourceLocator?.substringBefore(" / ") }.distinct().size)
-        assertTrue(imported.dhikr.filter { it.id != "encyclopedia-after_prayer-015" }.all { it.editorialStatus == EditorialStatus.USER_SUBMITTED_UNVERIFIED })
+        assertTrue(imported.dhikr.filter { it.id !in setOf("encyclopedia-after_prayer-015", "encyclopedia-after_prayer-016") }.all { it.editorialStatus == EditorialStatus.USER_SUBMITTED_UNVERIFIED })
         val maddad = imported.dhikr.single { it.id == "encyclopedia-after_prayer-015" }
         assertEquals(EditorialStatus.IJTIHAD, maddad.editorialStatus)
         assertTrue(imported.placements.single { it.dhikrId == maddad.id }.subgroupTitleAr == "الصلاة على النبي")
+        assertEquals(CountSelectionPolicy.EDITORIAL_REVIEW_REQUIRED, imported.placements.single { it.dhikrId == maddad.id }.repetition.selectionPolicy)
+        assertEquals(null, imported.placements.single { it.dhikrId == maddad.id }.repetition.defaultCount)
         val inam = imported.dhikr.single { it.id == "encyclopedia-after_prayer-016" }
         assertEquals(EditorialStatus.IJTIHAD, inam.editorialStatus)
         assertTrue(imported.placements.single { it.dhikrId == inam.id }.subgroupTitleAr == "الصلاة على النبي")
