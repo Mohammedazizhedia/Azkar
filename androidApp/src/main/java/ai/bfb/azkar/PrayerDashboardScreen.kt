@@ -197,7 +197,22 @@ internal fun PrayerDashboardScreen(
                             }
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                                 Text("الصلاة السابقة", color = muted, fontSize = 11.sp)
-                                Text("${lastPrayer.name.arabicLabel} • ${lastPrayer.at.format(formatter)} • منذ ${lastPrayer.elapsed.toHours()} س ${lastPrayer.elapsed.toMinutesPart()} د", color = text, fontSize = 11.sp, fontWeight = FontWeight.Medium)
+                                Text("${lastPrayer.name.arabicLabel} • ${lastPrayer.at.format(formatter)} • منذ ${lastPrayer.elapsed.toHours()} س ${(lastPrayer.elapsed.seconds % 3600) / 60} د", color = text, fontSize = 11.sp, fontWeight = FontWeight.Medium)
+                            }
+                            if (automation.iqamaReminder && next.name != PrayerName.SUNRISE) {
+                                val iqamaAt = next.at.plusMinutes(automation.iqamaDelayMinutes.toLong())
+                                val iqamaSeconds = java.time.Duration.between(now, iqamaAt).seconds.coerceAtLeast(0)
+                                val iqamaHours = iqamaSeconds / 3600
+                                val iqamaMinutes = (iqamaSeconds % 3600) / 60
+                                val iqamaRemainder = iqamaSeconds % 60
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                                    Text("تذكير الإقامة الشخصي", color = muted, fontSize = 11.sp)
+                                    Text(
+                                        "${iqamaHours.toString().padStart(2, '0')} س ${iqamaMinutes.toString().padStart(2, '0')} د ${iqamaRemainder.toString().padStart(2, '0')} ث",
+                                        color = accent, fontSize = 11.sp, fontWeight = FontWeight.SemiBold
+                                    )
+                                }
+                                Text("بعد الأذان بـ ${automation.iqamaDelayMinutes} دقيقة حسب إعدادك، وليس موعد إقامة المسجد.", color = muted, fontSize = 10.sp)
                             }
                             LinearProgressIndicator(
                                 progress = { (elapsedSeconds.toFloat() / intervalSeconds.toFloat()).coerceIn(0f, 1f) },
