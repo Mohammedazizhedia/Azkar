@@ -1,3 +1,14 @@
+## Handover — focused Daily Plan & Dhikr workstream (2026-12-07)
+
+- Active tracker: [Issue #25](https://github.com/Mohammedazizhedia/Azkar/issues/25), linked from [master roadmap Issue #1](https://github.com/Mohammedazizhedia/Azkar/issues/1).
+- Active branch: `feature/daily-plan-dhikr-experience-2026-12-07`.
+- Scope boundary: Dhikr selection/aggregation, Today/Tomorrow plan, date-aware deep links, completion/undo/visibility, Dhikr list controls, Dhikr reminders and achievement reporting only. Do not modify Mushaf, prayer, widgets, or unrelated settings.
+- Current implementation increments: multi-step in-session undo state + visible Undo control; restore temporarily hidden completed items when switching/reopening Dhikr lists; plan task navigation passes selected date into completion synchronization; clearer Tomorrow-save/midnight rollover message; labeled Dhikr toolbar dropdown.
+- New pure helper and tests: `DhikrCompletionUndo.kt` and `DhikrCompletionUndoTest.kt`.
+- Existing plan group selection, stable-ID deduplication, date-keyed Today/Tomorrow records and midnight date rollover were already present in source; they are not newly invented in this batch and still need regression validation.
+- Current product version/build: 0.3.0-dev / build 10. Debug only.
+- **No current-branch CI result, APK, merge, or physical-device acceptance is verified yet.** The next step is to open/review the PR and inspect the automatic workflow for JVM tests, instrumentation compilation, lint and Debug APK. Do not provide an APK until the exact PR SHA passes.
+
 ## Handover update — 2026-12-07 07:50 UTC
 
 The correct workbook is V10, not V9: `/AZKAR/Alzekr Encyclopedia/موسوعة_الأذكار_الشاملة_V10_محدث.xlsx` (129,039 bytes; modified 2026-12-07 06:30:42 UTC). Do not ask the user to re-upload it and do not substitute V9. The workbook index reports 26 sections, 322 placements, and 264 unique materials. Existing importer code at source checkpoint `ea25f9134fd90ccb32a86d1410d70661b5456404` supports the V10 consolidated matrix and section worksheets. The actual workbook has **not** yet been imported through Android SAF or staged in the app's DRAFT repository. Build version remains `0.3.0-dev`, build 10; Debug only.
