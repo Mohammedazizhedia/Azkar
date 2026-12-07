@@ -21,7 +21,7 @@
 - Build workflow permissions are read-only; it validates committed launcher resources without downloading or pushing generated artwork. The one-time bootstrap workflow was removed because signing secrets already exist.
 
 ## Latest source checkpoint
-- Latest code-bearing source checkpoint: `cb9f450a3f1afaddada0a1c8aabc45c1886b70d1` (0.3.0-dev / build 10). Added daily-plan text labels, leaf-category navigation preference, Quran-aware content presentation, and custom-group duplicate-name validation. Parser unit tests and group repository instrumentation-test source were added; current source has not been built or tested.
+- Latest code-bearing source checkpoint: `80d99dec7c764ec346c92912b17a1d80055c2809` (0.3.0-dev / build 10). Added V10 consolidated-matrix XLSX import, exact-text canonical deduplication, dynamic section discovery, subgroup metadata recovery, ijtihadi count mode and per-group overrides, plus three editorial marker styles and a disable switch. Regression-test sources were added; current source has not been built or tested.
 
 ## Latest validation facts
 - The last verified evaluation build remains Actions #1325 on source `24fcb2c7`; 151 JVM tests passed, instrumentation sources compiled, lint had 0 errors / 33 warnings, Debug APK/signature/metadata/checksum artifacts were uploaded, but emulator instrumentation execution was skipped.
@@ -672,3 +672,12 @@ The app now bundles IBM Plex Sans Arabic in four weights, Noto Naskh Arabic, and
 ## 2026-12-07 handover
 
 Latest content asset is `androidApp/src/main/assets/content/azkar-encyclopedia-source.v3.json` (254 records, DRAFT). Original 253 records preserved; Salat al-Madad is IJTIHAD; Salat al-Inam awaits exact text/source and grouped under الصلاة على النبي. See `docs/ADHKAR_CONTENT_INTEGRATION.md`. Fast Debug workflow has a 20-minute job cap; no build was triggered. Pending source collation: Mashishiyya and the requested ahzab; pending UI validation: visually verify the standalone centered basmala on target devices.
+
+
+## Latest continuation — 2026-12-07 (build 10 remains unchanged)
+- V10 workbook index: 322 placements / 264 unique materials. Some individual worksheet tabs contain inconsistent row totals; the consolidated membership matrix is the import authority. The technical `مقترح - خصائص التطبيق` item is excluded from countable dhikr cards.
+- XLSX importer: detects the title/header row, discovers section columns dynamically, reads source/default/ijtihadi wording, maps source editorial states, and creates separate canonical records and section placements. Section tabs enrich placement order and subgroup labels.
+- Count policy: initial ijtihadi value is 4/7/100 only when the parsed default is 4/7/100; otherwise 7. Source ijtihadi wording is retained. The mode is opt-in/off by default and has separate persisted overrides for each section/subgroup.
+- Verification markers: green verified, amber unverified, purple ijtihad, blue under review, red rejected; selectable side bar/corner/border and a global off switch.
+- Existing content is not replaced automatically. V10 import remains DRAFT until the user reviews and approves it. User progress and personal overrides remain separate.
+- Tests and build were not run; no APK was generated. Version/build remain 0.3.0-dev / 10.
