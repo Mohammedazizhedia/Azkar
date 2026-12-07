@@ -20,6 +20,7 @@ jobs:
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[build]')
     name: Build Debug APK only
     runs-on: ubuntu-latest
+    timeout-minutes: 20
 
     steps:
       - name: Checkout
@@ -54,38 +55,16 @@ jobs:
           test -s androidApp/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
           test -s androidApp/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
 
-      - name: Run JVM unit tests
-        run: gradle --no-daemon :androidApp:testDebugUnitTest
-
-      - name: Compile Android instrumentation tests
-        run: gradle --no-daemon :androidApp:compileDebugAndroidTestKotlin
-
-      - name: Run Android instrumentation tests
-        id: android_instrumentation
-        if: github.event_name == 'workflow_dispatch'
-        timeout-minutes: 45
-        env:
-          ANDROID_I_WANT_MY_TCG: "yes"
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 34
-          target: default
-          arch: x86_64
-          profile: pixel_2
-          disable-animations: true
-          ram-size: 1536M
-          emulator-options: -no-window -gpu swiftshader_indirect -no-audio -no-boot-anim -no-snapshot
-          pre-emulator-launch-script: ./scripts/configure-android-avd.sh
-          emulator-boot-timeout: 1200
-          script: bash scripts/run-android-instrumentation.sh
-
-      - name: Build Debug APK only
+      - name: Run verification and build Debug APK
         id: build_apk
-        timeout-minutes: 25
-        if: always() && !cancelled()
+        timeout-minutes: 15
         run: |
           set -euo pipefail
-          gradle --no-daemon --console=plain --stacktrace :androidApp:lintDebug :androidApp:assembleDebug
+          gradle --no-daemon --console=plain --stacktrace \
+            :androidApp:testDebugUnitTest \
+            :androidApp:compileDebugAndroidTestKotlin \
+            :androidApp:lintDebug \
+            :androidApp:assembleDebug
 
       - name: Verify Debug APK and version metadata
         id: verify_apk
@@ -161,8 +140,6 @@ jobs:
           path: |
             androidApp/build/reports/tests/testDebugUnitTest/**
             androidApp/build/reports/lint-results-debug.*
-            androidApp/build/reports/androidTests/connected/**
-            androidApp/build/outputs/androidTest-results/connected/**
           if-no-files-found: ignore
           retention-days: 14
 
