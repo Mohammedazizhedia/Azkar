@@ -1,3 +1,9 @@
+## 2026-12-07 — V10 workbook located; device import remains pending
+
+- Located the exact latest workbook in Dropbox: `موسوعة_الأذكار_الشاملة_V10_محدث.xlsx` (129,039 bytes; modified 2026-12-07 06:30:42 UTC).
+- Workbook index reports 26 sections, 322 placements, and 264 unique materials; source labels: 294 موثوق, 4 غير موثق, 24 اجتهاد. These remain source labels, not independent verification.
+- Existing V10-aware importer is on source checkpoint `ea25f9134fd90ccb32a86d1410d70661b5456404`. Actual Android SAF import and DRAFT staging have not yet been completed. No APK/build validation is implied by this documentation entry.
+
 ## 2026-12-07 — Dynamic XLSX intake, ijtihadi count mode, and verification markers
 
 - Added a multi-sheet XLSX importer for Arabic workbooks with a title row, Arabic header aliases, default/ijtihadi count columns, editorial status, source notes, and subgroup headings.

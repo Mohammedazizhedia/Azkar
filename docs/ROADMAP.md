@@ -39,6 +39,8 @@ A dedicated UX/UI redesign issue now governs the app-wide usability correction b
 
 ## Current work log
 
+| 2026-12-07 | Located exact V10 workbook in Dropbox; importer source already supports V10 structure. Actual Android SAF import/DRAFT staging still pending. | Source checkpoint `ea25f913`; workbook modified 06:30 UTC | Located; not yet device-validated |
+
 | Date | Work | Commit / build | Status |
 |---|---|---|---|
 | 2026-12-06 | Current source checkpoint and test additions | `e8442497`; Actions #47698092501 skipped | No current-HEAD tests/build evidence; Debug-only evaluation build not dispatched |

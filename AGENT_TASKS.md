@@ -2,9 +2,9 @@
 
 **Repository:** https://github.com/Mohammedazizhedia/Azkar  
 **Coordinator:** Central Project Manager (ChatGPT)  
-**Baseline checked:** 2026-12-06  
+**Baseline checked:** 2026-12-07 07:50 UTC  
 **Current branch:** `main`  
-**Latest code-bearing source checkpoint:** `a139dcfc029098eb0adf07a6eac2987802dae372`  
+**Latest code-bearing source checkpoint:** `ea25f9134fd90ccb32a86d1410d70661b5456404`  
 **Note:** subsequent commits reconcile documentation only; source checkpoint and version/build are unchanged.  
 **Product version:** `0.3.0-dev` · **Build:** `10`
 
@@ -381,3 +381,11 @@ Do not mark complete until the exact failure is reproduced or isolated, the fix 
 
 Canonical policy: `docs/SUPER_MASTER_ADVISOR.md`. Specialist labels are review perspectives only unless actual independent execution is evidenced.
 
+
+
+## V10 workbook handoff — 2026-12-07 07:50 UTC
+- Correct source file located in Dropbox: `/AZKAR/Alzekr Encyclopedia/موسوعة_الأذكار_الشاملة_V10_محدث.xlsx` (129,039 bytes; modified 2026-12-07 06:30:42 UTC).
+- Workbook index: 26 content/proposal sections; 322 section placements; 264 unique materials in the consolidated sheet. The index classifies 294 placements as `موثوق`, 4 as `غير موثق`, and 24 as `اجتهاد`. These are source-file labels, not independent religious verification.
+- Existing Android XLSX importer on source checkpoint `ea25f9134fd90ccb32a86d1410d70661b5456404` already includes V10 title-row handling, consolidated membership matrix, dynamic section columns, section-sheet subgroup/count recovery, exact-text deduplication, and excludes the technical-only `مقترح - خصائص التطبيق` row from countable adhkar.
+- **Not yet done:** the V10 workbook has not been run through Android SAF and staged into the app's local DRAFT content repository. Do not claim workbook data is bundled/merged into the app until that succeeds. The next real acceptance step is import the exact V10 file on-device, verify counts/sections/text/repetition and DRAFT staging, then build/validate current HEAD.
+- Current main HEAD before this handoff: `9bcf99edfdbf7598d9a12267386721d1f403fc1f`. Latest source-bearing checkpoint: `ea25f9134fd90ccb32a86d1410d70661b5456404`. Product version/build remain `0.3.0-dev / 10`.

@@ -1,3 +1,7 @@
+## Handover update — 2026-12-07 07:50 UTC
+
+The correct workbook is V10, not V9: `/AZKAR/Alzekr Encyclopedia/موسوعة_الأذكار_الشاملة_V10_محدث.xlsx` (129,039 bytes; modified 2026-12-07 06:30:42 UTC). Do not ask the user to re-upload it and do not substitute V9. The workbook index reports 26 sections, 322 placements, and 264 unique materials. Existing importer code at source checkpoint `ea25f9134fd90ccb32a86d1410d70661b5456404` supports the V10 consolidated matrix and section worksheets. The actual workbook has **not** yet been imported through Android SAF or staged in the app's DRAFT repository. Build version remains `0.3.0-dev`, build 10; Debug only.
+
 # Handover — Azkar
 
 **Last updated:** 2026-12-07  
