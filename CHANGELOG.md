@@ -1,3 +1,11 @@
+## 2026-12-07 — Daily plan labels, group navigation, and unified content template
+
+- Daily-plan task rows and the Home plan preview now display the linked dhikr text instead of the encyclopedia's numbered title; timing, reminder, completion, progress, and editing data remain unchanged.
+- Added a saved Settings option to open categories without subgroups directly on their adhkar. Categories with subgroups keep their hierarchy and retain the existing “show all adhkar including subgroups” action.
+- Standardized dhikr-card text rendering: Quranic braces are retained for display, basmala is centered on its own line, and a trailing [surah:ayah] reference is presented below the ayah text. The card also displays the full category/subgroup path.
+- Reviewed custom-group creation/editing; duplicate names are rejected, existing group IDs/order remain stable, and validation errors no longer masquerade as storage-load errors.
+- Added parser unit-test source and custom-group repository instrumentation-test source. Tests/build have not been run; no APK generated. Version/build remain 0.3.0-dev / 10.
+
 ## 2026-12-07 — Sheet repetition defaults and group-wide target editing
 
 - The encyclopedia's numeric repetition defaults and selectable alternatives remain the source of each dhikr's initial target; unresolved/open-ended source wording remains visibly marked for user/editorial selection rather than being presented as a verified fixed count.
