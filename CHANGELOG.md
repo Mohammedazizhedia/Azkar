@@ -1,7 +1,7 @@
 ## 2026-12-07 — Adhkar encyclopedia DRAFT integration
 
-- Added the latest versioned 255-record encyclopedia asset while preserving all 253 original source entries.
-- Added user-specified Salat al-Madad and requested Salat al-Inam under the Prophet-salawat subgroup; both are explicitly classified as **ijtihad / unverified**, with no invented repetition count or special virtue.
+- Added the latest versioned 254-record encyclopedia asset while preserving all 253 original source entries.
+- Added the user-specified Salat al-Madad under the Prophet-salawat subgroup, explicitly classified as **ijtihad / unverified**, with no invented repetition count or special virtue. Salat al-Inam remains pending its exact text/source.
 - Added importer support and instrumentation assertions for both ijtihad entries and their subgroup placement.
 - Updated adhkar cards to render Qur'anic basmala as a separate centered line and content review to label اجتهاد distinctly.
 - Reduced the standard Debug workflow to a 20-minute job cap; normal path no longer boots an emulator.
