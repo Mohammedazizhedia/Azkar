@@ -1,15 +1,23 @@
 # Azkar — Project State
 
-**Last updated:** 2026-12-07 07:50 UTC
+**Last updated:** 2026-12-07 11:20 UTC
 **Product version:** 0.3.0-dev  
 **Build number:** 10  
 **Android versionCode:** 10  
 **Repository:** https://github.com/Mohammedazizhedia/Azkar  
-**Visibility:** Public · **Branch:** main
+**Visibility:** Public · **Branch:** feature/mushaf-json-merge-2026-12-07 (PR #21; not merged)
 **Interactive execution roadmap:** https://github.com/Mohammedazizhedia/Azkar/issues/1
 **Roadmap mirror:** `docs/ROADMAP.md` · **Active phase:** P0 — reproduce and repair adhkar file import  
 **Current native implementation:** Android Kotlin + Jetpack Compose + Glance  
 **Approved platform scope:** Android Native + HarmonyOS Native (separate implementation)
+
+## Latest branch execution — 2026-12-07 11:20 UTC
+- Active review branch: `feature/mushaf-json-merge-2026-12-07`; PR #21 remains draft/open and is not merged.
+- **Single adhkar source:** `androidApp/src/main/assets/content/azkar-encyclopedia-v10_2.source.json`, sourced from the user's `موسوعة_الأذكار_الشاملة_V10_2.json` (declared 291 unique master records).
+- Removed the older draft/source copies, the legacy seed batch, the old imported Dropbox DRAFT package, and the JSON merge implementation. The branch's content asset folder now contains only the V10_2 source JSON.
+- App startup imports this source directly. A one-time local migration removes previous content-package revisions and installs the V10_2 DRAFT; counters, favorites, notes, and personalization remain in their separate stores. The migration marker prevents later launches from overwriting subsequent user revisions for the same source batch.
+- The previous PR implementation that merged V10_2 with the legacy 235-placement package is superseded and must not be merged.
+- No CI validation or APK has been produced for this branch yet. Target remains `0.3.0-dev`, build 10, Debug only.
 
 ## Current truth
 The latest code-bearing source checkpoint is `ea25f9134fd90ccb32a86d1410d70661b5456404` (version 0.3.0-dev / build 10). It adds a V10-aware multi-sheet XLSX intake path, consolidated membership-matrix import, exact-text canonical deduplication, dynamic section discovery, subgroup metadata recovery, the opt-in ijtihadi count mode, persisted per-section/per-subgroup ijtihadi overrides, and configurable editorial-status markers. Regression-test sources were added for 100 dynamic JSON sections and V10-style XLSX structure. No build or tests have been run for this checkpoint. The V10 workbook's own index reports 322 placements / 264 unique materials, while some individual worksheet row totals conflict with that index; the new importer treats the consolidated membership matrix as authoritative and excludes the app-feature proposal from countable dhikr. The original XLSX has not yet been imported through the app or approved as content. The last verified evaluation build remains GitHub Actions #1325 on source commit `24fcb2c7bf67748a2b81ea38a70761750b65c8c5`: 151 JVM tests passed, instrumentation-test sources compiled, lint had 0 errors / 33 warnings, Debug APK assembly, package/version/signature verification, and APK/ZIP/checksum uploads succeeded. Emulator instrumentation execution was skipped, and Samsung/Huawei physical-device acceptance remains pending. No current-HEAD APK or test pass is claimed.
