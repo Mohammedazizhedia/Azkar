@@ -10,7 +10,7 @@ Reviewed the exact files in `/AZKAR/Elmoshaf`:
 
 The Elmoshaf folder contains the prompt and the consolidated code document, but **no Quran text package, Madinah page images, font files, tajweed dataset, tafsir files, word-glossary files, translation package, or recitation audio**. The only JSON found at the Azkar root is the adhkar encyclopedia, not Quran text.
 
-The only active adhkar source in the application is now `androidApp/src/main/assets/content/azkar-encyclopedia-v10_2.source.json`, copied from the user's `موسوعة_الأذكار_الشاملة_V10_2.json`. It declares 291 unique master records. The importer uses `master_items` and its group-membership matrix as the source of truth; no older JSON, imported legacy package, or seed batch is merged into it.
+The only active adhkar source in the application is now `androidApp/src/main/assets/content/azkar-encyclopedia-v11.source.json`, copied from the user's `موسوعة_الأذكار_الشاملة_V11.json`. It declares 291 unique master records. The importer uses `master_items` and its group-membership matrix as the source of truth; no older JSON, imported legacy package, or seed batch is merged into it.
 
 Older adhkar JSON assets and duplicate source copies were removed from the branch. On first launch after this migration, the local content store replaces old content-package revisions with this single DRAFT source. Counter progress, favorites, notes, and personalization remain in their separate stores. Later user revisions for this same source batch are preserved.
 
@@ -55,3 +55,8 @@ The existing official source references are recorded in `docs/QURAN_TAFSIR_SOURC
 ## Build validation
 
 - Android PR verification is triggered by pull-request synchronization. Final merge and APK packaging remain pending a successful test, lint, and debug-build run.
+
+
+## Content source alignment
+
+The bundled Azkar encyclopedia source is now V11 (`azkar-encyclopedia-v11.source.json`), taken from the user's latest Dropbox upload on 2026-12-07. Quran/Mushaf implementation status above remains unchanged; this source update does not imply Quran text, page images, tafsir, tajweed data, or recitation audio have been bundled.
