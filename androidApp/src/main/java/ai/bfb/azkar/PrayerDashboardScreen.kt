@@ -14,6 +14,7 @@ import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.location.Geocoder
 import android.content.pm.PackageManager
 import android.os.Build
 import android.provider.Settings
@@ -21,6 +22,9 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -715,6 +719,11 @@ private fun PrayerSetupDialog(
     var adjustMaghrib by remember(initial) { mutableStateOf((initial?.minuteAdjustments?.maghrib ?: 0).toString()) }
     var adjustIsha by remember(initial) { mutableStateOf((initial?.minuteAdjustments?.isha ?: 0).toString()) }
     var showEgyptCities by remember { mutableStateOf(false) }
+    var citySearchQuery by remember { mutableStateOf("") }
+    var citySearchResults by remember { mutableStateOf<List<android.location.Address>>(emptyList()) }
+    var citySearchMessage by remember { mutableStateOf<String?>(null) }
+    var isSearchingCities by remember { mutableStateOf(false) }
+    val citySearchScope = rememberCoroutineScope()
     var error by remember { mutableStateOf<String?>(null) }
 
     AlertDialog(
@@ -726,6 +735,59 @@ private fun PrayerSetupDialog(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 OutlinedTextField(location, { location = it }, label = { Text("اسم المدينة أو الموقع") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(
+                    value = citySearchQuery,
+                    onValueChange = { citySearchQuery = it },
+                    label = { Text("ابحث عن مدينة أو منطقة حول العالم") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Button(
+                    enabled = citySearchQuery.isNotBlank() && !isSearchingCities,
+                    onClick = {
+                        citySearchScope.launch {
+                            isSearchingCities = true
+                            citySearchMessage = null
+                            val search = withContext(Dispatchers.IO) {
+                                runCatching {
+                                    if (!Geocoder.isPresent()) emptyList()
+                                    else Geocoder(context, Locale.getDefault())
+                                        .getFromLocationName(citySearchQuery.trim(), 5).orEmpty()
+                                }
+                            }
+                            isSearchingCities = false
+                            citySearchResults = search.getOrNull().orEmpty()
+                            citySearchMessage = when {
+                                search.isFailure -> "تعذر البحث عبر خدمة المواقع في هذا الجهاز. يمكنك إدخال الإحداثيات يدويًا."
+                                citySearchResults.isEmpty() -> "لم يعثر النظام على نتائج. جرّب اسم المدينة باللغة الإنجليزية أو أدخل الإحداثيات."
+                                else -> "اختر نتيجة لتعبئة الإحداثيات. راجع المنطقة الزمنية يدويًا قبل الحفظ."
+                            }
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                ) { Text(if (isSearchingCities) "جارٍ البحث…" else "بحث عن الموقع") }
+                citySearchResults.forEach { address ->
+                    val resultLabel = listOfNotNull(
+                        address.locality,
+                        address.subAdminArea,
+                        address.adminArea,
+                        address.countryName
+                    ).distinct().joinToString("، ").ifBlank { address.featureName ?: citySearchQuery }
+                    TextButton(
+                        onClick = {
+                            location = resultLabel
+                            latitude = address.latitude.toString()
+                            longitude = address.longitude.toString()
+                            source = PrayerTimeSource.CALCULATED
+                            citySearchResults = emptyList()
+                            citySearchMessage = "تم تعبئة الإحداثيات. لم تُحدَّد المنطقة الزمنية تلقائيًا؛ تأكد من اختيارها يدويًا."
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("$resultLabel • ${String.format(Locale.US, "%.4f", address.latitude)}, ${String.format(Locale.US, "%.4f", address.longitude)}")
+                    }
+                }
+                citySearchMessage?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp) }
                 Box(Modifier.fillMaxWidth()) {
                     OutlinedButton(onClick = { showEgyptCities = true }, modifier = Modifier.fillMaxWidth()) {
                         Text("اختيار مدينة مصرية لتعبئة الإحداثيات تلقائيًا")
@@ -745,7 +807,7 @@ private fun PrayerSetupDialog(
                         }
                     }
                 }
-                OutlinedTextField(timeZone, { timeZone = it }, label = { Text("المنطقة الزمنية (مثل Africa/Cairo)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(timeZone, { timeZone = it }, label = { Text("المنطقة الزمنية للمدينة (مثل Africa/Cairo)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 Text("مصدر المواقيت", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     FilterChip(selected = source == PrayerTimeSource.CALCULATED, onClick = { source = PrayerTimeSource.CALCULATED }, label = { Text("حساب فلكي") })
