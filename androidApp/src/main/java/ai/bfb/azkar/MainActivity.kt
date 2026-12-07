@@ -53,6 +53,7 @@ import ai.bfb.azkar.domain.widget.PrayerTimeCalculator
 import ai.bfb.azkar.domain.widget.PrayerCoordinates
 import ai.bfb.azkar.domain.widget.PrayerTimesDay
 import ai.bfb.azkar.domain.widget.PrayerName
+import ai.bfb.azkar.domain.prayer.PrayerDhikrBundles
 import ai.bfb.azkar.domain.widget.PrayerCountdownCalculator
 import ai.bfb.azkar.domain.widget.ArabicDashboardDate
 import java.util.UUID
@@ -569,6 +570,8 @@ private fun AzkarApp(
         mutableStateOf(initialPlanDate?.let { runCatching { LocalDate.parse(it) }.getOrNull() })
     }
     var returnToDailyPlanAfterDhikr by remember { mutableStateOf(false) }
+    var returnToPrayerDashboardAfterDhikr by remember { mutableStateOf(false) }
+    var prayerSessionDhikrIds by remember { mutableStateOf<Set<String>?>(null) }
     var initialPlanDeepLinkConsumed by remember { mutableStateOf(false) }
     // Completed-card hiding is temporary for the current reading session.
     // Returning home restores visibility without changing counter progress/history.
@@ -582,12 +585,14 @@ private fun AzkarApp(
         completionUndoStack = emptyList()
         activePlanDhikrDate = null
     }
-    val visibleAdhkar = remember(allAdhkar, selectedCollection, selectedSubgroupId, favoriteIds, hiddenCompletedIds, dismissedCompletedIds, hiddenDhikrIds, showCompletedDhikr, appSettings.completionBehavior, personalizationRevision) {
+    val visibleAdhkar = remember(allAdhkar, selectedCollection, selectedSubgroupId, favoriteIds, hiddenCompletedIds, dismissedCompletedIds, hiddenDhikrIds, showCompletedDhikr, appSettings.completionBehavior, personalizationRevision, prayerSessionDhikrIds) {
         val selectedItems = if (selectedCollection == "favorites") {
             allAdhkar.filter { it.id in favoriteIds }
         } else {
             allAdhkar.filter { it.categoryId == selectedCollection &&
                 (selectedSubgroupId == null || it.subgroupId == selectedSubgroupId) }
+        }.let { items ->
+            prayerSessionDhikrIds?.let { ids -> items.filter { it.id in ids } } ?: items
         }
         val orderedItems = personalizationRepository.ordered(selectedCollection, selectedItems)
         val notTrashed = orderedItems.filterNot { it.id in hiddenDhikrIds }
@@ -821,10 +826,17 @@ private fun AzkarApp(
         selectionMode = false
         selectedDhikrIds = emptySet()
         val shouldReturnToDailyPlan = returnToDailyPlanAfterDhikr
+        val shouldReturnToPrayer = returnToPrayerDashboardAfterDhikr
         returnToDailyPlanAfterDhikr = false
+        returnToPrayerDashboardAfterDhikr = false
+        prayerSessionDhikrIds = null
         restoreHiddenAdhkarWhenReturningHome()
         if (shouldReturnToDailyPlan) {
             showStatistics = true
+            showHomeDashboard = false
+        } else if (shouldReturnToPrayer) {
+            showPrayerDashboard = true
+            openPrayerAccountabilityPanel = false
             showHomeDashboard = false
         } else {
             showHomeDashboard = true
@@ -2071,7 +2083,27 @@ private fun AzkarApp(
                         glassOpacity = palette.surface.alpha,
                         glassGlow = palette.glassGlow,
                         isDarkAppearance = isDarkAppearance,
-                        openAccountabilityInitially = openPrayerAccountabilityPanel
+                        openAccountabilityInitially = openPrayerAccountabilityPanel,
+                        onOpenPrayerDhikr = { canonicalIds ->
+                            val matched = allAdhkar.filter { it.id in canonicalIds }
+                            if (matched.isNotEmpty()) {
+                                restoreHiddenAdhkarWhenReturningHome()
+                                prayerSessionDhikrIds = matched.map { it.id }.toSet()
+                                selectedCollection = matched.first().categoryId
+                                selectedSubgroupId = null
+                                adhkarBrowseLevel = 2
+                                pendingPlanDhikrId = matched.first().id
+                                returnToDailyPlanAfterDhikr = false
+                                returnToPrayerDashboardAfterDhikr = true
+                                showPrayerDashboard = false
+                                showHomeDashboard = false
+                                showStatistics = false
+                                showQuranReader = false
+                                showSettings = false
+                            } else {
+                                scope.launch { snackbarHostState.showSnackbar("لم أجد عناصر هذه المجموعة في حزمة الأذكار الحالية.") }
+                            }
+                        }
                     )
                 }
             }
@@ -2211,6 +2243,8 @@ private fun AzkarApp(
                     },
                     onAdhkar = {
                         returnToDailyPlanAfterDhikr = false
+                        returnToPrayerDashboardAfterDhikr = false
+                        prayerSessionDhikrIds = null
                         restoreHiddenAdhkarWhenReturningHome()
                         pendingQuranPage = null
                         activeQuranTask = null
