@@ -388,7 +388,7 @@ internal fun DailyPlanDashboardScreen(
     onBack: () -> Unit,
     onOpenDhikr: (String, LocalDate) -> Unit,
     onOpenQuran: (DailyPlanTask, LocalDate) -> Unit,
-    onOpenPrayer: () -> Unit = {},
+    onOpenPrayerAccountability: () -> Unit = {},
     initialDate: LocalDate = LocalDate.now(),
     quranWirdConfig: QuranWirdScheduleConfig = QuranWirdScheduleConfig()
 ) {
