@@ -2616,6 +2616,13 @@ private fun AzkarApp(
                         ).show()
                     }
                 },
+                onOpenPrayer = {
+                    showStatistics = false
+                    showHomeDashboard = false
+                    showPrayerDashboard = true
+                    showQuranReader = false
+                    openPrayerAccountabilityPanel = true
+                },
                 initialDate = if (openTomorrowPlan) LocalDate.now().plusDays(1) else LocalDate.now(),
                 quranWirdConfig = quranWirdScheduleConfig
             )
