@@ -34,6 +34,8 @@ Legend: [x] source implemented (current-HEAD verification pending) · [ ] open /
 
 ## Stage 4 — Architecture, settings, accessibility
 - [x] Typed settings model and backward-compatible SharedPreferences adapter.
+- [x] Opt-in ijtihadi count mode (off by default), separate per-section/per-subgroup ijtihadi overrides, and progress-preserving mode switching.
+- [x] Editorial status markers with three selectable display styles and a global disable switch.
 - [ ] Fully usable appearance settings UI: all 16 palettes, Light/Dark/System, typography, density, and per-screen preview. Typed model exists; current UI does not expose complete customization.
 - [x] Font scaling, reduce motion, counter haptics, Focus Mode keep-screen-on.
 - [ ] Durable database selection/migration and repository/state extraction from MainActivity.
@@ -50,8 +52,10 @@ Legend: [x] source implemented (current-HEAD verification pending) · [ ] open /
 - [x] Share selected content via Android Sharesheet.
 - [x] Export selected adhkar as TXT, Markdown, JSON, CSV, and HTML.
 - [x] CSV import to DRAFT packages and JSON import.
+- [x] Dynamic category/section discovery without a fixed section-count ceiling; JSON importer test source covers 100 additional sections.
 - [x] Thirty-day trash with restore and Undo; expired entries remain hidden.
-- [ ] Real-workbook XLSX compatibility testing (bounded ZIP/XML parser is source-implemented).
+- [x] Multi-sheet XLSX import source: Arabic title/header rows, default and ijtihadi count columns, status/source notes, subgroup headings, consolidated membership matrix, exact-text deduplication, and dynamic section columns.
+- [ ] Import the user's V10 workbook on-device, confirm the consolidated 322-placement / 264-source-material index against the generated DRAFT, and complete editorial review before approval.
 - [ ] Import/export round-trip and large-file/device tests.
 - [ ] User-managed group creation/editing/rename/reorder, item reorder and membership editing; current picker exposes delete but not the required management workflow.
 - [ ] Tap-card selection mode, explicit Select all / Clear all for the current filtered list, and selection UX without relying on a small checkbox.
@@ -582,3 +586,8 @@ The user has authorized the project manager to close work only after its accepta
 - [ ] Establish complete reliable texts for أحزاب النصر والبحر والإخفاء وفتح الأقفال.
 - [x] Implement separate centered basmala rendering in adhkar cards.
 - [ ] Visually verify basmala typography and spacing on MatePad/Samsung.
+
+
+## 2026-12-07 — Content import and editorial display follow-up
+- Source now supports consolidated V10 membership matrices as the authority for canonical-to-section placements; per-section worksheets provide subgroup/order/count details.
+- The V10 workbook is not yet approved or bundled as active content. The next verification gate is importing the original XLSX on a device, reconciling its index counts, and reviewing the resulting DRAFT.
