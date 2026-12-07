@@ -1,3 +1,11 @@
+## Daily Plan & Dhikr — implementation expansion (2026-12-07)
+
+- Tracker: [Issue #25](https://github.com/Mohammedazizhedia/Azkar/issues/25) · Draft review: [PR #26](https://github.com/Mohammedazizhedia/Azkar/pull/26).
+- Added in the current branch after the first CI-validated slice: system-bar background/inset ordering correction; unique undo event IDs to prevent stale snackbars reversing the wrong completion; reorder menus replacing visible up/down arrow pairs; plan-task benefit/source retention; maximum two priority Dhikr tasks per date; settings switches for normal plan reminders and optional missed-priority reminders; missed reminder scheduling 30 minutes after due time; and notification routing to Today/Tomorrow plan.
+- Missed notifications use only the source's stored benefit/reference wording and do not assert a definite loss of religious reward.
+- **Current branch head:** `a83ceacb5b80db70cb16f252fd1294ae346f8393` (fresh verification pending). Build #1740 succeeded on earlier checkpoint `cbca52bc81b9c5fa710b74d319d79b8b4523817d`; it is not evidence for the latest code.
+- Physical device verification of system bars, reorder menus, notification delivery, and Tomorrow deep links remains pending.
+
 ## Focused workstream — Daily Plan & Dhikr (2026-12-07)
 
 - Tracker: [Issue #25](https://github.com/Mohammedazizhedia/Azkar/issues/25), linked from master [Issue #1](https://github.com/Mohammedazizhedia/Azkar/issues/1).
