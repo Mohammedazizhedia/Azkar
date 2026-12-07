@@ -566,3 +566,14 @@ The user has authorized the project manager to close work only after its accepta
 - [x] Prohibit app/repository deletion or disablement and deletion/silent overwrite of user-owned data.
 - Operating contract: `docs/SUPER_MASTER_ADVISOR.md`. This governance documentation does not change app source or validate a build.
 
+
+
+## 2026-12-07 — Content integration checkpoint
+
+- [x] Add latest encyclopedia source as app DRAFT v3, preserving original 253 entries and appending the two requested salawat with IJTIHAD classification (255 total).
+- [x] Importer preserves IJTIHAD status and the الصلاة على النبي subgroup.
+- [x] Add instrumentation assertions for source count and classification (source updated; execution pending).
+- [x] Limit normal Debug workflow to 20 minutes and remove emulator boot from the standard build path.
+- [ ] Collate and review a complete source for الصلاة المشيشية.
+- [ ] Establish complete reliable texts for أحزاب النصر والبحر والإخفاء وفتح الأقفال.
+- [ ] Render Qur'anic basmala as a separate centered line and visually verify Arabic typography.
