@@ -1,3 +1,10 @@
+## Focused Dhikr execution — 2026-12-07
+- Active scope: [Issue #24 — Daily Plan & Dhikr](https://github.com/Mohammedazizhedia/Azkar/issues/24).
+- Includes unified group/subgroup/item selection, canonical-ID deduplication, reversible plan membership, independent Today/Tomorrow, midnight rollover, normal-list deep links, session-only completion visibility, sequential undo, Dhikr reminders, and progress/missed-task reporting.
+- Explicitly excludes Mushaf, prayer/Adhan, widgets, backup/sync and unrelated settings.
+- Acceptance gates: data-preservation tests, rollover/timezone tests, sequential undo tests, reminder tests, RTL phone/tablet checks, then current-HEAD Debug CI. No merge before passing validation.
+- V11 remains the sole bundled adhkar source; do not change source content or religious attributions.
+
 # Azkar — Product & Engineering Roadmap
 
 Last updated: 2026-12-07  
