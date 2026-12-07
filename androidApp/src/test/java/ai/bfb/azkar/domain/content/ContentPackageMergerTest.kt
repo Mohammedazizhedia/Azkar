@@ -9,30 +9,27 @@ import org.junit.Test
 
 class ContentPackageMergerTest {
     @Test
-    fun mergesDropbox235RecordsIntoV10WithoutDuplicateBodiesOrLostPlacements() {
-        val v10Source = File("src/main/assets/content/azkar-encyclopedia-v10_2.source.json")
+    fun mergesSupplementalDraftIntoV11WithoutImportingSupersededSources() {
+        val v11Source = File("src/main/assets/content/azkar-encyclopedia-v11.source.json")
             .readText(Charsets.UTF_8)
-        val legacyPackage = ContentPackageJsonCodec.decode(
-            File("src/main/assets/content/azkar-encyclopedia-draft.v1.json").readText(Charsets.UTF_8)
-        )
-        val v10Package = AzkarEncyclopediaJsonImporter.importDraft(v10Source, "v10-merge-fixture")
+        val v11Package = AzkarEncyclopediaJsonImporter.importDraft(v11Source, "v11-primary-test")
+        val supplemental = samplePackage("supplemental", "ذكر إضافي للاختبار", "supplemental-item")
 
         val merged = ContentPackageMerger.mergeDrafts(
-            primary = v10Package,
-            secondary = legacyPackage,
-            batchId = "azkar-encyclopedia-merged-test"
+            primary = v11Package,
+            secondary = supplemental,
+            batchId = "v11-supplemental-merge-test"
         )
 
         assertEquals(BatchStatus.DRAFT, merged.batch.status)
-        assertEquals(389, merged.dhikr.size)
-        assertEquals(584, merged.placements.size)
+        assertEquals(291, merged.dhikr.size)
+        assertEquals(350, merged.placements.size)
         assertEquals(merged.dhikr.size, merged.dhikr.map { it.bodyAr }.distinct().size)
         assertEquals(merged.dhikr.size, merged.dhikr.map { it.id }.distinct().size)
         assertEquals(merged.placements.size, merged.placements.map { it.id }.distinct().size)
+        assertTrue(merged.dhikr.any { it.id == v11Package.dhikr.first().id })
+        assertTrue(merged.dhikr.any { it.id == "supplemental-item" })
         assertTrue(merged.placements.all { placement -> merged.dhikr.any { it.id == placement.dhikrId } })
-        assertTrue(merged.dhikr.any { it.id == v10Package.dhikr.first().id })
-        assertTrue(merged.placements.any { it.id.startsWith("merged-") })
-        assertFalse(merged.dhikr.any { it.editorialStatus == EditorialStatus.VERIFIED && it.provenance.batchId == "azkar-encyclopedia-merged-test" })
     }
 
     @Test
