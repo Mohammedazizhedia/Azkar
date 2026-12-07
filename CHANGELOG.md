@@ -1,3 +1,10 @@
+## 2026-12-07 — Sheet repetition defaults and group-wide target editing
+
+- The encyclopedia's numeric repetition defaults and selectable alternatives remain the source of each dhikr's initial target; unresolved/open-ended source wording remains visibly marked for user/editorial selection rather than being presented as a verified fixed count.
+- Added a persistent subgroup repetition override between the parent category default and per-dhikr overrides.
+- Added a group-level target action on the adhkar reading screen. Applying it updates all items in the current main group or subgroup, while preserving completed progress and existing per-dhikr custom overrides.
+- Group target changes are stored locally and survive app restarts. Version/build unchanged; no build or tests run for this change.
+
 ## 2026-12-07 — Adhkar encyclopedia DRAFT integration
 
 - Added the latest versioned 254-record encyclopedia asset while preserving all 253 original source entries.
