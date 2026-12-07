@@ -191,7 +191,10 @@ object AzkarEncyclopediaJsonImporter {
         explicitIjtihadiCount: Int? = null,
         sourceIjtihadiTextAr: String? = null
     ): RepetitionDefinition {
-        val ijtihadi = explicitIjtihadiCount ?: suggestedIjtihadiCount(extractSimpleCount(sourceText))
+        // User policy: initialize from the source default only for 4, 7, or 100; otherwise 7.
+        // Any workbook-supplied ijtihadi value is retained as audit text, not used as the active value.
+        val ijtihadi = suggestedIjtihadiCount(extractSimpleCount(sourceText))
+        val preservedIjtihadiText = sourceIjtihadiTextAr ?: explicitIjtihadiCount?.toString()
         if (Regex("عَدَدٌ مَفْتُوحٌ|يُكْثِرُ|حَسَبَ التَّيَسُّرِ|يُكَرِّرُهَا").containsMatchIn(sourceText)) {
             return unresolvedRepetition(sourceText, ijtihadi, sourceIjtihadiTextAr)
         }
@@ -226,7 +229,7 @@ object AzkarEncyclopediaJsonImporter {
                     noteAr = sourceText,
                     sourceTextAr = sourceText,
                     ijtihadiCount = ijtihadi,
-                    sourceIjtihadiTextAr = sourceIjtihadiTextAr
+                    sourceIjtihadiTextAr = preservedIjtihadiText
                 )
             }
         }
@@ -237,7 +240,7 @@ object AzkarEncyclopediaJsonImporter {
                 noteAr = sourceText,
                 sourceTextAr = sourceText,
                 ijtihadiCount = ijtihadi,
-                sourceIjtihadiTextAr = sourceIjtihadiTextAr
+                sourceIjtihadiTextAr = preservedIjtihadiText
             )
         }
         return unresolvedRepetition(sourceText, ijtihadi, sourceIjtihadiTextAr)
@@ -266,7 +269,7 @@ object AzkarEncyclopediaJsonImporter {
         noteAr = sourceText,
         sourceTextAr = sourceText,
         ijtihadiCount = ijtihadiCount,
-        sourceIjtihadiTextAr = sourceIjtihadiTextAr
+        sourceIjtihadiTextAr = preservedIjtihadiText
     )
 
     private fun requireKeys(
