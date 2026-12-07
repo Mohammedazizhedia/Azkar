@@ -688,7 +688,14 @@ internal fun DailyPlanDashboardScreen(
             Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("الصلوات والسنن اليوم", color = palette.text, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                        Text(
+                            when (selectedDate) {
+                                today -> "الصلوات والسنن اليوم"
+                                today.plusDays(1) -> "الصلوات والسنن غدًا"
+                                else -> "الصلوات والسنن • " + selectedDate.format(DateTimeFormatter.ofPattern("d MMM", Locale("ar", "EG")))
+                            },
+                            color = palette.text, fontSize = 14.sp, fontWeight = FontWeight.Bold
+                        )
                         Text("متابعة الفروض والرواتب وقيام الليل", color = palette.muted, fontSize = 10.sp)
                     }
                     TextButton(onClick = onOpenPrayer) { Text("التفاصيل") }
