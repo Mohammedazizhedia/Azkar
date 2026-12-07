@@ -1,3 +1,20 @@
+# Current execution — Daily Plan & Dhikr (2026-12-07)
+**Branch:** `feature/daily-plan-dhikr-session-2026-12-07`  
+**Base commit:** `32743e1d33aedefee1f43f3f0ef9d7c67a7ad2e9`  
+**Tracking:** [Issue #24](https://github.com/Mohammedazizhedia/Azkar/issues/24) · [Master roadmap #1](https://github.com/Mohammedazizhedia/Azkar/issues/1)  
+**Version/build:** `0.3.0-dev / 10` · Debug only
+
+## Scope and status
+- User approved work only on Dhikr selection/lists, daily and tomorrow plans, completion visibility/undo, Dhikr reminders and achievement reporting.
+- Explicit exclusions: Mushaf, prayer/Adhan, widgets, backup/sync and unrelated settings.
+- V11 remains the sole bundled encyclopedia source; no source text/count/attribution changes authorized.
+- Existing implementation inspected: date-keyed Today/Tomorrow plans, parent/subgroup/individual selection, ID-based deduplication, plan progress, scheduled reminders and midnight date refresh exist in source.
+- Known gap: hidden/dismissed completed Dhikr IDs are persisted per day and only cleared on selected return-home paths; opening another list does not consistently restore all cards. The snackbar undo reverses one increment at a time but lacks a clearly verified sequential undo stack.
+- Next work: inspect navigation/selection call sites and persistence; implement the smallest safe changes; add regression tests for session visibility, undo, plan lifecycle, reminders and navigation.
+- No code changes, tests, CI run or APK are claimed yet for this feature branch.
+
+---
+
 # Azkar — Project State
 
 **Last updated:** 2026-12-07 14:32 UTC  
