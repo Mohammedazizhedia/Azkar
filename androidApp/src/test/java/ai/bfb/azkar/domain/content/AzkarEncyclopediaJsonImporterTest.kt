@@ -124,4 +124,15 @@ class AzkarEncyclopediaJsonImporterTest {
         )
         assertEquals(false, AzkarEncyclopediaJsonImporter.isSourceFormat(appPackage))
     }
+    @Test
+    fun suggestedIjtihadiCountFollowsTheSpecifiedDefaults() {
+        assertEquals(4, suggestedIjtihadiCount(4))
+        assertEquals(7, suggestedIjtihadiCount(7))
+        assertEquals(100, suggestedIjtihadiCount(100))
+        assertEquals(7, suggestedIjtihadiCount(1))
+        assertEquals(7, suggestedIjtihadiCount(3))
+        assertEquals(7, suggestedIjtihadiCount(10))
+        assertEquals(7, suggestedIjtihadiCount(null))
+    }
+
 }
