@@ -2,6 +2,8 @@ package ai.bfb.azkar.domain.prayer
 
 import ai.bfb.azkar.domain.widget.PrayerName
 import java.time.LocalDate
+import java.time.Instant
+import java.time.ZoneId
 
 enum class FardPrayer(
     val prayerName: PrayerName,
@@ -195,3 +197,6 @@ object PrayerAccountabilityEngine {
         )
     }
 }
+
+/** Keeps a prayer's accountability attached to the local date on which the prayer time occurred, even if its follow-up notification crosses midnight. */
+fun accountabilityDateForPrayer(prayerAt: Instant, zone: ZoneId): LocalDate = prayerAt.atZone(zone).toLocalDate()
