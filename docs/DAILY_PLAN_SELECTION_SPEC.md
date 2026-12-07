@@ -59,3 +59,13 @@ This document records the requested behavior. It must not be described as implem
 - Individual dhikr tasks can move up/down within their own group; movement must not change group membership or other groups' ordering.
 - Saving an edited time/reminder reschedules upcoming plan alarms. Blank time disables that task's scheduled reminder; reminder lead is constrained to 0–60 minutes.
 - Source and regression tests are authored. Tests, compilation, alarm permission/reboot behavior, and physical UI checks remain pending.
+
+
+## Unified plan and completion behavior — 2026-12-07
+- User clarified that selecting parent groups, subgroups, or individual adhkar must produce one organized plan collection; overlapping selection is deduplicated by stable Dhikr ID. Removing a plan entry is reversible plan-membership removal and never deletes source content.
+- Today and Tomorrow remain date-keyed independent plans. Tomorrow's date-keyed records naturally become today's plan after local midnight; completion history remains with its date. A save confirmation now explicitly tells the user that tomorrow's plan becomes today's after midnight.
+- Plan deep links now carry the selected plan date into the reading flow so a completion can update the correct date's task, including when opening tomorrow's plan.
+- Completed items must be restored visibly when the user leaves/reopens a list or enters another group; counter values and event history remain unchanged.
+- A bounded in-session undo history (up to 100 completion events) and a persistent visible Undo control are being added so the user can reverse several completed adhkar in reverse order. Snackbar Undo routes through the same action.
+- Dhikr toolbar secondary actions are consolidated into a labeled overflow menu to reduce ambiguous crowded icons.
+- Implementation is in branch `feature/daily-plan-dhikr-experience-2026-12-07`; source changes are not yet tested, built, merged, or device-validated. Continue with automated regression tests and current-HEAD Debug build before marking any acceptance criterion complete.
