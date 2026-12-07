@@ -30,6 +30,8 @@ internal object DailyPlanAlarmScheduler {
         cancelExisting(app, manager)
         val now = System.currentTimeMillis()
         val zone = ZoneId.systemDefault()
+        val dhikrRemindersEnabled = app.getSharedPreferences("azkar_preferences", Context.MODE_PRIVATE)
+            .getBoolean("daily_plan_dhikr_reminders_enabled", true)
         val scheduledIds = mutableSetOf<String>()
         for (offset in 0..1) {
             val date = LocalDate.now(zone).plusDays(offset.toLong())
@@ -38,6 +40,8 @@ internal object DailyPlanAlarmScheduler {
             for (index in 0 until tasks.length()) {
                 val task = runCatching { tasks.getJSONObject(index) }.getOrNull() ?: continue
                 if (task.optBoolean("completed", false)) continue
+                // The global Dhikr reminder switch does not affect Quran tasks.
+                if (task.optString("dhikrId").isNotBlank() && !dhikrRemindersEnabled) continue
                 val time = runCatching { LocalTime.parse(task.optString("scheduledTime")) }.getOrNull() ?: continue
                 val lead = task.optInt("reminderMinutes", 10).coerceIn(0, 60).toLong()
                 val triggerAt = LocalDateTime.of(date, time).atZone(zone).minusMinutes(lead).toInstant().toEpochMilli()
