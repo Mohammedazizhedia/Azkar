@@ -172,7 +172,7 @@ internal class DailyPlanAlarmReceiver : BroadcastReceiver() {
         val tomorrow = taskDate == LocalDate.now(ZoneId.systemDefault()).plusDays(1).toString()
         val taskDhikrId = intent.getStringExtra("task_dhikr_id").orEmpty()
         val launch = Intent(context, MainActivity::class.java)
-            .putExtra("open_daily_plan", taskDhikrId.isBlank())
+            .putExtra("open_daily_plan", true)
             .putExtra("open_tomorrow_plan", tomorrow)
             .putExtra("open_plan_task_dhikr_id", taskDhikrId)
             .putExtra("open_plan_task_date", taskDate)
