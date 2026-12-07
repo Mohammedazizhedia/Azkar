@@ -50,3 +50,8 @@ The existing official source references are recorded in `docs/QURAN_TAFSIR_SOURC
 - Previous current-main build run `47803574031` failed: 203 tests executed, 6 failed. The Arabic hundred-count normalization and XLSX taxonomy/unverified-count defects have been corrected on this feature branch.
 - New tests and this integration still require CI verification.
 - No APK is claimed for this branch until its own workflow completes and artifacts are checked.
+
+
+## Build validation
+
+- Android PR verification is triggered by pull-request synchronization. Final merge and APK packaging remain pending a successful test, lint, and debug-build run.
