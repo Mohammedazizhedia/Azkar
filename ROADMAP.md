@@ -658,3 +658,19 @@ This checkpoint records source changes already present on `main` and separates t
 - [ ] Integrate Quran widget content with Glance/Widget Studio.
 - [ ] Complete tablet and phone visual/interaction acceptance for the Mushaf.
 - [ ] Verify Actions run #47806199349 before accepting this batch as build-validated.
+
+
+## Prayer experience redesign — 2026-12-08
+
+- [ ] P0 compact Qibla compass: constrain the full-width parent surface and child column; responsive centered dial; phone/tablet/landscape/RTL evidence.
+- [ ] Dashboard context: previous prayer, next prayer, live countdown, five Fard timetable, configured iqama countdown.
+- [ ] Location wizard: opt-in Android platform location without Google SDK, global online city search, manual coordinates/timezone, saved locations and offline fallback.
+- [ ] Adhan experience: 4–5 licensed featured recordings (maximum 10), permitted online preview, verified downloads and offline playback.
+- [ ] Prayer automation: per-prayer reminders/audio, iqama delay/fixed-time modes, Friday profile, smart quiet profiles and reliable restoration.
+- [ ] Daily Plan bridge: Tomorrow's five congregation-targeted Fard tasks, separate first-jama'ah target, twelve rawatib, Qiyam, Shaf/Witr, stable IDs and date-scoped completion.
+- [ ] Verify calculation accuracy against Egyptian Survey Authority references across cities/seasons; keep estimates labelled and fail safely in unsupported high-latitude cases.
+- [ ] Current-HEAD CI plus physical Huawei/Samsung acceptance before closing Issues #10/#27.
+
+Master requirements: [docs/PRAYER_EXPERIENCE_MASTER_SPEC.md](docs/PRAYER_EXPERIENCE_MASTER_SPEC.md) · [Issue #27](https://github.com/Mohammedazizhedia/Azkar/issues/27) · [P0 validation Issue #10](https://github.com/Mohammedazizhedia/Azkar/issues/10).
+
+**Scope lock:** Widget Studio implementation is deferred to the final cross-domain integration phase. No APK build/dispatch without explicit user authorization. Version/build remain 0.3.0-dev / 10.
