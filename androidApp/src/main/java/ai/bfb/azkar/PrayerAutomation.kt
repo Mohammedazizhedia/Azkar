@@ -336,6 +336,7 @@ internal class PrayerAlarmReceiver : BroadcastReceiver() {
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .addAction(0, "في جماعة", accountabilityAction(context, prayer, accountabilityDate, PrayerOutcome.IN_JAMAAH))
             .addAction(0, "في الوقت", accountabilityAction(context, prayer, accountabilityDate, PrayerOutcome.ON_TIME))
+            .addAction(0, "فاتتني", accountabilityAction(context, prayer, accountabilityDate, PrayerOutcome.MISSED))
             .addAction(0, "لم أصل بعد", accountabilityAction(context, prayer, accountabilityDate, PrayerOutcome.NOT_YET))
         manager.notify(9301 + prayer.ordinal, builder.build())
     }
