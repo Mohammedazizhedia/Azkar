@@ -236,6 +236,12 @@ private fun ensureContrast(foreground: Color, backgrounds: List<Color>, minimum:
 private fun bestOnColor(background: Color): Color =
     if (contrastRatio(Color.White, background) >= contrastRatio(Color.Black, background)) Color.White else Color.Black
 
+private data class DhikrCompletionUndoAction(
+    val dhikrId: String,
+    val previousCount: Int,
+    val target: Int
+)
+
 private fun isColorDark(color: Color): Boolean {
     val luminance = 0.2126 * color.red + 0.7152 * color.green + 0.0722 * color.blue
     return luminance < 0.48
@@ -707,6 +713,7 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
     var focusMode by remember { mutableStateOf(false) }
     var focusIndex by remember { mutableIntStateOf(0) }
     var pendingPlanDhikrId by remember { mutableStateOf<String?>(null) }
+    var completionUndoStack by remember { mutableStateOf<List<DhikrCompletionUndoAction>>(emptyList()) }
     LaunchedEffect(selectedCollection, selectedSubgroupId, visibleAdhkar.size) { focusIndex = 0 }
     fun syncDailyPlanDhikr(dhikrId: String, completed: Boolean) {
         DailyPlanStore(context).setDhikrCompleted(LocalDate.now(), dhikrId, completed)
@@ -727,6 +734,31 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
         scope.launch(Dispatchers.IO) {
             runCatching { counterActivityRepository.record(event) }
         }
+    }
+    fun undoDhikrCompletion(dhikrId: String? = null) {
+        val undoIndex = if (dhikrId == null) completionUndoStack.lastIndex
+            else completionUndoStack.indexOfLast { it.dhikrId == dhikrId }
+        if (undoIndex !in completionUndoStack.indices) return
+        val action = completionUndoStack[undoIndex]
+        val current = progress[action.dhikrId] ?: 0
+        if (current <= action.previousCount) {
+            completionUndoStack = completionUndoStack.toMutableList().also { it.removeAt(undoIndex) }
+            return
+        }
+        val undone = action.previousCount
+        val effectiveTarget = targets[action.dhikrId] ?: action.target
+        progress = progress + (action.dhikrId to undone)
+        counterProgressRepository.save(action.dhikrId, undone)
+        refreshLinkedWidgets()
+        recordCounterEvent(action.dhikrId, -1, undone, effectiveTarget)
+        syncDailyPlanDhikr(action.dhikrId, undone >= effectiveTarget)
+        hiddenCompletedIds = hiddenCompletedIds - action.dhikrId
+        dismissedCompletedIds = dismissedCompletedIds - action.dhikrId
+        prefs.edit()
+            .putStringSet(hiddenPreferenceKey, hiddenCompletedIds)
+            .putStringSet(dismissedPreferenceKey, dismissedCompletedIds)
+            .apply()
+        completionUndoStack = completionUndoStack.toMutableList().also { it.removeAt(undoIndex) }
     }
     var widgetRefreshJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
     fun refreshLinkedWidgets() {
@@ -963,6 +995,12 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
                             },
                             color = palette.muted, fontSize = 10.sp
                         )
+                    }
+                    if (adhkarBrowseLevel == 2 && completionUndoStack.isNotEmpty()) {
+                        TextButton(
+                            onClick = { undoDhikrCompletion() },
+                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)
+                        ) { Text("تراجع", color = palette.accent, fontSize = 11.sp) }
                     }
                     Box {
                         IconButton(onClick = { listActionsExpanded = true }) {
@@ -1484,6 +1522,7 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
                                 recordCounterEvent(dhikr.id, if (next > count) 1 else 0, next, target)
                                 syncDailyPlanDhikr(dhikr.id, next >= target)
                                 if (next > count && next >= target) {
+                                    completionUndoStack = (completionUndoStack + DhikrCompletionUndoAction(dhikr.id, count, target)).takeLast(100)
                                     when (appSettings.completionBehavior) {
                                         CompletionBehavior.KEEP_VISIBLE -> Unit
                                         CompletionBehavior.HIDE_ON_SWIPE -> Unit
@@ -1500,19 +1539,7 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
                                                     duration = SnackbarDuration.Long
                                                 )
                                                 if (result == SnackbarResult.ActionPerformed) {
-                                                    val restored = prefs.getStringSet(hiddenPreferenceKey, emptySet())
-                                                        .orEmpty().toMutableSet().apply { remove(dhikr.id) }
-                                                    prefs.edit().putStringSet(hiddenPreferenceKey, restored).apply()
-                                                    hiddenCompletedIds = restored
-                                                    val undone = CounterProgress(
-                                                        progress[dhikr.id] ?: next,
-                                                        target.coerceAtLeast(1)
-                                                    ).decrement().completed
-                                                    progress = progress + (dhikr.id to undone)
-                                                    counterProgressRepository.save(dhikr.id, undone)
-                                refreshLinkedWidgets()
-                                                    recordCounterEvent(dhikr.id, -1, undone, target)
-                                                    syncDailyPlanDhikr(dhikr.id, undone >= target)
+                                                    undoDhikrCompletion(dhikr.id)
                                                 }
                                             }
                                         }
@@ -1529,15 +1556,7 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
                                                     duration = SnackbarDuration.Long
                                                 )
                                                 if (result == SnackbarResult.ActionPerformed) {
-                                                    val undone = CounterProgress(
-                                                        progress[dhikr.id] ?: next,
-                                                        target.coerceAtLeast(1)
-                                                    ).decrement().completed
-                                                    progress = progress + (dhikr.id to undone)
-                                                    counterProgressRepository.save(dhikr.id, undone)
-                                refreshLinkedWidgets()
-                                                    recordCounterEvent(dhikr.id, -1, undone, target)
-                                                    syncDailyPlanDhikr(dhikr.id, undone >= target)
+                                                    undoDhikrCompletion(dhikr.id)
                                                     if (currentIndex >= 0) listState.animateScrollToItem(currentIndex)
                                                 }
                                             }
