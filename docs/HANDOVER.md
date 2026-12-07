@@ -675,7 +675,7 @@ The app now bundles IBM Plex Sans Arabic in four weights, Noto Naskh Arabic, and
 
 ## 2026-12-07 handover
 
-Latest content asset is `androidApp/src/main/assets/content/azkar-encyclopedia-source.v3.json` (254 records, DRAFT). Original 253 records preserved; Salat al-Madad is IJTIHAD; Salat al-Inam awaits exact text/source and grouped under الصلاة على النبي. See `docs/ADHKAR_CONTENT_INTEGRATION.md`. Fast Debug workflow has a 20-minute job cap; no build was triggered. Pending source collation: Mashishiyya and the requested ahzab; pending UI validation: visually verify the standalone centered basmala on target devices.
+Latest content asset is `androidApp/src/main/assets/content/azkar-encyclopedia-v10_2.source.json` (254 records, DRAFT). Original 253 records preserved; Salat al-Madad is IJTIHAD; Salat al-Inam awaits exact text/source and grouped under الصلاة على النبي. See `docs/ADHKAR_CONTENT_INTEGRATION.md`. Fast Debug workflow has a 20-minute job cap; no build was triggered. Pending source collation: Mashishiyya and the requested ahzab; pending UI validation: visually verify the standalone centered basmala on target devices.
 
 
 ## Latest continuation — 2026-12-07 (build 10 remains unchanged)
@@ -688,7 +688,7 @@ Latest content asset is `androidApp/src/main/assets/content/azkar-encyclopedia-s
 
 
 ## Handover update — 2026-12-07 08:30 UTC
-- User approved `موسوعة_الأذكار_الشاملة_V10_2.json` as the source. The exact JSON is bundled as `androidApp/src/main/assets/content/azkar-encyclopedia-source.v3.json`; startup importer stages it as DRAFT and does not replace an existing current package automatically.
+- User approved `موسوعة_الأذكار_الشاملة_V10_2.json` as the source. The exact JSON is bundled as `androidApp/src/main/assets/content/azkar-encyclopedia-v10_2.source.json`; startup importer stages it as DRAFT and does not replace an existing current package automatically.
 - V10_2 importer reads `master_items.groups` as the authoritative matrix. 291 source records include one technical-only record (excluded), leaving 290 dhikr. There are 25 groups and 347 non-technical membership marks; one dhikr is retained unassigned. Category-sheet `by_sheet` rows disagree (346 vs 347 matrix marks), so matrix marks are authoritative per user instruction.
 - Added in-app matrix editing and immutable DRAFT revision storage. Group display names omit the source proposal prefix. The technical feature row is not a dhikr.
 - Daily Plan now deduplicates dhikr by stable ID across overlapping group selections and refreshes local date at midnight/on resume without moving or resetting historical data.

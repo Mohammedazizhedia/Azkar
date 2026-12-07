@@ -104,7 +104,7 @@ class AzkarEncyclopediaJsonImporterTest {
 
     @Test
     fun bundledV10_2SourceImportsTheFullMatrixWithoutTechnicalFeatureContent() {
-        val source = File("src/main/assets/content/azkar-encyclopedia-source.v3.json").readText(Charsets.UTF_8)
+        val source = File("src/main/assets/content/azkar-encyclopedia-v10_2.source.json").readText(Charsets.UTF_8)
         val imported = AzkarEncyclopediaJsonImporter.importDraft(source, "v10-2-bundled-source-test")
         assertEquals(290, imported.dhikr.size)
         assertEquals(348, imported.placements.size)

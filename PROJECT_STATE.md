@@ -1284,7 +1284,7 @@ The user has authorized closure of genuinely completed work and parallel executi
 
 
 ## V10_2 JSON integration and matrix editing — 2026-12-07
-- User approved `موسوعة_الأذكار_الشاملة_V10_2.json` as the active import source. The exact uploaded JSON is now bundled at `androidApp/src/main/assets/content/azkar-encyclopedia-source.v3.json`; app startup routes it through the encyclopedia importer and stages it as DRAFT. Existing current/approved content is not overwritten automatically.
+- User approved `موسوعة_الأذكار_الشاملة_V10_2.json` as the active import source. The exact uploaded JSON is now bundled at `androidApp/src/main/assets/content/azkar-encyclopedia-v10_2.source.json`; app startup routes it through the encyclopedia importer and stages it as DRAFT. Existing current/approved content is not overwritten automatically.
 - Importer now supports the V10_2 shape (`master_items`, `total_unique_items`, `by_sheet`) and uses `master_items.groups` as the authoritative membership matrix. Display group names are normalized; the technical application-features record is excluded.
 - Source declares 291 unique records. One technical-only record is excluded, leaving 290 dhikr records. The matrix yields 347 group memberships across 25 groups; one additional dhikr has no matrix membership and is retained as an unassigned row. Total staged placements: 348.
 - Source discrepancy is preserved and documented: the category `by_sheet` lists 346 item rows, while the consolidated matrix has 347 non-technical membership marks. Two matrix memberships do not appear in the category sheets, and source item 69 appears in a category sheet with no matrix mark. Per user direction, matrix marks control membership; item 69 remains unassigned rather than being silently assigned.

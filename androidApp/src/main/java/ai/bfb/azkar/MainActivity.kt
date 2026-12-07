@@ -480,7 +480,7 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
                 it.message ?: "تعذرت قراءة حزمة الأذكار المحفوظة."
             }
             val encyclopediaPackage = runCatching {
-                val sourceJson = context.assets.open("content/azkar-encyclopedia-source.v3.json")
+                val sourceJson = context.assets.open("content/azkar-encyclopedia-v10_2.source.json")
                     .bufferedReader(Charsets.UTF_8).use { reader -> reader.readText() }
                 AzkarEncyclopediaJsonImporter.importDraft(sourceJson, stableEncyclopediaBatchId(sourceJson))
             }.getOrNull() ?: runCatching {
