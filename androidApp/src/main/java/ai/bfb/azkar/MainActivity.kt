@@ -560,6 +560,8 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
         hiddenCompletedIds = emptySet()
         dismissedCompletedIds = emptySet()
     }
+    // A process restart starts a fresh visibility session, but leaves counters and history intact.
+    LaunchedEffect(todayKey) { restoreHiddenAdhkarWhenReturningHome() }
     val visibleAdhkar = remember(allAdhkar, selectedCollection, selectedSubgroupId, favoriteIds, hiddenCompletedIds, dismissedCompletedIds, hiddenDhikrIds, showCompletedDhikr, appSettings.completionBehavior, personalizationRevision) {
         val selectedItems = if (selectedCollection == "favorites") {
             allAdhkar.filter { it.id in favoriteIds }
