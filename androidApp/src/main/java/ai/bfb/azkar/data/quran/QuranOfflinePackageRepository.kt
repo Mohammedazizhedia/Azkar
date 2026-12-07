@@ -87,7 +87,11 @@ class QuranOfflinePackageRepository(context: Context) {
             ayahCount = manifestJson.getInt("ayahCount"),
             includesTajweedMetadata = manifestJson.optBoolean("includesTajweedMetadata", false),
             includesWordMeanings = manifestJson.optBoolean("includesWordMeanings", false),
-            includesTranslation = manifestJson.optBoolean("includesTranslation", false)
+            includesTranslation = manifestJson.optBoolean("includesTranslation", false),
+            tajweedSourceName = manifestJson.optString("tajweedSourceName").takeIf { it.isNotBlank() },
+            tajweedSourceUrl = manifestJson.optString("tajweedSourceUrl").takeIf { it.isNotBlank() },
+            tajweedLicenseName = manifestJson.optString("tajweedLicenseName").takeIf { it.isNotBlank() },
+            tajweedLicenseUrl = manifestJson.optString("tajweedLicenseUrl").takeIf { it.isNotBlank() }
         )
         val licenseNotice = entries.getValue("LICENSE.txt").toString(Charsets.UTF_8)
         require(licenseNotice.isNotBlank()) { "The source license notice is required" }
@@ -123,6 +127,8 @@ class QuranOfflinePackageRepository(context: Context) {
         val tajweedBytes = entries["tajweed-ranges.json"]
         val tajweedRanges = if (manifest.includesTajweedMetadata) {
             requireNotNull(tajweedBytes) { "Tajweed is marked as included but tajweed-ranges.json is missing" }
+            require(licenseNotice.contains(requireNotNull(manifest.tajweedSourceName), ignoreCase = true)) { "Tajweed source attribution is missing from LICENSE.txt" }
+            require(licenseNotice.contains(requireNotNull(manifest.tajweedLicenseName), ignoreCase = true)) { "Tajweed license name is missing from LICENSE.txt" }
             val expectedHash = manifestJson.getString("tajweedSha256")
             require(expectedHash.matches(Regex("^[a-fA-F0-9]{64}$"))) { "Tajweed checksum is invalid" }
             require(QuranPackageIntegrity.sha256(tajweedBytes).equals(expectedHash, ignoreCase = true)) { "Tajweed checksum mismatch" }
