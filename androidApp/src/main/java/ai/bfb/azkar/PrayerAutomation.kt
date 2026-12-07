@@ -266,7 +266,12 @@ internal class PrayerAlarmReceiver : BroadcastReceiver() {
             "ai.bfb.azkar.PRAYER_IQAMA" -> showIqamaNotification(context, prayer)
             "ai.bfb.azkar.PRAYER_POST_FOLLOWUP" -> showPostPrayerFollowUpNotification(context, prayer, intent.getIntExtra("duration_minutes", 30), intent.getLongExtra("scheduled_at_millis", System.currentTimeMillis()))
             ACTION_RECORD_ACCOUNTABILITY -> recordAccountabilityOutcome(context, prayer, intent.getStringExtra("accountability_outcome"), intent.getStringExtra("accountability_date"))
-            ACTION_FRIDAY_QUIET_START -> enterQuietMode(context, intent.getIntExtra("duration_minutes", 90), requireSmartSilentMode = false)
+            ACTION_FRIDAY_QUIET_START -> enterQuietMode(
+                context,
+                intent.getIntExtra("duration_minutes", 90),
+                requireSmartSilentMode = false,
+                scheduledAtMillis = intent.getLongExtra("scheduled_at_millis", System.currentTimeMillis())
+            )
             "ai.bfb.azkar.PRAYER_QUIET_END" -> restoreAudioMode(context)
             "ai.bfb.azkar.PRAYER_WINDOW_REFRESH" -> PrayerAlarmScheduler.scheduleUpcoming(context.applicationContext)
         }
@@ -374,7 +379,12 @@ internal class PrayerAlarmReceiver : BroadcastReceiver() {
         manager.notify(9201 + prayer.ordinal, builder.build())
     }
 
-    private fun enterQuietMode(context: Context, durationMinutes: Int, requireSmartSilentMode: Boolean = true) {
+    private fun enterQuietMode(
+        context: Context,
+        durationMinutes: Int,
+        requireSmartSilentMode: Boolean = true,
+        scheduledAtMillis: Long = System.currentTimeMillis()
+    ) {
         val automation = PrayerAutomationRepository(context).load()
         if (requireSmartSilentMode && !automation.smartSilentMode) return
         if (!requireSmartSilentMode && !automation.fridayModeEnabled) return
@@ -388,7 +398,7 @@ internal class PrayerAlarmReceiver : BroadcastReceiver() {
             } else currentFilter
             prefs.edit().putInt("previous_filter", restorableFilter).apply()
         }
-        val until = System.currentTimeMillis() + durationMinutes.coerceIn(5, 120) * 60_000L
+        val until = scheduledAtMillis + durationMinutes.coerceIn(1, 180) * 60_000L
         prefs.edit().putLong("quiet_until", maxOf(prefs.getLong("quiet_until", 0L), until)).apply()
         runCatching { manager.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_NONE) }
     }
