@@ -284,7 +284,7 @@ object AzkarEncyclopediaJsonImporter {
         noteAr = sourceText,
         sourceTextAr = sourceText,
         ijtihadiCount = ijtihadiCount,
-        sourceIjtihadiTextAr = preservedIjtihadiText
+        sourceIjtihadiTextAr = sourceIjtihadiTextAr
     )
 
     private fun requireKeys(
