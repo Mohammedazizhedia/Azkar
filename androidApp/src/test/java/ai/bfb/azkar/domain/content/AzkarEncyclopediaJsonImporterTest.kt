@@ -185,4 +185,15 @@ class AzkarEncyclopediaJsonImporterTest {
         assertEquals("ثلاث عشرة مرة اجتهادًا", repetition.sourceIjtihadiTextAr)
     }
 
+    @Test
+    fun importerHasNoHardCodedSectionCountLimit() {
+        val sections = (1..100).joinToString(",") { index ->
+            """{"sheet":"قسم ديناميكي $index","total":1,"groups":[{"group":null,"items":[{"id":1,"text":"ذكر $index","count":"مَرَّةً وَاحِدَةً","benefit":"فائدة","source":"مصدر"}]}]}"""
+        }
+        val source = """{"title":"مئة قسم اختباري","total":100,"sheets":[$sections]}"""
+        val imported = AzkarEncyclopediaJsonImporter.importDraft(source, "one-hundred-sections-test")
+        assertEquals(100, imported.placements.size)
+        assertEquals(100, imported.placements.mapNotNull { it.sectionId }.distinct().size)
+    }
+
 }
