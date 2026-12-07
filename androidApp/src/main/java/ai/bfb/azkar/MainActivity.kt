@@ -1218,7 +1218,8 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
                                         Modifier.fillMaxWidth().clickable {
                                             selectedCollection = categoryId
                                             selectedSubgroupId = null
-                                            adhkarBrowseLevel = 1
+                                            val hasSubgroups = allAdhkar.any { it.categoryId == categoryId && !it.subgroupId.isNullOrBlank() }
+                                            adhkarBrowseLevel = if (openLeafGroupsDirectly && !hasSubgroups) 2 else 1
                                         }.padding(start = 14.dp, end = 6.dp, top = 12.dp, bottom = 12.dp),
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
@@ -1627,9 +1628,9 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
                         while (day in activeDays && streak < 365) { streak++; day = day.minusDays(1) }
                         streak
                     },
-                    onOpenMorning = { showHomeDashboard = false; selectedCollection = "morning"; selectedSubgroupId = null; adhkarBrowseLevel = 1 },
-                    onOpenEvening = { showHomeDashboard = false; selectedCollection = "evening"; selectedSubgroupId = null; adhkarBrowseLevel = 1 },
-                    onOpenAfterPrayer = { showHomeDashboard = false; selectedCollection = "after_prayer"; selectedSubgroupId = null; adhkarBrowseLevel = 1 },
+                    onOpenMorning = { showHomeDashboard = false; selectedCollection = "morning"; selectedSubgroupId = null; adhkarBrowseLevel = if (openLeafGroupsDirectly && allAdhkar.none { it.categoryId == "morning" && !it.subgroupId.isNullOrBlank() }) 2 else 1 },
+                    onOpenEvening = { showHomeDashboard = false; selectedCollection = "evening"; selectedSubgroupId = null; adhkarBrowseLevel = if (openLeafGroupsDirectly && allAdhkar.none { it.categoryId == "evening" && !it.subgroupId.isNullOrBlank() }) 2 else 1 },
+                    onOpenAfterPrayer = { showHomeDashboard = false; selectedCollection = "after_prayer"; selectedSubgroupId = null; adhkarBrowseLevel = if (openLeafGroupsDirectly && allAdhkar.none { it.categoryId == "after_prayer" && !it.subgroupId.isNullOrBlank() }) 2 else 1 },
                     onOpenFavorites = { showHomeDashboard = false; selectedCollection = "favorites"; selectedSubgroupId = null; adhkarBrowseLevel = 2 },
                     onOpenQuran = { showHomeDashboard = false; showQuranReader = true },
                     onOpenPrayer = { showHomeDashboard = false; showPrayerDashboard = true },
