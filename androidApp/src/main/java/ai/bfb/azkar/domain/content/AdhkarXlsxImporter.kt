@@ -24,6 +24,10 @@ object AdhkarXlsxImporter {
         val entries = readEntries(bytes)
         val sharedStrings = entries["xl/sharedStrings.xml"]?.let(::parseSharedStrings).orEmpty()
         val worksheets = workbookWorksheets(entries)
+        val consolidatedSheet = worksheets.firstOrNull { normalizeHeader(it.name).contains("الشيت المجمع") || normalizeHeader(it.name).contains("مجمع شامل") }
+        if (consolidatedSheet != null) {
+            return importConsolidatedWorkbook(entries, sharedStrings, worksheets, consolidatedSheet, batchId, submittedAt)
+        }
         val canonicalByBody = linkedMapOf<String, DhikrContent>()
         val placements = mutableListOf<DhikrPlacement>()
         val acceptedSheets = mutableListOf<String>()
@@ -190,6 +194,255 @@ object AdhkarXlsxImporter {
             dhikr = canonicalByBody.values.toList(),
             placements = placements
         )
+    }
+
+    private data class SectionRowMetadata(
+        val rowNumber: Int,
+        val serial: Int?,
+        val rawCount: String,
+        val rawIjtihadi: String,
+        val subgroupTitle: String?
+    )
+
+    private data class ConsolidatedPlacementCandidate(
+        val body: String,
+        val canonicalId: String,
+        val aggregateRowNumber: Int,
+        val aggregateSerial: Int?,
+        val aggregateCount: String,
+        val aggregateIjtihadi: String
+    )
+
+    private fun importConsolidatedWorkbook(
+        entries: Map<String, ByteArray>,
+        sharedStrings: List<String>,
+        worksheets: List<WorkbookSheet>,
+        consolidatedSheet: WorkbookSheet,
+        batchId: String,
+        submittedAt: String
+    ): ContentPackage {
+        val xml = entries[consolidatedSheet.path] ?: error("ورقة المحتوى المجمّع غير موجودة داخل ملف XLSX")
+        val rows = parseWorksheetWithNumbers(xml, sharedStrings)
+        val headerIndex = rows.indexOfFirst { (_, row) ->
+            row.map(::normalizeHeader).any { it in setOf("الذكر", "نص الذكر", "النص", "bodyar", "text", "dhikr") }
+        }
+        require(headerIndex >= 0) { "لم يتم العثور على صف عناوين واضح في الشيت المجمع." }
+        val rawHeaders = rows[headerIndex].second
+        val headers = rawHeaders.map(::normalizeHeader)
+        fun column(vararg aliases: String): Int? {
+            val normalizedAliases = aliases.map(::normalizeHeader).toSet()
+            return headers.indexOfFirst { it in normalizedAliases }.takeIf { it >= 0 }
+        }
+        val serialIndex = column("مسلسل", "م", "رقم", "id")
+        val bodyIndex = column("الذكر", "نص الذكر", "النص", "bodyAr", "text", "dhikr")
+            ?: error("عمود نص الذكر غير موجود في الشيت المجمع.")
+        val countIndex = column("الأعداد الافتراضية", "العدد الافتراضي", "عدد المرات", "count", "defaultCount")
+        val ijtihadiIndex = column("الأعداد الاجتهادية", "العدد الاجتهادي", "ijtihadiCount")
+        val benefitIndex = column("الفائدة", "الفضل", "benefit", "virtue")
+        val sourceIndex = column("السند", "المصدر", "المرجع", "source", "reference")
+        val statusIndex = column("التوثيق", "حالة التوثيق", "hadithGrade")
+        val noteIndex = column("ملاحظة التوثيق", "ملاحظات", "ملاحظة", "editorial note")
+        val lastMetadataColumn = listOfNotNull(
+            serialIndex, bodyIndex, countIndex, ijtihadiIndex, benefitIndex, sourceIndex, statusIndex, noteIndex
+        ).maxOrNull() ?: bodyIndex
+        val sectionColumns = rawHeaders.mapIndexedNotNull { index, rawName ->
+            val name = rawName.trim()
+            val normalized = normalizeHeader(name)
+            if (index > lastMetadataColumn && name.isNotBlank() && !normalized.contains("الأقسام") &&
+                !normalized.contains("نصا") && !normalized.contains("نص")) index to name else null
+        }
+        require(sectionColumns.isNotEmpty()) { "لم يتم العثور على أعمدة الأقسام في الشيت المجمع." }
+
+        val sectionMetadata = sectionColumns.associate { (_, sectionName) ->
+            val sectionSheet = worksheets.firstOrNull { normalizeHeader(it.name) == normalizeHeader(sectionName) }
+            sectionName to if (sectionSheet == null) emptyMap() else readSectionMetadata(
+                entries, sharedStrings, sectionSheet, sectionName
+            )
+        }
+        val canonicalByBody = linkedMapOf<String, DhikrContent>()
+        val candidatesBySection = sectionColumns.associate { it.second to linkedMapOf<String, ConsolidatedPlacementCandidate>() }
+        val excludedNonDhikrSections = sectionColumns.map { it.second }.filter {
+            normalizeHeader(it).contains("خصائص التطبيق")
+        }.toMutableSet()
+        var featureOnlyRows = 0
+
+        rows.drop(headerIndex + 1).forEach { (rowNumber, row) ->
+            fun cell(index: Int?): String = index?.let { row.getOrNull(it).orEmpty() }.orEmpty().trim()
+            val body = row.getOrNull(bodyIndex).orEmpty()
+            if (body.isBlank()) return@forEach
+            val selectedSections = sectionColumns.filter { (index, _) -> isMembershipSelected(row.getOrNull(index).orEmpty()) }
+                .map { it.second }
+            if (selectedSections.isEmpty()) return@forEach
+            val dhikrSections = selectedSections.filterNot { normalizeHeader(it).contains("خصائص التطبيق") }
+            if (dhikrSections.isEmpty()) {
+                featureOnlyRows++
+                return@forEach
+            }
+
+            val serial = cell(serialIndex).toIntOrNull()?.takeIf { it > 0 } ?: rowNumber
+            val rawCount = cell(countIndex)
+            val rawIjtihadi = cell(ijtihadiIndex)
+            val benefit = cell(benefitIndex).ifBlank { null }
+            val source = cell(sourceIndex)
+            val statusText = cell(statusIndex)
+            val note = cell(noteIndex)
+            val editorialStatus = editorialStatusFromSource(statusText)
+            val reference = buildList {
+                if (source.isNotBlank()) add("السند/المصدر: $source")
+                if (statusText.isNotBlank()) add("حالة التوثيق كما وردت في الملف: $statusText")
+                if (note.isNotBlank()) add("ملاحظة التوثيق كما وردت في الملف: $note")
+            }.joinToString("\n").ifBlank { null }
+            val canonicalId = "xlsx-dhikr-${stableHash(body)}"
+            val existing = canonicalByBody[body]
+            if (existing == null) {
+                canonicalByBody[body] = DhikrContent(
+                    id = canonicalId,
+                    titleAr = "ذكر $serial",
+                    bodyAr = body,
+                    virtueAr = benefit,
+                    referenceText = reference,
+                    hadithGrade = statusText.ifBlank { null },
+                    editorialStatus = editorialStatus,
+                    provenance = ContentProvenance(
+                        ProvenanceKind.USER_FILE,
+                        safeBatchId(batchId),
+                        "${consolidatedSheet.name}!row $rowNumber",
+                        submittedAt
+                    )
+                )
+            } else {
+                canonicalByBody[body] = existing.copy(
+                    virtueAr = mergeSourceText(existing.virtueAr, benefit),
+                    referenceText = mergeSourceText(existing.referenceText, reference),
+                    hadithGrade = mergeSourceText(existing.hadithGrade, statusText.ifBlank { null }),
+                    editorialStatus = if (existing.editorialStatus == editorialStatus) existing.editorialStatus
+                        else EditorialStatus.USER_SUBMITTED_UNVERIFIED
+                )
+            }
+
+            dhikrSections.forEach { sectionName ->
+                candidatesBySection.getValue(sectionName).putIfAbsent(
+                    body,
+                    ConsolidatedPlacementCandidate(body, canonicalId, rowNumber, serial, rawCount, rawIjtihadi)
+                )
+            }
+        }
+
+        val placements = mutableListOf<DhikrPlacement>()
+        val acceptedSections = mutableListOf<String>()
+        sectionColumns.forEach { (_, sectionName) ->
+            if (normalizeHeader(sectionName).contains("خصائص التطبيق")) return@forEach
+            val metadata = sectionMetadata[sectionName].orEmpty()
+            val candidates = candidatesBySection.getValue(sectionName).values.sortedWith(
+                compareBy<ConsolidatedPlacementCandidate> { metadata[it.body]?.rowNumber ?: it.aggregateRowNumber }
+                    .thenBy { it.aggregateRowNumber }
+            )
+            if (candidates.isEmpty()) return@forEach
+            val sectionId = "xlsx-section-${stableHash(sectionName)}"
+            val sectionHash = stableHash(sectionName)
+            val collection = collectionForSection(sectionName)
+            candidates.forEachIndexed { index, candidate ->
+                val rowMeta = metadata[candidate.body]
+                val rawCount = rowMeta?.rawCount?.takeIf { it.isNotBlank() } ?: candidate.aggregateCount
+                val rawIjtihadi = rowMeta?.rawIjtihadi?.takeIf { it.isNotBlank() } ?: candidate.aggregateIjtihadi
+                val subgroupTitle = rowMeta?.subgroupTitle
+                val subgroupId = subgroupTitle?.let { "xlsx-subgroup-${stableHash("$sectionId|$it")}" }
+                placements += DhikrPlacement(
+                    id = "xlsx-placement-$sectionHash-${stableHash(candidate.body)}",
+                    dhikrId = candidate.canonicalId,
+                    collection = collection,
+                    position = index + 1,
+                    repetition = AzkarEncyclopediaJsonImporter.parseRepetition(
+                        rawCount.ifBlank { "عدد غير محدد في المصدر" },
+                        sourceIjtihadiTextAr = rawIjtihadi.ifBlank { null }
+                    ),
+                    sectionId = sectionId,
+                    sectionTitleAr = sectionName,
+                    subgroupId = subgroupId,
+                    subgroupTitleAr = subgroupTitle,
+                    sourceItemId = rowMeta?.serial ?: candidate.aggregateSerial
+                )
+            }
+            acceptedSections += sectionName
+        }
+
+        require(placements.isNotEmpty()) { "لم يتم العثور على علامات أقسام صالحة في الشيت المجمع." }
+        val excludedLabel = (excludedNonDhikrSections + if (featureOnlyRows > 0) listOf("مواد مقترحة غير أذكار: $featureOnlyRows") else emptyList())
+            .distinct().joinToString("، ")
+        return ContentPackage(
+            schemaVersion = ContentPackage.CURRENT_SCHEMA_VERSION,
+            contentVersion = "xlsx-consolidated-v1",
+            batch = ContentBatch(
+                id = safeBatchId(batchId),
+                revision = 1,
+                status = BatchStatus.DRAFT,
+                sourceDescription = "XLSX consolidated import; sections: ${acceptedSections.joinToString("، ")}; excluded non-dhikr planning material: $excludedLabel",
+                submittedAt = submittedAt,
+                changeSummary = "Imported ${canonicalByBody.size} exact-text canonical dhikr records and ${placements.size} placements across ${acceptedSections.size} sections"
+            ),
+            dhikr = canonicalByBody.values.toList(),
+            placements = placements
+        )
+    }
+
+    private fun readSectionMetadata(
+        entries: Map<String, ByteArray>,
+        sharedStrings: List<String>,
+        sheet: WorkbookSheet,
+        sectionName: String
+    ): Map<String, SectionRowMetadata> {
+        val xml = entries[sheet.path] ?: return emptyMap()
+        val rows = parseWorksheetWithNumbers(xml, sharedStrings)
+        val headerIndex = rows.indexOfFirst { (_, row) ->
+            row.map(::normalizeHeader).any { it in setOf("الذكر", "نص الذكر", "النص", "bodyar", "text", "dhikr") }
+        }
+        if (headerIndex < 0) return emptyMap()
+        val headers = rows[headerIndex].second.map(::normalizeHeader)
+        fun column(vararg aliases: String): Int? {
+            val normalizedAliases = aliases.map(::normalizeHeader).toSet()
+            return headers.indexOfFirst { it in normalizedAliases }.takeIf { it >= 0 }
+        }
+        val bodyIndex = column("الذكر", "نص الذكر", "النص", "bodyAr", "text", "dhikr") ?: return emptyMap()
+        val serialIndex = column("مسلسل", "م", "رقم", "id")
+        val countIndex = column("الأعداد الافتراضية", "العدد الافتراضي", "عدد المرات", "العدد", "count", "defaultCount")
+        val ijtihadiIndex = column("الأعداد الاجتهادية", "العدد الاجتهادي", "ijtihadiCount")
+        val result = linkedMapOf<String, SectionRowMetadata>()
+        var subgroupTitle: String? = null
+        rows.drop(headerIndex + 1).forEach { (rowNumber, row) ->
+            val body = row.getOrNull(bodyIndex).orEmpty()
+            if (body.isBlank()) {
+                val heading = row.take(bodyIndex).asReversed()
+                    .firstOrNull { value -> value.isNotBlank() && value.toIntOrNull() == null }
+                    ?.trim()
+                if (!heading.isNullOrBlank() && !heading.equals(sectionName, ignoreCase = true) &&
+                    !(normalizeHeader(sectionName).startsWith("مقترح") && normalizeHeader(heading).startsWith("مقترح"))) {
+                    subgroupTitle = heading
+                }
+                return@forEach
+            }
+            fun cell(index: Int?): String = index?.let { row.getOrNull(it).orEmpty() }.orEmpty().trim()
+            result.putIfAbsent(
+                body,
+                SectionRowMetadata(
+                    rowNumber = rowNumber,
+                    serial = cell(serialIndex).toIntOrNull()?.takeIf { it > 0 },
+                    rawCount = cell(countIndex),
+                    rawIjtihadi = cell(ijtihadiIndex),
+                    subgroupTitle = subgroupTitle
+                )
+            )
+        }
+        return result
+    }
+
+    private fun isMembershipSelected(value: String): Boolean =
+        value.trim().lowercase() in setOf("✓", "✔", "☑", "1", "true", "yes", "نعم")
+
+    private fun collectionForSection(sectionName: String): DhikrCollection = when (normalizeHeader(sectionName)) {
+        normalizeHeader("أذكار الصباح"), normalizeHeader("morning") -> DhikrCollection.MORNING
+        normalizeHeader("أذكار المساء"), normalizeHeader("evening") -> DhikrCollection.EVENING
+        normalizeHeader("أذكار الصلاة"), normalizeHeader("after prayer") -> DhikrCollection.AFTER_PRAYER
+        else -> DhikrCollection.GENERAL
     }
 
     private fun editorialStatusFromSource(value: String): EditorialStatus = when (normalizeHeader(value)) {
