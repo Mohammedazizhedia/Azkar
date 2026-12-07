@@ -195,6 +195,14 @@ private fun ContentPackage.toDisplayAdhkar(): List<Dhikr> {
         }
 }
 
+private fun editorialStatusColor(status: ai.bfb.azkar.domain.content.EditorialStatus): Color = when (status) {
+    ai.bfb.azkar.domain.content.EditorialStatus.VERIFIED -> Color(0xFF27865A)
+    ai.bfb.azkar.domain.content.EditorialStatus.IJTIHAD -> Color(0xFF8067B8)
+    ai.bfb.azkar.domain.content.EditorialStatus.USER_SUBMITTED_UNVERIFIED,
+    ai.bfb.azkar.domain.content.EditorialStatus.UNDER_REVIEW,
+    ai.bfb.azkar.domain.content.EditorialStatus.REJECTED -> Color(0xFFB87524)
+}
+
 private fun colorLuminance(color: Color): Double {
     fun linear(channel: Float): Double {
         val value = channel.toDouble()
@@ -2618,12 +2626,18 @@ private fun DhikrCard(
     var noteText by remember(dhikr.id, note) { mutableStateOf(note) }
     var targetText by remember(target) { mutableStateOf(target.toString()) }
     val fraction = if (target > 0) (count.toFloat() / target).coerceIn(0f, 1f) else 0f
+    val verificationColor = editorialStatusColor(dhikr.editorialStatus)
 
     Column(
         Modifier.fillMaxWidth().then(if (reduceMotion) Modifier else Modifier.animateContentSize())
             .clip(RoundedCornerShape(cardCornerRadius.dp))
             .background(Brush.linearGradient(listOf(Color.White.copy(alpha = .12f + palette.glassGlow * .10f), palette.surface.copy(alpha = 1f).copy(alpha = palette.surface.alpha), palette.accent.copy(alpha = .035f + palette.glassGlow * .06f))))
-            .border(1.dp, palette.accent.copy(alpha = (.12f + palette.glassGlow * .24f).coerceIn(.12f, .38f)), RoundedCornerShape(cardCornerRadius.dp))
+            .border(
+                if (showVerificationColors && verificationColorStyle == "BORDER") 1.5.dp else 1.dp,
+                if (showVerificationColors && verificationColorStyle == "BORDER") verificationColor.copy(alpha = .82f)
+                else palette.accent.copy(alpha = (.12f + palette.glassGlow * .24f).coerceIn(.12f, .38f)),
+                RoundedCornerShape(cardCornerRadius.dp)
+            )
             .padding(horizontal = 12.dp, vertical = 9.dp)
             .pointerInput(dhikr.id, count, target) {
                 detectHorizontalDragGestures(
@@ -2637,13 +2651,6 @@ private fun DhikrCard(
             }
     ) {
         var showDetails by remember(dhikr.id) { mutableStateOf(false) }
-        val verificationColor = when (dhikr.editorialStatus) {
-            ai.bfb.azkar.domain.content.EditorialStatus.VERIFIED -> Color(0xFF27865A)
-            ai.bfb.azkar.domain.content.EditorialStatus.IJTIHAD -> Color(0xFF8067B8)
-            ai.bfb.azkar.domain.content.EditorialStatus.USER_SUBMITTED_UNVERIFIED,
-            ai.bfb.azkar.domain.content.EditorialStatus.UNDER_REVIEW,
-            ai.bfb.azkar.domain.content.EditorialStatus.REJECTED -> Color(0xFFB87524)
-        }
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (showVerificationColors && verificationColorStyle == "SIDE_BAR") {
                 Box(Modifier.width(4.dp).height(22.dp).clip(RoundedCornerShape(4.dp)).background(verificationColor))
@@ -4147,6 +4154,14 @@ private fun SettingsDialog(
                         Text("إعدادات العدّ الافتراضية", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                         Text("يُطبّق العدد على الأذكار التي لا تملك تخصيصًا مستقلًا.", color = palette.muted, fontSize = 11.sp)
                         OutlinedTextField(value = globalText, onValueChange = { globalText = it.filter(Char::isDigit).take(5) }, modifier = Modifier.fillMaxWidth(), label = { Text("العدد الافتراضي") }, singleLine = true)
+                        HorizontalDivider(color = palette.accent.copy(alpha = .15f))
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text("اعتماد الأعداد الاجتهادية", color = palette.text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                                Text("مغلق افتراضيًا. عند تفعيله يستخدم العدد الاجتهادي، مع بقاء العدد الأصلي وتقدم العدّ محفوظين.", color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp)
+                            }
+                            Switch(checked = useIjtihadiCounts, onCheckedChange = onSetUseIjtihadiCounts)
+                        }
                     }
                     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(palette.background.copy(alpha = .48f)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text("تجربة الاستخدام", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
@@ -4164,6 +4179,17 @@ private fun SettingsDialog(
                                 Text("شريط جانبي رفيع: أخضر للموثّق، كهرماني لغير المتحقق، وبنفسجي للاجتهاد.", color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp)
                             }
                             Switch(checked = showVerificationColors, onCheckedChange = onSetShowVerificationColors)
+                        }
+                        if (showVerificationColors) {
+                            Text("أسلوب التمييز", color = palette.text, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                listOf("SIDE_BAR" to "شريط جانبي", "CORNER" to "علامة ركن", "BORDER" to "إطار ملوّن").forEach { (style, label) ->
+                                    val selected = verificationColorStyle == style
+                                    OutlinedButton(onClick = { onSetVerificationColorStyle(style) }, modifier = Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 4.dp, vertical = 7.dp), colors = ButtonDefaults.outlinedButtonColors(containerColor = if (selected) palette.accent.copy(alpha = .14f) else Color.Transparent)) {
+                                        Text(label, fontSize = 10.sp, color = if (selected) palette.accent else palette.text, textAlign = TextAlign.Center)
+                                    }
+                                }
+                            }
                         }
                         HorizontalDivider(color = palette.accent.copy(alpha = .15f))
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -4279,6 +4305,32 @@ private fun SettingsDialog(
                                 OutlinedTextField(categoryText, { categoryText = it.filter(Char::isDigit).take(5) }, modifier = Modifier.width(76.dp), singleLine = true)
                                 IconButton(onClick = { categoryText.toIntOrNull()?.takeIf { it > 0 }?.let { onSetCategory(categoryId, it) } }) { Icon(Icons.Default.Check, contentDescription = "حفظ عدد المجموعة", tint = palette.accent) }
                                 IconButton(onClick = { onSetCategory(categoryId, null) }, enabled = categoryTargets[categoryId] != null) { Icon(Icons.Default.Refresh, contentDescription = "إعادة للعدد العام", tint = palette.muted) }
+                            }
+                            HorizontalDivider(color = palette.accent.copy(alpha = .1f))
+                        }
+                        HorizontalDivider(color = palette.accent.copy(alpha = .16f))
+                        Text("الأعداد الاجتهادية لكل مجموعة", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        Text("هذه القيم مستقلة عن الأعداد الافتراضية، ولا تُستخدم إلا عند تفعيل اعتماد الاجتهادي. يمكنك تخصيص كل قسم أو مجموعة فرعية على حدة.", color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp)
+                        val ijtihadiRows = buildList {
+                            adhkar.map { it.categoryId }.distinct().forEach { id ->
+                                add(("section:$id") to (adhkar.first { it.categoryId == id }.categoryLabel))
+                            }
+                            adhkar.mapNotNull { it.subgroupId?.let { id -> id to (adhkar.first { item -> item.subgroupId == id }.subgroupLabel ?: id) } }.distinctBy { it.first }.forEach { (id, label) ->
+                                add(("subgroup:$id") to label)
+                            }
+                        }
+                        ijtihadiRows.forEach { (key, label) ->
+                            val sample = if (key.startsWith("subgroup:")) adhkar.first { it.subgroupId == key.removePrefix("subgroup:") } else adhkar.first { it.categoryId == key.removePrefix("section:") }
+                            val fallback = sample.ijtihadiTarget
+                            var value by remember(key, ijtihadiGroupTargets[key]) { mutableStateOf((ijtihadiGroupTargets[key] ?: fallback).toString()) }
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Column(Modifier.weight(1f)) {
+                                    Text(label, color = palette.text, fontSize = 11.sp)
+                                    Text(if (ijtihadiGroupTargets[key] == null) "الاقتراح المحسوب: $fallback" else "عدد اجتهادي مخصص للمجموعة", color = palette.muted, fontSize = 9.sp)
+                                }
+                                OutlinedTextField(value, { value = it.filter(Char::isDigit).take(5) }, modifier = Modifier.width(70.dp), singleLine = true)
+                                IconButton(onClick = { value.toIntOrNull()?.takeIf { it > 0 }?.let { onSetIjtihadiGroupCount(key, it) } }) { Icon(Icons.Default.Check, contentDescription = "حفظ العدد الاجتهادي", tint = palette.accent) }
+                                IconButton(onClick = { onSetIjtihadiGroupCount(key, null) }, enabled = ijtihadiGroupTargets.containsKey(key)) { Icon(Icons.Default.Refresh, contentDescription = "استعادة العدد الاجتهادي المقترح", tint = palette.muted) }
                             }
                             HorizontalDivider(color = palette.accent.copy(alpha = .1f))
                         }
