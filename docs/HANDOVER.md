@@ -664,4 +664,4 @@ The app now bundles IBM Plex Sans Arabic in four weights, Noto Naskh Arabic, and
 
 ## 2026-12-07 handover
 
-Latest content asset is `androidApp/src/main/assets/content/azkar-encyclopedia-source.v3.json` (255 records, DRAFT). Original 253 records preserved; Salat al-Madad and Salat al-Inam are IJTIHAD and grouped under الصلاة على النبي. See `docs/ADHKAR_CONTENT_INTEGRATION.md`. Fast Debug workflow has a 20-minute job cap; no build was triggered. Pending source collation: Mashishiyya and the requested ahzab; pending UI validation: visually verify the standalone centered basmala on target devices.
+Latest content asset is `androidApp/src/main/assets/content/azkar-encyclopedia-source.v3.json` (254 records, DRAFT). Original 253 records preserved; Salat al-Madad is IJTIHAD; Salat al-Inam awaits exact text/source and grouped under الصلاة على النبي. See `docs/ADHKAR_CONTENT_INTEGRATION.md`. Fast Debug workflow has a 20-minute job cap; no build was triggered. Pending source collation: Mashishiyya and the requested ahzab; pending UI validation: visually verify the standalone centered basmala on target devices.
