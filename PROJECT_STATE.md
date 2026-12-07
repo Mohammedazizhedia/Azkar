@@ -1,3 +1,12 @@
+## Daily Plan & Dhikr — expanded implementation checkpoint (2026-12-07)
+
+- Focused tracker: [Issue #25](https://github.com/Mohammedazizhedia/Azkar/issues/25); draft PR: [#26](https://github.com/Mohammedazizhedia/Azkar/pull/26).
+- Branch: `feature/daily-plan-dhikr-experience-2026-12-07`; current branch head: `a83ceacb5b80db70cb16f252fd1294ae346f8393`.
+- Added since first slice: unique undo event identity; paint behind status/navigation bar insets before safe-area padding; compact labeled reorder menus for categories/custom groups/group members/plan tasks; benefit and source fields on date-bound Dhikr tasks; two priority Dhikr slots per plan; settings controls for normal plan reminders and optional missed-priority reminders; missed reminder after the scheduled due time; Today/Tomorrow launch routing from notifications.
+- First CI validation: Actions run #1740 succeeded on earlier SHA `cbca52bc81b9c5fa710b74d319d79b8b4523817d` (JVM tests, instrumentation source compilation, lint, Debug APK assembly, signature/metadata verification and artifact upload). APK SHA-256: `470936ce2e30277d3039b2a05d9e22f5a039102565f54496cdfcea8f09580417`. This build does **not** contain the later changes listed above.
+- **Latest checkpoint validation is pending:** no CI result or APK is claimed for `a83ceacb...`. Physical device acceptance remains pending.
+- Version remains 0.3.0-dev / build 10; Debug only. No Release build.
+
 ## Focused implementation in progress — Daily Plan & Dhikr (2026-12-07)
 
 - User approved a focused workstream limited to Daily Plan and Dhikr experience; Mushaf, prayer, widgets, and unrelated settings/features are out of scope.
