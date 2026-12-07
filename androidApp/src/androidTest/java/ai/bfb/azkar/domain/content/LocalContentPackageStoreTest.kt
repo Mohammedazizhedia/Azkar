@@ -276,4 +276,26 @@ class LocalContentPackageStoreTest {
         assertEquals(BatchStatus.DRAFT, store.readCurrent()?.batch?.status)
     }
 
+    @Test
+    fun authoritativeSourceReplacesLegacyPackagesOnceAndThenPreservesLaterRevisions() {
+        store.stage(draft(batchId = "legacy-draft"))
+        approve(draft(batchId = "legacy-approved"))
+        val authoritative = draft(batchId = "azkar-encyclopedia-v10_2-source")
+
+        assertEquals(authoritative, store.installAuthoritativeDraft(authoritative))
+        assertEquals(authoritative, store.readCurrent())
+        assertEquals(listOf(authoritative), store.listStaged())
+        assertTrue(store.listApproved().isEmpty())
+
+        val laterUserRevision = draft(batchId = "user-import-after-migration")
+        store.stage(laterUserRevision)
+        store.installAuthoritativeDraft(authoritative)
+
+        assertEquals(authoritative, store.readCurrent())
+        assertEquals(
+            setOf(authoritative.batch.id, laterUserRevision.batch.id),
+            store.listStaged().map { it.batch.id }.toSet()
+        )
+    }
+
 }
