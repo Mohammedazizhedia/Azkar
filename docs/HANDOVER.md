@@ -1,3 +1,25 @@
+## Handover — Daily Plan & Dhikr expanded checkpoint (2026-12-07)
+
+- Tracker: [Issue #25](https://github.com/Mohammedazizhedia/Azkar/issues/25); draft PR: [#26](https://github.com/Mohammedazizhedia/Azkar/pull/26).
+- Code checkpoint: `a83ceacb5b80db70cb16f252fd1294ae346f8393` on `feature/daily-plan-dhikr-experience-2026-12-07`; documentation commits follow this code checkpoint.
+- In scope only: date-specific Today/Tomorrow Dhikr plan, stable-ID group selection/deduplication, date-aware Dhikr navigation, completion/undo/visibility, Dhikr ordering controls, benefit/source display, priority selection and Dhikr reminders.
+- Current code includes multi-step undo with unique event IDs; restore visibility when changing/reopening Dhikr lists; date-aware plan completion sync; reorder menus; benefit/source fields; two priority Dhikr limit; settings toggles for ordinary plan reminders and missed-priority reminders; optional follow-up reminder 30 minutes after due; notification tap routes to Today/Tomorrow plan; system-bar background/inset ordering correction.
+- The successful Actions run #1740 (run ID `47863453770`) validated earlier SHA `cbca52bc81b9c5fa710b74d319d79b8b4523817d`: JVM unit tests, instrumentation source compilation, lint, Debug APK assembly, signature/version metadata verification and artifact uploads all passed. APK SHA-256: `470936ce2e30277d3039b2a05d9e22f5a039102565f54496cdfcea8f09580417`. This artifact predates the expanded priority/reminder/inset/reorder changes and must not be presented as the latest build.
+- Latest code checkpoint `a83ceacb...` has not yet been validated. Wait for a fresh Actions run on the latest PR head before sharing an APK.
+- Product version remains 0.3.0-dev / build 10. Debug only. No Release APK.
+- Physical acceptance still required on phone/tablet for status-bar appearance, undo interactions, task-date routing, notification permission/delivery, exact-alarm fallback and RTL reorder menus.
+
+## Handover — focused Daily Plan & Dhikr workstream (2026-12-07)
+
+- Active tracker: [Issue #25](https://github.com/Mohammedazizhedia/Azkar/issues/25), linked from [master roadmap Issue #1](https://github.com/Mohammedazizhedia/Azkar/issues/1).
+- Active branch: `feature/daily-plan-dhikr-experience-2026-12-07`.
+- Scope boundary: Dhikr selection/aggregation, Today/Tomorrow plan, date-aware deep links, completion/undo/visibility, Dhikr list controls, Dhikr reminders and achievement reporting only. Do not modify Mushaf, prayer, widgets, or unrelated settings.
+- Current implementation increments: multi-step in-session undo state + visible Undo control; restore temporarily hidden completed items when switching/reopening Dhikr lists; plan task navigation passes selected date into completion synchronization; clearer Tomorrow-save/midnight rollover message; labeled Dhikr toolbar dropdown.
+- New pure helper and tests: `DhikrCompletionUndo.kt` and `DhikrCompletionUndoTest.kt`.
+- Existing plan group selection, stable-ID deduplication, date-keyed Today/Tomorrow records and midnight date rollover were already present in source; they are not newly invented in this batch and still need regression validation.
+- Current product version/build: 0.3.0-dev / build 10. Debug only.
+- **No current-branch CI result, APK, merge, or physical-device acceptance is verified yet.** The next step is to open/review the PR and inspect the automatic workflow for JVM tests, instrumentation compilation, lint and Debug APK. Do not provide an APK until the exact PR SHA passes.
+
 ## Handover update — 2026-12-07 07:50 UTC
 
 The correct workbook is V10, not V9: `/AZKAR/Alzekr Encyclopedia/موسوعة_الأذكار_الشاملة_V10_محدث.xlsx` (129,039 bytes; modified 2026-12-07 06:30:42 UTC). Do not ask the user to re-upload it and do not substitute V9. The workbook index reports 26 sections, 322 placements, and 264 unique materials. Existing importer code at source checkpoint `ea25f9134fd90ccb32a86d1410d70661b5456404` supports the V10 consolidated matrix and section worksheets. The actual workbook has **not** yet been imported through Android SAF or staged in the app's DRAFT repository. Build version remains `0.3.0-dev`, build 10; Debug only.

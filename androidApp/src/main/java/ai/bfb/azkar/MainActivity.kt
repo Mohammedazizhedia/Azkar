@@ -256,14 +256,26 @@ class MainActivity : ComponentActivity() {
                     fontFeatureSettings = "tnum"
                 )
             ) {
-                AzkarApp(openDailyPlan = intent?.getBooleanExtra("open_daily_plan", false) == true, openPrayerAccountability = intent?.getBooleanExtra("open_prayer_accountability", false) == true)
+                AzkarApp(
+                    openDailyPlan = intent?.getBooleanExtra("open_daily_plan", false) == true,
+                    openPrayerAccountability = intent?.getBooleanExtra("open_prayer_accountability", false) == true,
+                    openTomorrowPlanInitially = intent?.getBooleanExtra("open_tomorrow_plan", false) == true,
+                    initialPlanDhikrId = intent?.getStringExtra("open_plan_task_dhikr_id"),
+                    initialPlanDate = intent?.getStringExtra("open_plan_task_date")
+                )
             }
         }
     }
 }
 
 @Composable
-private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: Boolean = false) {
+private fun AzkarApp(
+    openDailyPlan: Boolean = false,
+    openPrayerAccountability: Boolean = false,
+    openTomorrowPlanInitially: Boolean = false,
+    initialPlanDhikrId: String? = null,
+    initialPlanDate: String? = null
+) {
     val context = LocalContext.current
     val view = LocalView.current
     val activityWindow = (view.context as? ComponentActivity)?.window
@@ -368,6 +380,8 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
     var showVerificationColors by remember { mutableStateOf(prefs.getBoolean("show_verification_colors", true)) }
     var verificationColorStyle by remember { mutableStateOf((prefs.getString("verification_color_style", "SIDE_BAR") ?: "SIDE_BAR").takeIf { it in setOf("SIDE_BAR", "CORNER", "BORDER") } ?: "SIDE_BAR") }
     var showCompletedDhikr by remember { mutableStateOf(prefs.getBoolean("show_completed_dhikr", false)) }
+    var dailyPlanRemindersEnabled by remember { mutableStateOf(prefs.getBoolean("daily_plan_reminders_enabled", true)) }
+    var missedDhikrRemindersEnabled by remember { mutableStateOf(prefs.getBoolean("missed_dhikr_reminders_enabled", false)) }
     var showAppearance by remember { mutableStateOf(false) }
     var homeAppearanceDraft by remember(showAppearance) { mutableStateOf(appSettings.homeAppearance) }
     var homeImageImportStatus by remember { mutableStateOf<String?>(null) }
@@ -399,7 +413,7 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
     val openPlanFromNotification = openDailyPlan
     var showStatistics by remember { mutableStateOf(openPlanFromNotification) }
     var returnHomeAfterStatistics by remember { mutableStateOf(openPlanFromNotification) }
-    var openTomorrowPlan by remember { mutableStateOf(false) }
+    var openTomorrowPlan by remember { mutableStateOf(openTomorrowPlanInitially) }
     var showTrashDialog by remember { mutableStateOf(false) }
     var showContentManagement by remember { mutableStateOf(false) }
     var contentRevision by remember { mutableIntStateOf(0) }
@@ -550,12 +564,23 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
     var dismissedCompletedIds by remember(todayKey) {
         mutableStateOf(prefs.getStringSet(dismissedPreferenceKey, emptySet()).orEmpty().toSet())
     }
+    var completionUndoStack by remember { mutableStateOf<List<DhikrCompletionUndo>>(emptyList()) }
+    var activePlanDhikrDate by remember {
+        mutableStateOf(initialPlanDate?.let { runCatching { LocalDate.parse(it) }.getOrNull() })
+    }
+    var returnToDailyPlanAfterDhikr by remember { mutableStateOf(false) }
+    var initialPlanDeepLinkConsumed by remember { mutableStateOf(false) }
     // Completed-card hiding is temporary for the current reading session.
     // Returning home restores visibility without changing counter progress/history.
-    fun restoreHiddenAdhkarWhenReturningHome() {
+    fun restoreHiddenAdhkarForListSwitch() {
         prefs.edit().remove(hiddenPreferenceKey).remove(dismissedPreferenceKey).apply()
         hiddenCompletedIds = emptySet()
         dismissedCompletedIds = emptySet()
+    }
+    fun restoreHiddenAdhkarWhenReturningHome() {
+        restoreHiddenAdhkarForListSwitch()
+        completionUndoStack = emptyList()
+        activePlanDhikrDate = null
     }
     val visibleAdhkar = remember(allAdhkar, selectedCollection, selectedSubgroupId, favoriteIds, hiddenCompletedIds, dismissedCompletedIds, hiddenDhikrIds, showCompletedDhikr, appSettings.completionBehavior, personalizationRevision) {
         val selectedItems = if (selectedCollection == "favorites") {
@@ -700,11 +725,15 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     var selectionMode by remember { mutableStateOf(false) }
     var focusMode by remember { mutableStateOf(false) }
+    var showDhikrToolsMenu by remember { mutableStateOf(false) }
+    var categoryOrderMenuId by remember { mutableStateOf<String?>(null) }
+    var customGroupOrderMenuId by remember { mutableStateOf<String?>(null) }
+    var groupMemberOrderMenuId by remember { mutableStateOf<String?>(null) }
     var focusIndex by remember { mutableIntStateOf(0) }
-    var pendingPlanDhikrId by remember { mutableStateOf<String?>(null) }
+    var pendingPlanDhikrId by remember { mutableStateOf(initialPlanDhikrId) }
     LaunchedEffect(selectedCollection, selectedSubgroupId, visibleAdhkar.size) { focusIndex = 0 }
     fun syncDailyPlanDhikr(dhikrId: String, completed: Boolean) {
-        DailyPlanStore(context).setDhikrCompleted(LocalDate.now(), dhikrId, completed)
+        DailyPlanStore(context).setDhikrCompleted(activePlanDhikrDate ?: LocalDate.now(), dhikrId, completed)
     }
     fun recordCounterEvent(dhikrId: String, delta: Int, resultingCount: Int, target: Int) {
         if (delta == 0) return
@@ -735,6 +764,26 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
             }
         }
     }
+    fun undoLastDhikrCompletion(expectedEventId: String? = null): Boolean {
+        val (entry, remainingHistory) = popDhikrCompletionUndo(completionUndoStack)
+        val completedEntry = entry ?: return false
+        if (expectedEventId != null && completedEntry.eventId != expectedEventId) return false
+        completionUndoStack = remainingHistory
+        val restoredHidden = hiddenCompletedIds - completedEntry.dhikrId
+        val restoredDismissed = dismissedCompletedIds - completedEntry.dhikrId
+        hiddenCompletedIds = restoredHidden
+        dismissedCompletedIds = restoredDismissed
+        prefs.edit()
+            .putStringSet(hiddenPreferenceKey, restoredHidden)
+            .putStringSet(dismissedPreferenceKey, restoredDismissed)
+            .apply()
+        progress = progress + (completedEntry.dhikrId to completedEntry.previousCount)
+        counterProgressRepository.save(completedEntry.dhikrId, completedEntry.previousCount)
+        refreshLinkedWidgets()
+        recordCounterEvent(completedEntry.dhikrId, -1, completedEntry.previousCount, completedEntry.target)
+        syncDailyPlanDhikr(completedEntry.dhikrId, completedEntry.previousCount >= completedEntry.target)
+        return true
+    }
     val listState = rememberLazyListState()
     LaunchedEffect(pendingPlanDhikrId, visibleAdhkar) {
         val targetId = pendingPlanDhikrId ?: return@LaunchedEffect
@@ -749,13 +798,37 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
             pendingPlanDhikrId = null
         }
     }
+    LaunchedEffect(initialPlanDhikrId, allAdhkar, initialPlanDeepLinkConsumed) {
+        val targetId = initialPlanDhikrId ?: return@LaunchedEffect
+        if (initialPlanDeepLinkConsumed) return@LaunchedEffect
+        val targetDhikr = allAdhkar.firstOrNull { it.id == targetId } ?: return@LaunchedEffect
+        restoreHiddenAdhkarWhenReturningHome()
+        activePlanDhikrDate = initialPlanDate?.let { runCatching { LocalDate.parse(it) }.getOrNull() } ?: LocalDate.now()
+        returnToDailyPlanAfterDhikr = true
+        openTomorrowPlan = activePlanDhikrDate == LocalDate.now().plusDays(1)
+        selectedCollection = targetDhikr.categoryId
+        selectedSubgroupId = targetDhikr.subgroupId
+        adhkarBrowseLevel = 2
+        showStatistics = false
+        returnHomeAfterStatistics = false
+        showHomeDashboard = false
+        pendingPlanDhikrId = targetId
+        initialPlanDeepLinkConsumed = true
+    }
     val snackbarHostState = remember { SnackbarHostState() }
     BackHandler(enabled = showContentManagement) { showContentManagement = false }
     BackHandler(enabled = !showHomeDashboard && !showQuranReader && !showPrayerDashboard && !showWidgetStudio && !showSettings && !showContentManagement) {
         selectionMode = false
         selectedDhikrIds = emptySet()
+        val shouldReturnToDailyPlan = returnToDailyPlanAfterDhikr
+        returnToDailyPlanAfterDhikr = false
         restoreHiddenAdhkarWhenReturningHome()
-        showHomeDashboard = true
+        if (shouldReturnToDailyPlan) {
+            showStatistics = true
+            showHomeDashboard = false
+        } else {
+            showHomeDashboard = true
+        }
     }
 
     SideEffect {
@@ -823,6 +896,7 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
                                     label = { Text(label) },
                                     selected = selectedCollection == id,
                                     onClick = {
+                                        restoreHiddenAdhkarForListSwitch()
                                         selectedCollection = id
                                         selectedSubgroupId = null
                                         val hasSubgroups = id != "favorites" && allAdhkar.any { it.categoryId == id && !it.subgroupId.isNullOrBlank() }
@@ -838,12 +912,23 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
                                         unselectedIconColor = palette.muted
                                     )
                                 )
-                                Column {
-                                    IconButton(enabled = index > 0, onClick = { moveDrawerCategory(id, -1) }, modifier = Modifier.size(30.dp)) {
-                                        Icon(Icons.Default.ArrowUpward, contentDescription = "تحريك لأعلى", tint = palette.muted, modifier = Modifier.size(16.dp))
+                                Box {
+                                    IconButton(onClick = { categoryOrderMenuId = id }, modifier = Modifier.size(34.dp)) {
+                                        Icon(Icons.Default.SwapVert, contentDescription = "خيارات ترتيب المجموعة", tint = palette.muted, modifier = Modifier.size(18.dp))
                                     }
-                                    IconButton(enabled = index < drawerCategories.lastIndex, onClick = { moveDrawerCategory(id, 1) }, modifier = Modifier.size(30.dp)) {
-                                        Icon(Icons.Default.ArrowDownward, contentDescription = "تحريك لأسفل", tint = palette.muted, modifier = Modifier.size(16.dp))
+                                    DropdownMenu(expanded = categoryOrderMenuId == id, onDismissRequest = { categoryOrderMenuId = null }) {
+                                        DropdownMenuItem(
+                                            text = { Text("رفع المجموعة") },
+                                            leadingIcon = { Icon(Icons.Default.ArrowUpward, contentDescription = null) },
+                                            enabled = index > 0,
+                                            onClick = { categoryOrderMenuId = null; moveDrawerCategory(id, -1) }
+                                        )
+                                        DropdownMenuItem(
+                                            text = { Text("خفض المجموعة") },
+                                            leadingIcon = { Icon(Icons.Default.ArrowDownward, contentDescription = null) },
+                                            enabled = index < drawerCategories.lastIndex,
+                                            onClick = { categoryOrderMenuId = null; moveDrawerCategory(id, 1) }
+                                        )
                                     }
                                 }
                             }
@@ -854,14 +939,14 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
                             NavigationDrawerItem(
                                 label = { Text("كل التصنيفات") },
                                 selected = selectedSubgroupId == null,
-                                onClick = { selectedSubgroupId = null; adhkarBrowseLevel = 1; scope.launch { drawerState.close() } }
+                                onClick = { restoreHiddenAdhkarForListSwitch(); selectedSubgroupId = null; adhkarBrowseLevel = 1; scope.launch { drawerState.close() } }
                             )
                             drawerSubgroups.forEach { sub ->
                                 NavigationDrawerItem(
                                     label = { Text(sub.subgroupLabel.orEmpty()) },
                                     selected = selectedSubgroupId == sub.subgroupId,
                                     icon = { Text("📂", fontSize = 16.sp) },
-                                    onClick = { selectedSubgroupId = sub.subgroupId; adhkarBrowseLevel = 2; scope.launch { drawerState.close() } }
+                                    onClick = { restoreHiddenAdhkarForListSwitch(); selectedSubgroupId = sub.subgroupId; adhkarBrowseLevel = 2; scope.launch { drawerState.close() } }
                                 )
                             }
                         }
@@ -910,9 +995,9 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
         ) {
         Box(
             if (appSettings.themeId == ThemeId.AURORA_A) {
-                Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().background(customBackground ?: palette.background)
+                Modifier.fillMaxSize().background(customBackground ?: palette.background).statusBarsPadding().navigationBarsPadding()
             } else {
-                with(AzkarVisualTokens) { Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().auroraBackground(isDarkAppearance, customBackground ?: palette.background) }
+                with(AzkarVisualTokens) { Modifier.fillMaxSize().auroraBackground(isDarkAppearance, customBackground ?: palette.background).statusBarsPadding().navigationBarsPadding() }
             }
         ) {
             AzkarAppearanceProvider(
@@ -930,9 +1015,11 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
                     if (adhkarBrowseLevel > 0) {
                         IconButton(onClick = {
                             if (adhkarBrowseLevel == 2) {
+                                restoreHiddenAdhkarForListSwitch()
                                 adhkarBrowseLevel = 1
                                 selectedSubgroupId = null
                             } else {
+                                restoreHiddenAdhkarForListSwitch()
                                 adhkarBrowseLevel = 0
                                 selectedSubgroupId = null
                             }
@@ -958,31 +1045,65 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
                             color = palette.muted, fontSize = 10.sp
                         )
                     }
-                    IconButton(
-                        enabled = adhkarBrowseLevel == 2,
-                        onClick = {
-                            selectionMode = !selectionMode
-                            if (!selectionMode) selectedDhikrIds = emptySet()
+                    Box {
+                        IconButton(onClick = { showDhikrToolsMenu = true }) {
+                            Icon(Icons.Default.MoreVert, contentDescription = "أدوات الأذكار", tint = palette.accent)
                         }
+                        DropdownMenu(
+                            expanded = showDhikrToolsMenu,
+                            onDismissRequest = { showDhikrToolsMenu = false }
+                        ) {
+                            DropdownMenuItem(
+                                text = { Text(if (selectionMode) "إنهاء تحديد الأذكار" else "تحديد الأذكار") },
+                                leadingIcon = { Icon(Icons.Default.Checklist, contentDescription = null) },
+                                enabled = adhkarBrowseLevel == 2,
+                                onClick = {
+                                    showDhikrToolsMenu = false
+                                    selectionMode = !selectionMode
+                                    if (!selectionMode) selectedDhikrIds = emptySet()
+                                }
+                            )
+                            DropdownMenuItem(
+                                text = { Text("تعديل عدد المجموعة") },
+                                leadingIcon = { Icon(Icons.Default.Tune, contentDescription = null) },
+                                enabled = adhkarBrowseLevel == 2 && selectedCollection != "favorites" && visibleAdhkar.isNotEmpty(),
+                                onClick = {
+                                    showDhikrToolsMenu = false
+                                    groupTargetInput = ""
+                                    showGroupTargetDialog = true
+                                }
+                            )
+                            DropdownMenuItem(
+                                text = { Text("تخصيص المظهر") },
+                                leadingIcon = { Icon(Icons.Default.Palette, contentDescription = null) },
+                                onClick = { showDhikrToolsMenu = false; showAppearance = true }
+                            )
+                            DropdownMenuItem(
+                                text = { Text(if (focusMode) "إنهاء وضع التركيز" else "وضع التركيز") },
+                                leadingIcon = { Icon(Icons.Default.CenterFocusStrong, contentDescription = null) },
+                                enabled = adhkarBrowseLevel == 2,
+                                onClick = { showDhikrToolsMenu = false; focusMode = !focusMode; focusIndex = 0 }
+                            )
+                        }
+                    }
+                }
+                if (completionUndoStack.isNotEmpty()) {
+                    Row(
+                        Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.End
                     ) {
-                        Icon(
-                            Icons.Default.Checklist,
-                            contentDescription = if (selectionMode) "إنهاء تحديد الأذكار" else "تحديد الأذكار",
-                            tint = if (selectionMode) palette.accent else palette.muted
+                        Text(
+                            "يمكنك التراجع عن آخر ${completionUndoStack.size} أذكار مكتملة",
+                            color = palette.muted,
+                            fontSize = 10.sp,
+                            modifier = Modifier.weight(1f)
                         )
-                    }
-                    IconButton(
-                        enabled = adhkarBrowseLevel == 2 && selectedCollection != "favorites" && visibleAdhkar.isNotEmpty(),
-                        onClick = {
-                            groupTargetInput = ""
-                            showGroupTargetDialog = true
+                        TextButton(onClick = { undoLastDhikrCompletion() }) {
+                            Icon(Icons.Default.Undo, contentDescription = null)
+                            Spacer(Modifier.width(4.dp))
+                            Text("تراجع (${completionUndoStack.size})")
                         }
-                    ) {
-                        Icon(Icons.Default.Tune, contentDescription = "تغيير عدد المجموعة بالكامل", tint = palette.accent)
-                    }
-                    IconButton(onClick = { showAppearance = true }) { Icon(Icons.Default.Palette, contentDescription = "المظهر", tint = palette.accent) }
-                    IconButton(enabled = adhkarBrowseLevel == 2, onClick = { focusMode = !focusMode; focusIndex = 0 }) {
-                        Icon(Icons.Default.CenterFocusStrong, contentDescription = if (focusMode) "إنهاء وضع التركيز" else "وضع التركيز", tint = if (focusMode) palette.accent else palette.muted)
                     }
                 }
                 Surface(
@@ -1460,6 +1581,12 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
                                 recordCounterEvent(dhikr.id, if (next > count) 1 else 0, next, target)
                                 syncDailyPlanDhikr(dhikr.id, next >= target)
                                 if (next > count && next >= target) {
+                                    val undoEntry = DhikrCompletionUndo(
+                                        dhikrId = dhikr.id,
+                                        previousCount = count.coerceAtLeast(0),
+                                        target = target.coerceAtLeast(1)
+                                    )
+                                    completionUndoStack = pushDhikrCompletionUndo(completionUndoStack, undoEntry)
                                     when (appSettings.completionBehavior) {
                                         CompletionBehavior.KEEP_VISIBLE -> Unit
                                         CompletionBehavior.HIDE_ON_SWIPE -> Unit
@@ -1476,19 +1603,7 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
                                                     duration = SnackbarDuration.Long
                                                 )
                                                 if (result == SnackbarResult.ActionPerformed) {
-                                                    val restored = prefs.getStringSet(hiddenPreferenceKey, emptySet())
-                                                        .orEmpty().toMutableSet().apply { remove(dhikr.id) }
-                                                    prefs.edit().putStringSet(hiddenPreferenceKey, restored).apply()
-                                                    hiddenCompletedIds = restored
-                                                    val undone = CounterProgress(
-                                                        progress[dhikr.id] ?: next,
-                                                        target.coerceAtLeast(1)
-                                                    ).decrement().completed
-                                                    progress = progress + (dhikr.id to undone)
-                                                    counterProgressRepository.save(dhikr.id, undone)
-                                refreshLinkedWidgets()
-                                                    recordCounterEvent(dhikr.id, -1, undone, target)
-                                                    syncDailyPlanDhikr(dhikr.id, undone >= target)
+                                                    undoLastDhikrCompletion(undoEntry.eventId)
                                                 }
                                             }
                                         }
@@ -1505,15 +1620,7 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
                                                     duration = SnackbarDuration.Long
                                                 )
                                                 if (result == SnackbarResult.ActionPerformed) {
-                                                    val undone = CounterProgress(
-                                                        progress[dhikr.id] ?: next,
-                                                        target.coerceAtLeast(1)
-                                                    ).decrement().completed
-                                                    progress = progress + (dhikr.id to undone)
-                                                    counterProgressRepository.save(dhikr.id, undone)
-                                refreshLinkedWidgets()
-                                                    recordCounterEvent(dhikr.id, -1, undone, target)
-                                                    syncDailyPlanDhikr(dhikr.id, undone >= target)
+                                                    undoLastDhikrCompletion(dhikr.id)
                                                     if (currentIndex >= 0) listState.animateScrollToItem(currentIndex)
                                                 }
                                             }
@@ -1646,16 +1753,16 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
                         while (day in activeDays && streak < 365) { streak++; day = day.minusDays(1) }
                         streak
                     },
-                    onOpenMorning = { showHomeDashboard = false; selectedCollection = "morning"; selectedSubgroupId = null; adhkarBrowseLevel = if (openLeafGroupsDirectly && allAdhkar.none { it.categoryId == "morning" && !it.subgroupId.isNullOrBlank() }) 2 else 1 },
-                    onOpenEvening = { showHomeDashboard = false; selectedCollection = "evening"; selectedSubgroupId = null; adhkarBrowseLevel = if (openLeafGroupsDirectly && allAdhkar.none { it.categoryId == "evening" && !it.subgroupId.isNullOrBlank() }) 2 else 1 },
-                    onOpenAfterPrayer = { showHomeDashboard = false; selectedCollection = "after_prayer"; selectedSubgroupId = null; adhkarBrowseLevel = if (openLeafGroupsDirectly && allAdhkar.none { it.categoryId == "after_prayer" && !it.subgroupId.isNullOrBlank() }) 2 else 1 },
-                    onOpenFavorites = { showHomeDashboard = false; selectedCollection = "favorites"; selectedSubgroupId = null; adhkarBrowseLevel = 2 },
+                    onOpenMorning = { returnToDailyPlanAfterDhikr = false; restoreHiddenAdhkarWhenReturningHome(); showHomeDashboard = false; selectedCollection = "morning"; selectedSubgroupId = null; adhkarBrowseLevel = if (openLeafGroupsDirectly && allAdhkar.none { it.categoryId == "morning" && !it.subgroupId.isNullOrBlank() }) 2 else 1 },
+                    onOpenEvening = { returnToDailyPlanAfterDhikr = false; restoreHiddenAdhkarWhenReturningHome(); showHomeDashboard = false; selectedCollection = "evening"; selectedSubgroupId = null; adhkarBrowseLevel = if (openLeafGroupsDirectly && allAdhkar.none { it.categoryId == "evening" && !it.subgroupId.isNullOrBlank() }) 2 else 1 },
+                    onOpenAfterPrayer = { returnToDailyPlanAfterDhikr = false; restoreHiddenAdhkarWhenReturningHome(); showHomeDashboard = false; selectedCollection = "after_prayer"; selectedSubgroupId = null; adhkarBrowseLevel = if (openLeafGroupsDirectly && allAdhkar.none { it.categoryId == "after_prayer" && !it.subgroupId.isNullOrBlank() }) 2 else 1 },
+                    onOpenFavorites = { returnToDailyPlanAfterDhikr = false; restoreHiddenAdhkarWhenReturningHome(); showHomeDashboard = false; selectedCollection = "favorites"; selectedSubgroupId = null; adhkarBrowseLevel = 2 },
                     onOpenQuran = { showHomeDashboard = false; showQuranReader = true },
                     onOpenPrayer = { showHomeDashboard = false; showPrayerDashboard = true },
                     onOpenWidgets = { returnToPrayerAfterWidgetStudio = false; showHomeDashboard = false; showWidgetStudio = true },
                     onOpenSettings = { showHomeDashboard = false; showSettings = true },
-                    onOpenDailyPlan = { returnHomeAfterStatistics = true; showHomeDashboard = false; openTomorrowPlan = false; showStatistics = true },
-                    onOpenTomorrowPlan = { returnHomeAfterStatistics = true; showHomeDashboard = false; openTomorrowPlan = true; showStatistics = true }
+                    onOpenDailyPlan = { returnToDailyPlanAfterDhikr = false; returnHomeAfterStatistics = true; showHomeDashboard = false; openTomorrowPlan = false; showStatistics = true },
+                    onOpenTomorrowPlan = { returnToDailyPlanAfterDhikr = false; returnHomeAfterStatistics = true; showHomeDashboard = false; openTomorrowPlan = true; showStatistics = true }
                     )
                 }
             }
@@ -1724,24 +1831,43 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
                                             selectedDhikrIds = group.dhikrIds.toSet()
                                             showCreateCustomGroup = true
                                         }, contentPadding = PaddingValues(horizontal = 2.dp)) { Text("تعديل", fontSize = 10.sp) }
-                                        IconButton(onClick = {
-                                            val ids = customGroups.map { it.id }.toMutableList()
-                                            val index = ids.indexOf(group.id)
-                                            if (index > 0) {
-                                                java.util.Collections.swap(ids, index, index - 1)
-                                                customGroupRepository.reorder(ids)
-                                                customGroups = customGroupRepository.loadAll()
+                                        Box {
+                                            IconButton(onClick = { customGroupOrderMenuId = group.id }) {
+                                                Icon(Icons.Default.SwapVert, contentDescription = "خيارات ترتيب المجموعة", tint = palette.muted)
                                             }
-                                        }, enabled = customGroups.indexOfFirst { it.id == group.id } > 0) { Icon(Icons.Default.ArrowUpward, contentDescription = "رفع المجموعة") }
-                                        IconButton(onClick = {
-                                            val ids = customGroups.map { it.id }.toMutableList()
-                                            val index = ids.indexOf(group.id)
-                                            if (index >= 0 && index < ids.lastIndex) {
-                                                java.util.Collections.swap(ids, index, index + 1)
-                                                customGroupRepository.reorder(ids)
-                                                customGroups = customGroupRepository.loadAll()
+                                            DropdownMenu(expanded = customGroupOrderMenuId == group.id, onDismissRequest = { customGroupOrderMenuId = null }) {
+                                                DropdownMenuItem(
+                                                    text = { Text("رفع المجموعة") },
+                                                    leadingIcon = { Icon(Icons.Default.ArrowUpward, contentDescription = null) },
+                                                    enabled = customGroups.indexOfFirst { it.id == group.id } > 0,
+                                                    onClick = {
+                                                        customGroupOrderMenuId = null
+                                                        val ids = customGroups.map { it.id }.toMutableList()
+                                                        val index = ids.indexOf(group.id)
+                                                        if (index > 0) {
+                                                            java.util.Collections.swap(ids, index, index - 1)
+                                                            customGroupRepository.reorder(ids)
+                                                            customGroups = customGroupRepository.loadAll()
+                                                        }
+                                                    }
+                                                )
+                                                DropdownMenuItem(
+                                                    text = { Text("خفض المجموعة") },
+                                                    leadingIcon = { Icon(Icons.Default.ArrowDownward, contentDescription = null) },
+                                                    enabled = customGroups.indexOfFirst { it.id == group.id } in 0 until (customGroups.size - 1),
+                                                    onClick = {
+                                                        customGroupOrderMenuId = null
+                                                        val ids = customGroups.map { it.id }.toMutableList()
+                                                        val index = ids.indexOf(group.id)
+                                                        if (index >= 0 && index < ids.lastIndex) {
+                                                            java.util.Collections.swap(ids, index, index + 1)
+                                                            customGroupRepository.reorder(ids)
+                                                            customGroups = customGroupRepository.loadAll()
+                                                        }
+                                                    }
+                                                )
                                             }
-                                        }, enabled = customGroups.indexOfFirst { it.id == group.id } in 0 until (customGroups.size - 1)) { Icon(Icons.Default.ArrowDownward, contentDescription = "خفض المجموعة") }
+                                        }
                                         TextButton(onClick = {
                                             customGroupRepository.delete(group.id)
                                             customGroups = runCatching { customGroupRepository.loadAll() }.getOrDefault(customGroups)
@@ -1788,12 +1914,31 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
                                     if (item != null && id in selectedDhikrIds) {
                                         Row(verticalAlignment = Alignment.CenterVertically) {
                                             Text(item.title, color = palette.text, modifier = Modifier.weight(1f), fontSize = 12.sp)
-                                            IconButton(onClick = {
-                                                if (index > 0) editingGroupMemberOrder = editingGroupMemberOrder.toMutableList().also { java.util.Collections.swap(it, index, index - 1) }
-                                            }, enabled = index > 0) { Icon(Icons.Default.ArrowUpward, contentDescription = "رفع الذكر") }
-                                            IconButton(onClick = {
-                                                if (index < editingGroupMemberOrder.lastIndex) editingGroupMemberOrder = editingGroupMemberOrder.toMutableList().also { java.util.Collections.swap(it, index, index + 1) }
-                                            }, enabled = index < editingGroupMemberOrder.lastIndex) { Icon(Icons.Default.ArrowDownward, contentDescription = "خفض الذكر") }
+                                            Box {
+                                                IconButton(onClick = { groupMemberOrderMenuId = id }) {
+                                                    Icon(Icons.Default.SwapVert, contentDescription = "خيارات ترتيب الذكر", tint = palette.muted)
+                                                }
+                                                DropdownMenu(expanded = groupMemberOrderMenuId == id, onDismissRequest = { groupMemberOrderMenuId = null }) {
+                                                    DropdownMenuItem(
+                                                        text = { Text("رفع الذكر") },
+                                                        leadingIcon = { Icon(Icons.Default.ArrowUpward, contentDescription = null) },
+                                                        enabled = index > 0,
+                                                        onClick = {
+                                                            groupMemberOrderMenuId = null
+                                                            if (index > 0) editingGroupMemberOrder = editingGroupMemberOrder.toMutableList().also { java.util.Collections.swap(it, index, index - 1) }
+                                                        }
+                                                    )
+                                                    DropdownMenuItem(
+                                                        text = { Text("خفض الذكر") },
+                                                        leadingIcon = { Icon(Icons.Default.ArrowDownward, contentDescription = null) },
+                                                        enabled = index < editingGroupMemberOrder.lastIndex,
+                                                        onClick = {
+                                                            groupMemberOrderMenuId = null
+                                                            if (index < editingGroupMemberOrder.lastIndex) editingGroupMemberOrder = editingGroupMemberOrder.toMutableList().also { java.util.Collections.swap(it, index, index + 1) }
+                                                        }
+                                                    )
+                                                }
+                                            }
                                             IconButton(onClick = { selectedDhikrIds = selectedDhikrIds - id }, modifier = Modifier.size(36.dp)) { Icon(Icons.Default.Close, contentDescription = "إزالة الذكر") }
                                         }
                                     }
@@ -2053,6 +2198,7 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
                     palette = palette,
                     modifier = Modifier.align(Alignment.BottomCenter),
                     onHome = {
+                        returnToDailyPlanAfterDhikr = false
                         pendingQuranPage = null
                         activeQuranTask = null
                         activeQuranTaskDate = null
@@ -2064,6 +2210,8 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
                         focusMode = false
                     },
                     onAdhkar = {
+                        returnToDailyPlanAfterDhikr = false
+                        restoreHiddenAdhkarWhenReturningHome()
                         pendingQuranPage = null
                         activeQuranTask = null
                         activeQuranTaskDate = null
@@ -2382,19 +2530,16 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
                         returnHomeAfterStatistics = false
                     }
                 },
-                onOpenDhikr = { dhikrId ->
+                onOpenDhikr = { dhikrId, taskDate ->
                     val targetDhikr = allAdhkar.firstOrNull { it.id == dhikrId }
                     if (targetDhikr != null) {
                         showStatistics = false
                         showHomeDashboard = false
-                        // Reveal only this completed card for direct plan navigation;
-                        // its count, completion event, and history remain untouched.
-                        hiddenCompletedIds = hiddenCompletedIds - dhikrId
-                        dismissedCompletedIds = dismissedCompletedIds - dhikrId
-                        prefs.edit()
-                            .putStringSet(hiddenPreferenceKey, hiddenCompletedIds)
-                            .putStringSet(dismissedPreferenceKey, dismissedCompletedIds)
-                            .apply()
+                        // Reopen the full original list; retain the counter and history.
+                        restoreHiddenAdhkarWhenReturningHome()
+                        activePlanDhikrDate = taskDate
+                        returnToDailyPlanAfterDhikr = true
+                        openTomorrowPlan = taskDate == LocalDate.now().plusDays(1)
                         selectedCollection = targetDhikr.categoryId
                         selectedSubgroupId = targetDhikr.subgroupId
                         adhkarBrowseLevel = 2
@@ -2518,6 +2663,18 @@ private fun AzkarApp(openDailyPlan: Boolean = false, openPrayerAccountability: B
                 onSetShowCompletedDhikr = { enabled ->
                     showCompletedDhikr = enabled
                     prefs.edit().putBoolean("show_completed_dhikr", enabled).apply()
+                },
+                dailyPlanRemindersEnabled = dailyPlanRemindersEnabled,
+                onSetDailyPlanRemindersEnabled = { enabled ->
+                    dailyPlanRemindersEnabled = enabled
+                    prefs.edit().putBoolean("daily_plan_reminders_enabled", enabled).apply()
+                    DailyPlanAlarmScheduler.scheduleUpcoming(context)
+                },
+                missedDhikrRemindersEnabled = missedDhikrRemindersEnabled,
+                onSetMissedDhikrRemindersEnabled = { enabled ->
+                    missedDhikrRemindersEnabled = enabled
+                    prefs.edit().putBoolean("missed_dhikr_reminders_enabled", enabled).apply()
+                    DailyPlanAlarmScheduler.scheduleUpcoming(context)
                 },
                 onSetGlobal = { newValue ->
                     globalTarget = newValue
@@ -3938,6 +4095,10 @@ private fun SettingsDialog(
     onSetCompletionBehavior: (CompletionBehavior) -> Unit,
     showCompletedDhikr: Boolean,
     onSetShowCompletedDhikr: (Boolean) -> Unit,
+    dailyPlanRemindersEnabled: Boolean,
+    onSetDailyPlanRemindersEnabled: (Boolean) -> Unit,
+    missedDhikrRemindersEnabled: Boolean,
+    onSetMissedDhikrRemindersEnabled: (Boolean) -> Unit,
     keepScreenOnInFocusMode: Boolean,
     onSetKeepScreenOnInFocusMode: (Boolean) -> Unit,
     showUnverifiedContentWarning: Boolean,
@@ -3970,6 +4131,7 @@ private fun SettingsDialog(
 ) {
     var globalText by remember(globalTarget) { mutableStateOf(globalTarget.toString()) }
     var selectedSection by remember { mutableStateOf("general") }
+    var dashboardGroupOrderMenuId by remember { mutableStateOf<String?>(null) }
     var itemSearch by remember { mutableStateOf("") }
     val context = LocalContext.current
     val prayerRepository = remember(context) { SharedPreferencesPrayerDashboardRepository(context.applicationContext) }
@@ -4194,6 +4356,25 @@ private fun SettingsDialog(
                                 Text("يمكنك الرجوع للأذكار التي انتهيت منها وإظهارها مرة أخرى.", color = palette.muted, fontSize = 10.sp)
                             }
                             Switch(checked = showCompletedDhikr, onCheckedChange = onSetShowCompletedDhikr)
+                        }
+                        HorizontalDivider(color = palette.accent.copy(alpha = .15f))
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text("تنبيهات الخطة اليومية", color = palette.text, fontSize = 12.sp)
+                                Text("تحكم في تذكيرات مواعيد الأذكار المحفوظة في خطة اليوم والغد.", color = palette.muted, fontSize = 10.sp)
+                            }
+                            Switch(checked = dailyPlanRemindersEnabled, onCheckedChange = onSetDailyPlanRemindersEnabled)
+                        }
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text("تنبيه الأذكار المهمة الفائتة", color = palette.text, fontSize = 12.sp)
+                                Text("تنبيه إضافي بعد الموعد للأذكار التي تحددها كأولوية، ويمكن إيقافه هنا.", color = palette.muted, fontSize = 10.sp)
+                            }
+                            Switch(
+                                checked = missedDhikrRemindersEnabled,
+                                enabled = dailyPlanRemindersEnabled,
+                                onCheckedChange = onSetMissedDhikrRemindersEnabled
+                            )
                         }
                         HorizontalDivider(color = palette.accent.copy(alpha = .15f))
                         Text("طريقة التعامل مع الذكر المكتمل", color = palette.text, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
@@ -4499,12 +4680,24 @@ private fun SettingsDialog(
                                         if (group.description.isNotBlank()) Text(group.description, color = palette.muted, fontSize = 10.sp, maxLines = 2, lineHeight = 14.sp)
                                         Text("${group.dhikrIds.size} ذكر • لون مخصص", color = groupTint, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
                                     }
-                                    Column {
-                                        IconButton(enabled = index > 0, onClick = { moveCustomGroup(group.id, -1) }, modifier = Modifier.size(28.dp)) {
-                                            Icon(Icons.Default.ArrowUpward, contentDescription = "تحريك المجموعة لأعلى", tint = palette.muted, modifier = Modifier.size(15.dp))
+                                    Box {
+                                        IconButton(onClick = { dashboardGroupOrderMenuId = group.id }, modifier = Modifier.size(32.dp)) {
+                                            Icon(Icons.Default.SwapVert, contentDescription = "خيارات ترتيب المجموعة", tint = palette.muted)
                                         }
-                                        IconButton(enabled = index < orderedCustomGroups.lastIndex, onClick = { moveCustomGroup(group.id, 1) }, modifier = Modifier.size(28.dp)) {
-                                            Icon(Icons.Default.ArrowDownward, contentDescription = "تحريك المجموعة لأسفل", tint = palette.muted, modifier = Modifier.size(15.dp))
+                                        DropdownMenu(
+                                            expanded = dashboardGroupOrderMenuId == group.id,
+                                            onDismissRequest = { dashboardGroupOrderMenuId = null }
+                                        ) {
+                                            DropdownMenuItem(
+                                                text = { Text("رفع المجموعة") },
+                                                enabled = index > 0,
+                                                onClick = { dashboardGroupOrderMenuId = null; moveCustomGroup(group.id, -1) }
+                                            )
+                                            DropdownMenuItem(
+                                                text = { Text("خفض المجموعة") },
+                                                enabled = index < orderedCustomGroups.lastIndex,
+                                                onClick = { dashboardGroupOrderMenuId = null; moveCustomGroup(group.id, 1) }
+                                            )
                                         }
                                     }
                                     IconButton(onClick = { openGroupEditor(group) }) {

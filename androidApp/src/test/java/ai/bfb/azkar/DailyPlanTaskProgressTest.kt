@@ -2,6 +2,8 @@ package ai.bfb.azkar
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import java.time.LocalDate
+import java.time.LocalDateTime
 
 class DailyPlanTaskProgressTest {
     private fun task(target: Int = 100, completed: Boolean = false, dhikrId: String? = "morning-1") = DailyPlanTask(
@@ -172,6 +174,93 @@ class DailyPlanTaskProgressTest {
         assertEquals(0f, dailyPlanTaskProgress(quran, emptyMap(), emptyMap(), emptyMap()), 0.001f)
         val progress = mapOf(quran.id to QuranTaskPageProgress(1, 2, setOf(1)))
         assertEquals(0.5f, dailyPlanTaskProgress(quran, emptyMap(), emptyMap(), progress), 0.001f)
+    }
+
+
+    @Test fun dailyPlanAllowsAtMostTwoPriorityDhikrTasks() {
+        val tasks = listOf(
+            task().copy(id = "one"),
+            task().copy(id = "two", dhikrId = "morning-2"),
+            task().copy(id = "three", dhikrId = "morning-3")
+        )
+        val (one, firstAccepted) = setDailyPlanTaskPriority(tasks, "one", true)
+        val (two, secondAccepted) = setDailyPlanTaskPriority(one, "two", true)
+        val (three, thirdAccepted) = setDailyPlanTaskPriority(two, "three", true)
+        assertEquals(true, firstAccepted)
+        assertEquals(true, secondAccepted)
+        assertEquals(false, thirdAccepted)
+        assertEquals(2, three.count { it.priority })
+    }
+
+    @Test fun removingPriorityFreesOneOfTheTwoSlots() {
+        val tasks = listOf(
+            task().copy(id = "one", priority = true),
+            task().copy(id = "two", dhikrId = "morning-2", priority = true),
+            task().copy(id = "three", dhikrId = "morning-3")
+        )
+        val (withoutFirst, accepted) = setDailyPlanTaskPriority(tasks, "one", false)
+        val (withThird, thirdAccepted) = setDailyPlanTaskPriority(withoutFirst, "three", true)
+        assertEquals(true, accepted)
+        assertEquals(true, thirdAccepted)
+        assertEquals(setOf("two", "three"), withThird.filter { it.priority }.map { it.id }.toSet())
+    }
+    @Test fun dailyPlanSummarySeparatesCompletedPartialNotStartedAndMissedTasks() {
+        val date = LocalDate.of(2026, 12, 7)
+        val tasks = listOf(
+            task().copy(id = "done", dhikrId = "done", target = 4, scheduledTime = "06:00"),
+            task().copy(id = "partial", dhikrId = "partial", target = 4, scheduledTime = "08:00"),
+            task().copy(id = "waiting", dhikrId = "waiting", target = 4, scheduledTime = "22:00"),
+            task().copy(id = "missed", dhikrId = "missed", target = 4, scheduledTime = "07:00")
+        )
+        val summary = summarizeDailyPlanProgress(
+            tasks,
+            mapOf("done" to 4, "partial" to 2, "waiting" to 0, "missed" to 0),
+            emptyMap(),
+            emptyMap(),
+            date,
+            date,
+            LocalDateTime.of(date, java.time.LocalTime.of(9, 0))
+        )
+        assertEquals(1, summary.completed)
+        assertEquals(1, summary.partial)
+        assertEquals(2, summary.notStarted)
+        assertEquals(2, summary.missed)
+        assertEquals(37, summary.percent)
+    }
+
+    @Test fun emptyDailyPlanSummaryIsZeroed() {
+        val summary = summarizeDailyPlanProgress(
+            emptyList(), emptyMap(), emptyMap(), emptyMap(),
+            LocalDate.of(2026, 12, 7), LocalDate.of(2026, 12, 7), LocalDateTime.of(2026, 12, 7, 9, 0)
+        )
+        assertEquals(DailyPlanProgressSummary(0, 0, 0, 0, 0), summary)
+    }
+
+    @Test fun historicalDhikrChartUsesSavedCompletionInsteadOfCurrentCounter() {
+        val yesterday = LocalDate.of(2026, 12, 6)
+        val today = LocalDate.of(2026, 12, 7)
+        val completedYesterday = task(completed = true).copy(dhikrId = "morning-1", target = 10)
+        val incompleteYesterday = task(completed = false).copy(dhikrId = "morning-2", target = 10)
+        assertEquals(
+            1f,
+            dailyPlanDateScopedTaskProgress(completedYesterday, yesterday, today, mapOf("morning-1" to 0), emptyMap(), emptyMap()),
+            0.001f
+        )
+        assertEquals(
+            0f,
+            dailyPlanDateScopedTaskProgress(incompleteYesterday, yesterday, today, mapOf("morning-2" to 10), emptyMap(), emptyMap()),
+            0.001f
+        )
+    }
+
+    @Test fun currentDayChartUsesLiveDhikrCounterProgress() {
+        val today = LocalDate.of(2026, 12, 7)
+        val current = task(completed = false).copy(dhikrId = "morning-1", target = 10)
+        assertEquals(
+            0.5f,
+            dailyPlanDateScopedTaskProgress(current, today, today, mapOf("morning-1" to 5), emptyMap(), emptyMap()),
+            0.001f
+        )
     }
 
 }

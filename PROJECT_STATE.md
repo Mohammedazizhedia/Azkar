@@ -1,3 +1,22 @@
+## Daily Plan & Dhikr — expanded implementation checkpoint (2026-12-07)
+
+- Focused tracker: [Issue #25](https://github.com/Mohammedazizhedia/Azkar/issues/25); draft PR: [#26](https://github.com/Mohammedazizhedia/Azkar/pull/26).
+- Branch: `feature/daily-plan-dhikr-experience-2026-12-07`; current branch head: `a83ceacb5b80db70cb16f252fd1294ae346f8393`.
+- Added since first slice: unique undo event identity; paint behind status/navigation bar insets before safe-area padding; compact labeled reorder menus for categories/custom groups/group members/plan tasks; benefit and source fields on date-bound Dhikr tasks; two priority Dhikr slots per plan; settings controls for normal plan reminders and optional missed-priority reminders; missed reminder after the scheduled due time; Today/Tomorrow launch routing from notifications.
+- First CI validation: Actions run #1740 succeeded on earlier SHA `cbca52bc81b9c5fa710b74d319d79b8b4523817d` (JVM tests, instrumentation source compilation, lint, Debug APK assembly, signature/metadata verification and artifact upload). APK SHA-256: `470936ce2e30277d3039b2a05d9e22f5a039102565f54496cdfcea8f09580417`. This build does **not** contain the later changes listed above.
+- **Latest checkpoint validation is pending:** no CI result or APK is claimed for `a83ceacb...`. Physical device acceptance remains pending.
+- Version remains 0.3.0-dev / build 10; Debug only. No Release build.
+
+## Focused implementation in progress — Daily Plan & Dhikr (2026-12-07)
+
+- User approved a focused workstream limited to Daily Plan and Dhikr experience; Mushaf, prayer, widgets, and unrelated settings/features are out of scope.
+- Tracker: [Issue #25](https://github.com/Mohammedazizhedia/Azkar/issues/25), linked from master roadmap Issue #1.
+- Branch: `feature/daily-plan-dhikr-experience-2026-12-07`; current branch head at this checkpoint: `75069cb74a83d98120f3d632ff37ea61423d748c`.
+- Source changes staged in this branch: bounded in-session Dhikr completion undo model and tests; visible multi-step Undo control; reopening/changing Dhikr lists restores temporary hidden completions without changing counter history; plan task navigation carries its selected date into completion synchronization; Tomorrow save confirmation clarifies midnight rollover; Dhikr toolbar secondary actions moved into a labeled dropdown.
+- Existing stable-ID group selection, overlapping-selection deduplication, date-keyed Today/Tomorrow storage, and midnight date rollover were present before this workstream; they still require focused regression and device validation.
+- **Validation status:** no CI test/lint/build result exists for this branch yet; no new APK has been produced; no phone/tablet acceptance has been performed. Do not mark any of these changes complete until the PR workflow passes.
+- Product version remains 0.3.0-dev / build 10; Debug only.
+
 # Azkar — Project State
 
 **Last updated:** 2026-12-07 14:32 UTC  

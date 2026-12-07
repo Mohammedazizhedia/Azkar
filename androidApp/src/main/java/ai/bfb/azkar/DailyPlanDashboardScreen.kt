@@ -7,6 +7,8 @@ import android.os.Build
 import org.json.JSONArray
 import org.json.JSONObject
 import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.time.Duration
@@ -34,6 +36,8 @@ import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.ArrowDownward
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.SwapVert
 import androidx.compose.material.icons.filled.Launch
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -67,7 +71,10 @@ internal data class DailyPlanTask(
     val completed: Boolean,
     val dhikrId: String? = null,
     val scheduledTime: String? = null,
-    val reminderMinutes: Int = 10
+    val reminderMinutes: Int = 10,
+    val benefit: String? = null,
+    val source: String? = null,
+    val priority: Boolean = false
 )
 
 internal fun mergeDailyPlanTasksByDhikrId(
@@ -114,6 +121,18 @@ internal fun moveDailyPlanGroup(
     return tasks.map { task ->
         if (task.dhikrId != null) reorderedDhikr[nextDhikrIndex++] else task
     }
+}
+
+internal fun setDailyPlanTaskPriority(
+    tasks: List<DailyPlanTask>,
+    taskId: String,
+    enabled: Boolean,
+    maxPriorityTasks: Int = 2
+): Pair<List<DailyPlanTask>, Boolean> {
+    require(maxPriorityTasks >= 0)
+    val current = tasks.firstOrNull { it.id == taskId } ?: return tasks to false
+    if (enabled && !current.priority && tasks.count { it.priority } >= maxPriorityTasks) return tasks to false
+    return tasks.map { task -> if (task.id == taskId) task.copy(priority = enabled) else task } to true
 }
 
 internal fun updateDailyPlanTaskDetails(
@@ -171,6 +190,53 @@ internal fun dailyPlanTaskProgress(
     return ((counterProgress[dhikrId] ?: 0).coerceAtLeast(0).toFloat() / target).coerceIn(0f, 1f)
 }
 
+internal data class DailyPlanProgressSummary(
+    val completed: Int,
+    val partial: Int,
+    val notStarted: Int,
+    val missed: Int,
+    val percent: Int
+)
+
+internal fun dailyPlanDateScopedTaskProgress(
+    task: DailyPlanTask,
+    date: LocalDate,
+    today: LocalDate,
+    counterProgress: Map<String, Int>,
+    counterTargets: Map<String, Int>,
+    quranProgress: Map<String, QuranTaskPageProgress>
+): Float {
+    // Dhikr counters are stored as the current user state, not date-scoped
+    // snapshots. Historical charts must use the completion flag saved for
+    // that plan date instead of today's counter value.
+    if (task.dhikrId != null && date != today) return if (task.completed) 1f else 0f
+    return dailyPlanTaskProgress(task, counterProgress, counterTargets, quranProgress)
+}
+
+internal fun summarizeDailyPlanProgress(
+    tasks: List<DailyPlanTask>,
+    counterProgress: Map<String, Int>,
+    counterTargets: Map<String, Int>,
+    quranProgress: Map<String, QuranTaskPageProgress>,
+    planDate: LocalDate,
+    today: LocalDate,
+    now: LocalDateTime
+): DailyPlanProgressSummary {
+    if (tasks.isEmpty()) return DailyPlanProgressSummary(0, 0, 0, 0, 0)
+    val progress = tasks.map { dailyPlanDateScopedTaskProgress(it, planDate, today, counterProgress, counterTargets, quranProgress) }
+    val completed = progress.count { it >= 1f }
+    val partial = progress.count { it > 0f && it < 1f }
+    val notStarted = progress.count { it <= 0f }
+    val missed = tasks.count { task ->
+        val time = task.scheduledTime?.let { runCatching { LocalTime.parse(it) }.getOrNull() }
+        val due = time?.let { LocalDateTime.of(planDate, it) }
+        val fraction = dailyPlanDateScopedTaskProgress(task, planDate, today, counterProgress, counterTargets, quranProgress)
+        fraction < 1f && due != null && !due.isAfter(now)
+    }
+    val percent = (progress.average() * 100).toInt()
+    return DailyPlanProgressSummary(completed, partial, notStarted, missed, percent)
+}
+
 internal class DailyPlanStore(context: Context) {
     private val appContext = context.applicationContext
     private val prefs = appContext.getSharedPreferences("azkar_daily_plans_v1", Context.MODE_PRIVATE)
@@ -197,7 +263,10 @@ internal class DailyPlanStore(context: Context) {
                     completed = item.optBoolean("completed"),
                     dhikrId = item.optString("dhikrId").takeIf { it.isNotBlank() },
                     scheduledTime = item.optString("scheduledTime").takeIf { it.matches(Regex("\\d{2}:\\d{2}")) },
-                    reminderMinutes = item.optInt("reminderMinutes", 10).coerceIn(0, 60)
+                    reminderMinutes = item.optInt("reminderMinutes", 10).coerceIn(0, 60),
+                    benefit = item.optString("benefit").takeIf { it.isNotBlank() },
+                    source = item.optString("source").takeIf { it.isNotBlank() },
+                    priority = item.optBoolean("priority", false)
                 )
             }
         } catch (failure: Exception) {
@@ -294,6 +363,9 @@ internal class DailyPlanStore(context: Context) {
                     .put("dhikrId", task.dhikrId)
                     .put("scheduledTime", task.scheduledTime)
                     .put("reminderMinutes", task.reminderMinutes)
+                    .put("benefit", task.benefit)
+                    .put("source", task.source)
+                    .put("priority", task.priority)
             )
         }
         check(prefs.edit().putString(date.toString(), array.toString()).commit()) { "تعذر حفظ خطة اليوم" }
@@ -307,7 +379,7 @@ internal fun DailyPlanDashboardScreen(
     counterProgress: Map<String, Int>,
     counterTargets: Map<String, Int>,
     onBack: () -> Unit,
-    onOpenDhikr: (String) -> Unit,
+    onOpenDhikr: (String, LocalDate) -> Unit,
     onOpenQuran: (DailyPlanTask, LocalDate) -> Unit,
     initialDate: LocalDate = LocalDate.now(),
     quranWirdConfig: QuranWirdScheduleConfig = QuranWirdScheduleConfig()
@@ -361,6 +433,8 @@ internal fun DailyPlanDashboardScreen(
     var taskTitleDraft by remember { mutableStateOf("") }
     var taskTimeDraft by remember { mutableStateOf("") }
     var taskReminderDraft by remember { mutableStateOf("10") }
+    var taskPriorityDraft by remember { mutableStateOf(false) }
+    var taskOrderMenuId by remember { mutableStateOf<String?>(null) }
     var notice by remember { mutableStateOf<String?>(null) }
     var backupRaw by remember(selectedDate) { mutableStateOf<String?>(null) }
     var showRecoveryConfirmation by remember { mutableStateOf(false) }
@@ -392,7 +466,13 @@ internal fun DailyPlanDashboardScreen(
 
     fun save(next: List<DailyPlanTask>) {
         runCatching { store.save(selectedDate, next) }
-            .onSuccess { tasks = next; DailyPlanAlarmScheduler.scheduleUpcoming(context); notice = "تم حفظ الخطة" }
+            .onSuccess {
+                tasks = next
+                DailyPlanAlarmScheduler.scheduleUpcoming(context)
+                notice = if (selectedDate == today.plusDays(1)) {
+                    "تم حفظ خطة الغد؛ ستصبح خطة اليوم تلقائيًا بعد منتصف الليل."
+                } else "تم حفظ خطة اليوم"
+            }
             .onFailure { notice = it.message ?: "تعذر حفظ الخطة" }
     }
 
@@ -448,18 +528,21 @@ internal fun DailyPlanDashboardScreen(
     }
     val quranProgress = quranProgressLoad.getOrDefault(emptyMap())
     val quranProgressError = quranProgressLoad.exceptionOrNull()?.message
-    val completedCount = tasks.count { dailyPlanTaskProgress(it, counterProgress, counterTargets, quranProgress) >= 1f }
-    val percent = if (tasks.isEmpty()) 0 else (tasks.map { dailyPlanTaskProgress(it, counterProgress, counterTargets, quranProgress) }.average() * 100).toInt()
+    val progressSummary = summarizeDailyPlanProgress(
+        tasks, counterProgress, counterTargets, quranProgress, selectedDate, today, LocalDateTime.now()
+    )
+    val completedCount = progressSummary.completed
+    val percent = progressSummary.percent
     val dateLabel = selectedDate.format(DateTimeFormatter.ofPattern("EEEE d MMMM", Locale("ar", "EG")))
-    val weeklyPlans = remember(selectedDate, tasks) {
+    val weeklyPlans = remember(selectedDate, tasks, today, counterProgress, counterTargets) {
         (6 downTo 0).map { offset ->
             val date = selectedDate.minusDays(offset.toLong())
             val dayTasks = runCatching { store.load(date) }
             val dayQuranProgress = runCatching { store.loadQuranProgress(date) }.getOrDefault(emptyMap())
             val loadedTasks = dayTasks.getOrDefault(emptyList())
-            val ratio = if (loadedTasks.isEmpty()) 0f else loadedTasks.count {
-                dailyPlanTaskProgress(it, counterProgress, counterTargets, dayQuranProgress) >= 1f
-            }.toFloat() / loadedTasks.size
+            val ratio = if (loadedTasks.isEmpty()) 0f else loadedTasks.map {
+                dailyPlanDateScopedTaskProgress(it, date, today, counterProgress, counterTargets, dayQuranProgress)
+            }.average().toFloat()
             Triple(date, if (dayTasks.isSuccess) loadedTasks.size else -1, ratio)
         }
     }
@@ -537,7 +620,10 @@ internal fun DailyPlanDashboardScreen(
             )
         }
 
-        if (Build.VERSION.SDK_INT >= 33 && context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+        if (context.getSharedPreferences("azkar_preferences", Context.MODE_PRIVATE).getBoolean("daily_plan_reminders_enabled", true) &&
+            Build.VERSION.SDK_INT >= 33 &&
+            context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
             OutlinedButton(
                 onClick = { notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS) },
                 modifier = Modifier.fillMaxWidth()
@@ -578,14 +664,18 @@ internal fun DailyPlanDashboardScreen(
                     color = palette.accent,
                     trackColor = palette.accent.copy(alpha = .14f)
                 )
-                Text("تقدم الأذكار يُحسب من العداد الفعلي، والمهام الأخرى تُحسب عند تعليمها كمكتملة.", color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp)
+                Text(
+                    "مكتمل: ${progressSummary.completed} • جزئي: ${progressSummary.partial} • لم يبدأ: ${progressSummary.notStarted} • فائت: ${progressSummary.missed}",
+                    color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp
+                )
+                Text("تقدم اليوم يُحسب من العداد الفعلي. سجل الأيام السابقة يعتمد على حالة الإكمال المحفوظة لكل يوم.", color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp)
             }
         }
 
         Spacer(Modifier.height(8.dp))
         Surface(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), color = palette.surface) {
             Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("مؤشر آخر 7 أيام", color = palette.text, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                Text("نسبة إنجاز المهام خلال آخر 7 أيام", color = palette.text, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.Bottom) {
                     weeklyPlans.forEach { (date, count, ratio) ->
                         Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -605,7 +695,7 @@ internal fun DailyPlanDashboardScreen(
             Spacer(Modifier.height(8.dp))
             Text("إنجاز مجموعات الأذكار", color = palette.text, fontWeight = FontWeight.Bold, fontSize = 13.sp)
             adhkarGroups.entries.forEachIndexed { groupIndex, (groupName, groupTasks) ->
-                val groupDone = groupTasks.count { dailyPlanTaskProgress(it, counterProgress, counterTargets) >= 1f }
+                val groupDone = groupTasks.count { dailyPlanDateScopedTaskProgress(it, selectedDate, today, counterProgress, counterTargets, quranProgress) >= 1f }
                 Surface(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(13.dp), color = palette.surface) {
                     Column(Modifier.padding(horizontal = 8.dp, vertical = 7.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -665,7 +755,7 @@ internal fun DailyPlanDashboardScreen(
                     Surface(
                         onClick = {
                             when {
-                                task.dhikrId != null -> onOpenDhikr(task.dhikrId)
+                                task.dhikrId != null -> onOpenDhikr(task.dhikrId, selectedDate)
                                 task.kind.name.startsWith("QURAN_") -> onOpenQuran(task, selectedDate)
                             }
                         },
@@ -697,13 +787,22 @@ internal fun DailyPlanDashboardScreen(
                                     task.kind.label + if (task.detail.isBlank()) "" else " • " + task.detail,
                                     color = palette.muted, fontSize = 9.sp
                                 )
+                                if (task.priority) {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Icon(Icons.Default.Star, contentDescription = "ذكر مهم", tint = palette.accent, modifier = Modifier.size(12.dp))
+                                        Text("أولوية", color = palette.accent, fontSize = 9.sp, fontWeight = FontWeight.SemiBold)
+                                    }
+                                }
+                                task.benefit?.takeIf { it.isNotBlank() }?.let { benefit ->
+                                    Text("الفائدة المذكورة: $benefit", color = palette.muted, fontSize = 9.sp, maxLines = 2, lineHeight = 13.sp)
+                                }
                                 task.scheduledTime?.let { scheduled ->
                                     Text(
                                         "الموعد $scheduled • تنبيه قبلها بـ ${task.reminderMinutes} دقيقة",
                                         color = palette.accent, fontSize = 9.sp, fontWeight = FontWeight.Medium
                                     )
                                 }
-                                val taskProgress = dailyPlanTaskProgress(task, counterProgress, counterTargets, quranProgress)
+                                val taskProgress = dailyPlanDateScopedTaskProgress(task, selectedDate, today, counterProgress, counterTargets, quranProgress)
                                 if (isQuranTask) {
                                     val visited = readingProgress?.visitedInRange?.size ?: 0
                                     val total = readingProgress?.let { it.lastPage - it.firstPage + 1 }
@@ -735,7 +834,7 @@ internal fun DailyPlanDashboardScreen(
                                         Text("فتح المصحف", fontSize = 10.sp)
                                     }
                                 } else if (task.dhikrId != null) {
-                                    TextButton(onClick = { onOpenDhikr(task.dhikrId) }, contentPadding = PaddingValues(0.dp), modifier = Modifier.heightIn(min = 30.dp)) {
+                                    TextButton(onClick = { onOpenDhikr(task.dhikrId, selectedDate) }, contentPadding = PaddingValues(0.dp), modifier = Modifier.heightIn(min = 30.dp)) {
                                         Icon(Icons.Default.Launch, contentDescription = null, modifier = Modifier.size(13.dp))
                                         Spacer(Modifier.width(4.dp))
                                         Text("فتح الذكر", fontSize = 10.sp)
@@ -744,11 +843,22 @@ internal fun DailyPlanDashboardScreen(
                             }
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 if (task.dhikrId != null) {
-                                    IconButton(onClick = { save(moveDailyPlanTaskWithinGroup(tasks, task.id, -1)) }, enabled = groupPosition > 0, modifier = Modifier.size(32.dp)) {
-                                        Icon(Icons.Default.ArrowUpward, contentDescription = "تحريك الذكر لأعلى", tint = palette.muted, modifier = Modifier.size(16.dp))
-                                    }
-                                    IconButton(onClick = { save(moveDailyPlanTaskWithinGroup(tasks, task.id, 1)) }, enabled = groupPosition in 0 until sameGroupTasks.lastIndex, modifier = Modifier.size(32.dp)) {
-                                        Icon(Icons.Default.ArrowDownward, contentDescription = "تحريك الذكر لأسفل", tint = palette.muted, modifier = Modifier.size(16.dp))
+                                    Box {
+                                        IconButton(onClick = { taskOrderMenuId = task.id }, modifier = Modifier.size(32.dp)) {
+                                            Icon(Icons.Default.SwapVert, contentDescription = "خيارات ترتيب الذكر", tint = palette.muted, modifier = Modifier.size(17.dp))
+                                        }
+                                        DropdownMenu(expanded = taskOrderMenuId == task.id, onDismissRequest = { taskOrderMenuId = null }) {
+                                            DropdownMenuItem(
+                                                text = { Text("تحريك لأعلى") },
+                                                enabled = groupPosition > 0,
+                                                onClick = { taskOrderMenuId = null; save(moveDailyPlanTaskWithinGroup(tasks, task.id, -1)) }
+                                            )
+                                            DropdownMenuItem(
+                                                text = { Text("تحريك لأسفل") },
+                                                enabled = groupPosition in 0 until sameGroupTasks.lastIndex,
+                                                onClick = { taskOrderMenuId = null; save(moveDailyPlanTaskWithinGroup(tasks, task.id, 1)) }
+                                            )
+                                        }
                                     }
                                 }
                                 IconButton(onClick = {
@@ -756,6 +866,7 @@ internal fun DailyPlanDashboardScreen(
                                     taskTitleDraft = task.title
                                     taskTimeDraft = task.scheduledTime.orEmpty()
                                     taskReminderDraft = task.reminderMinutes.toString()
+                                    taskPriorityDraft = task.priority
                                 }, modifier = Modifier.size(34.dp)) {
                                     Icon(Icons.Default.Edit, contentDescription = "تعديل المهمة", tint = palette.muted, modifier = Modifier.size(17.dp))
                                 }
@@ -778,14 +889,28 @@ internal fun DailyPlanDashboardScreen(
                         OutlinedTextField(value = taskTitleDraft, onValueChange = { taskTitleDraft = it.take(100) }, singleLine = true, modifier = Modifier.fillMaxWidth(), label = { Text("اسم المهمة في الخطة") })
                         OutlinedTextField(value = taskTimeDraft, onValueChange = { taskTimeDraft = it.filter { ch -> ch.isDigit() || ch == ':' }.take(5) }, singleLine = true, modifier = Modifier.fillMaxWidth(), label = { Text("الموعد (24 ساعة، مثال 06:30)") })
                         OutlinedTextField(value = taskReminderDraft, onValueChange = { taskReminderDraft = it.filter(Char::isDigit).take(2) }, singleLine = true, modifier = Modifier.fillMaxWidth(), label = { Text("التنبيه قبل الموعد بالدقائق (0–60)") })
+                        if (originalTask.dhikrId != null) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Column(Modifier.weight(1f)) {
+                                    Text("ذكر ذو أولوية", color = palette.text, fontSize = 12.sp)
+                                    Text("يمكن اختيار ذكرين مهمين كحد أقصى لكل خطة.", color = palette.muted, fontSize = 10.sp)
+                                }
+                                Switch(checked = taskPriorityDraft, onCheckedChange = { taskPriorityDraft = it })
+                            }
+                        }
                         Text("التعديل يخص المهمة في هذه الخطة فقط، ولا يغيّر نص الذكر أو عداده الأصلي.", color = palette.muted, fontSize = 10.sp)
                     }
                 },
                 confirmButton = {
                     TextButton(enabled = taskTitleDraft.trim().isNotBlank() && (taskTimeDraft.isBlank() || taskTimeDraft.matches(Regex("(?:[01]\\d|2[0-3]):[0-5]\\d"))) && (taskReminderDraft.toIntOrNull() ?: -1) in 0..60, onClick = {
-                        val updated = updateDailyPlanTaskDetails(tasks, originalTask.id, taskTitleDraft, taskTimeDraft.takeIf { it.isNotBlank() }, taskReminderDraft.toInt())
-                        save(updated)
-                        editingTask = null
+                        val (withPriority, priorityAccepted) = setDailyPlanTaskPriority(tasks, originalTask.id, taskPriorityDraft)
+                        if (!priorityAccepted) {
+                            notice = "يمكن اختيار ذكرين مهمين فقط في الخطة الواحدة."
+                        } else {
+                            val updated = updateDailyPlanTaskDetails(withPriority, originalTask.id, taskTitleDraft, taskTimeDraft.takeIf { it.isNotBlank() }, taskReminderDraft.toInt())
+                            save(updated)
+                            editingTask = null
+                        }
                     }) { Text("حفظ") }
                 },
                 dismissButton = { TextButton(onClick = { editingTask = null }) { Text("إلغاء") } },
@@ -1047,7 +1172,9 @@ private fun AddDailyPlanTaskDialog(
                                 completed = false,
                                 dhikrId = item.id,
                                 scheduledTime = taskTime.takeIf { it.matches(Regex("(?:[01]\\d|2[0-3]):[0-5]\\d")) },
-                                reminderMinutes = reminderText.toIntOrNull()?.coerceIn(0, 60) ?: 10
+                                reminderMinutes = reminderText.toIntOrNull()?.coerceIn(0, 60) ?: 10,
+                                benefit = item.virtue,
+                                source = item.source
                             )
                         }
                         if (tasks.isNotEmpty()) onAdd(tasks)

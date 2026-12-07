@@ -59,3 +59,35 @@ This document records the requested behavior. It must not be described as implem
 - Individual dhikr tasks can move up/down within their own group; movement must not change group membership or other groups' ordering.
 - Saving an edited time/reminder reschedules upcoming plan alarms. Blank time disables that task's scheduled reminder; reminder lead is constrained to 0–60 minutes.
 - Source and regression tests are authored. Tests, compilation, alarm permission/reboot behavior, and physical UI checks remain pending.
+
+
+## Unified plan and completion behavior — 2026-12-07
+- User clarified that selecting parent groups, subgroups, or individual adhkar must produce one organized plan collection; overlapping selection is deduplicated by stable Dhikr ID. Removing a plan entry is reversible plan-membership removal and never deletes source content.
+- Today and Tomorrow remain date-keyed independent plans. Tomorrow's date-keyed records naturally become today's plan after local midnight; completion history remains with its date. A save confirmation now explicitly tells the user that tomorrow's plan becomes today's after midnight.
+- Plan deep links now carry the selected plan date into the reading flow so a completion can update the correct date's task, including when opening tomorrow's plan.
+- Completed items must be restored visibly when the user leaves/reopens a list or enters another group; counter values and event history remain unchanged.
+- A bounded in-session undo history (up to 100 completion events) and a persistent visible Undo control are being added so the user can reverse several completed adhkar in reverse order. Snackbar Undo routes through the same action.
+- Dhikr toolbar secondary actions are consolidated into a labeled overflow menu to reduce ambiguous crowded icons.
+- Implementation is in branch `feature/daily-plan-dhikr-experience-2026-12-07`; source changes are not yet tested, built, merged, or device-validated. Continue with automated regression tests and current-HEAD Debug build before marking any acceptance criterion complete.
+
+
+## Priority Dhikr and reminder management — 2026-12-07
+- Plan items now retain the source's virtue/benefit text and source reference separately from the grouping label.
+- Each plan date allows up to two Dhikr tasks to be marked as priority. The limit is enforced when saving the task edit; removing priority frees a slot.
+- A global Daily Plan reminder switch and a separate missed-priority-Dhikr reminder switch are exposed in settings. Both are off/on according to explicit stored preferences; missed reminders default off.
+- A priority Dhikr with a scheduled time can receive one additional follow-up reminder 30 minutes after its due time if it remains incomplete. Completion updates reschedule/cancel pending reminders. Quran missed-task reminders are intentionally unchanged/out of scope.
+- Missed notifications quote the benefit and source exactly as stored, clearly labeling it as the encyclopedia's wording; they do not claim that a spiritual reward has definitely been lost.
+- Reordering controls in Dhikr lists and custom-group management are being consolidated into labeled menus instead of persistent paired arrows.
+- The top-level background modifier now paints behind system-bar insets before applying safe-area padding; physical phone/tablet verification is still required.
+- Current branch head: `a83ceacb5b80db70cb16e252fd1294ae346f8393`. The previous successful Debug build #1740 validated earlier SHA `cbca52bc81b9c5fa710b74d319d79b8b4523817d`, not this later expanded checkpoint. A fresh PR build is required.
+
+## Progress and reminder validation follow-up — 2026-12-07
+
+- The selected plan reports completed, partially completed, not-started, and overdue tasks separately. The overdue count is a subset of unfinished tasks whose scheduled time has passed.
+- Today's Dhikr progress is read from the live counter and current target. Historical daily-chart values must use the completion state saved on that date; current counter values are not historical snapshots.
+- Historical Quran task progress continues to use the page-visit progress stored for that plan date.
+- The seven-day chart is labelled as a completion rate for saved tasks, not a claim about reading time or devotional quality.
+- Missed reminders are eligible only when the global plan-reminder switch and missed-Dhikr switch are enabled, the task is a Dhikr task marked priority, it is still incomplete, and the grace-period reminder is still in the future.
+- Added unit coverage for progress status classification, historical/current chart behavior, and missed-reminder eligibility. Physical phone/tablet notification delivery and visual acceptance remain a separate device check.
+
+- Current/future/historical plan progress is date-scoped: live counters are used only for today's plan; other dates use the completion state stored with that date's task. This avoids today's counter leaking into tomorrow's plan or historical charts.
