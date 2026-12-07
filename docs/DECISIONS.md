@@ -235,3 +235,11 @@ Do not delete or materially weaken an approved requirement without explicit user
 - All category names beginning with the source proposal prefix are displayed as normal group names; the technical feature sheet is not imported as dhikr.
 - Reliability labels are preserved as supplied. The source label `موثوق` is not treated as independent verification by the application.
 - This is structural reconciliation only, not independent religious review.
+
+
+## 2026-12-07 — Daily Plan & Dhikr behavior
+- Today and Tomorrow are independent date-keyed plans; tomorrow becomes today at local midnight without destructive copying or loss of historical progress.
+- A plan is a reversible set of canonical Dhikr IDs. Removing a plan membership never deletes or edits the source content or original group membership.
+- Completion counter/history are durable; completed-card visibility is session-only and restored when a list is reopened. Undo must reverse sequential completion actions exactly once.
+- Dhikr reminders are individually and globally controllable, deduplicated, permission-aware and respectful. Missed-task notices must not claim guaranteed spiritual loss.
+- Implementation scope is limited to Dhikr lists, plans, reminders and achievement reporting; Mushaf, prayer/Adhan, widgets and unrelated settings are excluded.
