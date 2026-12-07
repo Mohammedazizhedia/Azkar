@@ -265,7 +265,7 @@ internal fun PrayerDashboardScreen(
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 prayers.take(3).forEach { prayer ->
                                     OutlinedButton(
-                                        onClick = { onOpenPrayerDhikr(PrayerDhikrBundles.forPrayer(prayer).map { it.canonicalDhikrId }) },
+                                        onClick = { onOpenPrayerDhikr(PrayerDhikrBundles.forPrayer(prayer).map { it.placementId }) },
                                         modifier = Modifier.weight(1f),
                                         contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp)
                                     ) { Text(prayer.arabicLabel, fontSize = 11.sp, maxLines = 1) }
@@ -274,13 +274,13 @@ internal fun PrayerDashboardScreen(
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 prayers.drop(3).forEach { prayer ->
                                     OutlinedButton(
-                                        onClick = { onOpenPrayerDhikr(PrayerDhikrBundles.forPrayer(prayer).map { it.canonicalDhikrId }) },
+                                        onClick = { onOpenPrayerDhikr(PrayerDhikrBundles.forPrayer(prayer).map { it.placementId }) },
                                         modifier = Modifier.weight(1f),
                                         contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp)
                                     ) { Text(prayer.arabicLabel, fontSize = 11.sp, maxLines = 1) }
                                 }
                                 OutlinedButton(
-                                    onClick = { onOpenPrayerDhikr(listOf(PrayerDhikrBundles.afterWitr.canonicalDhikrId)) },
+                                    onClick = { onOpenPrayerDhikr(listOf(PrayerDhikrBundles.afterWitr.placementId)) },
                                     modifier = Modifier.weight(1f),
                                     contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp)
                                 ) { Text("الوتر", fontSize = 11.sp, maxLines = 1) }
