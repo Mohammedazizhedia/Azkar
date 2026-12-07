@@ -371,8 +371,9 @@ object AdhkarXlsxImporter {
         }
 
         require(placements.isNotEmpty()) { "لم يتم العثور على علامات أقسام صالحة في الشيت المجمع." }
-        val excludedLabel = (excludedNonDhikrSections + if (featureOnlyRows > 0) listOf("مواد مقترحة غير أذكار: $featureOnlyRows") else emptyList())
-            .distinct().joinToString("، ")
+        val excludedLabelParts = excludedNonDhikrSections.toMutableList()
+        if (featureOnlyRows > 0) excludedLabelParts += "مواد مقترحة غير أذكار: $featureOnlyRows"
+        val excludedLabel = excludedLabelParts.distinct().joinToString("، ")
         return ContentPackage(
             schemaVersion = ContentPackage.CURRENT_SCHEMA_VERSION,
             contentVersion = "xlsx-consolidated-v1",
