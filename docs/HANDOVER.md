@@ -899,3 +899,10 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - Extended the additive JSON preference repository with backward-compatible defaults for the new fields.
 - Added JVM bounds tests and Android instrumentation round-trip coverage for reminder/quiet-hour times.
 - These are preference controls only: the actual notification/overlay scheduler still needs to consume them, respect quiet hours and handle Android exact-alarm/notification permission state. No build or test execution is claimed.
+
+## 2026-12-08 — Custom-group drag/drop handover
+- Latest implementation slice adds a keyed, bounded LazyColumn for custom-group members in the editor. Stable dhikr IDs identify source and target; valid drop updates editor order and saving the group persists it through the existing upsert. Existing move-up/down and remove actions remain.
+- Settings custom-group list now uses a keyed, bounded LazyColumn with stable group IDs; valid drop persists through customGroupRepository.reorder. Move-up/down remains available.
+- The separate batch-selection group list still has step-only group controls and remains a UI consistency follow-up.
+- Next: re-fetch exact latest head and source, review LazyColumn/AlertDialog scrolling and pointer cancellation, verify group/member round-trip persistence, then run exact-head Gradle unit tests, Android compilation, lint and Debug APK workflow. Device QA must follow; no validation is currently claimed.
+- Commits: 1bd9bc4 (members), b8cd5cb (custom groups); roadmap documentation commit 28256da.
