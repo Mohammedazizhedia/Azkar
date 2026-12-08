@@ -29,7 +29,7 @@ data class HomeCardOverride(
     val iconScale: Float? = null
 ) {
     init {
-        require(opacity == null || opacity.isFinite() && opacity in 0f..1f)
+        require(opacity == null || opacity.isFinite() && opacity in 0.35f..1f)
         require(cornerRadius == null || cornerRadius.isFinite() && cornerRadius in 10f..32f)
         require(paddingDp == null || paddingDp.isFinite() && paddingDp in 8f..24f)
         require(sectionSpacingDp == null || sectionSpacingDp.isFinite() && sectionSpacingDp in 6f..24f)
