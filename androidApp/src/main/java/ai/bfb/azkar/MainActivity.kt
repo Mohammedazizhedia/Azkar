@@ -3926,7 +3926,7 @@ private fun AppearanceSheet(
                     Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(5.dp)) { homeCardChoices.forEach { (key, label) -> FilterChip(selected = selectedHomeCardKey == key, onClick = { selectedHomeCardKey = key }, label = { Text(label, fontSize = 9.sp) }) } }
                     Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) { listOf(HomeCardStyle.SOLID to "صلب", HomeCardStyle.GLASS to "زجاجي", HomeCardStyle.OUTLINED to "محدد", HomeCardStyle.ELEVATED to "بارز").forEach { (style, label) -> FilterChip(selected = (selectedCardOverride.style ?: homeAppearance.cardStyle) == style, onClick = { onHomePatch(homeAppearance.copy(cardOverrides = homeAppearance.cardOverrides + (selectedHomeCardKey to selectedCardOverride.copy(style = style)))) }, label = { Text(label, fontSize = 8.sp) }) } }
                     Text("شفافية الكارت", color = palette.text, fontSize = 10.sp)
-                    Slider(value = selectedCardOverride.opacity ?: homeAppearance.cardOpacity, onValueChange = { onHomePatch(homeAppearance.copy(cardOverrides = homeAppearance.cardOverrides + (selectedHomeCardKey to selectedCardOverride.copy(opacity = it)))) }, valueRange = .35f..1f)
+                    Slider(value = selectedCardOverride.opacity ?: homeAppearance.cardOpacity, onValueChange = { onHomePatch(homeAppearance.copy(cardOverrides = homeAppearance.cardOverrides + (selectedHomeCardKey to selectedCardOverride.copy(opacity = it)))) }, valueRange = 0f..1f)
                     Text("استدارة الكارت", color = palette.text, fontSize = 10.sp)
                     Slider(value = selectedCardOverride.cornerRadius ?: homeAppearance.cardCornerRadius, onValueChange = { onHomePatch(homeAppearance.copy(cardOverrides = homeAppearance.cardOverrides + (selectedHomeCardKey to selectedCardOverride.copy(cornerRadius = it)))) }, valueRange = 10f..32f)
                     Text("حجم خط هذا الكارت", color = palette.text, fontSize = 10.sp)
@@ -4032,7 +4032,7 @@ private fun AppearanceSheet(
                     ) {
                         Box {
                             previewImage?.let { Image(bitmap = it, contentDescription = "معاينة خلفية الصفحة الرئيسية", modifier = Modifier.matchParentSize(), contentScale = when (homeAppearance.backgroundFit) { HomeBackgroundFit.CROP -> ContentScale.Crop; HomeBackgroundFit.FIT -> ContentScale.Fit; HomeBackgroundFit.FILL_BOUNDS -> ContentScale.FillBounds }, alignment = androidx.compose.ui.BiasAlignment(homeAppearance.backgroundPositionX * 2f - 1f, homeAppearance.backgroundPositionY * 2f - 1f)) }
-                            if (previewImage != null) Box(Modifier.matchParentSize().background(previewOverlay.copy(alpha = homeAppearance.overlayOpacity.coerceIn(.25f, .85f))))
+                            if (previewImage != null) Box(Modifier.matchParentSize().background(previewOverlay.copy(alpha = homeAppearance.overlayOpacity.coerceIn(0f, 1f))))
                             Row(Modifier.fillMaxWidth().padding((selectedCardOverride.paddingDp ?: homeAppearance.cardPaddingDp).dp), verticalAlignment = Alignment.CenterVertically) {
                                 HomeDashboardSemanticIcon(AzkarIconKind.MORNING, previewAccent, homeAppearance.iconFamily, homeAppearance.iconScale * (selectedCardOverride.iconScale ?: 1f))
                                 Spacer(Modifier.width(9.dp))
