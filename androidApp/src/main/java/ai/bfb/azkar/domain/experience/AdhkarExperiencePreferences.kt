@@ -20,6 +20,8 @@ data class DhikrBubblePreferences(
     val morningTriggerEnabled: Boolean = false,
     val eveningTriggerEnabled: Boolean = false,
     val prayerTriggerEnabled: Boolean = false,
+    val morningTimeMinuteOfDay: Int = 6 * 60,
+    val eveningTimeMinuteOfDay: Int = 16 * 60,
     val quietHoursEnabled: Boolean = false,
     val quietStartMinuteOfDay: Int = 22 * 60,
     val quietEndMinuteOfDay: Int = 6 * 60
@@ -28,6 +30,8 @@ data class DhikrBubblePreferences(
         require(opacityPercent in 0..100)
         require(sizeDp in 40..160)
         require(durationMinutes in 1..240)
+        require(morningTimeMinuteOfDay in 0..1439)
+        require(eveningTimeMinuteOfDay in 0..1439)
         require(quietStartMinuteOfDay in 0..1439)
         require(quietEndMinuteOfDay in 0..1439)
     }
