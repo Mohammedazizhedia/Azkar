@@ -258,3 +258,13 @@ Inspect current MainActivity navigation, collection/group IDs, current temporary
 - This is a card-level target highlight, not yet a precise insertion-line indicator. Auto-scroll, handle-to-list coordinate calibration, nested category/subgroup/custom-group drag/drop and pointer UI tests remain open.
 - Source verification: the new state, callback wiring, target styling and cleanup callbacks were re-fetched from the feature branch after commit ab5fa9e18f00fbb140bed084ac036e57946a8d70.
 - No Gradle tests, Android compilation, lint, CI run, APK or device validation are claimed.
+
+
+## 2026-12-08 — Root category drag/drop slice
+
+- Added long-press free-position drag/drop handles to root category cards in the Adhkar browse screen, reusing the stable-ID visible-target resolver already used by dhikr cards.
+- The currently targeted category card receives the same strong accent-border feedback; the highlight clears on drop/cancel.
+- A successful drop moves the category before the selected target in the persisted `adhkar_category_order` list. The browse screen now sorts root categories by that saved order, so the new order is reflected there as well as in the side curtain.
+- Category movement is limited to root categories; subgroup order and custom-group/member order are not changed by this slice. Favorites remains its separate entry.
+- This remains source-level implementation only. The shared drag helper still uses the source row center as its initial Y anchor; precise handle coordinate calibration, insertion-line feedback, edge auto-scroll, subgroup/custom-group drag/drop and Compose pointer tests remain open.
+- Exact-head verification after source commit `2abdb9a3883f7825d02e7d8afa83e1879d6e2549`: source was re-fetched and the category handle, target styling, stable-ID callback, saved ordering and display sort were confirmed present. No Gradle tests, compile, lint, CI run, Debug APK or device QA are claimed.
