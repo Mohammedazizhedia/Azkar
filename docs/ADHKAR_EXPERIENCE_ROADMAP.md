@@ -73,3 +73,39 @@ Inspect current MainActivity navigation, collection/group IDs, current temporary
 - Created feature branch from main.
 - Added master prompt, UX/technical spec and this roadmap.
 - Added visibility-history domain model, SharedPreferences repository and JVM test source. This is a foundation only: MainActivity hide/restore/show-all actions are not wired yet; tests/build have not run.
+
+
+## Approved scope expansion — 2026-12-08
+
+### P2/P3 — Navigation, hierarchy and editability
+- [x] Existing branch contains initial drag handles and stable-ID ordering persistence for categories/dhikr (interaction and exact-head tests still unverified).
+- [ ] Verify drag-and-drop on device; add reorder for nested groups/subgroups and accessible move-up/down controls.
+- [ ] Add rename/edit display labels for custom groups and user aliases for canonical categories; preserve source taxonomy and stable IDs.
+- [ ] Add drawer settings: List / compact list / grid-card modes, density, icon/label visibility, icon size, width, motion, edge activation, independent hamburger visibility and curtain master visibility.
+- [ ] Implement both-edge open/close gestures without conflicting with Android system Back/edge navigation or in-list gestures.
+
+### P6 — Bubble final behavior
+- [ ] Replace placeholder/plain bubble with realistic multi-colour iridescent liquid-glass rendering; opacity 0–100%, size, palette, motion, position.
+- [ ] Single tap expands; long press plays glass-pop/dissolve and hides; drag moves; edge flick docks to dormant state; tap dock restores.
+- [ ] Bubble Studio: master toggle, in-app/external scope, OS-limited lock-screen option, schedule/duration, morning/evening/prayer triggers, haptics, sound, quiet hours, preview/reset.
+- [ ] Implement Android overlay permission/revocation/denial lifecycle; assess OEM and background limits. Specify a separate HarmonyOS-native path.
+
+### P1 — Hidden adhkar restoration policy
+- [ ] Preserve current short Undo behavior exactly.
+- [ ] Long-press Undo = restore all hidden adhkar, with durable history retained.
+- [ ] Separate preferences for restore-on-exit-before-category-completion and restore-on-leave-and-return.
+- [ ] Record automatic restore events and ensure undoability; do not touch counters or Trash.
+
+### Acceptance gates
+- [ ] Rename/reorder survives restart and app update; canonical source text/IDs remain unchanged.
+- [ ] Both-edge drawer gestures pass system-navigation conflict tests on phone and tablet.
+- [ ] Drawer presentation/settings persist and respect hidden hamburger/master curtain toggles.
+- [ ] Bubble tap/long-press/drag/flick/dock/restore and all settings pass interaction tests.
+- [ ] Morning/evening/prayer triggers, duration, sound and haptics pass schedule/permission tests.
+- [ ] Hidden restore preferences are independently configurable and preserve counter progress/history.
+
+### Work log — 2026-12-08 scope update
+- User approved the additional bubble interaction (tap expands; long-press glass-pop hides; edge flick docks), full Bubble Studio controls and morning/evening/prayer-time triggers.
+- User approved both-edge gesture curtain plus independent drawer/hamburger visibility settings, list/grid presentation and drag/drop hierarchy.
+- User approved drag/drop adhkar/group ordering, renaming editable group/category labels, and long-press Undo to restore all hidden with two independent automatic restoration preferences.
+- These are requirements only until source edits and exact-head validation are completed.
