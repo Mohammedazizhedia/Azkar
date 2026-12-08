@@ -15,7 +15,7 @@ Legend: [x] source integrated; exact-head validation may still be pending. [ ] n
 - [x] P2 Adhkar-only drawer route gating, nested hierarchy, width/icon/label preferences, right-edge drawer gesture, left-edge swipe recognizer, optional hamburger and curtain master toggle integrated; device conflict QA remains pending.
 - [~] P3 existing step-based category/dhikr reorder handles and custom-group rename are present; canonical-category display alias editor is now integrated; true free-position drag/drop, subgroup reorder and alias tests remain open.
 - [x] P4 existing 12/24-hour preference, visual HSV picker and 0–100% opacity controls are present.
-- [~] P6 typed preferences and Settings UI plus an initial in-app translucent bubble renderer are integrated (tap expand/collapse, long-press scale/fade hide, drag and edge docking, haptics/sound). Final glass-burst polish, external overlay/permissions, lock-screen behavior, scheduled delivery and HarmonyOS remain open.
+- [~] P6 typed preferences and Settings UI plus an initial in-app translucent bubble renderer are integrated (tap expand/collapse, long-press scale/fade hide, drag and edge docking, haptics/sound); morning/evening and quiet-hours time pickers are persisted. Final glass-burst polish, external overlay/permissions, lock-screen behavior, scheduler delivery and HarmonyOS remain open.
 - [x] Grid-card curtain rendering with two-column tiles and per-tile rename/reorder menu; compact-list text/icon sizing and outer padding are applied.
 - [ ] P5 repetition-source precedence and Quran text-template marker audit.
 - [x] Automatic hidden-item restore wiring for incomplete-category exit and leave/return policies; RESTORE operations are durable and undoable. Exact-head tests remain pending.
