@@ -738,3 +738,9 @@ Baseline distinction: current source provides an ayah-card reader and several do
 - [ ] CI/tests for this branch; no APK built.
 - [ ] Download Center UI, real signed catalog endpoint, durable hosted package release, and optional package managers.
 - Current PR #29 Workflow #1848 (`48017062876`) was pending at checkpoint; separate work did not modify its head. No merge or version/build change.
+
+
+## Mushaf catalog signature compatibility — 2026-12-08
+- [x] Replace Android platform Ed25519 JCA dependency (API 33+) with Bouncy Castle lightweight verification for app minSdk 26.
+- [x] Add RFC 8032 positive and tampered-message tests.
+- [ ] CI and physical Android 12/Huawei device verification remain pending on the separate work branch. No APK or merge claim.
