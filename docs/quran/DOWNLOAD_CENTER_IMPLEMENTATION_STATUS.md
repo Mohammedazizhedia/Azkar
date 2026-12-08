@@ -61,8 +61,8 @@ The signed catalog and download lifecycle work has been carried into `work/praye
 - KFGQPC page-image conversion/QA, Quran Foundation Content Sync backend credentials, and exact optional-content rights remain open gates.
 
 
-## 2026-12-08 — Catalog publisher recovery on current main
+## PR #33 — signed Quran catalog publishing recovery
 
-- Reconstructed the signed Tanzil catalog publisher on a clean branch based on the latest main, rather than attempting to merge the stale PR #32 branch.
-- The publisher and its Ed25519/provenance tests are now included in this branch; Android verification CI runs the publisher unit tests before building the offline source package.
-- This is a proposal pending PR review and CI. No signing secret was accessed, no catalog was published, no quran-content branch was created, and no APK was built.
+- Reconstructed the manual-only signed Tanzil catalog publisher on a clean branch based on current main, rather than merging stale PR #32 history.
+- Exact-head CI #1864 passed publisher tests, Tanzil source-package validation, JVM tests, Android test compilation, Kotlin compilation and lint. The APK job was skipped.
+- No catalog signing secret was accessed, no public catalog was published, and no production download URL was configured. PR #33 remains draft pending review and exact-head CI after branch synchronization.
