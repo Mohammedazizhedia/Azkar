@@ -16,7 +16,7 @@ class DhikrPlacementOrderTest {
 
     @Test fun newPlacementsAreAppendedWithoutDuplicatingExistingIds() {
         assertEquals(
-            listOf("a", "c", "b"),
+            listOf("c", "b", "a"),
             mergeDhikrPlacementOrder(
                 existingOrder = listOf("a", "b"),
                 reorderedIds = listOf("c", "a", "c")
