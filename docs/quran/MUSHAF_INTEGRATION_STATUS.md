@@ -116,3 +116,10 @@ No app source, Quran corpus, user data, version/build, or APK was changed in thi
 - Confirmed artifacts: Debug APK, versioned ZIP package, quality reports, and build metadata/checksums. Available until 2026-12-22. Version/build remain `0.3.0-dev` / `10`.
 - CI is not physical-device acceptance. Verify tablet/phone resizing, RTL pane order, visual spacing, and TalkBack on actual devices. No device test is claimed.
 - No Quran corpus/text or user data changed; PR #29 remains open and unmerged.
+
+
+## 2026-12-08 — مواصفات مركز تنزيلات المصحف
+- Added `docs/quran/QURAN_DOWNLOAD_CENTER_SPEC.md` covering catalog, package categories, signature/hash trust model, resumable downloads, atomic installation, storage controls, privacy, and acceptance tests.
+- Tanzil official terms reviewed: verbatim redistribution is allowed with attribution/link and preserved notice; changing the Quran text is prohibited. KFGQPC page assets remain a candidate source pending verification of the exact official release and its terms.
+- This is a specification/decision batch only. No live catalog, hosted package asset, downloader code, or new APK has been created yet. Existing ZIP import remains the only confirmed package-install path.
+- Next implementation must deliver a real HTTPS catalog and actual downloadable package before claiming in-app downloads are available. Version/build unchanged; no merge to main.
