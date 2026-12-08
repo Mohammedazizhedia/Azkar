@@ -718,8 +718,6 @@ private fun PrayerSetupDialog(
                     }
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Checkbox(checked = use24Hour, onCheckedChange = { use24Hour = it })
-                    Text("استخدام نظام 24 ساعة")
                 }
                 (error ?: externalError)?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 12.sp) }
             }
