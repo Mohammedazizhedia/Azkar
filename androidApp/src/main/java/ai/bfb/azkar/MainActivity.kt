@@ -589,7 +589,11 @@ private fun AzkarApp(
     var completionVisibilityOperationIds by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
     var showVisibilityHistoryDialog by remember { mutableStateOf(false) }
 
-    fun persistVisibilityOperation(kind: DhikrVisibilityOperationKind, placementIds: List<String>): String? {
+    fun persistVisibilityOperation(
+        kind: DhikrVisibilityOperationKind,
+        placementIds: List<String>,
+        collectionId: String = selectedCollection
+    ): String? {
         if (!visibilityHistoryLoaded) {
             runCatching { visibilityHistoryRepository.load() }
                 .onSuccess { visibilityHistory = it; visibilityHistoryLoaded = true }
@@ -600,7 +604,7 @@ private fun AzkarApp(
         if (affected.isEmpty()) return null
         val operation = DhikrVisibilityOperation(
             kind = kind,
-            collectionId = selectedCollection,
+            collectionId = collectionId,
             placementIds = affected,
             scopeKey = todayKey,
             occurredAtEpochMillis = System.currentTimeMillis(),
@@ -648,6 +652,33 @@ private fun AzkarApp(
             false
         }
     }
+    fun restoreAllHiddenAdhkar(): Boolean {
+        if (!visibilityHistoryLoaded || visibilityHistoryError != null) return false
+        val knownIds = allAdhkar.map { it.id }.toSet()
+        val affected = (hiddenCompletedIds + dismissedCompletedIds).intersect(knownIds)
+        if (affected.isEmpty()) return false
+        if (persistVisibilityOperation(
+                kind = DhikrVisibilityOperationKind.SHOW_ALL,
+                placementIds = affected.toList(),
+                collectionId = "__all_collections__"
+            ) == null
+        ) return false
+        val restoredHidden = hiddenCompletedIds - affected
+        val restoredDismissed = dismissedCompletedIds - affected
+        return runCatching {
+            check(
+                prefs.edit().putStringSet(hiddenPreferenceKey, restoredHidden)
+                    .putStringSet(dismissedPreferenceKey, restoredDismissed).commit()
+            ) { "تعذر حفظ استعادة جميع الأذكار المخفية" }
+            hiddenCompletedIds = restoredHidden
+            dismissedCompletedIds = restoredDismissed
+            true
+        }.getOrElse {
+            visibilityHistoryError = it.message ?: "تعذرت استعادة جميع الأذكار المخفية"
+            false
+        }
+    }
+
     var activePlanDhikrDate by remember {
         mutableStateOf(initialPlanDate?.let { runCatching { LocalDate.parse(it) }.getOrNull() })
     }
@@ -1288,6 +1319,9 @@ private fun AzkarApp(
                         }
                         TextButton(
                             onClick = { undoLatestVisibilityChange() },
+                            modifier = Modifier.pointerInput(visibilityHistoryLoaded, hiddenCompletedIds, dismissedCompletedIds) {
+                                detectTapGestures(onLongPress = { restoreAllHiddenAdhkar() })
+                            },
                             enabled = visibilityHistoryLoaded && visibilityHistoryError == null &&
                                 visibilityHistory.any { it.undoneAtEpochMillis == null },
                             contentPadding = PaddingValues(horizontal = 7.dp, vertical = 4.dp)
