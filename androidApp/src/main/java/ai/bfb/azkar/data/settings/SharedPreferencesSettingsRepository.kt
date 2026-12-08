@@ -211,7 +211,7 @@ class SharedPreferencesSettingsRepository(
             val styleName = item.optString("style")
             result[key] = HomeCardOverride(
                 style = styleName.takeIf { it.isNotBlank() }?.let { runCatching { HomeCardStyle.valueOf(it) }.getOrNull() },
-                opacity = item.optDouble("opacity", Double.NaN).takeIf { it.isFinite() && it in 0.0..1.0 }?.toFloat(),
+                opacity = item.optDouble("opacity", Double.NaN).takeIf { it.isFinite() && it in 0.0..1.0 }?.toFloat()?.coerceIn(0.35f, 1f),
                 cornerRadius = item.optDouble("radius", Double.NaN).takeIf { it.isFinite() && it in 10.0..32.0 }?.toFloat(),
                 paddingDp = item.optDouble("padding", Double.NaN).takeIf { it.isFinite() && it in 8.0..24.0 }?.toFloat(),
                 sectionSpacingDp = item.optDouble("spacing", Double.NaN).takeIf { it.isFinite() && it in 6.0..24.0 }?.toFloat(),
