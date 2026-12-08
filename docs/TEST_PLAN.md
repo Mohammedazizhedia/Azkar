@@ -387,3 +387,9 @@ All listed tests are authored or planned; none are represented as executed until
 - [ ] Quran marker/template regression tests cover already-wrapped source text, unwrapped text, Al-Mu'awwidhatayn, basmala and citations.
 - [ ] Bubble tap, long press, disable, permission denial, revocation and app restart behavior are verified.
 - **Current status:** test cases are planned; newly authored visibility-history unit tests have not been executed. No branch-head build validation is recorded.
+
+- [x] Pure Kotlin domain smoke check: reverse-order undo, exact Show All visibility-channel restoration, and stale snackbar guard passed using the local Kotlin compiler.
+- [ ] Run actual :androidApp:testDebugUnitTest for repository branch head.
+- [ ] Compile Compose and run lint for exact branch head.
+- [ ] Verify persistent Show All and sequential Undo after process restart on Android.
+- [ ] Verify drawer gesture and menu trigger are absent on Home and every non-Adhkar route.
