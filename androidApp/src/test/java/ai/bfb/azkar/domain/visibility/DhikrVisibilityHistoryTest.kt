@@ -25,6 +25,17 @@ class DhikrVisibilityHistoryTest {
         assertTrue(result.command.restoreDismissedPlacementIds.isEmpty())
     }
 
+    @Test fun undoAutomaticRestoreRehidesTheExactPreviousPlacements() {
+        val history = listOf(operation(
+            "auto-restore", DhikrVisibilityOperationKind.RESTORE, listOf("a", "b"),
+            hiddenBefore = listOf("a"), dismissedBefore = listOf("b")
+        ))
+        val result = DhikrVisibilityHistory.undoLatest(history, 250L)!!
+        assertEquals(listOf("a"), result.command.restoreHiddenPlacementIds)
+        assertEquals(listOf("b"), result.command.restoreDismissedPlacementIds)
+        assertEquals(listOf("a", "b"), result.command.placementIds)
+    }
+
     @Test fun undoShowAllRestoresExactPreviousVisibilityChannels() {
         val history = listOf(operation(
             "show-all", DhikrVisibilityOperationKind.SHOW_ALL, listOf("a", "b", "c"),
