@@ -8,6 +8,8 @@ import ai.bfb.azkar.data.user.SharedPreferencesFavoritesRepository
 import ai.bfb.azkar.data.user.SharedPreferencesNotesRepository
 import ai.bfb.azkar.data.user.SharedPreferencesDhikrPersonalizationRepository
 import ai.bfb.azkar.data.settings.SharedPreferencesSettingsRepository
+import ai.bfb.azkar.data.experience.SharedPreferencesAdhkarExperiencePreferencesRepository
+import ai.bfb.azkar.domain.experience.AdhkarCurtainPreferences
 import ai.bfb.azkar.domain.settings.AppSettings
 import ai.bfb.azkar.domain.settings.AccessibilitySettings
 import ai.bfb.azkar.domain.settings.AppearanceMode
@@ -842,6 +844,18 @@ private fun AzkarApp(
     )
     val scope = rememberCoroutineScope()
     val drawerState = rememberDrawerState(DrawerValue.Closed)
+    val experiencePreferencesRepository = remember(context) {
+        SharedPreferencesAdhkarExperiencePreferencesRepository(context.applicationContext)
+    }
+    var curtainPreferences by remember(experiencePreferencesRepository) {
+        mutableStateOf(runCatching { experiencePreferencesRepository.loadCurtain() }.getOrDefault(AdhkarCurtainPreferences()))
+    }
+    LaunchedEffect(showSettings, experiencePreferencesRepository) {
+        if (!showSettings) {
+            runCatching { experiencePreferencesRepository.loadCurtain() }
+                .onSuccess { curtainPreferences = it }
+        }
+    }
     val isAdhkarExperienceRoute = !showHomeDashboard && !showPrayerDashboard && !showQuranReader &&
         !showSettings && !showWidgetStudio && !showContentManagement && !showStatistics &&
         !showAppearance && !showFocusMode
@@ -1003,10 +1017,10 @@ private fun AzkarApp(
     ) {
         ModalNavigationDrawer(
             drawerState = drawerState,
-            gesturesEnabled = isAdhkarExperienceRoute,
+            gesturesEnabled = isAdhkarExperienceRoute && curtainPreferences.enabled && curtainPreferences.openFromRightEdge,
             drawerContent = {
                 ModalDrawerSheet(
-                    modifier = Modifier.widthIn(max = 340.dp),
+                    modifier = Modifier.fillMaxWidth(curtainPreferences.widthPercent / 100f).widthIn(max = 380.dp),
                     drawerContainerColor = palette.surface,
                     drawerContentColor = palette.text
                 ) {
@@ -1195,12 +1209,34 @@ private fun AzkarApp(
                 fontScale = appSettings.accessibility.fontScale,
                 fontFamilyChoice = appSettings.accessibility.fontFamily
             ) {
-                Column(Modifier.fillMaxSize().padding(horizontal = 12.dp)) {
+                Column(
+                    Modifier.fillMaxSize().padding(horizontal = 12.dp)
+                        .pointerInput(isAdhkarExperienceRoute, curtainPreferences) {
+                            if (isAdhkarExperienceRoute && curtainPreferences.enabled && curtainPreferences.openFromLeftEdge) {
+                                var startX = Float.POSITIVE_INFINITY
+                                var dragDistance = 0f
+                                detectHorizontalDragGestures(
+                                    onDragStart = { startX = it.x; dragDistance = 0f },
+                                    onHorizontalDrag = { _, amount -> dragDistance += amount },
+                                    onDragEnd = {
+                                        val beganAtLeftEdge = startX <= size.width * 0.07f
+                                        val crossedThreshold = dragDistance >= size.width * 0.10f
+                                        if (beganAtLeftEdge && crossedThreshold && drawerState.isClosed) {
+                                            scope.launch { drawerState.open() }
+                                        }
+                                        startX = Float.POSITIVE_INFINITY
+                                        dragDistance = 0f
+                                    },
+                                    onDragCancel = { startX = Float.POSITIVE_INFINITY; dragDistance = 0f }
+                                )
+                            }
+                        }
+                ) {
                 Row(
                     Modifier.fillMaxWidth().height(56.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    if (isAdhkarExperienceRoute) {
+                    if (isAdhkarExperienceRoute && curtainPreferences.showHamburgerTrigger) {
                         IconButton(onClick = { scope.launch { drawerState.open() } }) {
                             Icon(Icons.Default.Menu, contentDescription = "فتح قوائم الأذكار", tint = palette.accent)
                         }
