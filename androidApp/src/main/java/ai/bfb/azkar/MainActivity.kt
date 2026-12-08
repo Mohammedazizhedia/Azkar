@@ -4917,6 +4917,8 @@ private fun SettingsDialog(
         mutableStateOf(initialCustomGroupLoad.getOrDefault(emptyList()))
     }
     val orderedCustomGroups = customGroups
+    val customGroupsListState = rememberLazyListState()
+    var activeCustomGroupDropTargetId by remember { mutableStateOf<String?>(null) }
     var groupLoadError by remember(customGroupRepository) {
         mutableStateOf(initialCustomGroupLoad.exceptionOrNull()?.message)
     }
@@ -4951,6 +4953,19 @@ private fun SettingsDialog(
             customGroups = customGroupRepository.loadAll()
             groupLoadError = null
         }.onFailure { groupLoadError = it.message ?: "تعذر إعادة ترتيب المجموعات." }
+    }
+    fun moveCustomGroupTo(groupId: String, targetId: String) {
+        val order = customGroups.map { it.id }.toMutableList()
+        val fromIndex = order.indexOf(groupId)
+        val targetIndex = order.indexOf(targetId)
+        if (fromIndex < 0 || targetIndex < 0 || fromIndex == targetIndex) return
+        val moving = order.removeAt(fromIndex)
+        order.add(order.indexOf(targetId), moving)
+        runCatching {
+            customGroupRepository.reorder(order)
+            customGroups = customGroupRepository.loadAll()
+            groupLoadError = null
+        }.onFailure { groupLoadError = it.message ?: "تعذر حفظ ترتيب المجموعات." }
     }
     val settingsSections = listOf("general" to "عام", "experience" to "الفقاعة والستارة", "prayer" to "الصلاة", "quran" to "المصحف والورد", "groups" to "المجموعات", "items" to "كل ذكر")
     AlertDialog(
@@ -5432,47 +5447,71 @@ private fun SettingsDialog(
                         } else if (customGroups.isEmpty()) {
                             Text("لسه ما أنشأتش مجموعات مخصصة. ابدأ بمجموعة تجمع الأذكار التي تحبها.", color = palette.muted, fontSize = 11.sp, lineHeight = 17.sp)
                         } else {
-                            orderedCustomGroups.forEachIndexed { index, group ->
-                                val groupTint = runCatching { Color(android.graphics.Color.parseColor(group.colorHex)) }.getOrDefault(palette.accent)
-                                Row(
-                                    Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
-                                        .background(groupTint.copy(alpha = .10f))
-                                        .border(1.dp, groupTint.copy(alpha = .32f), RoundedCornerShape(14.dp))
-                                        .padding(10.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Box(Modifier.width(5.dp).height(48.dp).clip(RoundedCornerShape(5.dp)).background(groupTint))
-                                    Spacer(Modifier.width(9.dp))
-                                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                        Text(group.name, color = palette.text, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                                        if (group.description.isNotBlank()) Text(group.description, color = palette.muted, fontSize = 10.sp, maxLines = 2, lineHeight = 14.sp)
-                                        Text("${group.dhikrIds.size} ذكر • لون مخصص", color = groupTint, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
-                                    }
-                                    Box {
-                                        IconButton(onClick = { dashboardGroupOrderMenuId = group.id }, modifier = Modifier.size(32.dp)) {
-                                            Icon(Icons.Default.SwapVert, contentDescription = "خيارات ترتيب المجموعة", tint = palette.muted)
-                                        }
-                                        DropdownMenu(
-                                            expanded = dashboardGroupOrderMenuId == group.id,
-                                            onDismissRequest = { dashboardGroupOrderMenuId = null }
-                                        ) {
-                                            DropdownMenuItem(
-                                                text = { Text("رفع المجموعة") },
-                                                enabled = index > 0,
-                                                onClick = { dashboardGroupOrderMenuId = null; moveCustomGroup(group.id, -1) }
+                            LazyColumn(
+                                state = customGroupsListState,
+                                modifier = Modifier.fillMaxWidth().heightIn(max = 360.dp),
+                                verticalArrangement = Arrangement.spacedBy(7.dp)
+                            ) {
+                                items(orderedCustomGroups, key = { it.id }) { group ->
+                                    val index = orderedCustomGroups.indexOfFirst { it.id == group.id }
+                                    val groupTint = runCatching { Color(android.graphics.Color.parseColor(group.colorHex)) }.getOrDefault(palette.accent)
+                                    Row(
+                                        Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
+                                            .background(groupTint.copy(alpha = .10f))
+                                            .border(
+                                                if (activeCustomGroupDropTargetId == group.id) 2.5.dp else 1.dp,
+                                                if (activeCustomGroupDropTargetId == group.id) palette.accent.copy(alpha = .95f) else groupTint.copy(alpha = .32f),
+                                                RoundedCornerShape(14.dp)
                                             )
-                                            DropdownMenuItem(
-                                                text = { Text("خفض المجموعة") },
-                                                enabled = index < orderedCustomGroups.lastIndex,
-                                                onClick = { dashboardGroupOrderMenuId = null; moveCustomGroup(group.id, 1) }
+                                            .padding(10.dp),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Icon(
+                                            Icons.Default.DragHandle,
+                                            contentDescription = "اسحب لإعادة ترتيب المجموعة",
+                                            tint = palette.muted,
+                                            modifier = Modifier.size(22.dp).dhikrReorderDragHandle(
+                                                dhikrId = group.id,
+                                                listState = customGroupsListState,
+                                                visibleIds = orderedCustomGroups.map { it.id },
+                                                onDrop = { targetId -> moveCustomGroupTo(group.id, targetId) },
+                                                onTargetChanged = { activeCustomGroupDropTargetId = it }
                                             )
+                                        )
+                                        Spacer(Modifier.width(7.dp))
+                                        Box(Modifier.width(5.dp).height(48.dp).clip(RoundedCornerShape(5.dp)).background(groupTint))
+                                        Spacer(Modifier.width(9.dp))
+                                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                            Text(group.name, color = palette.text, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                            if (group.description.isNotBlank()) Text(group.description, color = palette.muted, fontSize = 10.sp, maxLines = 2, lineHeight = 14.sp)
+                                            Text("${group.dhikrIds.size} ذكر • لون مخصص", color = groupTint, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
                                         }
-                                    }
-                                    IconButton(onClick = { openGroupEditor(group) }) {
-                                        Icon(Icons.Default.Edit, contentDescription = "تعديل ${group.name}", tint = palette.accent)
-                                    }
-                                    IconButton(onClick = { pendingGroupDelete = group }) {
-                                        Icon(Icons.Default.DeleteOutline, contentDescription = "حذف ${group.name}", tint = Color(0xFFCB6262))
+                                        Box {
+                                            IconButton(onClick = { dashboardGroupOrderMenuId = group.id }, modifier = Modifier.size(32.dp)) {
+                                                Icon(Icons.Default.SwapVert, contentDescription = "خيارات ترتيب المجموعة", tint = palette.muted)
+                                            }
+                                            DropdownMenu(
+                                                expanded = dashboardGroupOrderMenuId == group.id,
+                                                onDismissRequest = { dashboardGroupOrderMenuId = null }
+                                            ) {
+                                                DropdownMenuItem(
+                                                    text = { Text("رفع المجموعة") },
+                                                    enabled = index > 0,
+                                                    onClick = { dashboardGroupOrderMenuId = null; moveCustomGroup(group.id, -1) }
+                                                )
+                                                DropdownMenuItem(
+                                                    text = { Text("خفض المجموعة") },
+                                                    enabled = index < orderedCustomGroups.lastIndex,
+                                                    onClick = { dashboardGroupOrderMenuId = null; moveCustomGroup(group.id, 1) }
+                                                )
+                                            }
+                                        }
+                                        IconButton(onClick = { openGroupEditor(group) }) {
+                                            Icon(Icons.Default.Edit, contentDescription = "تعديل ${group.name}", tint = palette.accent)
+                                        }
+                                        IconButton(onClick = { pendingGroupDelete = group }) {
+                                            Icon(Icons.Default.DeleteOutline, contentDescription = "حذف ${group.name}", tint = Color(0xFFCB6262))
+                                        }
                                     }
                                 }
                             }
