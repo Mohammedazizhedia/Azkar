@@ -6661,31 +6661,62 @@ private fun Modifier.dhikrReorderDragHandle(
 ): Modifier = pointerInput(dhikrId, visibleIds) {
     var draggedCenterY = 0f
     var targetId: String? = null
+    var isDragging = false
+
+    fun resolveTarget() {
+        targetId = listState.layoutInfo.visibleItemsInfo
+            .asSequence()
+            .filter { item -> item.key is String && item.key in visibleIds }
+            .minByOrNull { item ->
+                kotlin.math.abs((item.offset + item.size / 2f) - draggedCenterY)
+            }
+            ?.key as? String
+        onTargetChanged(targetId)
+    }
+
     detectDragGesturesAfterLongPress(
-        onDragStart = {
+        onDragStart = { handleTouchOffset ->
             val source = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.key == dhikrId }
-            draggedCenterY = source?.let { it.offset + it.size / 2f } ?: 0f
+            // Anchor the dragged point to the actual touch position on the 22dp handle,
+            // rather than assuming the row centre is exactly under the user's finger.
+            draggedCenterY = source?.let {
+                it.offset + it.size / 2f + (handleTouchOffset.y - size.height / 2f)
+            } ?: 0f
             targetId = dhikrId
+            isDragging = true
             onTargetChanged(dhikrId)
+
+            // Keep the finger's viewport position fixed while the list content scrolls.
+            launch {
+                while (isDragging) {
+                    val layout = listState.layoutInfo
+                    val edge = 72f
+                    val direction = when {
+                        draggedCenterY < layout.viewportStartOffset + edge -> -1
+                        draggedCenterY > layout.viewportEndOffset - edge -> 1
+                        else -> 0
+                    }
+                    if (direction != 0) {
+                        listState.scrollBy(direction * 18f)
+                        resolveTarget()
+                    }
+                    delay(16)
+                }
+            }
         },
         onDrag = { change, dragAmount ->
             change.consume()
             draggedCenterY += dragAmount.y
-            targetId = listState.layoutInfo.visibleItemsInfo
-                .asSequence()
-                .filter { item -> item.key is String && item.key in visibleIds }
-                .minByOrNull { item ->
-                    kotlin.math.abs((item.offset + item.size / 2f) - draggedCenterY)
-                }
-                ?.key as? String
-            onTargetChanged(targetId)
+            resolveTarget()
         },
         onDragEnd = {
+            isDragging = false
             targetId?.takeIf { it != dhikrId }?.let(onDrop)
             targetId = null
             onTargetChanged(null)
         },
         onDragCancel = {
+            isDragging = false
             targetId = null
             onTargetChanged(null)
         }
