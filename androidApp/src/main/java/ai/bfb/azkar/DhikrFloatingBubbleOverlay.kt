@@ -199,26 +199,26 @@ internal fun DhikrFloatingBubbleOverlay(
                     val radius = size.minDimension * .105f
                     val shardCount = 12
                     repeat(shardCount) { index ->
-                        val angle = (index * (Math.PI * 2.0 / shardCount)).toFloat() - (Math.PI / 2f)
+                        val angle = index * (2f * Math.PI.toFloat() / shardCount) - (Math.PI.toFloat() / 2f)
                         val travel = size.minDimension * (.42f + (index % 4) * .11f) * burstProgress
                         val shardCenter = Offset(
-                            center.x + cos(angle) * travel,
-                            center.y + sin(angle) * travel
+                            center.x + cos(angle.toDouble()).toFloat() * travel,
+                            center.y + sin(angle.toDouble()).toFloat() * travel
                         )
                         val spin = angle + burstProgress * (if (index % 2 == 0) 1.25f else -1.05f)
                         val half = radius * (1f - burstProgress * .42f)
                         val path = Path().apply {
                             moveTo(
-                                shardCenter.x + cos(spin) * half,
-                                shardCenter.y + sin(spin) * half
+                                shardCenter.x + cos(spin.toDouble()).toFloat() * half,
+                                shardCenter.y + sin(spin.toDouble()).toFloat() * half
                             )
                             lineTo(
-                                shardCenter.x + cos(spin + 2.35f) * half * .72f,
-                                shardCenter.y + sin(spin + 2.35f) * half * .72f
+                                shardCenter.x + cos((spin + 2.35f).toDouble()).toFloat() * half * .72f,
+                                shardCenter.y + sin((spin + 2.35f).toDouble()).toFloat() * half * .72f
                             )
                             lineTo(
-                                shardCenter.x + cos(spin + 4.55f) * half * .58f,
-                                shardCenter.y + sin(spin + 4.55f) * half * .58f
+                                shardCenter.x + cos((spin + 4.55f).toDouble()).toFloat() * half * .58f,
+                                shardCenter.y + sin((spin + 4.55f).toDouble()).toFloat() * half * .58f
                             )
                             close()
                         }
