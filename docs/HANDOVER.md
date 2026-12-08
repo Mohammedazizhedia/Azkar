@@ -997,3 +997,10 @@ Next:
 - Remaining before a trial APK: publish a durable signed catalog/package host; confirm/provision the matching Ed25519 catalog signing private key (separate from the Android app keystore); complete KFGQPC 604-page image rendering/QA and reader integration; configure authenticated Quran Foundation Content Sync backend credentials; approve exact translation/tafsir/audio sources and their legal paths.
 - Do not build an APK until these Download Center gates are resolved and the user has reviewed the completion report.
 - Keep VERSION=0.3.0-dev, BUILD_NUMBER=10, and applicationId=ai.bfb.azkar unchanged. No physical-device update-over-existing-app test has been performed.
+
+
+## 2026-12-08 — Quran catalog publisher clean-branch recovery
+
+- PR #32 was stale relative to current main; its implementation was selectively reconstructed on `work/quran-catalog-main-sync-2026-12-08` from current main.
+- The branch includes a manual-only catalog publisher, Ed25519 pinned-key checks, provenance/hash/size binding, unit tests, documentation, and CI execution of publisher tests.
+- Awaiting PR review and CI. No private key or GitHub secret was read, no catalog was published, and no APK was built.
