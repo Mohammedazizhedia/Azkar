@@ -123,3 +123,13 @@ No app source, Quran corpus, user data, version/build, or APK was changed in thi
 - Tanzil official terms reviewed: verbatim redistribution is allowed with attribution/link and preserved notice; changing the Quran text is prohibited. KFGQPC page assets remain a candidate source pending verification of the exact official release and its terms.
 - This is a specification/decision batch only. No live catalog, hosted package asset, downloader code, or new APK has been created yet. Existing ZIP import remains the only confirmed package-install path.
 - Next implementation must deliver a real HTTPS catalog and actual downloadable package before claiming in-app downloads are available. Version/build unchanged; no merge to main.
+
+
+## 2026-12-08 — Download worker safety increment (separate work branch)
+- Inspected the existing signed-catalog repository, WorkManager worker, primary ZIP installer, pinned Ed25519 public key, and Tanzil package-builder workflow.
+- Found that the worker previously ignored the signed catalog's declared `sizeBytes` and did not verify the total size in a resumed `Content-Range` response. It also routed every catalog category into the single primary Quran-text installer.
+- Hardened the worker to validate the declared package size, require the resumed range's total to match that signed size, verify final downloaded byte count before SHA-256, and reject non-`quran_text` categories until separate stores exist.
+- Code commits: `219cbf330565a7574767e0c66204ee2c7b17f9b4` and `2513e058a0d74ca39bb0f668e74d59a9d8c3d131` on `work/mushaf-download-center-integrity`.
+- **Not yet validated:** no CI run or APK has been produced for this separate branch. The active PR #29 build #1848 targets its own head and must not be confused with this work.
+- Still missing: Download Center UI, live signed catalog endpoint and hosted package release asset, catalog-signing pipeline, installed-package manager, and separate storage/validators for optional packages. No download feature is claimed as available in the app.
+- No merge to `main`; version/build unchanged (`0.3.0-dev` / `10`).
