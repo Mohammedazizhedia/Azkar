@@ -1103,7 +1103,7 @@ private fun QuranAyahInteractionCard(
                         onTap = { position ->
                             val offset = layoutResult?.getOffsetForPosition(position)
                             val meaning = offset?.let(meaningAt)
-                            if (meaning != null) onWordLongPress(meaning) else onAyahTap()
+                            if (meaning != null) onMeaning(meaning) else onAyahTap()
                         },
                         onLongPress = { position ->
                             val offset = layoutResult?.getOffsetForPosition(position) ?: -1
