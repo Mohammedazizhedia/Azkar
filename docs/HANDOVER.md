@@ -851,3 +851,12 @@ Read first:
 - Required: signed HTTPS catalog, detached publisher signature, pinned SHA-256, WorkManager-based download/progress/cancel/resume where server supports Range, staged verification and atomic install/rollback, storage management, offline acceptance.
 - Tanzil is a candidate for verbatim Quran text only; preserve exact bytes/text and complete notice, with attribution and link. KFGQPC is the candidate for authentic Madinah page assets, but exact official asset package/terms must be verified before republishing. Tafsir, translation, tajweed/glossary and audio each need separately licensed packages.
 - No live catalog or package asset exists yet; do not claim in-app download is implemented. Current package import from local ZIP remains available. Version/build remain 0.3.0-dev / 10; no merge to main.
+
+
+## Azkar Mushaf Download Center — continuation checkpoint (2026-12-08)
+- PR #29 head at the active build checkpoint: `591b67488b3e47cc064aa22c777cdec61e1f5290`; Workflow #1848 (`48017062876`) was `pending` when checked. Do not push to that PR head while this run is active because workflow concurrency cancels an in-progress run when the same ref is updated.
+- A separate branch `work/mushaf-download-center-integrity` was created from that exact head; it does not alter PR #29 or cancel its run.
+- Added worker validation for signed catalog `sizeBytes`, final file byte count, and resumed `Content-Range` total. The worker now rejects all categories except `quran_text` until optional package-specific storage exists.
+- Commits: `219cbf330565a7574767e0c66204ee2c7b17f9b4`, `2513e058a0d74ca39bb0f668e74d59a9d8c3d131`.
+- Documentation records the stable category identifiers and the current implementation gaps. No tests/CI have run on the new branch, no APK was built for it, and no live catalog/package release was published.
+- Next: wait for PR #29 Workflow #1848 to finish; then add tests and complete the download UI/catalog hosting/signing pipeline on the separate branch. Do not merge to `main` or change version/build (`0.3.0-dev` / `10`).
