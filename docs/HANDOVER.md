@@ -912,3 +912,13 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - Latest source changes: side-curtain subgroup ordering now follows the saved subgroup order; custom groups in batch-selection dialog now support drag/drop via existing repository reorder API.
 - Branch head: `caf85e5814c92760bc3f24fee487c76eb1c1dcce`; PR #31 open Draft, unmerged.
 - Do not rebase/merge/cherry-pick until divergence and exact conflicts are reviewed with project owner. No exact-head CI, Gradle validation, APK or device QA has been confirmed.
+
+
+## 2026-12-08 — Shared reorder helper update
+- Before modifying code, re-fetched the feature branch and confirmed free-position drag/drop already exists for dhikr cards, root categories, browse subgroups, custom-group members, Settings custom groups and batch-selection custom groups.
+- The side-curtain subgroup list has persisted-order parity and a handle, but still uses threshold-based step movement. It has not been converted to free-position insertion.
+- Shared helper now offsets its starting drag anchor by the finger's actual position within the 22dp handle and auto-scrolls the active LazyColumn in small steps near viewport edges, re-resolving visible stable-ID targets during scroll.
+- Successful changed drop is still the only path that calls the persistence callback; cancellation clears target state.
+- Source commits: `701a62b`, `eda6137b5c1b4e13a7e3bceba6df3517413578ca`. Latest confirmed PR head at this point: `eda6137b5c1b4e13a7e3bceba6df3517413578ca`.
+- Remaining: insertion-line indicator (target-card outline remains), Compose pointer/scroll tests, exact-head Gradle compile/tests/lint, CI, Debug APK and device QA. Do not claim any of these without results.
+- Keep PR #31 open and isolated. No rebase/merge/cherry-pick or write to `main`.
