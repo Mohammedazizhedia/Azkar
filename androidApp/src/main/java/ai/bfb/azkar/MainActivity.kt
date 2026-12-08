@@ -897,11 +897,17 @@ private fun AzkarApp(
     )
     val scope = rememberCoroutineScope()
     val drawerState = rememberDrawerState(DrawerValue.Closed)
+    var bubblePreferences by remember(experiencePreferencesRepository) {
+        mutableStateOf(runCatching { experiencePreferencesRepository.loadBubble() }.getOrDefault(ai.bfb.azkar.domain.experience.DhikrBubblePreferences()))
+    }
+    var bubbleDismissed by remember { mutableStateOf(false) }
     var curtainPreferences by remember(experiencePreferencesRepository) {
         mutableStateOf(runCatching { experiencePreferencesRepository.loadCurtain() }.getOrDefault(AdhkarCurtainPreferences()))
     }
     LaunchedEffect(showSettings, experiencePreferencesRepository) {
         if (!showSettings) {
+            runCatching { experiencePreferencesRepository.loadBubble() }
+                .onSuccess { bubblePreferences = it; bubbleDismissed = false }
             runCatching { experiencePreferencesRepository.loadCurtain() }
                 .onSuccess { curtainPreferences = it }
             runCatching { experiencePreferencesRepository.loadRestoration() }
@@ -3271,7 +3277,15 @@ private fun AzkarApp(
             )
             }
         }
-                }
+                
+            if (bubblePreferences.enabled && bubblePreferences.showInApp && !bubbleDismissed) {
+                DhikrFloatingBubbleOverlay(
+                    preferences = bubblePreferences,
+                    dhikrText = visibleAdhkar.firstOrNull()?.text ?: "سبحان الله وبحمده",
+                    onDismiss = { bubbleDismissed = true }
+                )
+            }
+}
         }
     }
 }
