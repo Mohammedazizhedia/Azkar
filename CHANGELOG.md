@@ -768,3 +768,11 @@
 - Expanded prayer bundle requirements to include Fard outcome states, congregation/first-jama'ah, rawatib, Adhan response, dua after Adhan, post-prayer adhkar, Qiyam, Shaf/Witr and separate analytics.
 - Recorded the separate Dhikr plan navigation defect in Issue #24.
 - No app code or APK changed in this planning batch.
+
+
+## 2026-12-08 — Adhkar Experience Redesign workstream
+- Recorded approved decisions: in-app + opt-in external bubble, gesture + visible Adhkar drawer control, and Show All + sequential Undo + durable history.
+- Added master execution prompt, product/technical specification, and phased roadmap under docs/ADHKAR_EXPERIENCE_REDESIGN_*.
+- Added the first visibility-history implementation slice: domain operations and inverse undo commands, versioned SharedPreferences repository, and unit-test source.
+- Audited current drawer scope and visibility state: drawer is currently rooted at app-level and contains links to non-Adhkar destinations; completion Undo stack is in-memory; manual trash remains a separate store.
+- Tests/build have not been run for this branch head. The visibility history is not yet connected to UI actions. No APK produced.
