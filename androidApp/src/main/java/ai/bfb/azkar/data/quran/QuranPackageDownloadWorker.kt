@@ -10,9 +10,6 @@ import java.io.File
 import java.io.FileOutputStream
 import java.net.HttpURLConnection
 import java.net.URL
-import java.security.KeyFactory
-import java.security.Signature
-import java.security.spec.X509EncodedKeySpec
 import java.util.Base64
 import org.json.JSONObject
 
@@ -143,13 +140,13 @@ class QuranPackageDownloadWorker(appContext: Context, params: WorkerParameters) 
     }
 
     private fun verifyCatalogAndFindEntry(text: String, signatureBase64: String, packageId: String): Entry {
-        val keyBytes = Base64.getDecoder().decode(BuildConfig.QURAN_CATALOG_PUBLIC_KEY_X509)
-        val publicKey = KeyFactory.getInstance("Ed25519")
-            .generatePublic(X509EncodedKeySpec(keyBytes))
-        val verifier = Signature.getInstance("Ed25519")
-        verifier.initVerify(publicKey)
-        verifier.update(text.toByteArray(Charsets.UTF_8))
-        check(verifier.verify(Base64.getDecoder().decode(signatureBase64))) { "Catalog signature is invalid" }
+        check(
+            QuranCatalogSignatureVerifier.verify(
+                text.toByteArray(Charsets.UTF_8),
+                signatureBase64,
+                BuildConfig.QURAN_CATALOG_PUBLIC_KEY_X509
+            )
+        ) { "Catalog signature is invalid" }
 
         val root = JSONObject(text)
         check(root.getInt("schemaVersion") == 1) { "Unsupported catalog schema" }
