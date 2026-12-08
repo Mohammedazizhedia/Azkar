@@ -185,3 +185,13 @@ Inspect current MainActivity navigation, collection/group IDs, current temporary
 - Extended the additive JSON preference repository with backward-compatible defaults for the new fields.
 - Added JVM bounds tests and Android instrumentation round-trip coverage for reminder/quiet-hour times.
 - These are preference controls only: the actual notification/overlay scheduler still needs to consume them, respect quiet hours and handle Android exact-alarm/notification permission state. No build or test execution is claimed.
+
+
+## 2026-12-08 — Source-level gap audit (after bubble/curtain integration)
+- Re-read the exact feature-branch source for the Adhkar list, group editor, personalization ordering repository, curtain renderer and bubble overlay.
+- Confirmed that the current Adhkar card drag handle is a long-press vertical gesture that invokes repeated one-row swaps at a 48 px threshold. It is drag-assisted step ordering, not a true free-position drop onto a chosen target row.
+- Confirmed that custom-group member ordering and category-tile ordering still expose move-up/move-down menu actions; they do not yet implement drag-and-drop.
+- Therefore the user-approved drag-and-drop requirement remains OPEN for: (1) adhkar within a subgroup, (2) subgroups within their parent category, (3) groups/categories within their allowed parent, and (4) custom-group members. Drop targets must be visible, stable-ID based, parent-scoped, and persisted only on drop/cancel-safe completion.
+- Confirmed that bubble drag currently supports free movement within its constrained overlay area and horizontal edge docking, but its long-press visual is still scale/fade rather than a glass-fragment burst.
+- No code was changed in this audit batch. It corrects the delivery checklist so step-swapping is not misreported as completed drag-and-drop.
+- Validation remains unchanged: latest PR head has no associated Actions runs or commit status checks; no Gradle test, compile, lint, APK, or device result is verified.
