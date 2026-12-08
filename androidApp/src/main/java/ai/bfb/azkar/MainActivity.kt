@@ -1193,9 +1193,20 @@ private fun AzkarApp(
                                 ) {
                                     categoryRow.forEach { (id, label) ->
                                         val categoryIndex = drawerCategories.indexOfFirst { it.first == id }
-                                        Box(Modifier.weight(1f)) {
+                                        Box(
+                                            Modifier.weight(1f).onGloballyPositioned {
+                                                drawerItemCenters["category:$id"] = it.positionInRoot().y + it.size.height / 2f
+                                            }
+                                        ) {
                                             Surface(
-                                                modifier = Modifier.fillMaxWidth().clickable {
+                                                modifier = Modifier.fillMaxWidth()
+                                                    .drawWithContent {
+                                                        drawContent()
+                                                        if (activeDrawerDropTargetId == "category:$id") {
+                                                            drawLine(palette.accent, androidx.compose.ui.geometry.Offset(0f, 0f), androidx.compose.ui.geometry.Offset(size.width, 0f), strokeWidth = 3.dp.toPx())
+                                                        }
+                                                    }
+                                                    .clickable {
                                                     handleAdhkarCollectionChange(id)
                                                     selectedCollection = id
                                                     selectedSubgroupId = null
@@ -1230,6 +1241,23 @@ private fun AzkarApp(
                                                     }
                                                 }
                                             }
+                                            Icon(
+                                                Icons.Default.DragHandle,
+                                                contentDescription = "اسحب لإعادة ترتيب الفئة",
+                                                tint = palette.muted,
+                                                modifier = Modifier.align(Alignment.TopStart).size(30.dp)
+                                                    .onGloballyPositioned { drawerItemCenters["category_handle:$id"] = it.positionInRoot().y + it.size.height / 2f }
+                                                    .drawerFreeReorderDragHandle(
+                                                        itemId = "category:$id",
+                                                        itemOrder = drawerCategories.map { it.first },
+                                                        itemCenters = drawerItemCenters,
+                                                        handleCenterKey = "category_handle:$id",
+                                                        scrollState = drawerScrollState,
+                                                        viewportBounds = drawerViewportBounds,
+                                                        onTargetChanged = { activeDrawerDropTargetId = it },
+                                                        onDrop = { target -> moveDrawerCategoryTo(id, target) }
+                                                    )
+                                            )
                                             Box(Modifier.align(Alignment.TopEnd)) {
                                                 IconButton(
                                                     onClick = { categoryOrderMenuId = id },
