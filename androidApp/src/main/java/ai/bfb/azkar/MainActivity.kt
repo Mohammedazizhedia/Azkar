@@ -1038,7 +1038,7 @@ private fun AzkarApp(
                             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                 NavigationDrawerItem(
                                     modifier = Modifier.weight(1f),
-                                    label = { Text(label) },
+                                    label = { Text(label, fontSize = if (curtainPreferences.showLabels) 14.sp else 1.sp, color = if (curtainPreferences.showLabels) palette.text else Color.Transparent) },
                                     selected = selectedCollection == id,
                                     onClick = {
                                         restoreHiddenAdhkarForListSwitch()
@@ -1048,7 +1048,7 @@ private fun AzkarApp(
                                         adhkarBrowseLevel = if (openLeafGroupsDirectly && !hasSubgroups && id != "favorites") 2 else 1
                                         scope.launch { drawerState.close() }
                                     },
-                                    icon = { Icon(adhkarCategoryIcon(id), contentDescription = null, tint = if (selectedCollection == id) palette.accent else palette.muted, modifier = Modifier.size(19.dp)) },
+                                    icon = { if (curtainPreferences.showIcons) Icon(adhkarCategoryIcon(id), contentDescription = null, tint = if (selectedCollection == id) palette.accent else palette.muted, modifier = Modifier.size(curtainPreferences.iconSizeDp.dp)) },
                                     colors = NavigationDrawerItemDefaults.colors(
                                         selectedContainerColor = palette.accent.copy(alpha = .16f),
                                         selectedTextColor = palette.accent,
@@ -1093,9 +1093,9 @@ private fun AzkarApp(
                         if (drawerSubgroups.isNotEmpty()) {
                             Text("التصنيفات الفرعية", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                             NavigationDrawerItem(
-                                label = { Text("كل التصنيفات") },
+                                label = { Text("كل التصنيفات", fontSize = if (curtainPreferences.showLabels) 14.sp else 1.sp, color = if (curtainPreferences.showLabels) palette.text else Color.Transparent) },
                                 selected = selectedSubgroupId == null && adhkarBrowseLevel == 1,
-                                icon = { Icon(Icons.Default.FolderOpen, contentDescription = null) },
+                                icon = { if (curtainPreferences.showIcons) Icon(Icons.Default.FolderOpen, contentDescription = null, modifier = Modifier.size(curtainPreferences.iconSizeDp.dp)) },
                                 onClick = { selectedSubgroupId = null; adhkarBrowseLevel = 1; scope.launch { drawerState.close() } }
                             )
                             drawerSubgroups.forEach { sub ->
@@ -1105,9 +1105,9 @@ private fun AzkarApp(
                                     Row(verticalAlignment = Alignment.CenterVertically) {
                                         NavigationDrawerItem(
                                             modifier = Modifier.weight(1f),
-                                            label = { Text(sub.subgroupLabel.orEmpty()) },
+                                            label = { Text(sub.subgroupLabel.orEmpty(), fontSize = if (curtainPreferences.showLabels) 14.sp else 1.sp, color = if (curtainPreferences.showLabels) palette.text else Color.Transparent) },
                                             selected = selectedSubgroupId == subgroupId && adhkarBrowseLevel == 2,
-                                            icon = { Icon(Icons.Default.FolderOpen, contentDescription = null) },
+                                            icon = { if (curtainPreferences.showIcons) Icon(Icons.Default.FolderOpen, contentDescription = null, modifier = Modifier.size(curtainPreferences.iconSizeDp.dp)) },
                                             onClick = {
                                                 selectedSubgroupId = subgroupId
                                                 adhkarBrowseLevel = 2
@@ -1135,9 +1135,9 @@ private fun AzkarApp(
                                         Column(Modifier.padding(start = 18.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                             subgroupEntries.forEach { entry ->
                                                 NavigationDrawerItem(
-                                                    label = { Text(entry.title, fontSize = 11.sp) },
+                                                    label = { Text(entry.title, fontSize = if (curtainPreferences.showLabels) 11.sp else 1.sp, color = if (curtainPreferences.showLabels) palette.text else Color.Transparent) },
                                                     selected = pendingPlanDhikrId == entry.id && adhkarBrowseLevel == 2,
-                                                    icon = { Icon(Icons.Default.Circle, contentDescription = null, modifier = Modifier.size(8.dp)) },
+                                                    icon = { if (curtainPreferences.showIcons) Icon(Icons.Default.Circle, contentDescription = null, modifier = Modifier.size((curtainPreferences.iconSizeDp / 2).dp)) },
                                                     onClick = {
                                                         selectedSubgroupId = subgroupId
                                                         adhkarBrowseLevel = 2
@@ -1613,8 +1613,10 @@ private fun AzkarApp(
                                         if (selectedCollection == "favorites") "استخدم علامة القلب على أي ذكر ليظهر هنا." else "اختر قسمًا آخر من قائمة الأذكار.",
                                         color = palette.muted, fontSize = 11.sp
                                     )
-                                    TextButton(onClick = { scope.launch { drawerState.open() } }) {
-                                        Text("استعراض الأقسام", color = palette.accent)
+                                    if (curtainPreferences.showHamburgerTrigger) {
+                                        TextButton(onClick = { scope.launch { drawerState.open() } }) {
+                                            Text("استعراض الأقسام", color = palette.accent)
+                                        }
                                     }
                                 }
                             }
