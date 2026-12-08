@@ -573,16 +573,23 @@ private fun AzkarApp(
         SharedPreferencesDhikrVisibilityHistoryRepository(context.applicationContext)
     }
     var visibilityHistoryError by remember { mutableStateOf<String?>(null) }
+    var visibilityHistoryLoaded by remember { mutableStateOf(false) }
     var visibilityHistory by remember(visibilityHistoryRepository) { mutableStateOf(emptyList<DhikrVisibilityOperation>()) }
     LaunchedEffect(visibilityHistoryRepository) {
         runCatching { withContext(Dispatchers.IO) { visibilityHistoryRepository.load() } }
-            .onSuccess { visibilityHistory = it; visibilityHistoryError = null }
-            .onFailure { visibilityHistoryError = it.message ?: "تعذر قراءة سجل الإخفاء" }
+            .onSuccess { visibilityHistory = it; visibilityHistoryError = null; visibilityHistoryLoaded = true }
+            .onFailure { visibilityHistoryError = it.message ?: "تعذر قراءة سجل الإخفاء"; visibilityHistoryLoaded = true }
     }
     var completionVisibilityOperationIds by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
     var showVisibilityHistoryDialog by remember { mutableStateOf(false) }
 
     fun persistVisibilityOperation(kind: DhikrVisibilityOperationKind, placementIds: List<String>): String? {
+        if (!visibilityHistoryLoaded) {
+            runCatching { visibilityHistoryRepository.load() }
+                .onSuccess { visibilityHistory = it; visibilityHistoryLoaded = true }
+                .onFailure { visibilityHistoryError = it.message ?: "تعذر قراءة سجل الإخفاء" }
+        }
+        if (visibilityHistoryError != null) return null
         val affected = placementIds.distinct()
         if (affected.isEmpty()) return null
         val operation = DhikrVisibilityOperation(
@@ -606,6 +613,7 @@ private fun AzkarApp(
     }
 
     fun undoLatestVisibilityChange(expectedOperationId: String? = null): Boolean {
+        if (!visibilityHistoryLoaded || visibilityHistoryError != null) return false
         val result = DhikrVisibilityHistory.undoLatest(
             history = visibilityHistory,
             nowEpochMillis = System.currentTimeMillis(),
@@ -619,10 +627,10 @@ private fun AzkarApp(
                 prefs.edit().putStringSet(hiddenPreferenceKey, restoredHidden)
                     .putStringSet(dismissedPreferenceKey, restoredDismissed).commit()
             ) { "تعذر حفظ حالة ظهور الأذكار بعد التراجع" }
-            visibilityHistoryRepository.save(result.history)
-            visibilityHistory = result.history
             hiddenCompletedIds = restoredHidden
             dismissedCompletedIds = restoredDismissed
+            visibilityHistoryRepository.save(result.history)
+            visibilityHistory = result.history
             visibilityHistoryError = null
             true
         }.getOrElse {
@@ -1198,7 +1206,8 @@ private fun AzkarApp(
                         }
                         TextButton(
                             onClick = { undoLatestVisibilityChange() },
-                            enabled = visibilityHistory.any { it.undoneAtEpochMillis == null },
+                            enabled = visibilityHistoryLoaded && visibilityHistoryError == null &&
+                                visibilityHistory.any { it.undoneAtEpochMillis == null },
                             contentPadding = PaddingValues(horizontal = 7.dp, vertical = 4.dp)
                         ) {
                             Icon(Icons.Default.Undo, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -1206,7 +1215,11 @@ private fun AzkarApp(
                             Text("تراجع خطوة", fontSize = 10.sp)
                         }
                         Spacer(Modifier.weight(1f))
-                        IconButton(onClick = { showVisibilityHistoryDialog = true }, modifier = Modifier.size(34.dp)) {
+                        IconButton(
+                            onClick = { showVisibilityHistoryDialog = true },
+                            enabled = visibilityHistoryLoaded,
+                            modifier = Modifier.size(34.dp)
+                        ) {
                             Icon(Icons.Default.History, contentDescription = "سجل الإخفاء والاستعادة", tint = palette.accent, modifier = Modifier.size(18.dp))
                         }
                     }
