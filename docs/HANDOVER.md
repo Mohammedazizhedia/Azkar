@@ -997,3 +997,18 @@ Next:
 - Remaining before a trial APK: publish a durable signed catalog/package host; confirm/provision the matching Ed25519 catalog signing private key (separate from the Android app keystore); complete KFGQPC 604-page image rendering/QA and reader integration; configure authenticated Quran Foundation Content Sync backend credentials; approve exact translation/tafsir/audio sources and their legal paths.
 - Do not build an APK until these Download Center gates are resolved and the user has reviewed the completion report.
 - Keep VERSION=0.3.0-dev, BUILD_NUMBER=10, and applicationId=ai.bfb.azkar unchanged. No physical-device update-over-existing-app test has been performed.
+
+
+## Coordinator execution batch — 2026-12-08 18:45 UTC
+
+**Scope ownership:** Bubble and side-curtain implementation remains with the user's separate conversation; do not edit or merge its files here. This workstream owns the remaining areas. No independent background Agents have reported; role assignments are not claims of autonomous execution.
+
+**Verified delivery state:**
+- **Quran catalog publisher — PR #33:** clean branch based on current main. Exact-head workflow #1864 passed publisher tests, Tanzil offline package validation, JVM tests, Android test compilation, Kotlin compilation and lint. APK job was skipped; artifacts are only the offline Quran package and QA reports. PR remains draft. No signing secret was accessed and no catalog was published.
+- **XLSX import integrity — PR #34:** draft proposal to reject eligible category sheets with missing headers, missing count/benefit/source columns, or no importable rows, instead of silently skipping them. CI pending. Actual Android SAF and device-provider validation remain open.
+- **Quran wird in Glance — PR #35:** draft proposal adds a Widget Studio element reading the existing date-keyed DailyPlanStore and exact task-ID page progress; no second progress store and no inferred page ranges. CI pending; launcher/device validation remains open.
+- **Prayer/Adhan:** source audit confirms offline calculation, exact/inexact alarm fallback, reboot/time/timezone rescheduling and local-URI media playback. Official multi-city/season fixture coverage and physical-device alarm/audio evidence remain missing; issue #10 stays open.
+- **Daily Plan/Dhikr:** stable-ID selection, category/subgroup/individual selection and deduplication are present. Mixed-group plan-session navigation is still incomplete: the current callback opens one item's original category/subgroup rather than a unified list of all selected plan IDs. Fix is held until shared MainActivity ownership is coordinated with the separate active UI work.
+- **Version:** preserve `0.3.0-dev` / build `10`; Debug only. No APK build in this batch.
+
+**No PR was merged.** The only successful CI claim is PR #33 workflow #1864. PR #34 and #35 await exact-head CI. Physical device acceptance is not claimed.
