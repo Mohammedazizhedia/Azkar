@@ -550,3 +550,12 @@ Coordinator checkpoint: the open GitHub issue board was reviewed. No attributabl
 - PR #32 is still open but duplicates the earlier catalog-publisher work now merged through PR #36; do not merge it. No signing secret was accessed and no production catalog was published.
 - Remaining Mushaf gates: publish a durable signed catalog/package only after the matching Ed25519 secret is provisioned and the user authorizes manual dispatch; complete the 604-page KFGQPC page-image pipeline and reader integration; validate corpus mappings and checksum against a trusted external reference; physical offline phone/tablet acceptance; keep tafsir/translation/tajweed/audio unavailable until exact licensed packages exist.
 - No source code was changed in this audit. No APK, release artifact, device test, catalog publication, PR merge, or version/build/package/signing change was performed. Preserve `0.3.0-dev` / build `10` / `ai.bfb.azkar`.
+
+
+## 2026-12-08 20:24 UTC — Official Madinah page-art source verified
+
+- Reviewed the current official King Fahd Glorious Quran Printing Complex page: https://qurancomplex.gov.sa/mushaf-printing .
+- The page identifies the Hafs digital Madinah Mushaf as an Illustrator vector archive, size 423.3 MB, with published SHA-256 `C2FA8D93A7C4F689B58EB32756E1AE56CD1B7CE4826F63E09723BE8B092224FB`. It explicitly permits use of the digital version free of charge in computer programs, websites, publishing and other listed uses inside and outside Saudi Arabia.
+- Official download target exposed by the page: `https://qurancomplex.gov.sa/files/downloads/1441-mushaf-hafs-ai.zip`. This archive has not yet been downloaded, hash-verified, inspected, rendered, or added to the app.
+- A separate official subdomain page currently shows a different SHA-256 for its Hafs archive. Do not mix mirrors or accept either archive without verifying the bytes against the exact source page used for the download. The primary `qurancomplex.gov.sa/mushaf-printing` page above is the current source selected for the next validation step.
+- Next safe step: download the exact official archive, verify the published SHA-256 before extraction, inspect archive structure and page count, then prototype 604-page rendering and independent page-to-master mapping checks. No page images or Quran text have been fabricated.
