@@ -1521,3 +1521,9 @@ This checkpoint records source changes already present on `main` and separates t
 - Workflow #1848 (`48017062876`) belongs to PR #29 head `591b67488b3e47cc064aa22c777cdec61e1f5290` and was pending at the checkpoint. Do not push to that head while its build is active.
 - Separate work branch has not been built or tested. Download Center UI, live signed catalog, durable package hosting, signing pipeline, and optional package stores are still missing. No APK is claimed.
 - Version/build remain `0.3.0-dev` / `10`. No merge to `main`.
+
+
+## Quran Download Center CI diagnosis — 2026-12-08
+- Workflow #1848 (48017062876) successfully generated and uploaded the Tanzil package artifact azkar-quran-offline-package-tanzil-v1.1 (308,457 bytes; SHA-256 49d9f9d148789ee888ddeb1b23aad57849f45459e4d4eb72b31784ed63b732df; expires 2026-12-22).
+- The Android compile failed because two downloader classes did not import generated ai.bfb.azkar.BuildConfig. Explicit imports were added on the separate work branch in commits 5cdcd86c1c1843c087f0e3b791541a1b8bdffd17 and 9e5cc1ff3bd70d2436d17cc72fe2e195e1c42010.
+- The compile fix has not yet been verified by a new CI run. #1848 produced no APK. The package artifact is not a stable in-app download endpoint.
