@@ -1556,3 +1556,9 @@ This checkpoint records source changes already present on `main` and separates t
 - Closing Settings reloads bubble preferences and restores a bubble dismissed during the current session when the feature remains enabled.
 - This is an initial in-app renderer, not the final visual acceptance. It does not yet provide the external Android overlay service/permission flow, lock-screen behavior, schedule delivery, editable custom gradient, burst particle/glass-fragment effect, or HarmonyOS implementation.
 - Build/tests/CI/APK/device verification remain unconfirmed; the PR is still draft and no Actions run exists for the current branch head.
+
+
+## 2026-12-08 — Compact-list density and bubble integration follow-up
+- Compact-list mode now reduces drawer text/icon sizing and outer list padding while preserving the selected custom icon-size control.
+- Updated the PR summary to distinguish the initial in-app bubble renderer from unfinished external-overlay, scheduling, final glass-fragment animation and device-QA work.
+- The workflow definition is `.github/workflows/build-android.yml`; it runs unit tests, Android-test Kotlin compilation, lint and Debug APK assembly for pull requests targeting `main`. No Actions run is currently recorded for this draft PR head, so no compile/test/APK result is claimed.
