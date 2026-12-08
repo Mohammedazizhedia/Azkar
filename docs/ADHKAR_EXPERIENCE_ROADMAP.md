@@ -309,3 +309,15 @@ Inspect current MainActivity navigation, collection/group IDs, current temporary
 - Source commits: `09c47b6` (implementation), `16257f0` (nullable subgroup-ID guard).
 - Exact source was re-fetched after the commits. Validation still pending: Kotlin/Compose compilation, nested scrolling/dialog interaction, actual drag behavior on device, subgroup order parity after reopen, and batch custom-group persistence after reopening the dialog.
 - No APK, successful build, automated test, CI success or device QA is claimed. No rebase/merge/cherry-pick or write to `main` was performed.
+ 
+
+## 2026-12-08 — Shared reorder gesture calibration and edge auto-scroll
+
+- Re-audited the existing implementation before changing it: stable-ID free-position drag/drop already exists for dhikr cards, root categories, browse subgroups, custom-group members, Settings custom groups, and the batch-selection custom-group list. These existing slices were retained rather than duplicated.
+- The side-curtain subgroup row already has a drag handle and shares the persisted per-category subgroup order with the browse hierarchy, but its gesture remains the older threshold-based up/down reorder, not free-position drop.
+- Updated the shared `dhikrReorderDragHandle` used by the free-position lists: the initial dragged Y anchor now accounts for where the finger lands on the 22dp handle relative to its centre, reducing the old row-centre-only offset assumption.
+- Added edge auto-scroll while a drag is active. The list scrolls in small increments near the viewport's top/bottom edges and re-resolves the target from the currently visible stable IDs; the finger's viewport coordinate remains the anchor.
+- Drop persistence remains end-only; cancellation clears the target and does not call the drop callback.
+- Source commits: `701a62b` (initial helper change), `eda6137` (gesture coroutine scope correction).
+- Still open: a true top/bottom insertion-line indicator (current feedback is target-card highlighting), exact Compose pointer tests, and real-device validation of drag anchoring/auto-scroll and nested scrolling.
+- No Gradle tests, Android compile, lint, CI success, APK or device QA is claimed. PR #31 remains isolated; no rebase/merge/cherry-pick or write to `main`.
