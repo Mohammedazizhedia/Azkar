@@ -1,7 +1,9 @@
 package ai.bfb.azkar
 
 import ai.bfb.azkar.data.widget.SharedPreferencesPrayerDashboardRepository
+import ai.bfb.azkar.data.widget.SharedPreferencesPrayerLocationsRepository
 import ai.bfb.azkar.domain.widget.*
+import ai.bfb.azkar.domain.prayer.PrayerDhikrBundles
 import java.time.LocalDate
 import java.time.Instant
 import java.time.LocalTime
@@ -11,16 +13,26 @@ import java.util.Locale
 import android.Manifest
 import android.app.AlarmManager
 import android.app.NotificationManager
+import android.app.TimePickerDialog
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.location.Geocoder
+import android.location.Location
+import android.location.LocationListener
+import android.location.LocationManager
 import android.content.pm.PackageManager
 import android.os.Build
+import android.os.Bundle
+import android.os.Looper
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -62,7 +74,8 @@ internal fun PrayerDashboardScreen(
     onBack: () -> Unit, cardCornerRadius: Float,
     glassOpacity: Float = 0.76f, glassGlow: Float = 0.24f,
     isDarkAppearance: Boolean = false,
-    openAccountabilityInitially: Boolean = false
+    openAccountabilityInitially: Boolean = false,
+    onOpenPrayerDhikr: (List<String>) -> Unit = {}
 ) {
     val context = LocalContext.current
     val repository = remember(context) { SharedPreferencesPrayerDashboardRepository(context.applicationContext) }
@@ -119,20 +132,26 @@ internal fun PrayerDashboardScreen(
         runCatching {
             val config = requireNotNull(settings) { "لم يتم إعداد مواقيت الصلاة بعد." }
             val date = requireNotNull(now?.toLocalDate())
+            val yesterday = prayerTimesFor(config, date.minusDays(1))
             val today = prayerTimesFor(config, date)
             val tomorrow = prayerTimesFor(config, date.plusDays(1))
-            today to tomorrow
+            Triple(yesterday, today, tomorrow)
         }
     }
     val current = if (now != null && scheduleResult.isSuccess) {
-        val (today, tomorrow) = scheduleResult.getOrThrow()
+        val (_, today, tomorrow) = scheduleResult.getOrThrow()
         Triple(now, today, PrayerCountdownCalculator.nextPrayer(now, today, tomorrow))
+    } else null
+    val previous = if (now != null && scheduleResult.isSuccess) {
+        val (yesterday, today, _) = scheduleResult.getOrThrow()
+        PrayerCountdownCalculator.previousPrayer(now, yesterday, today)
     } else null
     val formatter = DateTimeFormatter.ofPattern(
         if (settings?.use24HourClock == false) "hh:mm a" else "HH:mm", Locale("ar", "EG")
     )
     var showMonthlyTimetable by remember { mutableStateOf(false) }
     var showSolarDetails by remember { mutableStateOf(false) }
+    var showAdhanFollowUp by remember { mutableStateOf(false) }
     var showTimetableDetails by remember { mutableStateOf(false) }
     var showAutomationDetails by remember { mutableStateOf(false) }
     Column(
@@ -162,8 +181,11 @@ internal fun PrayerDashboardScreen(
                 val now = current.first
                 val today = current.second
                 val next = current.third
+                val lastPrayer = requireNotNull(previous)
                 item {
                     val seconds = next.remaining.seconds.coerceAtLeast(0)
+                    val intervalSeconds = java.time.Duration.between(lastPrayer.at, next.at).seconds.coerceAtLeast(1)
+                    val elapsedSeconds = lastPrayer.elapsed.seconds.coerceIn(0, intervalSeconds)
                     val hours = seconds / 3600
                     val minutes = (seconds % 3600) / 60
                     val remainingSeconds = seconds % 60
@@ -187,8 +209,33 @@ internal fun PrayerDashboardScreen(
                                 Text("المتبقي على الأذان", color = muted, fontSize = 11.sp)
                                 Text("${hours.toString().padStart(2, '0')} س  ${minutes.toString().padStart(2, '0')} د  ${remainingSeconds.toString().padStart(2, '0')} ث", color = text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                             }
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                                Text("الصلاة السابقة", color = muted, fontSize = 11.sp)
+                                Text("${lastPrayer.name.arabicLabel} • ${lastPrayer.at.format(formatter)} • منذ ${lastPrayer.elapsed.toHours()} س ${(lastPrayer.elapsed.seconds % 3600) / 60} د", color = text, fontSize = 11.sp, fontWeight = FontWeight.Medium)
+                            }
+                            val nextIqamaSetting = automation.iqamaSettingFor(next.name)
+                            val nextIqamaAt = nextIqamaSetting.reminderAt(next.at)
+                            if (nextIqamaAt != null) {
+                                val iqamaSeconds = java.time.Duration.between(now, nextIqamaAt).seconds.coerceAtLeast(0)
+                                val iqamaHours = iqamaSeconds / 3600
+                                val iqamaMinutes = (iqamaSeconds % 3600) / 60
+                                val iqamaRemainder = iqamaSeconds % 60
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                                    Text("تذكير الإقامة الشخصي • ${next.name.arabicLabel}", color = muted, fontSize = 11.sp)
+                                    Text(
+                                        "${iqamaHours.toString().padStart(2, '0')} س ${iqamaMinutes.toString().padStart(2, '0')} د ${iqamaRemainder.toString().padStart(2, '0')} ث",
+                                        color = accent, fontSize = 11.sp, fontWeight = FontWeight.SemiBold
+                                    )
+                                }
+                                val iqamaDescription = when (nextIqamaSetting.mode) {
+                                    IqamaReminderMode.AFTER_ADHAN -> "بعد الأذان بـ ${nextIqamaSetting.delayMinutes} دقيقة حسب إعدادك."
+                                    IqamaReminderMode.FIXED_TIME -> "موعد ثابت ${nextIqamaSetting.fixedTime} حسب التوقيت المحلي."
+                                    IqamaReminderMode.DISABLED -> ""
+                                }
+                                Text("$iqamaDescription وليس موعد إقامة المسجد.", color = muted, fontSize = 10.sp)
+                            }
                             LinearProgressIndicator(
-                                progress = { (1f - (seconds / 43_200f)).coerceIn(0f, 1f) },
+                                progress = { (elapsedSeconds.toFloat() / intervalSeconds.toFloat()).coerceIn(0f, 1f) },
                                 modifier = Modifier.fillMaxWidth().height(6.dp).clip(CircleShape),
                                 color = accent,
                                 trackColor = muted.copy(alpha = .16f)
@@ -203,6 +250,87 @@ internal fun PrayerDashboardScreen(
                     }
                 }
 
+                item {
+                    AzkarGlassSurface(
+                        modifier = Modifier.fillMaxWidth(),
+                        tint = surface.copy(alpha = 1f),
+                        accent = accent,
+                        opacity = glassOpacity,
+                        glow = glassGlow,
+                        cornerRadius = 16.dp,
+                        borderWidth = 0.dp
+                    ) {
+                        Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                            Text("أذكار الصلاة", color = text, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                            Text("افتح أذكار الصلاة المناسبة، مع الاحتفاظ بالنصوص والمصادر والأعداد من موسوعة الأذكار المعتمدة.", color = muted, fontSize = 11.sp)
+                            val prayers = listOf(
+                                PrayerName.FAJR,
+                                PrayerName.DHUHR,
+                                PrayerName.ASR,
+                                PrayerName.MAGHRIB,
+                                PrayerName.ISHA
+                            )
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                prayers.take(3).forEach { prayer ->
+                                    OutlinedButton(
+                                        onClick = { onOpenPrayerDhikr(PrayerDhikrBundles.forPrayer(prayer).map { it.placementId }) },
+                                        modifier = Modifier.weight(1f),
+                                        contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp)
+                                    ) { Text(prayer.arabicLabel, fontSize = 11.sp, maxLines = 1) }
+                                }
+                            }
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                prayers.drop(3).forEach { prayer ->
+                                    OutlinedButton(
+                                        onClick = { onOpenPrayerDhikr(PrayerDhikrBundles.forPrayer(prayer).map { it.placementId }) },
+                                        modifier = Modifier.weight(1f),
+                                        contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp)
+                                    ) { Text(prayer.arabicLabel, fontSize = 11.sp, maxLines = 1) }
+                                }
+                                OutlinedButton(
+                                    onClick = { onOpenPrayerDhikr(listOf(PrayerDhikrBundles.afterWitr.placementId)) },
+                                    modifier = Modifier.weight(1f),
+                                    contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp)
+                                ) { Text("الوتر", fontSize = 11.sp, maxLines = 1) }
+                            }
+                        }
+                    }
+                }
+                item {
+                    PrayerExpandableHeader(
+                        title = "الاستجابة للأذان والدعاء بعده",
+                        subtitle = "تذكير بالذكر الوارد بعد الأذان",
+                        expanded = showAdhanFollowUp,
+                        accent = accent, text = text, muted = muted,
+                        onToggle = { showAdhanFollowUp = it }
+                    )
+                }
+                if (showAdhanFollowUp) {
+                    item {
+                        AzkarGlassSurface(
+                            modifier = Modifier.fillMaxWidth(),
+                            tint = surface.copy(alpha = 1f),
+                            accent = accent,
+                            opacity = glassOpacity,
+                            glow = glassGlow,
+                            cornerRadius = 16.dp,
+                            borderWidth = 0.dp
+                        ) {
+                            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                Text("أجب المؤذن بمثل ما يقول، وعند الحيعلتين قل: لا حول ولا قوة إلا بالله، ثم صلِّ على النبي ﷺ.", color = text, fontSize = 13.sp, lineHeight = 21.sp)
+                                HorizontalDivider(color = muted.copy(alpha = .18f))
+                                Text("الدعاء بعد الأذان", color = accent, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                                Text(
+                                    "اللهم رب هذه الدعوة التامة، والصلاة القائمة، آتِ محمدًا الوسيلة والفضيلة، وابعثه مقامًا محمودًا الذي وعدته.",
+                                    color = text,
+                                    fontSize = 16.sp,
+                                    lineHeight = 28.sp
+                                )
+                                Text("المصدر: صحيح البخاري، حديث 614.", color = muted, fontSize = 10.sp)
+                            }
+                        }
+                    }
+                }
                 item {
                     PrayerExpandableHeader(
                         title = "مسار الشمس اليوم",
@@ -374,7 +502,7 @@ internal fun PrayerDashboardScreen(
                     }
                 }
                 }
-                item { PrayerAccountabilityPanel(date = current.first.toLocalDate(), openInitially = openAccountabilityInitially, surface = surface, accent = accent, text = text, muted = muted, onFollowUpConfigChanged = { PrayerAlarmScheduler.scheduleUpcoming(context.applicationContext) }) }
+                item { PrayerAccountabilityPanel(date = current.first.toLocalDate(), openInitially = openAccountabilityInitially, surface = surface, accent = accent, text = text, muted = muted, onFollowUpConfigChanged = { PrayerAlarmScheduler.scheduleUpcoming(context.applicationContext) }, onOpenPrayerDhikr = onOpenPrayerDhikr) }
                 item {
                     PrayerExpandableHeader(
                         title = "التنبيهات والصامت الذكي",
@@ -452,17 +580,65 @@ internal fun PrayerDashboardScreen(
                             }
                             Text("يُحترم مستوى صوت الجهاز وتركيز الصوت. قد تمنع إعدادات عدم الإزعاج أو قيود الشركة المصنّعة التشغيل في بعض الحالات.", color = muted, fontSize = 10.sp, lineHeight = 15.sp)
                             HorizontalDivider(color = muted.copy(alpha = .18f))
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Column(Modifier.weight(1f)) {
-                                    Text("تذكير الإقامة", color = text, fontWeight = FontWeight.SemiBold)
-                                    Text("تنبيه مستقل بعد دخول وقت الصلاة", color = muted, fontSize = 11.sp)
+                            Text("تذكير الإقامة لكل صلاة", color = text, fontWeight = FontWeight.SemiBold)
+                            Text("اختر لكل صلاة: إيقاف، بعد الأذان بمدة، أو موعدًا ثابتًا. الموعد هنا تذكير شخصي وليس توقيت إقامة المسجد.", color = muted, fontSize = 11.sp, lineHeight = 16.sp)
+                            listOf(PrayerName.FAJR, PrayerName.DHUHR, PrayerName.ASR, PrayerName.MAGHRIB, PrayerName.ISHA).forEach { prayer ->
+                                val setting = automation.iqamaSettingFor(prayer)
+                                Column(
+                                    Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+                                        .background(surface.copy(alpha = if (isDarkAppearance) 0.30f else 0.55f))
+                                        .padding(10.dp),
+                                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    Text(prayer.arabicLabel, color = text, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                        listOf(
+                                            IqamaReminderMode.DISABLED to "إيقاف",
+                                            IqamaReminderMode.AFTER_ADHAN to "بعد الأذان",
+                                            IqamaReminderMode.FIXED_TIME to "وقت ثابت"
+                                        ).forEach { (mode, label) ->
+                                            TextButton(
+                                                onClick = {
+                                                    val updated = setting.copy(mode = mode)
+                                                    automation = automation.copy(iqamaSettings = automation.iqamaSettings + (prayer to updated))
+                                                },
+                                                modifier = Modifier.weight(1f)
+                                            ) {
+                                                Text(label, fontSize = 10.sp, color = if (setting.mode == mode) accent else muted)
+                                            }
+                                        }
+                                    }
+                                    when (setting.mode) {
+                                        IqamaReminderMode.DISABLED -> Text("التذكير متوقف لهذه الصلاة.", color = muted, fontSize = 10.sp)
+                                        IqamaReminderMode.AFTER_ADHAN -> {
+                                            Text("بعد الأذان بـ ${setting.delayMinutes} دقيقة", color = text, fontSize = 11.sp)
+                                            Slider(
+                                                value = setting.delayMinutes.toFloat(),
+                                                onValueChange = { value ->
+                                                    val updated = setting.copy(delayMinutes = value.toInt().coerceIn(5, 120))
+                                                    automation = automation.copy(iqamaSettings = automation.iqamaSettings + (prayer to updated))
+                                                },
+                                                valueRange = 5f..120f, steps = 22
+                                            )
+                                        }
+                                        IqamaReminderMode.FIXED_TIME -> {
+                                            val fixed = runCatching { LocalTime.parse(setting.fixedTime) }.getOrDefault(LocalTime.of(19, 0))
+                                            TextButton(onClick = {
+                                                TimePickerDialog(
+                                                    context,
+                                                    { _, hour, minute ->
+                                                        val updated = setting.copy(fixedTime = "%02d:%02d".format(Locale.ROOT, hour, minute))
+                                                        automation = automation.copy(iqamaSettings = automation.iqamaSettings + (prayer to updated))
+                                                    },
+                                                    fixed.hour, fixed.minute, true
+                                                ).show()
+                                            }) {
+                                                Text("اختيار الموعد الثابت: ${setting.fixedTime}", color = accent, fontSize = 11.sp)
+                                            }
+                                        }
+                                    }
                                 }
-                                Switch(checked = automation.iqamaReminder, onCheckedChange = { automation = automation.copy(iqamaReminder = it) })
                             }
-                            Text("موعد تذكير الإقامة: بعد " + automation.iqamaDelayMinutes + " دقيقة", color = text, fontSize = 12.sp)
-                            Slider(value = automation.iqamaDelayMinutes.toFloat(), onValueChange = {
-                                automation = automation.copy(iqamaDelayMinutes = (it / 5f).toInt() * 5)
-                            }, valueRange = 5f..60f, steps = 10, enabled = automation.iqamaReminder)
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Column(Modifier.weight(1f)) {
                                     Text("الصامت الذكي", color = text, fontWeight = FontWeight.SemiBold)
@@ -470,6 +646,26 @@ internal fun PrayerDashboardScreen(
                                 }
                                 Switch(checked = automation.smartSilentMode, onCheckedChange = { automation = automation.copy(smartSilentMode = it) })
                             }
+                            HorizontalDivider(color = muted.copy(alpha = .16f))
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Column(Modifier.weight(1f)) {
+                                    Text("وضع الجمعة", color = text, fontWeight = FontWeight.SemiBold)
+                                    Text("صامت تلقائي حول الظهر يوم الجمعة فقط", color = muted, fontSize = 11.sp)
+                                }
+                                Switch(checked = automation.fridayModeEnabled, onCheckedChange = { automation = automation.copy(fridayModeEnabled = it) })
+                            }
+                            Text("بدء الصامت قبل الظهر: ${automation.fridayQuietMinutesBefore} دقيقة", color = text, fontSize = 12.sp)
+                            Slider(
+                                value = automation.fridayQuietMinutesBefore.toFloat(),
+                                onValueChange = { automation = automation.copy(fridayQuietMinutesBefore = (it / 5f).toInt() * 5) },
+                                valueRange = 0f..60f, steps = 11, enabled = automation.fridayModeEnabled
+                            )
+                            Text("مدة الصامت بعد الظهر: ${automation.fridaySilentDurationMinutes} دقيقة", color = text, fontSize = 12.sp)
+                            Slider(
+                                value = automation.fridaySilentDurationMinutes.toFloat(),
+                                onValueChange = { automation = automation.copy(fridaySilentDurationMinutes = ((it / 5f).toInt() * 5).coerceIn(30, 180)) },
+                                valueRange = 30f..180f, steps = 29, enabled = automation.fridayModeEnabled
+                            )
                             Text("الصلاة التي تريد تفعيل الإشعارات والصامت الذكي لها", color = muted, fontSize = 12.sp)
                             val prayerChoices = listOf(PrayerName.FAJR, PrayerName.DHUHR, PrayerName.ASR, PrayerName.MAGHRIB, PrayerName.ISHA)
                             prayerChoices.chunked(2).forEach { group ->
@@ -526,7 +722,7 @@ internal fun PrayerDashboardScreen(
                                 runCatching {
                                     automationRepository.save(automation)
                                     PrayerAlarmScheduler.scheduleUpcoming(context.applicationContext)
-                                    automationMessage = if (automation.smartSilentMode && !quietPermissionGranted) {
+                                    automationMessage = if ((automation.smartSilentMode || automation.fridayModeEnabled) && !quietPermissionGranted) {
                                         "تم الحفظ. فعّل صلاحية عدم الإزعاج حتى يعمل الصامت الذكي."
                                     } else if (!exactAlarmsGranted) {
                                         "تم الحفظ؛ قد تتأخر التنبيهات لأن أندرويد لم يمنح إذن التنبيهات الدقيقة."
@@ -538,19 +734,36 @@ internal fun PrayerDashboardScreen(
                 }
                 }
                 item {
-                    AzkarGlassSurface(modifier = Modifier.fillMaxWidth(), tint = surface.copy(alpha = 1f), accent = accent, opacity = glassOpacity, glow = glassGlow, cornerRadius = (AzkarDesignTokens.STANDARD_CARD_RADIUS_DP.dp), borderWidth = 0.dp) {
-                        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text("اتجاه القبلة", color = text, fontSize = 17.sp, fontWeight = FontWeight.Bold)
-                            val config = settings
-                            val coords = if (config?.latitude != null && config.longitude != null) PrayerCoordinates(config.latitude, config.longitude) else null
-                            if (coords == null) Text("أضف إحداثيات موقعك يدويًا من إعدادات المواقيت لحساب اتجاه القبلة.", color = muted, fontSize = 13.sp)
-                            else QiblaCompass(
-                                qiblaBearing = QiblaBearingCalculator.bearingFrom(coords),
-                                coordinates = coords,
-                                accent = accent,
-                                text = text,
-                                muted = muted
-                            )
+                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                        AzkarGlassSurface(
+                            modifier = Modifier.widthIn(max = 380.dp).fillMaxWidth(),
+                            tint = surface.copy(alpha = 1f),
+                            accent = accent,
+                            opacity = glassOpacity,
+                            glow = glassGlow,
+                            cornerRadius = AzkarDesignTokens.STANDARD_CARD_RADIUS_DP.dp,
+                            borderWidth = 0.dp
+                        ) {
+                            Column(
+                                Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 16.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Text("اتجاه القبلة", color = text, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                                val config = settings
+                                val coords = if (config?.latitude != null && config.longitude != null) PrayerCoordinates(config.latitude, config.longitude) else null
+                                if (coords == null) {
+                                    Text("أضف إحداثيات موقعك يدويًا من إعدادات المواقيت لحساب اتجاه القبلة.", color = muted, fontSize = 13.sp)
+                                } else {
+                                    QiblaCompass(
+                                        qiblaBearing = QiblaBearingCalculator.bearingFrom(coords),
+                                        coordinates = coords,
+                                        accent = accent,
+                                        text = text,
+                                        muted = muted
+                                    )
+                                }
+                            }
                         }
                     }
                 }
@@ -594,8 +807,14 @@ private fun PrayerSetupDialog(
     onDismiss: () -> Unit,
     onSave: (PrayerDashboardPreferences) -> Unit
 ) {
+    val context = LocalContext.current
     var location by remember(initial) { mutableStateOf(initial?.locationLabel ?: "القاهرة") }
     var timeZone by remember(initial) { mutableStateOf(initial?.timeZoneId ?: "Africa/Cairo") }
+    val savedLocationsRepository = remember(context) { SharedPreferencesPrayerLocationsRepository(context.applicationContext) }
+    val savedLocationsResult = remember(savedLocationsRepository) { runCatching { savedLocationsRepository.load() } }
+    var savedLocations by remember(savedLocationsRepository) { mutableStateOf(savedLocationsResult.getOrDefault(emptyList())) }
+    var savedLocationsError by remember(savedLocationsRepository) { mutableStateOf(savedLocationsResult.exceptionOrNull()?.message) }
+    var showSavedLocations by remember { mutableStateOf(false) }
     var source by remember(initial) { mutableStateOf(initial?.source ?: PrayerTimeSource.CALCULATED) }
     var method by remember(initial) { mutableStateOf(initial?.calculationMethod?.takeIf { it != PrayerCalculationMethod.MANUAL } ?: PrayerCalculationMethod.EGYPTIAN_GENERAL_AUTHORITY) }
     var asrMethod by remember(initial) { mutableStateOf(initial?.asrMethod ?: AsrJuristicMethod.STANDARD) }
@@ -615,6 +834,63 @@ private fun PrayerSetupDialog(
     var adjustMaghrib by remember(initial) { mutableStateOf((initial?.minuteAdjustments?.maghrib ?: 0).toString()) }
     var adjustIsha by remember(initial) { mutableStateOf((initial?.minuteAdjustments?.isha ?: 0).toString()) }
     var showEgyptCities by remember { mutableStateOf(false) }
+    var showTimeZoneOptions by remember { mutableStateOf(false) }
+    var citySearchQuery by remember { mutableStateOf("") }
+    var citySearchResults by remember { mutableStateOf<List<android.location.Address>>(emptyList()) }
+    var citySearchMessage by remember { mutableStateOf<String?>(null) }
+    var isSearchingCities by remember { mutableStateOf(false) }
+    var locateAfterPermission by remember { mutableStateOf(false) }
+    var locationStatus by remember { mutableStateOf<String?>(null) }
+    val citySearchScope = rememberCoroutineScope()
+    val locationPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { grants ->
+        if (grants.values.any { it }) locateAfterPermission = true
+        else locationStatus = "لم يتم منح إذن الموقع. يمكنك إدخال الإحداثيات يدويًا."
+    }
+    LaunchedEffect(locateAfterPermission) {
+        if (locateAfterPermission) {
+            locateAfterPermission = false
+            val fineGranted = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+            val coarseGranted = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
+            val manager = context.getSystemService(Context.LOCATION_SERVICE) as LocationManager
+            val providers = if (fineGranted) {
+                listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER)
+            } else if (coarseGranted) {
+                listOf(LocationManager.NETWORK_PROVIDER)
+            } else emptyList()
+            val provider = providers.firstOrNull { runCatching { manager.isProviderEnabled(it) }.getOrDefault(false) }
+            if (provider == null) {
+                locationStatus = "فعّل خدمات الموقع في الجهاز، أو أدخل الإحداثيات يدويًا."
+            } else {
+                locationStatus = "جارٍ تحديد موقعك الحالي…"
+                fun applyLocation(fix: Location) {
+                    location = "موقعي الحالي"
+                    latitude = fix.latitude.toString()
+                    longitude = fix.longitude.toString()
+                    source = PrayerTimeSource.CALCULATED
+                    locationStatus = "تم تحديد الإحداثيات. تأكد من المنطقة الزمنية قبل الحفظ."
+                }
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    runCatching {
+                        manager.getCurrentLocation(provider, null, context.mainExecutor) { fix ->
+                            if (fix != null) applyLocation(fix)
+                            else locationStatus = "لم يصل موقع حديث. تحقق من GPS أو جرّب البحث عن المدينة."
+                        }
+                    }.onFailure { locationStatus = "تعذر تحديد الموقع: ${it.message}" }
+                } else {
+                    runCatching {
+                        manager.requestSingleUpdate(provider, object : LocationListener {
+                            override fun onLocationChanged(fix: Location) = applyLocation(fix)
+                            @Deprecated("Deprecated in Android") override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) {}
+                            override fun onProviderEnabled(provider: String) {}
+                            override fun onProviderDisabled(provider: String) {}
+                        }, Looper.getMainLooper())
+                    }.onFailure { locationStatus = "تعذر تحديد الموقع: ${it.message}" }
+                }
+            }
+        }
+    }
     var error by remember { mutableStateOf<String?>(null) }
 
     AlertDialog(
@@ -626,6 +902,139 @@ private fun PrayerSetupDialog(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 OutlinedTextField(location, { location = it }, label = { Text("اسم المدينة أو الموقع") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Box(Modifier.weight(1f)) {
+                        OutlinedButton(
+                            onClick = { showSavedLocations = true },
+                            enabled = savedLocations.isNotEmpty(),
+                            modifier = Modifier.fillMaxWidth()
+                        ) { Text("المواقع المحفوظة (${savedLocations.size})") }
+                        DropdownMenu(
+                            expanded = showSavedLocations,
+                            onDismissRequest = { showSavedLocations = false },
+                            modifier = Modifier.heightIn(max = 300.dp)
+                        ) {
+                            savedLocations.forEach { saved ->
+                                DropdownMenuItem(
+                                    text = {
+                                        Column {
+                                            Text(saved.name)
+                                            Text(
+                                                "${String.format(Locale.US, "%.4f", saved.latitude)}, ${String.format(Locale.US, "%.4f", saved.longitude)} • ${saved.timeZoneId}",
+                                                style = MaterialTheme.typography.labelSmall
+                                            )
+                                        }
+                                    },
+                                    onClick = {
+                                        location = saved.name
+                                        latitude = saved.latitude.toString()
+                                        longitude = saved.longitude.toString()
+                                        timeZone = saved.timeZoneId
+                                        source = PrayerTimeSource.CALCULATED
+                                        showSavedLocations = false
+                                        locationStatus = "تم اختيار الموقع المحفوظ."
+                                    },
+                                    trailingIcon = {
+                                        TextButton(onClick = {
+                                            runCatching { savedLocationsRepository.remove(saved.name) }
+                                                .onSuccess {
+                                                    savedLocations = savedLocationsRepository.load()
+                                                    savedLocationsError = null
+                                                }
+                                                .onFailure { savedLocationsError = it.message ?: "تعذر حذف الموقع المحفوظ." }
+                                        }) { Text("حذف") }
+                                    }
+                                )
+                            }
+                        }
+                    }
+                    Button(
+                        onClick = {
+                            runCatching {
+                                SavedPrayerLocation(
+                                    name = location.trim(),
+                                    latitude = latitude.toDouble(),
+                                    longitude = longitude.toDouble(),
+                                    timeZoneId = ZoneId.of(timeZone.trim()).id
+                                ).also(savedLocationsRepository::save)
+                            }.onSuccess {
+                                savedLocations = savedLocationsRepository.load()
+                                savedLocationsError = null
+                                locationStatus = "تم حفظ الموقع على هذا الجهاز."
+                            }.onFailure {
+                                savedLocationsError = it.message ?: "تعذر حفظ الموقع."
+                            }
+                        },
+                        enabled = source == PrayerTimeSource.CALCULATED &&
+                            location.isNotBlank() && latitude.toDoubleOrNull() != null && longitude.toDoubleOrNull() != null &&
+                            runCatching { ZoneId.of(timeZone.trim()) }.isSuccess
+                    ) { Text("حفظ") }
+                }
+                Text("المواقع المحفوظة محلية على هذا الجهاز فقط.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
+                savedLocationsError?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 11.sp) }
+                OutlinedTextField(
+                    value = citySearchQuery,
+                    onValueChange = { citySearchQuery = it },
+                    label = { Text("ابحث عن مدينة أو منطقة حول العالم") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Button(
+                    enabled = citySearchQuery.isNotBlank() && !isSearchingCities,
+                    onClick = {
+                        citySearchScope.launch {
+                            isSearchingCities = true
+                            citySearchMessage = null
+                            val search = withContext(Dispatchers.IO) {
+                                runCatching {
+                                    if (!Geocoder.isPresent()) emptyList()
+                                    else Geocoder(context, Locale.getDefault())
+                                        .getFromLocationName(citySearchQuery.trim(), 5).orEmpty()
+                                }
+                            }
+                            isSearchingCities = false
+                            citySearchResults = search.getOrNull().orEmpty()
+                            citySearchMessage = when {
+                                search.isFailure -> "تعذر البحث عبر خدمة المواقع في هذا الجهاز. يمكنك إدخال الإحداثيات يدويًا."
+                                citySearchResults.isEmpty() -> "لم يعثر النظام على نتائج. جرّب اسم المدينة باللغة الإنجليزية أو أدخل الإحداثيات."
+                                else -> "اختر نتيجة لتعبئة الإحداثيات. راجع المنطقة الزمنية يدويًا قبل الحفظ."
+                            }
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                ) { Text(if (isSearchingCities) "جارٍ البحث…" else "بحث عن الموقع") }
+                citySearchResults.forEach { address ->
+                    val resultLabel = listOfNotNull(
+                        address.locality,
+                        address.subAdminArea,
+                        address.adminArea,
+                        address.countryName
+                    ).distinct().joinToString("، ").ifBlank { address.featureName ?: citySearchQuery }
+                    TextButton(
+                        onClick = {
+                            location = resultLabel
+                            latitude = address.latitude.toString()
+                            longitude = address.longitude.toString()
+                            source = PrayerTimeSource.CALCULATED
+                            citySearchResults = emptyList()
+                            citySearchMessage = "تم تعبئة الإحداثيات. لم تُحدَّد المنطقة الزمنية تلقائيًا؛ تأكد من اختيارها يدويًا."
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("$resultLabel • ${String.format(Locale.US, "%.4f", address.latitude)}, ${String.format(Locale.US, "%.4f", address.longitude)}")
+                    }
+                }
+                citySearchMessage?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp) }
+                OutlinedButton(
+                    onClick = {
+                        val fineGranted = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+                        val coarseGranted = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
+                        if (fineGranted || coarseGranted) locateAfterPermission = true
+                        else locationPermissionLauncher.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                ) { Text("استخدم موقعي الحالي") }
+                locationStatus?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp) }
                 Box(Modifier.fillMaxWidth()) {
                     OutlinedButton(onClick = { showEgyptCities = true }, modifier = Modifier.fillMaxWidth()) {
                         Text("اختيار مدينة مصرية لتعبئة الإحداثيات تلقائيًا")
@@ -645,7 +1054,46 @@ private fun PrayerSetupDialog(
                         }
                     }
                 }
-                OutlinedTextField(timeZone, { timeZone = it }, label = { Text("المنطقة الزمنية (مثل Africa/Cairo)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                Box(Modifier.fillMaxWidth()) {
+                    OutlinedTextField(
+                        value = timeZone,
+                        onValueChange = { timeZone = it },
+                        label = { Text("المنطقة الزمنية للمدينة (IANA)") },
+                        supportingText = { Text("اختر منطقة المدينة نفسها، لا تفترض أنها منطقة الجهاز. مثال: Africa/Cairo") },
+                        singleLine = true,
+                        trailingIcon = {
+                            TextButton(onClick = { showTimeZoneOptions = true }) { Text("القائمة") }
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    val matchingZones = remember(timeZone) {
+                        ZoneId.getAvailableZoneIds()
+                            .filter { zoneId -> timeZone.isBlank() || zoneId.contains(timeZone.trim(), ignoreCase = true) }
+                            .sorted()
+                            .take(60)
+                    }
+                    DropdownMenu(
+                        expanded = showTimeZoneOptions,
+                        onDismissRequest = { showTimeZoneOptions = false },
+                        modifier = Modifier.heightIn(max = 280.dp)
+                    ) {
+                        matchingZones.forEach { zoneId ->
+                            DropdownMenuItem(
+                                text = { Text(zoneId) },
+                                onClick = {
+                                    timeZone = zoneId
+                                    showTimeZoneOptions = false
+                                }
+                            )
+                        }
+                        if (matchingZones.isEmpty()) {
+                            DropdownMenuItem(
+                                text = { Text("لا توجد نتائج؛ يمكنك كتابة معرّف IANA صحيح يدويًا") },
+                                onClick = { showTimeZoneOptions = false }
+                            )
+                        }
+                    }
+                }
                 Text("مصدر المواقيت", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     FilterChip(selected = source == PrayerTimeSource.CALCULATED, onClick = { source = PrayerTimeSource.CALCULATED }, label = { Text("حساب فلكي") })

@@ -121,7 +121,16 @@ internal class AdhanPlaybackService : Service() {
     }
 
     private fun prepareAndPlay(uri: Uri) {
+        // A second test/play request may replace an adhan that is already active.
+        // Release the previous focus request as well as the MediaPlayer before
+        // acquiring focus again, otherwise focus can remain held by an old request.
         releasePlayer()
+        val previousAudioManager = audioManager
+        if (previousAudioManager != null) abandonAudioFocus(previousAudioManager)
+        audioManager = null
+        focusRequest = null
+        pausedForFocus = false
+
         val manager = getSystemService(Context.AUDIO_SERVICE) as AudioManager
         audioManager = manager
         val request = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {

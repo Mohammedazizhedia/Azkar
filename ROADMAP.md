@@ -1,3 +1,15 @@
+## Prayer experience — verification checkpoint (2026-12-08)
+
+- Active branch: `feature/prayer-experience-implementation`; PR [#28](https://github.com/Mohammedazizhedia/Azkar/pull/28) is open and unmerged. No changes have been merged into `main`.
+- Product version remains `0.3.0-dev`; build/versionCode remains `10`. Debug only; no Release APK.
+- Implemented source includes the prayer dashboard/countdown, previous-prayer calculation, responsive Qibla integration, five-prayer accountability, rawatib and night-prayer records, V11 post-prayer adhkar navigation, per-prayer iqama modes (disabled / delay after Adhan / fixed local time), legacy global-iqama migration, Friday quiet mode, smart quiet restoration, local Adhan playback, and date-specific Prayer & Sunnah summary in Daily Plan.
+- Location source includes Android current-location selection, platform Geocoder lookup, manual coordinates and offline Egypt city presets. The time zone remains user-verified; a timezone-database-backed global city/saved-location selector is still open.
+- Daily Plan currently has date-specific prayer-accountability summary and navigation; individually scheduled prayer-time tasks have not yet been implemented.
+- Code checkpoint `d900165eb33a9de4100af15dbfd296b0f0d2ecca`: Android Build run #1829 passed (JVM tests, lint, instrumentation-source compilation, Debug APK assembly, signature/metadata verification and packaging). This does not constitute physical-device acceptance.
+- Added Android instrumentation tests for iqama legacy migration, partial migration precedence and independent per-prayer persistence in commit `be33ece0291ea60f68bb57ccf2f6c6c8d1457d4f`. Android Build run #1834 is currently in progress; instrumentation tests are compiled by CI but are not executed on a physical device by this workflow.
+- Remaining acceptance: individual prayer tasks in Daily Plan; timezone database and saved locations; licensed downloadable Adhan/voice catalogue; full prayer-bundle review; smart-silent restoration edge cases; and physical acceptance on Huawei MatePad 2023 and Samsung S25 Ultra.
+- Do not merge PR #28 until CI succeeds and remaining acceptance blockers are reviewed. Do not claim physical-device validation.
+
 ## Daily Plan & Dhikr — merged and CI-validated (2026-12-07)
 
 - PR [#26](https://github.com/Mohammedazizhedia/Azkar/pull/26) was squash-merged into `main` as commit `c5465fa8d71bb7d28f30c59fe90cfbd49384027b`.
@@ -691,3 +703,121 @@ Authoritative prompt: [docs/PRAYER_MASTER_EXECUTION_PROMPT.md](docs/PRAYER_MASTE
 Issues: [#27 Prayer UX](https://github.com/Mohammedazizhedia/Azkar/issues/27), [#10 Prayer runtime validation](https://github.com/Mohammedazizhedia/Azkar/issues/10), [#24 Dhikr plan navigation/session](https://github.com/Mohammedazizhedia/Azkar/issues/24).
 
 **Scope lock:** no widget implementation now; no APK build/dispatch without explicit authorization; version/build remain 0.3.0-dev / 10.
+
+
+## 2026-12-08 — Prayer implementation batch 1
+
+Implementation branch: `feature/prayer-experience-implementation` (based on `main` at `a21e4bff695955e54bfe215e2a3b84f199ebb16b`).
+
+### Implemented in source
+- Constrained and centered the Qibla card to a maximum width of 380dp; constrained compass content to 320dp to remove the oversized empty horizontal area.
+- Added a domain calculation for the previous obligatory prayer and elapsed time, including yesterday's Isha before today's Fajr. Added unit coverage for both boundary cases.
+- Replaced the dashboard's fixed 12-hour progress assumption with progress measured between the previous and next obligatory prayers.
+- Added a live countdown to the user's configured personal iqama reminder. The UI explicitly says this is a user-defined reminder after Adhan, not a verified mosque iqama time.
+- Added configurable Friday quiet mode around Dhuhr, including lead time and duration, persisted preferences, scheduled activation, and restoration handling. Quiet-mode restoration alarms are retained even when all automations are subsequently disabled.
+- Added an expandable Adhan response and post-Adhan supplication reminder, citing Sahih al-Bukhari 614.
+- Added worldwide place lookup through the Android platform Geocoder; selected results fill coordinates. The time zone remains a user-verified field because Geocoder does not reliably provide an IANA time-zone identifier. Manual coordinate entry and Egypt offline city presets remain available.
+
+### Files changed
+- `androidApp/src/main/AndroidManifest.xml`
+- `androidApp/src/main/java/ai/bfb/azkar/PrayerAutomation.kt`
+- `androidApp/src/main/java/ai/bfb/azkar/PrayerDashboardScreen.kt`
+- `androidApp/src/main/java/ai/bfb/azkar/QiblaCompass.kt`
+- `androidApp/src/main/java/ai/bfb/azkar/domain/widget/PrayerDashboardData.kt`
+- `androidApp/src/test/java/ai/bfb/azkar/PrayerAutomationPreferencesTest.kt`
+- `androidApp/src/test/java/ai/bfb/azkar/domain/widget/PrayerDashboardDataTest.kt`
+
+### Not yet completed / verification status
+- A timezone database-backed global city selector, downloadable licensed Adhan catalogue, per-prayer bundled voice catalogue, post-prayer adhkar session integration, and full Daily Plan prayer bundles remain pending. Native current-device location selection is now implemented with Android LocationManager and runtime permission handling; city lookup uses the platform Geocoder. Both paths require the user to verify the IANA time zone before saving.
+- No Gradle tests, lint, device checks, or APK build have been run in this batch. The repository's PR workflow automatically assembles a Debug APK, so no PR was opened and no build was triggered without separate authorization.
+- Version remains `0.3.0-dev`, Build `10`; no version/build metadata was changed.
+
+
+## 2026-12-08 — Prayer implementation batch 2
+
+- Prayer follow-up notifications now expose the three requested recorded outcomes as Android notification actions: congregation, on-time alone, and missed. The neutral “not yet” state remains available in the accountability screen rather than consuming a fourth notification action that Android may hide.
+- Fixed cross-midnight attribution: a post-prayer follow-up is recorded against the local calendar date of the original prayer time, not the later notification delivery date. Added a pure date helper and a regression test for a 23:50 prayer whose 30-minute follow-up arrives after midnight.
+- Added `PrayerDhikrBundles`, a canonical-ID-only map against `azkar-encyclopedia-v11.source.json`: pre-salam content (ID 111), common post-salam content (IDs 104–109 and 112), the special Fajr/Maghrib dhikr (ID 113), and the separate post-Witr dhikr (ID 110). The mapping deliberately does not copy text, counts, benefits, sources, or reliability metadata. Shared morning/evening adhkar (IDs 11, 76–78) are not duplicated into the post-prayer sequence.
+- Added unit tests for bundle uniqueness, phase placement, Fajr/Maghrib-only inclusion, and Witr separation.
+
+### Remaining integration
+- The canonical bundle mapping is implemented and tested in source, but its interactive session UI/deep link and Daily Plan prayer-bundle presentation are not yet wired. Do not describe the post-prayer adhkar session as complete until the UI uses these IDs and the user can open/complete them.
+- The full Gradle test suite, lint, physical device checks, and APK build have still not been run in this workstream.
+
+
+## 2026-12-08 — Prayer implementation batch 3
+
+- Connected the prayer dashboard to the V11 post-prayer content. The dashboard now exposes separate entry points for Fajr, Dhuhr, Asr, Maghrib, Isha, and Witr; each opens the corresponding filtered dhikr session, and Back returns to the prayer dashboard.
+- Corrected the bundle references to the actual V11 placement IDs (encyclopedia-v11-NNN--after_prayer). The source IDs alone are not the IDs used by the app's displayed placements; this correction prevents empty/missing prayer sessions. The bundle continues to reference content only and does not duplicate editorial text or metadata.
+- Added a prayer-and-sunnah summary card to the Daily Plan. It reads the selected date's prayer accountability record, shows the five fard prayers with configured times when available, displays recorded outcome states, and summarizes rawatib, Shaf/Witr, and Qiyam. Opening the card routes to the prayer dashboard with accountability expanded. The card remains a summary of the existing accountability source of truth, not a second independent prayer-completion store.
+- Added no new audio assets and no unlicensed recordings. City/time-zone limitations from prior batches remain: a selected remote city's IANA time zone still requires user verification.
+- Source edits and unit-test expectations are committed on this feature branch only. No Gradle tests, lint, APK build, or physical-device checks have been run. No PR was opened or merged; 0.3.0-dev / Build 10 remain unchanged.
+
+### Remaining work
+- Run the full JVM test suite and Android lint/build after authorization; verify the prayer session opens every referenced V11 placement and Back navigation on-device.
+- Verify the prayer-aware Daily Plan scoring with the added regression suite and device checks; fard and rawatib progress is now derived from the existing accountability repository as the single source of truth.
+- Complete IANA time-zone selection/verification, licensed Adhan catalogue/downloads, and review smart-silent/Friday-mode restoration interactions.
+
+
+## 2026-12-08 — Prayer / Daily Plan integration batch 4
+
+- Removed the stale duplicate prayer-card block and redundant repository state from DailyPlanDashboardScreen. The previous duplicate referenced an obsolete callback name and duplicated the newer dedicated prayer summary. The surviving card is wired to the current onOpenPrayerAccountability callback.
+- Daily Plan progress now incorporates the five fard accountability outcomes and the twelve-rakah rawatib baseline in its completion percentage, alongside the existing dhikr and Quran tasks. Jamaah/on-time count as completed; missed fards count as missed and incomplete; rawatib contributes a 0..1 partial fraction.
+- Neutral prayer states (NOT_RECORDED and NOT_YET) are excluded from the fard percentage denominator until the user records a final outcome. They remain visible as neutral labels in the prayer summary card and are not silently classified as missed.
+- Weekly completion bars now include the available prayer-accountability progress for each date. The seven-day count includes the five fard slots and the rawatib item when prayer data is readable.
+- Daily Plan prayer summary now displays configured prayer times from the saved prayer settings when available, and safely shows a dash when no prayer schedule is configured. The nullable settings load is handled without crashing.
+- The completion summary card was retained/restored and now explains that Qiyam and Shaf/Witr are shown as rakah records without inventing a target. Their counts remain visible in the prayer card but are not scored until the user-defined goal semantics are specified.
+- Added DailyPlanPrayerProgressTest coverage for completed fards/rawatib, missed and neutral prayer outcomes, and the no-prayer-data fallback. Tests have been added but not run.
+
+### Remaining work
+- Integrate user-selectable Qiyam and Shaf/Witr goals only after agreeing clear target semantics; do not assume a fixed nightly target.
+- Continue reviewing quiet-mode overlap, manual DND changes, permission revocation, and restoration reliability.
+- Complete explicit IANA timezone selection/verification and a license-checked Adhan audio catalogue/download workflow.
+- Run JVM tests, lint, and debug build only when build/test execution is authorized; physical-device validation remains outstanding. No APK, PR, merge, or release was performed in this batch.
+
+
+## 2026-12-08 — Prayer automation hardening batch 5
+
+- Quiet-mode start now validates the intended end timestamp before saving the user's previous interruption-filter snapshot. A delayed/expired start alarm can no longer create a stale restoration snapshot without actually entering quiet mode.
+- Quiet-mode restoration now checks whether the current interruption filter is still the app's quiet filter. If the user changed DND to another mode during the quiet interval, Azkar preserves that newer choice and clears its stale restoration metadata instead of overwriting the user's manual change.
+- The prayer-aware Daily Plan completion calculation treats NOT_RECORDED and NOT_YET fard states as neutral and excludes them from the fard denominator. A missed fard remains incomplete and is separately counted as missed. Rawatib contributes partial progress against the 12-rakah baseline.
+- Added regression tests for prayer-aware progress and neutral fard states. No tests, lint, build, or device validation have been executed in this batch.
+
+### Remaining work
+- Verify quiet-mode restoration on Android versions/devices, including permission revocation and device reboot; the current manual-DND guard protects explicit filter changes that are observable at restore time.
+- Decide whether and how users configure Qiyam and Shaf/Witr targets before counting them as completion goals; current UI records rakaat without imposing a default.
+- Complete IANA time-zone selection/verification and the license-checked Adhan audio catalogue/download workflow.
+- Run JVM tests, lint, and debug build only after explicit build/test authorization. No APK, PR, merge, or release was performed.
+
+
+- [x] Add foreground retry for expired prayer quiet-mode restoration after DND policy access returns; preserve manual DND changes.
+- [ ] Validate DND permission revocation/regrant and manual-filter changes on supported Android devices.
+
+- [x] Add selectable IANA time-zone IDs to prayer setup while preserving manual entry and explicit city-zone verification.
+- [ ] Verify zone selection, daylight-saving transitions, and prayer alarms across travel/time-zone changes on devices.
+
+- [x] Keep active quiet-mode restoration alarm independent of prayer schedule availability and reconcile expired state during boot/time-change events.
+- [ ] Validate reboot during active/expired quiet intervals, missing prayer settings, and revoked/regranted DND access on Android devices.
+
+
+## Mushaf Download Center — implementation and release gates
+
+- [x] Signed catalog loader and strict metadata parser.
+- [x] WorkManager download lifecycle, progress, cancel/resume behavior, storage guard, Wi-Fi-only default, size/hash/package-ID validation.
+- [x] Installed primary package details, removal confirmation, and existing ZIP import entry point.
+- [ ] Publish a durable HTTPS catalog and package endpoint signed by the pinned Ed25519 publisher key.
+- [ ] Verify and publish licensed Madinah page images, tafsir, translations, tajweed data, and recitation packages with separate storage/readers.
+- [ ] Run combined prayer/Mushaf CI verification, then manually build the release-signed same-version test APK only after download-center acceptance gates pass.
+- [ ] Test update installation over the currently installed app and verify existing data survives.
+
+
+## Download Center — source and publishing gates
+
+- [x] Signed catalog parser and WorkManager download lifecycle for the primary text package.
+- [x] Tanzil-only source/license/riwaya allowlist and package-manifest provenance checks.
+- [x] Verify KFGQPC official vector source permission for software use.
+- [ ] Build and validate the 604-page KFGQPC image package and integrate it into the reader.
+- [ ] Implement Quran Foundation Content Sync through a backend relay with seven-day refresh and private audio storage.
+- [ ] Add licensed QuranEnc translation editions with full attribution/transcript/version requirements.
+- [ ] Verify a tafsir edition's redistribution rights; do not enable unlicensed content.
+- [ ] Publish a durable signed catalog and package hosting; then request approval for a same-version release-signed test APK.

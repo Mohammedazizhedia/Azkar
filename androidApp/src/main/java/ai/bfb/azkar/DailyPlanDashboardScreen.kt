@@ -56,10 +56,20 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import ai.bfb.azkar.domain.quran.QuranWirdScheduleConfig
 import ai.bfb.azkar.domain.quran.QuranWirdPlanGenerator
 import ai.bfb.azkar.domain.quran.QuranWirdTargetKind
+import ai.bfb.azkar.domain.prayer.FardPrayer
+import ai.bfb.azkar.domain.prayer.PrayerOutcome
+import ai.bfb.azkar.data.prayer.SharedPreferencesPrayerAccountabilityRepository
+import ai.bfb.azkar.data.widget.SharedPreferencesPrayerDashboardRepository
+import ai.bfb.azkar.domain.prayer.*
+import ai.bfb.azkar.domain.widget.PrayerTimesDay
 
 internal enum class DailyTaskKind(val label: String) {
     MORNING("أذكار الصباح"), EVENING("أذكار المساء"), COLLECTION("مجموعة أذكار"),
-    FREE_DHIKR("ذكر حر"), QURAN_SURAH("سورة"), QURAN_JUZ("جزء"), QURAN_HIZB("حزب"), QURAN_PAGES("نطاق صفحات")
+    FREE_DHIKR("ذكر حر"), QURAN_SURAH("سورة"), QURAN_JUZ("جزء"), QURAN_HIZB("حزب"), QURAN_PAGES("نطاق صفحات"),
+    PRAYER_FARD("الصلاة المفروضة"), PRAYER_ADHAN_RESPONSE("إجابة الأذان"), PRAYER_WASILA_DUA("دعاء الوسيلة"),
+    PRAYER_FIRST_JAMAAH("الجماعة الأولى"), PRAYER_RAWATIB_BEFORE("السنن القبلية"),
+    PRAYER_RAWATIB_AFTER("السنن البعدية"), PRAYER_POST_ADHKAR("أذكار ما بعد الصلاة"),
+    PRAYER_QIYAM("قيام الليل"), PRAYER_SHAF_WITR("الشفع والوتر")
 }
 
 internal data class DailyPlanTask(
@@ -74,7 +84,9 @@ internal data class DailyPlanTask(
     val reminderMinutes: Int = 10,
     val benefit: String? = null,
     val source: String? = null,
-    val priority: Boolean = false
+    val priority: Boolean = false,
+    val prayerName: String? = null,
+    val prayerSubtask: String? = null
 )
 
 internal fun mergeDailyPlanTasksByDhikrId(
@@ -82,12 +94,85 @@ internal fun mergeDailyPlanTasksByDhikrId(
     incoming: List<DailyPlanTask>
 ): List<DailyPlanTask> {
     val seenDhikrIds = mutableSetOf<String>()
-    // Deduplicate both saved tasks and a batch assembled from overlapping groups.
-    // Non-dhikr tasks remain independent.
+    val seenPrayerTasks = mutableSetOf<String>()
+    // Deduplicate overlapping dhikr groups and repeated prayer/subtask selections.
     return (existing + incoming).filter { task ->
-        val dhikrId = task.dhikrId
-        dhikrId == null || seenDhikrIds.add(dhikrId)
+        when {
+            task.dhikrId != null -> seenDhikrIds.add(task.dhikrId)
+            task.prayerName != null && task.prayerSubtask != null ->
+                seenPrayerTasks.add("${task.prayerName}:${task.prayerSubtask}")
+            else -> true
+        }
     }
+}
+
+internal fun createPrayerDailyPlanTasks(
+    date: LocalDate,
+    selectedPrayers: Set<FardPrayer>,
+    selectedSubtasks: Set<DailyTaskKind>,
+    schedule: PrayerTimesDay?
+): List<DailyPlanTask> {
+    val prayerKinds = setOf(
+        DailyTaskKind.PRAYER_FARD,
+        DailyTaskKind.PRAYER_ADHAN_RESPONSE,
+        DailyTaskKind.PRAYER_WASILA_DUA,
+        DailyTaskKind.PRAYER_FIRST_JAMAAH,
+        DailyTaskKind.PRAYER_RAWATIB_BEFORE,
+        DailyTaskKind.PRAYER_RAWATIB_AFTER,
+        DailyTaskKind.PRAYER_POST_ADHKAR
+    )
+    val tasks = mutableListOf<DailyPlanTask>()
+    FardPrayer.entries.filter { it in selectedPrayers }.forEach { prayer ->
+        prayerKinds.filter { it in selectedSubtasks }.forEach kindLoop@ { kind ->
+            val target = when (kind) {
+                DailyTaskKind.PRAYER_RAWATIB_BEFORE -> prayer.rawatibBeforeRequired
+                DailyTaskKind.PRAYER_RAWATIB_AFTER -> prayer.rawatibAfterRequired
+                else -> 1
+            }
+            if (target <= 0) return@kindLoop
+            val time = if (kind == DailyTaskKind.PRAYER_FARD) {
+                schedule?.prayerTime(prayer.prayerName)?.format(DateTimeFormatter.ofPattern("HH:mm"))
+            } else null
+            val prefix = when (kind) {
+                DailyTaskKind.PRAYER_FARD -> "صلاة"
+                DailyTaskKind.PRAYER_ADHAN_RESPONSE -> "إجابة الأذان"
+                DailyTaskKind.PRAYER_WASILA_DUA -> "دعاء الوسيلة"
+                DailyTaskKind.PRAYER_FIRST_JAMAAH -> "الجماعة الأولى"
+                DailyTaskKind.PRAYER_RAWATIB_BEFORE -> "السنن القبلية"
+                DailyTaskKind.PRAYER_RAWATIB_AFTER -> "السنن البعدية"
+                DailyTaskKind.PRAYER_POST_ADHKAR -> "أذكار ما بعد الصلاة"
+                else -> kind.label
+            }
+            tasks += DailyPlanTask(
+                id = "prayer_${date}_${prayer.name}_${kind.name}",
+                kind = kind,
+                title = "$prefix — ${prayer.arabicLabel}",
+                detail = prayer.arabicLabel,
+                target = target,
+                completed = false,
+                scheduledTime = time,
+                reminderMinutes = 10,
+                prayerName = prayer.name,
+                prayerSubtask = kind.name
+            )
+        }
+    }
+    listOf(DailyTaskKind.PRAYER_QIYAM, DailyTaskKind.PRAYER_SHAF_WITR)
+        .filter { it in selectedSubtasks }
+        .forEach { kind ->
+            val title = if (kind == DailyTaskKind.PRAYER_QIYAM) "قيام الليل" else "الشفع والوتر"
+            tasks += DailyPlanTask(
+                id = "prayer_${date}_NIGHT_${kind.name}",
+                kind = kind,
+                title = title,
+                detail = "قيام الليل",
+                target = 1,
+                completed = false,
+                prayerName = "NIGHT",
+                prayerSubtask = kind.name
+            )
+        }
+    return tasks
 }
 
 internal fun renameDailyPlanGroup(
@@ -179,8 +264,12 @@ internal fun dailyPlanTaskProgress(
     task: DailyPlanTask,
     counterProgress: Map<String, Int>,
     counterTargets: Map<String, Int> = emptyMap(),
-    quranProgress: Map<String, QuranTaskPageProgress> = emptyMap()
+    quranProgress: Map<String, QuranTaskPageProgress> = emptyMap(),
+    prayerDay: PrayerAccountabilityDay? = null
 ): Float {
+    if (task.prayerName != null && task.prayerSubtask != null) {
+        return dailyPrayerTaskProgress(task, prayerDay)
+    }
     val dhikrId = task.dhikrId
     if (dhikrId == null) {
         if (task.kind.name.startsWith("QURAN_")) return quranProgress[task.id]?.fraction ?: 0f
@@ -188,6 +277,35 @@ internal fun dailyPlanTaskProgress(
     }
     val target = (counterTargets[dhikrId] ?: task.target).coerceAtLeast(1)
     return ((counterProgress[dhikrId] ?: 0).coerceAtLeast(0).toFloat() / target).coerceIn(0f, 1f)
+}
+
+internal fun dailyPrayerTaskProgress(task: DailyPlanTask, day: PrayerAccountabilityDay?): Float {
+    if (day == null) return if (task.completed) 1f else 0f
+    val kind = runCatching { DailyTaskKind.valueOf(task.prayerSubtask.orEmpty()) }.getOrNull() ?: return 0f
+    if (task.prayerName == "NIGHT") {
+        return when (kind) {
+            DailyTaskKind.PRAYER_QIYAM -> if (day.night.qiyamRakaat > 0) 1f else 0f
+            DailyTaskKind.PRAYER_SHAF_WITR -> if (day.night.shafAndWitrRakaat > 0) 1f else 0f
+            else -> if (task.completed) 1f else 0f
+        }
+    }
+    val prayer = runCatching { FardPrayer.valueOf(task.prayerName.orEmpty()) }.getOrNull() ?: return 0f
+    val record = day.record(prayer)
+    return when (kind) {
+        DailyTaskKind.PRAYER_FARD -> when (record.outcome) {
+            PrayerOutcome.IN_JAMAAH, PrayerOutcome.ON_TIME -> 1f
+            PrayerOutcome.NOT_RECORDED, PrayerOutcome.NOT_YET, PrayerOutcome.MISSED -> 0f
+        }
+        DailyTaskKind.PRAYER_FIRST_JAMAAH -> if (record.firstJamaahCompleted) 1f else 0f
+        DailyTaskKind.PRAYER_RAWATIB_BEFORE ->
+            (record.rawatibBeforeCompleted.toFloat() / task.target.coerceAtLeast(1)).coerceIn(0f, 1f)
+        DailyTaskKind.PRAYER_RAWATIB_AFTER ->
+            (record.rawatibAfterCompleted.toFloat() / task.target.coerceAtLeast(1)).coerceIn(0f, 1f)
+        DailyTaskKind.PRAYER_POST_ADHKAR -> if (record.postPrayerAdhkarCompleted) 1f else 0f
+        DailyTaskKind.PRAYER_ADHAN_RESPONSE -> if (record.adhanResponseCompleted) 1f else 0f
+        DailyTaskKind.PRAYER_WASILA_DUA -> if (record.duaAfterAdhanCompleted) 1f else 0f
+        else -> if (task.completed) 1f else 0f
+    }
 }
 
 internal data class DailyPlanProgressSummary(
@@ -204,13 +322,14 @@ internal fun dailyPlanDateScopedTaskProgress(
     today: LocalDate,
     counterProgress: Map<String, Int>,
     counterTargets: Map<String, Int>,
-    quranProgress: Map<String, QuranTaskPageProgress>
+    quranProgress: Map<String, QuranTaskPageProgress>,
+    prayerDay: PrayerAccountabilityDay? = null
 ): Float {
     // Dhikr counters are stored as the current user state, not date-scoped
     // snapshots. Historical charts must use the completion flag saved for
     // that plan date instead of today's counter value.
     if (task.dhikrId != null && date != today) return if (task.completed) 1f else 0f
-    return dailyPlanTaskProgress(task, counterProgress, counterTargets, quranProgress)
+    return dailyPlanTaskProgress(task, counterProgress, counterTargets, quranProgress, prayerDay)
 }
 
 internal fun summarizeDailyPlanProgress(
@@ -220,21 +339,62 @@ internal fun summarizeDailyPlanProgress(
     quranProgress: Map<String, QuranTaskPageProgress>,
     planDate: LocalDate,
     today: LocalDate,
-    now: LocalDateTime
+    now: LocalDateTime,
+    prayerDay: PrayerAccountabilityDay? = null
 ): DailyPlanProgressSummary {
     if (tasks.isEmpty()) return DailyPlanProgressSummary(0, 0, 0, 0, 0)
-    val progress = tasks.map { dailyPlanDateScopedTaskProgress(it, planDate, today, counterProgress, counterTargets, quranProgress) }
+    val progress = tasks.map { dailyPlanDateScopedTaskProgress(it, planDate, today, counterProgress, counterTargets, quranProgress, prayerDay) }
     val completed = progress.count { it >= 1f }
     val partial = progress.count { it > 0f && it < 1f }
     val notStarted = progress.count { it <= 0f }
     val missed = tasks.count { task ->
         val time = task.scheduledTime?.let { runCatching { LocalTime.parse(it) }.getOrNull() }
         val due = time?.let { LocalDateTime.of(planDate, it) }
-        val fraction = dailyPlanDateScopedTaskProgress(task, planDate, today, counterProgress, counterTargets, quranProgress)
+        val fraction = dailyPlanDateScopedTaskProgress(task, planDate, today, counterProgress, counterTargets, quranProgress, prayerDay)
         fraction < 1f && due != null && !due.isAfter(now)
     }
     val percent = (progress.average() * 100).toInt()
     return DailyPlanProgressSummary(completed, partial, notStarted, missed, percent)
+}
+
+internal fun prayerDailyPlanProgressValues(day: PrayerAccountabilityDay): List<Float> {
+    // Unrecorded and "not yet" fards are neutral: they do not lower the
+    // plan percentage until the user records a final outcome.
+    val fardProgress = FardPrayer.entries.mapNotNull { prayer ->
+        when (day.record(prayer).outcome) {
+            PrayerOutcome.IN_JAMAAH, PrayerOutcome.ON_TIME -> 1f
+            PrayerOutcome.MISSED -> 0f
+            PrayerOutcome.NOT_RECORDED, PrayerOutcome.NOT_YET -> null
+        }
+    }
+    val rawatibRequired = day.prayers.sumOf { it.prayer.rawatibRequired }.coerceAtLeast(1)
+    val rawatibCompleted = day.prayers.sumOf { it.rawatibCompleted }
+    return fardProgress + (rawatibCompleted.toFloat() / rawatibRequired).coerceIn(0f, 1f)
+}
+
+internal fun summarizeDailyPlanProgressIncludingPrayer(
+    tasks: List<DailyPlanTask>,
+    counterProgress: Map<String, Int>,
+    counterTargets: Map<String, Int>,
+    quranProgress: Map<String, QuranTaskPageProgress>,
+    planDate: LocalDate,
+    today: LocalDate,
+    now: LocalDateTime,
+    prayerDay: PrayerAccountabilityDay?
+): DailyPlanProgressSummary {
+    val base = summarizeDailyPlanProgress(tasks, counterProgress, counterTargets, quranProgress, planDate, today, now, prayerDay)
+    if (prayerDay == null || tasks.any { it.prayerName != null }) return base
+    val values = tasks.map { dailyPlanDateScopedTaskProgress(it, planDate, today, counterProgress, counterTargets, quranProgress, prayerDay) } +
+        prayerDailyPlanProgressValues(prayerDay)
+    if (values.isEmpty()) return base
+    val missedFards = prayerDay.prayers.count { it.outcome == PrayerOutcome.MISSED }
+    return DailyPlanProgressSummary(
+        completed = values.count { it >= 1f },
+        partial = values.count { it > 0f && it < 1f },
+        notStarted = values.count { it <= 0f },
+        missed = base.missed + missedFards,
+        percent = (values.average() * 100).toInt()
+    )
 }
 
 internal class DailyPlanStore(context: Context) {
@@ -266,7 +426,9 @@ internal class DailyPlanStore(context: Context) {
                     reminderMinutes = item.optInt("reminderMinutes", 10).coerceIn(0, 60),
                     benefit = item.optString("benefit").takeIf { it.isNotBlank() },
                     source = item.optString("source").takeIf { it.isNotBlank() },
-                    priority = item.optBoolean("priority", false)
+                    priority = item.optBoolean("priority", false),
+                    prayerName = item.optString("prayerName").takeIf { it.isNotBlank() },
+                    prayerSubtask = item.optString("prayerSubtask").takeIf { it.isNotBlank() }
                 )
             }
         } catch (failure: Exception) {
@@ -366,6 +528,8 @@ internal class DailyPlanStore(context: Context) {
                     .put("benefit", task.benefit)
                     .put("source", task.source)
                     .put("priority", task.priority)
+                    .put("prayerName", task.prayerName)
+                    .put("prayerSubtask", task.prayerSubtask)
             )
         }
         check(prefs.edit().putString(date.toString(), array.toString()).commit()) { "تعذر حفظ خطة اليوم" }
@@ -381,6 +545,7 @@ internal fun DailyPlanDashboardScreen(
     onBack: () -> Unit,
     onOpenDhikr: (String, LocalDate) -> Unit,
     onOpenQuran: (DailyPlanTask, LocalDate) -> Unit,
+    onOpenPrayerAccountability: () -> Unit = {},
     initialDate: LocalDate = LocalDate.now(),
     quranWirdConfig: QuranWirdScheduleConfig = QuranWirdScheduleConfig()
 ) {
@@ -391,6 +556,7 @@ internal fun DailyPlanDashboardScreen(
     val lifecycleOwner = LocalLifecycleOwner.current
     val latestToday by rememberUpdatedState(today)
     val latestSelectedDate by rememberUpdatedState(selectedDate)
+    var prayerReloadToken by remember(selectedDate) { mutableIntStateOf(0) }
     // Tomorrow's date-keyed plan becomes today's at midnight without copying,
     // deleting, or resetting progress. ON_RESUME catches sleep through midnight.
     LaunchedEffect(Unit) {
@@ -411,6 +577,7 @@ internal fun DailyPlanDashboardScreen(
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
+                prayerReloadToken += 1
                 val newToday = LocalDate.now(ZoneId.systemDefault())
                 if (newToday != latestToday) {
                     val previousToday = latestToday
@@ -427,6 +594,7 @@ internal fun DailyPlanDashboardScreen(
     var tasks by remember(selectedDate) { mutableStateOf(selectedPlanLoad.getOrDefault(emptyList())) }
     val selectedPlanError = selectedPlanLoad.exceptionOrNull()?.message
     var showAdd by remember { mutableStateOf(false) }
+    var showAddPrayerTasks by remember { mutableStateOf(false) }
     var editingGroupName by remember { mutableStateOf<String?>(null) }
     var groupNameDraft by remember { mutableStateOf("") }
     var editingTask by remember { mutableStateOf<DailyPlanTask?>(null) }
@@ -528,22 +696,42 @@ internal fun DailyPlanDashboardScreen(
     }
     val quranProgress = quranProgressLoad.getOrDefault(emptyMap())
     val quranProgressError = quranProgressLoad.exceptionOrNull()?.message
-    val progressSummary = summarizeDailyPlanProgress(
-        tasks, counterProgress, counterTargets, quranProgress, selectedDate, today, LocalDateTime.now()
+    val prayerAccountabilityRepository = remember(context) {
+        SharedPreferencesPrayerAccountabilityRepository(context.applicationContext)
+    }
+    val prayerDayLoad = remember(prayerAccountabilityRepository, selectedDate, prayerReloadToken) {
+        runCatching { prayerAccountabilityRepository.loadDay(selectedDate) }
+    }
+    val prayerDay = prayerDayLoad.getOrNull()
+    val prayerDashboardRepository = remember(context) {
+        SharedPreferencesPrayerDashboardRepository(context.applicationContext)
+    }
+    val prayerSchedule = remember(prayerDashboardRepository, selectedDate) {
+        runCatching { prayerDashboardRepository.load()?.let { config -> prayerTimesFor(config, selectedDate) } }.getOrNull()
+    }
+    val progressSummary = summarizeDailyPlanProgressIncludingPrayer(
+        tasks, counterProgress, counterTargets, quranProgress, selectedDate, today,
+        LocalDateTime.now(), prayerDay
     )
     val completedCount = progressSummary.completed
     val percent = progressSummary.percent
     val dateLabel = selectedDate.format(DateTimeFormatter.ofPattern("EEEE d MMMM", Locale("ar", "EG")))
-    val weeklyPlans = remember(selectedDate, tasks, today, counterProgress, counterTargets) {
+    val weeklyPlans = remember(selectedDate, tasks, today, counterProgress, counterTargets, prayerAccountabilityRepository) {
         (6 downTo 0).map { offset ->
             val date = selectedDate.minusDays(offset.toLong())
             val dayTasks = runCatching { store.load(date) }
             val dayQuranProgress = runCatching { store.loadQuranProgress(date) }.getOrDefault(emptyMap())
+            val dayPrayer = runCatching { prayerAccountabilityRepository.loadDay(date) }.getOrNull()
             val loadedTasks = dayTasks.getOrDefault(emptyList())
-            val ratio = if (loadedTasks.isEmpty()) 0f else loadedTasks.map {
-                dailyPlanDateScopedTaskProgress(it, date, today, counterProgress, counterTargets, dayQuranProgress)
-            }.average().toFloat()
-            Triple(date, if (dayTasks.isSuccess) loadedTasks.size else -1, ratio)
+            val values = if (loadedTasks.any { it.prayerName != null }) {
+                loadedTasks.map { dailyPlanDateScopedTaskProgress(it, date, today, counterProgress, counterTargets, dayQuranProgress, dayPrayer) }
+            } else {
+                loadedTasks.map { dailyPlanDateScopedTaskProgress(it, date, today, counterProgress, counterTargets, dayQuranProgress, dayPrayer) } +
+                    (dayPrayer?.let(::prayerDailyPlanProgressValues) ?: emptyList())
+            }
+            val ratio = if (values.isEmpty()) 0f else values.average().toFloat()
+            val implicitPrayerItems = if (loadedTasks.any { it.prayerName != null }) 0 else (dayPrayer?.let { 6 } ?: 0)
+            Triple(date, if (dayTasks.isSuccess) loadedTasks.size + implicitPrayerItems else -1, ratio)
         }
     }
     val adhkarGroups = tasks.filter { it.dhikrId != null }.groupBy { it.detail.ifBlank { "أذكار أخرى" } }
@@ -645,30 +833,36 @@ internal fun DailyPlanDashboardScreen(
             }) { Icon(Icons.Default.ContentCopy, contentDescription = null); Text("نسخ اليوم") }
         }
 
-        Surface(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(18.dp),
-            color = palette.surface
-        ) {
-            Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        PrayerDailyPlanSummaryCard(
+            date = selectedDate,
+            day = prayerDay,
+            loadError = prayerDayLoad.exceptionOrNull()?.message,
+            schedule = prayerSchedule,
+            palette = palette,
+            onOpenAccountability = onOpenPrayerAccountability
+        )
+
+        Spacer(Modifier.height(8.dp))
+        Surface(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), color = palette.surface) {
+            Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text("إنجاز الخطة", color = palette.muted, fontSize = 12.sp)
-                        Text("$completedCount من ${tasks.size} عناصر", color = palette.text, fontSize = 21.sp, fontWeight = FontWeight.Bold)
-                    }
-                    Text("$percent%", color = palette.accent, fontSize = 25.sp, fontWeight = FontWeight.Bold)
+                    Text("إنجاز الخطة", color = palette.text, fontWeight = FontWeight.Bold, fontSize = 13.sp, modifier = Modifier.weight(1f))
+                    Text("$percent%", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 16.sp)
                 }
                 LinearProgressIndicator(
-                    progress = { percent / 100f },
-                    modifier = Modifier.fillMaxWidth().height(8.dp).clip(CircleShape),
+                    progress = { (percent / 100f).coerceIn(0f, 1f) },
+                    modifier = Modifier.fillMaxWidth().height(7.dp).clip(CircleShape),
                     color = palette.accent,
-                    trackColor = palette.accent.copy(alpha = .14f)
+                    trackColor = palette.accent.copy(alpha = .12f)
                 )
                 Text(
-                    "مكتمل: ${progressSummary.completed} • جزئي: ${progressSummary.partial} • لم يبدأ: ${progressSummary.notStarted} • فائت: ${progressSummary.missed}",
+                    "مكتمل: $completedCount • جزئي: ${progressSummary.partial} • لم يبدأ: ${progressSummary.notStarted} • فائت: ${progressSummary.missed}",
                     color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp
                 )
-                Text("تقدم اليوم يُحسب من العداد الفعلي. سجل الأيام السابقة يعتمد على حالة الإكمال المحفوظة لكل يوم.", color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp)
+                Text(
+                    "يشمل المؤشر الفروض والرواتب المسجلة مع مهام الأذكار والورد القرآني. الشفع والوتر وقيام الليل يظهران كسجل ركعات دون افتراض هدف غير محدد.",
+                    color = palette.muted, fontSize = 9.sp, lineHeight = 13.sp
+                )
             }
         }
 
@@ -725,6 +919,7 @@ internal fun DailyPlanDashboardScreen(
         Spacer(Modifier.height(8.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("عناصر الخطة", color = palette.text, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+            OutlinedButton(onClick = { showAddPrayerTasks = true }) { Text("مهام الصلاة") }
             FilledTonalButton(onClick = { showAdd = true }) { Icon(Icons.Default.Add, contentDescription = null); Text("إضافة") }
         }
         if (weeklyPlans.any { it.second < 0 }) {
@@ -757,6 +952,7 @@ internal fun DailyPlanDashboardScreen(
                             when {
                                 task.dhikrId != null -> onOpenDhikr(task.dhikrId, selectedDate)
                                 task.kind.name.startsWith("QURAN_") -> onOpenQuran(task, selectedDate)
+                                task.prayerName != null -> onOpenPrayerAccountability()
                             }
                         },
                         modifier = Modifier.fillMaxWidth(),
@@ -768,10 +964,19 @@ internal fun DailyPlanDashboardScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             val isQuranTask = task.kind.name.startsWith("QURAN_")
+                            val isPrayerTask = task.prayerName != null && task.prayerSubtask != null
+                            val prayerRecordManaged = isPrayerTask
                             val readingProgress = quranProgress[task.id]
+                            val taskProgressForCheckbox = dailyPlanDateScopedTaskProgress(
+                                task, selectedDate, today, counterProgress, counterTargets, quranProgress, prayerDay
+                            )
                             Checkbox(
-                                checked = if (isQuranTask) readingProgress?.isComplete == true else task.completed,
-                                enabled = !isQuranTask,
+                                checked = when {
+                                    isQuranTask -> readingProgress?.isComplete == true
+                                    prayerRecordManaged -> taskProgressForCheckbox >= 1f
+                                    else -> task.completed
+                                },
+                                enabled = !isQuranTask && !prayerRecordManaged,
                                 onCheckedChange = { checked ->
                                     save(tasks.map { if (it.id == task.id) it.copy(completed = checked) else it })
                                 }
@@ -802,8 +1007,19 @@ internal fun DailyPlanDashboardScreen(
                                         color = palette.accent, fontSize = 9.sp, fontWeight = FontWeight.Medium
                                     )
                                 }
-                                val taskProgress = dailyPlanDateScopedTaskProgress(task, selectedDate, today, counterProgress, counterTargets, quranProgress)
-                                if (isQuranTask) {
+                                val taskProgress = dailyPlanDateScopedTaskProgress(task, selectedDate, today, counterProgress, counterTargets, quranProgress, prayerDay)
+                                if (isPrayerTask) {
+                                    Text(
+                                        "مرتبطة بسجل الصلاة • ${(taskProgress * 100).toInt()}٪",
+                                        color = palette.accent, fontSize = 10.sp, fontWeight = FontWeight.SemiBold
+                                    )
+                                    LinearProgressIndicator(
+                                        progress = { taskProgress },
+                                        modifier = Modifier.fillMaxWidth().height(4.dp).clip(CircleShape),
+                                        color = palette.accent,
+                                        trackColor = palette.accent.copy(alpha = .12f)
+                                    )
+                                } else if (isQuranTask) {
                                     val visited = readingProgress?.visitedInRange?.size ?: 0
                                     val total = readingProgress?.let { it.lastPage - it.firstPage + 1 }
                                         ?: "—"
@@ -827,7 +1043,13 @@ internal fun DailyPlanDashboardScreen(
                                         trackColor = palette.accent.copy(alpha = .12f)
                                     )
                                 }
-                                if (task.kind.name.startsWith("QURAN_")) {
+                                if (task.prayerName != null) {
+                                    TextButton(onClick = onOpenPrayerAccountability, contentPadding = PaddingValues(0.dp), modifier = Modifier.heightIn(min = 30.dp)) {
+                                        Icon(Icons.Default.Launch, contentDescription = null, modifier = Modifier.size(13.dp))
+                                        Spacer(Modifier.width(4.dp))
+                                        Text("فتح متابعة الصلاة", fontSize = 10.sp)
+                                    }
+                                } else if (task.kind.name.startsWith("QURAN_")) {
                                     TextButton(onClick = { onOpenQuran(task, selectedDate) }, contentPadding = PaddingValues(0.dp), modifier = Modifier.heightIn(min = 30.dp)) {
                                         Icon(Icons.Default.Launch, contentDescription = null, modifier = Modifier.size(13.dp))
                                         Spacer(Modifier.width(4.dp))
@@ -947,6 +1169,21 @@ internal fun DailyPlanDashboardScreen(
                 },
                 dismissButton = { TextButton(onClick = { editingGroupName = null }) { Text("إلغاء") } },
                 containerColor = palette.surface
+            )
+        }
+
+        if (showAddPrayerTasks) {
+            AddPrayerDailyPlanTasksDialog(
+                palette = palette,
+                planDate = selectedDate,
+                initialSchedule = prayerSchedule,
+                onDismiss = { showAddPrayerTasks = false },
+                onAdd = { incoming ->
+                    val merged = mergeDailyPlanTasksByDhikrId(tasks, incoming)
+                    if (merged.size == tasks.size) notice = "المهام المحددة موجودة بالفعل في الخطة؛ لم يُضف تكرار."
+                    else save(merged)
+                    showAddPrayerTasks = false
+                }
             )
         }
 
@@ -1194,4 +1431,166 @@ private fun AddDailyPlanTaskDialog(
         dismissButton = { TextButton(onClick = onDismiss) { Text("إلغاء") } },
         containerColor = palette.surface
     )
+}
+
+@Composable
+private fun AddPrayerDailyPlanTasksDialog(
+    palette: Palette,
+    planDate: LocalDate,
+    initialSchedule: PrayerTimesDay?,
+    onDismiss: () -> Unit,
+    onAdd: (List<DailyPlanTask>) -> Unit
+) {
+    var selectedPrayers by remember { mutableStateOf(FardPrayer.entries.toSet()) }
+    val availableSubtasks = listOf(
+        DailyTaskKind.PRAYER_FARD,
+        DailyTaskKind.PRAYER_ADHAN_RESPONSE,
+        DailyTaskKind.PRAYER_WASILA_DUA,
+        DailyTaskKind.PRAYER_FIRST_JAMAAH,
+        DailyTaskKind.PRAYER_RAWATIB_BEFORE,
+        DailyTaskKind.PRAYER_RAWATIB_AFTER,
+        DailyTaskKind.PRAYER_POST_ADHKAR,
+        DailyTaskKind.PRAYER_QIYAM,
+        DailyTaskKind.PRAYER_SHAF_WITR
+    )
+    var selectedSubtasks by remember { mutableStateOf(availableSubtasks.filterNot {
+        it == DailyTaskKind.PRAYER_QIYAM || it == DailyTaskKind.PRAYER_SHAF_WITR
+    }.toSet()) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("إضافة مهام الصلاة إلى الخطة", color = palette.text, fontWeight = FontWeight.Bold) },
+        text = {
+            Column(
+                Modifier.fillMaxWidth().heightIn(max = 520.dp).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(5.dp)
+            ) {
+                Text("اختر الصلوات", color = palette.text, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    TextButton(onClick = { selectedPrayers = FardPrayer.entries.toSet() }) { Text("تحديد الكل") }
+                    TextButton(onClick = { selectedPrayers = emptySet() }) { Text("إلغاء التحديد") }
+                }
+                FardPrayer.entries.forEach { prayer ->
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(
+                            checked = prayer in selectedPrayers,
+                            onCheckedChange = { checked ->
+                                selectedPrayers = if (checked) selectedPrayers + prayer else selectedPrayers - prayer
+                            }
+                        )
+                        Text(prayer.arabicLabel, color = palette.text, fontSize = 12.sp)
+                        Spacer(Modifier.weight(1f))
+                        Text(initialSchedule?.prayerTime(prayer.prayerName)?.format(DateTimeFormatter.ofPattern("HH:mm")) ?: "—", color = palette.muted, fontSize = 10.sp)
+                    }
+                }
+                HorizontalDivider(color = palette.accent.copy(alpha = .2f))
+                Text("المهام التي تريد إضافتها لكل صلاة محددة", color = palette.text, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                availableSubtasks.forEach { kind ->
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(
+                            checked = kind in selectedSubtasks,
+                            onCheckedChange = { checked ->
+                                selectedSubtasks = if (checked) selectedSubtasks + kind else selectedSubtasks - kind
+                            }
+                        )
+                        Column(Modifier.weight(1f)) {
+                            Text(kind.label, color = palette.text, fontSize = 11.sp)
+                            if (kind == DailyTaskKind.PRAYER_QIYAM || kind == DailyTaskKind.PRAYER_SHAF_WITR) {
+                                Text("مهمة ليلية مستقلة، لا تتكرر لكل فرض", color = palette.muted, fontSize = 9.sp)
+                            }
+                        }
+                    }
+                }
+                Text(
+                    "حالة الفرض وإجابة الأذان ودعاء الوسيلة والرواتب والجماعة وأذكار ما بعد الصلاة تُقرأ من سجل متابعة الصلاة.",
+                    color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(
+                enabled = selectedSubtasks.isNotEmpty() &&
+                    (selectedPrayers.isNotEmpty() || selectedSubtasks.any { it == DailyTaskKind.PRAYER_QIYAM || it == DailyTaskKind.PRAYER_SHAF_WITR }),
+                onClick = {
+                    onAdd(createPrayerDailyPlanTasks(planDate, selectedPrayers, selectedSubtasks, initialSchedule))
+                }
+            ) { Text("إضافة المحدد") }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("إلغاء") } },
+        containerColor = palette.surface
+    )
+}
+
+@Composable
+private fun PrayerDailyPlanSummaryCard(
+    date: LocalDate,
+    day: ai.bfb.azkar.domain.prayer.PrayerAccountabilityDay?,
+    loadError: String?,
+    schedule: PrayerTimesDay?,
+    palette: Palette,
+    onOpenAccountability: () -> Unit
+) {
+    val today = LocalDate.now()
+    val dateLabel = when (date) {
+        today -> "اليوم"
+        today.plusDays(1) -> "خطة الغد"
+        else -> date.format(DateTimeFormatter.ofPattern("d MMMM", Locale("ar", "EG")))
+    }
+    fun statusLabel(outcome: PrayerOutcome): String = when (outcome) {
+        PrayerOutcome.IN_JAMAAH -> "جماعة"
+        PrayerOutcome.ON_TIME -> "في الوقت"
+        PrayerOutcome.MISSED -> "فاتت"
+        PrayerOutcome.NOT_YET -> "لم أصل بعد"
+        PrayerOutcome.NOT_RECORDED -> "لم يُسجل"
+    }
+    @Composable
+    fun statusColor(outcome: PrayerOutcome): Color = when (outcome) {
+        PrayerOutcome.IN_JAMAAH -> Color(0xFF27865A)
+        PrayerOutcome.ON_TIME -> palette.accent
+        PrayerOutcome.MISSED -> MaterialTheme.colorScheme.error
+        PrayerOutcome.NOT_YET, PrayerOutcome.NOT_RECORDED -> palette.muted
+    }
+    Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), color = palette.surface) {
+        Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("الصلاة والسنن", color = palette.text, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                    Text("ملخص مستقل عن إنجاز الأذكار والورد القرآني • $dateLabel", color = palette.muted, fontSize = 9.sp)
+                }
+                TextButton(onClick = onOpenAccountability) { Text("تسجيل ومراجعة", fontSize = 10.sp) }
+            }
+            if (loadError != null) {
+                Text("تعذرت قراءة سجل الصلاة: $loadError", color = MaterialTheme.colorScheme.error, fontSize = 10.sp)
+            } else {
+                FardPrayer.entries.forEach { prayer ->
+                    val outcome = day?.record(prayer)?.outcome ?: PrayerOutcome.NOT_RECORDED
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(prayer.arabicLabel, color = palette.text, fontSize = 11.sp, modifier = Modifier.weight(1f))
+                        Text(
+                            schedule?.prayerTime(prayer.prayerName)?.format(DateTimeFormatter.ofPattern("HH:mm")) ?: "—",
+                            color = palette.muted, fontSize = 9.sp
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text(statusLabel(outcome), color = statusColor(outcome), fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+                    }
+                }
+                HorizontalDivider(color = palette.accent.copy(alpha = .14f))
+                val rawatibDone = day?.prayers?.sumOf { it.rawatibCompleted } ?: 0
+                val rawatibRequired = day?.prayers?.sumOf { it.prayer.rawatibRequired } ?: FardPrayer.entries.sumOf { it.rawatibRequired }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("السنن الرواتب", color = palette.text, fontSize = 10.sp, modifier = Modifier.weight(1f))
+                    Text("$rawatibDone / $rawatibRequired ركعة", color = palette.accent, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("قيام الليل", color = palette.text, fontSize = 10.sp, modifier = Modifier.weight(1f))
+                    Text("${day?.night?.qiyamRakaat ?: 0} ركعة", color = palette.muted, fontSize = 10.sp)
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("الشفع والوتر", color = palette.text, fontSize = 10.sp, modifier = Modifier.weight(1f))
+                    Text("${day?.night?.shafAndWitrRakaat ?: 0} ركعة", color = palette.muted, fontSize = 10.sp)
+                }
+                Text("حالة الفريضة تُسجل من لوحة المحاسبة؛ عدم التسجيل لا يُحسب صلاة فائتة.", color = palette.muted, fontSize = 9.sp, lineHeight = 13.sp)
+            }
+        }
+    }
 }

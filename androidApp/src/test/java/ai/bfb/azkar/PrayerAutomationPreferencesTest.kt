@@ -1,12 +1,68 @@
 package ai.bfb.azkar
 
 import ai.bfb.azkar.domain.widget.PrayerName
+import java.time.LocalDate
+import java.time.LocalTime
+import java.time.ZoneId
+import java.time.ZonedDateTime
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PrayerAutomationPreferencesTest {
+    @Test
+    fun iqamaRemindersAreDisabledByDefaultPerPrayer() {
+        val preferences = PrayerAutomationPreferences()
+        listOf(PrayerName.FAJR, PrayerName.DHUHR, PrayerName.ASR, PrayerName.MAGHRIB, PrayerName.ISHA)
+            .forEach { prayer ->
+                assertEquals(IqamaReminderMode.DISABLED, preferences.iqamaSettingFor(prayer).mode)
+            }
+        assertFalse(preferences.hasIqamaReminder())
+    }
+
+    @Test
+    fun iqamaDelayIsCalculatedIndependentlyFromEachPrayerTime() {
+        val preferences = PrayerAutomationPreferences(
+            iqamaSettings = mapOf(
+                PrayerName.FAJR to IqamaReminderSetting(IqamaReminderMode.AFTER_ADHAN, 20),
+                PrayerName.ISHA to IqamaReminderSetting(IqamaReminderMode.AFTER_ADHAN, 35)
+            )
+        )
+        val fajr = ZonedDateTime.of(LocalDate.of(2026, 12, 8), LocalTime.of(5, 10), ZoneId.of("Africa/Cairo"))
+        val isha = ZonedDateTime.of(LocalDate.of(2026, 12, 8), LocalTime.of(18, 20), ZoneId.of("Africa/Cairo"))
+        assertEquals(LocalTime.of(5, 30), preferences.iqamaSettingFor(PrayerName.FAJR).reminderAt(fajr)?.toLocalTime())
+        assertEquals(LocalTime.of(18, 55), preferences.iqamaSettingFor(PrayerName.ISHA).reminderAt(isha)?.toLocalTime())
+    }
+
+    @Test
+    fun fixedIqamaTimeUsesLocalZoneAndMustFollowItsPrayer() {
+        val setting = IqamaReminderSetting(IqamaReminderMode.FIXED_TIME, fixedTime = "19:45")
+        val prayerAt = ZonedDateTime.of(LocalDate.of(2026, 12, 8), LocalTime.of(18, 10), ZoneId.of("Africa/Cairo"))
+        val reminderAt = setting.reminderAt(prayerAt)
+        assertEquals(LocalTime.of(19, 45), reminderAt?.toLocalTime())
+        assertEquals(ZoneId.of("Africa/Cairo"), reminderAt?.zone)
+        assertEquals(null, setting.reminderAt(prayerAt.withHour(20)))
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun fixedIqamaTimeMustBeValid() {
+        IqamaReminderSetting(IqamaReminderMode.FIXED_TIME, fixedTime = "25:90")
+    }
+
+    @Test
+    fun FridayModeIsOffByDefaultAndHasSafeConfigurableWindow() {
+        val preferences = PrayerAutomationPreferences()
+        assertFalse(preferences.fridayModeEnabled)
+        assertEquals(20, preferences.fridayQuietMinutesBefore)
+        assertEquals(90, preferences.fridaySilentDurationMinutes)
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun FridayQuietDurationCannotBeTooShort() {
+        PrayerAutomationPreferences(fridaySilentDurationMinutes = 10)
+    }
+
     @Test
     fun adhanIsDisabledByDefaultAndAllPrayerSlotsAreAvailable() {
         val preferences = PrayerAutomationPreferences()

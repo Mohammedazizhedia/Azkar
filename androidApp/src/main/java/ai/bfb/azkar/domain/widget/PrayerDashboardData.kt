@@ -50,6 +50,12 @@ data class NextPrayer(
     val remaining: Duration
 )
 
+data class PreviousPrayer(
+    val name: PrayerName,
+    val at: ZonedDateTime,
+    val elapsed: Duration
+)
+
 object PrayerCountdownCalculator {
     private val countedPrayers = listOf(
         PrayerName.FAJR, PrayerName.DHUHR, PrayerName.ASR,
@@ -76,6 +82,27 @@ object PrayerCountdownCalculator {
         val targetTime = targetDate.prayerTime(targetName)
         val target = ZonedDateTime.of(targetDate.date, targetTime, now.zone)
         return NextPrayer(targetName, target, Duration.between(now, target).coerceAtLeastZero())
+    }
+
+    /**
+     * Returns the most recent obligatory prayer. Before today's Fajr, yesterday's
+     * Isha is used so the dashboard never shows a future prayer as "previous".
+     */
+    fun previousPrayer(
+        now: ZonedDateTime,
+        yesterday: PrayerTimesDay,
+        today: PrayerTimesDay
+    ): PreviousPrayer {
+        require(today.date == now.toLocalDate()) { "today schedule date does not match now" }
+        require(yesterday.date == today.date.minusDays(1)) { "yesterday schedule must be the previous date" }
+
+        val previousToday = countedPrayers.lastOrNull { name ->
+            now.toLocalTime() >= today.prayerTime(name)
+        }
+        val targetDate = if (previousToday == null) yesterday else today
+        val targetName = previousToday ?: PrayerName.ISHA
+        val target = ZonedDateTime.of(targetDate.date, targetDate.prayerTime(targetName), now.zone)
+        return PreviousPrayer(targetName, target, Duration.between(target, now).coerceAtLeastZero())
     }
 
     private fun Duration.coerceAtLeastZero(): Duration = if (isNegative) Duration.ZERO else this

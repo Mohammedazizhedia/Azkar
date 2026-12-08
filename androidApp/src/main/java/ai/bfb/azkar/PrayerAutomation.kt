@@ -5,6 +5,7 @@ import ai.bfb.azkar.domain.prayer.FardPrayer
 import ai.bfb.azkar.domain.prayer.MissedPrayerReason
 import ai.bfb.azkar.domain.prayer.PrayerAccountabilityEngine
 import ai.bfb.azkar.domain.prayer.PrayerOutcome
+import ai.bfb.azkar.domain.prayer.accountabilityDateForPrayer
 import androidx.core.app.NotificationCompat
 
 import android.app.AlarmManager
@@ -26,15 +27,45 @@ import ai.bfb.azkar.domain.widget.PrayerTimeSource
 import ai.bfb.azkar.domain.widget.PrayerTimeCalculator
 import ai.bfb.azkar.domain.widget.PrayerCoordinates
 import java.time.LocalDate
+import java.time.LocalTime
+import java.time.DayOfWeek
 import java.time.ZoneId
 import java.time.ZonedDateTime
+
+internal enum class IqamaReminderMode { DISABLED, AFTER_ADHAN, FIXED_TIME }
+
+internal data class IqamaReminderSetting(
+    val mode: IqamaReminderMode = IqamaReminderMode.DISABLED,
+    val delayMinutes: Int = 15,
+    val fixedTime: String = "19:00"
+) {
+    init {
+        require(delayMinutes in 5..120)
+        require(runCatching { LocalTime.parse(fixedTime) }.isSuccess) { "وقت الإقامة الثابت يجب أن يكون بصيغة HH:mm" }
+    }
+
+    fun reminderAt(prayerAt: ZonedDateTime): ZonedDateTime? = when (mode) {
+        IqamaReminderMode.DISABLED -> null
+        IqamaReminderMode.AFTER_ADHAN -> prayerAt.plusMinutes(delayMinutes.toLong())
+        IqamaReminderMode.FIXED_TIME -> {
+            val target = ZonedDateTime.of(prayerAt.toLocalDate(), LocalTime.parse(fixedTime), prayerAt.zone)
+            target.takeIf { it.isAfter(prayerAt) }
+        }
+    }
+}
+
+private val IQAMA_PRAYERS = listOf(
+    PrayerName.FAJR, PrayerName.DHUHR, PrayerName.ASR, PrayerName.MAGHRIB, PrayerName.ISHA
+)
 
 internal data class PrayerAutomationPreferences(
     val enabledPrayers: Set<PrayerName> = setOf(PrayerName.FAJR, PrayerName.DHUHR, PrayerName.ASR, PrayerName.MAGHRIB, PrayerName.ISHA),
     val prayerNotifications: Boolean = false,
-    val iqamaReminder: Boolean = false,
-    val iqamaDelayMinutes: Int = 15,
+    val iqamaSettings: Map<PrayerName, IqamaReminderSetting> = emptyMap(),
     val smartSilentMode: Boolean = false,
+    val fridayModeEnabled: Boolean = false,
+    val fridayQuietMinutesBefore: Int = 20,
+    val fridaySilentDurationMinutes: Int = 90,
     val silentDurationMinutes: Int = 15,
     val reminderMinutesBefore: Int = 10,
     val adhanEnabled: Boolean = false,
@@ -44,23 +75,62 @@ internal data class PrayerAutomationPreferences(
 ) {
     init {
         require(silentDurationMinutes in 5..120)
+        require(fridayQuietMinutesBefore in 0..60)
+        require(fridaySilentDurationMinutes in 30..180)
         require(reminderMinutesBefore in 0..60)
-        require(iqamaDelayMinutes in 5..60)
+        require(iqamaSettings.keys.all { it in IQAMA_PRAYERS })
         require(adhanVolumePercent in 0..100)
         require(adhanAudioUris.values.all { it.isNotBlank() })
     }
+
+    fun iqamaSettingFor(prayer: PrayerName): IqamaReminderSetting =
+        iqamaSettings[prayer] ?: IqamaReminderSetting()
+
+    fun hasIqamaReminder(): Boolean =
+        iqamaSettings.values.any { it.mode != IqamaReminderMode.DISABLED }
 }
 
 internal class PrayerAutomationRepository(context: Context) {
     private val prefs = context.applicationContext.getSharedPreferences("azkar_prayer_automation", Context.MODE_PRIVATE)
     fun load(): PrayerAutomationPreferences {
+        // One-time migration preserves the old global setting for all five prayers.
+        // Existing per-prayer values always win if a partially migrated install is encountered.
+        if (!prefs.getBoolean("iqama_per_prayer_migrated", false)) {
+            val legacyEnabled = prefs.getBoolean("iqama_reminder", false)
+            val legacyDelay = prefs.getInt("iqama_delay_minutes", 15).coerceIn(5, 60)
+            val migration = prefs.edit()
+            IQAMA_PRAYERS.forEach { prayer ->
+                val modeKey = "iqama_mode_${prayer.name}"
+                if (!prefs.contains(modeKey)) {
+                    migration.putString(modeKey, if (legacyEnabled) IqamaReminderMode.AFTER_ADHAN.name else IqamaReminderMode.DISABLED.name)
+                    migration.putInt("iqama_delay_${prayer.name}", legacyDelay)
+                    migration.putString("iqama_fixed_time_${prayer.name}", "19:00")
+                }
+            }
+            check(migration.putBoolean("iqama_per_prayer_migrated", true).commit()) {
+                "تعذر ترحيل إعدادات تذكير الإقامة القديمة"
+            }
+        }
         val names = prefs.getStringSet("enabled_prayers", null)
+        val iqamaSettings = IQAMA_PRAYERS.associateWith { prayer ->
+            val mode = runCatching {
+                IqamaReminderMode.valueOf(prefs.getString("iqama_mode_${prayer.name}", null) ?: IqamaReminderMode.DISABLED.name)
+            }.getOrDefault(IqamaReminderMode.DISABLED)
+            IqamaReminderSetting(
+                mode = mode,
+                delayMinutes = prefs.getInt("iqama_delay_${prayer.name}", 15).coerceIn(5, 120),
+                fixedTime = prefs.getString("iqama_fixed_time_${prayer.name}", "19:00")
+                    ?.takeIf { runCatching { LocalTime.parse(it) }.isSuccess } ?: "19:00"
+            )
+        }
         return PrayerAutomationPreferences(
             enabledPrayers = names?.mapNotNull { runCatching { PrayerName.valueOf(it) }.getOrNull() }?.toSet() ?: PrayerAutomationPreferences().enabledPrayers,
             prayerNotifications = prefs.getBoolean("prayer_notifications", false),
-            iqamaReminder = prefs.getBoolean("iqama_reminder", false),
-            iqamaDelayMinutes = prefs.getInt("iqama_delay_minutes", 15).coerceIn(5, 60),
+            iqamaSettings = iqamaSettings,
             smartSilentMode = prefs.getBoolean("smart_silent_mode", false),
+            fridayModeEnabled = prefs.getBoolean("friday_mode_enabled", false),
+            fridayQuietMinutesBefore = prefs.getInt("friday_quiet_before", 20).coerceIn(0, 60),
+            fridaySilentDurationMinutes = prefs.getInt("friday_silent_duration", 90).coerceIn(30, 180),
             silentDurationMinutes = prefs.getInt("silent_duration_minutes", 15).coerceIn(5, 120),
             reminderMinutesBefore = prefs.getInt("reminder_minutes_before", 10).coerceIn(0, 60),
             adhanEnabled = prefs.getBoolean("adhan_enabled", false),
@@ -77,14 +147,22 @@ internal class PrayerAutomationRepository(context: Context) {
         val editor = prefs.edit()
             .putStringSet("enabled_prayers", value.enabledPrayers.map { it.name }.toSet())
             .putBoolean("prayer_notifications", value.prayerNotifications)
-            .putBoolean("iqama_reminder", value.iqamaReminder)
-            .putInt("iqama_delay_minutes", value.iqamaDelayMinutes)
+            .putBoolean("iqama_per_prayer_migrated", true)
             .putBoolean("smart_silent_mode", value.smartSilentMode)
+            .putBoolean("friday_mode_enabled", value.fridayModeEnabled)
+            .putInt("friday_quiet_before", value.fridayQuietMinutesBefore)
+            .putInt("friday_silent_duration", value.fridaySilentDurationMinutes)
             .putInt("silent_duration_minutes", value.silentDurationMinutes)
             .putInt("reminder_minutes_before", value.reminderMinutesBefore)
             .putBoolean("adhan_enabled", value.adhanEnabled)
             .putStringSet("adhan_prayers", value.adhanPrayers.map { it.name }.toSet())
             .putInt("adhan_volume_percent", value.adhanVolumePercent)
+        IQAMA_PRAYERS.forEach { prayer ->
+            val setting = value.iqamaSettingFor(prayer)
+            editor.putString("iqama_mode_${prayer.name}", setting.mode.name)
+                .putInt("iqama_delay_${prayer.name}", setting.delayMinutes)
+                .putString("iqama_fixed_time_${prayer.name}", setting.fixedTime)
+        }
         PrayerName.values().forEach { prayer ->
             val key = "adhan_audio_uri_${prayer.name}"
             val uri = value.adhanAudioUris[prayer]
@@ -101,38 +179,71 @@ internal object PrayerAlarmScheduler {
     private const val ACTION_IQAMA = "ai.bfb.azkar.PRAYER_IQAMA"
     private const val ACTION_POST_PRAYER_FOLLOWUP = "ai.bfb.azkar.PRAYER_POST_FOLLOWUP"
     private const val ACTION_QUIET_END = "ai.bfb.azkar.PRAYER_QUIET_END"
+    private const val ACTION_FRIDAY_QUIET_START = "ai.bfb.azkar.PRAYER_FRIDAY_QUIET_START"
     private const val ACTION_WINDOW_REFRESH = "ai.bfb.azkar.PRAYER_WINDOW_REFRESH"
     private const val TRACKING_PREFS = "azkar_prayer_alarm_ids"
 
     fun scheduleUpcoming(context: Context) {
-        val prayerSettings = runCatching { SharedPreferencesPrayerDashboardRepository(context).load() }.getOrNull() ?: return
-        val automation = PrayerAutomationRepository(context).load()
-        val followUpConfig = runCatching { SharedPreferencesPrayerAccountabilityRepository(context).loadFollowUpConfig() }.getOrDefault(ai.bfb.azkar.domain.prayer.PostPrayerFollowUpConfig())
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         cancelPreviouslyScheduled(context, alarmManager)
-        val hasAdhanPrayer = automation.adhanEnabled && automation.adhanPrayers.any { automation.adhanAudioUris[it] != null }
-        if (!(automation.enabledPrayers.isNotEmpty() || hasAdhanPrayer || followUpConfig.enabled) ||
-            !(automation.prayerNotifications || automation.iqamaReminder || automation.smartSilentMode || hasAdhanPrayer || followUpConfig.enabled)
-        ) return
-        val zone = runCatching { ZoneId.of(prayerSettings.timeZoneId) }.getOrElse { ZoneId.systemDefault() }
-        val now = ZonedDateTime.now(zone)
         val ids = mutableSetOf<String>()
         val quietState = context.getSharedPreferences("azkar_prayer_quiet_restore", Context.MODE_PRIVATE)
         val activeQuietUntil = quietState.getLong("quiet_until", 0L)
+        // Restoration is independent from prayer-time settings. Preserve it even if
+        // the user clears or corrupts the schedule while a quiet interval is active.
         if (quietState.contains("previous_filter") && activeQuietUntil > System.currentTimeMillis()) {
             schedule(context, alarmManager, activeQuietUntil, ACTION_QUIET_END, PrayerName.ISHA, 0, ids)
+        }
+        val prayerSettings = runCatching { SharedPreferencesPrayerDashboardRepository(context).load() }.getOrNull()
+        if (prayerSettings == null) {
+            context.getSharedPreferences(TRACKING_PREFS, Context.MODE_PRIVATE).edit().putStringSet("ids", ids).apply()
+            return
+        }
+        val automation = PrayerAutomationRepository(context).load()
+        val followUpConfig = runCatching { SharedPreferencesPrayerAccountabilityRepository(context).loadFollowUpConfig() }.getOrDefault(ai.bfb.azkar.domain.prayer.PostPrayerFollowUpConfig())
+        val zone = runCatching { ZoneId.of(prayerSettings.timeZoneId) }.getOrElse { ZoneId.systemDefault() }
+        val now = ZonedDateTime.now(zone)
+        val hasAdhanPrayer = automation.adhanEnabled && automation.adhanPrayers.any { automation.adhanAudioUris[it] != null }
+        if (!(automation.enabledPrayers.isNotEmpty() || automation.hasIqamaReminder() || hasAdhanPrayer || followUpConfig.enabled || automation.fridayModeEnabled) ||
+            !(automation.prayerNotifications || automation.hasIqamaReminder() || automation.smartSilentMode || hasAdhanPrayer || followUpConfig.enabled || automation.fridayModeEnabled)
+        ) {
+            context.getSharedPreferences(TRACKING_PREFS, Context.MODE_PRIVATE).edit().putStringSet("ids", ids).apply()
+            return
         }
         // Keep the pending-alarm count comfortably below Android's per-app alarm limit.
         // Each fired prayer event replenishes the rolling seven-day window.
         for (offset in 0..6) {
             val date = LocalDate.now(zone).plusDays(offset.toLong())
             val day = runCatching { calculateDay(prayerSettings, date, zone) }.getOrNull() ?: continue
+            if (date.dayOfWeek == DayOfWeek.FRIDAY && automation.fridayModeEnabled) {
+                val dhuhrAt = ZonedDateTime.of(date, day.dhuhr, zone)
+                val quietStart = dhuhrAt.minusMinutes(automation.fridayQuietMinutesBefore.toLong())
+                val quietEnd = dhuhrAt.plusMinutes(automation.fridaySilentDurationMinutes.toLong())
+                if (quietEnd.isAfter(now)) {
+                    val startAt = if (quietStart.isAfter(now)) quietStart else now.plusSeconds(2)
+                    if (quietEnd.isAfter(startAt)) {
+                        val quietEndMillis = quietEnd.toInstant().toEpochMilli()
+                        schedule(
+                            context, alarmManager, startAt.toInstant().toEpochMilli(),
+                            ACTION_FRIDAY_QUIET_START, PrayerName.DHUHR,
+                            automation.fridaySilentDurationMinutes, ids, quietEndMillis
+                        )
+                        schedule(context, alarmManager, quietEndMillis, ACTION_QUIET_END, PrayerName.DHUHR, 0, ids)
+                    }
+                }
+            }
             for (prayer in listOf(PrayerName.FAJR, PrayerName.DHUHR, PrayerName.ASR, PrayerName.MAGHRIB, PrayerName.ISHA)) {
                 val prayerAutomationEnabled = prayer in automation.enabledPrayers
                 val adhanScheduled = automation.adhanEnabled && prayer in automation.adhanPrayers && automation.adhanAudioUris[prayer] != null
                 val prayerAt = ZonedDateTime.of(date, day.prayerTime(prayer), zone)
                 val accountabilityPrayer = FardPrayer.valueOf(prayer.name)
                 val followUpScheduled = followUpConfig.isEnabledFor(accountabilityPrayer)
+                val iqamaSetting = automation.iqamaSettingFor(prayer)
+                val iqamaAt = iqamaSetting.reminderAt(prayerAt)
+                // Iqama is independent of the separate prayer-notification/smart-silent selection.
+                if (iqamaAt != null && iqamaAt.isAfter(now)) {
+                    schedule(context, alarmManager, iqamaAt.toInstant().toEpochMilli(), ACTION_IQAMA, prayer, 0, ids)
+                }
                 if (!prayerAutomationEnabled && !adhanScheduled && !followUpScheduled) continue
                 // Schedule the follow-up even when the prayer time has passed, as long
                 // as its configured delay has not elapsed yet.
@@ -140,7 +251,7 @@ internal object PrayerAlarmScheduler {
                     val delayMinutes = followUpConfig.delayFor(accountabilityPrayer)
                     val followUpAt = prayerAt.plusMinutes(delayMinutes.toLong())
                     if (followUpAt.isAfter(now)) {
-                        schedule(context, alarmManager, followUpAt.toInstant().toEpochMilli(), ACTION_POST_PRAYER_FOLLOWUP, prayer, delayMinutes, ids)
+                        schedule(context, alarmManager, followUpAt.toInstant().toEpochMilli(), ACTION_POST_PRAYER_FOLLOWUP, prayer, delayMinutes, ids, accountabilityPrayerAtMillis = prayerAt.toInstant().toEpochMilli())
                     }
                 }
                 if (!prayerAt.isAfter(now)) continue
@@ -148,12 +259,9 @@ internal object PrayerAlarmScheduler {
                     val reminderAt = prayerAt.minusMinutes(automation.reminderMinutesBefore.toLong())
                     if (reminderAt.isAfter(now)) schedule(context, alarmManager, reminderAt.toInstant().toEpochMilli(), ACTION_REMINDER, prayer, 0, ids)
                 }
-                if ((prayerAutomationEnabled && (automation.prayerNotifications || automation.iqamaReminder || automation.smartSilentMode)) || adhanScheduled) {
+                if ((prayerAutomationEnabled && (automation.prayerNotifications || automation.smartSilentMode)) || adhanScheduled) {
                     // One exact event per prayer avoids competing same-minute alarms during Doze.
                     schedule(context, alarmManager, prayerAt.toInstant().toEpochMilli(), ACTION_ALERT, prayer, 0, ids)
-                }
-                if (prayerAutomationEnabled && automation.iqamaReminder) {
-                    schedule(context, alarmManager, prayerAt.plusMinutes(automation.iqamaDelayMinutes.toLong()).toInstant().toEpochMilli(), ACTION_IQAMA, prayer, 0, ids)
                 }
                 if (prayerAutomationEnabled && automation.smartSilentMode) {
                     schedule(context, alarmManager, prayerAt.plusMinutes(automation.silentDurationMinutes.toLong()).toInstant().toEpochMilli(), ACTION_QUIET_END, prayer, 0, ids)
@@ -178,10 +286,24 @@ internal object PrayerAlarmScheduler {
                 java.time.LocalTime.parse(requireNotNull(settings.manualIsha)), "جدول يدوي • " + settings.locationLabel)
         }
 
-    private fun schedule(context: Context, manager: AlarmManager, atMillis: Long, action: String, prayer: PrayerName, duration: Int, ids: MutableSet<String>) {
+    private fun schedule(
+        context: Context,
+        manager: AlarmManager,
+        atMillis: Long,
+        action: String,
+        prayer: PrayerName,
+        duration: Int,
+        ids: MutableSet<String>,
+        quietUntilMillis: Long? = null,
+        accountabilityPrayerAtMillis: Long? = null
+    ) {
         val requestCode = (("${prayer.name}:$action:$atMillis").hashCode() and 0x7fffffff)
         val intent = Intent(context, PrayerAlarmReceiver::class.java).setAction(action)
-            .putExtra("prayer_name", prayer.name).putExtra("duration_minutes", duration).putExtra("scheduled_at_millis", atMillis)
+            .putExtra("prayer_name", prayer.name)
+            .putExtra("duration_minutes", duration)
+            .putExtra("scheduled_at_millis", atMillis)
+        if (quietUntilMillis != null) intent.putExtra("quiet_until_millis", quietUntilMillis)
+        if (accountabilityPrayerAtMillis != null) intent.putExtra("accountability_prayer_at_millis", accountabilityPrayerAtMillis)
         val pending = PendingIntent.getBroadcast(context, requestCode, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && manager.canScheduleExactAlarms()) {
             manager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, atMillis, pending)
@@ -213,6 +335,27 @@ internal object PrayerAlarmScheduler {
     }
 }
 
+/**
+ * Retries restoration when the app returns to the foreground after DND access
+ * was revoked or the original restoration alarm could not complete.
+ *
+ * Stored state is retained while access is unavailable. If the user has
+ * manually selected a different interruption filter, that newer choice wins.
+ */
+internal fun restorePrayerQuietModeIfExpired(context: Context) {
+    val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+    val prefs = context.getSharedPreferences("azkar_prayer_quiet_restore", Context.MODE_PRIVATE)
+    if (!prefs.contains("previous_filter") || !manager.isNotificationPolicyAccessGranted) return
+    if (prefs.getLong("quiet_until", 0L) > System.currentTimeMillis()) return
+    if (manager.currentInterruptionFilter != NotificationManager.INTERRUPTION_FILTER_NONE) {
+        prefs.edit().remove("previous_filter").remove("quiet_until").apply()
+        return
+    }
+    val previous = prefs.getInt("previous_filter", NotificationManager.INTERRUPTION_FILTER_ALL)
+    runCatching { manager.setInterruptionFilter(previous) }
+        .onSuccess { prefs.edit().remove("previous_filter").remove("quiet_until").apply() }
+}
+
 internal class PrayerAlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val prayer = runCatching { PrayerName.valueOf(intent.getStringExtra("prayer_name").orEmpty()) }.getOrNull() ?: return
@@ -235,8 +378,21 @@ internal class PrayerAlarmReceiver : BroadcastReceiver() {
             }
             "ai.bfb.azkar.PRAYER_REMINDER" -> showPrayerNotification(context, prayer, true)
             "ai.bfb.azkar.PRAYER_IQAMA" -> showIqamaNotification(context, prayer)
-            "ai.bfb.azkar.PRAYER_POST_FOLLOWUP" -> showPostPrayerFollowUpNotification(context, prayer, intent.getIntExtra("duration_minutes", 30), intent.getLongExtra("scheduled_at_millis", System.currentTimeMillis()))
+            "ai.bfb.azkar.PRAYER_POST_FOLLOWUP" -> showPostPrayerFollowUpNotification(
+                context,
+                prayer,
+                intent.getIntExtra("duration_minutes", 30),
+                intent.getLongExtra("scheduled_at_millis", System.currentTimeMillis()),
+                intent.getLongExtra("accountability_prayer_at_millis", intent.getLongExtra("scheduled_at_millis", System.currentTimeMillis()))
+            )
             ACTION_RECORD_ACCOUNTABILITY -> recordAccountabilityOutcome(context, prayer, intent.getStringExtra("accountability_outcome"), intent.getStringExtra("accountability_date"))
+            "ai.bfb.azkar.PRAYER_FRIDAY_QUIET_START" -> enterQuietMode(
+                context,
+                intent.getIntExtra("duration_minutes", 90),
+                requireSmartSilentMode = false,
+                scheduledAtMillis = intent.getLongExtra("scheduled_at_millis", System.currentTimeMillis()),
+                quietUntilMillis = intent.getLongExtra("quiet_until_millis", 0L).takeIf { it > 0L }
+            )
             "ai.bfb.azkar.PRAYER_QUIET_END" -> restoreAudioMode(context)
             "ai.bfb.azkar.PRAYER_WINDOW_REFRESH" -> PrayerAlarmScheduler.scheduleUpcoming(context.applicationContext)
         }
@@ -257,7 +413,13 @@ internal class PrayerAlarmReceiver : BroadcastReceiver() {
         manager.notify(9101 + prayer.ordinal, builder.build())
     }
 
-    private fun showPostPrayerFollowUpNotification(context: Context, prayer: PrayerName, delayMinutes: Int, scheduledAtMillis: Long) {
+    private fun showPostPrayerFollowUpNotification(
+        context: Context,
+        prayer: PrayerName,
+        delayMinutes: Int,
+        scheduledAtMillis: Long,
+        accountabilityPrayerAtMillis: Long
+    ) {
         val config = runCatching { SharedPreferencesPrayerAccountabilityRepository(context).loadFollowUpConfig() }.getOrDefault(ai.bfb.azkar.domain.prayer.PostPrayerFollowUpConfig())
         val fard = FardPrayer.valueOf(prayer.name)
         if (!config.isEnabledFor(fard)) return
@@ -266,7 +428,7 @@ internal class PrayerAlarmReceiver : BroadcastReceiver() {
         val channelId = ensurePrayerNotificationChannel(context, prayer)
         val prayerSettings = runCatching { SharedPreferencesPrayerDashboardRepository(context).load() }.getOrNull()
         val zone = runCatching { ZoneId.of(prayerSettings?.timeZoneId ?: ZoneId.systemDefault().id) }.getOrElse { ZoneId.systemDefault() }
-        val accountabilityDate = java.time.Instant.ofEpochMilli(scheduledAtMillis).atZone(zone).toLocalDate()
+        val accountabilityDate = accountabilityDateForPrayer(java.time.Instant.ofEpochMilli(accountabilityPrayerAtMillis), zone)
         val launch = context.packageManager.getLaunchIntentForPackage(context.packageName)
         val contentIntent = launch?.let {
             it.putExtra("open_prayer_accountability", true)
@@ -275,14 +437,14 @@ internal class PrayerAlarmReceiver : BroadcastReceiver() {
         val builder = NotificationCompat.Builder(context, channelId)
             .setSmallIcon(R.drawable.ic_notification_prayer)
             .setContentTitle("متابعة صلاة ${prayer.arabicLabel}")
-            .setContentText("مرّت $delayMinutes دقيقة على دخول الوقت. اختر حالتك أو افتح أذكار للتعديل.")
+            .setContentText("مرّت $delayMinutes دقيقة على دخول الوقت. سجّل الحالة أو افتح المحاسبة؛ «لم أصل بعد» حالة محايدة.")
             .setAutoCancel(true)
             .setCategory(Notification.CATEGORY_REMINDER)
             .setContentIntent(contentIntent)
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .addAction(0, "في جماعة", accountabilityAction(context, prayer, accountabilityDate, PrayerOutcome.IN_JAMAAH))
             .addAction(0, "في الوقت", accountabilityAction(context, prayer, accountabilityDate, PrayerOutcome.ON_TIME))
-            .addAction(0, "لم أصل بعد", accountabilityAction(context, prayer, accountabilityDate, PrayerOutcome.NOT_YET))
+            .addAction(0, "فاتتني", accountabilityAction(context, prayer, accountabilityDate, PrayerOutcome.MISSED))
         manager.notify(9301 + prayer.ordinal, builder.build())
     }
 
@@ -329,26 +491,48 @@ internal class PrayerAlarmReceiver : BroadcastReceiver() {
     }
 
     private fun showIqamaNotification(context: Context, prayer: PrayerName) {
-        if (!PrayerAutomationRepository(context).load().iqamaReminder) return
+        val setting = PrayerAutomationRepository(context).load().iqamaSettingFor(prayer)
+        if (setting.mode == IqamaReminderMode.DISABLED) return
         if (Build.VERSION.SDK_INT >= 33 && context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) return
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         val prayerChannelId = ensurePrayerNotificationChannel(context, prayer)
         val launch = context.packageManager.getLaunchIntentForPackage(context.packageName)
         val contentIntent = launch?.let { PendingIntent.getActivity(context, 9200, it, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE) }
+        val description = when (setting.mode) {
+            IqamaReminderMode.DISABLED -> return
+            IqamaReminderMode.AFTER_ADHAN -> "مرّت ${setting.delayMinutes} دقيقة بعد أذان الصلاة حسب إعدادك الشخصي"
+            IqamaReminderMode.FIXED_TIME -> "حان موعد التذكير الشخصي المحدد ${setting.fixedTime}"
+        }
         val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) Notification.Builder(context, prayerChannelId) else Notification.Builder(context)
         builder.setSmallIcon(R.drawable.ic_notification_prayer)
             .setContentTitle("تذكير بالإقامة • صلاة ${prayer.arabicLabel}")
-            .setContentText("مضت المدة المحددة بعد دخول وقت الصلاة")
+            .setContentText(description)
             .setAutoCancel(true).setCategory(Notification.CATEGORY_REMINDER)
             .setContentIntent(contentIntent).setPriority(Notification.PRIORITY_HIGH)
         manager.notify(9201 + prayer.ordinal, builder.build())
     }
 
-    private fun enterQuietMode(context: Context, durationMinutes: Int) {
-        if (!PrayerAutomationRepository(context).load().smartSilentMode) return
+    private fun enterQuietMode(
+        context: Context,
+        durationMinutes: Int,
+        requireSmartSilentMode: Boolean = true,
+        scheduledAtMillis: Long = System.currentTimeMillis(),
+        quietUntilMillis: Long? = null
+    ) {
+        val automation = PrayerAutomationRepository(context).load()
+        if (requireSmartSilentMode && !automation.smartSilentMode) return
+        if (!requireSmartSilentMode && !automation.fridayModeEnabled) return
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         if (!manager.isNotificationPolicyAccessGranted) return
         val prefs = context.getSharedPreferences("azkar_prayer_quiet_restore", Context.MODE_PRIVATE)
+        // Reject stale/delayed start alarms before taking a snapshot of the user's
+        // current DND state; otherwise an expired event can leave a stale snapshot.
+        val until = if (quietUntilMillis != null) {
+            quietUntilMillis
+        } else {
+            scheduledAtMillis + durationMinutes.coerceIn(5, 120) * 60_000L
+        }
+        if (until <= System.currentTimeMillis()) return
         if (!prefs.contains("previous_filter")) {
             val currentFilter = manager.currentInterruptionFilter
             val restorableFilter = if (currentFilter == NotificationManager.INTERRUPTION_FILTER_UNKNOWN) {
@@ -356,19 +540,11 @@ internal class PrayerAlarmReceiver : BroadcastReceiver() {
             } else currentFilter
             prefs.edit().putInt("previous_filter", restorableFilter).apply()
         }
-        val until = System.currentTimeMillis() + durationMinutes.coerceIn(5, 120) * 60_000L
         prefs.edit().putLong("quiet_until", maxOf(prefs.getLong("quiet_until", 0L), until)).apply()
         runCatching { manager.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_NONE) }
     }
 
-    private fun restoreAudioMode(context: Context) {
-        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        val prefs = context.getSharedPreferences("azkar_prayer_quiet_restore", Context.MODE_PRIVATE)
-        if (!prefs.contains("previous_filter") || !manager.isNotificationPolicyAccessGranted) return
-        if (prefs.getLong("quiet_until", 0L) > System.currentTimeMillis()) return
-        val previous = prefs.getInt("previous_filter", NotificationManager.INTERRUPTION_FILTER_ALL)
-        runCatching { manager.setInterruptionFilter(previous) }.onSuccess { prefs.edit().remove("previous_filter").remove("quiet_until").apply() }
-    }
+    private fun restoreAudioMode(context: Context) = restorePrayerQuietModeIfExpired(context)
 
     companion object {
         private const val ACTION_RECORD_ACCOUNTABILITY = "ai.bfb.azkar.RECORD_PRAYER_ACCOUNTABILITY"
@@ -407,6 +583,10 @@ internal class PrayerBootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action in setOf(Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED,
                 AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED, Intent.ACTION_MY_PACKAGE_REPLACED)) {
+            // If the quiet interval expired while the device was off, restore as soon
+            // as policy access is available; if it is still active, its end alarm is
+            // re-created below even when prayer-time settings are missing.
+            restorePrayerQuietModeIfExpired(context)
             PrayerAlarmScheduler.reschedule(context)
             DailyPlanAlarmScheduler.scheduleUpcoming(context)
         }

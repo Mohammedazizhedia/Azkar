@@ -8,6 +8,11 @@ plugins {
 val appVersion = rootProject.file("VERSION").readText().trim()
 val appBuildNumber = rootProject.file("BUILD_NUMBER").readText().trim().toInt()
 
+// CI can opt into a project-stable *debug-only* signing key stored in GitHub Secrets.
+// Never reuse this key for a production/release build.
+val debugKeystorePath = System.getenv("AZKAR_DEBUG_KEYSTORE_PATH")
+val debugSigningEnabled = !debugKeystorePath.isNullOrBlank()
+
 android {
     namespace = "ai.bfb.azkar"
     compileSdk = 35
@@ -21,6 +26,8 @@ android {
         versionName = appVersion
         buildConfigField("String", "APP_VERSION", "\"$appVersion\"")
         buildConfigField("int", "APP_BUILD_NUMBER", appBuildNumber.toString())
+        // Ed25519 SubjectPublicKeyInfo (X.509 DER), pinned in the client. The catalog private key stays outside the repository.
+        buildConfigField("String", "QURAN_CATALOG_PUBLIC_KEY_X509", "\"MCowBQYDK2VwAyEAREXC+2Kwqq4uQw4OVHHDscf0g2Ov17P2tGYUWdHWTqI=\"")
     }
 
     buildFeatures {
@@ -28,6 +35,14 @@ android {
     }
 
     signingConfigs {
+        if (debugSigningEnabled) {
+            create("debugStable") {
+                storeFile = file(requireNotNull(debugKeystorePath))
+                storePassword = System.getenv("AZKAR_DEBUG_KEYSTORE_PASSWORD") ?: ""
+                keyAlias = System.getenv("AZKAR_DEBUG_KEY_ALIAS") ?: ""
+                keyPassword = System.getenv("AZKAR_DEBUG_KEY_PASSWORD") ?: ""
+            }
+        }
         create("release") {
             storeFile = rootProject.file(System.getenv("AZKAR_KEYSTORE_PATH") ?: "azkar-release.jks")
             storePassword = System.getenv("AZKAR_KEYSTORE_PASSWORD") ?: ""
@@ -38,9 +53,10 @@ android {
 
     buildTypes {
         debug {
-            // Keep Debug isolated from Release until signing continuity is verified.
+            // Keep Debug isolated from Release; CI uses a stable debug key only when explicitly provisioned.
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-debug"
+            if (debugSigningEnabled) signingConfig = signingConfigs.getByName("debugStable")
         }
         release {
             signingConfig = signingConfigs.getByName("release")
@@ -73,6 +89,8 @@ dependencies {
     implementation("androidx.compose.material:material-icons-extended")
     implementation("androidx.glance:glance-appwidget:1.1.1")
     implementation("androidx.work:work-runtime-ktx:2.10.0")
+    // Ed25519 verification is required below Android 13 (API 33).
+    implementation("org.bouncycastle:bcprov-jdk18on:1.87")
     debugImplementation("androidx.compose.ui:ui-tooling")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")

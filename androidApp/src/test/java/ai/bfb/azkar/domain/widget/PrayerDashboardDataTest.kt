@@ -30,6 +30,20 @@ class PrayerDashboardDataTest {
         assertTrue(next.at.toLocalDate().isEqual(date.plusDays(1)))
     }
 
+    @Test fun previousPrayerIsTodayFajrAfterFajrBegins() {
+        val now = ZonedDateTime.of(date, LocalTime.of(5, 30), ZoneId.of("Africa/Cairo"))
+        val previous = PrayerCountdownCalculator.previousPrayer(now, today.copy(date = date.minusDays(1)), today)
+        assertEquals(PrayerName.FAJR, previous.name)
+        assertEquals(0L, previous.elapsed.toHours())
+    }
+
+    @Test fun beforeFajrPreviousPrayerIsYesterdayIsha() {
+        val now = ZonedDateTime.of(date, LocalTime.of(4, 30), ZoneId.of("Africa/Cairo"))
+        val previous = PrayerCountdownCalculator.previousPrayer(now, today.copy(date = date.minusDays(1)), today)
+        assertEquals(PrayerName.ISHA, previous.name)
+        assertEquals(date.minusDays(1), previous.at.toLocalDate())
+    }
+
     @Test fun parsesValidPrayerMinuteAdjustments() {
         assertEquals(-30, parsePrayerMinuteAdjustment("-30"))
         assertEquals(0, parsePrayerMinuteAdjustment("0"))
