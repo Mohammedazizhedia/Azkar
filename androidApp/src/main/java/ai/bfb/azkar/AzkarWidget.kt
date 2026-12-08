@@ -385,17 +385,18 @@ class AzkarWidget : GlanceAppWidget() {
         val linkedDhikr = if (DashboardWidgetElement.LINKED_COUNTER in elementsSafe(config)) loadLinkedDhikrWidgetData(context, config?.linkedDhikrPlacementId) else null
         // Quran wird progress is read from the same date-keyed DailyPlanStore as the app.
         // Use the device-local plan date, not the prayer-location timezone.
-        val planDate = LocalDate.now(ZoneId.systemDefault())
-        val dailyPlanStore = DailyPlanStore(context.applicationContext)
-        val dailyPlanResult = runCatching { dailyPlanStore.load(planDate) }
-        val quranProgressResult = dailyPlanResult.mapCatching { dailyPlanStore.loadQuranProgress(planDate) }
-        val quranWirdLoadError = dailyPlanResult.exceptionOrNull() ?: quranProgressResult.exceptionOrNull()
-        val quranWirdItems = if (quranWirdLoadError == null) {
-            quranWirdWidgetItems(
-                dailyPlanResult.getOrDefault(emptyList()),
-                quranProgressResult.getOrDefault(emptyMap())
-            )
-        } else emptyList()
+        val quranWirdEnabled = DashboardWidgetElement.QURAN_WIRD_PROGRESS in elements
+        val quranWirdResult = if (quranWirdEnabled) {
+            val planDate = LocalDate.now(ZoneId.systemDefault())
+            val dailyPlanStore = DailyPlanStore(context.applicationContext)
+            runCatching {
+                val tasks = dailyPlanStore.load(planDate)
+                val progress = dailyPlanStore.loadQuranProgress(planDate)
+                quranWirdWidgetItems(tasks, progress)
+            }
+        } else null
+        val quranWirdLoadError = quranWirdResult?.exceptionOrNull()
+        val quranWirdItems = quranWirdResult?.getOrDefault(emptyList()).orEmpty()
 
         provideContent {
             Column(
