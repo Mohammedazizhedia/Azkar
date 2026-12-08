@@ -213,3 +213,11 @@ User authorization: close only work that has passed its acceptance gate; continu
 - No Quran corpus, page artwork, tafsir, tajweed, glossary, translation or recitation asset is treated as installed until source/license/checksum verification succeeds.
 - Existing source includes package validation, offline search, bookmarks, reflections, wird engine/range resolution and Daily Plan navigation/page-open tracking; these still require current-HEAD test and device evidence.
 - Update the dedicated roadmap and this file after each completed implementation batch. Distinguish source presence, automated test, device validation and user acceptance.
+
+
+## Mushaf Download Center safety checkpoint — 2026-12-08
+- [x] Worker validates catalog-declared package size and resumed Content-Range total before integrity verification.
+- [x] Only the `quran_text` package category can currently reach the primary Quran-text installer.
+- Code is on `work/mushaf-download-center-integrity` (commits `219cbf330565a7574767e0c66204ee2c7b17f9b4`, `2513e058a0d74ca39bb0f668e74d59a9d8c3d131`); not yet CI-tested and not part of PR #29's active build.
+- [ ] Add UI, publish a durable signed catalog/package, implement separate optional-package stores, and verify offline/device behavior.
+- No APK claim, no `main` merge, version/build unchanged.
