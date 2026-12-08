@@ -286,3 +286,8 @@ Do not delete or materially weaken an approved requirement without explicit user
 - Quran-aware marker/template logic must avoid double wrapping while preserving original text and citation semantics.
 - Implementation branch: feature/adhkar-experience-redesign-2026-12-08. Master prompt and detailed spec are stored in docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md and docs/ADHKAR_EXPERIENCE_REDESIGN_SPEC.md.
 - First visibility-history domain/repository/test slice is authored but not UI-wired or build-verified.
+
+## 2026-12-08 — Appearance and time controls
+- App-level time display preference is SYSTEM / HOUR_12 / HOUR_24, default SYSTEM. It changes display formatting only; stored prayer instants, timezone rules and alarm scheduling remain unchanged. It is applied to Home, Prayer, Daily Plan and Settings previews.
+- Opacity for glass surfaces, Home cards, per-card overrides and Home image overlay supports 0–100%. Text contrast is computed independently and must not be faded as a side effect of surface opacity.
+- Color selection is visual-first via gradient HSV picker. HEX remains optional under advanced controls, not the primary input path.
