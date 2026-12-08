@@ -7,10 +7,7 @@ import ai.bfb.azkar.domain.visibility.DhikrVisibilityOperationKind
 import org.json.JSONArray
 import org.json.JSONObject
 
-/**
- * Versioned local persistence for the reversible visibility audit log.
- * Corrupt data is surfaced as an error; it is never silently replaced by an empty log.
- */
+/** Versioned local persistence for the reversible visibility audit log. */
 class SharedPreferencesDhikrVisibilityHistoryRepository(
     context: Context,
     private val preferences: SharedPreferences = context.applicationContext
@@ -27,18 +24,15 @@ class SharedPreferencesDhikrVisibilityHistoryRepository(
         return buildList(entries.length()) {
             for (index in 0 until entries.length()) {
                 val item = entries.getJSONObject(index)
-                val ids = item.optJSONArray("placementIds")
-                    ?: throw IllegalStateException("Visibility history placement IDs are missing")
-                val placementIds = buildList(ids.length()) {
-                    for (idIndex in 0 until ids.length()) add(ids.getString(idIndex))
-                }
                 add(
                     DhikrVisibilityOperation(
                         id = item.getString("id"),
                         kind = DhikrVisibilityOperationKind.valueOf(item.getString("kind")),
                         collectionId = item.getString("collectionId"),
-                        placementIds = placementIds,
+                        placementIds = item.readStringList("placementIds"),
                         occurredAtEpochMillis = item.getLong("occurredAtEpochMillis"),
+                        previouslyHiddenPlacementIds = item.readStringList("previouslyHiddenPlacementIds"),
+                        previouslyDismissedPlacementIds = item.readStringList("previouslyDismissedPlacementIds"),
                         undoneAtEpochMillis = if (item.isNull("undoneAtEpochMillis")) null
                             else item.getLong("undoneAtEpochMillis")
                     )
@@ -56,30 +50,32 @@ class SharedPreferencesDhikrVisibilityHistoryRepository(
         }
         val entries = JSONArray()
         history.forEach { operation ->
-            val ids = JSONArray()
-            operation.placementIds.forEach(ids::put)
             entries.put(
                 JSONObject()
                     .put("id", operation.id)
                     .put("kind", operation.kind.name)
                     .put("collectionId", operation.collectionId)
-                    .put("placementIds", ids)
+                    .put("placementIds", operation.placementIds.toJsonArray())
                     .put("occurredAtEpochMillis", operation.occurredAtEpochMillis)
+                    .put("previouslyHiddenPlacementIds", operation.previouslyHiddenPlacementIds.toJsonArray())
+                    .put("previouslyDismissedPlacementIds", operation.previouslyDismissedPlacementIds.toJsonArray())
                     .put("undoneAtEpochMillis", operation.undoneAtEpochMillis ?: JSONObject.NULL)
             )
         }
-        val encoded = JSONObject()
-            .put("schemaVersion", SCHEMA_VERSION)
-            .put("operations", entries)
-            .toString()
+        val encoded = JSONObject().put("schemaVersion", SCHEMA_VERSION).put("operations", entries).toString()
         check(preferences.edit().putString(KEY_HISTORY, encoded).commit()) {
             "Unable to persist dhikr visibility history"
         }
     }
 
-    private object DhikrVisibilityHistoryLimit {
-        const val MAX_OPERATIONS = 500
+    private fun JSONObject.readStringList(key: String): List<String> {
+        val array = optJSONArray(key) ?: return emptyList() // compatible with schema-1 records written before snapshots
+        return buildList(array.length()) { for (index in 0 until array.length()) add(array.getString(index)) }
     }
+
+    private fun List<String>.toJsonArray() = JSONArray().also { array -> forEach(array::put) }
+
+    private object DhikrVisibilityHistoryLimit { const val MAX_OPERATIONS = 500 }
 
     companion object {
         const val PREFERENCES_NAME = "azkar_dhikr_visibility_history"
