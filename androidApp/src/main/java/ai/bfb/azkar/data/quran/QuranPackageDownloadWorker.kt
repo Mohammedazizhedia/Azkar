@@ -1,5 +1,7 @@
 package ai.bfb.azkar.data.quran
 
+import ai.bfb.azkar.BuildConfig
+
 import android.content.Context
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
