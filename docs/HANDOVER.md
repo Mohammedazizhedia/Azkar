@@ -922,3 +922,10 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - Source commits: `701a62b`, `eda6137b5c1b4e13a7e3bceba6df3517413578ca`. Latest confirmed PR head at this point: `eda6137b5c1b4e13a7e3bceba6df3517413578ca`.
 - Remaining: insertion-line indicator (target-card outline remains), Compose pointer/scroll tests, exact-head Gradle compile/tests/lint, CI, Debug APK and device QA. Do not claim any of these without results.
 - Keep PR #31 open and isolated. No rebase/merge/cherry-pick or write to `main`.
+
+
+## 2026-12-08 — Insertion marker handover
+- The active drop target now shows a horizontal line at its top edge, visually indicating insertion immediately before that item. Wired to dhikr cards, browse category/subgroup cards, custom-group member editor, batch-selection custom groups and Settings custom groups.
+- Commits: `36406bf5924492987d3971dd28e88102fd159ec7`, `f852f5c514fe310f917e5a18b4f5f3ee4961ced6`.
+- Side-curtain categories/subgroups are not yet on the free-position helper: the drawer is a vertically scrolling Column, and its handles remain threshold-based. A safe conversion needs a separate drawer scrolling/layout refactor.
+- No exact-head compile, tests, lint, CI, APK or device QA is claimed.
