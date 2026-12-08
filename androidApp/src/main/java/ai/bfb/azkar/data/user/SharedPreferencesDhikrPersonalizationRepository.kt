@@ -31,13 +31,39 @@ internal class SharedPreferencesDhikrPersonalizationRepository(context: Context)
     }
 
     fun ordered(categoryId: String, items: List<Dhikr>): List<Dhikr> {
-        val saved = prefs.getString("order_$categoryId", null)
-            ?.split("|")?.filter { it.isNotBlank() } ?: return items
+        val saved = readOrder(categoryId) ?: legacyParentOrder(categoryId) ?: return items
         val rank = saved.withIndex().associate { it.value to it.index }
         return items.sortedWith(compareBy<Dhikr>({ rank[it.id] ?: Int.MAX_VALUE }, { items.indexOf(it) }))
     }
 
     fun saveOrder(categoryId: String, ids: List<String>) {
-        prefs.edit().putString("order_$categoryId", ids.joinToString("|")).apply()
+        val existing = readOrder(categoryId) ?: legacyParentOrder(categoryId).orEmpty()
+        val merged = mergeDhikrPlacementOrder(existing, ids)
+        prefs.edit().putString("order_$categoryId", merged.joinToString("|")).apply()
     }
+
+    private fun readOrder(categoryId: String): List<String>? =
+        prefs.getString("order_$categoryId", null)?.split("|")?.filter { it.isNotBlank() }
+
+    /** Subgroup scopes inherit the old category order once, then keep an independent order. */
+    private fun legacyParentOrder(categoryId: String): List<String>? {
+        val marker = "::subgroup::"
+        if (!categoryId.contains(marker)) return null
+        return readOrder(categoryId.substringBefore(marker))
+    }
+}
+
+/**
+ * Replace only the positions occupied by the reordered subset. Items outside that subset
+ * (including hidden placements) retain their previous slots and relative order.
+ */
+internal fun mergeDhikrPlacementOrder(existingOrder: List<String>, reorderedIds: List<String>): List<String> {
+    val existing = existingOrder.filter { it.isNotBlank() }.distinct()
+    val reordered = reorderedIds.filter { it.isNotBlank() }.distinct()
+    if (existing.isEmpty()) return reordered
+    val moving = reordered.toSet()
+    val iterator = reordered.iterator()
+    val merged = existing.map { id -> if (id in moving && iterator.hasNext()) iterator.next() else id }.toMutableList()
+    while (iterator.hasNext()) merged.add(iterator.next())
+    return merged
 }

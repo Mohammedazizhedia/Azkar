@@ -8,10 +8,14 @@ import ai.bfb.azkar.data.user.SharedPreferencesFavoritesRepository
 import ai.bfb.azkar.data.user.SharedPreferencesNotesRepository
 import ai.bfb.azkar.data.user.SharedPreferencesDhikrPersonalizationRepository
 import ai.bfb.azkar.data.settings.SharedPreferencesSettingsRepository
+import ai.bfb.azkar.data.experience.SharedPreferencesAdhkarExperiencePreferencesRepository
+import ai.bfb.azkar.domain.experience.AdhkarCurtainPreferences
+import ai.bfb.azkar.domain.experience.HiddenAdhkarRestorationPreferences
 import ai.bfb.azkar.domain.settings.AppSettings
 import ai.bfb.azkar.domain.settings.AccessibilitySettings
 import ai.bfb.azkar.domain.settings.AppearanceMode
 import ai.bfb.azkar.domain.settings.CompletionBehavior
+import ai.bfb.azkar.domain.settings.TimeFormatPreference
 import ai.bfb.azkar.domain.settings.ThemeId
 import ai.bfb.azkar.domain.settings.FontFamilyChoice
 import ai.bfb.azkar.domain.settings.GlassMaterial
@@ -34,6 +38,10 @@ import ai.bfb.azkar.domain.analytics.CounterAnalytics
 import ai.bfb.azkar.domain.suggestions.SmartDhikrCandidate
 import ai.bfb.azkar.domain.suggestions.SmartDhikrSuggestionEngine
 import ai.bfb.azkar.data.trash.SharedPreferencesDhikrTrashRepository
+import ai.bfb.azkar.data.visibility.SharedPreferencesDhikrVisibilityHistoryRepository
+import ai.bfb.azkar.domain.visibility.DhikrVisibilityHistory
+import ai.bfb.azkar.domain.visibility.DhikrVisibilityOperation
+import ai.bfb.azkar.domain.visibility.DhikrVisibilityOperationKind
 import ai.bfb.azkar.domain.trash.TrashEntry
 import ai.bfb.azkar.data.widget.SharedPreferencesPrayerDashboardRepository
 import ai.bfb.azkar.data.quran.QuranOfflinePackageRepository
@@ -86,6 +94,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.horizontalScroll
@@ -93,6 +102,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -102,6 +112,7 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.foundation.Canvas
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.material3.*
@@ -109,6 +120,9 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.foundation.Image
@@ -299,6 +313,12 @@ private fun AzkarApp(
     val settingsRepository = remember(context) {
         SharedPreferencesSettingsRepository(context.applicationContext)
     }
+    val experiencePreferencesRepository = remember(context) {
+        SharedPreferencesAdhkarExperiencePreferencesRepository(context.applicationContext)
+    }
+    var restorationPreferences by remember(experiencePreferencesRepository) {
+        mutableStateOf(runCatching { experiencePreferencesRepository.loadRestoration() }.getOrDefault(HiddenAdhkarRestorationPreferences()))
+    }
     val counterProgressRepository = remember(context) {
         SharedPreferencesCounterProgressRepository(context.applicationContext)
     }
@@ -440,6 +460,8 @@ private fun AzkarApp(
     var selectedDhikrIds by remember { mutableStateOf<Set<String>>(emptySet()) }
     var showGroupSelection by remember { mutableStateOf(false) }
     var selectedGroupsForBatch by remember { mutableStateOf<Set<String>>(emptySet()) }
+    val batchSelectionCustomGroupsListState = rememberLazyListState()
+    var activeBatchCustomGroupDropTargetId by remember { mutableStateOf<String?>(null) }
     var showExportFormats by remember { mutableStateOf(false) }
     var showShareFormats by remember { mutableStateOf(false) }
     var pendingExportText by remember { mutableStateOf<String?>(null) }
@@ -463,10 +485,27 @@ private fun AzkarApp(
                 customGroupsLoadError = it.message ?: "تعذر قراءة المجموعات المحفوظة"
             }
     }
+    fun moveBatchSelectionCustomGroupTo(groupId: String, targetId: String) {
+        val order = customGroups.map { it.id }.toMutableList()
+        val fromIndex = order.indexOf(groupId)
+        val targetIndex = order.indexOf(targetId)
+        if (fromIndex < 0 || targetIndex < 0 || fromIndex == targetIndex) return
+        val moving = order.removeAt(fromIndex)
+        order.add(order.indexOf(targetId), moving)
+        runCatching {
+            customGroupRepository.reorder(order)
+            customGroups = customGroupRepository.loadAll()
+            customGroupsLoadError = null
+        }.onFailure {
+            customGroupsLoadError = it.message ?: "تعذر حفظ ترتيب المجموعات."
+        }
+    }
     var showCreateCustomGroup by remember { mutableStateOf(false) }
     var customGroupName by remember { mutableStateOf("") }
     var editingCustomGroupId by remember { mutableStateOf<String?>(null) }
     var editingGroupMemberOrder by remember { mutableStateOf<List<String>>(emptyList()) }
+    val customGroupMemberListState = rememberLazyListState()
+    var activeCustomGroupMemberDropTargetId by remember { mutableStateOf<String?>(null) }
     val exportDocumentLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
@@ -527,13 +566,22 @@ private fun AzkarApp(
     var adhkarCategoryOrder by remember(context) {
         mutableStateOf(prefs.getString("adhkar_category_order", null)?.split("|")?.filter { it.isNotBlank() }.orEmpty())
     }
-    val drawerCategories = remember(allAdhkar, adhkarCategoryOrder) {
+    var subgroupOrderRevision by remember { mutableIntStateOf(0) }
+    val drawerItemCenters = remember { mutableStateMapOf<String, Float>() }
+    var activeDrawerDropTargetId by remember { mutableStateOf<String?>(null) }
+    var categoryAliasRevision by remember { mutableIntStateOf(0) }
+    val drawerCategories = remember(allAdhkar, adhkarCategoryOrder, categoryAliasRevision) {
         val categories = allAdhkar.map { it.categoryId to it.categoryLabel }.distinctBy { it.first } + ("favorites" to "المفضلة")
+        val withAliases = categories.map { (id, sourceLabel) ->
+            val alias = prefs.getString("adhkar_category_alias_$id", null)?.trim().orEmpty()
+            id to alias.ifBlank { sourceLabel }
+        }
         val rank = adhkarCategoryOrder.withIndex().associate { it.value to it.index }
-        categories.sortedBy { pair -> rank[pair.first] ?: Int.MAX_VALUE }
+        withAliases.sortedBy { pair -> rank[pair.first] ?: Int.MAX_VALUE }
     }
+    val latestDrawerCategories by rememberUpdatedState(drawerCategories)
     fun moveDrawerCategory(categoryId: String, delta: Int) {
-        val order = drawerCategories.map { it.first }.toMutableList()
+        val order = latestDrawerCategories.map { it.first }.toMutableList()
         val fromIndex = order.indexOf(categoryId)
         val toIndex = fromIndex + delta
         if (fromIndex < 0 || toIndex !in order.indices) return
@@ -541,6 +589,33 @@ private fun AzkarApp(
         order.add(toIndex, moving)
         adhkarCategoryOrder = order
         prefs.edit().putString("adhkar_category_order", order.joinToString("|")).apply()
+    }
+    fun moveDrawerCategoryTo(categoryId: String, targetId: String) {
+        if (categoryId == targetId) return
+        val order = latestDrawerCategories.map { it.first }.toMutableList()
+        val fromIndex = order.indexOf(categoryId)
+        val targetIndex = order.indexOf(targetId)
+        if (fromIndex < 0 || targetIndex < 0) return
+        val moving = order.removeAt(fromIndex)
+        order.add(order.indexOf(targetId), moving)
+        if (order == latestDrawerCategories.map { it.first }) return
+        adhkarCategoryOrder = order
+        prefs.edit().putString("adhkar_category_order", order.joinToString("|")).apply()
+    }
+    fun moveSubgroupTo(collectionId: String, subgroupId: String, targetId: String) {
+        if (subgroupId == targetId) return
+        val key = "adhkar_subgroup_order_$collectionId"
+        val current = prefs.getString(key, null)?.split("|")?.filter { it.isNotBlank() }.orEmpty()
+        val known = allAdhkar.filter { it.categoryId == collectionId && !it.subgroupId.isNullOrBlank() }
+            .mapNotNull { it.subgroupId }.distinct()
+        val order = (current.filter { it in known } + known.filterNot { it in current }).toMutableList()
+        val fromIndex = order.indexOf(subgroupId)
+        val targetIndex = order.indexOf(targetId)
+        if (fromIndex < 0 || targetIndex < 0) return
+        val moving = order.removeAt(fromIndex)
+        order.add(order.indexOf(targetId), moving)
+        prefs.edit().putString(key, order.joinToString("|")).apply()
+        subgroupOrderRevision++
     }
     LaunchedEffect(contentPackages) {
         selectedSubgroupId = null
@@ -573,6 +648,112 @@ private fun AzkarApp(
         mutableStateOf(prefs.getStringSet(dismissedPreferenceKey, emptySet()).orEmpty().toSet())
     }
     var completionUndoStack by remember { mutableStateOf<List<DhikrCompletionUndo>>(emptyList()) }
+    val visibilityHistoryRepository = remember(context) {
+        SharedPreferencesDhikrVisibilityHistoryRepository(context.applicationContext)
+    }
+    val initialVisibilityHistoryLoad = remember(visibilityHistoryRepository) {
+        runCatching { visibilityHistoryRepository.load() }
+    }
+    var visibilityHistoryError by remember(visibilityHistoryRepository) {
+        mutableStateOf(initialVisibilityHistoryLoad.exceptionOrNull()?.message)
+    }
+    var visibilityHistoryLoaded by remember(visibilityHistoryRepository) { mutableStateOf(true) }
+    var visibilityHistory by remember(visibilityHistoryRepository) {
+        mutableStateOf(initialVisibilityHistoryLoad.getOrDefault(emptyList()))
+    }
+    var completionVisibilityOperationIds by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
+    var showVisibilityHistoryDialog by remember { mutableStateOf(false) }
+
+    fun persistVisibilityOperation(
+        kind: DhikrVisibilityOperationKind,
+        placementIds: List<String>,
+        collectionId: String = selectedCollection
+    ): String? {
+        if (!visibilityHistoryLoaded) {
+            runCatching { visibilityHistoryRepository.load() }
+                .onSuccess { visibilityHistory = it; visibilityHistoryLoaded = true }
+                .onFailure { visibilityHistoryError = it.message ?: "تعذر قراءة سجل الإخفاء" }
+        }
+        if (visibilityHistoryError != null) return null
+        val affected = placementIds.distinct()
+        if (affected.isEmpty()) return null
+        val operation = DhikrVisibilityOperation(
+            kind = kind,
+            collectionId = collectionId,
+            placementIds = affected,
+            scopeKey = todayKey,
+            occurredAtEpochMillis = System.currentTimeMillis(),
+            previouslyHiddenPlacementIds = hiddenCompletedIds.intersect(affected.toSet()).toList(),
+            previouslyDismissedPlacementIds = dismissedCompletedIds.intersect(affected.toSet())
+                .minus(hiddenCompletedIds).toList()
+        )
+        return runCatching {
+            val updated = DhikrVisibilityHistory.append(visibilityHistory, operation)
+            visibilityHistoryRepository.save(updated)
+            visibilityHistory = updated
+            visibilityHistoryError = null
+            operation.id
+        }.getOrElse {
+            visibilityHistoryError = it.message ?: "تعذر حفظ سجل الإخفاء"
+            null
+        }
+    }
+
+    fun undoLatestVisibilityChange(expectedOperationId: String? = null): Boolean {
+        if (!visibilityHistoryLoaded || visibilityHistoryError != null) return false
+        val result = DhikrVisibilityHistory.undoLatest(
+            history = visibilityHistory,
+            nowEpochMillis = System.currentTimeMillis(),
+            expectedOperationId = expectedOperationId
+        ) ?: return false
+        return runCatching {
+            if (result.command.scopeKey.isBlank() || result.command.scopeKey == todayKey) {
+                val affected = result.command.placementIds.toSet()
+                val restoredHidden = (hiddenCompletedIds - affected) + result.command.restoreHiddenPlacementIds
+                val restoredDismissed = (dismissedCompletedIds - affected) + result.command.restoreDismissedPlacementIds
+                check(
+                    prefs.edit().putStringSet(hiddenPreferenceKey, restoredHidden)
+                        .putStringSet(dismissedPreferenceKey, restoredDismissed).commit()
+                ) { "تعذر حفظ حالة ظهور الأذكار بعد التراجع" }
+                hiddenCompletedIds = restoredHidden
+                dismissedCompletedIds = restoredDismissed
+            }
+            visibilityHistoryRepository.save(result.history)
+            visibilityHistory = result.history
+            visibilityHistoryError = null
+            true
+        }.getOrElse {
+            visibilityHistoryError = it.message ?: "تعذر التراجع عن آخر عملية"
+            false
+        }
+    }
+    fun restoreAllHiddenAdhkar(): Boolean {
+        if (!visibilityHistoryLoaded || visibilityHistoryError != null) return false
+        val knownIds = allAdhkar.map { it.id }.toSet()
+        val affected = (hiddenCompletedIds + dismissedCompletedIds).intersect(knownIds)
+        if (affected.isEmpty()) return false
+        if (persistVisibilityOperation(
+                kind = DhikrVisibilityOperationKind.SHOW_ALL,
+                placementIds = affected.toList(),
+                collectionId = "__all_collections__"
+            ) == null
+        ) return false
+        val restoredHidden = hiddenCompletedIds - affected
+        val restoredDismissed = dismissedCompletedIds - affected
+        return runCatching {
+            check(
+                prefs.edit().putStringSet(hiddenPreferenceKey, restoredHidden)
+                    .putStringSet(dismissedPreferenceKey, restoredDismissed).commit()
+            ) { "تعذر حفظ استعادة جميع الأذكار المخفية" }
+            hiddenCompletedIds = restoredHidden
+            dismissedCompletedIds = restoredDismissed
+            true
+        }.getOrElse {
+            visibilityHistoryError = it.message ?: "تعذرت استعادة جميع الأذكار المخفية"
+            false
+        }
+    }
+
     var activePlanDhikrDate by remember {
         mutableStateOf(initialPlanDate?.let { runCatching { LocalDate.parse(it) }.getOrNull() })
     }
@@ -580,15 +761,9 @@ private fun AzkarApp(
     var returnToPrayerDashboardAfterDhikr by remember { mutableStateOf(false) }
     var prayerSessionDhikrIds by remember { mutableStateOf<Set<String>?>(null) }
     var initialPlanDeepLinkConsumed by remember { mutableStateOf(false) }
-    // Completed-card hiding is temporary for the current reading session.
-    // Returning home restores visibility without changing counter progress/history.
-    fun restoreHiddenAdhkarForListSwitch() {
-        prefs.edit().remove(hiddenPreferenceKey).remove(dismissedPreferenceKey).apply()
-        hiddenCompletedIds = emptySet()
-        dismissedCompletedIds = emptySet()
-    }
+    // Assigned below, after progress/targets are available. The callback runs only from user navigation.
+    var handleAdhkarCollectionChange: (String) -> Unit = {}
     fun restoreHiddenAdhkarWhenReturningHome() {
-        restoreHiddenAdhkarForListSwitch()
         completionUndoStack = emptyList()
         activePlanDhikrDate = null
     }
@@ -601,13 +776,23 @@ private fun AzkarApp(
         }.let { items ->
             prayerSessionDhikrIds?.let { ids -> items.filter { it.id in ids } } ?: items
         }
-        val orderedItems = personalizationRepository.ordered(selectedCollection, selectedItems)
+        val orderedItems = personalizationRepository.ordered(dhikrOrderScopeId(selectedCollection, selectedSubgroupId), selectedItems)
         val notTrashed = orderedItems.filterNot { it.id in hiddenDhikrIds }
         if (showCompletedDhikr) notTrashed else notTrashed.filterNot { item ->
             item.id in dismissedCompletedIds ||
                 (appSettings.completionBehavior in setOf(CompletionBehavior.HIDE_WITH_UNDO, CompletionBehavior.HIDE_ON_SWIPE) && item.id in hiddenCompletedIds)
         }
     }
+    val latestVisibleAdhkar by rememberUpdatedState(visibleAdhkar)
+    val currentCollectionPlacementIds = remember(allAdhkar, selectedCollection, selectedSubgroupId, favoriteIds) {
+        allAdhkar.filter { item ->
+            if (selectedCollection == "favorites") item.id in favoriteIds
+            else item.categoryId == selectedCollection &&
+                (selectedSubgroupId == null || item.subgroupId == selectedSubgroupId)
+        }.map { it.id }.toSet()
+    }
+    val hiddenInCurrentCollection = (hiddenCompletedIds + dismissedCompletedIds).intersect(currentCollectionPlacementIds)
+
     var globalTarget by remember(appSettings.globalRepetitionDefault) { mutableIntStateOf(appSettings.globalRepetitionDefault) }
     var categoryTargets by remember {
         mutableStateOf(
@@ -672,6 +857,48 @@ private fun AzkarApp(
     }
     val collectionProgress = if (collectionItemsForProgress.isEmpty()) 0f
         else completedDhikrCount.toFloat() / collectionItemsForProgress.size.toFloat()
+
+    var collectionsLeftSinceLastVisit by remember { mutableStateOf<Set<String>>(emptySet()) }
+    fun restoreHiddenForCollection(collectionId: String) {
+        val placementIds = (if (collectionId == "favorites") allAdhkar.filter { it.id in favoriteIds } else allAdhkar.filter { it.categoryId == collectionId }).map { it.id }.toSet()
+        val affected = (hiddenCompletedIds + dismissedCompletedIds).intersect(placementIds)
+        if (affected.isEmpty()) return
+        if (persistVisibilityOperation(
+                kind = DhikrVisibilityOperationKind.RESTORE,
+                placementIds = affected.toList(),
+                collectionId = collectionId
+            ) == null
+        ) return
+        val restoredHidden = hiddenCompletedIds - affected
+        val restoredDismissed = dismissedCompletedIds - affected
+        runCatching {
+            check(
+                prefs.edit().putStringSet(hiddenPreferenceKey, restoredHidden)
+                    .putStringSet(dismissedPreferenceKey, restoredDismissed).commit()
+            ) { "تعذر حفظ استعادة أذكار المجموعة" }
+            hiddenCompletedIds = restoredHidden
+            dismissedCompletedIds = restoredDismissed
+        }.onFailure {
+            visibilityHistoryError = it.message ?: "تعذرت استعادة أذكار المجموعة"
+        }
+    }
+    handleAdhkarCollectionChange = { nextCollectionId ->
+        val previousCollectionId = selectedCollection
+        if (nextCollectionId != previousCollectionId) {
+            val previousItems = (if (previousCollectionId == "favorites") allAdhkar.filter { it.id in favoriteIds } else allAdhkar.filter { it.categoryId == previousCollectionId }).filterNot { it.id in hiddenDhikrIds }
+            val previousCollectionComplete = previousItems.isNotEmpty() && previousItems.all { item ->
+                (progress[item.id] ?: 0) >= (targets[item.id] ?: item.initialTarget).coerceAtLeast(1)
+            }
+            if (restorationPreferences.restoreWhenLeavingIncompleteCategory && !previousCollectionComplete) {
+                restoreHiddenForCollection(previousCollectionId)
+            }
+            collectionsLeftSinceLastVisit = collectionsLeftSinceLastVisit + previousCollectionId
+        }
+        if (restorationPreferences.restoreWhenLeavingAndReturning && nextCollectionId in collectionsLeftSinceLastVisit) {
+            restoreHiddenForCollection(nextCollectionId)
+        }
+        collectionsLeftSinceLastVisit = collectionsLeftSinceLastVisit - nextCollectionId
+    }
     var counterEvents by remember(counterActivityRepository) {
         mutableStateOf(emptyList<CounterActivityEvent>())
     }
@@ -713,7 +940,7 @@ private fun AzkarApp(
         GlassMaterial.LIQUID -> 0.95f
         GlassMaterial.CLEAR -> 0.72f
     }
-    val effectiveGlassOpacity = if (useGlassSurfaces) (glassSettings.glassOpacity * materialOpacityFactor).coerceIn(0.35f, 0.95f) else 1f
+    val effectiveGlassOpacity = if (useGlassSurfaces) (glassSettings.glassOpacity * materialOpacityFactor).coerceIn(0f, 1f) else 1f
     val glassSurface = if (useGlassSurfaces) opaqueGlassSurface.copy(alpha = effectiveGlassOpacity) else opaqueGlassSurface
     val effectiveGlassSurface = Color(
         red = (customBackground ?: basePalette.background).red * (1f - glassSurface.alpha) + glassSurface.red * glassSurface.alpha,
@@ -735,10 +962,48 @@ private fun AzkarApp(
     )
     val scope = rememberCoroutineScope()
     val drawerState = rememberDrawerState(DrawerValue.Closed)
+    var bubblePreferences by remember(experiencePreferencesRepository) {
+        mutableStateOf(runCatching { experiencePreferencesRepository.loadBubble() }.getOrDefault(ai.bfb.azkar.domain.experience.DhikrBubblePreferences()))
+    }
+    var bubbleDismissed by remember { mutableStateOf(false) }
+    var curtainPreferences by remember(experiencePreferencesRepository) {
+        mutableStateOf(runCatching { experiencePreferencesRepository.loadCurtain() }.getOrDefault(AdhkarCurtainPreferences()))
+    }
+    LaunchedEffect(showSettings, experiencePreferencesRepository) {
+        if (!showSettings) {
+            runCatching { experiencePreferencesRepository.loadBubble() }
+                .onSuccess { bubblePreferences = it; bubbleDismissed = false }
+            runCatching { experiencePreferencesRepository.loadCurtain() }
+                .onSuccess { curtainPreferences = it }
+            runCatching { experiencePreferencesRepository.loadRestoration() }
+                .onSuccess { restorationPreferences = it }
+        }
+    }
+    val isAdhkarExperienceRoute = !showHomeDashboard && !showPrayerDashboard && !showQuranReader &&
+        !showSettings && !showWidgetStudio && !showContentManagement && !showStatistics &&
+        !showAppearance && !showFocusMode
+    LaunchedEffect(isAdhkarExperienceRoute, showHomeDashboard, showPrayerDashboard, showQuranReader) {
+        if (!isAdhkarExperienceRoute) drawerState.close()
+        if (!isAdhkarExperienceRoute && (showHomeDashboard || showPrayerDashboard || showQuranReader)) {
+            val leavingItems = allAdhkar.filter { it.categoryId == selectedCollection && it.id !in hiddenDhikrIds }
+            val leavingComplete = leavingItems.isNotEmpty() && leavingItems.all { item ->
+                (progress[item.id] ?: 0) >= (targets[item.id] ?: item.initialTarget).coerceAtLeast(1)
+            }
+            if (restorationPreferences.restoreWhenLeavingIncompleteCategory && !leavingComplete) {
+                restoreHiddenForCollection(selectedCollection)
+            }
+            collectionsLeftSinceLastVisit = collectionsLeftSinceLastVisit + selectedCollection
+        }
+    }
     var selectionMode by remember { mutableStateOf(false) }
     var focusMode by remember { mutableStateOf(false) }
     var showDhikrToolsMenu by remember { mutableStateOf(false) }
     var categoryOrderMenuId by remember { mutableStateOf<String?>(null) }
+    var activeCategoryDropTargetId by remember { mutableStateOf<String?>(null) }
+    var activeSubgroupDropTargetId by remember { mutableStateOf<String?>(null) }
+    var categoryRenameTarget by remember { mutableStateOf<Pair<String, String>?>(null) }
+    var categoryRenameText by remember { mutableStateOf("") }
+    var expandedDrawerSubgroupIds by remember { mutableStateOf<Set<String>>(emptySet()) }
     var customGroupOrderMenuId by remember { mutableStateOf<String?>(null) }
     var groupMemberOrderMenuId by remember { mutableStateOf<String?>(null) }
     var focusIndex by remember { mutableIntStateOf(0) }
@@ -789,6 +1054,10 @@ private fun AzkarApp(
             .putStringSet(hiddenPreferenceKey, restoredHidden)
             .putStringSet(dismissedPreferenceKey, restoredDismissed)
             .apply()
+        completionVisibilityOperationIds[completedEntry.dhikrId]?.let { operationId ->
+            undoLatestVisibilityChange(operationId)
+            completionVisibilityOperationIds = completionVisibilityOperationIds - completedEntry.dhikrId
+        }
         progress = progress + (completedEntry.dhikrId to completedEntry.previousCount)
         counterProgressRepository.save(completedEntry.dhikrId, completedEntry.previousCount)
         refreshLinkedWidgets()
@@ -797,6 +1066,7 @@ private fun AzkarApp(
         return true
     }
     val listState = rememberLazyListState()
+    var activeReorderTargetId by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(pendingPlanDhikrId, visibleAdhkar) {
         val targetId = pendingPlanDhikrId ?: return@LaunchedEffect
         val targetIndex = visibleAdhkar.indexOfFirst { it.id == targetId }
@@ -892,37 +1162,128 @@ private fun AzkarApp(
     ) {
         ModalNavigationDrawer(
             drawerState = drawerState,
-            gesturesEnabled = true,
+            gesturesEnabled = isAdhkarExperienceRoute && curtainPreferences.enabled && curtainPreferences.openFromRightEdge,
             drawerContent = {
                 ModalDrawerSheet(
+                    modifier = Modifier.fillMaxWidth(curtainPreferences.widthPercent / 100f).widthIn(max = 380.dp),
                     drawerContainerColor = palette.surface,
                     drawerContentColor = palette.text
                 ) {
                     Column(
-                        Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()).padding(14.dp),
+                        Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()).padding(if (curtainPreferences.presentation == DrawerPresentation.COMPACT_LIST) 9.dp else 14.dp),
                         verticalArrangement = Arrangement.spacedBy(5.dp)
                     ) {
                         Text("أذكار", color = palette.accent, fontSize = 24.sp, fontWeight = FontWeight.Bold)
                         Text("القوائم والأدوات", color = palette.muted, fontSize = 11.sp)
                         HorizontalDivider(color = palette.accent.copy(alpha = .2f))
                         Text("الأقسام", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                        drawerCategories.forEachIndexed { index, pair ->
+                        if (curtainPreferences.presentation == DrawerPresentation.GRID_CARDS) {
+                            drawerCategories.chunked(2).forEach { categoryRow ->
+                                Row(
+                                    Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    categoryRow.forEach { (id, label) ->
+                                        val categoryIndex = drawerCategories.indexOfFirst { it.first == id }
+                                        Box(Modifier.weight(1f)) {
+                                            Surface(
+                                                modifier = Modifier.fillMaxWidth().clickable {
+                                                    handleAdhkarCollectionChange(id)
+                                                    selectedCollection = id
+                                                    selectedSubgroupId = null
+                                                    val hasSubgroups = id != "favorites" && allAdhkar.any { it.categoryId == id && !it.subgroupId.isNullOrBlank() }
+                                                    adhkarBrowseLevel = if (openLeafGroupsDirectly && !hasSubgroups && id != "favorites") 2 else 1
+                                                    scope.launch { drawerState.close() }
+                                                },
+                                                shape = RoundedCornerShape(14.dp),
+                                                color = if (selectedCollection == id) palette.accent.copy(alpha = .16f) else palette.background
+                                            ) {
+                                                Column(
+                                                    Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 18.dp),
+                                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                                    verticalArrangement = Arrangement.spacedBy(7.dp)
+                                                ) {
+                                                    if (curtainPreferences.showIcons) {
+                                                        Icon(
+                                                            adhkarCategoryIcon(id),
+                                                            contentDescription = null,
+                                                            tint = if (selectedCollection == id) palette.accent else palette.muted,
+                                                            modifier = Modifier.size((curtainPreferences.iconSizeDp - if (curtainPreferences.presentation == DrawerPresentation.COMPACT_LIST) 2 else 0).dp)
+                                                        )
+                                                    }
+                                                    if (curtainPreferences.showLabels) {
+                                                        Text(
+                                                            label,
+                                                            color = if (selectedCollection == id) palette.accent else palette.text,
+                                                            fontSize = 12.sp,
+                                                            fontWeight = if (selectedCollection == id) FontWeight.Bold else FontWeight.Medium,
+                                                            maxLines = 2
+                                                        )
+                                                    }
+                                                }
+                                            }
+                                            Box(Modifier.align(Alignment.TopEnd)) {
+                                                IconButton(
+                                                    onClick = { categoryOrderMenuId = id },
+                                                    modifier = Modifier.size(30.dp)
+                                                ) {
+                                                    Icon(Icons.Default.MoreVert, contentDescription = "خيارات $label", tint = palette.muted, modifier = Modifier.size(17.dp))
+                                                }
+                                                DropdownMenu(
+                                                    expanded = categoryOrderMenuId == id,
+                                                    onDismissRequest = { categoryOrderMenuId = null }
+                                                ) {
+                                                    DropdownMenuItem(
+                                                        text = { Text("تعديل اسم الفئة") },
+                                                        leadingIcon = { Icon(Icons.Default.Edit, contentDescription = null) },
+                                                        onClick = {
+                                                            categoryOrderMenuId = null
+                                                            categoryRenameTarget = id to label
+                                                            categoryRenameText = label
+                                                        }
+                                                    )
+                                                    DropdownMenuItem(
+                                                        text = { Text("رفع المجموعة") },
+                                                        leadingIcon = { Icon(Icons.Default.ArrowUpward, contentDescription = null) },
+                                                        enabled = categoryIndex > 0,
+                                                        onClick = { categoryOrderMenuId = null; moveDrawerCategory(id, -1) }
+                                                    )
+                                                    DropdownMenuItem(
+                                                        text = { Text("خفض المجموعة") },
+                                                        leadingIcon = { Icon(Icons.Default.ArrowDownward, contentDescription = null) },
+                                                        enabled = categoryIndex < drawerCategories.lastIndex,
+                                                        onClick = { categoryOrderMenuId = null; moveDrawerCategory(id, 1) }
+                                                    )
+                                                }
+                                            }
+                                        }
+                                    }
+                                    if (categoryRow.size == 1) Spacer(Modifier.weight(1f))
+                                }
+                            }
+                        } else {
+                            drawerCategories.forEachIndexed { index, pair ->
                             val id = pair.first
                             val label = pair.second
-                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Row(
+                                Modifier.fillMaxWidth()
+                                    .onGloballyPositioned { drawerItemCenters["category:$id"] = it.positionInRoot().y + it.size.height / 2f }
+                                    .drawWithContent { drawContent(); if (activeDrawerDropTargetId == "category:$id") drawLine(palette.accent, androidx.compose.ui.geometry.Offset(0f, 0f), androidx.compose.ui.geometry.Offset(size.width, 0f), strokeWidth = 3.dp.toPx()) },
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
                                 NavigationDrawerItem(
                                     modifier = Modifier.weight(1f),
-                                    label = { Text(label) },
+                                    label = { Text(label, fontSize = if (!curtainPreferences.showLabels) 1.sp else if (curtainPreferences.presentation == DrawerPresentation.COMPACT_LIST) 12.sp else 14.sp, color = if (curtainPreferences.showLabels) palette.text else Color.Transparent) },
                                     selected = selectedCollection == id,
                                     onClick = {
-                                        restoreHiddenAdhkarForListSwitch()
+                                        handleAdhkarCollectionChange(id)
                                         selectedCollection = id
                                         selectedSubgroupId = null
                                         val hasSubgroups = id != "favorites" && allAdhkar.any { it.categoryId == id && !it.subgroupId.isNullOrBlank() }
                                         adhkarBrowseLevel = if (openLeafGroupsDirectly && !hasSubgroups && id != "favorites") 2 else 1
                                         scope.launch { drawerState.close() }
                                     },
-                                    icon = { Text(adhkarCategoryEmoji(id), fontSize = 18.sp) },
+                                    icon = { if (curtainPreferences.showIcons) Icon(adhkarCategoryIcon(id), contentDescription = null, tint = if (selectedCollection == id) palette.accent else palette.muted, modifier = Modifier.size((curtainPreferences.iconSizeDp - if (curtainPreferences.presentation == DrawerPresentation.COMPACT_LIST) 2 else 0).dp)) },
                                     colors = NavigationDrawerItemDefaults.colors(
                                         selectedContainerColor = palette.accent.copy(alpha = .16f),
                                         selectedTextColor = palette.accent,
@@ -932,10 +1293,34 @@ private fun AzkarApp(
                                     )
                                 )
                                 Box {
+                                    Icon(
+                                        Icons.Default.DragHandle,
+                                        contentDescription = "اسحب لإعادة ترتيب المجموعة",
+                                        tint = palette.muted,
+                                        modifier = Modifier.size(22.dp)
+                                            .onGloballyPositioned { drawerItemCenters["category_handle:$id"] = it.positionInRoot().y + it.size.height / 2f }
+                                            .drawerFreeReorderDragHandle(
+                                                itemId = "category:$id",
+                                                itemOrder = drawerCategories.map { it.first },
+                                                itemCenters = drawerItemCenters,
+                                                handleCenterY = drawerItemCenters["category_handle:$id"] ?: 0f,
+                                                onTargetChanged = { activeDrawerDropTargetId = it },
+                                                onDrop = { target -> moveDrawerCategoryTo(id, target.removePrefix("category:")) }
+                                            )
+                                    )
                                     IconButton(onClick = { categoryOrderMenuId = id }, modifier = Modifier.size(34.dp)) {
                                         Icon(Icons.Default.SwapVert, contentDescription = "خيارات ترتيب المجموعة", tint = palette.muted, modifier = Modifier.size(18.dp))
                                     }
                                     DropdownMenu(expanded = categoryOrderMenuId == id, onDismissRequest = { categoryOrderMenuId = null }) {
+                                        DropdownMenuItem(
+                                            text = { Text("تعديل اسم الفئة") },
+                                            leadingIcon = { Icon(Icons.Default.Edit, contentDescription = null) },
+                                            onClick = {
+                                                categoryOrderMenuId = null
+                                                categoryRenameTarget = id to label
+                                                categoryRenameText = label
+                                            }
+                                        )
                                         DropdownMenuItem(
                                             text = { Text("رفع المجموعة") },
                                             leadingIcon = { Icon(Icons.Default.ArrowUpward, contentDescription = null) },
@@ -952,21 +1337,95 @@ private fun AzkarApp(
                                 }
                             }
                         }
-                        val drawerSubgroups = allAdhkar.filter { it.categoryId == selectedCollection && it.subgroupId != null && it.subgroupLabel != null }.distinctBy { it.subgroupId }
+                        }
+                        val drawerSubgroups = remember(allAdhkar, selectedCollection, subgroupOrderRevision) {
+                            val savedOrder = prefs.getString("adhkar_subgroup_order_$selectedCollection", null)
+                                ?.split("|")?.filter { it.isNotBlank() }.orEmpty()
+                            val savedRank = savedOrder.withIndex().associate { it.value to it.index }
+                            allAdhkar
+                                .filter { it.categoryId == selectedCollection && it.subgroupId != null && it.subgroupLabel != null }
+                                .distinctBy { it.subgroupId }
+                                .sortedWith(compareBy<Dhikr> { savedRank[it.subgroupId.orEmpty()] ?: Int.MAX_VALUE }.thenBy { it.subgroupLabel.orEmpty() })
+                        }
                         if (drawerSubgroups.isNotEmpty()) {
                             Text("التصنيفات الفرعية", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                             NavigationDrawerItem(
-                                label = { Text("كل التصنيفات") },
-                                selected = selectedSubgroupId == null,
-                                onClick = { restoreHiddenAdhkarForListSwitch(); selectedSubgroupId = null; adhkarBrowseLevel = 1; scope.launch { drawerState.close() } }
+                                label = { Text("كل التصنيفات", fontSize = if (!curtainPreferences.showLabels) 1.sp else if (curtainPreferences.presentation == DrawerPresentation.COMPACT_LIST) 12.sp else 14.sp, color = if (curtainPreferences.showLabels) palette.text else Color.Transparent) },
+                                selected = selectedSubgroupId == null && adhkarBrowseLevel == 1,
+                                icon = { if (curtainPreferences.showIcons) Icon(Icons.Default.FolderOpen, contentDescription = null, modifier = Modifier.size((curtainPreferences.iconSizeDp - if (curtainPreferences.presentation == DrawerPresentation.COMPACT_LIST) 2 else 0).dp)) },
+                                onClick = { selectedSubgroupId = null; adhkarBrowseLevel = 1; scope.launch { drawerState.close() } }
                             )
                             drawerSubgroups.forEach { sub ->
-                                NavigationDrawerItem(
-                                    label = { Text(sub.subgroupLabel.orEmpty()) },
-                                    selected = selectedSubgroupId == sub.subgroupId,
-                                    icon = { Text("📂", fontSize = 16.sp) },
-                                    onClick = { restoreHiddenAdhkarForListSwitch(); selectedSubgroupId = sub.subgroupId; adhkarBrowseLevel = 2; scope.launch { drawerState.close() } }
-                                )
+                                val subgroupId = sub.subgroupId.orEmpty()
+                                val subgroupEntries = allAdhkar.filter { it.categoryId == selectedCollection && it.subgroupId == subgroupId }
+                                Column {
+                                    Row(
+                                        Modifier.fillMaxWidth()
+                                            .onGloballyPositioned { drawerItemCenters["subgroup:$subgroupId"] = it.positionInRoot().y + it.size.height / 2f }
+                                            .drawWithContent { drawContent(); if (activeDrawerDropTargetId == "subgroup:$subgroupId") drawLine(palette.accent, androidx.compose.ui.geometry.Offset(0f, 0f), androidx.compose.ui.geometry.Offset(size.width, 0f), strokeWidth = 3.dp.toPx()) },
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        NavigationDrawerItem(
+                                            modifier = Modifier.weight(1f),
+                                            label = { Text(sub.subgroupLabel.orEmpty(), fontSize = if (!curtainPreferences.showLabels) 1.sp else if (curtainPreferences.presentation == DrawerPresentation.COMPACT_LIST) 12.sp else 14.sp, color = if (curtainPreferences.showLabels) palette.text else Color.Transparent) },
+                                            selected = selectedSubgroupId == subgroupId && adhkarBrowseLevel == 2,
+                                            icon = { if (curtainPreferences.showIcons) Icon(Icons.Default.FolderOpen, contentDescription = null, modifier = Modifier.size((curtainPreferences.iconSizeDp - if (curtainPreferences.presentation == DrawerPresentation.COMPACT_LIST) 2 else 0).dp)) },
+                                            onClick = {
+                                                selectedSubgroupId = subgroupId
+                                                adhkarBrowseLevel = 2
+                                                scope.launch { drawerState.close() }
+                                            }
+                                        )
+                                        Icon(
+                                            Icons.Default.DragHandle,
+                                            contentDescription = "اسحب لإعادة ترتيب المجموعة الفرعية",
+                                            tint = palette.muted,
+                                            modifier = Modifier.size(22.dp)
+                                                .onGloballyPositioned { drawerItemCenters["subgroup_handle:$subgroupId"] = it.positionInRoot().y + it.size.height / 2f }
+                                                .drawerFreeReorderDragHandle(
+                                                    itemId = "subgroup:$subgroupId",
+                                                    itemOrder = drawerSubgroups.mapNotNull { it.subgroupId?.let { id -> "subgroup:$id" } },
+                                                    itemCenters = drawerItemCenters,
+                                                    handleCenterY = drawerItemCenters["subgroup_handle:$subgroupId"] ?: 0f,
+                                                    onTargetChanged = { activeDrawerDropTargetId = it },
+                                                    onDrop = { target -> moveSubgroupTo(selectedCollection, subgroupId, target.removePrefix("subgroup:")) }
+                                                )
+                                        )
+                                        IconButton(
+                                            onClick = {
+                                                expandedDrawerSubgroupIds = if (subgroupId in expandedDrawerSubgroupIds) {
+                                                    expandedDrawerSubgroupIds - subgroupId
+                                                } else {
+                                                    expandedDrawerSubgroupIds + subgroupId
+                                                }
+                                            },
+                                            modifier = Modifier.size(34.dp)
+                                        ) {
+                                            Icon(
+                                                if (subgroupId in expandedDrawerSubgroupIds) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                                                contentDescription = if (subgroupId in expandedDrawerSubgroupIds) "طي الأذكار الفرعية" else "عرض الأذكار الفرعية",
+                                                tint = palette.accent
+                                            )
+                                        }
+                                    }
+                                    if (subgroupId in expandedDrawerSubgroupIds) {
+                                        Column(Modifier.padding(start = 18.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                            subgroupEntries.forEach { entry ->
+                                                NavigationDrawerItem(
+                                                    label = { Text(entry.title, fontSize = if (curtainPreferences.showLabels) 11.sp else 1.sp, color = if (curtainPreferences.showLabels) palette.text else Color.Transparent) },
+                                                    selected = pendingPlanDhikrId == entry.id && adhkarBrowseLevel == 2,
+                                                    icon = { if (curtainPreferences.showIcons) Icon(Icons.Default.Circle, contentDescription = null, modifier = Modifier.size((curtainPreferences.iconSizeDp / 2).dp)) },
+                                                    onClick = {
+                                                        selectedSubgroupId = subgroupId
+                                                        adhkarBrowseLevel = 2
+                                                        pendingPlanDhikrId = entry.id
+                                                        scope.launch { drawerState.close() }
+                                                    }
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
                             }
                         }
                         HorizontalDivider(color = palette.accent.copy(alpha = .2f))
@@ -986,15 +1445,19 @@ private fun AzkarApp(
                         }
                         NavigationDrawerItem(label = { Text("إدارة المجموعات المخصصة") }, selected = false, onClick = { selectedGroupsForBatch = emptySet(); showGroupSelection = true; scope.launch { drawerState.close() } }, icon = { Icon(Icons.Default.FolderSpecial, contentDescription = null) })
                         HorizontalDivider(color = palette.accent.copy(alpha = .2f))
-                        Text("الأدوات", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                        NavigationDrawerItem(label = { Text("لوحة الإحصائيات والخطة اليومية") }, selected = false, onClick = { returnHomeAfterStatistics = false; showStatistics = true; scope.launch { drawerState.close() } }, icon = { Icon(Icons.Default.Insights, contentDescription = null) })
-                        NavigationDrawerItem(label = { Text("المظهر والخط") }, selected = false, onClick = { showAppearance = true; scope.launch { drawerState.close() } }, icon = { Icon(Icons.Default.Palette, contentDescription = null) })
-                        NavigationDrawerItem(label = { Text("الإعدادات") }, selected = false, onClick = { showSettings = true; scope.launch { drawerState.close() } }, icon = { Icon(Icons.Default.Settings, contentDescription = null) })
-                        NavigationDrawerItem(label = { Text("مواقيت الصلاة") }, selected = false, onClick = { returnToDailyPlanAfterPrayerDashboard = false; showPrayerDashboard = true; scope.launch { drawerState.close() } }, icon = { Icon(Icons.Default.Mosque, contentDescription = null) })
-                        NavigationDrawerItem(label = { Text("الصلاة والودجات") }, selected = false, onClick = { returnToPrayerAfterWidgetStudio = false; showWidgetStudio = true; scope.launch { drawerState.close() } }, icon = { Icon(Icons.Default.Widgets, contentDescription = null) })
-                        NavigationDrawerItem(label = { Text("المصحف الشريف") }, selected = false, onClick = { showQuranReader = true; scope.launch { drawerState.close() } }, icon = { Icon(Icons.Default.Book, contentDescription = null) })
-                        NavigationDrawerItem(label = { Text("إدارة المحتوى") }, selected = false, onClick = { showContentManagement = true; scope.launch { drawerState.close() } }, icon = { Icon(Icons.Default.FolderOpen, contentDescription = null) })
-                        NavigationDrawerItem(label = { Text("سلة المحذوفات") }, selected = false, onClick = { showTrashDialog = true; scope.launch { drawerState.close() } }, icon = { Icon(Icons.Default.DeleteOutline, contentDescription = null) })
+                        Text("أدوات الأذكار", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                        NavigationDrawerItem(
+                            label = { Text("سجل إخفاء الأذكار") },
+                            selected = false,
+                            onClick = { showVisibilityHistoryDialog = true; scope.launch { drawerState.close() } },
+                            icon = { Icon(Icons.Default.History, contentDescription = null) }
+                        )
+                        NavigationDrawerItem(
+                            label = { Text("سلة المحذوفات") },
+                            selected = false,
+                            onClick = { showTrashDialog = true; scope.launch { drawerState.close() } },
+                            icon = { Icon(Icons.Default.DeleteOutline, contentDescription = null) }
+                        )
                         NavigationDrawerItem(label = { Text(if (focusSessionStorageError != null) "جلسة التركيز غير متاحة" else if (focusSession == null) "بدء جلسة تركيز" else "استئناف جلسة التركيز") }, selected = false, onClick = {
                             if (focusSessionStorageError == null) {
                                 val saved = focusSession?.takeIf { session -> allAdhkar.any { it.id == session.activePlacementId && (session.collectionId == "favorites" && it.id in favoriteIds || it.categoryId == session.collectionId) } }
@@ -1023,13 +1486,39 @@ private fun AzkarApp(
                 fontScale = appSettings.accessibility.fontScale,
                 fontFamilyChoice = appSettings.accessibility.fontFamily
             ) {
-                Column(Modifier.fillMaxSize().padding(horizontal = 12.dp)) {
+                Column(
+                    Modifier.fillMaxSize().padding(horizontal = 12.dp)
+                        .pointerInput(isAdhkarExperienceRoute, curtainPreferences) {
+                            if (isAdhkarExperienceRoute && curtainPreferences.enabled && curtainPreferences.openFromLeftEdge) {
+                                var startX = Float.POSITIVE_INFINITY
+                                var dragDistance = 0f
+                                detectHorizontalDragGestures(
+                                    onDragStart = { startX = it.x; dragDistance = 0f },
+                                    onHorizontalDrag = { _, amount -> dragDistance += amount },
+                                    onDragEnd = {
+                                        val beganAtLeftEdge = startX <= size.width * 0.07f
+                                        val crossedThreshold = dragDistance >= size.width * 0.10f
+                                        if (beganAtLeftEdge && crossedThreshold && drawerState.isClosed) {
+                                            scope.launch { drawerState.open() }
+                                        }
+                                        startX = Float.POSITIVE_INFINITY
+                                        dragDistance = 0f
+                                    },
+                                    onDragCancel = { startX = Float.POSITIVE_INFINITY; dragDistance = 0f }
+                                )
+                            }
+                        }
+                ) {
                 Row(
-                    Modifier.fillMaxWidth().height(48.dp),
+                    Modifier.fillMaxWidth().height(56.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    IconButton(onClick = { scope.launch { drawerState.open() } }) {
-                        Icon(Icons.Default.Menu, contentDescription = "فتح القوائم", tint = palette.accent)
+                    if (isAdhkarExperienceRoute && curtainPreferences.showHamburgerTrigger) {
+                        IconButton(onClick = { scope.launch { drawerState.open() } }) {
+                            Icon(Icons.Default.Menu, contentDescription = "فتح قوائم الأذكار", tint = palette.accent)
+                        }
+                    } else {
+                        Spacer(Modifier.size(48.dp))
                     }
                     if (adhkarBrowseLevel > 0) {
                         IconButton(onClick = {
@@ -1051,7 +1540,7 @@ private fun AzkarApp(
                             when {
                                 adhkarBrowseLevel == 0 -> "الأذكار"
                                 selectedCollection == "favorites" -> "الأذكار المفضلة"
-                                else -> allAdhkar.firstOrNull { it.categoryId == selectedCollection }?.categoryLabel ?: "الأذكار"
+                                else -> allAdhkar.firstOrNull { it.categoryId == selectedCollection }?.let { item -> prefs.getString("adhkar_category_alias_${item.categoryId}", null)?.trim()?.takeIf { it.isNotEmpty() } ?: item.categoryLabel } ?: "الأذكار"
                             },
                             color = palette.text, fontSize = 18.sp, fontWeight = FontWeight.Bold
                         )
@@ -1061,12 +1550,21 @@ private fun AzkarApp(
                                 1 -> "${allAdhkar.count { it.categoryId == selectedCollection && it.subgroupId != null }.let { count -> if (count == 0) visibleAdhkar.size else allAdhkar.filter { it.categoryId == selectedCollection && it.subgroupId != null }.mapNotNull { it.subgroupId }.distinct().size }} تصنيفات فرعية"
                                 else -> "${visibleAdhkar.size} ذكر"
                             },
-                            color = palette.muted, fontSize = 10.sp
+                            color = palette.muted,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Medium
                         )
                     }
                     Box {
-                        IconButton(onClick = { showDhikrToolsMenu = true }) {
-                            Icon(Icons.Default.MoreVert, contentDescription = "أدوات الأذكار", tint = palette.accent)
+                        Surface(
+                            modifier = Modifier.size(38.dp),
+                            shape = CircleShape,
+                            color = palette.accent.copy(alpha = .10f),
+                            border = androidx.compose.foundation.BorderStroke(1.dp, palette.accent.copy(alpha = .20f))
+                        ) {
+                            IconButton(onClick = { showDhikrToolsMenu = true }, modifier = Modifier.fillMaxSize()) {
+                                Icon(Icons.Default.MoreVert, contentDescription = "أدوات الأذكار", tint = palette.accent, modifier = Modifier.size(21.dp))
+                            }
                         }
                         DropdownMenu(
                             expanded = showDhikrToolsMenu,
@@ -1105,6 +1603,63 @@ private fun AzkarApp(
                             )
                         }
                     }
+                }
+                if (adhkarBrowseLevel == 2) {
+                    Row(
+                        Modifier.fillMaxWidth().padding(horizontal = 2.dp, vertical = 3.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        if (hiddenInCurrentCollection.isNotEmpty()) {
+                            TextButton(
+                                onClick = {
+                                    val affected = hiddenInCurrentCollection.toList()
+                                    if (persistVisibilityOperation(DhikrVisibilityOperationKind.SHOW_ALL, affected) != null) {
+                                        val restoredHidden = hiddenCompletedIds - affected.toSet()
+                                        val restoredDismissed = dismissedCompletedIds - affected.toSet()
+                                        prefs.edit().putStringSet(hiddenPreferenceKey, restoredHidden)
+                                            .putStringSet(dismissedPreferenceKey, restoredDismissed).apply()
+                                        hiddenCompletedIds = restoredHidden
+                                        dismissedCompletedIds = restoredDismissed
+                                    }
+                                },
+                                contentPadding = PaddingValues(horizontal = 7.dp, vertical = 4.dp)
+                            ) {
+                                Icon(Icons.Default.Visibility, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Spacer(Modifier.width(4.dp))
+                                Text("إظهار الكل (" + hiddenInCurrentCollection.size + ")", fontSize = 10.sp)
+                            }
+                        }
+                        TextButton(
+                            onClick = { undoLatestVisibilityChange() },
+                            modifier = Modifier.pointerInput(visibilityHistoryLoaded, hiddenCompletedIds, dismissedCompletedIds) {
+                                detectTapGestures(onLongPress = { restoreAllHiddenAdhkar() })
+                            },
+                            enabled = visibilityHistoryLoaded && visibilityHistoryError == null &&
+                                visibilityHistory.any { it.undoneAtEpochMillis == null },
+                            contentPadding = PaddingValues(horizontal = 7.dp, vertical = 4.dp)
+                        ) {
+                            Icon(Icons.Default.Undo, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(3.dp))
+                            Text("تراجع خطوة", fontSize = 10.sp)
+                        }
+                        Spacer(Modifier.weight(1f))
+                        IconButton(
+                            onClick = { showVisibilityHistoryDialog = true },
+                            enabled = visibilityHistoryLoaded,
+                            modifier = Modifier.size(34.dp)
+                        ) {
+                            Icon(Icons.Default.History, contentDescription = "سجل الإخفاء والاستعادة", tint = palette.accent, modifier = Modifier.size(18.dp))
+                        }
+                    }
+                }
+                if (visibilityHistoryError != null) {
+                    Text(
+                        "تعذر تحديث سجل الإخفاء: " + visibilityHistoryError.orEmpty(),
+                        color = MaterialTheme.colorScheme.error,
+                        fontSize = 10.sp,
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp)
+                    )
                 }
                 if (completionUndoStack.isNotEmpty()) {
                     Row(
@@ -1273,22 +1828,25 @@ private fun AzkarApp(
                     }
                 }
                 val renderedAdhkar = if (focusMode) visibleAdhkar.getOrNull(focusIndex)?.let(::listOf).orEmpty() else visibleAdhkar
-                val rootCategories = remember(allAdhkar, hiddenDhikrIds, hiddenCompletedIds, dismissedCompletedIds, showCompletedDhikr, appSettings.completionBehavior) {
+                val rootCategories = remember(allAdhkar, adhkarCategoryOrder, hiddenDhikrIds, hiddenCompletedIds, dismissedCompletedIds, showCompletedDhikr, appSettings.completionBehavior) {
                     allAdhkar.filterNot { item ->
                         item.id in hiddenDhikrIds || (!showCompletedDhikr && (item.id in dismissedCompletedIds ||
                             (appSettings.completionBehavior in setOf(CompletionBehavior.HIDE_WITH_UNDO, CompletionBehavior.HIDE_ON_SWIPE) && item.id in hiddenCompletedIds)))
                     }
                         .groupBy { it.categoryId }
                         .map { (id, entries) -> Triple(id, entries.first().categoryLabel, entries.size) }
-                        .sortedBy { it.second }
+                        .sortedBy { category -> adhkarCategoryOrder.indexOf(category.first).let { if (it < 0) Int.MAX_VALUE else it } }
                 }
-                val currentSubgroups = remember(allAdhkar, selectedCollection, hiddenDhikrIds, hiddenCompletedIds, dismissedCompletedIds, showCompletedDhikr, appSettings.completionBehavior) {
+                val currentSubgroups = remember(allAdhkar, selectedCollection, subgroupOrderRevision, hiddenDhikrIds, hiddenCompletedIds, dismissedCompletedIds, showCompletedDhikr, appSettings.completionBehavior) {
+                    val savedOrder = prefs.getString("adhkar_subgroup_order_$selectedCollection", null)
+                        ?.split("|")?.filter { it.isNotBlank() }.orEmpty()
+                    val savedRank = savedOrder.withIndex().associate { it.value to it.index }
                     allAdhkar.filter { it.categoryId == selectedCollection && it.subgroupId != null && it.subgroupLabel != null && it.id !in hiddenDhikrIds &&
                         (showCompletedDhikr || (it.id !in dismissedCompletedIds &&
                             !(appSettings.completionBehavior in setOf(CompletionBehavior.HIDE_WITH_UNDO, CompletionBehavior.HIDE_ON_SWIPE) && it.id in hiddenCompletedIds))) }
                         .groupBy { it.subgroupId!! }
                         .map { (id, entries) -> Triple(id, entries.first().subgroupLabel.orEmpty(), entries.size) }
-                        .sortedBy { it.second }
+                        .sortedWith(compareBy<Triple<String, String, Int>> { savedRank[it.first] ?: Int.MAX_VALUE }.thenBy { it.second })
                 }
                 LazyColumn(
                     state = listState,
@@ -1335,8 +1893,10 @@ private fun AzkarApp(
                                         if (selectedCollection == "favorites") "استخدم علامة القلب على أي ذكر ليظهر هنا." else "اختر قسمًا آخر من قائمة الأذكار.",
                                         color = palette.muted, fontSize = 11.sp
                                     )
-                                    TextButton(onClick = { scope.launch { drawerState.open() } }) {
-                                        Text("استعراض الأقسام", color = palette.accent)
+                                    if (curtainPreferences.showHamburgerTrigger) {
+                                        TextButton(onClick = { scope.launch { drawerState.open() } }) {
+                                            Text("استعراض الأقسام", color = palette.accent)
+                                        }
                                     }
                                 }
                             }
@@ -1362,10 +1922,25 @@ private fun AzkarApp(
                                             horizontalDrag = 0f
                                         }
                                     )
+                                }.drawWithContent {
+                                    drawContent()
+                                    if (activeCategoryDropTargetId == categoryId) {
+                                        val inset = 8.dp.toPx()
+                                        drawLine(
+                                            color = palette.accent,
+                                            start = androidx.compose.ui.geometry.Offset(inset, 2.dp.toPx()),
+                                            end = androidx.compose.ui.geometry.Offset(size.width - inset, 2.dp.toPx()),
+                                            strokeWidth = 4.dp.toPx(),
+                                            cap = androidx.compose.ui.graphics.StrokeCap.Round
+                                        )
+                                    }
                                 },
                                 shape = RoundedCornerShape(16.dp),
                                 color = palette.surface,
-                                border = androidx.compose.foundation.BorderStroke(1.dp, palette.accent.copy(alpha = .13f)),
+                                border = androidx.compose.foundation.BorderStroke(
+                                    if (activeCategoryDropTargetId == categoryId) 2.5.dp else 1.dp,
+                                    palette.accent.copy(alpha = if (activeCategoryDropTargetId == categoryId) .95f else .13f)
+                                ),
                                 shadowElevation = 0.dp
                             ) {
                                 Column(Modifier.fillMaxWidth()) {
@@ -1382,8 +1957,20 @@ private fun AzkarApp(
                                         Spacer(Modifier.width(10.dp))
                                         Column(Modifier.weight(1f)) {
                                             Text(categoryLabel, color = palette.text, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-                                            Text("${count} ذكر", color = palette.muted, fontSize = 10.sp)
+                                            Text("${count} ذكر", color = palette.muted, fontSize = 12.sp, fontWeight = FontWeight.Medium)
                                         }
+                                        Icon(
+                                            Icons.Default.DragHandle,
+                                            contentDescription = "اسحب لإعادة ترتيب الفئة",
+                                            tint = palette.muted,
+                                            modifier = Modifier.size(22.dp).dhikrReorderDragHandle(
+                                                dhikrId = categoryId,
+                                                listState = listState,
+                                                visibleIds = rootCategories.map { it.first },
+                                                onDrop = { targetId -> moveDrawerCategoryTo(categoryId, targetId) },
+                                                onTargetChanged = { activeCategoryDropTargetId = it }
+                                            )
+                                        )
                                         if (subgroups.isNotEmpty()) {
                                             IconButton(onClick = {
                                                 expandedCategoryIds = if (categoryId in expandedCategoryIds) expandedCategoryIds - categoryId else expandedCategoryIds + categoryId
@@ -1481,16 +2068,43 @@ private fun AzkarApp(
                                     modifier = Modifier.fillMaxWidth().clickable {
                                         selectedSubgroupId = subgroupId
                                         adhkarBrowseLevel = 2
+                                    }.drawWithContent {
+                                        drawContent()
+                                        if (activeSubgroupDropTargetId == subgroupId) {
+                                            val inset = 8.dp.toPx()
+                                            drawLine(
+                                                color = palette.accent,
+                                                start = androidx.compose.ui.geometry.Offset(inset, 2.dp.toPx()),
+                                                end = androidx.compose.ui.geometry.Offset(size.width - inset, 2.dp.toPx()),
+                                                strokeWidth = 4.dp.toPx(),
+                                                cap = androidx.compose.ui.graphics.StrokeCap.Round
+                                            )
+                                        }
                                     },
                                     shape = RoundedCornerShape(15.dp),
                                     color = palette.surface,
-                                    border = androidx.compose.foundation.BorderStroke(1.dp, palette.accent.copy(alpha = .12f))
+                                    border = androidx.compose.foundation.BorderStroke(
+                                        if (activeSubgroupDropTargetId == subgroupId) 2.5.dp else 1.dp,
+                                        palette.accent.copy(alpha = if (activeSubgroupDropTargetId == subgroupId) .95f else .12f)
+                                    )
                                 ) {
                                     Row(Modifier.padding(horizontal = 14.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
                                         Icon(Icons.Default.Folder, contentDescription = null, tint = palette.accent)
                                         Spacer(Modifier.width(10.dp))
                                         Text(subgroupLabel, color = palette.text, modifier = Modifier.weight(1f), fontSize = 13.sp, fontWeight = FontWeight.Medium)
-                                        Text("${count} ذكر", color = palette.muted, fontSize = 10.sp)
+                                        Icon(
+                                            Icons.Default.DragHandle,
+                                            contentDescription = "اسحب لإعادة ترتيب المجموعة الفرعية",
+                                            tint = palette.muted,
+                                            modifier = Modifier.size(22.dp).dhikrReorderDragHandle(
+                                                dhikrId = subgroupId,
+                                                listState = listState,
+                                                visibleIds = currentSubgroups.map { it.first },
+                                                onDrop = { targetId -> moveSubgroupTo(selectedCollection, subgroupId, targetId) },
+                                                onTargetChanged = { activeSubgroupDropTargetId = it }
+                                            )
+                                        )
+                                        Text("${count} ذكر", color = palette.muted, fontSize = 12.sp, fontWeight = FontWeight.Medium)
                                         Icon(Icons.Default.ChevronLeft, contentDescription = "فتح المجموعة الفرعية", tint = palette.accent)
                                     }
                                 }
@@ -1512,37 +2126,58 @@ private fun AzkarApp(
                             onEditDhikr = { edited -> personalizationRepository.save(edited); personalizationRevision++ },
                             onDismissCompleted = {
                                 if (count >= target) {
+                                    val operationId = persistVisibilityOperation(DhikrVisibilityOperationKind.HIDE, listOf(dhikr.id))
                                     val nextHidden = dismissedCompletedIds + dhikr.id
                                     prefs.edit().putStringSet(dismissedPreferenceKey, nextHidden).apply()
                                     dismissedCompletedIds = nextHidden
                                     scope.launch {
                                         val result = snackbarHostState.showSnackbar("تم إخفاء الذكر المكتمل", "تراجع", withDismissAction = true, duration = SnackbarDuration.Long)
                                         if (result == SnackbarResult.ActionPerformed) {
-                                            val restored = dismissedCompletedIds - dhikr.id
-                                            prefs.edit().putStringSet(dismissedPreferenceKey, restored).apply()
-                                            dismissedCompletedIds = restored
+                                            if (operationId == null || !undoLatestVisibilityChange(operationId)) {
+                                                val restored = dismissedCompletedIds - dhikr.id
+                                                prefs.edit().putStringSet(dismissedPreferenceKey, restored).apply()
+                                                dismissedCompletedIds = restored
+                                            }
                                         }
                                     }
                                 }
                             },
                             onMoveUp = {
-                                val reordered = visibleAdhkar.toMutableList()
+                                val reordered = latestVisibleAdhkar.toMutableList()
                                 val index = reordered.indexOfFirst { it.id == dhikr.id }
                                 if (index > 0) {
                                     java.util.Collections.swap(reordered, index, index - 1)
-                                    personalizationRepository.saveOrder(selectedCollection, reordered.map { it.id })
+                                    personalizationRepository.saveOrder(dhikrOrderScopeId(selectedCollection, selectedSubgroupId), reordered.map { it.id })
                                     personalizationRevision++
                                 }
                             },
                             onMoveDown = {
-                                val reordered = visibleAdhkar.toMutableList()
+                                val reordered = latestVisibleAdhkar.toMutableList()
                                 val index = reordered.indexOfFirst { it.id == dhikr.id }
                                 if (index >= 0 && index < reordered.lastIndex) {
                                     java.util.Collections.swap(reordered, index, index + 1)
-                                    personalizationRepository.saveOrder(selectedCollection, reordered.map { it.id })
+                                    personalizationRepository.saveOrder(dhikrOrderScopeId(selectedCollection, selectedSubgroupId), reordered.map { it.id })
                                     personalizationRevision++
                                 }
                             },
+                            isReorderTarget = activeReorderTargetId == dhikr.id,
+                            onReorderTargetChanged = { activeReorderTargetId = it },
+                            onReorderDrop = { targetId ->
+                                val reordered = latestVisibleAdhkar.toMutableList()
+                                val fromIndex = reordered.indexOfFirst { it.id == dhikr.id }
+                                val toIndex = reordered.indexOfFirst { it.id == targetId }
+                                if (fromIndex >= 0 && toIndex >= 0 && fromIndex != toIndex) {
+                                    val moving = reordered.removeAt(fromIndex)
+                                    reordered.add(toIndex, moving)
+                                    personalizationRepository.saveOrder(
+                                        dhikrOrderScopeId(selectedCollection, selectedSubgroupId),
+                                        reordered.map { it.id }
+                                    )
+                                    personalizationRevision++
+                                }
+                            },
+                            reorderListState = listState,
+                            reorderVisibleIds = visibleAdhkar.map { it.id },
                             target = target,
                             count = count,
                             targetOptions = dhikr.targetOptions,
@@ -1610,6 +2245,13 @@ private fun AzkarApp(
                                         CompletionBehavior.KEEP_VISIBLE -> Unit
                                         CompletionBehavior.HIDE_ON_SWIPE -> Unit
                                         CompletionBehavior.HIDE_WITH_UNDO -> {
+                                            val visibilityOperationId = persistVisibilityOperation(
+                                                DhikrVisibilityOperationKind.HIDE,
+                                                listOf(dhikr.id)
+                                            )
+                                            if (visibilityOperationId != null) {
+                                                completionVisibilityOperationIds = completionVisibilityOperationIds + (dhikr.id to visibilityOperationId)
+                                            }
                                             val hidden = prefs.getStringSet(hiddenPreferenceKey, emptySet())
                                                 .orEmpty().toMutableSet().apply { add(dhikr.id) }
                                             prefs.edit().putStringSet(hiddenPreferenceKey, hidden).apply()
@@ -1732,6 +2374,7 @@ private fun AzkarApp(
                     homeLineHeightMultiplier = appSettings.homeAppearance.lineHeightMultiplier,
                     homeLetterSpacingEm = appSettings.homeAppearance.letterSpacingEm,
                     homeCardOverrides = appSettings.homeAppearance.cardOverrides,
+                    timeFormatPreference = appSettings.timeFormatPreference,
                     background = appSettings.homeAppearance.backgroundHex.takeIf { it.isNotBlank() }
                         ?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: when (appSettings.homeAppearance.themeMode) { HomeThemeMode.DARK -> Color(0xFF0B1220); HomeThemeMode.LIGHT -> Color(0xFFF6F4ED); HomeThemeMode.FOLLOW_GLOBAL -> palette.background },
                     surface = (appSettings.homeAppearance.surfaceHex.takeIf { it.isNotBlank() }
@@ -1772,10 +2415,10 @@ private fun AzkarApp(
                         while (day in activeDays && streak < 365) { streak++; day = day.minusDays(1) }
                         streak
                     },
-                    onOpenMorning = { returnToDailyPlanAfterDhikr = false; restoreHiddenAdhkarWhenReturningHome(); showHomeDashboard = false; selectedCollection = "morning"; selectedSubgroupId = null; adhkarBrowseLevel = if (openLeafGroupsDirectly && allAdhkar.none { it.categoryId == "morning" && !it.subgroupId.isNullOrBlank() }) 2 else 1 },
-                    onOpenEvening = { returnToDailyPlanAfterDhikr = false; restoreHiddenAdhkarWhenReturningHome(); showHomeDashboard = false; selectedCollection = "evening"; selectedSubgroupId = null; adhkarBrowseLevel = if (openLeafGroupsDirectly && allAdhkar.none { it.categoryId == "evening" && !it.subgroupId.isNullOrBlank() }) 2 else 1 },
-                    onOpenAfterPrayer = { returnToDailyPlanAfterDhikr = false; restoreHiddenAdhkarWhenReturningHome(); showHomeDashboard = false; selectedCollection = "after_prayer"; selectedSubgroupId = null; adhkarBrowseLevel = if (openLeafGroupsDirectly && allAdhkar.none { it.categoryId == "after_prayer" && !it.subgroupId.isNullOrBlank() }) 2 else 1 },
-                    onOpenFavorites = { returnToDailyPlanAfterDhikr = false; restoreHiddenAdhkarWhenReturningHome(); showHomeDashboard = false; selectedCollection = "favorites"; selectedSubgroupId = null; adhkarBrowseLevel = 2 },
+                    onOpenMorning = { returnToDailyPlanAfterDhikr = false; restoreHiddenAdhkarWhenReturningHome(); handleAdhkarCollectionChange("morning"); showHomeDashboard = false; selectedCollection = "morning"; selectedSubgroupId = null; adhkarBrowseLevel = if (openLeafGroupsDirectly && allAdhkar.none { it.categoryId == "morning" && !it.subgroupId.isNullOrBlank() }) 2 else 1 },
+                    onOpenEvening = { returnToDailyPlanAfterDhikr = false; restoreHiddenAdhkarWhenReturningHome(); handleAdhkarCollectionChange("evening"); showHomeDashboard = false; selectedCollection = "evening"; selectedSubgroupId = null; adhkarBrowseLevel = if (openLeafGroupsDirectly && allAdhkar.none { it.categoryId == "evening" && !it.subgroupId.isNullOrBlank() }) 2 else 1 },
+                    onOpenAfterPrayer = { returnToDailyPlanAfterDhikr = false; restoreHiddenAdhkarWhenReturningHome(); handleAdhkarCollectionChange("after_prayer"); showHomeDashboard = false; selectedCollection = "after_prayer"; selectedSubgroupId = null; adhkarBrowseLevel = if (openLeafGroupsDirectly && allAdhkar.none { it.categoryId == "after_prayer" && !it.subgroupId.isNullOrBlank() }) 2 else 1 },
+                    onOpenFavorites = { returnToDailyPlanAfterDhikr = false; restoreHiddenAdhkarWhenReturningHome(); handleAdhkarCollectionChange("favorites"); showHomeDashboard = false; selectedCollection = "favorites"; selectedSubgroupId = null; adhkarBrowseLevel = 2 },
                     onOpenQuran = { showHomeDashboard = false; showQuranReader = true },
                     onOpenPrayer = { returnToDailyPlanAfterPrayerDashboard = false; showHomeDashboard = false; showPrayerDashboard = true },
                     onOpenWidgets = { returnToPrayerAfterWidgetStudio = false; showHomeDashboard = false; showWidgetStudio = true },
@@ -1830,8 +2473,45 @@ private fun AzkarApp(
                             if (customGroups.isNotEmpty()) {
                                 HorizontalDivider()
                                 Text("مجموعاتي", fontWeight = FontWeight.Bold)
-                                customGroups.forEach { group ->
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                LazyColumn(
+                                    state = batchSelectionCustomGroupsListState,
+                                    modifier = Modifier.fillMaxWidth().heightIn(max = 220.dp),
+                                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                                ) {
+                                    items(customGroups, key = { it.id }) { group ->
+                                    Row(
+                                        Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp))
+                                            .border(
+                                                if (activeBatchCustomGroupDropTargetId == group.id) 2.dp else 1.dp,
+                                                palette.accent.copy(alpha = if (activeBatchCustomGroupDropTargetId == group.id) .95f else .12f),
+                                                RoundedCornerShape(10.dp)
+                                            ).drawWithContent {
+                                                drawContent()
+                                                if (activeBatchCustomGroupDropTargetId == group.id) {
+                                                    val inset = 6.dp.toPx()
+                                                    drawLine(
+                                                        color = palette.accent,
+                                                        start = androidx.compose.ui.geometry.Offset(inset, 1.dp.toPx()),
+                                                        end = androidx.compose.ui.geometry.Offset(size.width - inset, 1.dp.toPx()),
+                                                        strokeWidth = 3.dp.toPx(),
+                                                        cap = androidx.compose.ui.graphics.StrokeCap.Round
+                                                    )
+                                                }
+                                            }.padding(horizontal = 5.dp, vertical = 3.dp),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Icon(
+                                            Icons.Default.DragHandle,
+                                            contentDescription = "اسحب لإعادة ترتيب المجموعة المخصصة",
+                                            tint = palette.muted,
+                                            modifier = Modifier.size(22.dp).dhikrReorderDragHandle(
+                                                dhikrId = group.id,
+                                                listState = batchSelectionCustomGroupsListState,
+                                                visibleIds = customGroups.map { it.id },
+                                                onDrop = { targetId -> moveBatchSelectionCustomGroupTo(group.id, targetId) },
+                                                onTargetChanged = { activeBatchCustomGroupDropTargetId = it }
+                                            )
+                                        )
                                         Checkbox(
                                             checked = "custom:${group.id}" in selectedGroupsForBatch,
                                             onCheckedChange = { checked ->
@@ -1893,6 +2573,7 @@ private fun AzkarApp(
                                             selectedGroupsForBatch = selectedGroupsForBatch - "custom:${group.id}"
                                         }, contentPadding = PaddingValues(horizontal = 2.dp)) { Text("حذف", fontSize = 10.sp) }
                                     }
+                                    }
                                 }
                             }
                         }
@@ -1928,37 +2609,90 @@ private fun AzkarApp(
                         Column {
                             Text(if (editingCustomGroupId == null) "سيتم حفظ ${selectedDhikrIds.size} ذكرًا في مجموعة مستقلة يمكنك اختيارها لاحقًا." else "رتّب الأذكار داخل المجموعة بالأسهم أو أزل ذكرًا منها.", color = palette.muted)
                             if (editingCustomGroupId != null) {
-                                editingGroupMemberOrder.forEachIndexed { index, id ->
-                                    val item = allAdhkar.firstOrNull { it.id == id }
-                                    if (item != null && id in selectedDhikrIds) {
-                                        Row(verticalAlignment = Alignment.CenterVertically) {
-                                            Text(item.title, color = palette.text, modifier = Modifier.weight(1f), fontSize = 12.sp)
-                                            Box {
-                                                IconButton(onClick = { groupMemberOrderMenuId = id }) {
-                                                    Icon(Icons.Default.SwapVert, contentDescription = "خيارات ترتيب الذكر", tint = palette.muted)
-                                                }
-                                                DropdownMenu(expanded = groupMemberOrderMenuId == id, onDismissRequest = { groupMemberOrderMenuId = null }) {
-                                                    DropdownMenuItem(
-                                                        text = { Text("رفع الذكر") },
-                                                        leadingIcon = { Icon(Icons.Default.ArrowUpward, contentDescription = null) },
-                                                        enabled = index > 0,
-                                                        onClick = {
-                                                            groupMemberOrderMenuId = null
-                                                            if (index > 0) editingGroupMemberOrder = editingGroupMemberOrder.toMutableList().also { java.util.Collections.swap(it, index, index - 1) }
-                                                        }
+                                LazyColumn(
+                                    state = customGroupMemberListState,
+                                    modifier = Modifier.fillMaxWidth().heightIn(max = 260.dp),
+                                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                                ) {
+                                    items(editingGroupMemberOrder.filter { it in selectedDhikrIds }, key = { it }) { id ->
+                                        val item = allAdhkar.firstOrNull { it.id == id }
+                                        if (item != null) {
+                                            Row(
+                                                Modifier.fillMaxWidth()
+                                                    .clip(RoundedCornerShape(10.dp))
+                                                    .border(
+                                                        if (activeCustomGroupMemberDropTargetId == id) 2.5.dp else 1.dp,
+                                                        palette.accent.copy(alpha = if (activeCustomGroupMemberDropTargetId == id) .95f else .12f),
+                                                        RoundedCornerShape(10.dp)
                                                     )
-                                                    DropdownMenuItem(
-                                                        text = { Text("خفض الذكر") },
-                                                        leadingIcon = { Icon(Icons.Default.ArrowDownward, contentDescription = null) },
-                                                        enabled = index < editingGroupMemberOrder.lastIndex,
-                                                        onClick = {
-                                                            groupMemberOrderMenuId = null
-                                                            if (index < editingGroupMemberOrder.lastIndex) editingGroupMemberOrder = editingGroupMemberOrder.toMutableList().also { java.util.Collections.swap(it, index, index + 1) }
+                                                    .drawWithContent {
+                                                        drawContent()
+                                                        if (activeCustomGroupMemberDropTargetId == id) {
+                                                            val inset = 6.dp.toPx()
+                                                            drawLine(
+                                                                color = palette.accent,
+                                                                start = androidx.compose.ui.geometry.Offset(inset, 1.dp.toPx()),
+                                                                end = androidx.compose.ui.geometry.Offset(size.width - inset, 1.dp.toPx()),
+                                                                strokeWidth = 3.dp.toPx(),
+                                                                cap = androidx.compose.ui.graphics.StrokeCap.Round
+                                                            )
                                                         }
+                                                    }
+                                                    .padding(start = 8.dp, end = 4.dp, top = 3.dp, bottom = 3.dp),
+                                                verticalAlignment = Alignment.CenterVertically
+                                            ) {
+                                                Icon(
+                                                    Icons.Default.DragHandle,
+                                                    contentDescription = "اسحب لإعادة ترتيب الذكر داخل المجموعة",
+                                                    tint = palette.muted,
+                                                    modifier = Modifier.size(22.dp).dhikrReorderDragHandle(
+                                                        dhikrId = id,
+                                                        listState = customGroupMemberListState,
+                                                        visibleIds = editingGroupMemberOrder.filter { it in selectedDhikrIds },
+                                                        onDrop = { targetId ->
+                                                            val reordered = editingGroupMemberOrder.toMutableList()
+                                                            val fromIndex = reordered.indexOf(id)
+                                                            val toIndex = reordered.indexOf(targetId)
+                                                            if (fromIndex >= 0 && toIndex >= 0 && fromIndex != toIndex) {
+                                                                val moving = reordered.removeAt(fromIndex)
+                                                                reordered.add(toIndex, moving)
+                                                                editingGroupMemberOrder = reordered
+                                                            }
+                                                        },
+                                                        onTargetChanged = { activeCustomGroupMemberDropTargetId = it }
                                                     )
+                                                )
+                                                Spacer(Modifier.width(7.dp))
+                                                Text(item.title, color = palette.text, modifier = Modifier.weight(1f), fontSize = 12.sp)
+                                                Box {
+                                                    IconButton(onClick = { groupMemberOrderMenuId = id }) {
+                                                        Icon(Icons.Default.SwapVert, contentDescription = "خيارات ترتيب الذكر", tint = palette.muted)
+                                                    }
+                                                    DropdownMenu(expanded = groupMemberOrderMenuId == id, onDismissRequest = { groupMemberOrderMenuId = null }) {
+                                                        DropdownMenuItem(
+                                                            text = { Text("رفع الذكر") },
+                                                            leadingIcon = { Icon(Icons.Default.ArrowUpward, contentDescription = null) },
+                                                            enabled = editingGroupMemberOrder.indexOf(id) > 0,
+                                                            onClick = {
+                                                                groupMemberOrderMenuId = null
+                                                                val index = editingGroupMemberOrder.indexOf(id)
+                                                                if (index > 0) editingGroupMemberOrder = editingGroupMemberOrder.toMutableList().also { java.util.Collections.swap(it, index, index - 1) }
+                                                            }
+                                                        )
+                                                        DropdownMenuItem(
+                                                            text = { Text("خفض الذكر") },
+                                                            leadingIcon = { Icon(Icons.Default.ArrowDownward, contentDescription = null) },
+                                                            enabled = editingGroupMemberOrder.indexOf(id) in 0 until editingGroupMemberOrder.lastIndex,
+                                                            onClick = {
+                                                                groupMemberOrderMenuId = null
+                                                                val index = editingGroupMemberOrder.indexOf(id)
+                                                                if (index >= 0 && index < editingGroupMemberOrder.lastIndex) editingGroupMemberOrder = editingGroupMemberOrder.toMutableList().also { java.util.Collections.swap(it, index, index + 1) }
+                                                            }
+                                                        )
+                                                    }
                                                 }
+                                                IconButton(onClick = { selectedDhikrIds = selectedDhikrIds - id }, modifier = Modifier.size(36.dp)) { Icon(Icons.Default.Close, contentDescription = "إزالة الذكر") }
                                             }
-                                            IconButton(onClick = { selectedDhikrIds = selectedDhikrIds - id }, modifier = Modifier.size(36.dp)) { Icon(Icons.Default.Close, contentDescription = "إزالة الذكر") }
                                         }
                                     }
                                 }
@@ -2125,7 +2859,8 @@ private fun AzkarApp(
                             } else {
                                 scope.launch { snackbarHostState.showSnackbar("لم أجد عناصر هذه المجموعة في حزمة الأذكار الحالية.") }
                             }
-                        }
+                        },
+                        timeFormatPreference = appSettings.timeFormatPreference
                     )
                 }
             }
@@ -2555,6 +3290,52 @@ private fun AzkarApp(
             }
         }
 
+        if (categoryRenameTarget != null) {
+            val target = requireNotNull(categoryRenameTarget)
+            AlertDialog(
+                onDismissRequest = { categoryRenameTarget = null },
+                title = { Text("تعديل اسم الفئة") },
+                text = {
+                    OutlinedTextField(
+                        value = categoryRenameText,
+                        onValueChange = { categoryRenameText = it.take(60) },
+                        label = { Text("اسم الفئة") },
+                        singleLine = true
+                    )
+                },
+                confirmButton = {
+                    TextButton(
+                        onClick = {
+                            val alias = categoryRenameText.trim()
+                            if (alias.isNotEmpty()) {
+                                prefs.edit().putString("adhkar_category_alias_${target.first}", alias).apply()
+                                categoryAliasRevision++
+                            }
+                            categoryRenameTarget = null
+                        },
+                        enabled = categoryRenameText.isNotBlank()
+                    ) { Text("حفظ") }
+                },
+                dismissButton = {
+                    Row {
+                        TextButton(onClick = {
+                            prefs.edit().remove("adhkar_category_alias_${target.first}").apply()
+                            categoryAliasRevision++
+                            categoryRenameTarget = null
+                        }) { Text("استعادة الاسم الأصلي") }
+                        TextButton(onClick = { categoryRenameTarget = null }) { Text("إلغاء") }
+                    }
+                }
+            )
+        }
+        if (showVisibilityHistoryDialog) {
+            DhikrVisibilityHistoryDialog(
+                history = visibilityHistory,
+                titlesById = allAdhkar.associate { it.id to it.title },
+                onUndoLatest = { undoLatestVisibilityChange() },
+                onDismiss = { showVisibilityHistoryDialog = false }
+            )
+        }
         if (showTrashDialog && !showContentManagement && !showWidgetStudio) {
             TrashDialog(
                 palette = palette,
@@ -2579,6 +3360,7 @@ private fun AzkarApp(
                 adhkarOptions = allAdhkar,
                 counterProgress = progress,
                 counterTargets = targets,
+                timeFormatPreference = appSettings.timeFormatPreference,
                 onBack = {
                     showStatistics = false
                     openTomorrowPlan = false
@@ -2664,6 +3446,11 @@ private fun AzkarApp(
             SettingsDialog(
                 palette = palette,
                 fontScale = fontScale,
+                timeFormatPreference = appSettings.timeFormatPreference,
+                onSetTimeFormatPreference = { preference ->
+                    appSettings = appSettings.copy(timeFormatPreference = preference)
+                    persistAppSettings(appSettings)
+                },
                 keepScreenOnInFocusMode = appSettings.keepScreenOnInFocusMode,
                 onSetKeepScreenOnInFocusMode = { enabled ->
                     appSettings = appSettings.copy(keepScreenOnInFocusMode = enabled)
@@ -2817,7 +3604,15 @@ private fun AzkarApp(
             )
             }
         }
-                }
+                
+            if (bubblePreferences.enabled && bubblePreferences.showInApp && !bubbleDismissed) {
+                DhikrFloatingBubbleOverlay(
+                    preferences = bubblePreferences,
+                    dhikrText = visibleAdhkar.firstOrNull()?.text ?: "سبحان الله وبحمده",
+                    onDismiss = { bubbleDismissed = true }
+                )
+            }
+}
         }
     }
 }
@@ -2866,6 +3661,11 @@ private fun DhikrCard(
     onDismissCompleted: () -> Unit,
     onMoveUp: () -> Unit,
     onMoveDown: () -> Unit,
+    onReorderDrop: (String) -> Unit,
+    isReorderTarget: Boolean,
+    onReorderTargetChanged: (String?) -> Unit,
+    reorderListState: LazyListState,
+    reorderVisibleIds: List<String>,
     target: Int, count: Int, targetOptions: List<Int>,
     isFavorite: Boolean, onToggleFavorite: () -> Unit,
     note: String, onSaveNote: (String) -> Unit,
@@ -2898,11 +3698,25 @@ private fun DhikrCard(
             .clip(RoundedCornerShape(cardCornerRadius.dp))
             .background(Brush.linearGradient(listOf(Color.White.copy(alpha = .12f + palette.glassGlow * .10f), palette.surface.copy(alpha = 1f).copy(alpha = palette.surface.alpha), palette.accent.copy(alpha = .035f + palette.glassGlow * .06f))))
             .border(
-                if (showVerificationColors && verificationColorStyle == "BORDER") 1.5.dp else 1.dp,
-                if (showVerificationColors && verificationColorStyle == "BORDER") verificationColor.copy(alpha = .82f)
+                if (isReorderTarget) 2.5.dp else if (showVerificationColors && verificationColorStyle == "BORDER") 1.5.dp else 1.dp,
+                if (isReorderTarget) palette.accent.copy(alpha = .95f)
+                else if (showVerificationColors && verificationColorStyle == "BORDER") verificationColor.copy(alpha = .82f)
                 else palette.accent.copy(alpha = (.12f + palette.glassGlow * .24f).coerceIn(.12f, .38f)),
                 RoundedCornerShape(cardCornerRadius.dp)
             )
+            .drawWithContent {
+                drawContent()
+                if (isReorderTarget) {
+                    val inset = 8.dp.toPx()
+                    drawLine(
+                        color = palette.accent,
+                        start = androidx.compose.ui.geometry.Offset(inset, 2.dp.toPx()),
+                        end = androidx.compose.ui.geometry.Offset(size.width - inset, 2.dp.toPx()),
+                        strokeWidth = 4.dp.toPx(),
+                        cap = androidx.compose.ui.graphics.StrokeCap.Round
+                    )
+                }
+            }
             .padding(horizontal = 12.dp, vertical = 9.dp)
             .pointerInput(dhikr.id, count, target) {
                 detectHorizontalDragGestures(
@@ -2926,6 +3740,18 @@ private fun DhikrCard(
                 Spacer(Modifier.width(7.dp))
             }
             Text(dhikr.title, color = palette.accent, fontSize = (13 * fontScale).sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+            Icon(
+                Icons.Default.DragHandle,
+                contentDescription = "اسحب لإعادة ترتيب الذكر",
+                tint = palette.muted,
+                modifier = Modifier.size(22.dp).dhikrReorderDragHandle(
+                    dhikrId = dhikr.id,
+                    listState = reorderListState,
+                    visibleIds = reorderVisibleIds,
+                    onDrop = onReorderDrop,
+                    onTargetChanged = onReorderTargetChanged
+                )
+            )
             if (count >= target) {
                 Surface(
                     shape = RoundedCornerShape(50),
@@ -3459,7 +4285,7 @@ private fun AppearanceSheet(
                         Spacer(Modifier.width(7.dp))
                         Text("شفافية بطاقات الشاشة الرئيسية ${(glassOpacity * 100).toInt()}%", color = palette.text, fontSize = 11.sp)
                     }
-                    Slider(value = glassOpacity, onValueChange = onGlassOpacity, valueRange = .35f..0.95f, enabled = glassEnabled)
+                    Slider(value = glassOpacity, onValueChange = onGlassOpacity, valueRange = 0f..1f, enabled = glassEnabled)
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Default.WbSunny, contentDescription = null, tint = palette.accent, modifier = Modifier.size(17.dp))
                         Spacer(Modifier.width(7.dp))
@@ -3694,22 +4520,53 @@ private fun AppearanceSheet(
                         listOf(HomeBackgroundFit.CROP to "قص", HomeBackgroundFit.FIT to "احتواء", HomeBackgroundFit.FILL_BOUNDS to "ملء").forEach { (fit, label) -> FilterChip(selected = homeAppearance.backgroundFit == fit, onClick = { onHomePatch(homeAppearance.copy(backgroundFit = fit)) }, label = { Text(label, fontSize = 9.sp) }) }
                     }
                     Text("طبقة حماية النصوص " + (homeAppearance.overlayOpacity * 100).toInt() + "%", color = palette.text, fontSize = 11.sp)
-                    Slider(value = homeAppearance.overlayOpacity.coerceIn(.25f, .85f), onValueChange = { onHomePatch(homeAppearance.copy(overlayOpacity = it)) }, valueRange = .25f..0.85f)
+                    Slider(value = homeAppearance.overlayOpacity.coerceIn(0f, 1f), onValueChange = { onHomePatch(homeAppearance.copy(overlayOpacity = it)) }, valueRange = 0f..1f)
                     Text("موضع الصورة أفقيًا ${((homeAppearance.backgroundPositionX * 100).toInt())}%", color = palette.text, fontSize = 11.sp)
                     Slider(value = homeAppearance.backgroundPositionX, onValueChange = { onHomePatch(homeAppearance.copy(backgroundPositionX = it)) }, valueRange = 0f..1f)
                     Text("موضع الصورة رأسيًا ${((homeAppearance.backgroundPositionY * 100).toInt())}%", color = palette.text, fontSize = 11.sp)
                     Slider(value = homeAppearance.backgroundPositionY, onValueChange = { onHomePatch(homeAppearance.copy(backgroundPositionY = it)) }, valueRange = 0f..1f)
-                    var overlayInput by remember(homeAppearance.overlayHex) { mutableStateOf(homeAppearance.overlayHex) }
-                    OutlinedTextField(value = overlayInput, onValueChange = { value -> overlayInput = value.take(7); if (overlayInput.matches(Regex("^#[0-9A-Fa-f]{6}$"))) onHomePatch(homeAppearance.copy(overlayHex = overlayInput)) }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("لون طبقة الحماية — HEX") })
+                    var showHomeHexAdvanced by remember { mutableStateOf(false) }
+                    Text("طبقة حماية النص فوق الخلفية", color = palette.text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    AzkarGradientColorPicker(
+                        label = "لون طبقة الحماية",
+                        initialHex = homeAppearance.overlayHex,
+                        onColorChange = { onHomePatch(homeAppearance.copy(overlayHex = it)) }
+                    )
                     Text("ثيم الصفحة الرئيسية", color = palette.text, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                     Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) { listOf(HomeThemeMode.FOLLOW_GLOBAL to "عام", HomeThemeMode.LIGHT to "فاتح", HomeThemeMode.DARK to "داكن").forEach { (mode, label) -> FilterChip(selected = homeAppearance.themeMode == mode, onClick = { onHomePatch(homeAppearance.copy(themeMode = mode)) }, label = { Text(label, fontSize = 10.sp) }) } }
-                    OutlinedTextField(value = homeBackgroundInput, onValueChange = { homeBackgroundInput = it.take(7); if (homeBackgroundInput.isEmpty() || homeBackgroundInput.matches(Regex("^#[0-9A-Fa-f]{6}$"))) onHomeBackground(homeBackgroundInput) }, modifier = Modifier.fillMaxWidth(), singleLine = true, leadingIcon = { Icon(Icons.Default.Wallpaper, contentDescription = null) }, label = { Text("خلفية الصفحة الرئيسية — HEX") }, placeholder = { Text("فارغ = لون الثيم") })
-                    OutlinedTextField(value = homeSurfaceInput, onValueChange = { homeSurfaceInput = it.take(7); if (homeSurfaceInput.isEmpty() || homeSurfaceInput.matches(Regex("^#[0-9A-Fa-f]{6}$"))) onHomeSurface(homeSurfaceInput) }, modifier = Modifier.fillMaxWidth(), singleLine = true, leadingIcon = { Icon(Icons.Default.Layers, contentDescription = null) }, label = { Text("لون الكروت — HEX") }, placeholder = { Text("فارغ = لون الثيم") })
-                    OutlinedTextField(value = homeAccentInput, onValueChange = { homeAccentInput = it.take(7); if (homeAccentInput.isEmpty() || homeAccentInput.matches(Regex("^#[0-9A-Fa-f]{6}$"))) onHomeAccent(homeAccentInput) }, modifier = Modifier.fillMaxWidth(), singleLine = true, leadingIcon = { Icon(Icons.Default.ColorLens, contentDescription = null) }, label = { Text("لون الأيقونات والتمييز — HEX") }, placeholder = { Text("فارغ = لون الثيم") })
-                    var homeTextInput by remember(homeAppearance.textHex) { mutableStateOf(homeAppearance.textHex) }
-                    var homeMutedInput by remember(homeAppearance.mutedHex) { mutableStateOf(homeAppearance.mutedHex) }
-                    OutlinedTextField(value = homeTextInput, onValueChange = { value -> homeTextInput = value.take(7); if (homeTextInput.isEmpty() || homeTextInput.matches(Regex("^#[0-9A-Fa-f]{6}$"))) onHomePatch(homeAppearance.copy(textHex = homeTextInput)) }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("لون النص — HEX") }, placeholder = { Text("تلقائي مع الثيم") })
-                    OutlinedTextField(value = homeMutedInput, onValueChange = { value -> homeMutedInput = value.take(7); if (homeMutedInput.isEmpty() || homeMutedInput.matches(Regex("^#[0-9A-Fa-f]{6}$"))) onHomePatch(homeAppearance.copy(mutedHex = homeMutedInput)) }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("لون النص الثانوي — HEX") }, placeholder = { Text("تلقائي مع الثيم") })
+                    AzkarGradientColorPicker(
+                        label = "خلفية الصفحة الرئيسية",
+                        initialHex = homeAppearance.backgroundHex.ifBlank { String.format(Locale.US, "#%06X", 0xFFFFFF and palette.background.toArgb()) },
+                        onColorChange = onHomeBackground
+                    )
+                    AzkarGradientColorPicker(
+                        label = "لون الكروت والأسطح",
+                        initialHex = homeAppearance.surfaceHex.ifBlank { String.format(Locale.US, "#%06X", 0xFFFFFF and palette.surface.toArgb()) },
+                        onColorChange = onHomeSurface
+                    )
+                    AzkarGradientColorPicker(
+                        label = "لون الأيقونات والتمييز",
+                        initialHex = homeAppearance.accentHex.ifBlank { String.format(Locale.US, "#%06X", 0xFFFFFF and palette.accent.toArgb()) },
+                        onColorChange = onHomeAccent
+                    )
+                    AzkarGradientColorPicker(
+                        label = "لون النص",
+                        initialHex = homeAppearance.textHex.ifBlank { String.format(Locale.US, "#%06X", 0xFFFFFF and palette.text.toArgb()) },
+                        onColorChange = { onHomePatch(homeAppearance.copy(textHex = it)) }
+                    )
+                    AzkarGradientColorPicker(
+                        label = "لون النص الثانوي",
+                        initialHex = homeAppearance.mutedHex.ifBlank { String.format(Locale.US, "#%06X", 0xFFFFFF and palette.muted.toArgb()) },
+                        onColorChange = { onHomePatch(homeAppearance.copy(mutedHex = it)) }
+                    )
+                    TextButton(onClick = { showHomeHexAdvanced = !showHomeHexAdvanced }) {
+                        Text(if (showHomeHexAdvanced) "إخفاء إدخال HEX المتقدم" else "خيارات HEX المتقدمة")
+                    }
+                    if (showHomeHexAdvanced) {
+                        OutlinedTextField(value = homeBackgroundInput, onValueChange = { homeBackgroundInput = it.take(7); if (homeBackgroundInput.isEmpty() || homeBackgroundInput.matches(Regex("^#[0-9A-Fa-f]{6}$"))) onHomeBackground(homeBackgroundInput) }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("خلفية الصفحة — HEX") })
+                        OutlinedTextField(value = homeSurfaceInput, onValueChange = { homeSurfaceInput = it.take(7); if (homeSurfaceInput.isEmpty() || homeSurfaceInput.matches(Regex("^#[0-9A-Fa-f]{6}$"))) onHomeSurface(homeSurfaceInput) }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("لون الكروت — HEX") })
+                        OutlinedTextField(value = homeAccentInput, onValueChange = { homeAccentInput = it.take(7); if (homeAccentInput.isEmpty() || homeAccentInput.matches(Regex("^#[0-9A-Fa-f]{6}$"))) onHomeAccent(homeAccentInput) }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("لون التمييز — HEX") })
+                    }
                     Text("نمط الكروت", color = palette.text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                     Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                         listOf(HomeCardStyle.SOLID to "صلب", HomeCardStyle.GLASS to "زجاجي", HomeCardStyle.OUTLINED to "محدد", HomeCardStyle.ELEVATED to "بارز").forEach { (style, label) ->
@@ -3718,7 +4575,7 @@ private fun AppearanceSheet(
                     }
                     if (homeAppearance.cardStyle == HomeCardStyle.GLASS) {
                         Text("شفافية الكروت ${(homeAppearance.cardOpacity * 100).toInt()}%", color = palette.text, fontSize = 11.sp)
-                        Slider(value = homeAppearance.cardOpacity, onValueChange = onHomeCardOpacity, valueRange = .35f..1f)
+                        Slider(value = homeAppearance.cardOpacity, onValueChange = onHomeCardOpacity, valueRange = 0f..1f)
                     }
                     Text("استدارة الكروت ${homeAppearance.cardCornerRadius.toInt()} dp", color = palette.text, fontSize = 11.sp)
                     Slider(value = homeAppearance.cardCornerRadius, onValueChange = onHomeCardRadius, valueRange = 10f..32f)
@@ -3737,7 +4594,7 @@ private fun AppearanceSheet(
                     Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(5.dp)) { homeCardChoices.forEach { (key, label) -> FilterChip(selected = selectedHomeCardKey == key, onClick = { selectedHomeCardKey = key }, label = { Text(label, fontSize = 9.sp) }) } }
                     Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) { listOf(HomeCardStyle.SOLID to "صلب", HomeCardStyle.GLASS to "زجاجي", HomeCardStyle.OUTLINED to "محدد", HomeCardStyle.ELEVATED to "بارز").forEach { (style, label) -> FilterChip(selected = (selectedCardOverride.style ?: homeAppearance.cardStyle) == style, onClick = { onHomePatch(homeAppearance.copy(cardOverrides = homeAppearance.cardOverrides + (selectedHomeCardKey to selectedCardOverride.copy(style = style)))) }, label = { Text(label, fontSize = 8.sp) }) } }
                     Text("شفافية الكارت", color = palette.text, fontSize = 10.sp)
-                    Slider(value = selectedCardOverride.opacity ?: homeAppearance.cardOpacity, onValueChange = { onHomePatch(homeAppearance.copy(cardOverrides = homeAppearance.cardOverrides + (selectedHomeCardKey to selectedCardOverride.copy(opacity = it)))) }, valueRange = .35f..1f)
+                    Slider(value = selectedCardOverride.opacity ?: homeAppearance.cardOpacity, onValueChange = { onHomePatch(homeAppearance.copy(cardOverrides = homeAppearance.cardOverrides + (selectedHomeCardKey to selectedCardOverride.copy(opacity = it)))) }, valueRange = 0f..1f)
                     Text("استدارة الكارت", color = palette.text, fontSize = 10.sp)
                     Slider(value = selectedCardOverride.cornerRadius ?: homeAppearance.cardCornerRadius, onValueChange = { onHomePatch(homeAppearance.copy(cardOverrides = homeAppearance.cardOverrides + (selectedHomeCardKey to selectedCardOverride.copy(cornerRadius = it)))) }, valueRange = 10f..32f)
                     Text("حجم خط هذا الكارت", color = palette.text, fontSize = 10.sp)
@@ -3748,10 +4605,30 @@ private fun AppearanceSheet(
                     Slider(value = selectedCardOverride.paddingDp ?: homeAppearance.cardPaddingDp, onValueChange = { onHomePatch(homeAppearance.copy(cardOverrides = homeAppearance.cardOverrides + (selectedHomeCardKey to selectedCardOverride.copy(paddingDp = it)))) }, valueRange = 8f..24f)
                     Text("المسافة داخل الكارت", color = palette.text, fontSize = 10.sp)
                     Slider(value = selectedCardOverride.sectionSpacingDp ?: homeAppearance.sectionSpacingDp, onValueChange = { onHomePatch(homeAppearance.copy(cardOverrides = homeAppearance.cardOverrides + (selectedHomeCardKey to selectedCardOverride.copy(sectionSpacingDp = it)))) }, valueRange = 6f..24f)
-                    var cardAccentInput by remember(selectedHomeCardKey, selectedCardOverride.accentHex) { mutableStateOf(selectedCardOverride.accentHex.orEmpty()) }
-                    var cardSurfaceInput by remember(selectedHomeCardKey, selectedCardOverride.surfaceHex) { mutableStateOf(selectedCardOverride.surfaceHex.orEmpty()) }
-                    OutlinedTextField(value = cardAccentInput, onValueChange = { value -> cardAccentInput = value.take(7); if (cardAccentInput.isEmpty() || cardAccentInput.matches(Regex("^#[0-9A-Fa-f]{6}$"))) onHomePatch(homeAppearance.copy(cardOverrides = homeAppearance.cardOverrides + (selectedHomeCardKey to selectedCardOverride.copy(accentHex = cardAccentInput.takeIf { it.isNotBlank() })))) }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("لون تمييز هذا الكارت — HEX") })
-                    OutlinedTextField(value = cardSurfaceInput, onValueChange = { value -> cardSurfaceInput = value.take(7); if (cardSurfaceInput.isEmpty() || cardSurfaceInput.matches(Regex("^#[0-9A-Fa-f]{6}$"))) onHomePatch(homeAppearance.copy(cardOverrides = homeAppearance.cardOverrides + (selectedHomeCardKey to selectedCardOverride.copy(surfaceHex = cardSurfaceInput.takeIf { it.isNotBlank() })))) }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("لون خلفية هذا الكارت — HEX") })
+                    var showCardHexAdvanced by remember(selectedHomeCardKey) { mutableStateOf(false) }
+                    AzkarGradientColorPicker(
+                        label = "لون تمييز هذا الكارت",
+                        initialHex = selectedCardOverride.accentHex?.takeIf { it.isNotBlank() } ?: homeAppearance.accentHex.ifBlank { String.format(Locale.US, "#%06X", 0xFFFFFF and palette.accent.toArgb()) },
+                        onColorChange = { color ->
+                            onHomePatch(homeAppearance.copy(cardOverrides = homeAppearance.cardOverrides + (selectedHomeCardKey to selectedCardOverride.copy(accentHex = color))))
+                        }
+                    )
+                    AzkarGradientColorPicker(
+                        label = "لون خلفية هذا الكارت",
+                        initialHex = selectedCardOverride.surfaceHex?.takeIf { it.isNotBlank() } ?: homeAppearance.surfaceHex.ifBlank { String.format(Locale.US, "#%06X", 0xFFFFFF and palette.surface.toArgb()) },
+                        onColorChange = { color ->
+                            onHomePatch(homeAppearance.copy(cardOverrides = homeAppearance.cardOverrides + (selectedHomeCardKey to selectedCardOverride.copy(surfaceHex = color))))
+                        }
+                    )
+                    TextButton(onClick = { showCardHexAdvanced = !showCardHexAdvanced }) {
+                        Text(if (showCardHexAdvanced) "إخفاء HEX المتقدم" else "إدخال HEX متقدم")
+                    }
+                    if (showCardHexAdvanced) {
+                        var cardAccentInput by remember(selectedHomeCardKey, selectedCardOverride.accentHex) { mutableStateOf(selectedCardOverride.accentHex.orEmpty()) }
+                        var cardSurfaceInput by remember(selectedHomeCardKey, selectedCardOverride.surfaceHex) { mutableStateOf(selectedCardOverride.surfaceHex.orEmpty()) }
+                        OutlinedTextField(value = cardAccentInput, onValueChange = { value -> cardAccentInput = value.take(7); if (cardAccentInput.isEmpty() || cardAccentInput.matches(Regex("^#[0-9A-Fa-f]{6}$"))) onHomePatch(homeAppearance.copy(cardOverrides = homeAppearance.cardOverrides + (selectedHomeCardKey to selectedCardOverride.copy(accentHex = cardAccentInput.takeIf { it.isNotBlank() })))) }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("لون تمييز هذا الكارت — HEX") })
+                        OutlinedTextField(value = cardSurfaceInput, onValueChange = { value -> cardSurfaceInput = value.take(7); if (cardSurfaceInput.isEmpty() || cardSurfaceInput.matches(Regex("^#[0-9A-Fa-f]{6}$"))) onHomePatch(homeAppearance.copy(cardOverrides = homeAppearance.cardOverrides + (selectedHomeCardKey to selectedCardOverride.copy(surfaceHex = cardSurfaceInput.takeIf { it.isNotBlank() })))) }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("لون خلفية هذا الكارت — HEX") })
+                    }
                     Text("حجم نصوص الكارت ${((selectedCardOverride.fontScale ?: 1f) * 100).toInt()}%", color = palette.text, fontSize = 10.sp)
                     Slider(value = selectedCardOverride.fontScale ?: 1f, onValueChange = { value -> onHomePatch(homeAppearance.copy(cardOverrides = homeAppearance.cardOverrides + (selectedHomeCardKey to selectedCardOverride.copy(fontScale = value)))) }, valueRange = .8f..1.5f)
                     Text("حجم أيقونة الكارت ${((selectedCardOverride.iconScale ?: 1f) * 100).toInt()}%", color = palette.text, fontSize = 10.sp)
@@ -3843,7 +4720,7 @@ private fun AppearanceSheet(
                     ) {
                         Box {
                             previewImage?.let { Image(bitmap = it, contentDescription = "معاينة خلفية الصفحة الرئيسية", modifier = Modifier.matchParentSize(), contentScale = when (homeAppearance.backgroundFit) { HomeBackgroundFit.CROP -> ContentScale.Crop; HomeBackgroundFit.FIT -> ContentScale.Fit; HomeBackgroundFit.FILL_BOUNDS -> ContentScale.FillBounds }, alignment = androidx.compose.ui.BiasAlignment(homeAppearance.backgroundPositionX * 2f - 1f, homeAppearance.backgroundPositionY * 2f - 1f)) }
-                            if (previewImage != null) Box(Modifier.matchParentSize().background(previewOverlay.copy(alpha = homeAppearance.overlayOpacity.coerceIn(.25f, .85f))))
+                            if (previewImage != null) Box(Modifier.matchParentSize().background(previewOverlay.copy(alpha = homeAppearance.overlayOpacity.coerceIn(0f, 1f))))
                             Row(Modifier.fillMaxWidth().padding((selectedCardOverride.paddingDp ?: homeAppearance.cardPaddingDp).dp), verticalAlignment = Alignment.CenterVertically) {
                                 HomeDashboardSemanticIcon(AzkarIconKind.MORNING, previewAccent, homeAppearance.iconFamily, homeAppearance.iconScale * (selectedCardOverride.iconScale ?: 1f))
                                 Spacer(Modifier.width(9.dp))
@@ -3872,10 +4749,26 @@ private fun AppearanceSheet(
                     Icon(if ("accessibility" in expandedStudioSections) Icons.Default.ExpandLess else Icons.Default.ExpandMore, contentDescription = null, tint = palette.accent)
                 }
                 if ("accessibility" in expandedStudioSections) {
+                    var showAdvancedColorHex by remember { mutableStateOf(false) }
                     var accentInput by remember(customAccentHex) { mutableStateOf(customAccentHex) }
                     var backgroundInput by remember(customBackgroundHex) { mutableStateOf(customBackgroundHex) }
-                    OutlinedTextField(value = accentInput, onValueChange = { accentInput = it.take(7); if (accentInput.isEmpty() || accentInput.matches(Regex("^#[0-9A-Fa-f]{6}$"))) onCustomAccent(accentInput) }, modifier = Modifier.fillMaxWidth(), singleLine = true, leadingIcon = { Icon(Icons.Default.ColorLens, contentDescription = null) }, label = { Text("لون التمييز — HEX") })
-                    OutlinedTextField(value = backgroundInput, onValueChange = { backgroundInput = it.take(7); if (backgroundInput.isEmpty() || backgroundInput.matches(Regex("^#[0-9A-Fa-f]{6}$"))) onCustomBackground(backgroundInput) }, modifier = Modifier.fillMaxWidth(), singleLine = true, leadingIcon = { Icon(Icons.Default.FormatColorFill, contentDescription = null) }, label = { Text("لون الخلفية — HEX") })
+                    AzkarGradientColorPicker(
+                        label = "لون التمييز الرئيسي",
+                        initialHex = customAccentHex.ifBlank { String.format(Locale.US, "#%06X", 0xFFFFFF and palette.accent.toArgb()) },
+                        onColorChange = onCustomAccent
+                    )
+                    AzkarGradientColorPicker(
+                        label = "لون خلفية التطبيق",
+                        initialHex = customBackgroundHex.ifBlank { String.format(Locale.US, "#%06X", 0xFFFFFF and palette.background.toArgb()) },
+                        onColorChange = onCustomBackground
+                    )
+                    TextButton(onClick = { showAdvancedColorHex = !showAdvancedColorHex }) {
+                        Text(if (showAdvancedColorHex) "إخفاء إدخال HEX المتقدم" else "خيارات متقدمة لإدخال HEX")
+                    }
+                    if (showAdvancedColorHex) {
+                        OutlinedTextField(value = accentInput, onValueChange = { accentInput = it.take(7); if (accentInput.isEmpty() || accentInput.matches(Regex("^#[0-9A-Fa-f]{6}$"))) onCustomAccent(accentInput) }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("لون التمييز — HEX") })
+                        OutlinedTextField(value = backgroundInput, onValueChange = { backgroundInput = it.take(7); if (backgroundInput.isEmpty() || backgroundInput.matches(Regex("^#[0-9A-Fa-f]{6}$"))) onCustomBackground(backgroundInput) }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("لون الخلفية — HEX") })
+                    }
                     TextButton(onClick = { onCustomAccent(""); onCustomBackground("") }) { Text("استعادة ألوان الثيم الأصلي") }
                     HorizontalDivider(color = palette.accent.copy(alpha = .14f))
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -4157,6 +5050,8 @@ private fun StatisticsDialog(
 private fun SettingsDialog(
     palette: Palette,
     fontScale: Float,
+    timeFormatPreference: TimeFormatPreference,
+    onSetTimeFormatPreference: (TimeFormatPreference) -> Unit,
     completionBehavior: CompletionBehavior,
     openLeafGroupsDirectly: Boolean,
     onSetOpenLeafGroupsDirectly: (Boolean) -> Unit,
@@ -4237,6 +5132,8 @@ private fun SettingsDialog(
         mutableStateOf(initialCustomGroupLoad.getOrDefault(emptyList()))
     }
     val orderedCustomGroups = customGroups
+    val customGroupsListState = rememberLazyListState()
+    var activeCustomGroupDropTargetId by remember { mutableStateOf<String?>(null) }
     var groupLoadError by remember(customGroupRepository) {
         mutableStateOf(initialCustomGroupLoad.exceptionOrNull()?.message)
     }
@@ -4272,7 +5169,20 @@ private fun SettingsDialog(
             groupLoadError = null
         }.onFailure { groupLoadError = it.message ?: "تعذر إعادة ترتيب المجموعات." }
     }
-    val settingsSections = listOf("general" to "عام", "prayer" to "الصلاة", "quran" to "المصحف والورد", "groups" to "المجموعات", "items" to "كل ذكر")
+    fun moveCustomGroupTo(groupId: String, targetId: String) {
+        val order = customGroups.map { it.id }.toMutableList()
+        val fromIndex = order.indexOf(groupId)
+        val targetIndex = order.indexOf(targetId)
+        if (fromIndex < 0 || targetIndex < 0 || fromIndex == targetIndex) return
+        val moving = order.removeAt(fromIndex)
+        order.add(order.indexOf(targetId), moving)
+        runCatching {
+            customGroupRepository.reorder(order)
+            customGroups = customGroupRepository.loadAll()
+            groupLoadError = null
+        }.onFailure { groupLoadError = it.message ?: "تعذر حفظ ترتيب المجموعات." }
+    }
+    val settingsSections = listOf("general" to "عام", "experience" to "الفقاعة والستارة", "prayer" to "الصلاة", "quran" to "المصحف والورد", "groups" to "المجموعات", "items" to "كل ذكر")
     AlertDialog(
         modifier = Modifier.fillMaxWidth().widthIn(max = AzkarVisualTokens.CONTENT_MAX_WIDTH_DP.dp)
             .fillMaxHeight(0.94f),
@@ -4321,6 +5231,7 @@ private fun SettingsDialog(
                             "prayer" -> Icons.Default.Mosque
                             "quran" -> Icons.Default.Book
                             "groups" -> Icons.Default.Folder
+                            "experience" -> Icons.Default.Tune
                             else -> Icons.Default.List
                         }
                         Surface(
@@ -4346,6 +5257,9 @@ private fun SettingsDialog(
                         }
                     }
                 }
+                if (selectedSection == "experience") {
+                    AdhkarExperienceSettingsSection()
+                }
                 if (selectedSection == "general") {
                     Column(
                         Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
@@ -4369,6 +5283,24 @@ private fun SettingsDialog(
                             Icon(Icons.Default.Palette, contentDescription = null)
                             Spacer(Modifier.width(7.dp))
                             Text("فتح استوديو المظهر")
+                        }
+                    }
+                    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(palette.background.copy(alpha = .48f)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("تنسيق الساعة داخل التطبيق", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        Text("يُطبّق على مواقيت الصلاة والخطة اليومية والوقت الظاهر في الرئيسية.", color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp)
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            listOf(
+                                TimeFormatPreference.SYSTEM to "حسب الجهاز",
+                                TimeFormatPreference.HOUR_12 to "12 ساعة",
+                                TimeFormatPreference.HOUR_24 to "24 ساعة"
+                            ).forEach { (preference, label) ->
+                                FilterChip(
+                                    selected = timeFormatPreference == preference,
+                                    onClick = { onSetTimeFormatPreference(preference) },
+                                    label = { Text(label, fontSize = 10.sp) },
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
                         }
                     }
                     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(palette.background.copy(alpha = .48f)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -4475,9 +5407,7 @@ private fun SettingsDialog(
                                     if (config.source == PrayerTimeSource.CALCULATED) "حساب تقديري" else "جدول يدوي",
                                 color = palette.muted, fontSize = 10.sp
                             )
-                            val formatter = java.time.format.DateTimeFormatter.ofPattern(
-                                if (config.use24HourClock) "HH:mm" else "hh:mm a", java.util.Locale("ar", "EG")
-                            )
+                            val formatter = clockFormatter(timeFormatPreference, context)
                             listOf(
                                 PrayerName.FAJR to day.fajr,
                                 PrayerName.SUNRISE to day.sunrise,
@@ -4732,47 +5662,84 @@ private fun SettingsDialog(
                         } else if (customGroups.isEmpty()) {
                             Text("لسه ما أنشأتش مجموعات مخصصة. ابدأ بمجموعة تجمع الأذكار التي تحبها.", color = palette.muted, fontSize = 11.sp, lineHeight = 17.sp)
                         } else {
-                            orderedCustomGroups.forEachIndexed { index, group ->
-                                val groupTint = runCatching { Color(android.graphics.Color.parseColor(group.colorHex)) }.getOrDefault(palette.accent)
-                                Row(
-                                    Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
-                                        .background(groupTint.copy(alpha = .10f))
-                                        .border(1.dp, groupTint.copy(alpha = .32f), RoundedCornerShape(14.dp))
-                                        .padding(10.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Box(Modifier.width(5.dp).height(48.dp).clip(RoundedCornerShape(5.dp)).background(groupTint))
-                                    Spacer(Modifier.width(9.dp))
-                                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                        Text(group.name, color = palette.text, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                                        if (group.description.isNotBlank()) Text(group.description, color = palette.muted, fontSize = 10.sp, maxLines = 2, lineHeight = 14.sp)
-                                        Text("${group.dhikrIds.size} ذكر • لون مخصص", color = groupTint, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
-                                    }
-                                    Box {
-                                        IconButton(onClick = { dashboardGroupOrderMenuId = group.id }, modifier = Modifier.size(32.dp)) {
-                                            Icon(Icons.Default.SwapVert, contentDescription = "خيارات ترتيب المجموعة", tint = palette.muted)
-                                        }
-                                        DropdownMenu(
-                                            expanded = dashboardGroupOrderMenuId == group.id,
-                                            onDismissRequest = { dashboardGroupOrderMenuId = null }
-                                        ) {
-                                            DropdownMenuItem(
-                                                text = { Text("رفع المجموعة") },
-                                                enabled = index > 0,
-                                                onClick = { dashboardGroupOrderMenuId = null; moveCustomGroup(group.id, -1) }
+                            LazyColumn(
+                                state = customGroupsListState,
+                                modifier = Modifier.fillMaxWidth().heightIn(max = 360.dp),
+                                verticalArrangement = Arrangement.spacedBy(7.dp)
+                            ) {
+                                items(orderedCustomGroups, key = { it.id }) { group ->
+                                    val index = orderedCustomGroups.indexOfFirst { it.id == group.id }
+                                    val groupTint = runCatching { Color(android.graphics.Color.parseColor(group.colorHex)) }.getOrDefault(palette.accent)
+                                    Row(
+                                        Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
+                                            .background(groupTint.copy(alpha = .10f))
+                                            .border(
+                                                if (activeCustomGroupDropTargetId == group.id) 2.5.dp else 1.dp,
+                                                if (activeCustomGroupDropTargetId == group.id) palette.accent.copy(alpha = .95f) else groupTint.copy(alpha = .32f),
+                                                RoundedCornerShape(14.dp)
                                             )
-                                            DropdownMenuItem(
-                                                text = { Text("خفض المجموعة") },
-                                                enabled = index < orderedCustomGroups.lastIndex,
-                                                onClick = { dashboardGroupOrderMenuId = null; moveCustomGroup(group.id, 1) }
+                                            .drawWithContent {
+                                                drawContent()
+                                                if (activeCustomGroupDropTargetId == group.id) {
+                                                    val inset = 8.dp.toPx()
+                                                    drawLine(
+                                                        color = palette.accent,
+                                                        start = androidx.compose.ui.geometry.Offset(inset, 2.dp.toPx()),
+                                                        end = androidx.compose.ui.geometry.Offset(size.width - inset, 2.dp.toPx()),
+                                                        strokeWidth = 4.dp.toPx(),
+                                                        cap = androidx.compose.ui.graphics.StrokeCap.Round
+                                                    )
+                                                }
+                                            }
+                                            .padding(10.dp),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Icon(
+                                            Icons.Default.DragHandle,
+                                            contentDescription = "اسحب لإعادة ترتيب المجموعة",
+                                            tint = palette.muted,
+                                            modifier = Modifier.size(22.dp).dhikrReorderDragHandle(
+                                                dhikrId = group.id,
+                                                listState = customGroupsListState,
+                                                visibleIds = orderedCustomGroups.map { it.id },
+                                                onDrop = { targetId -> moveCustomGroupTo(group.id, targetId) },
+                                                onTargetChanged = { activeCustomGroupDropTargetId = it }
                                             )
+                                        )
+                                        Spacer(Modifier.width(7.dp))
+                                        Box(Modifier.width(5.dp).height(48.dp).clip(RoundedCornerShape(5.dp)).background(groupTint))
+                                        Spacer(Modifier.width(9.dp))
+                                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                            Text(group.name, color = palette.text, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                            if (group.description.isNotBlank()) Text(group.description, color = palette.muted, fontSize = 10.sp, maxLines = 2, lineHeight = 14.sp)
+                                            Text("${group.dhikrIds.size} ذكر • لون مخصص", color = groupTint, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
                                         }
-                                    }
-                                    IconButton(onClick = { openGroupEditor(group) }) {
-                                        Icon(Icons.Default.Edit, contentDescription = "تعديل ${group.name}", tint = palette.accent)
-                                    }
-                                    IconButton(onClick = { pendingGroupDelete = group }) {
-                                        Icon(Icons.Default.DeleteOutline, contentDescription = "حذف ${group.name}", tint = Color(0xFFCB6262))
+                                        Box {
+                                            IconButton(onClick = { dashboardGroupOrderMenuId = group.id }, modifier = Modifier.size(32.dp)) {
+                                                Icon(Icons.Default.SwapVert, contentDescription = "خيارات ترتيب المجموعة", tint = palette.muted)
+                                            }
+                                            DropdownMenu(
+                                                expanded = dashboardGroupOrderMenuId == group.id,
+                                                onDismissRequest = { dashboardGroupOrderMenuId = null }
+                                            ) {
+                                                DropdownMenuItem(
+                                                    text = { Text("رفع المجموعة") },
+                                                    enabled = index > 0,
+                                                    onClick = { dashboardGroupOrderMenuId = null; moveCustomGroup(group.id, -1) }
+                                                )
+                                                DropdownMenuItem(
+                                                    text = { Text("خفض المجموعة") },
+                                                    enabled = index < orderedCustomGroups.lastIndex,
+                                                    onClick = { dashboardGroupOrderMenuId = null; moveCustomGroup(group.id, 1) }
+                                                )
+                                            }
+                                        }
+                                        IconButton(onClick = { openGroupEditor(group) }) {
+                                            Icon(Icons.Default.Edit, contentDescription = "تعديل ${group.name}", tint = palette.accent)
+                                        }
+                                        IconButton(onClick = { pendingGroupDelete = group }) {
+                                            Icon(Icons.Default.DeleteOutline, contentDescription = "حذف ${group.name}", tint = Color(0xFFCB6262))
+                                        }
                                     }
                                 }
                             }
@@ -5847,17 +6814,155 @@ private fun ContentDiffSummary(diff: ContentPackageDiff, palette: Palette) {
     }
 }
 
-private fun adhkarCategoryEmoji(id: String): String = when (id) {
-    "morning" -> "☀️"
-    "evening" -> "🌙"
-    "after_prayer" -> "🕌"
-    "sleep" -> "🌜"
-    "occasions" -> "🎉"
-    "ruqyah" -> "🛡️"
-    "daily_awrad" -> "📿"
-    "hijab_verses" -> "📖"
-    "favorites" -> "💛"
-    else -> "📚"
+
+
+private fun Modifier.dhikrReorderDragHandle(
+    dhikrId: String,
+    listState: LazyListState,
+    visibleIds: List<String>,
+    onDrop: (String) -> Unit,
+    onTargetChanged: (String?) -> Unit
+): Modifier = pointerInput(dhikrId, visibleIds) {
+    kotlinx.coroutines.coroutineScope {
+    var draggedCenterY = 0f
+    var targetId: String? = null
+    var isDragging = false
+
+    fun resolveTarget() {
+        targetId = listState.layoutInfo.visibleItemsInfo
+            .asSequence()
+            .filter { item -> item.key is String && item.key in visibleIds }
+            .minByOrNull { item ->
+                kotlin.math.abs((item.offset + item.size / 2f) - draggedCenterY)
+            }
+            ?.key as? String
+        onTargetChanged(targetId)
+    }
+
+    detectDragGesturesAfterLongPress(
+        onDragStart = { handleTouchOffset ->
+            val source = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.key == dhikrId }
+            // Anchor the dragged point to the actual touch position on the 22dp handle,
+            // rather than assuming the row centre is exactly under the user's finger.
+            draggedCenterY = source?.let {
+                it.offset + it.size / 2f + (handleTouchOffset.y - size.height / 2f)
+            } ?: 0f
+            targetId = dhikrId
+            isDragging = true
+            onTargetChanged(dhikrId)
+
+            // Keep the finger's viewport position fixed while the list content scrolls.
+            launch {
+                while (isDragging) {
+                    val layout = listState.layoutInfo
+                    val edge = 72f
+                    val direction = when {
+                        draggedCenterY < layout.viewportStartOffset + edge -> -1
+                        draggedCenterY > layout.viewportEndOffset - edge -> 1
+                        else -> 0
+                    }
+                    if (direction != 0) {
+                        listState.scrollBy(direction * 18f)
+                        resolveTarget()
+                    }
+                    delay(16)
+                }
+            }
+        },
+        onDrag = { change, dragAmount ->
+            change.consume()
+            draggedCenterY += dragAmount.y
+            resolveTarget()
+        },
+        onDragEnd = {
+            isDragging = false
+            targetId?.takeIf { it != dhikrId }?.let(onDrop)
+            targetId = null
+            onTargetChanged(null)
+        },
+        onDragCancel = {
+            isDragging = false
+            targetId = null
+            onTargetChanged(null)
+        }
+    )
+    }
+}
+private fun Modifier.drawerFreeReorderDragHandle(
+    itemId: String,
+    itemOrder: List<String>,
+    itemCenters: Map<String, Float>,
+    handleCenterY: Float,
+    onTargetChanged: (String?) -> Unit,
+    onDrop: (String) -> Unit
+): Modifier = pointerInput(itemId, itemOrder, itemCenters.toMap(), handleCenterY) {
+    var draggedCenterY = handleCenterY
+    var targetId: String? = null
+    detectDragGesturesAfterLongPress(
+        onDragStart = { touchOffset ->
+            draggedCenterY = handleCenterY + touchOffset.y - size.height / 2f
+            targetId = null
+            onTargetChanged(null)
+        },
+        onDrag = { change, dragAmount ->
+            change.consume()
+            draggedCenterY += dragAmount.y
+            val nextTarget = itemOrder.asSequence()
+                .filter { it != itemId && itemCenters.containsKey(it) }
+                .minByOrNull { kotlin.math.abs((itemCenters[it] ?: Float.MAX_VALUE) - draggedCenterY) }
+            targetId = nextTarget
+            onTargetChanged(nextTarget)
+        },
+        onDragEnd = {
+            targetId?.let(onDrop)
+            targetId = null
+            onTargetChanged(null)
+        },
+        onDragCancel = {
+            targetId = null
+            onTargetChanged(null)
+        }
+    )
+}
+
+private fun Modifier.reorderDragHandle(
+    onMoveUp: () -> Unit,
+    onMoveDown: () -> Unit
+): Modifier = pointerInput(Unit) {
+    var accumulatedDrag = 0f
+    detectDragGesturesAfterLongPress(
+        onDragStart = { accumulatedDrag = 0f },
+        onDrag = { change, dragAmount ->
+            change.consume()
+            accumulatedDrag += dragAmount.y
+            while (accumulatedDrag >= 48f) {
+                onMoveDown()
+                accumulatedDrag -= 48f
+            }
+            while (accumulatedDrag <= -48f) {
+                onMoveUp()
+                accumulatedDrag += 48f
+            }
+        },
+        onDragEnd = { accumulatedDrag = 0f },
+        onDragCancel = { accumulatedDrag = 0f }
+    )
+}
+
+private fun dhikrOrderScopeId(collectionId: String, subgroupId: String?): String =
+    subgroupId?.let { "${collectionId}::subgroup::${it}" } ?: collectionId
+
+private fun adhkarCategoryIcon(id: String): ImageVector = when (id) {
+    "morning" -> Icons.Default.WbSunny
+    "evening" -> Icons.Default.Nightlight
+    "after_prayer" -> Icons.Default.Mosque
+    "sleep" -> Icons.Default.Bedtime
+    "occasions" -> Icons.Default.Event
+    "ruqyah" -> Icons.Default.Shield
+    "daily_awrad" -> Icons.Default.AutoAwesome
+    "hijab_verses" -> Icons.Default.Book
+    "favorites" -> Icons.Default.Favorite
+    else -> Icons.Default.LibraryBooks
 }
 
 private fun collectionLabel(id: String): String = when (id) {
@@ -6056,6 +7161,7 @@ private fun HomeImageLibraryItem(
 @Composable
 private fun HomeDashboardScreen(
     homeBackgroundImageUri: String,
+    timeFormatPreference: TimeFormatPreference,
     homeBackgroundFit: HomeBackgroundFit,
     homeBackgroundPositionX: Float,
     homeBackgroundPositionY: Float,
@@ -6144,7 +7250,7 @@ private fun HomeDashboardScreen(
         green = background.green * (1f - surface.alpha) + surface.green * surface.alpha,
         blue = background.blue * (1f - surface.alpha) + surface.blue * surface.alpha
     )
-    val imageProtectedSurface = imageOverlayColor.copy(alpha = maxOf(homeOverlayOpacity, 0.35f).coerceIn(0.35f, 0.85f))
+    val imageProtectedSurface = imageOverlayColor.copy(alpha = homeOverlayOpacity.coerceIn(0f, 1f))
     val textSurfaces = if (homeBackgroundImage != null) listOf(imageProtectedSurface) else listOf(background, effectiveHomeSurface)
     val readableHomeText = ensureContrast(text, textSurfaces)
     val readableHomeMuted = ensureContrast(muted, textSurfaces)
@@ -6229,7 +7335,7 @@ private fun HomeDashboardScreen(
             PrayerCountdownCalculator.nextPrayer(current, today, tomorrow)
         }.getOrNull()
     }
-    val formatter = remember { DateTimeFormatter.ofPattern("HH:mm", Locale("ar", "EG")) }
+    val formatter = remember(timeFormatPreference, context) { clockFormatter(timeFormatPreference, context) }
     val date = now?.toLocalDate() ?: LocalDate.now()
     val lastReadPage = remember(context) {
         context.getSharedPreferences("azkar_quran_reader", Context.MODE_PRIVATE).getInt("last_read_page", 1).coerceIn(1, 604)
@@ -6241,7 +7347,7 @@ private fun HomeDashboardScreen(
     Box(Modifier.fillMaxSize().background(background)) {
         homeBackgroundImage?.let { image ->
             Image(bitmap = image, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = imageContentScale, alignment = androidx.compose.ui.BiasAlignment(homeBackgroundPositionX * 2f - 1f, homeBackgroundPositionY * 2f - 1f))
-            Box(Modifier.fillMaxSize().background(imageOverlayColor.copy(alpha = homeOverlayOpacity.coerceIn(0.25f, 0.85f))))
+            Box(Modifier.fillMaxSize().background(imageOverlayColor.copy(alpha = homeOverlayOpacity.coerceIn(0f, 1f))))
         }
         CompositionLocalProvider(LocalTextStyle provides LocalTextStyle.current.copy(
             fontWeight = FontWeight(homeFontWeight),

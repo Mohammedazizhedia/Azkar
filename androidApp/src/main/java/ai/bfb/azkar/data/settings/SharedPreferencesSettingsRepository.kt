@@ -5,6 +5,7 @@ import android.content.SharedPreferences
 import ai.bfb.azkar.domain.settings.AccessibilitySettings
 import ai.bfb.azkar.domain.settings.AppSettings
 import ai.bfb.azkar.domain.settings.AppearanceMode
+import ai.bfb.azkar.domain.settings.TimeFormatPreference
 import ai.bfb.azkar.domain.settings.FontFamilyChoice
 import ai.bfb.azkar.domain.settings.GlassMaterial
 import ai.bfb.azkar.domain.settings.HomeAppearanceSettings
@@ -58,7 +59,7 @@ class SharedPreferencesSettingsRepository(
             hapticsEnabled = preferences.getBoolean(KEY_HAPTICS, true),
             soundEnabled = preferences.getBoolean(KEY_SOUND, false),
             glassEnabled = preferences.getBoolean(KEY_GLASS_ENABLED, true),
-            glassOpacity = preferences.getFloat(KEY_GLASS_OPACITY, 0.76f).coerceIn(0.35f, 0.95f),
+            glassOpacity = preferences.getFloat(KEY_GLASS_OPACITY, 0.76f).coerceIn(0f, 1f),
             glassGlow = preferences.getFloat(KEY_GLASS_GLOW, 0.24f).coerceIn(0f, 1f),
             glassMaterial = enumOrDefault(preferences.getString(KEY_GLASS_MATERIAL, null), GlassMaterial.FROSTED),
             glassIconScale = preferences.getFloat(KEY_GLASS_ICON_SCALE, 1.0f).coerceIn(0.8f, 1.4f)
@@ -69,7 +70,7 @@ class SharedPreferencesSettingsRepository(
             surfaceHex = preferences.getString(KEY_HOME_SURFACE, "").orEmpty(),
             accentHex = preferences.getString(KEY_HOME_ACCENT, "").orEmpty(),
             cardStyle = enumOrDefault(preferences.getString(KEY_HOME_CARD_STYLE, null), HomeCardStyle.SOLID),
-            cardOpacity = preferences.getFloat(KEY_HOME_CARD_OPACITY, 0.92f).coerceIn(0.35f, 1.0f),
+            cardOpacity = preferences.getFloat(KEY_HOME_CARD_OPACITY, 0.92f).coerceIn(0f, 1f),
             cardCornerRadius = preferences.getFloat(KEY_HOME_CARD_RADIUS, 22f).coerceIn(10f, 32f),
             iconFamily = enumOrDefault(preferences.getString(KEY_HOME_ICON_FAMILY, null), HomeIconFamily.SEMANTIC),
             iconScale = preferences.getFloat(KEY_HOME_ICON_SCALE, 1.0f).coerceIn(0.75f, 1.6f),
@@ -85,7 +86,7 @@ class SharedPreferencesSettingsRepository(
             backgroundPositionY = preferences.getFloat(KEY_HOME_IMAGE_POSITION_Y, 0.5f).coerceIn(0f, 1f),
             backgroundFit = enumOrDefault(preferences.getString(KEY_HOME_IMAGE_FIT, null), HomeBackgroundFit.CROP),
             overlayHex = preferences.getString(KEY_HOME_OVERLAY_HEX, "#07131B").orEmpty().takeIf { it.matches(Regex("^#[0-9A-Fa-f]{6}$")) } ?: "#07131B",
-            overlayOpacity = preferences.getFloat(KEY_HOME_OVERLAY_OPACITY, 0.38f).coerceIn(0.25f, 0.85f),
+            overlayOpacity = preferences.getFloat(KEY_HOME_OVERLAY_OPACITY, 0.38f).coerceIn(0f, 1f),
             themeMode = enumOrDefault(preferences.getString(KEY_HOME_THEME_MODE, null), HomeThemeMode.FOLLOW_GLOBAL),
             textHex = preferences.getString(KEY_HOME_TEXT, "").orEmpty().takeIf { it.isEmpty() || it.matches(Regex("^#[0-9A-Fa-f]{6}$")) }.orEmpty(),
             mutedHex = preferences.getString(KEY_HOME_MUTED, "").orEmpty().takeIf { it.isEmpty() || it.matches(Regex("^#[0-9A-Fa-f]{6}$")) }.orEmpty(),
@@ -97,6 +98,7 @@ class SharedPreferencesSettingsRepository(
 
         return AppSettings(
             appearanceMode = appearance,
+            timeFormatPreference = enumOrDefault(preferences.getString(KEY_TIME_FORMAT, null), TimeFormatPreference.SYSTEM),
             themeId = theme,
             accessibility = accessibility,
             homeAppearance = homeAppearance,
@@ -113,6 +115,7 @@ class SharedPreferencesSettingsRepository(
     override fun save(settings: AppSettings) {
         val editor = preferences.edit()
             .putString(KEY_APPEARANCE_MODE, settings.appearanceMode.name)
+            .putString(KEY_TIME_FORMAT, settings.timeFormatPreference.name)
             .putString(KEY_THEME_ID, settings.themeId.name)
             .putFloat(KEY_FONT_SCALE, settings.accessibility.fontScale)
             .putFloat(KEY_QURAN_FONT_SCALE, settings.accessibility.quranFontScale)
@@ -208,7 +211,7 @@ class SharedPreferencesSettingsRepository(
             val styleName = item.optString("style")
             result[key] = HomeCardOverride(
                 style = styleName.takeIf { it.isNotBlank() }?.let { runCatching { HomeCardStyle.valueOf(it) }.getOrNull() },
-                opacity = item.optDouble("opacity", Double.NaN).takeIf { it.isFinite() && it in 0.35..1.0 }?.toFloat(),
+                opacity = item.optDouble("opacity", Double.NaN).takeIf { it.isFinite() && it in 0.0..1.0 }?.toFloat(),
                 cornerRadius = item.optDouble("radius", Double.NaN).takeIf { it.isFinite() && it in 10.0..32.0 }?.toFloat(),
                 paddingDp = item.optDouble("padding", Double.NaN).takeIf { it.isFinite() && it in 8.0..24.0 }?.toFloat(),
                 sectionSpacingDp = item.optDouble("spacing", Double.NaN).takeIf { it.isFinite() && it in 6.0..24.0 }?.toFloat(),
@@ -264,6 +267,7 @@ class SharedPreferencesSettingsRepository(
         private const val KEY_COMPLETION_BEHAVIOR = "completion_behavior"
         private const val KEY_KEEP_SCREEN_ON = "keep_screen_on_focus"
         private const val KEY_USE_IJTIHADI_COUNTS = "use_ijtihadi_counts_v1"
+        private const val KEY_TIME_FORMAT = "time_format_preference_v1"
         private const val KEY_LEGACY_PALETTE = "palette"
         private const val KEY_HOME_BACKGROUND = "home_background_hex_v1"
         private const val KEY_HOME_SURFACE = "home_surface_hex_v1"
