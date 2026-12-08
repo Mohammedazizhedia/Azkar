@@ -1750,7 +1750,7 @@ private fun AzkarApp(
                                 val index = reordered.indexOfFirst { it.id == dhikr.id }
                                 if (index >= 0 && index < reordered.lastIndex) {
                                     java.util.Collections.swap(reordered, index, index + 1)
-                                    personalizationRepository.saveOrder(selectedCollection, reordered.map { it.id })
+                                    personalizationRepository.saveOrder(dhikrOrderScopeId(selectedCollection, selectedSubgroupId), reordered.map { it.id })
                                     personalizationRevision++
                                 }
                             },
