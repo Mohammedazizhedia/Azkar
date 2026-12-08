@@ -139,6 +139,7 @@ class AppSettingsTest {
             density = HomeDensity.COMPACT
         )
         assertThrows(IllegalArgumentException::class.java) { HomeAppearanceSettings(backgroundHex = "green") }
+        assertThrows(IllegalArgumentException::class.java) { HomeAppearanceSettings(cardOpacity = 0.34f) }
         assertThrows(IllegalArgumentException::class.java) { HomeAppearanceSettings(cardOpacity = 1.01f) }
         assertThrows(IllegalArgumentException::class.java) { HomeAppearanceSettings(cardCornerRadius = 9f) }
         assertThrows(IllegalArgumentException::class.java) { HomeAppearanceSettings(iconScale = 1.7f) }
@@ -160,6 +161,7 @@ class AppSettingsTest {
         assertThrows(IllegalArgumentException::class.java) { HomeAppearanceSettings(textHex = "white") }
         assertThrows(IllegalArgumentException::class.java) { HomeAppearanceSettings(fontWeight = 350) }
         assertThrows(IllegalArgumentException::class.java) { HomeAppearanceSettings(cardOverrides = mapOf("bad key" to HomeCardOverride())) }
+        assertThrows(IllegalArgumentException::class.java) { HomeCardOverride(opacity = 0.34f) }
         assertThrows(IllegalArgumentException::class.java) { HomeCardOverride(opacity = 1.1f) }
         assertThrows(IllegalArgumentException::class.java) { HomeCardOverride(cornerRadius = 40f) }
         assertThrows(IllegalArgumentException::class.java) { HomeCardOverride(accentHex = "gold") }
