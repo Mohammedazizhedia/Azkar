@@ -1009,3 +1009,11 @@ Next:
 - **Scope boundary:** Bubble and side-curtain implementation remains with the user's separate conversation. Do not modify its files here.
 - **Version/build:** preserve `0.3.0-dev` / build `10`; Debug only. No APK or Release artifact was created in this batch.
 - **No PR other than #34 was merged in this batch.** No physical-device acceptance is claimed.
+
+
+## Clean current-main catalog publisher PR
+
+- Restores the manual-only signed Tanzil catalog publisher and its Ed25519/provenance unit tests on a branch based on the latest main.
+- Android verification CI now runs the publisher unit tests before validating the offline source package.
+- Publication requires the matching dedicated Ed25519 secret and explicit authorization. No signing secret was accessed and no catalog was published.
+- APK job remains skipped; this is not an APK or release change.

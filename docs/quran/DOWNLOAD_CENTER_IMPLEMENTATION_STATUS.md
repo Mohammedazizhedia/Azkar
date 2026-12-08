@@ -59,3 +59,11 @@ The signed catalog and download lifecycle work has been carried into `work/praye
 - The catalog/worker/installer now enforce exact Tanzil source, source URL, CC BY 3.0 license, license URL, version, and Hafs an Asim riwaya agreement between the signed catalog and embedded package manifest.
 - Production publishing is still not live: a durable HTTPS catalog/package host and the matching Ed25519 private signing key must be configured. This catalog key is separate from the Android APK signing keystore.
 - KFGQPC page-image conversion/QA, Quran Foundation Content Sync backend credentials, and exact optional-content rights remain open gates.
+
+
+## Clean current-main catalog publisher PR
+
+- Restores the manual-only signed Tanzil catalog publisher and its Ed25519/provenance unit tests on a branch based on the latest main.
+- Android verification CI now runs the publisher unit tests before validating the offline source package.
+- Publication requires the matching dedicated Ed25519 secret and explicit authorization. No signing secret was accessed and no catalog was published.
+- APK job remains skipped; this is not an APK or release change.

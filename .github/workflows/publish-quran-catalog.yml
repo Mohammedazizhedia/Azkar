@@ -1,0 +1,76 @@
+name: Publish signed Quran content catalog (no APK)
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish_catalog:
+        description: "Publish the signed Tanzil Quran-text catalog to the quran-content branch"
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main' && inputs.publish_catalog == true
+    name: Build and publish signed Quran catalog (no APK)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install catalog signing dependency
+        run: python -m pip install --disable-pip-version-check cryptography==44.0.3
+
+      - name: Build and validate official Tanzil offline package
+        run: python3 scripts/build-quran-offline-package.py
+
+      - name: Create and sign catalog with the pinned Ed25519 key
+        env:
+          AZKAR_QURAN_CATALOG_PRIVATE_KEY_BASE64: ${{ secrets.AZKAR_QURAN_CATALOG_PRIVATE_KEY_BASE64 }}
+        run: |
+          set -euo pipefail
+          python3 scripts/create_quran_catalog.py \
+            --package dist/quran/tanzil-hafs-uthmani-v1_1.zip \
+            --output-dir dist/quran/publish
+
+      - name: Publish static catalog and package branch
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          CONTENT_DIR="$RUNNER_TEMP/quran-content"
+          REMOTE="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if git ls-remote --exit-code --heads "$REMOTE" quran-content >/dev/null 2>&1; then
+            git clone --branch quran-content --single-branch "$REMOTE" "$CONTENT_DIR"
+          else
+            mkdir -p "$CONTENT_DIR"
+            git -C "$CONTENT_DIR" init -b quran-content
+            git -C "$CONTENT_DIR" remote add origin "$REMOTE"
+          fi
+          cp dist/quran/tanzil-hafs-uthmani-v1_1.zip "$CONTENT_DIR/"
+          cp dist/quran/publish/catalog.json "$CONTENT_DIR/"
+          cp dist/quran/publish/catalog.json.sig "$CONTENT_DIR/"
+          cp dist/quran/publish/catalog.json.sha256 "$CONTENT_DIR/"
+          git -C "$CONTENT_DIR" config user.name "github-actions[bot]"
+          git -C "$CONTENT_DIR" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C "$CONTENT_DIR" add .
+          git -C "$CONTENT_DIR" commit -m "Publish signed Tanzil Quran catalog"
+          git -C "$CONTENT_DIR" push origin quran-content
+
+      - name: Report stable catalog URL
+        run: |
+          echo "Catalog URL: https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/quran-content/catalog.json"
+          echo "No APK was built by this workflow."
