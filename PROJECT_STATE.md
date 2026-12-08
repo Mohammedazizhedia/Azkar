@@ -1603,3 +1603,12 @@ This checkpoint records source changes already present on `main` and separates t
 - Source commits: `701a62b`, `eda6137`. Current PR head at this checkpoint: `eda6137b5c1b4e13a7e3bceba6df3517413578ca`.
 - Remaining: insertion-line indicator (target-card border is still the current cue), pointer/scroll tests, Kotlin/Compose compilation, lint, exact-head CI, Debug APK and physical-device QA. None is claimed complete.
 - No rebase, merge, cherry-pick or write to `main`; preserve package ID, VERSION, BUILD_NUMBER and signing configuration.
+
+
+## 2026-12-08 — Drag insertion feedback update
+
+- Added a visible horizontal insertion line at the top of the active target card, matching the current "insert before target" reorder semantics.
+- Marker is wired into dhikr cards, browse root categories/subgroups, custom-group members, batch-selection custom groups and Settings custom groups; existing outline feedback remains.
+- Commits: `36406bf`, `f852f5c`.
+- Side-curtain category/subgroup ordering remains a separate gap: its content is hosted in a vertically scrolling Column, and handles still perform threshold-based up/down movement. Do not claim free-position drag/drop there yet.
+- Exact-head compilation/tests/lint/CI/APK/device QA remain unverified.
