@@ -59,3 +59,12 @@ The signed catalog and download lifecycle work has been carried into `work/praye
 - The catalog/worker/installer now enforce exact Tanzil source, source URL, CC BY 3.0 license, license URL, version, and Hafs an Asim riwaya agreement between the signed catalog and embedded package manifest.
 - Production publishing is still not live: a durable HTTPS catalog/package host and the matching Ed25519 private signing key must be configured. This catalog key is separate from the Android APK signing keystore.
 - KFGQPC page-image conversion/QA, Quran Foundation Content Sync backend credentials, and exact optional-content rights remain open gates.
+
+
+## 2026-12-08 — Signed catalog publishing pipeline prepared (not yet published)
+
+- Added a manual-only GitHub Actions workflow to rebuild the Tanzil package, create the catalog, sign the exact catalog bytes with Ed25519, verify the derived public key against the app's pinned X.509 public key, and publish static files to the dedicated quran-content branch.
+- Added unit tests for package provenance, package-byte hash/size binding, Ed25519 signature verification, public-key pin extraction, and mismatch rejection.
+- The workflow is gated by an explicit publish_catalog=true input and never builds an Android APK.
+- Publishing requires the repository secret AZKAR_QURAN_CATALOG_PRIVATE_KEY_BASE64 containing Base64-encoded PKCS#8 DER for the Ed25519 private key that matches QURAN_CATALOG_PUBLIC_KEY_X509. This catalog key is separate from the Android app-signing keystore.
+- No catalog has been published yet and no quran-content branch has been created. Do not set the app's default catalog URL until the first successful signed publication.

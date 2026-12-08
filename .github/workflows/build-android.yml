@@ -68,6 +68,12 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Install catalog publisher test dependency
+        run: python -m pip install --disable-pip-version-check cryptography==44.0.3
+
+      - name: Test Quran catalog builder and Ed25519 signing
+        run: python3 -m unittest scripts.test_create_quran_catalog
+
       - name: Build and validate Tanzil offline source package
         id: quran_package
         run: python3 scripts/build-quran-offline-package.py

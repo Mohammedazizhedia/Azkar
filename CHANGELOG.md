@@ -1,3 +1,9 @@
+## 2026-12-08 — Signed catalog publishing pipeline prepared
+
+- Added a manual-only publisher for the Tanzil catalog/package, with Ed25519 signing against the public key pinned in the Android app.
+- Added publisher unit tests and documented the separate catalog signing secret.
+- No catalog publication or APK build has been performed.
+
 ## 2026-12-08 — Prayer + Mushaf integration merged
 
 - Merged PR #30 to main (commit 245a46be2cf02c3f65757f02bd633170554bc382), consolidating the prayer implementation, Daily Plan prayer subtasks, saved prayer locations, and Mushaf Download Center foundation.

@@ -832,3 +832,11 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - [ ] Complete KFGQPC 604-page image pipeline and reader integration.
 - [ ] Configure Quran Foundation Content Sync backend and verify exact translation/tafsir/audio rights.
 - [ ] After the above, present a final change report and request approval before creating the same-version release-signed test APK.
+
+
+## Signed catalog publishing
+
+- [x] Add manual publishing workflow, package/catalog generator, pinned-key check, and unit tests.
+- [ ] Configure the matching Ed25519 catalog private-key secret (separate from Android signing secrets).
+- [ ] Manually publish and verify the signed catalog and Tanzil package on quran-content branch.
+- [ ] Set the app's default catalog URL only after the published URL is verified.
