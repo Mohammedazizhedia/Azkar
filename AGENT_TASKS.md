@@ -589,3 +589,7 @@ Coordinator checkpoint: the open GitHub issue board was reviewed. No attributabl
 - Opened draft PR #40: https://github.com/Mohammedazizhedia/Azkar/pull/40 ; exact head `d443aad60cc642a743a763af62c1981e5494122d`; one file changed. Exact-head CI check `147794053498` was queued at this checkpoint; no pass is claimed yet.
 - PR #31 remains open and untouched. The PR #40 changed path is outside the Adhkar PR #31 file set. No MainActivity, Bubble/Curtain, package/version/build/signing changes, APK, merge, rebase, cherry-pick, or catalog publication occurred.
 - Main source remains unchanged; this entry is coordinator documentation only. Preserve `0.3.0-dev` / build `10` / `ai.bfb.azkar`.
+
+
+- Follow-up checkpoint: PR #40 check `147794053498` has started; checkout and JDK setup passed, Gradle setup is currently running, and later validation steps are pending. Do not claim CI success yet.
+- Retried a HEAD-only request to the exact official KFGQPC archive URL; DNS resolution still fails in the execution environment. No large download was attempted and no archive bytes were received.
