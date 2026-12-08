@@ -19,6 +19,7 @@ import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -51,6 +52,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -97,7 +99,9 @@ internal fun DhikrFloatingBubbleOverlay(
         }
     }
 
-    Box(Modifier.fillMaxSize()) {
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val dragWidthPx = with(LocalDensity.current) { maxWidth.toPx() }
+        val dragHeightPx = with(LocalDensity.current) { maxHeight.toPx() }
         AnimatedVisibility(
             visible = expanded && !bursting,
             enter = fadeIn(tween(160)),
@@ -147,9 +151,9 @@ internal fun DhikrFloatingBubbleOverlay(
                 .clip(CircleShape)
                 .background(Brush.linearGradient(colors))
                 .border(1.2.dp, Brush.linearGradient(listOf(Color.White.copy(alpha = .9f), colors[2].copy(alpha = .75f), Color.White.copy(alpha = .45f))), CircleShape)
-                .pointerInput(preferences.sizeDp) {
-                    val dragWidth = size.width.toFloat()
-                    val dragHeight = size.height.toFloat()
+                .pointerInput(preferences.sizeDp, dragWidthPx, dragHeightPx) {
+                    val dragWidth = dragWidthPx
+                    val dragHeight = dragHeightPx
                     detectDragGestures(
                         onDragEnd = {
                             if (offset.x < -dragWidth * .35f) {
