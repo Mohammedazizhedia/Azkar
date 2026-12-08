@@ -863,3 +863,9 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Decide whether and how users configure Qiyam and Shaf/Witr targets before counting them as completion goals; current UI records rakaat without imposing a default.
 - Complete IANA time-zone selection/verification and the license-checked Adhan audio catalogue/download workflow.
 - Run JVM tests, lint, and debug build only after explicit build/test authorization. No APK, PR, merge, or release was performed.
+
+
+### Prayer automation reliability — 2026-12-08
+- Added a foreground retry for quiet-mode restoration when DND policy access was unavailable at the original restore alarm.
+- Preserved the manual-DND guard so the app does not overwrite a newer user-selected interruption filter.
+- Validation pending: no tests, lint, APK build, or device checks were run.
