@@ -193,3 +193,11 @@ Record hide-one, hide-completed, restore-one, show-all, and undo operations with
 - Closing Settings reloads bubble preferences and restores a bubble dismissed during the current session when the feature remains enabled.
 - This is an initial in-app renderer, not the final visual acceptance. It does not yet provide the external Android overlay service/permission flow, lock-screen behavior, schedule delivery, editable custom gradient, burst particle/glass-fragment effect, or HarmonyOS implementation.
 - Build/tests/CI/APK/device verification remain unconfirmed; the PR is still draft and no Actions run exists for the current branch head.
+
+
+## 2026-12-08 — Bubble schedule time controls
+- Added persisted minute-of-day values for morning and evening bubble reminders (defaults 06:00 and 16:00) and retained configurable quiet-hours start/end values (defaults 22:00–06:00).
+- Added native time-picker controls for morning, evening and quiet-hours boundaries in Bubble Settings.
+- Extended the additive JSON preference repository with backward-compatible defaults for the new fields.
+- Added JVM bounds tests and Android instrumentation round-trip coverage for reminder/quiet-hour times.
+- These are preference controls only: the actual notification/overlay scheduler still needs to consume them, respect quiet hours and handle Android exact-alarm/notification permission state. No build or test execution is claimed.
