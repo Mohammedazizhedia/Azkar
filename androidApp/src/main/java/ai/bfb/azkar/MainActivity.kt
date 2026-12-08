@@ -1163,7 +1163,7 @@ private fun AzkarApp(
             ) {
                 Column(Modifier.fillMaxSize().padding(horizontal = 12.dp)) {
                 Row(
-                    Modifier.fillMaxWidth().height(48.dp),
+                    Modifier.fillMaxWidth().height(56.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     if (isAdhkarExperienceRoute) {
@@ -1203,12 +1203,21 @@ private fun AzkarApp(
                                 1 -> "${allAdhkar.count { it.categoryId == selectedCollection && it.subgroupId != null }.let { count -> if (count == 0) visibleAdhkar.size else allAdhkar.filter { it.categoryId == selectedCollection && it.subgroupId != null }.mapNotNull { it.subgroupId }.distinct().size }} تصنيفات فرعية"
                                 else -> "${visibleAdhkar.size} ذكر"
                             },
-                            color = palette.muted, fontSize = 10.sp
+                            color = palette.muted,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Medium
                         )
                     }
                     Box {
-                        IconButton(onClick = { showDhikrToolsMenu = true }) {
-                            Icon(Icons.Default.MoreVert, contentDescription = "أدوات الأذكار", tint = palette.accent)
+                        Surface(
+                            modifier = Modifier.size(38.dp),
+                            shape = CircleShape,
+                            color = palette.accent.copy(alpha = .10f),
+                            border = androidx.compose.foundation.BorderStroke(1.dp, palette.accent.copy(alpha = .20f))
+                        ) {
+                            IconButton(onClick = { showDhikrToolsMenu = true }, modifier = Modifier.fillMaxSize()) {
+                                Icon(Icons.Default.MoreVert, contentDescription = "أدوات الأذكار", tint = palette.accent, modifier = Modifier.size(21.dp))
+                            }
                         }
                         DropdownMenu(
                             expanded = showDhikrToolsMenu,
@@ -1578,7 +1587,7 @@ private fun AzkarApp(
                                         Spacer(Modifier.width(10.dp))
                                         Column(Modifier.weight(1f)) {
                                             Text(categoryLabel, color = palette.text, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-                                            Text("${count} ذكر", color = palette.muted, fontSize = 10.sp)
+                                            Text("${count} ذكر", color = palette.muted, fontSize = 12.sp, fontWeight = FontWeight.Medium)
                                         }
                                         if (subgroups.isNotEmpty()) {
                                             IconButton(onClick = {
