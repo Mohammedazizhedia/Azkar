@@ -476,6 +476,8 @@ private fun AzkarApp(
     var customGroupName by remember { mutableStateOf("") }
     var editingCustomGroupId by remember { mutableStateOf<String?>(null) }
     var editingGroupMemberOrder by remember { mutableStateOf<List<String>>(emptyList()) }
+    val customGroupMemberListState = rememberLazyListState()
+    var activeCustomGroupMemberDropTargetId by remember { mutableStateOf<String?>(null) }
     val exportDocumentLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
@@ -2467,37 +2469,77 @@ private fun AzkarApp(
                         Column {
                             Text(if (editingCustomGroupId == null) "سيتم حفظ ${selectedDhikrIds.size} ذكرًا في مجموعة مستقلة يمكنك اختيارها لاحقًا." else "رتّب الأذكار داخل المجموعة بالأسهم أو أزل ذكرًا منها.", color = palette.muted)
                             if (editingCustomGroupId != null) {
-                                editingGroupMemberOrder.forEachIndexed { index, id ->
-                                    val item = allAdhkar.firstOrNull { it.id == id }
-                                    if (item != null && id in selectedDhikrIds) {
-                                        Row(verticalAlignment = Alignment.CenterVertically) {
-                                            Text(item.title, color = palette.text, modifier = Modifier.weight(1f), fontSize = 12.sp)
-                                            Box {
-                                                IconButton(onClick = { groupMemberOrderMenuId = id }) {
-                                                    Icon(Icons.Default.SwapVert, contentDescription = "خيارات ترتيب الذكر", tint = palette.muted)
-                                                }
-                                                DropdownMenu(expanded = groupMemberOrderMenuId == id, onDismissRequest = { groupMemberOrderMenuId = null }) {
-                                                    DropdownMenuItem(
-                                                        text = { Text("رفع الذكر") },
-                                                        leadingIcon = { Icon(Icons.Default.ArrowUpward, contentDescription = null) },
-                                                        enabled = index > 0,
-                                                        onClick = {
-                                                            groupMemberOrderMenuId = null
-                                                            if (index > 0) editingGroupMemberOrder = editingGroupMemberOrder.toMutableList().also { java.util.Collections.swap(it, index, index - 1) }
-                                                        }
+                                LazyColumn(
+                                    state = customGroupMemberListState,
+                                    modifier = Modifier.fillMaxWidth().heightIn(max = 260.dp),
+                                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                                ) {
+                                    items(editingGroupMemberOrder.filter { it in selectedDhikrIds }, key = { it }) { id ->
+                                        val item = allAdhkar.firstOrNull { it.id == id }
+                                        if (item != null) {
+                                            Row(
+                                                Modifier.fillMaxWidth()
+                                                    .clip(RoundedCornerShape(10.dp))
+                                                    .border(
+                                                        if (activeCustomGroupMemberDropTargetId == id) 2.5.dp else 1.dp,
+                                                        palette.accent.copy(alpha = if (activeCustomGroupMemberDropTargetId == id) .95f else .12f),
+                                                        RoundedCornerShape(10.dp)
                                                     )
-                                                    DropdownMenuItem(
-                                                        text = { Text("خفض الذكر") },
-                                                        leadingIcon = { Icon(Icons.Default.ArrowDownward, contentDescription = null) },
-                                                        enabled = index < editingGroupMemberOrder.lastIndex,
-                                                        onClick = {
-                                                            groupMemberOrderMenuId = null
-                                                            if (index < editingGroupMemberOrder.lastIndex) editingGroupMemberOrder = editingGroupMemberOrder.toMutableList().also { java.util.Collections.swap(it, index, index + 1) }
-                                                        }
+                                                    .padding(start = 8.dp, end = 4.dp, top = 3.dp, bottom = 3.dp),
+                                                verticalAlignment = Alignment.CenterVertically
+                                            ) {
+                                                Icon(
+                                                    Icons.Default.DragHandle,
+                                                    contentDescription = "اسحب لإعادة ترتيب الذكر داخل المجموعة",
+                                                    tint = palette.muted,
+                                                    modifier = Modifier.size(22.dp).dhikrReorderDragHandle(
+                                                        dhikrId = id,
+                                                        listState = customGroupMemberListState,
+                                                        visibleIds = editingGroupMemberOrder.filter { it in selectedDhikrIds },
+                                                        onDrop = { targetId ->
+                                                            val reordered = editingGroupMemberOrder.toMutableList()
+                                                            val fromIndex = reordered.indexOf(id)
+                                                            val toIndex = reordered.indexOf(targetId)
+                                                            if (fromIndex >= 0 && toIndex >= 0 && fromIndex != toIndex) {
+                                                                val moving = reordered.removeAt(fromIndex)
+                                                                reordered.add(toIndex, moving)
+                                                                editingGroupMemberOrder = reordered
+                                                            }
+                                                        },
+                                                        onTargetChanged = { activeCustomGroupMemberDropTargetId = it }
                                                     )
+                                                )
+                                                Spacer(Modifier.width(7.dp))
+                                                Text(item.title, color = palette.text, modifier = Modifier.weight(1f), fontSize = 12.sp)
+                                                Box {
+                                                    IconButton(onClick = { groupMemberOrderMenuId = id }) {
+                                                        Icon(Icons.Default.SwapVert, contentDescription = "خيارات ترتيب الذكر", tint = palette.muted)
+                                                    }
+                                                    DropdownMenu(expanded = groupMemberOrderMenuId == id, onDismissRequest = { groupMemberOrderMenuId = null }) {
+                                                        DropdownMenuItem(
+                                                            text = { Text("رفع الذكر") },
+                                                            leadingIcon = { Icon(Icons.Default.ArrowUpward, contentDescription = null) },
+                                                            enabled = editingGroupMemberOrder.indexOf(id) > 0,
+                                                            onClick = {
+                                                                groupMemberOrderMenuId = null
+                                                                val index = editingGroupMemberOrder.indexOf(id)
+                                                                if (index > 0) editingGroupMemberOrder = editingGroupMemberOrder.toMutableList().also { java.util.Collections.swap(it, index, index - 1) }
+                                                            }
+                                                        )
+                                                        DropdownMenuItem(
+                                                            text = { Text("خفض الذكر") },
+                                                            leadingIcon = { Icon(Icons.Default.ArrowDownward, contentDescription = null) },
+                                                            enabled = editingGroupMemberOrder.indexOf(id) in 0 until editingGroupMemberOrder.lastIndex,
+                                                            onClick = {
+                                                                groupMemberOrderMenuId = null
+                                                                val index = editingGroupMemberOrder.indexOf(id)
+                                                                if (index >= 0 && index < editingGroupMemberOrder.lastIndex) editingGroupMemberOrder = editingGroupMemberOrder.toMutableList().also { java.util.Collections.swap(it, index, index + 1) }
+                                                            }
+                                                        )
+                                                    }
                                                 }
+                                                IconButton(onClick = { selectedDhikrIds = selectedDhikrIds - id }, modifier = Modifier.size(36.dp)) { Icon(Icons.Default.Close, contentDescription = "إزالة الذكر") }
                                             }
-                                            IconButton(onClick = { selectedDhikrIds = selectedDhikrIds - id }, modifier = Modifier.size(36.dp)) { Icon(Icons.Default.Close, contentDescription = "إزالة الذكر") }
                                         }
                                     }
                                 }
