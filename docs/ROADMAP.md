@@ -227,3 +227,10 @@ User authorization: close only work that has passed its acceptance gate; continu
 - [x] Use Bouncy Castle lightweight Ed25519 verification because platform Ed25519 starts at API 33 and app minSdk is 26.
 - [x] Add RFC 8032 known-answer tests.
 - [ ] CI and physical-device validation remain pending; changes are still on the separate work branch.
+
+
+## Quran Download Center UI — first slice — 2026-12-08
+- [x] Add a reader-toolbar entry and available/installed/import tabs.
+- [x] Show installed package provenance; reuse the existing validated ZIP import flow.
+- [x] Clearly disclose that no live catalog or permanent package URL is published yet.
+- [ ] Live catalog, WorkManager controls, package storage separation, and device/CI acceptance remain open.
