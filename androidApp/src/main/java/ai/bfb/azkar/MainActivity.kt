@@ -3888,17 +3888,48 @@ private fun AppearanceSheet(
                     Slider(value = homeAppearance.backgroundPositionX, onValueChange = { onHomePatch(homeAppearance.copy(backgroundPositionX = it)) }, valueRange = 0f..1f)
                     Text("موضع الصورة رأسيًا ${((homeAppearance.backgroundPositionY * 100).toInt())}%", color = palette.text, fontSize = 11.sp)
                     Slider(value = homeAppearance.backgroundPositionY, onValueChange = { onHomePatch(homeAppearance.copy(backgroundPositionY = it)) }, valueRange = 0f..1f)
-                    var overlayInput by remember(homeAppearance.overlayHex) { mutableStateOf(homeAppearance.overlayHex) }
-                    OutlinedTextField(value = overlayInput, onValueChange = { value -> overlayInput = value.take(7); if (overlayInput.matches(Regex("^#[0-9A-Fa-f]{6}$"))) onHomePatch(homeAppearance.copy(overlayHex = overlayInput)) }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("لون طبقة الحماية — HEX") })
+                    var showHomeHexAdvanced by remember { mutableStateOf(false) }
+                    Text("طبقة حماية النص فوق الخلفية", color = palette.text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    AzkarGradientColorPicker(
+                        label = "لون طبقة الحماية",
+                        initialHex = homeAppearance.overlayHex,
+                        onColorChange = { onHomePatch(homeAppearance.copy(overlayHex = it)) }
+                    )
                     Text("ثيم الصفحة الرئيسية", color = palette.text, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                     Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) { listOf(HomeThemeMode.FOLLOW_GLOBAL to "عام", HomeThemeMode.LIGHT to "فاتح", HomeThemeMode.DARK to "داكن").forEach { (mode, label) -> FilterChip(selected = homeAppearance.themeMode == mode, onClick = { onHomePatch(homeAppearance.copy(themeMode = mode)) }, label = { Text(label, fontSize = 10.sp) }) } }
-                    OutlinedTextField(value = homeBackgroundInput, onValueChange = { homeBackgroundInput = it.take(7); if (homeBackgroundInput.isEmpty() || homeBackgroundInput.matches(Regex("^#[0-9A-Fa-f]{6}$"))) onHomeBackground(homeBackgroundInput) }, modifier = Modifier.fillMaxWidth(), singleLine = true, leadingIcon = { Icon(Icons.Default.Wallpaper, contentDescription = null) }, label = { Text("خلفية الصفحة الرئيسية — HEX") }, placeholder = { Text("فارغ = لون الثيم") })
-                    OutlinedTextField(value = homeSurfaceInput, onValueChange = { homeSurfaceInput = it.take(7); if (homeSurfaceInput.isEmpty() || homeSurfaceInput.matches(Regex("^#[0-9A-Fa-f]{6}$"))) onHomeSurface(homeSurfaceInput) }, modifier = Modifier.fillMaxWidth(), singleLine = true, leadingIcon = { Icon(Icons.Default.Layers, contentDescription = null) }, label = { Text("لون الكروت — HEX") }, placeholder = { Text("فارغ = لون الثيم") })
-                    OutlinedTextField(value = homeAccentInput, onValueChange = { homeAccentInput = it.take(7); if (homeAccentInput.isEmpty() || homeAccentInput.matches(Regex("^#[0-9A-Fa-f]{6}$"))) onHomeAccent(homeAccentInput) }, modifier = Modifier.fillMaxWidth(), singleLine = true, leadingIcon = { Icon(Icons.Default.ColorLens, contentDescription = null) }, label = { Text("لون الأيقونات والتمييز — HEX") }, placeholder = { Text("فارغ = لون الثيم") })
-                    var homeTextInput by remember(homeAppearance.textHex) { mutableStateOf(homeAppearance.textHex) }
-                    var homeMutedInput by remember(homeAppearance.mutedHex) { mutableStateOf(homeAppearance.mutedHex) }
-                    OutlinedTextField(value = homeTextInput, onValueChange = { value -> homeTextInput = value.take(7); if (homeTextInput.isEmpty() || homeTextInput.matches(Regex("^#[0-9A-Fa-f]{6}$"))) onHomePatch(homeAppearance.copy(textHex = homeTextInput)) }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("لون النص — HEX") }, placeholder = { Text("تلقائي مع الثيم") })
-                    OutlinedTextField(value = homeMutedInput, onValueChange = { value -> homeMutedInput = value.take(7); if (homeMutedInput.isEmpty() || homeMutedInput.matches(Regex("^#[0-9A-Fa-f]{6}$"))) onHomePatch(homeAppearance.copy(mutedHex = homeMutedInput)) }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("لون النص الثانوي — HEX") }, placeholder = { Text("تلقائي مع الثيم") })
+                    AzkarGradientColorPicker(
+                        label = "خلفية الصفحة الرئيسية",
+                        initialHex = homeAppearance.backgroundHex.ifBlank { String.format(Locale.US, "#%06X", 0xFFFFFF and palette.background.toArgb()) },
+                        onColorChange = onHomeBackground
+                    )
+                    AzkarGradientColorPicker(
+                        label = "لون الكروت والأسطح",
+                        initialHex = homeAppearance.surfaceHex.ifBlank { String.format(Locale.US, "#%06X", 0xFFFFFF and palette.surface.toArgb()) },
+                        onColorChange = onHomeSurface
+                    )
+                    AzkarGradientColorPicker(
+                        label = "لون الأيقونات والتمييز",
+                        initialHex = homeAppearance.accentHex.ifBlank { String.format(Locale.US, "#%06X", 0xFFFFFF and palette.accent.toArgb()) },
+                        onColorChange = onHomeAccent
+                    )
+                    AzkarGradientColorPicker(
+                        label = "لون النص",
+                        initialHex = homeAppearance.textHex.ifBlank { String.format(Locale.US, "#%06X", 0xFFFFFF and palette.text.toArgb()) },
+                        onColorChange = { onHomePatch(homeAppearance.copy(textHex = it)) }
+                    )
+                    AzkarGradientColorPicker(
+                        label = "لون النص الثانوي",
+                        initialHex = homeAppearance.mutedHex.ifBlank { String.format(Locale.US, "#%06X", 0xFFFFFF and palette.muted.toArgb()) },
+                        onColorChange = { onHomePatch(homeAppearance.copy(mutedHex = it)) }
+                    )
+                    TextButton(onClick = { showHomeHexAdvanced = !showHomeHexAdvanced }) {
+                        Text(if (showHomeHexAdvanced) "إخفاء إدخال HEX المتقدم" else "خيارات HEX المتقدمة")
+                    }
+                    if (showHomeHexAdvanced) {
+                        OutlinedTextField(value = homeBackgroundInput, onValueChange = { homeBackgroundInput = it.take(7); if (homeBackgroundInput.isEmpty() || homeBackgroundInput.matches(Regex("^#[0-9A-Fa-f]{6}$"))) onHomeBackground(homeBackgroundInput) }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("خلفية الصفحة — HEX") })
+                        OutlinedTextField(value = homeSurfaceInput, onValueChange = { homeSurfaceInput = it.take(7); if (homeSurfaceInput.isEmpty() || homeSurfaceInput.matches(Regex("^#[0-9A-Fa-f]{6}$"))) onHomeSurface(homeSurfaceInput) }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("لون الكروت — HEX") })
+                        OutlinedTextField(value = homeAccentInput, onValueChange = { homeAccentInput = it.take(7); if (homeAccentInput.isEmpty() || homeAccentInput.matches(Regex("^#[0-9A-Fa-f]{6}$"))) onHomeAccent(homeAccentInput) }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("لون التمييز — HEX") })
+                    }
                     Text("نمط الكروت", color = palette.text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                     Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                         listOf(HomeCardStyle.SOLID to "صلب", HomeCardStyle.GLASS to "زجاجي", HomeCardStyle.OUTLINED to "محدد", HomeCardStyle.ELEVATED to "بارز").forEach { (style, label) ->
@@ -3937,10 +3968,30 @@ private fun AppearanceSheet(
                     Slider(value = selectedCardOverride.paddingDp ?: homeAppearance.cardPaddingDp, onValueChange = { onHomePatch(homeAppearance.copy(cardOverrides = homeAppearance.cardOverrides + (selectedHomeCardKey to selectedCardOverride.copy(paddingDp = it)))) }, valueRange = 8f..24f)
                     Text("المسافة داخل الكارت", color = palette.text, fontSize = 10.sp)
                     Slider(value = selectedCardOverride.sectionSpacingDp ?: homeAppearance.sectionSpacingDp, onValueChange = { onHomePatch(homeAppearance.copy(cardOverrides = homeAppearance.cardOverrides + (selectedHomeCardKey to selectedCardOverride.copy(sectionSpacingDp = it)))) }, valueRange = 6f..24f)
-                    var cardAccentInput by remember(selectedHomeCardKey, selectedCardOverride.accentHex) { mutableStateOf(selectedCardOverride.accentHex.orEmpty()) }
-                    var cardSurfaceInput by remember(selectedHomeCardKey, selectedCardOverride.surfaceHex) { mutableStateOf(selectedCardOverride.surfaceHex.orEmpty()) }
-                    OutlinedTextField(value = cardAccentInput, onValueChange = { value -> cardAccentInput = value.take(7); if (cardAccentInput.isEmpty() || cardAccentInput.matches(Regex("^#[0-9A-Fa-f]{6}$"))) onHomePatch(homeAppearance.copy(cardOverrides = homeAppearance.cardOverrides + (selectedHomeCardKey to selectedCardOverride.copy(accentHex = cardAccentInput.takeIf { it.isNotBlank() })))) }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("لون تمييز هذا الكارت — HEX") })
-                    OutlinedTextField(value = cardSurfaceInput, onValueChange = { value -> cardSurfaceInput = value.take(7); if (cardSurfaceInput.isEmpty() || cardSurfaceInput.matches(Regex("^#[0-9A-Fa-f]{6}$"))) onHomePatch(homeAppearance.copy(cardOverrides = homeAppearance.cardOverrides + (selectedHomeCardKey to selectedCardOverride.copy(surfaceHex = cardSurfaceInput.takeIf { it.isNotBlank() })))) }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("لون خلفية هذا الكارت — HEX") })
+                    var showCardHexAdvanced by remember(selectedHomeCardKey) { mutableStateOf(false) }
+                    AzkarGradientColorPicker(
+                        label = "لون تمييز هذا الكارت",
+                        initialHex = selectedCardOverride.accentHex ?: homeAppearance.accentHex.ifBlank { String.format(Locale.US, "#%06X", 0xFFFFFF and palette.accent.toArgb()) },
+                        onColorChange = { color ->
+                            onHomePatch(homeAppearance.copy(cardOverrides = homeAppearance.cardOverrides + (selectedHomeCardKey to selectedCardOverride.copy(accentHex = color))))
+                        }
+                    )
+                    AzkarGradientColorPicker(
+                        label = "لون خلفية هذا الكارت",
+                        initialHex = selectedCardOverride.surfaceHex ?: homeAppearance.surfaceHex.ifBlank { String.format(Locale.US, "#%06X", 0xFFFFFF and palette.surface.toArgb()) },
+                        onColorChange = { color ->
+                            onHomePatch(homeAppearance.copy(cardOverrides = homeAppearance.cardOverrides + (selectedHomeCardKey to selectedCardOverride.copy(surfaceHex = color))))
+                        }
+                    )
+                    TextButton(onClick = { showCardHexAdvanced = !showCardHexAdvanced }) {
+                        Text(if (showCardHexAdvanced) "إخفاء HEX المتقدم" else "إدخال HEX متقدم")
+                    }
+                    if (showCardHexAdvanced) {
+                        var cardAccentInput by remember(selectedHomeCardKey, selectedCardOverride.accentHex) { mutableStateOf(selectedCardOverride.accentHex.orEmpty()) }
+                        var cardSurfaceInput by remember(selectedHomeCardKey, selectedCardOverride.surfaceHex) { mutableStateOf(selectedCardOverride.surfaceHex.orEmpty()) }
+                        OutlinedTextField(value = cardAccentInput, onValueChange = { value -> cardAccentInput = value.take(7); if (cardAccentInput.isEmpty() || cardAccentInput.matches(Regex("^#[0-9A-Fa-f]{6}$"))) onHomePatch(homeAppearance.copy(cardOverrides = homeAppearance.cardOverrides + (selectedHomeCardKey to selectedCardOverride.copy(accentHex = cardAccentInput.takeIf { it.isNotBlank() })))) }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("لون تمييز هذا الكارت — HEX") })
+                        OutlinedTextField(value = cardSurfaceInput, onValueChange = { value -> cardSurfaceInput = value.take(7); if (cardSurfaceInput.isEmpty() || cardSurfaceInput.matches(Regex("^#[0-9A-Fa-f]{6}$"))) onHomePatch(homeAppearance.copy(cardOverrides = homeAppearance.cardOverrides + (selectedHomeCardKey to selectedCardOverride.copy(surfaceHex = cardSurfaceInput.takeIf { it.isNotBlank() })))) }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("لون خلفية هذا الكارت — HEX") })
+                    }
                     Text("حجم نصوص الكارت ${((selectedCardOverride.fontScale ?: 1f) * 100).toInt()}%", color = palette.text, fontSize = 10.sp)
                     Slider(value = selectedCardOverride.fontScale ?: 1f, onValueChange = { value -> onHomePatch(homeAppearance.copy(cardOverrides = homeAppearance.cardOverrides + (selectedHomeCardKey to selectedCardOverride.copy(fontScale = value)))) }, valueRange = .8f..1.5f)
                     Text("حجم أيقونة الكارت ${((selectedCardOverride.iconScale ?: 1f) * 100).toInt()}%", color = palette.text, fontSize = 10.sp)
