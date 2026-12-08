@@ -114,3 +114,9 @@ Record hide-one, hide-completed, restore-one, show-all, and undo operations with
 - Long-press Undo restores all currently hidden adhkar; preserve audit history and provide clear feedback/confirmation as appropriate.
 - Add separate settings: restore hidden items when exiting a category before completing its adhkar; and restore hidden items automatically when leaving and returning to a category. Each preference is independently switchable.
 - Automatic restoration is recorded as a durable, undoable history event. It never resets counters or modifies Trash/deleted items.
+
+
+## 10. Current implementation note — 2026-12-08
+- Bubble/Curtain/Restoration preference data models and an isolated SharedPreferences repository have been added on the feature branch. These contracts are not yet connected to Settings UI.
+- The existing Undo button now has a long-press Restore All path; its ordinary tap remains one-step Undo. The global restore records a SHOW_ALL event and restores known hidden/dismissed placements without changing counters or Trash.
+- Pure JVM and Android persistence test sources have been added but not executed. Do not treat these additions as a validated build or finished feature.
