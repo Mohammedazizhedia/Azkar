@@ -212,3 +212,5 @@ User authorization: close only work that has passed its acceptance gate; continu
 - P2 first safety slice: drawer gesture and visible trigger are route-gated to Adhkar only. Full hierarchy, visual redesign, responsive width and drag reorder remain open.
 
 - P2 partial: Adhkar-only route gating, 340dp drawer width cap, expandable subgroup accordions and nested dhikr entries are implemented. Drag-and-drop ordering, category-level accordion polish, semantic icon set and visual card redesign remain open.
+
+- P2 partial expanded: drawer is Adhkar-only, route-gated, compact, hierarchical (category → subgroup → dhikr), uses semantic icons and has drag handles for category/dhikr ordering. Visual acceptance and actual drag gesture QA remain open.
