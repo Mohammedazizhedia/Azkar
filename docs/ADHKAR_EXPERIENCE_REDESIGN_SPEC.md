@@ -1,0 +1,92 @@
+# Azkar Adhkar Experience Redesign — Product & Technical Specification
+**Status:** Approved requirements / implementation in progress  
+**Date:** 2026-12-08  
+**Branch:** feature/adhkar-experience-redesign-2026-12-08
+
+## Approved interaction profile
+- Bubble placement: **Both** — in-app and external Android overlay, opt-in.
+- Drawer invocation: **Gesture** — edge swipe plus visible control.
+- Hidden content management: **Both + history** — show all, sequential undo, durable operation history.
+
+## 1. Navigation drawer
+### Scope
+Drawer is rendered and gesture-enabled only on the Adhkar browsing route. Non-Adhkar routes must not show the drawer trigger, edge gesture, scrim, or drawer content. Navigation to another destination closes it before route transition.
+
+### Interaction
+- Opens from the right edge in RTL; closes via back, scrim, close control, or swipe.
+- Visible trigger remains available in the Adhkar toolbar for discoverability/accessibility.
+- Avoid conflicts with system back, vertical scrolling, horizontal focus mode, card swipe-to-hide, and counter interactions.
+- Compact width: responsive, approximately 78% of phone width with a practical cap; tablet width capped and reviewed separately.
+- Hierarchy: section → subgroup → dhikr. Each parent is an accordion. Use semantic icons, counts, selected state, and compact cards.
+- Reordering uses stable IDs, drag handles, accessible move-up/down alternatives, and persistence. Reordering a dhikr never moves it into another group.
+
+### Acceptance
+- Drawer cannot be opened from Home, Prayer, Mushaf, Settings, Statistics, Content Management, or Widget Studio.
+- It can be opened and dismissed repeatedly without losing current collection/subgroup, list scroll, counter state, or focus session.
+- Parent accordion expansion and ordering survive restart.
+
+## 2. Soap-bubble notification affordance
+### Visual
+- Translucent spherical bubble with iridescent pearlescent highlights, subtle rainbow rim, realistic reflection, depth, and slow low-amplitude float.
+- Not a plain circle, badge, or standard FAB.
+- User can tune size, opacity, and placement; no screen obstruction; support reduce-motion.
+### Behavior
+- Single tap executes the configured notification/dhikr action and pops/dismisses the bubble.
+- Long press opens the specific bubble's notification detail/configuration.
+- In-app bubble can be enabled independently from external overlay.
+- External Android overlay is strictly opt-in, permission-gated, reversible, and explained. If permission is denied, retain in-app mode and never loop prompts.
+- Future notification scheduling, repetition, content rotation, quiet hours, and bubble replenishment are intentionally unspecified until the user provides the promised detailed rules.
+- HarmonyOS must use a separately designed native capability, not Android overlay APIs.
+
+### Acceptance
+- Bubble does not intercept unrelated controls outside its own hit target.
+- It can be disabled immediately and does not reappear after disable/revoke.
+- App restart restores preference but never bypasses permission.
+- Tap and long press are distinguishable and accessible.
+
+## 3. Hidden dhikr history
+### Actions
+Record hide-one, hide-completed, restore-one, show-all, and undo operations with unique event IDs, stable placement IDs, collection/group ID, timestamp, and undone state.
+### Semantics
+- Sequential Undo reverses the newest non-undone operation.
+- Undo hide restores visibility; undo restore/show-all re-hides the affected IDs.
+- “Show all” applies only to the current collection/group and must not alter trash/deleted records.
+- A durable audit history remains visible after restart. Undo marks an event reversed; it does not erase history.
+- Current short-lived completion Undo may remain as a fast affordance but should be reconciled with the durable action log.
+- No operation changes counters, target overrides, favorites, notes, daily plan membership, or canonical source records.
+### Acceptance
+- Hide → restart → still hidden.
+- Show all → restart → still visible.
+- Undo multiple times reverses operations in reverse chronological order.
+- Undoing a restore/show-all re-hides exactly the records affected by that action.
+- Unknown/stale IDs are safely ignored and reported without data loss.
+
+## 4. Top bars and Adhkar toolbar
+- Establish consistent top-bar heights, icon sizes, title/subtitle hierarchy, hit targets, insets and scroll behavior.
+- Adhkar top bar includes compact drawer affordance, contextual back, readable group title/count, and four-action overflow/menu presentation.
+- Count subtitles must be at least comfortably readable on narrow phones; avoid 10sp microcopy for essential counts.
+- Keep screen-specific actions contextual rather than exposing global navigation in the drawer.
+
+## 5. Color and transparency
+- Provide visual color spectrum/gradient field with hue/saturation/value control, selected-color preview, saved swatches, reset, and optional advanced HEX.
+- Every opacity control relevant to user-customizable surfaces supports 0–100%, with 0 meaning fully transparent and 100 fully opaque. Text contrast remains independently enforced; do not apply opacity to text as a shortcut.
+- Persist values compatibly and clamp invalid legacy values safely.
+
+## 6. Clock format
+- Add app preference SYSTEM/12_HOUR/24_HOUR, default SYSTEM for backward compatibility unless product UX explicitly chooses otherwise.
+- Format only display strings. Keep Instant, LocalDateTime, alarm trigger epoch, timezone, and prayer calculation untouched.
+- Test midnight/noon, 00:00, 12:00, 13:05, localized Arabic digits/AM-PM conventions, and system preference.
+
+## 7. Repetition and text template
+- Source-defined per-placement repetition remains authoritative by default.
+- Overrides precedence: item > subgroup > section > source count > explicit global fallback for genuinely unspecified counts.
+- Do not replace different source values with 33. Keep ijtihadi/personal count separate from source default.
+- Inspect DhikrTextPresentation and upstream import data to determine whether wrappers originate in stored body, editorial markers, or Compose template. Normalize display composition once; never strip Quranic punctuation blindly.
+- Regression cases include Al-Mu'awwidhatayn, plain prose adhkar, Quran ayat with source markers, basmala, trailing surah/ayah references, and text already wrapped by source.
+
+## 8. Quality gates
+- Phone: Huawei MatePad 2023 is a tablet acceptance target; also test Android phone dimensions and system gesture navigation.
+- Accessibility: RTL/LTR, TalkBack labels, 44dp targets, large font, reduced motion, contrast, keyboard/alternative reorder actions.
+- Persistence: process kill/restart, app update, malformed/old preference data.
+- No loss of counters, user edits, custom groups, favorites, notes, sessions, trash, plans, or content package history.
+- Build/test claims require exact branch-head CI evidence.
