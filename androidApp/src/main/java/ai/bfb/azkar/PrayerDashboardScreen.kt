@@ -773,6 +773,7 @@ private fun PrayerSetupDialog(
     var adjustMaghrib by remember(initial) { mutableStateOf((initial?.minuteAdjustments?.maghrib ?: 0).toString()) }
     var adjustIsha by remember(initial) { mutableStateOf((initial?.minuteAdjustments?.isha ?: 0).toString()) }
     var showEgyptCities by remember { mutableStateOf(false) }
+    var showTimeZoneOptions by remember { mutableStateOf(false) }
     var citySearchQuery by remember { mutableStateOf("") }
     var citySearchResults by remember { mutableStateOf<List<android.location.Address>>(emptyList()) }
     var citySearchMessage by remember { mutableStateOf<String?>(null) }
@@ -922,7 +923,46 @@ private fun PrayerSetupDialog(
                         }
                     }
                 }
-                OutlinedTextField(timeZone, { timeZone = it }, label = { Text("المنطقة الزمنية للمدينة (مثل Africa/Cairo)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                Box(Modifier.fillMaxWidth()) {
+                    OutlinedTextField(
+                        value = timeZone,
+                        onValueChange = { timeZone = it },
+                        label = { Text("المنطقة الزمنية للمدينة (IANA)") },
+                        supportingText = { Text("اختر منطقة المدينة نفسها، لا تفترض أنها منطقة الجهاز. مثال: Africa/Cairo") },
+                        singleLine = true,
+                        trailingIcon = {
+                            TextButton(onClick = { showTimeZoneOptions = true }) { Text("القائمة") }
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    val matchingZones = remember(timeZone) {
+                        ZoneId.getAvailableZoneIds()
+                            .filter { zoneId -> timeZone.isBlank() || zoneId.contains(timeZone.trim(), ignoreCase = true) }
+                            .sorted()
+                            .take(60)
+                    }
+                    DropdownMenu(
+                        expanded = showTimeZoneOptions,
+                        onDismissRequest = { showTimeZoneOptions = false },
+                        modifier = Modifier.heightIn(max = 280.dp)
+                    ) {
+                        matchingZones.forEach { zoneId ->
+                            DropdownMenuItem(
+                                text = { Text(zoneId) },
+                                onClick = {
+                                    timeZone = zoneId
+                                    showTimeZoneOptions = false
+                                }
+                            )
+                        }
+                        if (matchingZones.isEmpty()) {
+                            DropdownMenuItem(
+                                text = { Text("لا توجد نتائج؛ يمكنك كتابة معرّف IANA صحيح يدويًا") },
+                                onClick = { showTimeZoneOptions = false }
+                            )
+                        }
+                    }
+                }
                 Text("مصدر المواقيت", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     FilterChip(selected = source == PrayerTimeSource.CALCULATED, onClick = { source = PrayerTimeSource.CALCULATED }, label = { Text("حساب فلكي") })
