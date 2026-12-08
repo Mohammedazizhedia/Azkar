@@ -873,3 +873,9 @@
 - Source audit confirms drag handles currently implement threshold-based row swaps, while group/category/custom-group ordering still includes step controls. These are not accepted as the requested true drag-and-drop workflow; implementation remains open.
 - Added dedicated drag/drop, bubble, curtain and exact-head validation scenarios to `docs/TEST_PLAN.md`.
 - No code change, Gradle test, compile, lint, APK, or device validation is claimed for this documentation-only audit.
+
+## 2026-12-08 — Custom group drag/drop
+- Added long-press free-position drag/drop for custom-group members in the group editor, using stable IDs and staged ordering saved on group confirmation.
+- Added long-press free-position drag/drop for custom groups in Settings, persisting order through the existing repository. Retained raise/lower controls as fallback.
+- The batch-selection custom-group list still has step-based controls; it is not yet upgraded.
+- No Gradle tests, compile, lint, CI, APK or device verification is claimed for these source edits.
