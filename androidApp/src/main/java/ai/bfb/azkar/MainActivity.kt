@@ -4563,6 +4563,24 @@ private fun SettingsDialog(
                         }
                     }
                     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(palette.background.copy(alpha = .48f)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("تنسيق الساعة داخل التطبيق", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        Text("يُطبّق على مواقيت الصلاة والخطة اليومية والوقت الظاهر في الرئيسية.", color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp)
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            listOf(
+                                TimeFormatPreference.SYSTEM to "حسب الجهاز",
+                                TimeFormatPreference.HOUR_12 to "12 ساعة",
+                                TimeFormatPreference.HOUR_24 to "24 ساعة"
+                            ).forEach { (preference, label) ->
+                                FilterChip(
+                                    selected = timeFormatPreference == preference,
+                                    onClick = { onSetTimeFormatPreference(preference) },
+                                    label = { Text(label, fontSize = 10.sp) },
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
+                        }
+                    }
+                    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(palette.background.copy(alpha = .48f)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text("إعدادات العدّ الافتراضية", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                         Text("يُطبّق العدد على الأذكار التي لا تملك تخصيصًا مستقلًا.", color = palette.muted, fontSize = 11.sp)
                         OutlinedTextField(value = globalText, onValueChange = { globalText = it.filter(Char::isDigit).take(5) }, modifier = Modifier.fillMaxWidth(), label = { Text("العدد الافتراضي") }, singleLine = true)
