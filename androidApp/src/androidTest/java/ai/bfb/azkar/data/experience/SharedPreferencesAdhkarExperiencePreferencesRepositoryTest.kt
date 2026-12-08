@@ -65,8 +65,8 @@ class SharedPreferencesAdhkarExperiencePreferencesRepositoryTest {
 
     @Test fun defaultsAreSafeAndFeatureIsOptIn() {
         assertFalse(repository.loadBubble().enabled)
-        assertFalse(repository.loadBubble().showOutsideApp)
-        assertTrue(repository.loadCurtain().enabled)
+        assertTrue(repository.loadBubble().showOutsideApp)
+        assertTrue(repository.loadBubble().requestLockScreenVisibility)\n        assertTrue(repository.loadCurtain().enabled)
         assertFalse(repository.loadCurtain().showHamburgerTrigger)
         assertEquals(HiddenAdhkarRestorationPreferences(), repository.loadRestoration())
     }
