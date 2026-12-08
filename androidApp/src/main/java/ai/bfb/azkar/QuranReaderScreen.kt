@@ -21,6 +21,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.items
@@ -122,6 +124,7 @@ internal fun QuranReaderScreen(
     var libraryBookmarks by remember(libraryStore) { mutableStateOf(libraryStore.bookmarks()) }
     var isFocusMode by remember { mutableStateOf(false) }
     var studyTarget by remember { mutableStateOf<QuranAyahSharePayload?>(null) }
+    var studyPaneAvailable by remember { mutableStateOf(false) }
     var studyAyahText by remember { mutableStateOf("") }
     var studyPageNumber by remember { mutableIntStateOf(1) }
     var studyWordMeanings by remember { mutableStateOf<List<QuranWordMeaning>>(emptyList()) }
@@ -246,7 +249,11 @@ internal fun QuranReaderScreen(
     BackHandler(enabled = isFocusMode) { isFocusMode = false }
     BackHandler(enabled = !isFocusMode, onBack = onBack)
 
-    Column(with(AzkarVisualTokens) { Modifier.fillMaxSize().auroraBackground(isDarkAppearance, background) }) {
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val showStudyPane = maxWidth >= 840.dp && studyTarget != null
+        SideEffect { studyPaneAvailable = maxWidth >= 840.dp }
+        Row(with(AzkarVisualTokens) { Modifier.fillMaxSize().auroraBackground(isDarkAppearance, background) }) {
+            Column(Modifier.weight(if (showStudyPane) 0.64f else 1f).fillMaxHeight()) {
         if (isFocusMode) {
             Row(
                 Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
@@ -389,6 +396,69 @@ internal fun QuranReaderScreen(
                             }
                         }
                     )
+                }
+            }
+            }
+            if (showStudyPane) {
+                val payload = studyTarget
+                if (payload != null) {
+                    Surface(
+                        modifier = Modifier.weight(0.36f).fillMaxHeight().padding(start = 8.dp, top = 12.dp, end = 12.dp, bottom = 12.dp),
+                        color = surface,
+                        shape = RoundedCornerShape(20.dp),
+                        tonalElevation = 2.dp
+                    ) {
+                        Column(
+                            Modifier.fillMaxSize().padding(18.dp).verticalScroll(rememberScrollState()),
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Column(Modifier.weight(1f)) {
+                                    Text("دراسة الآية", color = text, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                                    Text("\${payload.surahArabicName} • الآية \${payload.ayahNumber} • الصفحة \$studyPageNumber", color = muted, fontSize = 11.sp)
+                                }
+                                IconButton(onClick = { studyTarget = null }) {
+                                    Icon(Icons.Default.ArrowBack, contentDescription = "إغلاق لوحة الدراسة", tint = accent)
+                                }
+                            }
+                            HorizontalDivider(color = accent.copy(alpha = .25f))
+                            Text(
+                                studyAyahText,
+                                color = text,
+                                fontSize = (AzkarVisualTokens.QURAN_FONT_SIZE_SP * quranFontScale).sp,
+                                lineHeight = AzkarVisualTokens.QURAN_LINE_HEIGHT_SP.sp * lineSpacing.coerceIn(0.85f, 1.6f),
+                                textAlign = TextAlign.Center,
+                                style = androidx.compose.ui.text.TextStyle(textDirection = TextDirection.Rtl)
+                            )
+                            HorizontalDivider(color = accent.copy(alpha = .25f))
+                            Text("معاني الكلمات المتاحة", color = accent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                            if (studyWordMeanings.isEmpty()) {
+                                Text("لا توجد حزمة معاني كلمات موثقة ومثبتة لهذه الآية حاليًا. لن نعرض معاني تقديرية.", color = muted, fontSize = 12.sp)
+                            } else {
+                                studyWordMeanings.forEach { word ->
+                                    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                        Text(word.exactWord, color = accent, fontWeight = FontWeight.SemiBold)
+                                        Text(word.meaningArabic, color = text, fontSize = 12.sp)
+                                        Text("المصدر: \${word.sourceName} • \${word.edition}", color = muted, fontSize = 9.sp)
+                                    }
+                                }
+                            }
+                            HorizontalDivider(color = accent.copy(alpha = .25f))
+                            Text("التفسير والتلاوة والترجمات لا تظهر إلا عند تثبيت حزمها والتحقق من مصادرها وتراخيصها.", color = muted, fontSize = 10.sp)
+                            Button(
+                                modifier = Modifier.fillMaxWidth(),
+                                onClick = {
+                                    val existing = reflectionRepository.forAyah(payload.surahNumber, payload.ayahNumber).firstOrNull()
+                                    reflectionTarget = payload
+                                    reflectionEditing = existing
+                                    reflectionText = existing?.text.orEmpty()
+                                    reflectionError = null
+                                    studyTarget = null
+                                    showReflectionEditor = true
+                                }
+                            ) { Text("إضافة خاطرة شخصية") }
+                        }
+                    }
                 }
             }
         }
@@ -603,7 +673,7 @@ internal fun QuranReaderScreen(
         )
     }
 
-    studyTarget?.let { payload ->
+    if (!studyPaneAvailable) studyTarget?.let { payload ->
         AlertDialog(
             onDismissRequest = { studyTarget = null },
             title = {
