@@ -536,6 +536,7 @@ private fun AzkarApp(
     var adhkarCategoryOrder by remember(context) {
         mutableStateOf(prefs.getString("adhkar_category_order", null)?.split("|")?.filter { it.isNotBlank() }.orEmpty())
     }
+    var subgroupOrderRevision by remember { mutableIntStateOf(0) }
     var categoryAliasRevision by remember { mutableIntStateOf(0) }
     val drawerCategories = remember(allAdhkar, adhkarCategoryOrder, categoryAliasRevision) {
         val categories = allAdhkar.map { it.categoryId to it.categoryLabel }.distinctBy { it.first } + ("favorites" to "المفضلة")
@@ -964,7 +965,6 @@ private fun AzkarApp(
     var categoryOrderMenuId by remember { mutableStateOf<String?>(null) }
     var activeCategoryDropTargetId by remember { mutableStateOf<String?>(null) }
     var activeSubgroupDropTargetId by remember { mutableStateOf<String?>(null) }
-    var subgroupOrderRevision by remember { mutableIntStateOf(0) }
     var categoryRenameTarget by remember { mutableStateOf<Pair<String, String>?>(null) }
     var categoryRenameText by remember { mutableStateOf("") }
     var expandedDrawerSubgroupIds by remember { mutableStateOf<Set<String>>(emptySet()) }
@@ -1758,16 +1758,15 @@ private fun AzkarApp(
                         .sortedBy { category -> adhkarCategoryOrder.indexOf(category.first).let { if (it < 0) Int.MAX_VALUE else it } }
                 }
                 val currentSubgroups = remember(allAdhkar, selectedCollection, subgroupOrderRevision, hiddenDhikrIds, hiddenCompletedIds, dismissedCompletedIds, showCompletedDhikr, appSettings.completionBehavior) {
+                    val savedOrder = prefs.getString("adhkar_subgroup_order_$selectedCollection", null)
+                        ?.split("|")?.filter { it.isNotBlank() }.orEmpty()
+                    val savedRank = savedOrder.withIndex().associate { it.value to it.index }
                     allAdhkar.filter { it.categoryId == selectedCollection && it.subgroupId != null && it.subgroupLabel != null && it.id !in hiddenDhikrIds &&
                         (showCompletedDhikr || (it.id !in dismissedCompletedIds &&
                             !(appSettings.completionBehavior in setOf(CompletionBehavior.HIDE_WITH_UNDO, CompletionBehavior.HIDE_ON_SWIPE) && it.id in hiddenCompletedIds))) }
                         .groupBy { it.subgroupId!! }
                         .map { (id, entries) -> Triple(id, entries.first().subgroupLabel.orEmpty(), entries.size) }
-                        .sortedBy { subgroup ->
-                            val saved = prefs.getString("adhkar_subgroup_order_$selectedCollection", null)
-                                ?.split("|")?.filter { it.isNotBlank() }.orEmpty()
-                            saved.indexOf(subgroup.first).let { if (it < 0) Int.MAX_VALUE else it }
-                        }
+                        .sortedWith(compareBy<Triple<String, String, Int>> { savedRank[it.first] ?: Int.MAX_VALUE }.thenBy { it.second })
                 }
                 LazyColumn(
                     state = listState,
