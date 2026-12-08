@@ -1533,3 +1533,10 @@ This checkpoint records source changes already present on `main` and separates t
 - Native Android Ed25519 Signature support begins at API 33, while Azkar minSdk is 26. The direct JCA verifier was therefore incompatible with some supported devices.
 - A separate work branch now uses Bouncy Castle 1.87 lightweight Ed25519 verification with the existing pinned X.509 key, plus RFC 8032 positive/tamper tests. CI/device verification is still pending.
 - No version/build change, no APK, and no merge to main from this compatibility increment.
+
+
+## Quran Download Center UI — partial work — 2026-12-08
+- Added a reader-toolbar entry and a three-tab Download Center dialog on work/mushaf-download-center-integrity: available, installed, and import from file.
+- Installed tab exposes current package provenance and integrity metadata; import reuses the existing ZIP validation flow.
+- Available tab clearly reports that a live signed catalog and permanent package URL are not yet published; no nonfunctional download buttons are shown.
+- This UI and the API-26 Ed25519 verifier are not yet CI/device validated. Live catalog, WorkManager controls, storage manager and optional package stores remain incomplete.
