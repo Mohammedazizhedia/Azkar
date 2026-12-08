@@ -70,3 +70,9 @@ Use these exact `category` values in signed catalog entries:
 - `recitation` — one reciter/riwaya audio package.
 
 The current Android installer is intentionally restricted to `quran_text`. Other categories must not pass through `QuranOfflinePackageRepository` because that repository owns the single primary Quran-text slot. Each optional category needs its own validated manifest, storage namespace, install/replace/delete behavior, and rollback path before it can be enabled.
+
+
+## Android compatibility for catalog signatures
+- The Android platform Ed25519 JCA Signature algorithm is documented as available from API 33. Because Azkar supports minSdk 26, the catalog verifier must not depend on the platform provider.
+- The implementation uses Bouncy Castle's lightweight Ed25519 verifier while preserving the pinned X.509 SubjectPublicKeyInfo public key and detached signature format. It verifies the exact catalog bytes; it does not weaken or replace the signature requirement.
+- RFC 8032 positive and tampered-message test vectors are added. CI and device verification remain required before enabling catalog downloads.
