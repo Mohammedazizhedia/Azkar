@@ -1582,3 +1582,13 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Debug ZIP and build metadata artifacts generated. No Release build and no physical-device acceptance.
 - PR #28 remains open/unmerged. Known prayer scope gaps: per-prayer iqama modes (disabled/delay/fixed time), complete individually tracked prayer task bundle, saved/global location and verified timezone workflow, licensed Adhan catalogue/download/integrity flow, and device validation.
 - Existing source still has one global iqama enable/delay setting. Do not mark iqama configuration complete until the per-prayer model, persistence migration, scheduling, countdown/UI, and tests are implemented.
+
+
+## 2026-12-08 — Prayer/Iqama CI checkpoint
+
+- Per-prayer iqama reminder configuration is implemented on `feature/prayer-experience-implementation`: disabled, delay after adhan, or fixed local clock time; legacy global settings migrate once to each prayer.
+- CI run `47999550368` succeeded on PR head `9adec20d9ff38d7b31e6c5b91b22af57fccacab6` (merge-preview source commit `c961afdc07c956386e55d25ec18c91c9d1dd8d2c`).
+- Verification report: 242 unit tests, 0 failures, 0 ignored; debug APK assembled and signed; lint passed with non-fatal dependency/target SDK warnings.
+- APK SHA-256: `659233c4a05669def3c938acb169cb3cd6b360dc11778cdda5d992041dd297f2`; package ID `ai.bfb.azkar.debug`; version `0.3.0-dev`; build 10.
+- Signature comparison against the preceding build confirmed changing runner-generated debug certificates. Workflow now supports stable Debug signing through Actions secret `AZKAR_DEBUG_KEYSTORE_BASE64`; until configured, CI will continue to produce ephemeral-signature APKs. No Release build and no physical-device acceptance are claimed.
+- User feedback deferred for later: daily plan did not roll over at the reported “12 م” boundary; prayer card reduced visibility of existing adhkar/Quran tasks. Do not redesign the daily plan until the user supplies the requested specification.

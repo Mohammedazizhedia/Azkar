@@ -58,6 +58,31 @@ jobs:
           test -s androidApp/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
           test -s androidApp/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
 
+      - name: Configure stable Debug signing key when provisioned
+        id: debug_signing
+        shell: bash
+        env:
+          AZKAR_DEBUG_KEYSTORE_BASE64: ${{ secrets.AZKAR_DEBUG_KEYSTORE_BASE64 }}
+        run: |
+          set -euo pipefail
+          if [[ -n "${AZKAR_DEBUG_KEYSTORE_BASE64}" ]]; then
+            KEYSTORE_PATH="$RUNNER_TEMP/azkar-debug-signing.jks"
+            printf '%s' "$AZKAR_DEBUG_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
+            chmod 600 "$KEYSTORE_PATH"
+            keytool -list -keystore "$KEYSTORE_PATH" -storepass 'azkar-debug-only' -alias 'azkar-debug' >/dev/null
+            {
+              echo "AZKAR_DEBUG_KEYSTORE_PATH=$KEYSTORE_PATH"
+              echo "AZKAR_DEBUG_KEYSTORE_PASSWORD=azkar-debug-only"
+              echo "AZKAR_DEBUG_KEY_ALIAS=azkar-debug"
+              echo "AZKAR_DEBUG_KEY_PASSWORD=azkar-debug-only"
+            } >> "$GITHUB_ENV"
+            echo "mode=stable" >> "$GITHUB_OUTPUT"
+            echo "A stable project Debug signing key is configured."
+          else
+            echo "mode=ephemeral" >> "$GITHUB_OUTPUT"
+            echo "::warning::AZKAR_DEBUG_KEYSTORE_BASE64 is not configured; this APK will use the runner's temporary Android debug key and may require uninstalling the previous debug app."
+          fi
+
       - name: Run verification and build Debug APK
         id: build_apk
         timeout-minutes: 15
@@ -110,6 +135,7 @@ jobs:
             echo "Build variant: debug"
             echo "APK file: $APK_NAME"
             echo "Signing certificate details: see SIGNATURE-INFO.txt"
+            echo "Debug signing continuity: ${{ steps.debug_signing.outputs.mode }}"
             echo "APK SHA-256: $(cut -d ' ' -f1 dist/SHA256SUMS.txt)"
             echo "Source commit: $GITHUB_SHA"
             echo "This is a development/debug build, not a production release."

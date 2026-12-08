@@ -910,3 +910,12 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - CI is not device acceptance. Huawei MatePad 2023 and Samsung S25 Ultra still require user-side testing.
 - PR #28 is open and intentionally not merged. Before merge, continue with per-prayer iqama modes, prayer bundle task separation, global/saved location and timezone workflow, licensed Adhan catalogue, and device acceptance.
 - Preserve `0.3.0-dev` / build `10`; do not increment without user approval.
+
+
+## Stable Debug signing handover — 2026-12-08
+
+The user reported that Android required uninstalling the previous Debug app before installing the next build. Comparing the two build metadata artifacts confirmed the cause: the package ID remained `ai.bfb.azkar.debug`, but the default runner-generated Android Debug signing certificate changed between runs (previous SHA-256 certificate fingerprint `71180311bc29abdf3e8d7da2a961530bbb460aaa49221033bd61f00f7312281b`; current run fingerprint `bf0acc38a716f4103454516b7faa57b35ffa4fb7c2d125f55687371633c338b2`).
+
+The build workflow now supports a stable **Debug-only** keystore through the GitHub Actions secret `AZKAR_DEBUG_KEYSTORE_BASE64`. If the secret is absent, CI deliberately falls back to the runner-generated key and labels the build as ephemeral; such an APK is not guaranteed to install over the previous Debug APK. The stable Debug key must never be reused for Release signing. Production/release signing remains separate and is not configured by this change.
+
+A one-time repository maintainer action is required: add the supplied base64 keystore content as the repository Actions secret `AZKAR_DEBUG_KEYSTORE_BASE64`. Keystore alias: `azkar-debug`; store/key password: `azkar-debug-only`. Do not commit the keystore or base64 content into the public repository.
