@@ -349,3 +349,8 @@ Do not delete or materially weaken an approved requirement without explicit user
 - If notification-policy access is revoked when the quiet-mode restoration alarm fires, retain the original filter snapshot rather than discarding it.
 - Retry restoration when the app resumes after access is granted again. Respect any manual interruption-filter change made by the user; never overwrite it with the saved pre-quiet filter.
 - This is a source-level reliability change and remains unvalidated on physical devices.
+
+
+## 2026-12-08 — Explicit IANA time-zone selection
+- Prayer setup exposes a searchable list of valid IANA zone IDs and retains manual entry. A city lookup or GPS coordinate fix must not silently infer the time zone; the user explicitly selects/verifies the city's zone.
+- Save-time `ZoneId.of` validation remains authoritative.
