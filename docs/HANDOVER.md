@@ -828,3 +828,12 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - Current implementation status: only the domain contracts and test source are added in this latest increment. Not yet wired to Compose UI, AppSettings persistence, Android overlay, notification scheduling or actual auto-restore use cases. Tests have not run; no build/CI/APK/device verification is claimed.
 - Next: integrate preferences into the persisted settings model/repository and Settings UI; implement long-press Restore All with durable visibility history; wire auto-restore events; implement drawer preferences/two-edge gesture safely; then bubble rendering and overlay lifecycle. Add tests per phase.
 - Do not merge to main, change version/build/package ID/signing, or claim a build. Keep 0.3.0-dev / build 10, Debug-only.
+
+
+### Latest implementation batch — 2026-12-08
+- Added SharedPreferencesAdhkarExperiencePreferencesRepository in a separate preference namespace. It round-trips bubble/curtain/hidden-restoration options and fails visibly on malformed JSON rather than overwriting the stored value.
+- Added instrumentation test source for preference round-trip/defaults/malformed data; not executed.
+- Existing Undo button now has a long-press path to restore all known hidden/dismissed adhkar across collections via one durable SHOW_ALL operation. Short tap remains the original one-step Undo.
+- Explicit bubble RESTORE transition now reopens a bubble after long-press dismissal; tap alone does not.
+- Remaining integration: add these preferences to Settings UI; implement both-edge curtain gestures and independent trigger toggles; Bubble Studio UI/rendering/Android overlay/schedule; automatic hidden restoration triggers; category display aliases; verify actual drag gesture.
+- No Gradle tests/compile/lint/CI/APK/device run is recorded for the latest head.
