@@ -784,3 +784,29 @@ Read first: `docs/PRAYER_MASTER_EXECUTION_PROMPT.md`, then `docs/PRAYER_EXPERIEN
 - Issue #24 contains a separate user-reported defect: tapping a Dhikr plan task reopens the plan instead of the selected Dhikr list/session. Fix and test navigation independently.
 - Dropbox shared folder reviewed: `/AZKAR/Elmoshaf`; its four Markdown files are Mushaf material. No Adhan-specific files/audio were found.
 - No code/build/device validation performed in this planning update. Version 0.3.0-dev / build 10 remains unchanged.
+
+
+## Mushaf handover — 2026-12-08
+
+Read first:
+1. [Master execution prompt — المصحف](المصحف.md)
+2. [Dedicated Mushaf roadmap](MUSHAF_ROADMAP.md)
+3. [Current integration status](quran/MUSHAF_INTEGRATION_STATUS.md)
+4. [Issue #5 — Quran integrity/offline reader audit](https://github.com/Mohammedazizhedia/Azkar/issues/5)
+
+### Confirmed baseline
+- Latest main SHA reviewed for this handover: `a21e4bff695955e54bfe215e2a3b84f199ebb16b`.
+- Current reader renders ayah cards in a LazyColumn; it is not yet a true page-faithful Madinah Mushaf.
+- Package ZIP importer validates required entries, source/license metadata, SHA-256, counts, ordering and page coverage; it uses a backup/rollback path on replacement.
+- Existing features include last-page persistence, offline text search, recent queries, bookmarks, persisted Mushaf paper themes, optional tajweed-range support, local reflections, sequential wird generation, target-range resolution, and Daily Plan → reader navigation with date/task-scoped unique page-open progress.
+- Dropbox folder `/AZKAR/Elmoshaf` contains four Markdown references. The prompt and code documents are design/code references, not a trusted Quran corpus. The older complete-code prototype includes incompatible legacy package/app/version assumptions and must not be copied wholesale.
+- No verified Quran text ZIP, Madinah page artwork, tajweed dataset, word glossary, tafsir, translation, asbab, or recitation audio was found in that folder or confirmed installed.
+- Tafsir/audio must remain unavailable until licensed packages are actually supplied and verified.
+- Current page-open progress must be labelled as pages opened, not proof of reading.
+- Reflection data is local but not encrypted; do not include it in backup/sync before privacy/encryption approval.
+
+### Execution controls
+- Continue on a dedicated Mushaf branch; adapt existing repositories and settings rather than adding parallel stores.
+- Keep Quran text immutable; search normalization is isolated from display/share text.
+- No APK/ZIP build, workflow dispatch, version/build change, data migration, religious-content approval, or merge to main is part of this documentation-only batch.
+- After each future implementation batch, update the prompt/roadmap status, PROJECT_STATE, ROADMAP, HANDOVER and Issue #5 with exact commit/test/CI evidence.
