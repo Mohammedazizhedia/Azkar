@@ -1664,3 +1664,10 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Remaining before a trial APK: publish a durable signed catalog/package host; confirm/provision the matching Ed25519 catalog signing private key (separate from the Android app keystore); complete KFGQPC 604-page image rendering/QA and reader integration; configure authenticated Quran Foundation Content Sync backend credentials; approve exact translation/tafsir/audio sources and their legal paths.
 - Do not build an APK until these Download Center gates are resolved and the user has reviewed the completion report.
 - Keep VERSION=0.3.0-dev, BUILD_NUMBER=10, and applicationId=ai.bfb.azkar unchanged. No physical-device update-over-existing-app test has been performed.
+
+
+## 2026-12-08 — Catalog publisher clean-branch recovery
+
+- PR #32 was 7 commits behind current main and had diverged from its original base. Its implementation was selectively reconstructed on `work/quran-catalog-main-sync-2026-12-08`, based on current main.
+- The branch includes the manual-only publisher, catalog builder, Ed25519 pinned-key verification, publisher unit tests, publishing documentation, and CI execution of those tests.
+- Pending: PR review and exact-head CI. No secret was accessed, no catalog was published, and no APK was built.
