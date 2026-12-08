@@ -119,21 +119,25 @@ internal object PrayerAlarmScheduler {
     private const val TRACKING_PREFS = "azkar_prayer_alarm_ids"
 
     fun scheduleUpcoming(context: Context) {
-        val prayerSettings = runCatching { SharedPreferencesPrayerDashboardRepository(context).load() }.getOrNull() ?: return
-        val automation = PrayerAutomationRepository(context).load()
-        val followUpConfig = runCatching { SharedPreferencesPrayerAccountabilityRepository(context).loadFollowUpConfig() }.getOrDefault(ai.bfb.azkar.domain.prayer.PostPrayerFollowUpConfig())
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         cancelPreviouslyScheduled(context, alarmManager)
-        val zone = runCatching { ZoneId.of(prayerSettings.timeZoneId) }.getOrElse { ZoneId.systemDefault() }
-        val now = ZonedDateTime.now(zone)
         val ids = mutableSetOf<String>()
         val quietState = context.getSharedPreferences("azkar_prayer_quiet_restore", Context.MODE_PRIVATE)
         val activeQuietUntil = quietState.getLong("quiet_until", 0L)
-        // Always preserve the restoration alarm, even when the user disables every
-        // prayer automation option while a quiet window is already active.
+        // Restoration is independent from prayer-time settings. Preserve it even if
+        // the user clears or corrupts the schedule while a quiet interval is active.
         if (quietState.contains("previous_filter") && activeQuietUntil > System.currentTimeMillis()) {
             schedule(context, alarmManager, activeQuietUntil, ACTION_QUIET_END, PrayerName.ISHA, 0, ids)
         }
+        val prayerSettings = runCatching { SharedPreferencesPrayerDashboardRepository(context).load() }.getOrNull()
+        if (prayerSettings == null) {
+            context.getSharedPreferences(TRACKING_PREFS, Context.MODE_PRIVATE).edit().putStringSet("ids", ids).apply()
+            return
+        }
+        val automation = PrayerAutomationRepository(context).load()
+        val followUpConfig = runCatching { SharedPreferencesPrayerAccountabilityRepository(context).loadFollowUpConfig() }.getOrDefault(ai.bfb.azkar.domain.prayer.PostPrayerFollowUpConfig())
+        val zone = runCatching { ZoneId.of(prayerSettings.timeZoneId) }.getOrElse { ZoneId.systemDefault() }
+        val now = ZonedDateTime.now(zone)
         val hasAdhanPrayer = automation.adhanEnabled && automation.adhanPrayers.any { automation.adhanAudioUris[it] != null }
         if (!(automation.enabledPrayers.isNotEmpty() || hasAdhanPrayer || followUpConfig.enabled || automation.fridayModeEnabled) ||
             !(automation.prayerNotifications || automation.iqamaReminder || automation.smartSilentMode || hasAdhanPrayer || followUpConfig.enabled || automation.fridayModeEnabled)
@@ -505,6 +509,10 @@ internal class PrayerBootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action in setOf(Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED,
                 AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED, Intent.ACTION_MY_PACKAGE_REPLACED)) {
+            // If the quiet interval expired while the device was off, restore as soon
+            // as policy access is available; if it is still active, its end alarm is
+            // re-created below even when prayer-time settings are missing.
+            restorePrayerQuietModeIfExpired(context)
             PrayerAlarmScheduler.reschedule(context)
             DailyPlanAlarmScheduler.scheduleUpcoming(context)
         }
