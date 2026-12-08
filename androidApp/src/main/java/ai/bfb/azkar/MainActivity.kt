@@ -944,7 +944,7 @@ private fun AzkarApp(
         GlassMaterial.LIQUID -> 0.95f
         GlassMaterial.CLEAR -> 0.72f
     }
-    val effectiveGlassOpacity = if (useGlassSurfaces) (glassSettings.glassOpacity * materialOpacityFactor).coerceIn(0f, 1f) else 1f
+    val effectiveGlassOpacity = if (useGlassSurfaces) (glassSettings.glassOpacity * materialOpacityFactor).coerceIn(0.35f, 0.95f) else 1f
     val glassSurface = if (useGlassSurfaces) opaqueGlassSurface.copy(alpha = effectiveGlassOpacity) else opaqueGlassSurface
     val effectiveGlassSurface = Color(
         red = (customBackground ?: basePalette.background).red * (1f - glassSurface.alpha) + glassSurface.red * glassSurface.alpha,
@@ -4333,7 +4333,7 @@ private fun AppearanceSheet(
                         Spacer(Modifier.width(7.dp))
                         Text("شفافية بطاقات الشاشة الرئيسية ${(glassOpacity * 100).toInt()}%", color = palette.text, fontSize = 11.sp)
                     }
-                    Slider(value = glassOpacity, onValueChange = onGlassOpacity, valueRange = 0f..1f, enabled = glassEnabled)
+                    Slider(value = glassOpacity, onValueChange = onGlassOpacity, valueRange = 0.35f..0.95f, enabled = glassEnabled)
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Default.WbSunny, contentDescription = null, tint = palette.accent, modifier = Modifier.size(17.dp))
                         Spacer(Modifier.width(7.dp))
@@ -4568,7 +4568,7 @@ private fun AppearanceSheet(
                         listOf(HomeBackgroundFit.CROP to "قص", HomeBackgroundFit.FIT to "احتواء", HomeBackgroundFit.FILL_BOUNDS to "ملء").forEach { (fit, label) -> FilterChip(selected = homeAppearance.backgroundFit == fit, onClick = { onHomePatch(homeAppearance.copy(backgroundFit = fit)) }, label = { Text(label, fontSize = 9.sp) }) }
                     }
                     Text("طبقة حماية النصوص " + (homeAppearance.overlayOpacity * 100).toInt() + "%", color = palette.text, fontSize = 11.sp)
-                    Slider(value = homeAppearance.overlayOpacity.coerceIn(0f, 1f), onValueChange = { onHomePatch(homeAppearance.copy(overlayOpacity = it)) }, valueRange = 0f..1f)
+                    Slider(value = homeAppearance.overlayOpacity.coerceIn(0.25f, 0.85f), onValueChange = { onHomePatch(homeAppearance.copy(overlayOpacity = it)) }, valueRange = 0.25f..0.85f)
                     Text("موضع الصورة أفقيًا ${((homeAppearance.backgroundPositionX * 100).toInt())}%", color = palette.text, fontSize = 11.sp)
                     Slider(value = homeAppearance.backgroundPositionX, onValueChange = { onHomePatch(homeAppearance.copy(backgroundPositionX = it)) }, valueRange = 0f..1f)
                     Text("موضع الصورة رأسيًا ${((homeAppearance.backgroundPositionY * 100).toInt())}%", color = palette.text, fontSize = 11.sp)
@@ -4623,7 +4623,7 @@ private fun AppearanceSheet(
                     }
                     if (homeAppearance.cardStyle == HomeCardStyle.GLASS) {
                         Text("شفافية الكروت ${(homeAppearance.cardOpacity * 100).toInt()}%", color = palette.text, fontSize = 11.sp)
-                        Slider(value = homeAppearance.cardOpacity, onValueChange = onHomeCardOpacity, valueRange = 0f..1f)
+                        Slider(value = homeAppearance.cardOpacity, onValueChange = onHomeCardOpacity, valueRange = 0.35f..1f)
                     }
                     Text("استدارة الكروت ${homeAppearance.cardCornerRadius.toInt()} dp", color = palette.text, fontSize = 11.sp)
                     Slider(value = homeAppearance.cardCornerRadius, onValueChange = onHomeCardRadius, valueRange = 10f..32f)
@@ -4642,7 +4642,7 @@ private fun AppearanceSheet(
                     Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(5.dp)) { homeCardChoices.forEach { (key, label) -> FilterChip(selected = selectedHomeCardKey == key, onClick = { selectedHomeCardKey = key }, label = { Text(label, fontSize = 9.sp) }) } }
                     Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) { listOf(HomeCardStyle.SOLID to "صلب", HomeCardStyle.GLASS to "زجاجي", HomeCardStyle.OUTLINED to "محدد", HomeCardStyle.ELEVATED to "بارز").forEach { (style, label) -> FilterChip(selected = (selectedCardOverride.style ?: homeAppearance.cardStyle) == style, onClick = { onHomePatch(homeAppearance.copy(cardOverrides = homeAppearance.cardOverrides + (selectedHomeCardKey to selectedCardOverride.copy(style = style)))) }, label = { Text(label, fontSize = 8.sp) }) } }
                     Text("شفافية الكارت", color = palette.text, fontSize = 10.sp)
-                    Slider(value = selectedCardOverride.opacity ?: homeAppearance.cardOpacity, onValueChange = { onHomePatch(homeAppearance.copy(cardOverrides = homeAppearance.cardOverrides + (selectedHomeCardKey to selectedCardOverride.copy(opacity = it)))) }, valueRange = 0f..1f)
+                    Slider(value = selectedCardOverride.opacity ?: homeAppearance.cardOpacity, onValueChange = { onHomePatch(homeAppearance.copy(cardOverrides = homeAppearance.cardOverrides + (selectedHomeCardKey to selectedCardOverride.copy(opacity = it)))) }, valueRange = 0.35f..1f)
                     Text("استدارة الكارت", color = palette.text, fontSize = 10.sp)
                     Slider(value = selectedCardOverride.cornerRadius ?: homeAppearance.cardCornerRadius, onValueChange = { onHomePatch(homeAppearance.copy(cardOverrides = homeAppearance.cardOverrides + (selectedHomeCardKey to selectedCardOverride.copy(cornerRadius = it)))) }, valueRange = 10f..32f)
                     Text("حجم خط هذا الكارت", color = palette.text, fontSize = 10.sp)
@@ -4768,7 +4768,7 @@ private fun AppearanceSheet(
                     ) {
                         Box {
                             previewImage?.let { Image(bitmap = it, contentDescription = "معاينة خلفية الصفحة الرئيسية", modifier = Modifier.matchParentSize(), contentScale = when (homeAppearance.backgroundFit) { HomeBackgroundFit.CROP -> ContentScale.Crop; HomeBackgroundFit.FIT -> ContentScale.Fit; HomeBackgroundFit.FILL_BOUNDS -> ContentScale.FillBounds }, alignment = androidx.compose.ui.BiasAlignment(homeAppearance.backgroundPositionX * 2f - 1f, homeAppearance.backgroundPositionY * 2f - 1f)) }
-                            if (previewImage != null) Box(Modifier.matchParentSize().background(previewOverlay.copy(alpha = homeAppearance.overlayOpacity.coerceIn(0f, 1f))))
+                            if (previewImage != null) Box(Modifier.matchParentSize().background(previewOverlay.copy(alpha = homeAppearance.overlayOpacity.coerceIn(0.25f, 0.85f))))
                             Row(Modifier.fillMaxWidth().padding((selectedCardOverride.paddingDp ?: homeAppearance.cardPaddingDp).dp), verticalAlignment = Alignment.CenterVertically) {
                                 HomeDashboardSemanticIcon(AzkarIconKind.MORNING, previewAccent, homeAppearance.iconFamily, homeAppearance.iconScale * (selectedCardOverride.iconScale ?: 1f))
                                 Spacer(Modifier.width(9.dp))
