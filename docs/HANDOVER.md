@@ -879,3 +879,9 @@ Read first:
 - Installed-package provenance is displayed; local ZIP import reuses the current validated picker.
 - No live catalog or durable package endpoint exists yet; available tab says so and exposes no fake download action.
 - UI, Bouncy Castle Ed25519 verifier, and worker integrity changes remain on work/mushaf-download-center-integrity and have not been CI/device tested. Do not update PR #29 while Workflow #1850 is running.
+
+
+## PR #29 recovery checkpoint — 2026-12-08
+- Workflow #1850 (`48018232715`) succeeded on PR head `a895d879e70994227bf458d17047ac63ee420d66` after adding explicit BuildConfig imports. Uploaded artifacts include Debug APK, Debug ZIP, build metadata, quality reports, and Tanzil offline package artifact (all expire 2026-12-22).
+- Do not confuse this successful build with the later separate work-branch commits for Bouncy Castle Ed25519 verification, RFC 8032 tests, and QuranDownloadCenterDialog UI. Those are not part of #1850 and remain unverified.
+- Keep PR #29 unmerged until user approval. No physical-device validation or stable hosted catalog/package endpoint is confirmed.
