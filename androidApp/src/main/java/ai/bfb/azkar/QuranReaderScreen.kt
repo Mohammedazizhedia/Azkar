@@ -121,6 +121,10 @@ internal fun QuranReaderScreen(
     val libraryStore = remember(context) { QuranReaderLibraryStore(context.applicationContext) }
     var libraryBookmarks by remember(libraryStore) { mutableStateOf(libraryStore.bookmarks()) }
     var isFocusMode by remember { mutableStateOf(false) }
+    var studyTarget by remember { mutableStateOf<QuranAyahSharePayload?>(null) }
+    var studyAyahText by remember { mutableStateOf("") }
+    var studyPageNumber by remember { mutableIntStateOf(1) }
+    var studyWordMeanings by remember { mutableStateOf<List<QuranWordMeaning>>(emptyList()) }
     val reflectionRepository = remember(context) { SharedPreferencesQuranAyahReflectionRepository(context.applicationContext) }
     var showReflectionEditor by remember { mutableStateOf(false) }
     var reflectionTarget by remember { mutableStateOf<QuranAyahSharePayload?>(null) }
@@ -376,7 +380,14 @@ internal fun QuranReaderScreen(
                             )
                             libraryBookmarks = libraryStore.bookmarks()
                         },
-                        onAyahTap = {}
+                        onAyahTap = {
+                            if (payload != null) {
+                                studyTarget = payload
+                                studyAyahText = display.ayah.text
+                                studyPageNumber = display.ayah.pageNumber
+                                studyWordMeanings = meanings?.words.orEmpty()
+                            }
+                        }
                     )
                 }
             }
@@ -588,6 +599,71 @@ internal fun QuranReaderScreen(
                 }
             },
             confirmButton = { TextButton(onClick = { showColorOptions = false }) { Text("تم") } },
+            containerColor = surface
+        )
+    }
+
+    studyTarget?.let { payload ->
+        AlertDialog(
+            onDismissRequest = { studyTarget = null },
+            title = {
+                Column {
+                    Text("نافذة دراسة الآية", color = text, fontWeight = FontWeight.Bold)
+                    Text("${payload.surahArabicName} • الآية ${payload.ayahNumber} • الصفحة ${studyPageNumber}", color = muted, fontSize = 11.sp)
+                }
+            },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(
+                        studyAyahText,
+                        color = text,
+                        fontSize = (AzkarVisualTokens.QURAN_FONT_SIZE_SP * quranFontScale).sp,
+                        lineHeight = AzkarVisualTokens.QURAN_LINE_HEIGHT_SP.sp * lineSpacing.coerceIn(0.85f, 1.6f),
+                        textAlign = TextAlign.Center,
+                        style = androidx.compose.ui.text.TextStyle(textDirection = TextDirection.Rtl)
+                    )
+                    HorizontalDivider(color = accent.copy(alpha = .25f))
+                    Text("معاني الكلمات المتاحة", color = accent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                    if (studyWordMeanings.isEmpty()) {
+                        Text(
+                            "لا توجد حزمة معاني كلمات موثقة ومثبتة لهذه الآية حاليًا. لن نعرض معاني تقديرية.",
+                            color = muted,
+                            fontSize = 12.sp
+                        )
+                    } else {
+                        studyWordMeanings.take(8).forEach { word ->
+                            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                Text(word.exactWord, color = accent, fontWeight = FontWeight.SemiBold)
+                                Text(word.meaningArabic, color = text, fontSize = 12.sp)
+                                Text("المصدر: ${word.sourceName} • ${word.edition}", color = muted, fontSize = 9.sp)
+                            }
+                        }
+                        if (studyWordMeanings.size > 8) {
+                            Text("توجد ${studyWordMeanings.size - 8} كلمات أخرى؛ افتح الكلمة من نص الآية لعرض تفاصيلها.", color = muted, fontSize = 10.sp)
+                        }
+                    }
+                    HorizontalDivider(color = accent.copy(alpha = .25f))
+                    Text(
+                        "التفسير والتلاوة والترجمات لا تظهر إلا عند تثبيت حزمها والتحقق من مصادرها وتراخيصها.",
+                        color = muted,
+                        fontSize = 10.sp
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    val existing = reflectionRepository.forAyah(payload.surahNumber, payload.ayahNumber).firstOrNull()
+                    reflectionTarget = payload
+                    reflectionEditing = existing
+                    reflectionText = existing?.text.orEmpty()
+                    reflectionError = null
+                    studyTarget = null
+                    showReflectionEditor = true
+                }) { Text("إضافة خاطرة شخصية") }
+            },
+            dismissButton = {
+                TextButton(onClick = { studyTarget = null }) { Text("إغلاق") }
+            },
             containerColor = surface
         )
     }
