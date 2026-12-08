@@ -4566,7 +4566,7 @@ private fun SettingsDialog(
             groupLoadError = null
         }.onFailure { groupLoadError = it.message ?: "تعذر إعادة ترتيب المجموعات." }
     }
-    val settingsSections = listOf("general" to "عام", "prayer" to "الصلاة", "quran" to "المصحف والورد", "groups" to "المجموعات", "items" to "كل ذكر")
+    val settingsSections = listOf("general" to "عام", "experience" to "الفقاعة والستارة", "prayer" to "الصلاة", "quran" to "المصحف والورد", "groups" to "المجموعات", "items" to "كل ذكر")
     AlertDialog(
         modifier = Modifier.fillMaxWidth().widthIn(max = AzkarVisualTokens.CONTENT_MAX_WIDTH_DP.dp)
             .fillMaxHeight(0.94f),
@@ -4615,6 +4615,7 @@ private fun SettingsDialog(
                             "prayer" -> Icons.Default.Mosque
                             "quran" -> Icons.Default.Book
                             "groups" -> Icons.Default.Folder
+                            "experience" -> Icons.Default.Tune
                             else -> Icons.Default.List
                         }
                         Surface(
@@ -4639,6 +4640,9 @@ private fun SettingsDialog(
                             }
                         }
                     }
+                }
+                if (selectedSection == "experience") {
+                    AdhkarExperienceSettingsSection()
                 }
                 if (selectedSection == "general") {
                     Column(
