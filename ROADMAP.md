@@ -691,3 +691,14 @@ Authoritative prompt: [docs/PRAYER_MASTER_EXECUTION_PROMPT.md](docs/PRAYER_MASTE
 Issues: [#27 Prayer UX](https://github.com/Mohammedazizhedia/Azkar/issues/27), [#10 Prayer runtime validation](https://github.com/Mohammedazizhedia/Azkar/issues/10), [#24 Dhikr plan navigation/session](https://github.com/Mohammedazizhedia/Azkar/issues/24).
 
 **Scope lock:** no widget implementation now; no APK build/dispatch without explicit authorization; version/build remain 0.3.0-dev / 10.
+
+
+## Dedicated Mushaf workstream — 2026-12-08
+
+The Mushaf now has its own authoritative execution brief and phased roadmap:
+- [Master prompt — المصحف](docs/المصحف.md)
+- [Mushaf roadmap](docs/MUSHAF_ROADMAP.md)
+- [Mushaf technical integration status](docs/quran/MUSHAF_INTEGRATION_STATUS.md)
+- [Issue #5 — Quran / Mushaf integrity and offline reader audit](https://github.com/Mohammedazizhedia/Azkar/issues/5)
+
+Baseline distinction: current source provides an ayah-card reader and several domain/package capabilities, but not yet a page-faithful Madinah renderer or a verified installed Quran/content corpus. Tafsir, recitation, tajweed, glossary and related resources remain unavailable until their exact packages and rights are verified. The Mushaf roadmap is the detailed source of truth for its phase gates; update it after every verified batch.
