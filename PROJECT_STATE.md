@@ -1570,3 +1570,10 @@ This checkpoint records source changes already present on `main` and separates t
 - Extended the additive JSON preference repository with backward-compatible defaults for the new fields.
 - Added JVM bounds tests and Android instrumentation round-trip coverage for reminder/quiet-hour times.
 - These are preference controls only: the actual notification/overlay scheduler still needs to consume them, respect quiet hours and handle Android exact-alarm/notification permission state. No build or test execution is claimed.
+
+
+## 2026-12-08 — Drag-and-drop gap audit
+- Re-inspected the exact feature-branch source. The adhkar drag handle currently performs repeated 48 px threshold swaps; this is not free-position drop ordering.
+- Custom-group member and category tile ordering still rely on move-up/move-down actions. Full drag/drop across dhikr, subgroup, group/category and custom-group scopes remains a required implementation task.
+- Added explicit acceptance scenarios to `docs/TEST_PLAN.md` and clarified the open work in `docs/ADHKAR_EXPERIENCE_ROADMAP.md`.
+- No source implementation or build validation was performed in this audit batch. Current head still has no GitHub Actions run or commit status evidence.
