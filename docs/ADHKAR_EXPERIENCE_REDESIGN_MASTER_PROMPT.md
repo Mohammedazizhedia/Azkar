@@ -53,3 +53,40 @@ A phase is complete only when code is committed on the feature branch, tests hav
 
 ## Current execution instruction
 Start P0 audit, then implement P1 as the first coding slice. Do not merely add planning documents and stop. Continue phase-by-phase, preserving user data and reporting exact verified progress.
+
+## Approved UX delta — 2026-12-08 (user-confirmed)
+
+### Floating bubble — final interaction and scheduling contract
+- Availability scope: inside Azkar and across other device screens/apps; lock-screen appearance is requested but must be implemented only where Android/OEM policy permits. Never promise universal lock-screen overlays.
+- Appearance: translucent, realistic, softly blended multi-colour iridescent/liquid-glass bubble; user-controlled opacity 0–100%, size, colour blend/palette, motion intensity/speed and placement. It must not resemble a plain gold circular FAB.
+- Motion: low-amplitude buoyant movement with smooth wind-like drift, edge-aware physics and reduced-motion support. Avoid obstructing content or creating nausea.
+- Tap: single tap opens/expands the bubble to show the dhikr/alert and available counter/action controls. Do not silently count on an ambiguous tap when the bubble is collapsed; define the expanded count target clearly.
+- Long press: triggers a polished glass-pop/dissolve animation, then hides the bubble. This is a deliberate dismiss gesture, not a destructive action; bubble can be restored from settings or its configured edge affordance.
+- Drag: move bubble freely. Flick/throw toward either side edge docks it in a dormant/minimized state; tapping the docked affordance restores it.
+- Settings: master show/hide; in-app/external scope; lock-screen attempt toggle where supported; schedule and duration; morning adhkar, evening adhkar and prayer-time triggers; selected days/time windows; haptics; sound; opacity; size; colour; animation; quiet hours; preview; reset. Settings must explain OS permission and show graceful fallback when denied/revoked.
+- Notification schedule is now specified at the trigger-category level (morning/evening/prayer times), but exact offsets, repeat intervals, duration defaults and quiet-hour defaults remain configurable decisions. Do not invent fixed defaults; choose conservative disabled/opt-in defaults and expose controls.
+- External overlay is Android-only and permission-gated; Android background execution limits, notification permission, battery restrictions and OEM behavior must be respected. A separate HarmonyOS-native implementation is required.
+
+### Side curtain / drawer
+- User now requires swipe opening from BOTH right and left edges, with swipe-to-close. Reconcile with system Back and Android edge navigation; use safe gesture zones and a visible accessible alternative only when the user enables it.
+- Drawer settings must include presentation style (List, compact list, grid/cards and any genuinely supported layout), section density, icon visibility/size, labels, animation/reduced-motion, edge activation, width, and persistence.
+- Provide independent settings for showing/hiding the hamburger (three-line) trigger and showing/hiding the drawer feature. Gesture access and visible trigger are independently configurable; do not force a hamburger when hidden.
+- Hierarchical expandable/collapsible dropdown sections. Support drag-and-drop reorder of top-level groups, subgroups and dhikr within their permitted parent scope. Provide accessible move-up/down alternatives and persist stable IDs.
+- Do not expose the curtain globally outside Adhkar browsing unless the user later explicitly approves a global navigation drawer.
+
+### Adhkar and group management
+- Support drag-and-drop ordering for adhkar within their group and group/category ordering within their current parent. Never silently move a dhikr across groups.
+- Allow renaming user-editable category/group labels. Distinguish user-created groups and editable display labels from canonical source taxonomy; do not mutate canonical content/source IDs or religious source text. If source categories are not editable, provide a user-facing alias/rename layer.
+- Preserve counters, target overrides, favorites, notes, plans, stable placement IDs and history when renaming/reordering.
+
+### Hidden adhkar — added restoration policies
+- Preserve the existing short Undo button behavior exactly.
+- Long-pressing the Undo control invokes Restore All Hidden with a confirmation/clear feedback when many items are affected; it must not delete history.
+- Add independent preferences: (a) restore hidden items when leaving a category before its adhkar are completed; (b) restore hidden items automatically when leaving and returning to a category. Both must be separately configurable and clearly explain their scope.
+- Do not reset counters/progress or touch Trash. Record automatic restoration in durable history and make it undoable.
+
+### Implementation guardrails
+- The feature branch already contains partial drag handles/order persistence and visibility history; inspect the current exact head before duplicating or overwriting work.
+- Update this master prompt, detailed spec, roadmap, root roadmap, project state, changelog, test plan and handover after each implementation batch. Keep PR #31 isolated; no main merge.
+- Do not change version 0.3.0-dev, BUILD_NUMBER 10, application ID ai.bfb.azkar, signing secrets or keystore. Debug APK only after exact-head checks and explicit build authorization.
+- Every claim of implementation/test/build must cite the exact commit SHA and CI evidence. Mark unverified/device-dependent behavior honestly.
