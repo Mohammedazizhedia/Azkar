@@ -1,6 +1,7 @@
 package ai.bfb.azkar
 
 import ai.bfb.azkar.data.widget.SharedPreferencesPrayerDashboardRepository
+import ai.bfb.azkar.data.widget.SharedPreferencesPrayerLocationsRepository
 import ai.bfb.azkar.domain.widget.*
 import ai.bfb.azkar.domain.prayer.PrayerDhikrBundles
 import java.time.LocalDate
@@ -809,6 +810,11 @@ private fun PrayerSetupDialog(
     val context = LocalContext.current
     var location by remember(initial) { mutableStateOf(initial?.locationLabel ?: "القاهرة") }
     var timeZone by remember(initial) { mutableStateOf(initial?.timeZoneId ?: "Africa/Cairo") }
+    val savedLocationsRepository = remember(context) { SharedPreferencesPrayerLocationsRepository(context.applicationContext) }
+    val savedLocationsResult = remember(savedLocationsRepository) { runCatching { savedLocationsRepository.load() } }
+    var savedLocations by remember(savedLocationsRepository) { mutableStateOf(savedLocationsResult.getOrDefault(emptyList())) }
+    var savedLocationsError by remember(savedLocationsRepository) { mutableStateOf(savedLocationsResult.exceptionOrNull()?.message) }
+    var showSavedLocations by remember { mutableStateOf(false) }
     var source by remember(initial) { mutableStateOf(initial?.source ?: PrayerTimeSource.CALCULATED) }
     var method by remember(initial) { mutableStateOf(initial?.calculationMethod?.takeIf { it != PrayerCalculationMethod.MANUAL } ?: PrayerCalculationMethod.EGYPTIAN_GENERAL_AUTHORITY) }
     var asrMethod by remember(initial) { mutableStateOf(initial?.asrMethod ?: AsrJuristicMethod.STANDARD) }
@@ -896,6 +902,76 @@ private fun PrayerSetupDialog(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 OutlinedTextField(location, { location = it }, label = { Text("اسم المدينة أو الموقع") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Box(Modifier.weight(1f)) {
+                        OutlinedButton(
+                            onClick = { showSavedLocations = true },
+                            enabled = savedLocations.isNotEmpty(),
+                            modifier = Modifier.fillMaxWidth()
+                        ) { Text("المواقع المحفوظة (${savedLocations.size})") }
+                        DropdownMenu(
+                            expanded = showSavedLocations,
+                            onDismissRequest = { showSavedLocations = false },
+                            modifier = Modifier.heightIn(max = 300.dp)
+                        ) {
+                            savedLocations.forEach { saved ->
+                                DropdownMenuItem(
+                                    text = {
+                                        Column {
+                                            Text(saved.name)
+                                            Text(
+                                                "${String.format(Locale.US, "%.4f", saved.latitude)}, ${String.format(Locale.US, "%.4f", saved.longitude)} • ${saved.timeZoneId}",
+                                                style = MaterialTheme.typography.labelSmall
+                                            )
+                                        }
+                                    },
+                                    onClick = {
+                                        location = saved.name
+                                        latitude = saved.latitude.toString()
+                                        longitude = saved.longitude.toString()
+                                        timeZone = saved.timeZoneId
+                                        source = PrayerTimeSource.CALCULATED
+                                        showSavedLocations = false
+                                        locationStatus = "تم اختيار الموقع المحفوظ."
+                                    },
+                                    trailingIcon = {
+                                        TextButton(onClick = {
+                                            runCatching { savedLocationsRepository.remove(saved.name) }
+                                                .onSuccess {
+                                                    savedLocations = savedLocationsRepository.load()
+                                                    savedLocationsError = null
+                                                }
+                                                .onFailure { savedLocationsError = it.message ?: "تعذر حذف الموقع المحفوظ." }
+                                        }) { Text("حذف") }
+                                    }
+                                )
+                            }
+                        }
+                    }
+                    Button(
+                        onClick = {
+                            runCatching {
+                                SavedPrayerLocation(
+                                    name = location.trim(),
+                                    latitude = latitude.toDouble(),
+                                    longitude = longitude.toDouble(),
+                                    timeZoneId = ZoneId.of(timeZone.trim()).id
+                                ).also(savedLocationsRepository::save)
+                            }.onSuccess {
+                                savedLocations = savedLocationsRepository.load()
+                                savedLocationsError = null
+                                locationStatus = "تم حفظ الموقع على هذا الجهاز."
+                            }.onFailure {
+                                savedLocationsError = it.message ?: "تعذر حفظ الموقع."
+                            }
+                        },
+                        enabled = source == PrayerTimeSource.CALCULATED &&
+                            location.isNotBlank() && latitude.toDoubleOrNull() != null && longitude.toDoubleOrNull() != null &&
+                            runCatching { ZoneId.of(timeZone.trim()) }.isSuccess
+                    ) { Text("حفظ") }
+                }
+                Text("المواقع المحفوظة محلية على هذا الجهاز فقط.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
+                savedLocationsError?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 11.sp) }
                 OutlinedTextField(
                     value = citySearchQuery,
                     onValueChange = { citySearchQuery = it },
