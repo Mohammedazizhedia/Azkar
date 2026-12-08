@@ -75,6 +75,8 @@ dependencies {
     implementation("androidx.compose.material:material-icons-extended")
     implementation("androidx.glance:glance-appwidget:1.1.1")
     implementation("androidx.work:work-runtime-ktx:2.10.0")
+    // Ed25519 verification is required below Android 13 (API 33), where the platform provider lacks it.
+    implementation("org.bouncycastle:bcprov-jdk18on:1.87")
     debugImplementation("androidx.compose.ui:ui-tooling")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")
