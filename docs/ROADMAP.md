@@ -1,3 +1,29 @@
+## Coordinator checkpoint — 2026-12-08 18:30 UTC
+
+**Authoritative current main:** `8d315638a4c4488fa488c6fb76a5c6dc787dc692`. Product version `0.3.0-dev`; build/versionCode `10`; Debug only. No Release build is authorized.
+
+**Scope split:** Bubble and side-curtain work (PR #31 and its related files) is owned by the user's separate conversation. This coordinator must not edit, cherry-pick, merge, or reformat bubble/curtain implementation files. Remaining Azkar work stays here: Prayer/Adhan, Mushaf, core Dhikr and Daily Plan (excluding bubble/curtain), import/editorial safety, widgets, settings, visual system, integration and QA. Avoid simultaneous edits to shared files; coordinate through PRs and exact commit evidence. No independent background agents have reported; role assignments are review responsibilities, not proof of autonomous agents.
+
+### Verified repository position
+- Prayer implementation PR #28 and integration PR #30 are merged. PR #30 merge commit: `245a46be2cf02c3f65757f02bd633170554bc382`. Prayer runtime and UX issues #10 and #27 remain open for acceptance work; do not confuse merged source with physical-device validation.
+- Daily Plan/Dhikr PR #26 is merged (commit `c5465fa8d71bb7d28f30c59fe90cfbd49384027b`). Issues #23, #24 and #25 remain open for follow-up/regression/device acceptance.
+- Mushaf Download Center foundation is present in main through PR #30. It is not yet a completed, live download service: production catalog/package hosting, publication credentials, optional package stores and real-device/offline acceptance remain gates. Issue #5 remains open.
+- Mushaf PR #29 is closed without merge. Its branch head `a895d879e70994227bf458d17047ac63ee420d66` is not safe to merge wholesale: compared with its then-current base `01b0109b4408d4e0554d5d4dc1b91252fb7eb9f9`, it diverged by 68 commits ahead and 143 behind; current main has advanced further. Re-audit individual changes against main before any selective recovery.
+- Quran catalog publishing PR #32 is open, not merged. Its PR-head workflow #1856 completed successfully. This verifies that workflow run only; it does not prove catalog publication, secret availability, an APK artifact, or device acceptance. Do not dispatch publication until the required dedicated Ed25519 secret and explicit approval are confirmed.
+- Adhkar XLSX import/editorial issues #4, #8 and #12 remain open. Source-level importer support is not proof of successful Android Storage Access Framework import on Huawei/Samsung devices.
+- Widget Studio issue #15, Settings Studio issue #6, visual-system issue #7 and main UX issue #2 remain open.
+- `VERSION` is `0.3.0-dev`; `BUILD_NUMBER` is `10`. Preserve package identity and signing continuity. Do not create Release APKs or claim a new APK without a verified artifact from the exact current source.
+
+### Immediate execution order
+1. Reconcile main's current Mushaf Download Center implementation with PR #32; review the PR's exact diff and checks, then decide whether it is safe to integrate. Do not publish until credentials and approval are confirmed.
+2. Audit Prayer/Adhan source and tests against issues #10/#27; isolate scheduling, timezone, audio and restoration gaps.
+3. Audit Daily Plan/Dhikr against issues #23–25, excluding bubble/curtain-owned code.
+4. Reproduce and harden multi-sheet import and malformed-content preservation (#4, #8, #11–14); retain V11 as the active encyclopedia source and never replace it with an unapproved older JSON.
+5. Audit widgets, settings and visual system with explicit shared-file ownership.
+6. Run exact-head CI and collect device acceptance evidence. CI is not physical-device acceptance.
+
+**This checkpoint is a repository audit and scope clarification, not a code/build/device-validation claim.**
+
 ## Daily Plan & Dhikr — merged and CI-validated (2026-12-07)
 
 - PR [#26](https://github.com/Mohammedazizhedia/Azkar/pull/26) was squash-merged into `main` as commit `c5465fa8d71bb7d28f30c59fe90cfbd49384027b`.
