@@ -596,9 +596,11 @@ private fun AzkarApp(
             kind = kind,
             collectionId = selectedCollection,
             placementIds = affected,
+            scopeKey = todayKey,
             occurredAtEpochMillis = System.currentTimeMillis(),
             previouslyHiddenPlacementIds = hiddenCompletedIds.intersect(affected.toSet()).toList(),
-            previouslyDismissedPlacementIds = dismissedCompletedIds.intersect(affected.toSet()).toList()
+            previouslyDismissedPlacementIds = dismissedCompletedIds.intersect(affected.toSet())
+                .minus(hiddenCompletedIds).toList()
         )
         return runCatching {
             val updated = DhikrVisibilityHistory.append(visibilityHistory, operation)
@@ -620,15 +622,17 @@ private fun AzkarApp(
             expectedOperationId = expectedOperationId
         ) ?: return false
         return runCatching {
-            val affected = result.command.placementIds.toSet()
-            val restoredHidden = (hiddenCompletedIds - affected) + result.command.restoreHiddenPlacementIds
-            val restoredDismissed = (dismissedCompletedIds - affected) + result.command.restoreDismissedPlacementIds
-            check(
-                prefs.edit().putStringSet(hiddenPreferenceKey, restoredHidden)
-                    .putStringSet(dismissedPreferenceKey, restoredDismissed).commit()
-            ) { "تعذر حفظ حالة ظهور الأذكار بعد التراجع" }
-            hiddenCompletedIds = restoredHidden
-            dismissedCompletedIds = restoredDismissed
+            if (result.command.scopeKey.isBlank() || result.command.scopeKey == todayKey) {
+                val affected = result.command.placementIds.toSet()
+                val restoredHidden = (hiddenCompletedIds - affected) + result.command.restoreHiddenPlacementIds
+                val restoredDismissed = (dismissedCompletedIds - affected) + result.command.restoreDismissedPlacementIds
+                check(
+                    prefs.edit().putStringSet(hiddenPreferenceKey, restoredHidden)
+                        .putStringSet(dismissedPreferenceKey, restoredDismissed).commit()
+                ) { "تعذر حفظ حالة ظهور الأذكار بعد التراجع" }
+                hiddenCompletedIds = restoredHidden
+                dismissedCompletedIds = restoredDismissed
+            }
             visibilityHistoryRepository.save(result.history)
             visibilityHistory = result.history
             visibilityHistoryError = null
