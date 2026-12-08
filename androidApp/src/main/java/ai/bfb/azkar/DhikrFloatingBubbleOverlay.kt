@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -113,7 +114,7 @@ internal fun DhikrFloatingBubbleOverlay(
                 Column(Modifier.padding(horizontal = 16.dp, vertical = 13.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                     Text("ذكر وتذكير", color = MaterialTheme.colorScheme.primary, fontSize = 12.sp)
                     Text(dhikrText, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyMedium)
-                    Row(horizontalArrangement = Arrangement.End, modifier = Modifier.fillMaxSize()) {
+                    Row(horizontalArrangement = Arrangement.End, modifier = Modifier.fillMaxWidth()) {
                         TextButton(onClick = { expanded = false }) { Text("طي الفقاعة") }
                     }
                 }
@@ -171,7 +172,7 @@ internal fun DhikrFloatingBubbleOverlay(
                             bursting = true
                             expanded = false
                             if (preferences.hapticsEnabled) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                            if (preferences.soundEnabled) view.playSoundEffect(SoundEffectConstants.LONG_PRESS)
+                            if (preferences.soundEnabled) view.playSoundEffect(SoundEffectConstants.CLICK)
                         }
                     )
                 },
