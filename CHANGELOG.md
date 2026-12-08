@@ -885,3 +885,12 @@
 - Added drag/drop ordering to custom groups inside the multi-group selection dialog, retaining selection/edit/delete and step-order fallback actions.
 - Commits: `09c47b698ae87419fb5d74e53825ab816ab99033`, `16257f0283149cb14d0658d0f5d95362da6fee68`; roadmap documentation: `caf85e5814c92760bc3f24fee487c76eb1c1dcce`.
 - Not yet build- or device-validated. No APK or CI success is claimed.
+
+
+## 2026-12-08 — Drag gesture refinement
+- Rechecked existing drag/drop coverage before editing; did not duplicate already implemented dhikr/category/subgroup/custom-group reorder surfaces.
+- Improved the shared free-position drag anchor using the finger's offset within the drag handle.
+- Added edge auto-scroll with repeated visible-target resolution while the pointer is near the list viewport boundary.
+- Kept persistence on successful drop only; cancellation clears transient highlighting without saving.
+- Still pending: insertion-line cue, pointer/scroll tests, compile, lint, CI, APK and device validation.
+- Commits: `701a62b`, `eda6137`.
