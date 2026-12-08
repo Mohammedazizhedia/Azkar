@@ -34,6 +34,10 @@ import ai.bfb.azkar.domain.analytics.CounterAnalytics
 import ai.bfb.azkar.domain.suggestions.SmartDhikrCandidate
 import ai.bfb.azkar.domain.suggestions.SmartDhikrSuggestionEngine
 import ai.bfb.azkar.data.trash.SharedPreferencesDhikrTrashRepository
+import ai.bfb.azkar.data.visibility.SharedPreferencesDhikrVisibilityHistoryRepository
+import ai.bfb.azkar.domain.visibility.DhikrVisibilityHistory
+import ai.bfb.azkar.domain.visibility.DhikrVisibilityOperation
+import ai.bfb.azkar.domain.visibility.DhikrVisibilityOperationKind
 import ai.bfb.azkar.domain.trash.TrashEntry
 import ai.bfb.azkar.data.widget.SharedPreferencesPrayerDashboardRepository
 import ai.bfb.azkar.data.quran.QuranOfflinePackageRepository
@@ -565,20 +569,75 @@ private fun AzkarApp(
         mutableStateOf(prefs.getStringSet(dismissedPreferenceKey, emptySet()).orEmpty().toSet())
     }
     var completionUndoStack by remember { mutableStateOf<List<DhikrCompletionUndo>>(emptyList()) }
+    val visibilityHistoryRepository = remember(context) {
+        SharedPreferencesDhikrVisibilityHistoryRepository(context.applicationContext)
+    }
+    var visibilityHistoryError by remember { mutableStateOf<String?>(null) }
+    var visibilityHistory by remember(visibilityHistoryRepository) {
+        mutableStateOf(
+            runCatching { visibilityHistoryRepository.load() }
+                .onFailure { visibilityHistoryError = it.message ?: "تعذر قراءة سجل الإخفاء" }
+                .getOrDefault(emptyList())
+        )
+    }
+    var completionVisibilityOperationIds by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
+    var showVisibilityHistoryDialog by remember { mutableStateOf(false) }
+
+    fun persistVisibilityOperation(kind: DhikrVisibilityOperationKind, placementIds: List<String>): String? {
+        val affected = placementIds.distinct()
+        if (affected.isEmpty()) return null
+        val operation = DhikrVisibilityOperation(
+            kind = kind,
+            collectionId = selectedCollection,
+            placementIds = affected,
+            occurredAtEpochMillis = System.currentTimeMillis(),
+            previouslyHiddenPlacementIds = hiddenCompletedIds.intersect(affected.toSet()).toList(),
+            previouslyDismissedPlacementIds = dismissedCompletedIds.intersect(affected.toSet()).toList()
+        )
+        return runCatching {
+            val updated = DhikrVisibilityHistory.append(visibilityHistory, operation)
+            visibilityHistoryRepository.save(updated)
+            visibilityHistory = updated
+            visibilityHistoryError = null
+            operation.id
+        }.getOrElse {
+            visibilityHistoryError = it.message ?: "تعذر حفظ سجل الإخفاء"
+            null
+        }
+    }
+
+    fun undoLatestVisibilityChange(expectedOperationId: String? = null): Boolean {
+        val result = DhikrVisibilityHistory.undoLatest(
+            history = visibilityHistory,
+            nowEpochMillis = System.currentTimeMillis(),
+            expectedOperationId = expectedOperationId
+        ) ?: return false
+        return runCatching {
+            visibilityHistoryRepository.save(result.history)
+            visibilityHistory = result.history
+            val affected = result.command.placementIds.toSet()
+            val restoredHidden = (hiddenCompletedIds - affected) + result.command.restoreHiddenPlacementIds
+            val restoredDismissed = (dismissedCompletedIds - affected) + result.command.restoreDismissedPlacementIds
+            prefs.edit().putStringSet(hiddenPreferenceKey, restoredHidden)
+                .putStringSet(dismissedPreferenceKey, restoredDismissed).apply()
+            hiddenCompletedIds = restoredHidden
+            dismissedCompletedIds = restoredDismissed
+            visibilityHistoryError = null
+            true
+        }.getOrElse {
+            visibilityHistoryError = it.message ?: "تعذر التراجع عن آخر عملية"
+            false
+        }
+    }
     var activePlanDhikrDate by remember {
         mutableStateOf(initialPlanDate?.let { runCatching { LocalDate.parse(it) }.getOrNull() })
     }
     var returnToDailyPlanAfterDhikr by remember { mutableStateOf(false) }
     var initialPlanDeepLinkConsumed by remember { mutableStateOf(false) }
-    // Completed-card hiding is temporary for the current reading session.
-    // Returning home restores visibility without changing counter progress/history.
-    fun restoreHiddenAdhkarForListSwitch() {
-        prefs.edit().remove(hiddenPreferenceKey).remove(dismissedPreferenceKey).apply()
-        hiddenCompletedIds = emptySet()
-        dismissedCompletedIds = emptySet()
-    }
+    // Hidden completed cards remain hidden when switching groups or returning home.
+    // Visibility can be restored explicitly with Show All or the durable Undo history.
+    fun restoreHiddenAdhkarForListSwitch() = Unit
     fun restoreHiddenAdhkarWhenReturningHome() {
-        restoreHiddenAdhkarForListSwitch()
         completionUndoStack = emptyList()
         activePlanDhikrDate = null
     }
@@ -596,6 +655,15 @@ private fun AzkarApp(
                 (appSettings.completionBehavior in setOf(CompletionBehavior.HIDE_WITH_UNDO, CompletionBehavior.HIDE_ON_SWIPE) && item.id in hiddenCompletedIds)
         }
     }
+    val currentCollectionPlacementIds = remember(allAdhkar, selectedCollection, selectedSubgroupId, favoriteIds) {
+        allAdhkar.filter { item ->
+            if (selectedCollection == "favorites") item.id in favoriteIds
+            else item.categoryId == selectedCollection &&
+                (selectedSubgroupId == null || item.subgroupId == selectedSubgroupId)
+        }.map { it.id }.toSet()
+    }
+    val hiddenInCurrentCollection = (hiddenCompletedIds + dismissedCompletedIds).intersect(currentCollectionPlacementIds)
+
     var globalTarget by remember(appSettings.globalRepetitionDefault) { mutableIntStateOf(appSettings.globalRepetitionDefault) }
     var categoryTargets by remember {
         mutableStateOf(
@@ -777,6 +845,10 @@ private fun AzkarApp(
             .putStringSet(hiddenPreferenceKey, restoredHidden)
             .putStringSet(dismissedPreferenceKey, restoredDismissed)
             .apply()
+        completionVisibilityOperationIds[completedEntry.dhikrId]?.let { operationId ->
+            undoLatestVisibilityChange(operationId)
+            completionVisibilityOperationIds = completionVisibilityOperationIds - completedEntry.dhikrId
+        }
         progress = progress + (completedEntry.dhikrId to completedEntry.previousCount)
         counterProgressRepository.save(completedEntry.dhikrId, completedEntry.previousCount)
         refreshLinkedWidgets()
@@ -1086,6 +1158,55 @@ private fun AzkarApp(
                             )
                         }
                     }
+                }
+                if (adhkarBrowseLevel == 2) {
+                    Row(
+                        Modifier.fillMaxWidth().padding(horizontal = 2.dp, vertical = 3.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        if (hiddenInCurrentCollection.isNotEmpty()) {
+                            TextButton(
+                                onClick = {
+                                    val affected = hiddenInCurrentCollection.toList()
+                                    if (persistVisibilityOperation(DhikrVisibilityOperationKind.SHOW_ALL, affected) != null) {
+                                        val restoredHidden = hiddenCompletedIds - affected.toSet()
+                                        val restoredDismissed = dismissedCompletedIds - affected.toSet()
+                                        prefs.edit().putStringSet(hiddenPreferenceKey, restoredHidden)
+                                            .putStringSet(dismissedPreferenceKey, restoredDismissed).apply()
+                                        hiddenCompletedIds = restoredHidden
+                                        dismissedCompletedIds = restoredDismissed
+                                    }
+                                },
+                                contentPadding = PaddingValues(horizontal = 7.dp, vertical = 4.dp)
+                            ) {
+                                Icon(Icons.Default.Visibility, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Spacer(Modifier.width(4.dp))
+                                Text("إظهار الكل (" + hiddenInCurrentCollection.size + ")", fontSize = 10.sp)
+                            }
+                        }
+                        TextButton(
+                            onClick = { undoLatestVisibilityChange() },
+                            enabled = visibilityHistory.any { it.undoneAtEpochMillis == null },
+                            contentPadding = PaddingValues(horizontal = 7.dp, vertical = 4.dp)
+                        ) {
+                            Icon(Icons.Default.Undo, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(3.dp))
+                            Text("تراجع خطوة", fontSize = 10.sp)
+                        }
+                        Spacer(Modifier.weight(1f))
+                        IconButton(onClick = { showVisibilityHistoryDialog = true }, modifier = Modifier.size(34.dp)) {
+                            Icon(Icons.Default.History, contentDescription = "سجل الإخفاء والاستعادة", tint = palette.accent, modifier = Modifier.size(18.dp))
+                        }
+                    }
+                }
+                if (visibilityHistoryError != null) {
+                    Text(
+                        "تعذر تحديث سجل الإخفاء: " + visibilityHistoryError.orEmpty(),
+                        color = MaterialTheme.colorScheme.error,
+                        fontSize = 10.sp,
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp)
+                    )
                 }
                 if (completionUndoStack.isNotEmpty()) {
                     Row(
@@ -1493,15 +1614,18 @@ private fun AzkarApp(
                             onEditDhikr = { edited -> personalizationRepository.save(edited); personalizationRevision++ },
                             onDismissCompleted = {
                                 if (count >= target) {
+                                    val operationId = persistVisibilityOperation(DhikrVisibilityOperationKind.HIDE, listOf(dhikr.id))
                                     val nextHidden = dismissedCompletedIds + dhikr.id
                                     prefs.edit().putStringSet(dismissedPreferenceKey, nextHidden).apply()
                                     dismissedCompletedIds = nextHidden
                                     scope.launch {
                                         val result = snackbarHostState.showSnackbar("تم إخفاء الذكر المكتمل", "تراجع", withDismissAction = true, duration = SnackbarDuration.Long)
                                         if (result == SnackbarResult.ActionPerformed) {
-                                            val restored = dismissedCompletedIds - dhikr.id
-                                            prefs.edit().putStringSet(dismissedPreferenceKey, restored).apply()
-                                            dismissedCompletedIds = restored
+                                            if (operationId == null || !undoLatestVisibilityChange(operationId)) {
+                                                val restored = dismissedCompletedIds - dhikr.id
+                                                prefs.edit().putStringSet(dismissedPreferenceKey, restored).apply()
+                                                dismissedCompletedIds = restored
+                                            }
                                         }
                                     }
                                 }
@@ -1591,6 +1715,13 @@ private fun AzkarApp(
                                         CompletionBehavior.KEEP_VISIBLE -> Unit
                                         CompletionBehavior.HIDE_ON_SWIPE -> Unit
                                         CompletionBehavior.HIDE_WITH_UNDO -> {
+                                            val visibilityOperationId = persistVisibilityOperation(
+                                                DhikrVisibilityOperationKind.HIDE,
+                                                listOf(dhikr.id)
+                                            )
+                                            if (visibilityOperationId != null) {
+                                                completionVisibilityOperationIds = completionVisibilityOperationIds + (dhikr.id to visibilityOperationId)
+                                            }
                                             val hidden = prefs.getStringSet(hiddenPreferenceKey, emptySet())
                                                 .orEmpty().toMutableSet().apply { add(dhikr.id) }
                                             prefs.edit().putStringSet(hiddenPreferenceKey, hidden).apply()
@@ -2497,6 +2628,14 @@ private fun AzkarApp(
             }
         }
 
+        if (showVisibilityHistoryDialog) {
+            DhikrVisibilityHistoryDialog(
+                history = visibilityHistory,
+                titlesById = allAdhkar.associate { it.id to it.title },
+                onUndoLatest = { undoLatestVisibilityChange() },
+                onDismiss = { showVisibilityHistoryDialog = false }
+            )
+        }
         if (showTrashDialog && !showContentManagement && !showWidgetStudio) {
             TrashDialog(
                 palette = palette,
