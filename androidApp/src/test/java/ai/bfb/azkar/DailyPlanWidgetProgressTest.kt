@@ -47,7 +47,7 @@ class DailyPlanWidgetProgressTest {
         assertEquals(false, rows.single().manuallyMarkedComplete)
     }
 
-    @Test fun manuallyCompletedTaskDoesNotInventPageProgress() {
+    @Test fun manualTaskFlagDoesNotImplyQuranReadingCompletion() {
         val task = DailyPlanTask(
             id = "quran-manual",
             kind = DailyTaskKind.QURAN_SURAH,
@@ -59,6 +59,6 @@ class DailyPlanWidgetProgressTest {
         val item = quranWirdWidgetItems(listOf(task), emptyMap()).single()
         assertNull(item.visitedPages)
         assertNull(item.totalPages)
-        assertEquals(true, item.manuallyMarkedComplete)
+        assertEquals(false, item.manuallyMarkedComplete)
     }
 }
