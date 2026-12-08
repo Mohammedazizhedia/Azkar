@@ -299,3 +299,13 @@ Inspect current MainActivity navigation, collection/group IDs, current temporary
 - Next source-review slice: inspect and improve the remaining reorder interaction gaps without changing package/version/build constants or unrelated Quran/prayer/widget behavior. Specifically review subgroup ordering parity in the side curtain, the batch-selection custom-group list, drag coordinate calibration, insertion feedback, edge auto-scroll, cancellation and persistence round-trip.
 - Validation remains explicitly pending: no exact-head Gradle tests, Android compile, lint, CI success, Debug APK or device QA is claimed for this branch.
 - Guardrails: stay on this feature branch; do not rebase or merge until the project owner coordinates a conflict-resolution plan; preserve application ID, VERSION, BUILD_NUMBER, signing configuration and content.
+
+## 2026-12-08 — Side-curtain subgroup and batch custom-group ordering
+
+- Side curtain subgroup rows now display a drag handle and use the existing long-press step-reorder gesture to move a subgroup up/down within the selected parent category.
+- Side curtain subgroup rendering now reads the same persisted `adhkar_subgroup_order_<collectionId>` preference used by the browse hierarchy, with alphabetical fallback for subgroups not yet ranked. The two surfaces therefore share one order source.
+- The multi-group selection dialog's custom-group section now uses a bounded, keyed `LazyColumn` with a drag handle, target highlight and existing custom-group repository reorder persistence. Existing checkbox, edit, raise/lower menu and delete actions remain available.
+- Added a local move helper scoped to the batch-selection dialog's owning `AzkarApp` state; no repository schema or storage format changed.
+- Source commits: `09c47b6` (implementation), `16257f0` (nullable subgroup-ID guard).
+- Exact source was re-fetched after the commits. Validation still pending: Kotlin/Compose compilation, nested scrolling/dialog interaction, actual drag behavior on device, subgroup order parity after reopen, and batch custom-group persistence after reopening the dialog.
+- No APK, successful build, automated test, CI success or device QA is claimed. No rebase/merge/cherry-pick or write to `main` was performed.
