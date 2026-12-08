@@ -51,7 +51,7 @@ object BubbleInteractionReducer {
             BubbleGesture.LONG_PRESS -> BubblePresentationState.HIDDEN
             BubbleGesture.FLICK_LEFT -> if (state == BubblePresentationState.HIDDEN) state else BubblePresentationState.DORMANT_LEFT
             BubbleGesture.FLICK_RIGHT -> if (state == BubblePresentationState.HIDDEN) state else BubblePresentationState.DORMANT_RIGHT
-            BubbleGesture.RESTORE -> if (state == BubblePresentationState.HIDDEN) state else BubblePresentationState.EXPANDED
+            BubbleGesture.RESTORE -> BubblePresentationState.EXPANDED
         }
 }
 
