@@ -1,0 +1,100 @@
+package ai.bfb.azkar.domain.experience
+
+/**
+ * User-owned presentation and interaction preferences for the Adhkar bubble.
+ * Scheduling is opt-in; trigger offsets are intentionally represented as explicit values.
+ */
+data class DhikrBubblePreferences(
+    val enabled: Boolean = false,
+    val showInApp: Boolean = true,
+    val showOutsideApp: Boolean = false,
+    val requestLockScreenVisibility: Boolean = false,
+    val opacityPercent: Int = 82,
+    val sizeDp: Int = 64,
+    val palette: BubblePalette = BubblePalette.AURORA,
+    val motion: BubbleMotion = BubbleMotion.GENTLE_DRIFT,
+    val motionEnabled: Boolean = true,
+    val hapticsEnabled: Boolean = true,
+    val soundEnabled: Boolean = false,
+    val durationMinutes: Int = 5,
+    val morningTriggerEnabled: Boolean = false,
+    val eveningTriggerEnabled: Boolean = false,
+    val prayerTriggerEnabled: Boolean = false,
+    val quietHoursEnabled: Boolean = false,
+    val quietStartMinuteOfDay: Int = 22 * 60,
+    val quietEndMinuteOfDay: Int = 6 * 60
+) {
+    init {
+        require(opacityPercent in 0..100)
+        require(sizeDp in 40..160)
+        require(durationMinutes in 1..240)
+        require(quietStartMinuteOfDay in 0..1439)
+        require(quietEndMinuteOfDay in 0..1439)
+    }
+}
+
+enum class BubblePalette { AURORA, PEARL, OCEAN, LAVENDER, CUSTOM }
+enum class BubbleMotion { STILL, GENTLE_DRIFT, WIND_FLOAT }
+
+enum class BubblePresentationState { HIDDEN, DORMANT_LEFT, DORMANT_RIGHT, EXPANDED }
+
+enum class BubbleGesture { TAP, LONG_PRESS, FLICK_LEFT, FLICK_RIGHT, RESTORE }
+
+/** Pure reducer so gesture semantics can be tested without Android/Compose runtime. */
+object BubbleInteractionReducer {
+    fun reduce(state: BubblePresentationState, gesture: BubbleGesture): BubblePresentationState =
+        when (gesture) {
+            BubbleGesture.TAP -> when (state) {
+                BubblePresentationState.HIDDEN -> BubblePresentationState.HIDDEN
+                else -> BubblePresentationState.EXPANDED
+            }
+            BubbleGesture.LONG_PRESS -> BubblePresentationState.HIDDEN
+            BubbleGesture.FLICK_LEFT -> if (state == BubblePresentationState.HIDDEN) state else BubblePresentationState.DORMANT_LEFT
+            BubbleGesture.FLICK_RIGHT -> if (state == BubblePresentationState.HIDDEN) state else BubblePresentationState.DORMANT_RIGHT
+            BubbleGesture.RESTORE -> if (state == BubblePresentationState.HIDDEN) state else BubblePresentationState.EXPANDED
+        }
+}
+
+enum class DrawerPresentation { LIST, COMPACT_LIST, GRID_CARDS }
+
+data class AdhkarCurtainPreferences(
+    val enabled: Boolean = true,
+    val openFromRightEdge: Boolean = true,
+    val openFromLeftEdge: Boolean = true,
+    val showHamburgerTrigger: Boolean = false,
+    val presentation: DrawerPresentation = DrawerPresentation.LIST,
+    val showIcons: Boolean = true,
+    val showLabels: Boolean = true,
+    val iconSizeDp: Int = 20,
+    val widthPercent: Int = 78,
+    val reduceMotion: Boolean = false
+) {
+    init {
+        require(iconSizeDp in 16..32)
+        require(widthPercent in 60..90)
+        require(openFromRightEdge || openFromLeftEdge || showHamburgerTrigger || !enabled) {
+            "An enabled curtain needs at least one access method"
+        }
+    }
+}
+
+data class HiddenAdhkarRestorationPreferences(
+    val restoreWhenLeavingIncompleteCategory: Boolean = false,
+    val restoreWhenLeavingAndReturning: Boolean = false
+)
+
+/**
+ * Evaluates automatic restore triggers. Persistence/history recording is performed by
+ * the visibility-history use case, not by this pure policy helper.
+ */
+object HiddenAdhkarRestorationPolicy {
+    fun shouldRestoreOnExit(
+        preferences: HiddenAdhkarRestorationPreferences,
+        categoryWasCompleted: Boolean
+    ): Boolean = preferences.restoreWhenLeavingIncompleteCategory && !categoryWasCompleted
+
+    fun shouldRestoreOnReturn(
+        preferences: HiddenAdhkarRestorationPreferences,
+        didLeaveCategory: Boolean
+    ): Boolean = preferences.restoreWhenLeavingAndReturning && didLeaveCategory
+}
