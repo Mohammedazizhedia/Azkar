@@ -1,3 +1,11 @@
+## Scope ownership update — 2026-12-08 18:30 UTC
+
+- Bubble and side-curtain implementation, including PR #31 and all directly related files, is owned by the user's separate conversation. Do not edit or merge those files from this workstream.
+- This workstream owns Prayer/Adhan, Mushaf, core Dhikr/Daily Plan excluding bubble/curtain, import/editorial safety, Widget Studio, Settings Studio, visual system, integration and QA.
+- Do not claim independent agents are running. The role matrix describes review responsibilities only unless an actual agent runtime produces attributable reports.
+- Shared-file ownership must be explicit before implementation. Helpers/reviewers do not merge; integration requires exact commit, diff and test evidence.
+- Current verified main at this checkpoint: `8d315638a4c4488fa488c6fb76a5c6dc787dc692`. Product remains `0.3.0-dev` / build `10`; Debug only.
+- PR #28 and PR #30 are merged; PR #29 is closed unmerged; PR #32 is open with successful PR workflow #1856 but no proof of catalog publication or device acceptance.
 # Azkar Agents — Active Task Board
 
 **Repository:** https://github.com/Mohammedazizhedia/Azkar  
