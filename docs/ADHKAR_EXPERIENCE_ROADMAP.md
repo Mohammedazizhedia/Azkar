@@ -268,3 +268,14 @@ Inspect current MainActivity navigation, collection/group IDs, current temporary
 - Category movement is limited to root categories; subgroup order and custom-group/member order are not changed by this slice. Favorites remains its separate entry.
 - This remains source-level implementation only. The shared drag helper still uses the source row center as its initial Y anchor; precise handle coordinate calibration, insertion-line feedback, edge auto-scroll, subgroup/custom-group drag/drop and Compose pointer tests remain open.
 - Exact-head verification after source commit `2abdb9a3883f7825d02e7d8afa83e1879d6e2549`: source was re-fetched and the category handle, target styling, stable-ID callback, saved ordering and display sort were confirmed present. No Gradle tests, compile, lint, CI run, Debug APK or device QA are claimed.
+
+
+## 2026-12-08 — Subgroup drag/drop slice
+
+- Added long-press drag/drop handles to subgroup cards within the currently selected parent category.
+- Drop targets are resolved from stable subgroup IDs visible in the active category. Cross-category movement is rejected because the target list and persisted order are parent-scoped.
+- Successful drops persist the subgroup ID order under a category-specific preference key; the subgroup list reads that saved order, while groups not yet saved retain alphabetical fallback ordering.
+- Added target-card accent feedback and clears it when the gesture ends or is cancelled.
+- A follow-up source correction moved the revision state before the local persistence function that increments it, and retained alphabetical ordering for subgroups without a saved custom order.
+- Source commits: `6dfbcec` (initial subgroup slice), `df4d09a` (state-scope/default-sort correction). Source re-fetched after the correction. No Gradle tests, Android compile, lint, CI, Debug APK or device QA are claimed.
+- Remaining: custom-group and custom-group-member drag/drop, subgroup reorder in the side-curtain hierarchy, precise handle coordinate calibration, insertion-line feedback, edge auto-scroll and Compose pointer tests.
