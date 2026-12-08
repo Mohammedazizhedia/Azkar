@@ -787,7 +787,7 @@ private fun AzkarApp(
         GlassMaterial.LIQUID -> 0.95f
         GlassMaterial.CLEAR -> 0.72f
     }
-    val effectiveGlassOpacity = if (useGlassSurfaces) (glassSettings.glassOpacity * materialOpacityFactor).coerceIn(0.35f, 0.95f) else 1f
+    val effectiveGlassOpacity = if (useGlassSurfaces) (glassSettings.glassOpacity * materialOpacityFactor).coerceIn(0f, 1f) else 1f
     val glassSurface = if (useGlassSurfaces) opaqueGlassSurface.copy(alpha = effectiveGlassOpacity) else opaqueGlassSurface
     val effectiveGlassSurface = Color(
         red = (customBackground ?: basePalette.background).red * (1f - glassSurface.alpha) + glassSurface.red * glassSurface.alpha,
@@ -3648,7 +3648,7 @@ private fun AppearanceSheet(
                         Spacer(Modifier.width(7.dp))
                         Text("شفافية بطاقات الشاشة الرئيسية ${(glassOpacity * 100).toInt()}%", color = palette.text, fontSize = 11.sp)
                     }
-                    Slider(value = glassOpacity, onValueChange = onGlassOpacity, valueRange = .35f..0.95f, enabled = glassEnabled)
+                    Slider(value = glassOpacity, onValueChange = onGlassOpacity, valueRange = 0f..1f, enabled = glassEnabled)
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Default.WbSunny, contentDescription = null, tint = palette.accent, modifier = Modifier.size(17.dp))
                         Spacer(Modifier.width(7.dp))
@@ -3883,7 +3883,7 @@ private fun AppearanceSheet(
                         listOf(HomeBackgroundFit.CROP to "قص", HomeBackgroundFit.FIT to "احتواء", HomeBackgroundFit.FILL_BOUNDS to "ملء").forEach { (fit, label) -> FilterChip(selected = homeAppearance.backgroundFit == fit, onClick = { onHomePatch(homeAppearance.copy(backgroundFit = fit)) }, label = { Text(label, fontSize = 9.sp) }) }
                     }
                     Text("طبقة حماية النصوص " + (homeAppearance.overlayOpacity * 100).toInt() + "%", color = palette.text, fontSize = 11.sp)
-                    Slider(value = homeAppearance.overlayOpacity.coerceIn(.25f, .85f), onValueChange = { onHomePatch(homeAppearance.copy(overlayOpacity = it)) }, valueRange = .25f..0.85f)
+                    Slider(value = homeAppearance.overlayOpacity.coerceIn(0f, 1f), onValueChange = { onHomePatch(homeAppearance.copy(overlayOpacity = it)) }, valueRange = 0f..1f)
                     Text("موضع الصورة أفقيًا ${((homeAppearance.backgroundPositionX * 100).toInt())}%", color = palette.text, fontSize = 11.sp)
                     Slider(value = homeAppearance.backgroundPositionX, onValueChange = { onHomePatch(homeAppearance.copy(backgroundPositionX = it)) }, valueRange = 0f..1f)
                     Text("موضع الصورة رأسيًا ${((homeAppearance.backgroundPositionY * 100).toInt())}%", color = palette.text, fontSize = 11.sp)
@@ -3907,7 +3907,7 @@ private fun AppearanceSheet(
                     }
                     if (homeAppearance.cardStyle == HomeCardStyle.GLASS) {
                         Text("شفافية الكروت ${(homeAppearance.cardOpacity * 100).toInt()}%", color = palette.text, fontSize = 11.sp)
-                        Slider(value = homeAppearance.cardOpacity, onValueChange = onHomeCardOpacity, valueRange = .35f..1f)
+                        Slider(value = homeAppearance.cardOpacity, onValueChange = onHomeCardOpacity, valueRange = 0f..1f)
                     }
                     Text("استدارة الكروت ${homeAppearance.cardCornerRadius.toInt()} dp", color = palette.text, fontSize = 11.sp)
                     Slider(value = homeAppearance.cardCornerRadius, onValueChange = onHomeCardRadius, valueRange = 10f..32f)
@@ -6380,7 +6380,7 @@ private fun HomeDashboardScreen(
         green = background.green * (1f - surface.alpha) + surface.green * surface.alpha,
         blue = background.blue * (1f - surface.alpha) + surface.blue * surface.alpha
     )
-    val imageProtectedSurface = imageOverlayColor.copy(alpha = maxOf(homeOverlayOpacity, 0.35f).coerceIn(0.35f, 0.85f))
+    val imageProtectedSurface = imageOverlayColor.copy(alpha = homeOverlayOpacity.coerceIn(0f, 1f))
     val textSurfaces = if (homeBackgroundImage != null) listOf(imageProtectedSurface) else listOf(background, effectiveHomeSurface)
     val readableHomeText = ensureContrast(text, textSurfaces)
     val readableHomeMuted = ensureContrast(muted, textSurfaces)
@@ -6477,7 +6477,7 @@ private fun HomeDashboardScreen(
     Box(Modifier.fillMaxSize().background(background)) {
         homeBackgroundImage?.let { image ->
             Image(bitmap = image, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = imageContentScale, alignment = androidx.compose.ui.BiasAlignment(homeBackgroundPositionX * 2f - 1f, homeBackgroundPositionY * 2f - 1f))
-            Box(Modifier.fillMaxSize().background(imageOverlayColor.copy(alpha = homeOverlayOpacity.coerceIn(0.25f, 0.85f))))
+            Box(Modifier.fillMaxSize().background(imageOverlayColor.copy(alpha = homeOverlayOpacity.coerceIn(0f, 1f))))
         }
         CompositionLocalProvider(LocalTextStyle provides LocalTextStyle.current.copy(
             fontWeight = FontWeight(homeFontWeight),
