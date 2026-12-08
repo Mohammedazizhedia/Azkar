@@ -37,7 +37,7 @@ class SharedPreferencesDashboardWidgetConfigRepositoryTest {
             appWidgetId = 202,
             layout = DashboardWidgetLayout.EXPANDED,
             theme = DashboardWidgetTheme.SMOKE_GLASS,
-            elements = listOf(DashboardWidgetElement.PRAYER_TIMES, DashboardWidgetElement.COUNTDOWN, DashboardWidgetElement.PRAYER_ACCOUNTABILITY),
+            elements = listOf(DashboardWidgetElement.PRAYER_TIMES, DashboardWidgetElement.COUNTDOWN, DashboardWidgetElement.PRAYER_ACCOUNTABILITY, DashboardWidgetElement.QURAN_WIRD_PROGRESS),
             selectedContentIds = listOf("personal-reminder"),
             linkedDhikrPlacementId = "morning-ayat-al-kursi",
             backgroundStyle = DashboardWidgetBackground.GLASS,
