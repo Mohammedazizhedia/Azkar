@@ -399,6 +399,7 @@ internal fun QuranReaderScreen(
                 }
             }
             }
+            }
             if (showStudyPane) {
                 val payload = studyTarget
                 if (payload != null) {
