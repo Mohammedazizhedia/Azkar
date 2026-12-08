@@ -76,3 +76,15 @@ The current Android installer is intentionally restricted to `quran_text`. Other
 - The Android platform Ed25519 JCA Signature algorithm is documented as available from API 33. Because Azkar supports minSdk 26, the catalog verifier must not depend on the platform provider.
 - The implementation uses Bouncy Castle's lightweight Ed25519 verifier while preserving the pinned X.509 SubjectPublicKeyInfo public key and detached signature format. It verifies the exact catalog bytes; it does not weaken or replace the signature requirement.
 - RFC 8032 positive and tampered-message test vectors are added. CI and device verification remain required before enabling catalog downloads.
+
+
+## Content delivery and license enforcement
+
+The center supports two distinct delivery modes and must not mix their legal requirements:
+
+1. **Standalone signed packages** — only sources whose exact edition permits redistribution. The currently enabled quran_text package is allowlisted to Tanzil Project / CC BY 3.0 / Hafs an Asim. The catalog, package manifest, source URL, license URL, version, and riwaya must match before installation.
+2. **Publisher Content Sync** — Quran Foundation resources available through Content Sync (including applicable tafsir, translations, word-by-word data, and recitations) are not to be re-hosted as independent ZIP packages. Sync through the authenticated API, refresh at least every seven days, keep OAuth client secrets on a backend, and store audio only in private app storage without export.
+
+QuranEnc translations may be packaged only edition-by-edition and only when the exact translation satisfies QuranEnc's conditions: no modification, source attribution, version/transcript metadata, corrections reporting, and updates to the latest version. No blanket permission is assumed for tafsir.
+
+The official KFGQPC 1441 Hafs vector source is permitted for software use; a separate 604-page image package must still be rendered, validated, attributed, and tested before it is offered.

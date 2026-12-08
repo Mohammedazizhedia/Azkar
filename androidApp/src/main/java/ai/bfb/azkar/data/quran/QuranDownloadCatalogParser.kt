@@ -26,9 +26,21 @@ internal object QuranDownloadCatalogParser {
             val title = item.getString("title").trim()
             val version = item.getString("version").trim()
             val source = item.getString("sourceName").trim()
+            val sourceUrl = item.getString("sourceUrl").trim()
             val license = item.getString("licenseName").trim()
+            val licenseUrl = item.getString("licenseUrl").trim()
+            require(isTrustedHttpsUrl(sourceUrl) && isTrustedHttpsUrl(licenseUrl)) { "Source and license URLs must use HTTPS." }
             require(title.isNotBlank() && version.isNotBlank() && source.isNotBlank() && license.isNotBlank()) {
                 "Package title, version, source, and license are required."
+            }
+            if (category == QuranDownloadCenterRepository.CATEGORY_QURAN_TEXT) {
+                require(
+                    source == QuranDownloadCenterRepository.TANZIL_SOURCE_NAME &&
+                        sourceUrl == QuranDownloadCenterRepository.TANZIL_SOURCE_URL &&
+                        license == QuranDownloadCenterRepository.TANZIL_LICENSE_NAME &&
+                        licenseUrl == QuranDownloadCenterRepository.TANZIL_LICENSE_URL
+                ) { "The standalone Quran text package must use the verified Tanzil source and license." }
+                require(item.optString("riwaya") == "HAFS_AN_ASIM") { "Unsupported Quran riwaya in standalone package." }
             }
             QuranDownloadCatalogItem(
                 packageId = packageId,
@@ -37,7 +49,9 @@ internal object QuranDownloadCatalogParser {
                 version = version,
                 sizeBytes = size,
                 sourceName = source,
+                sourceUrl = sourceUrl,
                 licenseName = license,
+                licenseUrl = licenseUrl,
                 url = url,
                 sha256 = sha256.lowercase(),
                 language = item.optString("language"),

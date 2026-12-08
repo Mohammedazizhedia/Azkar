@@ -119,7 +119,16 @@ class QuranPackageDownloadWorker(appContext: Context, params: WorkerParameters) 
                 return Result.failure()
             }
             target.inputStream().use { input ->
-                QuranOfflinePackageRepository(applicationContext).install(input, expectedPackageId = packageId)
+                QuranOfflinePackageRepository(applicationContext).install(
+                    input,
+                    expectedPackageId = packageId,
+                    expectedSourceName = entry.sourceName,
+                    expectedSourceUrl = entry.sourceUrl,
+                    expectedSourceVersion = entry.version,
+                    expectedLicenseName = entry.licenseName,
+                    expectedLicenseUrl = entry.licenseUrl,
+                    expectedRiwaya = entry.riwaya
+                )
             }
             setProgress(workDataOf(
                 KEY_PROGRESS to 100,
@@ -191,9 +200,17 @@ class QuranPackageDownloadWorker(appContext: Context, params: WorkerParameters) 
             check(item.getString("category") == QuranDownloadCenterRepository.CATEGORY_QURAN_TEXT) {
                 "Only the primary Quran text package is enabled in this installer."
             }
-            check(item.getString("sourceName").isNotBlank() && item.getString("licenseName").isNotBlank()) {
-                "Package source and license are required."
-            }
+            val sourceName = item.getString("sourceName")
+            val sourceUrl = item.getString("sourceUrl")
+            val licenseName = item.getString("licenseName")
+            val licenseUrl = item.getString("licenseUrl")
+            check(
+                sourceName == QuranDownloadCenterRepository.TANZIL_SOURCE_NAME &&
+                    sourceUrl == QuranDownloadCenterRepository.TANZIL_SOURCE_URL &&
+                    licenseName == QuranDownloadCenterRepository.TANZIL_LICENSE_NAME &&
+                    licenseUrl == QuranDownloadCenterRepository.TANZIL_LICENSE_URL &&
+                    item.optString("riwaya") == "HAFS_AN_ASIM"
+            ) { "Standalone Quran text catalog metadata is not an approved source/license/riwaya." }
             val url = item.getString("url")
             check(isTrustedHttpsUrl(url)) { "Package URL must use HTTPS." }
             val hash = item.getString("sha256")
@@ -202,7 +219,17 @@ class QuranPackageDownloadWorker(appContext: Context, params: WorkerParameters) 
             check(sizeBytes == expectedSize && sizeBytes in 1..MAX_DOWNLOAD_BYTES) {
                 "Signed package size does not match the requested catalog entry."
             }
-            return Entry(url, hash, sizeBytes)
+            return Entry(
+                url = url,
+                sha256 = hash,
+                sizeBytes = sizeBytes,
+                sourceName = sourceName,
+                sourceUrl = sourceUrl,
+                version = item.getString("version"),
+                licenseName = licenseName,
+                licenseUrl = licenseUrl,
+                riwaya = item.getString("riwaya")
+            )
         }
         error("Package is not present in the signed catalog.")
     }
@@ -227,7 +254,17 @@ class QuranPackageDownloadWorker(appContext: Context, params: WorkerParameters) 
             parsed.query == null && parsed.ref == null
     }.getOrDefault(false)
 
-    private data class Entry(val url: String, val sha256: String, val sizeBytes: Long)
+    private data class Entry(
+        val url: String,
+        val sha256: String,
+        val sizeBytes: Long,
+        val sourceName: String,
+        val sourceUrl: String,
+        val version: String,
+        val licenseName: String,
+        val licenseUrl: String,
+        val riwaya: String
+    )
 
     companion object {
         const val KEY_CATALOG_URL = "catalog_url"

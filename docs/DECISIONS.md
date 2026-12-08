@@ -373,3 +373,11 @@ The Debug application remains isolated as `ai.bfb.azkar.debug`. CI must use a pr
 - Pull-request verification must not create an APK. The release-signed test APK is built only through an explicit manual workflow input after acceptance gates are met.
 - The Download Center verifies a signed catalog, package size, SHA-256, and package ID. Only the primary Quran text package may enter the primary Quran store. Optional content categories require independent stores/readers and license verification.
 - No production catalog URL or durable signed package host is assumed or invented.
+
+
+## 2026-12-08 — Quran content distribution policy
+
+- Do not re-host Quran Foundation Content Sync resources as standalone ZIP packages. Use the authenticated Content Sync API and refresh at least every seven days; keep OAuth secrets on the backend and audio in private app storage without export.
+- Standalone Quran text packages are currently allowlisted to Tanzil Project / CC BY 3.0 / Hafs an Asim. Catalog and embedded package provenance must match.
+- KFGQPC official 1441 Hafs vector material may be used in software; do not advertise a 604-page image package until every rendered page is validated.
+- QuranEnc translations require edition-specific compliance with no modification, attribution, version/transcript metadata, corrections reporting, and update conditions. No tafsir redistribution right is inferred.

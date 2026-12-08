@@ -1,3 +1,10 @@
+## 2026-12-08 — Download Center provenance and legal compliance
+
+- Restricted standalone Quran text downloads to the verified Tanzil CC BY 3.0 / Hafs an Asim source and added source/license links in package cards.
+- Added package-manifest provenance checks against signed catalog source, license, version, and riwaya metadata.
+- Documented KFGQPC software-use permission and the remaining 604-page rendering/QA work.
+- Documented Quran Foundation Content Sync and QuranEnc translation requirements; unlicensed content remains gated.
+
 ## 2026-12-08 — Prayer + Mushaf integration (verification pending)
 
 - Added individually selectable prayer tasks to the Daily Plan and linked completion to the selected date's prayer-accountability records.

@@ -52,6 +52,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -229,19 +230,19 @@ internal fun QuranDownloadCenterDialog(
                             }
                         }
                         HorizontalDivider(color = accent.copy(alpha = 0.2f))
-                        Text("أنواع المحتوى", color = text, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        Text("أنواع المحتوى ومصادره", color = text, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                         listOf(
                             "النص القرآني العثماني — حفص عن عاصم",
-                            "صفحات مصحف المدينة الأصلية — 604 صفحة",
-                            "التفسير — كل طبعة مستقلة",
-                            "الترجمات — حسب اللغة والمترجم",
-                            "التجويد ومعاني الكلمات",
-                            "التلاوات الصوتية — حسب القارئ والسور"
+                            "صفحات مصحف المدينة الأصلية — تجهيز صور 604 صفحة قيد التنفيذ",
+                            "التفسير — مزامنة الناشر المرخّص عند توافر Content Sync",
+                            "الترجمات — حزم QuranEnc المصرّح بها أو مزامنة الناشر",
+                            "التجويد ومعاني الكلمات — مصدر موثّق ومزامنة دورية",
+                            "التلاوات الصوتية — تنزيل مباشر إلى مساحة التطبيق الخاصة بعد موافقة المستخدم"
                         ).forEach { label ->
                             Text("• $label", color = muted, fontSize = 11.sp)
                         }
                         Text(
-                            "تُفعّل الحزم الاختيارية بعد توفير مخزن ومثبت مستقلين والتحقق من ترخيص كل إصدار. لن تستبدل هذه الحزم نص القرآن الأساسي.",
+                            "حاليًا لا يوجد كتالوج إنتاجي منشور. حزم النص المستقلة مقيدة بمصدر Tanzil المرخّص. بيانات Quran Foundation المتاحة عبر Content Sync لا تُعاد استضافتها كحزم مستقلة؛ تُزامن كل 7 أيام عند توفر الاتصال، والتلاوات المسموح بها تُحفظ في مساحة التطبيق الخاصة ولا تُصدّر. لن تستبدل أي حزمة اختيارية نص القرآن الأساسي.",
                             color = muted,
                             fontSize = 10.sp,
                             lineHeight = 16.sp
@@ -336,6 +337,7 @@ private fun CatalogPackageCard(
     onPackageInstalled: () -> Unit
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
+    val uriHandler = LocalUriHandler.current
     val workManager = remember(context) { WorkManager.getInstance(context.applicationContext) }
     val workInfos by remember(item.packageId) {
         workManager.getWorkInfosForUniqueWorkFlow(repository.workName(item.packageId))
@@ -374,6 +376,10 @@ private fun CatalogPackageCard(
                 fontSize = 10.sp
             )
             Text("المصدر: ${item.sourceName} • الترخيص: ${item.licenseName}", color = muted, fontSize = 10.sp)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                TextButton(onClick = { uriHandler.openUri(item.sourceUrl) }) { Text("فتح المصدر", fontSize = 10.sp) }
+                TextButton(onClick = { uriHandler.openUri(item.licenseUrl) }) { Text("قراءة الترخيص", fontSize = 10.sp) }
+            }
             if (item.description.isNotBlank()) Text(item.description, color = muted, fontSize = 11.sp)
             if (item.updatedAt.isNotBlank()) Text("آخر تحديث: ${item.updatedAt}", color = muted, fontSize = 9.sp)
             when {

@@ -809,3 +809,15 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - [ ] Verify and publish licensed Madinah page images, tafsir, translations, tajweed data, and recitation packages with separate storage/readers.
 - [ ] Run combined prayer/Mushaf CI verification, then manually build the release-signed same-version test APK only after download-center acceptance gates pass.
 - [ ] Test update installation over the currently installed app and verify existing data survives.
+
+
+## Download Center — source and publishing gates
+
+- [x] Signed catalog parser and WorkManager download lifecycle for the primary text package.
+- [x] Tanzil-only source/license/riwaya allowlist and package-manifest provenance checks.
+- [x] Verify KFGQPC official vector source permission for software use.
+- [ ] Build and validate the 604-page KFGQPC image package and integrate it into the reader.
+- [ ] Implement Quran Foundation Content Sync through a backend relay with seven-day refresh and private audio storage.
+- [ ] Add licensed QuranEnc translation editions with full attribution/transcript/version requirements.
+- [ ] Verify a tafsir edition's redistribution rights; do not enable unlicensed content.
+- [ ] Publish a durable signed catalog and package hosting; then request approval for a same-version release-signed test APK.

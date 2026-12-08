@@ -162,3 +162,12 @@ No app source, Quran corpus, user data, version/build, or APK was changed in thi
 - Confirmed uploaded artifacts: Debug APK, Debug ZIP package, build metadata, quality reports, and Tanzil Quran offline package artifact. Artifact expiry: 2026-12-22.
 - This validates the PR #29 code at that exact head, including the BuildConfig compile fix. It does not validate the separate `work/mushaf-download-center-integrity` changes added afterward (Bouncy Castle Ed25519 compatibility, RFC 8032 tests, download-center dialog), which still need their own CI run.
 - No physical-device test, no durable catalog/package hosting, no production in-app download, no merge to main. Version/build remain 0.3.0-dev / 10.
+
+
+## 2026-12-08 combined integration update
+
+- Combined branch: work/prayer-mushaf-download-center-integration.
+- Download Center is wired to a signed catalog and WorkManager, with strict Tanzil-only standalone Quran-text provenance, signed size/SHA-256 checks, package-manifest provenance matching, cancellation/resume, storage checks, and installed-package management.
+- KFGQPC official vector-source rights are verified for software use; 604 rendered page images and reader integration remain incomplete.
+- Quran Foundation content must use Content Sync rather than standalone packages. The app/backend integration and developer credentials remain prerequisites.
+- CI #1852 passed the combined PR tree without producing an APK. No APK/device test/main merge has occurred.

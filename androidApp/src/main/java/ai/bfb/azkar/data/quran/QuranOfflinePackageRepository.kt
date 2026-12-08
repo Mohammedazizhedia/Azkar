@@ -27,10 +27,25 @@ class QuranOfflinePackageRepository(context: Context) {
         if (!packageFile.isFile) null else decode(packageFile.readBytes())
 
     @Synchronized
-    fun install(input: InputStream, expectedPackageId: String? = null): QuranOfflinePackage {
+    fun install(
+        input: InputStream,
+        expectedPackageId: String? = null,
+        expectedSourceName: String? = null,
+        expectedSourceUrl: String? = null,
+        expectedSourceVersion: String? = null,
+        expectedLicenseName: String? = null,
+        expectedLicenseUrl: String? = null,
+        expectedRiwaya: String? = null
+    ): QuranOfflinePackage {
         val archive = input.use { readBounded(it, MAX_ARCHIVE_BYTES) }
         val decoded = decode(archive)
         if (expectedPackageId != null) require(decoded.manifest.packageId == expectedPackageId) { "Downloaded package ID does not match the signed catalog entry" }
+        if (expectedSourceName != null) require(decoded.manifest.sourceName == expectedSourceName) { "Package source name does not match the signed catalog." }
+        if (expectedSourceUrl != null) require(decoded.manifest.sourceUrl == expectedSourceUrl) { "Package source URL does not match the signed catalog." }
+        if (expectedSourceVersion != null) require(decoded.manifest.sourceVersion == expectedSourceVersion) { "Package version does not match the signed catalog." }
+        if (expectedLicenseName != null) require(decoded.manifest.licenseName == expectedLicenseName) { "Package license does not match the signed catalog." }
+        if (expectedLicenseUrl != null) require(decoded.manifest.licenseUrl == expectedLicenseUrl) { "Package license URL does not match the signed catalog." }
+        if (expectedRiwaya != null) require(decoded.manifest.riwaya.name == expectedRiwaya) { "Package riwaya does not match the signed catalog." }
         val parent = packageFile.parentFile ?: error("Quran package directory is unavailable")
         check(parent.exists() || parent.mkdirs()) { "Cannot create Quran package directory" }
         val staging = File(parent, "offline-hafs-package.tmp")

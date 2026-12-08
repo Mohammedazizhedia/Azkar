@@ -19,7 +19,9 @@ data class QuranDownloadCatalogItem(
     val version: String,
     val sizeBytes: Long,
     val sourceName: String,
+    val sourceUrl: String,
     val licenseName: String,
+    val licenseUrl: String,
     val url: String,
     val sha256: String,
     val language: String = "",
@@ -59,6 +61,11 @@ class QuranDownloadCenterRepository(private val context: Context) {
         require(item.category == CATEGORY_QURAN_TEXT) {
             "هذا النوع يحتاج مخزنًا ومثبتًا مستقلًا قبل السماح بتنزيله."
         }
+        require(item.sourceName == TANZIL_SOURCE_NAME &&
+            item.sourceUrl == TANZIL_SOURCE_URL &&
+            item.licenseName == TANZIL_LICENSE_NAME &&
+            item.licenseUrl == TANZIL_LICENSE_URL
+        ) { "Standalone Quran text downloads are currently restricted to the verified Tanzil license." }
         require(item.sizeBytes <= MAX_INSTALLABLE_QURAN_BYTES) { "حجم حزمة النص القرآني يتجاوز الحد الحالي." }
         require(isTrustedHttpsUrl(catalogUrl))
         check(availableStorageBytes() >= item.sizeBytes + STORAGE_RESERVE_BYTES) {
@@ -135,6 +142,10 @@ class QuranDownloadCenterRepository(private val context: Context) {
 
     companion object {
         const val CATEGORY_QURAN_TEXT = "quran_text"
+        const val TANZIL_SOURCE_NAME = "Tanzil Project"
+        const val TANZIL_SOURCE_URL = "https://tanzil.net"
+        const val TANZIL_LICENSE_NAME = "Creative Commons Attribution 3.0"
+        const val TANZIL_LICENSE_URL = "https://creativecommons.org/licenses/by/3.0/"
         val SUPPORTED_CATEGORIES = setOf(
             CATEGORY_QURAN_TEXT, "madinah_pages", "tafsir",
             "translation", "tajweed_word_meanings", "recitation"

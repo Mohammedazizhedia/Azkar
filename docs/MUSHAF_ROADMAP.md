@@ -352,3 +352,15 @@ Dropbox ليس شرطًا ولا مصدرًا ملزمًا؛ يُستفاد من
 - [x] عرض بيانات مصدر وترخيص وإصدار وبصمة الحزمة المثبتة، وربط الاستيراد بمحدد ملفات ZIP الموجود.
 - [ ] ربط الشاشة بمستودع الكتالوج وحالات WorkManager الحقيقية (التقدم/الإيقاف/الاستكمال/الإلغاء/إعادة المحاولة).
 - [ ] التحقق من تجميع الواجهة والـEd25519 verifier واختباراتهما على فرع العمل؛ ليست ضمن Workflow #1850 الناجح.
+
+
+## 2026-12-08 source compliance and remaining work
+
+- [x] Restrict standalone Quran-text packages to the verified Tanzil CC BY 3.0 provenance and Hafs an Asim riwaya.
+- [x] Compare signed catalog provenance with the embedded package manifest before installation.
+- [x] Verify KFGQPC official vector-source software-use permission.
+- [ ] Render and validate all 604 KFGQPC page images and integrate page-mode reading.
+- [ ] Implement Quran Foundation authenticated Content Sync through a backend relay; keep client secrets off-device and enforce the 7-day refresh policy.
+- [ ] Add QuranEnc translation packages one edition at a time with full license/transcript/version/attribution compliance.
+- [ ] Select and verify a redistributable tafsir edition; until then keep tafsir disabled.
+- [ ] Publish a durable signed catalog and package host using the pinned Ed25519 publisher key.

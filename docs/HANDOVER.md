@@ -949,3 +949,12 @@ Next:
 - The release test APK workflow is manual-only and uses the existing `AZKAR_KEYSTORE_BASE64`, `AZKAR_KEYSTORE_PASSWORD`, `AZKAR_KEY_ALIAS`, and `AZKAR_KEY_PASSWORD` secrets. PR verification compiles/tests/lints without producing an APK. No replacement signing key is generated.
 - Current verification state: code committed to this integration branch; no CI run has validated this combined tree yet; no APK has been built from it; no physical-device update test has been performed; no PR merge to main has occurred.
 - Keep `VERSION=0.3.0-dev`, `BUILD_NUMBER=10`, and `applicationId=ai.bfb.azkar` unchanged.
+
+
+## 2026-12-08 — Download Center legal/source handover
+
+- Standalone quran_text is restricted to Tanzil Project / CC BY 3.0 / Hafs an Asim; signed catalog metadata must match the embedded package manifest.
+- KFGQPC official vector source rights are verified for software use, but the 604-page image package and reader mode remain unfinished.
+- Quran Foundation content covered by Content Sync must not be distributed as standalone packages. It needs authenticated API credentials held by a backend relay and a seven-day refresh schedule.
+- QuranEnc translation packages require per-edition compliance with no modification, attribution, version/transcript metadata, corrections reporting, and update conditions. No tafsir license is assumed.
+- CI #1852 passed verification without APK. Do not dispatch the release APK job until the catalog host/signing key and required content modes are ready and the user has reviewed the completion report.

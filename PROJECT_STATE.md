@@ -1616,3 +1616,12 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - The release test APK workflow is manual-only and uses the existing `AZKAR_KEYSTORE_BASE64`, `AZKAR_KEYSTORE_PASSWORD`, `AZKAR_KEY_ALIAS`, and `AZKAR_KEY_PASSWORD` secrets. PR verification compiles/tests/lints without producing an APK. No replacement signing key is generated.
 - Current verification state: code committed to this integration branch; no CI run has validated this combined tree yet; no APK has been built from it; no physical-device update test has been performed; no PR merge to main has occurred.
 - Keep `VERSION=0.3.0-dev`, `BUILD_NUMBER=10`, and `applicationId=ai.bfb.azkar` unchanged.
+
+
+## 2026-12-08 — Content source compliance checkpoint
+
+- CI #1852 passed on PR #30 after fixing the Compose import and parser test byte/string handling. The run performed tests, compilation, and lint only; it did not build an APK.
+- The Download Center standalone Quran-text route now accepts only the verified Tanzil source/license/riwaya and checks the embedded package manifest against signed catalog metadata.
+- KFGQPC official vector-source software-use permission is verified; 604 rendered pages are not yet packaged or integrated.
+- Quran Foundation resources must use authenticated Content Sync, not standalone ZIP redistribution. Backend credentials and a deployed relay are still required.
+- No production signed catalog endpoint, no merged PR, and no APK from the combined branch.

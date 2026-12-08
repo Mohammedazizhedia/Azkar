@@ -40,3 +40,13 @@
 ## Combined integration branch update — 2026-12-08
 
 The signed catalog and download lifecycle work has been carried into `work/prayer-mushaf-download-center-integration`. Prayer Daily Plan integration and saved prayer locations are also included in that combined branch. The combined branch has not yet run CI, produced an APK, or been device-tested. The production catalog URL, durable package hosting, and optional content licenses remain outstanding; therefore the center must not be described as fully live or content-complete yet.
+
+
+## Legal and source-integrity hardening — 2026-12-08
+
+- The standalone quran_text catalog category is now allowlisted to the exact verified Tanzil provenance: source name "Tanzil Project", source URL https://tanzil.net, license "Creative Commons Attribution 3.0", license URL https://creativecommons.org/licenses/by/3.0/, and riwaya HAFS_AN_ASIM.
+- The worker and installer compare the signed catalog provenance/version/license/riwaya with the package's embedded manifest before atomic installation.
+- Catalog cards expose source and license links.
+- Quran Foundation content is not eligible for standalone catalog ZIPs. Use authenticated Content Sync for resources covered by that program; refresh at least every seven days.
+- KFGQPC's official 1441 Hafs vector archive is approved for software use according to the official rights page. Source archive SHA-256: C2FA8D93A7C4F689B58EB32756E1AE56CD1B7CE4826F63E09723BE8B092224FB. Rendering all 604 page images and verifying page dimensions/order remains open.
+- No production catalog URL or durable signed package hosting has been verified. No APK has been built from the combined branch.
