@@ -366,3 +366,24 @@ All listed tests are authored or planned; none are represented as executed until
 8. Confirm favorites, notes, custom groups, order, trash, widget selections, and counters remain intact after staging/review/approval.
 
 **Validation status:** no build or tests have been run for this source checkpoint; physical-device validation is pending.
+
+
+## Adhkar Experience Redesign — new verification cases (2026-12-08)
+- [ ] Visibility history: HIDE undo restores the same stable placement IDs.
+- [ ] Visibility history: RESTORE and SHOW_ALL undo re-hide only IDs affected by that action.
+- [ ] Multiple visibility operations undo in reverse chronological order, one at a time.
+- [ ] Undone operations remain in the audit history with an undo timestamp.
+- [ ] History persists across process death/restart and remains bounded to 500 operations.
+- [ ] Malformed/unsupported history data is surfaced without silently overwriting it.
+- [ ] Show All affects only the current collection and never restores trash/deleted records.
+- [ ] Counter progress, targets, notes, favorites, plans and canonical content remain unchanged by visibility operations.
+- [ ] Drawer trigger, gesture, scrim and drawer content are absent on every non-Adhkar route.
+- [ ] RTL edge gesture and visible trigger work without conflicting with system back, vertical scrolling, counter taps, card swipe and focus navigation.
+- [ ] Drawer hierarchy, expanded state, ordering and within-group dhikr order survive restart.
+- [ ] Top bars and subtitle counts remain readable on narrow phones, tablets and large font settings.
+- [ ] Clock formatting covers 00:00, 12:00, 13:05, system locale and both 12/24-hour modes without changing alarm instants.
+- [ ] Opacity controls cover 0%, intermediate values and 100%; contrast is independently checked.
+- [ ] Per-dhikr source repetition values remain intact; no unintended global 33 fallback.
+- [ ] Quran marker/template regression tests cover already-wrapped source text, unwrapped text, Al-Mu'awwidhatayn, basmala and citations.
+- [ ] Bubble tap, long press, disable, permission denial, revocation and app restart behavior are verified.
+- **Current status:** test cases are planned; newly authored visibility-history unit tests have not been executed. No branch-head build validation is recorded.
