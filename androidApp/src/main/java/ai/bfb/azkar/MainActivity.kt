@@ -1777,7 +1777,7 @@ private fun AzkarApp(
                     onOpenAfterPrayer = { returnToDailyPlanAfterDhikr = false; restoreHiddenAdhkarWhenReturningHome(); showHomeDashboard = false; selectedCollection = "after_prayer"; selectedSubgroupId = null; adhkarBrowseLevel = if (openLeafGroupsDirectly && allAdhkar.none { it.categoryId == "after_prayer" && !it.subgroupId.isNullOrBlank() }) 2 else 1 },
                     onOpenFavorites = { returnToDailyPlanAfterDhikr = false; restoreHiddenAdhkarWhenReturningHome(); showHomeDashboard = false; selectedCollection = "favorites"; selectedSubgroupId = null; adhkarBrowseLevel = 2 },
                     onOpenQuran = { showHomeDashboard = false; showQuranReader = true },
-                    onOpenPrayer = { returnToDailyPlanAfterPrayerDashboard = false; showHomeDashboard = false; showPrayerDashboard = true },
+                    onOpenPrayerAccountability = { returnToDailyPlanAfterPrayerDashboard = false; showHomeDashboard = false; showPrayerDashboard = true },
                     onOpenWidgets = { returnToPrayerAfterWidgetStudio = false; showHomeDashboard = false; showWidgetStudio = true },
                     onOpenSettings = { showHomeDashboard = false; showSettings = true },
                     onOpenDailyPlan = { returnToDailyPlanAfterDhikr = false; returnHomeAfterStatistics = true; showHomeDashboard = false; openTomorrowPlan = false; showStatistics = true },
