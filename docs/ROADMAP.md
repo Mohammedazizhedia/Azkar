@@ -221,3 +221,9 @@ User authorization: close only work that has passed its acceptance gate; continu
 - Code is on `work/mushaf-download-center-integrity` (commits `219cbf330565a7574767e0c66204ee2c7b17f9b4`, `2513e058a0d74ca39bb0f668e74d59a9d8c3d131`); not yet CI-tested and not part of PR #29's active build.
 - [ ] Add UI, publish a durable signed catalog/package, implement separate optional-package stores, and verify offline/device behavior.
 - No APK claim, no `main` merge, version/build unchanged.
+
+
+## Mushaf Download Center — signature compatibility follow-up — 2026-12-08
+- [x] Use Bouncy Castle lightweight Ed25519 verification because platform Ed25519 starts at API 33 and app minSdk is 26.
+- [x] Add RFC 8032 known-answer tests.
+- [ ] CI and physical-device validation remain pending; changes are still on the separate work branch.
