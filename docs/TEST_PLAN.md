@@ -511,3 +511,28 @@ All listed tests are authored or planned; none are represented as executed until
 - Extended the additive JSON preference repository with backward-compatible defaults for the new fields.
 - Added JVM bounds tests and Android instrumentation round-trip coverage for reminder/quiet-hour times.
 - These are preference controls only: the actual notification/overlay scheduler still needs to consume them, respect quiet hours and handle Android exact-alarm/notification permission state. No build or test execution is claimed.
+
+
+## Adhkar experience redesign — explicit interaction acceptance (2026-12-08)
+### True drag-and-drop ordering
+- [ ] Drag a dhikr card by its dedicated handle and drop it directly before/after a non-adjacent target; verify the final order matches the drop location rather than a sequence of fixed-step swaps.
+- [ ] Drag a subgroup within its own parent category; verify it cannot escape to another category.
+- [ ] Drag a category/group within its permitted parent scope; verify stable IDs, aliases, source taxonomy and content references remain unchanged.
+- [ ] Drag custom-group members to arbitrary positions; verify membership selection and order are both retained after save/reopen.
+- [ ] Verify cancel, pointer interruption, app backgrounding and process recreation do not persist a partial drag.
+- [ ] Verify hidden/completed placements retain their intended slots and relative order when visible items are reordered.
+- [ ] Verify order persists after app restart and remains isolated between category and subgroup scopes.
+- [ ] Verify TalkBack/accessibility alternatives remain available when drag gestures are not usable.
+
+### Bubble and curtain interaction
+- [ ] Verify short tap expands/collapses without incrementing or otherwise activating the underlying dhikr counter.
+- [ ] Verify long press completes the full glass-fragment burst before dismissal; verify it does not trigger on a normal tap or drag.
+- [ ] Verify drag bounds on phone/tablet, edge docking on both sides, and tap-to-restore from docked state.
+- [ ] Verify curtain open/close gestures from both edges without intercepting vertical list scroll, Android Back, counter taps, or bubble gestures.
+- [ ] Verify List, compact-list and Grid layouts render distinct intended density and preserve hierarchy/actions.
+- [ ] Verify all gesture/accessibility cases on a phone and the Huawei MatePad 2023 tablet.
+
+### Exact-head validation gate
+- [ ] Run `:androidApp:testDebugUnitTest`, `:androidApp:compileDebugAndroidTestKotlin`, `:androidApp:lintDebug`, and `:androidApp:assembleDebug` against the final feature-branch head.
+- [ ] Record the exact commit SHA, Actions run URL, job result, artifact names and APK checksum; do not infer success from authored test files.
+- [ ] Keep the PR draft and do not merge to `main` until code review, tests and user acceptance are complete.
