@@ -121,6 +121,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.foundation.Image
@@ -557,6 +559,8 @@ private fun AzkarApp(
         mutableStateOf(prefs.getString("adhkar_category_order", null)?.split("|")?.filter { it.isNotBlank() }.orEmpty())
     }
     var subgroupOrderRevision by remember { mutableIntStateOf(0) }
+    val drawerItemCenters = remember { mutableStateMapOf<String, Float>() }
+    var activeDrawerDropTargetId by remember { mutableStateOf<String?>(null) }
     var categoryAliasRevision by remember { mutableIntStateOf(0) }
     val drawerCategories = remember(allAdhkar, adhkarCategoryOrder, categoryAliasRevision) {
         val categories = allAdhkar.map { it.categoryId to it.categoryLabel }.distinctBy { it.first } + ("favorites" to "المفضلة")
@@ -1242,7 +1246,12 @@ private fun AzkarApp(
                             drawerCategories.forEachIndexed { index, pair ->
                             val id = pair.first
                             val label = pair.second
-                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Row(
+                                Modifier.fillMaxWidth()
+                                    .onGloballyPositioned { drawerItemCenters["category:$id"] = it.positionInRoot().y + it.size.height / 2f }
+                                    .drawWithContent { drawContent(); if (activeDrawerDropTargetId == "category:$id") drawLine(palette.accent, androidx.compose.ui.geometry.Offset(0f, 0f), androidx.compose.ui.geometry.Offset(size.width, 0f), strokeWidth = 3.dp.toPx()) },
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
                                 NavigationDrawerItem(
                                     modifier = Modifier.weight(1f),
                                     label = { Text(label, fontSize = if (!curtainPreferences.showLabels) 1.sp else if (curtainPreferences.presentation == DrawerPresentation.COMPACT_LIST) 12.sp else 14.sp, color = if (curtainPreferences.showLabels) palette.text else Color.Transparent) },
@@ -1269,10 +1278,16 @@ private fun AzkarApp(
                                         Icons.Default.DragHandle,
                                         contentDescription = "اسحب لإعادة ترتيب المجموعة",
                                         tint = palette.muted,
-                                        modifier = Modifier.size(22.dp).reorderDragHandle(
-                                            onMoveUp = { moveDrawerCategory(id, -1) },
-                                            onMoveDown = { moveDrawerCategory(id, 1) }
-                                        )
+                                        modifier = Modifier.size(22.dp)
+                                            .onGloballyPositioned { drawerItemCenters["category_handle:$id"] = it.positionInRoot().y + it.size.height / 2f }
+                                            .drawerFreeReorderDragHandle(
+                                                itemId = "category:$id",
+                                                itemOrder = drawerCategories.map { it.first },
+                                                itemCenters = drawerItemCenters,
+                                                handleCenterY = drawerItemCenters["category_handle:$id"] ?: 0f,
+                                                onTargetChanged = { activeDrawerDropTargetId = it },
+                                                onDrop = { target -> moveDrawerCategoryTo(id, target.removePrefix("category:")) }
+                                            )
                                     )
                                     IconButton(onClick = { categoryOrderMenuId = id }, modifier = Modifier.size(34.dp)) {
                                         Icon(Icons.Default.SwapVert, contentDescription = "خيارات ترتيب المجموعة", tint = palette.muted, modifier = Modifier.size(18.dp))
@@ -1325,7 +1340,12 @@ private fun AzkarApp(
                                 val subgroupId = sub.subgroupId.orEmpty()
                                 val subgroupEntries = allAdhkar.filter { it.categoryId == selectedCollection && it.subgroupId == subgroupId }
                                 Column {
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Row(
+                                        Modifier.fillMaxWidth()
+                                            .onGloballyPositioned { drawerItemCenters["subgroup:$subgroupId"] = it.positionInRoot().y + it.size.height / 2f }
+                                            .drawWithContent { drawContent(); if (activeDrawerDropTargetId == "subgroup:$subgroupId") drawLine(palette.accent, androidx.compose.ui.geometry.Offset(0f, 0f), androidx.compose.ui.geometry.Offset(size.width, 0f), strokeWidth = 3.dp.toPx()) },
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
                                         NavigationDrawerItem(
                                             modifier = Modifier.weight(1f),
                                             label = { Text(sub.subgroupLabel.orEmpty(), fontSize = if (!curtainPreferences.showLabels) 1.sp else if (curtainPreferences.presentation == DrawerPresentation.COMPACT_LIST) 12.sp else 14.sp, color = if (curtainPreferences.showLabels) palette.text else Color.Transparent) },
@@ -1341,16 +1361,16 @@ private fun AzkarApp(
                                             Icons.Default.DragHandle,
                                             contentDescription = "اسحب لإعادة ترتيب المجموعة الفرعية",
                                             tint = palette.muted,
-                                            modifier = Modifier.size(22.dp).reorderDragHandle(
-                                                onMoveUp = {
-                                                    val index = drawerSubgroups.indexOfFirst { it.subgroupId == subgroupId }
-                                                    drawerSubgroups.getOrNull(index - 1)?.subgroupId?.let { moveSubgroupTo(selectedCollection, subgroupId, it) }
-                                                },
-                                                onMoveDown = {
-                                                    val index = drawerSubgroups.indexOfFirst { it.subgroupId == subgroupId }
-                                                    drawerSubgroups.getOrNull(index + 1)?.subgroupId?.let { moveSubgroupTo(selectedCollection, subgroupId, it) }
-                                                }
-                                            )
+                                            modifier = Modifier.size(22.dp)
+                                                .onGloballyPositioned { drawerItemCenters["subgroup_handle:$subgroupId"] = it.positionInRoot().y + it.size.height / 2f }
+                                                .drawerFreeReorderDragHandle(
+                                                    itemId = "subgroup:$subgroupId",
+                                                    itemOrder = drawerSubgroups.mapNotNull { it.subgroupId?.let { id -> "subgroup:$id" } },
+                                                    itemCenters = drawerItemCenters,
+                                                    handleCenterY = drawerItemCenters["subgroup_handle:$subgroupId"] ?: 0f,
+                                                    onTargetChanged = { activeDrawerDropTargetId = it },
+                                                    onDrop = { target -> moveSubgroupTo(selectedCollection, subgroupId, target.removePrefix("subgroup:")) }
+                                                )
                                         )
                                         IconButton(
                                             onClick = {
@@ -6800,6 +6820,43 @@ private fun Modifier.dhikrReorderDragHandle(
     )
     }
 }
+private fun Modifier.drawerFreeReorderDragHandle(
+    itemId: String,
+    itemOrder: List<String>,
+    itemCenters: Map<String, Float>,
+    handleCenterY: Float,
+    onTargetChanged: (String?) -> Unit,
+    onDrop: (String) -> Unit
+): Modifier = pointerInput(itemId, itemOrder, itemCenters.toMap(), handleCenterY) {
+    var draggedCenterY = handleCenterY
+    var targetId: String? = null
+    detectDragGesturesAfterLongPress(
+        onDragStart = { touchOffset ->
+            draggedCenterY = handleCenterY + touchOffset.y - size.height / 2f
+            targetId = null
+            onTargetChanged(null)
+        },
+        onDrag = { change, dragAmount ->
+            change.consume()
+            draggedCenterY += dragAmount.y
+            val nextTarget = itemOrder.asSequence()
+                .filter { it != itemId && itemCenters.containsKey(it) }
+                .minByOrNull { kotlin.math.abs((itemCenters[it] ?: Float.MAX_VALUE) - draggedCenterY) }
+            targetId = nextTarget
+            onTargetChanged(nextTarget)
+        },
+        onDragEnd = {
+            targetId?.let(onDrop)
+            targetId = null
+            onTargetChanged(null)
+        },
+        onDragCancel = {
+            targetId = null
+            onTargetChanged(null)
+        }
+    )
+}
+
 private fun Modifier.reorderDragHandle(
     onMoveUp: () -> Unit,
     onMoveDown: () -> Unit
