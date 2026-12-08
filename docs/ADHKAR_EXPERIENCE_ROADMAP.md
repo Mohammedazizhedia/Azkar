@@ -331,3 +331,10 @@ Inspect current MainActivity navigation, collection/group IDs, current temporary
 - Source commits: `36406bf` (primary target surfaces), `f852f5c` (custom-group member editor).
 - The side-curtain subgroup/category lists remain a separate follow-up: their content is currently a vertically scrolling Column rather than a LazyColumn, and their handles still use threshold-based movement. Converting the drawer scrolling structure needs a dedicated safe pass.
 - No compile, tests, lint, CI, APK or device validation is claimed.
+
+
+## 2026-12-08 — Side-curtain free-position reorder (source update)
+- Added free-position long-press drag/drop for category rows in the curtain's List and Compact-list presentations. Stable category IDs resolve the nearest measured row center; successful drops persist through the existing category-order preference. A top insertion marker identifies the target.
+- Added the same interaction for subgroup rows, scoped to the currently selected parent category and persisted through the existing `adhkar_subgroup_order_<categoryId>` preference. A top insertion marker identifies the target.
+- Existing move-up/down menu actions remain as fallback. Grid-card category presentation still uses explicit move-up/down controls and is not included in free-position drag.
+- This is source-level implementation only. No Gradle compile/tests/lint, GitHub Actions, APK or device validation has been run for this commit. Pointer-coordinate behavior, off-screen targets and scrolling need runtime QA before acceptance.
