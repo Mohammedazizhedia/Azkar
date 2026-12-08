@@ -102,6 +102,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -1991,6 +1992,22 @@ private fun AzkarApp(
                                     personalizationRevision++
                                 }
                             },
+                            onReorderDrop = { targetId ->
+                                val reordered = latestVisibleAdhkar.toMutableList()
+                                val fromIndex = reordered.indexOfFirst { it.id == dhikr.id }
+                                val toIndex = reordered.indexOfFirst { it.id == targetId }
+                                if (fromIndex >= 0 && toIndex >= 0 && fromIndex != toIndex) {
+                                    val moving = reordered.removeAt(fromIndex)
+                                    reordered.add(toIndex, moving)
+                                    personalizationRepository.saveOrder(
+                                        dhikrOrderScopeId(selectedCollection, selectedSubgroupId),
+                                        reordered.map { it.id }
+                                    )
+                                    personalizationRevision++
+                                }
+                            },
+                            reorderListState = listState,
+                            reorderVisibleIds = visibleAdhkar.map { it.id },
                             target = target,
                             count = count,
                             targetOptions = dhikr.targetOptions,
@@ -3334,6 +3351,9 @@ private fun DhikrCard(
     onDismissCompleted: () -> Unit,
     onMoveUp: () -> Unit,
     onMoveDown: () -> Unit,
+    onReorderDrop: (String) -> Unit,
+    reorderListState: LazyListState,
+    reorderVisibleIds: List<String>,
     target: Int, count: Int, targetOptions: List<Int>,
     isFavorite: Boolean, onToggleFavorite: () -> Unit,
     note: String, onSaveNote: (String) -> Unit,
@@ -3398,7 +3418,12 @@ private fun DhikrCard(
                 Icons.Default.DragHandle,
                 contentDescription = "اسحب لإعادة ترتيب الذكر",
                 tint = palette.muted,
-                modifier = Modifier.size(22.dp).reorderDragHandle(onMoveUp, onMoveDown)
+                modifier = Modifier.size(22.dp).dhikrReorderDragHandle(
+                    dhikrId = dhikr.id,
+                    listState = reorderListState,
+                    visibleIds = reorderVisibleIds,
+                    onDrop = onReorderDrop
+                )
             )
             if (count >= target) {
                 Surface(
@@ -6410,6 +6435,40 @@ private fun ContentDiffSummary(diff: ContentPackageDiff, palette: Palette) {
     }
 }
 
+
+
+private fun Modifier.dhikrReorderDragHandle(
+    dhikrId: String,
+    listState: LazyListState,
+    visibleIds: List<String>,
+    onDrop: (String) -> Unit
+): Modifier = pointerInput(dhikrId, visibleIds) {
+    var draggedCenterY = 0f
+    var targetId: String? = null
+    detectDragGesturesAfterLongPress(
+        onDragStart = {
+            val source = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.key == dhikrId }
+            draggedCenterY = source?.let { it.offset + it.size / 2f } ?: 0f
+            targetId = dhikrId
+        },
+        onDrag = { change, dragAmount ->
+            change.consume()
+            draggedCenterY += dragAmount.y
+            targetId = listState.layoutInfo.visibleItemsInfo
+                .asSequence()
+                .filter { item -> item.key is String && item.key in visibleIds }
+                .minByOrNull { item ->
+                    kotlin.math.abs((item.offset + item.size / 2f) - draggedCenterY)
+                }
+                ?.key as? String
+        },
+        onDragEnd = {
+            targetId?.takeIf { it != dhikrId }?.let(onDrop)
+            targetId = null
+        },
+        onDragCancel = { targetId = null }
+    )
+}
 
 private fun Modifier.reorderDragHandle(
     onMoveUp: () -> Unit,
