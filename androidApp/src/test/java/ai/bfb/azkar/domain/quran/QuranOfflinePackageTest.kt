@@ -145,4 +145,31 @@ class QuranOfflinePackageTest {
             valid.copy(surahArabicNames = valid.surahArabicNames - 114)
         }
     }
+    @Test fun rejectsMissingJuzOrHizbCoverage() {
+        val valid = validPackage()
+        assertThrows(IllegalArgumentException::class.java) {
+            valid.copy(ayahs = valid.ayahs.filterNot { it.juzNumber == 30 })
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            valid.copy(ayahs = valid.ayahs.filterNot { it.hizbQuarter == 240 })
+        }
+    }
+
+    @Test fun rejectsJuzAndHizbMetadataThatMovesBackwards() {
+        val valid = validPackage()
+        val outOfOrderJuz = valid.ayahs.toMutableList().apply {
+            this[1000] = this[1000].copy(juzNumber = 30)
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            valid.copy(ayahs = outOfOrderJuz)
+        }
+
+        val outOfOrderHizb = valid.ayahs.toMutableList().apply {
+            this[1000] = this[1000].copy(hizbQuarter = 240)
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            valid.copy(ayahs = outOfOrderHizb)
+        }
+    }
+
 }
