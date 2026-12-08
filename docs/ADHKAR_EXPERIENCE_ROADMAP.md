@@ -237,3 +237,14 @@ Inspect current MainActivity navigation, collection/group IDs, current temporary
 - [ ] Category/subgroup order persistence and display-alias editing validation.
 - [ ] Exact-head Gradle tests, compile, lint, Debug APK and device QA remain unverified.
 - No application source file was changed in this audit batch; this entry is an evidence-backed roadmap correction only.
+
+## 2026-12-08 — First true dhikr drop interaction (18:45 UTC)
+
+- Replaced the dhikr card handle's threshold-triggered adjacent swaps with a dedicated long-press pointer-position drop interaction in `MainActivity.kt`.
+- The gesture resolves the source and target using stable dhikr IDs from the active visible collection and the LazyColumn's visible item layout; it calculates a target while dragging and invokes the reorder callback only on a successful drag end.
+- The reorder callback removes the source item and inserts it at the target index, then persists the resulting ID order once through the existing `saveOrder(scopeId, ids)` repository contract. Invalid/no-op targets and cancelled gestures do not write an order.
+- The existing accessible move-up/move-down menu actions remain available as fallback controls. The old threshold helper remains for the independent drawer-category interaction; it is no longer used by dhikr cards.
+- Scope is constrained to the current visible collection/subgroup ID list. Hidden/out-of-scope IDs continue to be preserved by the repository's existing subset-merge behavior.
+- Known limitations before acceptance: no explicit insertion-line/drop-target visual yet; no drag auto-scroll; no category/subgroup/custom-group drag/drop; no dedicated Compose UI tests for pointer gestures. The drag handle's initial hit point uses the source row center as its layout anchor, so interaction geometry needs device QA.
+- Verification: source file re-fetched after commit and the new callback/helper/import were confirmed present. No associated Actions run were returned for the commit. The workflow currently runs on pull requests targeting `main` or manual dispatch, but the available GitHub connection exposes no workflow-dispatch action. No Gradle test, compile, lint, APK, or device validation is claimed.
+- Next: add visible insertion feedback and robust pointer/layout coordinate handling, implement group/category/subgroup scopes, add tests, then run the PR verification workflow when GitHub triggers it.
