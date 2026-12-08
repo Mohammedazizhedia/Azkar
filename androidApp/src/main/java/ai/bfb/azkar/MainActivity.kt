@@ -911,8 +911,18 @@ private fun AzkarApp(
     val isAdhkarExperienceRoute = !showHomeDashboard && !showPrayerDashboard && !showQuranReader &&
         !showSettings && !showWidgetStudio && !showContentManagement && !showStatistics &&
         !showAppearance && !showFocusMode
-    LaunchedEffect(isAdhkarExperienceRoute) {
+    LaunchedEffect(isAdhkarExperienceRoute, showHomeDashboard, showPrayerDashboard, showQuranReader) {
         if (!isAdhkarExperienceRoute) drawerState.close()
+        if (!isAdhkarExperienceRoute && (showHomeDashboard || showPrayerDashboard || showQuranReader)) {
+            val leavingItems = allAdhkar.filter { it.categoryId == selectedCollection && it.id !in hiddenDhikrIds }
+            val leavingComplete = leavingItems.isNotEmpty() && leavingItems.all { item ->
+                (progress[item.id] ?: 0) >= (targets[item.id] ?: item.initialTarget).coerceAtLeast(1)
+            }
+            if (restorationPreferences.restoreWhenLeavingIncompleteCategory && !leavingComplete) {
+                restoreHiddenForCollection(selectedCollection)
+            }
+            collectionsLeftSinceLastVisit = collectionsLeftSinceLastVisit + selectedCollection
+        }
     }
     var selectionMode by remember { mutableStateOf(false) }
     var focusMode by remember { mutableStateOf(false) }
