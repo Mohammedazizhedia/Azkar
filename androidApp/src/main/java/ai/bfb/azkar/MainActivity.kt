@@ -1734,7 +1734,7 @@ private fun AzkarApp(
                                 }
                             },
                             onMoveDown = {
-                                val reordered = visibleAdhkar.toMutableList()
+                                val reordered = latestVisibleAdhkar.toMutableList()
                                 val index = reordered.indexOfFirst { it.id == dhikr.id }
                                 if (index >= 0 && index < reordered.lastIndex) {
                                     java.util.Collections.swap(reordered, index, index + 1)
