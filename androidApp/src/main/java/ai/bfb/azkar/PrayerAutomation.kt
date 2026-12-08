@@ -203,7 +203,7 @@ internal object PrayerAlarmScheduler {
         val zone = runCatching { ZoneId.of(prayerSettings.timeZoneId) }.getOrElse { ZoneId.systemDefault() }
         val now = ZonedDateTime.now(zone)
         val hasAdhanPrayer = automation.adhanEnabled && automation.adhanPrayers.any { automation.adhanAudioUris[it] != null }
-        if (!(automation.enabledPrayers.isNotEmpty() || hasAdhanPrayer || followUpConfig.enabled || automation.fridayModeEnabled) ||
+        if (!(automation.enabledPrayers.isNotEmpty() || automation.hasIqamaReminder() || hasAdhanPrayer || followUpConfig.enabled || automation.fridayModeEnabled) ||
             !(automation.prayerNotifications || automation.hasIqamaReminder() || automation.smartSilentMode || hasAdhanPrayer || followUpConfig.enabled || automation.fridayModeEnabled)
         ) {
             context.getSharedPreferences(TRACKING_PREFS, Context.MODE_PRIVATE).edit().putStringSet("ids", ids).apply()
@@ -239,7 +239,9 @@ internal object PrayerAlarmScheduler {
                 val followUpScheduled = followUpConfig.isEnabledFor(accountabilityPrayer)
                 val iqamaSetting = automation.iqamaSettingFor(prayer)
                 val iqamaAt = iqamaSetting.reminderAt(prayerAt)
-                if (prayerAutomationEnabled && iqamaAt != null && iqamaAt.isAfter(now)) {
+                // Iqama is configured independently per prayer and must not depend on
+                // the separate prayer-notification selection.
+                if (iqamaAt != null && iqamaAt.isAfter(now)) {
                     schedule(context, alarmManager, iqamaAt.toInstant().toEpochMilli(), ACTION_IQAMA, prayer, 0, ids)
                 }
                 if (!prayerAutomationEnabled && !adhanScheduled && !followUpScheduled) continue
@@ -257,7 +259,7 @@ internal object PrayerAlarmScheduler {
                     val reminderAt = prayerAt.minusMinutes(automation.reminderMinutesBefore.toLong())
                     if (reminderAt.isAfter(now)) schedule(context, alarmManager, reminderAt.toInstant().toEpochMilli(), ACTION_REMINDER, prayer, 0, ids)
                 }
-                if ((prayerAutomationEnabled && (automation.prayerNotifications || iqamaSetting.mode != IqamaReminderMode.DISABLED || automation.smartSilentMode)) || adhanScheduled) {
+                if ((prayerAutomationEnabled && (automation.prayerNotifications || automation.smartSilentMode)) || adhanScheduled) {
                     // One exact event per prayer avoids competing same-minute alarms during Doze.
                     schedule(context, alarmManager, prayerAt.toInstant().toEpochMilli(), ACTION_ALERT, prayer, 0, ids)
                 }
