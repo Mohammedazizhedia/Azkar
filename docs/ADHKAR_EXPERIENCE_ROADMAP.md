@@ -248,3 +248,13 @@ Inspect current MainActivity navigation, collection/group IDs, current temporary
 - Known limitations before acceptance: no explicit insertion-line/drop-target visual yet; no drag auto-scroll; no category/subgroup/custom-group drag/drop; no dedicated Compose UI tests for pointer gestures. The drag handle's initial hit point uses the source row center as its layout anchor, so interaction geometry needs device QA.
 - Verification: source file re-fetched after commit and the new callback/helper/import were confirmed present. No associated Actions run were returned for the commit. The workflow currently runs on pull requests targeting `main` or manual dispatch, but the available GitHub connection exposes no workflow-dispatch action. No Gradle test, compile, lint, APK, or device validation is claimed.
 - Next: add visible insertion feedback and robust pointer/layout coordinate handling, implement group/category/subgroup scopes, add tests, then run the PR verification workflow when GitHub triggers it.
+
+
+## 2026-12-08 — Drag target feedback follow-up
+
+- Added shared active-target state for the Adhkar reorder gesture and passed it to each visible dhikr card.
+- While dragging, the current stable-ID target card now receives a stronger accent border (2.5 dp); the target highlight clears on successful drop and on gesture cancellation.
+- The target remains constrained to visible dhikr IDs in the active collection/subgroup; persistence still occurs only through the drop callback.
+- This is a card-level target highlight, not yet a precise insertion-line indicator. Auto-scroll, handle-to-list coordinate calibration, nested category/subgroup/custom-group drag/drop and pointer UI tests remain open.
+- Source verification: the new state, callback wiring, target styling and cleanup callbacks were re-fetched from the feature branch after commit ab5fa9e18f00fbb140bed084ac036e57946a8d70.
+- No Gradle tests, Android compilation, lint, CI run, APK or device validation are claimed.
