@@ -50,8 +50,13 @@ class DailyPlanPrayerProgressTest {
             PrayerAccountabilityEngine.setOutcome(empty.record(FardPrayer.DHUHR), PrayerOutcome.NOT_YET)
         ).replace(
             PrayerAccountabilityEngine.setOutcome(empty.record(FardPrayer.ASR), PrayerOutcome.MISSED, MissedPrayerReason.WORK_OR_TRAVEL)
+        )
+        val withRawatib = day.replace(
+            PrayerAccountabilityEngine.setRawatib(day.record(FardPrayer.FAJR), before = 2)
         ).replace(
-            PrayerAccountabilityEngine.setRawatib(empty.record(FardPrayer.MAGHRIB), after = 1)
+            PrayerAccountabilityEngine.setRawatib(day.record(FardPrayer.DHUHR), before = 2)
+        ).replace(
+            PrayerAccountabilityEngine.setRawatib(day.record(FardPrayer.MAGHRIB), after = 2)
         )
         val summary = summarizeDailyPlanProgressIncludingPrayer(
             tasks = emptyList(),
@@ -61,7 +66,7 @@ class DailyPlanPrayerProgressTest {
             planDate = date,
             today = date,
             now = LocalDateTime.of(date, java.time.LocalTime.NOON),
-            prayerDay = day
+            prayerDay = withRawatib
         )
         assertEquals(1, summary.completed)
         assertEquals(1, summary.partial)
