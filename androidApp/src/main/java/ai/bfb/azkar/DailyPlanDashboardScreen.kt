@@ -60,7 +60,6 @@ import ai.bfb.azkar.domain.prayer.FardPrayer
 import ai.bfb.azkar.domain.prayer.PrayerOutcome
 import ai.bfb.azkar.data.prayer.SharedPreferencesPrayerAccountabilityRepository
 import ai.bfb.azkar.data.widget.SharedPreferencesPrayerDashboardRepository
-import ai.bfb.azkar.data.prayer.SharedPreferencesPrayerAccountabilityRepository
 import ai.bfb.azkar.domain.prayer.*
 import ai.bfb.azkar.domain.widget.PrayerTimesDay
 
@@ -1288,6 +1287,7 @@ private fun PrayerDailyPlanSummaryCard(
         PrayerOutcome.NOT_YET -> "لم أصل بعد"
         PrayerOutcome.NOT_RECORDED -> "لم يُسجل"
     }
+    @Composable
     fun statusColor(outcome: PrayerOutcome): Color = when (outcome) {
         PrayerOutcome.IN_JAMAAH -> Color(0xFF27865A)
         PrayerOutcome.ON_TIME -> palette.accent
