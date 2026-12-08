@@ -263,6 +263,27 @@ internal object PrayerAlarmScheduler {
     }
 }
 
+/**
+ * Retries restoration when the app returns to the foreground after DND access
+ * was revoked or the original restoration alarm could not complete.
+ *
+ * Stored state is retained while access is unavailable. If the user has
+ * manually selected a different interruption filter, that newer choice wins.
+ */
+internal fun restorePrayerQuietModeIfExpired(context: Context) {
+    val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+    val prefs = context.getSharedPreferences("azkar_prayer_quiet_restore", Context.MODE_PRIVATE)
+    if (!prefs.contains("previous_filter") || !manager.isNotificationPolicyAccessGranted) return
+    if (prefs.getLong("quiet_until", 0L) > System.currentTimeMillis()) return
+    if (manager.currentInterruptionFilter != NotificationManager.INTERRUPTION_FILTER_NONE) {
+        prefs.edit().remove("previous_filter").remove("quiet_until").apply()
+        return
+    }
+    val previous = prefs.getInt("previous_filter", NotificationManager.INTERRUPTION_FILTER_ALL)
+    runCatching { manager.setInterruptionFilter(previous) }
+        .onSuccess { prefs.edit().remove("previous_filter").remove("quiet_until").apply() }
+}
+
 internal class PrayerAlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val prayer = runCatching { PrayerName.valueOf(intent.getStringExtra("prayer_name").orEmpty()) }.getOrNull() ?: return
@@ -445,20 +466,7 @@ internal class PrayerAlarmReceiver : BroadcastReceiver() {
         runCatching { manager.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_NONE) }
     }
 
-    private fun restoreAudioMode(context: Context) {
-        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        val prefs = context.getSharedPreferences("azkar_prayer_quiet_restore", Context.MODE_PRIVATE)
-        if (!prefs.contains("previous_filter") || !manager.isNotificationPolicyAccessGranted) return
-        if (prefs.getLong("quiet_until", 0L) > System.currentTimeMillis()) return
-        // If the user changed DND away from the app's quiet filter while the
-        // interval was active, respect that newer choice instead of overwriting it.
-        if (manager.currentInterruptionFilter != NotificationManager.INTERRUPTION_FILTER_NONE) {
-            prefs.edit().remove("previous_filter").remove("quiet_until").apply()
-            return
-        }
-        val previous = prefs.getInt("previous_filter", NotificationManager.INTERRUPTION_FILTER_ALL)
-        runCatching { manager.setInterruptionFilter(previous) }.onSuccess { prefs.edit().remove("previous_filter").remove("quiet_until").apply() }
-    }
+    private fun restoreAudioMode(context: Context) = restorePrayerQuietModeIfExpired(context)
 
     companion object {
         private const val ACTION_RECORD_ACCOUNTABILITY = "ai.bfb.azkar.RECORD_PRAYER_ACCOUNTABILITY"
