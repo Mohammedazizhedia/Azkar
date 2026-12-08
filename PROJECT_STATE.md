@@ -1489,3 +1489,14 @@ This checkpoint records source changes already present on `main` and separates t
 - P4 partial: glass, Home card, per-card and Home image-overlay opacity models, persisted values and sliders now support the complete 0–100% range. Text contrast remains computed separately. Added boundary-test source.
 - P4 partial: added a visual HSV gradient color picker with a two-dimensional saturation/value field, rainbow hue strip, saturation/brightness sliders and a selected-color preview. Global accent/background, Home background/surface/accent/text/muted/overlay and per-card accent/surface controls now use the visual picker; HEX input is tucked under advanced controls. Picker persistence is debounced to avoid a write on every drag frame.
 - Tests authored for clock mode selection and opacity boundaries. These tests have NOT been run via Gradle. No Android compile, lint, CI, APK or device validation is recorded for the current branch head.
+
+
+## 2026-12-08 — Adhkar UX scope expansion and first code contract
+- User approved the expanded final interaction specification: bubble tap expands, long-press glass-pop hides, drag moves, edge flick docks to dormant; bubble supports in-app/external visibility, OS-limited lock-screen attempt, full visual/schedule/haptics/sound settings and morning/evening/prayer triggers.
+- User approved two-edge curtain gestures, independent curtain/hamburger visibility controls, drawer layout settings (list/compact/grid), dropdown hierarchy and drag/drop ordering.
+- User approved drag/drop adhkar and group ordering, rename support for editable group/category display names, and hidden-item long-press Restore All plus two independent automatic restoration policies.
+- Updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_EXPERIENCE_REDESIGN_SPEC.md, and docs/ADHKAR_EXPERIENCE_ROADMAP.md on the feature branch.
+- Added domain/experience/AdhkarExperiencePreferences.kt: typed bubble preferences with bounds, bubble gesture state reducer, curtain preferences and pure hidden-restoration policy helper.
+- Added domain/experience/AdhkarExperiencePreferencesTest.kt covering opacity bounds, tap/long-press/flick/dormant transitions, two-edge curtain settings and independent restore policies.
+- IMPORTANT: this is a domain-contract increment only. New preferences are not yet wired into AppSettings/UI or a persistence repository; the new tests have not been executed. Existing UI still uses the earlier drawer affordance and has not yet received the new both-edge/settings behavior. Bubble visual/overlay/scheduling is not implemented. No Android build, lint, CI, APK or device validation is claimed.
+- Continue on feature/adhkar-experience-redesign-2026-12-08; keep main untouched. Version 0.3.0-dev, BUILD_NUMBER 10, application ID ai.bfb.azkar; Debug only.
