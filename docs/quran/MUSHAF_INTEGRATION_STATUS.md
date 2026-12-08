@@ -79,3 +79,12 @@ Authoritative execution documents:
 - Issue #5 remains open. Existing test source is not proof of execution; run focused Quran tests and current-HEAD CI before marking gates complete.
 
 No app source, Quran corpus, user data, version/build, or APK was changed in this documentation update.
+
+
+## 2026-12-08 — تحديث الرؤية والدفعة البرمجية الأولى
+- أُضيفت مقارنة ميزات رسمية: Quran for Android (الصفحات/التابلت/الإشارات/الصوت)، Quran.com Study Mode (دراسة الآية مع حفظ السياق)، Ayat (التنقل والتكرار والتفاسير)، Tarteel (اختبار الحفظ وإخفاء الآيات)، ومنظومة Quran.com (التدبر والملاحظات والتعلم).
+- أُضيفت نقاط تميز أذكار: Quran-to-Life Loop، One Daily Journey، Context-preserving Study، Reflection Workspace، Adaptive Session Coach، Tablet Companion Layout، Trust Center.
+- بدأ تنفيذ وضع القراءة المركّزة في `QuranReaderScreen.kt`، مع إخفاء أدوات الرأس المعتادة وتوفير خروج واضح وتقليل الحشو حول قائمة الآيات.
+- حالة الكود: committed on feature branch؛ compile/CI والاختبارات البصرية لم تُشغّل/تُقبل بعد.
+- Commit: `dc0b16b363ca9a10475757ce31f6fe2ebda70ccd`.
+- لم يتم إنشاء APK أو تغيير version/build أو تعديل corpus أو دمج إلى main.
