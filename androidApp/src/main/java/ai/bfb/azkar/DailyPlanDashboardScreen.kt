@@ -59,8 +59,10 @@ import ai.bfb.azkar.domain.quran.QuranWirdTargetKind
 import ai.bfb.azkar.domain.prayer.FardPrayer
 import ai.bfb.azkar.domain.prayer.PrayerOutcome
 import ai.bfb.azkar.data.prayer.SharedPreferencesPrayerAccountabilityRepository
+import ai.bfb.azkar.data.widget.SharedPreferencesPrayerDashboardRepository
 import ai.bfb.azkar.data.prayer.SharedPreferencesPrayerAccountabilityRepository
 import ai.bfb.azkar.domain.prayer.*
+import ai.bfb.azkar.domain.widget.PrayerTimesDay
 
 internal enum class DailyTaskKind(val label: String) {
     MORNING("أذكار الصباح"), EVENING("أذكار المساء"), COLLECTION("مجموعة أذكار"),
@@ -578,6 +580,12 @@ internal fun DailyPlanDashboardScreen(
         runCatching { prayerAccountabilityRepository.loadDay(selectedDate) }
     }
     val prayerDay = prayerDayLoad.getOrNull()
+    val prayerDashboardRepository = remember(context) {
+        SharedPreferencesPrayerDashboardRepository(context.applicationContext)
+    }
+    val prayerSchedule = remember(prayerDashboardRepository, selectedDate) {
+        runCatching { prayerTimesFor(prayerDashboardRepository.load(), selectedDate) }.getOrNull()
+    }
     val progressSummary = summarizeDailyPlanProgressIncludingPrayer(
         tasks, counterProgress, counterTargets, quranProgress, selectedDate, today,
         LocalDateTime.now(), prayerDay
@@ -702,6 +710,7 @@ internal fun DailyPlanDashboardScreen(
             date = selectedDate,
             day = prayerDay,
             loadError = prayerDayLoad.exceptionOrNull()?.message,
+            schedule = prayerSchedule,
             palette = palette,
             onOpenAccountability = onOpenPrayerAccountability
         )
@@ -1235,6 +1244,7 @@ private fun PrayerDailyPlanSummaryCard(
     date: LocalDate,
     day: ai.bfb.azkar.domain.prayer.PrayerAccountabilityDay?,
     loadError: String?,
+    schedule: PrayerTimesDay?,
     palette: Palette,
     onOpenAccountability: () -> Unit
 ) {
@@ -1273,6 +1283,11 @@ private fun PrayerDailyPlanSummaryCard(
                     val outcome = day?.record(prayer)?.outcome ?: PrayerOutcome.NOT_RECORDED
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(prayer.arabicLabel, color = palette.text, fontSize = 11.sp, modifier = Modifier.weight(1f))
+                        Text(
+                            schedule?.prayerTime(prayer.prayerName)?.format(DateTimeFormatter.ofPattern("HH:mm")) ?: "—",
+                            color = palette.muted, fontSize = 9.sp
+                        )
+                        Spacer(Modifier.width(8.dp))
                         Text(statusLabel(outcome), color = statusColor(outcome), fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
                     }
                 }
