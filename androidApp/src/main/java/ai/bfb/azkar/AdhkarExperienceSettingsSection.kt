@@ -1,5 +1,8 @@
 package ai.bfb.azkar
 
+import android.app.TimePickerDialog
+import java.util.Locale
+
 import ai.bfb.azkar.data.experience.SharedPreferencesAdhkarExperiencePreferencesRepository
 import ai.bfb.azkar.domain.experience.*
 import androidx.compose.foundation.layout.Arrangement
@@ -16,6 +19,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -131,8 +135,30 @@ internal fun AdhkarExperienceSettingsSection() {
                 PreferenceSwitchRow("مواقيت الصلاة", "إظهار الفقاعة عند دخول وقت الصلاة.", bubble.prayerTriggerEnabled) {
                     saveBubble(bubble.copy(prayerTriggerEnabled = it))
                 }
+                PreferenceTimeRow("موعد أذكار الصباح", bubble.morningTimeMinuteOfDay) {
+                    TimePickerDialog(context, { _, hour, minute ->
+                        saveBubble(bubble.copy(morningTimeMinuteOfDay = hour * 60 + minute))
+                    }, bubble.morningTimeMinuteOfDay / 60, bubble.morningTimeMinuteOfDay % 60, true).show()
+                }
+                PreferenceTimeRow("موعد أذكار المساء", bubble.eveningTimeMinuteOfDay) {
+                    TimePickerDialog(context, { _, hour, minute ->
+                        saveBubble(bubble.copy(eveningTimeMinuteOfDay = hour * 60 + minute))
+                    }, bubble.eveningTimeMinuteOfDay / 60, bubble.eveningTimeMinuteOfDay % 60, true).show()
+                }
                 PreferenceSwitchRow("فترة الهدوء", "احترام وقت الهدوء عند جدولة التنبيهات.", bubble.quietHoursEnabled) {
                     saveBubble(bubble.copy(quietHoursEnabled = it))
+                }
+                if (bubble.quietHoursEnabled) {
+                    PreferenceTimeRow("بداية الهدوء", bubble.quietStartMinuteOfDay) {
+                        TimePickerDialog(context, { _, hour, minute ->
+                            saveBubble(bubble.copy(quietStartMinuteOfDay = hour * 60 + minute))
+                        }, bubble.quietStartMinuteOfDay / 60, bubble.quietStartMinuteOfDay % 60, true).show()
+                    }
+                    PreferenceTimeRow("نهاية الهدوء", bubble.quietEndMinuteOfDay) {
+                        TimePickerDialog(context, { _, hour, minute ->
+                            saveBubble(bubble.copy(quietEndMinuteOfDay = hour * 60 + minute))
+                        }, bubble.quietEndMinuteOfDay / 60, bubble.quietEndMinuteOfDay % 60, true).show()
+                    }
                 }
             }
         }
@@ -215,6 +241,24 @@ internal fun AdhkarExperienceSettingsSection() {
         }
         if (storageError != null) {
             Text(storageError!!, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+        }
+    }
+}
+
+@Composable
+private fun PreferenceTimeRow(
+    title: String,
+    minuteOfDay: Int,
+    onClick: () -> Unit
+) {
+    Row(
+        Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Text(title, style = MaterialTheme.typography.bodyMedium)
+        TextButton(onClick = onClick) {
+            Text(String.format(Locale.ROOT, "%02d:%02d", minuteOfDay / 60, minuteOfDay % 60))
         }
     }
 }
