@@ -892,3 +892,10 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - `PrayerDashboardScreen.kt` now provides a searchable dropdown from `ZoneId.getAvailableZoneIds()` in the prayer setup dialog. Manual entry remains supported; the selected zone is validated before save. GPS/geocoder results still do not imply a time zone, and the UI explicitly asks the user to select the city zone rather than assuming the device zone.
 - Commit: `d708f5cfead00725dd1cc0b39649a8e545871b95`.
 - Compile/test/device validation remains pending.
+
+
+### Boot recovery continuation — 2026-12-08
+- `PrayerAutomation.kt`: `PrayerAlarmScheduler.scheduleUpcoming` now initializes the alarm manager and preserves the active quiet-end alarm before loading prayer settings. If settings are missing/corrupt, it saves the restoration alarm ID and exits without dropping restoration.
+- `PrayerBootReceiver` now calls `restorePrayerQuietModeIfExpired` before rebuilding prayer and Daily Plan schedules for boot/time/time-zone/package/exact-alarm permission events.
+- Commit: `85853370ec61c1d25bb2e3718d63b4c68ebf967c`.
+- No tests, lint, APK build, PR, merge, or device validation.
