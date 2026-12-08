@@ -806,3 +806,6 @@ Read first:
 
 - Drawer follow-up: 340dp max width and expandable subgroup accordions with nested dhikr rows are implemented. Selecting a nested row sets the selected subgroup and pending placement scroll target. Drag-and-drop reorder and full drawer visual refinement remain open.
 - Visibility operations now carry the original daily scope. Undo from a previous date marks the history entry reversed without applying its state snapshot to the current day's hidden/dismissed sets. Snapshot construction normalizes overlapping legacy hidden/dismissed membership.
+
+- The Adhkar drawer no longer contains app-wide Prayer/Mushaf/Settings/Widget Studio/Content Management destinations. It retains Adhkar-specific tools. Category rows use semantic icons; long-press drag handles were added for category and dhikr ordering.
+- Subgroup order now uses an independent preference scope, with legacy category-order fallback. Saving a reordered subset merges into existing slots to preserve hidden/unrelated placement positions. JVM test source added; actual Gradle execution is still pending.
