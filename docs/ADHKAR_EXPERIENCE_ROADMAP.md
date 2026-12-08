@@ -4,19 +4,22 @@
 **Baseline:** 0.3.0-dev / Build 10 / Debug only
 
 ## Status
-- [x] User approved bubble placement = both (in-app + external opt-in Android overlay).
-- [x] User approved drawer access = gesture plus visible control.
-- [x] User approved hidden management = show all + sequential undo + full history.
-- [x] Feature branch created from current main.
-- [x] Master prompt and detailed UX/technical specification drafted.
-- [x] P0 baseline audit completed at source-inspection level; affected files and regression risks recorded in PROJECT_STATE.md.
-- [ ] P1 durable visibility history domain model and persistence repository authored; UI wiring and test execution remain open.
-- [ ] P2 Adhkar-only drawer and hierarchical navigation.
-- [ ] P3 toolbar, subtitles, four-action menu, and drag reorder.
-- [ ] P4 clock format, visual color picker, 0–100 opacity.
-- [ ] P5 repetition-source precedence and text-template marker audit.
-- [ ] P6 soap-bubble shell and opt-in external overlay.
-- [ ] P7 integrated QA and exact-head Debug build.
+Legend: [x] source integrated; exact-head validation may still be pending. [ ] not yet implemented or validated.
+- [x] User-approved bubble scope = everywhere the OS allows, with lock-screen request; both in-app and external preferences.
+- [x] User-approved curtain = gesture from both edges; hamburger hidden by default and independently configurable.
+- [x] User-approved hidden management = existing short Undo + long-press Restore All + history.
+- [x] Feature branch created from current main; main remains untouched.
+- [x] Master prompt, detailed specification, project state, changelog, handover and test plan updated with the final approved interaction semantics.
+- [x] P0 source audit and regression boundaries recorded.
+- [x] P1 visibility history repository, HIDE/RESTORE/SHOW_ALL wiring, one-step Undo, long-press Restore All and history dialog integrated; exact-head tests remain pending.
+- [x] P2 Adhkar-only drawer route gating, nested hierarchy, width/icon/label preferences, right-edge drawer gesture, left-edge swipe recognizer, optional hamburger and curtain master toggle integrated; device conflict QA remains pending.
+- [~] P3 existing step-based category/dhikr reorder handles and custom-group rename are present; true free-position drag/drop, subgroup reorder and canonical-category alias editor remain open.
+- [x] P4 existing 12/24-hour preference, visual HSV picker and 0–100% opacity controls are present.
+- [x] P6 typed bubble/curtain/restoration preferences, additive persistence and dedicated Settings UI are integrated. Live bubble rendering, burst/drag/flick/dock, external overlay and scheduled notification delivery remain open.
+- [ ] Grid-card curtain rendering and complete density behavior.
+- [ ] P5 repetition-source precedence and Quran text-template marker audit.
+- [ ] Automatic hidden-item restore event wiring.
+- [ ] P7 exact-head JVM/instrumentation tests, Android compile, lint, CI, Debug APK and physical-device validation.
 
 ## Phase plan
 ### P0 — Audit and safety baseline
