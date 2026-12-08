@@ -2,6 +2,7 @@ package ai.bfb.azkar
 
 import ai.bfb.azkar.data.widget.SharedPreferencesPrayerDashboardRepository
 import ai.bfb.azkar.domain.widget.*
+import ai.bfb.azkar.domain.settings.TimeFormatPreference
 import java.time.LocalDate
 import java.time.Instant
 import java.time.LocalTime
@@ -62,7 +63,8 @@ internal fun PrayerDashboardScreen(
     onBack: () -> Unit, cardCornerRadius: Float,
     glassOpacity: Float = 0.76f, glassGlow: Float = 0.24f,
     isDarkAppearance: Boolean = false,
-    openAccountabilityInitially: Boolean = false
+    openAccountabilityInitially: Boolean = false,
+    timeFormatPreference: TimeFormatPreference
 ) {
     val context = LocalContext.current
     val repository = remember(context) { SharedPreferencesPrayerDashboardRepository(context.applicationContext) }
@@ -128,9 +130,7 @@ internal fun PrayerDashboardScreen(
         val (today, tomorrow) = scheduleResult.getOrThrow()
         Triple(now, today, PrayerCountdownCalculator.nextPrayer(now, today, tomorrow))
     } else null
-    val formatter = DateTimeFormatter.ofPattern(
-        if (settings?.use24HourClock == false) "hh:mm a" else "HH:mm", Locale("ar", "EG")
-    )
+    val formatter = clockFormatter(timeFormatPreference, context)
     var showMonthlyTimetable by remember { mutableStateOf(false) }
     var showSolarDetails by remember { mutableStateOf(false) }
     var showTimetableDetails by remember { mutableStateOf(false) }
