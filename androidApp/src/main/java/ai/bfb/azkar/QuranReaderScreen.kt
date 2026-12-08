@@ -120,6 +120,7 @@ internal fun QuranReaderScreen(
     val packageRepository = remember(context) { QuranOfflinePackageRepository(context.applicationContext) }
     val libraryStore = remember(context) { QuranReaderLibraryStore(context.applicationContext) }
     var libraryBookmarks by remember(libraryStore) { mutableStateOf(libraryStore.bookmarks()) }
+    var isFocusMode by remember { mutableStateOf(false) }
     val reflectionRepository = remember(context) { SharedPreferencesQuranAyahReflectionRepository(context.applicationContext) }
     var showReflectionEditor by remember { mutableStateOf(false) }
     var reflectionTarget by remember { mutableStateOf<QuranAyahSharePayload?>(null) }
@@ -238,29 +239,51 @@ internal fun QuranReaderScreen(
             previewImage = null
         }
     }
-    BackHandler(onBack = onBack)
+    BackHandler(enabled = isFocusMode) { isFocusMode = false }
+    BackHandler(enabled = !isFocusMode, onBack = onBack)
 
     Column(with(AzkarVisualTokens) { Modifier.fillMaxSize().auroraBackground(isDarkAppearance, background) }) {
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, contentDescription = "رجوع", tint = text) }
-            Column(Modifier.weight(1f)) {
-                Text("المصحف الشريف", color = text, fontWeight = FontWeight.Bold, fontSize = 21.sp)
-                Text("حفص عن عاصم • عرض عثماني", color = muted, fontSize = 11.sp)
+        if (isFocusMode) {
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                IconButton(onClick = { isFocusMode = false }) {
+                    Icon(Icons.Default.ArrowBack, contentDescription = "إنهاء وضع التركيز", tint = text)
+                }
+                Text(
+                    "وضع القراءة المركّزة",
+                    color = text,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.weight(1f),
+                    textAlign = TextAlign.Center
+                )
+                TextButton(onClick = { isFocusMode = false }) {
+                    Text("إنهاء", color = accent)
+                }
             }
-            IconButton(onClick = { showSearchDialog = true }, enabled = activePackage != null) {
-                Icon(Icons.Default.Search, contentDescription = "البحث في القرآن", tint = accent)
-            }
-            IconButton(onClick = { showBookmarksDialog = true }, enabled = activePackage != null) {
-                Icon(Icons.Default.Book, contentDescription = "العلامات المرجعية", tint = accent)
-            }
-            IconButton(onClick = { showSurahPicker = true }, enabled = activePackage != null) {
-                Icon(Icons.Default.Book, contentDescription = "اختيار السورة", tint = accent)
-            }
-            IconButton(onClick = { showColorOptions = true }) {
-                Icon(Icons.Default.Palette, contentDescription = "لون الكلمات الصعبة", tint = accent)
+        } else {
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, contentDescription = "رجوع", tint = text) }
+                Column(Modifier.weight(1f)) {
+                    Text("المصحف الشريف", color = text, fontWeight = FontWeight.Bold, fontSize = 21.sp)
+                    Text("حفص عن عاصم • عرض عثماني", color = muted, fontSize = 11.sp)
+                }
+                IconButton(onClick = { showSearchDialog = true }, enabled = activePackage != null) {
+                    Icon(Icons.Default.Search, contentDescription = "البحث في القرآن", tint = accent)
+                }
+                IconButton(onClick = { showBookmarksDialog = true }, enabled = activePackage != null) {
+                    Icon(Icons.Default.Book, contentDescription = "العلامات المرجعية", tint = accent)
+                }
+                IconButton(onClick = { showSurahPicker = true }, enabled = activePackage != null) {
+                    Icon(Icons.Default.Book, contentDescription = "اختيار السورة", tint = accent)
+                }
+                IconButton(onClick = { showColorOptions = true }) {
+                    Icon(Icons.Default.Palette, contentDescription = "لون الكلمات الصعبة", tint = accent)
+                }
             }
         }
         HorizontalDivider(color = accent.copy(alpha = .25f))
@@ -283,8 +306,15 @@ internal fun QuranReaderScreen(
                     Icon(Icons.Default.ChevronLeft, contentDescription = "الصفحة التالية", tint = accent)
                 }
             }
-            if (activeWordMeanings.isEmpty()) {
+            if (!isFocusMode && activeWordMeanings.isEmpty()) {
                 Text("تمييز الكلمات الصعبة ومعانيها والتفسير والتلاوة تحتاج حزمًا مستقلة موثقة لم تُثبت بعد.", color = muted, fontSize = 10.sp, modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 4.dp), textAlign = TextAlign.Center)
+            }
+            if (!isFocusMode) {
+                Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp), horizontalArrangement = Arrangement.End) {
+                    TextButton(onClick = { isFocusMode = true }) {
+                        Text("بدون مشتتات • وضع التركيز", color = accent, fontSize = 12.sp)
+                    }
+                }
             }
         }
         if (displayedPage.isEmpty()) {
@@ -310,7 +340,7 @@ internal fun QuranReaderScreen(
         } else {
             LazyColumn(
                 Modifier.fillMaxSize().padding(horizontal = 14.dp),
-                contentPadding = PaddingValues(top = 16.dp, bottom = 112.dp),
+                contentPadding = PaddingValues(top = if (isFocusMode) 8.dp else 16.dp, bottom = if (isFocusMode) 24.dp else 112.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 items(displayedPage) { display ->
