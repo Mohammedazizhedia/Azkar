@@ -174,3 +174,13 @@ Record hide-one, hide-completed, restore-one, show-all, and undo operations with
 - Added “استعادة الاسم الأصلي” to remove the alias and restore the source label.
 - Drawer category labels and the Adhkar top-bar title now resolve the alias. Custom user-created group rename remains available through the existing group editor.
 - Alias persistence/UI tests and phone/tablet validation remain pending; this code has not been compiled or executed by Gradle yet.
+
+
+## 2026-12-08 — Automatic hidden restoration and curtain Grid
+- Wired the two persisted hidden-restoration policies into Adhkar collection navigation.
+- “Restore when leaving an incomplete category” checks the collection's saved progress against each dhikr's current target; when incomplete, it records a durable RESTORE visibility operation and restores only hidden/dismissed placements in that collection.
+- “Restore when leaving and returning” tracks collections left during navigation and restores that collection on return. Home/dashboard exits are also tracked; the four home shortcuts call the same collection transition handler.
+- Automatic RESTORE operations preserve the prior hidden/dismissed channels in history, so the existing one-step Undo can reverse the automatic restoration. Counter progress and Trash are not written by this path.
+- Added a unit test that verifies Undo of an automatic RESTORE re-hides the exact previous placements in the original channels.
+- Implemented the curtain GRID_CARDS presentation with two-column category tiles and per-tile menu actions for rename and ordered move up/down. List mode retains existing drag handles and menu; compact-list presentation remains a distinct stored preference but its density styling still needs finishing.
+- Exact-head Gradle tests, Android compilation, lint, CI, APK and device validation remain pending. These changes are source-level only until the build workflow reports success.
