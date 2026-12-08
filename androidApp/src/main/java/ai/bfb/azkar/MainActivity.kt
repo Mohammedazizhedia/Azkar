@@ -10,6 +10,7 @@ import ai.bfb.azkar.data.user.SharedPreferencesDhikrPersonalizationRepository
 import ai.bfb.azkar.data.settings.SharedPreferencesSettingsRepository
 import ai.bfb.azkar.data.experience.SharedPreferencesAdhkarExperiencePreferencesRepository
 import ai.bfb.azkar.domain.experience.AdhkarCurtainPreferences
+import ai.bfb.azkar.domain.experience.HiddenAdhkarRestorationPreferences
 import ai.bfb.azkar.domain.settings.AppSettings
 import ai.bfb.azkar.domain.settings.AccessibilitySettings
 import ai.bfb.azkar.domain.settings.AppearanceMode
@@ -300,6 +301,12 @@ private fun AzkarApp(
     }
     val settingsRepository = remember(context) {
         SharedPreferencesSettingsRepository(context.applicationContext)
+    }
+    val experiencePreferencesRepository = remember(context) {
+        SharedPreferencesAdhkarExperiencePreferencesRepository(context.applicationContext)
+    }
+    var restorationPreferences by remember(experiencePreferencesRepository) {
+        mutableStateOf(runCatching { experiencePreferencesRepository.loadRestoration() }.getOrDefault(HiddenAdhkarRestorationPreferences()))
     }
     val counterProgressRepository = remember(context) {
         SharedPreferencesCounterProgressRepository(context.applicationContext)
@@ -691,9 +698,8 @@ private fun AzkarApp(
     }
     var returnToDailyPlanAfterDhikr by remember { mutableStateOf(false) }
     var initialPlanDeepLinkConsumed by remember { mutableStateOf(false) }
-    // Hidden completed cards remain hidden when switching groups or returning home.
-    // Visibility can be restored explicitly with Show All or the durable Undo history.
-    fun restoreHiddenAdhkarForListSwitch() = Unit
+    // Assigned below, after progress/targets are available. The callback runs only from user navigation.
+    var handleAdhkarCollectionChange: (String) -> Unit = {}
     fun restoreHiddenAdhkarWhenReturningHome() {
         completionUndoStack = emptyList()
         activePlanDhikrDate = null
@@ -786,6 +792,48 @@ private fun AzkarApp(
     }
     val collectionProgress = if (collectionItemsForProgress.isEmpty()) 0f
         else completedDhikrCount.toFloat() / collectionItemsForProgress.size.toFloat()
+
+    var collectionsLeftSinceLastVisit by remember { mutableStateOf<Set<String>>(emptySet()) }
+    fun restoreHiddenForCollection(collectionId: String) {
+        val placementIds = allAdhkar.filter { it.categoryId == collectionId }.map { it.id }.toSet()
+        val affected = (hiddenCompletedIds + dismissedCompletedIds).intersect(placementIds)
+        if (affected.isEmpty()) return
+        if (persistVisibilityOperation(
+                kind = DhikrVisibilityOperationKind.RESTORE,
+                placementIds = affected.toList(),
+                collectionId = collectionId
+            ) == null
+        ) return
+        val restoredHidden = hiddenCompletedIds - affected
+        val restoredDismissed = dismissedCompletedIds - affected
+        runCatching {
+            check(
+                prefs.edit().putStringSet(hiddenPreferenceKey, restoredHidden)
+                    .putStringSet(dismissedPreferenceKey, restoredDismissed).commit()
+            ) { "تعذر حفظ استعادة أذكار المجموعة" }
+            hiddenCompletedIds = restoredHidden
+            dismissedCompletedIds = restoredDismissed
+        }.onFailure {
+            visibilityHistoryError = it.message ?: "تعذرت استعادة أذكار المجموعة"
+        }
+    }
+    handleAdhkarCollectionChange = { nextCollectionId ->
+        val previousCollectionId = selectedCollection
+        if (nextCollectionId != previousCollectionId) {
+            val previousItems = allAdhkar.filter { it.categoryId == previousCollectionId && it.id !in hiddenDhikrIds }
+            val previousCollectionComplete = previousItems.isNotEmpty() && previousItems.all { item ->
+                (progress[item.id] ?: 0) >= (targets[item.id] ?: item.initialTarget).coerceAtLeast(1)
+            }
+            if (restorationPreferences.restoreWhenLeavingIncompleteCategory && !previousCollectionComplete) {
+                restoreHiddenForCollection(previousCollectionId)
+            }
+            collectionsLeftSinceLastVisit = collectionsLeftSinceLastVisit + previousCollectionId
+            if (restorationPreferences.restoreWhenLeavingAndReturning && nextCollectionId in collectionsLeftSinceLastVisit) {
+                restoreHiddenForCollection(nextCollectionId)
+            }
+            collectionsLeftSinceLastVisit = collectionsLeftSinceLastVisit - nextCollectionId
+        }
+    }
     var counterEvents by remember(counterActivityRepository) {
         mutableStateOf(emptyList<CounterActivityEvent>())
     }
@@ -849,9 +897,6 @@ private fun AzkarApp(
     )
     val scope = rememberCoroutineScope()
     val drawerState = rememberDrawerState(DrawerValue.Closed)
-    val experiencePreferencesRepository = remember(context) {
-        SharedPreferencesAdhkarExperiencePreferencesRepository(context.applicationContext)
-    }
     var curtainPreferences by remember(experiencePreferencesRepository) {
         mutableStateOf(runCatching { experiencePreferencesRepository.loadCurtain() }.getOrDefault(AdhkarCurtainPreferences()))
     }
@@ -859,6 +904,8 @@ private fun AzkarApp(
         if (!showSettings) {
             runCatching { experiencePreferencesRepository.loadCurtain() }
                 .onSuccess { curtainPreferences = it }
+            runCatching { experiencePreferencesRepository.loadRestoration() }
+                .onSuccess { restorationPreferences = it }
         }
     }
     val isAdhkarExperienceRoute = !showHomeDashboard && !showPrayerDashboard && !showQuranReader &&
@@ -1048,7 +1095,7 @@ private fun AzkarApp(
                                     label = { Text(label, fontSize = if (curtainPreferences.showLabels) 14.sp else 1.sp, color = if (curtainPreferences.showLabels) palette.text else Color.Transparent) },
                                     selected = selectedCollection == id,
                                     onClick = {
-                                        restoreHiddenAdhkarForListSwitch()
+                                        handleAdhkarCollectionChange(id)
                                         selectedCollection = id
                                         selectedSubgroupId = null
                                         val hasSubgroups = id != "favorites" && allAdhkar.any { it.categoryId == id && !it.subgroupId.isNullOrBlank() }
