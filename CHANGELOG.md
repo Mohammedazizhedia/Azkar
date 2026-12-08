@@ -867,3 +867,9 @@
 - Extended the additive JSON preference repository with backward-compatible defaults for the new fields.
 - Added JVM bounds tests and Android instrumentation round-trip coverage for reminder/quiet-hour times.
 - These are preference controls only: the actual notification/overlay scheduler still needs to consume them, respect quiet hours and handle Android exact-alarm/notification permission state. No build or test execution is claimed.
+
+
+### Verification note — 2026-12-08
+- Source audit confirms drag handles currently implement threshold-based row swaps, while group/category/custom-group ordering still includes step controls. These are not accepted as the requested true drag-and-drop workflow; implementation remains open.
+- Added dedicated drag/drop, bubble, curtain and exact-head validation scenarios to `docs/TEST_PLAN.md`.
+- No code change, Gradle test, compile, lint, APK, or device validation is claimed for this documentation-only audit.
