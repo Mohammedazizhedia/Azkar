@@ -22,10 +22,10 @@ class QuranPackageDownloadWorker(appContext: Context, params: WorkerParameters) 
     CoroutineWorker(appContext, params) {
 
     override suspend fun doWork(): Result {
-        val catalog = inputData.getString(KEY_CATALOG) ?: return Result.failure()
-        val signature = inputData.getString(KEY_SIGNATURE) ?: return Result.failure()
+        val catalogUrl = inputData.getString(KEY_CATALOG_URL) ?: return Result.failure()
         val packageId = inputData.getString(KEY_PACKAGE_ID) ?: return Result.failure()
-        val entry = runCatching { verifyCatalogAndFindEntry(catalog, signature, packageId) }
+        val catalogData = runCatching { fetchCatalog(catalogUrl) }.getOrElse { return Result.retry() }
+        val entry = runCatching { verifyCatalogAndFindEntry(catalogData.first, catalogData.second, packageId) }
             .getOrElse { return Result.failure() }
 
         val target = File(applicationContext.cacheDir, "quran-download-$packageId.part")
@@ -96,6 +96,42 @@ class QuranPackageDownloadWorker(appContext: Context, params: WorkerParameters) 
         }
     }
 
+    private fun fetchCatalog(catalogUrl: String): Pair<String, String> {
+        check(catalogUrl.startsWith("https://")) { "Catalog URL must use HTTPS" }
+        val parsed = URL(catalogUrl)
+        check(parsed.userInfo == null && parsed.port in listOf(-1, 443)) { "Catalog URL authority is invalid" }
+        fun get(url: String, limit: Int): ByteArray {
+            val connection = (URL(url).openConnection() as HttpURLConnection).apply {
+                requestMethod = "GET"
+                connectTimeout = 15_000
+                readTimeout = 20_000
+                instanceFollowRedirects = false
+            }
+            try {
+                connection.connect()
+                check(connection.responseCode in 200..299) { "Catalog HTTP error" }
+                check(connection.contentLengthLong <= limit) { "Catalog response too large" }
+                val out = java.io.ByteArrayOutputStream()
+                connection.inputStream.use { input ->
+                    val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+                    var total = 0
+                    while (true) {
+                        val count = input.read(buffer)
+                        if (count < 0) break
+                        total += count
+                        check(total <= limit) { "Catalog response too large" }
+                        out.write(buffer, 0, count)
+                    }
+                }
+                return out.toByteArray()
+            } finally {
+                connection.disconnect()
+            }
+        }
+        return get(catalogUrl, 512 * 1024).toString(Charsets.UTF_8) to
+            get("$catalogUrl.sig", 4096).toString(Charsets.UTF_8).trim()
+    }
+
     private fun verifyCatalogAndFindEntry(text: String, signatureBase64: String, packageId: String): Entry {
         val keyBytes = Base64.getDecoder().decode(BuildConfig.QURAN_CATALOG_PUBLIC_KEY_X509)
         val publicKey = KeyFactory.getInstance("Ed25519")
@@ -138,8 +174,7 @@ class QuranPackageDownloadWorker(appContext: Context, params: WorkerParameters) 
     private data class Entry(val url: String, val sha256: String)
 
     companion object {
-        const val KEY_CATALOG = "catalog_json"
-        const val KEY_SIGNATURE = "catalog_signature"
+        const val KEY_CATALOG_URL = "catalog_url"
         const val KEY_PACKAGE_ID = "package_id"
         const val KEY_PROGRESS = "download_progress"
         private const val MAX_DOWNLOAD_BYTES = 20L * 1024L * 1024L
