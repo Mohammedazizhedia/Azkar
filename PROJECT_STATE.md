@@ -1564,3 +1564,10 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Prayer setup now offers a searchable dropdown of valid Java/Android IANA time-zone IDs while retaining manual entry. The field explicitly tells users to select the city time zone rather than assuming the device time zone.
 - Saving still validates the selected ID with `ZoneId.of`; city search and GPS do not silently guess a remote city's time zone.
 - Source-only; compile and device verification remain pending.
+
+
+### Boot-time quiet-mode recovery and settings-independent restoration — 2026-12-08
+- Prayer alarm rescheduling now recreates an active quiet-mode end alarm before attempting to load prayer-time settings. Clearing or corrupting the prayer schedule no longer prevents restoration from being scheduled.
+- Boot/time/time-zone/package/exact-alarm receiver now attempts expired quiet-mode restoration before rebuilding prayer and Daily Plan alarms.
+- Active quiet state remains scheduled to end after reboot; expired state is restored immediately when notification-policy access is available. Manual DND changes remain protected by the shared restore guard.
+- Source-only; no automated or device validation performed.
