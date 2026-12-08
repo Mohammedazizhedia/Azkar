@@ -30,6 +30,7 @@ class SharedPreferencesDhikrVisibilityHistoryRepository(
                         kind = DhikrVisibilityOperationKind.valueOf(item.getString("kind")),
                         collectionId = item.getString("collectionId"),
                         placementIds = item.readStringList("placementIds"),
+                        scopeKey = item.optString("scopeKey", ""),
                         occurredAtEpochMillis = item.getLong("occurredAtEpochMillis"),
                         previouslyHiddenPlacementIds = item.readStringList("previouslyHiddenPlacementIds"),
                         previouslyDismissedPlacementIds = item.readStringList("previouslyDismissedPlacementIds"),
@@ -56,6 +57,7 @@ class SharedPreferencesDhikrVisibilityHistoryRepository(
                     .put("kind", operation.kind.name)
                     .put("collectionId", operation.collectionId)
                     .put("placementIds", operation.placementIds.toJsonArray())
+                    .put("scopeKey", operation.scopeKey)
                     .put("occurredAtEpochMillis", operation.occurredAtEpochMillis)
                     .put("previouslyHiddenPlacementIds", operation.previouslyHiddenPlacementIds.toJsonArray())
                     .put("previouslyDismissedPlacementIds", operation.previouslyDismissedPlacementIds.toJsonArray())
