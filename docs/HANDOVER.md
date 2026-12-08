@@ -866,3 +866,9 @@ Read first:
 - PR #29 Workflow #1848 (48017062876) failed in :androidApp:compileDebugKotlin because BuildConfig was unresolved in the two ai.bfb.azkar.data.quran classes. Add explicit import ai.bfb.azkar.BuildConfig to both.
 - Tanzil package build and validation succeeded; artifact azkar-quran-offline-package-tanzil-v1.1 uploaded (308,457 bytes; SHA-256 49d9f9d148789ee888ddeb1b23aad57849f45459e4d4eb72b31784ed63b732df, expiry 2026-12-22). No APK was built/uploaded.
 - Import fixes committed on work/mushaf-download-center-integrity: 5cdcd86c1c1843c087f0e3b791541a1b8bdffd17, 9e5cc1ff3bd70d2436d17cc72fe2e195e1c42010; CI verification still pending.
+
+
+## Android Ed25519 compatibility follow-up — 2026-12-08
+- Android documents the platform Ed25519 Signature algorithm as API 33+, while the app minSdk is 26. Avoid using the platform JCA Ed25519 provider directly for this feature.
+- Separate work branch adds Bouncy Castle 1.87 lightweight verifier using the existing pinned X.509 public key, plus RFC 8032 known-answer tests (valid signature and tampered catalog rejection).
+- Changes are not CI/device verified yet. Keep them off PR #29 while its current workflow is running; no merge or APK claim.
