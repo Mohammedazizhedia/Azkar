@@ -15,8 +15,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
@@ -29,6 +31,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.delay
 import java.util.Locale
 
 @Composable
@@ -37,53 +40,72 @@ internal fun AzkarGradientColorPicker(
     initialHex: String,
     onColorChange: (String) -> Unit
 ) {
-    val initial = remember(initialHex) {
-        runCatching { Color(android.graphics.Color.parseColor(initialHex)) }.getOrDefault(Color(0xFF168B78))
+    fun parseHex(hex: String): FloatArray {
+        val color = runCatching { Color(android.graphics.Color.parseColor(hex)) }.getOrDefault(Color(0xFF168B78))
+        return FloatArray(3).also { android.graphics.Color.colorToHSV(color.toArgb(), it) }
     }
-    val initialHsv = remember(initialHex) {
-        FloatArray(3).also { android.graphics.Color.colorToHSV(initial.toArgb(), it) }
+    fun toHex(h: Float, s: Float, v: Float): String {
+        val argb = Color.hsv(h.coerceIn(0f, 360f), s.coerceIn(0f, 1f), v.coerceIn(0f, 1f)).toArgb()
+        return String.format(Locale.US, "#%06X", 0xFFFFFF and argb)
     }
-    var hue by remember(initialHex) { mutableFloatStateOf(initialHsv[0]) }
-    var saturation by remember(initialHex) { mutableFloatStateOf(initialHsv[1]) }
-    var value by remember(initialHex) { mutableFloatStateOf(initialHsv[2]) }
-    val latestOnColorChange by rememberUpdatedState(onColorChange)
-    val selected = Color.hsv(hue, saturation, value)
-    val latestHue by rememberUpdatedState(hue)
 
-    fun publish(nextHue: Float = hue, nextSaturation: Float = saturation, nextValue: Float = value) {
-        val argb = Color.hsv(nextHue.coerceIn(0f, 360f), nextSaturation.coerceIn(0f, 1f), nextValue.coerceIn(0f, 1f)).toArgb()
-        latestOnColorChange(String.format(Locale.US, "#%06X", 0xFFFFFF and argb))
+    val initialHsv = remember(label) { parseHex(initialHex) }
+    var hue by remember(label) { mutableFloatStateOf(initialHsv[0]) }
+    var saturation by remember(label) { mutableFloatStateOf(initialHsv[1]) }
+    var value by remember(label) { mutableFloatStateOf(initialHsv[2]) }
+    var hasChanged by remember(label) { mutableStateOf(false) }
+    var lastEmittedHex by remember(label) { mutableStateOf(initialHex) }
+    val latestOnColorChange by rememberUpdatedState(onColorChange)
+    val latestHue by rememberUpdatedState(hue)
+    val selected = Color.hsv(hue, saturation, value)
+
+    // External reset/HEX edit is reflected, while our own live drag updates do not reset the picker.
+    LaunchedEffect(initialHex) {
+        if (initialHex != lastEmittedHex) {
+            val hsv = parseHex(initialHex)
+            hue = hsv[0]
+            saturation = hsv[1]
+            value = hsv[2]
+            lastEmittedHex = initialHex
+            hasChanged = false
+        }
+    }
+    // Persist only after the user pauses, avoiding a SharedPreferences write on every drag frame.
+    LaunchedEffect(hue, saturation, value, hasChanged) {
+        if (hasChanged) {
+            delay(180)
+            val hex = toHex(hue, saturation, value)
+            lastEmittedHex = hex
+            latestOnColorChange(hex)
+            hasChanged = false
+        }
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(label, modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelLarge)
             Text(
-                String.format(Locale.US, "#%06X", 0xFFFFFF and selected.toArgb()),
+                toHex(hue, saturation, value),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.labelSmall
             )
         }
         Canvas(
             Modifier.fillMaxWidth().height(112.dp).clip(RoundedCornerShape(12.dp))
-                .pointerInput(latestHue) {
+                .pointerInput(Unit) {
                     detectTapGestures { position ->
-                        val nextSaturation = (position.x / size.width).coerceIn(0f, 1f)
-                        val nextValue = (1f - position.y / size.height).coerceIn(0f, 1f)
-                        saturation = nextSaturation
-                        value = nextValue
-                        publish(latestHue, nextSaturation, nextValue)
+                        saturation = (position.x / size.width).coerceIn(0f, 1f)
+                        value = (1f - position.y / size.height).coerceIn(0f, 1f)
+                        hasChanged = true
                     }
                 }
-                .pointerInput(latestHue) {
+                .pointerInput(Unit) {
                     detectDragGestures(
                         onDrag = { change, _ ->
                             change.consume()
-                            val nextSaturation = (change.position.x / size.width).coerceIn(0f, 1f)
-                            val nextValue = (1f - change.position.y / size.height).coerceIn(0f, 1f)
-                            saturation = nextSaturation
-                            value = nextValue
-                            publish(latestHue, nextSaturation, nextValue)
+                            saturation = (change.position.x / size.width).coerceIn(0f, 1f)
+                            value = (1f - change.position.y / size.height).coerceIn(0f, 1f)
+                            hasChanged = true
                         }
                     )
                 }
@@ -99,28 +121,23 @@ internal fun AzkarGradientColorPicker(
             Modifier.fillMaxWidth().height(22.dp).clip(RoundedCornerShape(50))
                 .pointerInput(Unit) {
                     detectTapGestures { position ->
-                        val nextHue = (position.x / size.width * 360f).coerceIn(0f, 360f)
-                        hue = nextHue
-                        publish(nextHue)
+                        hue = (position.x / size.width * 360f).coerceIn(0f, 360f)
+                        hasChanged = true
                     }
                 }
                 .pointerInput(Unit) {
                     detectDragGestures(
                         onDrag = { change, _ ->
                             change.consume()
-                            val nextHue = (change.position.x / size.width * 360f).coerceIn(0f, 360f)
-                            hue = nextHue
-                            publish(nextHue)
+                            hue = (change.position.x / size.width * 360f).coerceIn(0f, 360f)
+                            hasChanged = true
                         }
                     )
                 }
         ) {
             drawRect(
                 Brush.horizontalGradient(
-                    listOf(
-                        Color.Red, Color.Yellow, Color.Green, Color.Cyan,
-                        Color.Blue, Color.Magenta, Color.Red
-                    )
+                    listOf(Color.Red, Color.Yellow, Color.Green, Color.Cyan, Color.Blue, Color.Magenta, Color.Red)
                 )
             )
             val x = (hue / 360f).coerceIn(0f, 1f) * size.width
@@ -132,7 +149,7 @@ internal fun AzkarGradientColorPicker(
         }
         Slider(value = saturation, onValueChange = {
             saturation = it
-            publish(nextSaturation = it)
+            hasChanged = true
         }, valueRange = 0f..1f)
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("سطوع اللون", modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -140,7 +157,7 @@ internal fun AzkarGradientColorPicker(
         }
         Slider(value = value, onValueChange = {
             value = it
-            publish(nextValue = it)
+            hasChanged = true
         }, valueRange = 0f..1f)
         Row(verticalAlignment = Alignment.CenterVertically) {
             Canvas(Modifier.padding(end = 8.dp).height(22.dp).weight(1f).clip(RoundedCornerShape(6.dp)).background(selected)) {
