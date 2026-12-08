@@ -728,3 +728,13 @@ Baseline distinction: current source provides an ayah-card reader and several do
 - [x] APK, ZIP package, quality reports, and build metadata/checksums confirmed uploaded; expiry 2026-12-22.
 - [ ] Physical phone/tablet validation: responsive resize, RTL order, visual layout, TalkBack and interaction.
 - Version/build remain `0.3.0-dev` / `10`; PR #29 remains open and unmerged.
+
+
+## Mushaf Download Center — partial implementation checkpoint — 2026-12-08
+- [x] Existing signed catalog repository and WorkManager worker inspected.
+- [x] Worker now checks signed `sizeBytes`, final byte count and resumed `Content-Range` total before SHA-256/install.
+- [x] Worker rejects non-`quran_text` categories until optional package-specific stores are implemented.
+- Separate branch: `work/mushaf-download-center-integrity`; commits `219cbf330565a7574767e0c66204ee2c7b17f9b4` and `2513e058a0d74ca39bb0f668e74d59a9d8c3d131`.
+- [ ] CI/tests for this branch; no APK built.
+- [ ] Download Center UI, real signed catalog endpoint, durable hosted package release, and optional package managers.
+- Current PR #29 Workflow #1848 (`48017062876`) was pending at checkpoint; separate work did not modify its head. No merge or version/build change.
