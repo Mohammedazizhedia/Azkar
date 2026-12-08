@@ -885,3 +885,11 @@ Read first:
 - Workflow #1850 (`48018232715`) succeeded on PR head `a895d879e70994227bf458d17047ac63ee420d66` after adding explicit BuildConfig imports. Uploaded artifacts include Debug APK, Debug ZIP, build metadata, quality reports, and Tanzil offline package artifact (all expire 2026-12-22).
 - Do not confuse this successful build with the later separate work-branch commits for Bouncy Castle Ed25519 verification, RFC 8032 tests, and QuranDownloadCenterDialog UI. Those are not part of #1850 and remain unverified.
 - Keep PR #29 unmerged until user approval. No physical-device validation or stable hosted catalog/package endpoint is confirmed.
+
+
+## 2026-12-08 — Current handover: prayer + Mushaf + signing
+- Continue on `work/complete-mushaf-download-center-2026-12-08` for the combined completion work; do not build an APK until the download-center acceptance gates are satisfied.
+- Download Center now has a signed catalog UI/loader and WorkManager lifecycle for the primary Quran text package. Optional categories are deliberately disabled until independent package stores and licensed content handlers exist.
+- Catalog publishing is still blocked: no production catalog URL and durable signed package hosting have been verified. The previous Tanzil CI artifact is temporary and must not be presented as an in-app download URL.
+- The CI workflow is being separated: PR verification without APK; release-signed test APK only by manual dispatch with `build_release_apk=true`, using the user's existing four `AZKAR_KEYSTORE_*` secrets. No replacement key or debug-signed update APK.
+- CI and device verification for this new branch are pending. Preserve `0.3.0-dev` / build `10`, package ID `ai.bfb.azkar`, existing data, and signing continuity.

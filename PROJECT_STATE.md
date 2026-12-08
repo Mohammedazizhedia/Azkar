@@ -1546,3 +1546,11 @@ This checkpoint records source changes already present on `main` and separates t
 - Workflow #1850 (`48018232715`) succeeded on PR head `a895d879e70994227bf458d17047ac63ee420d66` and uploaded Debug APK/ZIP, build metadata, quality reports, and the Tanzil offline package artifact (expires 2026-12-22).
 - The successful build verifies the BuildConfig import correction on PR #29. It does not include or validate later separate work-branch changes (Bouncy Castle Ed25519 compatibility, signature tests, Download Center dialog).
 - No device test, no stable live catalog endpoint, no merge to main; version/build unchanged 0.3.0-dev / 10.
+
+
+## 2026-12-08 — Download Center and signing continuity work in progress
+- Branch: `work/complete-mushaf-download-center-2026-12-08`.
+- Implemented dynamic signed-catalog loading, strict catalog parsing, WorkManager download state/progress, Wi-Fi-only default, explicit metered-network opt-in, storage checks, pause/resume behavior where HTTP Range is supported, final size/SHA-256 checks, and package-ID matching before install.
+- The primary installer remains restricted to `quran_text`; optional categories remain gated until separate stores/readers and licensed assets exist.
+- CI workflow is being changed so PR verification runs tests/compilation/lint without producing an APK. A release-signed test APK is manual-only and must use the existing `AZKAR_KEYSTORE_BASE64`, `AZKAR_KEYSTORE_PASSWORD`, `AZKAR_KEY_ALIAS`, and `AZKAR_KEY_PASSWORD` secrets.
+- Current status: code committed to work branch; CI verification pending; no APK built from this branch; no version/build number changed; no merge to main.
