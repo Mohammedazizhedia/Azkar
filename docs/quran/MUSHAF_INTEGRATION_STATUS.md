@@ -98,3 +98,10 @@ No app source, Quran corpus, user data, version/build, or APK was changed in thi
 - Artifacts uploaded: `azkar-v0.3.0-dev-build10-debug-apk`, `azkar-v0.3.0-dev-build10-debug-package`, quality reports, and build metadata.
 - CI success is not device acceptance. Phone/tablet visual validation remains pending.
 - No Quran corpus/text or user data changed; version/build remain 0.3.0-dev / 10; no merge to main.
+
+## 2026-12-08 — Study Lens accessibility
+- Added a TalkBack custom accessibility action, «دراسة الآية», while retaining the existing share action and word-level interaction.
+- Updated the on-screen hint to explain the ayah-surface study action.
+- Source commit: `8a72635ae792f671760ea733a52ab665884b736c`.
+- PR Workflow #1821 completed successfully, including verification, Debug APK build, metadata verification, ZIP packaging, test/lint reports, and artifact uploads: https://github.com/Mohammedazizhedia/Azkar/actions/runs/48000286754.
+- This is CI evidence only. TalkBack behavior and visual/responsive acceptance on physical phone/tablet remain pending. Version/build unchanged: `0.3.0-dev` / `10`.
