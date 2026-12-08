@@ -120,3 +120,39 @@ Record hide-one, hide-completed, restore-one, show-all, and undo operations with
 - Bubble/Curtain/Restoration preference data models and an isolated SharedPreferences repository have been added on the feature branch. These contracts are not yet connected to Settings UI.
 - The existing Undo button now has a long-press Restore All path; its ordinary tap remains one-step Undo. The global restore records a SHOW_ALL event and restores known hidden/dismissed placements without changing counters or Trash.
 - Pure JVM and Android persistence test sources have been added but not executed. Do not treat these additions as a validated build or finished feature.
+
+
+## Authoritative approved amendment — 2026-12-08 (supersedes conflicting earlier wording)
+
+### Bubble — final approved interaction
+- Availability preference: everywhere the OS allows, including other apps; request lock-screen visibility where Android/OEM permits. In-app and external modes are both enabled as user preferences. The master bubble switch remains independently controllable.
+- Single tap opens/expands the bubble and reveals the dhikr/alert and controls.
+- Long press plays a polished glass-pop/burst/dissolve effect, as if the bubble pops against glass, then hides it. It does NOT open details.
+- Drag moves the bubble; flicking it toward either screen edge docks it in a dormant/minimized state; tapping the dock restores it.
+- Bubble appearance: realistic translucent liquid-glass/iridescent sphere, softly blended calm colours, opacity 0–100%, adjustable size, palette/blending, placement and smooth wind-like motion. Avoid a flat gold circle or generic FAB.
+- Bubble settings: master show/hide; inside/outside scope; lock-screen request; duration; schedules and time windows; morning/evening adhkar and prayer-time triggers; haptics; sound; size; opacity; palette; motion; quiet hours; preview/reset.
+- External Android overlay is permission-gated, opt-in at the point of activation, revocable and gracefully disabled when permission is unavailable. Lock-screen visibility is best-effort and must never be promised on every device. HarmonyOS needs a separate native implementation.
+
+### Side curtain — final approved interaction and settings
+- Gesture opening from BOTH left and right screen edges; close by swipe. No hamburger or explicit open/close button is required by default.
+- The settings may independently show/hide the hamburger (three-line) trigger and enable/disable the curtain. The default hamburger visibility is off.
+- Dedicated settings include List, compact-list and grid-card display; density; icon/label visibility; icon size; width; motion/reduced motion; right/left edge activation; hamburger visibility; master curtain visibility.
+- Hierarchical expandable dropdowns; persistent drag/drop ordering for categories, subgroups and dhikr within their parent scope. Gestures must not conflict with system navigation, vertical scrolling or counter taps.
+
+### Ordering and names
+- Allow drag/drop ordering of adhkar inside their group and ordering of groups/categories within their parent scope.
+- Allow renaming user-created groups. Canonical source category names must be represented as user-owned display aliases; never mutate source taxonomy, sacred text, stable IDs or citations.
+
+### Hidden adhkar
+- Preserve the existing short Undo tap behavior unchanged.
+- Long-pressing Undo restores all hidden/dismissed adhkar across collections through one durable, auditable SHOW_ALL action.
+- Two independent settings: restore hidden items when leaving a category before completing its adhkar; restore hidden items when leaving and returning to that category.
+- Automatic restoration must be durable and undoable and must not change counters, targets, notes, favourites, plan links or Trash.
+
+### Current code checkpoint
+- Added persisted Bubble/Curtain/Restoration settings UI as a dedicated Settings section and connected it to the additive SharedPreferences repository.
+- Default preferences now reflect the approved everywhere + lock-screen request (external and lock-screen request flags true; master bubble switch remains off until the user enables it).
+- Settings controls cover visibility, opacity, size, duration, palette presets, motion, haptics, sound, morning/evening/prayer triggers, quiet hours, curtain edges, hamburger, List/compact/Grid, icons/labels, width, icon size, reduced motion and both restoration policies.
+- Curtain access validation now disables the curtain automatically if the user removes every access method; re-enabling with no access method restores the right-edge gesture.
+- This is a settings/persistence integration slice only. The live bubble renderer/gesture animation/overlay/scheduler, actual two-edge curtain runtime/settings application, full drag/drop, canonical-category alias editor, and automatic restore event wiring remain incomplete.
+- Exact-head Gradle tests, Android compile, lint, CI, Debug APK and device validation are still required. Do not claim them until verified.
