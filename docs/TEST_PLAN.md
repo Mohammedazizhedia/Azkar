@@ -440,3 +440,12 @@ All listed tests are authored or planned; none are represented as executed until
 - [ ] Long-press Undo restores all hidden items, preserves chronological history and does not touch Trash.
 - [ ] Restore-on-exit-incomplete and restore-on-leave-return settings are independently enabled/disabled.
 - [ ] Automatic restore is recorded as a durable undoable event and preserves counter progress/targets.
+
+
+### Latest code-specific cases
+- [ ] Existing Undo short tap still reverses exactly one latest operation.
+- [ ] Long-press Undo restores hidden IDs across all collections and writes one durable SHOW_ALL event.
+- [ ] Undoing the global SHOW_ALL event re-hides only the exact affected IDs.
+- [ ] Bubble RESTORE explicitly reopens a HIDDEN bubble; TAP alone does not.
+- [ ] SharedPreferences round-trip all bubble/curtain/restoration fields, with external overlay and triggers disabled by default.
+- [ ] Malformed preference JSON raises a visible error and leaves the original bytes untouched.
