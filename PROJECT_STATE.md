@@ -1513,3 +1513,11 @@ This checkpoint records source changes already present on `main` and separates t
 - Source review: Tanzil's official terms allow verbatim redistribution with attribution/link and require preserving its notice; text alteration is prohibited. KFGQPC official Madinah page assets remain subject to exact-release and rights verification. No tafsir/audio/translation package is currently confirmed.
 - This commit documents the scope and safe release gates only. It does not yet add a live catalog, download engine, hosted package or downloadable Quran content. Existing local ZIP import remains the confirmed install path.
 - Next: implement catalog/downloader/package manager, publish a signed real base package and optional licensed assets, run CI and offline/device acceptance. Version/build unchanged; no `main` merge.
+
+
+## Mushaf Download Center safety checkpoint — 2026-12-08
+- The signed-catalog repository and WorkManager download worker were already present on PR #29; this is a partial implementation, not a completed Download Center.
+- On separate branch `work/mushaf-download-center-integrity`, worker commits `219cbf330565a7574767e0c66204ee2c7b17f9b4` and `2513e058a0d74ca39bb0f668e74d59a9d8c3d131` validate signed package size and resumed range totals, then restrict the current installer to `quran_text` so optional packages cannot overwrite the primary Quran text store.
+- Workflow #1848 (`48017062876`) belongs to PR #29 head `591b67488b3e47cc064aa22c777cdec61e1f5290` and was pending at the checkpoint. Do not push to that head while its build is active.
+- Separate work branch has not been built or tested. Download Center UI, live signed catalog, durable package hosting, signing pipeline, and optional package stores are still missing. No APK is claimed.
+- Version/build remain `0.3.0-dev` / `10`. No merge to `main`.
