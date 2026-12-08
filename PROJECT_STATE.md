@@ -1540,3 +1540,9 @@ This checkpoint records source changes already present on `main` and separates t
 - Installed tab exposes current package provenance and integrity metadata; import reuses the existing ZIP validation flow.
 - Available tab clearly reports that a live signed catalog and permanent package URL are not yet published; no nonfunctional download buttons are shown.
 - This UI and the API-26 Ed25519 verifier are not yet CI/device validated. Live catalog, WorkManager controls, storage manager and optional package stores remain incomplete.
+
+
+## PR #29 build recovery — 2026-12-08
+- Workflow #1850 (`48018232715`) succeeded on PR head `a895d879e70994227bf458d17047ac63ee420d66` and uploaded Debug APK/ZIP, build metadata, quality reports, and the Tanzil offline package artifact (expires 2026-12-22).
+- The successful build verifies the BuildConfig import correction on PR #29. It does not include or validate later separate work-branch changes (Bouncy Castle Ed25519 compatibility, signature tests, Download Center dialog).
+- No device test, no stable live catalog endpoint, no merge to main; version/build unchanged 0.3.0-dev / 10.
