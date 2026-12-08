@@ -28,6 +28,8 @@ class SharedPreferencesAdhkarExperiencePreferencesRepository(
             morningTriggerEnabled = json.optBoolean("morningTriggerEnabled", false),
             eveningTriggerEnabled = json.optBoolean("eveningTriggerEnabled", false),
             prayerTriggerEnabled = json.optBoolean("prayerTriggerEnabled", false),
+            morningTimeMinuteOfDay = json.optInt("morningTimeMinuteOfDay", 360),
+            eveningTimeMinuteOfDay = json.optInt("eveningTimeMinuteOfDay", 960),
             quietHoursEnabled = json.optBoolean("quietHoursEnabled", false),
             quietStartMinuteOfDay = json.optInt("quietStartMinuteOfDay", 1320),
             quietEndMinuteOfDay = json.optInt("quietEndMinuteOfDay", 360)
@@ -51,6 +53,8 @@ class SharedPreferencesAdhkarExperiencePreferencesRepository(
             .put("morningTriggerEnabled", value.morningTriggerEnabled)
             .put("eveningTriggerEnabled", value.eveningTriggerEnabled)
             .put("prayerTriggerEnabled", value.prayerTriggerEnabled)
+            .put("morningTimeMinuteOfDay", value.morningTimeMinuteOfDay)
+            .put("eveningTimeMinuteOfDay", value.eveningTimeMinuteOfDay)
             .put("quietHoursEnabled", value.quietHoursEnabled)
             .put("quietStartMinuteOfDay", value.quietStartMinuteOfDay)
             .put("quietEndMinuteOfDay", value.quietEndMinuteOfDay)
