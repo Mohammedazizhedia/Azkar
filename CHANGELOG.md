@@ -781,3 +781,6 @@
 - Preserved hidden completed/dismissed items across group switches and Home navigation; restoration is explicit through Show All/Undo. Immediate completion Undo remains.
 - Restricted the Adhkar drawer gesture and menu trigger to the Adhkar browsing route and close it when navigating away.
 - Local Kotlin domain smoke test passed; Android Gradle/JUnit, lint, Compose build and APK remain unverified.
+
+- Drawer now has a compact 340dp maximum width and expandable subgroup accordions containing nested dhikr entries; selecting an entry opens its subgroup and scrolls to that dhikr.
+- Visibility operations now retain their original daily scope, preventing an old-day Undo from hiding or revealing items in today's list. Duplicate membership across legacy visibility channels is normalized safely.
