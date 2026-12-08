@@ -1107,15 +1107,19 @@ private fun AzkarApp(
                         }
                         NavigationDrawerItem(label = { Text("إدارة المجموعات المخصصة") }, selected = false, onClick = { selectedGroupsForBatch = emptySet(); showGroupSelection = true; scope.launch { drawerState.close() } }, icon = { Icon(Icons.Default.FolderSpecial, contentDescription = null) })
                         HorizontalDivider(color = palette.accent.copy(alpha = .2f))
-                        Text("الأدوات", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                        NavigationDrawerItem(label = { Text("لوحة الإحصائيات والخطة اليومية") }, selected = false, onClick = { returnHomeAfterStatistics = false; showStatistics = true; scope.launch { drawerState.close() } }, icon = { Icon(Icons.Default.Insights, contentDescription = null) })
-                        NavigationDrawerItem(label = { Text("المظهر والخط") }, selected = false, onClick = { showAppearance = true; scope.launch { drawerState.close() } }, icon = { Icon(Icons.Default.Palette, contentDescription = null) })
-                        NavigationDrawerItem(label = { Text("الإعدادات") }, selected = false, onClick = { showSettings = true; scope.launch { drawerState.close() } }, icon = { Icon(Icons.Default.Settings, contentDescription = null) })
-                        NavigationDrawerItem(label = { Text("مواقيت الصلاة") }, selected = false, onClick = { showPrayerDashboard = true; scope.launch { drawerState.close() } }, icon = { Icon(Icons.Default.Mosque, contentDescription = null) })
-                        NavigationDrawerItem(label = { Text("الصلاة والودجات") }, selected = false, onClick = { returnToPrayerAfterWidgetStudio = false; showWidgetStudio = true; scope.launch { drawerState.close() } }, icon = { Icon(Icons.Default.Widgets, contentDescription = null) })
-                        NavigationDrawerItem(label = { Text("المصحف الشريف") }, selected = false, onClick = { showQuranReader = true; scope.launch { drawerState.close() } }, icon = { Icon(Icons.Default.Book, contentDescription = null) })
-                        NavigationDrawerItem(label = { Text("إدارة المحتوى") }, selected = false, onClick = { showContentManagement = true; scope.launch { drawerState.close() } }, icon = { Icon(Icons.Default.FolderOpen, contentDescription = null) })
-                        NavigationDrawerItem(label = { Text("سلة المحذوفات") }, selected = false, onClick = { showTrashDialog = true; scope.launch { drawerState.close() } }, icon = { Icon(Icons.Default.DeleteOutline, contentDescription = null) })
+                        Text("أدوات الأذكار", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                        NavigationDrawerItem(
+                            label = { Text("سجل إخفاء الأذكار") },
+                            selected = false,
+                            onClick = { showVisibilityHistoryDialog = true; scope.launch { drawerState.close() } },
+                            icon = { Icon(Icons.Default.History, contentDescription = null) }
+                        )
+                        NavigationDrawerItem(
+                            label = { Text("سلة المحذوفات") },
+                            selected = false,
+                            onClick = { showTrashDialog = true; scope.launch { drawerState.close() } },
+                            icon = { Icon(Icons.Default.DeleteOutline, contentDescription = null) }
+                        )
                         NavigationDrawerItem(label = { Text(if (focusSessionStorageError != null) "جلسة التركيز غير متاحة" else if (focusSession == null) "بدء جلسة تركيز" else "استئناف جلسة التركيز") }, selected = false, onClick = {
                             if (focusSessionStorageError == null) {
                                 val saved = focusSession?.takeIf { session -> allAdhkar.any { it.id == session.activePlacementId && (session.collectionId == "favorites" && it.id in favoriteIds || it.categoryId == session.collectionId) } }
