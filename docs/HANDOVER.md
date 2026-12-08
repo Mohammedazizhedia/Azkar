@@ -834,3 +834,12 @@ Read first:
 - Workflow #1821 succeeded in full; Debug APK and versioned ZIP plus metadata/checksum and quality artifacts were uploaded: https://github.com/Mohammedazizhedia/Azkar/actions/runs/48000286754.
 - CI does not establish physical-device or TalkBack acceptance. Next: inspect reader structure and implement a narrow adaptive tablet Study Lens companion pane; keep phone dialog behavior, RTL, sourced-only content, and existing reflection storage. No device validation claimed.
 - Version/build remain `0.3.0-dev` / `10`; PR #29 remains open and unmerged.
+
+
+## Mushaf handover update — 2026-12-08 (Tablet Companion batch)
+- Implemented adaptive Study Lens side panel on wide layouts (>=840dp); phone retains the dialog experience. The panel uses displayed ayah text, reference metadata, sourced-only word meanings, and existing reflection editor.
+- Final source head: `ae3ccc9df47f6eeda54aa805340e2800b28cff82`.
+- Workflow #1830 succeeded completely: verification/tests/lint, Debug APK, metadata, ZIP, quality reports and build artifacts: https://github.com/Mohammedazizhedia/Azkar/actions/runs/48002550175.
+- Confirmed uploaded artifacts: Debug APK, ZIP package, quality reports, and build metadata/checksums; expiry 2026-12-22.
+- Version/build unchanged (`0.3.0-dev` / `10`). PR #29 remains open/unmerged; no changes to main, Quran corpus, or user data.
+- Remaining acceptance: install and inspect on phone and Huawei MatePad; verify responsive threshold, RTL ordering, TalkBack, visual balance and return-to-reader behavior. CI success alone does not establish device acceptance.
