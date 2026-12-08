@@ -2611,6 +2611,7 @@ private fun AzkarApp(
                     showStatistics = false
                     showPrayerDashboard = true
                     showHomeDashboard = false
+                    showQuranReader = false
                 },
                 onOpenQuran = { task, taskDate ->
                     val targetKind = when (task.kind) {
@@ -2648,14 +2649,6 @@ private fun AzkarApp(
                             android.widget.Toast.LENGTH_LONG
                         ).show()
                     }
-                },
-                onOpenPrayerAccountability = {
-                    returnToDailyPlanAfterPrayerDashboard = true
-                    showStatistics = false
-                    showHomeDashboard = false
-                    showPrayerDashboard = true
-                    showQuranReader = false
-                    openPrayerAccountabilityPanel = true
                 },
                 initialDate = if (openTomorrowPlan) LocalDate.now().plusDays(1) else LocalDate.now(),
                 quranWirdConfig = quranWirdScheduleConfig
