@@ -1505,3 +1505,11 @@ This checkpoint records source changes already present on `main` and separates t
 - Confirmed artifacts: `azkar-v0.3.0-dev-build10-debug-apk`, `azkar-v0.3.0-dev-build10-debug-package`, `azkar-quality-reports`, `azkar-build-metadata` (expires 2026-12-22).
 - Version/build remain `0.3.0-dev` / `10`. Physical phone/tablet RTL, responsive layout and TalkBack acceptance remain pending; no device test is claimed.
 - No Quran text/corpus or user data changed. PR #29 remains open and unmerged; `main` unchanged.
+
+
+## 2026-12-08 — Mushaf Download Center approved
+- User approved an in-app download center for the next evaluation build, including Mushaf content and optional supplements.
+- Specification added: `docs/quran/QURAN_DOWNLOAD_CENTER_SPEC.md` (catalog schema/security, signed provenance, package types, resumable downloads, atomic installation, storage/privacy, acceptance tests).
+- Source review: Tanzil's official terms allow verbatim redistribution with attribution/link and require preserving its notice; text alteration is prohibited. KFGQPC official Madinah page assets remain subject to exact-release and rights verification. No tafsir/audio/translation package is currently confirmed.
+- This commit documents the scope and safe release gates only. It does not yet add a live catalog, download engine, hosted package or downloadable Quran content. Existing local ZIP import remains the confirmed install path.
+- Next: implement catalog/downloader/package manager, publish a signed real base package and optional licensed assets, run CI and offline/device acceptance. Version/build unchanged; no `main` merge.
