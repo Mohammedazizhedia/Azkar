@@ -1558,3 +1558,9 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Added foreground reconciliation for expired quiet-mode restoration. If DND policy access is unavailable when the restoration alarm fires, the previous-filter snapshot is retained; reopening the app or returning from system settings retries restoration.
 - The retry still respects a manual DND change: if the active interruption filter is no longer Azkar's `INTERRUPTION_FILTER_NONE`, stale metadata is cleared without overriding the user's newer selection.
 - Source change only; tests, lint, build, and device validation have not been run.
+
+
+### IANA time-zone selection — 2026-12-08
+- Prayer setup now offers a searchable dropdown of valid Java/Android IANA time-zone IDs while retaining manual entry. The field explicitly tells users to select the city time zone rather than assuming the device time zone.
+- Saving still validates the selected ID with `ZoneId.of`; city search and GPS do not silently guess a remote city's time zone.
+- Source-only; compile and device verification remain pending.
