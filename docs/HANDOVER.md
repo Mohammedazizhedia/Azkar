@@ -828,3 +828,9 @@ Read first:
 - Artifacts are available until 2026-12-22: Debug APK, ZIP package, quality reports, and build metadata. Version remains 0.3.0-dev / build 10.
 - CI does not replace physical device testing; phone/tablet RTL, layout, accessibility, and visual acceptance remain open.
 - No Quran text or user data changed. No version/build change and no merge to main.
+
+## Mushaf handover update — 2026-12-08 (accessibility batch)
+- Current branch head `8a72635ae792f671760ea733a52ab665884b736c` adds a TalkBack custom action «دراسة الآية» to the ayah semantics while preserving share and word interactions.
+- Workflow #1821 succeeded in full; Debug APK and versioned ZIP plus metadata/checksum and quality artifacts were uploaded: https://github.com/Mohammedazizhedia/Azkar/actions/runs/48000286754.
+- CI does not establish physical-device or TalkBack acceptance. Next: inspect reader structure and implement a narrow adaptive tablet Study Lens companion pane; keep phone dialog behavior, RTL, sourced-only content, and existing reflection storage. No device validation claimed.
+- Version/build remain `0.3.0-dev` / `10`; PR #29 remains open and unmerged.
