@@ -843,3 +843,11 @@ Read first:
 - Confirmed uploaded artifacts: Debug APK, ZIP package, quality reports, and build metadata/checksums; expiry 2026-12-22.
 - Version/build unchanged (`0.3.0-dev` / `10`). PR #29 remains open/unmerged; no changes to main, Quran corpus, or user data.
 - Remaining acceptance: install and inspect on phone and Huawei MatePad; verify responsive threshold, RTL ordering, TalkBack, visual balance and return-to-reader behavior. CI success alone does not establish device acceptance.
+
+
+### Mushaf handover — Download Center scope (2026-12-08)
+- User approved adding in-app downloads of the Mushaf and its supplements to the next evaluation build.
+- Read `quran/QURAN_DOWNLOAD_CENTER_SPEC.md` before implementation.
+- Required: signed HTTPS catalog, detached publisher signature, pinned SHA-256, WorkManager-based download/progress/cancel/resume where server supports Range, staged verification and atomic install/rollback, storage management, offline acceptance.
+- Tanzil is a candidate for verbatim Quran text only; preserve exact bytes/text and complete notice, with attribution and link. KFGQPC is the candidate for authentic Madinah page assets, but exact official asset package/terms must be verified before republishing. Tafsir, translation, tajweed/glossary and audio each need separately licensed packages.
+- No live catalog or package asset exists yet; do not claim in-app download is implemented. Current package import from local ZIP remains available. Version/build remain 0.3.0-dev / 10; no merge to main.
