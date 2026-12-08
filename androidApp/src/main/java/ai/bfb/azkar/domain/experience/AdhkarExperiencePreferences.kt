@@ -98,3 +98,12 @@ object HiddenAdhkarRestorationPolicy {
         didLeaveCategory: Boolean
     ): Boolean = preferences.restoreWhenLeavingAndReturning && didLeaveCategory
 }
+
+interface AdhkarExperiencePreferencesRepository {
+    fun loadBubble(): DhikrBubblePreferences
+    fun saveBubble(value: DhikrBubblePreferences)
+    fun loadCurtain(): AdhkarCurtainPreferences
+    fun saveCurtain(value: AdhkarCurtainPreferences)
+    fun loadRestoration(): HiddenAdhkarRestorationPreferences
+    fun saveRestoration(value: HiddenAdhkarRestorationPreferences)
+}
