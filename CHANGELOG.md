@@ -933,3 +933,9 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - CI run `48002542275` passed on PR head `d900165eb33a9de4100af15dbfd296b0f0d2ecca`: 245 unit tests passed, 0 failed, 0 ignored; debug instrumentation Kotlin compilation, lint, APK assembly, signing verification, and packaging all succeeded.
 - APK SHA-256: `86120ed96e04f2675c2349ba172d13e6ade96b8d70e683cee9e76dff2288511a`; version `0.3.0-dev`, build 10, package `ai.bfb.azkar.debug`.
 - The CI APK is still signed with a temporary runner Debug certificate because `AZKAR_DEBUG_KEYSTORE_BASE64` has not yet been configured. It is not guaranteed to install as an update over the previous Debug APK. See `docs/DEBUG_SIGNING_SETUP.md`. No Release build or physical-device validation is claimed.
+
+
+## 2026-12-08 — Signed catalog publisher reconstructed on current main
+
+- Recreated the catalog signing workflow and unit tests on a clean branch based on current main, avoiding the stale PR #32 history.
+- Added publisher tests to Android verification CI. No catalog publication or APK build was performed.
