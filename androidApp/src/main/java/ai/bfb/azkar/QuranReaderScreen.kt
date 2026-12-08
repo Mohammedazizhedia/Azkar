@@ -1012,6 +1012,7 @@ private fun QuranAyahInteractionCard(
                             add(CustomAccessibilityAction("معنى ${word.exactWord}") { onMeaning(word); true })
                             add(CustomAccessibilityAction("خيارات ${word.exactWord}") { onWordLongPress(word); true })
                         }
+                        add(CustomAccessibilityAction("دراسة الآية") { onAyahTap(); true })
                         add(CustomAccessibilityAction("مشاركة الآية") { onAyahLongPress(); true })
                     }
                 },
@@ -1024,7 +1025,7 @@ private fun QuranAyahInteractionCard(
             onTextLayout = { layoutResult = it }
         )
         Spacer(Modifier.height(8.dp))
-        Text(if (highlightDifficultWords) "اضغط على الكلمة الملوّنة لمعناها، واضغط مطولًا عليها لخياراتها. اضغط مطولًا على بقية الآية للمشاركة." else "اضغط مطولًا على الآية لمشاركتها.", color = accent, fontSize = 10.sp, lineHeight = 15.sp)
+        Text(if (highlightDifficultWords) "اضغط على مساحة الآية لدراستها، وعلى الكلمة الملوّنة لمعناها، واضغط مطولًا للمشاركة أو الخيارات." else "اضغط على مساحة الآية لدراستها، واضغط مطولًا لمشاركتها.", color = accent, fontSize = 10.sp, lineHeight = 15.sp)
         }
     }
 }
