@@ -10,6 +10,8 @@ data class DhikrVisibilityOperation(
     val kind: DhikrVisibilityOperationKind,
     val collectionId: String,
     val placementIds: List<String>,
+    /** Date bucket for the legacy daily completed-card visibility store. */
+    val scopeKey: String = "",
     val occurredAtEpochMillis: Long,
     /** Exact visibility channels before the operation, needed to reverse RESTORE/SHOW_ALL. */
     val previouslyHiddenPlacementIds: List<String> = emptyList(),
@@ -41,6 +43,7 @@ data class DhikrVisibilityUndoCommand(
     val sourceOperationId: String,
     val collectionId: String,
     val placementIds: List<String>,
+    val scopeKey: String,
     val restoreHiddenPlacementIds: List<String>,
     val restoreDismissedPlacementIds: List<String>
 )
@@ -89,6 +92,7 @@ object DhikrVisibilityHistory {
                 sourceOperationId = operation.id,
                 collectionId = operation.collectionId,
                 placementIds = operation.placementIds,
+                scopeKey = operation.scopeKey,
                 restoreHiddenPlacementIds = operation.previouslyHiddenPlacementIds,
                 restoreDismissedPlacementIds = operation.previouslyDismissedPlacementIds
             )
