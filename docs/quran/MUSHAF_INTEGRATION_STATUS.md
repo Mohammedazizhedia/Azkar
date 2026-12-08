@@ -60,3 +60,22 @@ The existing official source references are recorded in `docs/QURAN_TAFSIR_SOURC
 ## Content source alignment
 
 The bundled Azkar encyclopedia source is now V11 (`azkar-encyclopedia-v11.source.json`), taken from the user's latest Dropbox upload on 2026-12-07. Quran/Mushaf implementation status above remains unchanged; this source update does not imply Quran text, page images, tafsir, tajweed data, or recitation audio have been bundled.
+
+
+## Master prompt and roadmap consolidation — 2026-12-08
+
+Authoritative execution documents:
+- [Master execution prompt — المصحف](../المصحف.md)
+- [Dedicated phased roadmap](../MUSHAF_ROADMAP.md)
+
+### Review findings and current baseline
+- Reviewed prior conversation requirements, all four Markdown files currently listed in Dropbox `/AZKAR/Elmoshaf`, current GitHub main tree, Quran package format, reader interaction/search/tafsir specifications, PROJECT_STATE, and Issue #5 with its comments.
+- The supplied Dropbox material contributes product requirements and prototype concepts only. The older complete-code file contains incompatible legacy namespace/application/version assumptions; do not merge it wholesale.
+- Current reader remains a LazyColumn ayah-card experience, not a true page-faithful 604-page Madinah Mushaf.
+- Existing source has the ZIP importer and integrity checks, last-page persistence, offline search, bookmarks, paper themes, optional tajweed-range validation, local ayah reflections, sequential wird engine, full target-range resolver, Daily Plan navigation, and per-task/date page-open progress.
+- No complete licensed corpus, official Madinah page assets, installed tajweed/word-meaning/tafsir/asbab/translation/audio packages were verified in the Dropbox folder or app state.
+- Reflection storage is currently unencrypted SharedPreferences. Do not sync or back it up until an encryption/privacy design is approved.
+- Page-open tracking is not evidence of actual reading or tadabbur.
+- Issue #5 remains open. Existing test source is not proof of execution; run focused Quran tests and current-HEAD CI before marking gates complete.
+
+No app source, Quran corpus, user data, version/build, or APK was changed in this documentation update.
