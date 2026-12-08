@@ -691,3 +691,10 @@ Authoritative prompt: [docs/PRAYER_MASTER_EXECUTION_PROMPT.md](docs/PRAYER_MASTE
 Issues: [#27 Prayer UX](https://github.com/Mohammedazizhedia/Azkar/issues/27), [#10 Prayer runtime validation](https://github.com/Mohammedazizhedia/Azkar/issues/10), [#24 Dhikr plan navigation/session](https://github.com/Mohammedazizhedia/Azkar/issues/24).
 
 **Scope lock:** no widget implementation now; no APK build/dispatch without explicit authorization; version/build remain 0.3.0-dev / 10.
+
+
+## 2026-12-08 — Adhkar Experience Redesign
+- Approved workstream and phase plan: docs/ADHKAR_EXPERIENCE_REDESIGN_ROADMAP.md.
+- P0 audit completed at source-inspection level: global drawer scope, transient completion undo, separate trash store, existing category/dhikr ordering repository, source repetition mapping and Quran-aware renderer identified.
+- P1 first coding slice authored: visibility history domain model, SharedPreferences repository and unit tests. UI wiring and test execution remain open.
+- Continue on feature/adhkar-experience-redesign-2026-12-08; do not merge or build an APK until exact-head validation.
