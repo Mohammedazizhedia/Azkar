@@ -708,3 +708,13 @@ Issues: [#27 Prayer UX](https://github.com/Mohammedazizhedia/Azkar/issues/27), [
 
 - P3 partial: shared top bar, count subtitle readability and four-action menu trigger refined. Device review and full screen-by-screen bar audit remain open.
 - P4 partial: app-level clock format and 0–100% opacity controls are implemented; visual gradient color pickers replace primary HEX entry. Settings migration, test execution and visual QA remain open.
+
+
+## Adhkar UX scope expansion — 2026-12-08
+- Approved bubble: iridescent multi-colour translucent bubble; tap expands; long-press glass-pop hides; drag moves; edge flick docks; settings for opacity 0–100%, size, colours, motion, schedule, morning/evening/prayer triggers, haptics and sound; lock-screen attempt only where OS permits.
+- Approved curtain: swipe from both edges; configurable List/compact/grid presentation, independent hamburger visibility and curtain master toggle, icons/labels/density/width/motion settings, nested dropdowns and persisted reorder.
+- Approved editing: drag/drop adhkar within group and groups/categories within parent; rename editable group/category labels through user-owned aliases where canonical taxonomy is immutable.
+- Approved hidden behavior: preserve short Undo; long-press Undo restores all hidden; separate restore-on-exit-incomplete and restore-on-leave-return settings; log automatic restoration without changing counters or Trash.
+- Feature branch: feature/adhkar-experience-redesign-2026-12-08. Prompt/spec/roadmap updated. Domain interaction contract and unit-test source added in commits a049d12e69f1f2f177806a78a94310c136813e6f and de8d5e00d357c294864c538be4b99d58d117789a.
+- These new model/test files are an initial coding foundation only. They are not yet integrated into UI or persisted settings, and tests/build/CI/APK/device behavior are unverified.
+- Keep version 0.3.0-dev / build 10 / application ID ai.bfb.azkar; no merge to main and no Release APK.
