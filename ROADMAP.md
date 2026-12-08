@@ -718,3 +718,11 @@ Issues: [#27 Prayer UX](https://github.com/Mohammedazizhedia/Azkar/issues/27), [
 - Feature branch: feature/adhkar-experience-redesign-2026-12-08. Prompt/spec/roadmap updated. Domain interaction contract and unit-test source added in commits a049d12e69f1f2f177806a78a94310c136813e6f and de8d5e00d357c294864c538be4b99d58d117789a.
 - These new model/test files are an initial coding foundation only. They are not yet integrated into UI or persisted settings, and tests/build/CI/APK/device behavior are unverified.
 - Keep version 0.3.0-dev / build 10 / application ID ai.bfb.azkar; no merge to main and no Release APK.
+
+
+### Implementation increment — 2026-12-08 (not yet validated)
+- Added typed bubble/curtain/restoration preference contracts and a SharedPreferences repository using a new isolated preference file; defaults keep external overlay and scheduled triggers opt-in.
+- Added JVM test source for bubble reducer/policy contracts and Android instrumentation test source for preference round-trip, defaults and malformed-data preservation.
+- Added long-press handling to the existing visibility Undo control: ordinary tap still calls the existing one-step Undo; long press records a global SHOW_ALL event and restores known hidden/dismissed adhkar without touching counters or Trash.
+- Corrected bubble reducer so a hidden bubble can be restored explicitly while ordinary tap does not revive a dismissed bubble.
+- No test, Compose compile, lint, CI, APK or device run has been executed for these latest commits. Bubble/curtain preferences are not yet wired into Settings UI; both-edge curtain gestures and visual bubble remain open.
