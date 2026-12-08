@@ -726,3 +726,14 @@ Issues: [#27 Prayer UX](https://github.com/Mohammedazizhedia/Azkar/issues/27), [
 - Added long-press handling to the existing visibility Undo control: ordinary tap still calls the existing one-step Undo; long press records a global SHOW_ALL event and restores known hidden/dismissed adhkar without touching counters or Trash.
 - Corrected bubble reducer so a hidden bubble can be restored explicitly while ordinary tap does not revive a dismissed bubble.
 - No test, Compose compile, lint, CI, APK or device run has been executed for these latest commits. Bubble/curtain preferences are not yet wired into Settings UI; both-edge curtain gestures and visual bubble remain open.
+
+
+## 2026-12-08 — Settings UI integration checkpoint
+- Added `AdhkarExperienceSettingsSection.kt` and connected it to the existing Settings dialog as a dedicated “الفقاعة والستارة” section.
+- Added persisted controls for bubble master visibility, in-app/external modes, lock-screen request, 0–100 opacity, size, duration, palette presets, motion, haptics, sound, morning/evening/prayer triggers and quiet-hours toggle.
+- Added persisted curtain controls for master visibility, right/left edge activation, optional hamburger visibility, List/compact-list/Grid modes, icon/label visibility, width, icon size and reduced motion.
+- Added independent persisted controls for both hidden-item restoration policies.
+- Updated defaults to reflect the user's approved everywhere + lock-screen request preference; bubble master switch remains off until explicitly enabled.
+- Corrected curtain access-method validation so disabling every entry method also disables the curtain; re-enabling without a configured access method restores right-edge access.
+- Source is committed to the feature branch. The Settings UI does not yet drive the live bubble renderer or runtime curtain gestures; scheduling and automatic restore execution are not wired.
+- No exact-head Gradle tests, Android compile, lint, CI, APK or device verification is claimed yet.
