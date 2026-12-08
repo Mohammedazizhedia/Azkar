@@ -12,6 +12,7 @@ import java.util.Locale
 import android.Manifest
 import android.app.AlarmManager
 import android.app.NotificationManager
+import android.app.TimePickerDialog
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -211,20 +212,26 @@ internal fun PrayerDashboardScreen(
                                 Text("الصلاة السابقة", color = muted, fontSize = 11.sp)
                                 Text("${lastPrayer.name.arabicLabel} • ${lastPrayer.at.format(formatter)} • منذ ${lastPrayer.elapsed.toHours()} س ${(lastPrayer.elapsed.seconds % 3600) / 60} د", color = text, fontSize = 11.sp, fontWeight = FontWeight.Medium)
                             }
-                            if (automation.iqamaReminder && next.name != PrayerName.SUNRISE) {
-                                val iqamaAt = next.at.plusMinutes(automation.iqamaDelayMinutes.toLong())
-                                val iqamaSeconds = java.time.Duration.between(now, iqamaAt).seconds.coerceAtLeast(0)
+                            val nextIqamaSetting = automation.iqamaSettingFor(next.name)
+                            val nextIqamaAt = nextIqamaSetting.reminderAt(next.at)
+                            if (nextIqamaAt != null) {
+                                val iqamaSeconds = java.time.Duration.between(now, nextIqamaAt).seconds.coerceAtLeast(0)
                                 val iqamaHours = iqamaSeconds / 3600
                                 val iqamaMinutes = (iqamaSeconds % 3600) / 60
                                 val iqamaRemainder = iqamaSeconds % 60
                                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                                    Text("تذكير الإقامة الشخصي", color = muted, fontSize = 11.sp)
+                                    Text("تذكير الإقامة الشخصي • ${next.name.arabicLabel}", color = muted, fontSize = 11.sp)
                                     Text(
                                         "${iqamaHours.toString().padStart(2, '0')} س ${iqamaMinutes.toString().padStart(2, '0')} د ${iqamaRemainder.toString().padStart(2, '0')} ث",
                                         color = accent, fontSize = 11.sp, fontWeight = FontWeight.SemiBold
                                     )
                                 }
-                                Text("بعد الأذان بـ ${automation.iqamaDelayMinutes} دقيقة حسب إعدادك، وليس موعد إقامة المسجد.", color = muted, fontSize = 10.sp)
+                                val iqamaDescription = when (nextIqamaSetting.mode) {
+                                    IqamaReminderMode.AFTER_ADHAN -> "بعد الأذان بـ ${nextIqamaSetting.delayMinutes} دقيقة حسب إعدادك."
+                                    IqamaReminderMode.FIXED_TIME -> "موعد ثابت ${nextIqamaSetting.fixedTime} حسب التوقيت المحلي."
+                                    IqamaReminderMode.DISABLED -> ""
+                                }
+                                Text("$iqamaDescription وليس موعد إقامة المسجد.", color = muted, fontSize = 10.sp)
                             }
                             LinearProgressIndicator(
                                 progress = { (elapsedSeconds.toFloat() / intervalSeconds.toFloat()).coerceIn(0f, 1f) },
@@ -572,17 +579,65 @@ internal fun PrayerDashboardScreen(
                             }
                             Text("يُحترم مستوى صوت الجهاز وتركيز الصوت. قد تمنع إعدادات عدم الإزعاج أو قيود الشركة المصنّعة التشغيل في بعض الحالات.", color = muted, fontSize = 10.sp, lineHeight = 15.sp)
                             HorizontalDivider(color = muted.copy(alpha = .18f))
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Column(Modifier.weight(1f)) {
-                                    Text("تذكير الإقامة", color = text, fontWeight = FontWeight.SemiBold)
-                                    Text("تنبيه مستقل بعد دخول وقت الصلاة", color = muted, fontSize = 11.sp)
+                            Text("تذكير الإقامة لكل صلاة", color = text, fontWeight = FontWeight.SemiBold)
+                            Text("اختر لكل صلاة: إيقاف، بعد الأذان بمدة، أو موعدًا ثابتًا. الموعد هنا تذكير شخصي وليس توقيت إقامة المسجد.", color = muted, fontSize = 11.sp, lineHeight = 16.sp)
+                            listOf(PrayerName.FAJR, PrayerName.DHUHR, PrayerName.ASR, PrayerName.MAGHRIB, PrayerName.ISHA).forEach { prayer ->
+                                val setting = automation.iqamaSettingFor(prayer)
+                                Column(
+                                    Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+                                        .background(surface.copy(alpha = if (isDarkAppearance) 0.30f else 0.55f))
+                                        .padding(10.dp),
+                                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    Text(prayer.arabicLabel, color = text, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                        listOf(
+                                            IqamaReminderMode.DISABLED to "إيقاف",
+                                            IqamaReminderMode.AFTER_ADHAN to "بعد الأذان",
+                                            IqamaReminderMode.FIXED_TIME to "وقت ثابت"
+                                        ).forEach { (mode, label) ->
+                                            TextButton(
+                                                onClick = {
+                                                    val updated = setting.copy(mode = mode)
+                                                    automation = automation.copy(iqamaSettings = automation.iqamaSettings + (prayer to updated))
+                                                },
+                                                modifier = Modifier.weight(1f)
+                                            ) {
+                                                Text(label, fontSize = 10.sp, color = if (setting.mode == mode) accent else muted)
+                                            }
+                                        }
+                                    }
+                                    when (setting.mode) {
+                                        IqamaReminderMode.DISABLED -> Text("التذكير متوقف لهذه الصلاة.", color = muted, fontSize = 10.sp)
+                                        IqamaReminderMode.AFTER_ADHAN -> {
+                                            Text("بعد الأذان بـ ${setting.delayMinutes} دقيقة", color = text, fontSize = 11.sp)
+                                            Slider(
+                                                value = setting.delayMinutes.toFloat(),
+                                                onValueChange = { value ->
+                                                    val updated = setting.copy(delayMinutes = value.toInt().coerceIn(5, 120))
+                                                    automation = automation.copy(iqamaSettings = automation.iqamaSettings + (prayer to updated))
+                                                },
+                                                valueRange = 5f..120f, steps = 22
+                                            )
+                                        }
+                                        IqamaReminderMode.FIXED_TIME -> {
+                                            val fixed = runCatching { LocalTime.parse(setting.fixedTime) }.getOrDefault(LocalTime.of(19, 0))
+                                            TextButton(onClick = {
+                                                TimePickerDialog(
+                                                    context,
+                                                    { _, hour, minute ->
+                                                        val updated = setting.copy(fixedTime = "%02d:%02d".format(Locale.ROOT, hour, minute))
+                                                        automation = automation.copy(iqamaSettings = automation.iqamaSettings + (prayer to updated))
+                                                    },
+                                                    fixed.hour, fixed.minute, true
+                                                ).show()
+                                            }) {
+                                                Text("اختيار الموعد الثابت: ${setting.fixedTime}", color = accent, fontSize = 11.sp)
+                                            }
+                                        }
+                                    }
                                 }
-                                Switch(checked = automation.iqamaReminder, onCheckedChange = { automation = automation.copy(iqamaReminder = it) })
                             }
-                            Text("موعد تذكير الإقامة: بعد " + automation.iqamaDelayMinutes + " دقيقة", color = text, fontSize = 12.sp)
-                            Slider(value = automation.iqamaDelayMinutes.toFloat(), onValueChange = {
-                                automation = automation.copy(iqamaDelayMinutes = (it / 5f).toInt() * 5)
-                            }, valueRange = 5f..60f, steps = 10, enabled = automation.iqamaReminder)
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Column(Modifier.weight(1f)) {
                                     Text("الصامت الذكي", color = text, fontWeight = FontWeight.SemiBold)

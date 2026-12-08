@@ -27,15 +27,41 @@ import ai.bfb.azkar.domain.widget.PrayerTimeSource
 import ai.bfb.azkar.domain.widget.PrayerTimeCalculator
 import ai.bfb.azkar.domain.widget.PrayerCoordinates
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.DayOfWeek
 import java.time.ZoneId
 import java.time.ZonedDateTime
 
+internal enum class IqamaReminderMode { DISABLED, AFTER_ADHAN, FIXED_TIME }
+
+internal data class IqamaReminderSetting(
+    val mode: IqamaReminderMode = IqamaReminderMode.DISABLED,
+    val delayMinutes: Int = 15,
+    val fixedTime: String = "19:00"
+) {
+    init {
+        require(delayMinutes in 5..120)
+        require(runCatching { LocalTime.parse(fixedTime) }.isSuccess) { "وقت الإقامة الثابت يجب أن يكون بصيغة HH:mm" }
+    }
+
+    fun reminderAt(prayerAt: ZonedDateTime): ZonedDateTime? = when (mode) {
+        IqamaReminderMode.DISABLED -> null
+        IqamaReminderMode.AFTER_ADHAN -> prayerAt.plusMinutes(delayMinutes.toLong())
+        IqamaReminderMode.FIXED_TIME -> {
+            val target = ZonedDateTime.of(prayerAt.toLocalDate(), LocalTime.parse(fixedTime), prayerAt.zone)
+            target.takeIf { it.isAfter(prayerAt) }
+        }
+    }
+}
+
+private val IQAMA_PRAYERS = listOf(
+    PrayerName.FAJR, PrayerName.DHUHR, PrayerName.ASR, PrayerName.MAGHRIB, PrayerName.ISHA
+)
+
 internal data class PrayerAutomationPreferences(
     val enabledPrayers: Set<PrayerName> = setOf(PrayerName.FAJR, PrayerName.DHUHR, PrayerName.ASR, PrayerName.MAGHRIB, PrayerName.ISHA),
     val prayerNotifications: Boolean = false,
-    val iqamaReminder: Boolean = false,
-    val iqamaDelayMinutes: Int = 15,
+    val iqamaSettings: Map<PrayerName, IqamaReminderSetting> = emptyMap(),
     val smartSilentMode: Boolean = false,
     val fridayModeEnabled: Boolean = false,
     val fridayQuietMinutesBefore: Int = 20,
@@ -52,21 +78,54 @@ internal data class PrayerAutomationPreferences(
         require(fridayQuietMinutesBefore in 0..60)
         require(fridaySilentDurationMinutes in 30..180)
         require(reminderMinutesBefore in 0..60)
-        require(iqamaDelayMinutes in 5..60)
+        require(iqamaSettings.keys.all { it in IQAMA_PRAYERS })
         require(adhanVolumePercent in 0..100)
         require(adhanAudioUris.values.all { it.isNotBlank() })
     }
+
+    fun iqamaSettingFor(prayer: PrayerName): IqamaReminderSetting =
+        iqamaSettings[prayer] ?: IqamaReminderSetting()
+
+    fun hasIqamaReminder(): Boolean =
+        iqamaSettings.values.any { it.mode != IqamaReminderMode.DISABLED }
 }
 
 internal class PrayerAutomationRepository(context: Context) {
     private val prefs = context.applicationContext.getSharedPreferences("azkar_prayer_automation", Context.MODE_PRIVATE)
     fun load(): PrayerAutomationPreferences {
+        // One-time migration preserves the old global setting for all five prayers.
+        // Existing per-prayer values always win if a partially migrated install is encountered.
+        if (!prefs.getBoolean("iqama_per_prayer_migrated", false)) {
+            val legacyEnabled = prefs.getBoolean("iqama_reminder", false)
+            val legacyDelay = prefs.getInt("iqama_delay_minutes", 15).coerceIn(5, 60)
+            val migration = prefs.edit()
+            IQAMA_PRAYERS.forEach { prayer ->
+                val modeKey = "iqama_mode_${prayer.name}"
+                if (!prefs.contains(modeKey)) {
+                    migration.putString(modeKey, if (legacyEnabled) IqamaReminderMode.AFTER_ADHAN.name else IqamaReminderMode.DISABLED.name)
+                    migration.putInt("iqama_delay_${prayer.name}", legacyDelay)
+                    migration.putString("iqama_fixed_time_${prayer.name}", "19:00")
+                }
+            }
+            check(migration.putBoolean("iqama_per_prayer_migrated", true).commit()) {
+                "تعذر ترحيل إعدادات تذكير الإقامة القديمة"
+            }
+        }
         val names = prefs.getStringSet("enabled_prayers", null)
+        val iqamaSettings = IQAMA_PRAYERS.associateWith { prayer ->
+            val mode = runCatching {
+                IqamaReminderMode.valueOf(prefs.getString("iqama_mode_${prayer.name}", null) ?: IqamaReminderMode.DISABLED.name)
+            }.getOrDefault(IqamaReminderMode.DISABLED)
+            IqamaReminderSetting(
+                mode = mode,
+                delayMinutes = prefs.getInt("iqama_delay_${prayer.name}", 15).coerceIn(5, 120),
+                fixedTime = prefs.getString("iqama_fixed_time_${prayer.name}", "19:00") ?: "19:00"
+            )
+        }
         return PrayerAutomationPreferences(
             enabledPrayers = names?.mapNotNull { runCatching { PrayerName.valueOf(it) }.getOrNull() }?.toSet() ?: PrayerAutomationPreferences().enabledPrayers,
             prayerNotifications = prefs.getBoolean("prayer_notifications", false),
-            iqamaReminder = prefs.getBoolean("iqama_reminder", false),
-            iqamaDelayMinutes = prefs.getInt("iqama_delay_minutes", 15).coerceIn(5, 60),
+            iqamaSettings = iqamaSettings,
             smartSilentMode = prefs.getBoolean("smart_silent_mode", false),
             fridayModeEnabled = prefs.getBoolean("friday_mode_enabled", false),
             fridayQuietMinutesBefore = prefs.getInt("friday_quiet_before", 20).coerceIn(0, 60),
@@ -87,8 +146,7 @@ internal class PrayerAutomationRepository(context: Context) {
         val editor = prefs.edit()
             .putStringSet("enabled_prayers", value.enabledPrayers.map { it.name }.toSet())
             .putBoolean("prayer_notifications", value.prayerNotifications)
-            .putBoolean("iqama_reminder", value.iqamaReminder)
-            .putInt("iqama_delay_minutes", value.iqamaDelayMinutes)
+            .putBoolean("iqama_per_prayer_migrated", true)
             .putBoolean("smart_silent_mode", value.smartSilentMode)
             .putBoolean("friday_mode_enabled", value.fridayModeEnabled)
             .putInt("friday_quiet_before", value.fridayQuietMinutesBefore)
@@ -98,6 +156,12 @@ internal class PrayerAutomationRepository(context: Context) {
             .putBoolean("adhan_enabled", value.adhanEnabled)
             .putStringSet("adhan_prayers", value.adhanPrayers.map { it.name }.toSet())
             .putInt("adhan_volume_percent", value.adhanVolumePercent)
+        IQAMA_PRAYERS.forEach { prayer ->
+            val setting = value.iqamaSettingFor(prayer)
+            editor.putString("iqama_mode_${prayer.name}", setting.mode.name)
+                .putInt("iqama_delay_${prayer.name}", setting.delayMinutes)
+                .putString("iqama_fixed_time_${prayer.name}", setting.fixedTime)
+        }
         PrayerName.values().forEach { prayer ->
             val key = "adhan_audio_uri_${prayer.name}"
             val uri = value.adhanAudioUris[prayer]
@@ -140,7 +204,7 @@ internal object PrayerAlarmScheduler {
         val now = ZonedDateTime.now(zone)
         val hasAdhanPrayer = automation.adhanEnabled && automation.adhanPrayers.any { automation.adhanAudioUris[it] != null }
         if (!(automation.enabledPrayers.isNotEmpty() || hasAdhanPrayer || followUpConfig.enabled || automation.fridayModeEnabled) ||
-            !(automation.prayerNotifications || automation.iqamaReminder || automation.smartSilentMode || hasAdhanPrayer || followUpConfig.enabled || automation.fridayModeEnabled)
+            !(automation.prayerNotifications || automation.hasIqamaReminder() || automation.smartSilentMode || hasAdhanPrayer || followUpConfig.enabled || automation.fridayModeEnabled)
         ) {
             context.getSharedPreferences(TRACKING_PREFS, Context.MODE_PRIVATE).edit().putStringSet("ids", ids).apply()
             return
@@ -173,6 +237,11 @@ internal object PrayerAlarmScheduler {
                 val prayerAt = ZonedDateTime.of(date, day.prayerTime(prayer), zone)
                 val accountabilityPrayer = FardPrayer.valueOf(prayer.name)
                 val followUpScheduled = followUpConfig.isEnabledFor(accountabilityPrayer)
+                val iqamaSetting = automation.iqamaSettingFor(prayer)
+                val iqamaAt = iqamaSetting.reminderAt(prayerAt)
+                if (prayerAutomationEnabled && iqamaAt != null && iqamaAt.isAfter(now)) {
+                    schedule(context, alarmManager, iqamaAt.toInstant().toEpochMilli(), ACTION_IQAMA, prayer, 0, ids)
+                }
                 if (!prayerAutomationEnabled && !adhanScheduled && !followUpScheduled) continue
                 // Schedule the follow-up even when the prayer time has passed, as long
                 // as its configured delay has not elapsed yet.
@@ -188,12 +257,9 @@ internal object PrayerAlarmScheduler {
                     val reminderAt = prayerAt.minusMinutes(automation.reminderMinutesBefore.toLong())
                     if (reminderAt.isAfter(now)) schedule(context, alarmManager, reminderAt.toInstant().toEpochMilli(), ACTION_REMINDER, prayer, 0, ids)
                 }
-                if ((prayerAutomationEnabled && (automation.prayerNotifications || automation.iqamaReminder || automation.smartSilentMode)) || adhanScheduled) {
+                if ((prayerAutomationEnabled && (automation.prayerNotifications || iqamaSetting.mode != IqamaReminderMode.DISABLED || automation.smartSilentMode)) || adhanScheduled) {
                     // One exact event per prayer avoids competing same-minute alarms during Doze.
                     schedule(context, alarmManager, prayerAt.toInstant().toEpochMilli(), ACTION_ALERT, prayer, 0, ids)
-                }
-                if (prayerAutomationEnabled && automation.iqamaReminder) {
-                    schedule(context, alarmManager, prayerAt.plusMinutes(automation.iqamaDelayMinutes.toLong()).toInstant().toEpochMilli(), ACTION_IQAMA, prayer, 0, ids)
                 }
                 if (prayerAutomationEnabled && automation.smartSilentMode) {
                     schedule(context, alarmManager, prayerAt.plusMinutes(automation.silentDurationMinutes.toLong()).toInstant().toEpochMilli(), ACTION_QUIET_END, prayer, 0, ids)
