@@ -1571,3 +1571,14 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Boot/time/time-zone/package/exact-alarm receiver now attempts expired quiet-mode restoration before rebuilding prayer and Daily Plan alarms.
 - Active quiet state remains scheduled to end after reboot; expired state is restored immediately when notification-policy access is available. Manual DND changes remain protected by the shared restore guard.
 - Source-only; no automated or device validation performed.
+
+
+## 2026-12-08 — Verified prayer build checkpoint
+
+- Latest feature source commit: `145ca9ee0edd400c1fb63d705cd95f1fef087b52` on `feature/prayer-experience-implementation`.
+- CI run `47995164087` succeeded. Tasks passed: JVM unit tests, Android test Kotlin compilation, Android lint, and Debug APK assembly.
+- Test report: 238 passed, 0 failed, 0 ignored. Lint passed with non-fatal warnings; warnings are not represented as zero findings.
+- Debug APK produced and checksum verified: `Azkar_v0.3.0-dev_build10_debug.apk`, `ai.bfb.azkar.debug`, version `0.3.0-dev`, build/versionCode `10`, SHA-256 `055f5d1a406365b60c945cd0ae2b668e2700d52932af59c60193af1b9de1fc6c`.
+- Debug ZIP and build metadata artifacts generated. No Release build and no physical-device acceptance.
+- PR #28 remains open/unmerged. Known prayer scope gaps: per-prayer iqama modes (disabled/delay/fixed time), complete individually tracked prayer task bundle, saved/global location and verified timezone workflow, licensed Adhan catalogue/download/integrity flow, and device validation.
+- Existing source still has one global iqama enable/delay setting. Do not mark iqama configuration complete until the per-prayer model, persistence migration, scheduling, countdown/UI, and tests are implemented.
