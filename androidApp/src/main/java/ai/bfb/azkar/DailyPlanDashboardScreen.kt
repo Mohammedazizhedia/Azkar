@@ -245,10 +245,13 @@ internal fun summarizeDailyPlanProgress(
 }
 
 internal fun prayerDailyPlanProgressValues(day: PrayerAccountabilityDay): List<Float> {
-    val fardProgress = FardPrayer.entries.map { prayer ->
+    // Unrecorded and "not yet" fards are neutral: they do not lower the
+    // plan percentage until the user records a final outcome.
+    val fardProgress = FardPrayer.entries.mapNotNull { prayer ->
         when (day.record(prayer).outcome) {
             PrayerOutcome.IN_JAMAAH, PrayerOutcome.ON_TIME -> 1f
-            PrayerOutcome.NOT_RECORDED, PrayerOutcome.NOT_YET, PrayerOutcome.MISSED -> 0f
+            PrayerOutcome.MISSED -> 0f
+            PrayerOutcome.NOT_RECORDED, PrayerOutcome.NOT_YET -> null
         }
     }
     val rawatibRequired = day.prayers.sumOf { it.prayer.rawatibRequired }.coerceAtLeast(1)
