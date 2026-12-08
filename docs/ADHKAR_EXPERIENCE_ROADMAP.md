@@ -210,3 +210,30 @@ Inspect current MainActivity navigation, collection/group IDs, current temporary
 - Current feature branch has no associated GitHub Actions workflow runs for the latest inspected commit. No Gradle test, Android compile, lint, Debug APK or physical-device validation is claimed.
 - Next implementation slice: replace step-swapping with stable-ID drag/drop and explicit drop targets, parent-scope validation, cancellation rollback and persistence-on-drop; then add/verify UI tests before touching external overlay/scheduler work.
 - Guardrails unchanged: feature branch only; no merge to main; keep 0.3.0-dev / BUILD_NUMBER 10 / application ID unchanged; Debug only.
+
+## 2026-12-08 — Source-level reorder audit (18:33 UTC)
+
+### Verified current implementation (MainActivity.kt on this branch)
+- Dhikr cards expose a drag-handle modifier named `reorderDragHandle`, but its gesture is not free-position drag-and-drop: it accumulates vertical movement in 48 px thresholds and repeatedly invokes `onMoveUp` / `onMoveDown`.
+- Each callback swaps the selected dhikr with one adjacent entry in `latestVisibleAdhkar`, then persists the ordered stable dhikr IDs through `SharedPreferencesDhikrPersonalizationRepository.saveOrder(scopeId, ids)`.
+- The personalization repository merges the reordered subset into saved positions, retaining IDs outside the moved subset; a JVM test covers this merge behavior.
+- Custom-group ordering currently uses explicit “raise/lower” menu actions. The repository accepts a complete permutation of existing stable group IDs and persists it.
+- Root category and subgroup presentation is derived from content and currently sorted alphabetically; subgroup rows do not yet expose a drag/drop interaction.
+- Therefore the previously used label “drag-assisted” must not be mistaken for the requested true drag/drop feature.
+
+### Safe implementation contract for the next code slice
+- Add real pointer-position-based drop targeting to the Adhkar LazyColumn, with a visible insertion indicator and stable-ID source/target.
+- Reorder only within the active collection/subgroup scope; reject cross-parent drops.
+- Keep the current saved-order merge behavior so hidden/out-of-scope placements retain their positions.
+- Do not persist during pointer movement. Persist once on a valid drop; cancel/rollback on gesture cancellation or invalid target.
+- Add equivalent drag/drop ordering for custom groups, root categories and subgroups, each in its own parent scope.
+- Keep accessible move-up/down actions as a fallback, not as a substitute for drag/drop.
+- Add tests for same-scope moves, first/last boundaries, no-op drops, cancellation, hidden/out-of-scope ID preservation, stable-ID uniqueness, and repository round-trip.
+
+### Current status after audit
+- [x] Source behavior and persistence contracts inspected directly on the feature branch.
+- [x] Difference between adjacent-step drag and true drag/drop recorded.
+- [ ] True free-position drag/drop implementation and UI integration.
+- [ ] Category/subgroup order persistence and display-alias editing validation.
+- [ ] Exact-head Gradle tests, compile, lint, Debug APK and device QA remain unverified.
+- No application source file was changed in this audit batch; this entry is an evidence-backed roadmap correction only.
