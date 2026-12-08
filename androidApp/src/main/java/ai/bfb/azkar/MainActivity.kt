@@ -573,12 +573,11 @@ private fun AzkarApp(
         SharedPreferencesDhikrVisibilityHistoryRepository(context.applicationContext)
     }
     var visibilityHistoryError by remember { mutableStateOf<String?>(null) }
-    var visibilityHistory by remember(visibilityHistoryRepository) {
-        mutableStateOf(
-            runCatching { visibilityHistoryRepository.load() }
-                .onFailure { visibilityHistoryError = it.message ?: "تعذر قراءة سجل الإخفاء" }
-                .getOrDefault(emptyList())
-        )
+    var visibilityHistory by remember(visibilityHistoryRepository) { mutableStateOf(emptyList<DhikrVisibilityOperation>()) }
+    LaunchedEffect(visibilityHistoryRepository) {
+        runCatching { withContext(Dispatchers.IO) { visibilityHistoryRepository.load() } }
+            .onSuccess { visibilityHistory = it; visibilityHistoryError = null }
+            .onFailure { visibilityHistoryError = it.message ?: "تعذر قراءة سجل الإخفاء" }
     }
     var completionVisibilityOperationIds by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
     var showVisibilityHistoryDialog by remember { mutableStateOf(false) }
@@ -613,13 +612,15 @@ private fun AzkarApp(
             expectedOperationId = expectedOperationId
         ) ?: return false
         return runCatching {
-            visibilityHistoryRepository.save(result.history)
-            visibilityHistory = result.history
             val affected = result.command.placementIds.toSet()
             val restoredHidden = (hiddenCompletedIds - affected) + result.command.restoreHiddenPlacementIds
             val restoredDismissed = (dismissedCompletedIds - affected) + result.command.restoreDismissedPlacementIds
-            prefs.edit().putStringSet(hiddenPreferenceKey, restoredHidden)
-                .putStringSet(dismissedPreferenceKey, restoredDismissed).apply()
+            check(
+                prefs.edit().putStringSet(hiddenPreferenceKey, restoredHidden)
+                    .putStringSet(dismissedPreferenceKey, restoredDismissed).commit()
+            ) { "تعذر حفظ حالة ظهور الأذكار بعد التراجع" }
+            visibilityHistoryRepository.save(result.history)
+            visibilityHistory = result.history
             hiddenCompletedIds = restoredHidden
             dismissedCompletedIds = restoredDismissed
             visibilityHistoryError = null
