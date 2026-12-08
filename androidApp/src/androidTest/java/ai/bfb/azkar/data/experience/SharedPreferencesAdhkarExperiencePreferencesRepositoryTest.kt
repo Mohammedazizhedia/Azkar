@@ -38,7 +38,12 @@ class SharedPreferencesAdhkarExperiencePreferencesRepositoryTest {
             soundEnabled = true,
             durationMinutes = 17,
             morningTriggerEnabled = true,
-            prayerTriggerEnabled = true
+            prayerTriggerEnabled = true,
+            morningTimeMinuteOfDay = 375,
+            eveningTimeMinuteOfDay = 1015,
+            quietHoursEnabled = true,
+            quietStartMinuteOfDay = 1380,
+            quietEndMinuteOfDay = 390
         )
         val curtain = AdhkarCurtainPreferences(
             enabled = true,
