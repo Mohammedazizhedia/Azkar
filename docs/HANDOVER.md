@@ -814,3 +814,17 @@ Read first:
 - P4 partial: AppSettings persists TimeFormatPreference (SYSTEM/HOUR_12/HOUR_24). It is passed to HomeDashboardScreen, PrayerDashboardScreen and DailyPlanDashboardScreen and used in the Settings prayer preview. Prayer setup's local 24h checkbox was removed; legacy field remains stored for compatibility.
 - P4 partial: opacity ranges widened to 0..1 in models, repository decoding and controls. Added AzkarGradientColorPicker and replaced primary HEX inputs across global and Home/per-card color customization. HEX remains under advanced toggles. Updates are debounced 180ms.
 - Test sources for clock mode, opacity boundaries, visibility history and placement ordering are present. None has been run by Gradle yet; no Android build/CI/APK validation is claimed.
+
+
+## Handover — Adhkar experience scope expansion (2026-12-08)
+Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_EXPERIENCE_REDESIGN_SPEC.md, and docs/ADHKAR_EXPERIENCE_ROADMAP.md first.
+
+- Active branch: feature/adhkar-experience-redesign-2026-12-08; PR #31 remains draft/open and is not merged.
+- New domain contract files: androidApp/src/main/java/ai/bfb/azkar/domain/experience/AdhkarExperiencePreferences.kt and androidApp/src/test/java/ai/bfb/azkar/domain/experience/AdhkarExperiencePreferencesTest.kt.
+- Bubble: tap expands; long-press glass-pop hides; drag moves; edge flick docks. Settings contract includes opacity, size, palette, motion, duration, morning/evening/prayer triggers, haptics, sound and OS-limited lock-screen attempt.
+- Curtain: both-edge gestures; independent master visibility and hamburger visibility; List/compact/grid layouts and other display preferences; hierarchy and reorder.
+- Hidden items: retain short Undo; long-press Restore All; independent restore-on-exit-incomplete and restore-on-leave-return policies.
+- Group/category: drag reorder within parent scope; rename user-owned labels/aliases without mutating canonical source taxonomy or stable IDs.
+- Current implementation status: only the domain contracts and test source are added in this latest increment. Not yet wired to Compose UI, AppSettings persistence, Android overlay, notification scheduling or actual auto-restore use cases. Tests have not run; no build/CI/APK/device verification is claimed.
+- Next: integrate preferences into the persisted settings model/repository and Settings UI; implement long-press Restore All with durable visibility history; wire auto-restore events; implement drawer preferences/two-edge gesture safely; then bubble rendering and overlay lifecycle. Add tests per phase.
+- Do not merge to main, change version/build/package ID/signing, or claim a build. Keep 0.3.0-dev / build 10, Debug-only.
