@@ -664,7 +664,7 @@ private fun AzkarApp(
             allAdhkar.filter { it.categoryId == selectedCollection &&
                 (selectedSubgroupId == null || it.subgroupId == selectedSubgroupId) }
         }
-        val orderedItems = personalizationRepository.ordered(selectedCollection, selectedItems)
+        val orderedItems = personalizationRepository.ordered(dhikrOrderScopeId(selectedCollection, selectedSubgroupId), selectedItems)
         val notTrashed = orderedItems.filterNot { it.id in hiddenDhikrIds }
         if (showCompletedDhikr) notTrashed else notTrashed.filterNot { item ->
             item.id in dismissedCompletedIds ||
@@ -1729,7 +1729,7 @@ private fun AzkarApp(
                                 val index = reordered.indexOfFirst { it.id == dhikr.id }
                                 if (index > 0) {
                                     java.util.Collections.swap(reordered, index, index - 1)
-                                    personalizationRepository.saveOrder(selectedCollection, reordered.map { it.id })
+                                    personalizationRepository.saveOrder(dhikrOrderScopeId(selectedCollection, selectedSubgroupId), reordered.map { it.id })
                                     personalizationRevision++
                                 }
                             },
@@ -6042,6 +6042,9 @@ private fun Modifier.reorderDragHandle(
         onDragCancel = { accumulatedDrag = 0f }
     )
 }
+
+private fun dhikrOrderScopeId(collectionId: String, subgroupId: String?): String =
+    subgroupId?.let { "${collectionId}::subgroup::${it}" } ?: collectionId
 
 private fun adhkarCategoryIcon(id: String): ImageVector = when (id) {
     "morning" -> Icons.Default.WbSunny
