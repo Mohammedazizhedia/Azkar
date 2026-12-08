@@ -1,12 +1,14 @@
-## Prayer experience — Daily Plan integration checkpoint (2026-12-08)
+## Prayer experience — verification checkpoint (2026-12-08)
 
-- Branch: `feature/prayer-experience-implementation`; isolated from `main`. No PR opened or merge performed.
-- Confirmed the canonical prayer-dhikr session navigation is already connected: prayer bundles resolve to V11 canonical IDs, open the matching Dhikr session, and return to the Prayer Dashboard.
-- Added a Prayer & Sunnah summary to the date-selected Daily Plan. It reads the existing local prayer-accountability repository for that exact date and displays all five fard outcomes, rawatib progress, Qiyam rak'ahs, and Shaf/Witr rak'ahs.
-- Added a direct action from the Daily Plan summary into the Prayer Dashboard's accountability panel, with a dedicated return path back to the same Daily Plan. Ordinary Prayer Dashboard entry points clear that return flag to avoid stale navigation.
-- The summary keeps prayer accountability separate from Dhikr/Quran task completion. `NOT_RECORDED` is displayed as not recorded, never as missed. Read failures are shown rather than silently replaced by an empty status.
-- Scope still open: prayer times are not yet generated as individually scheduled Daily Plan tasks; this increment provides the linked prayer-accountability summary and navigation. Iqama remains a personal reminder, not a mosque timetable.
-- Validation: source edits and GitHub commits are confirmed. No Gradle tests, lint, build, APK, PR, merge, or physical-device test has been run for this checkpoint. Product version remains 0.3.0-dev / build 10; Debug only.
+- Active branch: `feature/prayer-experience-implementation`; PR [#28](https://github.com/Mohammedazizhedia/Azkar/pull/28) is open and unmerged. No changes have been merged into `main`.
+- Product version remains `0.3.0-dev`; build/versionCode remains `10`. Debug only; no Release APK.
+- Implemented source includes the prayer dashboard/countdown, previous-prayer calculation, responsive Qibla integration, five-prayer accountability, rawatib and night-prayer records, V11 post-prayer adhkar navigation, per-prayer iqama modes (disabled / delay after Adhan / fixed local time), legacy global-iqama migration, Friday quiet mode, smart quiet restoration, local Adhan playback, and date-specific Prayer & Sunnah summary in Daily Plan.
+- Location source includes Android current-location selection, platform Geocoder lookup, manual coordinates and offline Egypt city presets. The time zone remains user-verified; a timezone-database-backed global city/saved-location selector is still open.
+- Daily Plan currently has date-specific prayer-accountability summary and navigation; individually scheduled prayer-time tasks have not yet been implemented.
+- Code checkpoint `d900165eb33a9de4100af15dbfd296b0f0d2ecca`: Android Build run #1829 passed (JVM tests, lint, instrumentation-source compilation, Debug APK assembly, signature/metadata verification and packaging). This does not constitute physical-device acceptance.
+- Added Android instrumentation tests for iqama legacy migration, partial migration precedence and independent per-prayer persistence in commit `be33ece0291ea60f68bb57ccf2f6c6c8d1457d4f`. Android Build run #1834 is currently in progress; instrumentation tests are compiled by CI but are not executed on a physical device by this workflow.
+- Remaining acceptance: individual prayer tasks in Daily Plan; timezone database and saved locations; licensed downloadable Adhan/voice catalogue; full prayer-bundle review; smart-silent restoration edge cases; and physical acceptance on Huawei MatePad 2023 and Samsung S25 Ultra.
+- Do not merge PR #28 until CI succeeds and remaining acceptance blockers are reviewed. Do not claim physical-device validation.
 
 ## Daily Plan & Dhikr — merged and CI-validated (2026-12-07)
 
