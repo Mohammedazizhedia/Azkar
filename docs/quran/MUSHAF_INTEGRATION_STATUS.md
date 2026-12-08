@@ -105,3 +105,14 @@ No app source, Quran corpus, user data, version/build, or APK was changed in thi
 - Source commit: `8a72635ae792f671760ea733a52ab665884b736c`.
 - PR Workflow #1821 completed successfully, including verification, Debug APK build, metadata verification, ZIP packaging, test/lint reports, and artifact uploads: https://github.com/Mohammedazizhedia/Azkar/actions/runs/48000286754.
 - This is CI evidence only. TalkBack behavior and visual/responsive acceptance on physical phone/tablet remain pending. Version/build unchanged: `0.3.0-dev` / `10`.
+
+
+## 2026-12-08 — Tablet Companion Study Lens / CI #1830
+- Added an adaptive side Study Lens pane for wide layouts (>=840dp) while preserving the phone dialog path.
+- Pane shows the exact displayed ayah and surah/ayah/page context, sourced word meanings only, and entry to the existing local reflection editor. No unsourced Quran content is synthesized.
+- Structural brace correction was committed before final validation. Final head: `ae3ccc9df47f6eeda54aa805340e2800b28cff82`.
+- PR Workflow #1830 succeeded end-to-end: verification/tests/lint, Debug APK build, metadata verification, ZIP packaging, and artifact uploads.
+- Run: https://github.com/Mohammedazizhedia/Azkar/actions/runs/48002550175.
+- Confirmed artifacts: Debug APK, versioned ZIP package, quality reports, and build metadata/checksums. Available until 2026-12-22. Version/build remain `0.3.0-dev` / `10`.
+- CI is not physical-device acceptance. Verify tablet/phone resizing, RTL pane order, visual spacing, and TalkBack on actual devices. No device test is claimed.
+- No Quran corpus/text or user data changed; PR #29 remains open and unmerged.
