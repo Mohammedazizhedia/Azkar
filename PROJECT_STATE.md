@@ -1496,3 +1496,12 @@ This checkpoint records source changes already present on `main` and separates t
 - Workflow #1821 succeeded, including verification, Debug APK build, metadata verification, ZIP packaging, quality reports and artifact uploads: https://github.com/Mohammedazizhedia/Azkar/actions/runs/48000286754.
 - This confirms CI for the current head, not physical-device acceptance. Phone/tablet RTL, TalkBack, and responsive visual checks remain open.
 - Version/build unchanged: `0.3.0-dev` / `10`; no merge to main.
+
+
+## 2026-12-08 — Mushaf Tablet Companion batch verified by CI
+- Adaptive tablet Study Lens side panel added at wide widths (>=840dp); phone keeps the Study Lens dialog. It displays exact existing ayah content/context, sourced word meanings when available, and links to the existing reflection editor.
+- Final PR head: `ae3ccc9df47f6eeda54aa805340e2800b28cff82`.
+- Workflow #1830 completed successfully, including verification/tests/lint, Debug APK build, metadata checks, ZIP packaging, and artifact uploads: https://github.com/Mohammedazizhedia/Azkar/actions/runs/48002550175.
+- Confirmed artifacts: `azkar-v0.3.0-dev-build10-debug-apk`, `azkar-v0.3.0-dev-build10-debug-package`, `azkar-quality-reports`, `azkar-build-metadata` (expires 2026-12-22).
+- Version/build remain `0.3.0-dev` / `10`. Physical phone/tablet RTL, responsive layout and TalkBack acceptance remain pending; no device test is claimed.
+- No Quran text/corpus or user data changed. PR #29 remains open and unmerged; `main` unchanged.
