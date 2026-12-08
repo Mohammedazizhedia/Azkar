@@ -460,3 +460,13 @@ All listed tests are authored or planned; none are represented as executed until
 - [ ] Both restoration policies persist independently and do not mutate counters or Trash.
 - [ ] Run exact-head JVM tests, Android instrumentation compilation/tests, lint and Debug assemble; record CI evidence before claiming pass.
 - [ ] Verify no regressions to counter progress, content import, prayer, Mushaf, daily plan, widgets or custom groups.
+
+
+## 2026-12-08 — Runtime curtain preference integration
+- Main Adhkar navigation now reloads curtain preferences when Settings closes.
+- Curtain master visibility now gates drawer gestures; hamburger trigger is hidden by default and appears only when its independent preference is enabled.
+- Applied configured drawer width, icon visibility/size and label visibility to the Adhkar drawer.
+- Kept the standard RTL edge gesture for the right edge and added a left-edge horizontal-swipe recognizer, gated by the Adhkar route and left-edge preference.
+- Entry-method validation prevents an enabled curtain from becoming unreachable; disabling the last configured access method disables the curtain.
+- Grid-card rendering is still pending: its preference is persisted, but the live drawer remains list-based. Full density application and gesture conflict QA are also pending.
+- Bubble rendering/overlay/schedule delivery and automatic hidden-restore execution remain open. No latest-head Gradle, Android compile, lint, CI, APK or device validation is claimed.
