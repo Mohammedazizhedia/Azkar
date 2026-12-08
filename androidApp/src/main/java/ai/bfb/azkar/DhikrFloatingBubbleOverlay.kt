@@ -12,6 +12,7 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectDragGestures
@@ -44,6 +45,8 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -55,6 +58,8 @@ import androidx.compose.ui.unit.sp
 import android.view.SoundEffectConstants
 import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
+import kotlin.math.cos
+import kotlin.math.sin
 
 /** In-app floating bubble. External Android overlay is deliberately implemented separately. */
 @Composable
@@ -70,7 +75,8 @@ internal fun DhikrFloatingBubbleOverlay(
     val haptics = LocalHapticFeedback.current
     val view = LocalView.current
     val popScale by animateFloatAsState(if (bursting) 1.34f else 1f, animationSpec = tween(190), label = "bubble-pop-scale")
-    val popAlpha by animateFloatAsState(if (bursting) 0f else preferences.opacityPercent / 100f, animationSpec = tween(230), label = "bubble-pop-alpha")
+    val popAlpha by animateFloatAsState(if (bursting) 0f else preferences.opacityPercent / 100f, animationSpec = tween(390), label = "bubble-pop-alpha")
+    val burstProgress by animateFloatAsState(if (bursting) 1f else 0f, animationSpec = tween(360), label = "bubble-glass-burst")
     val drift = rememberInfiniteTransition(label = "bubble-wind")
     val driftY by drift.animateFloat(
         initialValue = -2.5f,
@@ -86,7 +92,7 @@ internal fun DhikrFloatingBubbleOverlay(
     }
     LaunchedEffect(bursting) {
         if (bursting) {
-            delay(250)
+            delay(410)
             onDismiss()
         }
     }
@@ -186,6 +192,45 @@ internal fun DhikrFloatingBubbleOverlay(
                 contentAlignment = Alignment.Center
             ) {
                 Text(if (expanded) "ذِكر" else "ذ", color = Color.White.copy(alpha = .96f), style = MaterialTheme.typography.titleMedium)
+            }
+            if (bursting) {
+                Canvas(Modifier.fillMaxSize()) {
+                    val center = Offset(size.width / 2f, size.height / 2f)
+                    val radius = size.minDimension * .105f
+                    val shardCount = 12
+                    repeat(shardCount) { index ->
+                        val angle = (index * (Math.PI * 2.0 / shardCount)).toFloat() - (Math.PI / 2f)
+                        val travel = size.minDimension * (.42f + (index % 4) * .11f) * burstProgress
+                        val shardCenter = Offset(
+                            center.x + cos(angle) * travel,
+                            center.y + sin(angle) * travel
+                        )
+                        val spin = angle + burstProgress * (if (index % 2 == 0) 1.25f else -1.05f)
+                        val half = radius * (1f - burstProgress * .42f)
+                        val path = Path().apply {
+                            moveTo(
+                                shardCenter.x + cos(spin) * half,
+                                shardCenter.y + sin(spin) * half
+                            )
+                            lineTo(
+                                shardCenter.x + cos(spin + 2.35f) * half * .72f,
+                                shardCenter.y + sin(spin + 2.35f) * half * .72f
+                            )
+                            lineTo(
+                                shardCenter.x + cos(spin + 4.55f) * half * .58f,
+                                shardCenter.y + sin(spin + 4.55f) * half * .58f
+                            )
+                            close()
+                        }
+                        val shardAlpha = ((1f - burstProgress) * .88f).coerceIn(0f, 1f)
+                        drawPath(path, colors[index % colors.size].copy(alpha = shardAlpha))
+                        drawPath(
+                            path,
+                            Color.White.copy(alpha = shardAlpha * .9f),
+                            style = Stroke(width = 1.15.dp.toPx())
+                        )
+                    }
+                }
             }
         }
     }
