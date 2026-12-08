@@ -119,7 +119,8 @@ internal class PrayerAutomationRepository(context: Context) {
             IqamaReminderSetting(
                 mode = mode,
                 delayMinutes = prefs.getInt("iqama_delay_${prayer.name}", 15).coerceIn(5, 120),
-                fixedTime = prefs.getString("iqama_fixed_time_${prayer.name}", "19:00") ?: "19:00"
+                fixedTime = prefs.getString("iqama_fixed_time_${prayer.name}", "19:00")
+                    ?.takeIf { runCatching { LocalTime.parse(it) }.isSuccess } ?: "19:00"
             )
         }
         return PrayerAutomationPreferences(
