@@ -567,3 +567,12 @@ Coordinator checkpoint: the open GitHub issue board was reviewed. No attributabl
 - PR #38 branch commits: helper fix `148e628b858d38a206fb6dea31af7b35ef30e4b7`; regression test `fbf0f418ea0de8be57f639fd7bf2f3f0d3b955d8` (current exact head). CI run `48153129512` is in progress for that exact head; do not claim it passed until completed. APK remains out of scope.
 - Attempted to retrieve the official KFGQPC archive from the exact primary-page download URL, but the execution environment could not resolve the host (network/DNS failure). No archive was downloaded, extracted, hash-verified, rendered, or committed. Keep the 604-page image pipeline blocked; do not substitute the alternate official subdomain archive because it publishes a different checksum.
 - No app source changes on main, no PR merge, no version/build/package/signing change. Main was updated only in this append-only coordinator log.
+
+
+## 2026-12-08 20:28 UTC — Quran reader interaction correction (isolated PR #39)
+
+- Static review found a mismatch in `QuranReaderScreen.kt`: normal tap on a highlighted difficult word was routed to the long-press options callback, although the visible instruction and `QuranWordTapAction.SHOW_MEANING` contract say it should open the meaning.
+- Corrected only the normal-tap dispatch to call `onMeaning(meaning)`; long-press word options and whole-ayah share behavior remain unchanged.
+- Opened draft PR #39: https://github.com/Mohammedazizhedia/Azkar/pull/39 ; exact head `19013109450d3ca4c79e43487a64baff03ec27e4`. It changes only `QuranReaderScreen.kt` and has no file overlap with PR #31. CI was queued at audit time; no pass is claimed.
+- PR #38 exact head `fbf0f418ea0de8be57f639fd7bf2f3f0d3b955d8` remains in CI at audit time (Kotlin/unit tests/Android test compilation/lint step in progress); no pass is claimed for the post-fix head.
+- PR #31 remains draft and untouched. No APK, merge, rebase, cherry-pick, signing change, or package/version/build change.
