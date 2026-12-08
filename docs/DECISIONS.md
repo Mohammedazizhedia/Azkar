@@ -354,3 +354,9 @@ Do not delete or materially weaken an approved requirement without explicit user
 ## 2026-12-08 — Explicit IANA time-zone selection
 - Prayer setup exposes a searchable list of valid IANA zone IDs and retains manual entry. A city lookup or GPS coordinate fix must not silently infer the time zone; the user explicitly selects/verifies the city's zone.
 - Save-time `ZoneId.of` validation remains authoritative.
+
+
+## 2026-12-08 — Quiet-mode boot recovery
+- Active quiet-mode restoration must be independent of prayer schedule configuration. Rebuild its end alarm before attempting to load prayer settings, so missing/corrupt settings cannot strand a quiet interval.
+- On boot and relevant time/package/alarm-permission events, first reconcile an expired saved quiet interval if DND policy access is available, then rebuild prayer and Daily Plan alarms.
+- Manual DND changes continue to take precedence over the stored prior filter.
