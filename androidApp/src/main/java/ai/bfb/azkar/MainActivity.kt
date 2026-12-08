@@ -678,6 +678,15 @@ private fun AzkarApp(
                 (appSettings.completionBehavior in setOf(CompletionBehavior.HIDE_WITH_UNDO, CompletionBehavior.HIDE_ON_SWIPE) && item.id in hiddenCompletedIds)
         }
     }
+    val latestVisibleAdhkar by rememberUpdatedState(visibleAdhkar)
+    val currentCollectionPlacementIds = remember(allAdhkar, selectedCollection, selectedSubgroupId, favoriteIds, prayerSessionDhikrIds) {
+        allAdhkar.filter { item ->
+            if (selectedCollection == "favorites") item.id in favoriteIds
+            else item.categoryId == selectedCollection && (selectedSubgroupId == null || item.subgroupId == selectedSubgroupId)
+        }.let { items -> prayerSessionDhikrIds?.let { ids -> items.filter { it.id in ids } } ?: items }
+            .map { it.id }.toSet()
+    }
+    val hiddenInCurrentCollection = (hiddenCompletedIds + dismissedCompletedIds).intersect(currentCollectionPlacementIds)
     var globalTarget by remember(appSettings.globalRepetitionDefault) { mutableIntStateOf(appSettings.globalRepetitionDefault) }
     var categoryTargets by remember {
         mutableStateOf(
@@ -805,10 +814,13 @@ private fun AzkarApp(
     )
     val scope = rememberCoroutineScope()
     val drawerState = rememberDrawerState(DrawerValue.Closed)
+    val isAdhkarExperienceRoute = !showHomeDashboard && !showPrayerDashboard && !showQuranReader && !showSettings && !showWidgetStudio && !showContentManagement && !showStatistics && !showAppearance
+    LaunchedEffect(isAdhkarExperienceRoute) { if (!isAdhkarExperienceRoute) drawerState.close() }
     var selectionMode by remember { mutableStateOf(false) }
     var focusMode by remember { mutableStateOf(false) }
     var showDhikrToolsMenu by remember { mutableStateOf(false) }
     var categoryOrderMenuId by remember { mutableStateOf<String?>(null) }
+    var expandedDrawerSubgroupIds by remember { mutableStateOf<Set<String>>(emptySet()) }
     var customGroupOrderMenuId by remember { mutableStateOf<String?>(null) }
     var groupMemberOrderMenuId by remember { mutableStateOf<String?>(null) }
     var focusIndex by remember { mutableIntStateOf(0) }
@@ -859,6 +871,10 @@ private fun AzkarApp(
             .putStringSet(hiddenPreferenceKey, restoredHidden)
             .putStringSet(dismissedPreferenceKey, restoredDismissed)
             .apply()
+        completionVisibilityOperationIds[completedEntry.dhikrId]?.let { operationId ->
+            undoLatestVisibilityChange(operationId)
+            completionVisibilityOperationIds = completionVisibilityOperationIds - completedEntry.dhikrId
+        }
         progress = progress + (completedEntry.dhikrId to completedEntry.previousCount)
         counterProgressRepository.save(completedEntry.dhikrId, completedEntry.previousCount)
         refreshLinkedWidgets()
