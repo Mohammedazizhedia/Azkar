@@ -25,11 +25,10 @@ class QuranPackageDownloadWorker(
     override suspend fun doWork(): Result {
         val catalog = inputData.getString(KEY_CATALOG) ?: return Result.failure()
         val signature = inputData.getString(KEY_SIGNATURE) ?: return Result.failure()
-        val publicKey = inputData.getString(KEY_PUBLIC_KEY) ?: return Result.failure()
         val packageId = inputData.getString(KEY_PACKAGE_ID) ?: return Result.failure()
 
         val verifiedEntry = runCatching {
-            verifyCatalogAndFindEntry(catalog, signature, publicKey, packageId)
+            verifyCatalogAndFindEntry(catalog, signature, packageId)
         }.getOrElse { return Result.failure() }
 
         val target = File(applicationContext.cacheDir, "quran-download-$packageId.part")
@@ -91,11 +90,10 @@ class QuranPackageDownloadWorker(
     private fun verifyCatalogAndFindEntry(
         catalogText: String,
         signatureBase64: String,
-        publicKeyBase64: String,
         packageId: String
     ): VerifiedEntry {
         val catalogBytes = catalogText.toByteArray(Charsets.UTF_8)
-        val keyBytes = Base64.getDecoder().decode(publicKeyBase64)
+        val keyBytes = Base64.getDecoder().decode(ai.bfb.azkar.BuildConfig.QURAN_CATALOG_PUBLIC_KEY_X509)
         val publicKey = KeyFactory.getInstance("Ed25519").generatePublic(X509EncodedKeySpec(keyBytes))
         val verifier = Signature.getInstance("Ed25519")
         verifier.initVerify(publicKey)
@@ -137,7 +135,6 @@ class QuranPackageDownloadWorker(
     companion object {
         const val KEY_CATALOG = "catalog_json"
         const val KEY_SIGNATURE = "catalog_signature"
-        const val KEY_PUBLIC_KEY = "catalog_public_key_x509"
         const val KEY_PACKAGE_ID = "package_id"
         const val KEY_PROGRESS = "download_progress"
         private const val MAX_DOWNLOAD_BYTES = 20L * 1024L * 1024L
