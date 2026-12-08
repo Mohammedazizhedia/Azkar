@@ -1,8 +1,6 @@
 package ai.bfb.azkar.domain.visibility
 
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
-import org.junit.Assert.assertNotNull
+import org.junit.Assert.*
 import org.junit.Test
 
 class DhikrVisibilityHistoryTest {
@@ -10,41 +8,53 @@ class DhikrVisibilityHistoryTest {
         id: String,
         kind: DhikrVisibilityOperationKind,
         placementIds: List<String> = listOf("morning-1"),
-        at: Long = 100L
+        at: Long = 100L,
+        hiddenBefore: List<String> = emptyList(),
+        dismissedBefore: List<String> = emptyList()
     ) = DhikrVisibilityOperation(
-        id = id,
-        kind = kind,
-        collectionId = "morning",
-        placementIds = placementIds,
-        occurredAtEpochMillis = at
+        id = id, kind = kind, collectionId = "morning", placementIds = placementIds,
+        occurredAtEpochMillis = at, previouslyHiddenPlacementIds = hiddenBefore,
+        previouslyDismissedPlacementIds = dismissedBefore
     )
 
-    @Test fun undoHideRestoresTheAffectedPlacements() {
-        val history = listOf(operation("hide-1", DhikrVisibilityOperationKind.HIDE))
-        val result = DhikrVisibilityHistory.undoLatest(history, 150L)
-        assertNotNull(result)
-        assertEquals(DhikrVisibilityState.VISIBLE, result!!.command.resultingState)
-        assertEquals(listOf("morning-1"), result.command.placementIds)
-        assertEquals(150L, result.history.single().undoneAtEpochMillis)
+    @Test fun undoHideRestoresPreviouslyVisiblePlacement() {
+        val result = DhikrVisibilityHistory.undoLatest(
+            listOf(operation("hide-1", DhikrVisibilityOperationKind.HIDE)), 150L
+        )!!
+        assertTrue(result.command.restoreHiddenPlacementIds.isEmpty())
+        assertTrue(result.command.restoreDismissedPlacementIds.isEmpty())
     }
 
-    @Test fun undoShowAllHidesOnlyThePlacementsRestoredByThatAction() {
-        val history = listOf(
-            operation("show-all", DhikrVisibilityOperationKind.SHOW_ALL, listOf("a", "b", "c"))
-        )
-        val result = DhikrVisibilityHistory.undoLatest(history, 200L)
-        assertEquals(DhikrVisibilityState.HIDDEN, result!!.command.resultingState)
+    @Test fun undoShowAllRestoresExactPreviousVisibilityChannels() {
+        val history = listOf(operation(
+            "show-all", DhikrVisibilityOperationKind.SHOW_ALL, listOf("a", "b", "c"),
+            hiddenBefore = listOf("a"), dismissedBefore = listOf("b")
+        ))
+        val result = DhikrVisibilityHistory.undoLatest(history, 200L)!!
+        assertEquals(listOf("a"), result.command.restoreHiddenPlacementIds)
+        assertEquals(listOf("b"), result.command.restoreDismissedPlacementIds)
         assertEquals(listOf("a", "b", "c"), result.command.placementIds)
     }
 
     @Test fun undoSkipsAlreadyUndoneEntriesAndWalksBackChronologically() {
         val first = operation("hide-a", DhikrVisibilityOperationKind.HIDE, at = 10L)
-        val second = operation("restore-a", DhikrVisibilityOperationKind.RESTORE, at = 20L)
+        val second = operation(
+            "restore-a", DhikrVisibilityOperationKind.RESTORE, at = 20L,
+            hiddenBefore = listOf("morning-1")
+        )
         val firstUndo = DhikrVisibilityHistory.undoLatest(listOf(first, second), 30L)!!
         assertEquals("restore-a", firstUndo.command.sourceOperationId)
         val secondUndo = DhikrVisibilityHistory.undoLatest(firstUndo.history, 40L)!!
         assertEquals("hide-a", secondUndo.command.sourceOperationId)
-        assertEquals(DhikrVisibilityState.VISIBLE, secondUndo.command.resultingState)
+    }
+
+    @Test fun expectedIdPreventsStaleSnackbarUndo() {
+        val history = listOf(
+            operation("hide-a", DhikrVisibilityOperationKind.HIDE),
+            operation("hide-b", DhikrVisibilityOperationKind.HIDE, listOf("morning-2"), 200L)
+        )
+        assertNull(DhikrVisibilityHistory.undoLatest(history, 300L, "hide-a"))
+        assertEquals("hide-b", DhikrVisibilityHistory.undoLatest(history, 300L, "hide-b")!!.command.sourceOperationId)
     }
 
     @Test fun emptyOrFullyUndoneHistoryHasNoUndoCommand() {
@@ -69,5 +79,10 @@ class DhikrVisibilityHistoryTest {
     fun duplicateOperationIdsAreRejectedOnAppend() {
         val entry = operation("same", DhikrVisibilityOperationKind.HIDE)
         DhikrVisibilityHistory.append(listOf(entry), entry)
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun overlappingPreviousVisibilityChannelsAreRejected() {
+        operation("bad", DhikrVisibilityOperationKind.SHOW_ALL, listOf("a"), hiddenBefore = listOf("a"), dismissedBefore = listOf("a"))
     }
 }
