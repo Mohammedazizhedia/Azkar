@@ -12,7 +12,7 @@ class DailyPlanPrayerProgressTest {
     @Test fun fiveFardsAndRawatibAreIncludedInTheDailyPlanProgress() {
         val empty = PrayerAccountabilityDay.empty(date)
         assertEquals(
-            listOf(0f, 0f, 0f, 0f, 0f, 0f),
+            listOf(0f),
             prayerDailyPlanProgressValues(empty)
         )
         val allFards = empty.prayers.map { record ->
@@ -65,9 +65,19 @@ class DailyPlanPrayerProgressTest {
         )
         assertEquals(1, summary.completed)
         assertEquals(1, summary.partial)
-        assertEquals(4, summary.notStarted)
+        assertEquals(1, summary.notStarted)
         assertEquals(1, summary.missed)
-        assertEquals(25, summary.percent)
+        assertEquals(50, summary.percent)
+    }
+
+    @Test fun notRecordedAndNotYetFardsAreNeutralInPlanPercentage() {
+        val day = PrayerAccountabilityDay.empty(date).replace(
+            PrayerAccountabilityEngine.setOutcome(
+                PrayerAccountabilityDay.empty(date).record(FardPrayer.FAJR),
+                PrayerOutcome.NOT_YET
+            )
+        )
+        assertEquals(listOf(0f), prayerDailyPlanProgressValues(day))
     }
 
     @Test fun missingPrayerStoreDataDoesNotChangeExistingDhikrPlanProgress() {
