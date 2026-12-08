@@ -886,3 +886,9 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - `MainActivity.kt`: invokes the reconciliation routine from `onResume`, covering app reopen and return from system settings after permission recovery.
 - Commits: `c88bd046f85d15c856239b9efab8352f03dcea73` and `8dcd03866e9124623ce005650050ef08484f5d16`.
 - No tests, lint, build, APK, PR, or merge were performed. Physical-device validation remains required.
+
+
+### IANA time-zone picker continuation (2026-12-08)
+- `PrayerDashboardScreen.kt` now provides a searchable dropdown from `ZoneId.getAvailableZoneIds()` in the prayer setup dialog. Manual entry remains supported; the selected zone is validated before save. GPS/geocoder results still do not imply a time zone, and the UI explicitly asks the user to select the city zone rather than assuming the device zone.
+- Commit: `d708f5cfead00725dd1cc0b39649a8e545871b95`.
+- Compile/test/device validation remains pending.
