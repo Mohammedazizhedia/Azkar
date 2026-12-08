@@ -501,7 +501,7 @@ internal fun PrayerDashboardScreen(
                     }
                 }
                 }
-                item { PrayerAccountabilityPanel(date = current.first.toLocalDate(), openInitially = openAccountabilityInitially, surface = surface, accent = accent, text = text, muted = muted, onFollowUpConfigChanged = { PrayerAlarmScheduler.scheduleUpcoming(context.applicationContext) }) }
+                item { PrayerAccountabilityPanel(date = current.first.toLocalDate(), openInitially = openAccountabilityInitially, surface = surface, accent = accent, text = text, muted = muted, onFollowUpConfigChanged = { PrayerAlarmScheduler.scheduleUpcoming(context.applicationContext) }, onOpenPrayerDhikr = onOpenPrayerDhikr) }
                 item {
                     PrayerExpandableHeader(
                         title = "التنبيهات والصامت الذكي",

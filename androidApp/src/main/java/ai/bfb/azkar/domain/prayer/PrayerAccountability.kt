@@ -40,7 +40,11 @@ data class PrayerAccountabilityRecord(
     val makeupCompleted: Boolean = false,
     val rawatibBeforeCompleted: Int = 0,
     val rawatibAfterCompleted: Int = 0,
-    val additionalNawafilRakaat: Int = 0
+    val additionalNawafilRakaat: Int = 0,
+    val adhanResponseCompleted: Boolean = false,
+    val duaAfterAdhanCompleted: Boolean = false,
+    val firstJamaahCompleted: Boolean = false,
+    val postPrayerAdhkarCompleted: Boolean = false
 ) {
     init {
         require((missedReason == null && outcome != PrayerOutcome.MISSED) || outcome == PrayerOutcome.MISSED) {
@@ -50,6 +54,9 @@ data class PrayerAccountabilityRecord(
         require(rawatibBeforeCompleted in 0..prayer.rawatibBeforeRequired)
         require(rawatibAfterCompleted in 0..prayer.rawatibAfterRequired)
         require(additionalNawafilRakaat in 0..200)
+        require(!firstJamaahCompleted || outcome == PrayerOutcome.IN_JAMAAH) {
+            "First-jamaah completion can only be recorded for a prayer marked as performed in jamaah"
+        }
     }
 
     val rawatibCompleted: Int get() = rawatibBeforeCompleted + rawatibAfterCompleted
@@ -125,7 +132,11 @@ data class PrayerAccountabilitySummary(
     val additionalNawafilRakaat: Int,
     val shafAndWitrRakaat: Int,
     val qiyamRakaat: Int,
-    val mostCommonMissedReason: MissedPrayerReason?
+    val mostCommonMissedReason: MissedPrayerReason?,
+    val adhanResponseCount: Int,
+    val duaAfterAdhanCount: Int,
+    val firstJamaahCount: Int,
+    val postPrayerAdhkarCount: Int
 )
 
 object PrayerAccountabilityEngine {
@@ -144,9 +155,20 @@ object PrayerAccountabilityEngine {
             else -> current.copy(
                 outcome = outcome,
                 missedReason = null,
-                makeupCompleted = false
+                makeupCompleted = false,
+                firstJamaahCompleted = if (outcome == PrayerOutcome.IN_JAMAAH) current.firstJamaahCompleted else false
             )
         }
+    }
+
+    fun setFirstJamaahCompleted(
+        current: PrayerAccountabilityRecord,
+        completed: Boolean
+    ): PrayerAccountabilityRecord {
+        require(!completed || current.outcome == PrayerOutcome.IN_JAMAAH) {
+            "First-jamaah goal is available only when the prayer is recorded as jamaah"
+        }
+        return current.copy(firstJamaahCompleted = completed)
     }
 
     fun setMakeupCompleted(
@@ -193,7 +215,11 @@ object PrayerAccountabilityEngine {
             additionalNawafilRakaat = records.sumOf { it.additionalNawafilRakaat },
             shafAndWitrRakaat = days.sumOf { it.night.shafAndWitrRakaat },
             qiyamRakaat = days.sumOf { it.night.qiyamRakaat },
-            mostCommonMissedReason = reasons.maxByOrNull { it.value }?.key
+            mostCommonMissedReason = reasons.maxByOrNull { it.value }?.key,
+            adhanResponseCount = records.count { it.adhanResponseCompleted },
+            duaAfterAdhanCount = records.count { it.duaAfterAdhanCompleted },
+            firstJamaahCount = records.count { it.firstJamaahCompleted },
+            postPrayerAdhkarCount = records.count { it.postPrayerAdhkarCompleted }
         )
     }
 }

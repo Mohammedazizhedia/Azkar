@@ -35,7 +35,15 @@ class SharedPreferencesPrayerAccountabilityRepositoryTest {
             PrayerOutcome.MISSED,
             MissedPrayerReason.WORK_OR_TRAVEL
         )
-        val day = empty.replace(missed).copy(
+        val day = empty.replace(missed).replace(
+            empty.record(FardPrayer.FAJR).copy(
+                outcome = PrayerOutcome.IN_JAMAAH,
+                firstJamaahCompleted = true,
+                adhanResponseCompleted = true,
+                duaAfterAdhanCompleted = true,
+                postPrayerAdhkarCompleted = true
+            )
+        ).copy(
             night = NightPrayerRecord(date, shafAndWitrRakaat = 3, qiyamRakaat = 8)
         )
 

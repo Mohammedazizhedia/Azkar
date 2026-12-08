@@ -2,6 +2,7 @@ package ai.bfb.azkar
 
 import ai.bfb.azkar.data.prayer.SharedPreferencesPrayerAccountabilityRepository
 import ai.bfb.azkar.domain.prayer.*
+import ai.bfb.azkar.domain.prayer.PrayerDhikrBundles
 import android.content.Context
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.clickable
@@ -33,7 +34,8 @@ internal fun PrayerAccountabilityPanel(
     accent: Color,
     text: Color,
     muted: Color,
-    onFollowUpConfigChanged: () -> Unit
+    onFollowUpConfigChanged: () -> Unit,
+    onOpenPrayerDhikr: (List<String>) -> Unit = {}
 ) {
     val context = LocalContext.current
     val repository = remember(context) {
@@ -152,6 +154,44 @@ internal fun PrayerAccountabilityPanel(
                                     modifier = Modifier.weight(1f)
                                 )
                             }
+                        }                        }
+
+                        if (record.outcome == PrayerOutcome.IN_JAMAAH) {
+                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                Checkbox(
+                                    checked = record.firstJamaahCompleted,
+                                    onCheckedChange = {
+                                        updateRecord(PrayerAccountabilityEngine.setFirstJamaahCompleted(record, it))
+                                    }
+                                )
+                                Text("تحقيق هدف الجماعة الأولى", color = text, style = MaterialTheme.typography.bodySmall)
+                            }
+                        }
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Checkbox(
+                                checked = record.adhanResponseCompleted,
+                                onCheckedChange = { updateRecord(record.copy(adhanResponseCompleted = it)) }
+                            )
+                            Text("الاستجابة للأذان", color = text, style = MaterialTheme.typography.bodySmall)
+                        }
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Checkbox(
+                                checked = record.duaAfterAdhanCompleted,
+                                onCheckedChange = { updateRecord(record.copy(duaAfterAdhanCompleted = it)) }
+                            )
+                            Text("دعاء الوسيلة بعد الأذان", color = text, style = MaterialTheme.typography.bodySmall)
+                        }
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Checkbox(
+                                checked = record.postPrayerAdhkarCompleted,
+                                onCheckedChange = { updateRecord(record.copy(postPrayerAdhkarCompleted = it)) }
+                            )
+                            Text("أذكار ما بعد الصلاة", color = text, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
+                            TextButton(
+                                onClick = {
+                                    onOpenPrayerDhikr(PrayerDhikrBundles.forPrayer(prayer.prayerName).map { it.placementId })
+                                }
+                            ) { Text("فتح الأذكار") }
                         }
                         if (record.outcome == PrayerOutcome.MISSED) {
                             Box {
@@ -228,6 +268,11 @@ internal fun PrayerAccountabilityPanel(
                     "السنن الرواتب: ${summary.rawatibCompletedRakaat} / ${summary.rawatibRequiredRakaat} ركعة مسجلة اليوم",
                     color = accent,
                     fontWeight = FontWeight.SemiBold,
+                    style = MaterialTheme.typography.bodySmall
+                )
+                Text(
+                    "استجابة الأذان: ${summary.adhanResponseCount} • دعاء الوسيلة: ${summary.duaAfterAdhanCount} • الجماعة الأولى: ${summary.firstJamaahCount} • أذكار ما بعد الصلاة: ${summary.postPrayerAdhkarCount}",
+                    color = muted,
                     style = MaterialTheme.typography.bodySmall
                 )
                 HorizontalDivider(color = muted.copy(alpha = 0.18f))

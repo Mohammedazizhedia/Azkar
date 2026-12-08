@@ -34,6 +34,41 @@ class PrayerAccountabilityTest {
         assertFalse(record.makeupCompleted)
     }
 
+    @Test fun firstJamaahGoalIsTrackedSeparatelyFromJamaahOutcome() {
+        val jamaah = PrayerAccountabilityEngine.setOutcome(
+            PrayerAccountabilityRecord(date, FardPrayer.FAJR),
+            PrayerOutcome.IN_JAMAAH
+        )
+        val completed = PrayerAccountabilityEngine.setFirstJamaahCompleted(jamaah, true)
+        assertEquals(PrayerOutcome.IN_JAMAAH, completed.outcome)
+        assertTrue(completed.firstJamaahCompleted)
+        val changedToOnTime = PrayerAccountabilityEngine.setOutcome(completed, PrayerOutcome.ON_TIME)
+        assertFalse(changedToOnTime.firstJamaahCompleted)
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun firstJamaahGoalCannotBeMarkedForAnOnTimeSoloPrayer() {
+        PrayerAccountabilityEngine.setFirstJamaahCompleted(
+            PrayerAccountabilityRecord(date, FardPrayer.FAJR, outcome = PrayerOutcome.ON_TIME),
+            true
+        )
+    }
+
+    @Test fun adhanAndPostPrayerCompletionAreCountedSeparately() {
+        val empty = PrayerAccountabilityDay.empty(date)
+        val day = empty.replace(
+            empty.record(FardPrayer.FAJR).copy(
+                adhanResponseCompleted = true,
+                duaAfterAdhanCompleted = true,
+                postPrayerAdhkarCompleted = true
+            )
+        )
+        val summary = PrayerAccountabilityEngine.summarize(listOf(day))
+        assertEquals(1, summary.adhanResponseCount)
+        assertEquals(1, summary.duaAfterAdhanCount)
+        assertEquals(1, summary.postPrayerAdhkarCount)
+    }
+
     @Test fun missedPrayerCanBeResolvedWithoutChangingItsReason() {
         val missed = PrayerAccountabilityEngine.setOutcome(
             PrayerAccountabilityRecord(date, FardPrayer.ASR),

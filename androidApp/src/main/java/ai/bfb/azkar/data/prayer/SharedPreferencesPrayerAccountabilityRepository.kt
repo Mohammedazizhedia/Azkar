@@ -104,7 +104,11 @@ class SharedPreferencesPrayerAccountabilityRepository(
                     .put("makeupCompleted", record.makeupCompleted)
                     .put("rawatibBeforeCompleted", record.rawatibBeforeCompleted)
                     .put("rawatibAfterCompleted", record.rawatibAfterCompleted)
-                    .put("additionalNawafilRakaat", record.additionalNawafilRakaat))
+                    .put("additionalNawafilRakaat", record.additionalNawafilRakaat)
+                    .put("adhanResponseCompleted", record.adhanResponseCompleted)
+                    .put("duaAfterAdhanCompleted", record.duaAfterAdhanCompleted)
+                    .put("firstJamaahCompleted", record.firstJamaahCompleted)
+                    .put("postPrayerAdhkarCompleted", record.postPrayerAdhkarCompleted))
             }
         })
         put("night", JSONObject()
@@ -128,7 +132,11 @@ class SharedPreferencesPrayerAccountabilityRepository(
                 makeupCompleted = item.optBoolean("makeupCompleted", false),
                 rawatibBeforeCompleted = item.optInt("rawatibBeforeCompleted", 0),
                 rawatibAfterCompleted = item.optInt("rawatibAfterCompleted", 0),
-                additionalNawafilRakaat = item.optInt("additionalNawafilRakaat", 0)
+                additionalNawafilRakaat = item.optInt("additionalNawafilRakaat", 0),
+                adhanResponseCompleted = item.optBoolean("adhanResponseCompleted", false),
+                duaAfterAdhanCompleted = item.optBoolean("duaAfterAdhanCompleted", false),
+                firstJamaahCompleted = item.optBoolean("firstJamaahCompleted", false),
+                postPrayerAdhkarCompleted = item.optBoolean("postPrayerAdhkarCompleted", false)
             )
         }
         val nightJson = json.optJSONObject("night") ?: JSONObject()
