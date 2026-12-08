@@ -88,3 +88,13 @@ No app source, Quran corpus, user data, version/build, or APK was changed in thi
 - حالة الكود: committed on feature branch؛ compile/CI والاختبارات البصرية لم تُشغّل/تُقبل بعد.
 - Commit: `dc0b16b363ca9a10475757ce31f6fe2ebda70ccd`.
 - لم يتم إنشاء APK أو تغيير version/build أو تعديل corpus أو دمج إلى main.
+
+## 2026-12-08 — Study Lens implementation and CI
+- Added a context-preserving ayah study dialog in `QuranReaderScreen.kt`: exact displayed ayah text, surah/ayah/page context, available word-meaning entries with source/edition labels, and a shortcut to the existing local reflection editor.
+- Missing word-meaning packages are explicitly disclosed; the UI does not synthesize tafsir or word meanings.
+- Code commit: `ebef5ff50796c5d0b238ecf5e6172707db27cedd`.
+- PR workflow #1818 completed successfully: verification/build step, Debug APK/version metadata verification, packaging, and artifact uploads all succeeded.
+- Run: https://github.com/Mohammedazizhedia/Azkar/actions/runs/47999570000.
+- Artifacts uploaded: `azkar-v0.3.0-dev-build10-debug-apk`, `azkar-v0.3.0-dev-build10-debug-package`, quality reports, and build metadata.
+- CI success is not device acceptance. Phone/tablet visual validation remains pending.
+- No Quran corpus/text or user data changed; version/build remain 0.3.0-dev / 10; no merge to main.
