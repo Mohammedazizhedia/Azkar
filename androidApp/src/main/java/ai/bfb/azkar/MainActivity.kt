@@ -2586,6 +2586,19 @@ private fun AzkarApp(
                                                         palette.accent.copy(alpha = if (activeCustomGroupMemberDropTargetId == id) .95f else .12f),
                                                         RoundedCornerShape(10.dp)
                                                     )
+                                                    .drawWithContent {
+                                                        drawContent()
+                                                        if (activeCustomGroupMemberDropTargetId == id) {
+                                                            val inset = 6.dp.toPx()
+                                                            drawLine(
+                                                                color = palette.accent,
+                                                                start = androidx.compose.ui.geometry.Offset(inset, 1.dp.toPx()),
+                                                                end = androidx.compose.ui.geometry.Offset(size.width - inset, 1.dp.toPx()),
+                                                                strokeWidth = 3.dp.toPx(),
+                                                                cap = androidx.compose.ui.graphics.StrokeCap.Round
+                                                            )
+                                                        }
+                                                    }
                                                     .padding(start = 8.dp, end = 4.dp, top = 3.dp, bottom = 3.dp),
                                                 verticalAlignment = Alignment.CenterVertically
                                             ) {
