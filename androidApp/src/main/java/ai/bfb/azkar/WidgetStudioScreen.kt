@@ -1077,6 +1077,7 @@ private fun elementLabel(element: DashboardWidgetElement): String = when (elemen
     DashboardWidgetElement.LINKED_COUNTER -> "عداد ذكر مرتبط بالتطبيق"
     DashboardWidgetElement.QIBLA_BEARING -> "اتجاه القبلة"
     DashboardWidgetElement.PRAYER_ACCOUNTABILITY -> "ملخص محاسبة الصلاة"
+    DashboardWidgetElement.QURAN_WIRD_PROGRESS -> "تقدم ورد القرآن اليوم"
 }
 
 private fun kindLabel(kind: WidgetContentKind): String = when (kind) {
