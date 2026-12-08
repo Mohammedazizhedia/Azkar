@@ -200,3 +200,10 @@ User authorization: close only work that has passed its acceptance gate; continu
 - The current Library content source `azkar-encyclopedia-v10_2.source.json` contains an `أذكار الصلاة` category (14 records per indexed metadata) with source/reliability fields; use its canonical records rather than copying dhikr text into Prayer. Audit individual source/count fields before surfacing them.
 - The Adhan-response and post-Adhan Al-Wasilah dua were not found in the Dropbox Elmoshaf folder or the searched V10_2 snippets; do not assume they are already present. Source and verify these texts before adding content.
 - User-reported Dhikr task navigation issue is separately tracked in Issue #24: tapping a saved plan item must open the selected normal Dhikr list/session, not the plan dashboard.
+
+
+## 2026-12-08 — Adhkar Experience Redesign
+- Approved decisions and phase plan: docs/ADHKAR_EXPERIENCE_REDESIGN_ROADMAP.md.
+- P0 audit completed at source-inspection level: global drawer scope, transient completion undo, separate trash store, existing category/dhikr ordering repository, source repetition mapping and Quran-aware renderer identified.
+- P1 first coding slice authored: visibility history domain model, SharedPreferences repository and unit tests. UI wiring and test execution remain open.
+- Continue on feature/adhkar-experience-redesign-2026-12-08; do not merge or build an APK until exact-head validation.
