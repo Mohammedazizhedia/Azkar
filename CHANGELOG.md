@@ -776,3 +776,8 @@
 - Added the first visibility-history implementation slice: domain operations and inverse undo commands, versioned SharedPreferences repository, and unit-test source.
 - Audited current drawer scope and visibility state: drawer is currently rooted at app-level and contains links to non-Adhkar destinations; completion Undo stack is in-memory; manual trash remains a separate store.
 - Tests/build have not been run for this branch head. The visibility history is not yet connected to UI actions. No APK produced.
+
+- Wired durable visibility history into Adhkar: hide operations and Show All are recorded; Show All is scoped to the active collection/subgroup; sequential Undo restores the exact previous hidden/dismissed channel state; added chronological history dialog.
+- Preserved hidden completed/dismissed items across group switches and Home navigation; restoration is explicit through Show All/Undo. Immediate completion Undo remains.
+- Restricted the Adhkar drawer gesture and menu trigger to the Adhkar browsing route and close it when navigating away.
+- Local Kotlin domain smoke test passed; Android Gradle/JUnit, lint, Compose build and APK remain unverified.
