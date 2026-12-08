@@ -16,7 +16,7 @@ Legend: [x] source integrated; exact-head validation may still be pending. [ ] n
 - [~] P3 existing step-based category/dhikr reorder handles and custom-group rename are present; canonical-category display alias editor is now integrated; true free-position drag/drop, subgroup reorder and alias tests remain open.
 - [x] P4 existing 12/24-hour preference, visual HSV picker and 0–100% opacity controls are present.
 - [~] P6 typed preferences and Settings UI plus an initial in-app translucent bubble renderer are integrated (tap expand/collapse, long-press scale/fade hide, drag and edge docking, haptics/sound). Final glass-burst polish, external overlay/permissions, lock-screen behavior, scheduled delivery and HarmonyOS remain open.
-- [x] Grid-card curtain rendering with two-column tiles and per-tile rename/reorder menu; compact-list density styling remains open.
+- [x] Grid-card curtain rendering with two-column tiles and per-tile rename/reorder menu; compact-list text/icon sizing and outer padding are applied.
 - [ ] P5 repetition-source precedence and Quran text-template marker audit.
 - [x] Automatic hidden-item restore wiring for incomplete-category exit and leave/return policies; RESTORE operations are durable and undoable. Exact-head tests remain pending.
 - [ ] P7 exact-head JVM/instrumentation tests, Android compile, lint, CI, Debug APK and physical-device validation.
@@ -171,3 +171,9 @@ Inspect current MainActivity navigation, collection/group IDs, current temporary
 - Closing Settings reloads bubble preferences and restores a bubble dismissed during the current session when the feature remains enabled.
 - This is an initial in-app renderer, not the final visual acceptance. It does not yet provide the external Android overlay service/permission flow, lock-screen behavior, schedule delivery, editable custom gradient, burst particle/glass-fragment effect, or HarmonyOS implementation.
 - Build/tests/CI/APK/device verification remain unconfirmed; the PR is still draft and no Actions run exists for the current branch head.
+
+
+## 2026-12-08 — Compact-list density and bubble integration follow-up
+- Compact-list mode now reduces drawer text/icon sizing and outer list padding while preserving the selected custom icon-size control.
+- Updated the PR summary to distinguish the initial in-app bubble renderer from unfinished external-overlay, scheduling, final glass-fragment animation and device-QA work.
+- The workflow definition is `.github/workflows/build-android.yml`; it runs unit tests, Android-test Kotlin compilation, lint and Debug APK assembly for pull requests targeting `main`. No Actions run is currently recorded for this draft PR head, so no compile/test/APK result is claimed.
