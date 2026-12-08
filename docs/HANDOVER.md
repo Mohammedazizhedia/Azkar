@@ -872,3 +872,10 @@ Read first:
 - Android documents the platform Ed25519 Signature algorithm as API 33+, while the app minSdk is 26. Avoid using the platform JCA Ed25519 provider directly for this feature.
 - Separate work branch adds Bouncy Castle 1.87 lightweight verifier using the existing pinned X.509 public key, plus RFC 8032 known-answer tests (valid signature and tampered catalog rejection).
 - Changes are not CI/device verified yet. Keep them off PR #29 while its current workflow is running; no merge or APK claim.
+
+
+## Download Center UI first slice — 2026-12-08
+- New QuranDownloadCenterDialog.kt provides available / installed / import tabs and is reachable from the Quran reader toolbar.
+- Installed-package provenance is displayed; local ZIP import reuses the current validated picker.
+- No live catalog or durable package endpoint exists yet; available tab says so and exposes no fake download action.
+- UI, Bouncy Castle Ed25519 verifier, and worker integrity changes remain on work/mushaf-download-center-integrity and have not been CI/device tested. Do not update PR #29 while Workflow #1850 is running.
