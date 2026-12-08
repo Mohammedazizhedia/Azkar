@@ -153,14 +153,15 @@ jobs:
           BUILD_TOOLS="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n 1)"
           VERSION="$(tr -d '\r\n' < VERSION)"
           BUILD_NUMBER="$(tr -d '\r\n' < BUILD_NUMBER)"
-          "$BUILD_TOOLS" dump badging "$APK_SOURCE" | grep -F "package: name='ai.bfb.azkar' versionCode='$BUILD_NUMBER' versionName='$VERSION'"
+          "$BUILD_TOOLS" dump badging "$APK_SOURCE" | grep -F "package: name='ai.bfb.azkar.debug' versionCode='$BUILD_NUMBER' versionName='${VERSION}-debug'"
           mkdir -p dist
           APK_NAME="Azkar_v${VERSION}_build${BUILD_NUMBER}_debug.apk"
           cp "$APK_SOURCE" "dist/$APK_NAME"
           sha256sum "dist/$APK_NAME" > dist/SHA256SUMS.txt
           {
-            echo "Application ID: ai.bfb.azkar"
+            echo "Application ID: ai.bfb.azkar.debug"
             echo "Version: $VERSION"
+            echo "APK versionName: ${VERSION}-debug"
             echo "Build number: $BUILD_NUMBER"
             echo "Variant: debug"
             echo "Signing: Android debug key; no release signing secrets used"
