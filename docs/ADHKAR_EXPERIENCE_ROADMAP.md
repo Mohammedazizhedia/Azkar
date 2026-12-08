@@ -15,7 +15,7 @@ Legend: [x] source integrated; exact-head validation may still be pending. [ ] n
 - [x] P2 Adhkar-only drawer route gating, nested hierarchy, width/icon/label preferences, right-edge drawer gesture, left-edge swipe recognizer, optional hamburger and curtain master toggle integrated; device conflict QA remains pending.
 - [~] P3 existing step-based category/dhikr reorder handles and custom-group rename are present; canonical-category display alias editor is now integrated; true free-position drag/drop, subgroup reorder and alias tests remain open.
 - [x] P4 existing 12/24-hour preference, visual HSV picker and 0–100% opacity controls are present.
-- [x] P6 typed bubble/curtain/restoration preferences, additive persistence and dedicated Settings UI are integrated. Live bubble rendering, burst/drag/flick/dock, external overlay and scheduled notification delivery remain open.
+- [~] P6 typed preferences and Settings UI plus an initial in-app translucent bubble renderer are integrated (tap expand/collapse, long-press scale/fade hide, drag and edge docking, haptics/sound). Final glass-burst polish, external overlay/permissions, lock-screen behavior, scheduled delivery and HarmonyOS remain open.
 - [x] Grid-card curtain rendering with two-column tiles and per-tile rename/reorder menu; compact-list density styling remains open.
 - [ ] P5 repetition-source precedence and Quran text-template marker audit.
 - [x] Automatic hidden-item restore wiring for incomplete-category exit and leave/return policies; RESTORE operations are durable and undoable. Exact-head tests remain pending.
@@ -162,3 +162,12 @@ Inspect current MainActivity navigation, collection/group IDs, current temporary
 - Added a unit test that verifies Undo of an automatic RESTORE re-hides the exact previous placements in the original channels.
 - Implemented the curtain GRID_CARDS presentation with two-column category tiles and per-tile menu actions for rename and ordered move up/down. List mode retains existing drag handles and menu; compact-list presentation remains a distinct stored preference but its density styling still needs finishing.
 - Exact-head Gradle tests, Android compilation, lint, CI, APK and device validation remain pending. These changes are source-level only until the build workflow reports success.
+
+
+## 2026-12-08 — In-app floating bubble renderer
+- Added `DhikrFloatingBubbleOverlay.kt` and connected it to the app-level content overlay, controlled by the persisted master switch and in-app visibility preference.
+- Initial renderer uses translucent multi-colour gradients, soft glass highlight/border/shadow, adjustable opacity and size, optional wind-like drift, and an expandable dhikr card sourced from the current visible adhkar.
+- Single tap expands/collapses; long press triggers a scale/fade glass-pop and hides the bubble for the current app session; drag moves it and crossing the horizontal threshold docks it to the opposite edge. Haptic and click sound follow the saved toggles.
+- Closing Settings reloads bubble preferences and restores a bubble dismissed during the current session when the feature remains enabled.
+- This is an initial in-app renderer, not the final visual acceptance. It does not yet provide the external Android overlay service/permission flow, lock-screen behavior, schedule delivery, editable custom gradient, burst particle/glass-fragment effect, or HarmonyOS implementation.
+- Build/tests/CI/APK/device verification remain unconfirmed; the PR is still draft and no Actions run exists for the current branch head.
