@@ -576,13 +576,15 @@ private fun AzkarApp(
     val visibilityHistoryRepository = remember(context) {
         SharedPreferencesDhikrVisibilityHistoryRepository(context.applicationContext)
     }
-    var visibilityHistoryError by remember { mutableStateOf<String?>(null) }
-    var visibilityHistoryLoaded by remember { mutableStateOf(false) }
-    var visibilityHistory by remember(visibilityHistoryRepository) { mutableStateOf(emptyList<DhikrVisibilityOperation>()) }
-    LaunchedEffect(visibilityHistoryRepository) {
-        runCatching { withContext(Dispatchers.IO) { visibilityHistoryRepository.load() } }
-            .onSuccess { visibilityHistory = it; visibilityHistoryError = null; visibilityHistoryLoaded = true }
-            .onFailure { visibilityHistoryError = it.message ?: "تعذر قراءة سجل الإخفاء"; visibilityHistoryLoaded = true }
+    val initialVisibilityHistoryLoad = remember(visibilityHistoryRepository) {
+        runCatching { visibilityHistoryRepository.load() }
+    }
+    var visibilityHistoryError by remember(visibilityHistoryRepository) {
+        mutableStateOf(initialVisibilityHistoryLoad.exceptionOrNull()?.message)
+    }
+    var visibilityHistoryLoaded by remember(visibilityHistoryRepository) { mutableStateOf(true) }
+    var visibilityHistory by remember(visibilityHistoryRepository) {
+        mutableStateOf(initialVisibilityHistoryLoad.getOrDefault(emptyList()))
     }
     var completionVisibilityOperationIds by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
     var showVisibilityHistoryDialog by remember { mutableStateOf(false) }
