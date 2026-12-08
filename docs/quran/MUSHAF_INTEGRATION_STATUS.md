@@ -155,3 +155,10 @@ No app source, Quran corpus, user data, version/build, or APK was changed in thi
 - The available tab explicitly states that no live signed catalog or durable hosted package URL is published yet. It contains no fake download actions and does not claim optional packages are available.
 - The UI is a first interface slice only. It is not yet connected to live catalog loading, WorkManager progress/cancel/resume controls, storage management, or optional-package stores.
 - Code is on work/mushaf-download-center-integrity only and has not been compiled, CI-tested, or device-tested. Do not include it in an APK claim until a new successful run.
+
+
+## 2026-12-08 — PR #29 build recovery verified
+- PR #29 Workflow #1850 (`48018232715`) completed successfully on PR head `a895d879e70994227bf458d17047ac63ee420d66` after the BuildConfig import fix was added to that PR branch.
+- Confirmed uploaded artifacts: Debug APK, Debug ZIP package, build metadata, quality reports, and Tanzil Quran offline package artifact. Artifact expiry: 2026-12-22.
+- This validates the PR #29 code at that exact head, including the BuildConfig compile fix. It does not validate the separate `work/mushaf-download-center-integrity` changes added afterward (Bouncy Castle Ed25519 compatibility, RFC 8032 tests, download-center dialog), which still need their own CI run.
+- No physical-device test, no durable catalog/package hosting, no production in-app download, no merge to main. Version/build remain 0.3.0-dev / 10.
