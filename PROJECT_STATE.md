@@ -1489,3 +1489,10 @@ This checkpoint records source changes already present on `main` and separates t
 - Artifacts: `azkar-v0.3.0-dev-build10-debug-apk`, `azkar-v0.3.0-dev-build10-debug-package`, `azkar-quality-reports`, `azkar-build-metadata`.
 - Current version/build remain 0.3.0-dev / 10. CI success does not mean physical device acceptance; phone/tablet testing remains pending.
 - No Quran text or user data changed. No merge to main.
+
+## 2026-12-08 — Mushaf accessibility batch verified
+- PR #29 head: `8a72635ae792f671760ea733a52ab665884b736c`.
+- Study Lens is now exposed through a TalkBack custom action «دراسة الآية», without removing share/word interactions.
+- Workflow #1821 succeeded, including verification, Debug APK build, metadata verification, ZIP packaging, quality reports and artifact uploads: https://github.com/Mohammedazizhedia/Azkar/actions/runs/48000286754.
+- This confirms CI for the current head, not physical-device acceptance. Phone/tablet RTL, TalkBack, and responsive visual checks remain open.
+- Version/build unchanged: `0.3.0-dev` / `10`; no merge to main.
