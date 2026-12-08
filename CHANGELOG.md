@@ -793,3 +793,9 @@
 - Expanded glass, Home card, per-card and image-overlay opacity controls to 0–100%.
 - Added a visual gradient color picker for global and Home appearance colors, with advanced HEX entry optional and debounced updates.
 - Added unit-test source for time-format selection and opacity boundaries; not yet executed by Gradle.
+
+
+## 2026-12-08 — Adhkar UX requirements and domain contract
+- Added approved requirements for the iridescent bubble's expanded/dismissed/docked interaction, complete appearance and schedule controls, both-edge curtain gestures and settings, editable group labels, drag/drop ordering, and automatic hidden-item restoration policies.
+- Added typed domain contracts and pure tests for bubble interaction state, curtain preferences and hidden-item restoration triggers.
+- UI integration, persistence, Android overlay, schedule delivery, tests, build and device validation remain pending.
