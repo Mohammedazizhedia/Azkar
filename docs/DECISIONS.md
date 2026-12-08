@@ -310,7 +310,7 @@ Do not delete or materially weaken an approved requirement without explicit user
 
 ### Remaining work
 - Run the full JVM test suite and Android lint/build after authorization; verify the prayer session opens every referenced V11 placement and Back navigation on-device.
-- Integrate prayer items into the Daily Plan's counted task/progress model rather than only its dedicated prayer summary card, with the accountability repository remaining the single source of truth.
+- Verify the prayer-aware Daily Plan scoring with the added regression suite and device checks; fard and rawatib progress is now derived from the existing accountability repository as the single source of truth.
 - Complete IANA time-zone selection/verification, licensed Adhan catalogue/downloads, and review smart-silent/Friday-mode restoration interactions.
 
 
