@@ -34,6 +34,10 @@ import ai.bfb.azkar.domain.analytics.CounterAnalytics
 import ai.bfb.azkar.domain.suggestions.SmartDhikrCandidate
 import ai.bfb.azkar.domain.suggestions.SmartDhikrSuggestionEngine
 import ai.bfb.azkar.data.trash.SharedPreferencesDhikrTrashRepository
+import ai.bfb.azkar.data.visibility.SharedPreferencesDhikrVisibilityHistoryRepository
+import ai.bfb.azkar.domain.visibility.DhikrVisibilityHistory
+import ai.bfb.azkar.domain.visibility.DhikrVisibilityOperation
+import ai.bfb.azkar.domain.visibility.DhikrVisibilityOperationKind
 import ai.bfb.azkar.domain.trash.TrashEntry
 import ai.bfb.azkar.data.widget.SharedPreferencesPrayerDashboardRepository
 import ai.bfb.azkar.data.quran.QuranOfflinePackageRepository
@@ -87,6 +91,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
@@ -102,6 +107,7 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.foundation.Canvas
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.material3.*
@@ -573,6 +579,76 @@ private fun AzkarApp(
         mutableStateOf(prefs.getStringSet(dismissedPreferenceKey, emptySet()).orEmpty().toSet())
     }
     var completionUndoStack by remember { mutableStateOf<List<DhikrCompletionUndo>>(emptyList()) }
+    val visibilityHistoryRepository = remember(context) {
+        SharedPreferencesDhikrVisibilityHistoryRepository(context.applicationContext)
+    }
+    val initialVisibilityHistoryLoad = remember(visibilityHistoryRepository) {
+        runCatching { visibilityHistoryRepository.load() }
+    }
+    var visibilityHistoryError by remember(visibilityHistoryRepository) {
+        mutableStateOf(initialVisibilityHistoryLoad.exceptionOrNull()?.message)
+    }
+    var visibilityHistoryLoaded by remember(visibilityHistoryRepository) { mutableStateOf(true) }
+    var visibilityHistory by remember(visibilityHistoryRepository) {
+        mutableStateOf(initialVisibilityHistoryLoad.getOrDefault(emptyList()))
+    }
+    var completionVisibilityOperationIds by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
+    var showVisibilityHistoryDialog by remember { mutableStateOf(false) }
+
+    fun persistVisibilityOperation(kind: DhikrVisibilityOperationKind, placementIds: List<String>): String? {
+        if (!visibilityHistoryLoaded || visibilityHistoryError != null) return null
+        val affected = placementIds.distinct()
+        if (affected.isEmpty()) return null
+        val previousHidden = hiddenCompletedIds.intersect(affected.toSet())
+        val operation = DhikrVisibilityOperation(
+            kind = kind,
+            collectionId = selectedCollection,
+            placementIds = affected,
+            scopeKey = todayKey,
+            occurredAtEpochMillis = System.currentTimeMillis(),
+            previouslyHiddenPlacementIds = previousHidden.toList(),
+            previouslyDismissedPlacementIds = dismissedCompletedIds.intersect(affected.toSet()).minus(previousHidden).toList()
+        )
+        return runCatching {
+            val updated = DhikrVisibilityHistory.append(visibilityHistory, operation)
+            visibilityHistoryRepository.save(updated)
+            visibilityHistory = updated
+            visibilityHistoryError = null
+            operation.id
+        }.getOrElse {
+            visibilityHistoryError = it.message ?: "تعذر حفظ سجل الإخفاء"
+            null
+        }
+    }
+
+    fun undoLatestVisibilityChange(expectedOperationId: String? = null): Boolean {
+        if (!visibilityHistoryLoaded || visibilityHistoryError != null) return false
+        val result = DhikrVisibilityHistory.undoLatest(
+            history = visibilityHistory,
+            nowEpochMillis = System.currentTimeMillis(),
+            expectedOperationId = expectedOperationId
+        ) ?: return false
+        return runCatching {
+            if (result.command.scopeKey.isBlank() || result.command.scopeKey == todayKey) {
+                val affected = result.command.placementIds.toSet()
+                val restoredHidden = (hiddenCompletedIds - affected) + result.command.restoreHiddenPlacementIds
+                val restoredDismissed = (dismissedCompletedIds - affected) + result.command.restoreDismissedPlacementIds
+                check(
+                    prefs.edit().putStringSet(hiddenPreferenceKey, restoredHidden)
+                        .putStringSet(dismissedPreferenceKey, restoredDismissed).commit()
+                ) { "تعذر حفظ حالة ظهور الأذكار بعد التراجع" }
+                hiddenCompletedIds = restoredHidden
+                dismissedCompletedIds = restoredDismissed
+            }
+            visibilityHistoryRepository.save(result.history)
+            visibilityHistory = result.history
+            visibilityHistoryError = null
+            true
+        }.getOrElse {
+            visibilityHistoryError = it.message ?: "تعذر التراجع عن آخر عملية"
+            false
+        }
+    }
     var activePlanDhikrDate by remember {
         mutableStateOf(initialPlanDate?.let { runCatching { LocalDate.parse(it) }.getOrNull() })
     }
@@ -580,15 +656,9 @@ private fun AzkarApp(
     var returnToPrayerDashboardAfterDhikr by remember { mutableStateOf(false) }
     var prayerSessionDhikrIds by remember { mutableStateOf<Set<String>?>(null) }
     var initialPlanDeepLinkConsumed by remember { mutableStateOf(false) }
-    // Completed-card hiding is temporary for the current reading session.
-    // Returning home restores visibility without changing counter progress/history.
-    fun restoreHiddenAdhkarForListSwitch() {
-        prefs.edit().remove(hiddenPreferenceKey).remove(dismissedPreferenceKey).apply()
-        hiddenCompletedIds = emptySet()
-        dismissedCompletedIds = emptySet()
-    }
+    // Keep hidden cards across collection switches and Home; restore them explicitly.
+    fun restoreHiddenAdhkarForListSwitch() = Unit
     fun restoreHiddenAdhkarWhenReturningHome() {
-        restoreHiddenAdhkarForListSwitch()
         completionUndoStack = emptyList()
         activePlanDhikrDate = null
     }
@@ -601,7 +671,7 @@ private fun AzkarApp(
         }.let { items ->
             prayerSessionDhikrIds?.let { ids -> items.filter { it.id in ids } } ?: items
         }
-        val orderedItems = personalizationRepository.ordered(selectedCollection, selectedItems)
+        val orderedItems = personalizationRepository.ordered(dhikrOrderScopeId(selectedCollection, selectedSubgroupId), selectedItems)
         val notTrashed = orderedItems.filterNot { it.id in hiddenDhikrIds }
         if (showCompletedDhikr) notTrashed else notTrashed.filterNot { item ->
             item.id in dismissedCompletedIds ||
