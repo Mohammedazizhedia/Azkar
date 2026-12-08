@@ -11,9 +11,6 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import java.net.HttpURLConnection
 import java.net.URL
-import java.security.KeyFactory
-import java.security.Signature
-import java.security.spec.X509EncodedKeySpec
 import java.util.Base64
 import org.json.JSONObject
 
@@ -120,13 +117,13 @@ class QuranDownloadCenterRepository(private val context: Context) {
     }
 
     private fun verifySignature(catalog: ByteArray, signatureBase64: String) {
-        val key = KeyFactory.getInstance("Ed25519").generatePublic(
-            X509EncodedKeySpec(Base64.getDecoder().decode(BuildConfig.QURAN_CATALOG_PUBLIC_KEY_X509))
-        )
-        val verifier = Signature.getInstance("Ed25519")
-        verifier.initVerify(key)
-        verifier.update(catalog)
-        check(verifier.verify(Base64.getDecoder().decode(signatureBase64))) { "Catalog signature is invalid" }
+        check(
+            QuranCatalogSignatureVerifier.verify(
+                catalog,
+                signatureBase64,
+                BuildConfig.QURAN_CATALOG_PUBLIC_KEY_X509
+            )
+        ) { "Catalog signature is invalid" }
     }
 
     companion object {
