@@ -1095,7 +1095,7 @@ private fun AzkarApp(
                     drawerContentColor = palette.text
                 ) {
                     Column(
-                        Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()).padding(14.dp),
+                        Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()).padding(if (curtainPreferences.presentation == DrawerPresentation.COMPACT_LIST) 9.dp else 14.dp),
                         verticalArrangement = Arrangement.spacedBy(5.dp)
                     ) {
                         Text("أذكار", color = palette.accent, fontSize = 24.sp, fontWeight = FontWeight.Bold)
@@ -1133,7 +1133,7 @@ private fun AzkarApp(
                                                             adhkarCategoryIcon(id),
                                                             contentDescription = null,
                                                             tint = if (selectedCollection == id) palette.accent else palette.muted,
-                                                            modifier = Modifier.size(curtainPreferences.iconSizeDp.dp)
+                                                            modifier = Modifier.size((curtainPreferences.iconSizeDp - if (curtainPreferences.presentation == DrawerPresentation.COMPACT_LIST) 2 else 0).dp)
                                                         )
                                                     }
                                                     if (curtainPreferences.showLabels) {
@@ -1193,7 +1193,7 @@ private fun AzkarApp(
                             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                 NavigationDrawerItem(
                                     modifier = Modifier.weight(1f),
-                                    label = { Text(label, fontSize = if (curtainPreferences.showLabels) 14.sp else 1.sp, color = if (curtainPreferences.showLabels) palette.text else Color.Transparent) },
+                                    label = { Text(label, fontSize = if (!curtainPreferences.showLabels) 1.sp else if (curtainPreferences.presentation == DrawerPresentation.COMPACT_LIST) 12.sp else 14.sp, color = if (curtainPreferences.showLabels) palette.text else Color.Transparent) },
                                     selected = selectedCollection == id,
                                     onClick = {
                                         handleAdhkarCollectionChange(id)
@@ -1203,7 +1203,7 @@ private fun AzkarApp(
                                         adhkarBrowseLevel = if (openLeafGroupsDirectly && !hasSubgroups && id != "favorites") 2 else 1
                                         scope.launch { drawerState.close() }
                                     },
-                                    icon = { if (curtainPreferences.showIcons) Icon(adhkarCategoryIcon(id), contentDescription = null, tint = if (selectedCollection == id) palette.accent else palette.muted, modifier = Modifier.size(curtainPreferences.iconSizeDp.dp)) },
+                                    icon = { if (curtainPreferences.showIcons) Icon(adhkarCategoryIcon(id), contentDescription = null, tint = if (selectedCollection == id) palette.accent else palette.muted, modifier = Modifier.size((curtainPreferences.iconSizeDp - if (curtainPreferences.presentation == DrawerPresentation.COMPACT_LIST) 2 else 0).dp)) },
                                     colors = NavigationDrawerItemDefaults.colors(
                                         selectedContainerColor = palette.accent.copy(alpha = .16f),
                                         selectedTextColor = palette.accent,
@@ -1258,9 +1258,9 @@ private fun AzkarApp(
                         if (drawerSubgroups.isNotEmpty()) {
                             Text("التصنيفات الفرعية", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                             NavigationDrawerItem(
-                                label = { Text("كل التصنيفات", fontSize = if (curtainPreferences.showLabels) 14.sp else 1.sp, color = if (curtainPreferences.showLabels) palette.text else Color.Transparent) },
+                                label = { Text("كل التصنيفات", fontSize = if (!curtainPreferences.showLabels) 1.sp else if (curtainPreferences.presentation == DrawerPresentation.COMPACT_LIST) 12.sp else 14.sp, color = if (curtainPreferences.showLabels) palette.text else Color.Transparent) },
                                 selected = selectedSubgroupId == null && adhkarBrowseLevel == 1,
-                                icon = { if (curtainPreferences.showIcons) Icon(Icons.Default.FolderOpen, contentDescription = null, modifier = Modifier.size(curtainPreferences.iconSizeDp.dp)) },
+                                icon = { if (curtainPreferences.showIcons) Icon(Icons.Default.FolderOpen, contentDescription = null, modifier = Modifier.size((curtainPreferences.iconSizeDp - if (curtainPreferences.presentation == DrawerPresentation.COMPACT_LIST) 2 else 0).dp)) },
                                 onClick = { selectedSubgroupId = null; adhkarBrowseLevel = 1; scope.launch { drawerState.close() } }
                             )
                             drawerSubgroups.forEach { sub ->
@@ -1270,9 +1270,9 @@ private fun AzkarApp(
                                     Row(verticalAlignment = Alignment.CenterVertically) {
                                         NavigationDrawerItem(
                                             modifier = Modifier.weight(1f),
-                                            label = { Text(sub.subgroupLabel.orEmpty(), fontSize = if (curtainPreferences.showLabels) 14.sp else 1.sp, color = if (curtainPreferences.showLabels) palette.text else Color.Transparent) },
+                                            label = { Text(sub.subgroupLabel.orEmpty(), fontSize = if (!curtainPreferences.showLabels) 1.sp else if (curtainPreferences.presentation == DrawerPresentation.COMPACT_LIST) 12.sp else 14.sp, color = if (curtainPreferences.showLabels) palette.text else Color.Transparent) },
                                             selected = selectedSubgroupId == subgroupId && adhkarBrowseLevel == 2,
-                                            icon = { if (curtainPreferences.showIcons) Icon(Icons.Default.FolderOpen, contentDescription = null, modifier = Modifier.size(curtainPreferences.iconSizeDp.dp)) },
+                                            icon = { if (curtainPreferences.showIcons) Icon(Icons.Default.FolderOpen, contentDescription = null, modifier = Modifier.size((curtainPreferences.iconSizeDp - if (curtainPreferences.presentation == DrawerPresentation.COMPACT_LIST) 2 else 0).dp)) },
                                             onClick = {
                                                 selectedSubgroupId = subgroupId
                                                 adhkarBrowseLevel = 2
