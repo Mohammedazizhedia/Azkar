@@ -935,16 +935,22 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - The CI APK is still signed with a temporary runner Debug certificate because `AZKAR_DEBUG_KEYSTORE_BASE64` has not yet been configured. It is not guaranteed to install as an update over the previous Debug APK. See `docs/DEBUG_SIGNING_SETUP.md`. No Release build or physical-device validation is claimed.
 
 
-## Coordinator execution batch — 2026-12-08 18:45 UTC
+## Verified execution update — 2026-12-08 18:46 UTC
 
-**Scope ownership:** Bubble and side-curtain implementation remains with the user's separate conversation; do not edit or merge its files here. This workstream owns the remaining areas. No independent background Agents have reported; role assignments are not claims of autonomous execution.
+- **XLSX fail-closed repair merged:** PR #34 merged as `8e5f94eb2a51185a29607de08db2ded32b08b6e9` after exact-head CI #1865 passed Kotlin compilation, JVM tests, Android test compilation and lint. Added worksheet-specific failure for missing headers, missing count/benefit/source columns and empty eligible category sheets. No APK was built. Issues #4 and #12 remain open for actual workbook import through Android SAF and Huawei/Samsung device acceptance.
+- **Quran catalog publishing:** PR #33 remains draft. Exact-head CI #1864 passed catalog builder/signature tests, Tanzil package validation, JVM tests, Android test compilation, Kotlin compilation and lint. The APK job was skipped. No signing secret was accessed and no catalog was published.
+- **Quran wird widget:** PR #35 remains draft and exact-head CI is pending. It adds a Glance element backed by the existing date-keyed DailyPlanStore, with exact task-ID matching and no inferred page range or second progress store.
+- **Prayer/Adhan:** source audit is documented in issue #10. Multi-city/season official fixtures and physical Huawei/Samsung alarm/audio evidence remain outstanding.
+- **Daily Plan/Dhikr:** stable-ID multi-select and deduplication exist. Mixed-category plan-session navigation remains incomplete because the current MainActivity callback opens one item's original category/subgroup rather than all selected date-plan Dhikr IDs. This shared-file change is held until the separate Bubble/Curtain conversation's ownership window is clear.
+- **Scope boundary:** Bubble and side-curtain implementation remains with the user's separate conversation. Do not modify its files here.
+- **Version/build:** preserve `0.3.0-dev` / build `10`; Debug only. No APK or Release artifact was created in this batch.
+- **No PR other than #34 was merged in this batch.** No physical-device acceptance is claimed.
 
-**Verified delivery state:**
-- **Quran catalog publisher — PR #33:** clean branch based on current main. Exact-head workflow #1864 passed publisher tests, Tanzil offline package validation, JVM tests, Android test compilation, Kotlin compilation and lint. APK job was skipped; artifacts are only the offline Quran package and QA reports. PR remains draft. No signing secret was accessed and no catalog was published.
-- **XLSX import integrity — PR #34:** draft proposal to reject eligible category sheets with missing headers, missing count/benefit/source columns, or no importable rows, instead of silently skipping them. CI pending. Actual Android SAF and device-provider validation remain open.
-- **Quran wird in Glance — PR #35:** draft proposal adds a Widget Studio element reading the existing date-keyed DailyPlanStore and exact task-ID page progress; no second progress store and no inferred page ranges. CI pending; launcher/device validation remains open.
-- **Prayer/Adhan:** source audit confirms offline calculation, exact/inexact alarm fallback, reboot/time/timezone rescheduling and local-URI media playback. Official multi-city/season fixture coverage and physical-device alarm/audio evidence remain missing; issue #10 stays open.
-- **Daily Plan/Dhikr:** stable-ID selection, category/subgroup/individual selection and deduplication are present. Mixed-group plan-session navigation is still incomplete: the current callback opens one item's original category/subgroup rather than a unified list of all selected plan IDs. Fix is held until shared MainActivity ownership is coordinated with the separate active UI work.
-- **Version:** preserve `0.3.0-dev` / build `10`; Debug only. No APK build in this batch.
 
-**No PR was merged.** The only successful CI claim is PR #33 workflow #1864. PR #34 and #35 await exact-head CI. Physical device acceptance is not claimed.
+## PR #35 — Quran wird Glance integration
+
+- Added the selectable `QURAN_WIRD_PROGRESS` widget element and Studio label.
+- Reads the device-local date's existing Daily Plan and task-scoped Quran page progress. It does not create a second progress store or infer a page range from the task target/title.
+- Uses exact task IDs and displays a safe unavailable state if the stored plan/progress cannot be read.
+- Added unit coverage for exact task-ID isolation, missing progress/range and manual completion, plus widget configuration persistence coverage.
+- PR #35 is draft; exact-head CI is pending. Physical launcher/resize/refresh validation on Huawei and Samsung remains required.
