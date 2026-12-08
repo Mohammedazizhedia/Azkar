@@ -799,3 +799,7 @@ Read first:
 - First code slice: domain visibility action model, versioned SharedPreferences repository, and JVM test source are added. Not wired into current UI actions yet.
 - No tests or build have been executed for this branch head. No APK exists for this workstream. Keep 0.3.0-dev / Build 10 and Debug-only.
 - Next: wire visibility log to hide/restore/show-all, add UI for chronological history and sequential undo, test persistence across restart, then gate and redesign the drawer.
+
+- Follow-up implementation: P1 visibility history now records HIDE and SHOW_ALL with exact prior hidden/dismissed channel snapshots, supports per-collection Show All, sequential Undo and a history dialog. The existing immediate completion Undo remains. Hidden completed/dismissed IDs now persist across collection/Home navigation.
+- Drawer gesture and menu trigger are route-gated to Adhkar browsing only; navigation away closes the drawer. Drawer visual/hierarchy redesign is still pending.
+- Domain Kotlin smoke test passed in the local environment; Gradle/JUnit, lint, Android compilation, CI and APK are not verified.
