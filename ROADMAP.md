@@ -790,3 +790,6 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 
 - [x] Add foreground retry for expired prayer quiet-mode restoration after DND policy access returns; preserve manual DND changes.
 - [ ] Validate DND permission revocation/regrant and manual-filter changes on supported Android devices.
+
+- [x] Add selectable IANA time-zone IDs to prayer setup while preserving manual entry and explicit city-zone verification.
+- [ ] Verify zone selection, daylight-saving transitions, and prayer alarms across travel/time-zone changes on devices.
