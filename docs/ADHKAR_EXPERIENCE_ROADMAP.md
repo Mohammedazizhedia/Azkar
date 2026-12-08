@@ -1,0 +1,75 @@
+# Azkar Adhkar Experience Redesign — Roadmap
+**Updated:** 2026-12-08  
+**Branch:** feature/adhkar-experience-redesign-2026-12-08  
+**Baseline:** 0.3.0-dev / Build 10 / Debug only
+
+## Status
+- [x] User approved bubble placement = both (in-app + external opt-in Android overlay).
+- [x] User approved drawer access = gesture plus visible control.
+- [x] User approved hidden management = show all + sequential undo + full history.
+- [x] Feature branch created from current main.
+- [x] Master prompt and detailed UX/technical specification drafted.
+- [ ] P0 baseline audit complete and affected-file map signed off.
+- [ ] P1 durable visibility history implemented, wired, and tested.
+- [ ] P2 Adhkar-only drawer and hierarchical navigation.
+- [ ] P3 toolbar, subtitles, four-action menu, and drag reorder.
+- [ ] P4 clock format, visual color picker, 0–100 opacity.
+- [ ] P5 repetition-source precedence and text-template marker audit.
+- [ ] P6 soap-bubble shell and opt-in external overlay.
+- [ ] P7 integrated QA and exact-head Debug build.
+
+## Phase plan
+### P0 — Audit and safety baseline
+Inspect current MainActivity navigation, collection/group IDs, current temporary completion Undo, trash/hidden persistence, personalization order store, content markers and settings persistence. Record file map and regression constraints.
+
+### P1 — Durable hide/restore history (first implementation slice)
+- Domain event/action model with stable IDs, timestamps, group identity and reversal state.
+- Persistence repository with versioned, bounded history.
+- Hide/restore/show-all event recording.
+- Sequential undo and show-all use cases.
+- Unit tests for chronology, duplicate IDs, empty history, bounded retention and reverse semantics.
+- Wire to current Adhkar list only after behavior is tested; do not touch trash/counter state.
+
+### P2 — Adhkar-only drawer
+- Gate drawer gestures and visible trigger by Adhkar route.
+- Right-edge swipe in RTL, compact width and close behavior.
+- Accordion section/subgroup/dhikr hierarchy and semantic icons.
+- Persist expansion state and ordering.
+- Drag-and-drop with accessible move controls.
+
+### P3 — Adhkar toolbar/list
+- Consistent top bars across all destinations.
+- Dedicated Adhkar toolbar hierarchy and readable count subtitle.
+- Improve four-action menu without losing current actions.
+- Drag reorder inside current group; preserve stable placement IDs and list scroll.
+
+### P4 — Preferences
+- App-level 12/24/system time display setting.
+- Visual-first gradient color picker.
+- Opacity sliders from 0 through 100, with contrast protection.
+- Migrate existing settings safely; retain existing choices.
+
+### P5 — Data and typography integrity
+- Audit per-dhikr source counts; remove accidental global 33 inheritance.
+- Test item/subgroup/section/source precedence and progress preservation.
+- Audit all Quran-aware wrappers/markers and prevent double decoration without altering source text.
+
+### P6 — Bubble
+- Design and implement realistic iridescent bubble, tap-pop and long-press details.
+- In-app bubble plus optional external Android overlay.
+- Permission disclosure, denial fallback, disable/revoke lifecycle.
+- Defer scheduling/content rotation rules until user supplies detailed notification spec.
+- Document HarmonyOS-native equivalent separately.
+
+### P7 — QA and delivery
+- Unit + Compose/UI + instrumentation tests.
+- Lint and exact-head Android Debug build.
+- Install/update continuity test and visual acceptance on Huawei MatePad 2023 and Android phone.
+- No release APK, signing-key change, version bump or merge without authorization.
+
+## Work log
+### 2026-12-08 — Initial approved scope
+- Recorded the three explicit user choices.
+- Created feature branch from main.
+- Added master prompt, UX/technical spec and this roadmap.
+- Initial planning record; code implementation is tracked separately and must not be inferred from this entry.
