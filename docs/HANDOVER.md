@@ -906,3 +906,9 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - The separate batch-selection group list still has step-only group controls and remains a UI consistency follow-up.
 - Next: re-fetch exact latest head and source, review LazyColumn/AlertDialog scrolling and pointer cancellation, verify group/member round-trip persistence, then run exact-head Gradle unit tests, Android compilation, lint and Debug APK workflow. Device QA must follow; no validation is currently claimed.
 - Commits: 1bd9bc4 (members), b8cd5cb (custom groups); roadmap documentation commit 28256da.
+
+## 2026-12-08 — handover update
+- Ownership boundary confirmed with project-owner conversation: Adhkar experience branch owns `MainActivity.kt` Adhkar/curtain work; other conversation avoids that scope. PR #38 Quran wird widget remains separate.
+- Latest source changes: side-curtain subgroup ordering now follows the saved subgroup order; custom groups in batch-selection dialog now support drag/drop via existing repository reorder API.
+- Branch head: `caf85e5814c92760bc3f24fee487c76eb1c1dcce`; PR #31 open Draft, unmerged.
+- Do not rebase/merge/cherry-pick until divergence and exact conflicts are reviewed with project owner. No exact-head CI, Gradle validation, APK or device QA has been confirmed.
