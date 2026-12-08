@@ -1508,3 +1508,14 @@ This checkpoint records source changes already present on `main` and separates t
 - Wired long-press detection to the existing visibility Undo button. A normal tap still invokes the original one-step Undo. Long press records a global SHOW_ALL history operation and restores known hidden/dismissed placement IDs while preserving counters and Trash.
 - Bubble reducer now supports explicit RESTORE from HIDDEN; normal TAP cannot revive a dismissed bubble.
 - Validation remains pending: no Gradle tests, Android compile, lint, CI, APK or physical-device run for the latest head. Preference UI integration, two-edge drawer, drawer settings, auto-restore event wiring, rename aliases, and bubble renderer/overlay/scheduling remain open.
+
+
+## 2026-12-08 — Settings UI integration checkpoint
+- Added `AdhkarExperienceSettingsSection.kt` and connected it to the existing Settings dialog as a dedicated “الفقاعة والستارة” section.
+- Added persisted controls for bubble master visibility, in-app/external modes, lock-screen request, 0–100 opacity, size, duration, palette presets, motion, haptics, sound, morning/evening/prayer triggers and quiet-hours toggle.
+- Added persisted curtain controls for master visibility, right/left edge activation, optional hamburger visibility, List/compact-list/Grid modes, icon/label visibility, width, icon size and reduced motion.
+- Added independent persisted controls for both hidden-item restoration policies.
+- Updated defaults to reflect the user's approved everywhere + lock-screen request preference; bubble master switch remains off until explicitly enabled.
+- Corrected curtain access-method validation so disabling every entry method also disables the curtain; re-enabling without a configured access method restores right-edge access.
+- Source is committed to the feature branch. The Settings UI does not yet drive the live bubble renderer or runtime curtain gestures; scheduling and automatic restore execution are not wired.
+- No exact-head Gradle tests, Android compile, lint, CI, APK or device verification is claimed yet.
