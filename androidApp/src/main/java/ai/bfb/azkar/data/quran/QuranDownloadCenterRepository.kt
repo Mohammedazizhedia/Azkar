@@ -1,7 +1,6 @@
 package ai.bfb.azkar.data.quran
 
 import ai.bfb.azkar.BuildConfig
-
 import android.content.Context
 import androidx.work.Constraints
 import androidx.work.Data
@@ -11,7 +10,6 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import java.net.HttpURLConnection
 import java.net.URL
-import java.util.Base64
 import org.json.JSONObject
 
 data class QuranDownloadCatalogItem(
