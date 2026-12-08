@@ -809,3 +809,8 @@ Read first:
 
 - The Adhkar drawer no longer contains app-wide Prayer/Mushaf/Settings/Widget Studio/Content Management destinations. It retains Adhkar-specific tools. Category rows use semantic icons; long-press drag handles were added for category and dhikr ordering.
 - Subgroup order now uses an independent preference scope, with legacy category-order fallback. Saving a reordered subset merges into existing slots to preserve hidden/unrelated placement positions. JVM test source added; actual Gradle execution is still pending.
+
+- P3 partial: shared toolbar is 56dp; count subtitles are 12sp/medium; four-action menu trigger has an accent-tinted surface.
+- P4 partial: AppSettings persists TimeFormatPreference (SYSTEM/HOUR_12/HOUR_24). It is passed to HomeDashboardScreen, PrayerDashboardScreen and DailyPlanDashboardScreen and used in the Settings prayer preview. Prayer setup's local 24h checkbox was removed; legacy field remains stored for compatibility.
+- P4 partial: opacity ranges widened to 0..1 in models, repository decoding and controls. Added AzkarGradientColorPicker and replaced primary HEX inputs across global and Home/per-card color customization. HEX remains under advanced toggles. Updates are debounced 180ms.
+- Test sources for clock mode, opacity boundaries, visibility history and placement ordering are present. None has been run by Gradle yet; no Android build/CI/APK validation is claimed.
