@@ -21,6 +21,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.items
@@ -31,6 +33,7 @@ import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Book
 import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Share
@@ -120,6 +123,13 @@ internal fun QuranReaderScreen(
     val packageRepository = remember(context) { QuranOfflinePackageRepository(context.applicationContext) }
     val libraryStore = remember(context) { QuranReaderLibraryStore(context.applicationContext) }
     var libraryBookmarks by remember(libraryStore) { mutableStateOf(libraryStore.bookmarks()) }
+    var isFocusMode by remember { mutableStateOf(false) }
+    var showDownloadCenter by remember { mutableStateOf(false) }
+    var studyTarget by remember { mutableStateOf<QuranAyahSharePayload?>(null) }
+    var studyPaneAvailable by remember { mutableStateOf(false) }
+    var studyAyahText by remember { mutableStateOf("") }
+    var studyPageNumber by remember { mutableIntStateOf(1) }
+    var studyWordMeanings by remember { mutableStateOf<List<QuranWordMeaning>>(emptyList()) }
     val reflectionRepository = remember(context) { SharedPreferencesQuranAyahReflectionRepository(context.applicationContext) }
     var showReflectionEditor by remember { mutableStateOf(false) }
     var reflectionTarget by remember { mutableStateOf<QuranAyahSharePayload?>(null) }
@@ -238,29 +248,58 @@ internal fun QuranReaderScreen(
             previewImage = null
         }
     }
-    BackHandler(onBack = onBack)
+    BackHandler(enabled = isFocusMode) { isFocusMode = false }
+    BackHandler(enabled = !isFocusMode, onBack = onBack)
 
-    Column(with(AzkarVisualTokens) { Modifier.fillMaxSize().auroraBackground(isDarkAppearance, background) }) {
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, contentDescription = "رجوع", tint = text) }
-            Column(Modifier.weight(1f)) {
-                Text("المصحف الشريف", color = text, fontWeight = FontWeight.Bold, fontSize = 21.sp)
-                Text("حفص عن عاصم • عرض عثماني", color = muted, fontSize = 11.sp)
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val showStudyPane = maxWidth >= 840.dp && studyTarget != null
+        SideEffect { studyPaneAvailable = maxWidth >= 840.dp }
+        Row(with(AzkarVisualTokens) { Modifier.fillMaxSize().auroraBackground(isDarkAppearance, background) }) {
+            Column(Modifier.weight(if (showStudyPane) 0.64f else 1f).fillMaxHeight()) {
+        if (isFocusMode) {
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                IconButton(onClick = { isFocusMode = false }) {
+                    Icon(Icons.Default.ArrowBack, contentDescription = "إنهاء وضع التركيز", tint = text)
+                }
+                Text(
+                    "وضع القراءة المركّزة",
+                    color = text,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.weight(1f),
+                    textAlign = TextAlign.Center
+                )
+                TextButton(onClick = { isFocusMode = false }) {
+                    Text("إنهاء", color = accent)
+                }
             }
-            IconButton(onClick = { showSearchDialog = true }, enabled = activePackage != null) {
-                Icon(Icons.Default.Search, contentDescription = "البحث في القرآن", tint = accent)
-            }
-            IconButton(onClick = { showBookmarksDialog = true }, enabled = activePackage != null) {
-                Icon(Icons.Default.Book, contentDescription = "العلامات المرجعية", tint = accent)
-            }
-            IconButton(onClick = { showSurahPicker = true }, enabled = activePackage != null) {
-                Icon(Icons.Default.Book, contentDescription = "اختيار السورة", tint = accent)
-            }
-            IconButton(onClick = { showColorOptions = true }) {
-                Icon(Icons.Default.Palette, contentDescription = "لون الكلمات الصعبة", tint = accent)
+        } else {
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, contentDescription = "رجوع", tint = text) }
+                Column(Modifier.weight(1f)) {
+                    Text("المصحف الشريف", color = text, fontWeight = FontWeight.Bold, fontSize = 21.sp)
+                    Text("حفص عن عاصم • عرض عثماني", color = muted, fontSize = 11.sp)
+                }
+                IconButton(onClick = { showSearchDialog = true }, enabled = activePackage != null) {
+                    Icon(Icons.Default.Search, contentDescription = "البحث في القرآن", tint = accent)
+                }
+                IconButton(onClick = { showBookmarksDialog = true }, enabled = activePackage != null) {
+                    Icon(Icons.Default.Book, contentDescription = "العلامات المرجعية", tint = accent)
+                }
+                IconButton(onClick = { showSurahPicker = true }, enabled = activePackage != null) {
+                    Icon(Icons.Default.Book, contentDescription = "اختيار السورة", tint = accent)
+                }
+                IconButton(onClick = { showDownloadCenter = true }) {
+                    Icon(Icons.Default.Download, contentDescription = "مركز تنزيلات المصحف", tint = accent)
+                }
+                IconButton(onClick = { showColorOptions = true }) {
+                    Icon(Icons.Default.Palette, contentDescription = "لون الكلمات الصعبة", tint = accent)
+                }
             }
         }
         HorizontalDivider(color = accent.copy(alpha = .25f))
@@ -283,8 +322,15 @@ internal fun QuranReaderScreen(
                     Icon(Icons.Default.ChevronLeft, contentDescription = "الصفحة التالية", tint = accent)
                 }
             }
-            if (activeWordMeanings.isEmpty()) {
+            if (!isFocusMode && activeWordMeanings.isEmpty()) {
                 Text("تمييز الكلمات الصعبة ومعانيها والتفسير والتلاوة تحتاج حزمًا مستقلة موثقة لم تُثبت بعد.", color = muted, fontSize = 10.sp, modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 4.dp), textAlign = TextAlign.Center)
+            }
+            if (!isFocusMode) {
+                Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp), horizontalArrangement = Arrangement.End) {
+                    TextButton(onClick = { isFocusMode = true }) {
+                        Text("بدون مشتتات • وضع التركيز", color = accent, fontSize = 12.sp)
+                    }
+                }
             }
         }
         if (displayedPage.isEmpty()) {
@@ -310,7 +356,7 @@ internal fun QuranReaderScreen(
         } else {
             LazyColumn(
                 Modifier.fillMaxSize().padding(horizontal = 14.dp),
-                contentPadding = PaddingValues(top = 16.dp, bottom = 112.dp),
+                contentPadding = PaddingValues(top = if (isFocusMode) 8.dp else 16.dp, bottom = if (isFocusMode) 24.dp else 112.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 items(displayedPage) { display ->
@@ -346,8 +392,79 @@ internal fun QuranReaderScreen(
                             )
                             libraryBookmarks = libraryStore.bookmarks()
                         },
-                        onAyahTap = {}
+                        onAyahTap = {
+                            if (payload != null) {
+                                studyTarget = payload
+                                studyAyahText = display.ayah.text
+                                studyPageNumber = display.ayah.pageNumber
+                                studyWordMeanings = meanings?.words.orEmpty()
+                            }
+                        }
                     )
+                }
+            }
+            }
+            }
+            if (showStudyPane) {
+                val payload = studyTarget
+                if (payload != null) {
+                    Surface(
+                        modifier = Modifier.weight(0.36f).fillMaxHeight().padding(start = 8.dp, top = 12.dp, end = 12.dp, bottom = 12.dp),
+                        color = surface,
+                        shape = RoundedCornerShape(20.dp),
+                        tonalElevation = 2.dp
+                    ) {
+                        Column(
+                            Modifier.fillMaxSize().padding(18.dp).verticalScroll(rememberScrollState()),
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Column(Modifier.weight(1f)) {
+                                    Text("دراسة الآية", color = text, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                                    Text("${payload.surahArabicName} • الآية ${payload.ayahNumber} • الصفحة $studyPageNumber", color = muted, fontSize = 11.sp)
+                                }
+                                IconButton(onClick = { studyTarget = null }) {
+                                    Icon(Icons.Default.ArrowBack, contentDescription = "إغلاق لوحة الدراسة", tint = accent)
+                                }
+                            }
+                            HorizontalDivider(color = accent.copy(alpha = .25f))
+                            Text(
+                                studyAyahText,
+                                color = text,
+                                fontSize = (AzkarVisualTokens.QURAN_FONT_SIZE_SP * quranFontScale).sp,
+                                lineHeight = AzkarVisualTokens.QURAN_LINE_HEIGHT_SP.sp * lineSpacing.coerceIn(0.85f, 1.6f),
+                                textAlign = TextAlign.Center,
+                                style = androidx.compose.ui.text.TextStyle(textDirection = TextDirection.Rtl)
+                            )
+                            HorizontalDivider(color = accent.copy(alpha = .25f))
+                            Text("معاني الكلمات المتاحة", color = accent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                            if (studyWordMeanings.isEmpty()) {
+                                Text("لا توجد حزمة معاني كلمات موثقة ومثبتة لهذه الآية حاليًا. لن نعرض معاني تقديرية.", color = muted, fontSize = 12.sp)
+                            } else {
+                                studyWordMeanings.forEach { word ->
+                                    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                        Text(word.exactWord, color = accent, fontWeight = FontWeight.SemiBold)
+                                        Text(word.meaningArabic, color = text, fontSize = 12.sp)
+                                        Text("المصدر: ${word.sourceName} • ${word.edition}", color = muted, fontSize = 9.sp)
+                                    }
+                                }
+                            }
+                            HorizontalDivider(color = accent.copy(alpha = .25f))
+                            Text("التفسير والتلاوة والترجمات لا تظهر إلا عند تثبيت حزمها والتحقق من مصادرها وتراخيصها.", color = muted, fontSize = 10.sp)
+                            Button(
+                                modifier = Modifier.fillMaxWidth(),
+                                onClick = {
+                                    val existing = reflectionRepository.forAyah(payload.surahNumber, payload.ayahNumber).firstOrNull()
+                                    reflectionTarget = payload
+                                    reflectionEditing = existing
+                                    reflectionText = existing?.text.orEmpty()
+                                    reflectionError = null
+                                    studyTarget = null
+                                    showReflectionEditor = true
+                                }
+                            ) { Text("إضافة خاطرة شخصية") }
+                        }
+                    }
                 }
             }
         }
@@ -558,6 +675,71 @@ internal fun QuranReaderScreen(
                 }
             },
             confirmButton = { TextButton(onClick = { showColorOptions = false }) { Text("تم") } },
+            containerColor = surface
+        )
+    }
+
+    if (!studyPaneAvailable) studyTarget?.let { payload ->
+        AlertDialog(
+            onDismissRequest = { studyTarget = null },
+            title = {
+                Column {
+                    Text("نافذة دراسة الآية", color = text, fontWeight = FontWeight.Bold)
+                    Text("${payload.surahArabicName} • الآية ${payload.ayahNumber} • الصفحة ${studyPageNumber}", color = muted, fontSize = 11.sp)
+                }
+            },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(
+                        studyAyahText,
+                        color = text,
+                        fontSize = (AzkarVisualTokens.QURAN_FONT_SIZE_SP * quranFontScale).sp,
+                        lineHeight = AzkarVisualTokens.QURAN_LINE_HEIGHT_SP.sp * lineSpacing.coerceIn(0.85f, 1.6f),
+                        textAlign = TextAlign.Center,
+                        style = androidx.compose.ui.text.TextStyle(textDirection = TextDirection.Rtl)
+                    )
+                    HorizontalDivider(color = accent.copy(alpha = .25f))
+                    Text("معاني الكلمات المتاحة", color = accent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                    if (studyWordMeanings.isEmpty()) {
+                        Text(
+                            "لا توجد حزمة معاني كلمات موثقة ومثبتة لهذه الآية حاليًا. لن نعرض معاني تقديرية.",
+                            color = muted,
+                            fontSize = 12.sp
+                        )
+                    } else {
+                        studyWordMeanings.take(8).forEach { word ->
+                            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                Text(word.exactWord, color = accent, fontWeight = FontWeight.SemiBold)
+                                Text(word.meaningArabic, color = text, fontSize = 12.sp)
+                                Text("المصدر: ${word.sourceName} • ${word.edition}", color = muted, fontSize = 9.sp)
+                            }
+                        }
+                        if (studyWordMeanings.size > 8) {
+                            Text("توجد ${studyWordMeanings.size - 8} كلمات أخرى؛ افتح الكلمة من نص الآية لعرض تفاصيلها.", color = muted, fontSize = 10.sp)
+                        }
+                    }
+                    HorizontalDivider(color = accent.copy(alpha = .25f))
+                    Text(
+                        "التفسير والتلاوة والترجمات لا تظهر إلا عند تثبيت حزمها والتحقق من مصادرها وتراخيصها.",
+                        color = muted,
+                        fontSize = 10.sp
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    val existing = reflectionRepository.forAyah(payload.surahNumber, payload.ayahNumber).firstOrNull()
+                    reflectionTarget = payload
+                    reflectionEditing = existing
+                    reflectionText = existing?.text.orEmpty()
+                    reflectionError = null
+                    studyTarget = null
+                    showReflectionEditor = true
+                }) { Text("إضافة خاطرة شخصية") }
+            },
+            dismissButton = {
+                TextButton(onClick = { studyTarget = null }) { Text("إغلاق") }
+            },
             containerColor = surface
         )
     }
@@ -805,6 +987,38 @@ internal fun QuranReaderScreen(
             containerColor = surface
         )
     }
+    if (showDownloadCenter) {
+        QuranDownloadCenterDialog(
+            surface = surface,
+            text = text,
+            accent = accent,
+            muted = muted,
+            installedPackage = activePackage,
+            onDismiss = {
+                installedPackage = runCatching { packageRepository.load() }.getOrNull()
+                showDownloadCenter = false
+            },
+            onImport = {
+                showDownloadCenter = false
+                packagePicker.launch(arrayOf("application/zip", "application/octet-stream"))
+            },
+            onPackageInstalled = {
+                installedPackage = runCatching { packageRepository.load() }.getOrNull()
+                packageError = null
+            },
+            onRemoveInstalled = {
+                runCatching { packageRepository.removeInstalledPackage() }
+                    .onSuccess {
+                        installedPackage = null
+                        selectedPage = 1
+                        prefs.edit().putInt("last_read_page", 1).apply()
+                    }
+                    .onFailure { error ->
+                        packageError = error.message ?: "تعذر حذف حزمة المصحف"
+                    }
+            }
+        )
+    }
     packageError?.let { message ->
         AlertDialog(onDismissRequest = { packageError = null }, title = { Text("تعذر تثبيت المصحف") }, text = { Text(message) }, confirmButton = { TextButton(onClick = { packageError = null }) { Text("حسنًا") } })
     }
@@ -906,6 +1120,7 @@ private fun QuranAyahInteractionCard(
                             add(CustomAccessibilityAction("معنى ${word.exactWord}") { onMeaning(word); true })
                             add(CustomAccessibilityAction("خيارات ${word.exactWord}") { onWordLongPress(word); true })
                         }
+                        add(CustomAccessibilityAction("دراسة الآية") { onAyahTap(); true })
                         add(CustomAccessibilityAction("مشاركة الآية") { onAyahLongPress(); true })
                     }
                 },
@@ -918,7 +1133,7 @@ private fun QuranAyahInteractionCard(
             onTextLayout = { layoutResult = it }
         )
         Spacer(Modifier.height(8.dp))
-        Text(if (highlightDifficultWords) "اضغط على الكلمة الملوّنة لمعناها، واضغط مطولًا عليها لخياراتها. اضغط مطولًا على بقية الآية للمشاركة." else "اضغط مطولًا على الآية لمشاركتها.", color = accent, fontSize = 10.sp, lineHeight = 15.sp)
+        Text(if (highlightDifficultWords) "اضغط على مساحة الآية لدراستها، وعلى الكلمة الملوّنة لمعناها، واضغط مطولًا للمشاركة أو الخيارات." else "اضغط على مساحة الآية لدراستها، واضغط مطولًا لمشاركتها.", color = accent, fontSize = 10.sp, lineHeight = 15.sp)
         }
     }
 }

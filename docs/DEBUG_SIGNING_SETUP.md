@@ -26,3 +26,8 @@ The workflow decodes the secret into the runner's temporary directory, validates
 This is a development-only signing key for `ai.bfb.azkar.debug`. Never commit the keystore or Base64 contents to this public repository. Never use this key to sign Release or production APKs. Release signing remains a separate, unconfigured process. Anyone who can read the Actions secret or obtain the private keystore can sign another Debug APK with the same identity; restrict repository and secret access accordingly.
 
 Until the secret is configured, the workflow falls back to a temporary runner Debug key and marks the artifact `ephemeral`. Such APKs can require uninstalling the previous Debug app and should not be distributed as seamless updates.
+
+
+## Important distinction: Debug key vs. installed-app update
+
+This Debug-only key is not the application release key and cannot update a Release APK with package ID `ai.bfb.azkar`. The release-signed test workflow uses the existing `AZKAR_KEYSTORE_BASE64`, `AZKAR_KEYSTORE_PASSWORD`, `AZKAR_KEY_ALIAS`, and `AZKAR_KEY_PASSWORD` secrets and builds the Release variant. Never use the Debug key as a substitute for the installed app's signing certificate.

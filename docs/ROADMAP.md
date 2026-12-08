@@ -210,3 +210,13 @@ User authorization: close only work that has passed its acceptance gate; continu
 - Friday quiet mode is opt-in and independently configurable; preserve a restoration alarm so disabling automations cannot leave Do Not Disturb active indefinitely.
 - Keep Adhan recordings user-selected and local until a catalogue's redistribution licences and attribution are verified. No unverified audio source is bundled.
 - Keep the after-Adhan supplication in a sourced reminder card; do not duplicate it into the canonical adhkar dataset without the separate content-integrity review.
+
+
+## 2026-12-08 — Prayer + Mushaf integration
+
+- Daily Plan prayer tasks are now selectable per prayer and subtask and are linked to the saved prayer-accountability records.
+- Prayer location presets are stored locally and can be selected or deleted; global search and timezone validation remain available.
+- Download Center has signed catalog parsing, WorkManager lifecycle, integrity checks, package metadata, installed-package management, and ZIP import integration.
+- Optional Quran content categories remain disabled until separately licensed package stores and readers exist.
+- CI verification must not build an APK. Release-signed test APK is manual-only and uses the existing release keystore secrets.
+- Combined CI and device verification remain pending; no APK has been generated from the integration branch.

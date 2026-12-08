@@ -60,3 +60,105 @@ The existing official source references are recorded in `docs/QURAN_TAFSIR_SOURC
 ## Content source alignment
 
 The bundled Azkar encyclopedia source is now V11 (`azkar-encyclopedia-v11.source.json`), taken from the user's latest Dropbox upload on 2026-12-07. Quran/Mushaf implementation status above remains unchanged; this source update does not imply Quran text, page images, tafsir, tajweed data, or recitation audio have been bundled.
+
+
+## Master prompt and roadmap consolidation — 2026-12-08
+
+Authoritative execution documents:
+- [Master execution prompt — المصحف](../المصحف.md)
+- [Dedicated phased roadmap](../MUSHAF_ROADMAP.md)
+
+### Review findings and current baseline
+- Reviewed prior conversation requirements, all four Markdown files currently listed in Dropbox `/AZKAR/Elmoshaf`, current GitHub main tree, Quran package format, reader interaction/search/tafsir specifications, PROJECT_STATE, and Issue #5 with its comments.
+- The supplied Dropbox material contributes product requirements and prototype concepts only. The older complete-code file contains incompatible legacy namespace/application/version assumptions; do not merge it wholesale.
+- Current reader remains a LazyColumn ayah-card experience, not a true page-faithful 604-page Madinah Mushaf.
+- Existing source has the ZIP importer and integrity checks, last-page persistence, offline search, bookmarks, paper themes, optional tajweed-range validation, local ayah reflections, sequential wird engine, full target-range resolver, Daily Plan navigation, and per-task/date page-open progress.
+- No complete licensed corpus, official Madinah page assets, installed tajweed/word-meaning/tafsir/asbab/translation/audio packages were verified in the Dropbox folder or app state.
+- Reflection storage is currently unencrypted SharedPreferences. Do not sync or back it up until an encryption/privacy design is approved.
+- Page-open tracking is not evidence of actual reading or tadabbur.
+- Issue #5 remains open. Existing test source is not proof of execution; run focused Quran tests and current-HEAD CI before marking gates complete.
+
+No app source, Quran corpus, user data, version/build, or APK was changed in this documentation update.
+
+
+## 2026-12-08 — تحديث الرؤية والدفعة البرمجية الأولى
+- أُضيفت مقارنة ميزات رسمية: Quran for Android (الصفحات/التابلت/الإشارات/الصوت)، Quran.com Study Mode (دراسة الآية مع حفظ السياق)، Ayat (التنقل والتكرار والتفاسير)، Tarteel (اختبار الحفظ وإخفاء الآيات)، ومنظومة Quran.com (التدبر والملاحظات والتعلم).
+- أُضيفت نقاط تميز أذكار: Quran-to-Life Loop، One Daily Journey، Context-preserving Study، Reflection Workspace، Adaptive Session Coach، Tablet Companion Layout، Trust Center.
+- بدأ تنفيذ وضع القراءة المركّزة في `QuranReaderScreen.kt`، مع إخفاء أدوات الرأس المعتادة وتوفير خروج واضح وتقليل الحشو حول قائمة الآيات.
+- حالة الكود: committed on feature branch؛ compile/CI والاختبارات البصرية لم تُشغّل/تُقبل بعد.
+- Commit: `dc0b16b363ca9a10475757ce31f6fe2ebda70ccd`.
+- لم يتم إنشاء APK أو تغيير version/build أو تعديل corpus أو دمج إلى main.
+
+## 2026-12-08 — Study Lens implementation and CI
+- Added a context-preserving ayah study dialog in `QuranReaderScreen.kt`: exact displayed ayah text, surah/ayah/page context, available word-meaning entries with source/edition labels, and a shortcut to the existing local reflection editor.
+- Missing word-meaning packages are explicitly disclosed; the UI does not synthesize tafsir or word meanings.
+- Code commit: `ebef5ff50796c5d0b238ecf5e6172707db27cedd`.
+- PR workflow #1818 completed successfully: verification/build step, Debug APK/version metadata verification, packaging, and artifact uploads all succeeded.
+- Run: https://github.com/Mohammedazizhedia/Azkar/actions/runs/47999570000.
+- Artifacts uploaded: `azkar-v0.3.0-dev-build10-debug-apk`, `azkar-v0.3.0-dev-build10-debug-package`, quality reports, and build metadata.
+- CI success is not device acceptance. Phone/tablet visual validation remains pending.
+- No Quran corpus/text or user data changed; version/build remain 0.3.0-dev / 10; no merge to main.
+
+## 2026-12-08 — Study Lens accessibility
+- Added a TalkBack custom accessibility action, «دراسة الآية», while retaining the existing share action and word-level interaction.
+- Updated the on-screen hint to explain the ayah-surface study action.
+- Source commit: `8a72635ae792f671760ea733a52ab665884b736c`.
+- PR Workflow #1821 completed successfully, including verification, Debug APK build, metadata verification, ZIP packaging, test/lint reports, and artifact uploads: https://github.com/Mohammedazizhedia/Azkar/actions/runs/48000286754.
+- This is CI evidence only. TalkBack behavior and visual/responsive acceptance on physical phone/tablet remain pending. Version/build unchanged: `0.3.0-dev` / `10`.
+
+
+## 2026-12-08 — Tablet Companion Study Lens / CI #1830
+- Added an adaptive side Study Lens pane for wide layouts (>=840dp) while preserving the phone dialog path.
+- Pane shows the exact displayed ayah and surah/ayah/page context, sourced word meanings only, and entry to the existing local reflection editor. No unsourced Quran content is synthesized.
+- Structural brace correction was committed before final validation. Final head: `ae3ccc9df47f6eeda54aa805340e2800b28cff82`.
+- PR Workflow #1830 succeeded end-to-end: verification/tests/lint, Debug APK build, metadata verification, ZIP packaging, and artifact uploads.
+- Run: https://github.com/Mohammedazizhedia/Azkar/actions/runs/48002550175.
+- Confirmed artifacts: Debug APK, versioned ZIP package, quality reports, and build metadata/checksums. Available until 2026-12-22. Version/build remain `0.3.0-dev` / `10`.
+- CI is not physical-device acceptance. Verify tablet/phone resizing, RTL pane order, visual spacing, and TalkBack on actual devices. No device test is claimed.
+- No Quran corpus/text or user data changed; PR #29 remains open and unmerged.
+
+
+## 2026-12-08 — مواصفات مركز تنزيلات المصحف
+- Added `docs/quran/QURAN_DOWNLOAD_CENTER_SPEC.md` covering catalog, package categories, signature/hash trust model, resumable downloads, atomic installation, storage controls, privacy, and acceptance tests.
+- Tanzil official terms reviewed: verbatim redistribution is allowed with attribution/link and preserved notice; changing the Quran text is prohibited. KFGQPC page assets remain a candidate source pending verification of the exact official release and its terms.
+- This is a specification/decision batch only. No live catalog, hosted package asset, downloader code, or new APK has been created yet. Existing ZIP import remains the only confirmed package-install path.
+- Next implementation must deliver a real HTTPS catalog and actual downloadable package before claiming in-app downloads are available. Version/build unchanged; no merge to main.
+
+
+## 2026-12-08 — Download worker safety increment (separate work branch)
+- Inspected the existing signed-catalog repository, WorkManager worker, primary ZIP installer, pinned Ed25519 public key, and Tanzil package-builder workflow.
+- Found that the worker previously ignored the signed catalog's declared `sizeBytes` and did not verify the total size in a resumed `Content-Range` response. It also routed every catalog category into the single primary Quran-text installer.
+- Hardened the worker to validate the declared package size, require the resumed range's total to match that signed size, verify final downloaded byte count before SHA-256, and reject non-`quran_text` categories until separate stores exist.
+- Code commits: `219cbf330565a7574767e0c66204ee2c7b17f9b4` and `2513e058a0d74ca39bb0f668e74d59a9d8c3d131` on `work/mushaf-download-center-integrity`.
+- **Not yet validated:** no CI run or APK has been produced for this separate branch. The active PR #29 build #1848 targets its own head and must not be confused with this work.
+- Still missing: Download Center UI, live signed catalog endpoint and hosted package release asset, catalog-signing pipeline, installed-package manager, and separate storage/validators for optional packages. No download feature is claimed as available in the app.
+- No merge to `main`; version/build unchanged (`0.3.0-dev` / `10`).
+
+
+## 2026-12-08 — Workflow #1848 diagnosis and compile fix
+- Workflow #1848 (48017062876) completed with failure at :androidApp:compileDebugKotlin; the exact compiler errors were unresolved BuildConfig references in QuranDownloadCenterRepository.kt:122 and QuranPackageDownloadWorker.kt:136.
+- The Python Tanzil package build/validation step succeeded and the package artifact azkar-quran-offline-package-tanzil-v1.1 was uploaded (308,457 bytes; SHA-256 49d9f9d148789ee888ddeb1b23aad57849f45459e4d4eb72b31784ed63b732df; expires 2026-12-22). This is a CI artifact, not a durable production download URL.
+- Added explicit import ai.bfb.azkar.BuildConfig to both downloader classes on work/mushaf-download-center-integrity (commits 5cdcd86c1c1843c087f0e3b791541a1b8bdffd17 and 9e5cc1ff3bd70d2436d17cc72fe2e195e1c42010).
+- The fix is committed but not yet CI-verified. No APK was produced by #1848 because compilation failed before APK verification/package upload.
+
+
+## 2026-12-08 — Ed25519 Android API compatibility
+- Official Android API documentation lists the built-in Ed25519 Signature algorithm from API 33; the app minSdk is 26. The previous JCA implementation would therefore fail on supported pre-Android-13 devices when loading/verifying a catalog.
+- Added Bouncy Castle 1.87 lightweight Ed25519 verification in QuranCatalogSignatureVerifier.kt and routed both catalog loading and worker revalidation through it. The pinned X.509 public key and detached signature protocol remain unchanged.
+- Added RFC 8032 known-answer tests for a valid empty-message signature and rejection of changed catalog bytes.
+- Changes are on work/mushaf-download-center-integrity only; not yet CI-tested or device-tested. Do not merge or claim Android 12/HarmonyOS compatibility until CI and physical-device verification pass.
+
+
+## 2026-12-08 — Download Center UI first slice (separate work branch)
+- Added QuranDownloadCenterDialog.kt and an entry point from the Quran reader toolbar.
+- The UI has tabs for available downloads, installed packages, and local ZIP import. The installed tab shows the current package provenance/version/counts/hash; import reuses the existing validated ZIP picker.
+- The available tab explicitly states that no live signed catalog or durable hosted package URL is published yet. It contains no fake download actions and does not claim optional packages are available.
+- The UI is a first interface slice only. It is not yet connected to live catalog loading, WorkManager progress/cancel/resume controls, storage management, or optional-package stores.
+- Code is on work/mushaf-download-center-integrity only and has not been compiled, CI-tested, or device-tested. Do not include it in an APK claim until a new successful run.
+
+
+## 2026-12-08 — PR #29 build recovery verified
+- PR #29 Workflow #1850 (`48018232715`) completed successfully on PR head `a895d879e70994227bf458d17047ac63ee420d66` after the BuildConfig import fix was added to that PR branch.
+- Confirmed uploaded artifacts: Debug APK, Debug ZIP package, build metadata, quality reports, and Tanzil Quran offline package artifact. Artifact expiry: 2026-12-22.
+- This validates the PR #29 code at that exact head, including the BuildConfig compile fix. It does not validate the separate `work/mushaf-download-center-integrity` changes added afterward (Bouncy Castle Ed25519 compatibility, RFC 8032 tests, download-center dialog), which still need their own CI run.
+- No physical-device test, no durable catalog/package hosting, no production in-app download, no merge to main. Version/build remain 0.3.0-dev / 10.

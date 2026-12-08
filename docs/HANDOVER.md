@@ -937,3 +937,15 @@ Next:
 3. Complete remaining prayer scope: location/city search, verified calculator fixtures, first-jamaah goals and statistics review, and licensed Adhan library provenance.
 4. Keep PR #28 open until remaining scope blockers are resolved; do not merge to main or produce a Release APK without explicit approval.
 5. Defer daily-plan redesign and midnight/noon rollover semantics until the user provides the intended specification.
+
+
+## 2026-12-08 — Integrated prayer, Mushaf, and signing work (verification pending)
+
+- Integration branch: `work/prayer-mushaf-download-center-integration`; it is based on the prayer experience workstream and includes the Mushaf Download Center implementation from the separate work branch.
+- Daily Plan now supports selecting individual fard prayers and individual prayer subtasks: fard prayer, adhan response, dua after adhan, first jamaah, rawatib before/after, post-prayer adhkar, Qiyam, and Shaf/Witr. Prayer-managed completion is read from the date-specific prayer accountability record; Qiyam and Shaf/Witr use the saved night-prayer record. Repeated task selections are deduplicated.
+- Prayer setup now supports saving multiple local locations and reusing/deleting them. Existing global Geocoder search, explicit current-location action, IANA timezone selector, and coordinate/time validation remain in place.
+- Mushaf Download Center now loads a publisher-signed catalog, validates catalog metadata, connects package cards to WorkManager state/progress, supports cancel/resume when HTTP Range is available, enforces Wi-Fi-only by default, checks available storage, validates signed size/SHA-256 and package ID, and offers installed-package details/removal plus existing ZIP import.
+- The primary installer is intentionally limited to `quran_text`. Tafsir, translations, Madinah page images, tajweed metadata, and recitations remain gated until separate stores/readers and exact redistributable licenses are verified.
+- The release test APK workflow is manual-only and uses the existing `AZKAR_KEYSTORE_BASE64`, `AZKAR_KEYSTORE_PASSWORD`, `AZKAR_KEY_ALIAS`, and `AZKAR_KEY_PASSWORD` secrets. PR verification compiles/tests/lints without producing an APK. No replacement signing key is generated.
+- Current verification state: code committed to this integration branch; no CI run has validated this combined tree yet; no APK has been built from it; no physical-device update test has been performed; no PR merge to main has occurred.
+- Keep `VERSION=0.3.0-dev`, `BUILD_NUMBER=10`, and `applicationId=ai.bfb.azkar` unchanged.

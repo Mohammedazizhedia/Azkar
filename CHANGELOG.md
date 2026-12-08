@@ -1,3 +1,11 @@
+## 2026-12-08 — Prayer + Mushaf integration (verification pending)
+
+- Added individually selectable prayer tasks to the Daily Plan and linked completion to the selected date's prayer-accountability records.
+- Added local saved prayer locations with selection and deletion; existing global search, current-location action, and timezone validation remain.
+- Implemented the signed-catalog Download Center UI and download lifecycle for the primary Quran text package, including progress, cancellation/resume, storage checks, signed size/hash validation, and package-ID matching.
+- Added manual-only release-signed APK workflow using the existing application signing secrets; PR verification is configured to run without producing an APK.
+- No combined CI run, APK build, physical-device test, or main-branch merge has yet been performed for this integration checkpoint.
+
 ## Prayer experience — Daily Plan integration checkpoint (2026-12-08)
 
 - Branch: `feature/prayer-experience-implementation`; isolated from `main`. No PR opened or merge performed.

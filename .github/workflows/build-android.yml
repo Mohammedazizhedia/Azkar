@@ -1,8 +1,13 @@
-name: Android Build
+name: Android Verification and Release Candidate
 
-# Run the Android verification/build for pull requests and manual requests; ordinary main edits stay opt-in.
 on:
   workflow_dispatch:
+    inputs:
+      build_release_apk:
+        description: "Build a release-signed test APK using the existing Azkar signing key"
+        required: false
+        type: boolean
+        default: false
   push:
     branches:
       - main
@@ -10,20 +15,20 @@ on:
     branches:
       - main
 
+# Never cancel an in-progress verification/build because another commit was pushed.
 concurrency:
-  group: azkar-android-${{ github.ref }}
-  cancel-in-progress: true
+  group: azkar-android-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
 
 permissions:
   contents: read
 
 jobs:
-  build:
-    # Verify PRs; main pushes remain opt-in via [build], and manual runs are always allowed.
+  verify:
     if: github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request' || contains(github.event.head_commit.message, '[build]')
-    name: Build Debug APK only
+    name: Verify Kotlin, tests, lint, and Quran source package (no APK)
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
 
     steps:
       - name: Checkout
@@ -58,108 +63,33 @@ jobs:
           test -s androidApp/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
           test -s androidApp/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
 
-      - name: Configure stable Debug signing key when provisioned
-        id: debug_signing
-        shell: bash
-        env:
-          AZKAR_DEBUG_KEYSTORE_BASE64: ${{ secrets.AZKAR_DEBUG_KEYSTORE_BASE64 }}
-        run: |
-          set -euo pipefail
-          if [[ -n "${AZKAR_DEBUG_KEYSTORE_BASE64}" ]]; then
-            KEYSTORE_PATH="$RUNNER_TEMP/azkar-debug-signing.jks"
-            printf '%s' "$AZKAR_DEBUG_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
-            chmod 600 "$KEYSTORE_PATH"
-            keytool -list -keystore "$KEYSTORE_PATH" -storepass 'azkar-debug-only' -alias 'azkar-debug' >/dev/null
-            {
-              echo "AZKAR_DEBUG_KEYSTORE_PATH=$KEYSTORE_PATH"
-              echo "AZKAR_DEBUG_KEYSTORE_PASSWORD=azkar-debug-only"
-              echo "AZKAR_DEBUG_KEY_ALIAS=azkar-debug"
-              echo "AZKAR_DEBUG_KEY_PASSWORD=azkar-debug-only"
-            } >> "$GITHUB_ENV"
-            echo "mode=stable" >> "$GITHUB_OUTPUT"
-            echo "A stable project Debug signing key is configured."
-          else
-            echo "mode=ephemeral" >> "$GITHUB_OUTPUT"
-            echo "::warning::AZKAR_DEBUG_KEYSTORE_BASE64 is not configured; this APK will use the runner's temporary Android debug key and may require uninstalling the previous debug app."
-          fi
+      - name: Set up Python for Quran package validation
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
 
-      - name: Run verification and build Debug APK
-        id: build_apk
-        timeout-minutes: 15
+      - name: Build and validate Tanzil offline source package
+        id: quran_package
+        run: python3 scripts/build-quran-offline-package.py
+
+      - name: Upload validated Quran offline source package
+        uses: actions/upload-artifact@v4
+        with:
+          name: azkar-quran-offline-package-tanzil-v1.1
+          path: dist/quran/tanzil-hafs-uthmani-v1_1.zip
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Run unit tests, Android test compilation, Kotlin compilation, and lint (no APK)
         run: |
           set -euo pipefail
           gradle --no-daemon --console=plain --stacktrace \
             :androidApp:testDebugUnitTest \
+            :androidApp:compileDebugKotlin \
+            :androidApp:compileReleaseKotlin \
             :androidApp:compileDebugAndroidTestKotlin \
             :androidApp:lintDebug \
-            :androidApp:assembleDebug
-
-      - name: Verify Debug APK and version metadata
-        id: verify_apk
-        if: always() && steps.build_apk.outcome == 'success'
-        shell: bash
-        run: |
-          set -euo pipefail
-          BUILD_TOOLS="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
-          AAPT="$(dirname "$BUILD_TOOLS")/aapt"
-          test -x "$BUILD_TOOLS"
-          test -x "$AAPT"
-          "$BUILD_TOOLS" verify --verbose --print-certs androidApp/build/outputs/apk/debug/androidApp-debug.apk
-          VERSION="$(tr -d '\r\n' < VERSION)"
-          BUILD_NUMBER="$(tr -d '\r\n' < BUILD_NUMBER)"
-          "$AAPT" dump badging androidApp/build/outputs/apk/debug/androidApp-debug.apk | grep -F "package: name='ai.bfb.azkar.debug' versionCode='$BUILD_NUMBER' versionName='${VERSION}-debug'"
-
-      - name: Prepare versioned APK, build manifest, and ZIP
-        id: prepare_apk
-        if: always() && steps.verify_apk.outcome == 'success'
-        shell: bash
-        run: |
-          set -euo pipefail
-          VERSION="$(tr -d '\r\n' < VERSION)"
-          BUILD_NUMBER="$(tr -d '\r\n' < BUILD_NUMBER)"
-          APK_SOURCE="androidApp/build/outputs/apk/debug/androidApp-debug.apk"
-          APK_NAME="Azkar_v${VERSION}_build${BUILD_NUMBER}_debug.apk"
-          ZIP_NAME="Azkar_v${VERSION}_build${BUILD_NUMBER}_debug.zip"
-          BUILD_TOOLS="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
-          mkdir -p dist
-          cp "$APK_SOURCE" "dist/$APK_NAME"
-          sha256sum "dist/$APK_NAME" > dist/SHA256SUMS.txt
-          "$BUILD_TOOLS" verify --verbose --print-certs "dist/$APK_NAME" > dist/SIGNATURE-INFO.txt
-          {
-            echo "Application: Azkar"
-            echo "Application ID: ai.bfb.azkar.debug"
-            echo "Version: $VERSION"
-            echo "Build number: $BUILD_NUMBER"
-            echo "Android versionName: ${VERSION}-debug"
-            echo "Android versionCode: $BUILD_NUMBER"
-            echo "Build variant: debug"
-            echo "APK file: $APK_NAME"
-            echo "Signing certificate details: see SIGNATURE-INFO.txt"
-            echo "Debug signing continuity: ${{ steps.debug_signing.outputs.mode }}"
-            echo "APK SHA-256: $(cut -d ' ' -f1 dist/SHA256SUMS.txt)"
-            echo "Source commit: $GITHUB_SHA"
-            echo "This is a development/debug build, not a production release."
-          } > dist/BUILD-INFO.txt
-          (
-            cd dist
-            zip -j "$ZIP_NAME" "$APK_NAME" BUILD-INFO.txt SHA256SUMS.txt SIGNATURE-INFO.txt
-            sha256sum "$ZIP_NAME" > "$ZIP_NAME.sha256"
-          )
-          echo "apk_name=$APK_NAME" >> "$GITHUB_OUTPUT"
-          echo "zip_name=$ZIP_NAME" >> "$GITHUB_OUTPUT"
-          echo "artifact_name=azkar-v${VERSION}-build${BUILD_NUMBER}-debug-apk" >> "$GITHUB_OUTPUT"
-          echo "zip_artifact_name=azkar-v${VERSION}-build${BUILD_NUMBER}-debug-package" >> "$GITHUB_OUTPUT"
-          cat dist/BUILD-INFO.txt
-          cat "dist/$ZIP_NAME.sha256"
-
-      - name: Upload instrumentation diagnostics
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: azkar-instrumentation-diagnostics
-          path: ${{ runner.temp }}/azkar-instrumentation-logcat.txt
-          if-no-files-found: ignore
-          retention-days: 14
+            :androidApp:lintRelease
 
       - name: Upload unit test and lint reports
         if: always()
@@ -169,35 +99,110 @@ jobs:
           path: |
             androidApp/build/reports/tests/testDebugUnitTest/**
             androidApp/build/reports/lint-results-debug.*
+            androidApp/build/reports/lint-results-release.*
           if-no-files-found: ignore
           retention-days: 14
 
-      - name: Upload versioned Debug APK
-        if: always() && steps.prepare_apk.outcome == 'success'
-        uses: actions/upload-artifact@v4
-        with:
-          name: ${{ steps.prepare_apk.outputs.artifact_name }}
-          path: dist/${{ steps.prepare_apk.outputs.apk_name }}
-          if-no-files-found: error
-          retention-days: 14
+  build-release:
+    if: github.event_name == 'workflow_dispatch' && inputs.build_release_apk
+    needs: verify
+    name: Build release-signed test APK (explicit manual request only)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
 
-      - name: Upload versioned APK ZIP package
-        if: always() && steps.prepare_apk.outcome == 'success'
-        uses: actions/upload-artifact@v4
-        with:
-          name: ${{ steps.prepare_apk.outputs.zip_artifact_name }}
-          path: |
-            dist/${{ steps.prepare_apk.outputs.zip_name }}
-            dist/${{ steps.prepare_apk.outputs.zip_name }}.sha256
-          if-no-files-found: error
-          retention-days: 14
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
 
-      - name: Upload build manifest and checksums
-        if: always() && steps.prepare_apk.outcome == 'success'
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools'
+
+      - name: Configure the existing Azkar release signing key
+        shell: bash
+        env:
+          AZKAR_KEYSTORE_BASE64: ${{ secrets.AZKAR_KEYSTORE_BASE64 }}
+          AZKAR_KEYSTORE_PASSWORD: ${{ secrets.AZKAR_KEYSTORE_PASSWORD }}
+          AZKAR_KEY_ALIAS: ${{ secrets.AZKAR_KEY_ALIAS }}
+          AZKAR_KEY_PASSWORD: ${{ secrets.AZKAR_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          for name in AZKAR_KEYSTORE_BASE64 AZKAR_KEYSTORE_PASSWORD AZKAR_KEY_ALIAS AZKAR_KEY_PASSWORD; do
+            if [[ -z "${!name}" ]]; then
+              echo "::error::Required existing signing secret $name is missing. No fallback or replacement key will be generated."
+              exit 1
+            fi
+          done
+          KEYSTORE_PATH="$RUNNER_TEMP/azkar-existing-release.jks"
+          printf '%s' "$AZKAR_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
+          chmod 600 "$KEYSTORE_PATH"
+          keytool -list -keystore "$KEYSTORE_PATH" -storepass "$AZKAR_KEYSTORE_PASSWORD" -alias "$AZKAR_KEY_ALIAS" >/dev/null
+          echo "AZKAR_KEYSTORE_PATH=$KEYSTORE_PATH" >> "$GITHUB_ENV"
+          echo "Existing release keystore decoded and alias validated. No key was created or changed."
+
+      - name: Build signed release test APK
+        env:
+          AZKAR_KEYSTORE_PASSWORD: ${{ secrets.AZKAR_KEYSTORE_PASSWORD }}
+          AZKAR_KEY_ALIAS: ${{ secrets.AZKAR_KEY_ALIAS }}
+          AZKAR_KEY_PASSWORD: ${{ secrets.AZKAR_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          gradle --no-daemon --console=plain --stacktrace :androidApp:assembleRelease
+
+      - name: Verify APK package identity, version, and signing certificate
+        id: verify_release
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK_SOURCE="androidApp/build/outputs/apk/release/androidApp-release.apk"
+          test -s "$APK_SOURCE"
+          BUILD_TOOLS="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          AAPT="$(dirname "$BUILD_TOOLS")/aapt"
+          "$BUILD_TOOLS" verify --verbose --print-certs "$APK_SOURCE" | tee "$RUNNER_TEMP/azkar-release-signature.txt"
+          VERSION="$(tr -d '\r\n' < VERSION)"
+          BUILD_NUMBER="$(tr -d '\r\n' < BUILD_NUMBER)"
+          "$AAPT" dump badging "$APK_SOURCE" | grep -F "package: name='ai.bfb.azkar' versionCode='$BUILD_NUMBER' versionName='$VERSION'"
+          mkdir -p dist
+          APK_NAME="Azkar_v${VERSION}_build${BUILD_NUMBER}_release-signed-test.apk"
+          cp "$APK_SOURCE" "dist/$APK_NAME"
+          cp "$RUNNER_TEMP/azkar-release-signature.txt" dist/SIGNATURE-INFO.txt
+          sha256sum "dist/$APK_NAME" > dist/SHA256SUMS.txt
+          {
+            echo "Application ID: ai.bfb.azkar"
+            echo "Version: $VERSION"
+            echo "Build number: $BUILD_NUMBER"
+            echo "Variant: release"
+            echo "Signing: existing AZKAR_KEYSTORE_BASE64 + configured alias"
+            echo "APK: $APK_NAME"
+            echo "SHA-256: $(cut -d ' ' -f1 dist/SHA256SUMS.txt)"
+            echo "This is a same-version test build; VERSION and BUILD_NUMBER were not changed."
+            echo "Install-over-existing-app still requires confirmation against the installed app's certificate."
+          } > dist/BUILD-INFO.txt
+          (
+            cd dist
+            zip -j "Azkar_v${VERSION}_build${BUILD_NUMBER}_release-signed-test.zip" "$APK_NAME" BUILD-INFO.txt SHA256SUMS.txt SIGNATURE-INFO.txt
+          )
+          echo "apk_name=$APK_NAME" >> "$GITHUB_OUTPUT"
+
+      - name: Upload release-signed test APK
         uses: actions/upload-artifact@v4
         with:
-          name: azkar-build-metadata
+          name: azkar-release-signed-test-${{ github.run_number }}
           path: |
+            dist/*.apk
+            dist/*.zip
             dist/BUILD-INFO.txt
             dist/SHA256SUMS.txt
             dist/SIGNATURE-INFO.txt

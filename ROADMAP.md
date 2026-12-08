@@ -798,3 +798,14 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 
 - [x] Keep active quiet-mode restoration alarm independent of prayer schedule availability and reconcile expired state during boot/time-change events.
 - [ ] Validate reboot during active/expired quiet intervals, missing prayer settings, and revoked/regranted DND access on Android devices.
+
+
+## Mushaf Download Center — implementation and release gates
+
+- [x] Signed catalog loader and strict metadata parser.
+- [x] WorkManager download lifecycle, progress, cancel/resume behavior, storage guard, Wi-Fi-only default, size/hash/package-ID validation.
+- [x] Installed primary package details, removal confirmation, and existing ZIP import entry point.
+- [ ] Publish a durable HTTPS catalog and package endpoint signed by the pinned Ed25519 publisher key.
+- [ ] Verify and publish licensed Madinah page images, tafsir, translations, tajweed data, and recitation packages with separate storage/readers.
+- [ ] Run combined prayer/Mushaf CI verification, then manually build the release-signed same-version test APK only after download-center acceptance gates pass.
+- [ ] Test update installation over the currently installed app and verify existing data survives.

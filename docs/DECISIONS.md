@@ -365,3 +365,11 @@ Do not delete or materially weaken an approved requirement without explicit user
 ## 2026-12-08 — Debug signing continuity
 
 The Debug application remains isolated as `ai.bfb.azkar.debug`. CI must use a project-stable Debug-only signing key to permit in-place updates across runner instances. The key is provisioned through the GitHub Actions secret `AZKAR_DEBUG_KEYSTORE_BASE64`; it is never committed to the public repository and must never be reused for Release signing. Until the secret exists, CI explicitly labels its Debug output `ephemeral` and the artifact must not be treated as an update over an earlier Debug installation.
+
+
+## 2026-12-08 — Release signing and download-center safety
+
+- The app-update test APK must use the existing `AZKAR_KEYSTORE_BASE64`, `AZKAR_KEYSTORE_PASSWORD`, `AZKAR_KEY_ALIAS`, and `AZKAR_KEY_PASSWORD` secrets with the unchanged `ai.bfb.azkar` application ID. Do not generate or substitute an Android signing key.
+- Pull-request verification must not create an APK. The release-signed test APK is built only through an explicit manual workflow input after acceptance gates are met.
+- The Download Center verifies a signed catalog, package size, SHA-256, and package ID. Only the primary Quran text package may enter the primary Quran store. Optional content categories require independent stores/readers and license verification.
+- No production catalog URL or durable signed package host is assumed or invented.

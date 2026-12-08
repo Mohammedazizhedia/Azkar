@@ -1,0 +1,461 @@
+package ai.bfb.azkar
+
+import ai.bfb.azkar.data.quran.QuranDownloadCatalogItem
+import ai.bfb.azkar.data.quran.QuranDownloadCenterRepository
+import ai.bfb.azkar.data.quran.QuranPackageDownloadWorker
+import ai.bfb.azkar.domain.quran.QuranOfflinePackage
+import android.content.Context
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.weight
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Book
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.FolderOpen
+import androidx.compose.material.icons.filled.Inventory2
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Tab
+import androidx.compose.material3.TabRow
+import androidx.compose.material3.Text
+import androidx.compose.material3.Icon
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import androidx.work.WorkInfo
+import androidx.work.WorkManager
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.util.Locale
+
+@Composable
+internal fun QuranDownloadCenterDialog(
+    surface: Color,
+    text: Color,
+    accent: Color,
+    muted: Color,
+    installedPackage: QuranOfflinePackage?,
+    onDismiss: () -> Unit,
+    onImport: () -> Unit,
+    onPackageInstalled: () -> Unit,
+    onRemoveInstalled: () -> Unit
+) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val repository = remember(context) { QuranDownloadCenterRepository(context.applicationContext) }
+    val preferences = remember(context) {
+        context.getSharedPreferences("azkar_quran_download_center", Context.MODE_PRIVATE)
+    }
+    var selectedTab by remember { mutableIntStateOf(0) }
+    var catalogUrlInput by remember { mutableStateOf(repository.savedCatalogUrl()) }
+    var activeCatalogUrl by remember { mutableStateOf(repository.savedCatalogUrl()) }
+    var catalogItems by remember { mutableStateOf<List<QuranDownloadCatalogItem>>(emptyList()) }
+    var catalogError by remember { mutableStateOf<String?>(null) }
+    var isLoading by remember { mutableStateOf(false) }
+    var refreshToken by remember { mutableIntStateOf(0) }
+    var allowMetered by remember { mutableStateOf(preferences.getBoolean("allow_metered_downloads", false)) }
+    var confirmRemove by remember { mutableStateOf(false) }
+
+    LaunchedEffect(activeCatalogUrl, refreshToken) {
+        if (activeCatalogUrl.isBlank()) {
+            catalogItems = emptyList()
+            catalogError = null
+            isLoading = false
+        } else {
+            isLoading = true
+            catalogError = null
+            val result = withContext(Dispatchers.IO) {
+                runCatching {
+                    repository.saveCatalogUrl(activeCatalogUrl)
+                    repository.loadCatalog(activeCatalogUrl)
+                }
+            }
+            result.onSuccess { items ->
+                catalogItems = items
+                catalogError = null
+            }.onFailure { error ->
+                catalogItems = emptyList()
+                catalogError = error.message ?: "تعذر تحميل الكتالوج الموثّق."
+            }
+            isLoading = false
+        }
+    }
+
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false)
+    ) {
+        Surface(
+            modifier = Modifier.fillMaxWidth().fillMaxHeight(0.94f).padding(10.dp),
+            shape = RoundedCornerShape(24.dp),
+            color = surface,
+            tonalElevation = 4.dp
+        ) {
+            Column(Modifier.fillMaxSize().padding(16.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Default.Book, contentDescription = null, tint = accent)
+                    Column(Modifier.weight(1f).padding(horizontal = 10.dp)) {
+                        Text("مركز تنزيلات المصحف", color = text, fontWeight = FontWeight.Bold, fontSize = 19.sp)
+                        Text("كتالوج موثّق • إدارة الحزم • العمل دون إنترنت", color = muted, fontSize = 11.sp)
+                    }
+                    OutlinedButton(onClick = onDismiss) {
+                        Icon(Icons.Default.ArrowBack, contentDescription = "إغلاق المركز")
+                        Text("رجوع")
+                    }
+                }
+                Spacer(Modifier.height(12.dp))
+                TabRow(selectedTabIndex = selectedTab) {
+                    Tab(selected = selectedTab == 0, onClick = { selectedTab = 0 }, text = { Text("المتاح") })
+                    Tab(selected = selectedTab == 1, onClick = { selectedTab = 1 }, text = { Text("المثبتة") })
+                    Tab(selected = selectedTab == 2, onClick = { selectedTab = 2 }, text = { Text("استيراد ملف") })
+                }
+                Spacer(Modifier.height(12.dp))
+                when (selectedTab) {
+                    0 -> Column(
+                        Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Text("مصدر التنزيلات", color = text, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                        OutlinedTextField(
+                            value = catalogUrlInput,
+                            onValueChange = { catalogUrlInput = it },
+                            modifier = Modifier.fillMaxWidth(),
+                            label = { Text("رابط الكتالوج الموقّع HTTPS") },
+                            placeholder = { Text("https://example.org/quran/catalog.json") },
+                            singleLine = true,
+                            textStyle = MaterialTheme.typography.bodySmall
+                        )
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Checkbox(
+                                checked = allowMetered,
+                                onCheckedChange = {
+                                    allowMetered = it
+                                    preferences.edit().putBoolean("allow_metered_downloads", it).apply()
+                                }
+                            )
+                            Column(Modifier.weight(1f)) {
+                                Text("السماح بالتنزيل عبر بيانات الهاتف", color = text, fontSize = 12.sp)
+                                Text("مغلق افتراضيًا؛ عند إغلاقه ينتظر التطبيق شبكة Wi-Fi غير محدودة.", color = muted, fontSize = 10.sp)
+                            }
+                            OutlinedButton(
+                                onClick = {
+                                    activeCatalogUrl = catalogUrlInput.trim()
+                                    refreshToken++
+                                },
+                                enabled = catalogUrlInput.isNotBlank() && !isLoading
+                            ) {
+                                Icon(Icons.Default.Refresh, contentDescription = null)
+                                Text("تحديث")
+                            }
+                        }
+                        if (isLoading) {
+                            LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                            Text("جارٍ التحقق من توقيع الكتالوج وبيانات الحزم…", color = muted, fontSize = 11.sp)
+                        }
+                        catalogError?.let {
+                            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)) {
+                                Text(it, color = MaterialTheme.colorScheme.onErrorContainer, modifier = Modifier.padding(12.dp), fontSize = 12.sp)
+                            }
+                        }
+                        if (activeCatalogUrl.isBlank()) {
+                            InfoCard(
+                                title = "لم يُضف مصدر تنزيل بعد",
+                                body = "مركز التنزيل جاهز لقبول كتالوج ناشر موقّع بالمفتاح المثبّت داخل التطبيق. لا توجد حاليًا روابط تنزيل إنتاجية منشورة؛ لن نعرض محتوى أو أزرارًا وهمية.",
+                                text = text,
+                                muted = muted,
+                                accent = accent
+                            )
+                        } else if (!isLoading && catalogError == null && catalogItems.isEmpty()) {
+                            InfoCard(
+                                title = "الكتالوج الموقّع لا يحتوي حزمًا",
+                                body = "تم الاتصال والتحقق من التوقيع، لكن لم تُعلن أي حزم متاحة.",
+                                text = text,
+                                muted = muted,
+                                accent = accent
+                            )
+                        }
+                        if (catalogItems.isNotEmpty()) {
+                            Text("الحزم المنشورة (${catalogItems.size})", color = text, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                            catalogItems.forEach { item ->
+                                CatalogPackageCard(
+                                    item = item,
+                                    catalogUrl = activeCatalogUrl,
+                                    repository = repository,
+                                    allowMetered = allowMetered,
+                                    installedPackageId = installedPackage?.manifest?.packageId,
+                                    installedPackageVersion = installedPackage?.manifest?.sourceVersion,
+                                    surface = surface,
+                                    text = text,
+                                    accent = accent,
+                                    muted = muted,
+                                    onPackageInstalled = onPackageInstalled
+                                )
+                            }
+                        }
+                        HorizontalDivider(color = accent.copy(alpha = 0.2f))
+                        Text("أنواع المحتوى", color = text, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        listOf(
+                            "النص القرآني العثماني — حفص عن عاصم",
+                            "صفحات مصحف المدينة الأصلية — 604 صفحة",
+                            "التفسير — كل طبعة مستقلة",
+                            "الترجمات — حسب اللغة والمترجم",
+                            "التجويد ومعاني الكلمات",
+                            "التلاوات الصوتية — حسب القارئ والسور"
+                        ).forEach { label ->
+                            Text("• $label", color = muted, fontSize = 11.sp)
+                        }
+                        Text(
+                            "تُفعّل الحزم الاختيارية بعد توفير مخزن ومثبت مستقلين والتحقق من ترخيص كل إصدار. لن تستبدل هذه الحزم نص القرآن الأساسي.",
+                            color = muted,
+                            fontSize = 10.sp,
+                            lineHeight = 16.sp
+                        )
+                    }
+                    1 -> Column(
+                        Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        if (installedPackage == null) {
+                            Icon(Icons.Default.Inventory2, contentDescription = null, tint = muted, modifier = Modifier.align(Alignment.CenterHorizontally))
+                            Text("لا توجد حزمة قرآن مثبتة حاليًا.", color = text, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+                            Text("يمكنك استيراد ملف ZIP موثّق من الجهاز أو تثبيت حزمة نص قرآني من كتالوج موثوق.", color = muted, textAlign = TextAlign.Center, fontSize = 12.sp)
+                        } else {
+                            val manifest = installedPackage.manifest
+                            Card(colors = CardDefaults.cardColors(containerColor = accent.copy(alpha = 0.08f))) {
+                                Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Icon(Icons.Default.CheckCircle, contentDescription = null, tint = accent)
+                                        Text(manifest.displayName, color = text, fontWeight = FontWeight.Bold, fontSize = 16.sp, modifier = Modifier.padding(start = 8.dp))
+                                    }
+                                    Text("المصدر: ${manifest.sourceName}", color = muted, fontSize = 12.sp)
+                                    Text("الإصدار: ${manifest.sourceVersion}", color = muted, fontSize = 12.sp)
+                                    Text("الرواية: ${manifest.riwaya} • الرسم: ${manifest.script}", color = muted, fontSize = 12.sp)
+                                    Text("السور: ${manifest.surahCount} • الآيات: ${manifest.ayahCount}", color = muted, fontSize = 12.sp)
+                                    Text("الترخيص: ${manifest.licenseName}", color = muted, fontSize = 12.sp)
+                                    HorizontalDivider(color = accent.copy(alpha = 0.25f))
+                                    Text("SHA-256", color = accent, fontWeight = FontWeight.SemiBold, fontSize = 11.sp)
+                                    Text(manifest.sha256, color = muted, fontSize = 9.sp)
+                                }
+                            }
+                            Text("هذه هي الحزمة الأساسية التي يستخدمها القارئ. حذفها يوقف عرض النص دون اتصال حتى تثبيت حزمة أخرى.", color = muted, fontSize = 11.sp, lineHeight = 17.sp)
+                            OutlinedButton(onClick = { confirmRemove = true }, modifier = Modifier.fillMaxWidth()) {
+                                Text("حذف الحزمة المثبتة")
+                            }
+                        }
+                    }
+                    else -> Column(
+                        Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Icon(Icons.Default.FolderOpen, contentDescription = null, tint = accent)
+                        Text("استيراد حزمة من الجهاز", color = text, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                        Text(
+                            "اختر ملف ZIP يحتوي manifest.json و ayahs.json و surahs.json وإشعار الترخيص. سيتحقق التطبيق من بنية الحزمة ومصادرها وبصماتها وتغطية السور والآيات والصفحات قبل استبدال النسخة الحالية.",
+                            color = muted,
+                            fontSize = 12.sp,
+                            lineHeight = 19.sp,
+                            textAlign = TextAlign.Center
+                        )
+                        Button(onClick = onImport, modifier = Modifier.fillMaxWidth()) {
+                            Icon(Icons.Default.FolderOpen, contentDescription = null)
+                            Text("اختيار ملف ZIP")
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if (confirmRemove) {
+        AlertDialog(
+            onDismissRequest = { confirmRemove = false },
+            title = { Text("حذف حزمة القرآن؟") },
+            text = { Text("سيُحذف ملف الحزمة المحلية. لن تُحذف العلامات المرجعية أو سجل القراءة، لكن لن يظهر نص القرآن دون اتصال حتى تثبيت حزمة أخرى.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmRemove = false
+                    onRemoveInstalled()
+                }) { Text("حذف الحزمة") }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmRemove = false }) { Text("إلغاء") }
+            }
+        )
+    }
+}
+
+@Composable
+private fun CatalogPackageCard(
+    item: QuranDownloadCatalogItem,
+    catalogUrl: String,
+    repository: QuranDownloadCenterRepository,
+    allowMetered: Boolean,
+    installedPackageId: String?,
+    installedPackageVersion: String?,
+    surface: Color,
+    text: Color,
+    accent: Color,
+    muted: Color,
+    onPackageInstalled: () -> Unit
+) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val workManager = remember(context) { WorkManager.getInstance(context.applicationContext) }
+    val workInfos by remember(item.packageId) {
+        workManager.getWorkInfosForUniqueWorkFlow(repository.workName(item.packageId))
+    }.collectAsState(initial = emptyList())
+    val workInfo = workInfos.firstOrNull()
+    val state = workInfo?.state
+    val progress = workInfo?.progress?.getInt(QuranPackageDownloadWorker.KEY_PROGRESS, -1) ?: -1
+    val bytes = workInfo?.progress?.getLong(QuranPackageDownloadWorker.KEY_PROGRESS_BYTES, 0L) ?: 0L
+    val total = workInfo?.progress?.getLong(QuranPackageDownloadWorker.KEY_PROGRESS_TOTAL, item.sizeBytes) ?: item.sizeBytes
+    var actionError by remember(item.packageId) { mutableStateOf<String?>(null) }
+    val isPrimaryText = item.category == QuranDownloadCenterRepository.CATEGORY_QURAN_TEXT
+    val isRunning = state == WorkInfo.State.RUNNING || state == WorkInfo.State.ENQUEUED || state == WorkInfo.State.BLOCKED
+    val alreadyInstalled = installedPackageId == item.packageId && installedPackageVersion == item.version && state != WorkInfo.State.RUNNING
+
+    LaunchedEffect(workInfo?.id, state) {
+        if (state == WorkInfo.State.SUCCEEDED) onPackageInstalled()
+    }
+
+    Card(colors = CardDefaults.cardColors(containerColor = surface), shape = RoundedCornerShape(16.dp)) {
+        Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(item.title, color = text, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                    Text(categoryLabel(item.category), color = accent, fontSize = 10.sp)
+                }
+                Text(formatBytes(item.sizeBytes), color = muted, fontSize = 10.sp)
+            }
+            Text(
+                listOfNotNull(
+                    item.version.takeIf { it.isNotBlank() }?.let { "الإصدار $it" },
+                    item.riwaya.takeIf { it.isNotBlank() }?.let { "الرواية $it" },
+                    item.language.takeIf { it.isNotBlank() }?.let { "اللغة $it" },
+                    item.edition.takeIf { it.isNotBlank() }?.let { "الطبعة $it" }
+                ).joinToString(" • "),
+                color = muted,
+                fontSize = 10.sp
+            )
+            Text("المصدر: ${item.sourceName} • الترخيص: ${item.licenseName}", color = muted, fontSize = 10.sp)
+            if (item.description.isNotBlank()) Text(item.description, color = muted, fontSize = 11.sp)
+            if (item.updatedAt.isNotBlank()) Text("آخر تحديث: ${item.updatedAt}", color = muted, fontSize = 9.sp)
+            when {
+                !isPrimaryText -> Text(
+                    "غير مفعّل بعد: هذا النوع يحتاج مخزنًا ومثبتًا مستقلين ومراجعة ترخيص المحتوى قبل التنزيل.",
+                    color = muted,
+                    fontSize = 10.sp
+                )
+                alreadyInstalled -> Text("هذه الحزمة مثبتة حاليًا.", color = accent, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                isRunning -> {
+                    if (progress >= 0) LinearProgressIndicator(progress = progress / 100f, modifier = Modifier.fillMaxWidth())
+                    Text(
+                        if (progress >= 0) "التنزيل: $progress% (${formatBytes(bytes)} / ${formatBytes(total)})" else "التنزيل قيد الانتظار حتى تتوفر الشبكة المسموح بها…",
+                        color = muted,
+                        fontSize = 10.sp
+                    )
+                }
+                state == WorkInfo.State.FAILED -> Text("فشل التنزيل أو التحقق. يمكنك إعادة المحاولة.", color = MaterialTheme.colorScheme.error, fontSize = 10.sp)
+                state == WorkInfo.State.CANCELLED -> Text("أُوقف التنزيل. يمكن استكماله إذا كان الخادم يدعم Range.", color = muted, fontSize = 10.sp)
+            }
+            actionError?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 10.sp) }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                when {
+                    !isPrimaryText -> OutlinedButton(onClick = {}, enabled = false, modifier = Modifier.weight(1f)) {
+                        Text("غير متاح بعد")
+                    }
+                    alreadyInstalled -> OutlinedButton(onClick = {}, enabled = false, modifier = Modifier.weight(1f)) {
+                        Icon(Icons.Default.CheckCircle, contentDescription = null)
+                        Text("مثبتة")
+                    }
+                    isRunning -> OutlinedButton(
+                        onClick = {
+                            repository.cancelDownload(item.packageId)
+                            actionError = null
+                        },
+                        modifier = Modifier.weight(1f)
+                    ) { Text("إيقاف مؤقت") }
+                    else -> Button(
+                        onClick = {
+                            runCatching { repository.enqueueDownload(catalogUrl, item, allowMetered) }
+                                .onFailure { actionError = it.message ?: "تعذر بدء التنزيل." }
+                                .onSuccess { actionError = null }
+                        },
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Icon(Icons.Default.Download, contentDescription = null)
+                        Text(if (state == WorkInfo.State.CANCELLED || state == WorkInfo.State.FAILED) "استكمال / إعادة المحاولة" else "تنزيل")
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun InfoCard(
+    title: String,
+    body: String,
+    text: Color,
+    muted: Color,
+    accent: Color
+) {
+    Card(colors = CardDefaults.cardColors(containerColor = accent.copy(alpha = 0.09f))) {
+        Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(title, color = text, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+            Text(body, color = muted, fontSize = 11.sp, lineHeight = 17.sp)
+        }
+    }
+}
+
+private fun categoryLabel(category: String): String = when (category) {
+    "quran_text" -> "النص القرآني الأساسي"
+    "madinah_pages" -> "صفحات مصحف المدينة"
+    "tafsir" -> "التفسير"
+    "translation" -> "الترجمة"
+    "tajweed_word_meanings" -> "التجويد ومعاني الكلمات"
+    "recitation" -> "التلاوات الصوتية"
+    else -> category
+}
+
+private fun formatBytes(bytes: Long): String = when {
+    bytes >= 1024L * 1024L -> String.format(Locale.ROOT, "%.1f MB", bytes / (1024f * 1024f))
+    bytes >= 1024L -> String.format(Locale.ROOT, "%.0f KB", bytes / 1024f)
+    else -> "$bytes B"
+}

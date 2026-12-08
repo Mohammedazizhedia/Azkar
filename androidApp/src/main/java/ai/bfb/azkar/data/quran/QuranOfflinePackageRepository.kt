@@ -27,9 +27,10 @@ class QuranOfflinePackageRepository(context: Context) {
         if (!packageFile.isFile) null else decode(packageFile.readBytes())
 
     @Synchronized
-    fun install(input: InputStream): QuranOfflinePackage {
+    fun install(input: InputStream, expectedPackageId: String? = null): QuranOfflinePackage {
         val archive = input.use { readBounded(it, MAX_ARCHIVE_BYTES) }
         val decoded = decode(archive)
+        if (expectedPackageId != null) require(decoded.manifest.packageId == expectedPackageId) { "Downloaded package ID does not match the signed catalog entry" }
         val parent = packageFile.parentFile ?: error("Quran package directory is unavailable")
         check(parent.exists() || parent.mkdirs()) { "Cannot create Quran package directory" }
         val staging = File(parent, "offline-hafs-package.tmp")
@@ -48,6 +49,11 @@ class QuranOfflinePackageRepository(context: Context) {
         }
         backup.delete()
         return decoded
+    }
+
+    @Synchronized
+    fun removeInstalledPackage() {
+        if (packageFile.exists()) check(packageFile.delete()) { "Cannot remove the installed Quran package" }
     }
 
     private fun decode(archive: ByteArray): QuranOfflinePackage {
