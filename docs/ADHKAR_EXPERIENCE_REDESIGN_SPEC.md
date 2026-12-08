@@ -156,3 +156,13 @@ Record hide-one, hide-completed, restore-one, show-all, and undo operations with
 - Curtain access validation now disables the curtain automatically if the user removes every access method; re-enabling with no access method restores the right-edge gesture.
 - This is a settings/persistence integration slice only. The live bubble renderer/gesture animation/overlay/scheduler, actual two-edge curtain runtime/settings application, full drag/drop, canonical-category alias editor, and automatic restore event wiring remain incomplete.
 - Exact-head Gradle tests, Android compile, lint, CI, Debug APK and device validation are still required. Do not claim them until verified.
+
+
+## 2026-12-08 — Runtime curtain preference integration
+- Main Adhkar navigation now reloads curtain preferences when Settings closes.
+- Curtain master visibility now gates drawer gestures; hamburger trigger is hidden by default and appears only when its independent preference is enabled.
+- Applied configured drawer width, icon visibility/size and label visibility to the Adhkar drawer.
+- Kept the standard RTL edge gesture for the right edge and added a left-edge horizontal-swipe recognizer, gated by the Adhkar route and left-edge preference.
+- Entry-method validation prevents an enabled curtain from becoming unreachable; disabling the last configured access method disables the curtain.
+- Grid-card rendering is still pending: its preference is persisted, but the live drawer remains list-based. Full density application and gesture conflict QA are also pending.
+- Bubble rendering/overlay/schedule delivery and automatic hidden-restore execution remain open. No latest-head Gradle, Android compile, lint, CI, APK or device validation is claimed.
