@@ -106,6 +106,7 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.foundation.Canvas
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.material3.*
@@ -996,7 +997,7 @@ private fun AzkarApp(
                                         adhkarBrowseLevel = if (openLeafGroupsDirectly && !hasSubgroups && id != "favorites") 2 else 1
                                         scope.launch { drawerState.close() }
                                     },
-                                    icon = { Text(adhkarCategoryEmoji(id), fontSize = 18.sp) },
+                                    icon = { Icon(adhkarCategoryIcon(id), contentDescription = null, tint = if (selectedCollection == id) palette.accent else palette.muted, modifier = Modifier.size(19.dp)) },
                                     colors = NavigationDrawerItemDefaults.colors(
                                         selectedContainerColor = palette.accent.copy(alpha = .16f),
                                         selectedTextColor = palette.accent,
@@ -5999,17 +6000,17 @@ private fun ContentDiffSummary(diff: ContentPackageDiff, palette: Palette) {
     }
 }
 
-private fun adhkarCategoryEmoji(id: String): String = when (id) {
-    "morning" -> "☀️"
-    "evening" -> "🌙"
-    "after_prayer" -> "🕌"
-    "sleep" -> "🌜"
-    "occasions" -> "🎉"
-    "ruqyah" -> "🛡️"
-    "daily_awrad" -> "📿"
-    "hijab_verses" -> "📖"
-    "favorites" -> "💛"
-    else -> "📚"
+private fun adhkarCategoryIcon(id: String): ImageVector = when (id) {
+    "morning" -> Icons.Default.WbSunny
+    "evening" -> Icons.Default.Nightlight
+    "after_prayer" -> Icons.Default.Mosque
+    "sleep" -> Icons.Default.Bedtime
+    "occasions" -> Icons.Default.Event
+    "ruqyah" -> Icons.Default.Shield
+    "daily_awrad" -> Icons.Default.AutoAwesome
+    "hijab_verses" -> Icons.Default.Book
+    "favorites" -> Icons.Default.Favorite
+    else -> Icons.Default.LibraryBooks
 }
 
 private fun collectionLabel(id: String): String = when (id) {
