@@ -784,3 +784,18 @@ Read first: `docs/PRAYER_MASTER_EXECUTION_PROMPT.md`, then `docs/PRAYER_EXPERIEN
 - Issue #24 contains a separate user-reported defect: tapping a Dhikr plan task reopens the plan instead of the selected Dhikr list/session. Fix and test navigation independently.
 - Dropbox shared folder reviewed: `/AZKAR/Elmoshaf`; its four Markdown files are Mushaf material. No Adhan-specific files/audio were found.
 - No code/build/device validation performed in this planning update. Version 0.3.0-dev / build 10 remains unchanged.
+
+
+## Handover — Adhkar Experience Redesign (2026-12-08)
+Read first:
+1. docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md
+2. docs/ADHKAR_EXPERIENCE_REDESIGN_SPEC.md
+3. docs/ADHKAR_EXPERIENCE_ROADMAP.md
+4. docs/ARCHITECTURE.md and docs/DESIGN_SYSTEM.md
+
+- Work branch: feature/adhkar-experience-redesign-2026-12-08 (branched from current main).
+- Approved: bubble both in-app and opt-in external Android overlay; drawer by gesture plus visible control; hidden management with Show All + sequential Undo + full durable history.
+- P0 audit: MainActivity.kt uses an app-root ModalNavigationDrawer and a shared toolbar/menu control; drawer currently contains navigation to non-Adhkar screens. Existing completion hidden IDs are date-scoped; completionUndoStack is in-memory; trash IDs are held by a separate trash repository. Category ordering already exists, and per-dhikr order belongs to SharedPreferencesDhikrPersonalizationRepository. Repetition is mapped from source placement metadata in toDisplayAdhkar. Quran text renderer is DhikrTextPresentation.kt.
+- First code slice: domain visibility action model, versioned SharedPreferences repository, and JVM test source are added. Not wired into current UI actions yet.
+- No tests or build have been executed for this branch head. No APK exists for this workstream. Keep 0.3.0-dev / Build 10 and Debug-only.
+- Next: wire visibility log to hide/restore/show-all, add UI for chronological history and sequential undo, test persistence across restart, then gate and redesign the drawer.
