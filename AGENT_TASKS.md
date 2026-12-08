@@ -441,3 +441,47 @@ This checkpoint records source changes already present on `main` and separates t
 - No new build or APK is authorized by this checkpoint. Tests listed above remain authored/unexecuted unless a later run explicitly records otherwise.
 - Keep issues #5 (Quran), #6 (Settings), #7 (cross-app UI), and #10 (Prayer/Adhan) open until their acceptance evidence is attached.
 - The coordinator integrates specialist findings centrally; no autonomous or always-on agent execution is claimed.
+
+
+## Agent escalation, helper assignment & coordination protocol — 2026-12-08
+
+This protocol is active for every specialist workstream. It defines mandatory reporting and how the coordinator assigns supporting review roles. It does not imply that independent background agents have been launched; specialist roles are review perspectives unless a real agent runtime or a named GitHub contributor supplies an attributable report.
+
+### Mandatory escalation rule
+- Before starting a task likely to span multiple files/modules, alter a shared contract, touch user data/persistence, affect prayer scheduling/audio, alter Quranic content/navigation, change app-wide settings/navigation, or require multiple validation layers, the workstream owner must send the coordinator a Large Task Alert.
+- The alert should arrive before implementation. If discovered mid-task, stop at a safe checkpoint and report immediately.
+- The coordinator decides whether to split the work and assigns one or more helper roles. The owner remains accountable; helpers receive bounded support tasks and may not broaden scope independently.
+- No two workstreams may edit the same shared file concurrently. Shared-file ownership and integration order must be agreed first. MainActivity.kt, navigation, shared settings/theme, persistence schemas, and build workflows are centrally coordinated.
+- A helper returns findings or a patch proposal to the owner/coordinator; it must not merge directly into main or overwrite another workstream branch.
+- Record owner, helpers, branch/issue, file boundaries, dependencies, acceptance tests, risks, and status in this board or its linked issue.
+
+### Large Task Alert — required report
+1. Workstream/task ID and owner.
+2. Goal and user-visible outcome.
+3. Why it is large (files/modules, cross-feature dependencies, data/security/religious-text risk, or test complexity).
+4. Exact files/components expected to change; flag shared files.
+5. Work completed, with commit/PR links and test evidence.
+6. Remaining subtasks and proposed sequence.
+7. Blockers, assumptions, unresolved decisions, and rollback plan.
+8. Helper skills needed (architecture, Android runtime, UX/accessibility, data safety, Quran/content verification, prayer/Adhan, QA/build).
+9. Proposed acceptance criteria and tests.
+
+### Coordinator response and helper allocation
+- Acknowledge the alert and either keep the task single-owner or assign named specialist helper roles with a precise deliverable and file boundary.
+- For cross-feature work, appoint an integration reviewer and QA reviewer where useful.
+- Helpers work in parallel only on non-overlapping files or read-only reviews. If overlap is unavoidable, use sequential handoff and compare/rebase before integration.
+- The owner consolidates helper findings, resolves disagreements with evidence, and submits one integration proposal. The coordinator checks duplicate work, contract drift, regressions, and user-data risks.
+- No implementation, merge, release/build dispatch, signing change, content approval, or data migration occurs without applicable user authorization and project acceptance gates.
+
+### Standard status vocabulary
+- Proposed — alert received; no work started.
+- Assigned — owner/helpers and boundaries recorded.
+- In progress — implementation/review underway.
+- Blocked — dependency or decision prevents safe progress.
+- Ready for integration — bounded changes and evidence submitted.
+- Integrated — coordinator verified the merge/commit.
+- Validated — required automated checks passed on the exact integrated SHA.
+- Device accepted — physical-device evidence recorded separately.
+- Closed — all mandatory acceptance criteria met.
+
+Never convert authored tests into passing tests, CI success into device acceptance, source presence into feature completion, or a proposed helper assignment into evidence that a real independent agent executed it.
