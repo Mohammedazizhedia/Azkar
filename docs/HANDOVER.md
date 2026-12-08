@@ -999,8 +999,20 @@ Next:
 - Keep VERSION=0.3.0-dev, BUILD_NUMBER=10, and applicationId=ai.bfb.azkar unchanged. No physical-device update-over-existing-app test has been performed.
 
 
-## 2026-12-08 — Quran catalog publisher clean-branch recovery
+## Verified execution update — 2026-12-08 18:46 UTC
 
-- PR #32 was stale relative to current main; its implementation was selectively reconstructed on `work/quran-catalog-main-sync-2026-12-08` from current main.
-- The branch includes a manual-only catalog publisher, Ed25519 pinned-key checks, provenance/hash/size binding, unit tests, documentation, and CI execution of publisher tests.
-- Awaiting PR review and CI. No private key or GitHub secret was read, no catalog was published, and no APK was built.
+- **XLSX fail-closed repair merged:** PR #34 merged as `8e5f94eb2a51185a29607de08db2ded32b08b6e9` after exact-head CI #1865 passed Kotlin compilation, JVM tests, Android test compilation and lint. Added worksheet-specific failure for missing headers, missing count/benefit/source columns and empty eligible category sheets. No APK was built. Issues #4 and #12 remain open for actual workbook import through Android SAF and Huawei/Samsung device acceptance.
+- **Quran catalog publishing:** PR #33 remains draft. Exact-head CI #1864 passed catalog builder/signature tests, Tanzil package validation, JVM tests, Android test compilation, Kotlin compilation and lint. The APK job was skipped. No signing secret was accessed and no catalog was published.
+- **Quran wird widget:** PR #35 remains draft and exact-head CI is pending. It adds a Glance element backed by the existing date-keyed DailyPlanStore, with exact task-ID matching and no inferred page range or second progress store.
+- **Prayer/Adhan:** source audit is documented in issue #10. Multi-city/season official fixtures and physical Huawei/Samsung alarm/audio evidence remain outstanding.
+- **Daily Plan/Dhikr:** stable-ID multi-select and deduplication exist. Mixed-category plan-session navigation remains incomplete because the current MainActivity callback opens one item's original category/subgroup rather than all selected date-plan Dhikr IDs. This shared-file change is held until the separate Bubble/Curtain conversation's ownership window is clear.
+- **Scope boundary:** Bubble and side-curtain implementation remains with the user's separate conversation. Do not modify its files here.
+- **Version/build:** preserve `0.3.0-dev` / build `10`; Debug only. No APK or Release artifact was created in this batch.
+- **No PR other than #34 was merged in this batch.** No physical-device acceptance is claimed.
+
+
+## PR #33 — signed Quran catalog publishing recovery
+
+- Reconstructed the manual-only signed Tanzil catalog publisher on a clean branch based on current main, rather than merging stale PR #32 history.
+- Exact-head CI #1864 passed publisher tests, Tanzil source-package validation, JVM tests, Android test compilation, Kotlin compilation and lint. The APK job was skipped.
+- No catalog signing secret was accessed, no public catalog was published, and no production download URL was configured. PR #33 remains draft pending review and exact-head CI after branch synchronization.
