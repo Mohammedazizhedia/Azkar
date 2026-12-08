@@ -403,3 +403,10 @@ All listed tests are authored or planned; none are represented as executed until
 - [ ] Drag a dhikr within one subgroup; confirm only that subgroup's order changes and other subgroups remain unchanged.
 - [ ] Reorder while other dhikr are hidden; confirm hidden placement order is preserved when restored.
 - [ ] Verify semantic category icons and Adhkar-only tool contents visually in RTL.
+
+- [ ] Run TimeFormattingTest for SYSTEM, HOUR_12 and HOUR_24 overrides.
+- [ ] Verify Prayer, Home and Daily Plan labels all update immediately when app-level clock preference changes.
+- [ ] Verify 12-hour midnight/noon and 24-hour 00:00/12:00/13:05 in Arabic locale.
+- [ ] Run OpacityRangeTest; verify sliders can select 0%, intermediate values and 100% and retain values after restart.
+- [ ] Verify 0% surface opacity does not fade text; check contrast on light/dark backgrounds.
+- [ ] Verify gradient color picker tap/drag, hue selection, brightness/saturation, debounce, reset and advanced HEX compatibility.
