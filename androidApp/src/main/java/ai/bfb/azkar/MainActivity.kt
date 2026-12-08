@@ -1086,7 +1086,92 @@ private fun AzkarApp(
                         Text("القوائم والأدوات", color = palette.muted, fontSize = 11.sp)
                         HorizontalDivider(color = palette.accent.copy(alpha = .2f))
                         Text("الأقسام", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                        drawerCategories.forEachIndexed { index, pair ->
+                        if (curtainPreferences.presentation == DrawerPresentation.GRID_CARDS) {
+                            drawerCategories.chunked(2).forEach { categoryRow ->
+                                Row(
+                                    Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    categoryRow.forEach { (id, label) ->
+                                        val categoryIndex = drawerCategories.indexOfFirst { it.first == id }
+                                        Box(Modifier.weight(1f)) {
+                                            Surface(
+                                                modifier = Modifier.fillMaxWidth().clickable {
+                                                    handleAdhkarCollectionChange(id)
+                                                    selectedCollection = id
+                                                    selectedSubgroupId = null
+                                                    val hasSubgroups = id != "favorites" && allAdhkar.any { it.categoryId == id && !it.subgroupId.isNullOrBlank() }
+                                                    adhkarBrowseLevel = if (openLeafGroupsDirectly && !hasSubgroups && id != "favorites") 2 else 1
+                                                    scope.launch { drawerState.close() }
+                                                },
+                                                shape = RoundedCornerShape(14.dp),
+                                                color = if (selectedCollection == id) palette.accent.copy(alpha = .16f) else palette.background
+                                            ) {
+                                                Column(
+                                                    Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 18.dp),
+                                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                                    verticalArrangement = Arrangement.spacedBy(7.dp)
+                                                ) {
+                                                    if (curtainPreferences.showIcons) {
+                                                        Icon(
+                                                            adhkarCategoryIcon(id),
+                                                            contentDescription = null,
+                                                            tint = if (selectedCollection == id) palette.accent else palette.muted,
+                                                            modifier = Modifier.size(curtainPreferences.iconSizeDp.dp)
+                                                        )
+                                                    }
+                                                    if (curtainPreferences.showLabels) {
+                                                        Text(
+                                                            label,
+                                                            color = if (selectedCollection == id) palette.accent else palette.text,
+                                                            fontSize = 12.sp,
+                                                            fontWeight = if (selectedCollection == id) FontWeight.Bold else FontWeight.Medium,
+                                                            maxLines = 2
+                                                        )
+                                                    }
+                                                }
+                                            }
+                                            Box(Modifier.align(Alignment.TopEnd)) {
+                                                IconButton(
+                                                    onClick = { categoryOrderMenuId = id },
+                                                    modifier = Modifier.size(30.dp)
+                                                ) {
+                                                    Icon(Icons.Default.MoreVert, contentDescription = "خيارات $label", tint = palette.muted, modifier = Modifier.size(17.dp))
+                                                }
+                                                DropdownMenu(
+                                                    expanded = categoryOrderMenuId == id,
+                                                    onDismissRequest = { categoryOrderMenuId = null }
+                                                ) {
+                                                    DropdownMenuItem(
+                                                        text = { Text("تعديل اسم الفئة") },
+                                                        leadingIcon = { Icon(Icons.Default.Edit, contentDescription = null) },
+                                                        onClick = {
+                                                            categoryOrderMenuId = null
+                                                            categoryRenameTarget = id to label
+                                                            categoryRenameText = label
+                                                        }
+                                                    )
+                                                    DropdownMenuItem(
+                                                        text = { Text("رفع المجموعة") },
+                                                        leadingIcon = { Icon(Icons.Default.ArrowUpward, contentDescription = null) },
+                                                        enabled = categoryIndex > 0,
+                                                        onClick = { categoryOrderMenuId = null; moveDrawerCategory(id, -1) }
+                                                    )
+                                                    DropdownMenuItem(
+                                                        text = { Text("خفض المجموعة") },
+                                                        leadingIcon = { Icon(Icons.Default.ArrowDownward, contentDescription = null) },
+                                                        enabled = categoryIndex < drawerCategories.lastIndex,
+                                                        onClick = { categoryOrderMenuId = null; moveDrawerCategory(id, 1) }
+                                                    )
+                                                }
+                                            }
+                                        }
+                                    }
+                                    if (categoryRow.size == 1) Spacer(Modifier.weight(1f))
+                                }
+                            }
+                        } else {
+                            drawerCategories.forEachIndexed { index, pair ->
                             val id = pair.first
                             val label = pair.second
                             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -1149,6 +1234,7 @@ private fun AzkarApp(
                                     }
                                 }
                             }
+                        }
                         }
                         val drawerSubgroups = allAdhkar
                             .filter { it.categoryId == selectedCollection && it.subgroupId != null && it.subgroupLabel != null }
