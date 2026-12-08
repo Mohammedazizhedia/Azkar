@@ -795,7 +795,7 @@ private fun AzkarApp(
 
     var collectionsLeftSinceLastVisit by remember { mutableStateOf<Set<String>>(emptySet()) }
     fun restoreHiddenForCollection(collectionId: String) {
-        val placementIds = allAdhkar.filter { it.categoryId == collectionId }.map { it.id }.toSet()
+        val placementIds = (if (collectionId == "favorites") allAdhkar.filter { it.id in favoriteIds } else allAdhkar.filter { it.categoryId == collectionId }).map { it.id }.toSet()
         val affected = (hiddenCompletedIds + dismissedCompletedIds).intersect(placementIds)
         if (affected.isEmpty()) return
         if (persistVisibilityOperation(
