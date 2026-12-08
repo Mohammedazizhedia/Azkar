@@ -784,3 +784,6 @@
 
 - Drawer now has a compact 340dp maximum width and expandable subgroup accordions containing nested dhikr entries; selecting an entry opens its subgroup and scrolls to that dhikr.
 - Visibility operations now retain their original daily scope, preventing an old-day Undo from hiding or revealing items in today's list. Duplicate membership across legacy visibility channels is normalized safely.
+
+- Refined the drawer to contain Adhkar navigation and Adhkar tools only; app-wide destinations no longer appear as drawer items. Category markers now use semantic vector icons.
+- Added long-press drag handles for group and dhikr ordering. Subgroup order now has an independent key and preserves unrelated/hidden placement slots when saving.
