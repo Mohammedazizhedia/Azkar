@@ -869,3 +869,8 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Added a foreground retry for quiet-mode restoration when DND policy access was unavailable at the original restore alarm.
 - Preserved the manual-DND guard so the app does not overwrite a newer user-selected interruption filter.
 - Validation pending: no tests, lint, APK build, or device checks were run.
+
+
+### Prayer setup — IANA time-zone selection (2026-12-08)
+- Added a searchable list of valid IANA time-zone IDs to the prayer setup dialog; manual entry remains available and save-time validation is retained.
+- No build or tests were run.
