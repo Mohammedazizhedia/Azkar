@@ -185,6 +185,77 @@ class AdhkarXlsxImporterTest {
         assertEquals(true, imported.batch.sourceDescription.contains("خصائص التطبيق"))
     }
 
+    @Test fun rejectsCategoryWorksheetWithoutRecognizedHeaderInsteadOfSkippingIt() {
+        val validCategory = inlineWorksheet(listOf(
+            listOf("الذكر", "عدد المرات", "الفائدة", "السند"),
+            listOf("ذكر صحيح", "3", "فضل", "مصدر")
+        ))
+        val malformedCategory = inlineWorksheet(listOf(
+            listOf("مسلسل", "وصف", "ملاحظات"),
+            listOf("1", "بيانات غير متوافقة", "ورقة محتوى")
+        ))
+
+        val error = assertThrows(IllegalArgumentException::class.java) {
+            AdhkarXlsxImporter.importDraft(
+                workbookWithNamedSheets(listOf(
+                    "أذكار الصباح" to validCategory,
+                    "أذكار المساء" to malformedCategory
+                )),
+                "missing-header-batch"
+            )
+        }
+
+        assertEquals(true, error.message.orEmpty().contains("أذكار المساء"))
+        assertEquals(true, error.message.orEmpty().contains("صف عناوين واضح"))
+    }
+
+    @Test fun rejectsCategoryWorksheetWithoutRequiredMetadataColumns() {
+        val validCategory = inlineWorksheet(listOf(
+            listOf("الذكر", "عدد المرات", "الفائدة", "السند"),
+            listOf("ذكر صحيح", "3", "فضل", "مصدر")
+        ))
+        val malformedCategory = inlineWorksheet(listOf(
+            listOf("الذكر", "مسلسل"),
+            listOf("ذكر ناقص البيانات", "1")
+        ))
+
+        val error = assertThrows(IllegalArgumentException::class.java) {
+            AdhkarXlsxImporter.importDraft(
+                workbookWithNamedSheets(listOf(
+                    "أذكار الصباح" to validCategory,
+                    "أذكار المساء" to malformedCategory
+                )),
+                "missing-metadata-batch"
+            )
+        }
+
+        assertEquals(true, error.message.orEmpty().contains("أذكار المساء"))
+        assertEquals(true, error.message.orEmpty().contains("عمود بيانات أساسي"))
+    }
+
+    @Test fun rejectsEmptyCategoryWorksheetInsteadOfReturningPartialImport() {
+        val validCategory = inlineWorksheet(listOf(
+            listOf("الذكر", "عدد المرات", "الفائدة", "السند"),
+            listOf("ذكر صحيح", "3", "فضل", "مصدر")
+        ))
+        val emptyCategory = inlineWorksheet(listOf(
+            listOf("الذكر", "عدد المرات", "الفائدة", "السند")
+        ))
+
+        val error = assertThrows(IllegalArgumentException::class.java) {
+            AdhkarXlsxImporter.importDraft(
+                workbookWithNamedSheets(listOf(
+                    "أذكار الصباح" to validCategory,
+                    "أذكار المساء" to emptyCategory
+                )),
+                "empty-category-batch"
+            )
+        }
+
+        assertEquals(true, error.message.orEmpty().contains("أذكار المساء"))
+        assertEquals(true, error.message.orEmpty().contains("دون أي أذكار"))
+    }
+
     private fun workbookWithNamedSheets(sheets: List<Pair<String, String>>): ByteArray {
         val output = ByteArrayOutputStream()
         ZipOutputStream(output).use { zip ->
