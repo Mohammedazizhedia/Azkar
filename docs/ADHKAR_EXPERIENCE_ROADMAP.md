@@ -201,3 +201,12 @@ Inspect current MainActivity navigation, collection/group IDs, current temporary
 - Replaced the bubble's plain long-press scale/fade-only effect with an initial 12-shard glass-fragment burst drawn in the bubble overlay. Shards spread radially, rotate and fade using the selected palette; the dismissal waits for the animation window.
 - This is a source-level visual enhancement only. It has not yet been compiled or visually accepted on device; motion smoothness, clipping at small bubble sizes, reduced-motion behavior and accessibility still require QA.
 - The separate free-position drag/drop requirement remains open: the current adhkar handle still performs repeated threshold-based row swaps, while group/category/custom-group ordering still uses menu actions. Do not label those interactions as completed drag-and-drop.
+
+
+## 2026-12-08 — Continuation checkpoint (17:48 UTC)
+- Added an initial 12-shard glass-fragment burst to the in-app bubble's long-press dismissal animation. The shards spread radially, rotate and fade using the selected palette; dismissal waits for the animation interval.
+- This improves the requested glass-pop effect but is not yet final visual acceptance. Required QA: clipping at minimum/maximum bubble sizes, reduced-motion fallback, accessibility semantics, frame smoothness and interruption/cancel behavior.
+- Reconfirmed the distinction between drag-assisted row swapping and true drag-and-drop. The current Adhkar row gesture still performs threshold-based adjacent swaps; category tiles and custom-group ordering still use ordered move actions. Free-position drop remains OPEN for adhkar, subgroups, categories/groups and custom-group members.
+- Current feature branch has no associated GitHub Actions workflow runs for the latest inspected commit. No Gradle test, Android compile, lint, Debug APK or physical-device validation is claimed.
+- Next implementation slice: replace step-swapping with stable-ID drag/drop and explicit drop targets, parent-scope validation, cancellation rollback and persistence-on-drop; then add/verify UI tests before touching external overlay/scheduler work.
+- Guardrails unchanged: feature branch only; no merge to main; keep 0.3.0-dev / BUILD_NUMBER 10 / application ID unchanged; Debug only.
