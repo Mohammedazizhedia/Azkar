@@ -140,3 +140,8 @@ No app source, Quran corpus, user data, version/build, or APK was changed in thi
 - The Python Tanzil package build/validation step succeeded and the package artifact azkar-quran-offline-package-tanzil-v1.1 was uploaded (308,457 bytes; SHA-256 49d9f9d148789ee888ddeb1b23aad57849f45459e4d4eb72b31784ed63b732df; expires 2026-12-22). This is a CI artifact, not a durable production download URL.
 - Added explicit import ai.bfb.azkar.BuildConfig to both downloader classes on work/mushaf-download-center-integrity (commits 5cdcd86c1c1843c087f0e3b791541a1b8bdffd17 and 9e5cc1ff3bd70d2436d17cc72fe2e195e1c42010).
 - The fix is committed but not yet CI-verified. No APK was produced by #1848 because compilation failed before APK verification/package upload.
+
+
+## 2026-12-08 — PR #29 head updated after Workflow #1848 failure
+- The explicit BuildConfig imports and download-worker integrity fixes have been fast-forwarded from work/mushaf-download-center-integrity onto the PR #29 branch after Workflow #1848 completed; no merge to main was performed.
+- Current PR head at this documentation commit contains the fixes, but a fresh CI run has not yet been observed. Do not treat the fixes as verified until a new run completes.
