@@ -7,8 +7,8 @@ package ai.bfb.azkar.domain.experience
 data class DhikrBubblePreferences(
     val enabled: Boolean = false,
     val showInApp: Boolean = true,
-    val showOutsideApp: Boolean = false,
-    val requestLockScreenVisibility: Boolean = false,
+    val showOutsideApp: Boolean = true,
+    val requestLockScreenVisibility: Boolean = true,
     val opacityPercent: Int = 82,
     val sizeDp: Int = 64,
     val palette: BubblePalette = BubblePalette.AURORA,
