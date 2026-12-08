@@ -1,6 +1,5 @@
 package ai.bfb.azkar
 
-import ai.bfb.azkar.domain.widget.QuranTaskPageProgress
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
