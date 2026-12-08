@@ -33,6 +33,7 @@ import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Book
 import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Share
@@ -123,6 +124,7 @@ internal fun QuranReaderScreen(
     val libraryStore = remember(context) { QuranReaderLibraryStore(context.applicationContext) }
     var libraryBookmarks by remember(libraryStore) { mutableStateOf(libraryStore.bookmarks()) }
     var isFocusMode by remember { mutableStateOf(false) }
+    var showDownloadCenter by remember { mutableStateOf(false) }
     var studyTarget by remember { mutableStateOf<QuranAyahSharePayload?>(null) }
     var studyPaneAvailable by remember { mutableStateOf(false) }
     var studyAyahText by remember { mutableStateOf("") }
@@ -291,6 +293,9 @@ internal fun QuranReaderScreen(
                 }
                 IconButton(onClick = { showSurahPicker = true }, enabled = activePackage != null) {
                     Icon(Icons.Default.Book, contentDescription = "اختيار السورة", tint = accent)
+                }
+                IconButton(onClick = { showDownloadCenter = true }) {
+                    Icon(Icons.Default.Download, contentDescription = "مركز تنزيلات المصحف", tint = accent)
                 }
                 IconButton(onClick = { showColorOptions = true }) {
                     Icon(Icons.Default.Palette, contentDescription = "لون الكلمات الصعبة", tint = accent)
@@ -980,6 +985,20 @@ internal fun QuranReaderScreen(
             },
             dismissButton = { TextButton(onClick = { showTemplates = false }) { Text("إلغاء") } },
             containerColor = surface
+        )
+    }
+    if (showDownloadCenter) {
+        QuranDownloadCenterDialog(
+            surface = surface,
+            text = text,
+            accent = accent,
+            muted = muted,
+            installedPackage = activePackage,
+            onDismiss = { showDownloadCenter = false },
+            onImport = {
+                showDownloadCenter = false
+                packagePicker.launch(arrayOf("application/zip", "application/octet-stream"))
+            }
         )
     }
     packageError?.let { message ->
