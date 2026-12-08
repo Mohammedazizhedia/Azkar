@@ -1000,6 +1000,7 @@ private fun AzkarApp(
         return true
     }
     val listState = rememberLazyListState()
+    var activeReorderTargetId by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(pendingPlanDhikrId, visibleAdhkar) {
         val targetId = pendingPlanDhikrId ?: return@LaunchedEffect
         val targetIndex = visibleAdhkar.indexOfFirst { it.id == targetId }
@@ -1992,6 +1993,8 @@ private fun AzkarApp(
                                     personalizationRevision++
                                 }
                             },
+                            isReorderTarget = activeReorderTargetId == dhikr.id,
+                            onReorderTargetChanged = { activeReorderTargetId = it },
                             onReorderDrop = { targetId ->
                                 val reordered = latestVisibleAdhkar.toMutableList()
                                 val fromIndex = reordered.indexOfFirst { it.id == dhikr.id }
@@ -3352,6 +3355,8 @@ private fun DhikrCard(
     onMoveUp: () -> Unit,
     onMoveDown: () -> Unit,
     onReorderDrop: (String) -> Unit,
+    isReorderTarget: Boolean,
+    onReorderTargetChanged: (String?) -> Unit,
     reorderListState: LazyListState,
     reorderVisibleIds: List<String>,
     target: Int, count: Int, targetOptions: List<Int>,
@@ -3386,8 +3391,9 @@ private fun DhikrCard(
             .clip(RoundedCornerShape(cardCornerRadius.dp))
             .background(Brush.linearGradient(listOf(Color.White.copy(alpha = .12f + palette.glassGlow * .10f), palette.surface.copy(alpha = 1f).copy(alpha = palette.surface.alpha), palette.accent.copy(alpha = .035f + palette.glassGlow * .06f))))
             .border(
-                if (showVerificationColors && verificationColorStyle == "BORDER") 1.5.dp else 1.dp,
-                if (showVerificationColors && verificationColorStyle == "BORDER") verificationColor.copy(alpha = .82f)
+                if (isReorderTarget) 2.5.dp else if (showVerificationColors && verificationColorStyle == "BORDER") 1.5.dp else 1.dp,
+                if (isReorderTarget) palette.accent.copy(alpha = .95f)
+                else if (showVerificationColors && verificationColorStyle == "BORDER") verificationColor.copy(alpha = .82f)
                 else palette.accent.copy(alpha = (.12f + palette.glassGlow * .24f).coerceIn(.12f, .38f)),
                 RoundedCornerShape(cardCornerRadius.dp)
             )
@@ -3422,7 +3428,8 @@ private fun DhikrCard(
                     dhikrId = dhikr.id,
                     listState = reorderListState,
                     visibleIds = reorderVisibleIds,
-                    onDrop = onReorderDrop
+                    onDrop = onReorderDrop,
+                    onTargetChanged = onReorderTargetChanged
                 )
             )
             if (count >= target) {
@@ -6441,7 +6448,8 @@ private fun Modifier.dhikrReorderDragHandle(
     dhikrId: String,
     listState: LazyListState,
     visibleIds: List<String>,
-    onDrop: (String) -> Unit
+    onDrop: (String) -> Unit,
+    onTargetChanged: (String?) -> Unit
 ): Modifier = pointerInput(dhikrId, visibleIds) {
     var draggedCenterY = 0f
     var targetId: String? = null
@@ -6450,6 +6458,7 @@ private fun Modifier.dhikrReorderDragHandle(
             val source = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.key == dhikrId }
             draggedCenterY = source?.let { it.offset + it.size / 2f } ?: 0f
             targetId = dhikrId
+            onTargetChanged(dhikrId)
         },
         onDrag = { change, dragAmount ->
             change.consume()
@@ -6461,12 +6470,17 @@ private fun Modifier.dhikrReorderDragHandle(
                     kotlin.math.abs((item.offset + item.size / 2f) - draggedCenterY)
                 }
                 ?.key as? String
+            onTargetChanged(targetId)
         },
         onDragEnd = {
             targetId?.takeIf { it != dhikrId }?.let(onDrop)
             targetId = null
+            onTargetChanged(null)
         },
-        onDragCancel = { targetId = null }
+        onDragCancel = {
+            targetId = null
+            onTargetChanged(null)
+        }
     )
 }
 
