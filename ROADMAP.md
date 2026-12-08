@@ -702,3 +702,13 @@ The Mushaf now has its own authoritative execution brief and phased roadmap:
 - [Issue #5 — Quran / Mushaf integrity and offline reader audit](https://github.com/Mohammedazizhedia/Azkar/issues/5)
 
 Baseline distinction: current source provides an ayah-card reader and several domain/package capabilities, but not yet a page-faithful Madinah renderer or a verified installed Quran/content corpus. Tafsir, recitation, tajweed, glossary and related resources remain unavailable until their exact packages and rights are verified. The Mushaf roadmap is the detailed source of truth for its phase gates; update it after every verified batch.
+
+
+### Mushaf execution progress — 2026-12-08
+- [x] Competitive research and dedicated prompt/roadmap documented.
+- [x] Distraction-free Focus Mode implemented.
+- [x] Context-preserving Study Lens implemented using available sourced word-meaning data and existing reflection storage.
+- [x] PR Workflow #1818 succeeded; Debug APK, ZIP, quality reports, and build metadata artifacts uploaded.
+- [ ] Phone/tablet visual, RTL, accessibility, and real-device acceptance.
+- [ ] Tablet companion layout and verified licensed Mushaf page assets remain future work.
+- Version/build remain 0.3.0-dev / 10; no merge to main.
