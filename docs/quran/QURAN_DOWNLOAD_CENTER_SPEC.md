@@ -57,3 +57,16 @@
 - بعد التثبيت: إغلاق التطبيق وفتحه في وضع الطيران، والتأكد من استمرار القراءة والبحث والتنقل.
 - اختبار على هاتف وHuawei MatePad، والتحقق من RTL وTalkBack وإدارة المساحة.
 - لا يُعلن اكتمال «تنزيل صفحات المصحف» حتى تكون صفحات 1–604 نفسها ضمن الحزمة المثبتة وتُعرض فعليًا.
+
+
+## Stable machine identifiers for catalog categories
+
+Use these exact `category` values in signed catalog entries:
+- `quran_text` — primary Arabic Quran text package.
+- `madinah_pages` — original Madinah Mushaf page artwork.
+- `tafsir` — one licensed tafsir edition.
+- `translation` — one licensed translation edition/language.
+- `tajweed_word_meanings` — sourced tajweed/word-meaning dataset.
+- `recitation` — one reciter/riwaya audio package.
+
+The current Android installer is intentionally restricted to `quran_text`. Other categories must not pass through `QuranOfflinePackageRepository` because that repository owns the single primary Quran-text slot. Each optional category needs its own validated manifest, storage namespace, install/replace/delete behavior, and rollback path before it can be enabled.
