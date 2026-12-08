@@ -719,3 +719,12 @@ Baseline distinction: current source provides an ayah-card reader and several do
 - [ ] Validate TalkBack and responsive RTL behavior on physical phone and tablet.
 - [ ] Implement tablet companion Study Lens layout after inspecting current reader structure; preserve phone behavior and sourced-only content.
 - Evidence: https://github.com/Mohammedazizhedia/Azkar/actions/runs/48000286754. Version/build remain `0.3.0-dev` / `10`; PR #29 not merged.
+
+
+## 2026-12-08 — Mushaf Tablet Companion CI verified
+- [x] Adaptive Study Lens side panel implemented for wide layouts (>=840dp); phone retains dialog behavior.
+- [x] PR Workflow #1830 passed all steps, including tests/lint, Debug APK, metadata validation, ZIP packaging, and artifact uploads.
+- Final head: `ae3ccc9df47f6eeda54aa805340e2800b28cff82` · [Workflow #1830](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48002550175).
+- [x] APK, ZIP package, quality reports, and build metadata/checksums confirmed uploaded; expiry 2026-12-22.
+- [ ] Physical phone/tablet validation: responsive resize, RTL order, visual layout, TalkBack and interaction.
+- Version/build remain `0.3.0-dev` / `10`; PR #29 remains open and unmerged.
