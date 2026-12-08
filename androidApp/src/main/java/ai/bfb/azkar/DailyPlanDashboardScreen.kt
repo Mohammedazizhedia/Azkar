@@ -60,9 +60,7 @@ import ai.bfb.azkar.domain.prayer.FardPrayer
 import ai.bfb.azkar.domain.prayer.PrayerOutcome
 import ai.bfb.azkar.data.prayer.SharedPreferencesPrayerAccountabilityRepository
 import ai.bfb.azkar.data.prayer.SharedPreferencesPrayerAccountabilityRepository
-import ai.bfb.azkar.data.widget.SharedPreferencesPrayerDashboardRepository
 import ai.bfb.azkar.domain.prayer.*
-import ai.bfb.azkar.domain.widget.PrayerName
 
 internal enum class DailyTaskKind(val label: String) {
     MORNING("أذكار الصباح"), EVENING("أذكار المساء"), COLLECTION("مجموعة أذكار"),
@@ -396,25 +394,6 @@ internal fun DailyPlanDashboardScreen(
     val store = remember(context) { DailyPlanStore(context) }
     var today by remember { mutableStateOf(LocalDate.now()) }
     var selectedDate by remember { mutableStateOf(initialDate) }
-    val prayerAccountabilityRepository = remember(context) {
-        SharedPreferencesPrayerAccountabilityRepository(context.applicationContext)
-    }
-    val prayerDashboardRepository = remember(context) {
-        SharedPreferencesPrayerDashboardRepository(context.applicationContext)
-    }
-    val prayerDayResult = remember(prayerAccountabilityRepository, selectedDate) {
-        runCatching { prayerAccountabilityRepository.loadDay(selectedDate) }
-    }
-    val prayerDay = prayerDayResult.getOrDefault(PrayerAccountabilityDay.empty(selectedDate))
-    val prayerSummary = remember(prayerDay) { PrayerAccountabilityEngine.summarize(listOf(prayerDay)) }
-    val prayerSettingsResult = remember(prayerDashboardRepository) {
-        runCatching { prayerDashboardRepository.load() }
-    }
-    val prayerSchedule = remember(prayerSettingsResult, selectedDate) {
-        prayerSettingsResult.getOrNull()?.let { config ->
-            runCatching { prayerTimesFor(config, selectedDate) }.getOrNull()
-        }
-    }
     val lifecycleOwner = LocalLifecycleOwner.current
     val latestToday by rememberUpdatedState(today)
     val latestSelectedDate by rememberUpdatedState(selectedDate)
@@ -677,99 +656,6 @@ internal fun DailyPlanDashboardScreen(
                         .onFailure { notice = it.message ?: "تعذر قراءة خطة اليوم؛ لم يتم نسخها" }
                 } else notice = "اختر خطة الغد أولاً لنسخ خطة اليوم إليها"
             }) { Icon(Icons.Default.ContentCopy, contentDescription = null); Text("نسخ اليوم") }
-        }
-
-        Surface(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(18.dp),
-            color = palette.surface,
-            onClick = onOpenPrayer
-        ) {
-            Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text(
-                            when (selectedDate) {
-                                today -> "الصلوات والسنن اليوم"
-                                today.plusDays(1) -> "الصلوات والسنن غدًا"
-                                else -> "الصلوات والسنن • " + selectedDate.format(DateTimeFormatter.ofPattern("d MMM", Locale("ar", "EG")))
-                            },
-                            color = palette.text, fontSize = 14.sp, fontWeight = FontWeight.Bold
-                        )
-                        Text("متابعة الفروض والرواتب وقيام الليل", color = palette.muted, fontSize = 10.sp)
-                    }
-                    TextButton(onClick = onOpenPrayer) { Text("التفاصيل") }
-                }
-                FardPrayer.entries.forEach { prayer ->
-                    val record = prayerDay.record(prayer)
-                    val time = prayerSchedule?.let { schedule ->
-                        when (prayer.prayerName) {
-                            PrayerName.FAJR -> schedule.fajr
-                            PrayerName.DHUHR -> schedule.dhuhr
-                            PrayerName.ASR -> schedule.asr
-                            PrayerName.MAGHRIB -> schedule.maghrib
-                            PrayerName.ISHA -> schedule.isha
-                            PrayerName.SUNRISE -> null
-                        }
-                    }
-                    val outcomeLabel = when (record.outcome) {
-                        PrayerOutcome.NOT_RECORDED -> "لم يسجل"
-                        PrayerOutcome.NOT_YET -> "لم أصل بعد"
-                        PrayerOutcome.IN_JAMAAH -> "جماعة"
-                        PrayerOutcome.ON_TIME -> "في الوقت"
-                        PrayerOutcome.MISSED -> "فائت"
-                    }
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        Text(prayer.arabicLabel, color = palette.text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                        Text(time?.format(DateTimeFormatter.ofPattern("HH:mm")) ?: "—", color = palette.muted, fontSize = 11.sp)
-                        Spacer(Modifier.width(10.dp))
-                        Text(outcomeLabel, color = if (record.outcome == PrayerOutcome.MISSED) MaterialTheme.colorScheme.error else palette.accent, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
-                    }
-                }
-                HorizontalDivider(color = palette.muted.copy(alpha = .16f))
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text("السنن الرواتب", color = palette.muted, fontSize = 10.sp)
-                    Text("${prayerSummary.rawatibCompletedRakaat} / ${prayerSummary.rawatibRequiredRakaat} ركعة", color = palette.text, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
-                }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text("الشفع والوتر", color = palette.muted, fontSize = 10.sp)
-                    Text("${prayerDay.night.shafAndWitrRakaat} ركعة", color = palette.text, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
-                }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text("قيام الليل", color = palette.muted, fontSize = 10.sp)
-                    Text("${prayerDay.night.qiyamRakaat} ركعة", color = palette.text, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
-                }
-                if (prayerDayResult.isFailure) {
-                    Text("تعذر قراءة سجل الصلاة: ${prayerDayResult.exceptionOrNull()?.message}", color = MaterialTheme.colorScheme.error, fontSize = 10.sp)
-                }
-            }
-        }
-
-        Surface(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(18.dp),
-            color = palette.surface
-        ) {
-            Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text("إنجاز الخطة", color = palette.muted, fontSize = 12.sp)
-                        Text("$completedCount من ${tasks.size} عناصر", color = palette.text, fontSize = 21.sp, fontWeight = FontWeight.Bold)
-                    }
-                    Text("$percent%", color = palette.accent, fontSize = 25.sp, fontWeight = FontWeight.Bold)
-                }
-                LinearProgressIndicator(
-                    progress = { percent / 100f },
-                    modifier = Modifier.fillMaxWidth().height(8.dp).clip(CircleShape),
-                    color = palette.accent,
-                    trackColor = palette.accent.copy(alpha = .14f)
-                )
-                Text(
-                    "مكتمل: ${progressSummary.completed} • جزئي: ${progressSummary.partial} • لم يبدأ: ${progressSummary.notStarted} • فائت: ${progressSummary.missed}",
-                    color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp
-                )
-                Text("تقدم اليوم يُحسب من العداد الفعلي. سجل الأيام السابقة يعتمد على حالة الإكمال المحفوظة لكل يوم.", color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp)
-            }
         }
 
         PrayerDailyPlanSummaryCard(
