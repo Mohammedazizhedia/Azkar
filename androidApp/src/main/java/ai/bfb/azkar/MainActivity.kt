@@ -557,6 +557,18 @@ private fun AzkarApp(
         adhkarCategoryOrder = order
         prefs.edit().putString("adhkar_category_order", order.joinToString("|")).apply()
     }
+    fun moveDrawerCategoryTo(categoryId: String, targetId: String) {
+        if (categoryId == targetId) return
+        val order = latestDrawerCategories.map { it.first }.toMutableList()
+        val fromIndex = order.indexOf(categoryId)
+        val targetIndex = order.indexOf(targetId)
+        if (fromIndex < 0 || targetIndex < 0) return
+        val moving = order.removeAt(fromIndex)
+        order.add(order.indexOf(targetId), moving)
+        if (order == latestDrawerCategories.map { it.first }) return
+        adhkarCategoryOrder = order
+        prefs.edit().putString("adhkar_category_order", order.joinToString("|")).apply()
+    }
     LaunchedEffect(contentPackages) {
         selectedSubgroupId = null
         adhkarBrowseLevel = 0
@@ -935,6 +947,7 @@ private fun AzkarApp(
     var focusMode by remember { mutableStateOf(false) }
     var showDhikrToolsMenu by remember { mutableStateOf(false) }
     var categoryOrderMenuId by remember { mutableStateOf<String?>(null) }
+    var activeCategoryDropTargetId by remember { mutableStateOf<String?>(null) }
     var categoryRenameTarget by remember { mutableStateOf<Pair<String, String>?>(null) }
     var categoryRenameText by remember { mutableStateOf("") }
     var expandedDrawerSubgroupIds by remember { mutableStateOf<Set<String>>(emptySet()) }
@@ -1718,14 +1731,14 @@ private fun AzkarApp(
                     }
                 }
                 val renderedAdhkar = if (focusMode) visibleAdhkar.getOrNull(focusIndex)?.let(::listOf).orEmpty() else visibleAdhkar
-                val rootCategories = remember(allAdhkar, hiddenDhikrIds, hiddenCompletedIds, dismissedCompletedIds, showCompletedDhikr, appSettings.completionBehavior) {
+                val rootCategories = remember(allAdhkar, adhkarCategoryOrder, hiddenDhikrIds, hiddenCompletedIds, dismissedCompletedIds, showCompletedDhikr, appSettings.completionBehavior) {
                     allAdhkar.filterNot { item ->
                         item.id in hiddenDhikrIds || (!showCompletedDhikr && (item.id in dismissedCompletedIds ||
                             (appSettings.completionBehavior in setOf(CompletionBehavior.HIDE_WITH_UNDO, CompletionBehavior.HIDE_ON_SWIPE) && item.id in hiddenCompletedIds)))
                     }
                         .groupBy { it.categoryId }
                         .map { (id, entries) -> Triple(id, entries.first().categoryLabel, entries.size) }
-                        .sortedBy { it.second }
+                        .sortedBy { category -> adhkarCategoryOrder.indexOf(category.first).let { if (it < 0) Int.MAX_VALUE else it } }
                 }
                 val currentSubgroups = remember(allAdhkar, selectedCollection, hiddenDhikrIds, hiddenCompletedIds, dismissedCompletedIds, showCompletedDhikr, appSettings.completionBehavior) {
                     allAdhkar.filter { it.categoryId == selectedCollection && it.subgroupId != null && it.subgroupLabel != null && it.id !in hiddenDhikrIds &&
@@ -1812,7 +1825,10 @@ private fun AzkarApp(
                                 },
                                 shape = RoundedCornerShape(16.dp),
                                 color = palette.surface,
-                                border = androidx.compose.foundation.BorderStroke(1.dp, palette.accent.copy(alpha = .13f)),
+                                border = androidx.compose.foundation.BorderStroke(
+                                    if (activeCategoryDropTargetId == categoryId) 2.5.dp else 1.dp,
+                                    palette.accent.copy(alpha = if (activeCategoryDropTargetId == categoryId) .95f else .13f)
+                                ),
                                 shadowElevation = 0.dp
                             ) {
                                 Column(Modifier.fillMaxWidth()) {
@@ -1831,6 +1847,18 @@ private fun AzkarApp(
                                             Text(categoryLabel, color = palette.text, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                                             Text("${count} ذكر", color = palette.muted, fontSize = 12.sp, fontWeight = FontWeight.Medium)
                                         }
+                                        Icon(
+                                            Icons.Default.DragHandle,
+                                            contentDescription = "اسحب لإعادة ترتيب الفئة",
+                                            tint = palette.muted,
+                                            modifier = Modifier.size(22.dp).dhikrReorderDragHandle(
+                                                dhikrId = categoryId,
+                                                listState = listState,
+                                                visibleIds = rootCategories.map { it.first },
+                                                onDrop = { targetId -> moveDrawerCategoryTo(categoryId, targetId) },
+                                                onTargetChanged = { activeCategoryDropTargetId = it }
+                                            )
+                                        )
                                         if (subgroups.isNotEmpty()) {
                                             IconButton(onClick = {
                                                 expandedCategoryIds = if (categoryId in expandedCategoryIds) expandedCategoryIds - categoryId else expandedCategoryIds + categoryId
