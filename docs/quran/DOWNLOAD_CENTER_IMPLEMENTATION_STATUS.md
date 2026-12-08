@@ -50,3 +50,12 @@ The signed catalog and download lifecycle work has been carried into `work/praye
 - Quran Foundation content is not eligible for standalone catalog ZIPs. Use authenticated Content Sync for resources covered by that program; refresh at least every seven days.
 - KFGQPC's official 1441 Hafs vector archive is approved for software use according to the official rights page. Source archive SHA-256: C2FA8D93A7C4F689B58EB32756E1AE56CD1B7CE4826F63E09723BE8B092224FB. Rendering all 604 page images and verifying page dimensions/order remains open.
 - No production catalog URL or durable signed package hosting has been verified. No APK has been built from the combined branch.
+
+
+## 2026-12-08 — Merged and CI-verified
+
+- The consolidated implementation is on main at commit 245a46be2cf02c3f65757f02bd633170554bc382.
+- CI #1853 passed all verification steps and uploaded only quality reports plus the Tanzil offline source package. No APK was generated.
+- The catalog/worker/installer now enforce exact Tanzil source, source URL, CC BY 3.0 license, license URL, version, and Hafs an Asim riwaya agreement between the signed catalog and embedded package manifest.
+- Production publishing is still not live: a durable HTTPS catalog/package host and the matching Ed25519 private signing key must be configured. This catalog key is separate from the Android APK signing keystore.
+- KFGQPC page-image conversion/QA, Quran Foundation Content Sync backend credentials, and exact optional-content rights remain open gates.

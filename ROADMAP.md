@@ -821,3 +821,14 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - [ ] Add licensed QuranEnc translation editions with full attribution/transcript/version requirements.
 - [ ] Verify a tafsir edition's redistribution rights; do not enable unlicensed content.
 - [ ] Publish a durable signed catalog and package hosting; then request approval for a same-version release-signed test APK.
+
+
+## 2026-12-08 — Integration milestone
+
+- [x] Consolidate prayer and Mushaf workstreams in PR #30 and merge to main (commit 245a46be2cf02c3f65757f02bd633170554bc382).
+- [x] Verify combined tree in CI #1853 without producing an APK.
+- [x] Preserve version 0.3.0-dev / build 10 / applicationId ai.bfb.azkar.
+- [ ] Publish signed catalog and durable package hosting with the matching Ed25519 publisher key.
+- [ ] Complete KFGQPC 604-page image pipeline and reader integration.
+- [ ] Configure Quran Foundation Content Sync backend and verify exact translation/tafsir/audio rights.
+- [ ] After the above, present a final change report and request approval before creating the same-version release-signed test APK.

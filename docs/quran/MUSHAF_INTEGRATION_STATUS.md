@@ -171,3 +171,13 @@ No app source, Quran corpus, user data, version/build, or APK was changed in thi
 - KFGQPC official vector-source rights are verified for software use; 604 rendered page images and reader integration remain incomplete.
 - Quran Foundation content must use Content Sync rather than standalone packages. The app/backend integration and developer credentials remain prerequisites.
 - CI #1852 passed the combined PR tree without producing an APK. No APK/device test/main merge has occurred.
+
+
+## 2026-12-08 — Merged integration status
+
+- Consolidated PR #30 merged to main at 245a46be2cf02c3f65757f02bd633170554bc382.
+- CI #1853 succeeded on the merged PR head. It ran tests, Kotlin compilation, Android test-source compilation, lint, and Tanzil package validation; it did not assemble or upload an APK.
+- Standalone Quran text is restricted to the verified Tanzil Project / CC BY 3.0 / Hafs an Asim provenance, with signed catalog metadata checked against the embedded package manifest.
+- KFGQPC official vector source rights are verified for software use; the 604-page image package and reader integration remain incomplete.
+- Quran Foundation content requires authenticated Content Sync via a backend relay; no client secret is embedded in the app.
+- No live catalog URL/durable signed package host has been published. No APK/device update test has been performed. Version/build remain 0.3.0-dev / 10.

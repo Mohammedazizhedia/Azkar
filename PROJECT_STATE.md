@@ -1625,3 +1625,16 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - KFGQPC official vector-source software-use permission is verified; 604 rendered pages are not yet packaged or integrated.
 - Quran Foundation resources must use authenticated Content Sync, not standalone ZIP redistribution. Backend credentials and a deployed relay are still required.
 - No production signed catalog endpoint, no merged PR, and no APK from the combined branch.
+
+
+## 2026-12-08 — Verified integration merged to main
+
+- PR #30 merged to main at commit 245a46be2cf02c3f65757f02bd633170554bc382. It consolidates all changed paths from prayer PR #28 and Mushaf PR #29 plus the Download Center integrity/UI work.
+- PR #28 is incorporated in main; PR #29 was closed as superseded by the consolidated merge.
+- CI workflow #1853 succeeded on the exact PR head: unit tests, Android test-source compilation, Debug/Release Kotlin compilation, Debug/Release lint, and Tanzil source-package validation.
+- CI artifacts contain quality reports and the verified Tanzil offline source package only. No APK was built or uploaded.
+- Prayer Daily Plan includes independently selectable prayer/subtask items and reads completion from the selected date's prayer accountability records. Prayer setup includes locally saved locations.
+- Download Center includes signed catalog parsing, Tanzil-only provenance allowlisting, package-manifest source/license/version/riwaya matching, WorkManager download progress/cancel/resume, storage checks, installed-package management, and ZIP import.
+- Remaining before a trial APK: publish a durable signed catalog/package host; confirm/provision the matching Ed25519 catalog signing private key (separate from the Android app keystore); complete KFGQPC 604-page image rendering/QA and reader integration; configure authenticated Quran Foundation Content Sync backend credentials; approve exact translation/tafsir/audio sources and their legal paths.
+- Do not build an APK until these Download Center gates are resolved and the user has reviewed the completion report.
+- Keep VERSION=0.3.0-dev, BUILD_NUMBER=10, and applicationId=ai.bfb.azkar unchanged. No physical-device update-over-existing-app test has been performed.

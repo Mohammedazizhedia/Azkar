@@ -1,3 +1,10 @@
+## 2026-12-08 — Prayer + Mushaf integration merged
+
+- Merged PR #30 to main (commit 245a46be2cf02c3f65757f02bd633170554bc382), consolidating the prayer implementation, Daily Plan prayer subtasks, saved prayer locations, and Mushaf Download Center foundation.
+- CI #1853 passed tests, Kotlin compilation, Android test-source compilation, lint, and Tanzil package validation.
+- No APK was built; version 0.3.0-dev and build 10 remain unchanged.
+- Download Center source/license/manifest integrity was tightened; optional content remains gated pending publishing, Content Sync credentials, and per-edition license verification.
+
 ## 2026-12-08 — Download Center provenance and legal compliance
 
 - Restricted standalone Quran text downloads to the verified Tanzil CC BY 3.0 / Hafs an Asim source and added source/license links in package cards.
