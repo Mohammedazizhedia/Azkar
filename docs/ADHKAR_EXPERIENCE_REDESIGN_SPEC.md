@@ -90,3 +90,27 @@ Record hide-one, hide-completed, restore-one, show-all, and undo operations with
 - Persistence: process kill/restart, app update, malformed/old preference data.
 - No loss of counters, user edits, custom groups, favorites, notes, sessions, trash, plans, or content package history.
 - Build/test claims require exact branch-head CI evidence.
+
+
+## 9. Newly approved requirements — 2026-12-08
+### 9.1 Bubble interaction and settings
+- Scope: in-app + external Android screens; attempt lock-screen presentation only where platform/OEM permits and expose a clear limitation/fallback.
+- Style: realistic translucent liquid-glass/iridescent bubble with multiple softly blended colours; opacity 0–100%, size, palette/blend, position and motion controls.
+- Motion: smooth buoyant/wind-like drift; support reduced motion and avoid obscuring content.
+- Single tap expands/opens bubble content and controls. Long press plays a polished glass-shatter/pop/dissolve effect and hides it. Drag moves it; flick toward either edge docks it into dormant/minimized state; tap dock to restore.
+- Bubble Studio settings: master visibility; inside/outside scope; lock-screen option subject to OS; duration and schedule; morning/evening/prayer-time triggers; day/time windows; haptics; sound; size; opacity; colours; motion; quiet hours; preview/reset. Permission must be opt-in and revocable with graceful fallback.
+- Exact lead/lag offsets and duration defaults remain configurable, not hardcoded assumptions.
+### 9.2 Side curtain settings and gestures
+- Open from either screen edge and close by swipe; reconcile with system Back/edge navigation and do not steal vertical scroll/counter gestures.
+- Dedicated settings: List / compact list / grid-card presentation where supported, density, icons/labels, icon size, width, animation/reduced-motion, edge activation, show/hide hamburger trigger, and master show/hide curtain.
+- Hamburger visibility and curtain visibility are independent. Gesture-only operation remains available when hamburger is hidden.
+- Hierarchical dropdown/accordion sections and persisted drag-and-drop ordering for groups, subgroups and dhikr within parent boundaries. Accessible move-up/down alternatives are required.
+### 9.3 Editing and ordering
+- Reorder adhkar within their group and reorder groups/categories within their parent using drag-and-drop; persist stable IDs and do not move records across parents implicitly.
+- Rename user-created groups and editable category labels. For canonical source categories, use a user-owned display alias instead of mutating source taxonomy/text/IDs.
+- Renaming/reordering must preserve counts, target overrides, notes, favorites, plans, visibility history and stable placement identity.
+### 9.4 Hidden-item restoration preferences
+- Existing short Undo remains behavior-identical.
+- Long-press Undo restores all currently hidden adhkar; preserve audit history and provide clear feedback/confirmation as appropriate.
+- Add separate settings: restore hidden items when exiting a category before completing its adhkar; and restore hidden items automatically when leaving and returning to a category. Each preference is independently switchable.
+- Automatic restoration is recorded as a durable, undoable history event. It never resets counters or modifies Trash/deleted items.
