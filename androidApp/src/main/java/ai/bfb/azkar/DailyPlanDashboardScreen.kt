@@ -56,6 +56,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import ai.bfb.azkar.domain.quran.QuranWirdScheduleConfig
 import ai.bfb.azkar.domain.quran.QuranWirdPlanGenerator
 import ai.bfb.azkar.domain.quran.QuranWirdTargetKind
+import ai.bfb.azkar.domain.settings.TimeFormatPreference
 
 internal enum class DailyTaskKind(val label: String) {
     MORNING("أذكار الصباح"), EVENING("أذكار المساء"), COLLECTION("مجموعة أذكار"),
@@ -382,7 +383,8 @@ internal fun DailyPlanDashboardScreen(
     onOpenDhikr: (String, LocalDate) -> Unit,
     onOpenQuran: (DailyPlanTask, LocalDate) -> Unit,
     initialDate: LocalDate = LocalDate.now(),
-    quranWirdConfig: QuranWirdScheduleConfig = QuranWirdScheduleConfig()
+    quranWirdConfig: QuranWirdScheduleConfig = QuranWirdScheduleConfig(),
+    timeFormatPreference: TimeFormatPreference
 ) {
     val context = LocalContext.current
     val store = remember(context) { DailyPlanStore(context) }
@@ -797,8 +799,11 @@ internal fun DailyPlanDashboardScreen(
                                     Text("الفائدة المذكورة: $benefit", color = palette.muted, fontSize = 9.sp, maxLines = 2, lineHeight = 13.sp)
                                 }
                                 task.scheduledTime?.let { scheduled ->
+                                    val displayTime = runCatching {
+                                        LocalTime.parse(scheduled).format(clockFormatter(timeFormatPreference, context))
+                                    }.getOrDefault(scheduled)
                                     Text(
-                                        "الموعد $scheduled • تنبيه قبلها بـ ${task.reminderMinutes} دقيقة",
+                                        "الموعد $displayTime • تنبيه قبلها بـ ${task.reminderMinutes} دقيقة",
                                         color = palette.accent, fontSize = 9.sp, fontWeight = FontWeight.Medium
                                     )
                                 }
