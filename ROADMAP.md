@@ -701,3 +701,5 @@ Issues: [#27 Prayer UX](https://github.com/Mohammedazizhedia/Azkar/issues/27), [
 
 - P1 implementation slice is now wired to the Adhkar UI: persistent HIDE/SHOW_ALL events, Show All per current collection, sequential Undo, and history dialog. Full validation remains open.
 - P2 first safety slice: drawer gesture and visible trigger are route-gated to Adhkar only. Full hierarchy, visual redesign, responsive width and drag reorder remain open.
+
+- P2 partial: Adhkar-only route gating, 340dp drawer width cap, expandable subgroup accordions and nested dhikr entries are implemented. Drag-and-drop ordering, category-level accordion polish, semantic icon set and visual card redesign remain open.
