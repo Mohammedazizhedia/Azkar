@@ -49,6 +49,8 @@ class QuranPackageDownloadWorker(appContext: Context, params: WorkerParameters) 
                 if (append) {
                     val range = connection.getHeaderField("Content-Range") ?: return Result.failure()
                     check(range.startsWith("bytes $existing-")) { "Invalid resumed download range" }
+                    val rangeTotal = range.substringAfter('/').toLongOrNull()
+                    check(rangeTotal == entry.sizeBytes) { "Resumed download total does not match the signed catalog" }
                 }
                 val baseBytes = if (append) existing else 0L
                 val declared = connection.contentLengthLong
@@ -79,6 +81,12 @@ class QuranPackageDownloadWorker(appContext: Context, params: WorkerParameters) 
                 connection.disconnect()
             }
 
+            val downloadedBytes = target.length()
+            if (downloadedBytes < entry.sizeBytes) return Result.retry()
+            if (downloadedBytes != entry.sizeBytes) {
+                target.delete()
+                return Result.failure()
+            }
             if (!sha256(target).equals(entry.sha256, ignoreCase = true)) {
                 target.delete()
                 return Result.failure()
@@ -153,7 +161,9 @@ class QuranPackageDownloadWorker(appContext: Context, params: WorkerParameters) 
             check(parsed.userInfo == null && parsed.port in listOf(-1, 443)) { "Package URL authority is invalid" }
             val hash = item.getString("sha256")
             check(hash.matches(Regex("^[a-fA-F0-9]{64}$"))) { "Invalid package SHA-256" }
-            return Entry(url, hash)
+            val sizeBytes = item.getLong("sizeBytes")
+            check(sizeBytes in 1..MAX_DOWNLOAD_BYTES) { "Invalid package size in signed catalog" }
+            return Entry(url, hash, sizeBytes)
         }
         error("Package is not present in the signed catalog")
     }
@@ -171,7 +181,7 @@ class QuranPackageDownloadWorker(appContext: Context, params: WorkerParameters) 
         return digest.digest().joinToString("") { "%02x".format(it) }
     }
 
-    private data class Entry(val url: String, val sha256: String)
+    private data class Entry(val url: String, val sha256: String, val sizeBytes: Long)
 
     companion object {
         const val KEY_CATALOG_URL = "catalog_url"
