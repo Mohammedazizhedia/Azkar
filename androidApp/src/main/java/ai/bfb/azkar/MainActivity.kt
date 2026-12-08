@@ -90,6 +90,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.horizontalScroll
@@ -1007,6 +1008,15 @@ private fun AzkarApp(
                                     )
                                 )
                                 Box {
+                                    Icon(
+                                        Icons.Default.DragHandle,
+                                        contentDescription = "اسحب لإعادة ترتيب المجموعة",
+                                        tint = palette.muted,
+                                        modifier = Modifier.size(22.dp).reorderDragHandle(
+                                            onMoveUp = { moveDrawerCategory(id, -1) },
+                                            onMoveDown = { moveDrawerCategory(id, 1) }
+                                        )
+                                    )
                                     IconButton(onClick = { categoryOrderMenuId = id }, modifier = Modifier.size(34.dp)) {
                                         Icon(Icons.Default.SwapVert, contentDescription = "خيارات ترتيب المجموعة", tint = palette.muted, modifier = Modifier.size(18.dp))
                                     }
@@ -3079,6 +3089,12 @@ private fun DhikrCard(
                 Spacer(Modifier.width(7.dp))
             }
             Text(dhikr.title, color = palette.accent, fontSize = (13 * fontScale).sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+            Icon(
+                Icons.Default.DragHandle,
+                contentDescription = "اسحب لإعادة ترتيب الذكر",
+                tint = palette.muted,
+                modifier = Modifier.size(22.dp).reorderDragHandle(onMoveUp, onMoveDown)
+            )
             if (count >= target) {
                 Surface(
                     shape = RoundedCornerShape(50),
@@ -5998,6 +6014,31 @@ private fun ContentDiffSummary(diff: ContentPackageDiff, palette: Palette) {
         }
         Text("بصمة المراجعة: ${diff.fingerprint.take(16)}…", color = palette.muted, fontSize = 9.sp)
     }
+}
+
+
+private fun Modifier.reorderDragHandle(
+    onMoveUp: () -> Unit,
+    onMoveDown: () -> Unit
+): Modifier = pointerInput(onMoveUp, onMoveDown) {
+    var accumulatedDrag = 0f
+    detectDragGesturesAfterLongPress(
+        onDragStart = { accumulatedDrag = 0f },
+        onDrag = { change, dragAmount ->
+            change.consume()
+            accumulatedDrag += dragAmount.y
+            while (accumulatedDrag >= 48f) {
+                onMoveDown()
+                accumulatedDrag -= 48f
+            }
+            while (accumulatedDrag <= -48f) {
+                onMoveUp()
+                accumulatedDrag += 48f
+            }
+        },
+        onDragEnd = { accumulatedDrag = 0f },
+        onDragCancel = { accumulatedDrag = 0f }
+    )
 }
 
 private fun adhkarCategoryIcon(id: String): ImageVector = when (id) {
