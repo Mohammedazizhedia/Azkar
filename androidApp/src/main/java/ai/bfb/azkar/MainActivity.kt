@@ -120,6 +120,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.foundation.Image
@@ -1882,6 +1883,18 @@ private fun AzkarApp(
                                             horizontalDrag = 0f
                                         }
                                     )
+                                }.drawWithContent {
+                                    drawContent()
+                                    if (activeCategoryDropTargetId == categoryId) {
+                                        val inset = 8.dp.toPx()
+                                        drawLine(
+                                            color = palette.accent,
+                                            start = androidx.compose.ui.geometry.Offset(inset, 2.dp.toPx()),
+                                            end = androidx.compose.ui.geometry.Offset(size.width - inset, 2.dp.toPx()),
+                                            strokeWidth = 4.dp.toPx(),
+                                            cap = androidx.compose.ui.graphics.StrokeCap.Round
+                                        )
+                                    }
                                 },
                                 shape = RoundedCornerShape(16.dp),
                                 color = palette.surface,
@@ -2016,6 +2029,18 @@ private fun AzkarApp(
                                     modifier = Modifier.fillMaxWidth().clickable {
                                         selectedSubgroupId = subgroupId
                                         adhkarBrowseLevel = 2
+                                    }.drawWithContent {
+                                        drawContent()
+                                        if (activeSubgroupDropTargetId == subgroupId) {
+                                            val inset = 8.dp.toPx()
+                                            drawLine(
+                                                color = palette.accent,
+                                                start = androidx.compose.ui.geometry.Offset(inset, 2.dp.toPx()),
+                                                end = androidx.compose.ui.geometry.Offset(size.width - inset, 2.dp.toPx()),
+                                                strokeWidth = 4.dp.toPx(),
+                                                cap = androidx.compose.ui.graphics.StrokeCap.Round
+                                            )
+                                        }
                                     },
                                     shape = RoundedCornerShape(15.dp),
                                     color = palette.surface,
@@ -2421,7 +2446,19 @@ private fun AzkarApp(
                                                 if (activeBatchCustomGroupDropTargetId == group.id) 2.dp else 1.dp,
                                                 palette.accent.copy(alpha = if (activeBatchCustomGroupDropTargetId == group.id) .95f else .12f),
                                                 RoundedCornerShape(10.dp)
-                                            ).padding(horizontal = 5.dp, vertical = 3.dp),
+                                            ).drawWithContent {
+                                                drawContent()
+                                                if (activeBatchCustomGroupDropTargetId == group.id) {
+                                                    val inset = 6.dp.toPx()
+                                                    drawLine(
+                                                        color = palette.accent,
+                                                        start = androidx.compose.ui.geometry.Offset(inset, 1.dp.toPx()),
+                                                        end = androidx.compose.ui.geometry.Offset(size.width - inset, 1.dp.toPx()),
+                                                        strokeWidth = 3.dp.toPx(),
+                                                        cap = androidx.compose.ui.graphics.StrokeCap.Round
+                                                    )
+                                                }
+                                            }.padding(horizontal = 5.dp, vertical = 3.dp),
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
                                         Icon(
@@ -3566,6 +3603,19 @@ private fun DhikrCard(
                 else palette.accent.copy(alpha = (.12f + palette.glassGlow * .24f).coerceIn(.12f, .38f)),
                 RoundedCornerShape(cardCornerRadius.dp)
             )
+            .drawWithContent {
+                drawContent()
+                if (isReorderTarget) {
+                    val inset = 8.dp.toPx()
+                    drawLine(
+                        color = palette.accent,
+                        start = androidx.compose.ui.geometry.Offset(inset, 2.dp.toPx()),
+                        end = androidx.compose.ui.geometry.Offset(size.width - inset, 2.dp.toPx()),
+                        strokeWidth = 4.dp.toPx(),
+                        cap = androidx.compose.ui.graphics.StrokeCap.Round
+                    )
+                }
+            }
             .padding(horizontal = 12.dp, vertical = 9.dp)
             .pointerInput(dhikr.id, count, target) {
                 detectHorizontalDragGestures(
@@ -5527,6 +5577,19 @@ private fun SettingsDialog(
                                                 if (activeCustomGroupDropTargetId == group.id) palette.accent.copy(alpha = .95f) else groupTint.copy(alpha = .32f),
                                                 RoundedCornerShape(14.dp)
                                             )
+                                            .drawWithContent {
+                                                drawContent()
+                                                if (activeCustomGroupDropTargetId == group.id) {
+                                                    val inset = 8.dp.toPx()
+                                                    drawLine(
+                                                        color = palette.accent,
+                                                        start = androidx.compose.ui.geometry.Offset(inset, 2.dp.toPx()),
+                                                        end = androidx.compose.ui.geometry.Offset(size.width - inset, 2.dp.toPx()),
+                                                        strokeWidth = 4.dp.toPx(),
+                                                        cap = androidx.compose.ui.graphics.StrokeCap.Round
+                                                    )
+                                                }
+                                            }
                                             .padding(10.dp),
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
