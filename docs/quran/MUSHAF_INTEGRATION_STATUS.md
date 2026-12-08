@@ -147,3 +147,11 @@ No app source, Quran corpus, user data, version/build, or APK was changed in thi
 - Added Bouncy Castle 1.87 lightweight Ed25519 verification in QuranCatalogSignatureVerifier.kt and routed both catalog loading and worker revalidation through it. The pinned X.509 public key and detached signature protocol remain unchanged.
 - Added RFC 8032 known-answer tests for a valid empty-message signature and rejection of changed catalog bytes.
 - Changes are on work/mushaf-download-center-integrity only; not yet CI-tested or device-tested. Do not merge or claim Android 12/HarmonyOS compatibility until CI and physical-device verification pass.
+
+
+## 2026-12-08 — Download Center UI first slice (separate work branch)
+- Added QuranDownloadCenterDialog.kt and an entry point from the Quran reader toolbar.
+- The UI has tabs for available downloads, installed packages, and local ZIP import. The installed tab shows the current package provenance/version/counts/hash; import reuses the existing validated ZIP picker.
+- The available tab explicitly states that no live signed catalog or durable hosted package URL is published yet. It contains no fake download actions and does not claim optional packages are available.
+- The UI is a first interface slice only. It is not yet connected to live catalog loading, WorkManager progress/cancel/resume controls, storage management, or optional-package stores.
+- Code is on work/mushaf-download-center-integrity only and has not been compiled, CI-tested, or device-tested. Do not include it in an APK claim until a new successful run.
