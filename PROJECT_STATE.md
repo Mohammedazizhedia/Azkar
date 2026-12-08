@@ -1591,3 +1591,15 @@ This checkpoint records source changes already present on `main` and separates t
 - Latest branch head after source and roadmap updates: `caf85e5814c92760bc3f24fee487c76eb1c1dcce`.
 - PR #31 remains open Draft and unmerged. No rebase, merge, cherry-pick or write to `main`.
 - Validation is pending: no CI runs/statuses on the exact head; no confirmed Gradle compile/tests/lint, APK or device QA.
+
+
+## 2026-12-08 — Reorder engine follow-up (supersedes earlier gap notes)
+
+- Existing free-position drag/drop was re-confirmed in source for dhikr cards, root categories, browse subgroups, custom-group members, Settings custom groups and the batch-selection custom-group list. Do not reimplement these surfaces.
+- Side-curtain subgroup rows have a reorder handle and use the same persisted subgroup order as browse, but still use threshold-based up/down movement rather than free-position drop.
+- Updated the shared free-position gesture helper to anchor the drag using the actual touch offset within its 22dp handle, instead of always starting at the source row centre.
+- Added small-step auto-scroll near the top and bottom viewport edges; target resolution is refreshed against visible stable IDs while scrolling.
+- End/cancel semantics retained: only a valid changed target invokes the persistence callback; cancellation clears transient target state without saving.
+- Source commits: `701a62b`, `eda6137`. Current PR head at this checkpoint: `eda6137b5c1b4e13a7e3bceba6df3517413578ca`.
+- Remaining: insertion-line indicator (target-card border is still the current cue), pointer/scroll tests, Kotlin/Compose compilation, lint, exact-head CI, Debug APK and physical-device QA. None is claimed complete.
+- No rebase, merge, cherry-pick or write to `main`; preserve package ID, VERSION, BUILD_NUMBER and signing configuration.
