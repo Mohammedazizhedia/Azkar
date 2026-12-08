@@ -154,7 +154,7 @@ internal fun PrayerAccountabilityPanel(
                                     modifier = Modifier.weight(1f)
                                 )
                             }
-                        }                        }
+                        }
 
                         if (record.outcome == PrayerOutcome.IN_JAMAAH) {
                             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {

@@ -150,7 +150,8 @@ object PrayerAccountabilityEngine {
             PrayerOutcome.MISSED -> current.copy(
                 outcome = outcome,
                 missedReason = reason ?: current.missedReason,
-                makeupCompleted = false
+                makeupCompleted = false,
+                firstJamaahCompleted = false
             )
             else -> current.copy(
                 outcome = outcome,
