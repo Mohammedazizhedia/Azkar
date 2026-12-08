@@ -273,3 +273,16 @@ Do not delete or materially weaken an approved requirement without explicit user
 - Canonical Azkar records are reused for religious text to avoid duplicated or drifting wording.
 - Widget Studio is deferred to the final cross-domain integration phase.
 - The Elmoshaf Dropbox folder contains Mushaf materials, not verified Adhan audio/assets; do not infer Adhan content from it.
+
+
+## 2026-12-08 — Adhkar Experience Redesign decisions
+- Drawer appears only inside Adhkar browsing; invocation is right-edge gesture plus a visible contextual control. It must not be globally available from Home, Prayer, Mushaf, Settings, Statistics, Content Management or Widget Studio.
+- Drawer hierarchy is section → subgroup → dhikr, with semantic icons, compact cards, drag reorder and persisted stable IDs.
+- Soap-bubble interaction is approved both in-app and as an optional external Android overlay. External overlay requires explicit opt-in and permission disclosure. Tap triggers the configured action and pops/dismisses; long press opens the related notification settings/details. Notification scheduling/content rotation details remain pending the user's later specification.
+- Hidden-item management is approved as Show All + sequential Undo + durable chronological history. Undo reverses the most recent visibility operation. Trash/deletion remains a distinct workflow.
+- All screens need consistent top bars; count subtitles must be legible. Existing four-action menu semantics are retained and visually refined.
+- Color selection is visual-first; opacity controls expose 0–100% where applicable. Add app-level 12/24-hour display formatting without changing stored instants or alarm calculations.
+- Source-defined repetition counts take precedence; no blanket default of 33. Repetition overrides remain item > subgroup > section > source count > explicitly chosen fallback for genuinely unspecified values.
+- Quran-aware marker/template logic must avoid double wrapping while preserving original text and citation semantics.
+- Implementation branch: feature/adhkar-experience-redesign-2026-12-08. Master prompt and detailed spec are stored in docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md and docs/ADHKAR_EXPERIENCE_REDESIGN_SPEC.md.
+- First visibility-history domain/repository/test slice is authored but not UI-wired or build-verified.
