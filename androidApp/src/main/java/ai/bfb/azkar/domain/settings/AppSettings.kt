@@ -29,7 +29,7 @@ data class HomeCardOverride(
     val iconScale: Float? = null
 ) {
     init {
-        require(opacity == null || opacity.isFinite() && opacity in 0.35f..1f)
+        require(opacity == null || opacity.isFinite() && opacity in 0f..1f)
         require(cornerRadius == null || cornerRadius.isFinite() && cornerRadius in 10f..32f)
         require(paddingDp == null || paddingDp.isFinite() && paddingDp in 8f..24f)
         require(sectionSpacingDp == null || sectionSpacingDp.isFinite() && sectionSpacingDp in 6f..24f)
@@ -74,7 +74,7 @@ data class HomeAppearanceSettings(
         require(backgroundHex.isEmpty() || backgroundHex.matches(Regex("^#[0-9A-Fa-f]{6}$"))) { "Invalid Home background color" }
         require(surfaceHex.isEmpty() || surfaceHex.matches(Regex("^#[0-9A-Fa-f]{6}$"))) { "Invalid Home surface color" }
         require(accentHex.isEmpty() || accentHex.matches(Regex("^#[0-9A-Fa-f]{6}$"))) { "Invalid Home accent color" }
-        require(cardOpacity.isFinite() && cardOpacity in 0.35f..1.0f) { "Home card opacity out of range" }
+        require(cardOpacity.isFinite() && cardOpacity in 0f..1.0f) { "Home card opacity out of range" }
         require(cardCornerRadius.isFinite() && cardCornerRadius in 10f..32f) { "Home card radius out of range" }
         require(iconScale.isFinite() && iconScale in 0.75f..1.6f) { "Home icon scale out of range" }
         require(fontScale.isFinite() && fontScale in AccessibilitySettings.MIN_FONT_SCALE..AccessibilitySettings.MAX_FONT_SCALE) { "Home font scale out of range" }
@@ -85,7 +85,7 @@ data class HomeAppearanceSettings(
         require(backgroundPositionY.isFinite() && backgroundPositionY in 0f..1f) { "Invalid Home background vertical position" }
         require(selectedBackgroundImageUri.isEmpty() || selectedBackgroundImageUri in backgroundImageUris) { "Selected Home image must exist in library" }
         require(overlayHex.matches(Regex("^#[0-9A-Fa-f]{6}$"))) { "Invalid Home overlay color" }
-        require(overlayOpacity.isFinite() && overlayOpacity in 0.25f..0.85f) { "Home overlay opacity out of range" }
+        require(overlayOpacity.isFinite() && overlayOpacity in 0f..1f) { "Home overlay opacity out of range" }
         require(textHex.isEmpty() || textHex.matches(Regex("^#[0-9A-Fa-f]{6}$"))) { "Invalid Home text color" }
         require(mutedHex.isEmpty() || mutedHex.matches(Regex("^#[0-9A-Fa-f]{6}$"))) { "Invalid Home muted color" }
         require(fontWeight in 400..900 && fontWeight % 100 == 0) { "Home font weight out of range" }
@@ -160,7 +160,7 @@ data class AccessibilitySettings(
         require(lineSpacing.isFinite() && lineSpacing in 0.85f..1.6f) { "lineSpacing out of range" }
         require(adhkarLetterSpacing.isFinite() && adhkarLetterSpacing in 0f..2f) { "adhkarLetterSpacing out of range" }
         require(cardCornerRadius.isFinite() && cardCornerRadius in 8f..30f) { "cardCornerRadius out of range" }
-        require(glassOpacity.isFinite() && glassOpacity in 0.35f..0.95f) { "glassOpacity out of range" }
+        require(glassOpacity.isFinite() && glassOpacity in 0f..1f) { "glassOpacity out of range" }
         require(glassGlow.isFinite() && glassGlow in 0f..1f) { "glassGlow out of range" }
         require(glassIconScale.isFinite() && glassIconScale in 0.8f..1.4f) { "glassIconScale out of range" }
         require(customAccentHex.isEmpty() || customAccentHex.matches(Regex("^#[0-9A-Fa-f]{6}$"))) { "Invalid accent color" }
