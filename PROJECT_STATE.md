@@ -1562,3 +1562,11 @@ This checkpoint records source changes already present on `main` and separates t
 - Compact-list mode now reduces drawer text/icon sizing and outer list padding while preserving the selected custom icon-size control.
 - Updated the PR summary to distinguish the initial in-app bubble renderer from unfinished external-overlay, scheduling, final glass-fragment animation and device-QA work.
 - The workflow definition is `.github/workflows/build-android.yml`; it runs unit tests, Android-test Kotlin compilation, lint and Debug APK assembly for pull requests targeting `main`. No Actions run is currently recorded for this draft PR head, so no compile/test/APK result is claimed.
+
+
+## 2026-12-08 — Bubble schedule time controls
+- Added persisted minute-of-day values for morning and evening bubble reminders (defaults 06:00 and 16:00) and retained configurable quiet-hours start/end values (defaults 22:00–06:00).
+- Added native time-picker controls for morning, evening and quiet-hours boundaries in Bubble Settings.
+- Extended the additive JSON preference repository with backward-compatible defaults for the new fields.
+- Added JVM bounds tests and Android instrumentation round-trip coverage for reminder/quiet-hour times.
+- These are preference controls only: the actual notification/overlay scheduler still needs to consume them, respect quiet hours and handle Android exact-alarm/notification permission state. No build or test execution is claimed.
