@@ -242,6 +242,43 @@ internal fun summarizeDailyPlanProgress(
     return DailyPlanProgressSummary(completed, partial, notStarted, missed, percent)
 }
 
+internal fun prayerDailyPlanProgressValues(day: PrayerAccountabilityDay): List<Float> {
+    val fardProgress = FardPrayer.entries.map { prayer ->
+        when (day.record(prayer).outcome) {
+            PrayerOutcome.IN_JAMAAH, PrayerOutcome.ON_TIME -> 1f
+            PrayerOutcome.NOT_RECORDED, PrayerOutcome.NOT_YET, PrayerOutcome.MISSED -> 0f
+        }
+    }
+    val rawatibRequired = day.prayers.sumOf { it.prayer.rawatibRequired }.coerceAtLeast(1)
+    val rawatibCompleted = day.prayers.sumOf { it.rawatibCompleted }
+    return fardProgress + (rawatibCompleted.toFloat() / rawatibRequired).coerceIn(0f, 1f)
+}
+
+internal fun summarizeDailyPlanProgressIncludingPrayer(
+    tasks: List<DailyPlanTask>,
+    counterProgress: Map<String, Int>,
+    counterTargets: Map<String, Int>,
+    quranProgress: Map<String, QuranTaskPageProgress>,
+    planDate: LocalDate,
+    today: LocalDate,
+    now: LocalDateTime,
+    prayerDay: PrayerAccountabilityDay?
+): DailyPlanProgressSummary {
+    val base = summarizeDailyPlanProgress(tasks, counterProgress, counterTargets, quranProgress, planDate, today, now)
+    if (prayerDay == null) return base
+    val values = tasks.map { dailyPlanDateScopedTaskProgress(it, planDate, today, counterProgress, counterTargets, quranProgress) } +
+        prayerDailyPlanProgressValues(prayerDay)
+    if (values.isEmpty()) return base
+    val missedFards = prayerDay.prayers.count { it.outcome == PrayerOutcome.MISSED }
+    return DailyPlanProgressSummary(
+        completed = values.count { it >= 1f },
+        partial = values.count { it > 0f && it < 1f },
+        notStarted = values.count { it <= 0f },
+        missed = base.missed + missedFards,
+        percent = (values.average() * 100).toInt()
+    )
+}
+
 internal class DailyPlanStore(context: Context) {
     private val appContext = context.applicationContext
     private val prefs = appContext.getSharedPreferences("azkar_daily_plans_v1", Context.MODE_PRIVATE)
@@ -541,22 +578,25 @@ internal fun DailyPlanDashboardScreen(
         runCatching { prayerAccountabilityRepository.loadDay(selectedDate) }
     }
     val prayerDay = prayerDayLoad.getOrNull()
-    val progressSummary = summarizeDailyPlanProgress(
-        tasks, counterProgress, counterTargets, quranProgress, selectedDate, today, LocalDateTime.now()
+    val progressSummary = summarizeDailyPlanProgressIncludingPrayer(
+        tasks, counterProgress, counterTargets, quranProgress, selectedDate, today,
+        LocalDateTime.now(), prayerDay
     )
     val completedCount = progressSummary.completed
     val percent = progressSummary.percent
     val dateLabel = selectedDate.format(DateTimeFormatter.ofPattern("EEEE d MMMM", Locale("ar", "EG")))
-    val weeklyPlans = remember(selectedDate, tasks, today, counterProgress, counterTargets) {
+    val weeklyPlans = remember(selectedDate, tasks, today, counterProgress, counterTargets, prayerAccountabilityRepository) {
         (6 downTo 0).map { offset ->
             val date = selectedDate.minusDays(offset.toLong())
             val dayTasks = runCatching { store.load(date) }
             val dayQuranProgress = runCatching { store.loadQuranProgress(date) }.getOrDefault(emptyMap())
+            val dayPrayer = runCatching { prayerAccountabilityRepository.loadDay(date) }.getOrNull()
             val loadedTasks = dayTasks.getOrDefault(emptyList())
-            val ratio = if (loadedTasks.isEmpty()) 0f else loadedTasks.map {
+            val values = loadedTasks.map {
                 dailyPlanDateScopedTaskProgress(it, date, today, counterProgress, counterTargets, dayQuranProgress)
-            }.average().toFloat()
-            Triple(date, if (dayTasks.isSuccess) loadedTasks.size else -1, ratio)
+            } + (dayPrayer?.let(::prayerDailyPlanProgressValues) ?: emptyList())
+            val ratio = if (values.isEmpty()) 0f else values.average().toFloat()
+            Triple(date, if (dayTasks.isSuccess) loadedTasks.size + (dayPrayer?.let { 6 } ?: 0) else -1, ratio)
         }
     }
     val adhkarGroups = tasks.filter { it.dhikrId != null }.groupBy { it.detail.ifBlank { "أذكار أخرى" } }
