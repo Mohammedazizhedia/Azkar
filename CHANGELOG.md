@@ -880,3 +880,14 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Preserved active quiet-mode restoration alarms even when prayer-time settings are unavailable.
 - Added expired quiet-mode reconciliation during boot, time/time-zone changes, package replacement, and exact-alarm permission-state events.
 - Validation remains pending; no build or tests were run.
+
+
+## 2026-12-08 — Prayer branch verification checkpoint
+
+- Corrected the final `MainActivity` callback wiring and removed the duplicated `onOpenPrayerAccountability` argument. Latest source commit: `145ca9ee0edd400c1fb63d705cd95f1fef087b52`.
+- GitHub Actions run `47995164087` completed successfully against the PR merge preview (`08eeb12c515a53fd0708077f71d43825abf02f42`): `testDebugUnitTest`, `compileDebugAndroidTestKotlin`, `lintDebug`, and `assembleDebug` all succeeded.
+- Unit test report: 238 tests, 0 failures, 0 ignored. Lint completed with non-fatal warnings, including dependency-update notices, target SDK guidance, and redundant SDK checks.
+- Produced and verified Debug APK `Azkar_v0.3.0-dev_build10_debug.apk`; package ID `ai.bfb.azkar.debug`; version `0.3.0-dev`; versionCode 10; APK SHA-256 `055f5d1a406365b60c945cd0ae2b668e2700d52932af59c60193af1b9de1fc6c`. APK signature verification passed with the Android Debug certificate using APK Signature Scheme v2.
+- A versioned Debug ZIP package and build metadata/checksum artifact were also generated. No Release APK was produced.
+- This is CI acceptance only: no physical-device validation has been performed. PR #28 remains open and unmerged because per-prayer iqama modes, complete prayer bundles, saved/global location workflows, and the licensed Adhan catalogue remain outstanding.
+- Version/build remain unchanged. Do not treat the Debug artifact as a production release.
