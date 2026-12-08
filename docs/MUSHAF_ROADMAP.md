@@ -285,3 +285,15 @@ Dropbox ليس شرطًا ولا مصدرًا ملزمًا؛ يُستفاد من
 - PR Workflow #1821: نجاح كامل؛ اكتملت خطوات التحقق والبناء وفحص metadata وتجهيز APK/ZIP ورفع التقارير والـArtifacts.
 - Run: https://github.com/Mohammedazizhedia/Azkar/actions/runs/48000286754.
 - الإصدار `0.3.0-dev` / build `10` دون تغيير. نجاح CI لا يثبت قبول TalkBack أو العرض على جهاز فعلي؛ اختبار الهاتف والتابلت ما زال مطلوبًا.
+
+
+### 2026-12-08 — الدفعة الرابعة: Tablet Companion Study Lens ونجاح CI
+- [x] إضافة لوحة دراسة جانبية متكيفة عند عرض واسع (عتبة 840dp)، مع إبقاء تجربة الهاتف في نافذة الحوار.
+- [x] اللوحة تعرض نص الآية المعروض ومرجع السورة/الآية/الصفحة، والمعاني المتاحة فقط مع مصدرها، وتوفر مدخلًا لمحرر الخواطر المحلي.
+- [x] إصلاح قوس إغلاق عمود القارئ قبل تركيب اللوحة الجانبية.
+- Commits: `22bc716` (المحاولة الأولى)، `a5860c6` (تصحيح interpolation)، `ae3ccc9` (تصحيح بنية الأقواس). مرجع الرأس النهائي: `ae3ccc9df47f6eeda54aa805340e2800b28cff82`.
+- [x] PR Workflow #1830 نجح بالكامل: verification/tests/lint، بناء Debug APK، فحص metadata، تجهيز ZIP، ورفع APK/ZIP/تقارير الجودة/بيانات البناء والبصمات.
+- Run: https://github.com/Mohammedazizhedia/Azkar/actions/runs/48002550175.
+- Artifacts: `azkar-v0.3.0-dev-build10-debug-apk`, `azkar-v0.3.0-dev-build10-debug-package`, `azkar-quality-reports`, `azkar-build-metadata`؛ متاحة حتى 2026-12-22.
+- الإصدار `0.3.0-dev` / build `10` دون تغيير. نجاح CI لا يثبت العرض RTL أو تغيير الحجم أو TalkBack على جهاز فعلي؛ يلزم اختبار الهاتف والتابلت.
+- لا تعديل للنص القرآني أو بيانات المستخدم، ولا دمج إلى `main`.
