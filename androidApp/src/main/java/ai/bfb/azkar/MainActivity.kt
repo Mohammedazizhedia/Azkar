@@ -10,6 +10,7 @@ import ai.bfb.azkar.data.user.SharedPreferencesDhikrPersonalizationRepository
 import ai.bfb.azkar.data.settings.SharedPreferencesSettingsRepository
 import ai.bfb.azkar.data.experience.SharedPreferencesAdhkarExperiencePreferencesRepository
 import ai.bfb.azkar.domain.experience.AdhkarCurtainPreferences
+import ai.bfb.azkar.domain.experience.DrawerPresentation
 import ai.bfb.azkar.domain.experience.HiddenAdhkarRestorationPreferences
 import ai.bfb.azkar.domain.settings.AppSettings
 import ai.bfb.azkar.domain.settings.AccessibilitySettings
@@ -96,6 +97,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
@@ -1563,11 +1565,17 @@ private fun AzkarApp(
                     if (adhkarBrowseLevel > 0) {
                         IconButton(onClick = {
                             if (adhkarBrowseLevel == 2) {
-                                restoreHiddenAdhkarForListSwitch()
+                                if (restorationPreferences.restoreWhenLeavingAndReturning && selectedCollection in collectionsLeftSinceLastVisit) {
+                                    restoreHiddenForCollection(selectedCollection)
+                                    collectionsLeftSinceLastVisit = collectionsLeftSinceLastVisit - selectedCollection
+                                }
                                 adhkarBrowseLevel = 1
                                 selectedSubgroupId = null
                             } else {
-                                restoreHiddenAdhkarForListSwitch()
+                                if (restorationPreferences.restoreWhenLeavingAndReturning && selectedCollection in collectionsLeftSinceLastVisit) {
+                                    restoreHiddenForCollection(selectedCollection)
+                                    collectionsLeftSinceLastVisit = collectionsLeftSinceLastVisit - selectedCollection
+                                }
                                 adhkarBrowseLevel = 0
                                 selectedSubgroupId = null
                             }
