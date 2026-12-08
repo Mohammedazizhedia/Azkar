@@ -1212,3 +1212,15 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - Quality reports artifact ID `16221941251`; Tanzil offline source package artifact ID `16217764820` (308,457 bytes). These are separate artifacts, not APK contents.
 - No Release APK was generated, no release signing secrets were used, and VERSION/BUILD_NUMBER/application ID were not changed. No physical-device installation or interaction test is claimed.
 - Next acceptance: install and test on Huawei MatePad 2023 and a current Android phone; verify update/install behavior, RTL, curtain/bubble gestures, reorder persistence, counters/Undo/history, notifications, Quran offline reading and prayer/Adhan behavior. If an existing Debug installation refuses to update, do not uninstall before backing up local data; signing continuity with older Debug builds has not been established.
+
+
+## Daily Plan workstream handover — 2026-12-09
+- Work branch: `feature/daily-plan-accountability-2026-12-09`, created from main `9dda899b7c9fd0fa46b07caf7d7048a84dfb1187`.
+- Read `docs/DAILY_PLAN.md` first. Product brief and roadmap are committed on the feature branch.
+- Existing main already has `DailyPlanDashboardScreen.kt`, `DailyPlanStore`, `DailyPlanAlarmScheduler`, `PrayerAccountabilityPanel`, `PrayerAccountabilityRepository`, and `QuranWirdEngine`. Extend these; do not create duplicate counters, prayer logs or Quran progress stores.
+- Initial new source: `androidApp/src/main/java/ai/bfb/azkar/domain/dailyplan/DailyPlanEngine.kt`; tests: `androidApp/src/androidTest/java/ai/bfb/azkar/domain/dailyplan/DailyPlanEngineTest.kt`.
+- Current domain scope: day-kind classification, saved-snapshot precedence, rolling template materialization, canonical content ID dedup, normalized weighted axis scores, one-action prayer coach and closed-day streak. This source is not yet connected to app UI or persistence.
+- Tests are authored but not run. No build, CI, APK, device test, PR or merge is claimed. Main is unchanged.
+- Ownership boundary: do not edit `DhikrFloatingBubbleOverlay.kt`, curtain presentation/gesture files, or any bubble/curtain implementation owned by the parallel conversation. Coordinate before touching shared navigation or settings files.
+- Next exact steps: (1) inspect DailyPlanStore and screen serialization fully; (2) map existing task IDs to new domain contracts; (3) add versioned snapshot/close semantics without mutating old records; (4) write persistence tests; (5) integrate prayer/adkhar/Quran via current repositories; (6) only then wire the daily UI and analytics.
+- Preserve app ID `ai.bfb.azkar`, version `0.3.0-dev`, build `10`, Debug-only output, and all signing settings.
