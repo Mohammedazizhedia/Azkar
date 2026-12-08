@@ -1584,3 +1584,10 @@ This checkpoint records source changes already present on `main` and separates t
 - The separate batch-selection list still exposes step-based group ordering and is not yet upgraded to drag/drop.
 - Source commits: 1bd9bc4 (members), b8cd5cb (groups). Roadmap entry added.
 - Validation remains outstanding: no latest-head Gradle test, Android compile, lint, CI, Debug APK or device QA is confirmed. Do not treat source changes as build success.
+
+## 2026-12-08 coordination and latest Adhkar work
+- Cross-conversation ownership confirmed: this feature branch owns Adhkar experience changes; the project-owner conversation is keeping `MainActivity.kt` and Adhkar/curtain/bubble scope untouched. Quran widget work remains isolated in PR #38.
+- Latest implementation adds saved subgroup-order parity in the side curtain and drag/drop reordering in the multi-group selection dialog's custom-group list.
+- Latest branch head after source and roadmap updates: `caf85e5814c92760bc3f24fee487c76eb1c1dcce`.
+- PR #31 remains open Draft and unmerged. No rebase, merge, cherry-pick or write to `main`.
+- Validation is pending: no CI runs/statuses on the exact head; no confirmed Gradle compile/tests/lint, APK or device QA.
