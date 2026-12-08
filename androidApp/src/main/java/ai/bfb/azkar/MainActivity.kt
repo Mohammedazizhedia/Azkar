@@ -12,6 +12,7 @@ import ai.bfb.azkar.domain.settings.AppSettings
 import ai.bfb.azkar.domain.settings.AccessibilitySettings
 import ai.bfb.azkar.domain.settings.AppearanceMode
 import ai.bfb.azkar.domain.settings.CompletionBehavior
+import ai.bfb.azkar.domain.settings.TimeFormatPreference
 import ai.bfb.azkar.domain.settings.ThemeId
 import ai.bfb.azkar.domain.settings.FontFamilyChoice
 import ai.bfb.azkar.domain.settings.GlassMaterial
@@ -1947,6 +1948,7 @@ private fun AzkarApp(
                     homeLineHeightMultiplier = appSettings.homeAppearance.lineHeightMultiplier,
                     homeLetterSpacingEm = appSettings.homeAppearance.letterSpacingEm,
                     homeCardOverrides = appSettings.homeAppearance.cardOverrides,
+                    timeFormatPreference = appSettings.timeFormatPreference,
                     background = appSettings.homeAppearance.backgroundHex.takeIf { it.isNotBlank() }
                         ?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: when (appSettings.homeAppearance.themeMode) { HomeThemeMode.DARK -> Color(0xFF0B1220); HomeThemeMode.LIGHT -> Color(0xFFF6F4ED); HomeThemeMode.FOLLOW_GLOBAL -> palette.background },
                     surface = (appSettings.homeAppearance.surfaceHex.takeIf { it.isNotBlank() }
@@ -2305,7 +2307,8 @@ private fun AzkarApp(
                         glassOpacity = palette.surface.alpha,
                         glassGlow = palette.glassGlow,
                         isDarkAppearance = isDarkAppearance,
-                        openAccountabilityInitially = openPrayerAccountabilityPanel
+                        openAccountabilityInitially = openPrayerAccountabilityPanel,
+                        timeFormatPreference = appSettings.timeFormatPreference
                     )
                 }
             }
@@ -2763,6 +2766,7 @@ private fun AzkarApp(
                 adhkarOptions = allAdhkar,
                 counterProgress = progress,
                 counterTargets = targets,
+                timeFormatPreference = appSettings.timeFormatPreference,
                 onBack = {
                     showStatistics = false
                     openTomorrowPlan = false
@@ -2839,6 +2843,11 @@ private fun AzkarApp(
             SettingsDialog(
                 palette = palette,
                 fontScale = fontScale,
+                timeFormatPreference = appSettings.timeFormatPreference,
+                onSetTimeFormatPreference = { preference ->
+                    appSettings = appSettings.copy(timeFormatPreference = preference)
+                    persistAppSettings(appSettings)
+                },
                 keepScreenOnInFocusMode = appSettings.keepScreenOnInFocusMode,
                 onSetKeepScreenOnInFocusMode = { enabled ->
                     appSettings = appSettings.copy(keepScreenOnInFocusMode = enabled)
@@ -4337,6 +4346,8 @@ private fun StatisticsDialog(
 private fun SettingsDialog(
     palette: Palette,
     fontScale: Float,
+    timeFormatPreference: TimeFormatPreference,
+    onSetTimeFormatPreference: (TimeFormatPreference) -> Unit,
     completionBehavior: CompletionBehavior,
     openLeafGroupsDirectly: Boolean,
     onSetOpenLeafGroupsDirectly: (Boolean) -> Unit,
@@ -4655,9 +4666,7 @@ private fun SettingsDialog(
                                     if (config.source == PrayerTimeSource.CALCULATED) "حساب تقديري" else "جدول يدوي",
                                 color = palette.muted, fontSize = 10.sp
                             )
-                            val formatter = java.time.format.DateTimeFormatter.ofPattern(
-                                if (config.use24HourClock) "HH:mm" else "hh:mm a", java.util.Locale("ar", "EG")
-                            )
+                            val formatter = clockFormatter(timeFormatPreference, context)
                             listOf(
                                 PrayerName.FAJR to day.fajr,
                                 PrayerName.SUNRISE to day.sunrise,
@@ -6264,6 +6273,7 @@ private fun HomeImageLibraryItem(
 @Composable
 private fun HomeDashboardScreen(
     homeBackgroundImageUri: String,
+    timeFormatPreference: TimeFormatPreference,
     homeBackgroundFit: HomeBackgroundFit,
     homeBackgroundPositionX: Float,
     homeBackgroundPositionY: Float,
@@ -6437,7 +6447,7 @@ private fun HomeDashboardScreen(
             PrayerCountdownCalculator.nextPrayer(current, today, tomorrow)
         }.getOrNull()
     }
-    val formatter = remember { DateTimeFormatter.ofPattern("HH:mm", Locale("ar", "EG")) }
+    val formatter = remember(timeFormatPreference, context) { clockFormatter(timeFormatPreference, context) }
     val date = now?.toLocalDate() ?: LocalDate.now()
     val lastReadPage = remember(context) {
         context.getSharedPreferences("azkar_quran_reader", Context.MODE_PRIVATE).getInt("last_read_page", 1).coerceIn(1, 604)
