@@ -919,3 +919,19 @@ The user reported that Android required uninstalling the previous Debug app befo
 The build workflow now supports a stable **Debug-only** keystore through the GitHub Actions secret `AZKAR_DEBUG_KEYSTORE_BASE64`. If the secret is absent, CI deliberately falls back to the runner-generated key and labels the build as ephemeral; such an APK is not guaranteed to install over the previous Debug APK. The stable Debug key must never be reused for Release signing. Production/release signing remains separate and is not configured by this change.
 
 A one-time repository maintainer action is required: add the supplied base64 keystore content as the repository Actions secret `AZKAR_DEBUG_KEYSTORE_BASE64`. Keystore alias: `azkar-debug`; store/key password: `azkar-debug-only`. Do not commit the keystore or base64 content into the public repository.
+
+
+## 2026-12-08 — verified build and next handoff
+
+CI run `48002542275` succeeded for branch head `d900165eb33a9de4100af15dbfd296b0f0d2ecca`. The quality report records 245 unit tests, 0 failures, and 0 ignored tests. Android test Kotlin compilation, lint, Debug APK assembly, APK signature verification, and packaging all passed.
+
+The generated Debug APK is version `0.3.0-dev`, build 10, application ID `ai.bfb.azkar.debug`, SHA-256 `86120ed96e04f2675c2349ba172d13e6ade96b8d70e683cee9e76dff2288511a`. The signature continuity field is `ephemeral`, not stable. The previous build fingerprints differed, which explains the uninstall requirement. One-time setup is documented in `docs/DEBUG_SIGNING_SETUP.md`; a base64 keystore file was generated for the project and provided separately in the conversation. Never commit that file or its contents to this public repository.
+
+The latest code also adds per-prayer iqama modes and independent scheduling, notification text per mode, recovery for invalid saved clock values, distinct Adhan response / dua / first-jamaah / post-prayer adhkar tracking, canonical V11 post-prayer bundle launch, and audio-focus cleanup when replacing playback.
+
+Next:
+1. Ask the repository maintainer to add the single Actions secret described in `docs/DEBUG_SIGNING_SETUP.md`, then rerun the Debug workflow and verify the metadata says `stable`.
+2. Continue the prayer/Adhan acceptance review: exact-alarm permission behavior, DND restore after manual override/reboot/revocation, per-prayer adhan playback with persisted content URI, and Huawei/Samsung background restrictions.
+3. Complete remaining prayer scope: location/city search, verified calculator fixtures, first-jamaah goals and statistics review, and licensed Adhan library provenance.
+4. Keep PR #28 open until remaining scope blockers are resolved; do not merge to main or produce a Release APK without explicit approval.
+5. Defer daily-plan redesign and midnight/noon rollover semantics until the user provides the intended specification.

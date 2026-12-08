@@ -360,3 +360,8 @@ Do not delete or materially weaken an approved requirement without explicit user
 - Active quiet-mode restoration must be independent of prayer schedule configuration. Rebuild its end alarm before attempting to load prayer settings, so missing/corrupt settings cannot strand a quiet interval.
 - On boot and relevant time/package/alarm-permission events, first reconcile an expired saved quiet interval if DND policy access is available, then rebuild prayer and Daily Plan alarms.
 - Manual DND changes continue to take precedence over the stored prior filter.
+
+
+## 2026-12-08 — Debug signing continuity
+
+The Debug application remains isolated as `ai.bfb.azkar.debug`. CI must use a project-stable Debug-only signing key to permit in-place updates across runner instances. The key is provisioned through the GitHub Actions secret `AZKAR_DEBUG_KEYSTORE_BASE64`; it is never committed to the public repository and must never be reused for Release signing. Until the secret exists, CI explicitly labels its Debug output `ephemeral` and the artifact must not be treated as an update over an earlier Debug installation.

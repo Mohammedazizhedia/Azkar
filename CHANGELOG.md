@@ -891,3 +891,16 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - A versioned Debug ZIP package and build metadata/checksum artifact were also generated. No Release APK was produced.
 - This is CI acceptance only: no physical-device validation has been performed. PR #28 remains open and unmerged because per-prayer iqama modes, complete prayer bundles, saved/global location workflows, and the licensed Adhan catalogue remain outstanding.
 - Version/build remain unchanged. Do not treat the Debug artifact as a production release.
+
+
+## 2026-12-08 — Prayer, Adhan, and accountability follow-up
+
+- Added per-prayer iqama reminders with independent disabled / delay-after-Adhan / fixed-local-time modes and one-time migration from the previous global preference.
+- Corrected iqama scheduling so it does not depend on the general prayer-notification or smart-silent selections; notification content now reflects the selected per-prayer mode.
+- Hardened invalid stored fixed-time recovery.
+- Prayer accountability now records Adhan response, dua after Adhan, first-jamaah goal separately from the jamaah outcome, and post-prayer adhkar completion. The post-prayer adhkar action opens the canonical V11 bundle for that prayer.
+- Added separate summary counters and unit / persistence round-trip coverage for the new fields.
+- Adhan playback releases an existing audio-focus request before replacing active playback.
+- CI run `48002542275` passed on PR head `d900165eb33a9de4100af15dbfd296b0f0d2ecca`: 245 unit tests passed, 0 failed, 0 ignored; debug instrumentation Kotlin compilation, lint, APK assembly, signing verification, and packaging all succeeded.
+- APK SHA-256: `86120ed96e04f2675c2349ba172d13e6ade96b8d70e683cee9e76dff2288511a`; version `0.3.0-dev`, build 10, package `ai.bfb.azkar.debug`.
+- The CI APK is still signed with a temporary runner Debug certificate because `AZKAR_DEBUG_KEYSTORE_BASE64` has not yet been configured. It is not guaranteed to install as an update over the previous Debug APK. See `docs/DEBUG_SIGNING_SETUP.md`. No Release build or physical-device validation is claimed.

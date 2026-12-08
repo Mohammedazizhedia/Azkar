@@ -1592,3 +1592,13 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - APK SHA-256: `659233c4a05669def3c938acb169cb3cd6b360dc11778cdda5d992041dd297f2`; package ID `ai.bfb.azkar.debug`; version `0.3.0-dev`; build 10.
 - Signature comparison against the preceding build confirmed changing runner-generated debug certificates. Workflow now supports stable Debug signing through Actions secret `AZKAR_DEBUG_KEYSTORE_BASE64`; until configured, CI will continue to produce ephemeral-signature APKs. No Release build and no physical-device acceptance are claimed.
 - User feedback deferred for later: daily plan did not roll over at the reported “12 م” boundary; prayer card reduced visibility of existing adhkar/Quran tasks. Do not redesign the daily plan until the user supplies the requested specification.
+
+
+## Latest verified prayer checkpoint — 2026-12-08
+
+- Feature branch head: `d900165eb33a9de4100af15dbfd296b0f0d2ecca`.
+- CI run `48002542275` completed successfully: 245 unit tests / 0 failures / 0 ignored; Android test Kotlin compilation, lint, Debug APK assembly, signature verification, and packaging passed.
+- Current Debug artifact: `0.3.0-dev` / build 10 / `ai.bfb.azkar.debug`; SHA-256 `86120ed96e04f2675c2349ba172d13e6ade96b8d70e683cee9e76dff2288511a`.
+- Per-prayer iqama configuration, Adhan playback focus replacement cleanup, and prayer accountability completion tracking are present on this branch.
+- Important install blocker: the artifact is marked `ephemeral` because the stable Debug signing secret has not been added. Do not give this artifact to the user as an in-place update; the signer changes per CI run until the one-time secret setup is complete.
+- Daily-plan rollover and layout concerns remain deferred until the user supplies the redesign requirements. PR #28 remains open and unmerged; physical-device acceptance remains outstanding.
