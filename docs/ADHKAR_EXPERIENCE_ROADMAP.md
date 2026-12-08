@@ -9,8 +9,8 @@
 - [x] User approved hidden management = show all + sequential undo + full history.
 - [x] Feature branch created from current main.
 - [x] Master prompt and detailed UX/technical specification drafted.
-- [ ] P0 baseline audit complete and affected-file map signed off.
-- [ ] P1 durable visibility history implemented, wired, and tested.
+- [x] P0 baseline audit completed at source-inspection level; affected files and regression risks recorded in PROJECT_STATE.md.
+- [ ] P1 durable visibility history domain model and persistence repository authored; UI wiring and test execution remain open.
 - [ ] P2 Adhkar-only drawer and hierarchical navigation.
 - [ ] P3 toolbar, subtitles, four-action menu, and drag reorder.
 - [ ] P4 clock format, visual color picker, 0–100 opacity.
@@ -72,4 +72,4 @@ Inspect current MainActivity navigation, collection/group IDs, current temporary
 - Recorded the three explicit user choices.
 - Created feature branch from main.
 - Added master prompt, UX/technical spec and this roadmap.
-- Initial planning record; code implementation is tracked separately and must not be inferred from this entry.
+- Added visibility-history domain model, SharedPreferences repository and JVM test source. This is a foundation only: MainActivity hide/restore/show-all actions are not wired yet; tests/build have not run.
