@@ -3971,14 +3971,14 @@ private fun AppearanceSheet(
                     var showCardHexAdvanced by remember(selectedHomeCardKey) { mutableStateOf(false) }
                     AzkarGradientColorPicker(
                         label = "لون تمييز هذا الكارت",
-                        initialHex = selectedCardOverride.accentHex ?: homeAppearance.accentHex.ifBlank { String.format(Locale.US, "#%06X", 0xFFFFFF and palette.accent.toArgb()) },
+                        initialHex = selectedCardOverride.accentHex?.takeIf { it.isNotBlank() } ?: homeAppearance.accentHex.ifBlank { String.format(Locale.US, "#%06X", 0xFFFFFF and palette.accent.toArgb()) },
                         onColorChange = { color ->
                             onHomePatch(homeAppearance.copy(cardOverrides = homeAppearance.cardOverrides + (selectedHomeCardKey to selectedCardOverride.copy(accentHex = color))))
                         }
                     )
                     AzkarGradientColorPicker(
                         label = "لون خلفية هذا الكارت",
-                        initialHex = selectedCardOverride.surfaceHex ?: homeAppearance.surfaceHex.ifBlank { String.format(Locale.US, "#%06X", 0xFFFFFF and palette.surface.toArgb()) },
+                        initialHex = selectedCardOverride.surfaceHex?.takeIf { it.isNotBlank() } ?: homeAppearance.surfaceHex.ifBlank { String.format(Locale.US, "#%06X", 0xFFFFFF and palette.surface.toArgb()) },
                         onColorChange = { color ->
                             onHomePatch(homeAppearance.copy(cardOverrides = homeAppearance.cardOverrides + (selectedHomeCardKey to selectedCardOverride.copy(surfaceHex = color))))
                         }
