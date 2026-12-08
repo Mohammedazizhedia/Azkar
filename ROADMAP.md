@@ -844,3 +844,11 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - **Scope boundary:** Bubble and side-curtain implementation remains with the user's separate conversation. Do not modify its files here.
 - **Version/build:** preserve `0.3.0-dev` / build `10`; Debug only. No APK or Release artifact was created in this batch.
 - **No PR other than #34 was merged in this batch.** No physical-device acceptance is claimed.
+
+
+## Clean current-main Quran wird widget PR
+
+- Reconstructed the Glance Quran-wird integration on a branch based on the latest main after the previous draft branch diverged with documentation updates.
+- Adds a selectable widget element backed by the existing device-local date-keyed DailyPlanStore and exact task-ID page progress. No second progress store and no inferred page ranges.
+- Includes unit tests for task-ID isolation/missing range/manual completion and widget config persistence coverage.
+- Draft PR #37; exact-head CI pending. Physical launcher/resize/refresh validation on Huawei and Samsung remains required.
