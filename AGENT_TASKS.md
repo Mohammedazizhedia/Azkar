@@ -576,3 +576,16 @@ Coordinator checkpoint: the open GitHub issue board was reviewed. No attributabl
 - Opened draft PR #39: https://github.com/Mohammedazizhedia/Azkar/pull/39 ; exact head `19013109450d3ca4c79e43487a64baff03ec27e4`. It changes only `QuranReaderScreen.kt` and has no file overlap with PR #31. CI was queued at audit time; no pass is claimed.
 - PR #38 exact head `fbf0f418ea0de8be57f639fd7bf2f3f0d3b955d8` remains in CI at audit time (Kotlin/unit tests/Android test compilation/lint step in progress); no pass is claimed for the post-fix head.
 - PR #31 remains draft and untouched. No APK, merge, rebase, cherry-pick, signing change, or package/version/build change.
+
+
+
+## 2026-12-08 20:37 UTC — CI verification and bounded Quran package loading (PR #40)
+
+- Re-checked exact-head GitHub Actions results: PR #38 head `fbf0f418ea0de8be57f639fd7bf2f3f0d3b955d8` completed successfully (run `48153129512`; Kotlin/unit tests/Android test compilation/lint and Quran source-package verification passed; APK job skipped).
+- PR #39 head `19013109450d3ca4c79e43487a64baff03ec27e4` completed successfully (run `48153915331`; same verification job passed; APK job skipped).
+- Both PRs remain draft and unmerged. GitHub currently reports both mergeable, but their compare histories are diverged from current main; do not merge/rebase/cherry-pick without an explicit integration review. PR #38 changes eight widget files; PR #39 changes only `QuranReaderScreen.kt`.
+- Audited the offline Quran package loader and found `QuranOfflinePackageRepository.load()` used `File.readBytes()` before enforcing the existing 20 MiB archive limit. This could allocate an oversized/corrupted local archive before validation.
+- Fixed the read path on isolated branch `fix/quran-package-load-bounded-read-2026-12-08`: the installed archive now streams through the existing bounded reader and applies `MAX_ARCHIVE_BYTES` during the read. No package format or content validation behavior changed.
+- Opened draft PR #40: https://github.com/Mohammedazizhedia/Azkar/pull/40 ; exact head `d443aad60cc642a743a763af62c1981e5494122d`; one file changed. Exact-head CI check `147794053498` was queued at this checkpoint; no pass is claimed yet.
+- PR #31 remains open and untouched. The PR #40 changed path is outside the Adhkar PR #31 file set. No MainActivity, Bubble/Curtain, package/version/build/signing changes, APK, merge, rebase, cherry-pick, or catalog publication occurred.
+- Main source remains unchanged; this entry is coordinator documentation only. Preserve `0.3.0-dev` / build `10` / `ai.bfb.azkar`.
