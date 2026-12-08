@@ -568,6 +568,8 @@ private fun AzkarApp(
     }
     var subgroupOrderRevision by remember { mutableIntStateOf(0) }
     val drawerItemCenters = remember { mutableStateMapOf<String, Float>() }
+    val drawerScrollState = rememberScrollState()
+    val drawerViewportBounds = remember { mutableStateOf(0f to 0f) }
     var activeDrawerDropTargetId by remember { mutableStateOf<String?>(null) }
     var categoryAliasRevision by remember { mutableIntStateOf(0) }
     val drawerCategories = remember(allAdhkar, adhkarCategoryOrder, categoryAliasRevision) {
@@ -1170,7 +1172,13 @@ private fun AzkarApp(
                     drawerContentColor = palette.text
                 ) {
                     Column(
-                        Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()).padding(if (curtainPreferences.presentation == DrawerPresentation.COMPACT_LIST) 9.dp else 14.dp),
+                        Modifier.fillMaxWidth().weight(1f)
+                            .onGloballyPositioned { coordinates ->
+                                val top = coordinates.positionInRoot().y
+                                drawerViewportBounds.value = top to (top + coordinates.size.height)
+                            }
+                            .verticalScroll(drawerScrollState)
+                            .padding(if (curtainPreferences.presentation == DrawerPresentation.COMPACT_LIST) 9.dp else 14.dp),
                         verticalArrangement = Arrangement.spacedBy(5.dp)
                     ) {
                         Text("أذكار", color = palette.accent, fontSize = 24.sp, fontWeight = FontWeight.Bold)
@@ -1303,7 +1311,9 @@ private fun AzkarApp(
                                                 itemId = "category:$id",
                                                 itemOrder = drawerCategories.map { it.first },
                                                 itemCenters = drawerItemCenters,
-                                                handleCenterY = drawerItemCenters["category_handle:$id"] ?: 0f,
+                                                handleCenterKey = "category_handle:$id",
+                                                scrollState = drawerScrollState,
+                                                viewportBounds = drawerViewportBounds,
                                                 onTargetChanged = { activeDrawerDropTargetId = it },
                                                 onDrop = { target -> moveDrawerCategoryTo(id, target.removePrefix("category:")) }
                                             )
@@ -1386,7 +1396,9 @@ private fun AzkarApp(
                                                     itemId = "subgroup:$subgroupId",
                                                     itemOrder = drawerSubgroups.mapNotNull { it.subgroupId?.let { id -> "subgroup:$id" } },
                                                     itemCenters = drawerItemCenters,
-                                                    handleCenterY = drawerItemCenters["subgroup_handle:$subgroupId"] ?: 0f,
+                                                    handleCenterKey = "subgroup_handle:$subgroupId",
+                                                    scrollState = drawerScrollState,
+                                                    viewportBounds = drawerViewportBounds,
                                                     onTargetChanged = { activeDrawerDropTargetId = it },
                                                     onDrop = { target -> moveSubgroupTo(selectedCollection, subgroupId, target.removePrefix("subgroup:")) }
                                                 )
@@ -6892,39 +6904,71 @@ private fun Modifier.drawerFreeReorderDragHandle(
     itemId: String,
     itemOrder: List<String>,
     itemCenters: Map<String, Float>,
-    handleCenterY: Float,
+    handleCenterKey: String,
+    scrollState: androidx.compose.foundation.ScrollState,
+    viewportBounds: androidx.compose.runtime.State<Pair<Float, Float>>,
     onTargetChanged: (String?) -> Unit,
     onDrop: (String) -> Unit
-): Modifier = pointerInput(itemId, itemOrder, itemCenters.toMap(), handleCenterY) {
-    var draggedCenterY = handleCenterY
-    var targetId: String? = null
-    detectDragGesturesAfterLongPress(
-        onDragStart = { touchOffset ->
-            draggedCenterY = handleCenterY + touchOffset.y - size.height / 2f
-            targetId = null
-            onTargetChanged(null)
-        },
-        onDrag = { change, dragAmount ->
-            change.consume()
-            draggedCenterY += dragAmount.y
+): Modifier = pointerInput(itemId, itemOrder) {
+    kotlinx.coroutines.coroutineScope {
+        var draggedCenterY = 0f
+        var targetId: String? = null
+        var isDragging = false
+        var autoScrollJob: kotlinx.coroutines.Job? = null
+
+        fun resolveTarget() {
             val nextTarget = itemOrder.asSequence()
                 .filter { it != itemId && itemCenters.containsKey(it) }
                 .minByOrNull { kotlin.math.abs((itemCenters[it] ?: Float.MAX_VALUE) - draggedCenterY) }
             targetId = nextTarget
             onTargetChanged(nextTarget)
-        },
-        onDragEnd = {
-            targetId?.let(onDrop)
-            targetId = null
-            onTargetChanged(null)
-        },
-        onDragCancel = {
-            targetId = null
-            onTargetChanged(null)
         }
-    )
-}
 
+        detectDragGesturesAfterLongPress(
+            onDragStart = { touchOffset ->
+                val currentHandleCenter = itemCenters[handleCenterKey] ?: 0f
+                draggedCenterY = currentHandleCenter + touchOffset.y - size.height / 2f
+                targetId = null
+                isDragging = true
+                onTargetChanged(null)
+                autoScrollJob = launch {
+                    while (isDragging) {
+                        val (viewportTop, viewportBottom) = viewportBounds.value
+                        val edgeZone = 64f
+                        val direction = when {
+                            draggedCenterY < viewportTop + edgeZone -> -1
+                            draggedCenterY > viewportBottom - edgeZone -> 1
+                            else -> 0
+                        }
+                        if (direction != 0) {
+                            scrollState.scrollBy(direction * 16f)
+                            resolveTarget()
+                        }
+                        delay(16)
+                    }
+                }
+            },
+            onDrag = { change, dragAmount ->
+                change.consume()
+                draggedCenterY += dragAmount.y
+                resolveTarget()
+            },
+            onDragEnd = {
+                isDragging = false
+                autoScrollJob?.cancel()
+                targetId?.let(onDrop)
+                targetId = null
+                onTargetChanged(null)
+            },
+            onDragCancel = {
+                isDragging = false
+                autoScrollJob?.cancel()
+                targetId = null
+                onTargetChanged(null)
+            }
+        )
+    }
+}
 private fun Modifier.reorderDragHandle(
     onMoveUp: () -> Unit,
     onMoveDown: () -> Unit
