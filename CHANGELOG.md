@@ -901,3 +901,10 @@
 - Retained the target outline as secondary feedback; no persistence occurs until a valid drop.
 - Commits: `36406bf`, `f852f5c`.
 - Side-curtain reorder still uses threshold movement; no build or device validation is claimed.
+
+
+## 2026-12-08 — Side-curtain free-position reorder (source update)
+- Added free-position long-press drag/drop for category rows in the curtain's List and Compact-list presentations. Stable category IDs resolve the nearest measured row center; successful drops persist through the existing category-order preference. A top insertion marker identifies the target.
+- Added the same interaction for subgroup rows, scoped to the currently selected parent category and persisted through the existing subgroup-order preference. A top insertion marker identifies the target.
+- Existing move-up/down menu actions remain as fallback. Grid-card category presentation still uses explicit move-up/down controls and is not included in free-position drag.
+- Source-level implementation only: no Gradle compile/tests/lint, Actions, APK or device validation has run for this commit. Pointer-coordinate behavior, off-screen targets and scrolling need runtime QA before acceptance.
