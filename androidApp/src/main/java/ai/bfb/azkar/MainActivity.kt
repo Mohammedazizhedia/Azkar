@@ -569,6 +569,21 @@ private fun AzkarApp(
         adhkarCategoryOrder = order
         prefs.edit().putString("adhkar_category_order", order.joinToString("|")).apply()
     }
+    fun moveSubgroupTo(collectionId: String, subgroupId: String, targetId: String) {
+        if (subgroupId == targetId) return
+        val key = "adhkar_subgroup_order_$collectionId"
+        val current = prefs.getString(key, null)?.split("|")?.filter { it.isNotBlank() }.orEmpty()
+        val known = allAdhkar.filter { it.categoryId == collectionId && !it.subgroupId.isNullOrBlank() }
+            .mapNotNull { it.subgroupId }.distinct()
+        val order = (current.filter { it in known } + known.filterNot { it in current }).toMutableList()
+        val fromIndex = order.indexOf(subgroupId)
+        val targetIndex = order.indexOf(targetId)
+        if (fromIndex < 0 || targetIndex < 0) return
+        val moving = order.removeAt(fromIndex)
+        order.add(order.indexOf(targetId), moving)
+        prefs.edit().putString(key, order.joinToString("|")).apply()
+        subgroupOrderRevision++
+    }
     LaunchedEffect(contentPackages) {
         selectedSubgroupId = null
         adhkarBrowseLevel = 0
@@ -948,6 +963,8 @@ private fun AzkarApp(
     var showDhikrToolsMenu by remember { mutableStateOf(false) }
     var categoryOrderMenuId by remember { mutableStateOf<String?>(null) }
     var activeCategoryDropTargetId by remember { mutableStateOf<String?>(null) }
+    var activeSubgroupDropTargetId by remember { mutableStateOf<String?>(null) }
+    var subgroupOrderRevision by remember { mutableIntStateOf(0) }
     var categoryRenameTarget by remember { mutableStateOf<Pair<String, String>?>(null) }
     var categoryRenameText by remember { mutableStateOf("") }
     var expandedDrawerSubgroupIds by remember { mutableStateOf<Set<String>>(emptySet()) }
@@ -1740,13 +1757,17 @@ private fun AzkarApp(
                         .map { (id, entries) -> Triple(id, entries.first().categoryLabel, entries.size) }
                         .sortedBy { category -> adhkarCategoryOrder.indexOf(category.first).let { if (it < 0) Int.MAX_VALUE else it } }
                 }
-                val currentSubgroups = remember(allAdhkar, selectedCollection, hiddenDhikrIds, hiddenCompletedIds, dismissedCompletedIds, showCompletedDhikr, appSettings.completionBehavior) {
+                val currentSubgroups = remember(allAdhkar, selectedCollection, subgroupOrderRevision, hiddenDhikrIds, hiddenCompletedIds, dismissedCompletedIds, showCompletedDhikr, appSettings.completionBehavior) {
                     allAdhkar.filter { it.categoryId == selectedCollection && it.subgroupId != null && it.subgroupLabel != null && it.id !in hiddenDhikrIds &&
                         (showCompletedDhikr || (it.id !in dismissedCompletedIds &&
                             !(appSettings.completionBehavior in setOf(CompletionBehavior.HIDE_WITH_UNDO, CompletionBehavior.HIDE_ON_SWIPE) && it.id in hiddenCompletedIds))) }
                         .groupBy { it.subgroupId!! }
                         .map { (id, entries) -> Triple(id, entries.first().subgroupLabel.orEmpty(), entries.size) }
-                        .sortedBy { it.second }
+                        .sortedBy { subgroup ->
+                            val saved = prefs.getString("adhkar_subgroup_order_$selectedCollection", null)
+                                ?.split("|")?.filter { it.isNotBlank() }.orEmpty()
+                            saved.indexOf(subgroup.first).let { if (it < 0) Int.MAX_VALUE else it }
+                        }
                 }
                 LazyColumn(
                     state = listState,
@@ -1959,12 +1980,27 @@ private fun AzkarApp(
                                     },
                                     shape = RoundedCornerShape(15.dp),
                                     color = palette.surface,
-                                    border = androidx.compose.foundation.BorderStroke(1.dp, palette.accent.copy(alpha = .12f))
+                                    border = androidx.compose.foundation.BorderStroke(
+                                        if (activeSubgroupDropTargetId == subgroupId) 2.5.dp else 1.dp,
+                                        palette.accent.copy(alpha = if (activeSubgroupDropTargetId == subgroupId) .95f else .12f)
+                                    )
                                 ) {
                                     Row(Modifier.padding(horizontal = 14.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
                                         Icon(Icons.Default.Folder, contentDescription = null, tint = palette.accent)
                                         Spacer(Modifier.width(10.dp))
                                         Text(subgroupLabel, color = palette.text, modifier = Modifier.weight(1f), fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                                        Icon(
+                                            Icons.Default.DragHandle,
+                                            contentDescription = "اسحب لإعادة ترتيب المجموعة الفرعية",
+                                            tint = palette.muted,
+                                            modifier = Modifier.size(22.dp).dhikrReorderDragHandle(
+                                                dhikrId = subgroupId,
+                                                listState = listState,
+                                                visibleIds = currentSubgroups.map { it.first },
+                                                onDrop = { targetId -> moveSubgroupTo(selectedCollection, subgroupId, targetId) },
+                                                onTargetChanged = { activeSubgroupDropTargetId = it }
+                                            )
+                                        )
                                         Text("${count} ذكر", color = palette.muted, fontSize = 12.sp, fontWeight = FontWeight.Medium)
                                         Icon(Icons.Default.ChevronLeft, contentDescription = "فتح المجموعة الفرعية", tint = palette.accent)
                                     }
