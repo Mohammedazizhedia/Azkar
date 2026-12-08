@@ -894,3 +894,10 @@
 - Kept persistence on successful drop only; cancellation clears transient highlighting without saving.
 - Still pending: insertion-line cue, pointer/scroll tests, compile, lint, CI, APK and device validation.
 - Commits: `701a62b`, `eda6137`.
+
+
+## 2026-12-08 — Reorder insertion feedback
+- Added a clear top-edge insertion line to the active drop target for dhikr cards, browse categories/subgroups, custom-group members and custom-group lists.
+- Retained the target outline as secondary feedback; no persistence occurs until a valid drop.
+- Commits: `36406bf`, `f852f5c`.
+- Side-curtain reorder still uses threshold movement; no build or device validation is claimed.
