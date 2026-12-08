@@ -860,3 +860,9 @@ Read first:
 - Commits: `219cbf330565a7574767e0c66204ee2c7b17f9b4`, `2513e058a0d74ca39bb0f668e74d59a9d8c3d131`.
 - Documentation records the stable category identifiers and the current implementation gaps. No tests/CI have run on the new branch, no APK was built for it, and no live catalog/package release was published.
 - Next: wait for PR #29 Workflow #1848 to finish; then add tests and complete the download UI/catalog hosting/signing pipeline on the separate branch. Do not merge to `main` or change version/build (`0.3.0-dev` / `10`).
+
+
+## Mushaf downloader CI failure and fix — 2026-12-08
+- PR #29 Workflow #1848 (48017062876) failed in :androidApp:compileDebugKotlin because BuildConfig was unresolved in the two ai.bfb.azkar.data.quran classes. Add explicit import ai.bfb.azkar.BuildConfig to both.
+- Tanzil package build and validation succeeded; artifact azkar-quran-offline-package-tanzil-v1.1 uploaded (308,457 bytes; SHA-256 49d9f9d148789ee888ddeb1b23aad57849f45459e4d4eb72b31784ed63b732df, expiry 2026-12-22). No APK was built/uploaded.
+- Import fixes committed on work/mushaf-download-center-integrity: 5cdcd86c1c1843c087f0e3b791541a1b8bdffd17, 9e5cc1ff3bd70d2436d17cc72fe2e195e1c42010; CI verification still pending.
