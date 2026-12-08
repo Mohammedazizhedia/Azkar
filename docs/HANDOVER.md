@@ -929,3 +929,10 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - Commits: `36406bf5924492987d3971dd28e88102fd159ec7`, `f852f5c514fe310f917e5a18b4f5f3ee4961ced6`.
 - Side-curtain categories/subgroups are not yet on the free-position helper: the drawer is a vertically scrolling Column, and its handles remain threshold-based. A safe conversion needs a separate drawer scrolling/layout refactor.
 - No exact-head compile, tests, lint, CI, APK or device QA is claimed.
+
+
+## 2026-12-08 — Side-curtain free-position reorder (source update)
+- Added free-position long-press drag/drop for category rows in the curtain's List and Compact-list presentations. Stable category IDs resolve the nearest measured row center; successful drops persist through the existing category-order preference. A top insertion marker identifies the target.
+- Added the same interaction for subgroup rows, scoped to the currently selected parent category and persisted through the existing subgroup-order preference. A top insertion marker identifies the target.
+- Existing move-up/down menu actions remain as fallback. Grid-card category presentation still uses explicit move-up/down controls and is not included in free-position drag.
+- Source-level implementation only: no Gradle compile/tests/lint, Actions, APK or device validation has run for this commit. Pointer-coordinate behavior, off-screen targets and scrolling need runtime QA before acceptance.
