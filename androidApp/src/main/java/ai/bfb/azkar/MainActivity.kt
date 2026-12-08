@@ -4061,10 +4061,26 @@ private fun AppearanceSheet(
                     Icon(if ("accessibility" in expandedStudioSections) Icons.Default.ExpandLess else Icons.Default.ExpandMore, contentDescription = null, tint = palette.accent)
                 }
                 if ("accessibility" in expandedStudioSections) {
+                    var showAdvancedColorHex by remember { mutableStateOf(false) }
                     var accentInput by remember(customAccentHex) { mutableStateOf(customAccentHex) }
                     var backgroundInput by remember(customBackgroundHex) { mutableStateOf(customBackgroundHex) }
-                    OutlinedTextField(value = accentInput, onValueChange = { accentInput = it.take(7); if (accentInput.isEmpty() || accentInput.matches(Regex("^#[0-9A-Fa-f]{6}$"))) onCustomAccent(accentInput) }, modifier = Modifier.fillMaxWidth(), singleLine = true, leadingIcon = { Icon(Icons.Default.ColorLens, contentDescription = null) }, label = { Text("لون التمييز — HEX") })
-                    OutlinedTextField(value = backgroundInput, onValueChange = { backgroundInput = it.take(7); if (backgroundInput.isEmpty() || backgroundInput.matches(Regex("^#[0-9A-Fa-f]{6}$"))) onCustomBackground(backgroundInput) }, modifier = Modifier.fillMaxWidth(), singleLine = true, leadingIcon = { Icon(Icons.Default.FormatColorFill, contentDescription = null) }, label = { Text("لون الخلفية — HEX") })
+                    AzkarGradientColorPicker(
+                        label = "لون التمييز الرئيسي",
+                        initialHex = customAccentHex.ifBlank { String.format(Locale.US, "#%06X", 0xFFFFFF and palette.accent.toArgb()) },
+                        onColorChange = onCustomAccent
+                    )
+                    AzkarGradientColorPicker(
+                        label = "لون خلفية التطبيق",
+                        initialHex = customBackgroundHex.ifBlank { String.format(Locale.US, "#%06X", 0xFFFFFF and palette.background.toArgb()) },
+                        onColorChange = onCustomBackground
+                    )
+                    TextButton(onClick = { showAdvancedColorHex = !showAdvancedColorHex }) {
+                        Text(if (showAdvancedColorHex) "إخفاء إدخال HEX المتقدم" else "خيارات متقدمة لإدخال HEX")
+                    }
+                    if (showAdvancedColorHex) {
+                        OutlinedTextField(value = accentInput, onValueChange = { accentInput = it.take(7); if (accentInput.isEmpty() || accentInput.matches(Regex("^#[0-9A-Fa-f]{6}$"))) onCustomAccent(accentInput) }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("لون التمييز — HEX") })
+                        OutlinedTextField(value = backgroundInput, onValueChange = { backgroundInput = it.take(7); if (backgroundInput.isEmpty() || backgroundInput.matches(Regex("^#[0-9A-Fa-f]{6}$"))) onCustomBackground(backgroundInput) }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("لون الخلفية — HEX") })
+                    }
                     TextButton(onClick = { onCustomAccent(""); onCustomBackground("") }) { Text("استعادة ألوان الثيم الأصلي") }
                     HorizontalDivider(color = palette.accent.copy(alpha = .14f))
                     Row(verticalAlignment = Alignment.CenterVertically) {
