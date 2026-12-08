@@ -16,9 +16,9 @@ Legend: [x] source integrated; exact-head validation may still be pending. [ ] n
 - [~] P3 existing step-based category/dhikr reorder handles and custom-group rename are present; canonical-category display alias editor is now integrated; true free-position drag/drop, subgroup reorder and alias tests remain open.
 - [x] P4 existing 12/24-hour preference, visual HSV picker and 0–100% opacity controls are present.
 - [x] P6 typed bubble/curtain/restoration preferences, additive persistence and dedicated Settings UI are integrated. Live bubble rendering, burst/drag/flick/dock, external overlay and scheduled notification delivery remain open.
-- [ ] Grid-card curtain rendering and complete density behavior.
+- [x] Grid-card curtain rendering with two-column tiles and per-tile rename/reorder menu; compact-list density styling remains open.
 - [ ] P5 repetition-source precedence and Quran text-template marker audit.
-- [ ] Automatic hidden-item restore event wiring.
+- [x] Automatic hidden-item restore wiring for incomplete-category exit and leave/return policies; RESTORE operations are durable and undoable. Exact-head tests remain pending.
 - [ ] P7 exact-head JVM/instrumentation tests, Android compile, lint, CI, Debug APK and physical-device validation.
 
 ## Phase plan
@@ -152,3 +152,13 @@ Inspect current MainActivity navigation, collection/group IDs, current temporary
 - Added “استعادة الاسم الأصلي” to remove the alias and restore the source label.
 - Drawer category labels and the Adhkar top-bar title now resolve the alias. Custom user-created group rename remains available through the existing group editor.
 - Alias persistence/UI tests and phone/tablet validation remain pending; this code has not been compiled or executed by Gradle yet.
+
+
+## 2026-12-08 — Automatic hidden restoration and curtain Grid
+- Wired the two persisted hidden-restoration policies into Adhkar collection navigation.
+- “Restore when leaving an incomplete category” checks the collection's saved progress against each dhikr's current target; when incomplete, it records a durable RESTORE visibility operation and restores only hidden/dismissed placements in that collection.
+- “Restore when leaving and returning” tracks collections left during navigation and restores that collection on return. Home/dashboard exits are also tracked; the four home shortcuts call the same collection transition handler.
+- Automatic RESTORE operations preserve the prior hidden/dismissed channels in history, so the existing one-step Undo can reverse the automatic restoration. Counter progress and Trash are not written by this path.
+- Added a unit test that verifies Undo of an automatic RESTORE re-hides the exact previous placements in the original channels.
+- Implemented the curtain GRID_CARDS presentation with two-column category tiles and per-tile menu actions for rename and ordered move up/down. List mode retains existing drag handles and menu; compact-list presentation remains a distinct stored preference but its density styling still needs finishing.
+- Exact-head Gradle tests, Android compilation, lint, CI, APK and device validation remain pending. These changes are source-level only until the build workflow reports success.
