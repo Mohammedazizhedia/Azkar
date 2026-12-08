@@ -148,12 +148,14 @@ internal fun DhikrFloatingBubbleOverlay(
                 .background(Brush.linearGradient(colors))
                 .border(1.2.dp, Brush.linearGradient(listOf(Color.White.copy(alpha = .9f), colors[2].copy(alpha = .75f), Color.White.copy(alpha = .45f))), CircleShape)
                 .pointerInput(preferences.sizeDp) {
+                    val dragWidth = size.width.toFloat()
+                    val dragHeight = size.height.toFloat()
                     detectDragGestures(
                         onDragEnd = {
-                            if (offset.x < -width * .35f) {
+                            if (offset.x < -dragWidth * .35f) {
                                 dockedLeft = true
                                 offset = Offset.Zero
-                            } else if (offset.x > width * .25f) {
+                            } else if (offset.x > dragWidth * .25f) {
                                 dockedLeft = false
                                 offset = Offset.Zero
                             }
@@ -161,8 +163,8 @@ internal fun DhikrFloatingBubbleOverlay(
                         onDrag = { change, dragAmount ->
                             change.consume()
                             offset = Offset(
-                                (offset.x + dragAmount.x).coerceIn(-width * .8f, width * .25f),
-                                (offset.y + dragAmount.y).coerceIn(-height * .75f, height * .15f)
+                                (offset.x + dragAmount.x).coerceIn(-dragWidth * .8f, dragWidth * .25f),
+                                (offset.y + dragAmount.y).coerceIn(-dragHeight * .75f, dragHeight * .15f)
                             )
                         }
                     )
