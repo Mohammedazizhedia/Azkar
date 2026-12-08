@@ -140,3 +140,10 @@ No app source, Quran corpus, user data, version/build, or APK was changed in thi
 - The Python Tanzil package build/validation step succeeded and the package artifact azkar-quran-offline-package-tanzil-v1.1 was uploaded (308,457 bytes; SHA-256 49d9f9d148789ee888ddeb1b23aad57849f45459e4d4eb72b31784ed63b732df; expires 2026-12-22). This is a CI artifact, not a durable production download URL.
 - Added explicit import ai.bfb.azkar.BuildConfig to both downloader classes on work/mushaf-download-center-integrity (commits 5cdcd86c1c1843c087f0e3b791541a1b8bdffd17 and 9e5cc1ff3bd70d2436d17cc72fe2e195e1c42010).
 - The fix is committed but not yet CI-verified. No APK was produced by #1848 because compilation failed before APK verification/package upload.
+
+
+## 2026-12-08 — Ed25519 Android API compatibility
+- Official Android API documentation lists the built-in Ed25519 Signature algorithm from API 33; the app minSdk is 26. The previous JCA implementation would therefore fail on supported pre-Android-13 devices when loading/verifying a catalog.
+- Added Bouncy Castle 1.87 lightweight Ed25519 verification in QuranCatalogSignatureVerifier.kt and routed both catalog loading and worker revalidation through it. The pinned X.509 public key and detached signature protocol remain unchanged.
+- Added RFC 8032 known-answer tests for a valid empty-message signature and rejection of changed catalog bytes.
+- Changes are on work/mushaf-download-center-integrity only; not yet CI-tested or device-tested. Do not merge or claim Android 12/HarmonyOS compatibility until CI and physical-device verification pass.
