@@ -426,18 +426,20 @@ internal class PrayerAlarmReceiver : BroadcastReceiver() {
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         if (!manager.isNotificationPolicyAccessGranted) return
         val prefs = context.getSharedPreferences("azkar_prayer_quiet_restore", Context.MODE_PRIVATE)
+        // Reject stale/delayed start alarms before taking a snapshot of the user's
+        // current DND state; otherwise an expired event can leave a stale snapshot.
+        val until = if (quietUntilMillis != null) {
+            quietUntilMillis
+        } else {
+            scheduledAtMillis + durationMinutes.coerceIn(5, 120) * 60_000L
+        }
+        if (until <= System.currentTimeMillis()) return
         if (!prefs.contains("previous_filter")) {
             val currentFilter = manager.currentInterruptionFilter
             val restorableFilter = if (currentFilter == NotificationManager.INTERRUPTION_FILTER_UNKNOWN) {
                 NotificationManager.INTERRUPTION_FILTER_ALL
             } else currentFilter
             prefs.edit().putInt("previous_filter", restorableFilter).apply()
-        }
-        val until = if (quietUntilMillis != null) {
-            if (quietUntilMillis <= System.currentTimeMillis()) return
-            quietUntilMillis
-        } else {
-            scheduledAtMillis + durationMinutes.coerceIn(5, 120) * 60_000L
         }
         prefs.edit().putLong("quiet_until", maxOf(prefs.getLong("quiet_until", 0L), until)).apply()
         runCatching { manager.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_NONE) }
@@ -448,6 +450,12 @@ internal class PrayerAlarmReceiver : BroadcastReceiver() {
         val prefs = context.getSharedPreferences("azkar_prayer_quiet_restore", Context.MODE_PRIVATE)
         if (!prefs.contains("previous_filter") || !manager.isNotificationPolicyAccessGranted) return
         if (prefs.getLong("quiet_until", 0L) > System.currentTimeMillis()) return
+        // If the user changed DND away from the app's quiet filter while the
+        // interval was active, respect that newer choice instead of overwriting it.
+        if (manager.currentInterruptionFilter != NotificationManager.INTERRUPTION_FILTER_NONE) {
+            prefs.edit().remove("previous_filter").remove("quiet_until").apply()
+            return
+        }
         val previous = prefs.getInt("previous_filter", NotificationManager.INTERRUPTION_FILTER_ALL)
         runCatching { manager.setInterruptionFilter(previous) }.onSuccess { prefs.edit().remove("previous_filter").remove("quiet_until").apply() }
     }
