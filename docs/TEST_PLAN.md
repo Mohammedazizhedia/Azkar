@@ -398,3 +398,8 @@ All listed tests are authored or planned; none are represented as executed until
 - [ ] Undo an operation from a previous date does not modify the current day's hidden/dismissed sets.
 - [ ] Nested subgroup entries in the drawer open the correct subgroup and scroll to the selected stable placement ID.
 - [ ] Drawer maximum width remains compact on phone and capped on tablet.
+
+- [ ] Drag a category across several positions; confirm persisted order after restart and verify vertical drawer scrolling still works.
+- [ ] Drag a dhikr within one subgroup; confirm only that subgroup's order changes and other subgroups remain unchanged.
+- [ ] Reorder while other dhikr are hidden; confirm hidden placement order is preserved when restored.
+- [ ] Verify semantic category icons and Adhkar-only tool contents visually in RTL.
