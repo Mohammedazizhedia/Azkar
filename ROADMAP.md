@@ -712,3 +712,10 @@ Baseline distinction: current source provides an ayah-card reader and several do
 - [ ] Phone/tablet visual, RTL, accessibility, and real-device acceptance.
 - [ ] Tablet companion layout and verified licensed Mushaf page assets remain future work.
 - Version/build remain 0.3.0-dev / 10; no merge to main.
+
+## 2026-12-08 — Mushaf accessibility verification
+- [x] Expose Study Lens through a TalkBack custom accessibility action while preserving share and word interactions.
+- [x] Current PR head `8a72635ae792f671760ea733a52ab665884b736c` passed PR Workflow #1821; Debug APK, ZIP, metadata/checksums and quality artifacts uploaded.
+- [ ] Validate TalkBack and responsive RTL behavior on physical phone and tablet.
+- [ ] Implement tablet companion Study Lens layout after inspecting current reader structure; preserve phone behavior and sourced-only content.
+- Evidence: https://github.com/Mohammedazizhedia/Azkar/actions/runs/48000286754. Version/build remain `0.3.0-dev` / `10`; PR #29 not merged.
