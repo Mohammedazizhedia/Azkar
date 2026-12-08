@@ -819,3 +819,12 @@ Read first:
 - Commit: `dc0b16b363ca9a10475757ce31f6fe2ebda70ccd`.
 - Status is implementation present, not yet compile/CI/device verified. Next: inspect diff, run focused tests and CI, then continue with the next P0 gap.
 - No APK/build-number/version change and no merge to main.
+
+### 2026-12-08 — Study Lens implementation and validation
+- Added a context-preserving ayah study dialog with displayed ayah text, surah/ayah/page context, available sourced word meanings, and entry into the existing local reflection editor.
+- Code commit: `ebef5ff50796c5d0b238ecf5e6172707db27cedd`.
+- PR Workflow #1818 completed successfully, including verification/build, APK metadata checks, ZIP packaging, and quality/build artifact uploads.
+- Workflow URL: https://github.com/Mohammedazizhedia/Azkar/actions/runs/47999570000.
+- Artifacts are available until 2026-12-22: Debug APK, ZIP package, quality reports, and build metadata. Version remains 0.3.0-dev / build 10.
+- CI does not replace physical device testing; phone/tablet RTL, layout, accessibility, and visual acceptance remain open.
+- No Quran text or user data changed. No version/build change and no merge to main.
