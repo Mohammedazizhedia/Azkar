@@ -15,8 +15,8 @@ class SharedPreferencesAdhkarExperiencePreferencesRepository(
         DhikrBubblePreferences(
             enabled = json.optBoolean("enabled", false),
             showInApp = json.optBoolean("showInApp", true),
-            showOutsideApp = json.optBoolean("showOutsideApp", false),
-            requestLockScreenVisibility = json.optBoolean("requestLockScreenVisibility", false),
+            showOutsideApp = json.optBoolean("showOutsideApp", true),
+            requestLockScreenVisibility = json.optBoolean("requestLockScreenVisibility", true),
             opacityPercent = json.optInt("opacityPercent", 82),
             sizeDp = json.optInt("sizeDp", 64),
             palette = enumValue(json.optString("palette"), BubblePalette.AURORA),
