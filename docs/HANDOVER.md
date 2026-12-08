@@ -899,3 +899,14 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - `PrayerBootReceiver` now calls `restorePrayerQuietModeIfExpired` before rebuilding prayer and Daily Plan schedules for boot/time/time-zone/package/exact-alarm permission events.
 - Commit: `85853370ec61c1d25bb2e3718d63b4c68ebf967c`.
 - No tests, lint, APK build, PR, merge, or device validation.
+
+
+## 2026-12-08 — Latest verified prayer build handover
+
+- Source head: `145ca9ee0edd400c1fb63d705cd95f1fef087b52` (`feature/prayer-experience-implementation`).
+- Successful CI run: `47995164087`; testDebugUnitTest (238 tests, 0 failures), compileDebugAndroidTestKotlin, lintDebug, and assembleDebug all passed. Lint has non-fatal warnings.
+- Debug APK: `Azkar_v0.3.0-dev_build10_debug.apk`; package `ai.bfb.azkar.debug`; version `0.3.0-dev`; build 10; SHA-256 `055f5d1a406365b60c945cd0ae2b668e2700d52932af59c60193af1b9de1fc6c`.
+- APK signature verified using v2 scheme with Android Debug certificate. Debug ZIP and build metadata/checksums were produced. No Release APK.
+- CI is not device acceptance. Huawei MatePad 2023 and Samsung S25 Ultra still require user-side testing.
+- PR #28 is open and intentionally not merged. Before merge, continue with per-prayer iqama modes, prayer bundle task separation, global/saved location and timezone workflow, licensed Adhan catalogue, and device acceptance.
+- Preserve `0.3.0-dev` / build `10`; do not increment without user approval.
