@@ -744,3 +744,11 @@ Baseline distinction: current source provides an ayah-card reader and several do
 - [x] Replace Android platform Ed25519 JCA dependency (API 33+) with Bouncy Castle lightweight verification for app minSdk 26.
 - [x] Add RFC 8032 positive and tampered-message tests.
 - [ ] CI and physical Android 12/Huawei device verification remain pending on the separate work branch. No APK or merge claim.
+
+
+## Quran Download Center UI first slice — 2026-12-08
+- [x] Reader-toolbar entry and three tabs: available, installed, import from file.
+- [x] Installed package provenance and integrity metadata; existing ZIP importer reused.
+- [x] Honest empty state: live signed catalog and durable package URL not yet published; no fake download buttons.
+- [ ] Connect live catalog and WorkManager actions; add optional-package stores and storage manager.
+- [ ] CI/device verification pending on separate work branch.
