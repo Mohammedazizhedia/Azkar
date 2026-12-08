@@ -415,7 +415,7 @@ internal fun QuranReaderScreen(
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Column(Modifier.weight(1f)) {
                                     Text("دراسة الآية", color = text, fontWeight = FontWeight.Bold, fontSize = 18.sp)
-                                    Text("\${payload.surahArabicName} • الآية \${payload.ayahNumber} • الصفحة \$studyPageNumber", color = muted, fontSize = 11.sp)
+                                    Text("${payload.surahArabicName} • الآية ${payload.ayahNumber} • الصفحة $studyPageNumber", color = muted, fontSize = 11.sp)
                                 }
                                 IconButton(onClick = { studyTarget = null }) {
                                     Icon(Icons.Default.ArrowBack, contentDescription = "إغلاق لوحة الدراسة", tint = accent)
@@ -439,7 +439,7 @@ internal fun QuranReaderScreen(
                                     Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                         Text(word.exactWord, color = accent, fontWeight = FontWeight.SemiBold)
                                         Text(word.meaningArabic, color = text, fontSize = 12.sp)
-                                        Text("المصدر: \${word.sourceName} • \${word.edition}", color = muted, fontSize = 9.sp)
+                                        Text("المصدر: ${word.sourceName} • ${word.edition}", color = muted, fontSize = 9.sp)
                                     }
                                 }
                             }
