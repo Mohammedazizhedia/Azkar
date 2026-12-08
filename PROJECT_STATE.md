@@ -1480,3 +1480,12 @@ This checkpoint records source changes already present on `main` and separates t
 - Code commit: `dc0b16b363ca9a10475757ce31f6fe2ebda70ccd`.
 - Status: source committed to feature branch; compilation, automated tests, CI, and device acceptance are still pending. Do not mark feature complete until evidence is recorded.
 - No APK generated, no version/build changed, no Quran corpus or user data modified, and no merge to `main`.
+
+
+## Mushaf execution update — 2026-12-08
+- Focus Mode and context-preserving Study Lens are implemented on the dedicated Mushaf branch.
+- Study Lens code commit: `ebef5ff50796c5d0b238ecf5e6172707db27cedd`.
+- PR Workflow #1818 succeeded, including verification/build, Debug APK metadata validation, ZIP packaging, and quality/build artifact uploads: https://github.com/Mohammedazizhedia/Azkar/actions/runs/47999570000.
+- Artifacts: `azkar-v0.3.0-dev-build10-debug-apk`, `azkar-v0.3.0-dev-build10-debug-package`, `azkar-quality-reports`, `azkar-build-metadata`.
+- Current version/build remain 0.3.0-dev / 10. CI success does not mean physical device acceptance; phone/tablet testing remains pending.
+- No Quran text or user data changed. No merge to main.
