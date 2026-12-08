@@ -13,7 +13,7 @@ Legend: [x] source integrated; exact-head validation may still be pending. [ ] n
 - [x] P0 source audit and regression boundaries recorded.
 - [x] P1 visibility history repository, HIDE/RESTORE/SHOW_ALL wiring, one-step Undo, long-press Restore All and history dialog integrated; exact-head tests remain pending.
 - [x] P2 Adhkar-only drawer route gating, nested hierarchy, width/icon/label preferences, right-edge drawer gesture, left-edge swipe recognizer, optional hamburger and curtain master toggle integrated; device conflict QA remains pending.
-- [~] P3 existing step-based category/dhikr reorder handles and custom-group rename are present; true free-position drag/drop, subgroup reorder and canonical-category alias editor remain open.
+- [~] P3 existing step-based category/dhikr reorder handles and custom-group rename are present; canonical-category display alias editor is now integrated; true free-position drag/drop, subgroup reorder and alias tests remain open.
 - [x] P4 existing 12/24-hour preference, visual HSV picker and 0–100% opacity controls are present.
 - [x] P6 typed bubble/curtain/restoration preferences, additive persistence and dedicated Settings UI are integrated. Live bubble rendering, burst/drag/flick/dock, external overlay and scheduled notification delivery remain open.
 - [ ] Grid-card curtain rendering and complete density behavior.
