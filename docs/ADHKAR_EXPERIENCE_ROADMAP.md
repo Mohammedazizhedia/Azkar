@@ -321,3 +321,13 @@ Inspect current MainActivity navigation, collection/group IDs, current temporary
 - Source commits: `701a62b` (initial helper change), `eda6137` (gesture coroutine scope correction).
 - Still open: a true top/bottom insertion-line indicator (current feedback is target-card highlighting), exact Compose pointer tests, and real-device validation of drag anchoring/auto-scroll and nested scrolling.
 - No Gradle tests, Android compile, lint, CI success, APK or device QA is claimed. PR #31 remains isolated; no rebase/merge/cherry-pick or write to `main`.
+
+
+## 2026-12-08 — Visible insertion-line feedback
+
+- Added a distinct horizontal insertion marker at the top edge of the active target card (the existing drop algorithm inserts the dragged item immediately before the target).
+- Wired the marker into dhikr cards, root-category cards, browse subgroup cards, custom-group member rows, the batch-selection custom-group list and the Settings custom-group list.
+- Kept the existing target outline as secondary feedback; the line is drawn above the card content and is transient only.
+- Source commits: `36406bf` (primary target surfaces), `f852f5c` (custom-group member editor).
+- The side-curtain subgroup/category lists remain a separate follow-up: their content is currently a vertically scrolling Column rather than a LazyColumn, and their handles still use threshold-based movement. Converting the drawer scrolling structure needs a dedicated safe pass.
+- No compile, tests, lint, CI, APK or device validation is claimed.
