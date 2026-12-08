@@ -1577,3 +1577,10 @@ This checkpoint records source changes already present on `main` and separates t
 - Custom-group member and category tile ordering still rely on move-up/move-down actions. Full drag/drop across dhikr, subgroup, group/category and custom-group scopes remains a required implementation task.
 - Added explicit acceptance scenarios to `docs/TEST_PLAN.md` and clarified the open work in `docs/ADHKAR_EXPERIENCE_ROADMAP.md`.
 - No source implementation or build validation was performed in this audit batch. Current head still has no GitHub Actions run or commit status evidence.
+
+## 2026-12-08 — Custom-group ordering implementation checkpoint
+- Added long-press stable-ID drag/drop for members inside the custom-group editor. Reordering is staged in editor state and is saved only when the group is saved; cancelled drags do not write.
+- Added long-press stable-ID drag/drop for the custom-group list in Settings, persisted through the existing custom-group repository reorder operation. Raise/lower menu actions remain as accessible alternatives.
+- The separate batch-selection list still exposes step-based group ordering and is not yet upgraded to drag/drop.
+- Source commits: 1bd9bc4 (members), b8cd5cb (groups). Roadmap entry added.
+- Validation remains outstanding: no latest-head Gradle test, Android compile, lint, CI, Debug APK or device QA is confirmed. Do not treat source changes as build success.
