@@ -803,3 +803,6 @@ Read first:
 - Follow-up implementation: P1 visibility history now records HIDE and SHOW_ALL with exact prior hidden/dismissed channel snapshots, supports per-collection Show All, sequential Undo and a history dialog. The existing immediate completion Undo remains. Hidden completed/dismissed IDs now persist across collection/Home navigation.
 - Drawer gesture and menu trigger are route-gated to Adhkar browsing only; navigation away closes the drawer. Drawer visual/hierarchy redesign is still pending.
 - Domain Kotlin smoke test passed in the local environment; Gradle/JUnit, lint, Android compilation, CI and APK are not verified.
+
+- Drawer follow-up: 340dp max width and expandable subgroup accordions with nested dhikr rows are implemented. Selecting a nested row sets the selected subgroup and pending placement scroll target. Drag-and-drop reorder and full drawer visual refinement remain open.
+- Visibility operations now carry the original daily scope. Undo from a previous date marks the history entry reversed without applying its state snapshot to the current day's hidden/dismissed sets. Snapshot construction normalizes overlapping legacy hidden/dismissed membership.
