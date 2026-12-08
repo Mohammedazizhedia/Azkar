@@ -5,6 +5,7 @@ import android.content.SharedPreferences
 import ai.bfb.azkar.domain.settings.AccessibilitySettings
 import ai.bfb.azkar.domain.settings.AppSettings
 import ai.bfb.azkar.domain.settings.AppearanceMode
+import ai.bfb.azkar.domain.settings.TimeFormatPreference
 import ai.bfb.azkar.domain.settings.FontFamilyChoice
 import ai.bfb.azkar.domain.settings.GlassMaterial
 import ai.bfb.azkar.domain.settings.HomeAppearanceSettings
@@ -97,6 +98,7 @@ class SharedPreferencesSettingsRepository(
 
         return AppSettings(
             appearanceMode = appearance,
+            timeFormatPreference = enumOrDefault(preferences.getString(KEY_TIME_FORMAT, null), TimeFormatPreference.SYSTEM),
             themeId = theme,
             accessibility = accessibility,
             homeAppearance = homeAppearance,
@@ -113,6 +115,7 @@ class SharedPreferencesSettingsRepository(
     override fun save(settings: AppSettings) {
         val editor = preferences.edit()
             .putString(KEY_APPEARANCE_MODE, settings.appearanceMode.name)
+            .putString(KEY_TIME_FORMAT, settings.timeFormatPreference.name)
             .putString(KEY_THEME_ID, settings.themeId.name)
             .putFloat(KEY_FONT_SCALE, settings.accessibility.fontScale)
             .putFloat(KEY_QURAN_FONT_SCALE, settings.accessibility.quranFontScale)
@@ -264,6 +267,7 @@ class SharedPreferencesSettingsRepository(
         private const val KEY_COMPLETION_BEHAVIOR = "completion_behavior"
         private const val KEY_KEEP_SCREEN_ON = "keep_screen_on_focus"
         private const val KEY_USE_IJTIHADI_COUNTS = "use_ijtihadi_counts_v1"
+        private const val KEY_TIME_FORMAT = "time_format_preference_v1"
         private const val KEY_LEGACY_PALETTE = "palette"
         private const val KEY_HOME_BACKGROUND = "home_background_hex_v1"
         private const val KEY_HOME_SURFACE = "home_surface_hex_v1"
