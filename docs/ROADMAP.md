@@ -207,3 +207,6 @@ User authorization: close only work that has passed its acceptance gate; continu
 - P0 audit completed at source-inspection level: global drawer scope, transient completion undo, separate trash store, existing category/dhikr ordering repository, source repetition mapping and Quran-aware renderer identified.
 - P1 first coding slice authored: visibility history domain model, SharedPreferences repository and unit tests. UI wiring and test execution remain open.
 - Continue on feature/adhkar-experience-redesign-2026-12-08; do not merge or build an APK until exact-head validation.
+
+- P1 implementation slice is now wired to the Adhkar UI: persistent HIDE/SHOW_ALL events, Show All per current collection, sequential Undo, and history dialog. Full validation remains open.
+- P2 first safety slice: drawer gesture and visible trigger are route-gated to Adhkar only. Full hierarchy, visual redesign, responsive width and drag reorder remain open.
