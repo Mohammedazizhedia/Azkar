@@ -195,3 +195,9 @@ Inspect current MainActivity navigation, collection/group IDs, current temporary
 - Confirmed that bubble drag currently supports free movement within its constrained overlay area and horizontal edge docking, but its long-press visual is still scale/fade rather than a glass-fragment burst.
 - No code was changed in this audit batch. It corrects the delivery checklist so step-swapping is not misreported as completed drag-and-drop.
 - Validation remains unchanged: latest PR head has no associated Actions runs or commit status checks; no Gradle test, compile, lint, APK, or device result is verified.
+
+
+## 2026-12-08 — Glass-burst animation source update
+- Replaced the bubble's plain long-press scale/fade-only effect with an initial 12-shard glass-fragment burst drawn in the bubble overlay. Shards spread radially, rotate and fade using the selected palette; the dismissal waits for the animation window.
+- This is a source-level visual enhancement only. It has not yet been compiled or visually accepted on device; motion smoothness, clipping at small bubble sizes, reduced-motion behavior and accessibility still require QA.
+- The separate free-position drag/drop requirement remains open: the current adhkar handle still performs repeated threshold-based row swaps, while group/category/custom-group ordering still uses menu actions. Do not label those interactions as completed drag-and-drop.
