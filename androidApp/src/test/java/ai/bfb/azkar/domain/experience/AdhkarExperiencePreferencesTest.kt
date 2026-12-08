@@ -27,9 +27,11 @@ class AdhkarExperiencePreferencesTest {
             BubbleInteractionReducer.reduce(BubblePresentationState.DORMANT_RIGHT, BubbleGesture.RESTORE))
     }
 
-    @Test fun hiddenBubbleCannotBeReopenedByTapWithoutRestore() {
+    @Test fun hiddenBubbleCannotBeReopenedByTapButCanBeRestoredExplicitly() {
         assertEquals(BubblePresentationState.HIDDEN,
             BubbleInteractionReducer.reduce(BubblePresentationState.HIDDEN, BubbleGesture.TAP))
+        assertEquals(BubblePresentationState.EXPANDED,
+            BubbleInteractionReducer.reduce(BubblePresentationState.HIDDEN, BubbleGesture.RESTORE))
     }
 
     @Test fun curtainSupportsBothEdgesAndIndependentHamburgerVisibility() {
