@@ -318,7 +318,7 @@ internal class PrayerAlarmReceiver : BroadcastReceiver() {
                 intent.getLongExtra("accountability_prayer_at_millis", intent.getLongExtra("scheduled_at_millis", System.currentTimeMillis()))
             )
             ACTION_RECORD_ACCOUNTABILITY -> recordAccountabilityOutcome(context, prayer, intent.getStringExtra("accountability_outcome"), intent.getStringExtra("accountability_date"))
-            ACTION_FRIDAY_QUIET_START -> enterQuietMode(
+            "ai.bfb.azkar.PRAYER_FRIDAY_QUIET_START" -> enterQuietMode(
                 context,
                 intent.getIntExtra("duration_minutes", 90),
                 requireSmartSilentMode = false,
