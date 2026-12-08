@@ -1889,3 +1889,12 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Quality reports artifact ID `16221941251`; Tanzil offline source package artifact ID `16217764820` (308,457 bytes). These are separate artifacts, not APK contents.
 - No Release APK was generated, no release signing secrets were used, and VERSION/BUILD_NUMBER/application ID were not changed. No physical-device installation or interaction test is claimed.
 - Next acceptance: install and test on Huawei MatePad 2023 and a current Android phone; verify update/install behavior, RTL, curtain/bubble gestures, reorder persistence, counters/Undo/history, notifications, Quran offline reading and prayer/Adhan behavior. If an existing Debug installation refuses to update, do not uninstall before backing up local data; signing continuity with older Debug builds has not been established.
+
+
+## 2026-12-09 — Daily Plan initiative started
+- New workstream documented in `docs/DAILY_PLAN.md` on `feature/daily-plan-accountability-2026-12-09`.
+- Repository audit confirms an existing Daily Plan screen/store, prayer accountability repository/panel, Quran Wird engine and reminder scheduler. This is an integration/extension task; do not create parallel sources of truth.
+- Added platform-neutral `domain/dailyplan/DailyPlanEngine.kt`: day classification (ordinary/Friday/Eid overrides), custom-snapshot precedence over rolling template, canonical-ID-only deduplication, weighted axis scoring with active-axis normalization, one-step prayer coach and closed-day consistency streak.
+- Added initial regression tests for snapshot precedence, rolling-template progress reset, Friday detection, deduplication, weighted score and closed-day streak behavior. Tests are authored, NOT executed.
+- Documentation and source are on the feature branch only; no PR, merge, build, CI, APK or device QA is claimed. Main remains unchanged. Bubble/curtain files are out of scope.
+- Next: inspect and integrate DailyPlanStore serialization, existing prayer/adhkar/Quran sources of truth; add persistence/snapshot/close semantics and then wire UI in isolated batches. Preserve version `0.3.0-dev`, build `10`, application ID `ai.bfb.azkar`, Debug-only policy.
