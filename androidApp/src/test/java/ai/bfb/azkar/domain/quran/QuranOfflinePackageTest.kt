@@ -147,11 +147,17 @@ class QuranOfflinePackageTest {
     }
     @Test fun rejectsMissingJuzOrHizbCoverage() {
         val valid = validPackage()
-        assertThrows(IllegalArgumentException::class.java) {
-            valid.copy(ayahs = valid.ayahs.filterNot { it.juzNumber == 30 })
+        val missingLastJuz = valid.ayahs.map { ayah ->
+            if (ayah.juzNumber == 30) ayah.copy(juzNumber = 29) else ayah
         }
         assertThrows(IllegalArgumentException::class.java) {
-            valid.copy(ayahs = valid.ayahs.filterNot { it.hizbQuarter == 240 })
+            valid.copy(ayahs = missingLastJuz)
+        }
+        val missingLastHizbQuarter = valid.ayahs.map { ayah ->
+            if (ayah.hizbQuarter == 240) ayah.copy(hizbQuarter = 239) else ayah
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            valid.copy(ayahs = missingLastHizbQuarter)
         }
     }
 
