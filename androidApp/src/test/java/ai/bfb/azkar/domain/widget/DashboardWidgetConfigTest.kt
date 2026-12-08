@@ -13,6 +13,10 @@ class DashboardWidgetConfigTest {
         assertEquals(DashboardWidgetTheme.SMOKE_GLASS, DashboardWidgetTheme.entries[32])
     }
 
+    @Test fun QuranWirdProgressIsAnAvailableIndependentWidgetElement() {
+        assertEquals(true, DashboardWidgetElement.QURAN_WIRD_PROGRESS in DashboardWidgetElement.entries)
+    }
+
     @Test fun independentInstancesCanHaveDifferentLayoutsAndElements() {
         val compact = DashboardWidgetConfig(
             appWidgetId = 10,

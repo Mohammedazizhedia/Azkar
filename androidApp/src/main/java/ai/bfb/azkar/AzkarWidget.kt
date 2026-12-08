@@ -383,6 +383,20 @@ class AzkarWidget : GlanceAppWidget() {
         val selectedTexts = config?.selectedContentIds.orEmpty()
             .mapNotNull { selectedId -> contentItems.firstOrNull { it.id == selectedId } }
         val linkedDhikr = if (DashboardWidgetElement.LINKED_COUNTER in elementsSafe(config)) loadLinkedDhikrWidgetData(context, config?.linkedDhikrPlacementId) else null
+        // Quran wird progress is read from the same date-keyed DailyPlanStore as the app.
+        // Use the device-local plan date, not the prayer-location timezone.
+        val quranWirdEnabled = DashboardWidgetElement.QURAN_WIRD_PROGRESS in elements
+        val quranWirdResult = if (quranWirdEnabled) {
+            val planDate = LocalDate.now(ZoneId.systemDefault())
+            val dailyPlanStore = DailyPlanStore(context.applicationContext)
+            runCatching {
+                val tasks = dailyPlanStore.load(planDate)
+                val progress = dailyPlanStore.loadQuranProgress(planDate)
+                quranWirdWidgetItems(tasks, progress)
+            }
+        } else null
+        val quranWirdLoadError = quranWirdResult?.exceptionOrNull()
+        val quranWirdItems = quranWirdResult?.getOrDefault(emptyList()).orEmpty()
 
         provideContent {
             Column(
@@ -459,6 +473,44 @@ class AzkarWidget : GlanceAppWidget() {
                             } ?: "العدّ التنازلي غير متاح",
                             style = TextStyle(color = ColorProvider(palette.foreground), fontSize = fontSize.sp)
                         )
+                        DashboardWidgetElement.QURAN_WIRD_PROGRESS -> {
+                            when {
+                                quranWirdLoadError != null -> Text(
+                                    "تعذر قراءة خطة ورد القرآن المحفوظة",
+                                    style = TextStyle(color = ColorProvider(palette.muted), fontSize = fontSize.sp)
+                                )
+                                quranWirdItems.isEmpty() -> Text(
+                                    "لا يوجد ورد قرآني محدد في خطة اليوم",
+                                    style = TextStyle(color = ColorProvider(palette.muted), fontSize = fontSize.sp)
+                                )
+                                else -> {
+                                    Text(
+                                        "ورد القرآن اليوم",
+                                        style = TextStyle(color = ColorProvider(palette.accent), fontSize = fontSize.sp)
+                                    )
+                                    quranWirdItems.take(3).forEach { item ->
+                                        Text(
+                                            item.title,
+                                            style = TextStyle(color = ColorProvider(palette.foreground), fontSize = (fontSize - 1).coerceAtLeast(8).sp)
+                                        )
+                                        val progressLabel = when {
+                                            item.visitedPages != null && item.totalPages != null ->
+                                                "${item.visitedPages} / ${item.totalPages} صفحة • ${item.percent}%"
+                                            item.manuallyMarkedComplete -> "تم تعليم المهمة مكتملة"
+                                            else -> "لم يبدأ تسجيل الصفحات"
+                                        }
+                                        Text(
+                                            progressLabel.withArabicDigits(useArabicDigits),
+                                            style = TextStyle(color = ColorProvider(palette.muted), fontSize = (fontSize - 2).coerceAtLeast(8).sp)
+                                        )
+                                    }
+                                    if (quranWirdItems.size > 3) Text(
+                                        "و ${(quranWirdItems.size - 3).toString().withArabicDigits(useArabicDigits)} مهام أخرى",
+                                        style = TextStyle(color = ColorProvider(palette.muted), fontSize = 8.sp)
+                                    )
+                                }
+                            }
+                        }
                         DashboardWidgetElement.PRAYER_ACCOUNTABILITY -> {
                             if (accountabilitySummary == null) {
                                 Text("ملخص المحاسبة غير متاح", style = TextStyle(color = ColorProvider(palette.muted), fontSize = fontSize.sp))

@@ -75,6 +75,7 @@ internal object WidgetTemplateCatalog {
         "counter", "ring", "progress_bar", "streak_dots" -> DashboardWidgetElement.LINKED_COUNTER
         "qibla" -> DashboardWidgetElement.QIBLA_BEARING
         "prayer_accountability" -> DashboardWidgetElement.PRAYER_ACCOUNTABILITY
+        "quran_wird_progress" -> DashboardWidgetElement.QURAN_WIRD_PROGRESS
         else -> null
     }
 }
