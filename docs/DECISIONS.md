@@ -404,3 +404,21 @@ The Debug application remains isolated as `ai.bfb.azkar.debug`. CI must use a pr
 - Prayer/Adhan multi-city/season fixtures and physical alarm/audio evidence remain open. Daily Plan mixed-category session navigation remains held because it touches shared `MainActivity` while the separate Bubble/Curtain work is active.
 - Bubble/Curtain ownership remains with the separate conversation; no files from that workstream were changed here.
 - Preserve `VERSION=0.3.0-dev`, `BUILD_NUMBER=10`, and `applicationId=ai.bfb.azkar`. No APK was built, no Release output was created, no device test was claimed, and no production catalog was published.
+
+
+## 2026-12-08 — Adhkar Experience Redesign decisions
+- Drawer appears only inside Adhkar browsing; invocation is right-edge gesture plus a visible contextual control. It must not be globally available from Home, Prayer, Mushaf, Settings, Statistics, Content Management or Widget Studio.
+- Drawer hierarchy is section → subgroup → dhikr, with semantic icons, compact cards, drag reorder and persisted stable IDs.
+- Soap-bubble interaction is approved both in-app and as an optional external Android overlay. External overlay requires explicit opt-in and permission disclosure. Tap triggers the configured action and pops/dismisses; long press opens the related notification settings/details. Notification scheduling/content rotation details remain pending the user's later specification.
+- Hidden-item management is approved as Show All + sequential Undo + durable chronological history. Undo reverses the most recent visibility operation. Trash/deletion remains a distinct workflow.
+- All screens need consistent top bars; count subtitles must be legible. Existing four-action menu semantics are retained and visually refined.
+- Color selection is visual-first; opacity controls expose 0–100% where applicable. Add app-level 12/24-hour display formatting without changing stored instants or alarm calculations.
+- Source-defined repetition counts take precedence; no blanket default of 33. Repetition overrides remain item > subgroup > section > source count > explicitly chosen fallback for genuinely unspecified values.
+- Quran-aware marker/template logic must avoid double wrapping while preserving original text and citation semantics.
+- Implementation branch: feature/adhkar-experience-redesign-2026-12-08. Master prompt and detailed spec are stored in docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md and docs/ADHKAR_EXPERIENCE_REDESIGN_SPEC.md.
+- First visibility-history domain/repository/test slice is authored but not UI-wired or build-verified.
+
+## 2026-12-08 — Appearance and time controls
+- App-level time display preference is SYSTEM / HOUR_12 / HOUR_24, default SYSTEM. It changes display formatting only; stored prayer instants, timezone rules and alarm scheduling remain unchanged. It is applied to Home, Prayer, Daily Plan and Settings previews.
+- Opacity for glass surfaces, Home cards, per-card overrides and Home image overlay supports 0–100%. Text contrast is computed independently and must not be faded as a side effect of surface opacity.
+- Color selection is visual-first via gradient HSV picker. HEX remains optional under advanced controls, not the primary input path.

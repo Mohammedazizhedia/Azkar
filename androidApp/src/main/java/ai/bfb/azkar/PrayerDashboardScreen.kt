@@ -4,6 +4,7 @@ import ai.bfb.azkar.data.widget.SharedPreferencesPrayerDashboardRepository
 import ai.bfb.azkar.data.widget.SharedPreferencesPrayerLocationsRepository
 import ai.bfb.azkar.domain.widget.*
 import ai.bfb.azkar.domain.prayer.PrayerDhikrBundles
+import ai.bfb.azkar.domain.settings.TimeFormatPreference
 import java.time.LocalDate
 import java.time.Instant
 import java.time.LocalTime
@@ -75,6 +76,7 @@ internal fun PrayerDashboardScreen(
     glassOpacity: Float = 0.76f, glassGlow: Float = 0.24f,
     isDarkAppearance: Boolean = false,
     openAccountabilityInitially: Boolean = false,
+    timeFormatPreference: TimeFormatPreference,
     onOpenPrayerDhikr: (List<String>) -> Unit = {}
 ) {
     val context = LocalContext.current
@@ -146,9 +148,7 @@ internal fun PrayerDashboardScreen(
         val (yesterday, today, _) = scheduleResult.getOrThrow()
         PrayerCountdownCalculator.previousPrayer(now, yesterday, today)
     } else null
-    val formatter = DateTimeFormatter.ofPattern(
-        if (settings?.use24HourClock == false) "hh:mm a" else "HH:mm", Locale("ar", "EG")
-    )
+    val formatter = clockFormatter(timeFormatPreference, context)
     var showMonthlyTimetable by remember { mutableStateOf(false) }
     var showSolarDetails by remember { mutableStateOf(false) }
     var showAdhanFollowUp by remember { mutableStateOf(false) }
@@ -1166,8 +1166,6 @@ private fun PrayerSetupDialog(
                     }
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Checkbox(checked = use24Hour, onCheckedChange = { use24Hour = it })
-                    Text("استخدام نظام 24 ساعة")
                 }
                 (error ?: externalError)?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 12.sp) }
             }

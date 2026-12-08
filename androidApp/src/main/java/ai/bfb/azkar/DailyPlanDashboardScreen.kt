@@ -62,6 +62,7 @@ import ai.bfb.azkar.data.prayer.SharedPreferencesPrayerAccountabilityRepository
 import ai.bfb.azkar.data.widget.SharedPreferencesPrayerDashboardRepository
 import ai.bfb.azkar.domain.prayer.*
 import ai.bfb.azkar.domain.widget.PrayerTimesDay
+import ai.bfb.azkar.domain.settings.TimeFormatPreference
 
 internal enum class DailyTaskKind(val label: String) {
     MORNING("أذكار الصباح"), EVENING("أذكار المساء"), COLLECTION("مجموعة أذكار"),
@@ -547,7 +548,8 @@ internal fun DailyPlanDashboardScreen(
     onOpenQuran: (DailyPlanTask, LocalDate) -> Unit,
     onOpenPrayerAccountability: () -> Unit = {},
     initialDate: LocalDate = LocalDate.now(),
-    quranWirdConfig: QuranWirdScheduleConfig = QuranWirdScheduleConfig()
+    quranWirdConfig: QuranWirdScheduleConfig = QuranWirdScheduleConfig(),
+    timeFormatPreference: TimeFormatPreference
 ) {
     val context = LocalContext.current
     val store = remember(context) { DailyPlanStore(context) }
@@ -1002,8 +1004,11 @@ internal fun DailyPlanDashboardScreen(
                                     Text("الفائدة المذكورة: $benefit", color = palette.muted, fontSize = 9.sp, maxLines = 2, lineHeight = 13.sp)
                                 }
                                 task.scheduledTime?.let { scheduled ->
+                                    val displayTime = runCatching {
+                                        LocalTime.parse(scheduled).format(clockFormatter(timeFormatPreference, context))
+                                    }.getOrDefault(scheduled)
                                     Text(
-                                        "الموعد $scheduled • تنبيه قبلها بـ ${task.reminderMinutes} دقيقة",
+                                        "الموعد $displayTime • تنبيه قبلها بـ ${task.reminderMinutes} دقيقة",
                                         color = palette.accent, fontSize = 9.sp, fontWeight = FontWeight.Medium
                                     )
                                 }

@@ -1028,3 +1028,165 @@ Next:
 - Prayer/Adhan multi-city/season fixtures and physical alarm/audio evidence remain open. Daily Plan mixed-category session navigation remains held because it touches shared `MainActivity` while the separate Bubble/Curtain work is active.
 - Bubble/Curtain ownership remains with the separate conversation; no files from that workstream were changed here.
 - Preserve `VERSION=0.3.0-dev`, `BUILD_NUMBER=10`, and `applicationId=ai.bfb.azkar`. No APK was built, no Release output was created, no device test was claimed, and no production catalog was published.
+
+
+## Handover — Adhkar Experience Redesign (2026-12-08)
+Read first:
+1. docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md
+2. docs/ADHKAR_EXPERIENCE_REDESIGN_SPEC.md
+3. docs/ADHKAR_EXPERIENCE_ROADMAP.md
+4. docs/ARCHITECTURE.md and docs/DESIGN_SYSTEM.md
+
+- Work branch: feature/adhkar-experience-redesign-2026-12-08 (branched from current main).
+- Approved: bubble both in-app and opt-in external Android overlay; drawer by gesture plus visible control; hidden management with Show All + sequential Undo + full durable history.
+- P0 audit: MainActivity.kt uses an app-root ModalNavigationDrawer and a shared toolbar/menu control; drawer currently contains navigation to non-Adhkar screens. Existing completion hidden IDs are date-scoped; completionUndoStack is in-memory; trash IDs are held by a separate trash repository. Category ordering already exists, and per-dhikr order belongs to SharedPreferencesDhikrPersonalizationRepository. Repetition is mapped from source placement metadata in toDisplayAdhkar. Quran text renderer is DhikrTextPresentation.kt.
+- First code slice: domain visibility action model, versioned SharedPreferences repository, and JVM test source are added. Not wired into current UI actions yet.
+- No tests or build have been executed for this branch head. No APK exists for this workstream. Keep 0.3.0-dev / Build 10 and Debug-only.
+- Next: wire visibility log to hide/restore/show-all, add UI for chronological history and sequential undo, test persistence across restart, then gate and redesign the drawer.
+
+- Follow-up implementation: P1 visibility history now records HIDE and SHOW_ALL with exact prior hidden/dismissed channel snapshots, supports per-collection Show All, sequential Undo and a history dialog. The existing immediate completion Undo remains. Hidden completed/dismissed IDs now persist across collection/Home navigation.
+- Drawer gesture and menu trigger are route-gated to Adhkar browsing only; navigation away closes the drawer. Drawer visual/hierarchy redesign is still pending.
+- Domain Kotlin smoke test passed in the local environment; Gradle/JUnit, lint, Android compilation, CI and APK are not verified.
+
+- Drawer follow-up: 340dp max width and expandable subgroup accordions with nested dhikr rows are implemented. Selecting a nested row sets the selected subgroup and pending placement scroll target. Drag-and-drop reorder and full drawer visual refinement remain open.
+- Visibility operations now carry the original daily scope. Undo from a previous date marks the history entry reversed without applying its state snapshot to the current day's hidden/dismissed sets. Snapshot construction normalizes overlapping legacy hidden/dismissed membership.
+
+- The Adhkar drawer no longer contains app-wide Prayer/Mushaf/Settings/Widget Studio/Content Management destinations. It retains Adhkar-specific tools. Category rows use semantic icons; long-press drag handles were added for category and dhikr ordering.
+- Subgroup order now uses an independent preference scope, with legacy category-order fallback. Saving a reordered subset merges into existing slots to preserve hidden/unrelated placement positions. JVM test source added; actual Gradle execution is still pending.
+
+- P3 partial: shared toolbar is 56dp; count subtitles are 12sp/medium; four-action menu trigger has an accent-tinted surface.
+- P4 partial: AppSettings persists TimeFormatPreference (SYSTEM/HOUR_12/HOUR_24). It is passed to HomeDashboardScreen, PrayerDashboardScreen and DailyPlanDashboardScreen and used in the Settings prayer preview. Prayer setup's local 24h checkbox was removed; legacy field remains stored for compatibility.
+- P4 partial: opacity ranges widened to 0..1 in models, repository decoding and controls. Added AzkarGradientColorPicker and replaced primary HEX inputs across global and Home/per-card color customization. HEX remains under advanced toggles. Updates are debounced 180ms.
+- Test sources for clock mode, opacity boundaries, visibility history and placement ordering are present. None has been run by Gradle yet; no Android build/CI/APK validation is claimed.
+
+
+## Handover — Adhkar experience scope expansion (2026-12-08)
+Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_EXPERIENCE_REDESIGN_SPEC.md, and docs/ADHKAR_EXPERIENCE_ROADMAP.md first.
+
+- Active branch: feature/adhkar-experience-redesign-2026-12-08; PR #31 remains draft/open and is not merged.
+- New domain contract files: androidApp/src/main/java/ai/bfb/azkar/domain/experience/AdhkarExperiencePreferences.kt and androidApp/src/test/java/ai/bfb/azkar/domain/experience/AdhkarExperiencePreferencesTest.kt.
+- Bubble: tap expands; long-press glass-pop hides; drag moves; edge flick docks. Settings contract includes opacity, size, palette, motion, duration, morning/evening/prayer triggers, haptics, sound and OS-limited lock-screen attempt.
+- Curtain: both-edge gestures; independent master visibility and hamburger visibility; List/compact/grid layouts and other display preferences; hierarchy and reorder.
+- Hidden items: retain short Undo; long-press Restore All; independent restore-on-exit-incomplete and restore-on-leave-return policies.
+- Group/category: drag reorder within parent scope; rename user-owned labels/aliases without mutating canonical source taxonomy or stable IDs.
+- Current implementation status: only the domain contracts and test source are added in this latest increment. Not yet wired to Compose UI, AppSettings persistence, Android overlay, notification scheduling or actual auto-restore use cases. Tests have not run; no build/CI/APK/device verification is claimed.
+- Next: integrate preferences into the persisted settings model/repository and Settings UI; implement long-press Restore All with durable visibility history; wire auto-restore events; implement drawer preferences/two-edge gesture safely; then bubble rendering and overlay lifecycle. Add tests per phase.
+- Do not merge to main, change version/build/package ID/signing, or claim a build. Keep 0.3.0-dev / build 10, Debug-only.
+
+
+### Latest implementation batch — 2026-12-08
+- Added SharedPreferencesAdhkarExperiencePreferencesRepository in a separate preference namespace. It round-trips bubble/curtain/hidden-restoration options and fails visibly on malformed JSON rather than overwriting the stored value.
+- Added instrumentation test source for preference round-trip/defaults/malformed data; not executed.
+- Existing Undo button now has a long-press path to restore all known hidden/dismissed adhkar across collections via one durable SHOW_ALL operation. Short tap remains the original one-step Undo.
+- Explicit bubble RESTORE transition now reopens a bubble after long-press dismissal; tap alone does not.
+- Remaining integration: add these preferences to Settings UI; implement both-edge curtain gestures and independent trigger toggles; Bubble Studio UI/rendering/Android overlay/schedule; automatic hidden restoration triggers; category display aliases; verify actual drag gesture.
+- No Gradle tests/compile/lint/CI/APK/device run is recorded for the latest head.
+
+
+## 2026-12-08 — Settings UI integration checkpoint
+- Added `AdhkarExperienceSettingsSection.kt` and connected it to the existing Settings dialog as a dedicated “الفقاعة والستارة” section.
+- Added persisted controls for bubble master visibility, in-app/external modes, lock-screen request, 0–100 opacity, size, duration, palette presets, motion, haptics, sound, morning/evening/prayer triggers and quiet-hours toggle.
+- Added persisted curtain controls for master visibility, right/left edge activation, optional hamburger visibility, List/compact-list/Grid modes, icon/label visibility, width, icon size and reduced motion.
+- Added independent persisted controls for both hidden-item restoration policies.
+- Updated defaults to reflect the user's approved everywhere + lock-screen request preference; bubble master switch remains off until explicitly enabled.
+- Corrected curtain access-method validation so disabling every entry method also disables the curtain; re-enabling without a configured access method restores right-edge access.
+- Source is committed to the feature branch. The Settings UI does not yet drive the live bubble renderer or runtime curtain gestures; scheduling and automatic restore execution are not wired.
+- No exact-head Gradle tests, Android compile, lint, CI, APK or device verification is claimed yet.
+
+
+## 2026-12-08 — Runtime curtain preference integration
+- Main Adhkar navigation now reloads curtain preferences when Settings closes.
+- Curtain master visibility now gates drawer gestures; hamburger trigger is hidden by default and appears only when its independent preference is enabled.
+- Applied configured drawer width, icon visibility/size and label visibility to the Adhkar drawer.
+- Kept the standard RTL edge gesture for the right edge and added a left-edge horizontal-swipe recognizer, gated by the Adhkar route and left-edge preference.
+- Entry-method validation prevents an enabled curtain from becoming unreachable; disabling the last configured access method disables the curtain.
+- Grid-card rendering is still pending: its preference is persisted, but the live drawer remains list-based. Full density application and gesture conflict QA are also pending.
+- Bubble rendering/overlay/schedule delivery and automatic hidden-restore execution remain open. No latest-head Gradle, Android compile, lint, CI, APK or device validation is claimed.
+
+
+## 2026-12-08 — Canonical category display aliases
+- Added an edit-name action to each Adhkar category's existing options menu.
+- Saving a category name writes a user-owned display alias under a separate preference key; it does not mutate source category titles, canonical content, IDs or citations.
+- Added “استعادة الاسم الأصلي” to remove the alias and restore the source label.
+- Drawer category labels and the Adhkar top-bar title now resolve the alias. Custom user-created group rename remains available through the existing group editor.
+- Alias persistence/UI tests and phone/tablet validation remain pending; this code has not been compiled or executed by Gradle yet.
+
+
+## 2026-12-08 — Automatic hidden restoration and curtain Grid
+- Wired the two persisted hidden-restoration policies into Adhkar collection navigation.
+- “Restore when leaving an incomplete category” checks the collection's saved progress against each dhikr's current target; when incomplete, it records a durable RESTORE visibility operation and restores only hidden/dismissed placements in that collection.
+- “Restore when leaving and returning” tracks collections left during navigation and restores that collection on return. Home/dashboard exits are also tracked; the four home shortcuts call the same collection transition handler.
+- Automatic RESTORE operations preserve the prior hidden/dismissed channels in history, so the existing one-step Undo can reverse the automatic restoration. Counter progress and Trash are not written by this path.
+- Added a unit test that verifies Undo of an automatic RESTORE re-hides the exact previous placements in the original channels.
+- Implemented the curtain GRID_CARDS presentation with two-column category tiles and per-tile menu actions for rename and ordered move up/down. List mode retains existing drag handles and menu; compact-list presentation remains a distinct stored preference but its density styling still needs finishing.
+- Exact-head Gradle tests, Android compilation, lint, CI, APK and device validation remain pending. These changes are source-level only until the build workflow reports success.
+
+
+## 2026-12-08 — In-app floating bubble renderer
+- Added `DhikrFloatingBubbleOverlay.kt` and connected it to the app-level content overlay, controlled by the persisted master switch and in-app visibility preference.
+- Initial renderer uses translucent multi-colour gradients, soft glass highlight/border/shadow, adjustable opacity and size, optional wind-like drift, and an expandable dhikr card sourced from the current visible adhkar.
+- Single tap expands/collapses; long press triggers a scale/fade glass-pop and hides the bubble for the current app session; drag moves it and crossing the horizontal threshold docks it to the opposite edge. Haptic and click sound follow the saved toggles.
+- Closing Settings reloads bubble preferences and restores a bubble dismissed during the current session when the feature remains enabled.
+- This is an initial in-app renderer, not the final visual acceptance. It does not yet provide the external Android overlay service/permission flow, lock-screen behavior, schedule delivery, editable custom gradient, burst particle/glass-fragment effect, or HarmonyOS implementation.
+- Build/tests/CI/APK/device verification remain unconfirmed; the PR is still draft and no Actions run exists for the current branch head.
+
+
+## 2026-12-08 — Compact-list density and bubble integration follow-up
+- Compact-list mode now reduces drawer text/icon sizing and outer list padding while preserving the selected custom icon-size control.
+- Updated the PR summary to distinguish the initial in-app bubble renderer from unfinished external-overlay, scheduling, final glass-fragment animation and device-QA work.
+- The workflow definition is `.github/workflows/build-android.yml`; it runs unit tests, Android-test Kotlin compilation, lint and Debug APK assembly for pull requests targeting `main`. No Actions run is currently recorded for this draft PR head, so no compile/test/APK result is claimed.
+
+
+## 2026-12-08 — Bubble schedule time controls
+- Added persisted minute-of-day values for morning and evening bubble reminders (defaults 06:00 and 16:00) and retained configurable quiet-hours start/end values (defaults 22:00–06:00).
+- Added native time-picker controls for morning, evening and quiet-hours boundaries in Bubble Settings.
+- Extended the additive JSON preference repository with backward-compatible defaults for the new fields.
+- Added JVM bounds tests and Android instrumentation round-trip coverage for reminder/quiet-hour times.
+- These are preference controls only: the actual notification/overlay scheduler still needs to consume them, respect quiet hours and handle Android exact-alarm/notification permission state. No build or test execution is claimed.
+
+## 2026-12-08 — Custom-group drag/drop handover
+- Latest implementation slice adds a keyed, bounded LazyColumn for custom-group members in the editor. Stable dhikr IDs identify source and target; valid drop updates editor order and saving the group persists it through the existing upsert. Existing move-up/down and remove actions remain.
+- Settings custom-group list now uses a keyed, bounded LazyColumn with stable group IDs; valid drop persists through customGroupRepository.reorder. Move-up/down remains available.
+- The separate batch-selection group list still has step-only group controls and remains a UI consistency follow-up.
+- Next: re-fetch exact latest head and source, review LazyColumn/AlertDialog scrolling and pointer cancellation, verify group/member round-trip persistence, then run exact-head Gradle unit tests, Android compilation, lint and Debug APK workflow. Device QA must follow; no validation is currently claimed.
+- Commits: 1bd9bc4 (members), b8cd5cb (custom groups); roadmap documentation commit 28256da.
+
+## 2026-12-08 — handover update
+- Ownership boundary confirmed with project-owner conversation: Adhkar experience branch owns `MainActivity.kt` Adhkar/curtain work; other conversation avoids that scope. PR #38 Quran wird widget remains separate.
+- Latest source changes: side-curtain subgroup ordering now follows the saved subgroup order; custom groups in batch-selection dialog now support drag/drop via existing repository reorder API.
+- Branch head: `caf85e5814c92760bc3f24fee487c76eb1c1dcce`; PR #31 open Draft, unmerged.
+- Do not rebase/merge/cherry-pick until divergence and exact conflicts are reviewed with project owner. No exact-head CI, Gradle validation, APK or device QA has been confirmed.
+
+
+## 2026-12-08 — Shared reorder helper update
+- Before modifying code, re-fetched the feature branch and confirmed free-position drag/drop already exists for dhikr cards, root categories, browse subgroups, custom-group members, Settings custom groups and batch-selection custom groups.
+- The side-curtain subgroup list has persisted-order parity and a handle, but still uses threshold-based step movement. It has not been converted to free-position insertion.
+- Shared helper now offsets its starting drag anchor by the finger's actual position within the 22dp handle and auto-scrolls the active LazyColumn in small steps near viewport edges, re-resolving visible stable-ID targets during scroll.
+- Successful changed drop is still the only path that calls the persistence callback; cancellation clears target state.
+- Source commits: `701a62b`, `eda6137b5c1b4e13a7e3bceba6df3517413578ca`. Latest confirmed PR head at this point: `eda6137b5c1b4e13a7e3bceba6df3517413578ca`.
+- Remaining: insertion-line indicator (target-card outline remains), Compose pointer/scroll tests, exact-head Gradle compile/tests/lint, CI, Debug APK and device QA. Do not claim any of these without results.
+- Keep PR #31 open and isolated. No rebase/merge/cherry-pick or write to `main`.
+
+
+## 2026-12-08 — Insertion marker handover
+- The active drop target now shows a horizontal line at its top edge, visually indicating insertion immediately before that item. Wired to dhikr cards, browse category/subgroup cards, custom-group member editor, batch-selection custom groups and Settings custom groups.
+- Commits: `36406bf5924492987d3971dd28e88102fd159ec7`, `f852f5c514fe310f917e5a18b4f5f3ee4961ced6`.
+- Side-curtain categories/subgroups are not yet on the free-position helper: the drawer is a vertically scrolling Column, and its handles remain threshold-based. A safe conversion needs a separate drawer scrolling/layout refactor.
+- No exact-head compile, tests, lint, CI, APK or device QA is claimed.
+
+
+## 2026-12-08 — Side-curtain free-position reorder (source update)
+- Added free-position long-press drag/drop for category rows in the curtain's List and Compact-list presentations. Stable category IDs resolve the nearest measured row center; successful drops persist through the existing category-order preference. A top insertion marker identifies the target.
+- Added the same interaction for subgroup rows, scoped to the currently selected parent category and persisted through the existing subgroup-order preference. A top insertion marker identifies the target.
+- Existing move-up/down menu actions remain as fallback. Grid-card category presentation still uses explicit move-up/down controls and is not included in free-position drag.
+- Source-level implementation only: no Gradle compile/tests/lint, Actions, APK or device validation has run for this commit. Pointer-coordinate behavior, off-screen targets and scrolling need runtime QA before acceptance.
+
+
+## 2026-12-08 — Clean Adhkar integration checkpoint
+- Integration candidate: `integration/adhkar-experience-main-sync-2026-12-08` (PR #41), based on current main after Quran/widget fixes #38, #39 and #40 were merged.
+- Reconstructed all 31 changed paths from PR #31 on current main without merging/rebasing/cherry-picking its divergent 242-commit history; original PR #31 remains open and untouched.
+- Three-way integration preserves current prayer accountability navigation, prayer tasks in Daily Plan, Quran reader and widget work.
+- Curtain category/subgroup drag uses stable pointer-input keys and measured root-coordinate targets; added edge auto-scroll for the curtain and free-position category drag in Grid-cards. Main adhkar and custom-group reorder use the existing nearest-visible-target helper with list auto-scroll.
+- First exact-head CI attempt exposed compile errors in the new bubble pointer bounds, missing DrawerPresentation/scrollBy imports and stale list-switch restoration calls. Fixes were committed to the integration branch; the latest head still requires a fresh exact-head CI result.
+- Remaining acceptance: external Android overlay/lock-screen service and scheduled bubble reminders; physical-device gesture QA; final reduced-motion/burst QA; confirm persisted reorder after reopening on phone/tablet. No APK was built or produced.
+- Guardrails unchanged: application ID `ai.bfb.azkar`, version `0.3.0-dev`, build number `10`; no signing secrets or catalog publishing used.

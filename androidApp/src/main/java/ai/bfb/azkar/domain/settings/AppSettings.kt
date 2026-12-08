@@ -5,6 +5,7 @@ package ai.bfb.azkar.domain.settings
  * dhikr content, counters, sessions, and editorial state are stored independently.
  */
 enum class AppearanceMode { SYSTEM, LIGHT, DARK }
+enum class TimeFormatPreference { SYSTEM, HOUR_12, HOUR_24 }
 
 enum class FontFamilyChoice { SYSTEM, SANS, SERIF, MONOSPACE, AMIRI_QURAN, IBM_PLEX_ARABIC, NOTO_NASKH_ARABIC, NOTO_KUFI_ARABIC }
 
@@ -174,6 +175,7 @@ data class AccessibilitySettings(
 
 data class AppSettings(
     val appearanceMode: AppearanceMode = AppearanceMode.SYSTEM,
+    val timeFormatPreference: TimeFormatPreference = TimeFormatPreference.SYSTEM,
     val themeId: ThemeId = ThemeId.EMERALD_SANCTUARY,
     val accessibility: AccessibilitySettings = AccessibilitySettings(),
     val globalRepetitionDefault: Int = 33,
