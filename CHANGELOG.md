@@ -1136,3 +1136,9 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Quality reports artifact ID `16221941251`; Tanzil offline source package artifact ID `16217764820` (308,457 bytes). These are separate artifacts, not APK contents.
 - No Release APK was generated, no release signing secrets were used, and VERSION/BUILD_NUMBER/application ID were not changed. No physical-device installation or interaction test is claimed.
 - Next acceptance: install and test on Huawei MatePad 2023 and a current Android phone; verify update/install behavior, RTL, curtain/bubble gestures, reorder persistence, counters/Undo/history, notifications, Quran offline reading and prayer/Adhan behavior. If an existing Debug installation refuses to update, do not uninstall before backing up local data; signing continuity with older Debug builds has not been established.
+
+
+## 2026-12-09 — Daily Plan foundation (feature branch)
+- Added `docs/DAILY_PLAN.md` with product requirements, architecture prompt, data contracts, scoring rules, roadmap, risks and acceptance gates.
+- Added pure Kotlin Daily Plan domain primitives for rolling-plan resolution, Friday/Eid day classification, canonical-ID deduplication, weighted accountability scoring, next-prayer coaching and closed-day streaks.
+- Added initial tests; execution/compilation is pending.
