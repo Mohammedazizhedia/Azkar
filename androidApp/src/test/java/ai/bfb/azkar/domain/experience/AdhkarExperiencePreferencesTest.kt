@@ -16,6 +16,22 @@ class AdhkarExperiencePreferencesTest {
         DhikrBubblePreferences(opacityPercent = 101)
     }
 
+    @Test fun bubbleScheduleTimesAcceptMinuteOfDayBounds() {
+        val preferences = DhikrBubblePreferences(
+            morningTimeMinuteOfDay = 0,
+            eveningTimeMinuteOfDay = 1439,
+            quietStartMinuteOfDay = 1439,
+            quietEndMinuteOfDay = 0
+        )
+        assertEquals(0, preferences.morningTimeMinuteOfDay)
+        assertEquals(1439, preferences.eveningTimeMinuteOfDay)
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun bubbleRejectsInvalidMorningScheduleTime() {
+        DhikrBubblePreferences(morningTimeMinuteOfDay = 1440)
+    }
+
     @Test fun bubbleGesturesMatchApprovedInteraction() {
         assertEquals(BubblePresentationState.EXPANDED,
             BubbleInteractionReducer.reduce(BubblePresentationState.DORMANT_LEFT, BubbleGesture.TAP))
