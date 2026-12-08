@@ -626,3 +626,15 @@ Coordinator checkpoint: the open GitHub issue board was reviewed. No attributabl
 - Import repair branches are stale. The current main XLSX importer and regression suite are substantially more complete than the older isolated import branches; PR #34's fail-closed validation is already merged. Keep actual Android SAF/provider acceptance open; do not cherry-pick old importer implementations over main.
 - `feature/mushaf-reader-redesign-2026-12-07` and `feature/azkar-v11-mushaf-integration-2026-12-07` have no commits ahead of main. Old Quran widget/catalog branches are superseded by merged PRs #38 and #36.
 - Result: no additional unmerged branch was found that should be merged into the current main tree. Remaining work is acceptance/QA and explicitly tracked unfinished product capabilities, not blind branch integration.
+
+
+## 2026-12-08 21:47 UTC — Debug evaluation APK built and verified (Workflow #1911)
+
+- Main push Workflow #1911 (`48167204272`) completed successfully on application source commit `cfc9190e9888a66cab53148533dc20601d67f273`. The later main commits in this checkpoint are documentation-only and do not change the built application source.
+- Verification job passed: Quran catalog/signature tests, Tanzil offline source-package validation, JVM unit tests, Android test-source compilation, Debug/Release Kotlin compilation, and Debug/Release lint. The Gradle verification build reported BUILD SUCCESSFUL in 6m18s.
+- Debug APK job passed all steps: `assembleDebug`, package/version identity verification, and artifact upload. Verified package metadata: application ID `ai.bfb.azkar.debug`, versionCode `10`, versionName `0.3.0-dev-debug`. The release-signed APK job was skipped.
+- Artifact: `azkar-debug-apk-1911`, artifact ID `16221432473`, available until 2026-12-22 21:46 UTC. ZIP SHA-256: `64371bf24f677316dda4d04064c89dc914fbd3a6763a51a8b115eaa3b3f8e418`.
+- Extracted APK filename: `Azkar_v0.3.0-dev_build10_debug.apk`; size 25,588,568 bytes. Independently calculated APK SHA-256: `5cb5b3a5ce199996165886008db2032a43e361284958188c273480c9d8db47dc`, matching the `SHA256SUMS.txt` entry inside the artifact ZIP.
+- Quality reports artifact ID `16221941251`; Tanzil offline source package artifact ID `16217764820` (308,457 bytes). These are separate artifacts, not APK contents.
+- No Release APK was generated, no release signing secrets were used, and VERSION/BUILD_NUMBER/application ID were not changed. No physical-device installation or interaction test is claimed.
+- Next acceptance: install and test on Huawei MatePad 2023 and a current Android phone; verify update/install behavior, RTL, curtain/bubble gestures, reorder persistence, counters/Undo/history, notifications, Quran offline reading and prayer/Adhan behavior. If an existing Debug installation refuses to update, do not uninstall before backing up local data; signing continuity with older Debug builds has not been established.
