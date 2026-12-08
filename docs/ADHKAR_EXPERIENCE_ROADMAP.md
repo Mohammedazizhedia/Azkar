@@ -279,3 +279,12 @@ Inspect current MainActivity navigation, collection/group IDs, current temporary
 - A follow-up source correction moved the revision state before the local persistence function that increments it, and retained alphabetical ordering for subgroups without a saved custom order.
 - Source commits: `6dfbcec` (initial subgroup slice), `df4d09a` (state-scope/default-sort correction). Source re-fetched after the correction. No Gradle tests, Android compile, lint, CI, Debug APK or device QA are claimed.
 - Remaining: custom-group and custom-group-member drag/drop, subgroup reorder in the side-curtain hierarchy, precise handle coordinate calibration, insertion-line feedback, edge auto-scroll and Compose pointer tests.
+
+## 2026-12-08 — Custom groups and member drag/drop implementation slice
+
+- Added a bounded, keyed LazyColumn for custom-group members in the group editor. Each member now has a long-press drag handle using stable dhikr IDs, visible-item drop targeting, and target-card accent feedback.
+- A valid drop moves the member before the selected target in the editor's ordered ID list. The order is committed through the existing custom-group upsert path when the user saves the group; pointer movement/cancellation does not persist data. Existing accessible raise/lower menu actions and remove controls remain available.
+- Replaced the Settings custom-group list's step-only ordering surface with a bounded keyed LazyColumn and long-press free-position drag/drop. A successful drop reorders stable group IDs and persists through customGroupRepository.reorder; the prior raise/lower menu remains as an accessibility fallback.
+- These changes are limited to the custom-group editor and Settings group list. The separate batch-selection group list still has its own step controls; it shares the same repository-backed ordering, but its UI has not yet been upgraded to drag/drop.
+- Source commits: member ordering 1bd9bc4; custom-group ordering b8cd5cb.
+- Validation not yet claimed: no exact-head Gradle tests, Android compile, lint, Actions run, Debug APK or physical-device QA. Additional checks needed for LazyColumn dialog sizing/scroll interaction, stable keys, drop cancellation and persistence after reopening the editor.
