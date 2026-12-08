@@ -530,8 +530,9 @@ private fun AzkarApp(
         val rank = adhkarCategoryOrder.withIndex().associate { it.value to it.index }
         categories.sortedBy { pair -> rank[pair.first] ?: Int.MAX_VALUE }
     }
+    val latestDrawerCategories by rememberUpdatedState(drawerCategories)
     fun moveDrawerCategory(categoryId: String, delta: Int) {
-        val order = drawerCategories.map { it.first }.toMutableList()
+        val order = latestDrawerCategories.map { it.first }.toMutableList()
         val fromIndex = order.indexOf(categoryId)
         val toIndex = fromIndex + delta
         if (fromIndex < 0 || toIndex !in order.indices) return
@@ -670,6 +671,7 @@ private fun AzkarApp(
                 (appSettings.completionBehavior in setOf(CompletionBehavior.HIDE_WITH_UNDO, CompletionBehavior.HIDE_ON_SWIPE) && item.id in hiddenCompletedIds)
         }
     }
+    val latestVisibleAdhkar by rememberUpdatedState(visibleAdhkar)
     val currentCollectionPlacementIds = remember(allAdhkar, selectedCollection, selectedSubgroupId, favoriteIds) {
         allAdhkar.filter { item ->
             if (selectedCollection == "favorites") item.id in favoriteIds
@@ -1723,7 +1725,7 @@ private fun AzkarApp(
                                 }
                             },
                             onMoveUp = {
-                                val reordered = visibleAdhkar.toMutableList()
+                                val reordered = latestVisibleAdhkar.toMutableList()
                                 val index = reordered.indexOfFirst { it.id == dhikr.id }
                                 if (index > 0) {
                                     java.util.Collections.swap(reordered, index, index - 1)
@@ -6020,7 +6022,7 @@ private fun ContentDiffSummary(diff: ContentPackageDiff, palette: Palette) {
 private fun Modifier.reorderDragHandle(
     onMoveUp: () -> Unit,
     onMoveDown: () -> Unit
-): Modifier = pointerInput(onMoveUp, onMoveDown) {
+): Modifier = pointerInput(Unit) {
     var accumulatedDrag = 0f
     detectDragGesturesAfterLongPress(
         onDragStart = { accumulatedDrag = 0f },
