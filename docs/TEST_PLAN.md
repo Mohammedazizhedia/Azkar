@@ -449,3 +449,14 @@ All listed tests are authored or planned; none are represented as executed until
 - [ ] Bubble RESTORE explicitly reopens a HIDDEN bubble; TAP alone does not.
 - [ ] SharedPreferences round-trip all bubble/curtain/restoration fields, with external overlay and triggers disabled by default.
 - [ ] Malformed preference JSON raises a visible error and leaves the original bytes untouched.
+
+
+### 2026-12-08 — Experience settings integration checks
+- [ ] Settings tab is visible and opens the new Bubble/Curtain/Restoration section.
+- [ ] Every bubble setting persists after process restart; default external + lock-screen request flags are true while the master switch remains off.
+- [ ] Opacity slider accepts exact endpoints 0% and 100%; size and duration remain within domain bounds.
+- [ ] Every curtain access-method combination remains valid; disabling all access methods disables the curtain, and re-enabling restores a valid edge route.
+- [ ] List, compact-list and grid-card selections persist; icon/label, width, icon size and reduced-motion settings round-trip.
+- [ ] Both restoration policies persist independently and do not mutate counters or Trash.
+- [ ] Run exact-head JVM tests, Android instrumentation compilation/tests, lint and Debug assemble; record CI evidence before claiming pass.
+- [ ] Verify no regressions to counter progress, content import, prayer, Mushaf, daily plan, widgets or custom groups.
