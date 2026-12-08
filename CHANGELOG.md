@@ -879,3 +879,9 @@
 - Added long-press free-position drag/drop for custom groups in Settings, persisting order through the existing repository. Retained raise/lower controls as fallback.
 - The batch-selection custom-group list still has step-based controls; it is not yet upgraded.
 - No Gradle tests, compile, lint, CI, APK or device verification is claimed for these source edits.
+
+## 2026-12-08
+- Added side-curtain subgroup reordering using the same persisted per-category subgroup order as the browse screen.
+- Added drag/drop ordering to custom groups inside the multi-group selection dialog, retaining selection/edit/delete and step-order fallback actions.
+- Commits: `09c47b698ae87419fb5d74e53825ab816ab99033`, `16257f0283149cb14d0658d0f5d95362da6fee68`; roadmap documentation: `caf85e5814c92760bc3f24fee487c76eb1c1dcce`.
+- Not yet build- or device-validated. No APK or CI success is claimed.
