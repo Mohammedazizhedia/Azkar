@@ -109,3 +109,14 @@ Inspect current MainActivity navigation, collection/group IDs, current temporary
 - User approved both-edge gesture curtain plus independent drawer/hamburger visibility settings, list/grid presentation and drag/drop hierarchy.
 - User approved drag/drop adhkar/group ordering, renaming editable group/category labels, and long-press Undo to restore all hidden with two independent automatic restoration preferences.
 - These are requirements only until source edits and exact-head validation are completed.
+
+
+### Implementation progress — 2026-12-08 (latest batch)
+- [x] Added typed Bubble/Curtain/Restoration preference contracts and a pure bubble gesture reducer.
+- [x] Added a repository interface and additive SharedPreferences implementation in a separate namespace.
+- [x] Added long-press Restore All to the existing Undo control; short tap remains the one-step Undo. The restore operation is recorded as global SHOW_ALL history and does not modify counters or Trash.
+- [x] Added JVM test source for gesture/policy/bounds and Android instrumentation test source for persistence round-trip/defaults/malformed-data preservation.
+- [ ] Run the new JVM and instrumentation tests through Gradle; no CI run/checks currently exist for the latest PR head.
+- [ ] Wire bubble/curtain/restoration preferences into Settings UI.
+- [ ] Implement both-edge drawer gestures, curtain layout/hamburger/master visibility controls, category aliases, auto-restore event wiring and bubble renderer/Android overlay/scheduler.
+- **Current truth:** source files and UI long-press path are authored; test execution, Android compile, lint, APK and physical-device acceptance are not verified.
