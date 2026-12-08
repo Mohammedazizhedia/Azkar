@@ -69,15 +69,14 @@ class QuranDownloadCenterRepository(private val context: Context) {
         }
     }
 
-    fun enqueueDownload(catalogJson: String, catalogSignature: String, packageId: String) {
-        require(catalogJson.toByteArray(Charsets.UTF_8).size <= MAX_CATALOG_BYTES)
+    fun enqueueDownload(catalogUrl: String, packageId: String) {
+        require(catalogUrl.startsWith("https://"))
         require(packageId.isNotBlank())
         val request = OneTimeWorkRequestBuilder<QuranPackageDownloadWorker>()
             .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
             .setInputData(
                 Data.Builder()
-                    .putString(QuranPackageDownloadWorker.KEY_CATALOG, catalogJson)
-                    .putString(QuranPackageDownloadWorker.KEY_SIGNATURE, catalogSignature)
+                    .putString(QuranPackageDownloadWorker.KEY_CATALOG_URL, catalogUrl)
                     .putString(QuranPackageDownloadWorker.KEY_PACKAGE_ID, packageId)
                     .build()
             )
