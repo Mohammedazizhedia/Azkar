@@ -810,6 +810,7 @@ private fun AzkarApp(
     var focusMode by remember { mutableStateOf(false) }
     var showDhikrToolsMenu by remember { mutableStateOf(false) }
     var categoryOrderMenuId by remember { mutableStateOf<String?>(null) }
+    var expandedDrawerSubgroupIds by remember { mutableStateOf<Set<String>>(emptySet()) }
     var customGroupOrderMenuId by remember { mutableStateOf<String?>(null) }
     var groupMemberOrderMenuId by remember { mutableStateOf<String?>(null) }
     var focusIndex by remember { mutableIntStateOf(0) }
@@ -963,6 +964,7 @@ private fun AzkarApp(
             gesturesEnabled = isAdhkarExperienceRoute,
             drawerContent = {
                 ModalDrawerSheet(
+                    modifier = Modifier.widthIn(max = 340.dp),
                     drawerContainerColor = palette.surface,
                     drawerContentColor = palette.text
                 ) {
@@ -1020,21 +1022,68 @@ private fun AzkarApp(
                                 }
                             }
                         }
-                        val drawerSubgroups = allAdhkar.filter { it.categoryId == selectedCollection && it.subgroupId != null && it.subgroupLabel != null }.distinctBy { it.subgroupId }
+                        val drawerSubgroups = allAdhkar
+                            .filter { it.categoryId == selectedCollection && it.subgroupId != null && it.subgroupLabel != null }
+                            .distinctBy { it.subgroupId }
                         if (drawerSubgroups.isNotEmpty()) {
                             Text("التصنيفات الفرعية", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                             NavigationDrawerItem(
                                 label = { Text("كل التصنيفات") },
-                                selected = selectedSubgroupId == null,
-                                onClick = { restoreHiddenAdhkarForListSwitch(); selectedSubgroupId = null; adhkarBrowseLevel = 1; scope.launch { drawerState.close() } }
+                                selected = selectedSubgroupId == null && adhkarBrowseLevel == 1,
+                                icon = { Icon(Icons.Default.FolderOpen, contentDescription = null) },
+                                onClick = { selectedSubgroupId = null; adhkarBrowseLevel = 1; scope.launch { drawerState.close() } }
                             )
                             drawerSubgroups.forEach { sub ->
-                                NavigationDrawerItem(
-                                    label = { Text(sub.subgroupLabel.orEmpty()) },
-                                    selected = selectedSubgroupId == sub.subgroupId,
-                                    icon = { Text("📂", fontSize = 16.sp) },
-                                    onClick = { restoreHiddenAdhkarForListSwitch(); selectedSubgroupId = sub.subgroupId; adhkarBrowseLevel = 2; scope.launch { drawerState.close() } }
-                                )
+                                val subgroupId = sub.subgroupId.orEmpty()
+                                val subgroupEntries = allAdhkar.filter { it.categoryId == selectedCollection && it.subgroupId == subgroupId }
+                                Column {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        NavigationDrawerItem(
+                                            modifier = Modifier.weight(1f),
+                                            label = { Text(sub.subgroupLabel.orEmpty()) },
+                                            selected = selectedSubgroupId == subgroupId && adhkarBrowseLevel == 2,
+                                            icon = { Icon(Icons.Default.FolderOpen, contentDescription = null) },
+                                            onClick = {
+                                                selectedSubgroupId = subgroupId
+                                                adhkarBrowseLevel = 2
+                                                scope.launch { drawerState.close() }
+                                            }
+                                        )
+                                        IconButton(
+                                            onClick = {
+                                                expandedDrawerSubgroupIds = if (subgroupId in expandedDrawerSubgroupIds) {
+                                                    expandedDrawerSubgroupIds - subgroupId
+                                                } else {
+                                                    expandedDrawerSubgroupIds + subgroupId
+                                                }
+                                            },
+                                            modifier = Modifier.size(34.dp)
+                                        ) {
+                                            Icon(
+                                                if (subgroupId in expandedDrawerSubgroupIds) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                                                contentDescription = if (subgroupId in expandedDrawerSubgroupIds) "طي الأذكار الفرعية" else "عرض الأذكار الفرعية",
+                                                tint = palette.accent
+                                            )
+                                        }
+                                    }
+                                    if (subgroupId in expandedDrawerSubgroupIds) {
+                                        Column(Modifier.padding(start = 18.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                            subgroupEntries.forEach { entry ->
+                                                NavigationDrawerItem(
+                                                    label = { Text(entry.title, fontSize = 11.sp) },
+                                                    selected = pendingPlanDhikrId == entry.id && adhkarBrowseLevel == 2,
+                                                    icon = { Icon(Icons.Default.Circle, contentDescription = null, modifier = Modifier.size(8.dp)) },
+                                                    onClick = {
+                                                        selectedSubgroupId = subgroupId
+                                                        adhkarBrowseLevel = 2
+                                                        pendingPlanDhikrId = entry.id
+                                                        scope.launch { drawerState.close() }
+                                                    }
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
                             }
                         }
                         HorizontalDivider(color = palette.accent.copy(alpha = .2f))
