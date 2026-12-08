@@ -879,3 +879,10 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Decide whether and how users configure Qiyam and Shaf/Witr targets before counting them as completion goals; current UI records rakaat without imposing a default.
 - Complete IANA time-zone selection/verification and the license-checked Adhan audio catalogue/download workflow.
 - Run JVM tests, lint, and debug build only after explicit build/test authorization. No APK, PR, merge, or release was performed.
+
+
+### Latest continuation — quiet-mode permission recovery (2026-12-08)
+- `PrayerAutomation.kt`: extracted `restorePrayerQuietModeIfExpired(context)` as the shared restoration routine. It retains the saved prior filter while notification-policy access is unavailable, then retries after access returns. It clears stale state without restoring if the user has changed DND away from the app's quiet filter.
+- `MainActivity.kt`: invokes the reconciliation routine from `onResume`, covering app reopen and return from system settings after permission recovery.
+- Commits: `c88bd046f85d15c856239b9efab8352f03dcea73` and `8dcd03866e9124623ce005650050ef08484f5d16`.
+- No tests, lint, build, APK, PR, or merge were performed. Physical-device validation remains required.
