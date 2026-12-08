@@ -410,3 +410,33 @@ All listed tests are authored or planned; none are represented as executed until
 - [ ] Run OpacityRangeTest; verify sliders can select 0%, intermediate values and 100% and retain values after restart.
 - [ ] Verify 0% surface opacity does not fade text; check contrast on light/dark backgrounds.
 - [ ] Verify gradient color picker tap/drag, hue selection, brightness/saturation, debounce, reset and advanced HEX compatibility.
+
+
+## Adhkar experience expansion — additional acceptance tests (2026-12-08)
+
+### Bubble
+- [ ] Single tap expands bubble and exposes dhikr/action controls without accidental counter increment.
+- [ ] Long press triggers glass-pop/dissolve and hides bubble; restore remains possible from settings/edge dock.
+- [ ] Drag moves bubble; flick to left/right edge docks it; tap dock restores it.
+- [ ] Opacity 0/50/100%, size limits, all palettes, motion levels and reduced-motion preference persist.
+- [ ] In-app and external overlay toggles are independent; lock-screen attempt is platform-gated and documented.
+- [ ] Morning/evening/prayer triggers obey user schedule, duration, quiet hours, haptics and sound settings.
+- [ ] Overlay permission denial/revocation, notification permission denial, process restart and OEM background limits degrade gracefully.
+
+### Curtain
+- [ ] Both right- and left-edge swipes open; swipe/back dismisses without stealing system navigation or vertical scrolling.
+- [ ] Master curtain visibility and hamburger visibility are independent and persist.
+- [ ] List, compact-list and grid-card modes render correctly and persist across restart/phone/tablet widths.
+- [ ] Icons, labels, density, width, edge activation and reduced-motion settings apply immediately.
+- [ ] Group/subgroup/dhikr drag reorder remains within parent scope and survives restart; accessible move controls work.
+
+### Rename and ordering
+- [ ] Rename custom group persists; duplicate/blank/overlong names are rejected with a clear message.
+- [ ] Canonical categories use user-owned display aliases; source title/body/reference/IDs remain unchanged.
+- [ ] Reordering adhkar/groups preserves counts, targets, favorites, notes, plan membership, hidden state and history.
+
+### Hidden restoration
+- [ ] Existing short Undo behavior remains unchanged.
+- [ ] Long-press Undo restores all hidden items, preserves chronological history and does not touch Trash.
+- [ ] Restore-on-exit-incomplete and restore-on-leave-return settings are independently enabled/disabled.
+- [ ] Automatic restore is recorded as a durable undoable event and preserves counter progress/targets.
