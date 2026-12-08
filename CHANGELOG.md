@@ -933,3 +933,15 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - CI run `48002542275` passed on PR head `d900165eb33a9de4100af15dbfd296b0f0d2ecca`: 245 unit tests passed, 0 failed, 0 ignored; debug instrumentation Kotlin compilation, lint, APK assembly, signing verification, and packaging all succeeded.
 - APK SHA-256: `86120ed96e04f2675c2349ba172d13e6ade96b8d70e683cee9e76dff2288511a`; version `0.3.0-dev`, build 10, package `ai.bfb.azkar.debug`.
 - The CI APK is still signed with a temporary runner Debug certificate because `AZKAR_DEBUG_KEYSTORE_BASE64` has not yet been configured. It is not guaranteed to install as an update over the previous Debug APK. See `docs/DEBUG_SIGNING_SETUP.md`. No Release build or physical-device validation is claimed.
+
+
+## Verified execution update — 2026-12-08 18:46 UTC
+
+- **XLSX fail-closed repair merged:** PR #34 merged as `8e5f94eb2a51185a29607de08db2ded32b08b6e9` after exact-head CI #1865 passed Kotlin compilation, JVM tests, Android test compilation and lint. Added worksheet-specific failure for missing headers, missing count/benefit/source columns and empty eligible category sheets. No APK was built. Issues #4 and #12 remain open for actual workbook import through Android SAF and Huawei/Samsung device acceptance.
+- **Quran catalog publishing:** PR #33 remains draft. Exact-head CI #1864 passed catalog builder/signature tests, Tanzil package validation, JVM tests, Android test compilation, Kotlin compilation and lint. The APK job was skipped. No signing secret was accessed and no catalog was published.
+- **Quran wird widget:** PR #35 remains draft and exact-head CI is pending. It adds a Glance element backed by the existing date-keyed DailyPlanStore, with exact task-ID matching and no inferred page range or second progress store.
+- **Prayer/Adhan:** source audit is documented in issue #10. Multi-city/season official fixtures and physical Huawei/Samsung alarm/audio evidence remain outstanding.
+- **Daily Plan/Dhikr:** stable-ID multi-select and deduplication exist. Mixed-category plan-session navigation remains incomplete because the current MainActivity callback opens one item's original category/subgroup rather than all selected date-plan Dhikr IDs. This shared-file change is held until the separate Bubble/Curtain conversation's ownership window is clear.
+- **Scope boundary:** Bubble and side-curtain implementation remains with the user's separate conversation. Do not modify its files here.
+- **Version/build:** preserve `0.3.0-dev` / build `10`; Debug only. No APK or Release artifact was created in this batch.
+- **No PR other than #34 was merged in this batch.** No physical-device acceptance is claimed.
