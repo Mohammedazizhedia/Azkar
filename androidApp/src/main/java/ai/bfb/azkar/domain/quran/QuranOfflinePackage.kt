@@ -56,6 +56,16 @@ data class QuranOfflinePackage(
         val pages = ayahs.map { it.pageNumber }.distinct()
         require(pages == (1..604).toList()) { "The offline package must map all 604 Madinah pages" }
         require(ayahs.zipWithNext().all { (a, b) -> b.pageNumber >= a.pageNumber })
+        val juzNumbers = ayahs.map { it.juzNumber }.distinct()
+        require(juzNumbers == (1..30).toList()) { "The offline package must map all 30 Juz in Quran order" }
+        require(ayahs.zipWithNext().all { (a, b) -> b.juzNumber >= a.juzNumber }) {
+            "Juz metadata must not move backwards through the Quran"
+        }
+        val hizbQuarters = ayahs.map { it.hizbQuarter }.distinct()
+        require(hizbQuarters == (1..240).toList()) { "The offline package must map all 240 Hizb quarters in Quran order" }
+        require(ayahs.zipWithNext().all { (a, b) -> b.hizbQuarter >= a.hizbQuarter }) {
+            "Hizb-quarter metadata must not move backwards through the Quran"
+        }
         val ayahByKey = ayahs.associateBy { it.surahNumber to it.ayahNumber }
         require(wordMeanings.keys.all { it in ayahByKey })
         require(wordMeanings.all { (key, meanings) ->
