@@ -559,3 +559,11 @@ Coordinator checkpoint: the open GitHub issue board was reviewed. No attributabl
 - Official download target exposed by the page: `https://qurancomplex.gov.sa/files/downloads/1441-mushaf-hafs-ai.zip`. This archive has not yet been downloaded, hash-verified, inspected, rendered, or added to the app.
 - A separate official subdomain page currently shows a different SHA-256 for its Hafs archive. Do not mix mirrors or accept either archive without verifying the bytes against the exact source page used for the download. The primary `qurancomplex.gov.sa/mushaf-printing` page above is the current source selected for the next validation step.
 - Next safe step: download the exact official archive, verify the published SHA-256 before extraction, inspect archive structure and page count, then prototype 604-page rendering and independent page-to-master mapping checks. No page images or Quran text have been fabricated.
+
+
+## 2026-12-08 20:26 UTC — Quran widget semantic fix and source-download blocker
+
+- Found and corrected a mismatch in the Quran-wird widget branch: it previously treated a stale `DailyPlanTask.completed` flag as a manual Quran completion label even though the canonical Daily Plan Quran progress model is page-range based. The widget now reports completion only from exact saved page-range progress; the regression test asserts that a manual task flag does not imply Quran reading progress.
+- PR #38 branch commits: helper fix `148e628b858d38a206fb6dea31af7b35ef30e4b7`; regression test `fbf0f418ea0de8be57f639fd7bf2f3f0d3b955d8` (current exact head). CI run `48153129512` is in progress for that exact head; do not claim it passed until completed. APK remains out of scope.
+- Attempted to retrieve the official KFGQPC archive from the exact primary-page download URL, but the execution environment could not resolve the host (network/DNS failure). No archive was downloaded, extracted, hash-verified, rendered, or committed. Keep the 604-page image pipeline blocked; do not substitute the alternate official subdomain archive because it publishes a different checksum.
+- No app source changes on main, no PR merge, no version/build/package/signing change. Main was updated only in this append-only coordinator log.
