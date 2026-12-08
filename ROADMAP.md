@@ -793,3 +793,6 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 
 - [x] Add selectable IANA time-zone IDs to prayer setup while preserving manual entry and explicit city-zone verification.
 - [ ] Verify zone selection, daylight-saving transitions, and prayer alarms across travel/time-zone changes on devices.
+
+- [x] Keep active quiet-mode restoration alarm independent of prayer schedule availability and reconcile expired state during boot/time-change events.
+- [ ] Validate reboot during active/expired quiet intervals, missing prayer settings, and revoked/regranted DND access on Android devices.
