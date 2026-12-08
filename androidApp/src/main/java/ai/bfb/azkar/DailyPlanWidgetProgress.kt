@@ -23,7 +23,9 @@ internal fun quranWirdWidgetItems(
                 visitedPages = null,
                 totalPages = null,
                 percent = null,
-                manuallyMarkedComplete = task.completed
+                // Quran task completion is page-range based in the canonical Daily Plan
+                // progress model. A stale/manual task.completed flag must not imply reading.
+                manuallyMarkedComplete = false
             )
         } else {
             val total = progress.lastPage - progress.firstPage + 1
