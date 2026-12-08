@@ -24,7 +24,9 @@ class QuranOfflinePackageRepository(context: Context) {
     private val packageFile = File(context.filesDir, "quran/offline-hafs-package.zip")
 
     fun load(): QuranOfflinePackage? =
-        if (!packageFile.isFile) null else decode(packageFile.readBytes())
+        if (!packageFile.isFile) null else packageFile.inputStream().use { input ->
+            decode(readBounded(input, MAX_ARCHIVE_BYTES))
+        }
 
     @Synchronized
     fun install(
