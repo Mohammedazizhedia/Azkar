@@ -155,6 +155,12 @@ class QuranPackageDownloadWorker(appContext: Context, params: WorkerParameters) 
         for (i in 0 until packages.length()) {
             val item = packages.getJSONObject(i)
             if (item.optString("packageId") != packageId) continue
+            val category = item.getString("category")
+            check(category == "quran_text") {
+                "This installer accepts only the primary Quran text package; optional package types require separate stores"
+            }
+            check(item.getString("sourceName").isNotBlank()) { "Package source is required" }
+            check(item.getString("licenseName").isNotBlank()) { "Package license is required" }
             val url = item.getString("url")
             check(url.startsWith("https://")) { "Package URL must use HTTPS" }
             val parsed = URL(url)
