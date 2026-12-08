@@ -874,3 +874,9 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 ### Prayer setup — IANA time-zone selection (2026-12-08)
 - Added a searchable list of valid IANA time-zone IDs to the prayer setup dialog; manual entry remains available and save-time validation is retained.
 - No build or tests were run.
+
+
+### Prayer automation recovery — 2026-12-08
+- Preserved active quiet-mode restoration alarms even when prayer-time settings are unavailable.
+- Added expired quiet-mode reconciliation during boot, time/time-zone changes, package replacement, and exact-alarm permission-state events.
+- Validation remains pending; no build or tests were run.
