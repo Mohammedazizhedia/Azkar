@@ -593,3 +593,13 @@ Coordinator checkpoint: the open GitHub issue board was reviewed. No attributabl
 
 - Follow-up checkpoint: PR #40 check `147794053498` has started; checkout and JDK setup passed, Gradle setup is currently running, and later validation steps are pending. Do not claim CI success yet.
 - Retried a HEAD-only request to the exact official KFGQPC archive URL; DNS resolution still fails in the execution environment. No large download was attempted and no archive bytes were received.
+
+
+## 2026-12-08 20:40 UTC — Quran package pipeline review checkpoint
+
+- Reviewed the offline package domain contract and publisher builder. The package model enforces 6,236 Hafs ayahs, per-surah canonical counts, 114 surahs, all 604 Madinah page numbers, contiguous ayah IDs, and optional licensed translation/word-meaning/tajweed provenance and exact-span checks.
+- Reviewed the catalog parser and download-center UI. Non-text categories are visibly marked unavailable and their download button is disabled; only the approved Tanzil Quran-text category can be installed. No fake catalog or package links are presented when no catalog URL is configured.
+- Reviewed the publisher workflow: it is manual-only, gated on main plus explicit publish confirmation, requires the separate `AZKAR_QURAN_CATALOG_PRIVATE_KEY_BASE64` secret matching the pinned Ed25519 public key, and does not read Android signing secrets or build an APK. No secret was accessed and no publish action was dispatched.
+- Reviewed the source builder: it fetches Tanzil's exact Uthmani XML and metadata, preserves source verse strings, checks the canonical surah counts and 604-page/30-juz/240-quarter coverage, then writes the package and embedded license notice. This source build was verified by the current CI run, not independently executed in this chat environment.
+- PR #40 remains draft. At this checkpoint, source package validation/upload and catalog builder/signature tests have succeeded, but the Gradle unit tests + Android test compilation + Kotlin compilation + lint step is still in progress. Exact-head overall CI is not yet complete.
+- No further source changes were warranted by this read-only audit. PR #31 and the Bubble/Curtain workstream remain untouched. No APK, package/version/build/signing change, merge, rebase, cherry-pick, or catalog publication.
