@@ -820,7 +820,7 @@ private fun AzkarApp(
     handleAdhkarCollectionChange = { nextCollectionId ->
         val previousCollectionId = selectedCollection
         if (nextCollectionId != previousCollectionId) {
-            val previousItems = allAdhkar.filter { it.categoryId == previousCollectionId && it.id !in hiddenDhikrIds }
+            val previousItems = (if (previousCollectionId == "favorites") allAdhkar.filter { it.id in favoriteIds } else allAdhkar.filter { it.categoryId == previousCollectionId }).filterNot { it.id in hiddenDhikrIds }
             val previousCollectionComplete = previousItems.isNotEmpty() && previousItems.all { item ->
                 (progress[item.id] ?: 0) >= (targets[item.id] ?: item.initialTarget).coerceAtLeast(1)
             }
