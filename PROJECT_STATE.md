@@ -1529,3 +1529,11 @@ This checkpoint records source changes already present on `main` and separates t
 - Entry-method validation prevents an enabled curtain from becoming unreachable; disabling the last configured access method disables the curtain.
 - Grid-card rendering is still pending: its preference is persisted, but the live drawer remains list-based. Full density application and gesture conflict QA are also pending.
 - Bubble rendering/overlay/schedule delivery and automatic hidden-restore execution remain open. No latest-head Gradle, Android compile, lint, CI, APK or device validation is claimed.
+
+
+## 2026-12-08 — Canonical category display aliases
+- Added an edit-name action to each Adhkar category's existing options menu.
+- Saving a category name writes a user-owned display alias under a separate preference key; it does not mutate source category titles, canonical content, IDs or citations.
+- Added “استعادة الاسم الأصلي” to remove the alias and restore the source label.
+- Drawer category labels and the Adhkar top-bar title now resolve the alias. Custom user-created group rename remains available through the existing group editor.
+- Alias persistence/UI tests and phone/tablet validation remain pending; this code has not been compiled or executed by Gradle yet.
