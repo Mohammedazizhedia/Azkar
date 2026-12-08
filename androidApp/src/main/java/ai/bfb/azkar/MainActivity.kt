@@ -246,6 +246,13 @@ private fun ThemeId.toLegacyPaletteIndex(): Int = ordinal
 private fun Int.toThemeId(): ThemeId = ThemeId.values()[coerceIn(0, ThemeId.values().lastIndex)]
 
 class MainActivity : ComponentActivity() {
+    override fun onResume() {
+        super.onResume()
+        // A DND restoration alarm may have fired while policy access was revoked.
+        // Reconcile it when returning from system settings or reopening the app.
+        restorePrayerQuietModeIfExpired(this)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
