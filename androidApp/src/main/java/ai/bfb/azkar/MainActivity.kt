@@ -449,6 +449,8 @@ private fun AzkarApp(
     var selectedDhikrIds by remember { mutableStateOf<Set<String>>(emptySet()) }
     var showGroupSelection by remember { mutableStateOf(false) }
     var selectedGroupsForBatch by remember { mutableStateOf<Set<String>>(emptySet()) }
+    val batchSelectionCustomGroupsListState = rememberLazyListState()
+    var activeBatchCustomGroupDropTargetId by remember { mutableStateOf<String?>(null) }
     var showExportFormats by remember { mutableStateOf(false) }
     var showShareFormats by remember { mutableStateOf(false) }
     var pendingExportText by remember { mutableStateOf<String?>(null) }
@@ -471,6 +473,21 @@ private fun AzkarApp(
             .onFailure {
                 customGroupsLoadError = it.message ?: "تعذر قراءة المجموعات المحفوظة"
             }
+    }
+    fun moveBatchSelectionCustomGroupTo(groupId: String, targetId: String) {
+        val order = customGroups.map { it.id }.toMutableList()
+        val fromIndex = order.indexOf(groupId)
+        val targetIndex = order.indexOf(targetId)
+        if (fromIndex < 0 || targetIndex < 0 || fromIndex == targetIndex) return
+        val moving = order.removeAt(fromIndex)
+        order.add(order.indexOf(targetId), moving)
+        runCatching {
+            customGroupRepository.reorder(order)
+            customGroups = customGroupRepository.loadAll()
+            customGroupsLoadError = null
+        }.onFailure {
+            customGroupsLoadError = it.message ?: "تعذر حفظ ترتيب المجموعات."
+        }
     }
     var showCreateCustomGroup by remember { mutableStateOf(false) }
     var customGroupName by remember { mutableStateOf("") }
@@ -1286,9 +1303,15 @@ private fun AzkarApp(
                             }
                         }
                         }
-                        val drawerSubgroups = allAdhkar
-                            .filter { it.categoryId == selectedCollection && it.subgroupId != null && it.subgroupLabel != null }
-                            .distinctBy { it.subgroupId }
+                        val drawerSubgroups = remember(allAdhkar, selectedCollection, subgroupOrderRevision) {
+                            val savedOrder = prefs.getString("adhkar_subgroup_order_$selectedCollection", null)
+                                ?.split("|")?.filter { it.isNotBlank() }.orEmpty()
+                            val savedRank = savedOrder.withIndex().associate { it.value to it.index }
+                            allAdhkar
+                                .filter { it.categoryId == selectedCollection && it.subgroupId != null && it.subgroupLabel != null }
+                                .distinctBy { it.subgroupId }
+                                .sortedWith(compareBy<Dhikr> { savedRank[it.subgroupId] ?: Int.MAX_VALUE }.thenBy { it.subgroupLabel.orEmpty() })
+                        }
                         if (drawerSubgroups.isNotEmpty()) {
                             Text("التصنيفات الفرعية", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                             NavigationDrawerItem(
@@ -1312,6 +1335,21 @@ private fun AzkarApp(
                                                 adhkarBrowseLevel = 2
                                                 scope.launch { drawerState.close() }
                                             }
+                                        )
+                                        Icon(
+                                            Icons.Default.DragHandle,
+                                            contentDescription = "اسحب لإعادة ترتيب المجموعة الفرعية",
+                                            tint = palette.muted,
+                                            modifier = Modifier.size(22.dp).reorderDragHandle(
+                                                onMoveUp = {
+                                                    val index = drawerSubgroups.indexOfFirst { it.subgroupId == subgroupId }
+                                                    drawerSubgroups.getOrNull(index - 1)?.subgroupId?.let { moveSubgroupTo(selectedCollection, subgroupId, it) }
+                                                },
+                                                onMoveDown = {
+                                                    val index = drawerSubgroups.indexOfFirst { it.subgroupId == subgroupId }
+                                                    drawerSubgroups.getOrNull(index + 1)?.subgroupId?.let { moveSubgroupTo(selectedCollection, subgroupId, it) }
+                                                }
+                                            )
                                         )
                                         IconButton(
                                             onClick = {
@@ -2371,8 +2409,33 @@ private fun AzkarApp(
                             if (customGroups.isNotEmpty()) {
                                 HorizontalDivider()
                                 Text("مجموعاتي", fontWeight = FontWeight.Bold)
-                                customGroups.forEach { group ->
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                LazyColumn(
+                                    state = batchSelectionCustomGroupsListState,
+                                    modifier = Modifier.fillMaxWidth().heightIn(max = 220.dp),
+                                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                                ) {
+                                    items(customGroups, key = { it.id }) { group ->
+                                    Row(
+                                        Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp))
+                                            .border(
+                                                if (activeBatchCustomGroupDropTargetId == group.id) 2.dp else 1.dp,
+                                                palette.accent.copy(alpha = if (activeBatchCustomGroupDropTargetId == group.id) .95f else .12f),
+                                                RoundedCornerShape(10.dp)
+                                            ).padding(horizontal = 5.dp, vertical = 3.dp),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Icon(
+                                            Icons.Default.DragHandle,
+                                            contentDescription = "اسحب لإعادة ترتيب المجموعة المخصصة",
+                                            tint = palette.muted,
+                                            modifier = Modifier.size(22.dp).dhikrReorderDragHandle(
+                                                dhikrId = group.id,
+                                                listState = batchSelectionCustomGroupsListState,
+                                                visibleIds = customGroups.map { it.id },
+                                                onDrop = { targetId -> moveBatchSelectionCustomGroupTo(group.id, targetId) },
+                                                onTargetChanged = { activeBatchCustomGroupDropTargetId = it }
+                                            )
+                                        )
                                         Checkbox(
                                             checked = "custom:${group.id}" in selectedGroupsForBatch,
                                             onCheckedChange = { checked ->
@@ -2433,6 +2496,7 @@ private fun AzkarApp(
                                             customGroups = runCatching { customGroupRepository.loadAll() }.getOrDefault(customGroups)
                                             selectedGroupsForBatch = selectedGroupsForBatch - "custom:${group.id}"
                                         }, contentPadding = PaddingValues(horizontal = 2.dp)) { Text("حذف", fontSize = 10.sp) }
+                                    }
                                     }
                                 }
                             }
