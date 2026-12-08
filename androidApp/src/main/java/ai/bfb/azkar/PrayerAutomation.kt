@@ -489,16 +489,22 @@ internal class PrayerAlarmReceiver : BroadcastReceiver() {
     }
 
     private fun showIqamaNotification(context: Context, prayer: PrayerName) {
-        if (!PrayerAutomationRepository(context).load().iqamaReminder) return
+        val setting = PrayerAutomationRepository(context).load().iqamaSettingFor(prayer)
+        if (setting.mode == IqamaReminderMode.DISABLED) return
         if (Build.VERSION.SDK_INT >= 33 && context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) return
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         val prayerChannelId = ensurePrayerNotificationChannel(context, prayer)
         val launch = context.packageManager.getLaunchIntentForPackage(context.packageName)
         val contentIntent = launch?.let { PendingIntent.getActivity(context, 9200, it, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE) }
+        val description = when (setting.mode) {
+            IqamaReminderMode.DISABLED -> return
+            IqamaReminderMode.AFTER_ADHAN -> "مرّت ${setting.delayMinutes} دقيقة بعد أذان الصلاة حسب إعدادك الشخصي"
+            IqamaReminderMode.FIXED_TIME -> "حان موعد التذكير الشخصي المحدد ${setting.fixedTime}"
+        }
         val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) Notification.Builder(context, prayerChannelId) else Notification.Builder(context)
         builder.setSmallIcon(R.drawable.ic_notification_prayer)
             .setContentTitle("تذكير بالإقامة • صلاة ${prayer.arabicLabel}")
-            .setContentText("مضت المدة المحددة بعد دخول وقت الصلاة")
+            .setContentText(description)
             .setAutoCancel(true).setCategory(Notification.CATEGORY_REMINDER)
             .setContentIntent(contentIntent).setPriority(Notification.PRIORITY_HIGH)
         manager.notify(9201 + prayer.ordinal, builder.build())
