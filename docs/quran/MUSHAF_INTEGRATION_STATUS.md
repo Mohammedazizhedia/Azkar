@@ -133,3 +133,10 @@ No app source, Quran corpus, user data, version/build, or APK was changed in thi
 - **Not yet validated:** no CI run or APK has been produced for this separate branch. The active PR #29 build #1848 targets its own head and must not be confused with this work.
 - Still missing: Download Center UI, live signed catalog endpoint and hosted package release asset, catalog-signing pipeline, installed-package manager, and separate storage/validators for optional packages. No download feature is claimed as available in the app.
 - No merge to `main`; version/build unchanged (`0.3.0-dev` / `10`).
+
+
+## 2026-12-08 — Workflow #1848 diagnosis and compile fix
+- Workflow #1848 (48017062876) completed with failure at :androidApp:compileDebugKotlin; the exact compiler errors were unresolved BuildConfig references in QuranDownloadCenterRepository.kt:122 and QuranPackageDownloadWorker.kt:136.
+- The Python Tanzil package build/validation step succeeded and the package artifact azkar-quran-offline-package-tanzil-v1.1 was uploaded (308,457 bytes; SHA-256 49d9f9d148789ee888ddeb1b23aad57849f45459e4d4eb72b31784ed63b732df; expires 2026-12-22). This is a CI artifact, not a durable production download URL.
+- Added explicit import ai.bfb.azkar.BuildConfig to both downloader classes on work/mushaf-download-center-integrity (commits 5cdcd86c1c1843c087f0e3b791541a1b8bdffd17 and 9e5cc1ff3bd70d2436d17cc72fe2e195e1c42010).
+- The fix is committed but not yet CI-verified. No APK was produced by #1848 because compilation failed before APK verification/package upload.
