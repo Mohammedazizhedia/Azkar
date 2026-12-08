@@ -1527,3 +1527,9 @@ This checkpoint records source changes already present on `main` and separates t
 - Workflow #1848 (48017062876) successfully generated and uploaded the Tanzil package artifact azkar-quran-offline-package-tanzil-v1.1 (308,457 bytes; SHA-256 49d9f9d148789ee888ddeb1b23aad57849f45459e4d4eb72b31784ed63b732df; expires 2026-12-22).
 - The Android compile failed because two downloader classes did not import generated ai.bfb.azkar.BuildConfig. Explicit imports were added on the separate work branch in commits 5cdcd86c1c1843c087f0e3b791541a1b8bdffd17 and 9e5cc1ff3bd70d2436d17cc72fe2e195e1c42010.
 - The compile fix has not yet been verified by a new CI run. #1848 produced no APK. The package artifact is not a stable in-app download endpoint.
+
+
+## Quran catalog signature compatibility — 2026-12-08
+- Native Android Ed25519 Signature support begins at API 33, while Azkar minSdk is 26. The direct JCA verifier was therefore incompatible with some supported devices.
+- A separate work branch now uses Bouncy Castle 1.87 lightweight Ed25519 verification with the existing pinned X.509 key, plus RFC 8032 positive/tamper tests. CI/device verification is still pending.
+- No version/build change, no APK, and no merge to main from this compatibility increment.
