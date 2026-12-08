@@ -1457,3 +1457,17 @@ This checkpoint records source changes already present on `main` and separates t
 - The current Library content source `azkar-encyclopedia-v10_2.source.json` contains an `أذكار الصلاة` category (14 records per indexed metadata) with source/reliability fields; use its canonical records rather than copying dhikr text into Prayer. Audit individual source/count fields before surfacing them.
 - The Adhan-response and post-Adhan Al-Wasilah dua were not found in the Dropbox Elmoshaf folder or the searched V10_2 snippets; do not assume they are already present. Source and verify these texts before adding content.
 - User-reported Dhikr task navigation issue is separately tracked in Issue #24: tapping a saved plan item must open the selected normal Dhikr list/session, not the plan dashboard.
+
+
+## Adhkar Experience Redesign — 2026-12-08 (approved workstream)
+- User-approved choices: soap-bubble affordance appears both inside the app and outside it as an explicitly enabled Android overlay; Adhkar drawer uses edge gesture plus a visible in-context control; hidden-adhkar management includes Show All, sequential Undo, and a durable chronological history.
+- Work is isolated on branch feature/adhkar-experience-redesign-2026-12-08, created from the current main branch. No changes have been merged to main.
+- Added docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_EXPERIENCE_REDESIGN_SPEC.md, and docs/ADHKAR_EXPERIENCE_ROADMAP.md.
+- P0 repository audit: MainActivity.kt contains a root-level ModalNavigationDrawer whose content currently includes links to Prayer, Settings, Mushaf, Widget Studio, Content Management and other destinations. The toolbar menu button is in the shared content root. Drawer route gating and Adhkar-only presentation therefore require a deliberate navigation refactor, not a cosmetic width adjustment.
+- Existing collection ordering is stored under adhkar_category_order; per-dhikr ordering is delegated to SharedPreferencesDhikrPersonalizationRepository. Reuse stable placement IDs and existing ordering APIs; do not duplicate ordering state.
+- Existing completed-card hiding uses date-scoped hidden_completed_YYYY-MM-DD and dismissed_completed_YYYY-MM-DD preferences. The immediate completionUndoStack is Compose in-memory state and is not a durable audit log. Manual trash/hidden IDs use SharedPreferencesDhikrTrashRepository and must remain separate from reversible visibility actions.
+- Existing source-derived repetition is already mapped in ContentPackage.toDisplayAdhkar via placement repetition.defaultCount/options; preserve this precedence and audit the remaining global 33 fallback rather than changing it blindly.
+- Existing Quran-aware display logic is in DhikrTextPresentation.kt. Inspect stored markers and renderer behavior before changing wrappers.
+- First coding slice authored on this branch: domain visibility operation model with HIDE/RESTORE/SHOW_ALL, timestamped undo markers and inverse commands; SharedPreferences JSON repository with schema version 1 and bounded history; JVM unit tests for reverse chronology, restore semantics, empty history, duplicate IDs and retention.
+- IMPORTANT: visibility-history code is currently a foundation only. It is not yet wired into MainActivity hide/restore/show-all actions. The new tests are authored but have not been executed; no build, lint, APK, or device validation is claimed.
+- Product version remains 0.3.0-dev / Build 10, Debug-only. No version, package ID, signing configuration, secrets, or main branch were changed.
