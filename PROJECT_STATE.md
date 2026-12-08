@@ -1500,3 +1500,11 @@ This checkpoint records source changes already present on `main` and separates t
 - Added domain/experience/AdhkarExperiencePreferencesTest.kt covering opacity bounds, tap/long-press/flick/dormant transitions, two-edge curtain settings and independent restore policies.
 - IMPORTANT: this is a domain-contract increment only. New preferences are not yet wired into AppSettings/UI or a persistence repository; the new tests have not been executed. Existing UI still uses the earlier drawer affordance and has not yet received the new both-edge/settings behavior. Bubble visual/overlay/scheduling is not implemented. No Android build, lint, CI, APK or device validation is claimed.
 - Continue on feature/adhkar-experience-redesign-2026-12-08; keep main untouched. Version 0.3.0-dev, BUILD_NUMBER 10, application ID ai.bfb.azkar; Debug only.
+
+
+## 2026-12-08 — Persistence and Restore All implementation increment
+- Added AdhkarExperiencePreferencesRepository contract and SharedPreferencesAdhkarExperiencePreferencesRepository. Bubble, curtain and restoration preferences are stored under a dedicated additive preference file; no existing app settings, counter, content or signing keys are changed. External overlay and trigger scheduling defaults remain opt-in.
+- Added Android instrumentation test source for preference round-trip, safe defaults and malformed JSON preservation. It has not been executed.
+- Wired long-press detection to the existing visibility Undo button. A normal tap still invokes the original one-step Undo. Long press records a global SHOW_ALL history operation and restores known hidden/dismissed placement IDs while preserving counters and Trash.
+- Bubble reducer now supports explicit RESTORE from HIDDEN; normal TAP cannot revive a dismissed bubble.
+- Validation remains pending: no Gradle tests, Android compile, lint, CI, APK or physical-device run for the latest head. Preference UI integration, two-edge drawer, drawer settings, auto-restore event wiring, rename aliases, and bubble renderer/overlay/scheduling remain open.
