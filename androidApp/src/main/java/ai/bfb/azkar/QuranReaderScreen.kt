@@ -994,10 +994,28 @@ internal fun QuranReaderScreen(
             accent = accent,
             muted = muted,
             installedPackage = activePackage,
-            onDismiss = { showDownloadCenter = false },
+            onDismiss = {
+                installedPackage = runCatching { packageRepository.load() }.getOrNull()
+                showDownloadCenter = false
+            },
             onImport = {
                 showDownloadCenter = false
                 packagePicker.launch(arrayOf("application/zip", "application/octet-stream"))
+            },
+            onPackageInstalled = {
+                installedPackage = runCatching { packageRepository.load() }.getOrNull()
+                packageError = null
+            },
+            onRemoveInstalled = {
+                runCatching { packageRepository.removeInstalledPackage() }
+                    .onSuccess {
+                        installedPackage = null
+                        selectedPage = 1
+                        prefs.edit().putInt("last_read_page", 1).apply()
+                    }
+                    .onFailure { error ->
+                        packageError = error.message ?: "تعذر حذف حزمة المصحف"
+                    }
             }
         )
     }
