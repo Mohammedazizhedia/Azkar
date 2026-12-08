@@ -787,3 +787,9 @@
 
 - Refined the drawer to contain Adhkar navigation and Adhkar tools only; app-wide destinations no longer appear as drawer items. Category markers now use semantic vector icons.
 - Added long-press drag handles for group and dhikr ordering. Subgroup order now has an independent key and preserves unrelated/hidden placement slots when saving.
+
+- Improved shared top bar hierarchy: 56dp height, clearer 12sp count subtitles, and a refined accent-backed four-action menu trigger.
+- Added app-wide System / 12-hour / 24-hour display preference for prayer times, Home, daily plan and Settings preview; stored alarm instants and scheduling logic are unchanged.
+- Expanded glass, Home card, per-card and image-overlay opacity controls to 0–100%.
+- Added a visual gradient color picker for global and Home appearance colors, with advanced HEX entry optional and debounced updates.
+- Added unit-test source for time-format selection and opacity boundaries; not yet executed by Gradle.
