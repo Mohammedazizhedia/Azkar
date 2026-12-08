@@ -1695,7 +1695,7 @@ private fun AzkarApp(
                                         Icon(Icons.Default.Folder, contentDescription = null, tint = palette.accent)
                                         Spacer(Modifier.width(10.dp))
                                         Text(subgroupLabel, color = palette.text, modifier = Modifier.weight(1f), fontSize = 13.sp, fontWeight = FontWeight.Medium)
-                                        Text("${count} ذكر", color = palette.muted, fontSize = 10.sp)
+                                        Text("${count} ذكر", color = palette.muted, fontSize = 12.sp, fontWeight = FontWeight.Medium)
                                         Icon(Icons.Default.ChevronLeft, contentDescription = "فتح المجموعة الفرعية", tint = palette.accent)
                                     }
                                 }
