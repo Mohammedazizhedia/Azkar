@@ -584,7 +584,7 @@ internal fun DailyPlanDashboardScreen(
         SharedPreferencesPrayerDashboardRepository(context.applicationContext)
     }
     val prayerSchedule = remember(prayerDashboardRepository, selectedDate) {
-        runCatching { prayerTimesFor(prayerDashboardRepository.load(), selectedDate) }.getOrNull()
+        runCatching { prayerDashboardRepository.load()?.let { config -> prayerTimesFor(config, selectedDate) } }.getOrNull()
     }
     val progressSummary = summarizeDailyPlanProgressIncludingPrayer(
         tasks, counterProgress, counterTargets, quranProgress, selectedDate, today,
