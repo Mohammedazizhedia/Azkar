@@ -6659,6 +6659,7 @@ private fun Modifier.dhikrReorderDragHandle(
     onDrop: (String) -> Unit,
     onTargetChanged: (String?) -> Unit
 ): Modifier = pointerInput(dhikrId, visibleIds) {
+    kotlinx.coroutines.coroutineScope {
     var draggedCenterY = 0f
     var targetId: String? = null
     var isDragging = false
@@ -6721,8 +6722,8 @@ private fun Modifier.dhikrReorderDragHandle(
             onTargetChanged(null)
         }
     )
+    }
 }
-
 private fun Modifier.reorderDragHandle(
     onMoveUp: () -> Unit,
     onMoveDown: () -> Unit
