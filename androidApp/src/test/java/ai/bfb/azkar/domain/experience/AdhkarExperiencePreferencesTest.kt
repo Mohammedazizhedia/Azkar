@@ -1,0 +1,64 @@
+package ai.bfb.azkar.domain.experience
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class AdhkarExperiencePreferencesTest {
+    @Test fun bubbleOpacitySupportsFullZeroToHundredRange() {
+        assertEquals(0, DhikrBubblePreferences(opacityPercent = 0).opacityPercent)
+        assertEquals(100, DhikrBubblePreferences(opacityPercent = 100).opacityPercent)
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun bubbleRejectsOpacityOutsideRange() {
+        DhikrBubblePreferences(opacityPercent = 101)
+    }
+
+    @Test fun bubbleGesturesMatchApprovedInteraction() {
+        assertEquals(BubblePresentationState.EXPANDED,
+            BubbleInteractionReducer.reduce(BubblePresentationState.DORMANT_LEFT, BubbleGesture.TAP))
+        assertEquals(BubblePresentationState.HIDDEN,
+            BubbleInteractionReducer.reduce(BubblePresentationState.EXPANDED, BubbleGesture.LONG_PRESS))
+        assertEquals(BubblePresentationState.DORMANT_RIGHT,
+            BubbleInteractionReducer.reduce(BubblePresentationState.EXPANDED, BubbleGesture.FLICK_RIGHT))
+        assertEquals(BubblePresentationState.EXPANDED,
+            BubbleInteractionReducer.reduce(BubblePresentationState.DORMANT_RIGHT, BubbleGesture.RESTORE))
+    }
+
+    @Test fun hiddenBubbleCannotBeReopenedByTapWithoutRestore() {
+        assertEquals(BubblePresentationState.HIDDEN,
+            BubbleInteractionReducer.reduce(BubblePresentationState.HIDDEN, BubbleGesture.TAP))
+    }
+
+    @Test fun curtainSupportsBothEdgesAndIndependentHamburgerVisibility() {
+        val preferences = AdhkarCurtainPreferences(
+            openFromRightEdge = true,
+            openFromLeftEdge = true,
+            showHamburgerTrigger = false,
+            presentation = DrawerPresentation.GRID_CARDS
+        )
+        assertTrue(preferences.openFromRightEdge)
+        assertTrue(preferences.openFromLeftEdge)
+        assertFalse(preferences.showHamburgerTrigger)
+        assertEquals(DrawerPresentation.GRID_CARDS, preferences.presentation)
+    }
+
+    @Test fun automaticRestorePoliciesAreIndependent() {
+        val exitOnly = HiddenAdhkarRestorationPreferences(
+            restoreWhenLeavingIncompleteCategory = true,
+            restoreWhenLeavingAndReturning = false
+        )
+        assertTrue(HiddenAdhkarRestorationPolicy.shouldRestoreOnExit(exitOnly, categoryWasCompleted = false))
+        assertFalse(HiddenAdhkarRestorationPolicy.shouldRestoreOnExit(exitOnly, categoryWasCompleted = true))
+        assertFalse(HiddenAdhkarRestorationPolicy.shouldRestoreOnReturn(exitOnly, didLeaveCategory = true))
+
+        val returnOnly = HiddenAdhkarRestorationPreferences(
+            restoreWhenLeavingIncompleteCategory = false,
+            restoreWhenLeavingAndReturning = true
+        )
+        assertTrue(HiddenAdhkarRestorationPolicy.shouldRestoreOnReturn(returnOnly, didLeaveCategory = true))
+        assertFalse(HiddenAdhkarRestorationPolicy.shouldRestoreOnReturn(returnOnly, didLeaveCategory = false))
+    }
+}
