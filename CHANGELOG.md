@@ -1,3 +1,10 @@
+## 2026-12-08 — Coordinator audit and scope split
+
+- Reconciled merged PRs, open workstreams and current main at `8d315638a4c4488fa488c6fb76a5c6dc787dc692`.
+- Confirmed Prayer integration (#28/#30) and Daily Plan/Dhikr baseline (#26) are merged; their acceptance issues remain open.
+- Confirmed Mushaf PR #29 is closed without merge; PR #32 is open and CI #1856 succeeded, but no catalog publication or device acceptance is claimed.
+- Bubble/curtain implementation is assigned to the user's separate conversation; this workstream excludes those files.
+- Documentation/status audit only. No application code, APK, release, catalog publication or physical-device test was performed.
 ## 2026-12-08 — Prayer + Mushaf integration merged
 
 - Merged PR #30 to main (commit 245a46be2cf02c3f65757f02bd633170554bc382), consolidating the prayer implementation, Daily Plan prayer subtasks, saved prayer locations, and Mushaf Download Center foundation.
