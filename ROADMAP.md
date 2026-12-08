@@ -978,3 +978,17 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Quality reports artifact ID `16221941251`; Tanzil offline source package artifact ID `16217764820` (308,457 bytes). These are separate artifacts, not APK contents.
 - No Release APK was generated, no release signing secrets were used, and VERSION/BUILD_NUMBER/application ID were not changed. No physical-device installation or interaction test is claimed.
 - Next acceptance: install and test on Huawei MatePad 2023 and a current Android phone; verify update/install behavior, RTL, curtain/bubble gestures, reorder persistence, counters/Undo/history, notifications, Quran offline reading and prayer/Adhan behavior. If an existing Debug installation refuses to update, do not uninstall before backing up local data; signing continuity with older Debug builds has not been established.
+
+
+## 2026-12-09 — خطة اليوم (Daily Plan & Smart Accountability)
+- [x] Product brief and execution prompt created: `docs/DAILY_PLAN.md`.
+- [x] Feature branch created from main: `feature/daily-plan-accountability-2026-12-09`.
+- [x] Initial domain engine and regression test source added (unexecuted): `domain/dailyplan/DailyPlanEngine.kt` and `DailyPlanEngineTest.kt`.
+- [ ] Integrate with existing DailyPlanStore and prevent duplicate persistence models.
+- [ ] Snapshot/rolling template/close-day lifecycle and safe migration tests.
+- [ ] Prayer follow-up timing, logging and Friday/Eid extensions.
+- [ ] Adhkar merged sessions using canonical content IDs and existing counters.
+- [ ] Quran sequence/schedule integration using QuranWirdEngine and reader deep links.
+- [ ] Analytics, coach, settings, accessibility and responsive UI.
+- [ ] Exact-head tests, Kotlin compile, lint, Debug APK and device acceptance.
+- Guardrails: no bubble/curtain edits, no Release APK, no version/package/signing changes, no merge to main without coordinated review.
