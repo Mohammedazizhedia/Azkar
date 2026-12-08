@@ -791,6 +791,12 @@ private fun AzkarApp(
     )
     val scope = rememberCoroutineScope()
     val drawerState = rememberDrawerState(DrawerValue.Closed)
+    val isAdhkarExperienceRoute = !showHomeDashboard && !showPrayerDashboard && !showQuranReader &&
+        !showSettings && !showWidgetStudio && !showContentManagement && !showStatistics &&
+        !showAppearance && !showFocusMode
+    LaunchedEffect(isAdhkarExperienceRoute) {
+        if (!isAdhkarExperienceRoute) drawerState.close()
+    }
     var selectionMode by remember { mutableStateOf(false) }
     var focusMode by remember { mutableStateOf(false) }
     var showDhikrToolsMenu by remember { mutableStateOf(false) }
@@ -945,7 +951,7 @@ private fun AzkarApp(
     ) {
         ModalNavigationDrawer(
             drawerState = drawerState,
-            gesturesEnabled = true,
+            gesturesEnabled = isAdhkarExperienceRoute,
             drawerContent = {
                 ModalDrawerSheet(
                     drawerContainerColor = palette.surface,
@@ -1081,8 +1087,12 @@ private fun AzkarApp(
                     Modifier.fillMaxWidth().height(48.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    IconButton(onClick = { scope.launch { drawerState.open() } }) {
-                        Icon(Icons.Default.Menu, contentDescription = "فتح القوائم", tint = palette.accent)
+                    if (isAdhkarExperienceRoute) {
+                        IconButton(onClick = { scope.launch { drawerState.open() } }) {
+                            Icon(Icons.Default.Menu, contentDescription = "فتح قوائم الأذكار", tint = palette.accent)
+                        }
+                    } else {
+                        Spacer(Modifier.size(48.dp))
                     }
                     if (adhkarBrowseLevel > 0) {
                         IconButton(onClick = {
