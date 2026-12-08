@@ -528,10 +528,15 @@ private fun AzkarApp(
     var adhkarCategoryOrder by remember(context) {
         mutableStateOf(prefs.getString("adhkar_category_order", null)?.split("|")?.filter { it.isNotBlank() }.orEmpty())
     }
-    val drawerCategories = remember(allAdhkar, adhkarCategoryOrder) {
+    var categoryAliasRevision by remember { mutableIntStateOf(0) }
+    val drawerCategories = remember(allAdhkar, adhkarCategoryOrder, categoryAliasRevision) {
         val categories = allAdhkar.map { it.categoryId to it.categoryLabel }.distinctBy { it.first } + ("favorites" to "المفضلة")
+        val withAliases = categories.map { (id, sourceLabel) ->
+            val alias = prefs.getString("adhkar_category_alias_$id", null)?.trim().orEmpty()
+            id to alias.ifBlank { sourceLabel }
+        }
         val rank = adhkarCategoryOrder.withIndex().associate { it.value to it.index }
-        categories.sortedBy { pair -> rank[pair.first] ?: Int.MAX_VALUE }
+        withAliases.sortedBy { pair -> rank[pair.first] ?: Int.MAX_VALUE }
     }
     val latestDrawerCategories by rememberUpdatedState(drawerCategories)
     fun moveDrawerCategory(categoryId: String, delta: Int) {
@@ -866,6 +871,8 @@ private fun AzkarApp(
     var focusMode by remember { mutableStateOf(false) }
     var showDhikrToolsMenu by remember { mutableStateOf(false) }
     var categoryOrderMenuId by remember { mutableStateOf<String?>(null) }
+    var categoryRenameTarget by remember { mutableStateOf<Pair<String, String>?>(null) }
+    var categoryRenameText by remember { mutableStateOf("") }
     var expandedDrawerSubgroupIds by remember { mutableStateOf<Set<String>>(emptySet()) }
     var customGroupOrderMenuId by remember { mutableStateOf<String?>(null) }
     var groupMemberOrderMenuId by remember { mutableStateOf<String?>(null) }
@@ -1072,6 +1079,15 @@ private fun AzkarApp(
                                     }
                                     DropdownMenu(expanded = categoryOrderMenuId == id, onDismissRequest = { categoryOrderMenuId = null }) {
                                         DropdownMenuItem(
+                                            text = { Text("تعديل اسم الفئة") },
+                                            leadingIcon = { Icon(Icons.Default.Edit, contentDescription = null) },
+                                            onClick = {
+                                                categoryOrderMenuId = null
+                                                categoryRenameTarget = id to label
+                                                categoryRenameText = label
+                                            }
+                                        )
+                                        DropdownMenuItem(
                                             text = { Text("رفع المجموعة") },
                                             leadingIcon = { Icon(Icons.Default.ArrowUpward, contentDescription = null) },
                                             enabled = index > 0,
@@ -1263,7 +1279,7 @@ private fun AzkarApp(
                             when {
                                 adhkarBrowseLevel == 0 -> "الأذكار"
                                 selectedCollection == "favorites" -> "الأذكار المفضلة"
-                                else -> allAdhkar.firstOrNull { it.categoryId == selectedCollection }?.categoryLabel ?: "الأذكار"
+                                else -> allAdhkar.firstOrNull { it.categoryId == selectedCollection }?.let { item -> prefs.getString("adhkar_category_alias_${item.categoryId}", null)?.trim()?.takeIf { it.isNotEmpty() } ?: item.categoryLabel } ?: "الأذكار"
                             },
                             color = palette.text, fontSize = 18.sp, fontWeight = FontWeight.Bold
                         )
@@ -2808,6 +2824,44 @@ private fun AzkarApp(
             }
         }
 
+        if (categoryRenameTarget != null) {
+            val target = requireNotNull(categoryRenameTarget)
+            AlertDialog(
+                onDismissRequest = { categoryRenameTarget = null },
+                title = { Text("تعديل اسم الفئة") },
+                text = {
+                    OutlinedTextField(
+                        value = categoryRenameText,
+                        onValueChange = { categoryRenameText = it.take(60) },
+                        label = { Text("اسم الفئة") },
+                        singleLine = true
+                    )
+                },
+                confirmButton = {
+                    TextButton(
+                        onClick = {
+                            val alias = categoryRenameText.trim()
+                            if (alias.isNotEmpty()) {
+                                prefs.edit().putString("adhkar_category_alias_${target.first}", alias).apply()
+                                categoryAliasRevision++
+                            }
+                            categoryRenameTarget = null
+                        },
+                        enabled = categoryRenameText.isNotBlank()
+                    ) { Text("حفظ") }
+                },
+                dismissButton = {
+                    Row {
+                        TextButton(onClick = {
+                            prefs.edit().remove("adhkar_category_alias_${target.first}").apply()
+                            categoryAliasRevision++
+                            categoryRenameTarget = null
+                        }) { Text("استعادة الاسم الأصلي") }
+                        TextButton(onClick = { categoryRenameTarget = null }) { Text("إلغاء") }
+                    }
+                }
+            )
+        }
         if (showVisibilityHistoryDialog) {
             DhikrVisibilityHistoryDialog(
                 history = visibilityHistory,
