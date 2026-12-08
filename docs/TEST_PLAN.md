@@ -393,3 +393,8 @@ All listed tests are authored or planned; none are represented as executed until
 - [ ] Compile Compose and run lint for exact branch head.
 - [ ] Verify persistent Show All and sequential Undo after process restart on Android.
 - [ ] Verify drawer gesture and menu trigger are absent on Home and every non-Adhkar route.
+
+- [ ] Show All snapshot handles a placement that appears in both legacy hidden and dismissed sets without crashing.
+- [ ] Undo an operation from a previous date does not modify the current day's hidden/dismissed sets.
+- [ ] Nested subgroup entries in the drawer open the correct subgroup and scroll to the selected stable placement ID.
+- [ ] Drawer maximum width remains compact on phone and capped on tablet.
