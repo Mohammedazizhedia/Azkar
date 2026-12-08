@@ -810,3 +810,12 @@ Read first:
 - Keep Quran text immutable; search normalization is isolated from display/share text.
 - No APK/ZIP build, workflow dispatch, version/build change, data migration, religious-content approval, or merge to main is part of this documentation-only batch.
 - After each future implementation batch, update the prompt/roadmap status, PROJECT_STATE, ROADMAP, HANDOVER and Issue #5 with exact commit/test/CI evidence.
+
+
+### 2026-12-08 — Competitive research and implementation batch 1
+- Prompt and roadmap now include a feature benchmark from official Quran.com/Quran for Android, Ayat, Tarteel, and Quran.com ecosystem sources.
+- Product differentiators added: Quran-to-Life Loop, context-preserving Study Lens, Reflection Workspace, adaptive sessions, tablet companion layout, and Trust Center.
+- First code slice committed on the Mushaf feature branch: distraction-free focus mode in `QuranReaderScreen.kt`.
+- Commit: `dc0b16b363ca9a10475757ce31f6fe2ebda70ccd`.
+- Status is implementation present, not yet compile/CI/device verified. Next: inspect diff, run focused tests and CI, then continue with the next P0 gap.
+- No APK/build-number/version change and no merge to main.
