@@ -799,3 +799,9 @@
 - Added approved requirements for the iridescent bubble's expanded/dismissed/docked interaction, complete appearance and schedule controls, both-edge curtain gestures and settings, editable group labels, drag/drop ordering, and automatic hidden-item restoration policies.
 - Added typed domain contracts and pure tests for bubble interaction state, curtain preferences and hidden-item restoration triggers.
 - UI integration, persistence, Android overlay, schedule delivery, tests, build and device validation remain pending.
+
+
+## 2026-12-08 — Adhkar preference persistence and Restore All
+- Added an isolated SharedPreferences repository for bubble, curtain and hidden-item restoration preferences.
+- Added long-press on the existing Undo control to restore all known hidden adhkar through a durable SHOW_ALL visibility-history event; normal tap remains one-step Undo.
+- Added JVM and Android instrumentation test source. Execution and Android build validation are pending.
