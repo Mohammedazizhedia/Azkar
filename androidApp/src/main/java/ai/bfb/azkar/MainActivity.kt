@@ -1310,7 +1310,7 @@ private fun AzkarApp(
                             allAdhkar
                                 .filter { it.categoryId == selectedCollection && it.subgroupId != null && it.subgroupLabel != null }
                                 .distinctBy { it.subgroupId }
-                                .sortedWith(compareBy<Dhikr> { savedRank[it.subgroupId] ?: Int.MAX_VALUE }.thenBy { it.subgroupLabel.orEmpty() })
+                                .sortedWith(compareBy<Dhikr> { savedRank[it.subgroupId.orEmpty()] ?: Int.MAX_VALUE }.thenBy { it.subgroupLabel.orEmpty() })
                         }
                         if (drawerSubgroups.isNotEmpty()) {
                             Text("التصنيفات الفرعية", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
