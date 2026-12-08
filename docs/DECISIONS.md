@@ -343,3 +343,9 @@ Do not delete or materially weaken an approved requirement without explicit user
 - Decide whether and how users configure Qiyam and Shaf/Witr targets before counting them as completion goals; current UI records rakaat without imposing a default.
 - Complete IANA time-zone selection/verification and the license-checked Adhan audio catalogue/download workflow.
 - Run JVM tests, lint, and debug build only after explicit build/test authorization. No APK, PR, merge, or release was performed.
+
+
+## 2026-12-08 — Quiet-mode permission recovery
+- If notification-policy access is revoked when the quiet-mode restoration alarm fires, retain the original filter snapshot rather than discarding it.
+- Retry restoration when the app resumes after access is granted again. Respect any manual interruption-filter change made by the user; never overwrite it with the saved pre-quiet filter.
+- This is a source-level reliability change and remains unvalidated on physical devices.
