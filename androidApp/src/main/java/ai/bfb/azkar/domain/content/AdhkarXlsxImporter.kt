@@ -61,7 +61,12 @@ object AdhkarXlsxImporter {
             val headerIndex = rows.indexOfFirst { (_, row) ->
                 row.map(::normalizeHeader).any { it in setOf("الذكر", "نص الذكر", "النص", "bodyar", "text", "dhikr", "arabic text") }
             }
-            if (headerIndex < 0) return@forEachIndexed
+            if (headerIndex < 0) {
+                throw IllegalArgumentException(
+                    "لم يتم العثور على صف عناوين واضح في ورقة «${sheet.name}». " +
+                        "تأكد من وجود عمود الذكر وأعمدة العدد أو الفائدة أو المصدر."
+                )
+            }
             val headers = rows[headerIndex].second.map(::normalizeHeader)
             fun column(vararg aliases: String): Int? {
                 val normalizedAliases = aliases.map(::normalizeHeader).toSet()
@@ -81,7 +86,11 @@ object AdhkarXlsxImporter {
             val sourceIndex = column("السند", "المصدر", "المرجع", "source", "reference", "referenceText")
             val statusIndex = column("التوثيق", "حالة التوثيق", "درجة الحديث", "hadithGrade")
             val noteIndex = column("ملاحظة التوثيق", "ملاحظات", "ملاحظة", "editorial note")
-            if (countIndex == null && benefitIndex == null && sourceIndex == null) return@forEachIndexed
+            if (countIndex == null && benefitIndex == null && sourceIndex == null) {
+                throw IllegalArgumentException(
+                    "ورقة «${sheet.name}» لا تحتوي على أي عمود بيانات أساسي: العدد أو الفائدة أو المصدر."
+                )
+            }
 
             val inferredSectionLabel = rows.drop(headerIndex + 1).mapNotNull { (_, row) -> row.getOrNull(groupIndex ?: -1)?.takeIf { it.isNotBlank() } }.firstOrNull()
             val sectionLabel = sheet.name.takeUnless { normalizeHeader(it).startsWith("sheet") } ?: inferredSectionLabel ?: "قسم ${sheetIndex + 1}"
@@ -177,7 +186,12 @@ object AdhkarXlsxImporter {
                 )
                 totalRows++
             }
-            if (position > 0) acceptedSheets += sectionLabel
+            if (position == 0) {
+                throw IllegalArgumentException(
+                    "ورقة «${sheet.name}» تحتوي على عناوين دون أي أذكار قابلة للاستيراد."
+                )
+            }
+            acceptedSheets += sectionLabel
         }
 
         require(placements.isNotEmpty()) {
