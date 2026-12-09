@@ -163,7 +163,7 @@ internal object DailyPlanClosureCoordinator {
         }.getOrDefault(emptySet())
         return groupTasks.count { task ->
             task.dhikrId?.let { it in completedIds }
-                ?: (closedTaskProgress(progressSnapshotJson, task.id) ?: 0f) >= 1f
+                ?: ((closedTaskProgress(progressSnapshotJson, task.id) ?: 0f) >= 1f)
         }
     }
 
