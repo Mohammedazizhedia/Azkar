@@ -1232,3 +1232,13 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - Quality reports artifact ID `16221941251`; Tanzil offline source package artifact ID `16217764820` (308,457 bytes). These are separate artifacts, not APK contents.
 - No Release APK was generated, no release signing secrets were used, and VERSION/BUILD_NUMBER/application ID were not changed. No physical-device installation or interaction test is claimed.
 - Next acceptance: install and test on Huawei MatePad 2023 and a current Android phone; verify update/install behavior, RTL, curtain/bubble gestures, reorder persistence, counters/Undo/history, notifications, Quran offline reading and prayer/Adhan behavior. If an existing Debug installation refuses to update, do not uninstall before backing up local data; signing continuity with older Debug builds has not been established.
+
+
+## Curtain + outside-app bubble integration checkpoint — 2026-12-09
+- Coordination branch: `integration/curtain-and-outside-bubble-2026-12-09`, based on the exact PR #50 head `b70bdfba7186152552a30b8f67bb2768df38ec5a`.
+- Preserved the complete PR #50 Android overlay implementation and applied the two PR #47 guards in `MainActivity.kt`: the header hamburger and empty-state browse action now both require `curtainPreferences.enabled && curtainPreferences.showHamburgerTrigger`.
+- Static call-site review on the integration branch found three `drawerState.open()` call sites: the gesture path and the two explicit entry points. Both explicit entry points are gated by enabled + showHamburgerTrigger. The gesture path remains unchanged from PR #50's base and must be included in exact-head CI and device QA review.
+- PR #47 and PR #50 remain open Draft and unmerged. No changes were pushed to their source branches. Integration branch currently contains the combined implementation; exact-head CI has not yet run.
+- Existing source-branch CI: PR #47 run #1973 (`48231486388`) passed; PR #50 run #2000 (`48234132973`) passed. These are separate branch validations, not validation of this combined branch.
+- Required next gates: exact-head CI on the integration PR; inspect manifest/service lifecycle and permission grant/revocation; device QA on Huawei MatePad 2023 and a current Android phone; then decide whether to close/replace the two source PRs or merge the integration PR. Do not merge until user acceptance.
+- No APK/Release, no version/build/package/signing changes, and no HarmonyOS claim. HarmonyOS requires a separate native overlay implementation.
