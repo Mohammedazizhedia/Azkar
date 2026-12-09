@@ -58,6 +58,7 @@ import ai.bfb.azkar.domain.quran.QuranWirdPlanGenerator
 import ai.bfb.azkar.domain.quran.QuranWirdTargetKind
 import ai.bfb.azkar.domain.prayer.FardPrayer
 import ai.bfb.azkar.domain.prayer.PrayerOutcome
+import ai.bfb.azkar.data.dailyplan.DailyPlanClosureStore
 import ai.bfb.azkar.data.prayer.SharedPreferencesPrayerAccountabilityRepository
 import ai.bfb.azkar.data.widget.SharedPreferencesPrayerDashboardRepository
 import ai.bfb.azkar.domain.prayer.*
@@ -553,6 +554,7 @@ internal fun DailyPlanDashboardScreen(
 ) {
     val context = LocalContext.current
     val store = remember(context) { DailyPlanStore(context) }
+    val closureStore = remember(context) { DailyPlanClosureStore(context) }
     var today by remember { mutableStateOf(LocalDate.now()) }
     var selectedDate by remember { mutableStateOf(initialDate) }
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -592,6 +594,11 @@ internal fun DailyPlanDashboardScreen(
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
     var planReloadToken by remember(selectedDate) { mutableIntStateOf(0) }
+    var closureReloadToken by remember(selectedDate) { mutableIntStateOf(0) }
+    val selectedClosureLoad = remember(closureStore, selectedDate, closureReloadToken) {
+        runCatching { closureStore.load(selectedDate) }
+    }
+    val selectedClosure = selectedClosureLoad.getOrNull()
     val selectedPlanLoad = remember(store, selectedDate, planReloadToken) { runCatching { store.load(selectedDate) } }
     var tasks by remember(selectedDate) { mutableStateOf(selectedPlanLoad.getOrDefault(emptyList())) }
     val selectedPlanError = selectedPlanLoad.exceptionOrNull()?.message
@@ -635,6 +642,10 @@ internal fun DailyPlanDashboardScreen(
     LaunchedEffect(selectedDate) { DailyPlanAlarmScheduler.scheduleUpcoming(context) }
 
     fun save(next: List<DailyPlanTask>) {
+        if (selectedClosure != null) {
+            notice = "هذا اليوم مغلق ومحفوظ في سجل المحاسبة؛ لا يمكن تعديل خطته."
+            return
+        }
         runCatching { store.save(selectedDate, next) }
             .onSuccess {
                 tasks = next
@@ -650,6 +661,7 @@ internal fun DailyPlanDashboardScreen(
     // are never rewritten, so user edits and completed page history remain intact.
     LaunchedEffect(selectedDate, today, quranWirdConfig, planReloadToken) {
         if (!quranWirdConfig.enabled || selectedDate < today || selectedDate > today.plusDays(1)) return@LaunchedEffect
+        if (runCatching { closureStore.isClosed(selectedDate) }.getOrDefault(true)) return@LaunchedEffect
         val cursorAdvancedForToday = context.getSharedPreferences("azkar_preferences", Context.MODE_PRIVATE)
             .getBoolean("quran_wird_cursor_advanced_$today", false)
         val dayOffset = if (selectedDate == today.plusDays(1) && !cursorAdvancedForToday) 1 else 0
@@ -843,6 +855,60 @@ internal fun DailyPlanDashboardScreen(
             palette = palette,
             onOpenAccountability = onOpenPrayerAccountability
         )
+
+        Spacer(Modifier.height(8.dp))
+        Surface(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), color = palette.surface) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 9.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        if (selectedClosure != null) "اليوم محفوظ في سجل المحاسبة" else "إغلاق اليوم وحفظ المحاسبة",
+                        color = palette.text, fontWeight = FontWeight.SemiBold, fontSize = 12.sp
+                    )
+                    Text(
+                        when {
+                            selectedClosure != null -> "السجل ثابت ولا يتغير بتعديل القوالب أو العدادات لاحقاً."
+                            selectedClosureLoad.isFailure -> "تعذر قراءة سجل الإغلاق؛ لن نكتب فوق بيانات غير مقروءة."
+                            selectedDate > today -> "يمكن إغلاق اليوم بعد انتهائه."
+                            else -> "احفظ نسخة ثابتة من الخطة ونتائج الصلاة والأذكار والقرآن."
+                        },
+                        color = palette.muted, fontSize = 9.sp, lineHeight = 13.sp
+                    )
+                }
+                if (selectedClosure != null) {
+                    AssistChip(onClick = {}, label = { Text("مغلق") }, enabled = false)
+                } else {
+                    Button(
+                        enabled = selectedDate <= today && selectedClosureLoad.isSuccess &&
+                            selectedPlanLoad.isSuccess && quranProgressError == null && prayerDayLoad.isSuccess,
+                        onClick = {
+                            runCatching {
+                                DailyPlanClosureCoordinator.closeDay(
+                                    store = closureStore,
+                                    date = selectedDate,
+                                    today = today,
+                                    tasks = tasks,
+                                    rawPlanJson = store.rawPlan(selectedDate),
+                                    counterProgress = counterProgress,
+                                    counterTargets = counterTargets,
+                                    quranProgress = quranProgress,
+                                    prayerDay = prayerDay
+                                )
+                            }.onSuccess {
+                                closureReloadToken += 1
+                                notice = "تم حفظ محاسبة اليوم كسجل ثابت."
+                            }.onFailure { failure ->
+                                notice = failure.message ?: "تعذر إغلاق اليوم؛ لم يتم تغيير الخطة."
+                            }
+                        },
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 7.dp)
+                    ) { Text("إغلاق اليوم", fontSize = 11.sp) }
+                }
+            }
+        }
 
         Spacer(Modifier.height(8.dp))
         Surface(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), color = palette.surface) {
