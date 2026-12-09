@@ -2001,3 +2001,17 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Propagated the canonical Quran wrapper changes from master_items into all 638 by_sheet item projections using exact old-body → normalized-body mapping.
 - Verified 638/638 projection rows match a master_items body; 0 unmatched, 0 legacy curly wrappers, 313 canonical Quran wrapper pairs across repeated projections.
 - No projection membership/order or non-text fields changed. Final source blob SHA: `2d83b10d6f82bab92ed3ace96bf4e5f6e5d9a3ce`.
+
+
+## PR #55 — V11 Quran routing and safe content refresh merged (2026-12-09 10:34 UTC)
+
+- PR [#55](https://github.com/Mohammedazizhedia/Azkar/pull/55) was marked ready for review and merged into `main` at **10:34:40 UTC**.
+- Merge commit: `b78834b51d60119af6f93d7488744f086f8abed9`.
+- PR head merged: `98385b58255fadfa5308eb4275b7df2d2f7dc7a0`; base: `main`.
+- Scope: 44 changed files / 121 commits, including V11 importer and content-store preservation, Quran text-wrapper normalization and sheet projections, bubble/shared settings/manifest paths, prayer automation, and shared project documentation. These paths were merged together at the user's explicit direction.
+- Exact-head GitHub Actions run [#48278133672](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48278133672) passed the main verification job (Gradle unit tests, Android test-source compilation, Kotlin compilation, lint analysis, Quran catalog/package tests, and offline Tanzil package validation). One nullable JSONArray Kotlin warning was logged and did not fail the run. The PR event skipped APK assembly; this run produced no APK.
+- V11 importer baseline in source tests: **288 adhkar records / 347 placements / 25 sections / 0 unclassified placements**. Duplicate Surah Al-Mulk copies (source IDs 69 and 196) are excluded from adhkar import and reserved for Quran/Mushaf routing; technical properties row 260 is excluded.
+- Quran normalization: canonical ornaments `﴿ ... ﴾`; 144 Quran wrapper pairs across 126 master records; all 638 `by_sheet` item projections match master bodies; no legacy curly wrappers remain in the checked source projections. This is formatting/routing validation, not religious authentication.
+- Import-store migration is designed to preserve existing current, staged and approved user packages and create immutable revisions; physical-device import/preservation acceptance remains outstanding.
+- Signing blocker remains: configured certificate fingerprint prefix `57fd77f3...` differs from inspected Build 10 certificate prefix `baf36530...`. Do not change the user's existing signing secrets or bypass the compatibility guard. No APK was built by PR CI and no install-over-existing-app has been verified.
+- Remaining: run and inspect post-merge main CI; resolve signing mismatch only with a verified, user-approved key recovery/migration path; perform SAF import and data-preservation acceptance on Huawei MatePad 2023 and Samsung S25 Ultra; complete independent source-by-source Quran/hadith/virtue review before promoting content from DRAFT. Version/build/package identity remain unchanged; Debug only; no Release build.
