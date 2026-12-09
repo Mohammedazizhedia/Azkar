@@ -160,3 +160,14 @@ A read-only audit was performed against the Library copy `azkar-encyclopedia-v10
 - PR #43 remains Draft/unmerged with no exact-head CI run for its current SHA `c9d03b2c448fa618f0b3e3b5fbae650768edff18`; base drift and documentation overlap remain to be reconciled before merge.
 
 **No PR was merged and no APK was produced.**
+
+
+## Latest verification and implementation checkpoint — 2026-12-09 07:42 +02:00
+- **Quran PR #42:** corrected exact-head workflow #2024 (`48237212993`) completed successfully on `d849faea4cb0db39cfc6bebd9d65bfcb5d2365c0`. JVM tests, Android test-source compilation, Kotlin compilation, lint, and Quran source-package validation passed. Debug/Release APK jobs were skipped. This is structural validation, not official-edition corpus acceptance.
+- **Prayer PR #45:** exact-head workflow #2004 (`48235873365`) succeeded. Its new instrumentation source was compile-checked only; device alarm/audio acceptance remains open.
+- **Import PR #54:** latest head `549473305c2ac267bafb207e07656e6081308e15` includes the missing-projection and duplicate-text ambiguity regression tests. Exact-head workflow #2032 (`48237758391`) is pending; do not claim test success yet. Scope remains the importer plus its JVM test only.
+- **Daily Plan PR #43:** added the inferred Hijri Eid-to-closure snapshot regression test in commit `496c959b1ca6b799570c0200b774ebd0fa2d2097`. No pull_request workflow run is returned for this exact SHA. PR remains Draft and non-mergeable; base/documentation drift remains unresolved. Issue #24 was updated with this gate.
+- **Coordinator PR #53:** latest documentation head `8d9e06c7a2369028e5438de3863b90e4bf0c31cb`; exact-head workflow #2028 (`48237605635`) is pending. Earlier run #2005 passed on an older documentation-only commit, not this head.
+- **Import Issue #4**, **Quran Issue #5**, **Prayer Issue #10**, and **Daily Plan Issue #24** received status comments with the above evidence and remaining acceptance gates.
+
+**No PR merged, no runtime Quran data changed, no workbook/source JSON modified, and no APK/Release/device acceptance was produced.**
