@@ -1335,3 +1335,9 @@ Quran metadata provenance audit
 - Added touch arbitration on the expanded long-text surface: clear horizontal movement routes to overlay drag/side-dismiss, while vertical movement remains with `ScrollingMovementMethod` for reading.
 - Long-press burst scheduling remains active on the orb surface; non-dismiss drag persists the new overlay position.
 - Source-level implementation only. Touch dispatch, diagonal gestures, collapse affordance interaction and long-text scrolling still require physical-device QA; no acceptance claim.
+
+
+### External bubble — full touch-stream correction (2026-12-09)
+- Corrected the earlier gesture-arbitration attempt: returning false on ACTION_DOWN could prevent the listener from receiving subsequent pointer events.
+- The orb now captures the complete touch stream, forwards vertical events explicitly to TextView.onTouchEvent for ScrollingMovementMethod, and takes over horizontal-dominant gestures after cancelling the text gesture. Tap-to-collapse remains wired through root.performClick; the explicit collapse affordance remains available.
+- Source-level fix only; validate scrolling, tap, diagonal drag, side-dismiss and long-press on physical Android devices.
