@@ -1,3 +1,14 @@
+## Android outside-app bubble — 2026-12-09
+
+- Use a separate Android `WindowManager` service with `TYPE_APPLICATION_OVERLAY`; do not overload the in-app Compose bubble.
+- Require the user to explicitly grant `SYSTEM_ALERT_WINDOW`; the setting must not report active when permission is missing.
+- Use a user-visible `specialUse` foreground service with a persistent Stop/Restore notification for ongoing overlay operation. The declared subtype explains the user-enabled dhikr reminder use case.
+- Hide the external window while the Azkar activity is foregrounded to prevent duplicate in-app/external bubbles.
+- Persist only the overlay's dock coordinates in a dedicated preference file; reuse the existing bubble preferences for size, opacity, palette and duration.
+- Do not promise lock-screen display or boot auto-start. Validate OEM behavior separately.
+- HarmonyOS requires a separate ArkUI/system-overlay design; Android APIs are not assumed portable.
+- This is an implementation checkpoint, not release approval: CI, device QA and Play policy review remain outstanding.
+
 # Architecture & Product Decisions
 
 ## Daily Plan & Dhikr — merged and CI-validated (2026-12-07)
