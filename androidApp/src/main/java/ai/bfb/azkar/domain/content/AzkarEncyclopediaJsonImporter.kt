@@ -347,18 +347,8 @@ object AzkarEncyclopediaJsonImporter {
                 sourceIjtihadiTextAr = preservedIjtihadiText
             )
         }
-        // Resolve the hundred-times expression before the generic "مرة" token.
-        // This avoids interpreting "مئة مرة" as a single repetition.
-        if (containsHundredCount(normalizedSource)) {
-            return RepetitionDefinition(
-                defaultCount = 100,
-                selectionPolicy = CountSelectionPolicy.FIXED,
-                noteAr = sourceText,
-                sourceTextAr = sourceText,
-                ijtihadiCount = 100,
-                sourceIjtihadiTextAr = preservedIjtihadiText
-            )
-        }
+        // Open-ended wording takes precedence over any embedded example number:
+        // "مائة مرة أو أكثر" must not become a fixed count of 100.
         if (Regex("عدد مفتوح|يكثر|حسب التيسر|يكررها|ما تيسر|او اكثر|او ما تيسر|اسبوعيا").containsMatchIn(normalizedSource)) {
             return unresolvedRepetition(sourceText, ijtihadi, preservedIjtihadiText)
         }
@@ -419,15 +409,9 @@ object AzkarEncyclopediaJsonImporter {
             .lowercase()
 
 
-    private fun containsHundredCount(normalized: String): Boolean {
-        val hasHundred = listOf("مائة", "مئة", "مائه", "مئه").any(normalized::contains)
-        val hasRepetition = listOf("مرة", "مرات", "مره").any(normalized::contains)
-        return hasHundred && hasRepetition
-    }
-
     private fun extractSimpleCount(sourceText: String): Int? {
         val normalized = normalizeCountText(sourceText)
-        if (containsHundredCount(normalized)) return 100
+        if (Regex("عدد مفتوح|يكثر|حسب التيسر|يكررها|ما تيسر|او اكثر|او ما تيسر|اسبوعيا").containsMatchIn(normalized)) return null
         val tokens = listOf("مائة" to 100, "مئة" to 100, "عشر" to 10, "سبع" to 7, "اربع" to 4, "ثلاث" to 3, "مرة" to 1)
         val matches = tokens.flatMap { (token, value) ->
             Regex(Regex.escape(token)).findAll(normalized).map { it.range.first to value }.toList()
@@ -437,8 +421,17 @@ object AzkarEncyclopediaJsonImporter {
     }
 
     private fun matchesHundredBefore(text: String, index: Int): Boolean {
-        val start = (index - 16).coerceAtLeast(0)
-        return listOf("مائة", "مئة", "مائه", "مئه").any(text.substring(start, index)::contains)
+        val prefix = text.substring(0, index)
+        val hundredTokens = listOf("مائة", "مئة", "مائه", "مئه")
+        val lastHundredStart = hundredTokens
+            .map { prefix.lastIndexOf(it) }
+            .maxOrNull()
+            ?: -1
+        if (lastHundredStart < 0) return false
+        val lastHundredToken = hundredTokens.first { prefix.lastIndexOf(it) == lastHundredStart }
+        val textBetweenHundredAndRepetition = prefix.substring(lastHundredStart + lastHundredToken.length)
+        // A later "أو مرة" is a separate alternative, not the unit attached to "مائة".
+        return !textBetweenHundredAndRepetition.contains("او")
     }
 
     private fun unresolvedRepetition(
