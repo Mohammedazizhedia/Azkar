@@ -1,0 +1,41 @@
+package ai.bfb.azkar
+
+import ai.bfb.azkar.domain.dailyplan.PlanAxis
+import org.junit.Assert.assertEquals
+import org.junit.Test
+import java.time.LocalDate
+
+class DailyPlanClosureCoordinatorTest {
+    @Test fun closureUsesExistingDhikrCounterAndQuranPageProgress() {
+        val date = LocalDate.of(2026, 12, 9)
+        val tasks = listOf(
+            DailyPlanTask("dhikr-1", DailyTaskKind.MORNING, "ذكر الصباح", "الصباح", 4, false, dhikrId = "canonical-dhikr-1"),
+            DailyPlanTask("quran-1", DailyTaskKind.QURAN_PAGES, "ورد الصفحات", "10 - 12", 3, false)
+        )
+        val snapshot = DailyPlanClosureCoordinator.createSnapshot(
+            date, date, tasks, """[{"id":"dhikr-1"},{"id":"quran-1"}]""",
+            mapOf("canonical-dhikr-1" to 2), mapOf("canonical-dhikr-1" to 4),
+            mapOf("quran-1" to QuranTaskPageProgress(10, 12, setOf(10, 11))),
+            null, timezoneId = "Africa/Cairo", closedAtEpochMillis = 1_797_000_000_100
+        )
+        assertEquals(0.5, snapshot.axisScores.first { it.axis == PlanAxis.ADHKAR }.score, 0.0001)
+        assertEquals(2.0 / 3.0, snapshot.axisScores.first { it.axis == PlanAxis.QURAN }.score, 0.0001)
+        assertEquals(0.0, snapshot.axisScores.first { it.axis == PlanAxis.PRAYER }.score, 0.0001)
+        assertEquals("""[{"id":"dhikr-1"},{"id":"quran-1"}]""", snapshot.planJson)
+    }
+
+    @Test fun historicalClosureUsesSavedCompletionNotTodaysDhikrCounter() {
+        val today = LocalDate.of(2026, 12, 9)
+        val historical = today.minusDays(1)
+        val task = DailyPlanTask(
+            "dhikr-historical", DailyTaskKind.EVENING, "ذكر المساء", "المساء",
+            3, true, dhikrId = "canonical-dhikr-2"
+        )
+        val snapshot = DailyPlanClosureCoordinator.createSnapshot(
+            historical, today, listOf(task), "[]",
+            mapOf("canonical-dhikr-2" to 0), mapOf("canonical-dhikr-2" to 3),
+            emptyMap(), null, timezoneId = "Africa/Cairo", closedAtEpochMillis = 1_797_000_000_200
+        )
+        assertEquals(1.0, snapshot.axisScores.first { it.axis == PlanAxis.ADHKAR }.score, 0.0001)
+    }
+}
