@@ -115,9 +115,11 @@ internal fun AdhkarExperienceSettingsSection() {
                         showOverlayPermissionDialog = true
                     }
                 }
-                PreferenceSwitchRow("طلب الظهور على شاشة القفل", "يخضع لقيود Android والشركة المصنعة، ولا يمكن ضمانه على كل الأجهزة.", bubble.requestLockScreenVisibility) {
-                    saveBubble(bubble.copy(requestLockScreenVisibility = it))
-                }
+                Text(
+                    "الظهور فوق شاشة القفل غير مضمون؛ Android والشركة المصنعة يتحكمان في ذلك. لن نعرض مفتاحًا يوحي بضمان وظيفة غير مدعومة حاليًا.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
                 PreferenceSliderRow("الشفافية", "${bubble.opacityPercent}%", bubble.opacityPercent.toFloat(), 0f..100f) {
                     saveBubble(bubble.copy(opacityPercent = it.toInt().coerceIn(0, 100)))
                 }
