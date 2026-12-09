@@ -2042,3 +2042,12 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Updated `docs/INSTALLED_DEBUG_CERT_SHA256` to the same fingerprint as the approved clean-install baseline. This aligns the existing workflow compatibility guard with the user's explicit clean-install approval; it does not replace or regenerate the signing key.
 - Future Debug APKs must continue to verify against this exact certificate fingerprint. Never rotate the four existing signing secrets or update the pin without explicit user approval. No APK has yet been built or delivered from this new baseline.
 - Next: manually dispatch `.github/workflows/build-android.yml` with `build_debug_apk=true`; require successful signing verification and inspect the APK certificate before sharing. Debug only; no Release APK.
+
+
+## Quran.ws Android integration — first code slice (2026-12-09)
+
+- A separate feature branch now adds the published Quran.ws Hafs text library and QVP Android renderer dependencies, a read-only Hafs source adapter, a Compose host for verified QVP page bytes, and boundary tests.
+- This is not yet wired into the existing Quran reader: the signed `madinah_pages` package store/installer and immutable QVP data manifest pin are still required.
+- Existing Tanzil text source, package identity, version/build number, signing keys and Release configuration are unchanged.
+- Exact-head CI and device acceptance are pending. No APK, installed page bundle, production catalog entry, or merge is claimed.
+- Full source/licence/version caveats and gates: `docs/quran/QURAN_WS_INTEGRATION.md`.
