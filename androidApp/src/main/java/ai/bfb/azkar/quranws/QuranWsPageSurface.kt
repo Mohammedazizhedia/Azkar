@@ -21,11 +21,13 @@ import ws.quran.qvp.QvpPageView
 fun QuranWsPageSurface(
     pageBytes: ByteArray,
     modifier: Modifier = Modifier,
-    onWordTap: ((wordKey: String) -> Unit)? = null
+    onWordTap: ((wordKey: String) -> Unit)? = null,
+    onPageSwipe: ((delta: Int) -> Unit)? = null
 ) {
     val page = remember(pageBytes) { QvpPage(pageBytes) }
     val viewRef = remember { mutableStateOf<QvpPageView?>(null) }
     val latestOnWordTap = rememberUpdatedState(onWordTap)
+    val latestOnPageSwipe = rememberUpdatedState(onPageSwipe)
 
     AndroidView(
         modifier = modifier,
@@ -34,6 +36,8 @@ fun QuranWsPageSurface(
                 viewRef.value = view
                 view.page = page
                 view.onWordTap = { word, _ -> latestOnWordTap.value?.invoke(word.wordKey) }
+            view.onSwipe = { delta -> latestOnPageSwipe.value?.invoke(delta) }
+                view.onSwipe = { delta -> latestOnPageSwipe.value?.invoke(delta) }
             }
         },
         update = { view ->
