@@ -1327,3 +1327,11 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 
 
 - Chain bubble long-press now triggers a visible scale/pop/fade burst before the item is removed (source-only; gesture acceptance still needs UI/device tests).
+
+
+## Bubble PR #71 — Chain of Bubbles first implementation (2026-12-09)
+- Connected `ChainOfBubblesOverlay` in MainActivity; it reads only current eligible visible adhkar and uses stable IDs to rotate through source-backed text.
+- Added persistent preferences and settings controls: enable, interval, bubbles per chain, concurrent cap, finite/continuous count (0=continuous), size and rise duration. Feature default OFF.
+- Added tests for selector behavior and safe preference defaults/ranges. Existing in-app and external bubble remain separate rendering surfaces.
+- Limitations: no physical-device verification; realistic optical 3D material still needs refinement; chain opacity currently does not consume the main opacity preference; per-bubble swipe/long-press, external-app chain, advanced path distribution, sound design and complete Studio controls remain outstanding.
+- Latest branch/PR head: `1cf810bcd84f6db77ffce88fbb24d4692183bd4d`. Run #2246 was running for an earlier PR event SHA and does not yet establish success for this exact head.
