@@ -24,7 +24,14 @@ data class DhikrBubblePreferences(
     val eveningTimeMinuteOfDay: Int = 16 * 60,
     val quietHoursEnabled: Boolean = false,
     val quietStartMinuteOfDay: Int = 22 * 60,
-    val quietEndMinuteOfDay: Int = 6 * 60
+    val quietEndMinuteOfDay: Int = 6 * 60,
+    val chainEnabled: Boolean = false,
+    val chainIntervalSeconds: Int = 45,
+    val bubblesPerChain: Int = 5,
+    val maxConcurrentBubbles: Int = 3,
+    val chainCount: Int = 1,
+    val chainBubbleSizeDp: Int = 52,
+    val chainRiseDurationSeconds: Int = 12
 ) {
     init {
         require(opacityPercent in 0..100)
@@ -34,6 +41,12 @@ data class DhikrBubblePreferences(
         require(eveningTimeMinuteOfDay in 0..1439)
         require(quietStartMinuteOfDay in 0..1439)
         require(quietEndMinuteOfDay in 0..1439)
+        require(chainIntervalSeconds in 5..600)
+        require(bubblesPerChain in 1..20)
+        require(maxConcurrentBubbles in 1..10)
+        require(chainCount in 0..100)
+        require(chainBubbleSizeDp in 32..120)
+        require(chainRiseDurationSeconds in 3..60)
     }
 }
 
