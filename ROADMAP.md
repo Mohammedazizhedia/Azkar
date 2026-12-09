@@ -1138,3 +1138,13 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - [ ] Resolve installed Build 10 signing certificate mismatch before any update-compatible Debug APK.
 - [ ] Complete SAF import/preservation and visual/behavioral QA on Huawei MatePad 2023 and Samsung S25 Ultra.
 - [ ] Finish independent Quran/hadith/virtue review; keep V11 DRAFT until approved.
+
+
+## Stable Debug signing key — clean-install baseline approved (2026-12-09)
+
+- [x] User approved a one-time clean install for the next Debug APK instead of updating the currently installed Build 10.
+- [x] Keep the existing four GitHub signing secrets unchanged; pin the current certificate SHA-256 `57fd77f3d60faa95c362668b89c83cfe80a4ffd32f9f68edcf731d5b2064ce3c`.
+- [x] Align `docs/INSTALLED_DEBUG_CERT_SHA256` with the canonical pinned certificate so the existing build guard accepts the approved clean-install baseline.
+- [ ] Manually run the Android workflow with `build_debug_apk=true`; verify artifact signature, package identity, version metadata and APK checksum before delivery.
+- [ ] Preserve this exact signing certificate for every subsequent Debug build; any future key rotation requires explicit user approval and a documented migration plan.
+- [ ] Warn before uninstall: app-local data may be erased unless backed up. No Release APK.
