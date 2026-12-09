@@ -1356,3 +1356,9 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - External bubble expanded state now conditionally disables auto-size, uses 17sp, enables `ScrollingMovementMethod`, vertical scrollbar and circular outline clipping. Option OFF returns to adaptive auto-size; original source string is never changed.
 - Added unit coverage for default-on and disabled preference values.
 - OPEN: test touch dispatch. Scrolling must work without breaking tap-to-collapse, free drag, side swipe dismissal or long-press burst. Validate very long Arabic with tashkeel on phone and tablet. No exact-head CI or device acceptance is claimed yet.
+
+
+### External long-text interaction follow-up
+- Added an explicit in-bubble collapse control for expanded scroll mode, plus long-press burst on that control, to avoid trapping the user when the TextView scrolling movement handler consumes touch events.
+- This does not yet prove free drag and side-dismiss work while the scrollable text surface is active. Verify gesture arbitration on a real device before acceptance.
+- The last successful CI run #2246 is on older SHA `1e0d209f1df484e1e1b7874705b8833eccb518fe`, not the latest branch head. Do not cite it as exact-head validation.
