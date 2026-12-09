@@ -8,8 +8,10 @@ internal data class DhikrTextPresentation(
     val surahName: String?,
     val ayahReference: String?
 ) {
+    /** Every Quranic passage uses one canonical wrapper, regardless of source markup. */
     val displayContent: String
-        get() = contentText
+        get() = if (isQuranic) "﴿$contentText﴾" else contentText
+
     val referenceLabel: String?
         get() = when {
             surahName != null && ayahReference != null -> "السورة: $surahName • الآية/الآيات: $ayahReference"
@@ -19,16 +21,19 @@ internal data class DhikrTextPresentation(
 }
 
 /**
- * Normalizes only presentation boundaries. It never changes the stored Quran
- * text, source wording, or punctuation.
+ * Normalizes presentation boundaries only.
+ * Legacy braces and already-canonical Quranic ornaments are treated as source
+ * wrappers; display always emits the single canonical Quranic pair ﴿ ﴾.
  */
 internal fun presentDhikrText(rawText: String): DhikrTextPresentation {
     val raw = rawText.trim()
     val referenceMatch = Regex("""\s*\[([^\]]+)]\s*$""").find(raw)
     val reference = referenceMatch?.groupValues?.get(1)?.trim()
     var body = if (referenceMatch != null) raw.substring(0, referenceMatch.range.first).trim() else raw
-    val hasOuterBraces = body.startsWith("{") && body.endsWith("}")
-    if (hasOuterBraces) body = body.substring(1, body.length - 1).trim()
+
+    val hasOuterCurly = body.startsWith("{") && body.endsWith("}")
+    val hasOuterQuranicOrnaments = body.startsWith("﴿") && body.endsWith("﴾")
+    if (hasOuterCurly || hasOuterQuranicOrnaments) body = body.substring(1, body.length - 1).trim()
 
     val surahAndAyah = reference?.let {
         Regex("""^(.+?)\s*[:：]\s*(.+)$""").matchEntire(it)
@@ -40,24 +45,26 @@ internal fun presentDhikrText(rawText: String): DhikrTextPresentation {
     ).firstOrNull { body.contains(it) }
     val basmalaIndex = basmala?.let { body.indexOf(it) } ?: -1
     val leading = if (basmalaIndex > 0) body.substring(0, basmalaIndex).trim() else ""
-    val content = (if (basmalaIndex >= 0) {
+    var content = (if (basmalaIndex >= 0) {
         body.substring(basmalaIndex + requireNotNull(basmala).length).trim().removePrefix("*").trim()
-    } else body).let { value ->
-        // A brace pair after the basmala is source markup only when the record
-        // carries an explicit Quranic reference. Do not strip literal braces
-        // from ordinary text merely because it also contains the basmala.
-        if (surahAndAyah != null && value.startsWith("{") && value.endsWith("}")) {
-            value.substring(1, value.length - 1).trim()
-        } else {
-            value
-        }
+    } else body)
+
+    // Normalize a source wrapper around the verse body, including wrappers
+    // that follow a separate basmala line. Do not strip literal adhkar braces.
+    val hasCurlyVerseWrapper = surahAndAyah != null && content.startsWith("{") && content.endsWith("}")
+    val hasOrnamentalVerseWrapper = content.startsWith("﴿") && content.endsWith("﴾")
+    if (hasCurlyVerseWrapper || hasOrnamentalVerseWrapper) {
+        content = content.substring(1, content.length - 1).trim()
     }
+
+    val isQuranic = surahAndAyah != null || hasOuterCurly || hasOuterQuranicOrnaments ||
+        hasCurlyVerseWrapper || hasOrnamentalVerseWrapper
 
     return DhikrTextPresentation(
         leadingText = leading,
         contentText = content,
         basmala = basmala,
-        isQuranic = hasOuterBraces || reference != null || basmala != null,
+        isQuranic = isQuranic,
         surahName = surahAndAyah?.groupValues?.get(1)?.trim(),
         ayahReference = surahAndAyah?.groupValues?.get(2)?.trim()
     )
