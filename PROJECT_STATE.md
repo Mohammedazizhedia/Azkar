@@ -2159,3 +2159,11 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - The secure TAR.GZ installer is now on main. It validates pinned outer size/SHA-256, safe TAR members, exact VERSION.json inventory and internal hashes, 604 QVP page files/sidecars, 114 surah-name assets, required assets, and 64-byte QVP1 headers before staged activation with rollback.
 - Still not complete: signed `madinah_pages` catalog publication, dedicated HTTPS-restricted TAR.GZ download worker/UI, connecting installer to the worker, reader routing/navigation/bookmark integration, and visual/device acceptance. The existing `quran_text` ZIP path remains separate and must not be loosened for TAR.GZ.
 - No APK was produced in this PR CI; APK job was skipped. No physical-device test is claimed. Version/build remain `0.3.0-dev` / 10, package identity and stable Debug signing certificate remain unchanged; Debug only.
+
+
+## Bubble reading-speed correction — 2026-12-10
+
+- Draft PR [#84](https://github.com/Mohammedazizhedia/Azkar/pull/84), branch `fix/bubble-reading-speed-hold-2026-12-10`, is isolated from current main SHA `228a572db1ba256e187201608ae02e45ce830e51`.
+- In-app Chain of Bubbles now pauses its rise animation when expanded and resumes from the same animation progress when collapsed. This prevents the reading surface from moving away during reading.
+- Default rise duration is 45 seconds; supported setting range is 15–180 seconds. Legacy stored values are clamped into the new range.
+- PR remains Draft/unmerged. Exact-head CI, APK creation, and physical-device verification have not yet been confirmed. Curtain PR #81 remains separate.
