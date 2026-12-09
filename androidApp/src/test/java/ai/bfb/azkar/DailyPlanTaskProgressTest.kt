@@ -227,6 +227,33 @@ class DailyPlanTaskProgressTest {
         assertEquals(true, thirdAccepted)
         assertEquals(setOf("two", "three"), withThird.filter { it.priority }.map { it.id }.toSet())
     }
+    @Test fun missedTaskReportReturnsOnlyOverdueIncompleteTasksInTimeOrder() {
+        val date = LocalDate.of(2026, 12, 7)
+        val tasks = listOf(
+            task().copy(id = "later", title = "المساء", scheduledTime = "08:00"),
+            task().copy(id = "done", title = "مكتمل", scheduledTime = "06:00", completed = true),
+            task().copy(id = "partial", title = "جزئي", scheduledTime = "07:00"),
+            task().copy(id = "future", title = "لاحق", scheduledTime = "12:00")
+        )
+        val missed = findMissedDailyPlanTasks(
+            tasks, mapOf("morning-1" to 25), emptyMap(), emptyMap(),
+            date, date, LocalDateTime.of(date, java.time.LocalTime.of(9, 0))
+        )
+        assertEquals(listOf("partial", "later"), missed.map { it.id })
+    }
+
+    @Test fun missedTaskReportDoesNotMarkHistoricalDhikrCompleteTodayAsMissed() {
+        val date = LocalDate.of(2026, 12, 6)
+        val task = task(completed = true).copy(scheduledTime = "06:00")
+        assertEquals(
+            emptyList<DailyPlanTask>(),
+            findMissedDailyPlanTasks(
+                listOf(task), mapOf("morning-1" to 0), emptyMap(), emptyMap(),
+                date, date.plusDays(1), LocalDateTime.of(date.plusDays(1), java.time.LocalTime.NOON)
+            )
+        )
+    }
+
     @Test fun dailyPlanSummarySeparatesCompletedPartialNotStartedAndMissedTasks() {
         val date = LocalDate.of(2026, 12, 7)
         val tasks = listOf(

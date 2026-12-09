@@ -380,6 +380,22 @@ internal fun dailyPlanDateScopedTaskProgress(
     return dailyPlanTaskProgress(task, counterProgress, counterTargets, quranProgress, prayerDay)
 }
 
+internal fun findMissedDailyPlanTasks(
+    tasks: List<DailyPlanTask>,
+    counterProgress: Map<String, Int>,
+    counterTargets: Map<String, Int>,
+    quranProgress: Map<String, QuranTaskPageProgress>,
+    planDate: LocalDate,
+    today: LocalDate,
+    now: LocalDateTime,
+    prayerDay: PrayerAccountabilityDay? = null
+): List<DailyPlanTask> = tasks.mapNotNull { task ->
+    val time = task.scheduledTime?.let { runCatching { LocalTime.parse(it) }.getOrNull() } ?: return@mapNotNull null
+    val due = LocalDateTime.of(planDate, time)
+    val progress = dailyPlanDateScopedTaskProgress(task, planDate, today, counterProgress, counterTargets, quranProgress, prayerDay)
+    task.takeIf { progress < 1f && !due.isAfter(now) }?.let { due to it }
+}.sortedBy { it.first }.map { it.second }
+
 internal fun summarizeDailyPlanProgress(
     tasks: List<DailyPlanTask>,
     counterProgress: Map<String, Int>,
@@ -395,12 +411,7 @@ internal fun summarizeDailyPlanProgress(
     val completed = progress.count { it >= 1f }
     val partial = progress.count { it > 0f && it < 1f }
     val notStarted = progress.count { it <= 0f }
-    val missed = tasks.count { task ->
-        val time = task.scheduledTime?.let { runCatching { LocalTime.parse(it) }.getOrNull() }
-        val due = time?.let { LocalDateTime.of(planDate, it) }
-        val fraction = dailyPlanDateScopedTaskProgress(task, planDate, today, counterProgress, counterTargets, quranProgress, prayerDay)
-        fraction < 1f && due != null && !due.isAfter(now)
-    }
+    val missed = findMissedDailyPlanTasks(tasks, counterProgress, counterTargets, quranProgress, planDate, today, now, prayerDay).size
     val percent = (progress.average() * 100).toInt()
     return DailyPlanProgressSummary(completed, partial, notStarted, missed, percent)
 }
@@ -667,6 +678,7 @@ internal fun DailyPlanDashboardScreen(
     var tasks by remember(selectedDate) { mutableStateOf(selectedPlanLoad.getOrDefault(emptyList())) }
     val selectedPlanError = selectedPlanLoad.exceptionOrNull()?.message
     var showAdd by remember { mutableStateOf(false) }
+    var showMissedDetails by remember(selectedDate) { mutableStateOf(false) }
     var showAddPrayerTasks by remember { mutableStateOf(false) }
     var editingGroupName by remember { mutableStateOf<String?>(null) }
     var groupNameDraft by remember { mutableStateOf("") }
@@ -794,6 +806,9 @@ internal fun DailyPlanDashboardScreen(
     val progressSummary = summarizeDailyPlanProgressIncludingPrayer(
         tasks, counterProgress, counterTargets, quranProgress, selectedDate, today,
         LocalDateTime.now(), prayerDay
+    )
+    val missedTasks = findMissedDailyPlanTasks(
+        tasks, counterProgress, counterTargets, quranProgress, selectedDate, today, LocalDateTime.now(), prayerDay
     )
     val completedCount = progressSummary.completed
     val percent = selectedClosure?.let { (it.overallScore * 100).toInt() } ?: progressSummary.percent
@@ -1117,6 +1132,34 @@ internal fun DailyPlanDashboardScreen(
                     "يشمل المؤشر الفروض والرواتب المسجلة مع مهام الأذكار والورد القرآني. الشفع والوتر وقيام الليل يظهران كسجل ركعات دون افتراض هدف غير محدد.",
                     color = palette.muted, fontSize = 9.sp, lineHeight = 13.sp
                 )
+                if (missedTasks.isNotEmpty() && selectedClosure == null) {
+                    TextButton(onClick = { showMissedDetails = !showMissedDetails }) {
+                        Text(if (showMissedDetails) "إخفاء تفاصيل المهام الفائتة" else "عرض تفاصيل ${missedTasks.size} مهام فائتة")
+                    }
+                    if (showMissedDetails) {
+                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            missedTasks.forEach { missedTask ->
+                                val fraction = dailyPlanDateScopedTaskProgress(
+                                    missedTask, selectedDate, today, counterProgress, counterTargets, quranProgress, prayerDay
+                                )
+                                Row(
+                                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp))
+                                        .background(palette.background.copy(alpha = .55f)).padding(8.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                        Text(missedTask.title, color = palette.text, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                                        Text(
+                                            listOfNotNull(missedTask.detail.takeIf { it.isNotBlank() }, missedTask.scheduledTime).joinToString(" • "),
+                                            color = palette.muted, fontSize = 9.sp
+                                        )
+                                    }
+                                    Text("${(fraction * 100).toInt()}%", color = palette.accent, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                }
+                            }
+                        }
+                    }
+                }
             }
         }
 
