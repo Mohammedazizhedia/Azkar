@@ -169,3 +169,31 @@ The verified GitHub Actions run #1911 artifact `azkar-quran-offline-package-tanz
 The source text and structural metadata remain separate. Tanzil metadata v1.0 is pinned at 77,234 bytes with SHA-256 `8867c1d88191472adec9db694b3cd9f135b1a2ef580574d32cf888dcb22c5c7a`. The known 56/6,236 ayah-to-page and 25/604 page-start differences against the KFGQPC-derived comparator mean the Tanzil text is adopted, but exact KFGQPC pagination is not yet approved. Keep the page-equivalence gate open.
 
 See `TANZIL_HAFS_TEXT_ADOPTION_2026-12-09.md` for download steps, caveats, artifact details, and remaining gates.
+
+## Public KFGQPC Hafs v3.0 structured page/line candidate — 2026-12-09
+
+A new, publicly inspectable implementation source is now available for a reproducible comparison and possible text-page renderer. This is a candidate data pipeline, not yet an approved replacement for the current app metadata:
+
+- Official publisher reference: [KFGQPC Hafs computer font v3.0](https://qurancomplex.gov.sa/fonts/hafs). The publisher page describes the downloadable ZIP as containing the Unicode font and a digitally certified Word document containing the complete Madinah-Mushaf Hafs text. The page publishes SHA-256 DB6329E457B912E012160EC1EAA5CF15BD2116F47EA0F466A6C8951EA5F95C29 for that font ZIP. This digest must not be confused with the separate source-package digest below.
+- Structured derivative: [quran-ws/quran-text](https://github.com/quran-ws/quran-text), with its [Quran.ws data/API description](https://text.quran.ws/). Its Hafs provenance identifies UthmanicHafs-v-3.0.zip :: UthmanicHafs-v-3.0.docx, source SHA-256 cdec7341b7c684e7b8dd469c4b68988914d2784e924c7e6cbb9cb4b57c24f013.
+- The published Hafs data model exposes word offsets for ayahs, pages, and printed lines (ayah_starts, page_starts, line_starts), and describes 6,236 ayahs, 77,432 words, and 604 pages. This is materially more useful for a true text-based page reader than page numbers alone.
+- The project describes its own data/work as CC BY 4.0 while explicitly retaining KFGQPC terms for the Quran text. Therefore the project licence does not grant permission to redistribute the underlying Quran text/font/artwork beyond the publisher's terms.
+- The public API's hafs.json listing reports a 3.1 MB file and a shortened file digest only; this audit has not downloaded the complete JSON, recomputed its digest, inspected all 604 page/line boundaries, or reproduced the source build. No binary/data asset has been imported into Azkar.
+
+### What this establishes — and what it does not
+
+1. It establishes a traceable candidate source package and a publicly documented structured derivative with page and line offsets.
+2. It does not establish byte identity between the quran-ws source archive and the exact ZIP currently served by the official KFGQPC page; the two recorded digests refer to different named artifacts and must remain separate until inspected.
+3. It does not establish that quran-ws's page/line mapping is error-free or that its rendering is visually identical to the intended 604-page print edition.
+4. It does not by itself grant Azkar permission to redistribute the Word document, font, page artwork, or a derived package. The exact publisher terms for each asset must be reviewed and preserved.
+5. It is not evidence that Azkar currently contains a 604-page viewer, page package, or completed offline download path.
+
+### Required next verification batch
+
+- Obtain the exact official KFGQPC v3.0 source ZIP through the publisher's download route, record retrieval URL/date/size, and verify its published SHA-256 before extraction. Do not substitute the quran-ws derivative archive for this check.
+- Inspect the Word document from the verified ZIP and independently extract the 603 page breaks and printed line boundaries. Compare the resulting complete 6,236-ayah → 604-page mapping and per-page line counts against the quran-ws dataset; emit all mismatches, not only totals.
+- Verify the actual 604-page layout (including page 1, page 2, page 3, page 602, page 603, and page 604) by rendering with the matching KFGQPC font and visually comparing against official reference pages. Confirm the expected 15-line page layout before implementation.
+- Resolve publisher permission for bundling the font and redistributing derived page/line data in an offline application. Keep source text, font, page images/vector artwork, and derived offsets as separately attributed assets with separate hashes and license records.
+- Only after these gates pass, create a madinah_pages package/store/installer and a real page-mode reader. Preserve the existing Tanzil text package and do not silently replace its ayah text.
+
+Current decision: quran-ws is now a useful, public, source-attributed comparator and a potential page/line data input. It is not yet the authoritative Azkar runtime source. The current Tanzil metadata remains unchanged, and the page-equivalence gate stays open.
