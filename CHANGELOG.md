@@ -1140,7 +1140,7 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 
 ## 2026-12-09 — V11 import and Quran-routing audit (in progress)
 
-- Created isolated branch `fix/v11-quran-surah-al-mulk-routing-2026-12-09` from main; no merge or PR yet.
+- Created isolated branch `fix/v11-quran-surah-al-mulk-routing-2026-12-09` from main; Draft PR [#55](https://github.com/Mohammedazizhedia/Azkar/pull/55) is open and unmerged.
 - Corrected V11 import counts: keep source ID 69 (Surah Al-Mulk) in the original JSON but exclude it from adhkar cards; exclude technical row ID 260; expected package = 289 adhkar / 348 placements / 25 groups / zero unclassified placements.
 - Kept 15 proposed categories visibly marked “مقترح —”; preserved missing virtues for IDs 262/263; retained normalized-similar records 91/200 and 120/246 separately.
 - Fixed count parsing for alternative and open-ended source wording (IDs 88, 153, 206) and added regression tests.
