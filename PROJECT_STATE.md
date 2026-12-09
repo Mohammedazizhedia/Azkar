@@ -2079,3 +2079,12 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Settings persisted: chainEnabled, interval seconds, bubbles per chain, max concurrent bubbles, finite/continuous chain count, bubble size and rise duration. Feature defaults OFF; chainCount=0 is continuous.
 - Stable-ID selection cycles through eligible source items without immediate repetition when multiple items exist. The exact dhikr string is passed to the bubble renderer; no placeholder fallback is added.
 - Unit tests cover selector and safe preference defaults/bounds. Latest branch head: `1cf810bcd84f6db77ffce88fbb24d4692183bd4d`. CI #2246 was still running on an earlier event SHA when last checked; latest-head CI remains unverified. No APK/device test.
+
+
+## Bubble Experience — long-dhikr readability gate (2026-12-09)
+- User clarification: very long adhkar must be displayed appropriately; this is a mandatory acceptance requirement for in-app, outside-app and every Chain of Bubbles item.
+- Source inspection at branch head `e12b4973f757725bbfa0690670fb518dd2ad2a8b`: Compose in-app orb and chain currently put the original text in vertically scrollable content; the outside-app service still uses a bounded circular TextView with adaptive auto-sizing and no explicit internal scroll container. Removing the 500-character input cap does **not** prove that a very long string is visually readable in that bounded view.
+- Required behavior: compact collapsed preview is allowed only if one tap exposes the exact full text; expanded orb must provide vertical reading scroll within the circular boundary; preserve Arabic RTL/diacritics; no ellipsis, hidden tail, summary or character/line cap; scrolling must not trigger drag, side-dismiss or burst; accessibility exposes the complete source text.
+- Added the explicit test/acceptance rule to `docs/UX/BUBBLE_STUDIO_SPEC_AR.md` section 16 and PR #71 description. The outside-app scroll implementation and UI/device verification remain OPEN; do not mark complete.
+- Current CI run #2246 is still running on event SHA `1e0d209f1df484e1e1b7874705b8833eccb518fe`, not current branch head `e12b4973f757725bbfa0690670fb518dd2ad2a8b`. Earlier run #2240 failed on the old undefined `windowParams` reference; the current source now uses `bubbleParams`. Do not treat either run as exact-head success.
+- No APK, physical-device QA, merge, or final bubble acceptance is claimed.
