@@ -206,13 +206,13 @@ internal fun createDefaultDailyPlanDhikrTasks(
 
 internal fun copyDailyPlanCustomTasksToNextDate(
     sourceTasks: List<DailyPlanTask>,
-    targetDefaultTasks: List<DailyPlanTask>,
+    targetAutomaticTasks: List<DailyPlanTask>,
     sourceDate: LocalDate,
     canonicalByPlacement: Map<String, String>,
     idFactory: (DailyPlanTask) -> String = { UUID.randomUUID().toString() }
 ): List<DailyPlanTask> {
     val customCopies = sourceTasks
-        .filterNot { it.id.startsWith("default_${sourceDate}_") }
+        .filterNot { it.id.startsWith("default_${sourceDate}_") || it.kind.name.startsWith("QURAN_") }
         .map { task ->
             task.copy(
                 id = idFactory(task),
@@ -220,7 +220,7 @@ internal fun copyDailyPlanCustomTasksToNextDate(
                 completedDhikrIds = emptySet()
             )
         }
-    return mergeDailyPlanTasksByDhikrId(targetDefaultTasks, customCopies, canonicalByPlacement)
+    return mergeDailyPlanTasksByDhikrId(targetAutomaticTasks, customCopies, canonicalByPlacement)
 }
 
 internal fun mergeDailyPlanTasksByDhikrId(
@@ -1249,10 +1249,12 @@ internal fun DailyPlanDashboardScreen(
                 if (selectedDate == today.plusDays(1)) {
                     runCatching {
                         val source = store.load(today)
-                        val targetDefaults = store.load(selectedDate).filter { it.id.startsWith("default_${selectedDate}_") }
+                        val targetAutomaticTasks = store.load(selectedDate).filter {
+                            it.id.startsWith("default_${selectedDate}_") || it.kind.name.startsWith("QURAN_")
+                        }
                         copyDailyPlanCustomTasksToNextDate(
                             sourceTasks = source,
-                            targetDefaultTasks = targetDefaults,
+                            targetAutomaticTasks = targetAutomaticTasks,
                             sourceDate = today,
                             canonicalByPlacement = adhkarOptions.associate { it.id to it.canonicalDhikrId }
                         )

@@ -421,14 +421,16 @@ class DailyPlanTaskProgressTest {
             id = "default_${today.plusDays(1)}_MORNING",
             dhikrIds = listOf("morning-placement")
         )
+        val targetQuran = task(dhikrId = null).copy(id = "quran-tomorrow", kind = DailyTaskKind.QURAN_SURAH, source = "template")
         val source = listOf(
             task(dhikrId = null).copy(id = "default_${today}_MORNING", dhikrIds = listOf("morning-placement")),
             task().copy(id = "manual-duplicate", dhikrId = "same-master-evening-placement", completed = true),
-            task().copy(id = "manual-custom", dhikrId = "custom-placement", completed = true, completedDhikrIds = setOf("custom-placement"))
+            task().copy(id = "manual-custom", dhikrId = "custom-placement", completed = true, completedDhikrIds = setOf("custom-placement")),
+            task(dhikrId = null).copy(id = "quran-today", kind = DailyTaskKind.QURAN_SURAH, source = "template")
         )
         val copied = copyDailyPlanCustomTasksToNextDate(
             sourceTasks = source,
-            targetDefaultTasks = listOf(targetDefault),
+            targetAutomaticTasks = listOf(targetDefault, targetQuran),
             sourceDate = today,
             canonicalByPlacement = mapOf(
                 "morning-placement" to "master-1",
@@ -437,7 +439,7 @@ class DailyPlanTaskProgressTest {
             ),
             idFactory = { "copy-${it.id}" }
         )
-        assertEquals(listOf(targetDefault.id, "copy-manual-custom"), copied.map { it.id })
+        assertEquals(listOf(targetDefault.id, targetQuran.id, "copy-manual-custom"), copied.map { it.id })
         assertEquals(false, copied.last().completed)
         assertEquals(emptySet<String>(), copied.last().completedDhikrIds)
     }
