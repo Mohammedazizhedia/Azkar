@@ -1145,3 +1145,10 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Documentation-only change; no app code, Quran text, APK, version/build, or package identity changed.
 
 - Follow-up research identified a KFGQPC-derived Hafs page comparator with explicit provenance and documented limitations; recorded its source hashes and separate Juz caveats in the Quran metadata audit. No runtime or Quran data changes.
+
+
+### 2026-12-09 — Quran page metadata comparison
+- Compared all 6,236 Hafs ayah starts against a pinned Tanzil metadata v1.0 mirror and the quran-ws KFGQPC-derived Hafs page layer.
+- Found 56 ayah-to-page assignment differences and 25 differing page boundary keys out of 604.
+- Separated Juz evidence: two differences against the old quran-ws CSV layout, zero against its printed quarter grid; one of 240 rubuʿ boundaries differs (15:49 vs 15:50).
+- Recorded exact repository commits/blob IDs and limitations in `docs/quran/QURAN_METADATA_PROVENANCE_AUDIT.md`. No Quran text, runtime data, app code, version/build, package identity, or APK changed.
