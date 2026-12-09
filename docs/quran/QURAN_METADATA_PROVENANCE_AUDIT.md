@@ -197,3 +197,18 @@ A new, publicly inspectable implementation source is now available for a reprodu
 - Only after these gates pass, create a madinah_pages package/store/installer and a real page-mode reader. Preserve the existing Tanzil text package and do not silently replace its ayah text.
 
 Current decision: quran-ws is now a useful, public, source-attributed comparator and a potential page/line data input. It is not yet the authoritative Azkar runtime source. The current Tanzil metadata remains unchanged, and the page-equivalence gate stays open.
+
+## 2026-12-09 — quran-ws runtime integration evidence
+
+The earlier entry above described quran-ws as a candidate only. The implementation branch now integrates the published Kotlin library as an offline Hafs reader source:
+
+- Maven coordinate: `ws.quran:quran-text:0.1.0`; upstream repository inspected at `c3b19838f0c46adc09be0b6a2c7db337052993a5`.
+- Added `QuranWsMushafDataSource`, which loads the bundled Hafs edition and exposes page rendering, source hashes, and the upstream KFGQPC font. The adapter rejects unexpected word/ayah/page totals and validates the font SHA-256 before using it.
+- The reader now uses the bundled source when no user-installed Azkar Quran package exists. A user-installed package continues to take precedence; the existing Tanzil package/catalog flow is not replaced.
+- Added tests for 77,432 words, 6,236 ayahs, 604 pages, first/last-page rendering, and invalid page rejection.
+- Raw `hafs.json` inspection returned 2,163,812 UTF-8 bytes, 77,432 words, 6,236 ayah starts, 604 page starts, and 8,820 line starts. The file's source metadata records KFGQPC v3.0 for text/page boundaries and the 2022 KFGQPC layout CSV for reconstructed line/juz layers.
+- The line layer is not native printed-line data in the v3.0 release: quran-ws says it reconstructs lines from document breaks/paragraphs/headings and reports 6,236/6,236 ayahs agreeing with the 2022 layout CSV. The observed line starts vary from 6 to 15 per page; do not impose a blanket 15-line assumption.
+- The dataset notes two differences between its layout-derived juz starts and the printed division layer (juz 4 and 11). Do not conflate those layers.
+- The dependency includes the quran-ws bundled Quran data and KFGQPC font. The upstream project distinguishes CC BY 4.0 project work from KFGQPC text/font terms. The exact scope of permission for redistributing the font/text in Azkar remains a release gate; this integration branch must not be treated as legal clearance.
+- No official page artwork is included; no visual page-equivalence test has been completed. This is a text page renderer using the source page offsets and reconstructed line breaks.
+- The Android Kotlin plugin was aligned to 2.1.20 to match the upstream Kotlin library's build baseline. CI must validate compatibility before merge.
