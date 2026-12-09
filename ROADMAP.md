@@ -1184,3 +1184,16 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - [ ] Route installed QVP pages into the existing Quran reader while preserving bookmarks, reading progress and Daily Plan links.
 - [ ] Perform offline, RTL, scaling, swipe and word-tap acceptance on Huawei MatePad 2023 and an Android phone.
 - No APK was built from PR #67; version/build/package identity and signing key were not changed.
+
+
+## Quran.ws Madinah installer — merged and CI-verified (2026-12-09)
+
+- [x] Merge secure Quran.ws Madinah TAR.GZ installer (PR #69; squash commit `3f6eed072a3b8d550313da894328013fe778315b`).
+- [x] Exact-head CI #48324057139 passed archive validation, unit tests, Debug/Release Kotlin compilation, Android test-source compilation and Debug/Release lint.
+- [x] Verify all 604 actual upstream word sidecars against Quran.ws Hafs page allocations; test report confirms `reconcilesAll604RealReleaseWordSidecarsAgainstHafsPageIdentitiesWhenCiArchiveIsAvailable` passed.
+- [x] Verify synthetic installer success and rejection of incorrect publisher digest.
+- [ ] Publish a signed `madinah_pages` catalog entry using the separate Ed25519 catalog signing key; do not request or reuse Android APK signing secrets.
+- [ ] Add a dedicated HTTPS/redirect-restricted TAR.GZ downloader and worker that validates signed catalog package identity/version/size/SHA and invokes the installer. Keep Tanzil `quran_text` ZIP handling unchanged.
+- [ ] Connect installed QVP pages to the existing reader, preserving bookmarks, reading position, ayah/word navigation and Daily Plan deep links.
+- [ ] Perform offline, RTL, scaling, swipe, word-tap, lifecycle and update acceptance on Huawei MatePad 2023 and an Android phone.
+- No APK was built by PR #69 CI. Stable Debug certificate, package ID, version/build and Release configuration were not changed.
