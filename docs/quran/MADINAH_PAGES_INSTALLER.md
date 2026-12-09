@@ -45,3 +45,19 @@ A synthetic TAR.GZ test fixture exercises successful installation of the complet
 ## Status boundary
 
 PR #69 currently adds the archive installer and its unit tests only. It does not yet expose page downloads in the UI, does not install the archive automatically, does not validate word-ID alignment, and does not render a page in the application. No APK or device acceptance is claimed.
+
+
+## Merge and exact-head verification — 2026-12-09
+
+- PR #69 is merged to `main` as `3f6eed072a3b8d550313da894328013fe778315b`.
+- Exact-head CI run [#48324057139](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48324057139) passed archive validation, JVM unit tests, Kotlin compilation, Android test-source compilation and lint.
+- The CI report artifact was downloaded and inspected. The real-archive test `reconcilesAll604RealReleaseWordSidecarsAgainstHafsPageIdentitiesWhenCiArchiveIsAvailable` passed; all 604 actual upstream sidecars matched the Quran.ws Hafs page word identity sets. Synthetic installer install and wrong-publisher-digest rejection tests also passed.
+- This proves sidecar identity alignment for the pinned archive, but does not itself wire tap navigation or prove visual correctness on devices.
+
+## Remaining integration gates
+
+- Add a signed `madinah_pages` catalog item and a dedicated TAR.GZ download worker/UI. The existing worker is restricted to `quran_text`; keep that restriction and the Tanzil ZIP flow unchanged.
+- Enforce HTTPS and allowed GitHub release asset redirects, verify the signed catalog entry and package identity/version/size/SHA, then invoke this installer with those authenticated values.
+- Connect the installed directory to `QuranWsPageStore` and `QuranWsPageSurface` in the existing reader while preserving bookmarks, reading progress, ayah/word actions and Daily Plan deep links.
+- Perform offline, RTL, scaling, swipe, word-tap, memory/lifecycle and update tests on Huawei MatePad 2023 and an Android phone.
+- CI did not produce an APK and did not test a physical device. Do not describe the Mushaf as fully integrated until these gates pass.
