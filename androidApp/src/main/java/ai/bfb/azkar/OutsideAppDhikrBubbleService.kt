@@ -407,9 +407,10 @@ internal class OutsideAppDhikrBubbleService : Service() {
                             abs(dx) > dp(8) && abs(dx) > abs(dy) * 1.2f
                         ) {
                             // Cancel the TextView's pending scroll gesture before taking over.
-                            orb.onTouchEvent(MotionEvent.obtain(event).apply {
-                                action = MotionEvent.ACTION_CANCEL
-                            }.also { cancel -> cancel.recycle() })
+                            val cancelEvent = MotionEvent.obtain(event)
+                            cancelEvent.action = MotionEvent.ACTION_CANCEL
+                            orb.onTouchEvent(cancelEvent)
+                            cancelEvent.recycle()
                             orbGestureMode = 1
                         }
                         if (orbGestureMode == 1) {
