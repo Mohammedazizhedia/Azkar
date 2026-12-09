@@ -21,8 +21,11 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.onDispose
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
@@ -37,6 +40,9 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 
@@ -58,8 +64,24 @@ internal fun ChainOfBubblesOverlay(
     modifier: Modifier = Modifier
 ) {
     val active = remember { mutableStateListOf<RisingDhikrBubble>() }
+    val lifecycleOwner = LocalLifecycleOwner.current
+    var appStarted by remember(lifecycleOwner) {
+        mutableStateOf(lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED))
+    }
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            when (event) {
+                androidx.lifecycle.Lifecycle.Event.ON_START -> appStarted = true
+                androidx.lifecycle.Lifecycle.Event.ON_STOP -> appStarted = false
+                else -> Unit
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
 
     LaunchedEffect(
+        appStarted,
         preferences.chainEnabled,
         preferences.chainIntervalSeconds,
         preferences.bubblesPerChain,
@@ -70,7 +92,7 @@ internal fun ChainOfBubblesOverlay(
         candidates
     ) {
         active.clear()
-        if (!preferences.enabled || !preferences.showInApp || !preferences.chainEnabled || candidates.isEmpty()) {
+        if (!appStarted || !preferences.enabled || !preferences.showInApp || !preferences.chainEnabled || candidates.isEmpty()) {
             return@LaunchedEffect
         }
 
