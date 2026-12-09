@@ -156,12 +156,20 @@ private fun RisingBubbleItem(
     val burstScale by animateFloatAsState(if (bursting.value) 1.38f else 1f, tween(160), label = "chain-bubble-burst-scale")
     val burstAlpha by animateFloatAsState(if (bursting.value) 0f else 1f, tween(230), label = "chain-bubble-burst-alpha")
 
-    LaunchedEffect(bubble.instanceId) {
-        progress.animateTo(1f, tween(riseDurationMs.coerceIn(3_000, 60_000)))
-        // Keep an expanded bubble available for reading until the user collapses it.
-        while (expanded.value && !bursting.value) delay(120L)
-        delay(250L)
-        onExpired()
+    // Opening a bubble cancels the current rise animation at its exact progress.
+    // Collapsing it resumes from that point; the text never travels away while being read.
+    LaunchedEffect(bubble.instanceId, expanded.value, bursting.value) {
+        if (bursting.value) return@LaunchedEffect
+        if (!expanded.value && progress.value < 1f) {
+            progress.animateTo(1f, tween(riseDurationMs.coerceIn(15_000, 180_000)))
+        }
+        if (expanded.value) {
+            while (expanded.value && !bursting.value) delay(120L)
+        }
+        if (!bursting.value) {
+            delay(250L)
+            onExpired()
+        }
     }
     LaunchedEffect(bursting.value) {
         if (bursting.value) {
