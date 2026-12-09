@@ -1143,3 +1143,5 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Recorded that structural coverage tests do not prove page-for-page equivalence with a specific King Fahd Complex Madinah Mushaf edition.
 - Added the independent reference artifact, out-of-band checksum, 6,236-ayah comparison, fixtures, and device acceptance as explicit open gates.
 - Documentation-only change; no app code, Quran text, APK, version/build, or package identity changed.
+
+- Follow-up research identified a KFGQPC-derived Hafs page comparator with explicit provenance and documented limitations; recorded its source hashes and separate Juz caveats in the Quran metadata audit. No runtime or Quran data changes.
