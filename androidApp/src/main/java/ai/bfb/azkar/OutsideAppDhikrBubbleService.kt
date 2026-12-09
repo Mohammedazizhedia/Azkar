@@ -464,11 +464,17 @@ internal class OutsideAppDhikrBubbleService : Service() {
                                 root.performClick()
                             }
                         }
+                        // End axis arbitration with this pointer stream.
+                        orbGestureSession.reset()
+                        orbGestureMode = 0
                         true
                     }
                     MotionEvent.ACTION_CANCEL -> {
                         handler.removeCallbacks(longPress)
                         orb.onTouchEvent(event)
+                        orbGestureSession.reset()
+                        orbGestureMode = 0
+                        orbMoved = false
                         true
                     }
                     else -> {
