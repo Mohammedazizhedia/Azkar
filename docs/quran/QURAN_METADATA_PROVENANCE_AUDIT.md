@@ -112,3 +112,6 @@ Examples of differing page starts include page 121 (quran-ws 5:78; Tanzil 5:77),
 4. Inspect each differing page against the corresponding KFGQPC printed Hafs page and resolve whether the selected product target is the standard 604-page Madinah Hafs edition represented by the KFGQPC source.
 5. Review redistribution terms before importing any quran-ws-derived data or KFGQPC source material.
 6. Keep the app's current Tanzil mapping unchanged until the source checksums, print-level resolution, license review, regression fixtures, CI, and device page acceptance are complete.
+
+
+The complete deterministic output is now checked in at `docs/quran/fixtures/HAFS_TANZIL_VS_KFGQPC_COMPARISON_2026-12-09.json`. It contains all 56 ayah-to-page assignment differences, all 25 page-boundary key differences, both CSV Juz differences, the zero-difference printed-quarter Juz comparison, and the single rubuʿ boundary difference. This fixture records the exact repository commits and Git blob identifiers used; it is a comparison artifact, not approved replacement data.
