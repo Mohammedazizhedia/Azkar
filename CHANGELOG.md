@@ -1328,3 +1328,10 @@ Quran metadata provenance audit
 - Added the user-provided stable signed-catalog URL as the Download Center default, retaining the editable field and any previously saved custom URL.
 - The URL currently returns 404 because the `quran-content` branch has not yet been published. No catalog is live and no APK was built.
 - Exact-head CI remains pending; PR #83 is Draft and unmerged.
+
+
+## 2026-12-10 — Bubble reading-speed correction
+- Fixed the in-app Chain of Bubbles so expanding a bubble cancels its rise animation at the current position; collapsing resumes from that position. A reader is no longer carried off-screen while reading.
+- Changed the default rise duration from 12 to 45 seconds and widened the persisted speed-control range to 15–180 seconds. Longer duration means slower movement.
+- Existing saved values remain intact; only a missing preference uses the new 45-second default. No counter, dhikr content, or scheduling semantics changed.
+- Exact-head Gradle/CI and phone/tablet validation are still required; no APK or device test is claimed.
