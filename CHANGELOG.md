@@ -1,3 +1,7 @@
+## 2026-12-10 — Persisted curtain defaults aligned
+
+- Corrected the preferences repository fallback values to 18dp icon size and 72% curtain width so first-run settings actually use the compact design.
+
 ## 2026-12-10 — Curtain CI correction
 
 - CI run #2278 found one Kotlin syntax error in the subgroup Dhikr drag-handle block (`MainActivity.kt:1602`): duplicate closing parenthesis.
