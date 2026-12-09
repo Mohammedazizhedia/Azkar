@@ -1,3 +1,9 @@
+## 2026-12-10 — Quran reader/catalog integration merged
+
+PR #83 is merged to main as `0005c08684d4f77bac24add76a95a39022ef26a3`. Exact-head CI #2306 passed Kotlin/tests/lint, catalog builder/signature tests, pinned Quran.ws archive validation and Tanzil package validation. The stable Debug certificate check passed; APK build was skipped. The default Download Center URL is in main, but the `quran-content` branch/catalog is not published and the URL still returns 404. Next gate: dedicated Ed25519 publisher secret + manual `publish_catalog=true` workflow; then verify catalog/signature, build Debug APK and perform tablet/phone offline acceptance. No device test or APK delivery is claimed.
+
+---
+
 ## Daily Plan Dhikr session navigation — 2026-12-09
 
 A clean implementation branch from current main now routes Dhikr plan tasks into a unified normal Dhikr session spanning selected main groups/subgroups. Membership is resolved against V11 canonical IDs, de-duplicated, and rendered in source order. Back returns to the exact originating plan date. Two JVM tests were added; CI is pending. This does not close Issue #24 or device acceptance. Do not merge the old divergent 2026-12-07 feature branch.
