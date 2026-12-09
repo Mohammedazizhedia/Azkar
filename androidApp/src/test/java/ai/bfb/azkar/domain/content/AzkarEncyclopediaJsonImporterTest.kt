@@ -99,6 +99,12 @@ class AzkarEncyclopediaJsonImporterTest {
         assertTrue(imported.placements.none { it.sectionTitleAr == "أدعية القرآن" })
         assertEquals(null, imported.dhikr.single { it.id == "encyclopedia-v11-262" }.virtueAr)
         assertEquals(null, imported.dhikr.single { it.id == "encyclopedia-v11-263" }.virtueAr)
+        listOf(221, 224).forEach { sourceId ->
+            val placement = imported.placements.single {
+                it.sourceItemId == sourceId && it.sectionTitleAr == "مقترح — أدعية القرآن"
+            }
+            assertEquals(null, placement.subgroupTitleAr)
+        }
         assertEquals(BatchStatus.DRAFT, imported.batch.status)
     }
 
