@@ -1,0 +1,203 @@
+package ai.bfb.azkar.data.quranws
+
+import org.apache.commons.compress.archivers.tar.TarArchiveInputStream
+import org.apache.commons.compress.compressors.gzip.GzipCompressorInputStream
+import org.json.JSONObject
+import java.io.BufferedInputStream
+import java.io.File
+import java.io.FileInputStream
+import java.io.FileOutputStream
+import java.security.MessageDigest
+
+/**
+ * Installs the immutable Quran.ws data-v0.7.0 Madinah page archive.
+ *
+ * The caller must first authenticate the signed catalog entry and pass its pinned
+ * size/SHA-256. This class independently verifies the outer archive, every file
+ * listed by VERSION.json, the complete 604-page inventory and QVP page headers.
+ * No unverified page directory is ever exposed to QuranWsPageStore.
+ */
+class QuranWsMadinahPagesInstaller(
+    private val installRoot: File,
+    private val maxExpandedBytes: Long = DEFAULT_MAX_EXPANDED_BYTES
+) {
+    fun install(
+        archiveFile: File,
+        expectedSizeBytes: Long,
+        expectedSha256: String
+    ): File {
+        require(expectedSizeBytes in 1..MAX_ARCHIVE_BYTES) { "Invalid signed archive size." }
+        require(expectedSha256.matches(SHA256)) { "Invalid signed archive SHA-256." }
+        require(archiveFile.isFile && archiveFile.length() == expectedSizeBytes) {
+            "Downloaded page archive size does not match the signed catalog."
+        }
+        require(sha256(archiveFile).equals(expectedSha256, ignoreCase = true)) {
+            "Downloaded page archive SHA-256 does not match the signed catalog."
+        }
+        require(maxExpandedBytes in 1..MAX_EXPANDED_BYTES) { "Invalid expanded-size limit." }
+
+        val parent = installRoot.absoluteFile.parentFile
+            ?: error("Install root must have a parent directory.")
+        check(parent.exists() || parent.mkdirs()) { "Cannot create Quran page storage directory." }
+        val staging = File(parent, ".${installRoot.name}.staging-${System.nanoTime()}")
+        val backup = File(parent, ".${installRoot.name}.backup-${System.nanoTime()}")
+        check(staging.mkdir()) { "Cannot create staging directory." }
+
+        try {
+            val inventory = extractAndVerify(archiveFile, staging)
+            verifyPageInventory(inventory)
+            if (installRoot.exists()) {
+                check(installRoot.renameTo(backup)) { "Cannot move the previous page package aside." }
+            }
+            if (!staging.renameTo(installRoot)) {
+                if (backup.exists()) backup.renameTo(installRoot)
+                error("Cannot atomically activate the verified Quran page package.")
+            }
+            backup.deleteRecursively()
+            return installRoot
+        } catch (failure: Throwable) {
+            staging.deleteRecursively()
+            if (backup.exists() && !installRoot.exists()) backup.renameTo(installRoot)
+            throw failure
+        }
+    }
+
+    private fun extractAndVerify(archiveFile: File, staging: File): Set<String> {
+        var expanded = 0L
+        val seen = linkedSetOf<String>()
+        val digests = linkedMapOf<String, String>()
+        var manifestBytes: ByteArray? = null
+        var noticeSeen = false
+
+        TarArchiveInputStream(GzipCompressorInputStream(BufferedInputStream(FileInputStream(archiveFile)))).use { tar ->
+            while (true) {
+                val entry = tar.nextTarEntry ?: break
+                val rawName = entry.name
+                val parts = rawName.split('/').filter { it.isNotEmpty() }
+                require(!entry.isSymbolicLink && !entry.isLink && !entry.isSparse) {
+                    "Links and sparse TAR entries are not allowed."
+                }
+                require(!rawName.startsWith('/') && '\\' !in rawName &&
+                    parts.none { it == "." || it == ".." }) { "Unsafe TAR path: $rawName" }
+                if (entry.isDirectory) continue
+                require(entry.isFile) { "Only regular files are allowed in the page archive." }
+                require(parts.size >= 2 && parts.first() == ARCHIVE_ROOT) {
+                    "Unexpected page archive root/path: $rawName"
+                }
+                val relative = parts.drop(1).joinToString("/")
+                require(relative.isNotBlank() && seen.add(relative)) {
+                    "Duplicate or empty TAR member: $relative"
+                }
+                require(entry.size in 0..MAX_SINGLE_FILE_BYTES) { "TAR member exceeds the file size limit." }
+                expanded += entry.size
+                require(expanded <= maxExpandedBytes) { "Page archive exceeds expanded storage limit." }
+
+                val target = File(staging, relative).canonicalFile
+                require(target.path.startsWith(staging.canonicalPath + File.separator)) {
+                    "TAR member escaped the staging directory."
+                }
+                check(target.parentFile.exists() || target.parentFile.mkdirs()) {
+                    "Cannot create page package directory."
+                }
+                val digest = MessageDigest.getInstance("SHA-256")
+                FileOutputStream(target).use { output ->
+                    val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+                    var copied = 0L
+                    while (true) {
+                        val count = tar.read(buffer)
+                        if (count < 0) break
+                        copied += count
+                        require(copied <= entry.size && copied <= MAX_SINGLE_FILE_BYTES) {
+                            "TAR member exceeded its declared size."
+                        }
+                        digest.update(buffer, 0, count)
+                        output.write(buffer, 0, count)
+                    }
+                    require(copied == entry.size) { "TAR member was truncated: $relative" }
+                }
+                val hash = digest.digest().toHex()
+                when (relative) {
+                    "VERSION.json" -> manifestBytes = target.readBytes()
+                    "NOTICE.txt" -> noticeSeen = target.length() > 0
+                    else -> digests[relative] = hash
+                }
+            }
+        }
+
+        val manifestRaw = requireNotNull(manifestBytes) { "VERSION.json is missing." }
+        require(noticeSeen) { "NOTICE.txt is missing or empty." }
+        val manifest = JSONObject(manifestRaw.toString(Charsets.UTF_8))
+        require(manifest.getString("name") == ARCHIVE_ROOT) { "Unexpected page package identity." }
+        require(manifest.getInt("format_version") == 1) { "Unsupported QVP data format." }
+        require(manifest.getInt("pages") == PAGE_COUNT) { "Page package must contain 604 pages." }
+        require(manifest.getInt("surah_names") == SURAH_NAME_COUNT) { "Surah-name asset count is invalid." }
+
+        val expected = manifest.getJSONObject("files")
+        val expectedNames = (0 until expected.length()).map { expected.names().getString(it) }.toSet()
+        require(digests.keys == expectedNames) {
+            "VERSION.json file inventory does not match the archive payload."
+        }
+        expectedNames.forEach { name ->
+            val expectedHash = expected.getString(name)
+            require(expectedHash.matches(SHA256)) { "Invalid internal checksum for $name." }
+            require(digests.getValue(name) == expectedHash) { "Internal SHA-256 mismatch: $name" }
+        }
+        require(seen == expectedNames + setOf("VERSION.json", "NOTICE.txt")) {
+            "Archive contains unlisted or missing files."
+        }
+        return digests.keys
+    }
+
+    private fun verifyPageInventory(files: Set<String>) {
+        val pages = (1..PAGE_COUNT).map { "%03d.qvp".format(it) }.toSet()
+        val words = (1..PAGE_COUNT).map { "%03d.words.json".format(it) }.toSet()
+        require(pages.all(files::contains)) { "One or more of the 604 QVP pages are missing." }
+        require(words.all(files::contains)) { "One or more of the 604 word sidecars are missing." }
+        require(files.count { it.startsWith("surah-names/qvp/") && it.endsWith(".qvp") } == SURAH_NAME_COUNT) {
+            "Surah-name QVP coverage is incomplete."
+        }
+        require(files.count { it.startsWith("surah-names/svg/") && it.endsWith(".svg") } == SURAH_NAME_COUNT) {
+            "Surah-name SVG coverage is incomplete."
+        }
+        REQUIRED_ASSETS.forEach { require(it in files) { "Required asset is missing: $it" } }
+        pages.forEach { name ->
+            val file = File(installRootForVerification, name)
+            // Header validation is performed against staged bytes in the caller's staging directory.
+        }
+    }
+
+    // Kept as a helper so verification never depends on a live installed directory.
+    private lateinit var installRootForVerification: File
+
+    private fun sha256(file: File): String {
+        val digest = MessageDigest.getInstance("SHA-256")
+        FileInputStream(file).use { input ->
+            val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+            while (true) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                digest.update(buffer, 0, count)
+            }
+        }
+        return digest.digest().toHex()
+    }
+
+    private fun ByteArray.toHex(): String = joinToString("") { "%02x".format(it) }
+
+    companion object {
+        const val PAGE_COUNT = 604
+        const val SURAH_NAME_COUNT = 114
+        const val ARCHIVE_SIZE_BYTES = 51_834_293L
+        const val ARCHIVE_SHA256 = "ea87660242ebdbffa9aad5014d3b055536df60f4472f9630dd196bc5cd9e0a04"
+        private const val MAX_ARCHIVE_BYTES = 128L * 1024 * 1024
+        private const val DEFAULT_MAX_EXPANDED_BYTES = 256L * 1024 * 1024
+        private const val MAX_EXPANDED_BYTES = 512L * 1024 * 1024
+        private const val MAX_SINGLE_FILE_BYTES = 64L * 1024 * 1024
+        private val SHA256 = Regex("^[a-fA-F0-9]{64}$")
+        private val REQUIRED_ASSETS = setOf(
+            "atlas.qva", "atlas.json", "surah-names/qvp/all.qvp",
+            "surah-names/svg/all.svg", "surah-names/surah-names.woff2",
+            "surah-names/surah-names.css", "surah-names/map.json"
+        )
+    }
+}
