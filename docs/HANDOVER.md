@@ -1240,3 +1240,5 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - External bubble now uses configured motion and haptics.
 - Removed misleading UI toggles for unsupported lock-screen request, unimplemented scheduled triggers/quiet hours, and unimplemented curtain reduced-motion. Existing preference fields were retained for compatibility.
 - Exact-head CI must be rerun; physical QA on Huawei MatePad 2023 and an Android phone remains mandatory. No APK/Release, merge, version, build number, package ID, or signing change was made.
+- Curtain gestures now use explicit configurable left/right edge detection; generic drawer swipe recognition is disabled to prevent accidental opening from the middle of content.
+- Activity configuration changes (including tablet rotation) no longer trigger a false background state. Service sync reads durable preferences before starting, so a stale UI snapshot cannot undo notification Stop.
