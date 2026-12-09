@@ -1240,3 +1240,6 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - `DailyPlanClosureSnapshot.progressSnapshotJson` is now the frozen detail payload, not just aggregate scores. It stores task-level progress, dhikr counter/target, Quran visited pages, prayer records (including missed reason, makeup, rawatib, adhan/dua, jamaah and post-prayer adhkar), night prayer, and implicit prayer progress.
 - Dashboard uses archive values for closed-day overall percentage, weekly history and task/group progress. It blocks edits/navigation into mutating adhkar/Quran/prayer workflows for a closed date. Archive read errors block edits and are flagged in weekly history.
 - Workflow run `48229584624` was observed pending on prior code head `791b6a718e3b6e8de56b6dfe8c83903a4cbb93d7`; after the next commit, check the new exact-head workflow instead. No test/build success claim.
+
+- Archive schema is now v3; `DailyPlanClosureSnapshot.dayKind` persists ordinary/Friday/Eid al-Fitr/Eid al-Adha. Coordinator accepts `eidDates` overrides; UI has not yet been wired to an Eid calendar or manual date override. Timezone IDs are validated.
+- Store round-trip test now includes frozen progress JSON and Eid day kind. Tests remain unexecuted.
