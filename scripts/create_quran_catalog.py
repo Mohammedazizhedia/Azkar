@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build and Ed25519-sign the standalone Tanzil Quran-text catalog.
+"""Build and Ed25519-sign the Quran text and Madinah page catalog.
 
 The private key is supplied only through AZKAR_QURAN_CATALOG_PRIVATE_KEY_BASE64
 (base64-encoded PKCS#8 DER). It is never written to disk or printed.
