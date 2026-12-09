@@ -1902,3 +1902,16 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Acceptance still required: physical Huawei MatePad 2023 and Android phone testing; grant/revoke overlay permission; notification Restore/Stop; foreground/background lifecycle; tap/long-press/drag/dock; teardown and OEM/battery behavior. No APK was built and no device acceptance is claimed.
 - Android only. HarmonyOS requires a separate ArkUI implementation. Lock-screen visibility and boot auto-start are not promised. Review Android `specialUse` foreground-service/store policy before release.
 - No merge, APK build, download, version/build change, package-ID change, or release action was performed for this handover. Preserve `0.3.0-dev` / build `10` and Debug-only policy.
+
+
+## V11 encyclopedia import audit — 2026-12-09 (workstream in progress)
+
+- Active branch: `fix/v11-quran-surah-al-mulk-routing-2026-12-09`, based on main at `51a8fc703997eb6e8d99dbd8d717645255aac0e3`. No PR has been opened or merged at this checkpoint.
+- User decision recorded: Surah Al-Mulk (V11 source ID 69) remains in the original JSON but is not an adhkar card; its display belongs to Quran/Mushaf. The V11 adhkar importer now excludes it rather than placing it in an unclassified GENERAL fallback. The importer does not itself add the surah to the Quran asset.
+- V11 source inventory: 291 master rows; technical feature row ID 260 excluded; Quran-only ID 69 excluded from adhkar package; expected output 289 canonical adhkar, 348 placements, 25 groups, zero unclassified placements.
+- Importer now preserves visible “مقترح —” labels and `proposed-` IDs for 15 proposed groups; preserves two empty virtue fields (IDs 262/263); retains two normalized-similar pairs (91/200 and 120/246) as separate records.
+- Repetition parser fix: ID 88 alternatives 10/100/1; ID 206 alternatives 10/100; ID 153 open-ended “100 or more” remains unresolved for editorial review. Original count wording remains preserved.
+- Store refresh logic now stages a new immutable revision when the same source transform changes, preserves other user staged/approved batches, updates current automatically only when the authoritative current package is still untouched DRAFT revision 1, and does not overwrite REVIEW/APPROVED current content.
+- Tests added/updated in JVM and Android instrumentation source. **CI/Gradle execution is pending**; no APK, device test, merge, or release is claimed. Version remains 0.3.0-dev / build 10; Debug-only policy remains.
+- Detailed audit and count reconciliation: `docs/content/ENCYCLOPEDIA_IMPORT_REVIEW.md`.
+- Next gate: run exact-head CI, inspect test results, then validate the file-picker JSON path on a physical Android device. Separately verify that Quran/Mushaf already serves Surah Al-Mulk from its Quran source; do not duplicate the V11 full-surah text into adhkar.
