@@ -1,3 +1,11 @@
+## Side curtain UX repair decisions — 2026-12-09
+
+- Use compact card rows for categories, subgroups, individual Dhikr entries and curtain tools; each card uses a semantic icon inside a restrained tinted icon tile, clear selected state and smaller typography.
+- Drag/drop targets must use the same stable namespaced key for both the measured row-centre map and candidate target list. Normalize the namespace only at the persistence boundary.
+- Category reorder remains category-scoped; subgroup reorder remains within its parent category; individual Dhikr reorder remains within its parent subgroup and uses the existing personalization repository. No item may implicitly cross a parent boundary.
+- Prefer compact defaults (72% curtain width, 18dp icons); constrain runtime presentation of older saved values to avoid oversized layouts without rewriting unrelated preferences.
+- Keep this work isolated on a clean branch from current main. Closed PR #31 is historical reference only. CI/device acceptance is a separate completion gate.
+
 # Architecture & Product Decisions
 
 ## Daily Plan & Dhikr — merged and CI-validated (2026-12-07)
