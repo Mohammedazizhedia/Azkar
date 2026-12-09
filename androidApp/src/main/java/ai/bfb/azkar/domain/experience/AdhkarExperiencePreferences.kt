@@ -31,7 +31,9 @@ data class DhikrBubblePreferences(
     val maxConcurrentBubbles: Int = 3,
     val chainCount: Int = 1,
     val chainBubbleSizeDp: Int = 52,
-    val chainRiseDurationSeconds: Int = 12
+    val chainRiseDurationSeconds: Int = 12,
+    /** When enabled, expanded bubbles use scrollable full-text reading instead of shrinking text to fit. */
+    val longTextDisplayEnabled: Boolean = true
 ) {
     init {
         require(opacityPercent in 0..100)
