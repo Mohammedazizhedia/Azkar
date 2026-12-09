@@ -51,13 +51,26 @@ class LocalContentPackageStore(context: Context) {
                 return packageToInstall
             }
 
+            fun hasSameImportedPayload(existing: ContentPackage): Boolean =
+                existing.batch.id == packageToInstall.batch.id &&
+                    existing.contentVersion == packageToInstall.contentVersion &&
+                    existing.dhikr.size == packageToInstall.dhikr.size &&
+                    existing.dhikr.zip(packageToInstall.dhikr).all { (stored, incoming) ->
+                        stored.copy(editorialStatus = incoming.editorialStatus) == incoming
+                    } &&
+                    existing.placements == packageToInstall.placements
+
+            if (hasSameImportedPayload(current)) {
+                if (previousBatchId != packageToInstall.batch.id) {
+                    writeAtomically(AtomicFile(marker), packageToInstall.batch.id)
+                }
+                return current
+            }
+
             val stagedPackages = listPackages(stagedDirectory)
             val identicalStaged = stagedPackages.firstOrNull {
-                it.batch.id == packageToInstall.batch.id &&
-                    (it.batch.status == BatchStatus.DRAFT || it.batch.status == BatchStatus.REVIEW) &&
-                    it.contentVersion == packageToInstall.contentVersion &&
-                    it.dhikr == packageToInstall.dhikr &&
-                    it.placements == packageToInstall.placements
+                (it.batch.status == BatchStatus.DRAFT || it.batch.status == BatchStatus.REVIEW) &&
+                    hasSameImportedPayload(it)
             }
             if (identicalStaged != null) {
                 if (previousBatchId != packageToInstall.batch.id) {
