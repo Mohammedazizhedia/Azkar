@@ -1063,7 +1063,7 @@ internal fun DailyPlanDashboardScreen(
                             val prayerRecordManaged = isPrayerTask
                             val readingProgress = quranProgress[task.id]
                             val taskProgressForCheckbox = selectedClosure?.let {
-                                DailyPlanClosureCoordinator.closedTaskProgress(it.progressSnapshotJson, task.id)
+                                DailyPlanClosureCoordinator.closedTaskProgress(it.progressSnapshotJson, task.id) ?: 0f
                             } ?: dailyPlanDateScopedTaskProgress(
                                 task, selectedDate, today, counterProgress, counterTargets, quranProgress, prayerDay
                             )
@@ -1110,7 +1110,7 @@ internal fun DailyPlanDashboardScreen(
                                     )
                                 }
                                 val taskProgress = selectedClosure?.let {
-                                    DailyPlanClosureCoordinator.closedTaskProgress(it.progressSnapshotJson, task.id)
+                                    DailyPlanClosureCoordinator.closedTaskProgress(it.progressSnapshotJson, task.id) ?: 0f
                                 } ?: dailyPlanDateScopedTaskProgress(task, selectedDate, today, counterProgress, counterTargets, quranProgress, prayerDay)
                                 if (isPrayerTask) {
                                     Text(
@@ -1139,6 +1139,7 @@ internal fun DailyPlanDashboardScreen(
                                 } else if (task.dhikrId != null) {
                                     val frozenCounter = selectedClosure?.let {
                                         DailyPlanClosureCoordinator.closedDhikrCounterValues(it.progressSnapshotJson, task.dhikrId)
+                                            ?: (0 to task.target)
                                     }
                                     val current = frozenCounter?.first ?: (counterProgress[task.dhikrId] ?: 0).coerceAtLeast(0)
                                     val target = frozenCounter?.second ?: (counterTargets[task.dhikrId] ?: task.target)
