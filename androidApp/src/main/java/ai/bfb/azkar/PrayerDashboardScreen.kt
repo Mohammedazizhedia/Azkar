@@ -4,6 +4,7 @@ import ai.bfb.azkar.data.widget.SharedPreferencesPrayerDashboardRepository
 import ai.bfb.azkar.data.widget.SharedPreferencesPrayerLocationsRepository
 import ai.bfb.azkar.domain.widget.*
 import ai.bfb.azkar.domain.prayer.PrayerDhikrBundles
+import ai.bfb.azkar.domain.prayer.FardPrayer
 import ai.bfb.azkar.domain.settings.TimeFormatPreference
 import java.time.LocalDate
 import java.time.Instant
@@ -168,7 +169,21 @@ internal fun PrayerDashboardScreen(
             }
         }
         LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(bottom = 112.dp)) {
-            if (settings == null || current == null) {
+            if (initialAccountabilityPrayer != null && settings != null && current != null) {
+                item {
+                    PrayerAccountabilityPanel(
+                        date = current.first.toLocalDate(),
+                        openInitially = true,
+                        initialPrayer = initialAccountabilityPrayer,
+                        surface = surface,
+                        accent = accent,
+                        text = text,
+                        muted = muted,
+                        onFollowUpConfigChanged = { PrayerAlarmScheduler.scheduleUpcoming(context.applicationContext) },
+                        onOpenPrayerDhikr = onOpenPrayerDhikr
+                    )
+                }
+            } else if (settings == null || current == null) {
                 item {
                     AzkarGlassSurface(modifier = Modifier.fillMaxWidth(), tint = surface.copy(alpha = 1f), accent = accent, opacity = glassOpacity, glow = glassGlow, cornerRadius = cardCornerRadius.coerceIn(8f, 30f).dp, borderWidth = 0.dp) {
                         Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
