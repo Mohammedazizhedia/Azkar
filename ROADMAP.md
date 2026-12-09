@@ -1,3 +1,12 @@
+## Curtain repair — CI correction status (2026-12-10)
+
+- [x] Inspect failed CI #2278 and identify the Kotlin syntax error at MainActivity.kt:1602.
+- [x] Remove the duplicate closing parenthesis (commit `8da084068100e4d34075530f8f166e87bc266aee`).
+- [ ] Confirm a new CI run on the corrected exact PR head passes unit tests, debug/release Kotlin compilation, Android test compilation and lint.
+- [ ] Fix any remaining exact-head failures.
+- [ ] Complete phone and Huawei MatePad drag/drop, RTL, scrolling, accessibility and persisted-order checks.
+- CI #2278 was on the preceding head and failed; it is not evidence about the corrected head.
+
 ## Side curtain UX repair — 2026-12-09
 
 Implementation branch: `fix/curtain-cards-icons-reorder-current-main-2026-12-09`, based on current `main`.
