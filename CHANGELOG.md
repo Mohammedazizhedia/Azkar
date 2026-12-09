@@ -1,3 +1,10 @@
+## 2026-12-09 — Quranic ayah card formatting (PR #61)
+
+- Removed the extra curly-brace wrapper from Quranic text rendered in adhkar cards.
+- Stripped source-markup braces after basmala separation so Al-Falaq and An-Nas render without visible wrapper braces.
+- Preserved source JSON, ayah wording, embedded verse numbers, basmala, and surah/ayah references.
+- Added JVM regression tests. Exact-head CI and physical-device QA remain pending; no APK or merge.
+
 ## 2026-12-08 — Coordinator audit and scope split
 
 - Reconciled merged PRs, open workstreams and current main at `8d315638a4c4488fa488c6fb76a5c6dc787dc692`.
