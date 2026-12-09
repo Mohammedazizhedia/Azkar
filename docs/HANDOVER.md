@@ -1403,3 +1403,10 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - Added `BubbleOverlayGestureSession` as a pure domain helper and used it in the outside-app orb. The first decisive axis remains locked until the touch stream ends; a vertical reading gesture cannot turn into a window drag after diagonal drift.
 - Added unit tests for vertical lock, horizontal lock and reset. Commits: `ae5276f847252759e02333d1a748b5fb3c4911f8`, `b64353629db76d414d4bfcd92079177024b0989b`, `cd5da01311f86bbbe4aa055a757b7221cf3e1847`, `78c4429f7732286ee30abfc06aa83ee55993a67a`.
 - Tests not executed; latest-head CI and physical Android QA remain outstanding.
+
+## متابعة فقاعة الذكر الخارجية — 2026-12-09
+
+- آخر تعديل مصدر: `e9b8772fd109e56c6b7d201f3bf57a86f15f1e0f` في `OutsideAppDhikrBubbleService.kt`.
+- تعاد الآن جلسة محور الإيماءة إلى `UNDECIDED` عند `ACTION_UP` و`ACTION_CANCEL`، ويُصفّر وضع التحكيم؛ كما تُصفّر علامة الحركة عند الإلغاء. هذا تنظيف لدورة حياة جلسة اللمس ولا يثبت نجاح تمرير TextView على Android.
+- قبل أي اعتماد: راجع تدفق `ACTION_DOWN/MOVE/UP/CANCEL`، واختبر النص العربي الطويل جدًا مع التشكيل حتى آخر سطر، والتمرير مع الانحراف القطري، والطي، والسحب الجانبي، والضغط المطول، وTalkBack على هاتف وتابلت.
+- لا توجد نتائج اختبارات أو CI أو APK أو QA أجهزة على هذا الرأس حتى الآن. لا تدمج PR #71 ولا تغيّر الإصدار/التوقيع.
