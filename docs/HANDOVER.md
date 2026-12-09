@@ -1242,3 +1242,10 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - Exact-head CI must be rerun; physical QA on Huawei MatePad 2023 and an Android phone remains mandatory. No APK/Release, merge, version, build number, package ID, or signing change was made.
 - Curtain gestures now use explicit configurable left/right edge detection; generic drawer swipe recognition is disabled to prevent accidental opening from the middle of content.
 - Activity configuration changes (including tablet rotation) no longer trigger a false background state. Service sync reads durable preferences before starting, so a stale UI snapshot cannot undo notification Stop.
+
+
+## Handover — Curtain gesture interception fix (2026-12-09)
+
+- Commit `0705e9deedd5c37582ab8beaea38cd59b7f97ef5` updates `MainActivity.kt` on the coordinated integration branch.
+- The previous recognizer observed horizontal drags across the entire content column and only filtered by edge at drag end; that could consume horizontal swipes intended for adhkar cards. The replacement checks the initial down position first, requires an unconsumed down, and only then participates in horizontal touch-slop/drag handling for the enabled physical edge.
+- Exact-head CI and physical touch QA remain pending. No APK/Release, merge, package ID, version/build number, or signing change.
