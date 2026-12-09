@@ -1,3 +1,12 @@
+## Verified checkpoint — Quran reader/catalog integration merged (2026-12-10)
+
+- PR [#83](https://github.com/Mohammedazizhedia/Azkar/pull/83) is merged to main (squash commit `0005c08684d4f77bac24add76a95a39022ef26a3`).
+- Exact-head CI [#2306](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48423136455) passed Kotlin/tests/lint, catalog signing tests, Quran.ws pinned archive validation and Tanzil package validation. APK job was skipped; no APK or device acceptance.
+- The default catalog URL is now in main, but `quran-content` does not exist yet and the URL still returns 404. Signed publication is the next gate; it needs the dedicated Ed25519 secret and manual workflow dispatch.
+- After publication, verify catalog + signature, then build Debug APK and test the 604-page download and offline reader on tablet/phone.
+
+---
+
 ## Download Center URL integration — 2026-12-10
 
 - Done in Draft PR #83: set the user-provided stable catalog URL as the default, retain editable URL input, and preserve existing saved custom URLs.
