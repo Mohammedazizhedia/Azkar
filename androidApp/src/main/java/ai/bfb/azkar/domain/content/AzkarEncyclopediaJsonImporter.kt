@@ -182,6 +182,12 @@ object AzkarEncyclopediaJsonImporter {
             java.text.Normalizer.normalize(value, java.text.Normalizer.Form.NFD)
                 .replace(Regex("[\\u064B-\\u065F\\u0670\\u0640]"), "")
                 .replace(Regex("\\s+"), "")
+                // Source-only Quran wrappers may be either legacy braces or the
+                // canonical ornamental pair; they must not affect the surah fingerprint.
+                .replace("{", "")
+                .replace("}", "")
+                .replace("﴿", "")
+                .replace("﴾", "")
                 .removePrefix("بسماللهالرحمنالرحيم")
 
         val alMulkSourceRecord = (0 until master.length())
