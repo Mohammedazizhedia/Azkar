@@ -277,6 +277,15 @@ class MainActivity : ComponentActivity() {
         // A DND restoration alarm may have fired while policy access was revoked.
         // Reconcile it when returning from system settings or reopening the app.
         restorePrayerQuietModeIfExpired(this)
+        val bubblePreferences = runCatching {
+            SharedPreferencesAdhkarExperiencePreferencesRepository(applicationContext).loadBubble()
+        }.getOrDefault(ai.bfb.azkar.domain.experience.DhikrBubblePreferences())
+        OutsideAppDhikrBubbleService.sync(
+            applicationContext,
+            bubblePreferences,
+            "سبحان الله وبحمده",
+            appForeground = true
+        )
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
