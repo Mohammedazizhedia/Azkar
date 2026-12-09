@@ -13,6 +13,25 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class AzkarEncyclopediaAssetImportTest {
     @Test
+    fun allReferencedQuranPassagesUseCanonicalOrnamentsNotLegacyBraces() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val root = JSONObject(
+            context.assets.open("content/azkar-encyclopedia-v11.source.json")
+                .bufferedReader(Charsets.UTF_8).use { it.readText() }
+        )
+        val items = root.getJSONArray("master_items")
+        var canonicalPairs = 0
+        val legacyReferencedPassage = Regex("""\{[^{}]+\}\s*\[[^\]]+[:：]\s*[^\]]+\]""")
+        for (index in 0 until items.length()) {
+            val text = items.getJSONObject(index).optString("text")
+            assertFalse("Legacy Quran wrapper remains in source ID ${items.getJSONObject(index).optInt("id")}",
+                legacyReferencedPassage.containsMatchIn(text))
+            canonicalPairs += Regex("﴿[^﴿﴾]+﴾").findAll(text).count()
+        }
+        assertEquals(144, canonicalPairs)
+    }
+
+    @Test
     fun bundledV11SourceImportsOnlyAdhkarAndLeavesSurahAlMulkForMushaf() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val json = context.assets.open("content/azkar-encyclopedia-v11.source.json")
