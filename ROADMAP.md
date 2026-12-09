@@ -1,3 +1,20 @@
+## Outside-app dhikr bubble — active implementation
+
+- [x] Create isolated feature branch from current `main`.
+- [x] Add Android overlay service and `TYPE_APPLICATION_OVERLAY` window.
+- [x] Add overlay permission explanation and system settings handoff.
+- [x] Add foreground-service notification with explicit Stop/Restore actions.
+- [x] Suppress duplicate overlay while Azkar is foregrounded; restore on app background.
+- [x] Implement tap expand/collapse, drag position persistence, long-press hide, and duration timeout.
+- [x] Reuse bubble size, opacity, palette and current dhikr text.
+- [x] Add pure activation policy tests.
+- [ ] Verify compile, unit tests, Android test compilation and lint on this branch.
+- [ ] Audit Android 14/15 foreground-service behavior and Play policy implications.
+- [ ] Test permission grant/revocation, app foreground/background, notification controls and teardown.
+- [ ] Physical QA on Huawei MatePad 2023 and a current Android phone.
+- [ ] Define and separately implement HarmonyOS behavior; do not assume Android overlay APIs are portable.
+- [ ] Keep the curtain fix PR and PR #31 isolated; do not merge without approval.
+
 ## Prayer experience — verification checkpoint (2026-12-08)
 
 - Active branch: `feature/prayer-experience-implementation`; PR [#28](https://github.com/Mohammedazizhedia/Azkar/pull/28) is open and unmerged. No changes have been merged into `main`.
