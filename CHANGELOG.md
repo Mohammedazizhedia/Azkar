@@ -1158,3 +1158,10 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Tightened edge-only curtain detection so a gesture must begin on an enabled physical edge before horizontal touch slop is claimed. Horizontal swipes that begin inside the adhkar content are no longer intercepted by the curtain recognizer, preserving card-level swipe/dismiss interactions.
 - The drawer's broad framework swipe recognizer remains disabled; explicit left/right edge settings and both hamburger guards remain in force.
 - Source commit: `0705e9deedd5c37582ab8beaea38cd59b7f97ef5`. Exact-head CI must validate the Compose gesture API; physical touch QA remains required. No APK/Release generated.
+
+
+## 2026-12-09 — Bubble settings state reconciliation
+
+- Added a lifecycle-safe SharedPreferences listener to the bubble/curtain settings section. When the persistent notification disables the outside-app bubble, the still-composed settings screen now reloads the durable preference and reflects the OFF state on return instead of displaying stale ON state.
+- The listener refreshes the additive experience preferences and unregisters when the settings section leaves composition.
+- Source commit: `597be291047acb6a66778f7719ebd23dbf558f81`. Exact-head CI pending; no APK/Release generated.
