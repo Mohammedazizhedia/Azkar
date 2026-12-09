@@ -2114,3 +2114,10 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - The secure TAR.GZ installer is now on main. It validates pinned outer size/SHA-256, safe TAR members, exact VERSION.json inventory and internal hashes, 604 QVP page files/sidecars, 114 surah-name assets, required assets, and 64-byte QVP1 headers before staged activation with rollback.
 - Still not complete: signed `madinah_pages` catalog publication, dedicated HTTPS-restricted TAR.GZ download worker/UI, connecting installer to the worker, reader routing/navigation/bookmark integration, and visual/device acceptance. The existing `quran_text` ZIP path remains separate and must not be loosened for TAR.GZ.
 - No APK was produced in this PR CI; APK job was skipped. No physical-device test is claimed. Version/build remain `0.3.0-dev` / 10, package identity and stable Debug signing certificate remain unchanged; Debug only.
+
+
+## Bubble Experience integration handoff — 2026-12-09
+- Working branch: `feature/bubble-experience-main-integration-2026-12-09`, created directly from current `main` (baseline `38e9312941b46ae9314fe23d3c532cb348081f8e`).
+- Transplanted: 12 Android source/test files and canonical spec `docs/UX/BUBBLE_STUDIO_SPEC_AR.md` from PR #71 in commit `89479f39a05147f373dc9b45835e7cee86067fba`.
+- PR #71 (`feature/3d-dhikr-bubble-studio-2026-12-09`) remains OPEN, Draft, unmerged and unchanged as a reference for other chats. No APK, CI pass, or device QA is claimed.
+- Main chat owns the next integration review and merge decision. Deferred long-adhkar settings remain pending user review; do not implement them yet.
