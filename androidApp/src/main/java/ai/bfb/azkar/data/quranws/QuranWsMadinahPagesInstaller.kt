@@ -213,6 +213,7 @@ class QuranWsMadinahPagesInstaller(
         private const val MAX_EXPANDED_BYTES = 512L * 1024 * 1024
         private const val MAX_SINGLE_FILE_BYTES = 64L * 1024 * 1024
         private const val QVP_HEADER_SIZE = 64
+        private const val ARCHIVE_ROOT = "quran-engine-pages-hafs-kfgqpc"
         private val SHA256 = Regex("^[a-fA-F0-9]{64}$")
         private val REQUIRED_ASSETS = setOf(
             "atlas.qva", "atlas.json", "surah-names/qvp/all.qvp",
