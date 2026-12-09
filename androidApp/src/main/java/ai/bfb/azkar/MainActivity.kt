@@ -3698,12 +3698,16 @@ private fun AzkarApp(
             }
         }
                 
+            var bubbleDhikrIndex by remember { mutableIntStateOf(0) }
+            val bubbleDhikrText = visibleAdhkar.getOrNull(
+                if (visibleAdhkar.isEmpty()) 0 else bubbleDhikrIndex.mod(visibleAdhkar.size)
+            )?.text ?: "سبحان الله وبحمده"
             val overlayContext = LocalContext.current
-            LaunchedEffect(bubblePreferences, visibleAdhkar.firstOrNull()?.text) {
+            LaunchedEffect(bubblePreferences, bubbleDhikrText) {
                 OutsideAppDhikrBubbleService.sync(
                     overlayContext,
                     bubblePreferences,
-                    visibleAdhkar.firstOrNull()?.text ?: "سبحان الله وبحمده",
+                    bubbleDhikrText,
                     appForeground = true
                 )
             }
@@ -3711,7 +3715,12 @@ private fun AzkarApp(
             if (bubblePreferences.enabled && bubblePreferences.showInApp && !bubbleDismissed) {
                 DhikrFloatingBubbleOverlay(
                     preferences = bubblePreferences,
-                    dhikrText = visibleAdhkar.firstOrNull()?.text ?: "سبحان الله وبحمده",
+                    dhikrText = bubbleDhikrText,
+                    onRequestNextDhikr = {
+                        if (visibleAdhkar.size > 1) {
+                            bubbleDhikrIndex = (bubbleDhikrIndex + 1) % visibleAdhkar.size
+                        }
+                    },
                     onDismiss = { bubbleDismissed = true }
                 )
             }
