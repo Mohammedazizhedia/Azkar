@@ -1,3 +1,13 @@
+## CI follow-up — 2026-12-10 00:20 +02
+
+- CI run #2278 (run ID 48406108989) failed on earlier branch head `e8a0547e3b15eb783058806df504718ab274b409`, specifically `MainActivity.kt:1602:58` with Kotlin syntax error: “Expecting ')'”.
+- The failure was traced to a duplicate closing parenthesis after the subgroup Dhikr drag-handle modifier. Removed the extra parenthesis in commit `8da084068100e4d34075530f8f166e87bc266aee`.
+- The corrected commit is now the PR head. No CI run for this exact corrected head was visible at the last check. Do not mark build/tests green until a new run completes.
+- The earlier run's stable Debug keystore verification succeeded; Android Kotlin compile failed, and the APK job was skipped. No APK was produced.
+- Next: wait for the exact-head PR workflow, inspect any new diagnostics, fix and repeat. Then run device drag/drop acceptance. No merge.
+
+---
+
 ## Side curtain UX repair — 2026-12-09
 
 - Work branch: `fix/curtain-cards-icons-reorder-current-main-2026-12-09`, created from current `main`; no direct write to `main`.
