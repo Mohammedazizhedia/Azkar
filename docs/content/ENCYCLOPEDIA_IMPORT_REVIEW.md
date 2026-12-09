@@ -218,9 +218,18 @@ The actual non-empty dhikr text cells in the nine category worksheets total 271:
 
 This section supersedes earlier provisional V11 counts and the earlier single-ID Al-Mulk exclusion note:
 
-- The original V11 source is unchanged: 291 master rows; 27 `by_sheet` entries; 25 content sections/groups plus the consolidated and technical sheets. Source ID 260 is technical. Al-Mulk appears twice as IDs 69 and 196. Both Al-Mulk rows and ID 260 are excluded from adhkar import, leaving **288 records / 347 placements / 25 sections / zero unclassified placements**. One separate supplemental test record yields 289/348.
-- IDs 69 and 196 remain byte-for-byte in the source JSON; neither is a Dhikr card. The Quran reader uses its independent Quran source.
+- The V11 source retains 291 master rows and 27 `by_sheet` entries; 25 content sections/groups plus the consolidated and technical sheets. A presentation-only update normalized Quran wrapper delimiters in 120 standalone Quranic records and 24 embedded Quran quotations across six composite records (IDs 190, 240, 252, 261, 262, 263). Source ID 260 is technical. Al-Mulk appears twice as IDs 69 and 196. Both Al-Mulk rows and ID 260 are excluded from adhkar import, leaving **288 records / 347 placements / 25 sections / zero unclassified placements**. One separate supplemental test record yields 289/348.
+- IDs 69 and 196 remain in the source JSON and neither is a Dhikr card. Their external Quran wrappers were normalized to `﴿ ﴾` with the other Quran passages; the Quran reader uses its independent Quran source.
 - IDs 262/263 retain blank benefits; proposed labels remain visible; pairs 91/200 and 120/246 remain distinct; IDs 221/224 remain valid root-level memberships without guessed subgroups; original repetition text is preserved, including alternatives/open-ended cases 88, 206, and 153.
 - `master_items.groups` controls membership; `by_sheet` only provides subgroup labels for unique matches. Ambiguous or missing projections never delete memberships or trigger guessed labels.
 - PR #55's complete changed-file responsibility map and validation limits are in `V11_PR55_HANDOVER_2026-12-09.md`.
 - This documents structure and transformation only. It does not certify religious authenticity or claim exact-head CI/device acceptance. The package stays DRAFT until separate human review.
+
+
+## تصحيح نطاق تنسيق القرآن — 2026-12-09
+
+- دُمج معيار العلامة الموحدة من PR #64: `﴿ ... ﴾`.
+- الفحص البنيوي أكد 291 سجلًا، مع تطابق جميع الحقول غير النصية بين المصدر قبل التنسيق وبعده.
+- شمل التغيير 120 سجلًا قرآنيًا مستقلًا، ثم عُثر على 24 اقتباسًا قرآنيًا مضمّنًا إضافيًا داخل السجلات المركبة 190 و240 و252 و261 و262 و263. الإجمالي **144 زوج تغليف** في **126 سجل مصدر**.
+- التغيير محصور في محارف التغليف الخارجية؛ لا يثبت صحة النص القرآني أو مطابقة كل آية لطبعة مصحف بعينها، ولا يغيّر التشكيل أو الأرقام أو المراجع أو الأعداد أو الفوائد أو المجموعات.
+- بصمة ملف المصدر بعد التحديث: `35c0b0caefb298e081153ee68e4408808a1d55f3`.
