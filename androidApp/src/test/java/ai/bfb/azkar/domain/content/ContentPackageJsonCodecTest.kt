@@ -94,9 +94,9 @@ class ContentPackageJsonCodecTest {
         val source = java.io.File("src/main/assets/content/azkar-encyclopedia-v11.source.json")
             .readText(Charsets.UTF_8)
         val imported = AzkarEncyclopediaJsonImporter.importDraft(source, "codec-v11-source-test")
-        assertEquals(290, imported.dhikr.size)
-        assertEquals(349, imported.placements.size)
-        assertEquals(1, imported.placements.count { it.sectionId == null })
+        assertEquals(289, imported.dhikr.size)
+        assertEquals(348, imported.placements.size)
+        assertEquals(0, imported.placements.count { it.sectionId == null })
         assertEquals(false, imported.dhikr.any { it.bodyAr.contains("حقل نوع المادة") })
         assertEquals(false, imported.placements.any { it.sectionTitleAr.orEmpty().contains("خصائص التطبيق") })
     }
