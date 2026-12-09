@@ -1,3 +1,11 @@
+# Current handover router — 2026-12-09 20:19 Egypt time
+
+Use [docs/MEMORY_INDEX.md](MEMORY_INDEX.md) as the current project-wide index before continuing any Azkar work. It maps all domains, prompts, Dropbox originals, 59 observed branches, open PRs/issues, exact main baseline and current acceptance gates. This file's older dated handovers remain historical evidence; when they conflict with the index's newer live GitHub checks, re-fetch the exact source before acting.
+
+Current main HEAD at audit: `0f7b233469531e9efc3b3b563917e5e1680bb72d`; version `0.3.0-dev`; build `10`; application ID `ai.bfb.azkar`. Memory archive branch `docs/project-memory-keeper-2026-12-09` is not merged.
+
+---
+
 ## Coordinator checkpoint — 2026-12-08 18:30 UTC
 
 **Authoritative current main:** `8d315638a4c4488fa488c6fb76a5c6dc787dc692`. Product version `0.3.0-dev`; build/versionCode `10`; Debug only. No Release build is authorized.
