@@ -77,3 +77,11 @@ The signed catalog and download lifecycle work has been carried into `work/praye
 - The app's importer/reader package path exists, but the CI artifact is temporary and is not a permanent production catalog URL. Permanent publication still requires the matching separate Ed25519 secret and successful manual publisher workflow.
 - No APK build, catalog publication, app default URL change, version/build/package identity change, or device acceptance is claimed.
 - Full details: `TANZIL_HAFS_TEXT_ADOPTION_2026-12-09.md`.
+
+
+## 2026-12-09 — Quran.ws page renderer integration foundation
+
+- Added the Quran.ws Hafs text adapter and QVP Compose renderer host on an isolated feature branch; details are in `QURAN_WS_INTEGRATION.md`.
+- The current installer remains restricted to `quran_text`. No `madinah_pages` catalog package, page store, installer, or immutable QVP release manifest has been integrated yet.
+- Do not show QVP pages as downloadable/installed or switch the live reader until a signed `madinah_pages` package and 604-page integrity validation are complete.
+- Exact-head CI and device acceptance are pending; no APK or catalog publication is claimed.
