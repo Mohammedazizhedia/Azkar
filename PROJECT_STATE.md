@@ -1917,3 +1917,4 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - External bubble now honors motion and haptic preferences.
 - Removed misleading inactive settings controls for lock-screen visibility, scheduled triggers/quiet hours, and curtain reduced-motion. Persisted fields remain untouched for compatibility.
 - Exact-head CI and Huawei MatePad 2023/Android phone QA are pending; no APK or Release was built.
+- Additional fixes: the curtain now opens only from the enabled physical edge(s), not from arbitrary horizontal drags in the list; rotation/configuration changes no longer briefly show the external bubble; service sync re-reads persisted preferences to respect notification Stop even when UI state is stale.
