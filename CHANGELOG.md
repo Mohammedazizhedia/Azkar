@@ -1136,3 +1136,14 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Quality reports artifact ID `16221941251`; Tanzil offline source package artifact ID `16217764820` (308,457 bytes). These are separate artifacts, not APK contents.
 - No Release APK was generated, no release signing secrets were used, and VERSION/BUILD_NUMBER/application ID were not changed. No physical-device installation or interaction test is claimed.
 - Next acceptance: install and test on Huawei MatePad 2023 and a current Android phone; verify update/install behavior, RTL, curtain/bubble gestures, reorder persistence, counters/Undo/history, notifications, Quran offline reading and prayer/Adhan behavior. If an existing Debug installation refuses to update, do not uninstall before backing up local data; signing continuity with older Debug builds has not been established.
+
+
+## 2026-12-09 — V11 import and Quran-routing audit (in progress)
+
+- Created isolated branch `fix/v11-quran-surah-al-mulk-routing-2026-12-09` from main; no merge or PR yet.
+- Corrected V11 import counts: keep source ID 69 (Surah Al-Mulk) in the original JSON but exclude it from adhkar cards; exclude technical row ID 260; expected package = 289 adhkar / 348 placements / 25 groups / zero unclassified placements.
+- Kept 15 proposed categories visibly marked “مقترح —”; preserved missing virtues for IDs 262/263; retained normalized-similar records 91/200 and 120/246 separately.
+- Fixed count parsing for alternative and open-ended source wording (IDs 88, 153, 206) and added regression tests.
+- Hardened authoritative content refresh so importer changes create an immutable revision without deleting other staged/approved user batches; approved/reviewed current content is not silently replaced.
+- Updated `docs/content/ENCYCLOPEDIA_IMPORT_REVIEW.md`, `PROJECT_STATE.md`, and `ROADMAP.md` with the audit decisions and validation boundaries.
+- Exact-head CI/Gradle tests remain pending. No APK, physical-device import, merge, or release is claimed.
