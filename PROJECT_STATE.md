@@ -2072,3 +2072,10 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 
 
 **Chain of Bubbles update:** Added opt-in bounded in-app chain scheduler/renderer and persisted controls: interval, count per chain, maximum concurrent, chain count (0=continuous), size and rise duration. Each rising bubble receives the full source-backed text via stable-ID selection. This is an initial in-app slice only; external-app chain, collision-aware paths, full gestures/audio and device acceptance remain incomplete. Exact-head CI pending.
+
+
+## Bubble Experience — Chain of Bubbles update (2026-12-09)
+- First in-app Chain of Bubbles renderer is now connected in MainActivity to the current eligible visible adhkar candidates.
+- Settings persisted: chainEnabled, interval seconds, bubbles per chain, max concurrent bubbles, finite/continuous chain count, bubble size and rise duration. Feature defaults OFF; chainCount=0 is continuous.
+- Stable-ID selection cycles through eligible source items without immediate repetition when multiple items exist. The exact dhikr string is passed to the bubble renderer; no placeholder fallback is added.
+- Unit tests cover selector and safe preference defaults/bounds. Latest branch head: `1cf810bcd84f6db77ffce88fbb24d4692183bd4d`. CI #2246 was still running on an earlier event SHA when last checked; latest-head CI remains unverified. No APK/device test.
