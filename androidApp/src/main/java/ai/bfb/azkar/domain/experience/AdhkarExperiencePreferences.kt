@@ -59,6 +59,24 @@ enum class BubblePresentationState { HIDDEN, DORMANT_LEFT, DORMANT_RIGHT, EXPAND
 
 enum class BubbleGesture { TAP, LONG_PRESS, FLICK_LEFT, FLICK_RIGHT, RESTORE }
 
+
+enum class BubbleOverlayGestureAxis { UNDECIDED, VERTICAL_SCROLL, HORIZONTAL_DRAG }
+
+/** Pure axis arbitration for the outside-app bubble; coordinates are pixels. */
+object BubbleOverlayGestureClassifier {
+    fun classify(dx: Int, dy: Int, touchSlop: Int): BubbleOverlayGestureAxis {
+        val threshold = touchSlop.coerceAtLeast(1)
+        val absX = kotlin.math.abs(dx)
+        val absY = kotlin.math.abs(dy)
+        return when {
+            absX <= threshold && absY <= threshold -> BubbleOverlayGestureAxis.UNDECIDED
+            absX > threshold && absX > absY * 1.2f -> BubbleOverlayGestureAxis.HORIZONTAL_DRAG
+            absY > threshold -> BubbleOverlayGestureAxis.VERTICAL_SCROLL
+            else -> BubbleOverlayGestureAxis.UNDECIDED
+        }
+    }
+}
+
 /** Pure reducer so gesture semantics can be tested without Android/Compose runtime. */
 object BubbleInteractionReducer {
     fun reduce(state: BubblePresentationState, gesture: BubbleGesture): BubblePresentationState =
