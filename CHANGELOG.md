@@ -1309,3 +1309,11 @@ Quran metadata provenance audit
 - Added an opt-in in-app chain renderer with source-backed, stable-ID dhikr rotation, bounded concurrent bubbles, configurable chain interval/count, bubble size and rise duration.
 - Persisted chain preferences and exposed controls in the existing bubble settings section. Defaults remain disabled; chain count 0 means continuous.
 - Added unit tests for safe defaults and preference bounds. This is an initial implementation, not final visual/device acceptance; advanced paths, per-bubble gesture/dismiss controls, opacity integration and external-app chain remain open.
+
+
+### Bubble Experience — very long dhikr readability requirement (2026-12-09)
+- Recorded the user's clarification as a mandatory acceptance gate across the in-app orb, outside-app orb and Chain of Bubbles.
+- A collapsed compact preview is acceptable only when one tap exposes the exact full source text. Expanded reading must support vertical scrolling inside the circular surface, with Arabic RTL/diacritics preserved and no truncation, ellipsis, summary or character/line cap.
+- Scrolling must not accidentally drag, dismiss or burst the bubble; accessibility must expose the complete text.
+- Source review found Compose in-app and chain text already placed in vertically scrollable content. The outside-app renderer still uses a bounded auto-sizing TextView without an explicit scroll container; therefore very-long-text acceptance remains OPEN until implemented and tested on devices.
+- Full criteria: `docs/UX/BUBBLE_STUDIO_SPEC_AR.md` section 16.
