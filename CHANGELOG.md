@@ -1165,3 +1165,10 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Added a lifecycle-safe SharedPreferences listener to the bubble/curtain settings section. When the persistent notification disables the outside-app bubble, the still-composed settings screen now reloads the durable preference and reflects the OFF state on return instead of displaying stale ON state.
 - The listener refreshes the additive experience preferences and unregisters when the settings section leaves composition.
 - Source commit: `597be291047acb6a66778f7719ebd23dbf558f81`. Exact-head CI pending; no APK/Release generated.
+
+
+## 2026-12-09 — Bubble service process-recreation recovery
+
+- Promote the overlay service to foreground immediately after validating activation and overlay permission, before dispatching notification Restore or lifecycle actions. This covers a notification action that recreates the service after process reclamation.
+- A newly created service now starts with `appForeground=false`; normal activity synchronization explicitly supplies the foreground state. This lets notification Restore work when the app process was reclaimed while the app was not active, instead of incorrectly treating a new service as foreground and suppressing the bubble.
+- Commits: `1084a3cff86507f5e4e62d449da4f88b25855c8d`, `8db9a2cc33ee50f1b2daf08c6b69c49e53a51e34`. Exact-head CI pending; no APK/Release.
