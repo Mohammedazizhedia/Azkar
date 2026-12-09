@@ -264,6 +264,30 @@ internal class OutsideAppDhikrBubbleService : Service() {
             leftMargin = (diameter * .27f).toInt()
             topMargin = (diameter * .19f).toInt()
         })
+        // ScrollingMovementMethod consumes touch events in long-text mode. Keep an
+        // explicit accessible collapse/burst affordance so reading does not trap the user.
+        val collapseButton = TextView(this).apply {
+            text = "⌄"
+            textSize = 22f
+            gravity = Gravity.CENTER
+            setTextColor(0xFF173B3A.toInt())
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(0xCCFFFFFF.toInt())
+                setStroke(dp(1), 0xAAFFFFFF.toInt())
+            }
+            contentDescription = "طي فقاعة الذكر"
+            visibility = View.GONE
+            setOnClickListener { root.performClick() }
+            setOnLongClickListener {
+                longPress.run()
+                true
+            }
+        }
+        root.addView(collapseButton, FrameLayout.LayoutParams(dp(38), dp(38), Gravity.TOP or Gravity.END).apply {
+            topMargin = dp(22)
+            marginEnd = dp(24)
+        })
 
         root.setOnClickListener {
             if (preferences.hapticsEnabled) root.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
@@ -325,6 +349,8 @@ internal class OutsideAppDhikrBubbleService : Service() {
                 "معاينة الذكر. اضغط لعرض النص كاملًا"
             }
             highlight.visibility = if (expanded) View.GONE else View.VISIBLE
+            collapseButton.visibility = if (expanded && preferences.longTextDisplayEnabled) View.VISIBLE else View.GONE
+            collapseButton.contentDescription = if (expanded) "طي فقاعة الذكر" else "فتح خيارات الفقاعة"
         }
 
         val prefs = getSharedPreferences(POSITION_PREFS, MODE_PRIVATE)
