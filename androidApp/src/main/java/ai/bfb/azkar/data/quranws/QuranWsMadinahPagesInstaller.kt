@@ -26,8 +26,12 @@ class QuranWsMadinahPagesInstaller(
         expectedSizeBytes: Long,
         expectedSha256: String
     ): File {
-        require(expectedSizeBytes in 1..MAX_ARCHIVE_BYTES) { "Invalid signed archive size." }
-        require(expectedSha256.matches(SHA256)) { "Invalid signed archive SHA-256." }
+        require(expectedSizeBytes == ARCHIVE_SIZE_BYTES) {
+            "Signed catalog size does not match the pinned Quran.ws data-v0.7.0 release."
+        }
+        require(expectedSha256.equals(ARCHIVE_SHA256, ignoreCase = true)) {
+            "Signed catalog digest does not match the pinned Quran.ws data-v0.7.0 release."
+        }
         require(archiveFile.isFile && archiveFile.length() == expectedSizeBytes) {
             "Downloaded page archive size does not match the signed catalog."
         }
