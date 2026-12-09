@@ -400,4 +400,19 @@ class DailyPlanTaskProgressTest {
     }
 
 
+    @Test fun canonicalV11DuplicateAcrossDifferentPlacementsIsNotAdded() {
+        val existing = task(dhikrId = null).copy(id = "morning-group", dhikrIds = listOf("morning-placement"))
+        val incoming = task().copy(id = "evening-copy", dhikrId = "evening-placement")
+        val merged = mergeDailyPlanTasksByDhikrId(
+            listOf(existing),
+            listOf(incoming),
+            canonicalByPlacement = mapOf(
+                "morning-placement" to "v11-master-42",
+                "evening-placement" to "v11-master-42"
+            )
+        )
+        assertEquals(listOf("morning-group"), merged.map { it.id })
+    }
+
+
 }

@@ -206,16 +206,19 @@ internal fun createDefaultDailyPlanDhikrTasks(
 
 internal fun mergeDailyPlanTasksByDhikrId(
     existing: List<DailyPlanTask>,
-    incoming: List<DailyPlanTask>
+    incoming: List<DailyPlanTask>,
+    canonicalByPlacement: Map<String, String> = emptyMap()
 ): List<DailyPlanTask> {
-    val seenDhikrIds = existing.flatMap { it.dhikrIds + listOfNotNull(it.dhikrId) }.toMutableSet()
+    fun canonical(id: String): String = canonicalByPlacement[id] ?: id
+    val seenDhikrIds = existing.flatMap { it.dhikrIds + listOfNotNull(it.dhikrId) }
+        .map(::canonical).toMutableSet()
     val seenPrayerTasks = existing.filter { it.prayerName != null && it.prayerSubtask != null }
         .map { "${it.prayerName}:${it.prayerSubtask}" }.toMutableSet()
     val result = existing.toMutableList()
     incoming.forEach { task ->
         when {
             task.dhikrIds.isNotEmpty() -> {
-                val uniqueIds = task.dhikrIds.distinct().filter { seenDhikrIds.add(it) }
+                val uniqueIds = task.dhikrIds.distinctBy(::canonical).filter { seenDhikrIds.add(canonical(it)) }
                 if (uniqueIds.isNotEmpty()) {
                     val completedIds = task.completedDhikrIds.intersect(uniqueIds.toSet())
                     result += task.copy(
@@ -226,7 +229,7 @@ internal fun mergeDailyPlanTasksByDhikrId(
                     )
                 }
             }
-            task.dhikrId != null -> if (seenDhikrIds.add(task.dhikrId)) result += task
+            task.dhikrId != null -> if (seenDhikrIds.add(canonical(task.dhikrId))) result += task
             task.prayerName != null && task.prayerSubtask != null -> {
                 if (seenPrayerTasks.add("${task.prayerName}:${task.prayerSubtask}")) result += task
             }
@@ -1736,7 +1739,7 @@ internal fun DailyPlanDashboardScreen(
                 initialSchedule = prayerSchedule,
                 onDismiss = { showAddPrayerTasks = false },
                 onAdd = { incoming ->
-                    val merged = mergeDailyPlanTasksByDhikrId(tasks, incoming)
+                    val merged = mergeDailyPlanTasksByDhikrId(tasks, incoming, adhkarOptions.associate { it.id to it.canonicalDhikrId })
                     if (merged.size == tasks.size) notice = "المهام المحددة موجودة بالفعل في الخطة؛ لم يُضف تكرار."
                     else save(merged)
                     showAddPrayerTasks = false
@@ -1751,7 +1754,7 @@ internal fun DailyPlanDashboardScreen(
                 planDate = selectedDate,
                 onDismiss = { showAdd = false },
                 onAdd = { newTasks ->
-                    save(mergeDailyPlanTasksByDhikrId(tasks, newTasks))
+                    save(mergeDailyPlanTasksByDhikrId(tasks, newTasks, adhkarOptions.associate { it.id to it.canonicalDhikrId }))
                     showAdd = false
                 }
             )
