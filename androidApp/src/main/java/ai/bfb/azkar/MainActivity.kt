@@ -650,6 +650,19 @@ private fun AzkarApp(
         prefs.edit().putString(key, order.joinToString("|")).apply()
         subgroupOrderRevision++
     }
+    fun moveCurtainDhikrTo(collectionId: String, subgroupId: String, dhikrId: String, targetId: String) {
+        if (dhikrId == targetId) return
+        val scopeId = dhikrOrderScopeId(collectionId, subgroupId)
+        val scopedItems = allAdhkar.filter { it.categoryId == collectionId && it.subgroupId == subgroupId }
+        val order = personalizationRepository.ordered(scopeId, scopedItems).map { it.id }.toMutableList()
+        val fromIndex = order.indexOf(dhikrId)
+        val targetIndex = order.indexOf(targetId)
+        if (fromIndex < 0 || targetIndex < 0) return
+        val moving = order.removeAt(fromIndex)
+        order.add(order.indexOf(targetId), moving)
+        personalizationRepository.saveOrder(scopeId, order)
+        personalizationRevision++
+    }
     LaunchedEffect(contentPackages) {
         selectedSubgroupId = null
         adhkarBrowseLevel = 0
@@ -1265,7 +1278,7 @@ private fun AzkarApp(
                                                 color = if (selectedCollection == id) palette.accent.copy(alpha = .16f) else palette.background
                                             ) {
                                                 Column(
-                                                    Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 18.dp),
+                                                    Modifier.fillMaxWidth().padding(horizontal = 7.dp, vertical = 12.dp),
                                                     horizontalAlignment = Alignment.CenterHorizontally,
                                                     verticalArrangement = Arrangement.spacedBy(7.dp)
                                                 ) {
@@ -1281,7 +1294,7 @@ private fun AzkarApp(
                                                         Text(
                                                             label,
                                                             color = if (selectedCollection == id) palette.accent else palette.text,
-                                                            fontSize = 12.sp,
+                                                            fontSize = 11.sp,
                                                             fontWeight = if (selectedCollection == id) FontWeight.Bold else FontWeight.Medium,
                                                             maxLines = 2
                                                         )
@@ -1296,13 +1309,13 @@ private fun AzkarApp(
                                                     .onGloballyPositioned { drawerItemCenters["category_handle:$id"] = it.positionInRoot().y + it.size.height / 2f }
                                                     .drawerFreeReorderDragHandle(
                                                         itemId = "category:$id",
-                                                        itemOrder = drawerCategories.map { it.first },
+                                                        itemOrder = drawerCategories.map { "category:${it.first}" },
                                                         itemCenters = drawerItemCenters,
                                                         handleCenterKey = "category_handle:$id",
                                                         scrollState = drawerScrollState,
                                                         viewportBounds = drawerViewportBounds,
                                                         onTargetChanged = { activeDrawerDropTargetId = it },
-                                                        onDrop = { target -> moveDrawerCategoryTo(id, target) }
+                                                        onDrop = { target -> moveDrawerCategoryTo(id, target.removePrefix("category:")) }
                                                     )
                                             )
                                             Box(Modifier.align(Alignment.TopEnd)) {
@@ -1354,27 +1367,43 @@ private fun AzkarApp(
                                     .drawWithContent { drawContent(); if (activeDrawerDropTargetId == "category:$id") drawLine(palette.accent, androidx.compose.ui.geometry.Offset(0f, 0f), androidx.compose.ui.geometry.Offset(size.width, 0f), strokeWidth = 3.dp.toPx()) },
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                NavigationDrawerItem(
-                                    modifier = Modifier.weight(1f),
-                                    label = { Text(label, fontSize = if (!curtainPreferences.showLabels) 1.sp else if (curtainPreferences.presentation == DrawerPresentation.COMPACT_LIST) 12.sp else 14.sp, color = if (curtainPreferences.showLabels) palette.text else Color.Transparent) },
-                                    selected = selectedCollection == id,
-                                    onClick = {
-                                        handleAdhkarCollectionChange(id)
-                                        selectedCollection = id
-                                        selectedSubgroupId = null
-                                        val hasSubgroups = id != "favorites" && allAdhkar.any { it.categoryId == id && !it.subgroupId.isNullOrBlank() }
-                                        adhkarBrowseLevel = if (openLeafGroupsDirectly && !hasSubgroups && id != "favorites") 2 else 1
-                                        scope.launch { drawerState.close() }
-                                    },
-                                    icon = { if (curtainPreferences.showIcons) Icon(adhkarCategoryIcon(id), contentDescription = null, tint = if (selectedCollection == id) palette.accent else palette.muted, modifier = Modifier.size((curtainPreferences.iconSizeDp - if (curtainPreferences.presentation == DrawerPresentation.COMPACT_LIST) 2 else 0).dp)) },
-                                    colors = NavigationDrawerItemDefaults.colors(
-                                        selectedContainerColor = palette.accent.copy(alpha = .16f),
-                                        selectedTextColor = palette.accent,
-                                        selectedIconColor = palette.accent,
-                                        unselectedTextColor = palette.text,
-                                        unselectedIconColor = palette.muted
-                                    )
-                                )
+                                val categoryShape = RoundedCornerShape(13.dp)
+                                Row(
+                                    Modifier.weight(1f)
+                                        .heightIn(min = if (curtainPreferences.presentation == DrawerPresentation.COMPACT_LIST) 44.dp else 50.dp)
+                                        .clip(categoryShape)
+                                        .background(if (selectedCollection == id) palette.accent.copy(alpha = .13f) else palette.surface)
+                                        .border(1.dp, if (selectedCollection == id) palette.accent.copy(alpha = .42f) else palette.muted.copy(alpha = .16f), categoryShape)
+                                        .clickable {
+                                            handleAdhkarCollectionChange(id)
+                                            selectedCollection = id
+                                            selectedSubgroupId = null
+                                            val hasSubgroups = id != "favorites" && allAdhkar.any { it.categoryId == id && !it.subgroupId.isNullOrBlank() }
+                                            adhkarBrowseLevel = if (openLeafGroupsDirectly && !hasSubgroups && id != "favorites") 2 else 1
+                                            scope.launch { drawerState.close() }
+                                        }
+                                        .padding(horizontal = 9.dp, vertical = 6.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(9.dp)
+                                ) {
+                                    if (curtainPreferences.showIcons) {
+                                        Box(
+                                            Modifier.size(32.dp).clip(RoundedCornerShape(10.dp))
+                                                .background(palette.accent.copy(alpha = if (selectedCollection == id) .20f else .10f)),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Icon(adhkarCategoryIcon(id), contentDescription = null,
+                                                tint = if (selectedCollection == id) palette.accent else palette.muted,
+                                                modifier = Modifier.size(curtainPreferences.iconSizeDp.coerceIn(16, 22).dp))
+                                        }
+                                    }
+                                    if (curtainPreferences.showLabels) {
+                                        Text(label, color = if (selectedCollection == id) palette.accent else palette.text,
+                                            fontSize = if (curtainPreferences.presentation == DrawerPresentation.COMPACT_LIST) 12.sp else 13.sp,
+                                            fontWeight = if (selectedCollection == id) FontWeight.Bold else FontWeight.Medium,
+                                            maxLines = 2, modifier = Modifier.weight(1f))
+                                    }
+                                }
                                 Box {
                                     Icon(
                                         Icons.Default.DragHandle,
@@ -1384,7 +1413,7 @@ private fun AzkarApp(
                                             .onGloballyPositioned { drawerItemCenters["category_handle:$id"] = it.positionInRoot().y + it.size.height / 2f }
                                             .drawerFreeReorderDragHandle(
                                                 itemId = "category:$id",
-                                                itemOrder = drawerCategories.map { it.first },
+                                                itemOrder = drawerCategories.map { "category:${it.first}" },
                                                 itemCenters = drawerItemCenters,
                                                 handleCenterKey = "category_handle:$id",
                                                 scrollState = drawerScrollState,
@@ -1450,17 +1479,37 @@ private fun AzkarApp(
                                             .drawWithContent { drawContent(); if (activeDrawerDropTargetId == "subgroup:$subgroupId") drawLine(palette.accent, androidx.compose.ui.geometry.Offset(0f, 0f), androidx.compose.ui.geometry.Offset(size.width, 0f), strokeWidth = 3.dp.toPx()) },
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
-                                        NavigationDrawerItem(
-                                            modifier = Modifier.weight(1f),
-                                            label = { Text(sub.subgroupLabel.orEmpty(), fontSize = if (!curtainPreferences.showLabels) 1.sp else if (curtainPreferences.presentation == DrawerPresentation.COMPACT_LIST) 12.sp else 14.sp, color = if (curtainPreferences.showLabels) palette.text else Color.Transparent) },
-                                            selected = selectedSubgroupId == subgroupId && adhkarBrowseLevel == 2,
-                                            icon = { if (curtainPreferences.showIcons) Icon(Icons.Default.FolderOpen, contentDescription = null, modifier = Modifier.size((curtainPreferences.iconSizeDp - if (curtainPreferences.presentation == DrawerPresentation.COMPACT_LIST) 2 else 0).dp)) },
-                                            onClick = {
-                                                selectedSubgroupId = subgroupId
-                                                adhkarBrowseLevel = 2
-                                                scope.launch { drawerState.close() }
+                                        val subgroupSelected = selectedSubgroupId == subgroupId && adhkarBrowseLevel == 2
+                                        Row(
+                                            Modifier.weight(1f)
+                                                .heightIn(min = if (curtainPreferences.presentation == DrawerPresentation.COMPACT_LIST) 40.dp else 46.dp)
+                                                .clip(RoundedCornerShape(12.dp))
+                                                .background(if (subgroupSelected) palette.accent.copy(alpha = .12f) else palette.surface)
+                                                .border(1.dp, if (subgroupSelected) palette.accent.copy(alpha = .35f) else palette.muted.copy(alpha = .14f), RoundedCornerShape(12.dp))
+                                                .clickable {
+                                                    selectedSubgroupId = subgroupId
+                                                    adhkarBrowseLevel = 2
+                                                    scope.launch { drawerState.close() }
+                                                }
+                                                .padding(horizontal = 9.dp, vertical = 5.dp),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                        ) {
+                                            if (curtainPreferences.showIcons) {
+                                                Box(Modifier.size(29.dp).clip(RoundedCornerShape(9.dp)).background(palette.accent.copy(alpha = .10f)), contentAlignment = Alignment.Center) {
+                                                    Icon(Icons.Default.FolderOpen, contentDescription = null,
+                                                        tint = if (subgroupSelected) palette.accent else palette.muted,
+                                                        modifier = Modifier.size(curtainPreferences.iconSizeDp.coerceIn(16, 21).dp))
+                                                }
                                             }
-                                        )
+                                            if (curtainPreferences.showLabels) {
+                                                Text(sub.subgroupLabel.orEmpty(), fontSize = if (curtainPreferences.presentation == DrawerPresentation.COMPACT_LIST) 11.sp else 12.sp,
+                                                    color = if (subgroupSelected) palette.accent else palette.text,
+                                                    fontWeight = if (subgroupSelected) FontWeight.SemiBold else FontWeight.Medium,
+                                                    maxLines = 2, modifier = Modifier.weight(1f))
+                                            }
+                                            Text("${subgroupEntries.size}", color = palette.muted, fontSize = 10.sp)
+                                        }
                                         Icon(
                                             Icons.Default.DragHandle,
                                             contentDescription = "اسحب لإعادة ترتيب المجموعة الفرعية",
@@ -1498,17 +1547,49 @@ private fun AzkarApp(
                                     if (subgroupId in expandedDrawerSubgroupIds) {
                                         Column(Modifier.padding(start = 18.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                             subgroupEntries.forEach { entry ->
-                                                NavigationDrawerItem(
-                                                    label = { Text(entry.title, fontSize = if (curtainPreferences.showLabels) 11.sp else 1.sp, color = if (curtainPreferences.showLabels) palette.text else Color.Transparent) },
-                                                    selected = pendingPlanDhikrId == entry.id && adhkarBrowseLevel == 2,
-                                                    icon = { if (curtainPreferences.showIcons) Icon(Icons.Default.Circle, contentDescription = null, modifier = Modifier.size((curtainPreferences.iconSizeDp / 2).dp)) },
-                                                    onClick = {
-                                                        selectedSubgroupId = subgroupId
-                                                        adhkarBrowseLevel = 2
-                                                        pendingPlanDhikrId = entry.id
-                                                        scope.launch { drawerState.close() }
+                                                Row(
+                                                    Modifier.fillMaxWidth()
+                                                        .padding(vertical = 2.dp)
+                                                        .clip(RoundedCornerShape(10.dp))
+                                                        .background(palette.surface.copy(alpha = .82f))
+                                                        .border(1.dp, palette.muted.copy(alpha = .12f), RoundedCornerShape(10.dp))
+                                                        .onGloballyPositioned { drawerItemCenters["dhikr:${entry.id}"] = it.positionInRoot().y + it.size.height / 2f },
+                                                    verticalAlignment = Alignment.CenterVertically
+                                                ) {
+                                                    Row(
+                                                        Modifier.weight(1f).clickable {
+                                                            selectedSubgroupId = subgroupId
+                                                            adhkarBrowseLevel = 2
+                                                            pendingPlanDhikrId = entry.id
+                                                            scope.launch { drawerState.close() }
+                                                        }.padding(start = 9.dp, end = 5.dp, top = 7.dp, bottom = 7.dp),
+                                                        verticalAlignment = Alignment.CenterVertically,
+                                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                                    ) {
+                                                        if (curtainPreferences.showIcons) {
+                                                            Icon(Icons.Default.MenuBook, contentDescription = null,
+                                                                tint = palette.accent.copy(alpha = .85f), modifier = Modifier.size(16.dp))
+                                                        }
+                                                        if (curtainPreferences.showLabels) {
+                                                            Text(entry.title, fontSize = 11.sp, color = palette.text,
+                                                                maxLines = 2, modifier = Modifier.weight(1f))
+                                                        }
                                                     }
-                                                )
+                                                    Icon(Icons.Default.DragHandle, contentDescription = "اسحب لإعادة ترتيب الذكر",
+                                                        tint = palette.muted,
+                                                        modifier = Modifier.size(30.dp).onGloballyPositioned {
+                                                            drawerItemCenters["dhikr_handle:${entry.id}"] = it.positionInRoot().y + it.size.height / 2f
+                                                        }.drawerFreeReorderDragHandle(
+                                                            itemId = "dhikr:${entry.id}",
+                                                            itemOrder = subgroupEntries.map { "dhikr:${it.id}" },
+                                                            itemCenters = drawerItemCenters,
+                                                            handleCenterKey = "dhikr_handle:${entry.id}",
+                                                            scrollState = drawerScrollState,
+                                                            viewportBounds = drawerViewportBounds,
+                                                            onTargetChanged = { activeDrawerDropTargetId = it },
+                                                            onDrop = { target -> moveCurtainDhikrTo(selectedCollection, subgroupId, entry.id, target.removePrefix("dhikr:")) }
+                                                        )
+                                                }
                                             }
                                         }
                                     }
