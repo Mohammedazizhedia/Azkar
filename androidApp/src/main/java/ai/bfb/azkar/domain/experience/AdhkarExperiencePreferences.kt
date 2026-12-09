@@ -122,8 +122,8 @@ data class AdhkarCurtainPreferences(
     val presentation: DrawerPresentation = DrawerPresentation.LIST,
     val showIcons: Boolean = true,
     val showLabels: Boolean = true,
-    val iconSizeDp: Int = 20,
-    val widthPercent: Int = 78,
+    val iconSizeDp: Int = 18,
+    val widthPercent: Int = 72,
     val reduceMotion: Boolean = false
 ) {
     init {
