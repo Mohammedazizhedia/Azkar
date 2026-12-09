@@ -1600,7 +1600,6 @@ private fun AzkarApp(
                                                             onTargetChanged = { activeDrawerDropTargetId = it },
                                                             onDrop = { target -> moveCurtainDhikrTo(selectedCollection, subgroupId, entry.id, target.removePrefix("dhikr:")) }
                                                         )
-                                                        )
                                                 }
                                             }
                                         }
