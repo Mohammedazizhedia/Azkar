@@ -364,3 +364,10 @@ Dropbox ليس شرطًا ولا مصدرًا ملزمًا؛ يُستفاد من
 - [ ] Add QuranEnc translation packages one edition at a time with full license/transcript/version/attribution compliance.
 - [ ] Select and verify a redistributable tafsir edition; until then keep tafsir disabled.
 - [ ] Publish a durable signed catalog and package host using the pinned Ed25519 publisher key.
+
+
+## 2026-12-09 — تدقيق مصدر بيانات الصفحات والحدود البنيوية
+- أُضيف `docs/quran/QURAN_METADATA_PROVENANCE_AUDIT.md` لتوثيق أن نص القرآن يأتي من Tanzil، بينما حدود الصفحات/الأجزاء/الأرباع تأتي من ملف Tanzil metadata v1.0 المنفصل.
+- تأكدنا أن اختبارات الاكتمال والترتيب لا تكفي وحدها لإثبات التطابق صفحة بصفحة مع إصدار محدد من مصحف المدينة.
+- بوابة المطابقة المستقلة ما زالت مفتوحة: نحتاج فهرسًا رسميًا خاصًا بالإصدار، checksum خارجيًا، مقارنة 6,236 موضعًا، fixtures واختبارات، ثم قبولًا بصريًا على الأجهزة.
+- لم يتغير الكود أو النص القرآني أو الإصدار/رقم البناء، ولم يُنشأ APK.
