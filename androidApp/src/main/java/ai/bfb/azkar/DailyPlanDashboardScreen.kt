@@ -208,17 +208,32 @@ internal fun mergeDailyPlanTasksByDhikrId(
     existing: List<DailyPlanTask>,
     incoming: List<DailyPlanTask>
 ): List<DailyPlanTask> {
-    val seenDhikrIds = mutableSetOf<String>()
-    val seenPrayerTasks = mutableSetOf<String>()
-    // Deduplicate overlapping dhikr groups and repeated prayer/subtask selections.
-    return (existing + incoming).filter { task ->
+    val seenDhikrIds = existing.flatMap { it.dhikrIds + listOfNotNull(it.dhikrId) }.toMutableSet()
+    val seenPrayerTasks = existing.filter { it.prayerName != null && it.prayerSubtask != null }
+        .map { "${it.prayerName}:${it.prayerSubtask}" }.toMutableSet()
+    val result = existing.toMutableList()
+    incoming.forEach { task ->
         when {
-            task.dhikrId != null -> seenDhikrIds.add(task.dhikrId)
-            task.prayerName != null && task.prayerSubtask != null ->
-                seenPrayerTasks.add("${task.prayerName}:${task.prayerSubtask}")
-            else -> true
+            task.dhikrIds.isNotEmpty() -> {
+                val uniqueIds = task.dhikrIds.distinct().filter { seenDhikrIds.add(it) }
+                if (uniqueIds.isNotEmpty()) {
+                    val completedIds = task.completedDhikrIds.intersect(uniqueIds.toSet())
+                    result += task.copy(
+                        dhikrIds = uniqueIds,
+                        completedDhikrIds = completedIds,
+                        target = uniqueIds.size,
+                        completed = completedIds.containsAll(uniqueIds)
+                    )
+                }
+            }
+            task.dhikrId != null -> if (seenDhikrIds.add(task.dhikrId)) result += task
+            task.prayerName != null && task.prayerSubtask != null -> {
+                if (seenPrayerTasks.add("${task.prayerName}:${task.prayerSubtask}")) result += task
+            }
+            else -> result += task
         }
     }
+    return result
 }
 
 /**

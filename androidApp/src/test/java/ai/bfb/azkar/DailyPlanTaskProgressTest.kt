@@ -383,4 +383,21 @@ class DailyPlanTaskProgressTest {
     }
 
 
+    @Test fun manuallyAddingDhikrAlreadyInsideDefaultGroupDoesNotDuplicateIt() {
+        val morningGroup = task(dhikrId = null).copy(id = "default-morning", dhikrIds = listOf("morning-1", "morning-2"))
+        val duplicate = task().copy(id = "manual-duplicate", dhikrId = "morning-2")
+        val unique = task().copy(id = "manual-unique", dhikrId = "evening-1")
+        val merged = mergeDailyPlanTasksByDhikrId(listOf(morningGroup), listOf(duplicate, unique))
+        assertEquals(listOf("default-morning", "manual-unique"), merged.map { it.id })
+    }
+
+    @Test fun mergingGroupedTasksFiltersOnlyMembersAlreadyPresent() {
+        val existing = task(dhikrId = null).copy(id = "existing", dhikrIds = listOf("a", "b"))
+        val incoming = task(dhikrId = null).copy(id = "incoming", dhikrIds = listOf("b", "c"))
+        val merged = mergeDailyPlanTasksByDhikrId(listOf(existing), listOf(incoming))
+        assertEquals(listOf("a", "b"), merged[0].dhikrIds)
+        assertEquals(listOf("c"), merged[1].dhikrIds)
+    }
+
+
 }
