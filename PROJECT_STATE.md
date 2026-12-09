@@ -1,3 +1,15 @@
+# Current Project Memory Router — 2026-12-09 20:19 Egypt time
+
+> **Current source of truth and complete workstream routing:** [docs/MEMORY_INDEX.md](docs/MEMORY_INDEX.md). This index was built from the live `main` HEAD, the full repository tree/branch inventory, open PRs/issues, and the complete recursive Dropbox `/AZKAR` listing. Older dated checkpoints below are historical records and must not override newer exact-HEAD evidence in the index.
+
+- Current main HEAD at audit: `0f7b233469531e9efc3b3b563917e5e1680bb72d`.
+- Product identity: `ai.bfb.azkar`; version `0.3.0-dev`; build `10`.
+- Memory archive branch: `docs/project-memory-keeper-2026-12-09` (not merged).
+- Eight Dropbox source prompts/code-reference documents have been preserved under `docs/archive/dropbox/AZKAR/`; binary/workbook originals remain indexed at their Dropbox paths.
+- Do not change package/signing/version/build identity, build APKs, or merge PRs without explicit approval.
+
+---
+
 ## Coordinator checkpoint — 2026-12-08 18:30 UTC
 
 **Authoritative current main:** `8d315638a4c4488fa488c6fb76a5c6dc787dc692`. Product version `0.3.0-dev`; build/versionCode `10`; Debug only. No Release build is authorized.
