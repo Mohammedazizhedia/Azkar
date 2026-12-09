@@ -1,3 +1,11 @@
+## Prayer accountability — detailed missed-prayer report (2026-12-10)
+
+- The selected analytics range now exposes a detailed missed-prayer list, newest first, with prayer name, date, recorded reason, makeup status, and the reason-specific prevention tip. The list previews five entries and can expand to all.
+- Added a pure domain helper and regression test for newest-first ordering and preservation of makeup state.
+- This is code committed to PR #80; exact-head CI has not yet completed. Notification-permission recovery/delivery and physical-device validation remain open.
+
+---
+
 ## Daily Plan unified routine and prayer follow-up — PR #80 (2026-12-10)
 
 - PR #80 remains Draft until exact-head CI, review, and device acceptance pass. It continues the unified Dhikr session navigation merged in PR #78.

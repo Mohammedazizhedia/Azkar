@@ -1,3 +1,10 @@
+## 2026-12-10 — Detailed missed-prayer history
+
+- Added a selected-period missed-prayer report, newest first, with date, prayer, reason, makeup status and prevention tip.
+- Preview five entries; allow expanding the full list.
+- Added domain regression test for ordering and preserved makeup status.
+- Exact-head CI remains pending; notification permission recovery/delivery and device acceptance remain open.
+
 ## 2026-12-10 — Current validation gate
 
 - Legacy duplicate regression found on obsolete heads is fixed in the current branch, with tests that preserve intentional morning/evening shared members.

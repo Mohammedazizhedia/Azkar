@@ -1,3 +1,9 @@
+## 2026-12-10 — Missed-prayer report
+
+PR #80 now includes a detailed missed-prayer history within the selected analytics period (day/week/month/year): newest-first entries with date, prayer, reason, whether makeup is complete, and prevention guidance. First five entries are shown with an expand-all control. Pure domain ordering and makeup-state regression coverage were added. Exact-head CI, notification permission recovery/delivery, timezone tests and device acceptance remain pending.
+
+---
+
 ## 2026-12-10 — Daily Plan automatic routine and prayer follow-up (PR #80, Draft)
 
 PR #80 continues PR #78's unified V11 Dhikr session navigation. It adds date-scoped Morning (06:00), Evening (16:00) and Sleep (00:00) routine cards; ordered V11 members; shared canonical progress for daily awrad/major hizb; future-date seeding; copy-to-tomorrow preservation; session-local completion hide/undo; and a time-ordered missed-task report. It also adds compact focused prayer follow-up navigation. PR #80 is still Draft and unmerged. Current exact-head CI, permission/timezone/delivery tests, missed-prayer reporting review, route tests and physical-device acceptance remain open. No APK or device acceptance is claimed.

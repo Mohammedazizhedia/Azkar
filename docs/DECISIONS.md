@@ -1,3 +1,9 @@
+## 2026-12-10 — Missed-prayer report
+
+- The prayer-accountability analytics period must expose the actual missed records, not only aggregate counts. Show date, fard, recorded reason, makeup status and reason-specific prevention guidance, newest first. The report is read-only; corrections remain in the prayer's editable record.
+
+---
+
 ## 2026-12-10 — Daily Plan automatic routine and session behavior (PR #80, Draft)
 
 - Use V11 as the only Dhikr content source. Seed date-scoped Morning, Evening and Sleep groups for selected dates on/after today; never auto-populate historical dates.

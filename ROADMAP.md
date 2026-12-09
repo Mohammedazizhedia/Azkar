@@ -1,3 +1,9 @@
+## Prayer accountability report — PR #80
+
+Detailed missed-prayer history is now implemented in the selected analytics period, newest first, with makeup status and reason guidance. Remaining validation: exact-head CI, notification permission recovery/delivery, time-zone behavior, navigation tests and phone/tablet acceptance.
+
+---
+
 ## Daily Plan routine delivery — PR #80 (Draft; validation pending)
 
 - Implemented automatic V11 Morning/Evening/Sleep routines, future-date planning, ordered grouped sessions, canonical progress sharing and copy-to-tomorrow compatibility.

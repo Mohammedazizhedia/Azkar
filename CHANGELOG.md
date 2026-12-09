@@ -1,3 +1,10 @@
+## 2026-12-10 — Detailed missed-prayer history (PR #80, Draft)
+
+- Added a detailed missed-prayer report for the selected day/week/month/year range, including date, prayer, reason, makeup status and prevention guidance.
+- Added newest-first ordering and regression coverage. Exact-head CI remains pending.
+
+---
+
 ## 2026-12-10 — Daily Plan automatic routines and focused prayer follow-up (PR #80, Draft)
 
 - Added date-scoped V11 Morning, Evening and Sleep default routines, future-date seeding, editable schedules, ordered grouped sessions and shared canonical progress.
