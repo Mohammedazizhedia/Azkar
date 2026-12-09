@@ -374,4 +374,13 @@ class DailyPlanTaskProgressTest {
     }
 
 
+    @Test fun recurringScheduleDefaultsToMorningEveningAndMidnightSleep() {
+        val defaults = DailyPlanSchedulePreferences()
+        assertEquals("06:00", defaults.morningTime)
+        assertEquals("16:00", defaults.eveningTime)
+        assertEquals("00:00", defaults.sleepTime)
+        assertEquals(10, defaults.reminderLeadMinutes)
+    }
+
+
 }
