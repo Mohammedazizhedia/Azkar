@@ -1224,3 +1224,13 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - Ownership boundary: do not edit `DhikrFloatingBubbleOverlay.kt`, curtain presentation/gesture files, or any bubble/curtain implementation owned by the parallel conversation. Coordinate before touching shared navigation or settings files.
 - Next exact steps: (1) inspect DailyPlanStore and screen serialization fully; (2) map existing task IDs to new domain contracts; (3) add versioned snapshot/close semantics without mutating old records; (4) write persistence tests; (5) integrate prayer/adkhar/Quran via current repositories; (6) only then wire the daily UI and analytics.
 - Preserve app ID `ai.bfb.azkar`, version `0.3.0-dev`, build `10`, Debug-only output, and all signing settings.
+
+
+## Daily Plan handover update — 2026-12-09, batch 2
+- Latest feature head: `8821622cfdfd675c68937b4a9fde93a90f1042db`; PR #43 remains open and draft: https://github.com/Mohammedazizhedia/Azkar/pull/43.
+- New archive: `androidApp/src/main/java/ai/bfb/azkar/data/dailyplan/DailyPlanClosureStore.kt`. It stores a versioned immutable snapshot per date, exact serialized plan JSON, timezone, close timestamp, per-axis scores, overall score, item counts and algorithm version. Same snapshot retry is idempotent; different replacement is rejected; corrupt data is not overwritten.
+- Integration bridge: `DailyPlanClosureCoordinator.kt` consumes existing DailyPlanTask, date-scoped dhikr completion, live dhikr targets, Quran page progress and PrayerAccountabilityDay. It does not create replacement counters or prayer/Quran repositories.
+- Dashboard now exposes explicit close-day action for dates not later than today, shows closed state, and blocks the regular save helper plus Quran auto-generation for archived dates. There is deliberately no automatic midnight closure and no silent historical rewrite.
+- Added tests: `data/dailyplan/DailyPlanClosureStoreTest.kt`, `DailyPlanClosureCoordinatorTest.kt`, and additional `DailyPlanEngineTest.kt` cases. All are source-only at this checkpoint; not run.
+- No GitHub Actions run was returned for the exact head SHA; no compile, lint, test, APK or device QA is claimed. Do not merge PR #43 yet.
+- Next: audit every remaining write/edit path on closed dates; design explicit audited correction; feed Eid calendar/manual override; then merge adhkar session and Quran/prayer integrations. Continue to avoid bubble/curtain files.
