@@ -1,3 +1,11 @@
+## Download Center URL integration — 2026-12-10
+
+- Done in Draft PR #83: set the user-provided stable catalog URL as the default, retain editable URL input, and preserve existing saved custom URLs.
+- Pending: exact-head CI [#48423058284](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48423058284), PR review/merge, dedicated catalog-signing secret availability, and manual signed publication.
+- Current catalog URL returns 404 because `quran-content` is not yet published. No download is available until the signed catalog and signature files exist.
+
+---
+
 ## Current Mushaf delivery gate — 2026-12-10
 
 - In progress: consolidated PR [#83](https://github.com/Mohammedazizhedia/Azkar/pull/83) wires installed Quran.ws Madinah pages into the reader and adds the verified `madinah_pages` entry to the signed-catalog publishing workflow.
