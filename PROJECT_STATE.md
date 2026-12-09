@@ -2060,3 +2060,9 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Added tests for page-store bounds/header checks and all 604 Quran.ws Hafs text pages plus total surah ayah count.
 - Added a CI verifier for the pinned Quran.ws `data-v0.7.0` archive: outer size/SHA-256, safe tar inventory, VERSION.json per-file digests, 604 page headers, sidecars, atlas and surah-name coverage.
 - The exact final branch head still requires a fresh workflow run. No APK, page archive install, signed `madinah_pages` installer, reader-route switch or device acceptance is claimed.
+
+
+## Bubble PR #71 — latest execution note (2026-12-09)
+- Fixed the external bubble resize compile errors by updating the stored `bubbleParams` object; removed the 500-character dhikr truncation at service input.
+- Commit: `1e0d209f1df484e1e1b7874705b8833eccb518fe`.
+- Awaiting exact-head CI. This is source-level only; no APK, device QA, 3D acceptance, no-repeat rotation, Chain of Bubbles or full Bubble Studio acceptance is claimed.
