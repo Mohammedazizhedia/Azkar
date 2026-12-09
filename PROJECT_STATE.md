@@ -1957,3 +1957,14 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Tightened post-basmala brace removal: strip the markup pair only when an explicit Quranic reference is present, preserving literal braces in text without such a reference.
 - Added a regression test for the no-reference case. V11 source JSON remains untouched.
 - Latest branch head: pending exact-head GitHub Actions verification; no local Gradle test/build, APK, device QA, or merge is claimed.
+
+
+## 2026-12-09 — اعتماد مصدر نص حفص العثماني وحجم الحزمة
+
+- اعتماد Tanzil Uthmani v1.1 مصدراً لمتن القرآن في طبقة النص، مع الحفاظ الحرفي على النص وإشعار الترخيص والرابط.
+- حزمة CI المولدة في Workflow #1911 / commit `cfc9190e9888a66cab53148533dc20601d67f273`: artifact `azkar-quran-offline-package-tanzil-v1.1`، حجمه 308,457 bytes (نحو 301 KiB / 0.29 MiB)؛ هذا حجم artifact الخارجي وليس قياس APK أو الحجم النهائي بعد التثبيت. ينتهي في 2026-12-22 21:37 UTC.
+- تنزيلها من Actions run: https://github.com/Mohammedazizhedia/Azkar/actions/runs/48167204272 ثم تنزيل artifact وفكّه للحصول على `tanzil-hafs-uthmani-v1_1.zip`.
+- منشئ الحزمة يعيد جلب XML من Tanzil عبر POST مضبوط؛ بيانات الصفحات منفصلة ومثبتة من metadata v1.0 (77,234 bytes، SHA-256 موثق).
+- تحذير: المقارنة المسجلة وجدت 56/6,236 اختلافاً في تعيين الآيات للصفحات و25/604 اختلافاً في بدايات الصفحات مقابل مرجع KFGQPC المشتق؛ اعتماد النص لا يعني اعتماد مطابقة الصفحات. تظل المطابقة الرسمية للصفحات بوابة مفتوحة.
+- لم يُنشر catalog دائم، ولم يتغير default catalog URL، ولم يُبنَ APK أو تتغير VERSION/BUILD_NUMBER/package ID أو أسرار توقيع التطبيق. النشر الدائم ينتظر سر Ed25519 المنفصل المطابق للمفتاح العام وموافقة النشر.
+- التقرير التفصيلي: `docs/quran/TANZIL_HAFS_TEXT_ADOPTION_2026-12-09.md`.
