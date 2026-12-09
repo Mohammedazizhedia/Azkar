@@ -158,6 +158,8 @@ private fun RisingBubbleItem(
 
     LaunchedEffect(bubble.instanceId) {
         progress.animateTo(1f, tween(riseDurationMs.coerceIn(3_000, 60_000)))
+        // Keep an expanded bubble available for reading until the user collapses it.
+        while (expanded.value && !bursting.value) delay(120L)
         delay(250L)
         onExpired()
     }
