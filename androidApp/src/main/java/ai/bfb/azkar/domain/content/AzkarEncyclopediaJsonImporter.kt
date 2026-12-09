@@ -167,7 +167,8 @@ object AzkarEncyclopediaJsonImporter {
      * authoritative membership matrix; the app-feature row is excluded.
      */
     private fun importV11Draft(root: JSONObject, batchId: String): ContentPackage {
-        require(root.getString("title").isNotBlank()) { "$.title لا يجوز أن يكون فارغًا." }
+        val sourceTitle = root.getString("title").trim()
+        require(sourceTitle.isNotBlank()) { "$.title لا يجوز أن يكون فارغًا." }
         val declaredTotal = positiveInt(root.get("total_unique_items"), "$.total_unique_items")
         val master = root.getJSONArray("master_items")
         require(master.length() == declaredTotal) { "عدد السجلات في master_items لا يطابق total_unique_items." }
@@ -207,7 +208,7 @@ object AzkarEncyclopediaJsonImporter {
                 referenceText = source, hadithGrade = reliability, editorialStatus = status,
                 provenance = ContentProvenance(
                     kind = ProvenanceKind.USER_FILE, batchId = batchId,
-                    sourceLocator = "V11 / master_items / $sourceId",
+                    sourceLocator = "matrix-first / master_items / $sourceId",
                     submittedAt = root.optString("generated_at", "").takeIf { it.isNotBlank() }
                 )
             )
@@ -216,7 +217,15 @@ object AzkarEncyclopediaJsonImporter {
         // Subgroup headings are optional metadata from by_sheet; group membership
         // itself always comes from the matrix checkmarks above.
         val subgroupByGroupAndSourceId = mutableMapOf<Pair<String, Int>, String>()
-        val bodyToSourceId = canonicalBySourceId.entries.associate { it.value.bodyAr to it.key }
+        // by_sheet rows identify content by text only. Do not arbitrarily attach subgroup
+        // metadata when identical source text belongs to multiple canonical IDs.
+        val sourceIdsByBody = canonicalBySourceId.entries.groupBy { it.value.bodyAr }
+        val bodyToSourceId = sourceIdsByBody
+            .filterValues { it.size == 1 }
+            .mapValues { (_, entries) -> entries.single().key }
+        val projectedMemberships = mutableSetOf<Pair<String, Int>>()
+        var ambiguousProjectionRows = 0
+        var unmatchedProjectionRows = 0
         val sheetTitles = buildList {
             for (index in 0 until sheets.length()) {
                 val title = sheets.optString(index).trim()
@@ -231,13 +240,34 @@ object AzkarEncyclopediaJsonImporter {
                 when (entry.optString("type")) {
                     "section" -> activeSubgroup = cleanGroupTitle(entry.optString("title")).takeIf { it.isNotBlank() }
                     "item" -> {
-                        val sourceId = bodyToSourceId[entry.optString("text")] ?: continue
+                        val body = entry.optString("text")
+                        val sourceId = bodyToSourceId[body]
+                        if (sourceId == null) {
+                            if (sourceIdsByBody[body].orEmpty().size > 1) ambiguousProjectionRows++
+                            else unmatchedProjectionRows++
+                            continue
+                        }
+                        projectedMemberships += rawTitle to sourceId
                         if (!activeSubgroup.isNullOrBlank()) subgroupByGroupAndSourceId[rawTitle to sourceId] = activeSubgroup!!
                     }
                 }
             }
         }
 
+        val missingProjectionMemberships = sourceGroupById.flatMap { (sourceId, groups) ->
+            groups.mapNotNull { group ->
+                (group to sourceId).takeUnless { it in projectedMemberships }
+            }
+        }
+        val projectionWarning = if (
+            missingProjectionMemberships.isNotEmpty() || ambiguousProjectionRows > 0 || unmatchedProjectionRows > 0
+        ) {
+            "تنبيه بيانات المجموعات الفرعية: ${missingProjectionMemberships.size} موضعًا بلا صف مطابق في by_sheet، " +
+                "${ambiguousProjectionRows} صفوفًا ملتبسة بسبب تكرار النص، و${unmatchedProjectionRows} صفوفًا غير مطابقة. " +
+                "تم الاحتفاظ بعضويات master_items دون اختراع تصنيف فرعي."
+        } else {
+            "تمت مطابقة إسقاط by_sheet مع مصفوفة الانتماءات."
+        }
         val orderedGroups = buildList {
             sheetTitles.forEach { title -> if (sourceGroupById.values.any { title in it }) add(title) }
             sourceGroupById.values.flatten().distinct().forEach { title -> if (title !in this) add(title) }
@@ -275,12 +305,12 @@ object AzkarEncyclopediaJsonImporter {
         }
         val displayGroups = orderedGroups.map(::cleanGroupTitle)
         return ContentPackage(
-            schemaVersion = ContentPackage.CURRENT_SCHEMA_VERSION, contentVersion = "encyclopedia-v11-draft",
+            schemaVersion = ContentPackage.CURRENT_SCHEMA_VERSION, contentVersion = "encyclopedia-matrix-draft",
             batch = ContentBatch(
                 id = batchId, revision = 1, status = BatchStatus.DRAFT,
-                sourceDescription = "موسوعة V11 المرسلة من المستخدم؛ تم استبعاد قسم خصائص التطبيق التقني ($excludedTechnical سجل). النصوص والمصادر لم تخضع لتحقق شرعي مستقل.",
+                sourceDescription = "$sourceTitle؛ صيغة استيراد مصفوفية. تم استبعاد قسم خصائص التطبيق التقني ($excludedTechnical سجل). النصوص والمصادر لم تخضع لتحقق شرعي مستقل. $projectionWarning",
                 submittedAt = root.optString("generated_at", "").takeIf { it.isNotBlank() },
-                changeSummary = "استيراد ${canonicalBySourceId.size} سجلًا و${placements.count { it.sectionId != null }} موضعًا ضمن ${displayGroups.size} مجموعة؛ أسماء الأقسام معروضة بصيغتها النهائية."
+                changeSummary = "استيراد ${canonicalBySourceId.size} سجلًا و${placements.count { it.sectionId != null }} موضعًا ضمن ${displayGroups.size} مجموعة. $projectionWarning"
             ),
             dhikr = canonicalBySourceId.values.toList(), placements = placements
         )
