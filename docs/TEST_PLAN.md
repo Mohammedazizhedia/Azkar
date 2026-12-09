@@ -546,3 +546,12 @@ All listed tests are authored or planned; none are represented as executed until
 - First exact-head CI attempt exposed compile errors in the new bubble pointer bounds, missing DrawerPresentation/scrollBy imports and stale list-switch restoration calls. Fixes were committed to the integration branch; the latest head still requires a fresh exact-head CI result.
 - Remaining acceptance: external Android overlay/lock-screen service and scheduled bubble reminders; physical-device gesture QA; final reduced-motion/burst QA; confirm persisted reorder after reopening on phone/tablet. No APK was built or produced.
 - Guardrails unchanged: application ID `ai.bfb.azkar`, version `0.3.0-dev`, build number `10`; no signing secrets or catalog publishing used.
+
+
+## 2026-12-10 — Bubble reading-speed acceptance
+- [ ] Expand a rising chain bubble mid-flight; verify it stops at the same screen position and stays there throughout reading/scrolling.
+- [ ] Collapse the expanded bubble; verify it resumes smoothly from the saved animation progress without jumping.
+- [ ] Verify the 45-second default on a clean preference state and that saved custom durations round-trip across restart.
+- [ ] Verify speed slider endpoints 15 and 180 seconds and confirm the longer setting is visibly slower.
+- [ ] Verify long-press dismissal still works while paused/expanded and no counter action is triggered by tap.
+- [ ] Run unit tests, Android test compilation, lint and Debug assemble for the exact branch head; install and test on phone and Huawei MatePad 2023.
