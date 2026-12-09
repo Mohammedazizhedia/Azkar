@@ -404,7 +404,8 @@ internal class OutsideAppDhikrBubbleService : Service() {
                             handler.removeCallbacks(longPress)
                         }
                         if (orbGestureMode == 0 &&
-                            abs(dx) > dp(8) && abs(dx) > abs(dy) * 1.2f
+                            BubbleOverlayGestureClassifier.classify(dx, dy, dp(8)) ==
+                                ai.bfb.azkar.domain.experience.BubbleOverlayGestureAxis.HORIZONTAL_DRAG
                         ) {
                             // Cancel the TextView's pending scroll gesture before taking over.
                             val cancelEvent = MotionEvent.obtain(event)
