@@ -114,4 +114,44 @@ class DailyPlanEngineTest {
             start.plusDays(1), .6
         ))
     }
+
+    @Test fun explicitEidClassificationOverridesFridayAndTemplateIsFreshForThatDate() {
+        val friday = LocalDate.of(2026, 12, 11)
+        val plan = DailyPlanEngine.resolvePlan(
+            friday,
+            null,
+            listOf(PlanItem("dhikr", PlanAxis.ADHKAR, "الصباح", completed = 2)),
+            7,
+            mapOf(friday to PlanDayKind.EID_ADHA)
+        )
+        assertEquals(PlanDayKind.EID_ADHA, plan.dayKind)
+        assertEquals(0, plan.items.single().completed)
+        assertEquals(7, plan.templateRevision)
+    }
+
+    @Test fun accountabilityRenormalizesToOnlyTheActiveAxisAndHandlesAnEmptyPlan() {
+        val date = LocalDate.of(2026, 12, 9)
+        val quranOnly = DailyPlan(
+            date, PlanDayKind.ORDINARY,
+            listOf(PlanItem("q", PlanAxis.QURAN, "ورد القرآن", target = 4, completed = 3)),
+            false, 1
+        )
+        assertEquals(0.75, DailyPlanEngine.summarize(quranOnly).overallScore, 0.0001)
+
+        val empty = DailyPlan(date, PlanDayKind.ORDINARY, emptyList(), false, 1)
+        assertEquals(0.0, DailyPlanEngine.summarize(empty).overallScore, 0.0001)
+        assertEquals(0, DailyPlanEngine.summarize(empty).totalItemCount)
+    }
+
+    @Test fun prayerCoachReturnsOneActionAndSkipsPreviouslySuggestedItems() {
+        val candidates = listOf(
+            PlanItem("fajr", PlanAxis.PRAYER, "الفجر"),
+            PlanItem("adhan", PlanAxis.PRAYER, "إجابة الأذان", completed = 0),
+            PlanItem("quran", PlanAxis.QURAN, "القرآن")
+        )
+        assertEquals("fajr", DailyPlanEngine.nextPrayerCoach(candidates)?.itemId)
+        assertEquals("adhan", DailyPlanEngine.nextPrayerCoach(candidates, setOf("fajr"))?.itemId)
+        assertEquals(null, DailyPlanEngine.nextPrayerCoach(candidates, setOf("fajr", "adhan")))
+    }
+
 }
