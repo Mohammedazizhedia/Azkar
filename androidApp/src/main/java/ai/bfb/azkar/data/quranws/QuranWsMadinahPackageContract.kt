@@ -15,6 +15,8 @@ internal object QuranWsMadinahPackageContract {
     const val VERSION = "data-v0.7.0"
     const val SOURCE_NAME = "quran-ws/quran-engine"
     const val SOURCE_URL = "https://github.com/quran-ws/quran-engine"
+    const val LICENSE_NAME = "Quran.ws CC BY 4.0 data; KFGQPC artwork terms"
+    const val LICENSE_URL = "https://github.com/quran-ws/quran-engine/blob/main/LICENSE"
     const val ARCHIVE_URL =
         "https://github.com/quran-ws/quran-engine/releases/download/data-v0.7.0/quran-engine-pages-hafs-kfgqpc.tar.gz"
     const val ARCHIVE_SIZE_BYTES = 51_834_293L
@@ -39,6 +41,9 @@ internal object QuranWsMadinahPackageContract {
         require(item.url == ARCHIVE_URL) { "Madinah page archive URL is not the pinned GitHub release asset." }
         require(item.sourceName == SOURCE_NAME && item.sourceUrl == SOURCE_URL) {
             "Madinah page archive source metadata is not the pinned Quran.ws project."
+        }
+        require(item.licenseName == LICENSE_NAME && item.licenseUrl == LICENSE_URL) {
+            "Madinah page archive license metadata does not identify the combined Quran.ws/KFGQPC terms."
         }
         require(item.riwaya == "HAFS_AN_ASIM") { "Madinah page archive must use Hafs an Asim." }
     }
