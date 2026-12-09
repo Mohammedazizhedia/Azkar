@@ -1,8 +1,25 @@
 # Debug APK signing continuity — 2026-12-09
 
-## Verified installed-build identity
+## Two different keys: installed Build 10 vs the user-provided stable Debug key
 
-The last APK recorded as installed by the user is the Build 10 Debug artifact from Actions run [#1776](https://github.com/Mohammedazizhedia/Azkar/actions/runs/47894715943).
+The user-provided key file was found in the Library:
+- `AZKAR_DEBUG_KEYSTORE_BASE64.txt`, uploaded 2026-12-08 06:36 UTC.
+- A second file `AZKAR_DEBUG_KEYSTORE_BASE64(1).txt` uploaded four seconds later is byte-for-byte identical.
+- Both decode to the same 2,287-byte JKS (SHA-256: `da26e41134832bb919e91defb0014fd8c4566d623e1d8cddcc2f19e8712b1e2b`).
+- The JKS contains one private-key entry, alias `azkar-debug`.
+- Its X.509 certificate SHA-256 is `8c2d244d8751e5a993f89ba989d11c4539d7bd78525c4de3b00161c98de1ccb3`.
+
+The associated GitHub Actions secret names supplied by the user are:
+- Keystore bytes: `AZKAR_DEBUG_KEYSTORE_BASE64`
+- Store password: `AZKAR_KEYSTORE_PASSWORD`
+- Alias: `AZKAR_KEY_ALIAS`
+- Private-key password: `AZKAR_KEY_PASSWORD`
+
+The workflow maps these existing names to the internal Debug signing environment variables. Do not ask the user to upload the keystore again or create another key.
+
+## Installed Build 10 identity — verified from the exact Actions artifact
+
+The Build 10 APK from Actions run [#1776](https://github.com/Mohammedazizhedia/Azkar/actions/runs/47894715943), created 2026-12-07, was downloaded and its embedded `SIGNATURE-INFO.txt` and APK SHA-256 were checked directly.
 
 - APK: `Azkar_v0.3.0-dev_build10_debug.apk`
 - Application ID: `ai.bfb.azkar.debug`
@@ -10,38 +27,43 @@ The last APK recorded as installed by the user is the Build 10 Debug artifact fr
 - versionCode: `10`
 - APK SHA-256: `e9448689fbfa8face8b0ba28e77692b3751a951f01870c39c25c60e97ef9342a`
 - Signing certificate SHA-256: `baf365309e0cc8022d406d20e3878af44d606c1600604611dffae7e8ddc118ac`
-- Signer: Android Debug, RSA 2048.
+- Signer: generic Android Debug, RSA 2048.
 
-The original workflow at source commit `e819d272644d3e13e84b39d35b64f60928f5a5e0` ran `:androidApp:assembleDebug` without configuring a persistent keystore. The APK artifact contains the signed APK and public certificate information, but not the private keystore. A certificate fingerprint cannot be used to recreate its private key.
+## Compatibility finding — do not issue a normal update APK yet
 
-## Root cause
+The user-provided stable key fingerprint (`8c2d244d...`) does **not** match the installed Build 10 fingerprint (`baf365309e...`). Android will reject an APK signed by the new stable key as an in-place update of that Build 10 installation.
 
-Android permits an in-place update only when both the application ID and signing identity are compatible. The package ID remained `ai.bfb.azkar.debug`, but the CI workflow relied on the runner's automatically generated Android Debug key. A fresh GitHub-hosted runner can generate a different key, so Android rejects the new APK as an update and asks to uninstall the old app.
+The original private key for Build 10 is not present in the downloaded Build 10 artifact; the artifact contains only the signed APK and public certificate information. The user-provided JKS is real and preserved, but it is a different key. This is a key-rotation/migration situation, not a missing-keystore situation.
 
-This is not fixed by changing the version name, versionCode, APK filename, or launcher icon.
+Do not:
+- claim the user never supplied a keystore;
+- overwrite or regenerate the provided stable key;
+- silently create an ephemeral Debug key;
+- change application ID, version/build values, or Release signing;
+- build or distribute an APK with the new key as though it updates the currently installed Build 10;
+- ask the user to uninstall the app before a data-preserving migration is ready.
 
-## Safety gate added in this branch
+## CI safeguards added
 
-- Keep `applicationId=ai.bfb.azkar` and the Debug suffix `.debug` unchanged.
-- Keep Debug and Release signing keys separate.
-- Require the four dedicated GitHub Actions secrets:
-  - `AZKAR_DEBUG_KEYSTORE_BASE64`
-  - `AZKAR_DEBUG_KEYSTORE_PASSWORD`
-  - `AZKAR_DEBUG_KEY_ALIAS`
-  - `AZKAR_DEBUG_KEY_PASSWORD`
-- Decode the configured Debug keystore only inside the ephemeral CI runner.
-- Compare its certificate fingerprint with `docs/DEBUG_SIGNING_CERT_SHA256` before building.
-- Verify the produced APK has the same pinned certificate before uploading it.
-- Fail closed if any secret is missing or the certificate differs. Never silently fall back to a new ephemeral key.
-- No Release build is enabled by this change.
+- Keep Debug and Release keys separate.
+- Map the user's existing Actions secrets to the Debug Gradle signing variables.
+- Verify the JKS alias and certificate fingerprint in CI without producing an APK.
+- Compare the resulting Debug APK signature again before any packaging.
+- Require the explicit `allow_one_time_signing_migration` workflow input, default false, alongside `build_debug_apk`; no automatic push-triggered Debug APK build.
+- The pinned fingerprint in `docs/DEBUG_SIGNING_CERT_SHA256` is the user-provided stable Debug key fingerprint, not the installed Build 10 certificate.
 
-## Important migration limitation
+## Required next stage
 
-The private key corresponding to the currently installed Build 10 fingerprint has not been found in the repository or the retained build artifacts. The Actions artifact is still available for inspection, but it contains only the APK and public certificate metadata. If the user already has the matching private keystore, configure it in the dedicated Debug secrets and the workflow can preserve in-place updates. If that private keystore is unavailable, no new APK can cryptographically update that specific installation. A one-time migration to a new stable Debug key would then require an explicit, data-safe transition; do not ask the user to uninstall or publish a replacement APK until local-data preservation has been designed and confirmed.
+1. Confirm CI can open the provided JKS using the already-configured GitHub Actions secrets and verify fingerprint `8c2d244d...`.
+2. Design and implement a verified app-data export/import migration path, including integrity checks and a recovery procedure, before changing signing identity on the user's device.
+3. Obtain the user's explicit approval for the one-time migration and explain that Android cannot accept the new signing key as an in-place update of Build 10.
+4. Only after the data-safe migration is ready and all intended workstreams are merged with exact-main CI passing, build a Debug migration APK. Release remains out of scope.
 
-## Current release gate
+## Build identity remains unchanged
 
-No APK is produced by this documentation/workflow change. Do not dispatch Debug packaging until:
-1. The matching original keystore is located, or the user explicitly approves a one-time migration plan after data preservation is ready.
-2. All code workstreams intended for the next build have been integrated and exact-main CI passes.
-3. The Debug APK identity, versionCode, and pinned certificate are verified from the exact final main SHA.
+- `VERSION=0.3.0-dev`
+- `BUILD_NUMBER=10`
+- Debug application ID: `ai.bfb.azkar.debug`
+- Release application ID: `ai.bfb.azkar`
+
+The content dataset version (for example JSON V11) is independent of Android Build 10.
