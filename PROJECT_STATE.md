@@ -2114,3 +2114,9 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Commit `8ce86816ee7f9278b2554c1bf0c3bb8cdc36bf7b` corrects the prior listener's ACTION_DOWN handling. The listener now captures the full pointer stream and explicitly forwards vertical events to `TextView.onTouchEvent` so ScrollingMovementMethod can process them; horizontal-dominant motion cancels text handling and routes to overlay drag/side-dismiss.
 - Tap-to-collapse is explicitly forwarded to the root click handler; the dedicated collapse control remains.
 - Status: source correction only. Physical QA is still required for vertical scrolling, tap, diagonal movement, drag, side-dismiss, long-press burst and collapse. Exact-head CI has not run; PR #71 remains Draft/open/unmerged. No APK/device acceptance claimed.
+
+
+## Bubble Studio — testable gesture-axis arbitration (2026-12-09)
+- Added pure Kotlin `BubbleOverlayGestureClassifier` and wired the outside-app orb listener to classify touch movement using touch slop and clear horizontal dominance (>1.2× vertical displacement).
+- Added unit tests for undecided/sub-slop, vertical reading, horizontal drag, diagonal movement and negative horizontal direction.
+- Status: test source committed but not executed on latest head. Android TextView/WindowManager dispatch and physical device behavior remain unverified. PR #71 stays Draft/open/unmerged; no APK or device acceptance claimed.
