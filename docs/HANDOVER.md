@@ -1397,3 +1397,9 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - Commit `89608ac05b0cebdd5b9300fe63269ff1920be8bf` locks the expanded outside-app orb gesture to the first decisive axis: vertical remains text scrolling; horizontal remains overlay drag/side-dismiss until pointer-up/cancel. This prevents a diagonal drift mid-scroll from changing the gesture into a window drag.
 - Uses `ViewConfiguration.scaledTouchSlop` rather than a fixed 8dp classifier threshold.
 - Source-level correction only. Latest-head CI, Android tests and physical phone/tablet QA remain outstanding.
+
+
+### Deterministic gesture-session lock — 2026-12-09
+- Added `BubbleOverlayGestureSession` as a pure domain helper and used it in the outside-app orb. The first decisive axis remains locked until the touch stream ends; a vertical reading gesture cannot turn into a window drag after diagonal drift.
+- Added unit tests for vertical lock, horizontal lock and reset. Commits: `ae5276f847252759e02333d1a748b5fb3c4911f8`, `b64353629db76d414d4bfcd92079177024b0989b`, `cd5da01311f86bbbe4aa055a757b7221cf3e1847`, `78c4429f7732286ee30abfc06aa83ee55993a67a`.
+- Tests not executed; latest-head CI and physical Android QA remain outstanding.
