@@ -1223,3 +1223,14 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - No APK was built; no Huawei/Samsung physical-device test is complete. Overlay permission grant/revoke, notification Restore/Stop, foreground/background lifecycle, gestures, teardown and OEM behavior remain acceptance items.
 - Android implementation only. HarmonyOS requires native ArkUI work. No lock-screen visibility or boot auto-start is guaranteed. Review `specialUse` foreground-service policy before release.
 - No PR merge, APK build/download, or release action is authorized by this handover. Keep version `0.3.0-dev`, build `10`, and current package identity unchanged.
+
+
+## Coordinated curtain + outside-app bubble — 2026-12-09
+- Combined candidate branch: `integration/curtain-and-outside-bubble-mainline-2026-12-09`, based directly on current `main` to avoid the three documentation-only commits that made the earlier coordination branch diverge.
+- Carries PR #50's Android overlay implementation: `WindowManager` overlay, user-granted draw-over permission, user-started `specialUse` foreground service with persistent Restore/Stop notification, app foreground/background visibility handling, tap expand/collapse, drag position persistence, and long-press hide.
+- Applies PR #47's two missing explicit curtain-entry guards in `MainActivity.kt`: header hamburger and empty-state category browse both require `curtainPreferences.enabled && curtainPreferences.showHamburgerTrigger`.
+- Both source PRs remain open and untouched. PR #43 remains separate. The earlier coordination branch #56 is superseded by this mainline-based branch; it has not been merged.
+- Source branch CI passed independently: PR #47 run #1973 (`48231486388`); PR #50 run #2000 (`48234132973`). Combined branch exact-head CI is pending.
+- Static review: both explicit curtain entry points are gated. The remaining drawer gesture path is unchanged and still requires test/QA. Android overlay only; HarmonyOS requires a separate native implementation. Review of Android `specialUse` policy is required before any release.
+- Physical-device QA is still required on Huawei MatePad 2023 and a current Android phone, including overlay permission grant/revocation, notification Restore/Stop, foreground/background lifecycle, drag/position persistence, long-press hide, disabled curtain behavior, RTL and service teardown.
+- No APK/Release was produced; no version/build/package/signing change was made.
