@@ -1,3 +1,13 @@
+## Memory Keeper — project-wide source map (2026-12-09)
+
+- Decision: maintain one project-wide routing index at `docs/MEMORY_INDEX.md`, with `PROJECT_STATE.md` as the root status/router and domain-specific documents as detailed owners.
+- GitHub is the canonical engineering continuity record; Dropbox retains original user-uploaded binary/workbook assets and their source references.
+- Original Dropbox prompts/code-reference documents are archived verbatim-with-provenance under `docs/archive/dropbox/AZKAR/`; they are historical references, not authority over current source code.
+- Do not create parallel active copies of the same domain truth. Update the nearest domain owner first, then parent status/routing when needed.
+- No product code, version/build, signing identity, APK or merge was changed by the memory catalog operation.
+
+---
+
 # Architecture & Product Decisions
 
 ## Daily Plan & Dhikr — merged and CI-validated (2026-12-07)
