@@ -31,6 +31,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.DeleteOutline
@@ -850,7 +851,7 @@ internal fun DailyPlanDashboardScreen(
                 contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
                 modifier = Modifier.heightIn(min = 38.dp)
             ) {
-                Icon(Icons.Default.Today, contentDescription = null, modifier = Modifier.size(15.dp))
+                Icon(Icons.Default.DateRange, contentDescription = null, modifier = Modifier.size(15.dp))
                 Spacer(Modifier.width(5.dp))
                 Text("التقويم الهجري", fontSize = 10.sp, maxLines = 1)
             }
