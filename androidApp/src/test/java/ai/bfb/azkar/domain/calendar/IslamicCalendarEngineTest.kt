@@ -12,9 +12,14 @@ class IslamicCalendarEngineTest {
         val expected = HijrahChronology.INSTANCE.date(1448, 9, 1)
         val month = IslamicCalendarEngine.month(1448, 9)
         assertEquals(expected.lengthOfMonth(), month.days.size)
-        assertTrue(month.leadingEmptyCells in 0..6)
+        val firstGregorian = LocalDate.ofEpochDay(expected.toEpochDay())
+        assertEquals((firstGregorian.dayOfWeek.value + 1) % 7, month.leadingEmptyCells)
         assertEquals(1, month.days.first().hijriDay)
         assertEquals(9, month.days.first().hijriMonth)
+        month.days.forEachIndexed { index, day ->
+            assertEquals(index + 1, day.hijriDay)
+            assertEquals(firstGregorian.plusDays(index.toLong()), day.gregorianDate)
+        }
     }
 
     @Test fun eidAndImportantSeasonMarkersUseHijriDates() {
@@ -32,6 +37,16 @@ class IslamicCalendarEngineTest {
         val day = month.days.first { it.gregorianDate == friday }
         assertTrue(day.isFriday)
         assertEquals(DayOfWeek.FRIDAY, friday.dayOfWeek)
+        val monday = friday.plusDays(3)
+        val thursday = friday.plusDays(6)
+        assertTrue(IslamicCalendarEngine.month(
+            IslamicCalendarEngine.monthFor(monday).first,
+            IslamicCalendarEngine.monthFor(monday).second
+        ).days.first { it.gregorianDate == monday }.isMondayOrThursday)
+        assertTrue(IslamicCalendarEngine.month(
+            IslamicCalendarEngine.monthFor(thursday).first,
+            IslamicCalendarEngine.monthFor(thursday).second
+        ).days.first { it.gregorianDate == thursday }.isMondayOrThursday)
     }
 
     @Test fun adjustmentMovesHijriLabelWithoutChangingGregorianWeekday() {
