@@ -240,10 +240,14 @@ internal class OutsideAppDhikrBubbleService : Service() {
             setTextColor(0xFF173B3A.toInt())
             gravity = Gravity.CENTER
             textAlignment = View.TEXT_ALIGNMENT_CENTER
+            textDirection = View.TEXT_DIRECTION_RTL
+            isFocusable = true
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
             setPadding(dp(10), dp(10), dp(10), dp(10))
             includeFontPadding = true
             clipToOutline = true
-            contentDescription = "الذكر الكامل. اضغط لتكبيره"
+            // Keep the exact source string as the accessibility label in both preview and reading modes.
+            contentDescription = dhikrText
             background = GradientDrawable(GradientDrawable.Orientation.TL_BR, paletteColors()).apply {
                 shape = GradientDrawable.OVAL
                 setStroke(dp(2), 0xCCFFFFFF.toInt())
@@ -344,11 +348,8 @@ internal class OutsideAppDhikrBubbleService : Service() {
                 start()
             }
             orb.text = dhikrText
-            orb.contentDescription = if (expanded) {
-                "الذكر كاملًا. يمكن تمرير النص رأسيًا للقراءة. اضغط للطي"
-            } else {
-                "معاينة الذكر. اضغط لعرض النص كاملًا"
-            }
+            // Do not replace the source text with a generic hint: screen readers must expose the full dhikr.
+            orb.contentDescription = dhikrText
             highlight.visibility = if (expanded) View.GONE else View.VISIBLE
             collapseButton.visibility = if (expanded && preferences.longTextDisplayEnabled) View.VISIBLE else View.GONE
             collapseButton.contentDescription = if (expanded) "طي فقاعة الذكر" else "فتح خيارات الفقاعة"
