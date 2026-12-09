@@ -374,7 +374,11 @@ internal class OutsideAppDhikrBubbleService : Service() {
         // Capture the complete pointer stream on the orb, then explicitly forward
         // vertical gestures to TextView so ScrollingMovementMethod keeps working.
         // Returning false on ACTION_DOWN would lose the listener's later MOVE events.
-        var orbGestureMode = 0 // 0 = tap/vertical reading, 1 = horizontal bubble drag
+        // Lock the first decisive axis for the whole pointer stream. Without a vertical
+        // lock, a reader who slightly changes finger direction mid-scroll can accidentally
+        // turn a reading gesture into a window drag.
+        var orbGestureMode = 0 // 0 = undecided, 1 = horizontal drag, 2 = vertical text scroll
+        val orbTouchSlop = android.view.ViewConfiguration.get(this).scaledTouchSlop
         var orbDownRawX = 0f
         var orbDownRawY = 0f
         var orbStartX = 0
@@ -405,16 +409,22 @@ internal class OutsideAppDhikrBubbleService : Service() {
                             orbMoved = true
                             handler.removeCallbacks(longPress)
                         }
-                        if (orbGestureMode == 0 &&
-                            BubbleOverlayGestureClassifier.classify(dx, dy, dp(8)) ==
-                                ai.bfb.azkar.domain.experience.BubbleOverlayGestureAxis.HORIZONTAL_DRAG
-                        ) {
-                            // Cancel the TextView's pending scroll gesture before taking over.
-                            val cancelEvent = MotionEvent.obtain(event)
-                            cancelEvent.action = MotionEvent.ACTION_CANCEL
-                            orb.onTouchEvent(cancelEvent)
-                            cancelEvent.recycle()
-                            orbGestureMode = 1
+                        if (orbGestureMode == 0) {
+                            when (BubbleOverlayGestureClassifier.classify(dx, dy, orbTouchSlop)) {
+                                ai.bfb.azkar.domain.experience.BubbleOverlayGestureAxis.HORIZONTAL_DRAG -> {
+                                    // Cancel the TextView's pending scroll gesture before taking over.
+                                    val cancelEvent = MotionEvent.obtain(event)
+                                    cancelEvent.action = MotionEvent.ACTION_CANCEL
+                                    orb.onTouchEvent(cancelEvent)
+                                    cancelEvent.recycle()
+                                    orbGestureMode = 1
+                                }
+                                ai.bfb.azkar.domain.experience.BubbleOverlayGestureAxis.VERTICAL_SCROLL -> {
+                                    // Once reading wins, keep the gesture vertical until it ends.
+                                    orbGestureMode = 2
+                                }
+                                ai.bfb.azkar.domain.experience.BubbleOverlayGestureAxis.UNDECIDED -> Unit
+                            }
                         }
                         if (orbGestureMode == 1) {
                             params.x = (orbStartX + dx).coerceIn(
