@@ -27,6 +27,7 @@ import android.view.View
 import android.view.WindowManager
 import android.widget.FrameLayout
 import android.widget.TextView
+import android.text.method.ScrollingMovementMethod
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import ai.bfb.azkar.data.experience.SharedPreferencesAdhkarExperiencePreferencesRepository
@@ -240,6 +241,7 @@ internal class OutsideAppDhikrBubbleService : Service() {
             textAlignment = View.TEXT_ALIGNMENT_CENTER
             setPadding(dp(10), dp(10), dp(10), dp(10))
             includeFontPadding = true
+            clipToOutline = true
             contentDescription = "الذكر الكامل. اضغط لتكبيره"
             background = GradientDrawable(GradientDrawable.Orientation.TL_BR, paletteColors()).apply {
                 shape = GradientDrawable.OVAL
@@ -266,12 +268,26 @@ internal class OutsideAppDhikrBubbleService : Service() {
         root.setOnClickListener {
             if (preferences.hapticsEnabled) root.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
             expanded = !expanded
-            orb.setAutoSizeTextTypeUniformWithConfiguration(
-                if (expanded) 7 else 4,
-                if (expanded) 18 else 10,
-                1,
-                TypedValue.COMPLEX_UNIT_SP
-            )
+            if (expanded && preferences.longTextDisplayEnabled) {
+                // Keep the complete source string at a readable size and let the user
+                // scroll inside the circular outline instead of shrinking long adhkar.
+                orb.setAutoSizeTextTypeWithDefaults(TextView.AUTO_SIZE_TEXT_TYPE_NONE)
+                orb.textSize = 17f
+                orb.gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
+                orb.movementMethod = ScrollingMovementMethod.getInstance()
+                orb.isVerticalScrollBarEnabled = true
+                orb.scrollTo(0, 0)
+            } else {
+                orb.movementMethod = null
+                orb.isVerticalScrollBarEnabled = false
+                orb.gravity = Gravity.CENTER
+                orb.setAutoSizeTextTypeUniformWithConfiguration(
+                    if (expanded) 7 else 4,
+                    if (expanded) 18 else 10,
+                    1,
+                    TypedValue.COMPLEX_UNIT_SP
+                )
+            }
             val target = if (expanded) dp(276) else diameter
             val lp = orb.layoutParams as android.widget.FrameLayout.LayoutParams
             android.animation.ValueAnimator.ofInt(lp.width, target).apply {
@@ -294,12 +310,20 @@ internal class OutsideAppDhikrBubbleService : Service() {
                         runCatching { windowManager.updateViewLayout(root, windowLayoutParams) }
                     }
         
-                    orb.setPadding(dp(if (expanded) 24 else 10), dp(10), dp(if (expanded) 24 else 10), dp(10))
+                    if (expanded && preferences.longTextDisplayEnabled) {
+                        orb.setPadding(dp(28), dp(34), dp(28), dp(28))
+                    } else {
+                        orb.setPadding(dp(if (expanded) 24 else 10), dp(10), dp(if (expanded) 24 else 10), dp(10))
+                    }
                 }
                 start()
             }
             orb.text = dhikrText
-            orb.contentDescription = if (expanded) "الذكر كاملًا. اضغط للطي" else "الذكر كاملًا. اضغط للتكبير"
+            orb.contentDescription = if (expanded) {
+                "الذكر كاملًا. يمكن تمرير النص رأسيًا للقراءة. اضغط للطي"
+            } else {
+                "معاينة الذكر. اضغط لعرض النص كاملًا"
+            }
             highlight.visibility = if (expanded) View.GONE else View.VISIBLE
         }
 
