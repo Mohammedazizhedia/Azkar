@@ -1335,3 +1335,5 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - Added tests for selector behavior and safe preference defaults/ranges. Existing in-app and external bubble remain separate rendering surfaces.
 - Limitations: no physical-device verification; realistic optical 3D material still needs refinement; chain opacity currently does not consume the main opacity preference; per-bubble swipe/long-press, external-app chain, advanced path distribution, sound design and complete Studio controls remain outstanding.
 - Latest branch/PR head: `1cf810bcd84f6db77ffce88fbb24d4692183bd4d`. Run #2246 was running for an earlier PR event SHA and does not yet establish success for this exact head.
+
+- Chain scheduling is now lifecycle-aware: it cancels/clears active bubbles when the app leaves STARTED state and resumes only while the app is foregrounded.
