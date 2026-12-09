@@ -5,7 +5,7 @@
 **Observed default branch:** `main`  
 **Observed main HEAD:** `0f7b233469531e9efc3b3b563917e5e1680bb72d`  
 **Product identity:** `ai.bfb.azkar` · `VERSION=0.3.0-dev` · `BUILD_NUMBER=10`  
-**Memory status:** consolidated repository/Dropbox inventory; source archive added on branch `docs/project-memory-keeper-2026-12-09`. This is a documentation preservation branch, not a product merge.
+**Memory status:** consolidated repository/Dropbox inventory; source archive added on branch `docs/project-memory-keeper-2026-12-09`, tracked by Draft PR [#74](https://github.com/Mohammedazizhedia/Azkar/pull/74). This is a documentation preservation branch, not a product merge.
 
 ## 1. Memory ownership and source-of-truth rules
 
@@ -105,6 +105,7 @@ GitHub is the canonical engineering and continuity record. Dropbox remains the o
 
 | PR | Branch / purpose | State | Important boundary |
 |---|---|---|---|
+| #74 | `docs/project-memory-keeper-2026-12-09` Project-wide memory, source prompts and Dropbox inventory | Draft, open, unmerged, mergeable=false at creation | Documentation-only preservation PR; review shared-doc conflicts before merge |
 | #73 | `integration/daily-plan-mainline-2026-12-09` Daily Plan + Hijri calendar on current main | Draft, open, unmerged, mergeable=true | Current-main integration path; exact-head CI still required |
 | #72 | `feature/quran-ws-madinah-download-worker-2026-12-09` Quran.ws signed page download worker | Open, non-Draft, unmerged, mergeable=true | No page-reader integration/device acceptance |
 | #71 | `feature/3d-dhikr-bubble-studio-2026-12-09` 3D Bubble Experience | Draft, open, unmerged, mergeable=true | Exact-head run #2240 failed; see Issue #70 |
