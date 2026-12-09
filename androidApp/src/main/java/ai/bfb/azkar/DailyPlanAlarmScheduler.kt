@@ -25,7 +25,7 @@ internal fun shouldDeliverDailyPlanReminder(
     taskCompleted: Boolean,
     isPriority: Boolean,
     missedReminder: Boolean
-): Boolean = taskExists && (!isDhikr || !taskCompleted) &&
+): Boolean = taskExists && !taskCompleted &&
     (!missedReminder || (isDhikr && isPriority))
 
 internal fun dailyPlanReminderTriggerAtMillis(
