@@ -445,4 +445,13 @@ class DailyPlanTaskProgressTest {
     }
 
 
+    @Test fun defaultRoutineSeedsAnyFutureDateButNeverRecreatesPastPlans() {
+        val today = LocalDate.of(2026, 12, 10)
+        assertEquals(true, shouldSeedDailyPlanDate(today, today))
+        assertEquals(true, shouldSeedDailyPlanDate(today.plusDays(1), today))
+        assertEquals(true, shouldSeedDailyPlanDate(today.plusDays(30), today))
+        assertEquals(false, shouldSeedDailyPlanDate(today.minusDays(1), today))
+    }
+
+
 }

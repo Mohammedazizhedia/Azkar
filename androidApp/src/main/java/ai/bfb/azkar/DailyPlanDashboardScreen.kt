@@ -517,6 +517,9 @@ internal fun dailyPlanDateScopedTaskProgress(
     return dailyPlanTaskProgress(task, counterProgress, counterTargets, quranProgress, prayerDay)
 }
 
+internal fun shouldSeedDailyPlanDate(planDate: LocalDate, today: LocalDate): Boolean =
+    !planDate.isBefore(today)
+
 internal fun dailyPlanTaskDueDate(planDate: LocalDate, dayOffset: Int): LocalDate =
     planDate.plusDays(dayOffset.coerceIn(0, 1).toLong())
 
@@ -898,7 +901,7 @@ internal fun DailyPlanDashboardScreen(
     // Create the recurring morning/evening/sleep routine automatically once per date.
     // Existing custom tasks are preserved; canonical V11 IDs prevent cross-section duplicates.
     LaunchedEffect(selectedDate, today, adhkarOptions, counterProgress, counterTargets, schedulePreferences, planReloadToken) {
-        if (selectedDate < today || selectedDate > today.plusDays(1)) return@LaunchedEffect
+        if (!shouldSeedDailyPlanDate(selectedDate, today)) return@LaunchedEffect
         if (runCatching { closureStore.isClosed(selectedDate) }.getOrDefault(true)) return@LaunchedEffect
         if (schedulePreferencesLoad.isFailure) return@LaunchedEffect
         val markerPrefs = context.getSharedPreferences("azkar_daily_plan_defaults", Context.MODE_PRIVATE)
