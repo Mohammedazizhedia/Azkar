@@ -1156,3 +1156,5 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Corrected two stale unit-test expectations after Surah Al-Mulk (ID 69) and technical row (ID 260) are excluded from adhkar: importer 289/348; supplemental merge 290/349.
 - Previous exact-head CI 48239217604 failed only at two stale count assertions in ContentPackageJsonCodecTest and ContentPackageMergerTest; Kotlin compilation and Android test-source compilation succeeded, Quran source package validation/upload succeeded. Latest branch head requires a fresh exact-head CI run; no pass is claimed.
 - No Quran source asset, V11 source JSON, approved package, user counters, APK, version/build, or package identity was changed. PR #55 remains Draft/unmerged; device SAF and Mushaf launch/read acceptance remain pending.
+
+- Closed PR #54 as superseded (not merged) after porting its full matrix-projection diagnostics and regression coverage into PR #55; the old branch remains available for reference.
