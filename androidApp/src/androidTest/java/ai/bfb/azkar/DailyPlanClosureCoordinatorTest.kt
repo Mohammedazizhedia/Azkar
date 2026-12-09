@@ -14,11 +14,11 @@ class DailyPlanClosureCoordinatorTest {
         )
         val snapshot = DailyPlanClosureCoordinator.createSnapshot(
             date, date, tasks, """[{"id":"dhikr-1"},{"id":"quran-1"}]""",
-            mapOf("canonical-dhikr-1" to 2), mapOf("canonical-dhikr-1" to 4),
+            mapOf("canonical-dhikr-1" to 2), mapOf("canonical-dhikr-1" to 5),
             mapOf("quran-1" to QuranTaskPageProgress(10, 12, setOf(10, 11))),
             null, timezoneId = "Africa/Cairo", closedAtEpochMillis = 1_797_000_000_100
         )
-        assertEquals(0.5, snapshot.axisScores.first { it.axis == PlanAxis.ADHKAR }.score, 0.0001)
+        assertEquals(0.4, snapshot.axisScores.first { it.axis == PlanAxis.ADHKAR }.score, 0.0001)
         assertEquals(2.0 / 3.0, snapshot.axisScores.first { it.axis == PlanAxis.QURAN }.score, 0.0001)
         assertEquals(0.0, snapshot.axisScores.first { it.axis == PlanAxis.PRAYER }.score, 0.0001)
         assertEquals("""[{"id":"dhikr-1"},{"id":"quran-1"}]""", snapshot.planJson)
