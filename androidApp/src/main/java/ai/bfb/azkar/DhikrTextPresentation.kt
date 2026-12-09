@@ -22,8 +22,8 @@ internal data class DhikrTextPresentation(
 
 /**
  * Normalizes presentation boundaries only.
- * Legacy braces and already-canonical Quranic ornaments are treated as source
- * wrappers; display always emits the single canonical Quranic pair ﴿ ﴾.
+ * Legacy curly braces are Quran wrappers only when paired with a Quranic
+ * surah/ayah reference. Canonical Quranic ornaments are self-identifying.
  */
 internal fun presentDhikrText(rawText: String): DhikrTextPresentation {
     val raw = rawText.trim()
@@ -33,11 +33,16 @@ internal fun presentDhikrText(rawText: String): DhikrTextPresentation {
 
     val hasOuterCurly = body.startsWith("{") && body.endsWith("}")
     val hasOuterQuranicOrnaments = body.startsWith("﴿") && body.endsWith("﴾")
-    if (hasOuterCurly || hasOuterQuranicOrnaments) body = body.substring(1, body.length - 1).trim()
-
     val surahAndAyah = reference?.let {
         Regex("""^(.+?)\s*[:：]\s*(.+)$""").matchEntire(it)
     }
+
+    // Do not interpret ordinary adhkar braces as Quran markup. A legacy
+    // curly wrapper is removed only when a surah/ayah reference identifies it.
+    if ((hasOuterCurly && surahAndAyah != null) || hasOuterQuranicOrnaments) {
+        body = body.substring(1, body.length - 1).trim()
+    }
+
     val basmala = listOf(
         "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
         "بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ",
@@ -50,14 +55,14 @@ internal fun presentDhikrText(rawText: String): DhikrTextPresentation {
     } else body)
 
     // Normalize a source wrapper around the verse body, including wrappers
-    // that follow a separate basmala line. Do not strip literal adhkar braces.
+    // that follow a separate basmala line. Keep unreferenced literal braces.
     val hasCurlyVerseWrapper = surahAndAyah != null && content.startsWith("{") && content.endsWith("}")
     val hasOrnamentalVerseWrapper = content.startsWith("﴿") && content.endsWith("﴾")
     if (hasCurlyVerseWrapper || hasOrnamentalVerseWrapper) {
         content = content.substring(1, content.length - 1).trim()
     }
 
-    val isQuranic = surahAndAyah != null || hasOuterCurly || hasOuterQuranicOrnaments ||
+    val isQuranic = surahAndAyah != null || hasOuterQuranicOrnaments ||
         hasCurlyVerseWrapper || hasOrnamentalVerseWrapper
 
     return DhikrTextPresentation(
