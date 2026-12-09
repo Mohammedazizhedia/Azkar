@@ -2005,3 +2005,11 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Extracted the automatic/manual Eid date merge into pure helper `mergeDailyPlanEidDates` in `DailyPlanDashboardScreen.kt`; the close flow continues to consume the same merged map. Manual classifications retain priority and the helper rejects unsupported Hijri offsets rather than silently classifying with an invalid setting.
 - Added `androidApp/src/test/java/ai/bfb/azkar/DailyPlanEidDateMapTest.kt` covering both inferred Eids, manual override precedence, preservation of manual dates outside the inference window, and invalid offsets.
 - Source commit: `76da8f1675399b7c314590e813f3b7a9de4b63f8`; test commit: `c9d03b2c448fa618f0b3e3b5fbae650768edff18`. These tests have been added but not executed in this session; exact-HEAD CI is still required. No APK built.
+
+
+## Daily Plan UI acceptance correction — 2026-12-09
+- Latest UI source commit on `feature/daily-plan-accountability-2026-12-09`: `c309d89deaa6eecd26e69c63e13af2fe624737fc`.
+- Entire Daily Plan screen now scrolls as one page; task cards are rendered in the same vertical flow rather than a nested weighted LazyColumn. Hijri calendar action is more discoverable.
+- This is a source-level correction only. Exact-HEAD CI has not run; no APK or physical-device acceptance is claimed. PR #43 remains Draft and unmerged.
+- Quran task navigation already resolves the task's surah/juz/hizb/page range against the installed offline corpus and opens the reader at the first page; dhikr tasks navigate by stable dhikr ID. Sequential Quran-wird progression and user-visible range confirmation remain incomplete.
+- Acceptance is blocked until exact-HEAD compile/tests/lint pass, a Debug APK is built in an explicitly requested build step, and the user verifies the result on Huawei MatePad 2023 and a phone.
