@@ -1105,6 +1105,16 @@ private fun AzkarApp(
     fun syncDailyPlanDhikr(dhikrId: String, completed: Boolean) {
         DailyPlanStore(context).setDhikrCompleted(activePlanDhikrDate ?: LocalDate.now(), dhikrId, completed)
     }
+    fun syncDailyPlanDhikrTargets(dhikrIds: Iterable<String>) {
+        val completionUpdates = dhikrIds.distinct().mapNotNull { id ->
+            val item = allAdhkar.firstOrNull { it.id == id } ?: return@mapNotNull null
+            val target = (targets[id] ?: item.initialTarget).coerceAtLeast(1)
+            id to ((progress[id] ?: 0).coerceAtLeast(0) >= target)
+        }.toMap()
+        if (completionUpdates.isNotEmpty()) {
+            DailyPlanStore(context).setDhikrCompletions(activePlanDhikrDate ?: LocalDate.now(), completionUpdates)
+        }
+    }
     fun recordCounterEvent(dhikrId: String, delta: Int, resultingCount: Int, target: Int) {
         if (delta == 0) return
         val event = CounterActivityEvent(
@@ -3697,9 +3707,11 @@ private fun AzkarApp(
                 onSetUseIjtihadiCounts = { enabled ->
                     appSettings = appSettings.copy(useIjtihadiCounts = enabled)
                     persistAppSettings(appSettings)
-                    allAdhkar.filter { customTargets[it.id] != true }.forEach { item ->
+                    val changedItems = allAdhkar.filter { customTargets[it.id] != true }
+                    changedItems.forEach { item ->
                         targets = targets + (item.id to if (enabled) ijtihadiDefaultTarget(item) else normalDefaultTarget(item))
                     }
+                    syncDailyPlanDhikrTargets(changedItems.map { it.id })
                 },
                 ijtihadiGroupTargets = ijtihadiGroupTargets,
                 onSetIjtihadiGroupCount = { groupKey, value ->
@@ -3713,12 +3725,14 @@ private fun AzkarApp(
                     }
                     ijtihadiGroupTargets = updated
                     if (appSettings.useIjtihadiCounts) {
-                        allAdhkar.filter { item ->
+                        val changedItems = allAdhkar.filter { item ->
                             customTargets[item.id] != true && when {
                                 groupKey.startsWith("subgroup:") -> item.subgroupId == groupKey.removePrefix("subgroup:")
-                                else -> item.categoryId == groupKey.removePrefix("section:") && (item.subgroupId == null || ijtihadiGroupTargets["subgroup:${item.subgroupId}"] == null)
+                                else -> item.categoryId == groupKey.removePrefix("section:") && (item.subgroupId == null || updated["subgroup:" + item.subgroupId] == null)
                             }
-                        }.forEach { item -> targets = targets + (item.id to ijtihadiDefaultTarget(item)) }
+                        }
+                        changedItems.forEach { item -> targets = targets + (item.id to ijtihadiDefaultTarget(item)) }
+                        syncDailyPlanDhikrTargets(changedItems.map { it.id })
                     }
                 },
                 targets = targets,
@@ -3756,12 +3770,14 @@ private fun AzkarApp(
                     globalTarget = newValue
                     appSettings = appSettings.copy(globalRepetitionDefault = newValue)
                     persistAppSettings(appSettings)
-                    allAdhkar.forEach { item ->
+                    val changedItems = allAdhkar.filter { item ->
                         val hasNormalGroupOverride = categoryTargets[item.categoryId] != null || item.subgroupId?.let { subgroupTargets[it] } != null
-                        if (customTargets[item.id] != true && (appSettings.useIjtihadiCounts || !hasNormalGroupOverride)) {
-                            targets = targets + (item.id to if (appSettings.useIjtihadiCounts) ijtihadiDefaultTarget(item) else newValue)
-                        }
+                        customTargets[item.id] != true && (appSettings.useIjtihadiCounts || !hasNormalGroupOverride)
                     }
+                    changedItems.forEach { item ->
+                        targets = targets + (item.id to if (appSettings.useIjtihadiCounts) ijtihadiDefaultTarget(item) else newValue)
+                    }
+                    syncDailyPlanDhikrTargets(changedItems.map { it.id })
                 },
                 onSetCategory = { categoryId, value ->
                     val updated = categoryTargets.toMutableMap()
@@ -3773,14 +3789,17 @@ private fun AzkarApp(
                         prefs.edit().putInt("category_target_$categoryId", value).apply()
                     }
                     categoryTargets = updated
-                    allAdhkar.filter { it.categoryId == categoryId && customTargets[it.id] != true }.forEach { item ->
+                    val changedItems = allAdhkar.filter { it.categoryId == categoryId && customTargets[it.id] != true }
+                    changedItems.forEach { item ->
                         targets = targets + (item.id to if (appSettings.useIjtihadiCounts) ijtihadiDefaultTarget(item) else normalDefaultTarget(item))
                     }
+                    syncDailyPlanDhikrTargets(changedItems.map { it.id })
                 },
                 onSetItem = { id, value ->
                     targets = targets + (id to value)
                     customTargets = customTargets + (id to true)
                     prefs.edit().putInt("target_${id}", value).putBoolean("custom_${id}", true).apply()
+                    syncDailyPlanDhikrTargets(listOf(id))
                 },
                 onResetItem = { id ->
                     val item = allAdhkar.first { it.id == id }
@@ -3788,6 +3807,7 @@ private fun AzkarApp(
                     targets = targets + (id to inherited)
                     customTargets = customTargets + (id to false)
                     prefs.edit().remove("target_${id}").putBoolean("custom_${id}", false).apply()
+                    syncDailyPlanDhikrTargets(listOf(id))
                 },
                 adhkar = allAdhkar,
                 onOpenAppearance = {

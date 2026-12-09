@@ -464,4 +464,34 @@ class DailyPlanTaskProgressTest {
     }
 
 
+    @Test fun targetChangesRefreshCompletionForEveryGroupContainingTheDhikr() {
+        val morning = task(dhikrId = null).copy(
+            id = "default_morning",
+            dhikrIds = listOf("shared", "morning-only"),
+            completedDhikrIds = setOf("shared", "morning-only"),
+            completed = true
+        )
+        val evening = task(dhikrId = null).copy(
+            id = "default_evening",
+            dhikrIds = listOf("shared", "evening-only"),
+            completedDhikrIds = setOf("shared", "evening-only"),
+            completed = true
+        )
+        val updated = applyDailyPlanDhikrCompletionUpdates(
+            listOf(morning, evening),
+            mapOf("shared" to false)
+        )
+        assertEquals(setOf("morning-only"), updated[0].completedDhikrIds)
+        assertEquals(setOf("evening-only"), updated[1].completedDhikrIds)
+        assertEquals(false, updated[0].completed)
+        assertEquals(false, updated[1].completed)
+    }
+
+    @Test fun targetChangesRefreshSingleDhikrTaskCompletion() {
+        val single = task(completed = true)
+        val updated = applyDailyPlanDhikrCompletionUpdates(listOf(single), mapOf("morning-1" to false))
+        assertEquals(false, updated.single().completed)
+    }
+
+
 }

@@ -101,6 +101,33 @@ internal data class DailyPlanTask(
 )
 
 
+internal fun applyDailyPlanDhikrCompletionUpdates(
+    tasks: List<DailyPlanTask>,
+    completionByDhikrId: Map<String, Boolean>
+): List<DailyPlanTask> {
+    if (completionByDhikrId.isEmpty()) return tasks
+    return tasks.map { task ->
+        when {
+            task.dhikrId != null && task.dhikrId in completionByDhikrId ->
+                task.copy(completed = completionByDhikrId.getValue(task.dhikrId))
+            task.dhikrIds.any { it in completionByDhikrId } -> {
+                val completedIds = task.completedDhikrIds.toMutableSet()
+                task.dhikrIds.forEach { id ->
+                    completionByDhikrId[id]?.let { completed ->
+                        if (completed) completedIds += id else completedIds -= id
+                    }
+                }
+                val normalized = completedIds.intersect(task.dhikrIds.toSet())
+                task.copy(
+                    completedDhikrIds = normalized,
+                    completed = normalized.containsAll(task.dhikrIds)
+                )
+            }
+            else -> task
+        }
+    }
+}
+
 /**
  * Resolves a date's planned Dhikr membership to canonical catalogue order.
  * Unknown/retired IDs are ignored; overlapping task memberships are deduplicated.
@@ -705,23 +732,19 @@ internal class DailyPlanStore(context: Context) {
         }
 
     fun setDhikrCompleted(date: LocalDate, dhikrId: String, completed: Boolean) =
+        setDhikrCompletions(date, mapOf(dhikrId to completed))
+
+    fun setDhikrCompletions(date: LocalDate, completionByDhikrId: Map<String, Boolean>) {
+        if (completionByDhikrId.isEmpty()) return
         closureStore.withOpenDate(date) {
             val current = load(date)
-            val updated = current.map { task ->
-                when {
-                    task.dhikrId == dhikrId -> task.copy(completed = completed)
-                    dhikrId in task.dhikrIds -> {
-                        val completedIds = if (completed) task.completedDhikrIds + dhikrId else task.completedDhikrIds - dhikrId
-                        task.copy(completedDhikrIds = completedIds, completed = completedIds.containsAll(task.dhikrIds))
-                    }
-                    else -> task
-                }
-            }
+            val updated = applyDailyPlanDhikrCompletionUpdates(current, completionByDhikrId)
             if (updated != current) {
                 save(date, updated)
                 DailyPlanAlarmScheduler.scheduleUpcoming(appContext)
             }
         }
+    }
 
     fun rawPlan(date: LocalDate): String? = prefs.getString(date.toString(), null)
 
