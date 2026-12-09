@@ -196,3 +196,11 @@ The actual non-empty dhikr text cells in the nine category worksheets total 271:
 - بعد إضافة سجل اختبار تكميلي واحد: **289** سجلًا و**348** موضعًا.
 
 أُحدّثت اختبارات JVM وAndroid instrumentation لتؤكد غياب المعرّفين 69 و196 من السجلات والمواضع. هذه مراجعة توجيه/تصنيف وليست مراجعة شرعية لمتن السورة أو فضائلها أو التخريج. نتيجة CI الخاصة بالرأس السابق لا تثبت هذا التصحيح؛ يلزم تشغيل CI جديد على HEAD الجديد.
+
+## CI review — nullable test assertions corrected (2026-12-09)
+
+- Exact-head run #48240615772 checked the older PR merge ref containing head c7b5ce66dd07a70818e63458b22b3105c2df5181 and failed at :androidApp:compileDebugUnitTestKotlin.
+- The three compiler errors were nullable calls to batch.sourceDescription.contains(...) / batch.changeSummary.contains(...) in AzkarEncyclopediaJsonImporterTest. No JVM tests ran in that job.
+- Updated all affected diagnostic assertions to call orEmpty() before contains; source file changed in commit 388d9c7f7e5a35c34112e04e66cbabdacdc7f9f8.
+- Android SDK setup, launcher asset checks, Quran catalog publisher/signing tests, Tanzil package build/validation and artifact upload had succeeded before the Gradle compile failure.
+- This failure belongs to the older head and does not validate the later Al-Mulk ID 69/196 correction. No workflow run is recorded for the latest branch head yet; do not claim CI pass.
