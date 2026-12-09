@@ -33,6 +33,7 @@ import androidx.core.content.ContextCompat
 import ai.bfb.azkar.data.experience.SharedPreferencesAdhkarExperiencePreferencesRepository
 import ai.bfb.azkar.domain.experience.BubblePalette
 import ai.bfb.azkar.domain.experience.BubbleOverlayGestureClassifier
+import ai.bfb.azkar.domain.experience.BubbleOverlayGestureSession
 import ai.bfb.azkar.domain.experience.DhikrBubblePreferences
 import ai.bfb.azkar.domain.experience.OutsideAppBubbleActivationPolicy
 import kotlin.math.abs
@@ -379,6 +380,7 @@ internal class OutsideAppDhikrBubbleService : Service() {
         // turn a reading gesture into a window drag.
         var orbGestureMode = 0 // 0 = undecided, 1 = horizontal drag, 2 = vertical text scroll
         val orbTouchSlop = android.view.ViewConfiguration.get(this).scaledTouchSlop
+        val orbGestureSession = BubbleOverlayGestureSession(orbTouchSlop)
         var orbDownRawX = 0f
         var orbDownRawY = 0f
         var orbStartX = 0
@@ -391,6 +393,7 @@ internal class OutsideAppDhikrBubbleService : Service() {
                 when (event.actionMasked) {
                     MotionEvent.ACTION_DOWN -> {
                         orbGestureMode = 0
+                        orbGestureSession.reset()
                         orbMoved = false
                         orbDownRawX = event.rawX
                         orbDownRawY = event.rawY
@@ -410,7 +413,7 @@ internal class OutsideAppDhikrBubbleService : Service() {
                             handler.removeCallbacks(longPress)
                         }
                         if (orbGestureMode == 0) {
-                            when (BubbleOverlayGestureClassifier.classify(dx, dy, orbTouchSlop)) {
+                            when (orbGestureSession.update(dx, dy)) {
                                 ai.bfb.azkar.domain.experience.BubbleOverlayGestureAxis.HORIZONTAL_DRAG -> {
                                     // Cancel the TextView's pending scroll gesture before taking over.
                                     val cancelEvent = MotionEvent.obtain(event)
