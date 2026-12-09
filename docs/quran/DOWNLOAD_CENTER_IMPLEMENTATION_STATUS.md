@@ -92,3 +92,12 @@ The signed catalog and download lifecycle work has been carried into `work/praye
 - Quran.ws foundation PR #67 is merged to main. The exact-head verification run passed source/package validation, Kotlin/unit tests, Android test-source compilation and lint; no APK was built.
 - Dedicated secure TAR.GZ installer work is in clean-base PR #69. It remains separate from the existing Tanzil `quran_text` ZIP installer. The previous stacked PR #68 is closed as superseded.
 - The current installer does not publish a signed catalog item, schedule downloads, or expose page data in the UI. All 604 real word sidecars still require exact identity-set reconciliation before word taps are enabled.
+
+
+## 2026-12-09 — Quran.ws page installer merged; catalog/download path still pending
+
+- Secure Quran.ws Madinah TAR.GZ installer merged in PR #69 (commit `3f6eed072a3b8d550313da894328013fe778315b`). It is separate from the existing Tanzil `quran_text` ZIP installer.
+- Exact-head CI #48324057139 passed; the CI report confirms the real upstream sidecar identity test passed for all 604 pages.
+- This does not mean page downloads are live: there is still no published signed `madinah_pages` catalog entry and no dedicated TAR.GZ worker/UI connected to the installer.
+- Keep the current worker allowlist for `quran_text`; implement a separate HTTPS-restricted TAR.GZ path with signed-catalog validation before enabling the page package in the Download Center.
+- No APK or device acceptance is claimed from this merge.
