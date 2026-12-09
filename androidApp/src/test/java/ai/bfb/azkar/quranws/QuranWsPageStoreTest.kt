@@ -52,8 +52,8 @@ class QuranWsPageStoreTest {
             .order(ByteOrder.LITTLE_ENDIAN)
             .apply {
                 put(byteArrayOf('Q'.code.toByte(), 'V'.code.toByte(), 'P'.code.toByte(), '1'.code.toByte()))
-                putShort(4, 1)
-                putShort(6, 100)
+                putShort(4, 1.toShort())
+                putShort(6, 100.toShort())
                 putShort(8, pageNumber.toShort())
             }
             .array()
