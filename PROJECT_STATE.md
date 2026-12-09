@@ -1,3 +1,11 @@
+
+
+## TRANSFER NOTICE — PR #71 (2026-12-09)
+- Source PR: **#71 — Redesign dhikr bubble as a full-text 3D orb** ([PR #71](https://github.com/Mohammedazizhedia/Azkar/pull/71)); keep OPEN/Draft and unchanged as a reference for other active chats.
+- Transferred implementation destination: [`feature/bubble-experience-main-integration-2026-12-09`](https://github.com/Mohammedazizhedia/Azkar/tree/feature/bubble-experience-main-integration-2026-12-09), based on current `main`.
+- A replacement PR has not yet been created; therefore no replacement PR number/title exists at this checkpoint. Do not invent one.
+- **Removal condition:** after the replacement PR for `feature/bubble-experience-main-integration-2026-12-09` is confirmed MERGED, remove this notice from PR #71 and these branch handoff notes. Until then, preserve the notice.
+
 ## Latest verified checkpoint — Daily Plan and Hijri calendar merged (2026-12-09 19:56 UTC)
 
 - **Authoritative main HEAD:** `aa0292077118722577cf0dde8cf3d8fa2c86a111` (merge commit for PR #73; first parent `128f77c35fd7b63a754f6afa57df330f67992c15`).
