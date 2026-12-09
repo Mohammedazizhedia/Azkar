@@ -102,3 +102,32 @@ This is an append-only coordinator snapshot for the Quran/Mushaf, Prayer/Adhan, 
 7. Update the canonical project-state and roadmap documents after the active feature branches are reconciled, so shared documentation does not create avoidable merge conflicts.
 
 **No APK, device test, Quran text replacement, catalog publication, Release build, or PR merge was performed by this checkpoint.**
+
+
+## Reconciliation checkpoint — 2026-12-09 07:30 +02:00
+
+This addendum supersedes earlier status statements above where the branch head or Actions run has since changed. It is intentionally append-only so the earlier checkpoint remains auditable.
+
+### Exact current PR and CI state
+- **Quran structural validation — PR #42:** current head `b615accecbf83089773cf64e5235658012968774`; workflow #2003 (`48235592291`) is still running. SDK/JDK/Gradle setup, launcher asset validation, Quran catalog signing tests, Tanzil package validation, and source-package upload have passed. Kotlin/unit tests, Android test-source compilation, and lint remain in progress. No APK is produced by this workflow.
+- **Tanzil metadata pin — PR #49:** exact-head workflow #1991 (`48232495480`) succeeded on `515473da4b8256005dcf7b5b74d4cad621f57e98`. This validates the builder pin/tests, not official Mushaf page mapping.
+- **Prayer/Adhan — PR #45:** current head `026a20290f3b6da37a9cd1cf96ca272b5768191c`; workflow #2004 (`48235873365`) is still running. Setup and Quran package validation passed; Kotlin/unit tests, Android test-source compilation, and lint are in progress. Its new instrumentation test sources are compiled by CI but not executed on a device.
+- **Daily Plan — PR #43:** current head reported by GitHub is `c9d03b2c448fa618f0b3e3b5fbae650768edff18`; PR remains Draft, unmerged, and `mergeable=false`. Its base SHA is `9dda899b7c9fd0fa46b07caf7d7048a84dfb1187`, older than current main `51a8fc703997eb6e8d99dbd8d717645255aac0e3`. No pull_request workflow run is currently returned for the exact current head. Earlier passing runs are for older commits and must not be used as validation of this head. Do not blindly rebase or merge; inspect/reconcile the changed-file diff and base drift first.
+- **Coordinator documentation — PR #53:** head `759267c433ba7b87cee64914431b31708bb44b86`; exact-head workflow #2005 (`48236129358`) is still running. This addendum will trigger a new workflow after commit.
+- **Bubble/curtain integration — PR #52:** separate ownership; latest observed head `0869d301d8d3d59d3cceb508d8a07d7a14643e2c`, workflow #2018 (`48236663026`) was pending with no job details yet. This workstream does not modify its files.
+
+### Import audit correction and acceptance
+- Main currently contains `AdhkarXlsxImporter.kt` and JVM regression tests. The importer reads category worksheets, intentionally excludes index/consolidated/taxonomy sheets for the V9-style workbook, preserves Arabic text/source/benefit/documentation notes and source locators, and stages the result as DRAFT. The consolidated-workbook path is also handled separately when membership columns are detected.
+- Issue #4 remains open for end-to-end SAF acceptance; Issue #12 is closed for the earlier source defect. No actual Android SAF acceptance is evidenced by source tests alone.
+- Important dataset distinction: the V9 workbook audit records **271 non-empty dhikr text cells across nine category sheets** (excluding the consolidated sheet), whereas the V10_2 acceptance target is separately stated as **25 groups / 290 materials / 347 memberships**. These are different source versions/counting units and must not be conflated. Verify the exact approved workbook/version before asserting expected counts.
+- Import acceptance must reconcile category sheets vs consolidated memberships, verify no duplicate placements, preserve diacritics and source fields, keep every imported record in DRAFT/USER_SUBMITTED_UNVERIFIED, and prove existing user progress/favorites/notes remain unchanged. This requires the exact workbook through Android SAF on a real target device; no such test is claimed here.
+
+### Next safe actions
+1. Let #2003 and #2004 finish, inspect failed steps/logs if either fails, and rerun only the corrected exact head.
+2. Obtain a valid exact-head CI run for PR #43 after resolving its three-commit base drift and any changed-file conflicts; keep its closed-day fail-closed/serialization protections intact.
+3. Continue Quran corpus comparison only against an approved licensed edition reference; do not replace runtime page metadata based solely on structural checks or the recovered Tanzil snapshot.
+4. Keep prayer calculator outputs labelled as estimates until Egyptian city/date comparisons and device alarm/audio tests are documented.
+5. Keep Issue #4 open until the exact approved workbook is imported through SAF and counts/data preservation are reconciled.
+6. Do not edit bubble/curtain implementation, shared navigation, prayer runtime, or import runtime as part of this documentation-only coordinator update.
+
+**This checkpoint changes documentation only. No application source, runtime data, version/build/package/signing, APK, merge, or device state was changed.**
