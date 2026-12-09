@@ -367,4 +367,26 @@ class LocalContentPackageStoreTest {
         assertTrue(store.listStaged().any { it.batch.id == userStaged.batch.id })
     }
 
+    @Test
+    fun unchangedSourcePayloadDoesNotCreateRedundantDraftAfterApproval() {
+        val original = draft(batchId = "azkar-encyclopedia-v11")
+        store.installAuthoritativeDraft(original)
+        val verified = original.dhikr.map { it.copy(editorialStatus = EditorialStatus.VERIFIED) }
+        val revised = store.reviseStaged(original.batch.id, 1, verified)
+        val review = store.submitForReview(revised.batch.id, revised.batch.revision)
+        val approved = store.approve(
+            review.batch.id,
+            review.batch.revision,
+            store.previewDiff(review.batch.id, review.batch.revision).fingerprint
+        )
+
+        val returned = store.installAuthoritativeDraft(original)
+
+        assertEquals(approved, returned)
+        assertEquals(approved, store.readCurrent())
+        assertTrue(store.listStaged().none {
+            it.batch.id == original.batch.id && it.batch.status == BatchStatus.DRAFT
+        })
+    }
+
 }
