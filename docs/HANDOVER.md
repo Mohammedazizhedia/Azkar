@@ -1362,3 +1362,9 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - Added an explicit in-bubble collapse control for expanded scroll mode, plus long-press burst on that control, to avoid trapping the user when the TextView scrolling movement handler consumes touch events.
 - This does not yet prove free drag and side-dismiss work while the scrollable text surface is active. Verify gesture arbitration on a real device before acceptance.
 - The last successful CI run #2246 is on older SHA `1e0d209f1df484e1e1b7874705b8833eccb518fe`, not the latest branch head. Do not cite it as exact-head validation.
+
+
+### External long-text gesture arbitration — source change (2026-12-09)
+- Latest follow-up commit `0b39205d6eab836d222f74fca79dac7031382b9b` adds an orb-level touch arbiter while the external bubble is expanded in long-text mode.
+- Horizontal-dominant movement beyond the threshold moves the overlay; a horizontal displacement of at least 72dp dismisses it. Vertical movement is passed through to `ScrollingMovementMethod`; long-press timer remains attached to the orb; non-dismiss movement saves overlay coordinates.
+- This is not device-verified. Potential edge cases include diagonal gestures and the TextView's handling after the listener changes from pass-through to consuming. Exact-head CI has not yet run; do not mark this accepted.
