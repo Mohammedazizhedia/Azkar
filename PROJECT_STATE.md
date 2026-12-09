@@ -1,3 +1,13 @@
+## 2026-12-10 — User-provided signed catalog URL wired into Download Center
+
+- The supplied stable URL is now the default catalog URL in `QuranDownloadCenterRepository`; a previously saved custom URL remains respected and the field remains editable.
+- Download Center explains signature verification and that catalog publication is still pending.
+- GitHub confirms the `quran-content` branch does not yet exist (raw catalog URL currently returns 404). Do not claim the catalog is live or downloads are available.
+- Exact-head CI for latest code/docs is pending: [run #48423058284](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48423058284). PR #83 remains Draft and unmerged.
+- After CI success, review and merge; then manually publish the signed catalog. This requires the dedicated Ed25519 secret already described in `docs/quran/CATALOG_PUBLISHING.md`; no secret was read or changed.
+
+---
+
 ## Mushaf pages — current integration checkpoint (2026-12-10)
 
 - Active consolidated Draft PR: [#83](https://github.com/Mohammedazizhedia/Azkar/pull/83), based directly on main `03a6c94379858dd31eb38ceb688b4fa9ed31e437`.
