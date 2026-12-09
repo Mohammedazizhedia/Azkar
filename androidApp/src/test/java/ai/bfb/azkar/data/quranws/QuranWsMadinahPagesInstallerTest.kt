@@ -1,0 +1,114 @@
+package ai.bfb.azkar.data.quranws
+
+import org.apache.commons.compress.archivers.tar.TarArchiveEntry
+import org.apache.commons.compress.archivers.tar.TarArchiveOutputStream
+import org.apache.commons.compress.compressors.gzip.GzipCompressorOutputStream
+import org.json.JSONObject
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import java.io.File
+import java.io.FileOutputStream
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import java.security.MessageDigest
+
+class QuranWsMadinahPagesInstallerTest {
+    @get:Rule
+    val temp = TemporaryFolder()
+
+    @Test
+    fun installsOnlyAfterOuterAndEveryInternalDigestPass() {
+        val archive = createValidArchive()
+        val output = File(temp.root, "installed/pages")
+        val installed = QuranWsMadinahPagesInstaller(output).install(
+            archive, archive.length(), sha256(archive)
+        )
+        assertTrue(File(installed, "001.qvp").isFile)
+        assertTrue(File(installed, "604.qvp").isFile)
+        assertTrue(File(installed, "604.words.json").isFile)
+        assertTrue(File(installed, "VERSION.json").isFile)
+        assertTrue(File(installed, "NOTICE.txt").isFile)
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun rejectsArchiveWithWrongPublisherDigestBeforeExtraction() {
+        val archive = createValidArchive()
+        QuranWsMadinahPagesInstaller(File(temp.root, "pages")).install(
+            archive, archive.length(), "0".repeat(64)
+        )
+    }
+
+    private fun createValidArchive(): File {
+        val payload = linkedMapOf<String, ByteArray>()
+        for (page in 1..604) {
+            val header = ByteBuffer.allocate(64).order(ByteOrder.LITTLE_ENDIAN)
+                .put(byteArrayOf(81, 86, 80, 49))
+                .apply { position(4); putShort(1); position(8); putShort(page.toShort()) }
+                .array()
+            payload["%03d.qvp".format(page)] = header
+            payload["%03d.words.json".format(page)] = "{}".toByteArray()
+        }
+        for (surah in 1..114) {
+            payload["surah-names/qvp/%03d.qvp".format(surah)] = byteArrayOf(1)
+            payload["surah-names/svg/%03d.svg".format(surah)] = "<svg/>".toByteArray()
+        }
+        payload["surah-names/qvp/all.qvp"] = byteArrayOf(1)
+        payload["surah-names/svg/all.svg"] = "<svg/>".toByteArray()
+        payload["surah-names/surah-names.woff2"] = byteArrayOf(1)
+        payload["surah-names/surah-names.css"] = "/* test */".toByteArray()
+        payload["surah-names/map.json"] = "{}".toByteArray()
+        payload["atlas.qva"] = byteArrayOf(1)
+        payload["atlas.json"] = "{}".toByteArray()
+
+        val fileDigests = JSONObject()
+        payload.forEach { (name, bytes) -> fileDigests.put(name, sha256(bytes)) }
+        val manifest = JSONObject()
+            .put("name", "quran-engine-pages-hafs-kfgqpc")
+            .put("format_version", 1)
+            .put("pages", 604)
+            .put("surah_names", 114)
+            .put("files", fileDigests)
+        val all = linkedMapOf<String, ByteArray>()
+        all["VERSION.json"] = manifest.toString().toByteArray()
+        all["NOTICE.txt"] = "Quran.ws test notice".toByteArray()
+        all.putAll(payload)
+
+        val archive = File(temp.root, "pages.tar.gz")
+        GzipCompressorOutputStream(FileOutputStream(archive)).use { gzip ->
+            TarArchiveOutputStream(gzip).use { tar ->
+                val root = TarArchiveEntry("quran-engine-pages-hafs-kfgqpc/")
+                root.mode = 493
+                tar.putArchiveEntry(root)
+                tar.closeArchiveEntry()
+                all.forEach { (name, bytes) ->
+                    val entry = TarArchiveEntry("quran-engine-pages-hafs-kfgqpc/$name")
+                    entry.size = bytes.size.toLong()
+                    tar.putArchiveEntry(entry)
+                    tar.write(bytes)
+                    tar.closeArchiveEntry()
+                }
+                tar.finish()
+            }
+        }
+        return archive
+    }
+
+    private fun sha256(file: File): String {
+        val digest = MessageDigest.getInstance("SHA-256")
+        file.inputStream().use { input ->
+            val buffer = ByteArray(8192)
+            while (true) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                digest.update(buffer, 0, count)
+            }
+        }
+        return digest.digest().joinToString("") { "%02x".format(it) }
+    }
+
+    private fun sha256(bytes: ByteArray): String =
+        MessageDigest.getInstance("SHA-256").digest(bytes)
+            .joinToString("") { "%02x".format(it) }
+}
