@@ -1918,3 +1918,10 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Removed misleading inactive settings controls for lock-screen visibility, scheduled triggers/quiet hours, and curtain reduced-motion. Persisted fields remain untouched for compatibility.
 - Exact-head CI and Huawei MatePad 2023/Android phone QA are pending; no APK or Release was built.
 - Additional fixes: the curtain now opens only from the enabled physical edge(s), not from arbitrary horizontal drags in the list; rotation/configuration changes no longer briefly show the external bubble; service sync re-reads persisted preferences to respect notification Stop even when UI state is stale.
+
+
+## 2026-12-09 — Additional curtain gesture hardening
+
+- Static review found that the previous `detectHorizontalDragGestures` recognizer began tracking horizontal drags across the whole content column, even though it only opened the drawer after checking the starting edge. This could compete with horizontal card gestures (including swipe-to-dismiss).
+- Replaced it with an edge-filtered pointer sequence: require an unconsumed down event, accept only enabled physical edge starts, wait for horizontal touch slop, and open only after a completed drag in the configured direction. Middle-of-content gestures are left to child controls.
+- Commit: `0705e9deedd5c37582ab8beaea38cd59b7f97ef5`. Pending exact-head CI and physical-device touch testing; no APK or merge.
