@@ -57,6 +57,29 @@ class DailyPlanTaskProgressTest {
         assertEquals(listOf("first", "quran"), merged.map { it.id })
     }
 
+    @Test fun planSessionContainsExactlySelectedCanonicalDhikrInSourceOrder() {
+        val planTasks = listOf(
+            task().copy(id = "task-evening", dhikrId = "evening-2"),
+            task().copy(id = "task-morning", dhikrId = "morning-1"),
+            task(dhikrId = null).copy(id = "quran-task", kind = DailyTaskKind.QURAN_SURAH),
+            task().copy(id = "duplicate", dhikrId = "morning-1")
+        )
+        val canonicalIds = listOf("morning-1", "morning-2", "evening-1", "evening-2")
+        assertEquals(
+            listOf("morning-1", "evening-2"),
+            resolveDailyPlanDhikrSessionIds(planTasks, canonicalIds)
+        )
+    }
+
+    @Test fun planSessionDropsUnknownIdsAndReturnsEmptyForNoDhikrTasks() {
+        val tasks = listOf(task().copy(dhikrId = "removed-v11-id"))
+        assertEquals(emptyList<String>(), resolveDailyPlanDhikrSessionIds(tasks, listOf("morning-1")))
+        assertEquals(emptyList<String>(), resolveDailyPlanDhikrSessionIds(
+            listOf(task(dhikrId = null).copy(kind = DailyTaskKind.QURAN_SURAH)),
+            listOf("morning-1")
+        ))
+    }
+
     @Test fun mergingPlansKeepsStableDhikrIdentityInsteadOfListPosition() {
         val first = task().copy(id = "task-a", dhikrId = "dhikr-a", title = "ذكر أ")
         val second = task().copy(id = "task-b", dhikrId = "dhikr-b", title = "ذكر ب")
