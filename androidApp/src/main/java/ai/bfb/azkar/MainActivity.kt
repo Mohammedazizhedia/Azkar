@@ -1227,7 +1227,7 @@ private fun AzkarApp(
             gesturesEnabled = false,
             drawerContent = {
                 ModalDrawerSheet(
-                    modifier = Modifier.fillMaxWidth(curtainPreferences.widthPercent / 100f).widthIn(max = 380.dp),
+                    modifier = Modifier.fillMaxWidth(curtainPreferences.widthPercent.coerceIn(60, 84) / 100f).widthIn(max = 360.dp),
                     drawerContainerColor = palette.surface,
                     drawerContentColor = palette.text
                 ) {
@@ -1463,12 +1463,17 @@ private fun AzkarApp(
                         }
                         if (drawerSubgroups.isNotEmpty()) {
                             Text("التصنيفات الفرعية", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                            NavigationDrawerItem(
-                                label = { Text("كل التصنيفات", fontSize = if (!curtainPreferences.showLabels) 1.sp else if (curtainPreferences.presentation == DrawerPresentation.COMPACT_LIST) 12.sp else 14.sp, color = if (curtainPreferences.showLabels) palette.text else Color.Transparent) },
+                            CurtainActionCard(
+                                title = "كل التصنيفات",
+                                icon = Icons.Default.FolderOpen,
+                                accent = palette.accent,
+                                textColor = palette.text,
+                                muted = palette.muted,
+                                surface = palette.surface,
                                 selected = selectedSubgroupId == null && adhkarBrowseLevel == 1,
-                                icon = { if (curtainPreferences.showIcons) Icon(Icons.Default.FolderOpen, contentDescription = null, modifier = Modifier.size((curtainPreferences.iconSizeDp - if (curtainPreferences.presentation == DrawerPresentation.COMPACT_LIST) 2 else 0).dp)) },
-                                onClick = { selectedSubgroupId = null; adhkarBrowseLevel = 1; scope.launch { drawerState.close() } }
-                            )
+                                showIcon = curtainPreferences.showIcons,
+                                showLabel = curtainPreferences.showLabels
+                            ) { selectedSubgroupId = null; adhkarBrowseLevel = 1; scope.launch { drawerState.close() } }
                             drawerSubgroups.forEach { sub ->
                                 val subgroupId = sub.subgroupId.orEmpty()
                                 val subgroupEntries = allAdhkar.filter { it.categoryId == selectedCollection && it.subgroupId == subgroupId }
@@ -1604,35 +1609,32 @@ private fun AzkarApp(
                         }
                         HorizontalDivider(color = palette.accent.copy(alpha = .2f))
                         Text("إدارة الأذكار", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                        NavigationDrawerItem(
-                            label = { Text(if (selectionMode) "إنهاء التحديد" else "تحديد الأذكار") },
-                            selected = selectionMode,
-                            onClick = { selectionMode = !selectionMode; if (!selectionMode) selectedDhikrIds = emptySet(); scope.launch { drawerState.close() } },
-                            icon = { Icon(Icons.Default.Checklist, contentDescription = null) }
-                        )
+                        CurtainActionCard(
+                            title = if (selectionMode) "إنهاء التحديد" else "تحديد الأذكار",
+                            icon = Icons.Default.Checklist,
+                            accent = palette.accent, textColor = palette.text, muted = palette.muted,
+                            surface = palette.surface, selected = selectionMode,
+                            showIcon = curtainPreferences.showIcons, showLabel = curtainPreferences.showLabels
+                        ) { selectionMode = !selectionMode; if (!selectionMode) selectedDhikrIds = emptySet(); scope.launch { drawerState.close() } }
                         if (selectionMode) {
-                            NavigationDrawerItem(label = { Text("تحديد الكل في القائمة") }, selected = false, onClick = { selectedDhikrIds = selectedDhikrIds + visibleAdhkar.map { it.id }; scope.launch { drawerState.close() } })
-                            NavigationDrawerItem(label = { Text("مسح التحديد") }, selected = false, onClick = { selectedDhikrIds = emptySet(); scope.launch { drawerState.close() } })
-                            NavigationDrawerItem(label = { Text("حفظ كمجموعة") }, selected = false, onClick = { if (selectedDhikrIds.isNotEmpty()) { customGroupName = ""; showCreateCustomGroup = true }; scope.launch { drawerState.close() } })
-                            NavigationDrawerItem(label = { Text("تصدير المحدد") }, selected = false, onClick = { if (selectedDhikrIds.isNotEmpty()) showExportFormats = true; scope.launch { drawerState.close() } })
-                            NavigationDrawerItem(label = { Text("مشاركة المحدد") }, selected = false, onClick = { if (selectedDhikrIds.isNotEmpty()) showShareFormats = true; scope.launch { drawerState.close() } })
+                            CurtainActionCard("تحديد الكل في القائمة", Icons.Default.SelectAll, palette.accent, palette.text, palette.muted, palette.surface, showIcon = curtainPreferences.showIcons, showLabel = curtainPreferences.showLabels) { selectedDhikrIds = selectedDhikrIds + visibleAdhkar.map { it.id }; scope.launch { drawerState.close() } }
+                            CurtainActionCard("مسح التحديد", Icons.Default.Deselect, palette.accent, palette.text, palette.muted, palette.surface, showIcon = curtainPreferences.showIcons, showLabel = curtainPreferences.showLabels) { selectedDhikrIds = emptySet(); scope.launch { drawerState.close() } }
+                            CurtainActionCard("حفظ كمجموعة", Icons.Default.CreateNewFolder, palette.accent, palette.text, palette.muted, palette.surface, enabled = selectedDhikrIds.isNotEmpty(), showIcon = curtainPreferences.showIcons, showLabel = curtainPreferences.showLabels) { if (selectedDhikrIds.isNotEmpty()) { customGroupName = ""; showCreateCustomGroup = true }; scope.launch { drawerState.close() } }
+                            CurtainActionCard("تصدير المحدد", Icons.Default.FileDownload, palette.accent, palette.text, palette.muted, palette.surface, enabled = selectedDhikrIds.isNotEmpty(), showIcon = curtainPreferences.showIcons, showLabel = curtainPreferences.showLabels) { if (selectedDhikrIds.isNotEmpty()) showExportFormats = true; scope.launch { drawerState.close() } }
+                            CurtainActionCard("مشاركة المحدد", Icons.Default.Share, palette.accent, palette.text, palette.muted, palette.surface, enabled = selectedDhikrIds.isNotEmpty(), showIcon = curtainPreferences.showIcons, showLabel = curtainPreferences.showLabels) { if (selectedDhikrIds.isNotEmpty()) showShareFormats = true; scope.launch { drawerState.close() } }
                         }
-                        NavigationDrawerItem(label = { Text("إدارة المجموعات المخصصة") }, selected = false, onClick = { selectedGroupsForBatch = emptySet(); showGroupSelection = true; scope.launch { drawerState.close() } }, icon = { Icon(Icons.Default.FolderSpecial, contentDescription = null) })
+                        CurtainActionCard("إدارة المجموعات المخصصة", Icons.Default.FolderSpecial, palette.accent, palette.text, palette.muted, palette.surface, showIcon = curtainPreferences.showIcons, showLabel = curtainPreferences.showLabels) { selectedGroupsForBatch = emptySet(); showGroupSelection = true; scope.launch { drawerState.close() } }
                         HorizontalDivider(color = palette.accent.copy(alpha = .2f))
                         Text("أدوات الأذكار", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                        NavigationDrawerItem(
-                            label = { Text("سجل إخفاء الأذكار") },
-                            selected = false,
-                            onClick = { showVisibilityHistoryDialog = true; scope.launch { drawerState.close() } },
-                            icon = { Icon(Icons.Default.History, contentDescription = null) }
-                        )
-                        NavigationDrawerItem(
-                            label = { Text("سلة المحذوفات") },
-                            selected = false,
-                            onClick = { showTrashDialog = true; scope.launch { drawerState.close() } },
-                            icon = { Icon(Icons.Default.DeleteOutline, contentDescription = null) }
-                        )
-                        NavigationDrawerItem(label = { Text(if (focusSessionStorageError != null) "جلسة التركيز غير متاحة" else if (focusSession == null) "بدء جلسة تركيز" else "استئناف جلسة التركيز") }, selected = false, onClick = {
+                        CurtainActionCard("سجل إخفاء الأذكار", Icons.Default.History, palette.accent, palette.text, palette.muted, palette.surface, showIcon = curtainPreferences.showIcons, showLabel = curtainPreferences.showLabels) { showVisibilityHistoryDialog = true; scope.launch { drawerState.close() } }
+                        CurtainActionCard("سلة المحذوفات", Icons.Default.DeleteOutline, palette.accent, palette.text, palette.muted, palette.surface, showIcon = curtainPreferences.showIcons, showLabel = curtainPreferences.showLabels) { showTrashDialog = true; scope.launch { drawerState.close() } }
+                        CurtainActionCard(
+                            title = if (focusSessionStorageError != null) "جلسة التركيز غير متاحة" else if (focusSession == null) "بدء جلسة تركيز" else "استئناف جلسة التركيز",
+                            icon = Icons.Default.PlayCircleOutline,
+                            accent = palette.accent, textColor = palette.text, muted = palette.muted, surface = palette.surface,
+                            enabled = focusSessionStorageError == null,
+                            showIcon = curtainPreferences.showIcons, showLabel = curtainPreferences.showLabels
+                        ) {
                             if (focusSessionStorageError == null) {
                                 val saved = focusSession?.takeIf { session -> allAdhkar.any { it.id == session.activePlacementId && (session.collectionId == "favorites" && it.id in favoriteIds || it.categoryId == session.collectionId) } }
                                 if (saved != null) { selectedCollection = saved.collectionId; focusSession = saved; showFocusMode = true }
@@ -1643,7 +1645,7 @@ private fun AzkarApp(
                                 }
                             }
                             scope.launch { drawerState.close() }
-                        }, icon = { Icon(Icons.Default.PlayCircleOutline, contentDescription = null) })
+                        }
                         Text("الإصدار ${BuildConfig.APP_VERSION}\nرقم البناء ${BuildConfig.APP_BUILD_NUMBER}\n${BuildConfig.APPLICATION_ID}", color = palette.text, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 8.dp))
                     }
                 }
@@ -7222,6 +7224,44 @@ private fun Modifier.reorderDragHandle(
         onDragEnd = { accumulatedDrag = 0f },
         onDragCancel = { accumulatedDrag = 0f }
     )
+}
+
+@Composable
+private fun CurtainActionCard(
+    title: String,
+    icon: ImageVector,
+    accent: Color,
+    textColor: Color,
+    muted: Color,
+    surface: Color,
+    selected: Boolean = false,
+    enabled: Boolean = true,
+    showIcon: Boolean = true,
+    showLabel: Boolean = true,
+    onClick: () -> Unit
+) {
+    val shape = RoundedCornerShape(12.dp)
+    Row(
+        Modifier.fillMaxWidth().padding(vertical = 2.dp)
+            .clip(shape)
+            .background(if (selected) accent.copy(alpha = .12f) else surface)
+            .border(1.dp, if (selected) accent.copy(alpha = .34f) else muted.copy(alpha = .14f), shape)
+            .clickable(enabled = enabled, onClick = onClick)
+            .padding(horizontal = 10.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(9.dp)
+    ) {
+        if (showIcon) {
+            Box(Modifier.size(30.dp).clip(RoundedCornerShape(9.dp)).background(accent.copy(alpha = if (enabled) .11f else .05f)), contentAlignment = Alignment.Center) {
+                Icon(icon, contentDescription = null, tint = if (enabled) accent else muted.copy(alpha = .5f), modifier = Modifier.size(17.dp))
+            }
+        }
+        if (showLabel) {
+            Text(title, color = if (enabled) textColor else muted, fontSize = 12.sp,
+                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                maxLines = 2, modifier = Modifier.weight(1f))
+        }
+    }
 }
 
 private fun dhikrOrderScopeId(collectionId: String, subgroupId: String?): String =
