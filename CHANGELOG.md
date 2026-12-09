@@ -1328,3 +1328,10 @@ Quran metadata provenance audit
 - Added the user-provided stable signed-catalog URL as the Download Center default, retaining the editable field and any previously saved custom URL.
 - The URL currently returns 404 because the `quran-content` branch has not yet been published. No catalog is live and no APK was built.
 - Exact-head CI remains pending; PR #83 is Draft and unmerged.
+
+
+## 2026-12-10 — Quran catalog signing key rotation
+
+- Merged PR #85; pinned a newly generated dedicated Ed25519 public key for signed Quran catalog verification and documented its fingerprint.
+- Exact-head CI #2329 passed; APK build skipped. No app version/build or Android application-signing changes.
+- Catalog publication remains pending manual Actions workflow dispatch with `publish_catalog=true`; the `quran-content` branch and signed catalog files are not yet present.
