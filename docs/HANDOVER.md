@@ -1,3 +1,12 @@
+## 2026-12-10 — Curtain CI handoff
+
+- Latest known failure: CI run #2278 / `48406108989` on older head `e8a0547e3b15eb783058806df504718ab274b409`.
+- Exact compiler diagnostic: `MainActivity.kt:1602:58 Syntax error: Expecting ')'`.
+- Root cause: duplicate closing parenthesis in subgroup Dhikr drag-handle modifier. Fixed by deleting the extra close in commit `8da084068100e4d34075530f8f166e87bc266aee`.
+- The corrected commit is the current branch/PR head at last inspection. No workflow run for that exact SHA was yet visible. Re-fetch PR #81 and Actions runs before proceeding.
+- CI #2278's signing-key verification passed, but Kotlin verification failed and Debug APK job was skipped. Do not claim an APK or build success.
+- Keep PR #81 Draft. Do not merge until exact-head CI passes and physical-device drag/drop is accepted.
+
 ## Side curtain UX repair — handover (2026-12-09)
 
 - Continue from branch `fix/curtain-cards-icons-reorder-current-main-2026-12-09`, created from current `main`. Do not revive closed PR #31 as an integration base.
