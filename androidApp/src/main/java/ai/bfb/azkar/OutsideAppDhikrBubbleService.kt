@@ -70,8 +70,12 @@ internal class OutsideAppDhikrBubbleService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        // Stop must always remain available, even after the user revokes overlay permission.
+        // Load persisted switches before handling notification actions. Stop is durable: it
+        // disables the outside-app feature instead of allowing the next lifecycle sync to restart it.
+        val repository = SharedPreferencesAdhkarExperiencePreferencesRepository(applicationContext)
+        preferences = runCatching { repository.loadBubble() }.getOrDefault(DhikrBubblePreferences())
         if (intent?.action == ACTION_STOP) {
+            runCatching { repository.saveBubble(preferences.copy(showOutsideApp = false)) }
             stopOverlay()
             return START_NOT_STICKY
         }
@@ -79,8 +83,6 @@ internal class OutsideAppDhikrBubbleService : Service() {
         // Re-check the master/outside-app switches and system permission for every command,
         // including notification Restore and lifecycle signals. This prevents a stale service
         // notification from keeping the foreground service alive after permission revocation.
-        val repository = SharedPreferencesAdhkarExperiencePreferencesRepository(applicationContext)
-        preferences = runCatching { repository.loadBubble() }.getOrDefault(DhikrBubblePreferences())
         if (!OutsideAppBubbleActivationPolicy.shouldRun(
                 preferences.enabled, preferences.showOutsideApp, Settings.canDrawOverlays(this)
             )) {
@@ -89,26 +91,54 @@ internal class OutsideAppDhikrBubbleService : Service() {
         }
 
         when (intent?.action) {
-            ACTION_FOREGROUND -> { appForeground = true; removeBubble(); return START_NOT_STICKY }
-            ACTION_BACKGROUND -> { appForeground = false; renderBubble(); return START_NOT_STICKY }
-            ACTION_RESTORE -> { dismissed = false; renderBubble(); return START_NOT_STICKY }
+            ACTION_FOREGROUND -> {
+                appForeground = true
+                handler.removeCallbacks(expiry)
+                removeBubble()
+                return START_NOT_STICKY
+            }
+            ACTION_BACKGROUND -> {
+                appForeground = false
+                renderBubble()
+                restartVisibilityWindow()
+                return START_NOT_STICKY
+            }
+            ACTION_RESTORE -> {
+                dismissed = false
+                renderBubble()
+                if (!appForeground) restartVisibilityWindow()
+                return START_NOT_STICKY
+            }
         }
 
         dhikrText = intent?.getStringExtra(EXTRA_DHIKR_TEXT)?.take(500) ?: dhikrText
         try {
             startForegroundCompat()
-            handler.removeCallbacks(expiry)
-            handler.postDelayed(expiry, preferences.durationMinutes * 60_000L)
             if (intent?.getBooleanExtra(EXTRA_APP_FOREGROUND, false) == true) {
                 appForeground = true
+                handler.removeCallbacks(expiry)
                 removeBubble()
             } else {
+                appForeground = false
                 renderBubble()
+                restartVisibilityWindow()
             }
         } catch (_: RuntimeException) {
             stopOverlay()
         }
         return START_NOT_STICKY
+    }
+
+    /**
+     * The configured duration is the time the external bubble may be visible, not the time
+     * the user may keep Azkar open. Starting the service while Azkar is foreground must not
+     * consume that duration before the bubble has appeared.
+     */
+    private fun restartVisibilityWindow() {
+        handler.removeCallbacks(expiry)
+        if (!appForeground && !dismissed && preferences.enabled && preferences.showOutsideApp) {
+            handler.postDelayed(expiry, preferences.durationMinutes.coerceIn(1, 240) * 60_000L)
+        }
     }
 
     private fun startForegroundCompat() {
