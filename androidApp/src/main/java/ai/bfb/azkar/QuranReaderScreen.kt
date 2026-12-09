@@ -1,6 +1,7 @@
 package ai.bfb.azkar
 
 import ai.bfb.azkar.data.quran.QuranOfflinePackageRepository
+import ai.bfb.azkar.data.quran.QuranWsMushafDataSource
 import ai.bfb.azkar.data.quran.QuranReaderLibraryStore
 import ai.bfb.azkar.data.quran.SharedPreferencesQuranAyahReflectionRepository
 import ai.bfb.azkar.domain.quran.QuranAyahDisplay
@@ -51,6 +52,7 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
@@ -59,6 +61,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import android.widget.Toast
 import android.graphics.BitmapFactory
+import android.graphics.Typeface
 import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -171,6 +174,20 @@ internal fun QuranReaderScreen(
         }
     }
     val activePackage = installedPackage
+    // Built-in quran-ws Hafs data keeps the reader usable offline before an
+    // optional user-installed package is selected. Installed packages take priority.
+    val bundledMushaf = remember(context) {
+        runCatching { QuranWsMushafDataSource.bundled() }.getOrNull()
+    }
+    val bundledPage = remember(bundledMushaf, selectedPage) {
+        runCatching { bundledMushaf?.page(selectedPage) }.getOrNull()
+    }
+    val bundledTypeface = remember(bundledMushaf, context) {
+        bundledMushaf?.verifiedTypeface(context)
+    }
+    val bundledFontFamily = remember(bundledTypeface) {
+        bundledTypeface?.let { FontFamily(it) }
+    }
     LaunchedEffect(initialPage, activePackage, activeQuranTaskId) {
         val requestedPage = initialPage
         if (requestedPage != null && activePackage != null && requestedPage in 1..604) {
@@ -303,7 +320,7 @@ internal fun QuranReaderScreen(
             }
         }
         HorizontalDivider(color = accent.copy(alpha = .25f))
-        if (activePackage != null) {
+        if (activePackage != null || bundledPage != null) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = { if (selectedPage > 1) { selectedPage--; prefs.edit().putInt("last_read_page", selectedPage).apply() } }, enabled = selectedPage > 1) {
                     Icon(Icons.Default.ChevronRight, contentDescription = "الصفحة السابقة", tint = accent)
@@ -333,7 +350,7 @@ internal fun QuranReaderScreen(
                 }
             }
         }
-        if (displayedPage.isEmpty()) {
+        if (displayedPage.isEmpty() && bundledPage == null) {
             Column(
                 Modifier.fillMaxSize().padding(28.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -344,14 +361,45 @@ internal fun QuranReaderScreen(
                 Text("قارئ المصحف جاهز لربط الحزمة المعتمدة", color = text, fontSize = 18.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    "لم تُضف بعد ملفات صفحات مصحف المدينة ونص القرآن وبيانات التجويد المرخّصة. لن أعرض نصًا تجريبيًا على أنه مصحف.",
+                    "تعذر تحميل بيانات حفص المضمّنة. يمكنك استيراد حزمة مصحف موثقة للعمل دون إنترنت.",
                     color = muted, fontSize = 13.sp, lineHeight = 21.sp, textAlign = TextAlign.Center
                 )
                 Spacer(Modifier.height(18.dp))
                 OutlinedButton(onClick = { packagePicker.launch(arrayOf("application/zip", "application/octet-stream")) }) { Text("استيراد حزمة المصحف للعمل دون إنترنت") }
-                Spacer(Modifier.height(8.dp))
-                OutlinedButton(onClick = { showColorOptions = true }) { Text("تخصيص لون الكلمات الصعبة") }
-                Text("الحزمة المطلوبة يجب أن تحتوي النص العثماني الكامل، بيانات السور، وأرقام صفحات مصحف المدينة، مع بيان المصدر والترخيص وبصمة التحقق.", color = muted, fontSize = 10.sp, lineHeight = 16.sp, textAlign = TextAlign.Center)
+            }
+        } else if (displayedPage.isEmpty() && bundledPage != null) {
+            Column(Modifier.fillMaxSize()) {
+                Text(
+                    "النص والصفحات: KFGQPC Hafs v3.0 عبر quran-ws/quran-text 0.1.0. فواصل السطور معاد بناؤها من بيانات المصدر وليست صورة الصفحة المطبوعة.",
+                    color = muted,
+                    fontSize = 10.sp,
+                    lineHeight = 16.sp,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)
+                )
+                LazyColumn(
+                    Modifier.fillMaxSize().padding(horizontal = 12.dp),
+                    contentPadding = PaddingValues(top = 14.dp, bottom = 28.dp)
+                ) {
+                    item {
+                        Text(
+                            bundledPage.renderedText,
+                            modifier = Modifier.fillMaxWidth().background(surface, RoundedCornerShape(cardCornerRadius.dp)).padding(horizontal = 12.dp, vertical = 18.dp),
+                            color = text,
+                            fontFamily = bundledFontFamily,
+                            fontSize = (25f * quranFontScale).sp,
+                            lineHeight = (42f * lineSpacing * quranFontScale).sp,
+                            textAlign = TextAlign.Center,
+                            textDirection = TextDirection.Rtl
+                        )
+                    }
+                    item {
+                        OutlinedButton(
+                            onClick = { packagePicker.launch(arrayOf("application/zip", "application/octet-stream")) },
+                            modifier = Modifier.fillMaxWidth().padding(top = 12.dp)
+                        ) { Text("استيراد حزمة أخرى موثقة") }
+                    }
+                }
             }
         } else {
             LazyColumn(
