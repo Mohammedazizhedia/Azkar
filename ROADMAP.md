@@ -991,3 +991,12 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Protected shared files while this workstream is active: `MainActivity.kt`, `AndroidManifest.xml`, `AdhkarExperienceSettingsSection.kt`, `OutsideAppDhikrBubbleService.kt`, `OutsideAppBubbleActivationPolicy.kt`.
 - Exit criteria: exact-head CI green; source/diff review; Huawei MatePad 2023 and Android phone tests for permission grant/revocation, foreground/background behavior, notification controls, tap/long-press/drag, teardown and OEM restrictions; review `specialUse` policy before release. No lock-screen or boot-auto-start guarantee.
 - No merge/build/download is authorized by this roadmap entry. Keep Debug-only and preserve version/build/package identity.
+
+
+## 2026-12-09 — Bubble + curtain integration checkpoint
+
+- [x] Create a clean integration branch from the latest main without modifying source PR branches.
+- [x] Port the outside-app bubble implementation and combine both curtain hamburger guards in `MainActivity.kt`.
+- [ ] Confirm integration-branch CI (Kotlin, tests, lint, Quran package checks; no APK).
+- [ ] Perform physical QA on Huawei MatePad 2023 and a current Android phone: overlay grant/revocation, foreground/background, notification Restore/Stop, tap/drag/long-press, and curtain edge gestures/disabled-state behavior.
+- [ ] Coordinator approval required before merge. Keep all related PRs Draft until accepted.
