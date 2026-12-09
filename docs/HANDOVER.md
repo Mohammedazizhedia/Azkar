@@ -1380,3 +1380,8 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - Added pure Kotlin `BubbleOverlayGestureClassifier` in the experience domain and connected the outside-app overlay listener to it.
 - Added unit coverage for sub-slop movement, vertical scroll, horizontal drag, diagonal movement and negative horizontal direction. Test source is committed; latest-head CI execution is not yet available.
 - Device QA remains mandatory for real TextView/WindowManager touch dispatch, scroll boundaries, diagonal drags, collapse and long-press.
+
+
+### Accessibility source-text follow-up — 2026-12-09
+- Outside-app orb TextView now exposes the exact source dhikr string through its accessibility content description in both collapsed and expanded modes; RTL is explicit and the TextView is accessibility-focusable.
+- The collapse affordance remains separately labeled. TalkBack output and long-text navigation have not yet been tested on a device.
