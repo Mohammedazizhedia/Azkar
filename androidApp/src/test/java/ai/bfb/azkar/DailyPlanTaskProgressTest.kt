@@ -354,7 +354,7 @@ class DailyPlanTaskProgressTest {
         val group = task(dhikrId = null).copy(dhikrIds = listOf("a", "b"))
         assertEquals(
             0.75f,
-            dailyPlanTaskProgress(group, mapOf("a" to 5, "b" to 10), mapOf("a" to 10, "b" to 20)),
+            dailyPlanTaskProgress(group, mapOf("a" to 10, "b" to 10), mapOf("a" to 10, "b" to 20)),
             0.001f
         )
     }

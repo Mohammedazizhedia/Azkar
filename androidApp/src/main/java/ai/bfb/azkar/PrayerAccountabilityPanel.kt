@@ -293,6 +293,7 @@ internal fun PrayerAccountabilityPanel(
                         if (prayer != FardPrayer.entries.last()) HorizontalDivider(color = muted.copy(alpha = 0.12f))
                     }
                 }
+                if (initialPrayer == null) {
                 Text(
                     "السنن الرواتب: ${summary.rawatibCompletedRakaat} / ${summary.rawatibRequiredRakaat} ركعة مسجلة اليوم",
                     color = accent,
@@ -417,8 +418,7 @@ internal fun PrayerAccountabilityPanel(
                     color = muted,
                     style = MaterialTheme.typography.bodySmall
                 )
-                periodSummary.mostCommonMissedReason?.let { reason ->
-                    Text("أكثر أسباب الفوائت تسجيلاً: ${reason.labelAr}", color = muted, style = MaterialTheme.typography.bodySmall)
+
                 }
             }
         }

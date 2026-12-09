@@ -1478,7 +1478,8 @@ internal fun DailyPlanDashboardScreen(
                                     lineHeight = 18.sp, maxLines = 3
                                 )
                                 Text(
-                                    task.kind.label + if (task.detail.isBlank()) "" else " • " + task.detail,
+                                    if (task.dhikrIds.isNotEmpty()) task.detail else
+                                        task.kind.label + if (task.detail.isBlank()) "" else " • " + task.detail,
                                     color = palette.muted, fontSize = 9.sp
                                 )
                                 if (task.dhikrIds.isNotEmpty()) {
