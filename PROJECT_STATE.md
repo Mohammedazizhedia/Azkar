@@ -1949,3 +1949,11 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Added JVM regression tests for ordinary Quranic text, basmala-separated text, Al-Falaq, and An-Nas. Verse numbers and surah/ayah references remain intact.
 - V11 source JSON remains unchanged. This is a presentation-only patch; no content verification is implied.
 - Exact-head CI has not yet been observed; no APK or device QA is claimed. Keep PR Draft pending CI and visual QA.
+
+
+## 2026-12-09 — Quran ayah card presentation guard refinement (PR #61)
+
+- Confirmed the adhkar card UI in `MainActivity.kt` renders `textPresentation.displayContent` from `presentDhikrText`.
+- Tightened post-basmala brace removal: strip the markup pair only when an explicit Quranic reference is present, preserving literal braces in text without such a reference.
+- Added a regression test for the no-reference case. V11 source JSON remains untouched.
+- Latest branch head: pending exact-head GitHub Actions verification; no local Gradle test/build, APK, device QA, or merge is claimed.
