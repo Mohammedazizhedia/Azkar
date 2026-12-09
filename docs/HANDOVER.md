@@ -1,3 +1,23 @@
+## Handover — Android outside-app dhikr bubble (2026-12-09)
+
+**Branch:** `feature/outside-app-dhikr-bubble-2026-12-09`
+
+### Implemented in source
+- `OutsideAppDhikrBubbleService.kt`: Android `WindowManager` overlay, special-use foreground notification, tap-to-expand, drag/persist position, long-press hide, duration timeout, stop/restore actions, and foreground app suppression.
+- `AdhkarExperienceSettingsSection.kt`: explicit permission explanation and system overlay settings handoff. Outside-app preference is saved only after the system permission is granted.
+- `MainActivity.kt`: sends app foreground/background lifecycle signals and syncs the current visible dhikr and preferences.
+- `AndroidManifest.xml`: declares `SYSTEM_ALERT_WINDOW`, `FOREGROUND_SERVICE_SPECIAL_USE`, and the non-exported special-use service with subtype property.
+- Added pure activation policy and four JVM tests.
+
+### Boundaries and open validation
+- No boot restore; service starts only through the foreground app/settings path.
+- Lock-screen display is not guaranteed and is not implemented as a promise.
+- Android overlay only; HarmonyOS needs a separate native design.
+- Special-use FGS justification and store-policy review remain required before release.
+- No APK generated/downloaded. No physical-device QA completed yet.
+- Validate CI, Android 14/15 service behavior, permission revocation, OEM battery behavior, notification controls and screen bounds on Huawei MatePad 2023 and a phone.
+- Do not merge this branch, PR #47 or PR #31 without coordinator approval.
+
 ## Coordinator checkpoint — 2026-12-08 18:30 UTC
 
 **Authoritative current main:** `8d315638a4c4488fa488c6fb76a5c6dc787dc692`. Product version `0.3.0-dev`; build/versionCode `10`; Debug only. No Release build is authorized.
