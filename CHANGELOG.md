@@ -1300,3 +1300,8 @@ Quran metadata provenance audit
 - Inspected CI test reports: the real-release integration test reconciled all 604 Quran.ws word sidecars against Hafs page word identities successfully. Synthetic installer success and bad-publisher-digest rejection tests passed.
 - Added a dedicated staged TAR.GZ installer with outer archive pinning, safe extraction, exact internal inventory/hash validation, full 604-page QVP1 header checks, and rollback-protected activation.
 - Remaining work: signed `madinah_pages` catalog, dedicated downloader/worker/UI, reader routing and device acceptance. No APK was built; no app identity, version/build or signing key changed.
+
+
+## 2026-12-09 — Bubble Experience transplanted onto current main
+- Created `feature/bubble-experience-main-integration-2026-12-09` from current `main` and transplanted the 12 Android implementation/test files plus `docs/UX/BUBBLE_STUDIO_SPEC_AR.md` from PR #71 as one commit (`89479f39a05147f373dc9b45835e7cee86067fba`).
+- PR #71 and its source branch remain untouched as the reference/archive; no merge or APK/device validation was performed. Main-chat owner is responsible for final integration review and any merge decision.
