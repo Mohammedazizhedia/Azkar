@@ -1,3 +1,9 @@
+## 2026-12-10 — Persisted defaults follow-up
+
+- Found and fixed a mismatch: the domain data-class defaults were 18dp / 72%, but SharedPreferences loading still defaulted missing keys to legacy 20dp / 78%. Updated repository fallback values to 18dp / 72% in commit `353755da63f6e217c7f802a43fed1bd9a6b5894d`.
+- Existing explicit saved preferences are preserved; only missing-key fallback values change.
+- This newest commit needs its own CI run. Earlier runs #2288/#2289 do not validate it.
+
 ## 2026-12-10 — Curtain CI handoff
 
 - Latest known failure: CI run #2278 / `48406108989` on older head `e8a0547e3b15eb783058806df504718ab274b409`.
