@@ -1,9 +1,9 @@
 package ai.bfb.azkar.data.quran
 
+import ai.bfb.azkar.data.quranws.QuranWsMadinahPackageContract
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Test
-import ai.bfb.azkar.data.quranws.QuranWsMadinahPackageContract
 
 class QuranDownloadCatalogParserTest {
     private val hash = "a".repeat(64)
@@ -63,7 +63,7 @@ class QuranDownloadCatalogParserTest {
 
     @Test
     fun rejectsMissingLicenseAndInvalidHash() {
-        val missingLicense = validCatalogText().replace("\"licenseName\":\"Creative Commons Attribution 3.0\",", "").toByteArray()
+        val missingLicense = validCatalogText().replace("\\"licenseName\\":\\"Creative Commons Attribution 3.0\\",", "").toByteArray()
         assertThrows(Exception::class.java) {
             QuranDownloadCatalogParser.parse(missingLicense)
         }
@@ -75,7 +75,7 @@ class QuranDownloadCatalogParserTest {
 
     @Test
     fun parsesAndValidatesPinnedMadinahPagesCatalogEntry() {
-        val item = """{"schemaVersion":1,"packages":[{"packageId":"${QuranWsMadinahPackageContract.PACKAGE_ID}","title":"صفحات مصحف المدينة","category":"madinah_pages","version":"${QuranWsMadinahPackageContract.VERSION}","sizeBytes":${QuranWsMadinahPackageContract.ARCHIVE_SIZE_BYTES},"sourceName":"${QuranWsMadinahPackageContract.SOURCE_NAME}","sourceUrl":"${QuranWsMadinahPackageContract.SOURCE_URL}","licenseName":"KFGQPC artwork terms and Quran.ws data notices","licenseUrl":"https://github.com/quran-ws/quran-engine","url":"${QuranWsMadinahPackageContract.ARCHIVE_URL}","sha256":"${QuranWsMadinahPackageContract.ARCHIVE_SHA256}","riwaya":"HAFS_AN_ASIM"}]}"""
+        val item = """{"schemaVersion":1,"packages":[{"packageId":"${QuranWsMadinahPackageContract.PACKAGE_ID}","title":"صفحات مصحف المدينة","category":"${QuranWsMadinahPackageContract.CATEGORY}","version":"${QuranWsMadinahPackageContract.VERSION}","sizeBytes":${QuranWsMadinahPackageContract.ARCHIVE_SIZE_BYTES},"sourceName":"${QuranWsMadinahPackageContract.SOURCE_NAME}","sourceUrl":"${QuranWsMadinahPackageContract.SOURCE_URL}","licenseName":"${QuranWsMadinahPackageContract.LICENSE_NAME}","licenseUrl":"${QuranWsMadinahPackageContract.LICENSE_URL}","url":"${QuranWsMadinahPackageContract.ARCHIVE_URL}","sha256":"${QuranWsMadinahPackageContract.ARCHIVE_SHA256}","riwaya":"HAFS_AN_ASIM"}]}"""
         val parsed = QuranDownloadCatalogParser.parse(item.toByteArray())
         assertEquals(1, parsed.size)
         QuranWsMadinahPackageContract.validate(parsed.single())
