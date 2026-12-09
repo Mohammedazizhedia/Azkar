@@ -102,4 +102,28 @@ class PrayerAutomationRepositoryTest {
             assertEquals(expected.iqamaSettingFor(prayer), actual.iqamaSettingFor(prayer))
         }
     }
+
+    @Test
+    fun selectedAdhanAudioUrisAndPrayerSlotsRoundTripIndependently() {
+        val expected = PrayerAutomationPreferences(
+            adhanEnabled = true,
+            adhanPrayers = setOf(PrayerName.FAJR, PrayerName.MAGHRIB),
+            adhanAudioUris = mapOf(
+                PrayerName.FAJR to "content://test.provider/audio/fajr",
+                PrayerName.MAGHRIB to "content://test.provider/audio/maghrib"
+            ),
+            adhanVolumePercent = 63
+        )
+
+        repository.save(expected)
+
+        val actual = repository.load()
+        assertEquals(true, actual.adhanEnabled)
+        assertEquals(setOf(PrayerName.FAJR, PrayerName.MAGHRIB), actual.adhanPrayers)
+        assertEquals("content://test.provider/audio/fajr", actual.adhanAudioUris[PrayerName.FAJR])
+        assertEquals("content://test.provider/audio/maghrib", actual.adhanAudioUris[PrayerName.MAGHRIB])
+        assertEquals(null, actual.adhanAudioUris[PrayerName.ISHA])
+        assertEquals(63, actual.adhanVolumePercent)
+    }
+
 }
