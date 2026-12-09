@@ -1192,6 +1192,7 @@ private fun AzkarApp(
             // Edge-only gestures are handled by the content pointerInput below. Disable the
             // Material drawer's broad swipe recognizer so a swipe in the middle of a list
             // cannot open the curtain unexpectedly.
+            gesturesEnabled = false,
             drawerContent = {
                 ModalDrawerSheet(
                     modifier = Modifier.fillMaxWidth(curtainPreferences.widthPercent / 100f).widthIn(max = 380.dp),
