@@ -1574,6 +1574,7 @@ private fun AzkarApp(
                     Modifier.fillMaxWidth().height(56.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
+                    // Explicit curtain entry points honor both the master switch and hamburger visibility.
                     if (isAdhkarExperienceRoute && curtainPreferences.enabled && curtainPreferences.showHamburgerTrigger) {
                         IconButton(onClick = { scope.launch { drawerState.open() } }) {
                             Icon(Icons.Default.Menu, contentDescription = "فتح قوائم الأذكار", tint = palette.accent)
