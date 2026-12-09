@@ -143,6 +143,7 @@ class AzkarEncyclopediaJsonImporterTest {
         assertTrue(imported.placements.all { it.sectionId != null })
         assertTrue(imported.batch.sourceDescription.orEmpty().contains("سورة الملك"))
         assertTrue(imported.batch.sourceDescription.orEmpty().contains("69 و196"))
+        assertTrue(imported.batch.sourceDescription.orEmpty().contains("0 صفوفًا غير مطابقة"))
         assertEquals(BatchStatus.DRAFT, imported.batch.status)
     }
 
