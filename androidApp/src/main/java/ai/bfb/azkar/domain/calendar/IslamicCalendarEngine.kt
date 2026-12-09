@@ -94,7 +94,7 @@ object IslamicCalendarEngine {
         require(offsetDays in -2..2)
         val hijri = HijrahDate.from(date.plusDays(offsetDays.toLong()))
         val month = hijri.get(ChronoField.MONTH_OF_YEAR)
-        return "\${hijri.get(ChronoField.DAY_OF_MONTH)} \${monthNames[month - 1]} \${hijri.get(ChronoField.YEAR)} هـ"
+        return "${hijri.get(ChronoField.DAY_OF_MONTH)} ${monthNames[month - 1]} ${hijri.get(ChronoField.YEAR)} هـ"
     }
 
     private fun eventFor(date: HijrahDate): IslamicCalendarEvent {

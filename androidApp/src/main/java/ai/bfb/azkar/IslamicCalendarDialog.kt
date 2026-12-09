@@ -95,7 +95,7 @@ internal fun IslamicCalendarDialog(
                     java.time.LocalTime.parse(requireNotNull(config.manualAsr)),
                     java.time.LocalTime.parse(requireNotNull(config.manualMaghrib)),
                     java.time.LocalTime.parse(requireNotNull(config.manualIsha)),
-                    "جدول يدوي • \${config.locationLabel}"
+                    "جدول يدوي • ${config.locationLabel}"
                 )
             }
         }
@@ -141,7 +141,7 @@ internal fun IslamicCalendarDialog(
                             }) { Icon(Icons.Default.ArrowForward, contentDescription = "الشهر السابق", tint = palette.text) }
                             Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                                 Text(
-                                    "\${IslamicCalendarEngine.monthNames[month.hijriMonth - 1]} \${month.hijriYear} هـ",
+                                    "${IslamicCalendarEngine.monthNames[month.hijriMonth - 1]} ${month.hijriYear} هـ",
                                     color = palette.text,
                                     fontSize = 16.sp,
                                     fontWeight = FontWeight.Bold
@@ -149,7 +149,7 @@ internal fun IslamicCalendarDialog(
                                 val first = month.days.first().gregorianDate
                                 val last = month.days.last().gregorianDate
                                 Text(
-                                    "\${first.format(DateTimeFormatter.ofPattern("d MMM", Locale("ar", "EG")))} – \${last.format(DateTimeFormatter.ofPattern("d MMM yyyy", Locale("ar", "EG")))}",
+                                    "${first.format(DateTimeFormatter.ofPattern("d MMM", Locale("ar", "EG")))} – ${last.format(DateTimeFormatter.ofPattern("d MMM yyyy", Locale("ar", "EG")))}",
                                     color = palette.muted,
                                     fontSize = 9.sp
                                 )
@@ -168,7 +168,7 @@ internal fun IslamicCalendarDialog(
                                     visibleMonth = IslamicCalendarEngine.monthFor(selectedDate, offsetDays)
                                 }
                             ) { Icon(Icons.Default.Remove, contentDescription = "إنقاص يوم", tint = palette.text) }
-                            Text("\${if (offsetDays > 0) "+" else ""}\${offsetDays} يوم", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                            Text("${if (offsetDays > 0) "+" else ""}${offsetDays} يوم", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 11.sp)
                             IconButton(
                                 enabled = offsetDays < 2,
                                 onClick = {
@@ -277,7 +277,7 @@ internal fun IslamicCalendarDialog(
                         Text("مواقيت الصلاة لهذا اليوم", color = palette.text, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                         when {
                             prayerSettingsResult.isFailure -> Text(
-                                "تعذر قراءة إعدادات الصلاة: \${prayerSettingsResult.exceptionOrNull()?.message}",
+                                "تعذر قراءة إعدادات الصلاة: ${prayerSettingsResult.exceptionOrNull()?.message}",
                                 color = MaterialTheme.colorScheme.error,
                                 fontSize = 10.sp
                             )
@@ -297,7 +297,7 @@ internal fun IslamicCalendarDialog(
                                     }
                                 }
                                 Text(
-                                    "\${prayerSettings?.locationLabel.orEmpty()} • \${times.sourceLabel}",
+                                    "${prayerSettings?.locationLabel.orEmpty()} • ${times.sourceLabel}",
                                     color = palette.muted,
                                     fontSize = 9.sp
                                 )
