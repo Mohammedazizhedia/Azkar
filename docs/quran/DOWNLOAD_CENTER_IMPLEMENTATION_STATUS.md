@@ -67,3 +67,13 @@ The signed catalog and download lifecycle work has been carried into `work/praye
 - Android verification CI now runs the publisher unit tests before validating the offline source package.
 - Publication requires the matching dedicated Ed25519 secret and explicit authorization. No signing secret was accessed and no catalog was published.
 - APK job remains skipped; this is not an APK or release change.
+
+
+## 2026-12-09 — Tanzil Hafs/Uthmani source and reproducible package
+
+- Adopted Tanzil Uthmani v1.1 as the Quran text source for the reader. The builder downloads XML from the official Tanzil form with Uthmani, pause marks, sajdah signs, and tatweel enabled, and copies each ayah string verbatim.
+- Verified prior CI output: Actions run #1911, artifact `azkar-quran-offline-package-tanzil-v1.1`, ID 16217764820, reported size 308,457 bytes (about 301 KiB / 0.29 MiB for the artifact archive, not APK or installed-data size). Download via https://github.com/Mohammedazizhedia/Azkar/actions/runs/48167204272; expiry 2026-12-22 21:37 UTC.
+- Structural metadata is fetched separately from Tanzil metadata v1.0 and guarded by its pinned SHA-256. The metadata's page mapping is not yet approved as exact KFGQPC page equivalence; the provenance audit records 56 ayah/page and 25 page-start mismatches against the KFGQPC-derived comparator.
+- The app's importer/reader package path exists, but the CI artifact is temporary and is not a permanent production catalog URL. Permanent publication still requires the matching separate Ed25519 secret and successful manual publisher workflow.
+- No APK build, catalog publication, app default URL change, version/build/package identity change, or device acceptance is claimed.
+- Full details: `TANZIL_HAFS_TEXT_ADOPTION_2026-12-09.md`.
