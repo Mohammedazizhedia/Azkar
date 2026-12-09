@@ -440,3 +440,5 @@ Dropbox ليس شرطًا ولا مصدرًا ملزمًا؛ يُستفاد من
 - Added boundary tests and documented provenance/licence/version caveats in `docs/quran/QURAN_WS_INTEGRATION.md`.
 - This does not yet provide the 604-page data bundle, a signed `madinah_pages` installer, or a wired reader route. Existing Tanzil package remains separate and unchanged.
 - Next: exact-head CI, immutable QVP data manifest/hash pin, separate page-package store/installer, all-604 validation, reader wiring and physical-device acceptance.
+
+- Upstream QVP data candidate is now pinned to release tag `data-v0.7.0`, archive `quran-engine-pages-hafs-kfgqpc.tar.gz`, 51,834,293 bytes, published SHA-256 `ea87660242ebdbffa9aad5014d3b055536df60f4472f9630dd196bc5cd9e0a04`. This is release metadata only; the archive has not been downloaded/extracted in this run. See `docs/quran/QURAN_WS_INTEGRATION.md`.
