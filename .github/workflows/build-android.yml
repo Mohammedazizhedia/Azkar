@@ -12,8 +12,6 @@ on:
     branches:
       - main
   pull_request:
-    branches:
-      - main
 
 # Never cancel an in-progress verification/build because another commit was pushed.
 concurrency:
@@ -73,6 +71,8 @@ jobs:
 
       - name: Test Quran catalog builder and Ed25519 signing
         run: python3 -m unittest scripts.test_create_quran_catalog scripts.test_build_quran_offline_package
+      - name: Verify Quran.ws Hafs QVP data-v0.7.0 release
+        run: python3 scripts/verify-quran-ws-page-package.py
 
       - name: Build and validate Tanzil offline source package
         id: quran_package

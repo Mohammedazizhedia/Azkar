@@ -409,3 +409,44 @@ Dropbox ليس شرطًا ولا مصدرًا ملزمًا؛ يُستفاد من
 
 - PR #42 and PR #49 have since been merged into main. Structural Juz/Hizb validation is present, and Tanzil metadata SHA-256 pinning is now enforced by the offline package builder.
 - The source comparison remains evidence and not a replacement for the runtime page mapping. Official-edition acceptance and physical-device reader QA remain open.
+
+## 2026-12-09 — public KFGQPC Hafs v3.0 page/line data candidate
+
+- Identified the official KFGQPC Hafs v3.0 font/source page and a public quran-ws/quran-text derivative whose Hafs provenance names the KFGQPC Word source and exposes ayah, page, and printed-line offsets.
+- This gives the Mushaf workstream a concrete candidate for independently rebuilding a 604-page text-mode layout; it does not yet validate all boundaries or grant redistribution rights for the underlying text/font.
+- No data or font was downloaded/imported, no runtime code was changed, and no APK was built in this batch.
+- Next gate: obtain and SHA-256-verify the exact official source ZIP; independently extract/compare all page and line boundaries; visually verify representative and boundary pages; settle redistribution terms; then implement madinah_pages and page-mode separately from quran_text.
+- Full evidence and caveats: [Quran metadata provenance audit](quran/QURAN_METADATA_PROVENANCE_AUDIT.md).
+
+## 2026-12-09 — quran-ws integrated into the Android reader (pending PR checks)
+
+- [x] Add `ws.quran:quran-text:0.1.0` to the Android app and align the Kotlin Gradle plugin to 2.1.20.
+- [x] Add `QuranWsMushafDataSource` adapter for bundled Hafs page rendering and font SHA-256 verification.
+- [x] Use quran-ws as an offline reader fallback when no user-installed Azkar Quran package is active; keep installed Azkar packages higher priority and preserve the Tanzil catalog/package path.
+- [x] Add unit tests for 77,432 words, 6,236 ayahs, 604 pages, first/last page rendering, and invalid page rejection.
+- [x] Add an in-app source/licensing notice.
+- [!] quran-ws page boundaries are attributed to the KFGQPC v3.0 Hafs Word source; its line breaks are reconstructed and checked against a 2022 KFGQPC layout CSV. They are not raw v3.0 printed-line offsets.
+- [!] quran-ws reports two differences between layout-derived juz starts and printed divisions (juz 4 and 11). Keep page, line, juz-layout, and printed-division provenance separate.
+- [!] The dependency bundles Quran text and the KFGQPC font. CC BY 4.0 applies to quran-ws project work, not the underlying Quran text/font; confirm the exact redistribution scope before production release.
+- [ ] CI compile/tests/lint on PR #65 and review the complete diff.
+- [ ] Visual QA of page rendering/font/RTL on Huawei MatePad 2023 and Android phone; compare representative and edge pages with official references.
+- [ ] Decide merge only after CI, visual QA, and licensing gate. No APK has been built in this batch.
+
+
+## 2026-12-09 — Quran.ws integration code slice
+
+- Added the Quran.ws Hafs text library and QVP Android renderer dependencies on an isolated branch.
+- Added a Kotlin source adapter for Hafs page/ayah text and a Compose host that draws QVP page bytes while leaving package loading and integrity checks to the caller.
+- Added boundary tests and documented provenance/licence/version caveats in `docs/quran/QURAN_WS_INTEGRATION.md`.
+- This does not yet provide the 604-page data bundle, a signed `madinah_pages` installer, or a wired reader route. Existing Tanzil package remains separate and unchanged.
+- Next: exact-head CI, immutable QVP data manifest/hash pin, separate page-package store/installer, all-604 validation, reader wiring and physical-device acceptance.
+
+- Upstream QVP data candidate is now pinned to release tag `data-v0.7.0`, archive `quran-engine-pages-hafs-kfgqpc.tar.gz`, 51,834,293 bytes, published SHA-256 `ea87660242ebdbffa9aad5014d3b055536df60f4472f9630dd196bc5cd9e0a04`. This is release metadata only; the archive has not been downloaded/extracted in this run. See `docs/quran/QURAN_WS_INTEGRATION.md`.
+
+
+## 2026-12-09 — Quran.ws page store and archive verification
+
+- Added `QuranWsPageStore` for verified installed QVP pages, with QVP1 magic/version and page-number validation. The store is read-only; package integrity remains the installer's responsibility.
+- Added tests covering all 604 Hafs text pages and all 114 surah counts, plus QVP page-store boundary/header tests.
+- Added CI verification of Quran.ws `data-v0.7.0`: outer archive checksum/size, internal VERSION.json checksums, 604 QVP1 page headers, 604 word sidecars, atlas and surah-name assets.
+- Remaining: exact-head CI, separate signed `madinah_pages` installer, reader wiring, and physical-device acceptance.

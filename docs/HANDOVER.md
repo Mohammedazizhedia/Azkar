@@ -1284,3 +1284,22 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - Canonical signing certificate SHA-256 remains `57fd77f3d60faa95c362668b89c83cfe80a4ffd32f9f68edcf731d5b2064ce3c`. `docs/INSTALLED_DEBUG_CERT_SHA256` was updated to this same value to record the approved clean-install baseline and satisfy the workflow's existing guard.
 - This is not key rotation: the current key is retained and must be used for all future Debug APKs. Never replace the secrets or fingerprint without explicit user approval.
 - No APK has yet been built or delivered. Next action is a manual workflow dispatch with `build_debug_apk=true`, followed by verification of the produced APK certificate, package ID, version metadata and SHA-256. Debug only; no Release build.
+
+
+## Handover — Quran.ws integration first slice (2026-12-09)
+
+- Branch: `feature/quran-ws-mushaf-engine-integration-2026-12-09`.
+- Added `ws.quran:quran-text:0.1.0` and `ws.quran:qvp-android:0.3.0`, `QuranWsHafsTextSource`, `QuranWsPageSurface`, and source-boundary tests.
+- The QVP dependency is pinned to the published Maven Central version observed during this review. Quran Engine source changelog says 0.11.0 while the Maven Central index listed 0.3.0 as latest; verify exact API/data compatibility in CI before merge. Do not blindly change to 0.11.0.
+- No QVP page data has been downloaded or installed; no reader route has been switched. The `madinah_pages` store/installer, pinned manifest, 604-page integrity tests, reader wiring and device QA remain open.
+- Existing Tanzil source and all app identity/signing/version settings remain unchanged. No APK, release or merge claimed.
+- See `docs/quran/QURAN_WS_INTEGRATION.md`.
+
+
+## Handover — Quran.ws page-store and CI verification gate (2026-12-09)
+
+- Added `QuranWsPageStore` (read-only, expects an already verified installed package) and tests for QVP1 magic/version/page-number and 604-page bounds.
+- Added complete 604-page and 114-surah total-count checks to `QuranWsHafsTextSourceTest`.
+- Added `scripts/verify-quran-ws-page-package.py` to CI. It pins `data-v0.7.0` outer size/hash and validates the internal manifest/file hashes, all QVP page headers, sidecars, atlas and surah-name coverage before any future app integration.
+- Current branch still has no QVP data installed and no dedicated signed `madinah_pages` installer; existing Quran reader is not switched. Exact final-head CI is required before merge.
+- No APK, package/version/signing changes or device acceptance.
