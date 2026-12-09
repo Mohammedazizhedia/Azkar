@@ -304,3 +304,17 @@ These corrections supersede any overbroad wording in the initial ID 83 and ID 88
 | 95 | “اللهم عافني في بدني…” three times morning/evening | Abu Dawud 5090, Ahmad 20430; [Dorar grading and takhrij](https://dorar.net/h/X085ab3d), [Abu Dawud text](https://diwanalsunnah.com/ar/hadith/abudawud/4426) | **Text and three repetitions morning/evening supported.** Shu'ayb al-Arna'ut grades the chain hasan through corroboration and supporting routes. The appended refuge from disbelief, poverty, and grave punishment is present in the expanded narration; keep it attached only to the matching expanded variant. |
 
 **Progress:** 15 of 172 queued non-Quran rows have now received an initial source-level check. This does not mean all 15 are fully cleared: IDs 82, 83, 86, 88, and 90 retain variant/grading/attribution notes that must be reflected in the editorial outcome.
+
+## Fifth source-level checks — V11 IDs 96–98
+
+| V11 ID | Check | Evidence located | Finding / action |
+|---:|---|---|---|
+| 96 | “اللهم عالم الغيب والشهادة فاطر السماوات والأرض…” | Abu Dawud 5067 and Tirmidhi 3392; [Dorar primary-source references](https://dorar.net/h/HB4PGQ8I/osoul) | **Source and use contexts located:** Abu Bakr asked for words to say morning/evening and before sleep. The V11 text is a recognized wording variant; complete exact grading comparison remains pending before marking fully cleared. |
+| 97 | “حسبي الله لا إله إلا هو عليه توكلت وهو رب العرش العظيم” seven times | Abu Dawud 5081, mawquf on Abu al-Darda; [Sunnah.com record with al-Albani's grade](https://sunnah.com/abudawud/43/309), [Dorar/Abu Dawud grading record](https://dorar.net/h/HB4PGQ8I/osoul) is unrelated to this narration; [grading comparison](https://www.hadithbd.com/hadith/abu-dawud/5081) | **Major grading conflict and attribution risk.** The report is mawquf on Abu al-Darda, not a direct Prophetic saying. Al-Albani and Muhammad Muhyi al-Din Abdul Hamid grade it fabricated; Zubair Ali Zai grades its chain hasan. V11's “موثوق” label and attribution “صحح إسناده الألباني وشعيب الأرناؤوط” are not supported by the sources checked and conflict with the cited al-Albani grade. Remove the blanket “موثوق” label pending a scholarly resolution; if retained, clearly label it as a companion report and disclose the grading disagreement. |
+| 98 | “أصبحنا على فطرة الإسلام…” | Ahmad 15360 and al-Nasa'i al-Kubra 9831; [Dorar grade and source texts](https://dorar.net/h/KRHM2Ekv/osoul) | **Exact morning wording located and chain graded sahih on the condition of the two Sahihs** by Shu'ayb al-Arna'ut. V11's morning placement is supported. Do not silently convert it into an evening wording without checking a separate evening route. |
+
+### High-priority newly identified issue
+
+**ID 97 is not safe to leave as an undifferentiated “موثوق” item.** The source itself cites Abu Dawud 5081, which is a companion report from Abu al-Darda. The checked grading references include “موضوع” from al-Albani and a conflicting “إسناده حسن” from Zubair Ali Zai. The source's claimed authentication by al-Albani is contrary to the result located. This requires a deliberate editorial decision and a second reviewer before publication.
+
+**Progress:** 18 of 172 queued non-Quran rows have received an initial source-level check. This count includes unresolved items and is not a count of authenticated records.
