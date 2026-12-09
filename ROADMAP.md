@@ -1,3 +1,5 @@
+> **Project-wide routing and live workstream status:** [docs/MEMORY_INDEX.md](docs/MEMORY_INDEX.md). This dated roadmap snapshot must be reconciled with the live issue #1 board and exact PR/CI evidence before execution.
+
 ## Prayer experience — verification checkpoint (2026-12-08)
 
 - Active branch: `feature/prayer-experience-implementation`; PR [#28](https://github.com/Mohammedazizhedia/Azkar/pull/28) is open and unmerged. No changes have been merged into `main`.
