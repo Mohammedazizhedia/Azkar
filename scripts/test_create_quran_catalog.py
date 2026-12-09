@@ -2,6 +2,7 @@ import base64
 import json
 import tempfile
 import unittest
+from unittest.mock import patch
 import zipfile
 from pathlib import Path
 
@@ -57,6 +58,46 @@ class QuranCatalogPublisherTest(unittest.TestCase):
             item["url"],
             "https://raw.githubusercontent.com/Mohammedazizhedia/Azkar/quran-content/tanzil-hafs-uthmani-v1_1.zip",
         )
+
+    def test_catalog_includes_only_the_pinned_verified_madinah_archive(self):
+        from scripts import create_quran_catalog as publisher
+
+        archive_path = Path(self.temp.name) / "madinah-pages.tar.gz"
+        archive_bytes = b"verified-madinah-fixture"
+        archive_path.write_bytes(archive_bytes)
+        import hashlib
+        with patch.object(publisher, "MADINAH_ARCHIVE_SIZE_BYTES", len(archive_bytes)), \
+             patch.object(publisher, "MADINAH_ARCHIVE_SHA256", hashlib.sha256(archive_bytes).hexdigest()):
+            catalog = json.loads(build_catalog_bytes(
+                self.package_path,
+                self.manifest,
+                generated_at="2026-12-10T00:00:00Z",
+                madinah_pages_archive=archive_path,
+            ).decode("utf-8"))
+        self.assertEqual(catalog["catalogVersion"], "1.2")
+        self.assertEqual(len(catalog["packages"]), 2)
+        page_item = catalog["packages"][1]
+        self.assertEqual(page_item["packageId"], "quran.ws.madinah.hafs.kfgqpc")
+        self.assertEqual(page_item["category"], "madinah_pages")
+        self.assertEqual(page_item["version"], "data-v0.7.0")
+        self.assertEqual(page_item["riwaya"], "HAFS_AN_ASIM")
+        self.assertEqual(page_item["url"], publisher.MADINAH_ARCHIVE_URL)
+        self.assertEqual(page_item["sizeBytes"], len(archive_bytes))
+        self.assertEqual(page_item["sha256"], hashlib.sha256(archive_bytes).hexdigest())
+
+    def test_madinah_catalog_entry_rejects_archive_hash_mismatch(self):
+        from scripts import create_quran_catalog as publisher
+
+        archive_path = Path(self.temp.name) / "bad-madinah-pages.tar.gz"
+        archive_path.write_bytes(b"unverified")
+        with patch.object(publisher, "MADINAH_ARCHIVE_SIZE_BYTES", len(b"unverified")), \
+             patch.object(publisher, "MADINAH_ARCHIVE_SHA256", "0" * 64):
+            with self.assertRaisesRegex(ValueError, "SHA-256"):
+                build_catalog_bytes(
+                    self.package_path,
+                    self.manifest,
+                    madinah_pages_archive=archive_path,
+                )
 
     def test_reads_the_public_key_pinned_in_android_build_config(self):
         public_key = read_pinned_public_key(Path("androidApp/build.gradle.kts"))
