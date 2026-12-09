@@ -34,7 +34,8 @@ class LocalContentPackageStore(context: Context) {
      * Installs the one repository-designated source package on first migration.
      * Older bundled/current/staged/approved content packages are removed once;
      * counters, favorites, notes, and personalization live in separate stores.
-     * Later launches preserve user-reviewed revisions for this same source batch.
+     * Later source/importer revisions are staged non-destructively; only an untouched
+     * first DRAFT may be refreshed in place. REVIEW/APPROVED content is never replaced.
      */
     fun installAuthoritativeDraft(packageToInstall: ContentPackage): ContentPackage {
         require(packageToInstall.batch.status == BatchStatus.DRAFT) {
