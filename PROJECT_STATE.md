@@ -1916,3 +1916,13 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Tests added/updated in JVM and Android instrumentation source. **CI/Gradle execution is pending**; no APK, device test, merge, or release is claimed. Version remains 0.3.0-dev / build 10; Debug-only policy remains.
 - Detailed audit and count reconciliation: `docs/content/ENCYCLOPEDIA_IMPORT_REVIEW.md`.
 - Next gate: run exact-head CI, inspect test results, then validate the file-picker JSON path on a physical Android device. Separately verify that Quran/Mushaf already serves Surah Al-Mulk from its Quran source; do not duplicate the V11 full-surah text into adhkar.
+
+## V11 import follow-up — matrix projection and CI recovery (2026-12-09)
+
+- Continue on fix/v11-quran-surah-al-mulk-routing-2026-12-09, PR #55 (Draft, unmerged). Do not create a parallel importer fix branch.
+- Surah Al-Mulk ID 69 stays byte-for-byte in the original V11 source and is excluded from adhkar canonical records and placements. It belongs to Quran/Mushaf's independent Quran text source. The Tanzil builder creates a 114-surah/6,236-ayah source ZIP in CI; this does not prove the ZIP is installed in the APK or hosted as a durable download.
+- Importer matrix projection audit now uses unique exact-text matches only for optional subgroup metadata. master_items.groups remains authoritative; missing/ambiguous by_sheet projections are reported in DRAFT metadata, never used to drop membership or invent a subgroup.
+- Current V11 projection gap: 38 matrix memberships vs 36 by_sheet rows in «مقترح - أدعية القرآن»; IDs 221 and 224 remain at section root. Added regression coverage for the two missing memberships and for ambiguous duplicate-text projection.
+- Fixed stale test counts: source importer 289 records/348 placements; supplemental merge with one new record 290/349.
+- Last observed exact-head CI before these fixes: run #48239217604 failed 2 unit tests (ContentPackageJsonCodecTest and ContentPackageMergerTest) on outdated expected counts. All 294 tests ran; Kotlin/Android-test compilation succeeded; Quran builder and package validation succeeded. A new exact-head run after the correction is required; do not mark green until observed.
+- Still pending: review latest CI, check app behavior for matrix memberships and proposed labels, test JSON import via Android SAF on Huawei MatePad 2023 and a phone, and verify the Quran/Mushaf reader can open Surah Al-Mulk from its own Quran package. No APK, merge, release, or device acceptance is claimed. Keep version 0.3.0-dev / build 10, Debug-only policy.
