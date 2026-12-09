@@ -1275,3 +1275,10 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - [ ] Diagnose external-app service startup and background transition on a real device with overlay permission granted.
 - [ ] Verify notification restore/stop, app foreground/background transitions, and Android 13/14+ foreground-service behavior.
 - [ ] Exact-head CI and Debug APK build; install and verify on phone and tablet. No Release build.
+
+
+## External bubble regression follow-up (2026-12-10)
+- [x] Trace outside-app non-appearance to the blank-candidate shutdown gate introduced during the 2026-12-09 integration.
+- [x] Make blank/transient dhikr text non-fatal; preserve the last text or use the service's existing default.
+- [ ] Run exact-head CI for the follow-up commit.
+- [ ] Build Debug APK only after CI succeeds and verify the external overlay on the user's device; confirm permission, both switches, Apply, app background/foreground, and notification restore/stop.
