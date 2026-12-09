@@ -1,3 +1,5 @@
+> Project-wide source map, all workstreams, prompts, branches, PRs/issues and acceptance gates: [Project Memory Index](MEMORY_INDEX.md). This file remains the detailed staged product roadmap.
+
 ## Coordinator checkpoint — 2026-12-08 18:30 UTC
 
 **Authoritative current main:** `8d315638a4c4488fa488c6fb76a5c6dc787dc692`. Product version `0.3.0-dev`; build/versionCode `10`; Debug only. No Release build is authorized.
