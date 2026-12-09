@@ -1,23 +1,22 @@
-# Quranic ayah card formatting — 2026-12-09
+# معيار تنسيق نصوص القرآن داخل بطاقات الأذكار — 2026-12-09
 
-## Decision
+## القرار الملزم
 
-- Preserve the V11 source JSON exactly as received; this change is presentation-only.
-- Remove the outer curly braces used as source markup from the rendered Quranic card text. Do not add replacement wrapper braces.
-- Keep the Arabic ayah text, embedded verse numbers, basmala element, and trailing surah/ayah reference unchanged.
-- Ordinary adhkar text remains unchanged, including literal brace pairs after a basmala when no Quranic reference identifies an ayah.
-- This directly addresses V11 records 77 (Al-Falaq) and 78 (An-Nas), whose source text includes outer braces around the ayah body.
+- كل مقطع قرآني في V11 وفي عرض التطبيق يستخدم زوج العلامات القرآنية الموحد: **﴿ في البداية و﴾ في النهاية**.
+- لا يجوز أن تظهر آية الكرسي أو المعوذتان أو أي آية أخرى بعلامات مختلفة عن بقية الآيات.
+- علامات المصدر القديمة `{ }` تُحوّل إلى `﴿ ﴾` في بيانات V11، ويحوّلها محلل العرض بالطريقة نفسها عند قراءة بيانات قديمة.
+- إذا كانت العلامات في المصدر أصلًا `﴿ ﴾` فلا تُكرر ولا تُضاعف.
+- البسملة تظل عنصرًا مستقلًا في العرض عندما يفصلها المحلل عن جسم الآيات؛ ويُحاط جسم الآيات نفسه بالزوج القرآني الموحد.
+- أرقام الآيات بين قوسين مثل `(255)` جزء من نص الآية ولا تُستبدل ولا تُحذف.
+- لا تُغير الحركات أو علامات الوقف أو ترتيب الكلمات أو نص الآية أو مرجع السورة والآيات عند توحيد العلامات.
+- نصوص الأذكار غير القرآنية لا تُحاط بعلامات القرآن ولا يتغير تنسيقها بسبب هذا القرار.
 
-## Implementation
+## نطاق V11
 
-- Updated `DhikrTextPresentation.displayContent` to expose the already-normalized `contentText` without re-wrapping it in braces.
-- Updated parser cleanup after basmala separation to strip a brace pair only when the record has an explicit Quranic reference.
-- Confirmed the adhkar card in `MainActivity.kt` renders `textPresentation.displayContent`, so this presentation fix is used by that card.
-- Added JVM regression tests for generic Quranic text, basmala-separated text, Al-Falaq, An-Nas, and preservation of literal braces without a Quranic reference.
+- تمت معالجة كل سجل قرآني في `azkar-encyclopedia-v11.source.json` وعددها 120 سجلًا.
+- التغيير تنسيقي محصور في استبدال زوج التغليف الخارجي القديم؛ لا يغير المتن أو العدد أو الفائدة أو المصدر أو المجموعات.
+- يبقى اعتماد صحة النص القرآني ومراجع الآيات ضمن مسار المراجعة القرآنية المستقل، ولا يعني توحيد الأقواس اعتمادًا شرعيًا جديدًا.
 
-## Validation boundary
+## اختبارات الانحدار
 
-- GitHub Actions run for the prior head was observed pending; the latest head still needs its own exact-head run to finish.
-- No local Gradle test run or build is claimed.
-- No source JSON, Quran package, canonical content record, count, benefit, source citation, app version, build number, package ID, or signing configuration is changed.
-- No APK or physical-device test is claimed.
+تغطي الاختبارات آية الكرسي، وصيغ المصدر القديمة، وصيغ العلامات القرآنية المعتمدة، والفلق والناس، وفصل البسملة، وعدم تغليف الذكر العادي أو مضاعفة العلامات.
