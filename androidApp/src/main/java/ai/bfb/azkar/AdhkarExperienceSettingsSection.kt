@@ -86,7 +86,7 @@ internal fun AdhkarExperienceSettingsSection() {
                 savedBubble = bubble
                 storageError = null
                 OutsideAppDhikrBubbleService.sync(
-                    context.applicationContext, bubble, "سبحان الله وبحمده", appForeground = true
+                    context.applicationContext, bubble, null, appForeground = true
                 )
             }
             .onFailure { storageError = it.message ?: "تعذر حفظ إعدادات الفقاعة" }
