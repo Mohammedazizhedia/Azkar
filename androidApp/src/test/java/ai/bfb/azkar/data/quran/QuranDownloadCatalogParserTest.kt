@@ -3,6 +3,7 @@ package ai.bfb.azkar.data.quran
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Test
+import ai.bfb.azkar.data.quranws.QuranWsMadinahPackageContract
 
 class QuranDownloadCatalogParserTest {
     private val hash = "a".repeat(64)
@@ -70,6 +71,14 @@ class QuranDownloadCatalogParserTest {
         assertThrows(IllegalArgumentException::class.java) {
             QuranDownloadCatalogParser.parse(invalidHash)
         }
+    }
+
+    @Test
+    fun parsesAndValidatesPinnedMadinahPagesCatalogEntry() {
+        val item = """{"schemaVersion":1,"packages":[{"packageId":"${QuranWsMadinahPackageContract.PACKAGE_ID}","title":"صفحات مصحف المدينة","category":"madinah_pages","version":"${QuranWsMadinahPackageContract.VERSION}","sizeBytes":${QuranWsMadinahPackageContract.ARCHIVE_SIZE_BYTES},"sourceName":"${QuranWsMadinahPackageContract.SOURCE_NAME}","sourceUrl":"${QuranWsMadinahPackageContract.SOURCE_URL}","licenseName":"KFGQPC artwork terms and Quran.ws data notices","licenseUrl":"https://github.com/quran-ws/quran-engine","url":"${QuranWsMadinahPackageContract.ARCHIVE_URL}","sha256":"${QuranWsMadinahPackageContract.ARCHIVE_SHA256}","riwaya":"HAFS_AN_ASIM"}]}"""
+        val parsed = QuranDownloadCatalogParser.parse(item.toByteArray())
+        assertEquals(1, parsed.size)
+        QuranWsMadinahPackageContract.validate(parsed.single())
     }
 
     private fun validCatalog(): ByteArray = validCatalogText().toByteArray()
