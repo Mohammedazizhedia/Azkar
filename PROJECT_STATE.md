@@ -1922,3 +1922,9 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Closure archive schema advanced to v3 and now persists `PlanDayKind` (ordinary/Friday/Eid al-Fitr/Eid al-Adha) plus validates the timezone identifier.
 - `DailyPlanClosureCoordinator` accepts explicit Eid date overrides so the archive can preserve the local calendar decision without embedding a hard-coded global Eid date.
 - Added tests for Eid override propagation and round-tripping frozen progress/day-kind metadata. Still pending execution.
+
+
+## 2026-12-09 — Test source-set correction
+- Moved pure `DailyPlanEngineTest` and `DailyPlanClosureCoordinatorTest` into `androidApp/src/test` so the repository's `:androidApp:testDebugUnitTest` workflow executes them.
+- `DailyPlanClosureStoreTest` remains under `src/androidTest` because it exercises Android SharedPreferences/ApplicationProvider; the current workflow compiles Android tests but does not run them on an emulator. This limitation is explicit until an instrumentation runner is added.
+- Workflow run 48229999073 was pending on the preceding head; run 48229999073's job list was empty at last inspection. A new exact-head run is expected after the source-set move.
