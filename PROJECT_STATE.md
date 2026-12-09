@@ -2138,3 +2138,10 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Horizontal classification uses Android's `ViewConfiguration.scaledTouchSlop` instead of a hard-coded 8dp threshold.
 - Source commit: `89608ac05b0cebdd5b9300fe63269ff1920be8bf`.
 - Status: source-only correction. No exact-head CI run/status checks are present yet; no tests executed, no APK, no physical-device QA. PR #71 remains Draft/open/unmerged.
+
+
+## Bubble Studio — deterministic gesture-session coverage (2026-12-09)
+- Added pure `BubbleOverlayGestureSession`, which locks the first decisive axis for a complete pointer stream and resets at the next ACTION_DOWN.
+- Wired the outside-app orb to this tested session; vertical reading cannot become horizontal dragging after later diagonal drift, and horizontal drag cannot switch into vertical reading mid-gesture.
+- Added unit tests for vertical-lock, horizontal-lock and reset behavior. Source/test commits: `ae5276f847252759e02333d1a748b5fb3c4911f8`, `b64353629db76d414d4bfcd92079177024b0989b`, `cd5da01311f86bbbe4aa055a757b7221cf3e1847`, `78c4429f7732286ee30abfc06aa83ee55993a67a`.
+- Tests are committed but not executed. CI on exact latest head and physical device validation remain outstanding; PR #71 remains Draft/open/unmerged.
