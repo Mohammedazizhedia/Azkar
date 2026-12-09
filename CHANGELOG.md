@@ -1,3 +1,12 @@
+## 2026-12-09 — Bubble Experience implementation follow-up (PR #71)
+
+- External Android bubble now places the complete dhikr string in the orb surface itself; the previous detached rectangular details card has been removed.
+- External orb expands by resizing its own circular surface/window, and side swipes now animate the orb off-screen rather than snapping it to a side edge.
+- External long press now performs a visible compress/pop/fade sequence before removal.
+- In-app orb now honors the configured closed size (removed the hard 104dp floor), uses bounds based on its animated diameter, and distinguishes horizontal swipe displacement from its absolute screen position.
+- Bubble settings are now staged as a draft and persist only after explicit Apply; Cancel restores the last persisted settings.
+- These are source changes only. Exact-head CI is pending; no physical-device validation is claimed. External next-dhikr rotation, fully realistic 3D material, complete full-text fit for arbitrarily long adhkar, full Bubble Studio controls, and Chain of Bubbles remain open.
+
 ## 2026-12-09 — Bubble Experience System v1.0 adopted (Issue #70 / PR #71)
 
 - Replaced the earlier draft with the user's full 15-section Bubble Experience System v1.0 in `docs/UX/BUBBLE_STUDIO_SPEC_AR.md`.
