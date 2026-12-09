@@ -60,10 +60,9 @@ internal object DailyPlanAlarmScheduler {
     private const val PENDING_KEY = "pending"
 
     internal fun notificationsAvailable(context: Context): Boolean {
-        if (!DailyPlanAlarmScheduler.notificationsAvailable(context)) {
-            DailyPlanAlarmScheduler.deferReminder(context, intent)
-            return
-        } false
+        if (Build.VERSION.SDK_INT >= 33 &&
+            context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED
+        ) return false
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         if (!manager.areNotificationsEnabled()) return false
         return Build.VERSION.SDK_INT < Build.VERSION_CODES.O ||
@@ -277,9 +276,10 @@ internal class DailyPlanAlarmReceiver : BroadcastReceiver() {
                 missedReminder = missedReminder
             )
         ) return
-        if (Build.VERSION.SDK_INT >= 33 &&
-            context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED
-        ) return
+        if (!DailyPlanAlarmScheduler.notificationsAvailable(context)) {
+            DailyPlanAlarmScheduler.deferReminder(context, intent)
+            return
+        }
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         val channelId = "azkar_daily_plan_reminders"
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
