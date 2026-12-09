@@ -204,3 +204,11 @@ The actual non-empty dhikr text cells in the nine category worksheets total 271:
 - Updated all affected diagnostic assertions to call orEmpty() before contains; source file changed in commit 388d9c7f7e5a35c34112e04e66cbabdacdc7f9f8.
 - Android SDK setup, launcher asset checks, Quran catalog publisher/signing tests, Tanzil package build/validation and artifact upload had succeeded before the Gradle compile failure.
 - This failure belongs to the older head and does not validate the later Al-Mulk ID 69/196 correction. No workflow run is recorded for the latest branch head yet; do not claim CI pass.
+
+## متابعة بصمة سورة الملك وإسقاط by_sheet (2026-12-09)
+
+- أُضيف اختبار يثبت أن نص ID 196 يطابق نص ID 69 بعد إزالة التشكيل والمسافات والافتتاح بالبسملة؛ كلاهما يبقى في JSON الأصلي ويُستبعد من سجلات/مواضع الأذكار.
+- شيت «أذكار النوم» يحتوي صف الإسقاط المقابل لـID 196. بعد استبعاد السورة من canonical adhkar، يتجاهل المستورد صف الإسقاط المطابق لبصمة سورة الملك بدل تسجيله خطأً كصف يتيم غير مطابق.
+- اختبار المصدر الحقيقي يؤكد أن التحذير يظل مقتصرًا على عضويتي المصفوفة المفقودتين 221 و224، مع صفر صفوف إسقاط غير مطابقة.
+- إصلاح الإسقاط في importer: 721fa31c980217b4f712ec53e0278b22f9a31326؛ اختبار تطابق النسختين/التشخيص: 3a36003d22b1daf83ca7ed48ed1627d5ce6fd3f8.
+- الأعداد تبقى 288 سجلًا / 347 موضعًا / 25 قسمًا / صفر غير مصنف. التحقق الفعلي عبر CI على أحدث رأس ما زال مطلوبًا.
