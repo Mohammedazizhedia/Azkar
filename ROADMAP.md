@@ -1068,3 +1068,11 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - [x] Review and correct the final handoff of inferred Hijri Eid dates into the existing day-closure coordinator; explicit manual overrides retain priority (commit `8101154737205b8674c20b586a2bda630b1158d9`).
 
 - [x] Give special Hijri dates readable day-cell labels and visual emphasis rather than a generic dot.
+
+
+## Exact-HEAD verification checkpoint — 2026-12-09 07:23 +02:00
+- Rechecked PR #43: open, Draft, and not merged. Branch HEAD remains `e74992f11f4c0be923cd027d425d716e1ab8f159`.
+- Queried Actions for this exact commit with the pull-request event: no workflow run is currently returned. Earlier successful runs are on older SHAs and do not validate this HEAD.
+- The available GitHub integration in this session exposes run/job inspection but no workflow-dispatch action. To unblock exact-HEAD validation, run `.github/workflows/build-android.yml` manually from GitHub Actions on branch `feature/daily-plan-accountability-2026-12-09`; leave Debug APK and Release outputs disabled. Inspect JVM tests, Android instrumentation-source compilation, Kotlin compilation, and lint results before proceeding.
+- No APK was built, no device test was performed, and no PR was merged. Version/build identity and signing remain unchanged. Bubble and side-curtain files remain out of scope.
+- Next engineering gate: exact-HEAD CI first; then resolve any failures. Only after CI passes, continue the calendar/prayer-time acceptance and plan-template/Quran-wird work. Do not claim physical-device acceptance from CI.
