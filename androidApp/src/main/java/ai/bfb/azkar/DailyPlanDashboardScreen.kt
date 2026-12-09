@@ -229,13 +229,18 @@ internal fun mergeDailyPlanTasksByDhikrId(
     canonicalByPlacement: Map<String, String> = emptyMap()
 ): List<DailyPlanTask> {
     fun canonical(id: String): String = canonicalByPlacement[id] ?: id
-    val seenDhikrIds = existing.flatMap { it.dhikrIds + listOfNotNull(it.dhikrId) }
-        .map(::canonical).toMutableSet()
-    val seenPrayerTasks = existing.filter { it.prayerName != null && it.prayerSubtask != null }
-        .map { "${it.prayerName}:${it.prayerSubtask}" }.toMutableSet()
-    val result = existing.toMutableList()
-    incoming.forEach { task ->
+    val seenDhikrIds = mutableSetOf<String>()
+    val seenPrayerTasks = mutableSetOf<String>()
+    val result = mutableListOf<DailyPlanTask>()
+
+    fun append(task: DailyPlanTask) {
         when {
+            // Morning/evening/sleep templates intentionally share daily awrad members.
+            // Preserve each date-scoped default card while marking its canonical members seen.
+            task.id.startsWith("default_") -> {
+                result += task
+                (task.dhikrIds + listOfNotNull(task.dhikrId)).map(::canonical).forEach(seenDhikrIds::add)
+            }
             task.dhikrIds.isNotEmpty() -> {
                 val uniqueIds = task.dhikrIds.distinctBy(::canonical).filter { seenDhikrIds.add(canonical(it)) }
                 if (uniqueIds.isNotEmpty()) {
@@ -255,6 +260,9 @@ internal fun mergeDailyPlanTasksByDhikrId(
             else -> result += task
         }
     }
+
+    existing.forEach(::append)
+    incoming.forEach(::append)
     return result
 }
 

@@ -454,4 +454,14 @@ class DailyPlanTaskProgressTest {
     }
 
 
+    @Test fun defaultMorningAndEveningGroupsKeepTheirIntentionalSharedMembers() {
+        val morning = task(dhikrId = null).copy(id = "default_2026-12-10_MORNING", dhikrIds = listOf("morning-only", "daily-awrad"))
+        val evening = task(dhikrId = null).copy(id = "default_2026-12-10_EVENING", dhikrIds = listOf("evening-only", "daily-awrad"))
+        val merged = mergeDailyPlanTasksByDhikrId(listOf(morning, evening), emptyList())
+        assertEquals(listOf(morning.id, evening.id), merged.map { it.id })
+        assertEquals(listOf("morning-only", "daily-awrad"), merged[0].dhikrIds)
+        assertEquals(listOf("evening-only", "daily-awrad"), merged[1].dhikrIds)
+    }
+
+
 }
