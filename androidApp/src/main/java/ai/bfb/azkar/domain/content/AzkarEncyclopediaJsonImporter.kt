@@ -190,24 +190,38 @@ object AzkarEncyclopediaJsonImporter {
                 .replace("﴾", "")
                 .removePrefix("بسماللهالرحمنالرحيم")
 
-        val alMulkSourceRecord = (0 until master.length())
+        val alMulkSourceRecords = (0 until master.length())
             .map { master.getJSONObject(it) }
-            .singleOrNull { it.optInt("id", -1) == 69 }
-            ?: error("V11 source is missing the canonical Surah Al-Mulk record (ID 69).")
-        val alMulkFingerprint = normalizeQuranComparisonText(alMulkSourceRecord.getString("text"))
-        require(alMulkFingerprint.contains("تباركالذيبيدهالملك")) {
-            "V11 source ID 69 no longer matches the expected Surah Al-Mulk text."
+            .filter { it.optInt("id", -1) == 69 }
+        require(alMulkSourceRecords.size <= 1) {
+            "V11 source contains more than one canonical Surah Al-Mulk record (ID 69)."
         }
-        val quranOnlyV11SourceItemIds = (0 until master.length())
-            .map { master.getJSONObject(it) }
-            .filter { item ->
-                item.optInt("id", -1) == 69 ||
-                    normalizeQuranComparisonText(item.optString("text")) == alMulkFingerprint
+        val alMulkSourceRecord = alMulkSourceRecords.singleOrNull()
+        val alMulkFingerprint = alMulkSourceRecord
+            ?.let { normalizeQuranComparisonText(it.getString("text")) }
+        if (alMulkFingerprint != null) {
+            require(alMulkFingerprint.contains("تباركالذيبيدهالملك")) {
+                "V11 source ID 69 no longer matches the expected Surah Al-Mulk text."
             }
-            .map { it.getInt("id") }
-            .toSet()
-        require(196 in quranOnlyV11SourceItemIds) {
-            "V11 Surah Al-Mulk duplicate (ID 196) was not detected for Quran-only routing."
+        }
+        // Generic matrix imports need not contain V11 IDs 69/196. Apply the
+        // Quran-only routing guard only when the canonical V11 Al-Mulk row exists.
+        val quranOnlyV11SourceItemIds = if (alMulkFingerprint == null) {
+            emptySet()
+        } else {
+            (0 until master.length())
+                .map { master.getJSONObject(it) }
+                .filter { item ->
+                    item.optInt("id", -1) == 69 ||
+                        normalizeQuranComparisonText(item.optString("text")) == alMulkFingerprint
+                }
+                .map { it.getInt("id") }
+                .toSet()
+        }
+        if (alMulkFingerprint != null) {
+            require(196 in quranOnlyV11SourceItemIds) {
+                "V11 Surah Al-Mulk duplicate (ID 196) was not detected for Quran-only routing."
+            }
         }
         fun isProposedGroup(value: String): Boolean =
             value.startsWith("مقترح - ") || value.startsWith("مَقْتَرَحٌ — ") || value.startsWith("مَقْتَرَحٌ - ")
