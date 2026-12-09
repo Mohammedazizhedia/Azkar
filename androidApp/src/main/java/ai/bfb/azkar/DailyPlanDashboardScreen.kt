@@ -128,12 +128,18 @@ internal data class DailyPlanSchedulePreferences(
 
 internal class DailyPlanSchedulePreferencesStore(context: Context) {
     private val prefs = context.applicationContext.getSharedPreferences("azkar_daily_plan_schedule", Context.MODE_PRIVATE)
-    fun load(): DailyPlanSchedulePreferences = DailyPlanSchedulePreferences(
-        morningTime = prefs.getString("morning_time", "06:00") ?: "06:00",
-        eveningTime = prefs.getString("evening_time", "16:00") ?: "16:00",
-        sleepTime = prefs.getString("sleep_time", "00:00") ?: "00:00",
-        reminderLeadMinutes = prefs.getInt("reminder_lead_minutes", 10).coerceIn(0, 60)
-    )
+    fun load(): DailyPlanSchedulePreferences {
+        val value = DailyPlanSchedulePreferences(
+            morningTime = prefs.getString("morning_time", "06:00") ?: "06:00",
+            eveningTime = prefs.getString("evening_time", "16:00") ?: "16:00",
+            sleepTime = prefs.getString("sleep_time", "00:00") ?: "00:00",
+            reminderLeadMinutes = prefs.getInt("reminder_lead_minutes", 10).coerceIn(0, 60)
+        )
+        require(listOf(value.morningTime, value.eveningTime, value.sleepTime).all {
+            it.matches(Regex("(?:[01]\\d|2[0-3]):[0-5]\\d"))
+        })
+        return value
+    }
     fun save(value: DailyPlanSchedulePreferences) {
         require(listOf(value.morningTime, value.eveningTime, value.sleepTime).all {
             it.matches(Regex("(?:[01]\\d|2[0-3]):[0-5]\\d"))
