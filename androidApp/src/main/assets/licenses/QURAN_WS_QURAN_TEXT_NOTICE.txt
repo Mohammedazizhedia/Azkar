@@ -1,0 +1,45 @@
+Azkar — quran-ws/quran-text attribution and source notice
+======================================================
+
+Runtime component
+-----------------
+Project: quran-ws/quran-text
+Version: 0.1.0
+Repository: https://github.com/quran-ws/quran-text
+Project licence: Creative Commons Attribution 4.0 International
+Licence text: https://creativecommons.org/licenses/by/4.0/
+Upstream README states that attribution is waived for use inside a product; Azkar nevertheless retains this notice for traceability.
+
+Underlying Quran text — separate rights
+---------------------------------------
+Publisher: King Fahd Glorious Quran Printing Complex (KFGQPC)
+Edition: UthmanicHafs-v-3.0.zip :: UthmanicHafs-v-3.0.docx
+Upstream-recorded SHA-256: cdec7341b7c684e7b8dd469c4b68988914d2784e924c7e6cbb9cb4b57c24f013
+Publisher reference: https://qurancomplex.gov.sa/fonts/hafs
+
+The quran-ws project explicitly distinguishes its CC BY 4.0 work from the underlying Quran text, which remains subject to KFGQPC terms. The CC BY 4.0 licence must not be represented as a licence for the Quran text.
+
+Font — separate asset and checksum
+----------------------------------
+Font: KFGQPC HAFS Uthmanic Script v3.0
+Publisher reference: https://qurancomplex.gov.sa/fonts/hafs
+SHA-256 of the font file recorded by quran-ws: 5c47602425fb4190327ab9e1a2e8ed2f53dceaf595d8ccc29ac32b8b209ad398
+SHA-256 published by KFGQPC for its ZIP archive: DB6329E457B912E012160EC1EAA5CF15BD2116F47EA0F466A6C8951EA5F95C29
+
+These are different artifacts and their digests are not interchangeable. The font remains a KFGQPC asset; do not infer a broader licence from the quran-ws project licence.
+
+Data layers and known limitations
+---------------------------------
+- The Hafs dataset reports 77,432 words, 6,236 ayahs, and 604 page boundaries.
+- Page boundaries are attributed to the KFGQPC v3.0 Word source.
+- The line layer is explicitly described upstream as reconstructed from document line breaks, paragraph boundaries, and surah headings. It is not encoded as printed line offsets in the v3.0 release.
+- quran-ws reports that the reconstructed line layer was checked against the 2022 KFGQPC layout CSV and that all 6,236 ayahs agreed. This is evidence for the derivation, not proof of visual identity with every printed page.
+- The page renderer in Azkar is a text renderer. It is not a scan or vector image of the official printed pages.
+- No official endorsement by KFGQPC is implied.
+
+Upstream references
+-------------------
+- https://github.com/quran-ws/quran-text
+- https://text.quran.ws/
+- https://qurancomplex.gov.sa/fonts/hafs
+- https://creativecommons.org/licenses/by/4.0/
