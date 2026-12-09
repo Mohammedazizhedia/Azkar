@@ -373,3 +373,15 @@ Dropbox ليس شرطًا ولا مصدرًا ملزمًا؛ يُستفاد من
 - لم يتغير الكود أو النص القرآني أو الإصدار/رقم البناء، ولم يُنشأ APK.
 
 - **2026-12-09 follow-up:** identified quran-ws/quran-text as a stronger KFGQPC-derived Hafs comparator. Its page layer is read from 603 explicit page breaks in the KFGQPC v3.0 Word source; its provenance and known limitations are documented in `docs/quran/QURAN_METADATA_PROVENANCE_AUDIT.md`. Its 2022 CSV juz column has two documented disagreements with printed Hafs divisions, so page and juz comparisons must remain separate. No source data has been imported or substituted.
+
+
+## 2026-12-09 — نتيجة المقارنة الفعلية لبيانات صفحات حفص
+
+- [x] إجراء مقارنة أولية كاملة على 6,236 آية بين quran-ws Hafs v3.0-derived page layer وTanzil metadata v1.0 mirror.
+- [x] تسجيل 56 اختلافًا في إسناد رقم الصفحة إلى الآيات، و25 اختلافًا في مفاتيح بدايات الصفحات من أصل 604.
+- [x] فصل مقارنة الأجزاء: ملف CSV القديم يختلف في موضعين، بينما شبكة الأرباع المطبوعة (كل ثامن ربع) تطابقت مع بدايات الأجزاء في Tanzil في هذه المقارنة.
+- [x] تسجيل اختلاف واحد في 240 ربع حزب: 15:49 مقابل 15:50.
+- [ ] تثبيت SHA-256 لنسخة Tanzil الحية ومقارنتها بالنسخة المرآتية المثبتة.
+- [ ] إنتاج mismatch report كامل قابل لإعادة التشغيل ومراجعة كل اختلاف مع صفحات المصحف المطبوع.
+- [ ] إنهاء مراجعة الترخيص، ثم إضافة fixtures واختبارات regression وقبول بصري على Huawei MatePad 2023 وهاتف Android.
+- **قرار مؤقت:** لا تغيير لبيانات التطبيق أو نص القرآن، ولا اعتماد مصدر بديل، حتى إغلاق بوابات المصدر/الطباعة/الترخيص/الاختبارات.
