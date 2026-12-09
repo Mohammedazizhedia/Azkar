@@ -1152,3 +1152,5 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Found 56 ayah-to-page assignment differences and 25 differing page boundary keys out of 604.
 - Separated Juz evidence: two differences against the old quran-ws CSV layout, zero against its printed quarter grid; one of 240 rubuʿ boundaries differs (15:49 vs 15:50).
 - Recorded exact repository commits/blob IDs and limitations in `docs/quran/QURAN_METADATA_PROVENANCE_AUDIT.md`. No Quran text, runtime data, app code, version/build, package identity, or APK changed.
+
+- Added the full machine-readable comparison fixture at `docs/quran/fixtures/HAFS_TANZIL_VS_KFGQPC_COMPARISON_2026-12-09.json`, including all 56 ayah/page differences and 25 page-boundary differences; it is explicitly comparison-only, not adopted runtime data.
