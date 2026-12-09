@@ -181,11 +181,9 @@ class QuranOfflinePackageTest {
 
     @Test fun rejectsInvalidSurahNumbersAndBlankSurahNames() {
         val valid = validPackage()
-        val invalidSurah = valid.ayahs.toMutableList().apply {
-            this[0] = this[0].copy(surahNumber = 0)
-        }
+        // QuranAyah validates its own identity before a package can be constructed.
         assertThrows(IllegalArgumentException::class.java) {
-            valid.copy(ayahs = invalidSurah)
+            valid.ayahs.first().copy(surahNumber = 0)
         }
         assertThrows(IllegalArgumentException::class.java) {
             valid.copy(surahArabicNames = valid.surahArabicNames + (57 to " "))
