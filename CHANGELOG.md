@@ -1314,3 +1314,9 @@ Quran metadata provenance audit
 - PR #82 was closed as superseded after its reader change was copied into PR #83.
 - Exact-head CI is pending; no merge, catalog publication, APK, or device acceptance is claimed.
 - Version/build and Android signing identity remain unchanged.
+
+## 2026-12-10 — Download Center catalog URL (not a release)
+
+- Added the user-provided stable signed-catalog URL as the Download Center default, retaining the editable field and any previously saved custom URL.
+- The URL currently returns 404 because the `quran-content` branch has not yet been published. No catalog is live and no APK was built.
+- Exact-head CI remains pending; PR #83 is Draft and unmerged.
