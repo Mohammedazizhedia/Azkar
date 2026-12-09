@@ -36,6 +36,12 @@ internal fun dailyPlanReminderTriggerAtMillis(
     leadMinutes: Long
 ): Long = LocalDateTime.of(date, time).atZone(zone).toInstant().toEpochMilli() - leadMinutes * 60_000L
 
+internal fun shouldDeliverPlanReminderWithSettings(
+    remindersEnabled: Boolean,
+    missedReminder: Boolean,
+    missedRemindersEnabled: Boolean
+): Boolean = remindersEnabled && (!missedReminder || missedRemindersEnabled)
+
 internal fun shouldReplayDeferredPlanReminder(
     triggerAtMillis: Long,
     nowMillis: Long,
@@ -90,8 +96,13 @@ internal object DailyPlanAlarmScheduler {
     }
 
     internal fun deliverPendingIfPermitted(context: Context) {
-        if (!notificationsAvailable(context)) return
         val prefs = context.getSharedPreferences(PENDING_PREFS, Context.MODE_PRIVATE)
+        val settings = context.getSharedPreferences("azkar_preferences", Context.MODE_PRIVATE)
+        if (!settings.getBoolean("daily_plan_reminders_enabled", true)) {
+            prefs.edit().remove(PENDING_KEY).apply()
+            return
+        }
+        if (!notificationsAvailable(context)) return
         val pending = prefs.getStringSet(PENDING_KEY, emptySet()).orEmpty().toSet()
         if (pending.isEmpty()) return
         val remaining = mutableSetOf<String>()
@@ -125,7 +136,10 @@ internal object DailyPlanAlarmScheduler {
         cancelExisting(app, manager)
         val remindersEnabled = app.getSharedPreferences("azkar_preferences", Context.MODE_PRIVATE)
             .getBoolean("daily_plan_reminders_enabled", true)
-        if (!remindersEnabled) return
+        if (!remindersEnabled) {
+            app.getSharedPreferences(PENDING_PREFS, Context.MODE_PRIVATE).edit().remove(PENDING_KEY).apply()
+            return
+        }
         val now = System.currentTimeMillis()
         val zone = ZoneId.systemDefault()
         val missedRemindersEnabled = app.getSharedPreferences("azkar_preferences", Context.MODE_PRIVATE)
@@ -257,6 +271,13 @@ internal class DailyPlanAlarmReceiver : BroadcastReceiver() {
         val taskId = intent.getStringExtra("task_id").orEmpty()
         val taskDhikrId = intent.getStringExtra("task_dhikr_id").orEmpty()
         val missedReminder = intent.getBooleanExtra("missed_reminder", false)
+        val reminderSettings = context.getSharedPreferences("azkar_preferences", Context.MODE_PRIVATE)
+        if (!shouldDeliverPlanReminderWithSettings(
+                remindersEnabled = reminderSettings.getBoolean("daily_plan_reminders_enabled", true),
+                missedReminder = missedReminder,
+                missedRemindersEnabled = reminderSettings.getBoolean("missed_dhikr_reminders_enabled", false)
+            )
+        ) return
         val currentTask = runCatching {
             val raw = context.getSharedPreferences("azkar_daily_plans_v1", Context.MODE_PRIVATE)
                 .getString(taskDate, null) ?: return@runCatching null

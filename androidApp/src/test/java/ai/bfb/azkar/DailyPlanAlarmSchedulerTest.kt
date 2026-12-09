@@ -89,4 +89,12 @@ class DailyPlanAlarmSchedulerTest {
     }
 
 
+    @Test fun disablingPlanRemindersSuppressesScheduledAndDeferredNotifications() {
+        assertTrue(shouldDeliverPlanReminderWithSettings(true, false, false))
+        assertTrue(shouldDeliverPlanReminderWithSettings(true, true, true))
+        assertFalse(shouldDeliverPlanReminderWithSettings(false, false, true))
+        assertFalse(shouldDeliverPlanReminderWithSettings(true, true, false))
+    }
+
+
 }
