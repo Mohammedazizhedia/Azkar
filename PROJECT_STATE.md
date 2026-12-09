@@ -2071,3 +2071,13 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - PR #69 also fixes the installer compile errors found by the failed #68 run: the missing `verifyPageInventory` closing brace and the QVP header-size constant. Header validation now requires the full 64-byte header expected by `QuranWsPageStore`.
 - Open gates: exact-head installer CI; run the word-sidecar verifier against all 604 real release sidecars; publish a signed `madinah_pages` catalog entry and dedicated downloader; integrate page rendering/navigation; visual/device acceptance. No APK or device acceptance is claimed.
 - Product version remains `0.3.0-dev`, build 10; Debug only. Package ID and signing certificate remain unchanged.
+
+
+## Quran.ws Madinah installer merged and verified — 2026-12-09 14:50 UTC
+
+- PR [#69](https://github.com/Mohammedazizhedia/Azkar/pull/69) was squash-merged to `main` as `3f6eed072a3b8d550313da894328013fe778315b` (source head `bc3fa571de145bbbfb5f2bf51eb02fe0d01fd742`).
+- Exact-head CI [#48324057139](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48324057139) passed: pinned Quran.ws archive verification, Gradle unit tests, Debug/Release Kotlin compilation, Android test-source compilation, and Debug/Release lint. Stable Debug signing-certificate verification also passed.
+- Downloaded the CI quality-report artifact and inspected the HTML test reports: `reconcilesAll604RealReleaseWordSidecarsAgainstHafsPageIdentitiesWhenCiArchiveIsAvailable` **passed** against the actual pinned release archive; all 604 sidecars reconciled with the quran-text Hafs page word identities. Installer synthetic success and publisher-digest rejection tests also passed.
+- The secure TAR.GZ installer is now on main. It validates pinned outer size/SHA-256, safe TAR members, exact VERSION.json inventory and internal hashes, 604 QVP page files/sidecars, 114 surah-name assets, required assets, and 64-byte QVP1 headers before staged activation with rollback.
+- Still not complete: signed `madinah_pages` catalog publication, dedicated HTTPS-restricted TAR.GZ download worker/UI, connecting installer to the worker, reader routing/navigation/bookmark integration, and visual/device acceptance. The existing `quran_text` ZIP path remains separate and must not be loosened for TAR.GZ.
+- No APK was produced in this PR CI; APK job was skipped. No physical-device test is claimed. Version/build remain `0.3.0-dev` / 10, package identity and stable Debug signing certificate remain unchanged; Debug only.
