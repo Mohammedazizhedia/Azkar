@@ -17,7 +17,18 @@
       "path": "metadata/quran-data.xml",
       "gitBlobSha": "2b71048eb70fe5b120145638520cd73579896edc",
       "metadataVersion": "1.0",
-      "note": "Pinned mirror; live Tanzil endpoint was not retrieved in this run."
+      "note": "Pinned mirror; live Tanzil endpoint was not retrieved in this run.",
+      "independentAcquisitionRecord": {
+        "repository": "mohamed-soubhi/quran-graph",
+        "recordedDownloadDate": "2026-11-03",
+        "sourceUrl": "https://tanzil.net/res/text/metadata/quran-data.xml",
+        "recordedSha256": "8867c1d88191472adec9db694b3cd9f135b1a2ef580574d32cf888dcb22c5c7a",
+        "recordedSizeBytes": 77234,
+        "sourceFileWasNotAvailableInThatRepositorySnapshot": true
+      },
+      "pinnedMirrorDecodedUtf8Bytes": 77211,
+      "pinnedMirrorComputedSha256": "423afa57b81ccee79a4f15a2df1b8aa6a6c06498cfe8ce12e627adc41512c4a9",
+      "byteIdentityWithIndependentAcquisition": "not-matching"
     }
   },
   "method": {
@@ -33,7 +44,8 @@
     "pageCount": 604,
     "juzVsQuranWsCsvDifferent": 2,
     "juzVsPrintedQuarterGridDifferent": 0,
-    "rubuAlHizbBoundariesDifferent": 1
+    "rubuAlHizbBoundariesDifferent": 1,
+    "liveTanzilByteIdentityVerified": false
   },
   "ayahToPageDifferences": [
     {
@@ -776,6 +788,7 @@
     "The quran-ws JSON is a derived comparator; its KFGQPC DOCX source is documented by hash but its original download URL/date were not retained.",
     "The Tanzil XML is a pinned repository mirror of metadata version 1.0, not a byte-for-byte capture of the live endpoint consumed by CI.",
     "A data-level comparison does not replace checking every disputed transition against the selected printed Mushaf pages.",
-    "No Quran text or app data was changed, and no source is approved for replacement."
+    "No Quran text or app data was changed, and no source is approved for replacement.",
+    "The pinned IslamSource XML mirror computes to a different SHA-256 and size than an independent 2026-11-03 acquisition record for the official Tanzil URL; live endpoint bytes still need to be retrieved and compared."
   ]
 }
