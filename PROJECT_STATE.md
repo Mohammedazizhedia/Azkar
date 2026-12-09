@@ -1928,3 +1928,9 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Still pending: review latest CI, check app behavior for matrix memberships and proposed labels, test JSON import via Android SAF on Huawei MatePad 2023 and a phone, and verify the Quran/Mushaf reader can open Surah Al-Mulk from its own Quran package. No APK, merge, release, or device acceptance is claimed. Keep version 0.3.0-dev / build 10, Debug-only policy.
 
 - PR #54 (matrix/subgroup projection audit) was closed unmerged as superseded after its importer and test changes were ported into PR #55. Keep PR #55 as the single active V11 import branch; the PR #54 branch is retained for reference.
+
+## V11 — تصحيح مسار سورة الملك (2026-12-09)
+- كشف تدقيق نصي أعمق أن سورة الملك مكررة في المصدر تحت ID 69 وID 196؛ ID 69 بلا مجموعة ويبدأ بالبسملة، وID 196 ضمن «أذكار النوم» ويطابق النص بعد حذف البسملة.
+- المستورد يستبعد الآن كلا السجلين عبر بصمة نصية بعد تطبيع التشكيل/المسافات، لا بمجرد الاعتماد على ID 69. ملف V11 الأصلي لم يتغير.
+- الأعداد المصححة: 288 سجلًا / 347 موضعًا / 25 قسمًا / صفر غير مصنف. دمج سجل تكميلي واحد ينتج 289/348.
+- اختبارات JVM وAndroid instrumentation أُحدثت لتمنع عودة أي من ID 69 أو 196 إلى بطاقات الأذكار. CI على الرأس الجديد مطلوب؛ لا APK ولا دمج ولا اختبار جهاز حتى الآن.
