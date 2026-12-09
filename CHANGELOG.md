@@ -1160,3 +1160,5 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 
 - Closure archive schema v3 now preserves day classification (ordinary/Friday/Eid) and validates timezone IDs; explicit Eid overrides are supported by the coordinator.
 - Added archive round-trip coverage for frozen progress and Eid day kind.
+
+- Moved pure Daily Plan engine and closure-coordinator tests into the JVM unit-test source set; Android SharedPreferences archive tests remain instrumentation-only and are compile-checked by current CI.
