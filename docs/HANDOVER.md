@@ -1212,3 +1212,14 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - Quality reports artifact ID `16221941251`; Tanzil offline source package artifact ID `16217764820` (308,457 bytes). These are separate artifacts, not APK contents.
 - No Release APK was generated, no release signing secrets were used, and VERSION/BUILD_NUMBER/application ID were not changed. No physical-device installation or interaction test is claimed.
 - Next acceptance: install and test on Huawei MatePad 2023 and a current Android phone; verify update/install behavior, RTL, curtain/bubble gestures, reorder persistence, counters/Undo/history, notifications, Quran offline reading and prayer/Adhan behavior. If an existing Debug installation refuses to update, do not uninstall before backing up local data; signing continuity with older Debug builds has not been established.
+
+
+## 2026-12-09 — External Android Dhikr Bubble handover
+
+- PR #50: https://github.com/Mohammedazizhedia/Azkar/pull/50 — branch `feature/outside-app-dhikr-bubble-2026-12-09`, head `0612f606b9e657183aa389bcc01119e1486f7bc2`, Draft/open; Issue #48.
+- Exact-head CI #1994 (run ID `48232683722`) is still in progress at this checkpoint. The main Kotlin/unit-test/Android-test-compilation/lint step has not completed. CI #1992 is an older-head success only.
+- PR #47 separately fixes disabled curtain entry points; both PRs touch `MainActivity.kt`. A future integration must reconcile the curtain entry guards and bubble lifecycle synchronization in one reviewed file. Do not merge blindly.
+- Do not edit these active workstream files from the coordinator branch without explicit coordination: `MainActivity.kt`, `AndroidManifest.xml`, `AdhkarExperienceSettingsSection.kt`, `OutsideAppDhikrBubbleService.kt`, `OutsideAppBubbleActivationPolicy.kt`.
+- No APK was built; no Huawei/Samsung physical-device test is complete. Overlay permission grant/revoke, notification Restore/Stop, foreground/background lifecycle, gestures, teardown and OEM behavior remain acceptance items.
+- Android implementation only. HarmonyOS requires native ArkUI work. No lock-screen visibility or boot auto-start is guaranteed. Review `specialUse` foreground-service policy before release.
+- No PR merge, APK build/download, or release action is authorized by this handover. Keep version `0.3.0-dev`, build `10`, and current package identity unchanged.
