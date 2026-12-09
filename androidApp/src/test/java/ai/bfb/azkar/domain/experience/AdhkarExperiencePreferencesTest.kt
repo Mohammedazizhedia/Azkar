@@ -6,6 +6,11 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class AdhkarExperiencePreferencesTest {
+    @Test fun longDhikrReadingModeIsEnabledByDefaultAndCanBeDisabled() {
+        assertTrue(DhikrBubblePreferences().longTextDisplayEnabled)
+        assertFalse(DhikrBubblePreferences(longTextDisplayEnabled = false).longTextDisplayEnabled)
+    }
+
     @Test fun bubbleOpacitySupportsFullZeroToHundredRange() {
         assertEquals(0, DhikrBubblePreferences(opacityPercent = 0).opacityPercent)
         assertEquals(100, DhikrBubblePreferences(opacityPercent = 100).opacityPercent)
