@@ -181,3 +181,14 @@ No app source, Quran corpus, user data, version/build, or APK was changed in thi
 - KFGQPC official vector source rights are verified for software use; the 604-page image package and reader integration remain incomplete.
 - Quran Foundation content requires authenticated Content Sync via a backend relay; no client secret is embedded in the app.
 - No live catalog URL/durable signed package host has been published. No APK/device update test has been performed. Version/build remain 0.3.0-dev / 10.
+
+
+## 2026-12-09 — quran-ws reader integration (PR #65, pending CI/review)
+
+- Added `ws.quran:quran-text:0.1.0` and an Azkar adapter that loads the bundled Hafs dataset offline.
+- Reader fallback: when no user-installed Azkar Quran package is active, it displays quran-ws page text for the selected page using the bundled KFGQPC Hafs font after SHA-256 verification. An installed Azkar package still has priority.
+- Data invariants asserted by the adapter: 77,432 words, 6,236 ayahs, 604 pages. Unit tests cover those totals, pages 1 and 604, and rejection of page 605.
+- The upstream v3.0 source provides page boundaries; quran-ws reconstructs line breaks from document structure and cross-checks them against a 2022 layout CSV. The line data is not raw v3.0 printed-line offsets, and the text reader is not official page artwork.
+- quran-ws records two differences between layout-derived juz starts and printed division starts (juz 4 and 11). The app does not overwrite its existing Tanzil package or silently unify these layers.
+- Licensing is recorded in `androidApp/src/main/assets/licenses/QURAN_WS_QURAN_TEXT_NOTICE.txt`. quran-ws's CC BY 4.0 project licence does not license the underlying KFGQPC Quran text/font. Publisher redistribution scope remains a release gate.
+- Pending: compile/unit tests/lint on PR head, inspect the exact CI result, visual QA on Android/Huawei, confirm legal scope for bundled text/font, and only then decide merge. No APK or device test is claimed.
