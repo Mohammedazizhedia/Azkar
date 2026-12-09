@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
+import shutil
 import tarfile
 import tempfile
 import urllib.request
@@ -184,6 +186,14 @@ def main() -> None:
             f"{word_sidecars} word sidecars, 114 surah-name assets per format, "
             f"{letter_layers} letter layers."
         )
+        # Keep the exact verified archive for the Kotlin integration test that reconciles
+        # every real upstream word sidecar against quran-text's 604 page allocations.
+        persisted_archive = Path(os.environ.get("RUNNER_TEMP", tempfile.gettempdir())) / "azkar-quran-ws-data-v0.7.0.tar.gz"
+        shutil.copyfile(archive_path, persisted_archive)
+        github_env = os.environ.get("GITHUB_ENV")
+        if github_env:
+            with open(github_env, "a", encoding="utf-8") as env_file:
+                env_file.write(f"AZKAR_QURAN_WS_ARCHIVE={persisted_archive}\\n")
 
 
 if __name__ == "__main__":
