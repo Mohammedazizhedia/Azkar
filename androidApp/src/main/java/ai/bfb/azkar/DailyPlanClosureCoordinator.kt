@@ -32,7 +32,7 @@ internal object DailyPlanClosureCoordinator {
             val progress = dailyPlanDateScopedTaskProgress(
                 task, date, today, counterProgress, counterTargets, quranProgress, prayerDay
             )
-            val target = task.target.coerceAtLeast(1)
+            val target = (task.dhikrId?.let { counterTargets[it] } ?: task.target).coerceAtLeast(1)
             PlanItem(
                 id = task.id,
                 axis = task.kind.toPlanAxis(),
