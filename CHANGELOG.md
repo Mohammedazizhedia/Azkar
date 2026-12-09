@@ -2,6 +2,7 @@
 
 - External Android bubble now places the complete dhikr string in the orb surface itself; the previous detached rectangular details card has been removed.
 - External orb expands by resizing its own circular surface/window, and side swipes now animate the orb off-screen rather than snapping it to a side edge.
+- External Arabic text now uses adaptive TextView auto-sizing in closed and expanded states; no explicit max-line truncation is applied.
 - External long press now performs a visible compress/pop/fade sequence before removal.
 - In-app orb now honors the configured closed size (removed the hard 104dp floor), uses bounds based on its animated diameter, and distinguishes horizontal swipe displacement from its absolute screen position.
 - The in-app drag detector is keyed to the expanded/collapsed state rather than every animation frame, avoiding gesture cancellation while the bubble is resizing.
