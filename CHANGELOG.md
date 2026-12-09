@@ -1216,3 +1216,11 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Added JVM regression cases for explicit Eid classification taking precedence over Friday, fresh rolling-template progress reset, active-axis score normalization, empty plans, and one-at-a-time prayer coaching with already-suggested items skipped.
 - Test source commit: 6d4ccc88dfb6e4dc63b62136c2b304bac84d9b0d. Tests are authored but have not yet been executed; no CI or device pass is claimed.
 - No changes to prayer calculation, Quran progress, Dhikr source content, bubble/curtain files, version/build/package identity, or APK output.
+
+
+## Exact-HEAD verification checkpoint — 2026-12-09 07:23 +02:00
+- Rechecked PR #43: open, Draft, and not merged. Branch HEAD remains `e74992f11f4c0be923cd027d425d716e1ab8f159`.
+- Queried Actions for this exact commit with the pull-request event: no workflow run is currently returned. Earlier successful runs are on older SHAs and do not validate this HEAD.
+- The available GitHub integration in this session exposes run/job inspection but no workflow-dispatch action. To unblock exact-HEAD validation, run `.github/workflows/build-android.yml` manually from GitHub Actions on branch `feature/daily-plan-accountability-2026-12-09`; leave Debug APK and Release outputs disabled. Inspect JVM tests, Android instrumentation-source compilation, Kotlin compilation, and lint results before proceeding.
+- No APK was built, no device test was performed, and no PR was merged. Version/build identity and signing remain unchanged. Bubble and side-curtain files remain out of scope.
+- Next engineering gate: exact-HEAD CI first; then resolve any failures. Only after CI passes, continue the calendar/prayer-time acceptance and plan-template/Quran-wird work. Do not claim physical-device acceptance from CI.
