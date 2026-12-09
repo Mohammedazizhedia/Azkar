@@ -28,10 +28,10 @@ class DhikrTextPresentationTest {
     @Test
     fun appliesTheSameQuranWrapperToAlFalaqAndAnNas() {
         val alFalaq = presentDhikrText(
-            "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ\\n{قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ (1) مِن شَرِّ مَا خَلَقَ (2)} [الفلق : 1-5]"
+            "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ\n{قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ (1) مِن شَرِّ مَا خَلَقَ (2)} [الفلق : 1-5]"
         )
         val anNas = presentDhikrText(
-            "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ\\n﴿قُلْ أَعُوذُ بِرَبِّ النَّاسِ (1) مَلِكِ النَّاسِ (2)﴾ [الناس : 1-6]"
+            "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ\n﴿قُلْ أَعُوذُ بِرَبِّ النَّاسِ (1) مَلِكِ النَّاسِ (2)﴾ [الناس : 1-6]"
         )
 
         assertEquals("﴿قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ (1) مِن شَرِّ مَا خَلَقَ (2)﴾", alFalaq.displayContent)
@@ -43,7 +43,7 @@ class DhikrTextPresentationTest {
     @Test
     fun keepsBasmalaSeparateAndWrapsTheAyahBodyConsistently() {
         val result = presentDhikrText(
-            "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ\\n﴿الم (1) ذَٰلِكَ الْكِتَابُ (2)﴾ [البقرة : 1-5]"
+            "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ\n﴿الم (1) ذَٰلِكَ الْكِتَابُ (2)﴾ [البقرة : 1-5]"
         )
 
         assertEquals("بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ", result.basmala)
@@ -60,7 +60,7 @@ class DhikrTextPresentationTest {
 
     @Test
     fun doesNotTreatBasmalaAloneAsQuranic() {
-        val result = presentDhikrText("بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ\\nاللَّهُمَّ اغْفِرْ لِي")
+        val result = presentDhikrText("بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ\nاللَّهُمَّ اغْفِرْ لِي")
 
         assertFalse(result.isQuranic)
         assertEquals("اللَّهُمَّ اغْفِرْ لِي", result.displayContent)
