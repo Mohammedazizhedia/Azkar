@@ -1226,3 +1226,35 @@ Quran metadata provenance audit
 - Clarified that Tanzil metadata v1.0 is a separately pinned structural source; its current page map is not yet proven identical to an edition-specific KFGQPC 604-page reference.
 - No Quran text, runtime code, default catalog URL, signing secrets, app version/build number, package ID, or APK was changed in this documentation update.
 - Full report: `docs/quran/TANZIL_HAFS_TEXT_ADOPTION_2026-12-09.md`.
+
+## 2026-12-09 — V11 first-migration data-preservation fix
+
+- Removed destructive first-migration cleanup of staged/, approved/ and current.json from LocalContentPackageStore.
+- Existing current content and every staged/approved batch are preserved. The authoritative V11 source is staged as an immutable revision and becomes current only when no current package exists; batch-ID collisions allocate a new revision.
+- Added Android instrumentation regressions for preservation of existing current, staged and approved content, and for collision-free first-install revisions.
+- Made Surah Al-Mulk duplicate fingerprint matching ignore both legacy braces and canonical Quranic ornaments, so the unified Quran wrapper format does not reintroduce Al-Mulk into adhkar.
+- PR #55 synchronized against current main. Exact-head CI is running; no APK or device import is claimed.
+
+
+## 2026-12-09 — Complete V11 Quran wrapper normalization
+
+- Integrated unified Quranic presentation from PR #64 into the V11 workstream.
+- Normalized 120 standalone Quranic records and 24 embedded Quranic quotations in six composite source records (IDs 190, 240, 252, 261, 262, 263), for 144 canonical wrapper pairs across 126 records.
+- Kept the V11 source inventory at 291 master rows and verified all non-text fields unchanged. Only external delimiter characters changed; no Quran wording, diacritics, references, verse numbers, counts, benefits, or group memberships were edited.
+- Added Android asset regression coverage for legacy-wrapper absence and canonical-pair count. No APK or physical-device validation is claimed.
+
+
+## 2026-12-09 — Final PR #55 review refinements
+
+- Fixed a Quran-presentation regression: unreferenced literal braces in ordinary adhkar are no longer classified or wrapped as Quranic text; legacy curly wrappers are normalized only with a parsed surah/ayah reference.
+- Added tests for whole-string ordinary adhkar braces, including external non-Quran references.
+- Clarified V11 final baseline as 288 records / 347 placements / 25 sections / 0 unclassified; earlier provisional counts are superseded.
+- Removed the unused Release APK dispatch input; CI remains Debug-only for artifact generation.
+- Exact-head CI run #48276518066 is pending; no merge or APK is claimed.
+
+
+## 2026-12-09 — Synchronize Quran wrappers in V11 projections
+
+- Applied the same Quran wrapper-only normalization to all 638 by_sheet item projections as to their master_items source bodies.
+- Added a regression asserting exact projection-to-master text matches: 638 rows, zero unmatched, zero legacy wrappers, 313 canonical wrapper pairs in projections.
+- No memberships, ordering, section titles, Arabic wording, diacritics, references, counts, benefits, or other non-text fields changed. Source blob SHA: `2d83b10d6f82bab92ed3ace96bf4e5f6e5d9a3ce`.

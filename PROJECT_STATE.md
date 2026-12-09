@@ -1968,3 +1968,36 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - تحذير: المقارنة المسجلة وجدت 56/6,236 اختلافاً في تعيين الآيات للصفحات و25/604 اختلافاً في بدايات الصفحات مقابل مرجع KFGQPC المشتق؛ اعتماد النص لا يعني اعتماد مطابقة الصفحات. تظل المطابقة الرسمية للصفحات بوابة مفتوحة.
 - لم يُنشر catalog دائم، ولم يتغير default catalog URL، ولم يُبنَ APK أو تتغير VERSION/BUILD_NUMBER/package ID أو أسرار توقيع التطبيق. النشر الدائم ينتظر سر Ed25519 المنفصل المطابق للمفتاح العام وموافقة النشر.
 - التقرير التفصيلي: `docs/quran/TANZIL_HAFS_TEXT_ADOPTION_2026-12-09.md`.
+
+## V11 encyclopedia import — coordinator update (2026-12-09)
+
+- PR [#55](https://github.com/Mohammedazizhedia/Azkar/pull/55) is the active V11 importer/store workstream. Its branch has been synchronized with current main using a merge commit; shared state/roadmap/changelog files were retained from main and updated additively.
+- Final source-import baseline: **288 canonical adhkar / 347 placements / 25 sections / 0 unclassified placements**. One separate supplemental test record yields 289/348. V11 source IDs 69 and 196 are duplicate Surah Al-Mulk records and ID 260 is technical; all three remain untouched in the source JSON but are excluded from adhkar cards. Al-Mulk belongs to the independent Quran/Mushaf source.
+- master_items.groups is authoritative; by_sheet adds optional subgroup headings only for unique exact matches. IDs 221/224 remain at the proposed Quran-dua section root without guessed subgroup assignments. Proposed labels, blank virtues (262/263), distinct pairs (91/200 and 120/246), and original repetition wording are preserved.
+- First authoritative-source migration is now non-destructive: it preserves an existing current package and every staged/approved package, stages the source as an immutable revision, and selects a collision-free revision when the source batch ID already exists. It sets the authoritative package current only when no current package exists. Android instrumentation regressions cover these cases.
+- Al-Mulk fingerprint normalization accepts legacy braces and canonical Quranic ornaments so the unified-bracket V11 source update does not break duplicate routing.
+- CI run #48273577325 is running on the synchronized PR merge ref; signing-secret verification passed. JVM/Android test compilation/lint and Quran package validation remain pending at this checkpoint. No APK or device SAF acceptance is claimed. Keep V11 DRAFT pending independent religious/editorial review.
+
+
+## V11 Quran formatting coverage — 2026-12-09
+
+- Unified Quranic wrapper work from PR #64 has been integrated into the active V11 work branch together with the importer safety fix.
+- Source scan: 120 standalone Quranic records plus 24 embedded Quranic quotations in composite IDs 190, 240, 252, 261, 262 and 263; **144 canonical wrapper pairs across 126 source records**.
+- Only outer delimiter characters changed. All 291 master rows remain, and all non-text fields were compared and found identical. Final source blob SHA: `2d83b10d6f82bab92ed3ace96bf4e5f6e5d9a3ce`.
+- Regression coverage checks no referenced Quran passage retains the legacy curly wrapper and verifies the canonical wrapper count. Exact-head CI for the combined V11/import/formatting change is required before merge; no APK or device acceptance is claimed.
+
+
+## PR #55 final review checkpoint — 2026-12-09
+
+- Final parser review found and fixed a case where an ordinary adhkar wrapped entirely in literal `{ }` could be misclassified as Quranic. Legacy curly wrappers now require a parsed surah/ayah reference; explicit Quran ornaments remain canonical. Regression tests cover whole-string literal braces and external references.
+- The V11 import baseline is fixed at 288 records / 347 placements / 25 sections / 0 unclassified. Older provisional counts are superseded; 289/348 is only a supplemental test-fixture count.
+- The Android workflow now exposes only a manual Debug APK option; no Release APK job or dispatch input remains.
+- Latest PR #55 head: `de1a9f0734fea6b9650f3c82da828a70424ce00e`. Exact-head Actions run #48276518066 must be checked after the documentation-only head update; the prior exact head was still pending. The V11 package remains DRAFT pending religious review and physical SAF acceptance.
+- Signing continuity remains blocked: current user keystore fingerprint `57fd77f3...` differs from inspected Build 10 certificate `baf36530...`. No APK is released until update compatibility is resolved safely.
+
+
+## V11 by_sheet exact-match preservation — 2026-12-09
+
+- Propagated the canonical Quran wrapper changes from master_items into all 638 by_sheet item projections using exact old-body → normalized-body mapping.
+- Verified 638/638 projection rows match a master_items body; 0 unmatched, 0 legacy curly wrappers, 313 canonical Quran wrapper pairs across repeated projections.
+- No projection membership/order or non-text fields changed. Final source blob SHA: `2d83b10d6f82bab92ed3ace96bf4e5f6e5d9a3ce`.

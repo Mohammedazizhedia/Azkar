@@ -8,11 +8,6 @@ on:
         required: false
         type: boolean
         default: false
-      build_release_apk:
-        description: "Build a release-signed test APK using the existing Azkar signing key"
-        required: false
-        type: boolean
-        default: false
   push:
     branches:
       - main
@@ -296,4 +291,3 @@ jobs:
             dist/SIGNATURE-INFO.txt
           if-no-files-found: error
           retention-days: 14
-

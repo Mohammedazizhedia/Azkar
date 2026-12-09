@@ -126,4 +126,132 @@ This is a source-level repair only. Gradle tests, CI, Android SAF import, record
 
 ### Verified source worksheet counts
 The actual non-empty dhikr text cells in the nine category worksheets total 271: morning 26, evening 24, prayer 14, sleep 18, occasions 24, ruqyah 33, daily awrad 100, treasures 15, and salat upon the Prophet 17. The consolidated sheet is not included in this count to avoid duplicate records. Editorial review is tracked separately in issue #8; import validation is tracked in issue #4.
-undefined
+
+## V11 — تدقيق المصدر ومسار الاستيراد (2026-12-09)
+
+**الملف المرجعي:** `androidApp/src/main/assets/content/azkar-encyclopedia-v11.source.json`  
+**القرار:** إبقاء V11 مصدرًا أصليًا محفوظًا، مع استبعاد المواد القرآنية والتقنية من حزمة بطاقات الأذكار، وعدم اعتماد أي مادة دينيًا تلقائيًا.
+
+### جرد المصدر كما هو
+
+- `total_unique_items` المعلن: **291**، وعدد عناصر `master_items` الفعلي: **291**.
+- عدد مفاتيح `by_sheet`: **27**؛ منها شيت مجمع واحد، و25 قسمًا/مجموعة محتوى، وشيت خصائص التطبيق التقني.
+- لا تُجمع عناصر الشيت المجمع مع الشيتات التفصيلية؛ فهو عرض تجميعي وليس دفعة إضافية.
+- كل سجل يحتوي نصًا ومصدرًا ووصف تكرار ووسم موثوقية. سجلان فقط بلا فائدة: **262 و263**؛ تُحفظ قيمة الفائدة فارغة ولا تُنشأ فائدة بديلة.
+- توجد **92 صيغة تكرار مميزة**. النص الأصلي محفوظ حرفيًا، ولا يُعامل الوسم «موثوق» كتحقق مستقل.
+
+### قرارات الفصل والتصنيف
+
+1. **سورة الملك — المصدر ID 69:** تبقى كاملة داخل ملف V11 الأصلي. لا تُنشأ لها بطاقة ذكر ولا موضع عام في حزمة الأذكار؛ مكان عرضها هو قسم القرآن/المصحف، الذي يملك مصدر القرآن الخاص به. هذا الاستبعاد من مستورد الأذكار لا يعني حذف السورة من المصدر ولا يعني أن هذا المستورد يضيفها إلى ملفات المصحف. مسار المصحف منفصل: `scripts/build-quran-offline-package.py` يتحقق من 114 سورة و6236 آية، ونموذج `QuranOfflinePackage` يتحقق من تغطية السور 1–114 وأعداد آيات كل سورة؛ لذلك تُحمّل سورة الملك ضمن مصدر القرآن لا من موسوعة V11. لم يُجر اختبار تنزيل/قراءة فعلي على الجهاز في هذه الدفعة.
+2. **سجل خصائص التطبيق — ID 260:** مادة تقنية وليست ذكرًا؛ تُستبعد من حزمة الأذكار.
+3. الناتج المتوقع بعد الفصل: **289 سجل ذكر**، و**348 موضع عرض**، و**25 قسمًا**، وصفر مواضع بلا قسم. لا يُحوّل سجل بلا عضوية إلى مجموعة «عام» تلقائيًا.
+4. المجموعات الخمس عشرة التي تبدأ في المصدر بـ«مقترح -» تظل موسومة بوضوح **«مقترح —»** في اسم القسم والمجموعة الفرعية، وتستخدم معرفات تبدأ بـ`proposed-`. لا تُعرض كأنها تصنيفات نهائية معتمدة، ولا يُحذف وسم الاقتراح أثناء التحويل.
+5. النصوص المتشابهة بعد إزالة التشكيل لا تُدمج: الزوج **91/200** والزوج **120/246**. تختلف سياقاتها أو أعدادها أو إحالاتها، وتبقى سجلات/مواضع مستقلة للمراجعة.
+6. وُجد اختلاف واحد بين مصفوفة العضوية وبيانات الشيت الفرعي: «مقترح - أدعية القرآن» بها **38** عضوية في `master_items.groups` مقابل **36** عنصرًا في `by_sheet`. العنصران **221 و224** موجودان في المصفوفة وغائبان من الشيت؛ لذلك يُحتفظ بموضعيهما في القسم دون تخمين مجموعة فرعية. مصفوفة `master_items.groups` هي المرجع للعضوية، وبيانات `by_sheet` اختيارية لعناوين المجموعات الفرعية فقط.
+
+### إصلاحات محرك الاستيراد
+
+- استبعاد ID 69 من نموذج الأذكار مع إبقائه في ملف المصدر، واستبعاد ID 260 التقني.
+- إضافة تحقق مستقل من تكرار كل معرّفات المصدر، بما فيها المعرّفات المستبعدة.
+- إصلاح تحليل الأعداد: البدائل **10/100/1** في ID 88 و**10/100** في ID 206 تصبح خيارات قابلة للاختيار، بينما «مائة مرة أو أكثر» في ID 153 تبقى مفتوحة وتتطلب مراجعة؛ لا تتحول إلى 100 ثابتة.
+- حفظ صياغة العدد الأصلية في `sourceTextAr` لكل حالة.
+- عند تغير ناتج تحويل المصدر على جهاز سبق تثبيته، ينشئ مخزن المحتوى مراجعة جديدة بدل إعادة استخدام مسودة قديمة بصمت. يُحدّث الإصدار الحالي تلقائيًا فقط إذا كان مسودة المصدر الأولى غير المعدلة؛ أما النسخة التي دخلت المراجعة أو الاعتماد فتظل كما هي، وتُحفظ النسخة الجديدة كمسودة للمقارنة.
+- تحديث المصدر لا يمس تقدم العدادات أو المفضلة أو الملاحظات أو التخصيصات، كما لا يحذف دفعات الاستيراد الأخرى عند تحديث مصدر سبق تثبيته.
+- عند تطابق النصوص والفضائل والمراجع والتكرارات والتصنيفات مع مصدر سبق اعتماده، يُتجاهل اختلاف وسم VERIFIED البشري وحده عند المقارنة؛ أما حالات IJTIHAD أو UNDER_REVIEW أو REJECTED فتظل ذات دلالة ولا تُسقط.
+
+### اختبارات أضيفت/حُدثت
+
+- استيراد V11: **289 سجلًا / 348 موضعًا / 25 قسمًا / صفر مواضع غير مصنفة**.
+- اختبار صريح لبقاء سورة الملك في المصدر وغيابها من سجلات ومواضع الأذكار.
+- اختبار إبقاء وسم الأقسام المقترحة وحقول الفائدة الفارغة.
+- اختبارات أعداد 88 و153 و206.
+- اختبارات تحديث المصدر مع الحفاظ على دفعات المستخدم، وعدم استبدال محتوى سبق اعتماده.
+- استبدال اختبار Android instrumentation القديم الذي كان يطلب ملف V3 غير الموجود باختبار للأصل V11، مع فحص سورة الملك والعدد النهائي ووسوم الأقسام المقترحة.
+
+**حالة التحقق:** هذه تعديلات مصدر واختبارات مضافة على فرع مستقل. لم يُعلن نجاح Gradle/CI بعد، ولم يُبن APK، ولم يُجر اختبار استيراد فعلي من منتقي الملفات على جهاز Huawei أو Samsung. تظل الحزمة `DRAFT` وتحتاج مراجعة نصية/حديثية/قرآنية بشرية قبل الاعتماد.
+
+### متابعة تدقيق V11 — مصفوفة العضوية ونتائج CI (2026-12-09)
+
+- تم تأكيد قرار المستخدم: سورة الملك (ID 69) تبقى دون أي تعديل في ملف V11 المرجعي، ولا تدخل سجلات/مواضع الأذكار. مسار القرآن مستقل ويستمد النص من حزمة Tanzil؛ نجاح إنشاء حزمة CI لا يعني أن ملف القرآن أصبح مدمجًا داخل APK أو متاحًا كرابط تنزيل دائم. يلزم اختبار تثبيت/فتح المصحف من مصدر القرآن على الجهاز.
+- دُمجت معالجة فجوات الإسقاط في by_sheet داخل فرع PR #55: العضوية المرجعية تؤخذ من master_items.groups فقط، بينما by_sheet يضيف عنوان المجموعة الفرعية عندما يكون الربط فريدًا. النص المتطابق بين أكثر من سجل لا يُستخدم لتخمين مجموعة فرعية.
+- أصبح ملخص المسودة يسجل عدد العضويات التي لا يقابلها صف في by_sheet، والصفوف الملتبسة بسبب النصوص المتطابقة، والصفوف غير المطابقة. لا تُحذف أي عضوية مرجعية ولا يُخترع تصنيف فرعي.
+- في ملف V11 الحالي: قسم «مقترح - أدعية القرآن» يحتوي 38 عضوية مرجعية و36 صفًا إسقاطيًا؛ ID 221 و224 يبقيان في جذر القسم بلا subgroup مخمّن. اختبار الاستيراد يؤكد الاحتفاظ بالموضعين وظهور تحذير «2 موضعًا بلا صف مطابق».
+- أُضيف اختباران مصغران: فجوة إسقاط لا تسقط العضوية، وتطابق نصي بين سجلين يمنع ربط subgroup اعتباطيًا.
+- شُخّص فشل CI السابق على HEAD 961cebdd3441c9c9dd344356b13f6556411443bd: اختبارا ContentPackageJsonCodecTest وContentPackageMergerTest كانا يتوقعان 290/349 و291/350 وفق العدّ القديم. تم تصحيح توقعاتهما إلى 289/348 و290/349 بعد استبعاد ID 69 وID 260. هذا التصحيح يحتاج إعادة تشغيل CI على HEAD الأحدث.
+- حالة الحزمة تظل DRAFT؛ لا اعتماد شرعي، ولا APK، ولا دمج، ولا اختبار SAF فعلي على Huawei/Samsung في هذه الدفعة.
+
+## تصحيح حاسم — تكرار سورة الملك في V11 (2026-12-09)
+
+أظهر التدقيق على النص الكامل أن سورة الملك موجودة في `master_items` مرتين لا مرة واحدة:
+- **ID 69:** السجل المرجعي غير المصنف، ويبدأ بالبسملة.
+- **ID 196:** النص نفسه بعد حذف البسملة الافتتاحية، ومُدرج تحت «أذكار النوم».
+
+الاستبعاد السابق لـID 69 وحده لم يكن كافيًا؛ إذ كان سيترك ID 196 كبطاقة ذكر. عُدّل المستورد الآن ليأخذ بصمة نص ID 69 بعد إزالة التشكيل والتطويل والمسافات والاختلاف الناتج عن البسملة، ثم يستبعد كل سجل مطابق لهذه البصمة من حزمة الأذكار. لا يُحذف أي من السجلين من ملف V11 الأصلي، ولا يُنقل نصهما يدويًا إلى ملف المصحف؛ المصحف يستمد السورة من مصدر القرآن المستقل.
+
+**العدد الصحيح بعد استبعاد ID 69 وID 196 وسجل التطبيق التقني ID 260:**
+- **288** سجل أذكار.
+- **347** موضع عرض.
+- **25** قسمًا.
+- **صفر** مواضع غير مصنفة.
+- بعد إضافة سجل اختبار تكميلي واحد: **289** سجلًا و**348** موضعًا.
+
+أُحدّثت اختبارات JVM وAndroid instrumentation لتؤكد غياب المعرّفين 69 و196 من السجلات والمواضع. هذه مراجعة توجيه/تصنيف وليست مراجعة شرعية لمتن السورة أو فضائلها أو التخريج. نتيجة CI الخاصة بالرأس السابق لا تثبت هذا التصحيح؛ يلزم تشغيل CI جديد على HEAD الجديد.
+
+## CI review — nullable test assertions corrected (2026-12-09)
+
+- Exact-head run #48240615772 checked the older PR merge ref containing head c7b5ce66dd07a70818e63458b22b3105c2df5181 and failed at :androidApp:compileDebugUnitTestKotlin.
+- The three compiler errors were nullable calls to batch.sourceDescription.contains(...) / batch.changeSummary.contains(...) in AzkarEncyclopediaJsonImporterTest. No JVM tests ran in that job.
+- Updated all affected diagnostic assertions to call orEmpty() before contains; source file changed in commit 388d9c7f7e5a35c34112e04e66cbabdacdc7f9f8.
+- Android SDK setup, launcher asset checks, Quran catalog publisher/signing tests, Tanzil package build/validation and artifact upload had succeeded before the Gradle compile failure.
+- This failure belongs to the older head and does not validate the later Al-Mulk ID 69/196 correction. No workflow run is recorded for the latest branch head yet; do not claim CI pass.
+
+## متابعة بصمة سورة الملك وإسقاط by_sheet (2026-12-09)
+
+- أُضيف اختبار يثبت أن نص ID 196 يطابق نص ID 69 بعد إزالة التشكيل والمسافات والافتتاح بالبسملة؛ كلاهما يبقى في JSON الأصلي ويُستبعد من سجلات/مواضع الأذكار.
+- شيت «أذكار النوم» يحتوي صف الإسقاط المقابل لـID 196. بعد استبعاد السورة من canonical adhkar، يتجاهل المستورد صف الإسقاط المطابق لبصمة سورة الملك بدل تسجيله خطأً كصف يتيم غير مطابق.
+- اختبار المصدر الحقيقي يؤكد أن التحذير يظل مقتصرًا على عضويتي المصفوفة المفقودتين 221 و224، مع صفر صفوف إسقاط غير مطابقة.
+- إصلاح الإسقاط في importer: 721fa31c980217b4f712ec53e0278b22f9a31326؛ اختبار تطابق النسختين/التشخيص: 3a36003d22b1daf83ca7ed48ed1627d5ce6fd3f8.
+- الأعداد تبقى 288 سجلًا / 347 موضعًا / 25 قسمًا / صفر غير مصنف. التحقق الفعلي عبر CI على أحدث رأس ما زال مطلوبًا.
+
+
+## V11 final count and file-inventory correction — 2026-12-09
+
+This section supersedes earlier provisional V11 counts and the earlier single-ID Al-Mulk exclusion note:
+
+- The V11 source retains 291 master rows and 27 `by_sheet` entries; 25 content sections/groups plus the consolidated and technical sheets. A presentation-only update normalized Quran wrapper delimiters in 120 standalone Quranic records and 24 embedded Quran quotations across six composite records (IDs 190, 240, 252, 261, 262, 263). Source ID 260 is technical. Al-Mulk appears twice as IDs 69 and 196. Both Al-Mulk rows and ID 260 are excluded from adhkar import, leaving **288 records / 347 placements / 25 sections / zero unclassified placements**. One separate supplemental test record yields 289/348.
+- IDs 69 and 196 remain in the source JSON and neither is a Dhikr card. Their external Quran wrappers were normalized to `﴿ ﴾` with the other Quran passages; the Quran reader uses its independent Quran source.
+- IDs 262/263 retain blank benefits; proposed labels remain visible; pairs 91/200 and 120/246 remain distinct; IDs 221/224 remain valid root-level memberships without guessed subgroups; original repetition text is preserved, including alternatives/open-ended cases 88, 206, and 153.
+- `master_items.groups` controls membership; `by_sheet` only provides subgroup labels for unique matches. Ambiguous or missing projections never delete memberships or trigger guessed labels.
+- PR #55's complete changed-file responsibility map and validation limits are in `V11_PR55_HANDOVER_2026-12-09.md`.
+- This documents structure and transformation only. It does not certify religious authenticity or claim exact-head CI/device acceptance. The package stays DRAFT until separate human review.
+
+
+## تصحيح نطاق تنسيق القرآن — 2026-12-09
+
+- دُمج معيار العلامة الموحدة من PR #64: `﴿ ... ﴾`.
+- الفحص البنيوي أكد 291 سجلًا، مع تطابق جميع الحقول غير النصية بين المصدر قبل التنسيق وبعده.
+- شمل التغيير 120 سجلًا قرآنيًا مستقلًا، ثم عُثر على 24 اقتباسًا قرآنيًا مضمّنًا إضافيًا داخل السجلات المركبة 190 و240 و252 و261 و262 و263. الإجمالي **144 زوج تغليف** في **126 سجل مصدر**.
+- التغيير محصور في محارف التغليف الخارجية؛ لا يثبت صحة النص القرآني أو مطابقة كل آية لطبعة مصحف بعينها، ولا يغيّر التشكيل أو الأرقام أو المراجع أو الأعداد أو الفوائد أو المجموعات.
+- بصمة ملف المصدر بعد التحديث: `2d83b10d6f82bab92ed3ace96bf4e5f6e5d9a3ce`.
+
+
+## تثبيت الأعداد النهائية ومنع الالتباس — 2026-12-09
+
+هذا التصحيح هو المرجع النهائي عند قراءة أي أعداد أقدم في هذا الملف أو في سجل CI التاريخي:
+
+| النطاق | السجلات | مواضع العرض | الأقسام | غير المصنف |
+|---|---:|---:|---:|---:|
+| V11 بعد استبعاد ID 69 وID 196 (سورة الملك المكررة) وID 260 (سجل تقني) | **288** | **347** | **25** | **0** |
+
+- الأعداد **289/348** و**290/349** التي تظهر في ملاحظات المراحل السابقة كانت أرقامًا مؤقتة قبل اكتمال تصحيح الاستبعاد/التصنيف، ولا تمثل خط الأساس النهائي للمصدر.
+- قد يظهر **289/348** في اختبار منفصل عند إضافة سجل اختبار تكميلي واحد إلى خط الأساس؛ لا يُنسب هذا العدد إلى ملف V11 الإنتاجي.
+- لا يجوز استخدام أعداد الاختبارات أو العدّ التاريخي بدل نتيجة استيراد المصدر الفعلي.
+- يظل سجل المصدر الخام 291 صفًا؛ لا تُحذف صفوف الملك أو السجل التقني من JSON الأصلي. الاستبعاد يخص حزمة الأذكار ومواضع العرض فقط.
+- أي تقرير أو اختبار أو شاشة استيراد جديدة يجب أن تعرض 288/347/25/0 بوصفها baseline، وتذكر صراحةً إن كان العدّ يشمل fixtures اختبارية.
+
+
+## Exact projection-text synchronization — 2026-12-09
+
+- The same wrapper-only normalization was propagated to all 638 `by_sheet` item projections by exact mapping from old master text to normalized master text.
+- Verified 638/638 projection bodies exactly match a `master_items` body, with zero unmatched rows and zero remaining legacy curly wrappers. The repeated projections contain 313 canonical Quran wrapper pairs.
+- No sheet membership, order, title, count, benefit, reference, or non-text source field changed. Final source blob SHA: `2d83b10d6f82bab92ed3ace96bf4e5f6e5d9a3ce`.

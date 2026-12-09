@@ -1,7 +1,9 @@
 package ai.bfb.azkar.domain.content
 
 import java.io.File
+import org.json.JSONObject
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Assert.assertThrows
 import org.junit.Test
@@ -23,15 +25,51 @@ class AzkarEncyclopediaJsonImporterTest {
             "azkar-encyclopedia-v11-test"
         )
 
-        assertEquals(290, imported.dhikr.size)
-        assertEquals(349, imported.placements.size)
-        assertEquals(348, imported.placements.count { it.sectionId != null })
-        assertEquals(1, imported.placements.count { it.sectionId == null })
+        assertEquals(288, imported.dhikr.size)
+        assertEquals(347, imported.placements.size)
+        assertEquals(347, imported.placements.count { it.sectionId != null })
+        assertEquals(0, imported.placements.count { it.sectionId == null })
         assertEquals(25, imported.placements.mapNotNull { it.sectionId }.distinct().size)
         assertEquals(BatchStatus.DRAFT, imported.batch.status)
         assertTrue(imported.dhikr.all { it.bodyAr.isNotBlank() && it.referenceText?.isNotBlank() == true })
         assertTrue(imported.dhikr.none { it.bodyAr.contains("حقل نوع المادة") })
         assertTrue(imported.placements.none { it.sectionTitleAr.orEmpty().contains("خصائص التطبيق") })
+    }
+
+    @Test
+    fun allV11BySheetProjectionBodiesMatchCanonicalMasterAfterWrapperNormalization() {
+        val root = JSONObject(originalSourceFile().readText(Charsets.UTF_8))
+        val master = root.getJSONArray("master_items")
+        val masterTexts = buildSet {
+            var masterPairs = 0
+            for (index in 0 until master.length()) {
+                val body = master.getJSONObject(index).getString("text")
+                add(body)
+                assertFalse("No legacy Quran wrapper may remain in a master row",
+                    body.contains("{") || body.contains("}"))
+                masterPairs += Regex("﴿[^﴿﴾]+﴾").findAll(body).count()
+            }
+            assertEquals(144, masterPairs)
+        }
+        val bySheet = root.getJSONObject("by_sheet")
+        val sheetNames = bySheet.keys()
+        var projectionRows = 0
+        var canonicalPairs = 0
+        while (sheetNames.hasNext()) {
+            val entries = bySheet.getJSONArray(sheetNames.next())
+            for (index in 0 until entries.length()) {
+                val entry = entries.optJSONObject(index) ?: continue
+                if (entry.optString("type") != "item") continue
+                val body = entry.optString("text")
+                projectionRows++
+                assertTrue("Every by_sheet body must exactly match master_items", masterTexts.contains(body))
+                assertFalse("No legacy Quran wrapper may remain in a by_sheet projection",
+                    body.contains("{") || body.contains("}"))
+                canonicalPairs += Regex("﴿[^﴿﴾]+﴾").findAll(body).count()
+            }
+        }
+        assertEquals(638, projectionRows)
+        assertEquals(313, canonicalPairs)
     }
 
     @Test
@@ -86,13 +124,63 @@ class AzkarEncyclopediaJsonImporterTest {
     fun bundledV11SourceImportsTheFullMatrixWithoutTechnicalFeatureContent() {
         val source = File("src/main/assets/content/azkar-encyclopedia-v11.source.json").readText(Charsets.UTF_8)
         val imported = AzkarEncyclopediaJsonImporter.importDraft(source, "v11-bundled-source-test")
-        assertEquals(290, imported.dhikr.size)
-        assertEquals(349, imported.placements.size)
-        assertEquals(348, imported.placements.count { it.sectionId != null })
-        assertEquals(1, imported.placements.count { it.sectionId == null })
+        assertEquals(288, imported.dhikr.size)
+        assertEquals(347, imported.placements.size)
+        assertEquals(347, imported.placements.count { it.sectionId != null })
+        assertEquals(0, imported.placements.count { it.sectionId == null })
         assertEquals(25, imported.placements.mapNotNull { it.sectionId }.distinct().size)
         assertTrue(imported.dhikr.none { it.bodyAr.contains("حقل نوع المادة") })
-        assertTrue(imported.placements.all { !it.sectionTitleAr.orEmpty().contains("مقترح") })
+        assertTrue(imported.placements.any {
+            it.sectionTitleAr == "مقترح — أدعية القرآن" && it.sectionId?.startsWith("proposed-") == true
+        })
+        assertTrue(imported.placements.none { it.sectionTitleAr == "أدعية القرآن" })
+        assertEquals(null, imported.dhikr.single { it.id == "encyclopedia-v11-262" }.virtueAr)
+        assertEquals(null, imported.dhikr.single { it.id == "encyclopedia-v11-263" }.virtueAr)
+        listOf(221, 224).forEach { sourceId ->
+            val placement = imported.placements.single {
+                it.sourceItemId == sourceId && it.sectionTitleAr == "مقترح — أدعية القرآن"
+            }
+            assertEquals(null, placement.subgroupTitleAr)
+        }
+        assertTrue(imported.batch.sourceDescription.orEmpty().contains("2 موضعًا بلا صف مطابق"))
+        assertTrue(imported.batch.changeSummary.orEmpty().contains("تم الاحتفاظ بعضويات master_items"))
+        assertEquals(BatchStatus.DRAFT, imported.batch.status)
+    }
+
+    @Test
+    fun bothSurahAlMulkSourceCopiesRemainInV11ButAreNotImportedAsDhikr() {
+        val sourceText = originalSourceFile().readText(Charsets.UTF_8)
+        val root = org.json.JSONObject(sourceText)
+        val master = root.getJSONArray("master_items")
+        val sourceItems = (0 until master.length()).map { master.getJSONObject(it) }
+        val surahAlMulk = sourceItems.single { it.getInt("id") == 69 }
+        val sleepDuplicate = sourceItems.single { it.getInt("id") == 196 }
+        fun normalizedSurahText(value: String): String =
+            java.text.Normalizer.normalize(value, java.text.Normalizer.Form.NFD)
+                .replace(Regex("[\\u064B-\\u065F\\u0670\\u0640]"), "")
+                .replace(Regex("\\s+"), "")
+                .removePrefix("بسماللهالرحمنالرحيم")
+
+        assertTrue(surahAlMulk.getString("text").contains("الملك"))
+        assertEquals(
+            normalizedSurahText(surahAlMulk.getString("text")),
+            normalizedSurahText(sleepDuplicate.getString("text"))
+        )
+
+        val imported = AzkarEncyclopediaJsonImporter.importDraft(
+            sourceText,
+            "v11-quran-routing-test"
+        )
+
+        assertEquals(288, imported.dhikr.size)
+        assertEquals(347, imported.placements.size)
+        assertFalse(imported.dhikr.any { it.id == "encyclopedia-v11-069" })
+        assertFalse(imported.dhikr.any { it.id == "encyclopedia-v11-196" })
+        assertFalse(imported.placements.any { it.sourceItemId == 69 || it.sourceItemId == 196 })
+        assertTrue(imported.placements.all { it.sectionId != null })
+        assertTrue(imported.batch.sourceDescription.orEmpty().contains("سورة الملك"))
+        assertTrue(imported.batch.sourceDescription.orEmpty().contains("69 و196"))
+        assertTrue(imported.batch.sourceDescription.orEmpty().contains("0 صفوفًا غير مطابقة"))
         assertEquals(BatchStatus.DRAFT, imported.batch.status)
     }
 
@@ -128,6 +216,31 @@ class AzkarEncyclopediaJsonImporterTest {
         assertEquals("ثلاث مرات", unvocalized.sourceTextAr)
         val hundred = AzkarEncyclopediaJsonImporter.parseRepetition("مئة مرة")
         assertEquals(100, hundred.defaultCount)
+    }
+
+    @Test
+    fun repetitionParserPreservesV11AlternativesAndOpenEndedCounts() {
+        val tenOrHundredOrOne = "عَشْرَ مَرَّاتٍ أَوْ مِائَةَ مَرَّةٍ (أَوْ مَرَّةً عِنْدَ الْكَسَلِ)"
+        val first = AzkarEncyclopediaJsonImporter.parseRepetition(tenOrHundredOrOne)
+        assertEquals(10, first.defaultCount)
+        assertEquals(listOf(10, 100, 1), first.options)
+        assertEquals(CountSelectionPolicy.USER_SELECTABLE, first.selectionPolicy)
+        assertEquals(tenOrHundredOrOne, first.sourceTextAr)
+
+        val tenOrHundred = "عَشْرَ مَرَّاتٍ أَوْ مِائَةَ مَرَّةٍ فِي الْيَوْمِ"
+        val second = AzkarEncyclopediaJsonImporter.parseRepetition(tenOrHundred)
+        assertEquals(10, second.defaultCount)
+        assertEquals(listOf(10, 100), second.options)
+        assertEquals(CountSelectionPolicy.USER_SELECTABLE, second.selectionPolicy)
+        assertEquals(tenOrHundred, second.sourceTextAr)
+
+        val hundredOrMore = "يُكْثِرُ مِنْهَا (مِائَةَ مَرَّةٍ أَوْ أَكْثَرَ)"
+        val third = AzkarEncyclopediaJsonImporter.parseRepetition(hundredOrMore)
+        assertEquals(null, third.defaultCount)
+        assertTrue(third.options.isEmpty())
+        assertEquals(CountSelectionPolicy.EDITORIAL_REVIEW_REQUIRED, third.selectionPolicy)
+        assertEquals(hundredOrMore, third.sourceTextAr)
+        assertEquals(7, third.ijtihadiCount)
     }
 
     @Test
@@ -200,6 +313,91 @@ class AzkarEncyclopediaJsonImporterTest {
         val imported = AzkarEncyclopediaJsonImporter.importDraft(source, "one-hundred-sections-test")
         assertEquals(100, imported.placements.size)
         assertEquals(100, imported.placements.mapNotNull { it.sectionId }.distinct().size)
+    }
+
+
+    @Test
+    fun matrixImportReportsMissingSubgroupProjectionWithoutDroppingMembership() {
+        val source = """
+            {
+              "title": "موسوعة اختبار مصفوفية",
+              "total_unique_items": 2,
+              "sheets": ["الشيت المجمع الشامل", "مجموعة اختبار", "مقترح - خصائص التطبيق"],
+              "master_items": [
+                {
+                  "id": 1, "text": "ذكر تجريبي", "default_count": "مَرَّةً وَاحِدَةً",
+                  "custom_count": "", "benefit": "فائدة", "source": "مصدر",
+                  "reliability": "غير متحقق", "note": "",
+                  "groups": ["مجموعة اختبار"]
+                },
+                {
+                  "id": 2, "text": "سطر تقني", "default_count": "مرجع تقني",
+                  "custom_count": "", "benefit": "ملاحظة", "source": "مصدر تقني",
+                  "reliability": "اجتهاد", "note": "",
+                  "groups": ["مقترح - خصائص التطبيق"]
+                }
+              ],
+              "by_sheet": {
+                "مجموعة اختبار": [
+                  {"type": "section", "title": "مجموعة اختبار"}
+                ]
+              }
+            }
+        """.trimIndent()
+
+        val imported = AzkarEncyclopediaJsonImporter.importDraft(source, "matrix-projection-gap-test")
+
+        assertEquals("encyclopedia-matrix-draft", imported.contentVersion)
+        assertEquals(1, imported.dhikr.size)
+        assertEquals(1, imported.placements.size)
+        assertEquals("مجموعة اختبار", imported.placements.single().sectionTitleAr)
+        assertEquals(null, imported.placements.single().subgroupTitleAr)
+        assertTrue(imported.batch.sourceDescription.orEmpty().contains("موسوعة اختبار مصفوفية"))
+        assertTrue(imported.batch.sourceDescription.orEmpty().contains("1 موضعًا بلا صف مطابق"))
+        assertTrue(imported.batch.changeSummary.orEmpty().contains("تم الاحتفاظ بعضويات master_items"))
+        assertEquals(BatchStatus.DRAFT, imported.batch.status)
+    }
+
+    @Test
+    fun matrixImportDoesNotGuessSubgroupWhenDuplicateTextsMakeProjectionAmbiguous() {
+        val source = """
+            {
+              "title": "اختبار النصوص المتطابقة",
+              "total_unique_items": 3,
+              "sheets": ["الشيت المجمع الشامل", "مجموعة اختبار", "مقترح - خصائص التطبيق"],
+              "master_items": [
+                {
+                  "id": 1, "text": "ذكر متكرر", "default_count": "مَرَّةً وَاحِدَةً",
+                  "custom_count": "", "benefit": "فائدة أولى", "source": "مصدر أول",
+                  "reliability": "غير متحقق", "note": "", "groups": ["مجموعة اختبار"]
+                },
+                {
+                  "id": 2, "text": "ذكر متكرر", "default_count": "ثَلَاثَ مَرَّاتٍ",
+                  "custom_count": "", "benefit": "فائدة ثانية", "source": "مصدر ثان",
+                  "reliability": "غير متحقق", "note": "", "groups": ["مجموعة اختبار"]
+                },
+                {
+                  "id": 3, "text": "سطر تقني", "default_count": "مرجع تقني",
+                  "custom_count": "", "benefit": "ملاحظة", "source": "مصدر تقني",
+                  "reliability": "اجتهاد", "note": "", "groups": ["مقترح - خصائص التطبيق"]
+                }
+              ],
+              "by_sheet": {
+                "مجموعة اختبار": [
+                  {"type": "section", "title": "مجموعة فرعية"},
+                  {"type": "item", "serial": 1, "text": "ذكر متكرر"}
+                ]
+              }
+            }
+        """.trimIndent()
+
+        val imported = AzkarEncyclopediaJsonImporter.importDraft(source, "matrix-ambiguous-text-test")
+
+        assertEquals(2, imported.dhikr.size)
+        assertEquals(2, imported.placements.size)
+        assertTrue(imported.placements.all { it.subgroupTitleAr == null })
+        assertTrue(imported.batch.changeSummary.orEmpty().contains("1 صفوفًا ملتبسة"))
+        assertEquals(BatchStatus.DRAFT, imported.batch.status)
     }
 
 }
