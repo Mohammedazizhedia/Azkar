@@ -1341,3 +1341,9 @@ Quran metadata provenance audit
 - Wired the saved bubble palette and opacity setting into the in-app Chain of Bubbles renderer. The chain no longer uses a hard-coded turquoise/blue/lilac gradient regardless of the selected palette.
 - The same selected palette now drives the chain bubble fill and rim; the saved opacity percentage controls its overall visibility.
 - External-app bubble visibility remains under investigation; it requires the Android overlay permission and a successful foreground-service lifecycle. No device test or APK is claimed.
+
+
+## 2026-12-10 — External bubble empty-text recovery
+- Fixed a regression in the external overlay sync path: a transient empty dhikr candidate (including while content loads or when long adhkar are filtered out) no longer stops the outside-app foreground service.
+- Empty text is now omitted from the service intent; a running service retains its last text and a newly started service uses its existing default dhikr. The persisted feature switches and Android overlay permission remain the shutdown gates.
+- This follow-up is not yet CI-validated or device-tested; no APK is claimed.
