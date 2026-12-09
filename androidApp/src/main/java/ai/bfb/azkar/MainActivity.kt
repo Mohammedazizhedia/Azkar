@@ -3719,6 +3719,13 @@ private fun AzkarApp(
                 )
             }
 
+            if (bubblePreferences.enabled && bubblePreferences.showInApp && bubblePreferences.chainEnabled) {
+                ChainOfBubblesOverlay(
+                    preferences = bubblePreferences,
+                    candidates = bubbleDhikrCandidates
+                )
+            }
+
             if (bubblePreferences.enabled && bubblePreferences.showInApp && !bubbleDismissed && bubbleDhikrText.isNotBlank()) {
                 DhikrFloatingBubbleOverlay(
                     preferences = bubblePreferences,
