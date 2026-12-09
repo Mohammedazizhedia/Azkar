@@ -39,7 +39,8 @@ class SharedPreferencesAdhkarExperiencePreferencesRepository(
             maxConcurrentBubbles = json.optInt("maxConcurrentBubbles", 3),
             chainCount = json.optInt("chainCount", 1),
             chainBubbleSizeDp = json.optInt("chainBubbleSizeDp", 52),
-            chainRiseDurationSeconds = json.optInt("chainRiseDurationSeconds", 12)
+            chainRiseDurationSeconds = json.optInt("chainRiseDurationSeconds", 12),
+            longTextDisplayEnabled = json.optBoolean("longTextDisplayEnabled", true)
         )
     }
 
@@ -72,6 +73,7 @@ class SharedPreferencesAdhkarExperiencePreferencesRepository(
             .put("chainCount", value.chainCount)
             .put("chainBubbleSizeDp", value.chainBubbleSizeDp)
             .put("chainRiseDurationSeconds", value.chainRiseDurationSeconds)
+            .put("longTextDisplayEnabled", value.longTextDisplayEnabled)
     )
 
     override fun loadCurtain(): AdhkarCurtainPreferences = read(KEY_CURTAIN) { json ->
