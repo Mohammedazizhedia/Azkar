@@ -1,5 +1,14 @@
 # Architecture & Product Decisions
 
+## Bubble Experience — approved invariant (2026-12-09)
+
+- The canonical requirements live in `docs/UX/BUBBLE_STUDIO_SPEC_AR.md` version 1.0; PR #71 is the active Draft implementation.
+- The dhikr text is never shortened, summarized, truncated or replaced. Closed-state Preview changes font size only; the exact complete source text remains inside the bubble, and expansion shows that same complete text at natural reading size.
+- The in-app renderer and outside-app Android WindowManager renderer are separate presentation implementations; share domain selection/preferences/state only where safe.
+- Chain of Bubbles and Bubble Studio are part of the same accepted scope. Side curtain and protected application domains remain unchanged except necessary integration points.
+- No application ID, signing key/configuration, VERSION or BUILD_NUMBER changes without explicit approval.
+
+
 ## Daily Plan & Dhikr — merged and CI-validated (2026-12-07)
 
 - PR [#26](https://github.com/Mohammedazizhedia/Azkar/pull/26) was squash-merged into `main` as commit `c5465fa8d71bb7d28f30c59fe90cfbd49384027b`.
