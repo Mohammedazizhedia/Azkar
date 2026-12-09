@@ -72,7 +72,7 @@ jobs:
           git -C "$CONTENT_DIR" config user.name "github-actions[bot]"
           git -C "$CONTENT_DIR" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git -C "$CONTENT_DIR" add .
-          git -C "$CONTENT_DIR" commit -m "Publish signed Tanzil Quran catalog"
+          git -C "$CONTENT_DIR" commit -m "Publish signed Quran content catalog"
           git -C "$CONTENT_DIR" push origin quran-content
 
       - name: Report stable catalog URL
