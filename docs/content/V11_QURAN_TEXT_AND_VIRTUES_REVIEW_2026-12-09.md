@@ -4,7 +4,7 @@
 
 - Repository: `Mohammedazizhedia/Azkar`
 - Source: `androidApp/src/main/assets/content/azkar-encyclopedia-v11.source.json`
-- Source SHA on `main`: `e2becc32fd7a3f51d0be029ab1d561c6b44361e5`
+- Source SHA on `main`: `35c0b0caefb298e081153ee68e4408808a1d55f3`
 - Exact inventory filter: `note === "قرآن كريم"`
 - Inventory result: **119 rows** out of 291 `master_items`.
 - This review is separate from PR #62 (the 172-row non-Quran/hadith queue). Mixed Qur'an-plus-hadith rows such as ID 240 are not in this exact-note inventory and are cross-referenced from PR #62.
@@ -295,7 +295,7 @@ Important limitation: the quran-ws source notes say the v3.0 DOCX was obtained f
 
 ### Preliminary V11 comparison performed
 
-- The V11 source on `main` was read without modification; baseline SHA remains `e2becc32fd7a3f51d0be029ab1d561c6b44361e5`.
+- The V11 source on `main` was read without modification; baseline SHA remains `35c0b0caefb298e081153ee68e4408808a1d55f3`.
 - All 119 rows whose `note === "قرآن كريم"` were parsed against their bracketed surah/ayah references: **119/119 references resolved; zero rows skipped**.
 - A preliminary comparison was run against the KFGQPC-derived Hafs v3.0 word/ayah data. A strict character-for-character comparison is not a valid pass/fail test by itself: V11 contains conventional/imla'i spellings and editorial verse-number wrappers, while the KFGQPC source is Uthmanic rasm with small letters, superscript signs, and different word-boundary conventions.
 - Examples of expected orthographic/typographic differences that must not be misreported as Qur'anic wording errors include `الصلاة/الصلوة`, `الحياة/الحيوة`, and joined versus separated `يأيها/يا أيها`. Pronoun signs such as small high waw/yeh and dagger alif also require a documented reading-aware comparison rule.
@@ -312,3 +312,17 @@ Important limitation: the quran-ws source notes say the v3.0 DOCX was obtained f
 - Provenance notes and the explicit missing-origin limitation: https://github.com/quran-ws/quran-text/blob/c3b19838f0c46adc09be0b6a2c7db337052993a5/docs/sources.md
 
 No V11 source, importer, runtime, UI, or APK was modified by this audit.
+
+
+## Inventory and source-fingerprint reconciliation — 2026-12-09
+
+The V11 source's presentation-only wrapper update changed the source blob SHA to `35c0b0caefb298e081153ee68e4408808a1d55f3`. It retained all 291 master rows and every non-text field; only Quran wrapper delimiters changed. Arabic wording, diacritics, verse numbers, references, counts, benefits and group memberships were not changed by that formatting pass.
+
+The three audit inventories use different, intentional filters and reconcile as follows:
+
+- **Exact Quran-note filter:** 119 rows where `note === "قرآن كريم"`, including Al-Mulk IDs 69 and 196. Of these, 117 remain in the 288-row content audit ledger; IDs 69/196 are excluded from adhkar and remain in the independent Mushaf route.
+- **Mixed Quran-bearing rows:** IDs 40, 240 and 252 contain Quranic text alongside a hadith/dua/other text and do not have the exact note value above. They belong in the hadith/mixed-record queue as well as the Quran-bearing review set; they must not be treated as purely non-Quran content.
+- **288-row content audit ledger:** after excluding Al-Mulk IDs 69/196 and technical ID 260, the ledger contains 120 Quran-bearing rows (117 exact-note Quran rows plus mixed IDs 40/240/252) and 168 non-Quran rows.
+- **172-row hadith/mixed queue:** the exact-note complement of the 119 Quran rows is 172 rows. It consists of the 168 non-Quran rows, the three mixed Quran-bearing rows (40/240/252), and technical ID 260. ID 260 is retained in the audit queue only for inventory reconciliation and is not a user-facing dhikr.
+
+These are inventory boundaries, not religious verdicts. The review statuses and open editorial issues remain in force; no record is cleared for publication by this reconciliation.
