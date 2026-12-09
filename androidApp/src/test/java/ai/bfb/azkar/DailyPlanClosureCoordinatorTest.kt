@@ -91,4 +91,18 @@ class DailyPlanClosureCoordinatorTest {
         )
         assertEquals(1.0, snapshot.axisScores.first { it.axis == PlanAxis.ADHKAR }.score, 0.0001)
     }
+    @Test fun inferredHijriEidClassificationIsFrozenIntoClosedSnapshot() {
+        val date = LocalDate.ofEpochDay(
+            java.time.chrono.HijrahChronology.INSTANCE.date(1448, 10, 1).toEpochDay()
+        )
+        val inferredDates = mergeDailyPlanEidDates(date, emptyMap(), hijriOffsetDays = 0)
+        val snapshot = DailyPlanClosureCoordinator.createSnapshot(
+            date, date, emptyList(), "[]", emptyMap(), emptyMap(), emptyMap(), null,
+            eidDates = inferredDates,
+            timezoneId = "Africa/Cairo",
+            closedAtEpochMillis = 1_797_000_000_500
+        )
+        assertEquals(PlanDayKind.EID_FITR, snapshot.dayKind)
+    }
+
 }
