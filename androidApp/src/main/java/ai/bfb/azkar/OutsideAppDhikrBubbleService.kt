@@ -135,7 +135,7 @@ internal class OutsideAppDhikrBubbleService : Service() {
             }
         }
 
-        dhikrText = intent?.getStringExtra(EXTRA_DHIKR_TEXT)?.take(500) ?: dhikrText
+        dhikrText = intent?.getStringExtra(EXTRA_DHIKR_TEXT) ?: dhikrText
         try {
             if (intent?.getBooleanExtra(EXTRA_APP_FOREGROUND, false) == true) {
                 appForeground = true
@@ -281,14 +281,17 @@ internal class OutsideAppDhikrBubbleService : Service() {
                     lp.width = value
                     lp.height = value
                     orb.layoutParams = lp
-                    windowParams?.let { params ->
-                        params.width = value
-                        params.height = value
+                    bubbleParams?.let { windowLayoutParams ->
+                        windowLayoutParams.width = value
+                        windowLayoutParams.height = value
                         val screenWidth = resources.displayMetrics.widthPixels
                         val screenHeight = resources.displayMetrics.heightPixels
-                        params.x = params.x.coerceIn(0, (screenWidth - value).coerceAtLeast(0))
-                        params.y = params.y.coerceIn(dp(16), (screenHeight - value).coerceAtLeast(dp(16)))
-                        runCatching { windowManager.updateViewLayout(root, params) }
+                        windowLayoutParams.x = windowLayoutParams.x.coerceIn(0, (screenWidth - value).coerceAtLeast(0))
+                        windowLayoutParams.y = windowLayoutParams.y.coerceIn(
+                            dp(16),
+                            (screenHeight - value).coerceAtLeast(dp(16))
+                        )
+                        runCatching { windowManager.updateViewLayout(root, windowLayoutParams) }
                     }
         
                     orb.setPadding(dp(if (expanded) 24 else 10), dp(10), dp(if (expanded) 24 else 10), dp(10))
