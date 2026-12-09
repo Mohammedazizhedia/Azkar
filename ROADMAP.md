@@ -1031,3 +1031,8 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - [x] Confirm preceding setup, Quran catalog signing tests, Tanzil package validation and upload succeeded in that run.
 - [ ] Run the full verification on the current branch head; no current-head pass is claimed.
 - [ ] Safely synchronize the branch with the five commits now on main and resolve overlapping documentation changes before merge.
+
+## 2026-12-09 — Al-Mulk projection diagnostic refinement
+- [x] Exclude the sleep-sheet by_sheet row that is the same Al-Mulk text as source ID 69/196 from unmatched-row diagnostics; it is intentionally Quran-only.
+- [x] Extend the real-source regression to prove both source IDs normalize to the same surah and the importer reports zero unmatched projection rows.
+- [ ] Re-run exact-head CI and then verify SAF import and Mushaf opening on a physical device.
