@@ -1,3 +1,13 @@
+## Current Mushaf delivery gate — 2026-12-10
+
+- In progress: consolidated PR [#83](https://github.com/Mohammedazizhedia/Azkar/pull/83) wires installed Quran.ws Madinah pages into the reader and adds the verified `madinah_pages` entry to the signed-catalog publishing workflow.
+- Pending: exact-head CI and review; merge only after success.
+- After merge: ensure the separate catalog-signing secret matches the Android-pinned Ed25519 key, then manually publish the catalog. Do not expose the private key in chat.
+- Final acceptance: paste the published catalog URL in Download Center, download the 604-page package, and verify page rendering/offline reading on tablet and phone.
+- No APK, publication, merge, or device acceptance is claimed yet.
+
+---
+
 ## Daily Plan Dhikr session navigation — 2026-12-09
 
 Implementation branch `feature/daily-plan-dhikr-session-mainline-2026-12-09` is based on current main. The task route now opens one unified normal Dhikr list for all selected Dhikr members of the chosen date, resolved by canonical V11 IDs and source order. Back returns to the same plan date. JVM regression tests were added; CI pending. Remaining Issue #24 work and phone/tablet acceptance stay open. The older 2026-12-07 branch is divergent and is not merged.
