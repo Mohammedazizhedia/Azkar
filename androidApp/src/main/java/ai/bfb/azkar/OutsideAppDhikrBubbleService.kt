@@ -32,7 +32,6 @@ import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import ai.bfb.azkar.data.experience.SharedPreferencesAdhkarExperiencePreferencesRepository
 import ai.bfb.azkar.domain.experience.BubblePalette
-import ai.bfb.azkar.domain.experience.BubbleOverlayGestureClassifier
 import ai.bfb.azkar.domain.experience.BubbleOverlayGestureSession
 import ai.bfb.azkar.domain.experience.DhikrBubblePreferences
 import ai.bfb.azkar.domain.experience.OutsideAppBubbleActivationPolicy
