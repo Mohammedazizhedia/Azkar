@@ -1294,3 +1294,12 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - No QVP page data has been downloaded or installed; no reader route has been switched. The `madinah_pages` store/installer, pinned manifest, 604-page integrity tests, reader wiring and device QA remain open.
 - Existing Tanzil source and all app identity/signing/version settings remain unchanged. No APK, release or merge claimed.
 - See `docs/quran/QURAN_WS_INTEGRATION.md`.
+
+
+## Handover — Quran.ws page-store and CI verification gate (2026-12-09)
+
+- Added `QuranWsPageStore` (read-only, expects an already verified installed package) and tests for QVP1 magic/version/page-number and 604-page bounds.
+- Added complete 604-page and 114-surah total-count checks to `QuranWsHafsTextSourceTest`.
+- Added `scripts/verify-quran-ws-page-package.py` to CI. It pins `data-v0.7.0` outer size/hash and validates the internal manifest/file hashes, all QVP page headers, sidecars, atlas and surah-name coverage before any future app integration.
+- Current branch still has no QVP data installed and no dedicated signed `madinah_pages` installer; existing Quran reader is not switched. Exact final-head CI is required before merge.
+- No APK, package/version/signing changes or device acceptance.
