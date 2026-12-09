@@ -255,3 +255,13 @@ No APK is produced by the verification workflow. A Debug APK may be built only f
 - **Orphan branch audit:** `feature/adhkar-experience-redesign-2026-12-08-clean` is an older subset superseded by PR #41/#31; `feature/mushaf-reader-redesign-2026-12-07` is fully behind main; the two `work/*mushaf-download-center*` branches are older snapshots of download-center files already present in the later mainline integrations. No branch was deleted.
 - This refresh creates a new documentation commit. Run #2070 validates only the previous document head; a fresh exact-head run is required for this commit.
 - No APK has been produced. `VERSION=0.3.0-dev` and `BUILD_NUMBER=10` remain unchanged; the JSON content source version V11 is distinct from the app build number.
+
+
+## Daily Plan PR #73 compile correction — 2026-12-09 18:16 UTC
+
+- Exact-head verification run #2225 on `cbc9ae0dfbd803de47ef3e5ad7e2e9d08e486ce7` completed with failure in the Kotlin/Gradle step. The stable Debug keystore verification passed; Quran.ws QVP archive verification and Tanzil offline source package validation passed.
+- The compiler reported one source error: `DailyPlanDashboardScreen.kt:853` referenced unresolved `Icons.Default.Today`.
+- Fixed the calendar button to use the supported Material `DateRange` icon and added its explicit import. Commit: `f3cc2dfcbdae63c9bb3a0da2551807d5293b15fe`.
+- PR #73 remains open and Draft. The previous run #2225 applies to the old head and is not evidence of a passing build for the fix.
+- No workflow run/check is yet visible for the corrected head. The GitHub contents commit did not produce a new Actions run in the observed API results; a fresh CI execution is still required before marking the fix verified.
+- APK job was skipped; no APK/release/device test was produced. Version/build, application ID and signing material were not changed.
