@@ -1,3 +1,12 @@
+## 2026-12-09 — 3D dhikr bubble redesign (Issue #70, implementation in progress)
+
+- Added the approved Arabic Bubble Studio specification at `docs/UX/BUBBLE_STUDIO_SPEC_AR.md`.
+- Reworked the in-app orb so the complete dhikr string is rendered inside the same circular surface in collapsed and expanded states; only font size and available reading area change.
+- Removed the detached, separately anchored expanded dhikr card that caused the text/orb position mismatch.
+- Added two-axis drag movement, side-swipe dismissal, layered spherical highlights and a visible burst/ripple effect for long press.
+- Wired collapse to advance to the next available visible dhikr; outside-app service receives the selected text when it changes.
+- Chain of Bubbles, persisted Bubble Studio controls, external-renderer parity, tests and physical-device acceptance remain in progress. No build or device validation is claimed.
+
 ## 2026-12-09 — Quranic ayah card formatting (PR #61)
 
 - Removed the extra curly-brace wrapper from Quranic text rendered in adhkar cards.
