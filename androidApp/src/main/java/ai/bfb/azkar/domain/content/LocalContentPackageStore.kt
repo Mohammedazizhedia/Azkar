@@ -41,15 +41,81 @@ class LocalContentPackageStore(context: Context) {
             "The authoritative source must be imported as DRAFT"
         }
         val marker = File(root, "authoritative-source-batch.txt")
-        if (marker.isFile && marker.readText(Charsets.UTF_8) == packageToInstall.batch.id) {
-            return readCurrent() ?: run {
+        if (marker.isFile) {
+            val previousBatchId = marker.readText(Charsets.UTF_8)
+            val current = readCurrent()
+            if (current == null) {
                 stage(packageToInstall)
                 writeAtomically(currentFile, ContentPackageJsonCodec.encode(packageToInstall))
-                packageToInstall
+                writeAtomically(AtomicFile(marker), packageToInstall.batch.id)
+                return packageToInstall
             }
+
+            val stagedPackages = listPackages(stagedDirectory)
+            val identicalStaged = stagedPackages.firstOrNull {
+                it.batch.id == packageToInstall.batch.id &&
+                    (it.batch.status == BatchStatus.DRAFT || it.batch.status == BatchStatus.REVIEW) &&
+                    it.contentVersion == packageToInstall.contentVersion &&
+                    it.dhikr == packageToInstall.dhikr &&
+                    it.placements == packageToInstall.placements
+            }
+            if (identicalStaged != null) {
+                if (previousBatchId != packageToInstall.batch.id) {
+                    writeAtomically(AtomicFile(marker), packageToInstall.batch.id)
+                }
+                return current
+            }
+
+            val knownRevisions = stagedPackages
+                .filter { it.batch.id == packageToInstall.batch.id }
+                .map { it.batch.revision } +
+                listOfNotNull(current.takeIf { it.batch.id == packageToInstall.batch.id }?.batch?.revision)
+            val latestKnownRevision = knownRevisions.maxOrNull() ?: 0
+            val nextRevision = if (latestKnownRevision >= packageToInstall.batch.revision) {
+                latestKnownRevision + 1
+            } else {
+                packageToInstall.batch.revision
+            }
+            val refreshedDraft = packageToInstall.copy(
+                batch = packageToInstall.batch.copy(
+                    revision = nextRevision,
+                    supersedesRevision = latestKnownRevision.takeIf { it >= 1 },
+                    changeSummary = "تحديث تحويل المصدر الأصلي؛ حُفظت المراجعة السابقة وسجل التغييرات دون المساس ببيانات المستخدم."
+                )
+            )
+            stage(refreshedDraft)
+
+            val hasLaterStagedRevision = stagedPackages.any {
+                it.batch.id == current.batch.id &&
+                    it.batch.revision > current.batch.revision &&
+                    (it.batch.status == BatchStatus.DRAFT || it.batch.status == BatchStatus.REVIEW)
+            }
+            val canSafelyRefreshCurrent = current.batch.id == previousBatchId &&
+                current.batch.id == packageToInstall.batch.id &&
+                current.batch.status == BatchStatus.DRAFT &&
+                current.batch.revision == 1 &&
+                !hasLaterStagedRevision
+
+            if (canSafelyRefreshCurrent) {
+                val superseded = current.copy(
+                    batch = current.batch.copy(status = BatchStatus.SUPERSEDED)
+                )
+                writeAtomically(
+                    AtomicFile(revisionFile(stagedDirectory, current.batch.id, current.batch.revision)),
+                    ContentPackageJsonCodec.encode(superseded)
+                )
+                writeAtomically(currentFile, ContentPackageJsonCodec.encode(refreshedDraft))
+            }
+
+            if (previousBatchId != packageToInstall.batch.id) {
+                writeAtomically(AtomicFile(marker), packageToInstall.batch.id)
+            }
+            return if (canSafelyRefreshCurrent) refreshedDraft else current
         }
 
-        // Validate an existing current package before destructive migration.
+        // First migration only: replace legacy bundled packages once.
+        // Once the marker exists, later source/importer revisions use the
+        // non-destructive refresh path above and preserve other staged/approved batches.
         readCurrent()
         stagedDirectory.listFiles().orEmpty().filter { it.isFile }.forEach { file ->
             check(file.delete()) { "تعذر حذف حزمة أذكار قديمة: ${file.name}" }
@@ -60,9 +126,7 @@ class LocalContentPackageStore(context: Context) {
         currentFile.delete()
         stage(packageToInstall)
         writeAtomically(currentFile, ContentPackageJsonCodec.encode(packageToInstall))
-        val temporaryMarker = File(root, "authoritative-source-batch.tmp")
-        temporaryMarker.writeText(packageToInstall.batch.id, Charsets.UTF_8)
-        check(temporaryMarker.renameTo(marker)) { "تعذر حفظ علامة مصدر الأذكار المعتمد." }
+        writeAtomically(AtomicFile(marker), packageToInstall.batch.id)
         return packageToInstall
     }
 
