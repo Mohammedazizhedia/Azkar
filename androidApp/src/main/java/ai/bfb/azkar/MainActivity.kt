@@ -12,6 +12,8 @@ import ai.bfb.azkar.data.experience.SharedPreferencesAdhkarExperiencePreferences
 import ai.bfb.azkar.domain.experience.AdhkarCurtainPreferences
 import ai.bfb.azkar.domain.experience.DrawerPresentation
 import ai.bfb.azkar.domain.experience.HiddenAdhkarRestorationPreferences
+import ai.bfb.azkar.domain.experience.BubbleDhikrCandidate
+import ai.bfb.azkar.domain.experience.BubbleDhikrSelector
 import ai.bfb.azkar.domain.settings.AppSettings
 import ai.bfb.azkar.domain.settings.AccessibilitySettings
 import ai.bfb.azkar.domain.settings.AppearanceMode
@@ -3717,7 +3719,7 @@ private fun AzkarApp(
                 )
             }
 
-            if (bubblePreferences.enabled && bubblePreferences.showInApp && !bubbleDismissed) {
+            if (bubblePreferences.enabled && bubblePreferences.showInApp && !bubbleDismissed && bubbleDhikrText.isNotBlank()) {
                 DhikrFloatingBubbleOverlay(
                     preferences = bubblePreferences,
                     dhikrText = bubbleDhikrText,
