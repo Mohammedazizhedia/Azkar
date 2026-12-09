@@ -94,6 +94,16 @@ internal class OutsideAppDhikrBubbleService : Service() {
             return START_NOT_STICKY
         }
 
+        // A notification action can recreate this service after the process was reclaimed.
+        // Promote it before handling Restore/lifecycle commands so no recreated service
+        // briefly runs as an ordinary background service without its persistent notification.
+        try {
+            startForegroundCompat()
+        } catch (_: RuntimeException) {
+            stopOverlay()
+            return START_NOT_STICKY
+        }
+
         when (intent?.action) {
             ACTION_FOREGROUND -> {
                 appForeground = true
@@ -117,7 +127,6 @@ internal class OutsideAppDhikrBubbleService : Service() {
 
         dhikrText = intent?.getStringExtra(EXTRA_DHIKR_TEXT)?.take(500) ?: dhikrText
         try {
-            startForegroundCompat()
             if (intent?.getBooleanExtra(EXTRA_APP_FOREGROUND, false) == true) {
                 appForeground = true
                 handler.removeCallbacks(expiry)
