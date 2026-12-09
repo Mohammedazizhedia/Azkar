@@ -737,7 +737,8 @@ internal fun DailyPlanDashboardScreen(
     val weeklyPlans = remember(selectedDate, tasks, today, counterProgress, counterTargets, prayerAccountabilityRepository, closureReloadToken) {
         (6 downTo 0).map { offset ->
             val date = selectedDate.minusDays(offset.toLong())
-            val closedDay = runCatching { closureStore.load(date) }.getOrNull()
+            val closedDayLoad = runCatching { closureStore.load(date) }
+            val closedDay = closedDayLoad.getOrNull()
             val dayTasks = runCatching { store.load(date) }
             val dayQuranProgress = runCatching { store.loadQuranProgress(date) }.getOrDefault(emptyMap())
             val dayPrayer = runCatching { prayerAccountabilityRepository.loadDay(date) }.getOrNull()
@@ -750,10 +751,10 @@ internal fun DailyPlanDashboardScreen(
             }
             val ratio = if (values.isEmpty()) 0f else values.average().toFloat()
             val implicitPrayerItems = if (loadedTasks.any { it.prayerName != null }) 0 else (dayPrayer?.let { 6 } ?: 0)
-            if (closedDay != null) {
-                Triple(date, closedDay.totalItemCount, closedDay.overallScore.toFloat())
-            } else {
-                Triple(date, if (dayTasks.isSuccess) loadedTasks.size + implicitPrayerItems else -1, ratio)
+            when {
+                closedDayLoad.isFailure -> Triple(date, -1, 0f)
+                closedDay != null -> Triple(date, closedDay.totalItemCount, closedDay.overallScore.toFloat())
+                else -> Triple(date, if (dayTasks.isSuccess) loadedTasks.size + implicitPrayerItems else -1, ratio)
             }
         }
     }
