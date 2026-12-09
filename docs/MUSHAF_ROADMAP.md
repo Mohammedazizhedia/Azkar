@@ -409,3 +409,12 @@ Dropbox ليس شرطًا ولا مصدرًا ملزمًا؛ يُستفاد من
 
 - PR #42 and PR #49 have since been merged into main. Structural Juz/Hizb validation is present, and Tanzil metadata SHA-256 pinning is now enforced by the offline package builder.
 - The source comparison remains evidence and not a replacement for the runtime page mapping. Official-edition acceptance and physical-device reader QA remain open.
+
+
+## 2026-12-09 — Quran.ws integration code slice
+
+- Added the Quran.ws Hafs text library and QVP Android renderer dependencies on an isolated branch.
+- Added a Kotlin source adapter for Hafs page/ayah text and a Compose host that draws QVP page bytes while leaving package loading and integrity checks to the caller.
+- Added boundary tests and documented provenance/licence/version caveats in `docs/quran/QURAN_WS_INTEGRATION.md`.
+- This does not yet provide the 604-page data bundle, a signed `madinah_pages` installer, or a wired reader route. Existing Tanzil package remains separate and unchanged.
+- Next: exact-head CI, immutable QVP data manifest/hash pin, separate page-package store/installer, all-604 validation, reader wiring and physical-device acceptance.
