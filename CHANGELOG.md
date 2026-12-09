@@ -1142,3 +1142,11 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Added `docs/DAILY_PLAN.md` with product requirements, architecture prompt, data contracts, scoring rules, roadmap, risks and acceptance gates.
 - Added pure Kotlin Daily Plan domain primitives for rolling-plan resolution, Friday/Eid day classification, canonical-ID deduplication, weighted accountability scoring, next-prayer coaching and closed-day streaks.
 - Added initial tests; execution/compilation is pending.
+
+
+## 2026-12-09 — Daily Plan closure integration (feature branch)
+- Hardened scoring, plan identity validation, adhkar-only deduplication and open-day streak handling.
+- Added versioned immutable daily closure storage with exact plan payload, timezone, timestamp and accountability axis scores; identical close retries are safe and changed retries cannot silently overwrite history.
+- Added a coordinator that reads existing dhikr counters/targets, Quran page progress and prayer accountability records to build the closure snapshot.
+- Added an explicit dashboard close-day action and guards against ordinary edits or Quran auto-generation after closure.
+- Added instrumentation test sources for persistence, corruption safety, idempotence, and existing progress-source integration. Execution is pending; no CI/build/APK claim.
