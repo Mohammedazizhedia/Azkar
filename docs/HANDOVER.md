@@ -1348,3 +1348,11 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - Criteria were added to spec section 16, PROJECT_STATE, CHANGELOG and PR #71 body. Outside-app scroll implementation and UI/device verification remain OPEN.
 - Branch head after documentation updates: `4df4770eddec0bdd75bf5db8c544c3a11e59ab73`. PR #71 remains open Draft and unmerged.
 - CI #2246 is still running on older event SHA `1e0d209f1df484e1e1b7874705b8833eccb518fe`; earlier #2240 failed on `windowParams` before the source fix. Neither proves the latest head. No APK/device QA claimed.
+
+
+## Bubble PR #71 — long-text display setting implementation slice (2026-12-09)
+- Added `DhikrBubblePreferences.longTextDisplayEnabled` (default true), JSON persistence and a Bubble Studio switch. Existing installs without this key load true.
+- Switch scope is the external WindowManager bubble. In-app Compose orb and chain already keep source text in vertical scroll containers.
+- External bubble expanded state now conditionally disables auto-size, uses 17sp, enables `ScrollingMovementMethod`, vertical scrollbar and circular outline clipping. Option OFF returns to adaptive auto-size; original source string is never changed.
+- Added unit coverage for default-on and disabled preference values.
+- OPEN: test touch dispatch. Scrolling must work without breaking tap-to-collapse, free drag, side swipe dismissal or long-press burst. Validate very long Arabic with tashkeel on phone and tablet. No exact-head CI or device acceptance is claimed yet.
