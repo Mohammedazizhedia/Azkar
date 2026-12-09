@@ -1151,3 +1151,10 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Removed UI controls that were not connected to runtime behavior (lock-screen request, scheduled triggers/quiet hours, and curtain reduced-motion). Existing stored fields are retained for backward compatibility; the UI now explains deferred platform/scheduler behavior.
 - Static review only; exact-head CI and physical-device QA are pending. No APK/Release generated.
 - Further hardening: explicit left/right edge-only gesture detection now replaces the broad Material drawer swipe recognizer; activity rotation no longer emits a false background transition; bubble sync re-reads durable preferences so stale Compose state cannot undo notification Stop.
+
+
+## 2026-12-09 — Curtain gesture interception fix
+
+- Tightened edge-only curtain detection so a gesture must begin on an enabled physical edge before horizontal touch slop is claimed. Horizontal swipes that begin inside the adhkar content are no longer intercepted by the curtain recognizer, preserving card-level swipe/dismiss interactions.
+- The drawer's broad framework swipe recognizer remains disabled; explicit left/right edge settings and both hamburger guards remain in force.
+- Source commit: `0705e9deedd5c37582ab8beaea38cd59b7f97ef5`. Exact-head CI must validate the Compose gesture API; physical touch QA remains required. No APK/Release generated.
