@@ -3,7 +3,8 @@
 - PR #78 unified Dhikr task navigation merged into main at `4a1abfa0b5bbded73b19c399692f7c65e5bd45bf`.
 - PR #80 adds session-local completion hiding/dismissal, visibility reset when reopening the same date/member set, and a separate completion undo stack preserved while returning to the plan.
 - Added JVM tests for canonical session visibility behavior and isolation from global hidden IDs.
-- CI is pending on PR #80 exact head. No APK or physical-device test is claimed; Issue #24 remains open.
+- Added a detailed missed-task list to the Daily Plan dashboard, ordered by scheduled time and showing task progress.
+- CI passed on previous head `2f8c5c3`; current head `fe8721b` requires a fresh run. APK creation was skipped in the prior run; no physical-device test is claimed. Issue #24 remains open.
 ## Latest verified checkpoint — Daily Plan and Hijri calendar merged (2026-12-09 19:56 UTC)
 
 - **Authoritative main HEAD:** `aa0292077118722577cf0dde8cf3d8fa2c86a111` (merge commit for PR #73; first parent `128f77c35fd7b63a754f6afa57df330f67992c15`).

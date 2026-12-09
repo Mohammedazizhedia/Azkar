@@ -3,7 +3,7 @@
 - PR #78 unified task-to-session navigation merged into main at `4a1abfa0b5bbded73b19c399692f7c65e5bd45bf`.
 - PR #80 branch: `feature/daily-plan-session-visibility-2026-12-09`.
 - Session-local hide/dismiss state and a separate undo stack have been added. Reopening the same plan date/member set restores visibility without resetting counter/history.
-- Added JVM tests; CI is pending for PR #80 exact head.
+- Added JVM tests; CI passed on previous head `2f8c5c3`; current head `fe8721b` requires a fresh run.
 - Issue #24 remains open for reminder audit, missed-task reporting, rollover edge cases, navigation coverage, and Huawei MatePad/Android acceptance. No APK/device test is claimed.
 ## Latest verified checkpoint — Daily Plan and Hijri calendar merged (2026-12-09 19:56 UTC)
 

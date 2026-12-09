@@ -4,7 +4,7 @@
 - Follow-up PR #80: https://github.com/Mohammedazizhedia/Azkar/pull/80, branch `feature/daily-plan-session-visibility-2026-12-09`, based on the merged mainline.
 - This batch isolates completed/swiped visibility inside the active plan session, resets that temporary visibility when the same date/member set is reopened, and keeps a distinct completion-undo stack across return to the plan. Canonical counter values and activity history remain the durable source.
 - Added JVM coverage for session visibility filtering, reopening, show-completed override, and isolation from global hidden IDs.
-- **Validation status: CI pending for PR #80 exact head.** No APK, physical-device validation, or Issue #24 completion is claimed.
+- **Validation status: CI passed on previous head `2f8c5c3`; current head `fe8721b` requires a fresh run.** No APK, physical-device validation, or Issue #24 completion is claimed.
 - Still open: per-task reminder audit and behavior, missed-task reporting, rollover edge cases, robust navigation/UI tests, and Huawei MatePad/Android acceptance. V11 remains the only Dhikr content source.
 ## Latest verified checkpoint — Daily Plan and Hijri calendar merged (2026-12-09 19:56 UTC)
 
@@ -1711,7 +1711,7 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 
 - **XLSX fail-closed repair merged:** PR #34 merged as `8e5f94eb2a51185a29607de08db2ded32b08b6e9` after exact-head CI #1865 passed Kotlin compilation, JVM tests, Android test compilation and lint. Added worksheet-specific failure for missing headers, missing count/benefit/source columns and empty eligible category sheets. No APK was built. Issues #4 and #12 remain open for actual workbook import through Android SAF and Huawei/Samsung device acceptance.
 - **Quran catalog publishing:** PR #33 remains draft. Exact-head CI #1864 passed catalog builder/signature tests, Tanzil package validation, JVM tests, Android test compilation, Kotlin compilation and lint. The APK job was skipped. No signing secret was accessed and no catalog was published.
-- **Quran wird widget:** PR #35 remains draft and exact-head CI is pending. It adds a Glance element backed by the existing date-keyed DailyPlanStore, with exact task-ID matching and no inferred page range or second progress store.
+- **Quran wird widget:** PR #35 remains draft and exact-head CI passed on previous head `2f8c5c3`; current head `fe8721b` requires a fresh run. It adds a Glance element backed by the existing date-keyed DailyPlanStore, with exact task-ID matching and no inferred page range or second progress store.
 - **Prayer/Adhan:** source audit is documented in issue #10. Multi-city/season official fixtures and physical Huawei/Samsung alarm/audio evidence remain outstanding.
 - **Daily Plan/Dhikr:** stable-ID multi-select and deduplication exist. Mixed-category plan-session navigation remains incomplete because the current MainActivity callback opens one item's original category/subgroup rather than all selected date-plan Dhikr IDs. This shared-file change is held until the separate Bubble/Curtain conversation's ownership window is clear.
 - **Scope boundary:** Bubble and side-curtain implementation remains with the user's separate conversation. Do not modify its files here.

@@ -1,6 +1,6 @@
 ## Daily Plan session visibility follow-up — 2026-12-09
 
-PR #78 is merged into main (`4a1abfa0b5bbded73b19c399692f7c65e5bd45bf`). PR #80 https://github.com/Mohammedazizhedia/Azkar/pull/80 isolates temporary completed/swiped visibility and sequential undo to the Daily Plan Dhikr session, with visibility reset on reopening the same date/member set while counters/history remain intact. JVM tests were added. CI is pending for PR #80 exact head; no APK or device acceptance is claimed. Issue #24 remains open for reminder audit, missed-task reporting, rollover and navigation coverage, and phone/tablet acceptance.
+PR #78 is merged into main (`4a1abfa0b5bbded73b19c399692f7c65e5bd45bf`). PR #80 https://github.com/Mohammedazizhedia/Azkar/pull/80 isolates temporary completed/swiped visibility and sequential undo to the Daily Plan Dhikr session, with visibility reset on reopening the same date/member set while counters/history remain intact. JVM tests were added, including detailed missed-task ordering and historical completion cases. CI passed on previous head `2f8c5c3`; current head `fe8721b` requires a fresh run. The prior run skipped APK creation; no device acceptance is claimed. Issue #24 remains open for reminder audit, missed-task reporting, rollover and navigation coverage, and phone/tablet acceptance.
 ## Latest verified checkpoint — Daily Plan and Hijri calendar merged (2026-12-09 19:56 UTC)
 
 - **Authoritative main HEAD:** `aa0292077118722577cf0dde8cf3d8fa2c86a111` (merge commit for PR #73; first parent `128f77c35fd7b63a754f6afa57df330f67992c15`).
