@@ -1,3 +1,33 @@
+# Current authoritative workstream status — 2026-12-09
+
+**Observed main HEAD at integration start:** `0f7b233469531e9efc3b3b563917e5e1680bb72d`  
+**Daily Plan integration branch:** `integration/daily-plan-mainline-2026-12-09`  
+**Source transplant commit:** `b4aa2aae6becdae30f952cf0a6417ecf631a4473`  
+**Version/build:** `0.3.0-dev` / `10`; application ID `ai.bfb.azkar`.
+
+## Daily Plan integration
+- PR #43 remains open, Draft, unmerged and non-mergeable. Current GitHub head: `2ed659e3bee2880f7de2cd94bd912b3ed51bc74e`; base: `9dda899b7c9fd0fa46b07caf7d7048a84dfb1187`; compare with current main: 120 ahead / 145 behind. Its old ancestry is not used for integration.
+- A clean branch was created directly from current main. Fourteen Kotlin source/test files and `docs/DAILY_PLAN.md` were transplanted by their exact reviewed file blobs.
+- Current-main `MainActivity.kt` and its callback wiring remain unchanged. Static API inspection found the Daily Plan screen signature compatible with current dhikr, prayer and Quran callbacks; Quran navigation remains on the current `QuranWirdTargetResolver` path.
+- The transfer includes the offline Hijri calendar, local adjustment, manual Eid dates, immutable closure archive, fail-closed write protection, dashboard scroll fix and calendar action.
+- No source overlap was found between the PR #43 code files and the 145 commits introduced on main after the merge base. Shared documentation was reconciled separately on this integration branch.
+- No Actions run exists yet for the integration source commit. No test, compile, lint, APK, device acceptance or merge is claimed.
+
+## Preservation and ownership
+- Current-main Quran.ws/QVP installer and Quran sources, V11 content, prayer/Adhan, outside-app bubble/curtain, Android workflow, signing configuration and version/build files are preserved.
+- Bubble/curtain implementation remains owned by its separate workstream; no implementation file in that scope was changed.
+- Keep `VERSION=0.3.0-dev`, `BUILD_NUMBER=10`, application ID and existing signing identity unchanged.
+- The old PR #43 remains open as a reference until the clean integration PR is reviewed; do not merge or rebase it.
+
+## Next gates
+1. Open a Draft PR from the clean integration branch to main.
+2. Inspect Actions on the exact PR head, including JVM tests, Kotlin compilation, Android test-source compilation, lint, Quran package validation and stable Debug signing verification.
+3. Resolve all failures before device testing.
+4. Verify Hijri date selection, manual/inferred Eid precedence, closed-day immutability, plan-to-dhikr and plan-to-Quran navigation, RTL, full-page scrolling and phone/tablet layouts.
+5. No APK or Release output unless separately requested.
+
+---
+
 # Azkar — Workstream Status & Execution Roadmap
 
 **Checkpoint:** 2026-12-09 05:27 UTC  

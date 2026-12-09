@@ -1,6 +1,20 @@
+## Current authoritative coordinator state — 2026-12-09
+
+- **Observed main HEAD:** `0f7b233469531e9efc3b3b563917e5e1680bb72d`.
+- **Daily Plan integration branch:** `integration/daily-plan-mainline-2026-12-09`, based directly on the observed main HEAD; source transplant commit: `b4aa2aae6becdae30f952cf0a6417ecf631a4473`.
+- **PR #43 reference state:** open, Draft, unmerged; head `2ed659e3bee2880f7de2cd94bd912b3ed51bc74e`, base `9dda899b7c9fd0fa46b07caf7d7048a84dfb1187`. Current compare against main: 120 commits ahead / 145 behind, diverged, not mergeable. Do not merge or rebase that branch.
+- **Transferred scope:** 14 Daily Plan/calendar Kotlin source and test files plus `docs/DAILY_PLAN.md`. The current-main `MainActivity.kt` was preserved; its existing Daily Plan callbacks and `QuranWirdTargetResolver` contract were checked against the transferred screen signature. No MainActivity change was needed.
+- **Preserved scope:** all mainline Quran.ws/QVP installer and Quran source work, V11 content, prayer changes, outside-app bubble/curtain integration, Android workflow, version/build identity and signing configuration remain inherited from main. No bubble/curtain implementation file was changed.
+- **UI source included:** full-screen vertical scrolling for the Daily Plan page and a visible Hijri-calendar action; these are source-level changes, not device-accepted UI.
+- **Validation:** no CI run is yet associated with this integration branch commit; no compile/test/lint result is claimed. Opening a Draft PR should trigger the repository's PR verification workflow, which is configured to run quality checks without building an APK.
+- **Delivery boundary:** no APK, Release artifact, merge, version/build change, package-ID change, signing-key change, or physical-device acceptance is claimed.
+- **Canonical ownership:** `main` remains the source of truth for all existing product code and cross-workstream state; this integration branch owns only the proposed Daily Plan/calendar delta until review and merge. Detailed feature behavior is owned by `docs/DAILY_PLAN.md`.
+
+---
+
 ## Coordinator checkpoint — 2026-12-08 18:30 UTC
 
-**Authoritative current main:** `8d315638a4c4488fa488c6fb76a5c6dc787dc692`. Product version `0.3.0-dev`; build/versionCode `10`; Debug only. No Release build is authorized.
+**Main SHA recorded at this historical checkpoint:** `8d315638a4c4488fa488c6fb76a5c6dc787dc692`. Product version `0.3.0-dev`; build/versionCode `10`; Debug only. No Release build is authorized.
 
 **Scope split:** Bubble and side-curtain work (PR #31 and its related files) is owned by the user's separate conversation. This coordinator must not edit, cherry-pick, merge, or reformat bubble/curtain implementation files. Remaining Azkar work stays here: Prayer/Adhan, Mushaf, core Dhikr and Daily Plan (excluding bubble/curtain), import/editorial safety, widgets, settings, visual system, integration and QA. Avoid simultaneous edits to shared files; coordinate through PRs and exact commit evidence. No independent background agents have reported; role assignments are review responsibilities, not proof of autonomous agents.
 

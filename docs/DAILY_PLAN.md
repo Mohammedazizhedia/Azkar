@@ -256,3 +256,11 @@ Dedup:
 - This confirms the calendar work has not reached `main`; an APK built from current `main` would not show the new Hijri calendar. The installed APK's exact source commit/build provenance is still unknown, so do not assert which APK was installed without its build metadata.
 - Latest compare currently reports PR branch 117 commits ahead and 145 behind `main`, status `diverged`, and PR #43 is not mergeable. Its base SHA is stale (`9dda899b7c9fd0fa46b07caf7d7048a84dfb1187`). Do not merge, force-push, or rebase blindly. First inspect the 145 incoming main commits and identify overlaps, especially shared app navigation and Quran reader changes; then prepare a coordinated integration branch/merge plan.
 - Feature branch UI correction commit: `c309d89deaa6eecd26e69c63e13af2fe624737fc`; latest docs checkpoint at time of writing follows it. Exact-HEAD CI remains absent. No APK built, no device acceptance, no merge.
+
+
+## Current clean-main integration checkpoint — 2026-12-09
+
+- Source specification is now present on `integration/daily-plan-mainline-2026-12-09`, based on main `0f7b233469531e9efc3b3b563917e5e1680bb72d`.
+- Implementation transfer commit: `b4aa2aae6becdae30f952cf0a6417ecf631a4473`; it contains the calendar, date stores, closure archive/coordinator, Daily Plan dashboard update and their tests.
+- PR #43 remains Draft/unmerged and is retained only as the historical source branch; its ancestry was not merged.
+- Current-main navigation and Quran resolver were preserved. Exact-head CI and physical-device acceptance remain pending; no APK was built.

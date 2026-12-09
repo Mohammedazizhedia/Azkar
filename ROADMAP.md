@@ -1,3 +1,15 @@
+## Daily Plan and Hijri calendar — clean-main integration checkpoint (2026-12-09)
+
+- [x] Create a clean integration branch directly from current main `0f7b233469531e9efc3b3b563917e5e1680bb72d`.
+- [x] Transfer the Daily Plan dashboard, closure/archive layer, local Eid-date settings, offline Hijri calendar, domain engines, and their JVM/Android test sources from PR #43 without importing its stale branch ancestry.
+- [x] Preserve current-main Quran.ws/QVP, V11, prayer, bubble/curtain, Android workflow, package identity, version/build, and signing files; keep current-main `MainActivity.kt` and its Quran resolver callback.
+- [ ] Obtain exact-head PR verification for the integration commit; no CI result is claimed yet.
+- [ ] Review and fix any compilation, unit-test, Android test-compilation, lint, or Quran-package validation failures.
+- [ ] Validate the actual calendar, plan navigation, and tablet/phone layouts on Huawei MatePad 2023 and an Android phone.
+- No APK was built. Source transfer is not UI acceptance or feature completion.
+
+---
+
 ## Prayer experience — verification checkpoint (2026-12-08)
 
 - Active branch: `feature/prayer-experience-implementation`; PR [#28](https://github.com/Mohammedazizhedia/Azkar/pull/28) is open and unmerged. No changes have been merged into `main`.
