@@ -132,4 +132,24 @@ class AdhkarExperiencePreferencesTest {
             BubbleOverlayGestureClassifier.classify(-32, 6, 8))
     }
 
+    @Test fun overlayGestureSessionLocksVerticalReadingAgainstLaterDiagonalDrift() {
+        val session = BubbleOverlayGestureSession(touchSlop = 8)
+
+        assertEquals(BubbleOverlayGestureAxis.VERTICAL_SCROLL, session.update(3, 18))
+        assertEquals(BubbleOverlayGestureAxis.VERTICAL_SCROLL, session.update(42, 20))
+        assertEquals(BubbleOverlayGestureAxis.VERTICAL_SCROLL, session.axis)
+
+        session.reset()
+        assertEquals(BubbleOverlayGestureAxis.UNDECIDED, session.axis)
+    }
+
+    @Test fun overlayGestureSessionLocksHorizontalDragUntilReset() {
+        val session = BubbleOverlayGestureSession(touchSlop = 8)
+
+        assertEquals(BubbleOverlayGestureAxis.HORIZONTAL_DRAG, session.update(24, 4))
+        assertEquals(BubbleOverlayGestureAxis.HORIZONTAL_DRAG, session.update(25, 40))
+        session.reset()
+        assertEquals(BubbleOverlayGestureAxis.VERTICAL_SCROLL, session.update(2, 30))
+    }
+
 }
