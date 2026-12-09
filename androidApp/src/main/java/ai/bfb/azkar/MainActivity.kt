@@ -1545,8 +1545,14 @@ private fun AzkarApp(
                                         }
                                     }
                                     if (subgroupId in expandedDrawerSubgroupIds) {
-                                        Column(Modifier.padding(start = 18.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                            subgroupEntries.forEach { entry ->
+                                        val subgroupOrderedEntries = remember(allAdhkar, personalizationRevision, selectedCollection, subgroupId) {
+                                            personalizationRepository.ordered(
+                                                dhikrOrderScopeId(selectedCollection, subgroupId),
+                                                subgroupEntries
+                                            )
+                                        }
+                                        Column(Modifier.padding(start = 12.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                            subgroupOrderedEntries.forEach { entry ->
                                                 Row(
                                                     Modifier.fillMaxWidth()
                                                         .padding(vertical = 2.dp)
@@ -1581,7 +1587,7 @@ private fun AzkarApp(
                                                             drawerItemCenters["dhikr_handle:${entry.id}"] = it.positionInRoot().y + it.size.height / 2f
                                                         }.drawerFreeReorderDragHandle(
                                                             itemId = "dhikr:${entry.id}",
-                                                            itemOrder = subgroupEntries.map { "dhikr:${it.id}" },
+                                                            itemOrder = subgroupOrderedEntries.map { "dhikr:${it.id}" },
                                                             itemCenters = drawerItemCenters,
                                                             handleCenterKey = "dhikr_handle:${entry.id}",
                                                             scrollState = drawerScrollState,
