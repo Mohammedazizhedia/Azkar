@@ -70,22 +70,31 @@ internal class OutsideAppDhikrBubbleService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        when (intent?.action) {
-            ACTION_STOP -> { stopOverlay(); return START_NOT_STICKY }
-            ACTION_FOREGROUND -> { appForeground = true; removeBubble(); return START_NOT_STICKY }
-            ACTION_BACKGROUND -> { appForeground = false; renderBubble(); return START_NOT_STICKY }
-            ACTION_RESTORE -> { dismissed = false; renderBubble(); return START_NOT_STICKY }
+        // Stop must always remain available, even after the user revokes overlay permission.
+        if (intent?.action == ACTION_STOP) {
+            stopOverlay()
+            return START_NOT_STICKY
         }
 
+        // Re-check the master/outside-app switches and system permission for every command,
+        // including notification Restore and lifecycle signals. This prevents a stale service
+        // notification from keeping the foreground service alive after permission revocation.
         val repository = SharedPreferencesAdhkarExperiencePreferencesRepository(applicationContext)
         preferences = runCatching { repository.loadBubble() }.getOrDefault(DhikrBubblePreferences())
-        dhikrText = intent?.getStringExtra(EXTRA_DHIKR_TEXT)?.take(500) ?: dhikrText
         if (!OutsideAppBubbleActivationPolicy.shouldRun(
                 preferences.enabled, preferences.showOutsideApp, Settings.canDrawOverlays(this)
             )) {
             stopOverlay()
             return START_NOT_STICKY
         }
+
+        when (intent?.action) {
+            ACTION_FOREGROUND -> { appForeground = true; removeBubble(); return START_NOT_STICKY }
+            ACTION_BACKGROUND -> { appForeground = false; renderBubble(); return START_NOT_STICKY }
+            ACTION_RESTORE -> { dismissed = false; renderBubble(); return START_NOT_STICKY }
+        }
+
+        dhikrText = intent?.getStringExtra(EXTRA_DHIKR_TEXT)?.take(500) ?: dhikrText
         try {
             startForegroundCompat()
             handler.removeCallbacks(expiry)
