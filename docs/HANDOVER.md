@@ -1297,3 +1297,5 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - Bubble/curtain work remains out of scope and untouched.
 
 - Integration fix: `DailyPlanDashboardScreen` now passes the merged `eidDates` map (manual override map plus inferred Hijri Eid dates for missing keys) to `closeDay`. This was corrected in commit `8101154737205b8674c20b586a2bda630b1158d9`; before this fix, the automatic dates were calculated but not used at closure.
+
+- Calendar UI polish commit `eaf5743bb8c705090498646945770d5492948ea7`: major Hijri occasions now show readable compact labels and highlighted cells; Friday/Monday/Thursday markers remain present.

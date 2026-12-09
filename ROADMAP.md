@@ -1066,3 +1066,5 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - [ ] Consider an optional date-specific manual prayer timetable workflow for users who do not use calculated prayer times.
 
 - [x] Review and correct the final handoff of inferred Hijri Eid dates into the existing day-closure coordinator; explicit manual overrides retain priority (commit `8101154737205b8674c20b586a2bda630b1158d9`).
+
+- [x] Give special Hijri dates readable day-cell labels and visual emphasis rather than a generic dot.

@@ -213,3 +213,5 @@ Dedup:
 - Calendar dates are estimates from the device's Umm al-Qura chronology, not a declaration of local moon sighting. The adjustment exists so the user can align the display with their local authority. Exact-head CI and device verification are still pending.
 
 - Integration review found and corrected a wiring omission: the first UI implementation built the inferred Eid map but the close action passed only the manually entered map. The current implementation passes the merged map to `DailyPlanClosureCoordinator.closeDay`; explicit manual dates win over inferred dates.
+
+- Calendar day cells use explicit compact labels for major Hijri occasions and distinct highlighting; selected-day details retain the full Arabic occasion name.

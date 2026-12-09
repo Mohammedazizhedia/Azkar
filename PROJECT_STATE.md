@@ -1979,3 +1979,5 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Follow-up source correction commit 6000ff76506a8a2ad6f5a1477a85e43464a8a8d9 removed escaped Kotlin string-template markers from the Hijri label and prayer-detail UI; the resulting values now interpolate normally. Exact-head CI remains unavailable for this commit.
 
 - Integration review follow-up: the first calendar UI pass calculated the inferred Eid-date map but did not pass it into the closure coordinator. Fixed in commit `8101154737205b8674c20b586a2bda630b1158d9`: `closeDay` now receives the merged map (manual overrides first, inferred Hijri Eids for missing dates second). This makes automatic Eid classification effective at closure. Exact-head Actions validation is still pending.
+
+- Calendar presentation polish: Eid days, Arafah, Tashreeq, the first ten days, Ramadan, and Ashura now receive visible day-cell labels/highlights where applicable; Friday and Monday/Thursday retain their weekday markers. Commit: `eaf5743bb8c705090498646945770d5492948ea7`.

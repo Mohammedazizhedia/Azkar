@@ -1208,3 +1208,5 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Added JVM unit tests. Exact-head CI and device acceptance remain pending; no APK produced.
 
 - Fixed the Daily Plan closure call to pass the merged automatic Hijri Eid map instead of only the manual override store, preserving manual priority.
+
+- Improved calendar day-cell markers for Eid, Arafah, Tashreeq, Ramadan, Ashura, and the first ten days of Dhul Hijjah.
