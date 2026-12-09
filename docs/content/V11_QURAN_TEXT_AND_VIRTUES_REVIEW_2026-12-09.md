@@ -272,3 +272,12 @@ Documentation-only initial pass. No source JSON or runtime code has been changed
 - No source text has been edited in this audit.
 
 **Coverage note:** this semantic pass now includes the listed late-range rows. Exact character-by-character comparison of all 119 rows against Tanzil Uthmani 1.1 remains a separate pending gate.
+
+
+## Exact-text comparison readiness check
+
+- The repository's current `androidApp/src/main/assets/content/` directory contains only `azkar-encyclopedia-v11.source.json`; no pinned local Tanzil/Mushaf corpus or Quran text checksum manifest is present in that directory.
+- Therefore, this review does not claim an exact-string comparison based on an in-repository canonical corpus. The next exact-text gate must obtain the official Tanzil Uthmani 1.1 source (or a verified copy with its unchanged attribution/license block), record the exact downloaded artifact and SHA-256, and compare each V11 ayah range against its `surah:ayah` references.
+- Tanzil's published terms permit verbatim distribution only; a normalization routine may be used for diagnostics to detect differences, but must never rewrite or silently normalize the Quranic text that is shipped/displayed.
+- Do not add a third-party Quran text dump as a replacement source without establishing its provenance against Tanzil/Madinah Mushaf and its applicable terms.
+
