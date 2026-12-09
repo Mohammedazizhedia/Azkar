@@ -10,12 +10,12 @@ The user-provided key file was found in the Library:
 - Its X.509 certificate SHA-256 is `8c2d244d8751e5a993f89ba989d11c4539d7bd78525c4de3b00161c98de1ccb3`.
 
 The associated GitHub Actions secret names supplied by the user are:
-- Keystore bytes: `AZKAR_DEBUG_KEYSTORE_BASE64`
+- Keystore bytes: `AZKAR_KEYSTORE_BASE64`
 - Store password: `AZKAR_KEYSTORE_PASSWORD`
 - Alias: `AZKAR_KEY_ALIAS`
 - Private-key password: `AZKAR_KEY_PASSWORD`
 
-The workflow maps these existing names to the internal Debug signing environment variables. Do not ask the user to upload the keystore again or create another key.
+The workflow reads the existing keystore secret `AZKAR_KEYSTORE_BASE64` and maps the existing password and alias secrets to the internal Debug signing environment variables. No new GitHub Actions secret is required. Do not ask the user to upload the keystore again or create another key.
 
 ## Installed Build 10 identity — verified from the exact Actions artifact
 
@@ -46,7 +46,7 @@ Do not:
 ## CI safeguards added
 
 - Keep Debug and Release keys separate.
-- Map the user's existing Actions secrets to the Debug Gradle signing variables.
+- Read the existing keystore secret `AZKAR_KEYSTORE_BASE64` (not the nonexistent `AZKAR_DEBUG_KEYSTORE_BASE64`) and map the existing password/alias secrets to the Debug Gradle signing variables.
 - Verify the JKS alias and certificate fingerprint in CI without producing an APK.
 - Compare the resulting Debug APK signature again before any packaging.
 - Require the explicit `allow_one_time_signing_migration` workflow input, default false, alongside `build_debug_apk`; no automatic push-triggered Debug APK build.
