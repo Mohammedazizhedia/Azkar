@@ -40,9 +40,15 @@ internal fun presentDhikrText(rawText: String): DhikrTextPresentation {
     ).firstOrNull { body.contains(it) }
     val basmalaIndex = basmala?.let { body.indexOf(it) } ?: -1
     val leading = if (basmalaIndex > 0) body.substring(0, basmalaIndex).trim() else ""
-    val content = if (basmalaIndex >= 0) {
+    val content = (if (basmalaIndex >= 0) {
         body.substring(basmalaIndex + requireNotNull(basmala).length).trim().removePrefix("*").trim()
-    } else body
+    } else body).let { value ->
+        if (value.startsWith("{") && value.endsWith("}")) {
+            value.substring(1, value.length - 1).trim()
+        } else {
+            value
+        }
+    }
 
     return DhikrTextPresentation(
         leadingText = leading,
