@@ -757,7 +757,12 @@ internal fun DailyPlanDashboardScreen(
             specialDateStore.load()
         }.onSuccess { updated ->
             eidDatesLoad = Result.success(updated)
-            notice = if (kind == null) "تم إزالة تصنيف العيد من $date" else "تم حفظ $date كتاريخ $selectedEidKindLabel"
+            notice = when (kind) {
+                null -> "تم إزالة تصنيف العيد من $date"
+                PlanDayKind.EID_FITR -> "تم حفظ $date كتاريخ عيد الفطر"
+                PlanDayKind.EID_ADHA -> "تم حفظ $date كتاريخ عيد الأضحى"
+                else -> "تم تحديث تصنيف اليوم $date"
+            }
         }.onFailure { failure ->
             eidDatesLoad = Result.failure(failure)
             notice = failure.message ?: "تعذر حفظ تاريخ العيد"
