@@ -75,8 +75,6 @@ internal fun DhikrFloatingBubbleOverlay(
     val haptics = LocalHapticFeedback.current
     val view = LocalView.current
     val density = LocalDensity.current
-    val viewportWidth = with(density) { 360.dp.toPx() }
-    val viewportHeight = with(density) { 720.dp.toPx() }
 
     val closedDiameter = maxOf(preferences.sizeDp, 104).dp
     val expandedDiameter by animateDpAsState(
