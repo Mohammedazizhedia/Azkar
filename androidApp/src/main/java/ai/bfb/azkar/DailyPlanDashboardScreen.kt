@@ -834,7 +834,7 @@ internal fun DailyPlanDashboardScreen(
     val adhkarGroups = tasks.filter { it.dhikrId != null }.groupBy { it.detail.ifBlank { "أذكار أخرى" } }
     val dhikrById = remember(adhkarOptions) { adhkarOptions.associateBy { it.id } }
 
-    Column(Modifier.fillMaxSize().background(palette.background).padding(horizontal = 14.dp)) {
+    Column(Modifier.fillMaxSize().background(palette.background).verticalScroll(rememberScrollState()).padding(horizontal = 14.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
             IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, contentDescription = "رجوع", tint = palette.text) }
             Column(Modifier.weight(1f)) {
@@ -845,8 +845,14 @@ internal fun DailyPlanDashboardScreen(
                     fontSize = 11.sp
                 )
             }
-            TextButton(onClick = { showIslamicCalendar = true }) {
-                Text("التقويم الهجري", fontSize = 11.sp)
+            FilledTonalButton(
+                onClick = { showIslamicCalendar = true },
+                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+                modifier = Modifier.heightIn(min = 38.dp)
+            ) {
+                Icon(Icons.Default.Today, contentDescription = null, modifier = Modifier.size(15.dp))
+                Spacer(Modifier.width(5.dp))
+                Text("التقويم الهجري", fontSize = 10.sp, maxLines = 1)
             }
             TextButton(onClick = {
                 DatePickerDialog(
@@ -1177,12 +1183,11 @@ internal fun DailyPlanDashboardScreen(
                 textAlign = TextAlign.Center
             )
         } else {
-            LazyColumn(
-                Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(7.dp),
-                contentPadding = PaddingValues(bottom = 14.dp)
+            Column(
+                Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(7.dp)
             ) {
-                items(tasks, key = { it.id }) { task ->
+                tasks.forEach { task ->
                     val sameGroupTasks = tasks.filter { it.dhikrId != null && it.detail == task.detail }
                     val groupPosition = sameGroupTasks.indexOfFirst { it.id == task.id }
                     Surface(
