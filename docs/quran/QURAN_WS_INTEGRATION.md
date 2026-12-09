@@ -87,3 +87,9 @@ The separate QVP Android 0.11.0 AAR is pinned in Gradle to its official release 
 - Added `QuranWsPageStore` as a read-only accessor for an already installed package. It reads root-level `NNN.qvp` files, enforces page bounds 1–604, checks the `QVP1` magic, format version 1, and that the embedded page number matches its filename.
 - Added JVM tests for valid page access, invalid bounds, mismatched embedded page numbers, and bad magic.
 - The store intentionally does not claim archive/signature/hash validation and is not an installer. It must only receive the final directory produced by the future dedicated signed `madinah_pages` installer after checking the outer archive digest, internal `VERSION.json` hashes, all 604 QVP pages, and atlas coverage.
+
+## CI verification of the upstream page archive
+
+- Added `scripts/verify-quran-ws-page-package.py` and wired it into `.github/workflows/build-android.yml`.
+- The CI gate downloads only the pinned `data-v0.7.0` release asset, checks the exact outer size and SHA-256 before opening the archive, rejects unsafe/non-regular tar entries, validates `VERSION.json` and its per-file digests, and checks all 604 QVP1 page headers/numbers, 604 word sidecars, 114 surah-name QVP/SVG assets, atlas files, and optional letter-layer/ornament metadata.
+- This verifies the published data package in CI without copying the 51.8 MB page archive into the app repository or APK. The package installer still needs a separate signed `madinah_pages` workflow.
