@@ -184,7 +184,7 @@ object AzkarEncyclopediaJsonImporter {
             value.removePrefix("مقترح - ").removePrefix("مَقْتَرَحٌ — ").removePrefix("مَقْتَرَحٌ - ").trim()
 
         fun displayGroupTitle(value: String): String =
-            if (isProposedGroup(value)) "مقترح — \${cleanGroupTitle(value)}" else cleanGroupTitle(value)
+            if (isProposedGroup(value)) "مقترح — ${cleanGroupTitle(value)}" else cleanGroupTitle(value)
 
         fun sectionId(title: String): String {
             val clean = cleanGroupTitle(title)
