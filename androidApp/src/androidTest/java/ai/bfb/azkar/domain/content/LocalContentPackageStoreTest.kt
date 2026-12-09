@@ -348,4 +348,23 @@ class LocalContentPackageStoreTest {
         assertEquals(BatchStatus.DRAFT, store.readStaged(original.batch.id, 3)?.batch?.status)
     }
 
+    @Test
+    fun changedAuthoritativeSourceHashRefreshesOnlyTheUnreviewedAuthoritativeDraft() {
+        val original = draft(batchId = "azkar-encyclopedia-old-hash")
+        store.installAuthoritativeDraft(original)
+        val userStaged = draft(batchId = "user-import-preserved")
+        store.stage(userStaged)
+
+        val newerSource = draft(
+            batchId = "azkar-encyclopedia-new-hash",
+            text = "نص الموسوعة بعد تحديث المصدر"
+        )
+        val refreshed = store.installAuthoritativeDraft(newerSource)
+
+        assertEquals(newerSource, refreshed)
+        assertEquals(newerSource, store.readCurrent())
+        assertEquals(BatchStatus.SUPERSEDED, store.readStaged(original.batch.id, 1)?.batch?.status)
+        assertTrue(store.listStaged().any { it.batch.id == userStaged.batch.id })
+    }
+
 }
