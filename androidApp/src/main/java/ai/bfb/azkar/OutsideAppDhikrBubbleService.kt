@@ -1,6 +1,5 @@
 package ai.bfb.azkar
 
-import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -11,7 +10,6 @@ import android.content.pm.ServiceInfo
 import android.graphics.PixelFormat
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
-import android.net.Uri
 import android.os.Build
 import android.os.Handler
 import android.os.IBinder
@@ -316,14 +314,14 @@ internal class OutsideAppDhikrBubbleService : Service() {
         @Volatile var isRunning: Boolean = false
             private set
 
-        fun sync(context: Context, preferences: DhikrBubblePreferences, dhikrText: String, appForeground: Boolean) {
+        fun sync(context: Context, preferences: DhikrBubblePreferences, dhikrText: String?, appForeground: Boolean) {
             if (!preferences.enabled || !preferences.showOutsideApp || !Settings.canDrawOverlays(context)) {
                 context.stopService(Intent(context, OutsideAppDhikrBubbleService::class.java))
                 return
             }
             val intent = Intent(context, OutsideAppDhikrBubbleService::class.java)
-                .putExtra(EXTRA_DHIKR_TEXT, dhikrText)
                 .putExtra(EXTRA_APP_FOREGROUND, appForeground)
+            if (dhikrText != null) intent.putExtra(EXTRA_DHIKR_TEXT, dhikrText)
             ContextCompat.startForegroundService(context, intent)
         }
 
