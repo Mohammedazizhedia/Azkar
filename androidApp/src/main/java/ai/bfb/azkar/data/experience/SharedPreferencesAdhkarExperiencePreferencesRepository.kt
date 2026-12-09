@@ -39,7 +39,7 @@ class SharedPreferencesAdhkarExperiencePreferencesRepository(
             maxConcurrentBubbles = json.optInt("maxConcurrentBubbles", 3),
             chainCount = json.optInt("chainCount", 1),
             chainBubbleSizeDp = json.optInt("chainBubbleSizeDp", 52),
-            chainRiseDurationSeconds = json.optInt("chainRiseDurationSeconds", 12),
+            chainRiseDurationSeconds = json.optInt("chainRiseDurationSeconds", 45),
             longTextDisplayEnabled = json.optBoolean("longTextDisplayEnabled", false)
         )
     }
