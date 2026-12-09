@@ -1,3 +1,10 @@
+## Legacy duplicate cleanup — 2026-12-10
+
+- CI on obsolete head `2c33c3485e72f8c88b33667dba07d4086949cd5e` found a legacy-plan regression: duplicate individual Dhikr tasks already in the saved list were not removed by merge.
+- Fixed by deduplicating existing and incoming manual Dhikr tasks using canonical V11 IDs, while explicitly preserving date-scoped `default_` routine cards so morning/evening can intentionally share daily-awrad/major-hizb members.
+- Added regression coverage for legacy duplicates and intentional morning/evening shared members.
+- This fix is newer than the failed run; current head requires its own CI result. No APK/device acceptance claimed.
+
 ## Future-date default seeding — 2026-12-10
 
 - The V11 Morning/Evening/Sleep defaults are seeded for any selected plan date on or after today, not only today/tomorrow. Past dates are never auto-populated or rewritten.

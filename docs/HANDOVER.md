@@ -1,3 +1,7 @@
+## 2026-12-10 — Legacy duplicate cleanup
+
+The merge helper now deduplicates existing and incoming manual Dhikr tasks by canonical V11 ID. It deliberately preserves separate date-scoped default Morning/Evening/Sleep cards, including the intentional shared daily-awrad/major-hizb members. This change fixes the failure found on obsolete CI head `2c33c348...`; current head still needs exact-head CI.
+
 ## 2026-12-10 — Future-date plan defaults
 
 The automatic V11 routine now seeds for any selected future plan date, not only today/tomorrow. Historical dates are left untouched. The alarm scheduler continues to schedule only its upcoming window and rebuilds it as the date approaches.

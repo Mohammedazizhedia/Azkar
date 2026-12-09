@@ -1,3 +1,7 @@
+## Legacy duplicate cleanup — 2026-12-10
+
+An obsolete CI run exposed existing manual Dhikr duplicates surviving the merge path. The merge helper now cleans legacy and incoming duplicates by canonical V11 ID while preserving separate default morning/evening cards and their intentional shared members. Exact-head CI remains required.
+
 ## Future-date routine seeding — 2026-12-10
 
 The automatic V11 routine can now be seeded for any selected future date (including calendar/Eid planning), while historical dates remain unchanged. Alarm delivery is still scheduled only for the upcoming window.

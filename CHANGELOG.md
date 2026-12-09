@@ -1,3 +1,8 @@
+## 2026-12-10 — Legacy plan duplicate cleanup
+
+- Merge now removes duplicate existing manual Dhikr tasks by canonical V11 ID while retaining separate default morning/evening routine cards that intentionally share daily-awrad/major-hizb members.
+- Added regression tests for both behaviors.
+
 ## 2026-12-10 — Future plan dates
 
 - Automatic V11 routine seeding now applies to any future plan date selected in the calendar, while leaving past dates untouched.

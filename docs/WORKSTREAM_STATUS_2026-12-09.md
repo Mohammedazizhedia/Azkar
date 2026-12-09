@@ -1,3 +1,8 @@
+## 2026-12-10 — Legacy duplicate cleanup
+
+- Existing and incoming manual Dhikr duplicates are removed by canonical V11 ID.
+- Default Morning/Evening cards remain distinct with intentional shared daily-awrad/major-hizb members.
+- Regression tests added; current head still needs exact-head CI.
 ## 2026-12-10 — Future-date defaults
 
 - Automatic routine seeding applies to any selected future date; past plans remain unchanged.

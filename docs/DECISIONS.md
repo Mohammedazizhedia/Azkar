@@ -1,3 +1,8 @@
+## 2026-12-10 — Legacy duplicates vs intentional default sharing
+
+- Deduplicate legacy/manual Dhikr tasks already in storage as well as new additions by canonical V11 master ID.
+- Do not collapse separate date-scoped default Morning and Evening cards even though their daily-awrad/major-hizb members are shared intentionally.
+
 ## 2026-12-10 — Future date defaults
 
 - Seed the automatic daily routine for any selected date on/after today so users can prepare plans beyond tomorrow. Never auto-populate historical dates.
