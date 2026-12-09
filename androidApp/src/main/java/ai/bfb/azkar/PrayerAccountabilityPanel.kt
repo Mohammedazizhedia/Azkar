@@ -30,6 +30,7 @@ import java.time.temporal.TemporalAdjusters
 internal fun PrayerAccountabilityPanel(
     date: LocalDate,
     openInitially: Boolean = false,
+    initialPrayer: FardPrayer? = null,
     surface: Color,
     accent: Color,
     text: Color,
@@ -50,6 +51,7 @@ internal fun PrayerAccountabilityPanel(
         mutableStateOf(initialConfigLoad.getOrDefault(PostPrayerFollowUpConfig()))
     }
     var expanded by remember { mutableStateOf(openInitially) }
+    var expandedPrayer by remember(date, initialPrayer) { mutableStateOf(initialPrayer) }
     var reasonMenuPrayer by remember { mutableStateOf<FardPrayer?>(null) }
     var storageError by remember {
         mutableStateOf(initial.exceptionOrNull()?.message)
@@ -129,7 +131,32 @@ internal fun PrayerAccountabilityPanel(
                         Modifier.fillMaxWidth().padding(vertical = 4.dp),
                         verticalArrangement = Arrangement.spacedBy(7.dp)
                     ) {
-                        Text(prayer.arabicLabel, color = text, fontWeight = FontWeight.SemiBold)
+                        Row(
+                            Modifier.fillMaxWidth().clickable { expandedPrayer = if (expandedPrayer == prayer) null else prayer },
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Text(prayer.arabicLabel, color = text, fontWeight = FontWeight.SemiBold)
+                                Text(
+                                    when (record.outcome) {
+                                        PrayerOutcome.IN_JAMAAH -> "تمت في جماعة"
+                                        PrayerOutcome.ON_TIME -> "تمت في الوقت"
+                                        PrayerOutcome.MISSED -> "فائتة"
+                                        PrayerOutcome.NOT_YET -> "لم أصل بعد"
+                                        PrayerOutcome.NOT_RECORDED -> "لم يُسجل بعد"
+                                    },
+                                    color = muted,
+                                    style = MaterialTheme.typography.labelSmall
+                                )
+                            }
+                            Icon(
+                                if (expandedPrayer == prayer) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                                contentDescription = if (expandedPrayer == prayer) "طي تفاصيل الصلاة" else "فتح تفاصيل الصلاة",
+                                tint = accent
+                            )
+                        }
+                        if (expandedPrayer == prayer) {
+                        Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                             PrayerOutcome.entries.filter { it != PrayerOutcome.NOT_RECORDED }.forEach { outcome ->
                                 val label = when (outcome) {
@@ -260,6 +287,8 @@ internal fun PrayerAccountabilityPanel(
                                     onChange = { updateRecord(PrayerAccountabilityEngine.setRawatib(record, after = it)) }
                                 )
                             }
+                        }
+                        }
                         }
                         if (prayer != FardPrayer.entries.last()) HorizontalDivider(color = muted.copy(alpha = 0.12f))
                     }

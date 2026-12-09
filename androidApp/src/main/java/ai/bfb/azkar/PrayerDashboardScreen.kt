@@ -76,6 +76,7 @@ internal fun PrayerDashboardScreen(
     glassOpacity: Float = 0.76f, glassGlow: Float = 0.24f,
     isDarkAppearance: Boolean = false,
     openAccountabilityInitially: Boolean = false,
+    initialAccountabilityPrayer: FardPrayer? = null,
     timeFormatPreference: TimeFormatPreference,
     onOpenPrayerDhikr: (List<String>) -> Unit = {}
 ) {
@@ -502,7 +503,7 @@ internal fun PrayerDashboardScreen(
                     }
                 }
                 }
-                item { PrayerAccountabilityPanel(date = current.first.toLocalDate(), openInitially = openAccountabilityInitially, surface = surface, accent = accent, text = text, muted = muted, onFollowUpConfigChanged = { PrayerAlarmScheduler.scheduleUpcoming(context.applicationContext) }, onOpenPrayerDhikr = onOpenPrayerDhikr) }
+                item { PrayerAccountabilityPanel(date = current.first.toLocalDate(), openInitially = openAccountabilityInitially, initialPrayer = initialAccountabilityPrayer, surface = surface, accent = accent, text = text, muted = muted, onFollowUpConfigChanged = { PrayerAlarmScheduler.scheduleUpcoming(context.applicationContext) }, onOpenPrayerDhikr = onOpenPrayerDhikr) }
                 item {
                     PrayerExpandableHeader(
                         title = "التنبيهات والصامت الذكي",

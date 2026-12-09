@@ -317,6 +317,7 @@ class MainActivity : ComponentActivity() {
                 AzkarApp(
                     openDailyPlan = intent?.getBooleanExtra("open_daily_plan", false) == true,
                     openPrayerAccountability = intent?.getBooleanExtra("open_prayer_accountability", false) == true,
+                    initialPrayerName = intent?.getStringExtra("open_prayer_name"),
                     openTomorrowPlanInitially = intent?.getBooleanExtra("open_tomorrow_plan", false) == true,
                     initialPlanDhikrId = intent?.getStringExtra("open_plan_task_dhikr_id"),
                     initialPlanTaskId = intent?.getStringExtra("open_plan_task_id"),
@@ -331,6 +332,7 @@ class MainActivity : ComponentActivity() {
 private fun AzkarApp(
     openDailyPlan: Boolean = false,
     openPrayerAccountability: Boolean = false,
+    initialPrayerName: String? = null,
     openTomorrowPlanInitially: Boolean = false,
     initialPlanDhikrId: String? = null,
     initialPlanTaskId: String? = null,
@@ -3047,6 +3049,7 @@ private fun AzkarApp(
                         glassGlow = palette.glassGlow,
                         isDarkAppearance = isDarkAppearance,
                         openAccountabilityInitially = openPrayerAccountabilityPanel,
+                        initialAccountabilityPrayer = initialPrayerName?.let { runCatching { ai.bfb.azkar.domain.prayer.FardPrayer.valueOf(it) }.getOrNull() },
                         onOpenPrayerDhikr = { canonicalIds ->
                             val matched = allAdhkar.filter { it.id in canonicalIds }
                             if (matched.isNotEmpty()) {
