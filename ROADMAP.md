@@ -1010,3 +1010,6 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - [x] Hide settings controls whose runtime behavior is not implemented (scheduled triggers/quiet hours, lock-screen request, reduced-motion); preserve stored fields.
 - [ ] Run exact-head CI after review fixes (no APK jobs).
 - [ ] Physical QA on Huawei MatePad 2023 and a current Android phone remains required before merge.
+- [x] Restrict curtain opening to explicitly enabled left/right edge gestures; disable broad drawer swipe recognition.
+- [x] Prevent configuration-change/rotation from being treated as app background.
+- [x] Make service synchronization re-read durable preferences before start, protecting notification Stop from stale UI snapshots.
