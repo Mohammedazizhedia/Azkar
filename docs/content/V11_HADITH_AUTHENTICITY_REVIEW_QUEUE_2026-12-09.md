@@ -294,3 +294,13 @@ A deeper lookup refined the preliminary notes above:
 - **ID 88 — the Abu Dawud 5077 citation supports a once-per-morning wording, not a ten-times count.** Its text says “من قال إذا أصبح…” and promises the reward of freeing one person, ten good deeds, removal of ten sins, and ten ranks ([Abu Dawud 5077 record](https://mohaddis.com/View/Abu-Daud/T2/5077)). Bukhari 3293 / Muslim 2691 support the hundred-times version and its distinct virtue. The source's attribution “للعشر والواحدة” to Abu Dawud 5077 is therefore not accurate as stated. The ten-times alternative needs its own exact hadith reference; keep it pending.
 
 These corrections supersede any overbroad wording in the initial ID 83 and ID 88 notes. The source JSON remains unchanged.
+
+## Fourth source-level checks — V11 IDs 93–95
+
+| V11 ID | Check | Evidence located | Finding / action |
+|---:|---|---|---|
+| 93 | “أعوذ بكلمات الله التامات من شر ما خلق” three times in the evening | Ahmad 7898 and Muslim 2709; [Dorar compares both source texts and grades](https://dorar.net/h/6HH9rv6I/osoul), [Muslim text](https://sunna.alifta.gov.sa/BookToc/ViewMatnPage?MainID=19815) | **V11's combined wording/count has support when the two routes are distinguished:** Ahmad 7898 contains the three-times-evening form and its protection from venomous bites that night; Muslim 2709 contains the shorter wording without the three-times clause. Do not cite Muslim alone for the three-times count. Ibn Baz grades the Ahmad route hasan in the cited record. |
+| 94 | Comprehensive dua for pardon and well-being morning/evening | Abu Dawud 5074; [primary text and grade](https://sunnah.com/abudawud%3A5074), [Dorar grading/takhrij](https://dorar.net/hadith/sharh/132342) | **Text, morning/evening timing, and non-fixed once-per-session reading are supported** by the cited Abu Dawud narration. V11 should preserve the reported wording variant “عورتي/عوراتي” as a variant rather than silently normalizing it. |
+| 95 | “اللهم عافني في بدني…” three times morning/evening | Abu Dawud 5090, Ahmad 20430; [Dorar grading and takhrij](https://dorar.net/h/X085ab3d), [Abu Dawud text](https://diwanalsunnah.com/ar/hadith/abudawud/4426) | **Text and three repetitions morning/evening supported.** Shu'ayb al-Arna'ut grades the chain hasan through corroboration and supporting routes. The appended refuge from disbelief, poverty, and grave punishment is present in the expanded narration; keep it attached only to the matching expanded variant. |
+
+**Progress:** 15 of 172 queued non-Quran rows have now received an initial source-level check. This does not mean all 15 are fully cleared: IDs 82, 83, 86, 88, and 90 retain variant/grading/attribution notes that must be reflected in the editorial outcome.
