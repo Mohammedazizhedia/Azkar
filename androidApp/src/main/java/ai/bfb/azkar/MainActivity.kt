@@ -268,7 +268,11 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onStop() {
-        OutsideAppDhikrBubbleService.setAppForeground(this, false)
+        // A configuration change (for example tablet rotation) immediately recreates the
+        // activity; it is not a real app-background transition and must not flash the overlay.
+        if (!isChangingConfigurations) {
+            OutsideAppDhikrBubbleService.setAppForeground(this, false)
+        }
         super.onStop()
     }
 
