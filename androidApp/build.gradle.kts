@@ -91,6 +91,9 @@ dependencies {
     implementation("androidx.work:work-runtime-ktx:2.10.0")
     // Ed25519 verification is required below Android 13 (API 33).
     implementation("org.bouncycastle:bcprov-jdk18on:1.87")
+    // Quran.ws source-verified Hafs text and native vector Mushaf page renderer.
+    implementation("ws.quran:quran-text:0.1.0")
+    implementation("ws.quran:qvp-android:0.3.0")
     debugImplementation("androidx.compose.ui:ui-tooling")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")
