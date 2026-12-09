@@ -290,6 +290,8 @@ class MainActivity : ComponentActivity() {
         // was denied. Rebuild the upcoming window whenever the user returns after
         // changing notification permission in system settings.
         runCatching { DailyPlanAlarmScheduler.deliverPendingIfPermitted(this) }
+        runCatching { DailyPlanAlarmScheduler.deliverPendingIfPermitted(this) }
+        runCatching { PrayerAlarmScheduler.deliverPendingPostPrayerFollowUpsIfPermitted(this) }
         runCatching { DailyPlanAlarmScheduler.scheduleUpcoming(this) }
         // Reconcile prayer follow-ups on launch/resume, including the first run
         // when the default 30-minute post-prayer reminders have no saved preference yet.
