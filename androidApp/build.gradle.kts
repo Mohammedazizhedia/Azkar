@@ -66,7 +66,7 @@ android {
         buildConfigField("String", "APP_VERSION", "\"$appVersion\"")
         buildConfigField("int", "APP_BUILD_NUMBER", appBuildNumber.toString())
         // Ed25519 SubjectPublicKeyInfo (X.509 DER), pinned in the client. The catalog private key stays outside the repository.
-        buildConfigField("String", "QURAN_CATALOG_PUBLIC_KEY_X509", "\"MCowBQYDK2VwAyEAREXC+2Kwqq4uQw4OVHHDscf0g2Ov17P2tGYUWdHWTqI=\"")
+        buildConfigField("String", "QURAN_CATALOG_PUBLIC_KEY_X509", "\"MCowBQYDK2VwAyEAQwz5zTEhGNYF17xskvsN+bKYJtlBOa+d5nTOfhq197Q=\"")
     }
 
     buildFeatures {

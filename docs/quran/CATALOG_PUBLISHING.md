@@ -45,3 +45,13 @@ In Azkar, open the Quran reader → Download Center → paste the stable catalog
 - No Quran Foundation Content Sync data, tafsir, translation or recitation is included.
 - No Android APK is built or uploaded by this workflow.
 - Android application-signing secrets are not read or changed.
+
+
+## Catalog signing key rotation — 2026-12-10
+
+The previous repository setup did not include `AZKAR_QURAN_CATALOG_PRIVATE_KEY_BASE64`. A new dedicated Ed25519 key pair was generated for catalog signing. The Android-pinned public key is now expected to be:
+
+- X.509 DER Base64: `MCowBQYDK2VwAyEAQwz5zTEhGNYF17xskvsN+bKYJtlBOa+d5nTOfhq197Q=`
+- Public-key DER SHA-256: `429911e81b661f049ae7058e6de90fe977f796d91e08c8b8be52afa20c5d2260`
+
+Add the matching PKCS#8 DER Base64 private key as the GitHub Actions repository secret `AZKAR_QURAN_CATALOG_PRIVATE_KEY_BASE64`. Keep the private key out of the repository and chat. This key is independent of all `AZKAR_KEYSTORE_*` Android signing secrets. The new public key must be merged and CI-verified before running the publisher workflow.
