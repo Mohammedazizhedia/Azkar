@@ -113,4 +113,23 @@ class AdhkarExperiencePreferencesTest {
         assertTrue(HiddenAdhkarRestorationPolicy.shouldRestoreOnReturn(returnOnly, didLeaveCategory = true))
         assertFalse(HiddenAdhkarRestorationPolicy.shouldRestoreOnReturn(returnOnly, didLeaveCategory = false))
     }
+
+    @Test fun overlayGestureClassifierKeepsVerticalReadingSeparateFromHorizontalDrag() {
+        assertEquals(BubbleOverlayGestureAxis.UNDECIDED,
+            BubbleOverlayGestureClassifier.classify(4, 3, 8))
+        assertEquals(BubbleOverlayGestureAxis.VERTICAL_SCROLL,
+            BubbleOverlayGestureClassifier.classify(5, 24, 8))
+        assertEquals(BubbleOverlayGestureAxis.HORIZONTAL_DRAG,
+            BubbleOverlayGestureClassifier.classify(30, 8, 8))
+        assertEquals(BubbleOverlayGestureAxis.VERTICAL_SCROLL,
+            BubbleOverlayGestureClassifier.classify(12, 20, 8))
+    }
+
+    @Test fun overlayGestureClassifierRequiresClearHorizontalDominance() {
+        assertEquals(BubbleOverlayGestureAxis.UNDECIDED,
+            BubbleOverlayGestureClassifier.classify(10, 9, 8))
+        assertEquals(BubbleOverlayGestureAxis.HORIZONTAL_DRAG,
+            BubbleOverlayGestureClassifier.classify(-32, 6, 8))
+    }
+
 }
