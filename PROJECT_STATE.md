@@ -2174,3 +2174,9 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Updated `ChainOfBubblesOverlay.kt` to consume the persisted `BubblePalette` and `opacityPercent` rather than rendering a fixed hard-coded gradient. The selected palette now controls fill and rim, and opacity applies to the bubble surface.
 - External-app non-appearance is not yet resolved. The service is gated by saved master/outside-app switches, `Settings.canDrawOverlays`, foreground-service startup, and app-background lifecycle delivery. Must verify the user's permission state and exact device behavior before claiming a fix.
 - No APK, CI success, or physical-device acceptance is claimed. No merge or Release/signing change.
+
+
+## External bubble empty-text regression follow-up — 2026-12-10
+- Root cause identified in the 2026-12-09 bubble integration: `OutsideAppDhikrBubbleService.sync` treated a blank dhikr candidate as a reason to stop the service. `MainActivity` now supplies candidates filtered by the long-adhkar preference, so an empty eligible list could shut down the external overlay. The prior integration passed null/used `سبحان الله وبحمده` as fallback and did not have this blank-text shutdown gate.
+- Follow-up commit `958dfb0b43f0b20fa236c0804a50e73ac7cbbac5` sanitizes blank text to null and only stops the service for disabled persisted switches, missing overlay permission, or unavailable preferences. Existing service text is preserved; a fresh service uses its existing default.
+- Earlier exact-head checks for PR #86 passed Kotlin/tests/lint and Debug keystore verification, but the APK job was skipped. This new follow-up commit requires fresh exact-head CI; no APK or device test is claimed.
