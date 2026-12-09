@@ -26,12 +26,13 @@ class AzkarEncyclopediaAssetImportTest {
 
         val imported = AzkarEncyclopediaJsonImporter.importDraft(json, "asset-v11-test")
 
-        assertEquals(289, imported.dhikr.size)
-        assertEquals(348, imported.placements.size)
+        assertEquals(288, imported.dhikr.size)
+        assertEquals(347, imported.placements.size)
         assertEquals(25, imported.placements.mapNotNull { it.sectionId }.distinct().size)
         assertTrue(imported.placements.all { it.sectionId != null })
         assertFalse(imported.dhikr.any { it.id == "encyclopedia-v11-069" })
-        assertFalse(imported.placements.any { it.sourceItemId == 69 })
+        assertFalse(imported.dhikr.any { it.id == "encyclopedia-v11-196" })
+        assertFalse(imported.placements.any { it.sourceItemId == 69 || it.sourceItemId == 196 })
         assertTrue(imported.dhikr.none { it.bodyAr.contains("حقل نوع المادة") })
         assertTrue(imported.placements.any {
             it.sectionTitleAr == "مقترح — أدعية القرآن" && it.sectionId?.startsWith("proposed-") == true
