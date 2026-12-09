@@ -1555,7 +1555,7 @@ private fun AzkarApp(
                     Modifier.fillMaxWidth().height(56.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    if (isAdhkarExperienceRoute && curtainPreferences.showHamburgerTrigger) {
+                    if (isAdhkarExperienceRoute && curtainPreferences.enabled && curtainPreferences.showHamburgerTrigger) {
                         IconButton(onClick = { scope.launch { drawerState.open() } }) {
                             Icon(Icons.Default.Menu, contentDescription = "فتح قوائم الأذكار", tint = palette.accent)
                         }
@@ -1941,7 +1941,7 @@ private fun AzkarApp(
                                         if (selectedCollection == "favorites") "استخدم علامة القلب على أي ذكر ليظهر هنا." else "اختر قسمًا آخر من قائمة الأذكار.",
                                         color = palette.muted, fontSize = 11.sp
                                     )
-                                    if (curtainPreferences.showHamburgerTrigger) {
+                                    if (curtainPreferences.enabled && curtainPreferences.showHamburgerTrigger) {
                                         TextButton(onClick = { scope.launch { drawerState.open() } }) {
                                             Text("استعراض الأقسام", color = palette.accent)
                                         }
