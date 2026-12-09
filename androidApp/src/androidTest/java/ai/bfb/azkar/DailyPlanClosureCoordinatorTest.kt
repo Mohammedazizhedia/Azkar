@@ -1,6 +1,7 @@
 package ai.bfb.azkar
 
 import ai.bfb.azkar.domain.dailyplan.PlanAxis
+import ai.bfb.azkar.domain.dailyplan.PlanDayKind
 import ai.bfb.azkar.domain.prayer.FardPrayer
 import ai.bfb.azkar.domain.prayer.PrayerAccountabilityDay
 import ai.bfb.azkar.domain.prayer.PrayerAccountabilityRecord
@@ -62,6 +63,18 @@ class DailyPlanClosureCoordinatorTest {
             storedPrayerDay.getJSONArray("prayers").getJSONObject(0).getString("outcome")
         )
         assertEquals(2, frozen.getJSONArray("implicitPrayerProgress").length())
+    }
+
+
+    @Test fun EidOverrideIsPreservedInClosedSnapshot() {
+        val date = LocalDate.of(2026, 12, 11)
+        val snapshot = DailyPlanClosureCoordinator.createSnapshot(
+            date, date, emptyList(), "[]", emptyMap(), emptyMap(), emptyMap(), null,
+            eidDates = mapOf(date to PlanDayKind.EID_FITR),
+            timezoneId = "Africa/Cairo",
+            closedAtEpochMillis = 1_797_000_000_400
+        )
+        assertEquals(PlanDayKind.EID_FITR, snapshot.dayKind)
     }
 
     @Test fun historicalClosureUsesSavedCompletionNotTodaysDhikrCounter() {
