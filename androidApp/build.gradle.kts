@@ -1,3 +1,4 @@
+import java.io.File
 import java.net.URL
 import java.security.MessageDigest
 
@@ -12,7 +13,7 @@ val qvpAarFile = layout.buildDirectory.file("quran-ws/qvp-android-0.11.0.aar")
 val qvpAarSha256 = "3205091a23a0d4b722c939424e9835957456ad82283096b2a3de43c7a8679393"
 val qvpAarUrl = "https://github.com/quran-ws/quran-engine/releases/download/v0.11.0/qvp-android-0.11.0.aar"
 
-fun sha256Hex(file: java.io.File): String =
+fun sha256Hex(file: File): String =
     MessageDigest.getInstance("SHA-256").digest(file.readBytes())
         .joinToString("") { "%02x".format(it) }
 
@@ -22,7 +23,7 @@ val downloadQvpAar by tasks.registering {
     outputs.upToDateWhen { output.isFile && sha256Hex(output) == qvpAarSha256 }
     doLast {
         output.parentFile.mkdirs()
-        val temporary = java.io.File(output.parentFile, output.name + ".part")
+        val temporary = File(output.parentFile, output.name + ".part")
         temporary.delete()
         val connection = URL(qvpAarUrl).openConnection().apply {
             connectTimeout = 20_000
