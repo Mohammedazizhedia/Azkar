@@ -1042,7 +1042,7 @@ internal fun DailyPlanDashboardScreen(
                                     counterTargets = counterTargets,
                                     quranProgress = quranProgress,
                                     prayerDay = prayerDay,
-                                    eidDates = eidDatesLoad.getOrThrow()
+                                    eidDates = eidDates
                                 )
                             }.onSuccess {
                                 closureReloadToken += 1
