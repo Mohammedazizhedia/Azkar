@@ -12,6 +12,7 @@ import ai.bfb.azkar.domain.dailyplan.PlanWeights
 import ai.bfb.azkar.domain.prayer.PrayerAccountabilityDay
 import java.time.LocalDate
 import java.time.ZoneId
+import kotlin.math.roundToInt
 
 /** Bridges existing DailyPlanTask and prayer/Quran progress sources into the closure archive. */
 internal object DailyPlanClosureCoordinator {
@@ -39,7 +40,7 @@ internal object DailyPlanClosureCoordinator {
                 title = task.title,
                 canonicalContentId = task.dhikrId,
                 target = target,
-                completed = (progress.coerceIn(0f, 1f) * target).toInt().coerceIn(0, target),
+                completed = (progress.coerceIn(0f, 1f) * target).roundToInt().coerceIn(0, target),
                 scheduledAt = task.scheduledTime,
                 sourceTemplateId = task.source
             )
