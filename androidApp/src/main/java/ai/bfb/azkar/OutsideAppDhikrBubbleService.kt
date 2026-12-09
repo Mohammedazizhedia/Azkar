@@ -626,15 +626,21 @@ internal class OutsideAppDhikrBubbleService : Service() {
             val persisted = runCatching {
                 SharedPreferencesAdhkarExperiencePreferencesRepository(context.applicationContext).loadBubble()
             }.getOrNull()
+            // An empty candidate list can occur while content is loading or when the
+            // current filter excludes every long dhikr. It must not disable the external
+            // overlay: omit the text extra so a running service keeps its last text, or a
+            // fresh service uses DEFAULT_DHIKR. Feature shutdown is controlled only by the
+            // persisted switches and the system overlay permission.
+            val safeDhikrText = dhikrText?.takeIf { it.isNotBlank() }
             if (persisted == null || !persisted.enabled || !persisted.showOutsideApp ||
-                !Settings.canDrawOverlays(context) || dhikrText != null && dhikrText.isBlank()
+                !Settings.canDrawOverlays(context)
             ) {
                 context.stopService(Intent(context, OutsideAppDhikrBubbleService::class.java))
                 return
             }
             val intent = Intent(context, OutsideAppDhikrBubbleService::class.java)
                 .putExtra(EXTRA_APP_FOREGROUND, appForeground)
-            if (dhikrText != null) intent.putExtra(EXTRA_DHIKR_TEXT, dhikrText)
+            if (safeDhikrText != null) intent.putExtra(EXTRA_DHIKR_TEXT, safeDhikrText)
             ContextCompat.startForegroundService(context, intent)
         }
 
