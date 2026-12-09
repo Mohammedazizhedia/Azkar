@@ -563,3 +563,11 @@ All listed tests are authored or planned; none are represented as executed until
 - [ ] With overlay permission granted and both master/outside-app switches applied, leave Azkar and verify the external bubble appears above another app.
 - [ ] Verify the persistent notification, Restore/Stop actions, return-to-app hide behavior, and service recovery after process recreation.
 - [ ] Repeat on an Android phone and Huawei MatePad 2023; no device acceptance until performed.
+
+
+## 2026-12-10 — External overlay empty-content regression
+- [ ] Verify an empty eligible-dhikr list does not stop the outside-app service.
+- [ ] Verify a running service retains its last valid text when a blank candidate is passed.
+- [ ] Verify a newly started service displays its established default text when no candidate is available.
+- [ ] Verify disabling either persisted switch or revoking overlay permission still stops the service.
+- [ ] Repeat on a real Android device after exact-head CI and Debug APK installation.
