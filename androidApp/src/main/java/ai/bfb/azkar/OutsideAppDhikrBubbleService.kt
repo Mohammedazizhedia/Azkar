@@ -266,6 +266,12 @@ internal class OutsideAppDhikrBubbleService : Service() {
         root.setOnClickListener {
             if (preferences.hapticsEnabled) root.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
             expanded = !expanded
+            orb.setAutoSizeTextTypeUniformWithConfiguration(
+                if (expanded) 7 else 4,
+                if (expanded) 18 else 10,
+                1,
+                TypedValue.COMPLEX_UNIT_SP
+            )
             val target = if (expanded) dp(276) else diameter
             val lp = orb.layoutParams as android.widget.FrameLayout.LayoutParams
             android.animation.ValueAnimator.ofInt(lp.width, target).apply {
@@ -284,12 +290,7 @@ internal class OutsideAppDhikrBubbleService : Service() {
                         params.y = params.y.coerceIn(dp(16), (screenHeight - value).coerceAtLeast(dp(16)))
                         runCatching { windowManager.updateViewLayout(root, params) }
                     }
-                    orb.setAutoSizeTextTypeUniformWithConfiguration(
-                        if (expanded) 7 else 4,
-                        if (expanded) 18 else 10,
-                        1,
-                        TypedValue.COMPLEX_UNIT_SP
-                    )
+        
                     orb.setPadding(dp(if (expanded) 24 else 10), dp(10), dp(if (expanded) 24 else 10), dp(10))
                 }
                 start()
