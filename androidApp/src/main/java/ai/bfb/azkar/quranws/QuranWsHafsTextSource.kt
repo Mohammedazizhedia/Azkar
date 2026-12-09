@@ -1,5 +1,6 @@
 package ai.bfb.azkar.quranws
 
+import org.json.JSONObject
 import ws.quran.qurantext.MarkKind
 import ws.quran.qurantext.Mushaf
 
@@ -58,6 +59,32 @@ object QuranWsHafsTextSource {
             "QVP word key components are outside the valid range."
         }
         return mushaf.word(surah, ayah, wordWithinAyah).number
+    }
+
+    /**
+     * Verifies that a page's QVP sidecar keys are exactly the numbered words assigned to
+     * that page by this pinned Hafs dataset. Each key is surah:ayah:wordWithinAyah.
+     * Returns the corresponding shared cross-riwayah IDs only after exact-set validation.
+     */
+    fun verifyPageWordSidecar(pageNumber: Int, sidecarBytes: ByteArray): Map<String, Int> {
+        require(pageNumber in 1..PAGE_COUNT) { "Mushaf page must be between 1 and $PAGE_COUNT." }
+        val sidecar = JSONObject(sidecarBytes.toString(Charsets.UTF_8))
+        val actualKeys = sidecar.keys().asSequence().toSet()
+        val expectedKeys = mushaf.page(pageNumber).wordList.mapNotNull { word ->
+            val ayah = word.ayah ?: return@mapNotNull null
+            val index = word.index ?: return@mapNotNull null
+            "${word.surah.number}:${ayah.number}:$index"
+        }.toSet()
+        require(actualKeys == expectedKeys) {
+            val missing = (expectedKeys - actualKeys).take(5)
+            val unexpected = (actualKeys - expectedKeys).take(5)
+            "QVP sidecar/page word identity mismatch on page $pageNumber; missing=$missing unexpected=$unexpected."
+        }
+        actualKeys.forEach { key ->
+            val forms = sidecar.getJSONObject(key)
+            require(forms.length() > 0) { "QVP sidecar has no text forms for $key." }
+        }
+        return actualKeys.associateWith(::sharedWordNumber)
     }
 
     /** The printed ayah count for a surah in this exact Hafs edition. */
