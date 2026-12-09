@@ -110,3 +110,12 @@ The signed catalog and download lifecycle work has been carried into `work/praye
 - Publication still requires the repository secret `AZKAR_QURAN_CATALOG_PRIVATE_KEY_BASE64` matching the public key pinned in Android and a manual `publish_catalog=true` workflow dispatch. No secret has been accessed and no catalog has been published.
 - After both PRs are merged and the catalog is published, paste `https://raw.githubusercontent.com/Mohammedazizhedia/Azkar/quran-content/catalog.json` into the Download Center's signed-catalog URL field, press Update, then download the Madinah pages package.
 - No APK, Release output, or physical-device acceptance is claimed by these source/documentation changes.
+
+## 2026-12-10 — default catalog URL wired into the app (PR #83)
+
+- The Download Center now pre-fills and uses this stable catalog URL by default, while keeping the field editable:
+  `https://raw.githubusercontent.com/Mohammedazizhedia/Azkar/quran-content/catalog.json`
+- The default is supplied by `QuranDownloadCenterRepository.DEFAULT_SIGNED_CATALOG_URL`; a previously saved user URL still takes precedence.
+- The UI explains that downloads are shown only after signature verification and that the default catalog must first be published.
+- The URL was checked against GitHub and currently returns 404 because the `quran-content` branch has not yet been created/published. Do not tell users the catalog is live until the signed publication workflow succeeds.
+- Exact-head CI for the URL-prefill change is pending at Actions run `48423012468`; the earlier base implementation passed its Android verification run, but that does not replace exact-head validation.
