@@ -1150,3 +1150,10 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Added a coordinator that reads existing dhikr counters/targets, Quran page progress and prayer accountability records to build the closure snapshot.
 - Added an explicit dashboard close-day action and guards against ordinary edits or Quran auto-generation after closure.
 - Added instrumentation test sources for persistence, corruption safety, idempotence, and existing progress-source integration. Execution is pending; no CI/build/APK claim.
+
+
+## 2026-12-09 — Frozen closure progress snapshot
+- Closure schema v2 now archives per-task progress, adhkar counter/target values, Quran visited pages, full prayer records and implicit prayer progress.
+- Closed-day score, weekly history and task/group progress now read the frozen archive rather than mutable live counters.
+- Closed-day prayer/adhkar/Quran navigation is restricted to avoid changing progress after closure; archive read failures fail closed.
+- Regression assertions added; execution pending CI.
