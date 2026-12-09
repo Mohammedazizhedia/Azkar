@@ -1169,3 +1169,7 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Run #48240615772 failed during :androidApp:compileDebugUnitTestKotlin on the previous PR head because three importer-test diagnostic assertions called contains() on nullable sourceDescription / changeSummary.
 - Corrected all such assertions with orEmpty().contains() in commit 388d9c7f7e5a35c34112e04e66cbabdacdc7f9f8.
 - Quran publisher/signing tests and Tanzil offline package validation/upload passed in that older run; JVM tests did not execute. A fresh exact-head CI run remains required.
+
+## 2026-12-09 — V11 Al-Mulk projection diagnostic refinement
+- Recognize the sleep-sheet by_sheet row for Surah Al-Mulk as an intentional Quran-only projection after both IDs 69/196 are excluded, rather than reporting it as an unmatched adhkar row.
+- Added a regression proving the two source copies normalize to the same surah text and the importer reports zero unmatched by_sheet rows.
