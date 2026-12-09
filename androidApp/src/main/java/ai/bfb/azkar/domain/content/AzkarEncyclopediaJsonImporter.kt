@@ -174,6 +174,9 @@ object AzkarEncyclopediaJsonImporter {
         val sheets = root.getJSONArray("sheets")
         val bySheet = root.optJSONObject("by_sheet") ?: JSONObject()
         val technicalGroup = "مقترح - خصائص التطبيق"
+        // V11 source item 69 is Surah Al-Mulk. Keep it in the immutable source asset,
+        // but do not turn Quran text into an ordinary Dhikr card: the Mushaf owns it.
+        val quranOnlyV11SourceItemIds = setOf(69)
         fun cleanGroupTitle(value: String): String = value.removePrefix("مقترح - ").removePrefix("مَقْتَرَحٌ — ").removePrefix("مَقْتَرَحٌ - ").trim()
         fun sectionId(title: String): String {
             val clean = cleanGroupTitle(title)
@@ -184,15 +187,19 @@ object AzkarEncyclopediaJsonImporter {
         val canonicalBySourceId = linkedMapOf<Int, DhikrContent>()
         val sourceGroupById = linkedMapOf<Int, List<String>>()
         val sourceItemById = linkedMapOf<Int, JSONObject>()
+        val seenSourceIds = mutableSetOf<Int>()
         for (index in 0 until master.length()) {
             val item = master.getJSONObject(index)
             val sourceId = positiveInt(item.get("id"), "$.master_items[$index].id")
-            require(!sourceItemById.containsKey(sourceId)) { "معرّف master_items مكرر: $sourceId" }
+            require(seenSourceIds.add(sourceId)) { "معرّف master_items مكرر: $sourceId" }
             val groupsJson = item.optJSONArray("groups") ?: org.json.JSONArray()
             val rawGroups = buildList { for (groupIndex in 0 until groupsJson.length()) add(groupsJson.getString(groupIndex).trim()) }.filter { it.isNotBlank() }.distinct()
             val groups = rawGroups.filterNot { it == technicalGroup }
             // Exclude technical-only rows before validating their editorial fields.
             if (rawGroups.isNotEmpty() && groups.isEmpty()) continue
+            // Quran-only source records remain preserved in V11 but are routed to the
+            // Mushaf/Quran content pipeline, never to the Dhikr package fallback group.
+            if (sourceId in quranOnlyV11SourceItemIds) continue
             val body = nonBlank(item.get("text"), "$.master_items[$index].text")
             val benefit = item.optString("benefit", "").trim().takeIf { it.isNotBlank() }
             val source = nonBlank(item.get("source"), "$.master_items[$index].source")
@@ -273,14 +280,15 @@ object AzkarEncyclopediaJsonImporter {
             val groups = master.getJSONObject(index).optJSONArray("groups") ?: org.json.JSONArray()
             groups.length() > 0 && (0 until groups.length()).all { groups.getString(it) == technicalGroup }
         }
+        val excludedQuran = quranOnlyV11SourceItemIds.count { it in seenSourceIds }
         val displayGroups = orderedGroups.map(::cleanGroupTitle)
         return ContentPackage(
             schemaVersion = ContentPackage.CURRENT_SCHEMA_VERSION, contentVersion = "encyclopedia-v11-draft",
             batch = ContentBatch(
                 id = batchId, revision = 1, status = BatchStatus.DRAFT,
-                sourceDescription = "موسوعة V11 المرسلة من المستخدم؛ تم استبعاد قسم خصائص التطبيق التقني ($excludedTechnical سجل). النصوص والمصادر لم تخضع لتحقق شرعي مستقل.",
+                sourceDescription = "موسوعة V11 المرسلة من المستخدم؛ استُبعدت $excludedTechnical مادة تقنية و$excludedQuran مادة قرآنية (سورة الملك، ID 69) من حزمة الأذكار مع بقائها محفوظة في ملف المصدر الأصلي لتُعرض عبر المصحف. النصوص والمصادر لم تخضع لتحقق شرعي مستقل.",
                 submittedAt = root.optString("generated_at", "").takeIf { it.isNotBlank() },
-                changeSummary = "استيراد ${canonicalBySourceId.size} سجلًا و${placements.count { it.sectionId != null }} موضعًا ضمن ${displayGroups.size} مجموعة؛ أسماء الأقسام معروضة بصيغتها النهائية."
+                changeSummary = "استيراد ${canonicalBySourceId.size} سجل أذكار و${placements.count { it.sectionId != null }} موضعًا ضمن ${displayGroups.size} مجموعة؛ استبعاد المواد القرآنية من بطاقات الأذكار."
             ),
             dhikr = canonicalBySourceId.values.toList(), placements = placements
         )
