@@ -444,3 +444,9 @@ The Debug application remains isolated as `ai.bfb.azkar.debug`. CI must use a pr
 - Do not expose settings that currently have no runtime implementation. Lock-screen visibility remains platform/OEM-dependent; scheduled triggers/quiet hours await scheduler integration; curtain reduced-motion awaits animation wiring. Existing serialized preference fields are retained for compatibility.
 - Curtain edge settings are literal edge-only gestures. Disable the framework's broad drawer swipe recognizer and route only the selected left/right edge drags to `drawerState.open()`.
 - Configuration changes are not app-background transitions; suppress the background signal during activity recreation to avoid overlay flashes.
+
+
+## Curtain gesture ownership clarification — 2026-12-09
+
+- A curtain edge recognizer must not claim horizontal gestures that start in the middle of the adhkar content. Filter the initial pointer-down against enabled physical edge zones before waiting for horizontal touch slop; use `requireUnconsumed=true` so child controls retain already-claimed gestures.
+- The framework drawer swipe recognizer remains disabled. Only a completed drag from a configured edge in the matching direction may open the curtain.
