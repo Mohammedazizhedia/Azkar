@@ -36,6 +36,22 @@ class QuranWsHafsTextSourceTest {
         assertFalse(QuranWsHafsTextSource.ayahText(1, 1).isBlank())
     }
 
+    @Test
+    fun qvpWordKeyResolvesThroughAyahLocalIndexToSharedWordNumber() {
+        val expected = ws.quran.qurantext.Mushaf.hafs().word(1, 1, 1).number
+        assertEquals(expected, QuranWsHafsTextSource.sharedWordNumber("1:1:1"))
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun rejectsMalformedQvpWordKey() {
+        QuranWsHafsTextSource.sharedWordNumber("2:255")
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun rejectsZeroWordIndexInQvpWordKey() {
+        QuranWsHafsTextSource.sharedWordNumber("2:255:0")
+    }
+
     @Test(expected = IllegalArgumentException::class)
     fun rejectsPageZero() {
         QuranWsHafsTextSource.pageText(0)
