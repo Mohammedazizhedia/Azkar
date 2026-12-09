@@ -442,3 +442,11 @@ Dropbox ليس شرطًا ولا مصدرًا ملزمًا؛ يُستفاد من
 - Next: exact-head CI, immutable QVP data manifest/hash pin, separate page-package store/installer, all-604 validation, reader wiring and physical-device acceptance.
 
 - Upstream QVP data candidate is now pinned to release tag `data-v0.7.0`, archive `quran-engine-pages-hafs-kfgqpc.tar.gz`, 51,834,293 bytes, published SHA-256 `ea87660242ebdbffa9aad5014d3b055536df60f4472f9630dd196bc5cd9e0a04`. This is release metadata only; the archive has not been downloaded/extracted in this run. See `docs/quran/QURAN_WS_INTEGRATION.md`.
+
+
+## 2026-12-09 — Quran.ws page store and archive verification
+
+- Added `QuranWsPageStore` for verified installed QVP pages, with QVP1 magic/version and page-number validation. The store is read-only; package integrity remains the installer's responsibility.
+- Added tests covering all 604 Hafs text pages and all 114 surah counts, plus QVP page-store boundary/header tests.
+- Added CI verification of Quran.ws `data-v0.7.0`: outer archive checksum/size, internal VERSION.json checksums, 604 QVP1 page headers, 604 word sidecars, atlas and surah-name assets.
+- Remaining: exact-head CI, separate signed `madinah_pages` installer, reader wiring, and physical-device acceptance.
