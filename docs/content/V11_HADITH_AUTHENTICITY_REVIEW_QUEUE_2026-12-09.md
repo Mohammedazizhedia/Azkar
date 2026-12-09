@@ -265,3 +265,22 @@ The following are **provisional item checks**, not a completed independent schol
 3. **ID 87:** preserve the exact wording and three repetitions; do not replace “عدد خلقه ورضا نفسه…” with the alternate Tirmidhi repetition format without identifying it as a variant.
 
 **Progress:** 6 of 172 queued non-Quran rows received an initial source-level check in this pass. This is not the final status for the remaining 166 rows, and a second reviewer is still required before any source label is changed.
+
+## Second source-level checks — V11 IDs 81–86
+
+| V11 ID | Check | Evidence located | Finding / action |
+|---:|---|---|---|
+| 81 | “اللهم بك أصبحنا وبك أمسينا…” | Jami' al-Tirmidhi 3391; [primary text at Alifta/Sunna](https://sunna.alifta.gov.sa/BookToc/ViewMatnPage?bookId=4&mainId=102011), [Dorar grade and takhrij](https://dorar.net/hadith/sharh/28966) | **Text and morning/evening alternation supported.** Al-Tirmidhi calls it hasan; al-Albani grades it sahih. The V11 morning wording matches the morning half; ensure evening variant uses “إليك النشور”. |
+| 82 | “اللهم ما أصبح بي من نعمة…” | Sunan Abi Dawud 5073; [Sunnah.com text and al-Albani grade](https://sunnah.com/abudawud%3A5073) | **Material grading conflict:** al-Albani grades this route weak, while V11 attributes hasan to Ibn Baz. The exact wording and both gradings must be cited separately; do not retain a blanket “موثوق” label without documenting the conflict. |
+| 83 | “رضيت بالله ربًا…” | V11 cites Ahmad 18967 and Abi Dawud 5072; [Abi Dawud 5072 record](https://diwanalsunnah.com/ar/hadith/abudawud/4410) | **High-priority wording/grade check.** The Abi Dawud route is shown weak in the consulted record and its wording uses “رسولًا”, while V11 has “نبيًا”. Verify Ahmad 18967 and the exact wording/route before retaining this as one exact established formula. |
+| 84 | Morning/evening testimony four times | Sunan Abi Dawud 5069; [Dorar primary-source record](https://dorar.net/h/AFcBZXuW?osoul=1) | **Text and four-step virtue found in the cited Abu Dawud route.** V11's four repetitions correspond to the wording: one quarter, half, three quarters, then release from the Fire. Verify the named additional graders (Ibn Hajar/Ibn Baz) against their exact references before recording those attributions as final. |
+| 85 | “يا حي يا قيوم برحمتك أستغيث…” | Al-Nasa'i al-Kubra 10330 and al-Hakim 2000; [Dorar primary-source texts](https://dorar.net/h/oVNHwa3i/osoul) | **Exact wording and morning/evening context located.** This pass did not settle the grading independently from the cited chain and competing evaluations; keep grading as pending rather than relying on the source label. |
+| 86 | “اللهم إني أسألك علمًا نافعًا…” after Fajr | Ibn Majah 925; [Islamweb primary text](https://www.islamweb.org/ar/library/content/5/915/باب-ما-يقال-بعد-التسليم), [Diwan al-Sunnah grade](https://diwanalsunnah.com/ar/hadith/ibnmajah/915) | **Wording and after-Fajr context located, but grading is disputed.** Al-Albani grades it sahih; Zubair Ali Zai grades its chain weak due to the unnamed/unknown freedman of Umm Salama. Do not label it unanimously sahih. |
+
+### Newly detected corrections / review risks
+
+- **ID 82:** The cited Abu Dawud route is explicitly graded weak by al-Albani in the consulted source, conflicting with the V11 attribution to Ibn Baz. Preserve both views with exact references or revise the summary label.
+- **ID 83:** The V11 wording “وبمحمد نبيا” does not match the consulted Abu Dawud 5072 wording “وبمحمد رسولا”; the route is also labelled weak in the consulted record. Ahmad 18967 must be checked separately before concluding.
+- **ID 86:** The V11 source cites al-Albani's authentication only; a documented opposing chain assessment exists. This is a grading dispute, not an unqualified consensus.
+
+**Progress update:** 12 of 172 queued non-Quran rows now have an initial source-level check (IDs 79–90 excluding 88 variants still pending, plus IDs 81–86; note IDs 88/90 contain unresolved sub-claims). 160 rows have not yet received an item-level check. This number counts reviewed records, not fully cleared records.
