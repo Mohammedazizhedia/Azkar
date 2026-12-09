@@ -1304,3 +1304,9 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - Added `scripts/verify-quran-ws-page-package.py` to CI. It pins `data-v0.7.0` outer size/hash and validates the internal manifest/file hashes, all QVP page headers, sidecars, atlas and surah-name coverage before any future app integration.
 - Current branch still has no QVP data installed and no dedicated signed `madinah_pages` installer; existing Quran reader is not switched. Exact final-head CI is required before merge.
 - No APK, package/version/signing changes or device acceptance.
+
+
+## Bubble PR #71 — latest execution note (2026-12-09)
+- Fixed the external bubble resize compile errors by updating the stored `bubbleParams` object; removed the 500-character dhikr truncation at service input.
+- Commit: `1e0d209f1df484e1e1b7874705b8833eccb518fe`.
+- Awaiting exact-head CI. This is source-level only; no APK, device QA, 3D acceptance, no-repeat rotation, Chain of Bubbles or full Bubble Studio acceptance is claimed.
