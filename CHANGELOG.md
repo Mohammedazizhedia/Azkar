@@ -1162,3 +1162,9 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Added archive round-trip coverage for frozen progress and Eid day kind.
 
 - Moved pure Daily Plan engine and closure-coordinator tests into the JVM unit-test source set; Android SharedPreferences archive tests remain instrumentation-only and are compile-checked by current CI.
+
+
+## Latest verification
+- GitHub Actions run 1963 failed in Kotlin compilation because the Elvis fallback comparison in `DailyPlanClosureCoordinator.kt` was parsed with the wrong precedence.
+- Corrected the expression by parenthesizing the fallback progress comparison. Fix commit: `0b620af341d6ec603bfed5e86bc0eccc462b56a3`.
+- A fresh CI run is required; no passing result is claimed yet. Debug APK and release APK jobs were skipped in run 1963; no APK was produced by that run.
