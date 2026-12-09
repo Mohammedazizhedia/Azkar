@@ -1136,3 +1136,10 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Quality reports artifact ID `16221941251`; Tanzil offline source package artifact ID `16217764820` (308,457 bytes). These are separate artifacts, not APK contents.
 - No Release APK was generated, no release signing secrets were used, and VERSION/BUILD_NUMBER/application ID were not changed. No physical-device installation or interaction test is claimed.
 - Next acceptance: install and test on Huawei MatePad 2023 and a current Android phone; verify update/install behavior, RTL, curtain/bubble gestures, reorder persistence, counters/Undo/history, notifications, Quran offline reading and prayer/Adhan behavior. If an existing Debug installation refuses to update, do not uninstall before backing up local data; signing continuity with older Debug builds has not been established.
+
+
+## 2026-12-09 — Quran metadata provenance audit
+- Added a source audit distinguishing Tanzil Quran text from Tanzil metadata v1.0 used for page/juz/hizb-quarter boundaries.
+- Recorded that structural coverage tests do not prove page-for-page equivalence with a specific King Fahd Complex Madinah Mushaf edition.
+- Added the independent reference artifact, out-of-band checksum, 6,236-ayah comparison, fixtures, and device acceptance as explicit open gates.
+- Documentation-only change; no app code, Quran text, APK, version/build, or package identity changed.
