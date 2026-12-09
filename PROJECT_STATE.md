@@ -2125,3 +2125,9 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 ### Outside-app bubble accessibility update (2026-12-09)
 - The orb TextView now retains the exact dhikr source string as its accessibility content description rather than replacing it with generic instructions. RTL direction and accessibility focusability are explicit.
 - Status: source change committed; TalkBack behavior still requires device verification. Latest-head CI is still unavailable; no APK/device validation claimed.
+
+
+## Bubble Studio — persisted long-text preference coverage (2026-12-09)
+- Added Android instrumentation coverage for saving/restoring `longTextDisplayEnabled = false`, confirming the default is enabled when no preference exists, and confirming legacy `bubble_v1` JSON without the new field defaults to enabled.
+- Test source commit: `ff2daf5623c27b05b86b9073fd1eb6312f6e2366`.
+- Status: test coverage added but not executed. Exact-head CI and physical-device validation of scroll/touch/TalkBack remain outstanding. PR #71 stays Draft/open/unmerged; no APK or device acceptance claimed.
