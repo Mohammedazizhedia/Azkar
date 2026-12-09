@@ -76,8 +76,9 @@ internal object DailyPlanAlarmScheduler {
                 val source = task.optString("source")
                 val dhikrId = task.optString("dhikrId").takeIf { it.isNotBlank() }
                 val lead = task.optInt("reminderMinutes", 10).coerceIn(0, 60).toLong()
-                val dueAt = LocalDateTime.of(date, time).atZone(zone).toInstant().toEpochMilli()
-                val triggerAt = dailyPlanReminderTriggerAtMillis(date, time, zone, lead)
+                val dueDate = date.plusDays(task.optInt("scheduleDayOffset", 0).coerceIn(0, 1).toLong())
+                val dueAt = LocalDateTime.of(dueDate, time).atZone(zone).toInstant().toEpochMilli()
+                val triggerAt = dailyPlanReminderTriggerAtMillis(dueDate, time, zone, lead)
                 if (triggerAt > now) {
                     val requestCode = ("$date:$taskId:scheduled").hashCode() and 0x7fffffff
                     val intent = Intent(app, DailyPlanAlarmReceiver::class.java)
@@ -89,6 +90,7 @@ internal object DailyPlanAlarmScheduler {
                         .putExtra("task_id", taskId)
                         .putExtra("task_date", date.toString())
                         .putExtra("task_dhikr_id", dhikrId)
+                        .putExtra("open_plan_task_id", taskId)
                     val pending = PendingIntent.getBroadcast(
                         app, requestCode, intent,
                         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
@@ -193,7 +195,7 @@ internal class DailyPlanAlarmReceiver : BroadcastReceiver() {
                 .firstOrNull { it.optString("id") == taskId }
         }.getOrNull()
         val currentDhikrId = currentTask?.optString("dhikrId")?.takeIf { it.isNotBlank() }.orEmpty()
-        val isDhikr = currentDhikrId.isNotBlank()
+        val isDhikr = currentDhikrId.isNotBlank() || (currentTask?.optJSONArray("dhikrIds")?.length() ?: 0) > 0
         if (!shouldDeliverDailyPlanReminder(
                 taskExists = currentTask != null && currentDhikrId == taskDhikrId,
                 isDhikr = isDhikr,
@@ -225,6 +227,7 @@ internal class DailyPlanAlarmReceiver : BroadcastReceiver() {
             .putExtra("open_daily_plan", true)
             .putExtra("open_tomorrow_plan", tomorrow)
             .putExtra("open_plan_task_dhikr_id", currentDhikrId)
+            .putExtra("open_plan_task_id", intent.getStringExtra("open_plan_task_id") ?: taskId)
             .putExtra("open_plan_task_date", taskDate)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
         val launchRequestCode = ("open:$taskDate:$taskDhikrId").hashCode() and 0x7fffffff

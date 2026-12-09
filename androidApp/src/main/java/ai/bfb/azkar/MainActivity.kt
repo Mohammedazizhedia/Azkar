@@ -165,7 +165,8 @@ internal data class Dhikr(
     val subgroupLabel: String? = null,
     val repetitionDescription: String? = null,
     val repetitionNeedsReview: Boolean = false,
-    val editorialStatus: ai.bfb.azkar.domain.content.EditorialStatus = ai.bfb.azkar.domain.content.EditorialStatus.USER_SUBMITTED_UNVERIFIED
+    val editorialStatus: ai.bfb.azkar.domain.content.EditorialStatus = ai.bfb.azkar.domain.content.EditorialStatus.USER_SUBMITTED_UNVERIFIED,
+    val canonicalDhikrId: String = id
 )
 
 private fun ContentPackage.toDisplayAdhkar(): List<Dhikr> {
@@ -202,7 +203,8 @@ private fun ContentPackage.toDisplayAdhkar(): List<Dhikr> {
                 subgroupLabel = placement.subgroupTitleAr,
                 repetitionDescription = placement.repetition.sourceTextAr ?: placement.repetition.noteAr,
                 repetitionNeedsReview = placement.repetition.selectionPolicy == CountSelectionPolicy.EDITORIAL_REVIEW_REQUIRED,
-                editorialStatus = item.editorialStatus
+                editorialStatus = item.editorialStatus,
+                canonicalDhikrId = item.id
             )
         }
 }
@@ -317,6 +319,7 @@ class MainActivity : ComponentActivity() {
                     openPrayerAccountability = intent?.getBooleanExtra("open_prayer_accountability", false) == true,
                     openTomorrowPlanInitially = intent?.getBooleanExtra("open_tomorrow_plan", false) == true,
                     initialPlanDhikrId = intent?.getStringExtra("open_plan_task_dhikr_id"),
+                    initialPlanTaskId = intent?.getStringExtra("open_plan_task_id"),
                     initialPlanDate = intent?.getStringExtra("open_plan_task_date")
                 )
             }
@@ -330,6 +333,7 @@ private fun AzkarApp(
     openPrayerAccountability: Boolean = false,
     openTomorrowPlanInitially: Boolean = false,
     initialPlanDhikrId: String? = null,
+    initialPlanTaskId: String? = null,
     initialPlanDate: String? = null
 ) {
     val context = LocalContext.current
@@ -1170,18 +1174,28 @@ private fun AzkarApp(
             pendingPlanDhikrId = null
         }
     }
-    LaunchedEffect(initialPlanDhikrId, allAdhkar, initialPlanDeepLinkConsumed) {
-        val targetId = initialPlanDhikrId ?: return@LaunchedEffect
+    LaunchedEffect(initialPlanDhikrId, initialPlanTaskId, initialPlanDate, allAdhkar, initialPlanDeepLinkConsumed) {
         if (initialPlanDeepLinkConsumed) return@LaunchedEffect
+        val planDate = initialPlanDate?.let { runCatching { LocalDate.parse(it) }.getOrNull() } ?: LocalDate.now()
+        val task = initialPlanTaskId?.let { taskId ->
+            runCatching { DailyPlanStore(context).load(planDate).firstOrNull { it.id == taskId } }.getOrNull()
+        }
+        val sessionIds = when {
+            task?.dhikrIds?.isNotEmpty() == true -> task.dhikrIds
+            task?.dhikrId != null -> listOf(task.dhikrId)
+            initialPlanDhikrId != null -> listOf(initialPlanDhikrId)
+            else -> emptyList()
+        }.distinct()
+        val targetId = sessionIds.firstOrNull() ?: return@LaunchedEffect
         val targetDhikr = allAdhkar.firstOrNull { it.id == targetId } ?: return@LaunchedEffect
         restoreHiddenAdhkarWhenReturningHome()
-        activePlanDhikrDate = initialPlanDate?.let { runCatching { LocalDate.parse(it) }.getOrNull() } ?: LocalDate.now()
-        beginDailyPlanDhikrSession(activePlanDhikrDate!!, listOf(targetId))
+        activePlanDhikrDate = planDate
+        beginDailyPlanDhikrSession(planDate, sessionIds)
         returnToDailyPlanAfterDhikr = true
-        openTomorrowPlan = activePlanDhikrDate == LocalDate.now().plusDays(1)
+        openTomorrowPlan = planDate == LocalDate.now().plusDays(1)
         selectedCollection = targetDhikr.categoryId
-        selectedSubgroupId = targetDhikr.subgroupId
-        dailyPlanSessionDhikrIds = listOf(targetId)
+        selectedSubgroupId = if (sessionIds.size == 1) targetDhikr.subgroupId else null
+        dailyPlanSessionDhikrIds = sessionIds
         adhkarBrowseLevel = 2
         showStatistics = false
         returnHomeAfterStatistics = false

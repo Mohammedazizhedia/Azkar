@@ -102,7 +102,7 @@ data class PrayerAccountabilityDay(
 }
 
 data class PostPrayerFollowUpConfig(
-    val enabled: Boolean = false,
+    val enabled: Boolean = true,
     val defaultDelayMinutes: Int = 30,
     val perPrayerDelayMinutes: Map<FardPrayer, Int> = emptyMap(),
     val disabledPrayers: Set<FardPrayer> = emptySet()
