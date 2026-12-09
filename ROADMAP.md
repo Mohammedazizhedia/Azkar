@@ -1215,3 +1215,9 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - [ ] Verify touch dispatch so vertical reading scroll coexists with tap-to-collapse, free drag, side-dismiss and long-press burst.
 - [ ] Verify very long Arabic and diacritics in external overlay on phone/tablet; confirm internal/chain behavior.
 - [ ] Exact-head CI and physical-device acceptance remain required.
+
+
+### Long-text overlay gesture refinement
+- [x] Provide an explicit accessible collapse control while the expanded text view is scrollable.
+- [x] Provide a long-press burst action on that control.
+- [ ] Verify full free-drag and side-dismiss behavior while the expanded scroll surface is active.
