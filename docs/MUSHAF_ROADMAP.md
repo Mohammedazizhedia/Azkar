@@ -409,3 +409,11 @@ Dropbox ليس شرطًا ولا مصدرًا ملزمًا؛ يُستفاد من
 
 - PR #42 and PR #49 have since been merged into main. Structural Juz/Hizb validation is present, and Tanzil metadata SHA-256 pinning is now enforced by the offline package builder.
 - The source comparison remains evidence and not a replacement for the runtime page mapping. Official-edition acceptance and physical-device reader QA remain open.
+
+## 2026-12-09 — public KFGQPC Hafs v3.0 page/line data candidate
+
+- Identified the official KFGQPC Hafs v3.0 font/source page and a public quran-ws/quran-text derivative whose Hafs provenance names the KFGQPC Word source and exposes ayah, page, and printed-line offsets.
+- This gives the Mushaf workstream a concrete candidate for independently rebuilding a 604-page text-mode layout; it does not yet validate all boundaries or grant redistribution rights for the underlying text/font.
+- No data or font was downloaded/imported, no runtime code was changed, and no APK was built in this batch.
+- Next gate: obtain and SHA-256-verify the exact official source ZIP; independently extract/compare all page and line boundaries; visually verify representative and boundary pages; settle redistribution terms; then implement madinah_pages and page-mode separately from quran_text.
+- Full evidence and caveats: [Quran metadata provenance audit](quran/QURAN_METADATA_PROVENANCE_AUDIT.md).
