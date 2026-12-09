@@ -1243,3 +1243,6 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 
 - Archive schema is now v3; `DailyPlanClosureSnapshot.dayKind` persists ordinary/Friday/Eid al-Fitr/Eid al-Adha. Coordinator accepts `eidDates` overrides; UI has not yet been wired to an Eid calendar or manual date override. Timezone IDs are validated.
 - Store round-trip test now includes frozen progress JSON and Eid day kind. Tests remain unexecuted.
+
+- Test layout: `DailyPlanEngineTest.kt` and `DailyPlanClosureCoordinatorTest.kt` are now in `src/test` and will run with `:androidApp:testDebugUnitTest`. `DailyPlanClosureStoreTest.kt` remains in `src/androidTest`; current workflow compiles Android tests but does not execute instrumentation tests on a device/emulator.
+- Workflow run 48229999073 for the previous head was pending with no jobs listed. Check the latest exact-head run after the source-set move; no pass/fail claim.
