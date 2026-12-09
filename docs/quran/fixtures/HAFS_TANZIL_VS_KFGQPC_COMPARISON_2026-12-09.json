@@ -1,0 +1,781 @@
+{
+  "report": "Azkar Hafs page/division comparison",
+  "generatedAt": "2026-12-09",
+  "status": "comparison-only; no source adopted",
+  "sources": {
+    "quranWs": {
+      "repository": "quran-ws/quran-text",
+      "commit": "c3b19838f0c46adc09be0b6a2c7db337052993a5",
+      "path": "data/mushaf/hafs.json",
+      "gitBlobSha": "4c8acbd240a863a9c57b1a940eac8c803556a99e",
+      "declaredTextSource": "KFGQPC UthmanicHafs-v-3.0.zip :: UthmanicHafs-v-3.0.docx",
+      "declaredTextSourceSha256": "cdec7341b7c684e7b8dd469c4b68988914d2784e924c7e6cbb9cb4b57c24f013"
+    },
+    "tanzil": {
+      "repository": "GregoryMorse/IslamSource",
+      "commit": "58df0ab6a667f35d312c365f808d5d7fee9f4ae9",
+      "path": "metadata/quran-data.xml",
+      "gitBlobSha": "2b71048eb70fe5b120145638520cd73579896edc",
+      "metadataVersion": "1.0",
+      "note": "Pinned mirror; live Tanzil endpoint was not retrieved in this run."
+    }
+  },
+  "method": {
+    "ayahCount": 6236,
+    "quranWsPage": "Assign each ayah the latest page_starts word position <= that ayah's first word position.",
+    "tanzilPage": "Assign each ayah the latest (surah,ayah) page boundary <= that ayah key, matching Azkar builder logic.",
+    "wordPositionMapping": "For division-start comparison, map each quran-ws word position to the ayah containing that word.",
+    "printedJuz": "Compare every eighth quran-ws rubu_al_hizb start against the 30 Tanzil Juz starts."
+  },
+  "summary": {
+    "ayahToPageAssignmentsDifferent": 56,
+    "pageBoundaryKeysDifferent": 25,
+    "pageCount": 604,
+    "juzVsQuranWsCsvDifferent": 2,
+    "juzVsPrintedQuarterGridDifferent": 0,
+    "rubuAlHizbBoundariesDifferent": 1
+  },
+  "ayahToPageDifferences": [
+    {
+      "surah": 5,
+      "ayah": 77,
+      "wordPosition": 15227,
+      "quranWsPage": 120,
+      "tanzilPage": 121
+    },
+    {
+      "surah": 5,
+      "ayah": 83,
+      "wordPosition": 15337,
+      "quranWsPage": 121,
+      "tanzilPage": 122
+    },
+    {
+      "surah": 5,
+      "ayah": 90,
+      "wordPosition": 15469,
+      "quranWsPage": 122,
+      "tanzilPage": 123
+    },
+    {
+      "surah": 6,
+      "ayah": 131,
+      "wordPosition": 18462,
+      "quranWsPage": 145,
+      "tanzilPage": 144
+    },
+    {
+      "surah": 55,
+      "ayah": 17,
+      "wordPosition": 68599,
+      "quranWsPage": 531,
+      "tanzilPage": 532
+    },
+    {
+      "surah": 55,
+      "ayah": 18,
+      "wordPosition": 68603,
+      "quranWsPage": 531,
+      "tanzilPage": 532
+    },
+    {
+      "surah": 55,
+      "ayah": 41,
+      "wordPosition": 68726,
+      "quranWsPage": 532,
+      "tanzilPage": 533
+    },
+    {
+      "surah": 55,
+      "ayah": 68,
+      "wordPosition": 68843,
+      "quranWsPage": 533,
+      "tanzilPage": 534
+    },
+    {
+      "surah": 55,
+      "ayah": 69,
+      "wordPosition": 68847,
+      "quranWsPage": 533,
+      "tanzilPage": 534
+    },
+    {
+      "surah": 68,
+      "ayah": 16,
+      "wordPosition": 72864,
+      "quranWsPage": 564,
+      "tanzilPage": 565
+    },
+    {
+      "surah": 69,
+      "ayah": 35,
+      "wordPosition": 73275,
+      "quranWsPage": 567,
+      "tanzilPage": 568
+    },
+    {
+      "surah": 70,
+      "ayah": 40,
+      "wordPosition": 73530,
+      "quranWsPage": 569,
+      "tanzilPage": 570
+    },
+    {
+      "surah": 74,
+      "ayah": 18,
+      "wordPosition": 74332,
+      "quranWsPage": 575,
+      "tanzilPage": 576
+    },
+    {
+      "surah": 79,
+      "ayah": 16,
+      "wordPosition": 75342,
+      "quranWsPage": 583,
+      "tanzilPage": 584
+    },
+    {
+      "surah": 80,
+      "ayah": 41,
+      "wordPosition": 75603,
+      "quranWsPage": 586,
+      "tanzilPage": 585
+    },
+    {
+      "surah": 80,
+      "ayah": 42,
+      "wordPosition": 75605,
+      "quranWsPage": 586,
+      "tanzilPage": 585
+    },
+    {
+      "surah": 83,
+      "ayah": 5,
+      "wordPosition": 75811,
+      "quranWsPage": 588,
+      "tanzilPage": 587
+    },
+    {
+      "surah": 83,
+      "ayah": 6,
+      "wordPosition": 75813,
+      "quranWsPage": 588,
+      "tanzilPage": 587
+    },
+    {
+      "surah": 83,
+      "ayah": 34,
+      "wordPosition": 75947,
+      "quranWsPage": 589,
+      "tanzilPage": 588
+    },
+    {
+      "surah": 84,
+      "ayah": 25,
+      "wordPosition": 76060,
+      "quranWsPage": 590,
+      "tanzilPage": 589
+    },
+    {
+      "surah": 87,
+      "ayah": 11,
+      "wordPosition": 76276,
+      "quranWsPage": 592,
+      "tanzilPage": 591
+    },
+    {
+      "surah": 87,
+      "ayah": 12,
+      "wordPosition": 76278,
+      "quranWsPage": 592,
+      "tanzilPage": 591
+    },
+    {
+      "surah": 87,
+      "ayah": 13,
+      "wordPosition": 76282,
+      "quranWsPage": 592,
+      "tanzilPage": 591
+    },
+    {
+      "surah": 87,
+      "ayah": 14,
+      "wordPosition": 76288,
+      "quranWsPage": 592,
+      "tanzilPage": 591
+    },
+    {
+      "surah": 87,
+      "ayah": 15,
+      "wordPosition": 76292,
+      "quranWsPage": 592,
+      "tanzilPage": 591
+    },
+    {
+      "surah": 88,
+      "ayah": 23,
+      "wordPosition": 76388,
+      "quranWsPage": 593,
+      "tanzilPage": 592
+    },
+    {
+      "surah": 88,
+      "ayah": 24,
+      "wordPosition": 76392,
+      "quranWsPage": 593,
+      "tanzilPage": 592
+    },
+    {
+      "surah": 88,
+      "ayah": 25,
+      "wordPosition": 76396,
+      "quranWsPage": 593,
+      "tanzilPage": 592
+    },
+    {
+      "surah": 88,
+      "ayah": 26,
+      "wordPosition": 76399,
+      "quranWsPage": 593,
+      "tanzilPage": 592
+    },
+    {
+      "surah": 89,
+      "ayah": 23,
+      "wordPosition": 76505,
+      "quranWsPage": 594,
+      "tanzilPage": 593
+    },
+    {
+      "surah": 90,
+      "ayah": 19,
+      "wordPosition": 76613,
+      "quranWsPage": 595,
+      "tanzilPage": 594
+    },
+    {
+      "surah": 90,
+      "ayah": 20,
+      "wordPosition": 76619,
+      "quranWsPage": 595,
+      "tanzilPage": 594
+    },
+    {
+      "surah": 92,
+      "ayah": 10,
+      "wordPosition": 76703,
+      "quranWsPage": 596,
+      "tanzilPage": 595
+    },
+    {
+      "surah": 92,
+      "ayah": 11,
+      "wordPosition": 76705,
+      "quranWsPage": 596,
+      "tanzilPage": 595
+    },
+    {
+      "surah": 92,
+      "ayah": 12,
+      "wordPosition": 76711,
+      "quranWsPage": 596,
+      "tanzilPage": 595
+    },
+    {
+      "surah": 92,
+      "ayah": 13,
+      "wordPosition": 76714,
+      "quranWsPage": 596,
+      "tanzilPage": 595
+    },
+    {
+      "surah": 92,
+      "ayah": 14,
+      "wordPosition": 76718,
+      "quranWsPage": 596,
+      "tanzilPage": 595
+    },
+    {
+      "surah": 94,
+      "ayah": 3,
+      "wordPosition": 76794,
+      "quranWsPage": 597,
+      "tanzilPage": 596
+    },
+    {
+      "surah": 94,
+      "ayah": 4,
+      "wordPosition": 76797,
+      "quranWsPage": 597,
+      "tanzilPage": 596
+    },
+    {
+      "surah": 94,
+      "ayah": 5,
+      "wordPosition": 76800,
+      "quranWsPage": 597,
+      "tanzilPage": 596
+    },
+    {
+      "surah": 94,
+      "ayah": 6,
+      "wordPosition": 76804,
+      "quranWsPage": 597,
+      "tanzilPage": 596
+    },
+    {
+      "surah": 94,
+      "ayah": 7,
+      "wordPosition": 76808,
+      "quranWsPage": 597,
+      "tanzilPage": 596
+    },
+    {
+      "surah": 94,
+      "ayah": 8,
+      "wordPosition": 76811,
+      "quranWsPage": 597,
+      "tanzilPage": 596
+    },
+    {
+      "surah": 96,
+      "ayah": 13,
+      "wordPosition": 76893,
+      "quranWsPage": 598,
+      "tanzilPage": 597
+    },
+    {
+      "surah": 96,
+      "ayah": 14,
+      "wordPosition": 76897,
+      "quranWsPage": 598,
+      "tanzilPage": 597
+    },
+    {
+      "surah": 96,
+      "ayah": 15,
+      "wordPosition": 76902,
+      "quranWsPage": 598,
+      "tanzilPage": 597
+    },
+    {
+      "surah": 96,
+      "ayah": 16,
+      "wordPosition": 76908,
+      "quranWsPage": 598,
+      "tanzilPage": 597
+    },
+    {
+      "surah": 96,
+      "ayah": 17,
+      "wordPosition": 76911,
+      "quranWsPage": 598,
+      "tanzilPage": 597
+    },
+    {
+      "surah": 96,
+      "ayah": 18,
+      "wordPosition": 76913,
+      "quranWsPage": 598,
+      "tanzilPage": 597
+    },
+    {
+      "surah": 96,
+      "ayah": 19,
+      "wordPosition": 76915,
+      "quranWsPage": 598,
+      "tanzilPage": 597
+    },
+    {
+      "surah": 98,
+      "ayah": 6,
+      "wordPosition": 76998,
+      "quranWsPage": 599,
+      "tanzilPage": 598
+    },
+    {
+      "surah": 98,
+      "ayah": 7,
+      "wordPosition": 77014,
+      "quranWsPage": 599,
+      "tanzilPage": 598
+    },
+    {
+      "surah": 100,
+      "ayah": 6,
+      "wordPosition": 77092,
+      "quranWsPage": 600,
+      "tanzilPage": 599
+    },
+    {
+      "surah": 100,
+      "ayah": 7,
+      "wordPosition": 77096,
+      "quranWsPage": 600,
+      "tanzilPage": 599
+    },
+    {
+      "surah": 100,
+      "ayah": 8,
+      "wordPosition": 77100,
+      "quranWsPage": 600,
+      "tanzilPage": 599
+    },
+    {
+      "surah": 100,
+      "ayah": 9,
+      "wordPosition": 77104,
+      "quranWsPage": 600,
+      "tanzilPage": 599
+    }
+  ],
+  "pageBoundaryDifferences": [
+    {
+      "index": 121,
+      "quranWs": {
+        "surah": 5,
+        "ayah": 78
+      },
+      "tanzil": {
+        "surah": 5,
+        "ayah": 77
+      },
+      "wordPosition": 15250
+    },
+    {
+      "index": 122,
+      "quranWs": {
+        "surah": 5,
+        "ayah": 84
+      },
+      "tanzil": {
+        "surah": 5,
+        "ayah": 83
+      },
+      "wordPosition": 15358
+    },
+    {
+      "index": 123,
+      "quranWs": {
+        "surah": 5,
+        "ayah": 91
+      },
+      "tanzil": {
+        "surah": 5,
+        "ayah": 90
+      },
+      "wordPosition": 15484
+    },
+    {
+      "index": 145,
+      "quranWs": {
+        "surah": 6,
+        "ayah": 131
+      },
+      "tanzil": {
+        "surah": 6,
+        "ayah": 132
+      },
+      "wordPosition": 18462
+    },
+    {
+      "index": 532,
+      "quranWs": {
+        "surah": 55,
+        "ayah": 19
+      },
+      "tanzil": {
+        "surah": 55,
+        "ayah": 17
+      },
+      "wordPosition": 68607
+    },
+    {
+      "index": 533,
+      "quranWs": {
+        "surah": 55,
+        "ayah": 42
+      },
+      "tanzil": {
+        "surah": 55,
+        "ayah": 41
+      },
+      "wordPosition": 68732
+    },
+    {
+      "index": 534,
+      "quranWs": {
+        "surah": 55,
+        "ayah": 70
+      },
+      "tanzil": {
+        "surah": 55,
+        "ayah": 68
+      },
+      "wordPosition": 68851
+    },
+    {
+      "index": 565,
+      "quranWs": {
+        "surah": 68,
+        "ayah": 17
+      },
+      "tanzil": {
+        "surah": 68,
+        "ayah": 16
+      },
+      "wordPosition": 72867
+    },
+    {
+      "index": 568,
+      "quranWs": {
+        "surah": 69,
+        "ayah": 36
+      },
+      "tanzil": {
+        "surah": 69,
+        "ayah": 35
+      },
+      "wordPosition": 73280
+    },
+    {
+      "index": 570,
+      "quranWs": {
+        "surah": 70,
+        "ayah": 41
+      },
+      "tanzil": {
+        "surah": 70,
+        "ayah": 40
+      },
+      "wordPosition": 73537
+    },
+    {
+      "index": 576,
+      "quranWs": {
+        "surah": 74,
+        "ayah": 19
+      },
+      "tanzil": {
+        "surah": 74,
+        "ayah": 18
+      },
+      "wordPosition": 74335
+    },
+    {
+      "index": 584,
+      "quranWs": {
+        "surah": 79,
+        "ayah": 17
+      },
+      "tanzil": {
+        "surah": 79,
+        "ayah": 16
+      },
+      "wordPosition": 75348
+    },
+    {
+      "index": 586,
+      "quranWs": {
+        "surah": 80,
+        "ayah": 41
+      },
+      "tanzil": {
+        "surah": 81,
+        "ayah": 1
+      },
+      "wordPosition": 75603
+    },
+    {
+      "index": 588,
+      "quranWs": {
+        "surah": 83,
+        "ayah": 5
+      },
+      "tanzil": {
+        "surah": 83,
+        "ayah": 7
+      },
+      "wordPosition": 75811
+    },
+    {
+      "index": 589,
+      "quranWs": {
+        "surah": 83,
+        "ayah": 34
+      },
+      "tanzil": {
+        "surah": 83,
+        "ayah": 35
+      },
+      "wordPosition": 75947
+    },
+    {
+      "index": 590,
+      "quranWs": {
+        "surah": 84,
+        "ayah": 25
+      },
+      "tanzil": {
+        "surah": 85,
+        "ayah": 1
+      },
+      "wordPosition": 76060
+    },
+    {
+      "index": 592,
+      "quranWs": {
+        "surah": 87,
+        "ayah": 11
+      },
+      "tanzil": {
+        "surah": 87,
+        "ayah": 16
+      },
+      "wordPosition": 76276
+    },
+    {
+      "index": 593,
+      "quranWs": {
+        "surah": 88,
+        "ayah": 23
+      },
+      "tanzil": {
+        "surah": 89,
+        "ayah": 1
+      },
+      "wordPosition": 76388
+    },
+    {
+      "index": 594,
+      "quranWs": {
+        "surah": 89,
+        "ayah": 23
+      },
+      "tanzil": {
+        "surah": 89,
+        "ayah": 24
+      },
+      "wordPosition": 76505
+    },
+    {
+      "index": 595,
+      "quranWs": {
+        "surah": 90,
+        "ayah": 19
+      },
+      "tanzil": {
+        "surah": 91,
+        "ayah": 1
+      },
+      "wordPosition": 76613
+    },
+    {
+      "index": 596,
+      "quranWs": {
+        "surah": 92,
+        "ayah": 10
+      },
+      "tanzil": {
+        "surah": 92,
+        "ayah": 15
+      },
+      "wordPosition": 76703
+    },
+    {
+      "index": 597,
+      "quranWs": {
+        "surah": 94,
+        "ayah": 3
+      },
+      "tanzil": {
+        "surah": 95,
+        "ayah": 1
+      },
+      "wordPosition": 76794
+    },
+    {
+      "index": 598,
+      "quranWs": {
+        "surah": 96,
+        "ayah": 13
+      },
+      "tanzil": {
+        "surah": 97,
+        "ayah": 1
+      },
+      "wordPosition": 76893
+    },
+    {
+      "index": 599,
+      "quranWs": {
+        "surah": 98,
+        "ayah": 6
+      },
+      "tanzil": {
+        "surah": 98,
+        "ayah": 8
+      },
+      "wordPosition": 76998
+    },
+    {
+      "index": 600,
+      "quranWs": {
+        "surah": 100,
+        "ayah": 6
+      },
+      "tanzil": {
+        "surah": 100,
+        "ayah": 10
+      },
+      "wordPosition": 77092
+    }
+  ],
+  "juzVsQuranWsCsvDifferences": [
+    {
+      "index": 4,
+      "quranWs": {
+        "surah": 3,
+        "ayah": 92
+      },
+      "tanzil": {
+        "surah": 3,
+        "ayah": 93
+      },
+      "wordPosition": 7708
+    },
+    {
+      "index": 11,
+      "quranWs": {
+        "surah": 9,
+        "ayah": 94
+      },
+      "tanzil": {
+        "surah": 9,
+        "ayah": 93
+      },
+      "wordPosition": 25546
+    }
+  ],
+  "juzVsPrintedQuarterGridDifferences": [],
+  "rubuAlHizbBoundaryDifferences": [
+    {
+      "index": 106,
+      "quranWs": {
+        "surah": 15,
+        "ayah": 49
+      },
+      "tanzil": {
+        "surah": 15,
+        "ayah": 50
+      },
+      "wordPosition": 33841
+    }
+  ],
+  "limitations": [
+    "The quran-ws JSON is a derived comparator; its KFGQPC DOCX source is documented by hash but its original download URL/date were not retained.",
+    "The Tanzil XML is a pinned repository mirror of metadata version 1.0, not a byte-for-byte capture of the live endpoint consumed by CI.",
+    "A data-level comparison does not replace checking every disputed transition against the selected printed Mushaf pages.",
+    "No Quran text or app data was changed, and no source is approved for replacement."
+  ]
+}
