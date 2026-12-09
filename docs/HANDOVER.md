@@ -1317,3 +1317,10 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - MainActivity derives bubble candidates from current `visibleAdhkar`; no default/fabricated fallback text is used when the eligible pool is empty. External service is stopped for blank candidate text.
 - External service resize compile fix uses `bubbleParams`; removed the 500-character truncation.
 - Latest known head at this note must be re-fetched from GitHub before work continues. CI for the exact latest head has not yet been returned. No APK or physical-device test.
+
+
+## Bubble PR #71 — Chain of Bubbles first slice (2026-12-09)
+- Added persisted chain settings in `DhikrBubblePreferences` and SharedPreferences: enable, interval, bubbles per chain, maximum concurrent, chain count (0 means continuous), size and rise duration.
+- Added `ChainOfBubblesOverlay.kt`: opt-in in-app scheduler, bubbles rise from bottom, stable-ID candidate selection, full dhikr text, bounded concurrency, tap-to-expand and auto-expiry.
+- Settings section exposes each independent value; unit and Android preference round-trip tests updated.
+- Still incomplete: outside-app chain renderer, drag/swipe/long-press parity for chain items, overlap-aware trajectories, custom material/lighting, licensed audio, lifecycle/device QA. This slice is not yet CI-verified.
