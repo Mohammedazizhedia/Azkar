@@ -1,6 +1,6 @@
 ## Side curtain UX repair — 2026-12-09
 
-Implementation branch: `fix/curtain-cards-icons-reorder-2026-12-09`, based on current `main`.
+Implementation branch: `fix/curtain-cards-icons-reorder-current-main-2026-12-09`, based on current `main`.
 
 - [x] Correct category drag/drop key mismatch for List and Grid presentations.
 - [x] Replace plain category/subgroup rows with compact card surfaces and visible icon tiles.
