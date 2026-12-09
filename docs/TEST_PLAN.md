@@ -555,3 +555,11 @@ All listed tests are authored or planned; none are represented as executed until
 - [ ] Verify speed slider endpoints 15 and 180 seconds and confirm the longer setting is visibly slower.
 - [ ] Verify long-press dismissal still works while paused/expanded and no counter action is triggered by tap.
 - [ ] Run unit tests, Android test compilation, lint and Debug assemble for the exact branch head; install and test on phone and Huawei MatePad 2023.
+
+
+## 2026-12-10 — Bubble palette and external overlay
+- [ ] In-app chain bubble: test Aurora, Pearl, Ocean and Lavender; verify selected palette updates both fill and rim.
+- [ ] Verify opacity values 0%, 50% and 100% affect the chain bubble consistently with the single-bubble renderer.
+- [ ] With overlay permission granted and both master/outside-app switches applied, leave Azkar and verify the external bubble appears above another app.
+- [ ] Verify the persistent notification, Restore/Stop actions, return-to-app hide behavior, and service recovery after process recreation.
+- [ ] Repeat on an Android phone and Huawei MatePad 2023; no device acceptance until performed.
