@@ -119,6 +119,49 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
+  verify-debug-signing-key:
+    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
+    name: Verify the user-provided stable Debug keystore (no APK)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      AZKAR_DEBUG_KEYSTORE_BASE64: ${{ secrets.AZKAR_DEBUG_KEYSTORE_BASE64 }}
+      AZKAR_DEBUG_KEYSTORE_PASSWORD: ${{ secrets.AZKAR_KEYSTORE_PASSWORD }}
+      AZKAR_DEBUG_KEY_ALIAS: ${{ secrets.AZKAR_KEY_ALIAS }}
+      AZKAR_DEBUG_KEY_PASSWORD: ${{ secrets.AZKAR_KEY_PASSWORD }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Verify stable Debug keystore and pinned certificate
+        shell: bash
+        run: |
+          set -euo pipefail
+          for name in AZKAR_DEBUG_KEYSTORE_BASE64 AZKAR_DEBUG_KEYSTORE_PASSWORD AZKAR_DEBUG_KEY_ALIAS AZKAR_DEBUG_KEY_PASSWORD; do
+            if [[ -z "${!name}" ]]; then
+              echo "::error::Required Azkar Debug signing secret is missing: $name"
+              exit 1
+            fi
+          done
+          KEYSTORE_PATH="$RUNNER_TEMP/azkar-stable-debug.jks"
+          printf '%s' "$AZKAR_DEBUG_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
+          chmod 600 "$KEYSTORE_PATH"
+          keytool -list -v -keystore "$KEYSTORE_PATH" \
+            -storepass "$AZKAR_DEBUG_KEYSTORE_PASSWORD" \
+            -alias "$AZKAR_DEBUG_KEY_ALIAS" > "$RUNNER_TEMP/debug-key-info.txt"
+          ACTUAL_CERT_SHA256="$(
+            sed -n 's/^[[:space:]]*SHA256: //p' "$RUNNER_TEMP/debug-key-info.txt" |
+              head -n 1 | tr -d ': ' | tr '[:upper:]' '[:lower:]'
+          )"
+          EXPECTED_CERT_SHA256="$(tr -d '\r\n' < docs/DEBUG_SIGNING_CERT_SHA256)"
+          EXPECTED_CERT_SHA256="${EXPECTED_CERT_SHA256,,}"
+          if [[ "$ACTUAL_CERT_SHA256" != "$EXPECTED_CERT_SHA256" ]]; then
+            echo "::error::The provided Debug keystore does not match the pinned Azkar Debug certificate."
+            exit 1
+          fi
+          echo "Stable Azkar Debug keystore, alias, and certificate fingerprint verified. No APK was built."
+
   build-debug:
     if: github.event_name == 'workflow_dispatch' && inputs.build_debug_apk && inputs.allow_one_time_signing_migration
     needs: verify
