@@ -163,36 +163,78 @@ object AzkarEncyclopediaJsonImporter {
     }
 
     /**
-     * Import the V11 matrix-first format. master_items.groups is the
+     * Import the matrix-first source format. master_items.groups is the
      * authoritative membership matrix; the app-feature row is excluded.
      */
     private fun importV11Draft(root: JSONObject, batchId: String): ContentPackage {
-        require(root.getString("title").isNotBlank()) { "$.title لا يجوز أن يكون فارغًا." }
+        val sourceTitle = root.getString("title").trim()
+        require(sourceTitle.isNotBlank()) { "$.title لا يجوز أن يكون فارغًا." }
         val declaredTotal = positiveInt(root.get("total_unique_items"), "$.total_unique_items")
         val master = root.getJSONArray("master_items")
         require(master.length() == declaredTotal) { "عدد السجلات في master_items لا يطابق total_unique_items." }
         val sheets = root.getJSONArray("sheets")
         val bySheet = root.optJSONObject("by_sheet") ?: JSONObject()
         val technicalGroup = "مقترح - خصائص التطبيق"
-        fun cleanGroupTitle(value: String): String = value.removePrefix("مقترح - ").removePrefix("مَقْتَرَحٌ — ").removePrefix("مَقْتَرَحٌ - ").trim()
+        // V11 contains Surah Al-Mulk twice: ID 69 is the unclassified canonical row,
+        // while ID 196 is its sleep-section projection (with the opening basmala omitted).
+        // Keep both source rows untouched, but route the surah exclusively through the Mushaf.
+        fun normalizeQuranComparisonText(value: String): String =
+            java.text.Normalizer.normalize(value, java.text.Normalizer.Form.NFD)
+                .replace(Regex("[\\u064B-\\u065F\\u0670\\u0640]"), "")
+                .replace(Regex("\\s+"), "")
+                .removePrefix("بسماللهالرحمنالرحيم")
+
+        val alMulkSourceRecord = (0 until master.length())
+            .map { master.getJSONObject(it) }
+            .singleOrNull { it.optInt("id", -1) == 69 }
+            ?: error("V11 source is missing the canonical Surah Al-Mulk record (ID 69).")
+        val alMulkFingerprint = normalizeQuranComparisonText(alMulkSourceRecord.getString("text"))
+        require(alMulkFingerprint.contains("تباركالذيبيدهالملك")) {
+            "V11 source ID 69 no longer matches the expected Surah Al-Mulk text."
+        }
+        val quranOnlyV11SourceItemIds = (0 until master.length())
+            .map { master.getJSONObject(it) }
+            .filter { item ->
+                item.optInt("id", -1) == 69 ||
+                    normalizeQuranComparisonText(item.optString("text")) == alMulkFingerprint
+            }
+            .map { it.getInt("id") }
+            .toSet()
+        require(196 in quranOnlyV11SourceItemIds) {
+            "V11 Surah Al-Mulk duplicate (ID 196) was not detected for Quran-only routing."
+        }
+        fun isProposedGroup(value: String): Boolean =
+            value.startsWith("مقترح - ") || value.startsWith("مَقْتَرَحٌ — ") || value.startsWith("مَقْتَرَحٌ - ")
+
+        fun cleanGroupTitle(value: String): String =
+            value.removePrefix("مقترح - ").removePrefix("مَقْتَرَحٌ — ").removePrefix("مَقْتَرَحٌ - ").trim()
+
+        fun displayGroupTitle(value: String): String =
+            if (isProposedGroup(value)) "مقترح — ${cleanGroupTitle(value)}" else cleanGroupTitle(value)
+
         fun sectionId(title: String): String {
             val clean = cleanGroupTitle(title)
-            return sections[clean]?.id ?: dynamicSectionId(clean)
+            val baseId = sections[clean]?.id ?: dynamicSectionId(clean)
+            return if (isProposedGroup(title)) "proposed-$baseId" else baseId
         }
         fun collectionFor(title: String): DhikrCollection = sections[cleanGroupTitle(title)]?.collection ?: DhikrCollection.GENERAL
 
         val canonicalBySourceId = linkedMapOf<Int, DhikrContent>()
         val sourceGroupById = linkedMapOf<Int, List<String>>()
         val sourceItemById = linkedMapOf<Int, JSONObject>()
+        val seenSourceIds = mutableSetOf<Int>()
         for (index in 0 until master.length()) {
             val item = master.getJSONObject(index)
             val sourceId = positiveInt(item.get("id"), "$.master_items[$index].id")
-            require(!sourceItemById.containsKey(sourceId)) { "معرّف master_items مكرر: $sourceId" }
+            require(seenSourceIds.add(sourceId)) { "معرّف master_items مكرر: $sourceId" }
             val groupsJson = item.optJSONArray("groups") ?: org.json.JSONArray()
             val rawGroups = buildList { for (groupIndex in 0 until groupsJson.length()) add(groupsJson.getString(groupIndex).trim()) }.filter { it.isNotBlank() }.distinct()
             val groups = rawGroups.filterNot { it == technicalGroup }
             // Exclude technical-only rows before validating their editorial fields.
             if (rawGroups.isNotEmpty() && groups.isEmpty()) continue
+            // Quran-only source records remain preserved in V11 but are routed to the
+            // Mushaf/Quran content pipeline, never to the Dhikr package fallback group.
+            if (sourceId in quranOnlyV11SourceItemIds) continue
             val body = nonBlank(item.get("text"), "$.master_items[$index].text")
             val benefit = item.optString("benefit", "").trim().takeIf { it.isNotBlank() }
             val source = nonBlank(item.get("source"), "$.master_items[$index].source")
@@ -207,7 +249,7 @@ object AzkarEncyclopediaJsonImporter {
                 referenceText = source, hadithGrade = reliability, editorialStatus = status,
                 provenance = ContentProvenance(
                     kind = ProvenanceKind.USER_FILE, batchId = batchId,
-                    sourceLocator = "V11 / master_items / $sourceId",
+                    sourceLocator = "matrix-first / master_items / $sourceId",
                     submittedAt = root.optString("generated_at", "").takeIf { it.isNotBlank() }
                 )
             )
@@ -216,7 +258,15 @@ object AzkarEncyclopediaJsonImporter {
         // Subgroup headings are optional metadata from by_sheet; group membership
         // itself always comes from the matrix checkmarks above.
         val subgroupByGroupAndSourceId = mutableMapOf<Pair<String, Int>, String>()
-        val bodyToSourceId = canonicalBySourceId.entries.associate { it.value.bodyAr to it.key }
+        // by_sheet rows identify content by text only. Never guess a subgroup when
+        // identical source text belongs to multiple canonical IDs.
+        val sourceIdsByBody = canonicalBySourceId.entries.groupBy { it.value.bodyAr }
+        val bodyToSourceId = sourceIdsByBody
+            .filterValues { it.size == 1 }
+            .mapValues { (_, entries) -> entries.single().key }
+        val projectedMemberships = mutableSetOf<Pair<String, Int>>()
+        var ambiguousProjectionRows = 0
+        var unmatchedProjectionRows = 0
         val sheetTitles = buildList {
             for (index in 0 until sheets.length()) {
                 val title = sheets.optString(index).trim()
@@ -229,15 +279,39 @@ object AzkarEncyclopediaJsonImporter {
             for (entryIndex in 0 until entries.length()) {
                 val entry = entries.optJSONObject(entryIndex) ?: continue
                 when (entry.optString("type")) {
-                    "section" -> activeSubgroup = cleanGroupTitle(entry.optString("title")).takeIf { it.isNotBlank() }
+                    "section" -> activeSubgroup = displayGroupTitle(entry.optString("title")).takeIf { it.isNotBlank() }
                     "item" -> {
-                        val sourceId = bodyToSourceId[entry.optString("text")] ?: continue
+                        val body = entry.optString("text")
+                        val sourceId = bodyToSourceId[body]
+                        if (sourceId == null) {
+                            // The sleep-sheet projection also contains Surah Al-Mulk (ID 196).
+                            // It is intentionally routed to the Mushaf, not an orphaned adhkar row.
+                            if (normalizeQuranComparisonText(body) == alMulkFingerprint) continue
+                            if (sourceIdsByBody[body].orEmpty().size > 1) ambiguousProjectionRows++
+                            else unmatchedProjectionRows++
+                            continue
+                        }
+                        projectedMemberships += rawTitle to sourceId
                         if (!activeSubgroup.isNullOrBlank()) subgroupByGroupAndSourceId[rawTitle to sourceId] = activeSubgroup!!
                     }
                 }
             }
         }
 
+        val missingProjectionMemberships = sourceGroupById.flatMap { (sourceId, groups) ->
+            groups.mapNotNull { group ->
+                (group to sourceId).takeUnless { it in projectedMemberships }
+            }
+        }
+        val projectionWarning = if (
+            missingProjectionMemberships.isNotEmpty() || ambiguousProjectionRows > 0 || unmatchedProjectionRows > 0
+        ) {
+            "تنبيه بيانات المجموعات الفرعية: ${missingProjectionMemberships.size} موضعًا بلا صف مطابق في by_sheet، " +
+                "${ambiguousProjectionRows} صفوفًا ملتبسة بسبب تكرار النص، و${unmatchedProjectionRows} صفوفًا غير مطابقة. " +
+                "تم الاحتفاظ بعضويات master_items دون اختراع تصنيف فرعي."
+        } else {
+            "تمت مطابقة إسقاط by_sheet مع مصفوفة الانتماءات."
+        }
         val orderedGroups = buildList {
             sheetTitles.forEach { title -> if (sourceGroupById.values.any { title in it }) add(title) }
             sourceGroupById.values.flatten().distinct().forEach { title -> if (title !in this) add(title) }
@@ -259,7 +333,7 @@ object AzkarEncyclopediaJsonImporter {
                 placements += DhikrPlacement(
                     id = "${record.id}--$groupId", dhikrId = record.id, collection = collectionFor(rawGroup),
                     position = position, repetition = repetition, sectionId = groupId,
-                    sectionTitleAr = cleanGroupTitle(rawGroup),
+                    sectionTitleAr = displayGroupTitle(rawGroup),
                     subgroupId = subgroup?.let { "subgroup-${java.lang.Integer.toUnsignedString(it.hashCode(), 16)}" },
                     subgroupTitleAr = subgroup, sourceItemId = sourceId
                 )
@@ -273,14 +347,15 @@ object AzkarEncyclopediaJsonImporter {
             val groups = master.getJSONObject(index).optJSONArray("groups") ?: org.json.JSONArray()
             groups.length() > 0 && (0 until groups.length()).all { groups.getString(it) == technicalGroup }
         }
-        val displayGroups = orderedGroups.map(::cleanGroupTitle)
+        val excludedQuran = quranOnlyV11SourceItemIds.count { it in seenSourceIds }
+        val displayGroups = orderedGroups.map(::displayGroupTitle)
         return ContentPackage(
-            schemaVersion = ContentPackage.CURRENT_SCHEMA_VERSION, contentVersion = "encyclopedia-v11-draft",
+            schemaVersion = ContentPackage.CURRENT_SCHEMA_VERSION, contentVersion = "encyclopedia-matrix-draft",
             batch = ContentBatch(
                 id = batchId, revision = 1, status = BatchStatus.DRAFT,
-                sourceDescription = "موسوعة V11 المرسلة من المستخدم؛ تم استبعاد قسم خصائص التطبيق التقني ($excludedTechnical سجل). النصوص والمصادر لم تخضع لتحقق شرعي مستقل.",
+                sourceDescription = "$sourceTitle؛ صيغة استيراد مصفوفية. استُبعدت $excludedTechnical مادة تقنية و$excludedQuran مادة قرآنية (سورة الملك، IDs ${quranOnlyV11SourceItemIds.sorted().joinToString(" و")}) من حزمة الأذكار مع بقائها محفوظة في ملف المصدر الأصلي لتُعرض عبر المصحف. النصوص والمصادر لم تخضع لتحقق شرعي مستقل. $projectionWarning",
                 submittedAt = root.optString("generated_at", "").takeIf { it.isNotBlank() },
-                changeSummary = "استيراد ${canonicalBySourceId.size} سجلًا و${placements.count { it.sectionId != null }} موضعًا ضمن ${displayGroups.size} مجموعة؛ أسماء الأقسام معروضة بصيغتها النهائية."
+                changeSummary = "استيراد ${canonicalBySourceId.size} سجل أذكار و${placements.count { it.sectionId != null }} موضعًا ضمن ${displayGroups.size} مجموعة. $projectionWarning"
             ),
             dhikr = canonicalBySourceId.values.toList(), placements = placements
         )
@@ -339,18 +414,8 @@ object AzkarEncyclopediaJsonImporter {
                 sourceIjtihadiTextAr = preservedIjtihadiText
             )
         }
-        // Resolve the hundred-times expression before the generic "مرة" token.
-        // This avoids interpreting "مئة مرة" as a single repetition.
-        if (containsHundredCount(normalizedSource)) {
-            return RepetitionDefinition(
-                defaultCount = 100,
-                selectionPolicy = CountSelectionPolicy.FIXED,
-                noteAr = sourceText,
-                sourceTextAr = sourceText,
-                ijtihadiCount = 100,
-                sourceIjtihadiTextAr = preservedIjtihadiText
-            )
-        }
+        // Open-ended wording takes precedence over any embedded example number:
+        // "مائة مرة أو أكثر" must not become a fixed count of 100.
         if (Regex("عدد مفتوح|يكثر|حسب التيسر|يكررها|ما تيسر|او اكثر|او ما تيسر|اسبوعيا").containsMatchIn(normalizedSource)) {
             return unresolvedRepetition(sourceText, ijtihadi, preservedIjtihadiText)
         }
@@ -411,15 +476,9 @@ object AzkarEncyclopediaJsonImporter {
             .lowercase()
 
 
-    private fun containsHundredCount(normalized: String): Boolean {
-        val hasHundred = listOf("مائة", "مئة", "مائه", "مئه").any(normalized::contains)
-        val hasRepetition = listOf("مرة", "مرات", "مره").any(normalized::contains)
-        return hasHundred && hasRepetition
-    }
-
     private fun extractSimpleCount(sourceText: String): Int? {
         val normalized = normalizeCountText(sourceText)
-        if (containsHundredCount(normalized)) return 100
+        if (Regex("عدد مفتوح|يكثر|حسب التيسر|يكررها|ما تيسر|او اكثر|او ما تيسر|اسبوعيا").containsMatchIn(normalized)) return null
         val tokens = listOf("مائة" to 100, "مئة" to 100, "عشر" to 10, "سبع" to 7, "اربع" to 4, "ثلاث" to 3, "مرة" to 1)
         val matches = tokens.flatMap { (token, value) ->
             Regex(Regex.escape(token)).findAll(normalized).map { it.range.first to value }.toList()
@@ -429,8 +488,17 @@ object AzkarEncyclopediaJsonImporter {
     }
 
     private fun matchesHundredBefore(text: String, index: Int): Boolean {
-        val start = (index - 16).coerceAtLeast(0)
-        return listOf("مائة", "مئة", "مائه", "مئه").any(text.substring(start, index)::contains)
+        val prefix = text.substring(0, index)
+        val hundredTokens = listOf("مائة", "مئة", "مائه", "مئه")
+        val lastHundredStart = hundredTokens
+            .map { prefix.lastIndexOf(it) }
+            .maxOrNull()
+            ?: -1
+        if (lastHundredStart < 0) return false
+        val lastHundredToken = hundredTokens.first { prefix.lastIndexOf(it) == lastHundredStart }
+        val textBetweenHundredAndRepetition = prefix.substring(lastHundredStart + lastHundredToken.length)
+        // A later "أو مرة" is a separate alternative, not the unit attached to "مائة".
+        return !textBetweenHundredAndRepetition.contains("او")
     }
 
     private fun unresolvedRepetition(

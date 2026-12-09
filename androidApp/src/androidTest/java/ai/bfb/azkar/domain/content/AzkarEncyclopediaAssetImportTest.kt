@@ -3,7 +3,9 @@ package ai.bfb.azkar.domain.content
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import org.json.JSONObject
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -11,22 +13,32 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class AzkarEncyclopediaAssetImportTest {
     @Test
-    fun bundledVersionThreeSourceImportsAll254ItemsAcrossEightSections() {
+    fun bundledV11SourceImportsOnlyAdhkarAndLeavesSurahAlMulkForMushaf() {
         val context = ApplicationProvider.getApplicationContext<Context>()
-        val json = context.assets.open("content/azkar-encyclopedia-source.v3.json")
+        val json = context.assets.open("content/azkar-encyclopedia-v11.source.json")
             .bufferedReader(Charsets.UTF_8).use { it.readText() }
+        val master = JSONObject(json).getJSONArray("master_items")
+        val surahAlMulk = (0 until master.length())
+            .map { master.getJSONObject(it) }
+            .single { it.getInt("id") == 69 }
 
-        val imported = AzkarEncyclopediaJsonImporter.importDraft(json, "asset-v3-test")
+        assertTrue(surahAlMulk.getString("text").contains("الملك"))
 
-        assertEquals(254, imported.dhikr.size)
-        assertEquals(254, imported.placements.size)
-        assertEquals(8, imported.dhikr.mapNotNull { it.provenance.sourceLocator?.substringBefore(" / ") }.distinct().size)
-        assertTrue(imported.dhikr.filter { it.id != "encyclopedia-after_prayer-015" }.all { it.editorialStatus == EditorialStatus.USER_SUBMITTED_UNVERIFIED })
-        val maddad = imported.dhikr.single { it.id == "encyclopedia-after_prayer-015" }
-        assertEquals(EditorialStatus.IJTIHAD, maddad.editorialStatus)
-        assertTrue(imported.placements.single { it.dhikrId == maddad.id }.subgroupTitleAr == "الصلاة على النبي")
-        assertEquals(CountSelectionPolicy.EDITORIAL_REVIEW_REQUIRED, imported.placements.single { it.dhikrId == maddad.id }.repetition.selectionPolicy)
-        assertEquals(null, imported.placements.single { it.dhikrId == maddad.id }.repetition.defaultCount)
+        val imported = AzkarEncyclopediaJsonImporter.importDraft(json, "asset-v11-test")
+
+        assertEquals(288, imported.dhikr.size)
+        assertEquals(347, imported.placements.size)
+        assertEquals(25, imported.placements.mapNotNull { it.sectionId }.distinct().size)
+        assertTrue(imported.placements.all { it.sectionId != null })
+        assertFalse(imported.dhikr.any { it.id == "encyclopedia-v11-069" })
+        assertFalse(imported.dhikr.any { it.id == "encyclopedia-v11-196" })
+        assertFalse(imported.placements.any { it.sourceItemId == 69 || it.sourceItemId == 196 })
+        assertTrue(imported.dhikr.none { it.bodyAr.contains("حقل نوع المادة") })
+        assertTrue(imported.placements.any {
+            it.sectionTitleAr == "مقترح — أدعية القرآن" && it.sectionId?.startsWith("proposed-") == true
+        })
+        assertEquals(null, imported.dhikr.single { it.id == "encyclopedia-v11-262" }.virtueAr)
+        assertEquals(null, imported.dhikr.single { it.id == "encyclopedia-v11-263" }.virtueAr)
         assertEquals(BatchStatus.DRAFT, imported.batch.status)
     }
 }

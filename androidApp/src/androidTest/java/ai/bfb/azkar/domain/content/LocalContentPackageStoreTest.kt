@@ -277,25 +277,137 @@ class LocalContentPackageStoreTest {
     }
 
     @Test
-    fun authoritativeSourceReplacesLegacyPackagesOnceAndThenPreservesLaterRevisions() {
-        store.stage(draft(batchId = "legacy-draft"))
-        approve(draft(batchId = "legacy-approved"))
-        val authoritative = draft(batchId = "azkar-encyclopedia-v10_2-source")
+    fun firstAuthoritativeInstallPreservesExistingCurrentStagedAndApprovedPackages() {
+        val legacyDraft = draft(batchId = "legacy-draft")
+        store.stage(legacyDraft)
+        val legacyApproved = approve(draft(batchId = "legacy-approved"))
+        val authoritative = draft(batchId = "azkar-encyclopedia-v11-source")
 
-        assertEquals(authoritative, store.installAuthoritativeDraft(authoritative))
-        assertEquals(authoritative, store.readCurrent())
-        assertEquals(listOf(authoritative), store.listStaged())
-        assertTrue(store.listApproved().isEmpty())
+        // The pre-existing approved current package and every user batch survive.
+        assertEquals(legacyApproved, store.installAuthoritativeDraft(authoritative))
+        assertEquals(legacyApproved, store.readCurrent())
+        assertEquals(legacyDraft, store.readStaged("legacy-draft", 1))
+        assertEquals(legacyApproved, store.listApproved().single())
+        assertEquals(authoritative, store.readStaged(authoritative.batch.id, 1))
 
         val laterUserRevision = draft(batchId = "user-import-after-migration")
         store.stage(laterUserRevision)
         store.installAuthoritativeDraft(authoritative)
 
-        assertEquals(authoritative, store.readCurrent())
+        assertEquals(legacyApproved, store.readCurrent())
         assertEquals(
-            setOf(authoritative.batch.id, laterUserRevision.batch.id),
+            setOf(legacyDraft.batch.id, authoritative.batch.id, laterUserRevision.batch.id),
             store.listStaged().map { it.batch.id }.toSet()
         )
+        assertEquals(listOf(legacyApproved), store.listApproved())
+    }
+
+    @Test
+    fun firstAuthoritativeInstallUsesNewRevisionWhenBatchIdAlreadyExists() {
+        val existing = draft(batchId = "azkar-encyclopedia-v11-source")
+        store.stage(existing)
+        val authoritative = existing.copy(dhikr = existing.dhikr.map {
+            it.copy(bodyAr = "محتوى المستخدم الموجود")
+        })
+
+        val installed = store.installAuthoritativeDraft(authoritative)
+
+        assertEquals(2, installed.batch.revision)
+        assertEquals(BatchStatus.DRAFT, installed.batch.status)
+        assertEquals(existing, store.readStaged(existing.batch.id, 1))
+        assertEquals(installed, store.readStaged(installed.batch.id, 2))
+        assertEquals(installed, store.readCurrent())
+    }
+
+    @Test
+    fun authoritativeSourceRefreshCreatesRevisionAndPreservesOtherBatches() {
+        val original = draft(batchId = "azkar-encyclopedia-v11")
+        store.installAuthoritativeDraft(original)
+
+        val userStaged = draft(batchId = "user-import-after-v11")
+        store.stage(userStaged)
+        approve(draft(batchId = "user-approved-after-v11"))
+        store.activateDraftForPersonalUse(original.batch.id, original.batch.revision)
+
+        val changedSource = original.copy(
+            contentVersion = "encyclopedia-v11-transform-2",
+            dhikr = original.dhikr.map { it.copy(bodyAr = "نص بعد إصلاح التحويل") }
+        )
+        val refreshed = store.installAuthoritativeDraft(changedSource)
+
+        assertEquals(2, refreshed.batch.revision)
+        assertEquals(1, refreshed.batch.supersedesRevision)
+        assertEquals(BatchStatus.DRAFT, refreshed.batch.status)
+        assertEquals(BatchStatus.SUPERSEDED, store.readStaged(original.batch.id, 1)?.batch?.status)
+        assertEquals(refreshed, store.readCurrent())
+        assertTrue(store.listStaged().any { it.batch.id == userStaged.batch.id })
+        assertTrue(store.listApproved().any { it.batch.id == "user-approved-after-v11" })
+    }
+
+    @Test
+    fun authoritativeRefreshDoesNotReplaceAnApprovedCurrentPackage() {
+        val original = draft(batchId = "azkar-encyclopedia-v11")
+        store.installAuthoritativeDraft(original)
+        val verified = original.dhikr.map { it.copy(editorialStatus = EditorialStatus.VERIFIED) }
+        val reviewedDraft = store.reviseStaged(original.batch.id, 1, verified)
+        val review = store.submitForReview(reviewedDraft.batch.id, reviewedDraft.batch.revision)
+        val approved = store.approve(
+            review.batch.id,
+            review.batch.revision,
+            store.previewDiff(review.batch.id, review.batch.revision).fingerprint
+        )
+
+        val changedSource = original.copy(
+            contentVersion = "encyclopedia-v11-transform-2",
+            dhikr = original.dhikr.map { it.copy(bodyAr = "نص مصدر أحدث") }
+        )
+        val returned = store.installAuthoritativeDraft(changedSource)
+
+        assertEquals(approved, returned)
+        assertEquals(approved, store.readCurrent())
+        assertEquals(3, store.readStaged(original.batch.id, 3)?.batch?.revision)
+        assertEquals(BatchStatus.DRAFT, store.readStaged(original.batch.id, 3)?.batch?.status)
+    }
+
+    @Test
+    fun changedAuthoritativeSourceHashRefreshesOnlyTheUnreviewedAuthoritativeDraft() {
+        val original = draft(batchId = "azkar-encyclopedia-old-hash")
+        store.installAuthoritativeDraft(original)
+        val userStaged = draft(batchId = "user-import-preserved")
+        store.stage(userStaged)
+
+        val newerSource = draft(
+            batchId = "azkar-encyclopedia-new-hash",
+            text = "نص الموسوعة بعد تحديث المصدر"
+        )
+        val refreshed = store.installAuthoritativeDraft(newerSource)
+
+        assertEquals(newerSource, refreshed)
+        assertEquals(newerSource, store.readCurrent())
+        assertEquals(BatchStatus.SUPERSEDED, store.readStaged(original.batch.id, 1)?.batch?.status)
+        assertTrue(store.listStaged().any { it.batch.id == userStaged.batch.id })
+    }
+
+    @Test
+    fun unchangedSourcePayloadDoesNotCreateRedundantDraftAfterApproval() {
+        val original = draft(batchId = "azkar-encyclopedia-v11")
+        store.installAuthoritativeDraft(original)
+        val verified = original.dhikr.map { it.copy(editorialStatus = EditorialStatus.VERIFIED) }
+        val revised = store.reviseStaged(original.batch.id, 1, verified)
+        val review = store.submitForReview(revised.batch.id, revised.batch.revision)
+        val approved = store.approve(
+            review.batch.id,
+            review.batch.revision,
+            store.previewDiff(review.batch.id, review.batch.revision).fingerprint
+        )
+
+        val returned = store.installAuthoritativeDraft(original)
+
+        assertEquals(approved, returned)
+        assertEquals(approved, store.readCurrent())
+        assertTrue(store.listStaged().none {
+            it.batch.id == original.batch.id && it.batch.status == BatchStatus.DRAFT
+        })
     }
 
 }
