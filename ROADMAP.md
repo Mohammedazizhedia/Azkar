@@ -1148,3 +1148,16 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - [ ] Manually run the Android workflow with `build_debug_apk=true`; verify artifact signature, package identity, version metadata and APK checksum before delivery.
 - [ ] Preserve this exact signing certificate for every subsequent Debug build; any future key rotation requires explicit user approval and a documented migration plan.
 - [ ] Warn before uninstall: app-local data may be erased unless backed up. No Release APK.
+
+
+## Quran.ws Mushaf integration — first slice (2026-12-09)
+
+- [x] Add Quran.ws Hafs text adapter on a feature branch, with 604-page bounds and sample source tests.
+- [x] Add a Compose host for the QVP Android page renderer; caller must supply bytes only after package integrity verification.
+- [x] Record Quran.ws/KFGQPC licensing and provenance boundaries.
+- [ ] Exact-head CI: dependency resolution, Kotlin compilation, JVM tests and lint.
+- [ ] Pin and verify an immutable QVP page-data release and its manifest hashes.
+- [ ] Implement a separate signed `madinah_pages` store/installer; never reuse the single-slot `quran_text` installer.
+- [ ] Wire the existing reader and Daily Plan navigation to verified installed QVP pages; retain Tanzil as a separately identified text source until comparison/decision is complete.
+- [ ] Verify 604-page coverage, atlas/ayah mapping, offline reading, lifecycle and visual parity on Huawei MatePad 2023 and Android phone.
+- Details: `docs/quran/QURAN_WS_INTEGRATION.md`. No APK or merge is claimed.
