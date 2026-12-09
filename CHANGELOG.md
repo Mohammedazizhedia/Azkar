@@ -1346,3 +1346,8 @@ Quran metadata provenance audit
 ### External bubble — gesture axis classifier (2026-12-09)
 - Extracted the gesture-axis decision into pure Kotlin `BubbleOverlayGestureClassifier` and wired the Android overlay to use it. Vertical and diagonal-dominant movement stays with text reading; horizontal drag requires clear horizontal dominance beyond touch slop.
 - Added unit cases for undecided, vertical, horizontal and diagonal movement. Execution on CI and physical touch-dispatch QA are still pending.
+
+
+### External bubble accessibility follow-up (2026-12-09)
+- Preserved the exact dhikr source string as the outside TextView accessibility content description instead of replacing it with generic UI instructions; set RTL text direction and explicit accessibility focusability.
+- TalkBack verification remains pending.
