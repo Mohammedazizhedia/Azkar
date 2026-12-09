@@ -1620,7 +1620,15 @@ private fun AzkarApp(
                     }
                     if (adhkarBrowseLevel > 0) {
                         IconButton(onClick = {
-                            if (adhkarBrowseLevel == 2) {
+                            if (dailyPlanSessionDhikrIds != null && returnToDailyPlanAfterDhikr) {
+                                val planDateToRestore = activePlanDhikrDate
+                                returnToDailyPlanAfterDhikr = false
+                                dailyPlanSessionDhikrIds = null
+                                restoreHiddenAdhkarWhenReturningHome()
+                                activePlanDhikrDate = planDateToRestore
+                                showStatistics = true
+                                showHomeDashboard = false
+                            } else if (adhkarBrowseLevel == 2) {
                                 if (restorationPreferences.restoreWhenLeavingAndReturning && selectedCollection in collectionsLeftSinceLastVisit) {
                                     restoreHiddenForCollection(selectedCollection)
                                     collectionsLeftSinceLastVisit = collectionsLeftSinceLastVisit - selectedCollection
@@ -1653,7 +1661,7 @@ private fun AzkarApp(
                             when {
                                 dailyPlanSessionDhikrIds != null -> "${visibleAdhkar.size} ذكر من خطة هذا اليوم"
                                 adhkarBrowseLevel == 0 -> "${allAdhkar.map { it.categoryId }.distinct().size} مجموعات رئيسية"
-                                1 -> "${allAdhkar.count { it.categoryId == selectedCollection && it.subgroupId != null }.let { count -> if (count == 0) visibleAdhkar.size else allAdhkar.filter { it.categoryId == selectedCollection && it.subgroupId != null }.mapNotNull { it.subgroupId }.distinct().size }} تصنيفات فرعية"
+                                adhkarBrowseLevel == 1 -> "${allAdhkar.count { it.categoryId == selectedCollection && it.subgroupId != null }.let { count -> if (count == 0) visibleAdhkar.size else allAdhkar.filter { it.categoryId == selectedCollection && it.subgroupId != null }.mapNotNull { it.subgroupId }.distinct().size }} تصنيفات فرعية"
                                 else -> "${visibleAdhkar.size} ذكر"
                             },
                             color = palette.muted,
