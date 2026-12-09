@@ -4,6 +4,7 @@ import ai.bfb.azkar.domain.experience.BubbleDhikrCandidate
 import ai.bfb.azkar.domain.experience.BubbleDhikrSelector
 import ai.bfb.azkar.domain.experience.DhikrBubblePreferences
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -20,6 +21,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateListOf
@@ -28,6 +30,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
@@ -127,11 +130,20 @@ private fun RisingBubbleItem(
 ) {
     val progress = remember(bubble.instanceId) { Animatable(0f) }
     var expanded = remember(bubble.instanceId) { androidx.compose.runtime.mutableStateOf(false) }
+    var bursting = remember(bubble.instanceId) { androidx.compose.runtime.mutableStateOf(false) }
+    val burstScale by animateFloatAsState(if (bursting.value) 1.38f else 1f, tween(160), label = "chain-bubble-burst-scale")
+    val burstAlpha by animateFloatAsState(if (bursting.value) 0f else 1f, tween(230), label = "chain-bubble-burst-alpha")
 
     LaunchedEffect(bubble.instanceId) {
         progress.animateTo(1f, tween(riseDurationMs.coerceIn(3_000, 60_000)))
         delay(250L)
         onExpired()
+    }
+    LaunchedEffect(bursting.value) {
+        if (bursting.value) {
+            delay(250L)
+            onExpired()
+        }
     }
 
     val diameter = if (expanded.value) (size * 2.8f).coerceAtMost(220.dp) else size
@@ -141,6 +153,7 @@ private fun RisingBubbleItem(
     Box(
         modifier = Modifier
             .offset(x = x, y = y)
+            .graphicsLayer { scaleX = burstScale; scaleY = burstScale; alpha = burstAlpha }
             .size(diameter)
             .shadow(14.dp, CircleShape, clip = false)
             .clip(CircleShape)
@@ -156,7 +169,10 @@ private fun RisingBubbleItem(
             )
             .border(1.2.dp, Brush.sweepGradient(listOf(Color.White, Color(0xFFB5E7E8), Color(0xFFE6D8F5), Color.White)), CircleShape)
             .pointerInput(bubble.instanceId) {
-                detectTapGestures(onTap = { expanded.value = !expanded.value })
+                detectTapGestures(
+                    onTap = { if (!bursting.value) expanded.value = !expanded.value },
+                    onLongPress = { bursting.value = true }
+                )
             },
         contentAlignment = Alignment.Center
     ) {
