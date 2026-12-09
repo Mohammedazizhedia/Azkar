@@ -212,3 +212,15 @@ The actual non-empty dhikr text cells in the nine category worksheets total 271:
 - اختبار المصدر الحقيقي يؤكد أن التحذير يظل مقتصرًا على عضويتي المصفوفة المفقودتين 221 و224، مع صفر صفوف إسقاط غير مطابقة.
 - إصلاح الإسقاط في importer: 721fa31c980217b4f712ec53e0278b22f9a31326؛ اختبار تطابق النسختين/التشخيص: 3a36003d22b1daf83ca7ed48ed1627d5ce6fd3f8.
 - الأعداد تبقى 288 سجلًا / 347 موضعًا / 25 قسمًا / صفر غير مصنف. التحقق الفعلي عبر CI على أحدث رأس ما زال مطلوبًا.
+
+
+## V11 final count and file-inventory correction — 2026-12-09
+
+This section supersedes earlier provisional V11 counts and the earlier single-ID Al-Mulk exclusion note:
+
+- The original V11 source is unchanged: 291 master rows; 27 `by_sheet` entries; 25 content sections/groups plus the consolidated and technical sheets. Source ID 260 is technical. Al-Mulk appears twice as IDs 69 and 196. Both Al-Mulk rows and ID 260 are excluded from adhkar import, leaving **288 records / 347 placements / 25 sections / zero unclassified placements**. One separate supplemental test record yields 289/348.
+- IDs 69 and 196 remain byte-for-byte in the source JSON; neither is a Dhikr card. The Quran reader uses its independent Quran source.
+- IDs 262/263 retain blank benefits; proposed labels remain visible; pairs 91/200 and 120/246 remain distinct; IDs 221/224 remain valid root-level memberships without guessed subgroups; original repetition text is preserved, including alternatives/open-ended cases 88, 206, and 153.
+- `master_items.groups` controls membership; `by_sheet` only provides subgroup labels for unique matches. Ambiguous or missing projections never delete memberships or trigger guessed labels.
+- PR #55's complete changed-file responsibility map and validation limits are in `V11_PR55_HANDOVER_2026-12-09.md`.
+- This documents structure and transformation only. It does not certify religious authenticity or claim exact-head CI/device acceptance. The package stays DRAFT until separate human review.
