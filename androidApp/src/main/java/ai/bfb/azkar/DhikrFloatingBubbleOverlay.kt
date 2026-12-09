@@ -132,7 +132,7 @@ internal fun DhikrFloatingBubbleOverlay(
         val widthPx = with(density) { maxWidth.toPx() }
         val heightPx = with(density) { maxHeight.toPx() }
         val edgeThreshold = with(density) { 76.dp.toPx() }
-        val currentDiameterPx = with(density) { expandedDiameter.toPx() }
+        val currentDiameterPx = with(density) { (if (expanded) 284.dp else closedDiameter).toPx() }
         val maxX = (widthPx / 2f - currentDiameterPx / 2f).coerceAtLeast(0f)
         val maxY = (heightPx / 2f - currentDiameterPx / 2f).coerceAtLeast(0f)
 
