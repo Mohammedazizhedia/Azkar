@@ -45,6 +45,7 @@ internal fun AdhkarExperienceSettingsSection() {
     var bubble by remember(repository) {
         mutableStateOf(runCatching { repository.loadBubble() }.getOrDefault(DhikrBubblePreferences()))
     }
+    var savedBubble by remember(repository) { mutableStateOf(bubble) }
     var curtain by remember(repository) {
         mutableStateOf(runCatching { repository.loadCurtain() }.getOrDefault(AdhkarCurtainPreferences()))
     }
@@ -62,7 +63,10 @@ internal fun AdhkarExperienceSettingsSection() {
             android.content.Context.MODE_PRIVATE
         )
         val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
-            runCatching { repository.loadBubble() }.onSuccess { bubble = it }
+            runCatching { repository.loadBubble() }.onSuccess { latest ->
+                if (bubble == savedBubble) bubble = latest
+                savedBubble = latest
+            }
             runCatching { repository.loadCurtain() }.onSuccess { curtain = it }
             runCatching { repository.loadRestoration() }.onSuccess { restoration = it }
         }
@@ -72,15 +76,24 @@ internal fun AdhkarExperienceSettingsSection() {
     var showOverlayPermissionDialog by remember { mutableStateOf(false) }
     var pendingOverlayEnable by remember { mutableStateOf(false) }
     fun saveBubble(next: DhikrBubblePreferences) {
-        runCatching { repository.saveBubble(next) }
+        // Bubble Studio edits remain a draft until the user explicitly applies them.
+        bubble = next
+        storageError = null
+    }
+    fun applyBubbleDraft() {
+        runCatching { repository.saveBubble(bubble) }
             .onSuccess {
-            bubble = next
-            storageError = null
-            OutsideAppDhikrBubbleService.sync(
-                context.applicationContext, next, "سبحان الله وبحمده", appForeground = true
-            )
-        }
+                savedBubble = bubble
+                storageError = null
+                OutsideAppDhikrBubbleService.sync(
+                    context.applicationContext, bubble, "سبحان الله وبحمده", appForeground = true
+                )
+            }
             .onFailure { storageError = it.message ?: "تعذر حفظ إعدادات الفقاعة" }
+    }
+    fun cancelBubbleDraft() {
+        bubble = savedBubble
+        storageError = null
     }
     val overlayPermissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -185,6 +198,14 @@ internal fun AdhkarExperienceSettingsSection() {
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                    TextButton(onClick = { applyBubbleDraft() }, enabled = bubble != savedBubble) {
+                        Text("تطبيق التغييرات")
+                    }
+                    TextButton(onClick = { cancelBubbleDraft() }, enabled = bubble != savedBubble) {
+                        Text("إلغاء")
+                    }
+                }
             }
         }
 
