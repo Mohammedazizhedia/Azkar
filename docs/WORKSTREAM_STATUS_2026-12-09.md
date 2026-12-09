@@ -265,3 +265,12 @@ No APK is produced by the verification workflow. A Debug APK may be built only f
 - PR #73 remains open and Draft. The previous run #2225 applies to the old head and is not evidence of a passing build for the fix.
 - No workflow run/check is yet visible for the corrected head. The GitHub contents commit did not produce a new Actions run in the observed API results; a fresh CI execution is still required before marking the fix verified.
 - APK job was skipped; no APK/release/device test was produced. Version/build, application ID and signing material were not changed.
+
+
+## PR #73 exact-head CI synchronization — 2026-12-09 18:23 UTC
+
+- PR #73 current head is `7ceaec71e3a4716c9061290e2eafa1e755b8d397`; run #2241 (`48371998548`) was triggered on the immediately preceding code-fix commit `f3cc2dfcbdae63c9bb3a0da2551807d5293b15fe` before the subsequent status-documentation commit.
+- At this checkpoint, run #2241 is still in progress. The stable Debug signing job and Quran.ws QVP plus Tanzil package validation steps have passed; Gradle unit tests, Android test compilation, Kotlin compilation and lint are still running.
+- Treat #2241 as useful validation of the source-code fix, but not as exact-current-PR-head evidence. A fresh pull_request run on the current PR head is required before approval/merge.
+- Job log retrieval returned an upstream BlobNotFound response while the job was active; this is a log retrieval limitation, not evidence of a build failure.
+- No APK, release, merge, version/build/package ID change, or signing-key change has occurred.
