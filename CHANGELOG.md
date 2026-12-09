@@ -1210,3 +1210,9 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Fixed the Daily Plan closure call to pass the merged automatic Hijri Eid map instead of only the manual override store, preserving manual priority.
 
 - Improved calendar day-cell markers for Eid, Arafah, Tashreeq, Ramadan, Ashura, and the first ten days of Dhul Hijjah.
+
+
+## 2026-12-09 — Daily Plan accountability regression coverage
+- Added JVM regression cases for explicit Eid classification taking precedence over Friday, fresh rolling-template progress reset, active-axis score normalization, empty plans, and one-at-a-time prayer coaching with already-suggested items skipped.
+- Test source commit: 6d4ccc88dfb6e4dc63b62136c2b304bac84d9b0d. Tests are authored but have not yet been executed; no CI or device pass is claimed.
+- No changes to prayer calculation, Quran progress, Dhikr source content, bubble/curtain files, version/build/package identity, or APK output.
