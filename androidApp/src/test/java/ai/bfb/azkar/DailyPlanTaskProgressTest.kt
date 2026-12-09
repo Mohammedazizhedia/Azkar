@@ -415,4 +415,32 @@ class DailyPlanTaskProgressTest {
     }
 
 
+    @Test fun copyingTodayToTomorrowKeepsTomorrowDefaultsAndCopiesOnlyCustomTasks() {
+        val today = LocalDate.of(2026, 12, 10)
+        val targetDefault = task(dhikrId = null).copy(
+            id = "default_${today.plusDays(1)}_MORNING",
+            dhikrIds = listOf("morning-placement")
+        )
+        val source = listOf(
+            task(dhikrId = null).copy(id = "default_${today}_MORNING", dhikrIds = listOf("morning-placement")),
+            task().copy(id = "manual-duplicate", dhikrId = "same-master-evening-placement", completed = true),
+            task().copy(id = "manual-custom", dhikrId = "custom-placement", completed = true, completedDhikrIds = setOf("custom-placement"))
+        )
+        val copied = copyDailyPlanCustomTasksToNextDate(
+            sourceTasks = source,
+            targetDefaultTasks = listOf(targetDefault),
+            sourceDate = today,
+            canonicalByPlacement = mapOf(
+                "morning-placement" to "master-1",
+                "same-master-evening-placement" to "master-1",
+                "custom-placement" to "master-2"
+            ),
+            idFactory = { "copy-${it.id}" }
+        )
+        assertEquals(listOf(targetDefault.id, "copy-manual-custom"), copied.map { it.id })
+        assertEquals(false, copied.last().completed)
+        assertEquals(emptySet<String>(), copied.last().completedDhikrIds)
+    }
+
+
 }

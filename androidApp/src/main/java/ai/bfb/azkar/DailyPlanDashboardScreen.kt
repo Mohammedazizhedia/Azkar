@@ -204,6 +204,25 @@ internal fun createDefaultDailyPlanDhikrTasks(
     )
 }
 
+internal fun copyDailyPlanCustomTasksToNextDate(
+    sourceTasks: List<DailyPlanTask>,
+    targetDefaultTasks: List<DailyPlanTask>,
+    sourceDate: LocalDate,
+    canonicalByPlacement: Map<String, String>,
+    idFactory: (DailyPlanTask) -> String = { UUID.randomUUID().toString() }
+): List<DailyPlanTask> {
+    val customCopies = sourceTasks
+        .filterNot { it.id.startsWith("default_${sourceDate}_") }
+        .map { task ->
+            task.copy(
+                id = idFactory(task),
+                completed = false,
+                completedDhikrIds = emptySet()
+            )
+        }
+    return mergeDailyPlanTasksByDhikrId(targetDefaultTasks, customCopies, canonicalByPlacement)
+}
+
 internal fun mergeDailyPlanTasksByDhikrId(
     existing: List<DailyPlanTask>,
     incoming: List<DailyPlanTask>,
@@ -1228,8 +1247,16 @@ internal fun DailyPlanDashboardScreen(
             Spacer(Modifier.weight(1f))
             TextButton(onClick = {
                 if (selectedDate == today.plusDays(1)) {
-                    runCatching { store.load(today) }
-                        .onSuccess { source -> save(source.map { it.copy(id = UUID.randomUUID().toString(), completed = false) }) }
+                    runCatching {
+                        val source = store.load(today)
+                        val targetDefaults = store.load(selectedDate).filter { it.id.startsWith("default_${selectedDate}_") }
+                        copyDailyPlanCustomTasksToNextDate(
+                            sourceTasks = source,
+                            targetDefaultTasks = targetDefaults,
+                            sourceDate = today,
+                            canonicalByPlacement = adhkarOptions.associate { it.id to it.canonicalDhikrId }
+                        )
+                    }.onSuccess { copied -> save(copied) }
                         .onFailure { notice = it.message ?: "تعذر قراءة خطة اليوم؛ لم يتم نسخها" }
                 } else notice = "اختر خطة الغد أولاً لنسخ خطة اليوم إليها"
             }) { Icon(Icons.Default.ContentCopy, contentDescription = null); Text("نسخ اليوم") }
