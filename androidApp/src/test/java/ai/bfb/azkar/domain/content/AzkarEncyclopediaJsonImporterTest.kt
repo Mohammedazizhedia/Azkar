@@ -157,6 +157,31 @@ class AzkarEncyclopediaJsonImporterTest {
     }
 
     @Test
+    fun repetitionParserPreservesV11AlternativesAndOpenEndedCounts() {
+        val tenOrHundredOrOne = "عَشْرَ مَرَّاتٍ أَوْ مِائَةَ مَرَّةٍ (أَوْ مَرَّةً عِنْدَ الْكَسَلِ)"
+        val first = AzkarEncyclopediaJsonImporter.parseRepetition(tenOrHundredOrOne)
+        assertEquals(10, first.defaultCount)
+        assertEquals(listOf(10, 100, 1), first.options)
+        assertEquals(CountSelectionPolicy.USER_SELECTABLE, first.selectionPolicy)
+        assertEquals(tenOrHundredOrOne, first.sourceTextAr)
+
+        val tenOrHundred = "عَشْرَ مَرَّاتٍ أَوْ مِائَةَ مَرَّةٍ فِي الْيَوْمِ"
+        val second = AzkarEncyclopediaJsonImporter.parseRepetition(tenOrHundred)
+        assertEquals(10, second.defaultCount)
+        assertEquals(listOf(10, 100), second.options)
+        assertEquals(CountSelectionPolicy.USER_SELECTABLE, second.selectionPolicy)
+        assertEquals(tenOrHundred, second.sourceTextAr)
+
+        val hundredOrMore = "يُكْثِرُ مِنْهَا (مِائَةَ مَرَّةٍ أَوْ أَكْثَرَ)"
+        val third = AzkarEncyclopediaJsonImporter.parseRepetition(hundredOrMore)
+        assertEquals(null, third.defaultCount)
+        assertTrue(third.options.isEmpty())
+        assertEquals(CountSelectionPolicy.EDITORIAL_REVIEW_REQUIRED, third.selectionPolicy)
+        assertEquals(hundredOrMore, third.sourceTextAr)
+        assertEquals(7, third.ijtihadiCount)
+    }
+
+    @Test
     fun suggestedIjtihadiCountFollowsTheSpecifiedDefaults() {
         assertEquals(4, suggestedIjtihadiCount(4))
         assertEquals(7, suggestedIjtihadiCount(7))
