@@ -2167,3 +2167,10 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - In-app Chain of Bubbles now pauses its rise animation when expanded and resumes from the same animation progress when collapsed. This prevents the reading surface from moving away during reading.
 - Default rise duration is 45 seconds; supported setting range is 15–180 seconds. Legacy stored values are clamped into the new range.
 - PR remains Draft/unmerged. Exact-head CI, APK creation, and physical-device verification have not yet been confirmed. Curtain PR #81 remains separate.
+
+
+## Bubble palette consistency — 2026-12-10
+- Follow-up Draft branch: `fix/bubble-palette-and-external-visibility-2026-12-10`, based on bubble-reading PR #84 head `689745b0894a78f31d5a2f212332b14de7b406b0`.
+- Updated `ChainOfBubblesOverlay.kt` to consume the persisted `BubblePalette` and `opacityPercent` rather than rendering a fixed hard-coded gradient. The selected palette now controls fill and rim, and opacity applies to the bubble surface.
+- External-app non-appearance is not yet resolved. The service is gated by saved master/outside-app switches, `Settings.canDrawOverlays`, foreground-service startup, and app-background lifecycle delivery. Must verify the user's permission state and exact device behavior before claiming a fix.
+- No APK, CI success, or physical-device acceptance is claimed. No merge or Release/signing change.
