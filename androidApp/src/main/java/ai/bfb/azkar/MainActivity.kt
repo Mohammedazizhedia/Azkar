@@ -1563,7 +1563,7 @@ private fun AzkarApp(
                                                         .padding(vertical = 2.dp)
                                                         .clip(RoundedCornerShape(10.dp))
                                                         .background(palette.surface.copy(alpha = .82f))
-                                                        .border(1.dp, palette.muted.copy(alpha = .12f), RoundedCornerShape(10.dp))
+                                                        .border(1.dp, if (activeDrawerDropTargetId == "dhikr:${entry.id}") palette.accent else palette.muted.copy(alpha = .12f), RoundedCornerShape(10.dp))
                                                         .onGloballyPositioned { drawerItemCenters["dhikr:${entry.id}"] = it.positionInRoot().y + it.size.height / 2f },
                                                     verticalAlignment = Alignment.CenterVertically
                                                 ) {
