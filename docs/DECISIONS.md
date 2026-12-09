@@ -479,3 +479,11 @@ The Debug application remains isolated as `ai.bfb.azkar.debug`. CI must use a pr
 - The Daily Plan screen may be transplanted only after its callback signature is checked against current MainActivity. Quran tasks must continue to open the target through the installed offline corpus and the current Quran resolver; no parallel Quran navigation resolver is introduced.
 - Shared project documents are updated as a separate documentation/memory synchronization commit on the integration branch. Historical status snapshots are not current truth once superseded by the latest coordinator checkpoint.
 - CI and device acceptance are separate gates. The PR workflow's quality verification does not build an APK; no build, merge, or device result is inferred from source transfer.
+
+
+## Bubble reading behavior — 2026-12-10
+
+- The in-app chain bubble's reading state must suspend its vertical travel at the current animation progress. Closing the expanded reading state resumes travel from that same point; it must not restart or jump.
+- Default rise duration is 45 seconds, and user control spans 15–180 seconds. Legacy persisted values are clamped to the supported range to preserve startup compatibility.
+- This is a presentation-only change: dhikr content, IDs, counters, progress, chain selection and scheduling semantics are not changed.
+- Treat code/CI validation and physical reading comfort as separate acceptance gates. Do not merge before both are reviewed with the user.
