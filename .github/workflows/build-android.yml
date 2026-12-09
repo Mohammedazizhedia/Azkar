@@ -125,7 +125,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:
-      AZKAR_DEBUG_KEYSTORE_BASE64: ${{ secrets.AZKAR_DEBUG_KEYSTORE_BASE64 }}
+      AZKAR_DEBUG_KEYSTORE_BASE64: ${{ secrets.AZKAR_KEYSTORE_BASE64 }}
       AZKAR_DEBUG_KEYSTORE_PASSWORD: ${{ secrets.AZKAR_KEYSTORE_PASSWORD }}
       AZKAR_DEBUG_KEY_ALIAS: ${{ secrets.AZKAR_KEY_ALIAS }}
       AZKAR_DEBUG_KEY_PASSWORD: ${{ secrets.AZKAR_KEY_PASSWORD }}
@@ -169,7 +169,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      AZKAR_DEBUG_KEYSTORE_BASE64: ${{ secrets.AZKAR_DEBUG_KEYSTORE_BASE64 }}
+      AZKAR_DEBUG_KEYSTORE_BASE64: ${{ secrets.AZKAR_KEYSTORE_BASE64 }}
       AZKAR_DEBUG_KEYSTORE_PASSWORD: ${{ secrets.AZKAR_KEYSTORE_PASSWORD }}
       AZKAR_DEBUG_KEY_ALIAS: ${{ secrets.AZKAR_KEY_ALIAS }}
       AZKAR_DEBUG_KEY_PASSWORD: ${{ secrets.AZKAR_KEY_PASSWORD }}
