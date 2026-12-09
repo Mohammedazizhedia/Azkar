@@ -1275,3 +1275,12 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - Non-blocking warnings: deprecated Android/Compose APIs, unchecked casts in `SharedPreferencesAdhkarExperiencePreferencesRepository.kt`, nullable JSONArray test access in `AzkarEncyclopediaAssetImportTest.kt`, and GitHub Actions Node 20/setup-java deprecation notices. Follow up separately.
 - Hard blocker for update APK: configured Debug certificate `57fd77f3...` does not match installed Build 10 certificate `baf36530...`. Do not alter secrets, create a replacement key, bypass guard, or uninstall the user's app. Recover the exact installed signing key or establish an explicitly approved migration/backup path first.
 - Next acceptance: physical SAF import/preservation + device QA (Huawei MatePad 2023 and Samsung S25 Ultra); independent Quran/hadith/virtue source review. Keep V11 DRAFT pending that review.
+
+
+## Handover — Debug signing key clean-install approval (2026-12-09 10:55 UTC)
+
+- User approved a clean install for the next Debug APK: uninstalling the currently installed Build 10 is acceptable, with the understanding that local app data may be lost unless backed up first.
+- Existing GitHub secrets were not changed: `AZKAR_KEYSTORE_BASE64`, `AZKAR_KEYSTORE_PASSWORD`, `AZKAR_KEY_ALIAS`, `AZKAR_KEY_PASSWORD`.
+- Canonical signing certificate SHA-256 remains `57fd77f3d60faa95c362668b89c83cfe80a4ffd32f9f68edcf731d5b2064ce3c`. `docs/INSTALLED_DEBUG_CERT_SHA256` was updated to this same value to record the approved clean-install baseline and satisfy the workflow's existing guard.
+- This is not key rotation: the current key is retained and must be used for all future Debug APKs. Never replace the secrets or fingerprint without explicit user approval.
+- No APK has yet been built or delivered. Next action is a manual workflow dispatch with `build_debug_apk=true`, followed by verification of the produced APK certificate, package ID, version metadata and SHA-256. Debug only; no Release build.
