@@ -24,7 +24,16 @@ data class DhikrBubblePreferences(
     val eveningTimeMinuteOfDay: Int = 16 * 60,
     val quietHoursEnabled: Boolean = false,
     val quietStartMinuteOfDay: Int = 22 * 60,
-    val quietEndMinuteOfDay: Int = 6 * 60
+    val quietEndMinuteOfDay: Int = 6 * 60,
+    val chainEnabled: Boolean = false,
+    val chainIntervalSeconds: Int = 45,
+    val bubblesPerChain: Int = 5,
+    val maxConcurrentBubbles: Int = 3,
+    val chainCount: Int = 1,
+    val chainBubbleSizeDp: Int = 52,
+    val chainRiseDurationSeconds: Int = 12,
+    /** When enabled, expanded bubbles use scrollable full-text reading instead of shrinking text to fit. */
+    val longTextDisplayEnabled: Boolean = true
 ) {
     init {
         require(opacityPercent in 0..100)
@@ -34,6 +43,12 @@ data class DhikrBubblePreferences(
         require(eveningTimeMinuteOfDay in 0..1439)
         require(quietStartMinuteOfDay in 0..1439)
         require(quietEndMinuteOfDay in 0..1439)
+        require(chainIntervalSeconds in 5..600)
+        require(bubblesPerChain in 1..20)
+        require(maxConcurrentBubbles in 1..10)
+        require(chainCount in 0..100)
+        require(chainBubbleSizeDp in 32..120)
+        require(chainRiseDurationSeconds in 3..60)
     }
 }
 
@@ -43,6 +58,44 @@ enum class BubbleMotion { STILL, GENTLE_DRIFT, WIND_FLOAT }
 enum class BubblePresentationState { HIDDEN, DORMANT_LEFT, DORMANT_RIGHT, EXPANDED }
 
 enum class BubbleGesture { TAP, LONG_PRESS, FLICK_LEFT, FLICK_RIGHT, RESTORE }
+
+
+enum class BubbleOverlayGestureAxis { UNDECIDED, VERTICAL_SCROLL, HORIZONTAL_DRAG }
+
+/** Pure axis arbitration for the outside-app bubble; coordinates are pixels. */
+object BubbleOverlayGestureClassifier {
+    fun classify(dx: Int, dy: Int, touchSlop: Int): BubbleOverlayGestureAxis {
+        val threshold = touchSlop.coerceAtLeast(1)
+        val absX = kotlin.math.abs(dx)
+        val absY = kotlin.math.abs(dy)
+        return when {
+            absX <= threshold && absY <= threshold -> BubbleOverlayGestureAxis.UNDECIDED
+            absX > threshold && absX > absY * 1.2f -> BubbleOverlayGestureAxis.HORIZONTAL_DRAG
+            absY > threshold -> BubbleOverlayGestureAxis.VERTICAL_SCROLL
+            else -> BubbleOverlayGestureAxis.UNDECIDED
+        }
+    }
+}
+
+/**
+ * Locks the first decisive axis until the pointer stream ends. This prevents a
+ * diagonal drift after vertical reading has started from becoming a window drag.
+ */
+class BubbleOverlayGestureSession(private val touchSlop: Int) {
+    var axis: BubbleOverlayGestureAxis = BubbleOverlayGestureAxis.UNDECIDED
+        private set
+
+    fun update(dx: Int, dy: Int): BubbleOverlayGestureAxis {
+        if (axis == BubbleOverlayGestureAxis.UNDECIDED) {
+            axis = BubbleOverlayGestureClassifier.classify(dx, dy, touchSlop)
+        }
+        return axis
+    }
+
+    fun reset() {
+        axis = BubbleOverlayGestureAxis.UNDECIDED
+    }
+}
 
 /** Pure reducer so gesture semantics can be tested without Android/Compose runtime. */
 object BubbleInteractionReducer {

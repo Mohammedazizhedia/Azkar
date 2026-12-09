@@ -6,6 +6,11 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class AdhkarExperiencePreferencesTest {
+    @Test fun longDhikrReadingModeIsEnabledByDefaultAndCanBeDisabled() {
+        assertTrue(DhikrBubblePreferences().longTextDisplayEnabled)
+        assertFalse(DhikrBubblePreferences(longTextDisplayEnabled = false).longTextDisplayEnabled)
+    }
+
     @Test fun bubbleOpacitySupportsFullZeroToHundredRange() {
         assertEquals(0, DhikrBubblePreferences(opacityPercent = 0).opacityPercent)
         assertEquals(100, DhikrBubblePreferences(opacityPercent = 100).opacityPercent)
@@ -14,6 +19,35 @@ class AdhkarExperiencePreferencesTest {
     @Test(expected = IllegalArgumentException::class)
     fun bubbleRejectsOpacityOutsideRange() {
         DhikrBubblePreferences(opacityPercent = 101)
+    }
+
+    @Test fun chainOfBubblesPreferencesExposeIndependentBoundedValues() {
+        val preferences = DhikrBubblePreferences(
+            chainEnabled = true,
+            chainIntervalSeconds = 120,
+            bubblesPerChain = 7,
+            maxConcurrentBubbles = 4,
+            chainCount = 0,
+            chainBubbleSizeDp = 72,
+            chainRiseDurationSeconds = 18
+        )
+        assertTrue(preferences.chainEnabled)
+        assertEquals(120, preferences.chainIntervalSeconds)
+        assertEquals(7, preferences.bubblesPerChain)
+        assertEquals(4, preferences.maxConcurrentBubbles)
+        assertEquals(0, preferences.chainCount)
+        assertEquals(72, preferences.chainBubbleSizeDp)
+        assertEquals(18, preferences.chainRiseDurationSeconds)
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun chainRejectsUnboundedConcurrency() {
+        DhikrBubblePreferences(maxConcurrentBubbles = 11)
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun chainRejectsInvalidInterval() {
+        DhikrBubblePreferences(chainIntervalSeconds = 4)
     }
 
     @Test fun bubbleScheduleTimesAcceptMinuteOfDayBounds() {
@@ -79,4 +113,43 @@ class AdhkarExperiencePreferencesTest {
         assertTrue(HiddenAdhkarRestorationPolicy.shouldRestoreOnReturn(returnOnly, didLeaveCategory = true))
         assertFalse(HiddenAdhkarRestorationPolicy.shouldRestoreOnReturn(returnOnly, didLeaveCategory = false))
     }
+
+    @Test fun overlayGestureClassifierKeepsVerticalReadingSeparateFromHorizontalDrag() {
+        assertEquals(BubbleOverlayGestureAxis.UNDECIDED,
+            BubbleOverlayGestureClassifier.classify(4, 3, 8))
+        assertEquals(BubbleOverlayGestureAxis.VERTICAL_SCROLL,
+            BubbleOverlayGestureClassifier.classify(5, 24, 8))
+        assertEquals(BubbleOverlayGestureAxis.HORIZONTAL_DRAG,
+            BubbleOverlayGestureClassifier.classify(30, 8, 8))
+        assertEquals(BubbleOverlayGestureAxis.VERTICAL_SCROLL,
+            BubbleOverlayGestureClassifier.classify(12, 20, 8))
+    }
+
+    @Test fun overlayGestureClassifierRequiresClearHorizontalDominance() {
+        assertEquals(BubbleOverlayGestureAxis.VERTICAL_SCROLL,
+            BubbleOverlayGestureClassifier.classify(10, 9, 8))
+        assertEquals(BubbleOverlayGestureAxis.HORIZONTAL_DRAG,
+            BubbleOverlayGestureClassifier.classify(-32, 6, 8))
+    }
+
+    @Test fun overlayGestureSessionLocksVerticalReadingAgainstLaterDiagonalDrift() {
+        val session = BubbleOverlayGestureSession(touchSlop = 8)
+
+        assertEquals(BubbleOverlayGestureAxis.VERTICAL_SCROLL, session.update(3, 18))
+        assertEquals(BubbleOverlayGestureAxis.VERTICAL_SCROLL, session.update(42, 20))
+        assertEquals(BubbleOverlayGestureAxis.VERTICAL_SCROLL, session.axis)
+
+        session.reset()
+        assertEquals(BubbleOverlayGestureAxis.UNDECIDED, session.axis)
+    }
+
+    @Test fun overlayGestureSessionLocksHorizontalDragUntilReset() {
+        val session = BubbleOverlayGestureSession(touchSlop = 8)
+
+        assertEquals(BubbleOverlayGestureAxis.HORIZONTAL_DRAG, session.update(24, 4))
+        assertEquals(BubbleOverlayGestureAxis.HORIZONTAL_DRAG, session.update(25, 40))
+        session.reset()
+        assertEquals(BubbleOverlayGestureAxis.VERTICAL_SCROLL, session.update(2, 30))
+    }
+
 }
