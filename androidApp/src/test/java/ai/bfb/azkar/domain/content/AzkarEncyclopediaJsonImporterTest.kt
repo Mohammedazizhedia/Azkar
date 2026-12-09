@@ -111,15 +111,24 @@ class AzkarEncyclopediaJsonImporterTest {
     }
 
     @Test
-    fun surahAlMulkRemainsInV11SourceButIsNotImportedAsDhikrOrUnclassifiedPlacement() {
+    fun bothSurahAlMulkSourceCopiesRemainInV11ButAreNotImportedAsDhikr() {
         val sourceText = originalSourceFile().readText(Charsets.UTF_8)
         val root = org.json.JSONObject(sourceText)
         val master = root.getJSONArray("master_items")
-        val surahAlMulk = (0 until master.length())
-            .map { master.getJSONObject(it) }
-            .single { it.getInt("id") == 69 }
+        val sourceItems = (0 until master.length()).map { master.getJSONObject(it) }
+        val surahAlMulk = sourceItems.single { it.getInt("id") == 69 }
+        val sleepDuplicate = sourceItems.single { it.getInt("id") == 196 }
+        fun normalizedSurahText(value: String): String =
+            java.text.Normalizer.normalize(value, java.text.Normalizer.Form.NFD)
+                .replace(Regex("[\\u064B-\\u065F\\u0670\\u0640]"), "")
+                .replace(Regex("\\s+"), "")
+                .removePrefix("بسماللهالرحمنالرحيم")
 
         assertTrue(surahAlMulk.getString("text").contains("الملك"))
+        assertEquals(
+            normalizedSurahText(surahAlMulk.getString("text")),
+            normalizedSurahText(sleepDuplicate.getString("text"))
+        )
 
         val imported = AzkarEncyclopediaJsonImporter.importDraft(
             sourceText,
