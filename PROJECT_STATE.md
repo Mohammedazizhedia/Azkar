@@ -1,3 +1,26 @@
+## 2026-12-10 — User-provided signed catalog URL wired into Download Center
+
+- The supplied stable URL is now the default catalog URL in `QuranDownloadCenterRepository`; a previously saved custom URL remains respected and the field remains editable.
+- Download Center explains signature verification and that catalog publication is still pending.
+- GitHub confirms the `quran-content` branch does not yet exist (raw catalog URL currently returns 404). Do not claim the catalog is live or downloads are available.
+- Exact-head CI for latest code/docs is pending: [run #48423058284](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48423058284). PR #83 remains Draft and unmerged.
+- After CI success, review and merge; then manually publish the signed catalog. This requires the dedicated Ed25519 secret already described in `docs/quran/CATALOG_PUBLISHING.md`; no secret was read or changed.
+
+---
+
+## Mushaf pages — current integration checkpoint (2026-12-10)
+
+- Active consolidated Draft PR: [#83](https://github.com/Mohammedazizhedia/Azkar/pull/83), based directly on main `03a6c94379858dd31eb38ceb688b4fa9ed31e437`.
+- Reader wiring: loads the separately installed Quran.ws `data-v0.7.0` QVP page from `QuranWsPageStore` off the UI thread and displays it through `QuranWsPageSurface`; page navigation and Daily Plan page progress remain connected. Tanzil text storage is not replaced.
+- Publisher wiring: adds the pinned `madinah_pages` entry to the Ed25519-signed catalog only after exact archive size/SHA-256 checks and the full upstream 604-page/internal-file verification.
+- PR #82 was closed as superseded after its reader change was copied into PR #83; no code was discarded.
+- Exact-head Actions run for the consolidated PR is queued/pending; no CI success is claimed yet.
+- Catalog publication still requires `AZKAR_QURAN_CATALOG_PRIVATE_KEY_BASE64` matching the Android-pinned Ed25519 public key and an explicit manual `publish_catalog=true` dispatch. No key was accessed and no catalog was published.
+- No merge, APK, Release output, or physical-device acceptance is claimed. Preserve VERSION/build, application ID and Android signing identity.
+- Next: exact-head CI, code review, merge after gates pass, confirm/configure the dedicated catalog secret without exposing it in chat, manually publish, then test download/install/read offline on Huawei MatePad 2023 and an Android phone.
+
+---
+
 ## Daily Plan Dhikr session navigation — implementation batch (2026-12-09)
 
 - Work branch: `feature/daily-plan-dhikr-session-mainline-2026-12-09`, created from current `main` HEAD `38e9312941b46ae9314fe23d3c532cb348081f8e`; the older `feature/daily-plan-dhikr-session-2026-12-07` is divergent (33 ahead / 394 behind) and is reference-only, not merged.

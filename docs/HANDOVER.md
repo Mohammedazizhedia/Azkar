@@ -1340,3 +1340,22 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - Added `scripts/verify-quran-ws-page-package.py` to CI. It pins `data-v0.7.0` outer size/hash and validates the internal manifest/file hashes, all QVP page headers, sidecars, atlas and surah-name coverage before any future app integration.
 - Current branch still has no QVP data installed and no dedicated signed `madinah_pages` installer; existing Quran reader is not switched. Exact final-head CI is required before merge.
 - No APK, package/version/signing changes or device acceptance.
+
+## Handover — Mushaf download and reader integration (2026-12-10)
+
+- Continue from Draft PR [#83](https://github.com/Mohammedazizhedia/Azkar/pull/83), which consolidates two parts: verified Quran.ws Madinah QVP page rendering in `QuranReaderScreen`, and adding the pinned `madinah_pages` package to the signed catalog publisher.
+- Current PR base is main SHA `03a6c94379858dd31eb38ceb688b4fa9ed31e437`; PR #82 is closed as superseded and its reader change is included in #83.
+- Do not merge until the exact current PR head passes Android verification CI and the complete diff is reviewed.
+- Catalog publication requires the dedicated `AZKAR_QURAN_CATALOG_PRIVATE_KEY_BASE64` secret to match the Ed25519 public key pinned in Android. Never ask for or paste the private key in chat. Publication is manual-only and requires explicit dispatch.
+- Once merged and published, use `https://raw.githubusercontent.com/Mohammedazizhedia/Azkar/quran-content/catalog.json` in the app's Download Center. The Quran.ws page archive itself remains hosted at its immutable upstream release URL.
+- Remaining acceptance: actual download/install, page rendering and offline read on Huawei MatePad 2023 and Android phone. No APK, publication or device result is currently claimed.
+- Preserve Tanzil text package/store, V11 adhkar source, app ID, VERSION/BUILD_NUMBER and Android signing identity.
+
+## Handover — default Quran catalog URL (2026-12-10)
+
+- The user supplied `https://raw.githubusercontent.com/Mohammedazizhedia/Azkar/quran-content/catalog.json`; PR #83 now sets it as the Download Center default through `QuranDownloadCenterRepository.DEFAULT_SIGNED_CATALOG_URL`.
+- Existing saved custom URLs take precedence; the input remains editable.
+- The raw URL currently returns 404 because the `quran-content` branch does not yet exist. This is expected until the signed publisher workflow runs successfully after merge.
+- Latest CI run at the time of this note: [#48423058284](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48423058284), pending; PR #83 remains Draft/unmerged.
+- Do not expose or request the Ed25519 private key in chat. Publication requires the repository secret `AZKAR_QURAN_CATALOG_PRIVATE_KEY_BASE64` matching Android's pinned public key and manual `publish_catalog=true` dispatch.
+- After publication, verify both `catalog.json` and `catalog.json.sig`, then test update/download/install and offline page reading on tablet and phone. Do not claim success before those checks.

@@ -152,13 +152,14 @@ internal fun QuranDownloadCenterDialog(
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         Text("مصدر التنزيلات", color = text, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                        Text("رابط Azkar الرسمي مضاف افتراضيًا؛ يمكنك تغييره عند الحاجة. يتحقق التطبيق من توقيع الكتالوج قبل إظهار أي تنزيل.", color = muted, fontSize = 11.sp, lineHeight = 17.sp)
                         Text("المساحة المتاحة للتنزيل: ${formatBytes(repository.availableStorageBytes())}", color = muted, fontSize = 10.sp)
                         OutlinedTextField(
                             value = catalogUrlInput,
                             onValueChange = { catalogUrlInput = it },
                             modifier = Modifier.fillMaxWidth(),
                             label = { Text("رابط الكتالوج الموقّع HTTPS") },
-                            placeholder = { Text("https://example.org/quran/catalog.json") },
+                            placeholder = { Text(QuranDownloadCenterRepository.DEFAULT_SIGNED_CATALOG_URL) },
                             singleLine = true,
                             textStyle = MaterialTheme.typography.bodySmall
                         )
@@ -197,7 +198,7 @@ internal fun QuranDownloadCenterDialog(
                         if (activeCatalogUrl.isBlank()) {
                             InfoCard(
                                 title = "لم يُضف مصدر تنزيل بعد",
-                                body = "مركز التنزيل جاهز لقبول كتالوج ناشر موقّع بالمفتاح المثبّت داخل التطبيق. لا توجد حاليًا روابط تنزيل إنتاجية منشورة؛ لن نعرض محتوى أو أزرارًا وهمية.",
+                                body = "رابط كتالوج Azkar الرسمي مضبوط افتراضيًا. إذا تعذر الوصول إليه حاليًا، فهذا يعني أن نشر الكتالوج الموقّع لم يكتمل بعد. لن نعرض محتوى أو أزرار تنزيل وهمية.",
                                 text = text,
                                 muted = muted,
                                 accent = accent
@@ -233,7 +234,7 @@ internal fun QuranDownloadCenterDialog(
                         Text("أنواع المحتوى ومصادره", color = text, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                         listOf(
                             "النص القرآني العثماني — حفص عن عاصم",
-                            "صفحات مصحف المدينة — تنزيل مستقل موثّق؛ نشر الكتالوج الموقّع لم يكتمل بعد",
+                            "صفحات مصحف المدينة — حزمة مستقلة موثّقة، تظهر للتنزيل بعد نشر الكتالوج الموقّع",
                             "التفسير — مزامنة الناشر المرخّص عند توافر Content Sync",
                             "الترجمات — حزم QuranEnc المصرّح بها أو مزامنة الناشر",
                             "التجويد ومعاني الكلمات — مصدر موثّق ومزامنة دورية",
@@ -242,7 +243,7 @@ internal fun QuranDownloadCenterDialog(
                             Text("• $label", color = muted, fontSize = 11.sp)
                         }
                         Text(
-                            "حاليًا لا يوجد كتالوج إنتاجي منشور. حزم النص المستقلة مقيدة بمصدر Tanzil المرخّص. بيانات Quran Foundation المتاحة عبر Content Sync لا تُعاد استضافتها كحزم مستقلة؛ تُزامن كل 7 أيام عند توفر الاتصال، والتلاوات المسموح بها تُحفظ في مساحة التطبيق الخاصة ولا تُصدّر. لن تستبدل أي حزمة اختيارية نص القرآن الأساسي.",
+                            "رابط الكتالوج الرسمي مضاف تلقائيًا، ويصبح قابلًا للاستخدام فور نشر النسخة الموقّعة. حزم النص المستقلة مقيدة بمصدر Tanzil المرخّص. بيانات Quran Foundation المتاحة عبر Content Sync لا تُعاد استضافتها كحزم مستقلة؛ تُزامن كل 7 أيام عند توفر الاتصال، والتلاوات المسموح بها تُحفظ في مساحة التطبيق الخاصة ولا تُصدّر. لن تستبدل أي حزمة اختيارية نص القرآن الأساسي.",
                             color = muted,
                             fontSize = 10.sp,
                             lineHeight = 16.sp
@@ -398,7 +399,7 @@ private fun CatalogPackageCard(
                     fontSize = 10.sp
                 )
                 isMadinahPages && alreadyInstalled -> Text(
-                    "صفحات مصحف المدينة مثبتة محليًا: 604 صفحة، ويمكن توصيلها بالقارئ بعد اكتمال واجهة المصحف.",
+                    "صفحات مصحف المدينة مثبتة محليًا: 604 صفحة، ويمكن فتحها مباشرة داخل قارئ المصحف.",
                     color = accent,
                     fontSize = 11.sp
                 )
