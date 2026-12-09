@@ -105,4 +105,32 @@ class DailyPlanClosureCoordinatorTest {
         assertEquals(PlanDayKind.EID_FITR, snapshot.dayKind)
     }
 
+    @Test fun closureFreezesEveryMemberOfAGroupedDhikrRoutine() {
+        val date = LocalDate.of(2026, 12, 10)
+        val task = DailyPlanTask(
+            id = "default_${date}_MORNING",
+            kind = DailyTaskKind.MORNING,
+            title = "أذكار الصباح",
+            detail = "أذكار الصباح ← الأوراد اليومية ← الأحزاب الكبرى",
+            target = 2,
+            completed = false,
+            dhikrIds = listOf("m1", "a1"),
+            completedDhikrIds = setOf("m1")
+        )
+        val snapshot = DailyPlanClosureCoordinator.createSnapshot(
+            date, date, listOf(task), "[]",
+            counterProgress = mapOf("m1" to 3, "a1" to 1),
+            counterTargets = mapOf("m1" to 3, "a1" to 4),
+            quranProgress = emptyMap(), prayerDay = null,
+            timezoneId = "Africa/Cairo", closedAtEpochMillis = 1_797_000_000_600
+        )
+        assertEquals(0.625, snapshot.axisScores.first { it.axis == PlanAxis.ADHKAR }.score, 0.001)
+        val counters = JSONObject(snapshot.progressSnapshotJson).getJSONArray("dhikrCounters")
+        assertEquals(2, counters.length())
+        assertEquals("m1", counters.getJSONObject(0).getString("contentId"))
+        assertEquals("a1", counters.getJSONObject(1).getString("contentId"))
+        assertEquals(1, DailyPlanClosureCoordinator.closedDhikrGroupCompletedCount(snapshot.progressSnapshotJson, listOf(task)))
+    }
+
+
 }
