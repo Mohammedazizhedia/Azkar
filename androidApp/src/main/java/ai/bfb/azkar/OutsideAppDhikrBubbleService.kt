@@ -17,6 +17,7 @@ import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
+import android.util.TypedValue
 import android.provider.Settings
 import android.view.Gravity
 import android.view.HapticFeedbackConstants
@@ -232,7 +233,7 @@ internal class OutsideAppDhikrBubbleService : Service() {
         }
         val orb = TextView(this).apply {
             text = dhikrText
-            textSize = (900f / dhikrText.length.coerceAtLeast(90)).coerceIn(8f, 10f)
+            setAutoSizeTextTypeUniformWithConfiguration(4, 10, 1, TypedValue.COMPLEX_UNIT_SP)
             typeface = Typeface.create("sans-serif", Typeface.BOLD)
             setTextColor(0xFF173B3A.toInt())
             gravity = Gravity.CENTER
@@ -283,9 +284,12 @@ internal class OutsideAppDhikrBubbleService : Service() {
                         params.y = params.y.coerceIn(dp(16), (screenHeight - value).coerceAtLeast(dp(16)))
                         runCatching { windowManager.updateViewLayout(root, params) }
                     }
-                    val fraction = (value - diameter).toFloat() / (dp(276) - diameter).coerceAtLeast(1)
-                    val expandedTextSize = (1700f / dhikrText.length.coerceAtLeast(100)).coerceIn(9f, 17f)
-                    orb.textSize = (8f + (expandedTextSize - 8f) * fraction.coerceIn(0f, 1f))
+                    orb.setAutoSizeTextTypeUniformWithConfiguration(
+                        if (expanded) 7 else 4,
+                        if (expanded) 18 else 10,
+                        1,
+                        TypedValue.COMPLEX_UNIT_SP
+                    )
                     orb.setPadding(dp(if (expanded) 24 else 10), dp(10), dp(if (expanded) 24 else 10), dp(10))
                 }
                 start()
