@@ -31,11 +31,11 @@ class LocalContentPackageStore(context: Context) {
     fun listApproved(): List<ContentPackage> = listPackages(approvedDirectory)
 
     /**
-     * Installs the one repository-designated source package on first migration.
-     * Older bundled/current/staged/approved content packages are removed once;
-     * counters, favorites, notes, and personalization live in separate stores.
-     * Later source/importer revisions are staged non-destructively; only an untouched
-     * first DRAFT may be refreshed in place. REVIEW/APPROVED content is never replaced.
+     * Installs the repository-designated source package without deleting user content.
+     * On first migration, existing current/staged/approved packages are preserved.
+     * The authoritative package is staged as a collision-free immutable revision;
+     * it becomes current only when no current package exists. Later source revisions
+     * retain the same non-destructive behavior and never replace REVIEW/APPROVED content.
      */
     fun installAuthoritativeDraft(packageToInstall: ContentPackage): ContentPackage {
         require(packageToInstall.batch.status == BatchStatus.DRAFT) {
@@ -131,21 +131,41 @@ class LocalContentPackageStore(context: Context) {
             return if (canSafelyRefreshCurrent) refreshedDraft else current
         }
 
-        // First migration only: replace legacy bundled packages once.
-        // Once the marker exists, later source/importer revisions use the
-        // non-destructive refresh path above and preserve other staged/approved batches.
-        readCurrent()
-        stagedDirectory.listFiles().orEmpty().filter { it.isFile }.forEach { file ->
-            check(file.delete()) { "تعذر حذف حزمة أذكار قديمة: ${file.name}" }
+        // First migration is deliberately non-destructive. Existing packages may
+        // be user imports or reviewed content; never infer ownership from their folder.
+        val existingCurrent = readCurrent()
+        val stagedPackages = listPackages(stagedDirectory)
+        val approvedPackages = listPackages(approvedDirectory)
+        val knownRevisions = (stagedPackages + approvedPackages)
+            .filter { it.batch.id == packageToInstall.batch.id }
+            .map { it.batch.revision } +
+            listOfNotNull(existingCurrent
+                ?.takeIf { it.batch.id == packageToInstall.batch.id }
+                ?.batch?.revision)
+        val latestKnownRevision = knownRevisions.maxOrNull() ?: 0
+        val installRevision = if (latestKnownRevision >= packageToInstall.batch.revision) {
+            latestKnownRevision + 1
+        } else {
+            packageToInstall.batch.revision
         }
-        approvedDirectory.listFiles().orEmpty().filter { it.isFile }.forEach { file ->
-            check(file.delete()) { "تعذر حذف نسخة أذكار معتمدة قديمة: ${file.name}" }
+        val firstInstall = if (installRevision == packageToInstall.batch.revision) {
+            packageToInstall
+        } else {
+            packageToInstall.copy(
+                batch = packageToInstall.batch.copy(
+                    revision = installRevision,
+                    supersedesRevision = latestKnownRevision.takeIf { it >= 1 },
+                    changeSummary = "تثبيت المصدر المرجعي بمراجعة جديدة؛ تم الحفاظ على كل الحزم الحالية والمستوردة والمعتمدة."
+                )
+            )
         }
-        currentFile.delete()
-        stage(packageToInstall)
-        writeAtomically(currentFile, ContentPackageJsonCodec.encode(packageToInstall))
+
+        stage(firstInstall)
+        if (existingCurrent == null) {
+            writeAtomically(currentFile, ContentPackageJsonCodec.encode(firstInstall))
+        }
         writeAtomically(AtomicFile(marker), packageToInstall.batch.id)
-        return packageToInstall
+        return existingCurrent ?: firstInstall
     }
 
     fun stage(packageToStage: ContentPackage) {
