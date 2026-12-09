@@ -1,6 +1,10 @@
 package ai.bfb.azkar
 
 import ai.bfb.azkar.domain.dailyplan.PlanAxis
+import ai.bfb.azkar.domain.prayer.FardPrayer
+import ai.bfb.azkar.domain.prayer.PrayerAccountabilityDay
+import ai.bfb.azkar.domain.prayer.PrayerAccountabilityRecord
+import ai.bfb.azkar.domain.prayer.PrayerOutcome
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -31,6 +35,33 @@ class DailyPlanClosureCoordinatorTest {
             frozenProgress.getJSONArray("quranPageProgress").getJSONObject(0)
                 .getJSONArray("visitedPages").length()
         )
+    }
+
+
+    @Test fun closureFreezesPrayerRecordsAndImplicitPrayerProgress() {
+        val date = LocalDate.of(2026, 12, 9)
+        val emptyDay = PrayerAccountabilityDay.empty(date)
+        val prayerDay = emptyDay.replace(
+            PrayerAccountabilityRecord(
+                date = date,
+                prayer = FardPrayer.FAJR,
+                outcome = PrayerOutcome.IN_JAMAAH,
+                adhanResponseCompleted = true,
+                duaAfterAdhanCompleted = true
+            )
+        )
+        val snapshot = DailyPlanClosureCoordinator.createSnapshot(
+            date, date, emptyList(), "[]", emptyMap(), emptyMap(), emptyMap(),
+            prayerDay, timezoneId = "Africa/Cairo", closedAtEpochMillis = 1_797_000_000_300
+        )
+        val frozen = JSONObject(snapshot.progressSnapshotJson)
+        val storedPrayerDay = frozen.getJSONObject("prayerDay")
+        assertEquals(5, storedPrayerDay.getJSONArray("prayers").length())
+        assertEquals(
+            "IN_JAMAAH",
+            storedPrayerDay.getJSONArray("prayers").getJSONObject(0).getString("outcome")
+        )
+        assertEquals(1, frozen.getJSONArray("implicitPrayerProgress").length())
     }
 
     @Test fun historicalClosureUsesSavedCompletionNotTodaysDhikrCounter() {
