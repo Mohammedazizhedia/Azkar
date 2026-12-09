@@ -1142,3 +1142,11 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 
 - Ported the Android outside-app bubble implementation onto current main and combined it with both curtain disabled-state hamburger guards. The bubble lifecycle/synchronization remains intact, and both explicit curtain entry points now honor the curtain master switch and hamburger visibility setting.
 - Source PR branches #47 and #50 remain untouched. No APK/Release generated; physical-device QA remains pending.
+
+## 2026-12-09 — Bubble/curtain static review fixes
+
+- Corrected external-bubble duration semantics: the visibility timer now starts when the app goes to background and is cancelled while Azkar is foreground, so keeping the app open no longer consumes the external display duration.
+- Made the notification Stop action durable by persisting `showOutsideApp=false`; later lifecycle synchronization cannot silently restart the bubble.
+- Applied the configured external-bubble motion and haptic preferences to the Android overlay.
+- Removed UI controls that were not connected to runtime behavior (lock-screen request, scheduled triggers/quiet hours, and curtain reduced-motion). Existing stored fields are retained for backward compatibility; the UI now explains deferred platform/scheduler behavior.
+- Static review only; exact-head CI and physical-device QA are pending. No APK/Release generated.
