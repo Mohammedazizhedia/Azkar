@@ -18,6 +18,20 @@ class QuranWsHafsTextSourceTest {
     }
 
     @Test
+    fun all604PagesArePresentAndNonEmpty() {
+        for (page in 1..QuranWsHafsTextSource.PAGE_COUNT) {
+            assertFalse("Page $page is empty", QuranWsHafsTextSource.pageText(page).isBlank())
+        }
+    }
+
+    @Test
+    fun allSurahAyahCountsSumToTheHafsTotal() {
+        val total = (1..QuranWsHafsTextSource.SURAH_COUNT)
+            .sumOf(QuranWsHafsTextSource::surahAyahCount)
+        assertEquals(QuranWsHafsTextSource.AYAH_COUNT, total)
+    }
+
+    @Test
     fun basmalahAyahIsAvailableFromHafsSource() {
         assertFalse(QuranWsHafsTextSource.ayahText(1, 1).isBlank())
     }
