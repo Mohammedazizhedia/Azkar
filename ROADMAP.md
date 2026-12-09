@@ -1055,3 +1055,14 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - [ ] Run exact-head CI after the latest branch update.
 - [ ] Verify visual output on Huawei MatePad 2023 and an Android phone.
 - [ ] Keep PR Draft until CI and visual acceptance are complete; no APK or merge is claimed.
+
+
+## 2026-12-09 — Quran text source and package sizing
+
+- [x] Select Tanzil Uthmani v1.1 as the verbatim Hafs text source; retain attribution, CC BY 3.0 notice, and source link.
+- [x] Record the generated CI artifact and download route: run #1911, artifact ID 16217764820, 308,457 bytes (about 301 KiB / 0.29 MiB for the Actions artifact wrapper; not APK size).
+- [x] Document the reproducible official XML download settings and the separately pinned Tanzil metadata v1.0 checksum.
+- [ ] Independently verify all 604 ayah/page boundaries against an edition-specific official KFGQPC source. Current comparison reports 56/6,236 ayah-to-page differences and 25/604 page-start differences; do not claim exact printed-Mushaf pagination yet.
+- [ ] Configure and verify the separate Ed25519 catalog signing secret, publish the signed catalog/package, and verify the stable HTTPS URLs before setting the app default catalog URL.
+- [ ] Verify package download/import/offline reading on Android phone and Huawei MatePad. No APK/device acceptance is implied by the CI artifact.
+- Detailed report: `docs/quran/TANZIL_HAFS_TEXT_ADOPTION_2026-12-09.md`.
