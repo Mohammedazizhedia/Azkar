@@ -153,10 +153,10 @@ class QuranWsMadinahPagesInstaller(
         val words = (1..PAGE_COUNT).map { "%03d.words.json".format(it) }.toSet()
         require(pages.all(files::contains)) { "One or more of the 604 QVP pages are missing." }
         require(words.all(files::contains)) { "One or more of the 604 word sidecars are missing." }
-        require(files.count { it.startsWith("surah-names/qvp/") && Regex("[0-9]{3}\\\\.qvp").matches(it.substringAfterLast("/")) } == SURAH_NAME_COUNT) {
+        require(files.count { it.startsWith("surah-names/qvp/") && Regex("[0-9]{3}\\.qvp").matches(it.substringAfterLast("/")) } == SURAH_NAME_COUNT) {
             "Surah-name QVP coverage is incomplete."
         }
-        require(files.count { it.startsWith("surah-names/svg/") && Regex("[0-9]{3}\\\\.svg").matches(it.substringAfterLast("/")) } == SURAH_NAME_COUNT) {
+        require(files.count { it.startsWith("surah-names/svg/") && Regex("[0-9]{3}\\.svg").matches(it.substringAfterLast("/")) } == SURAH_NAME_COUNT) {
             "Surah-name SVG coverage is incomplete."
         }
         REQUIRED_ASSETS.forEach { require(it in files) { "Required asset is missing: $it" } }
