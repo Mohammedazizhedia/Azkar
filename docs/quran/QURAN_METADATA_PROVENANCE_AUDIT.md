@@ -158,3 +158,14 @@ This resolves the earlier mirror discrepancy for the dated, checksum-identified 
 - PR #42 structural Juz/Hizb validation is now merged into main; its exact-head CI passed.
 - PR #49 is now merged into main. The offline package builder verifies the Tanzil metadata bytes against SHA-256 `8867c1d88191472adec9db694b3cd9f135b1a2ef580574d32cf888dcb22c5c7a` and fails closed on mismatch; the matching Python regression tests are included in the CI workflow.
 - The provenance comparison remains comparison-only. No page mapping was replaced by the comparison fixture, and official-edition page-for-page acceptance remains an independent open gate.
+
+
+## 2026-12-09 — Explicit text-source adoption and artifact size
+
+Azkar adopts Tanzil Uthmani v1.1 as its verbatim Hafs text source. The official download form is configured by the package builder with `quranType=uthmani`, `outType=xml`, `marks=true`, `sajdah=true`, `tatweel=true`, and `agree=true`. The text must not be normalized or edited; attribution, the full Tanzil notice, CC BY 3.0 terms, and a link to https://tanzil.net are required.
+
+The verified GitHub Actions run #1911 artifact `azkar-quran-offline-package-tanzil-v1.1` (ID 16217764820) reports 308,457 bytes (about 301 KiB / 0.29 MiB) for the Actions artifact archive. It is available from https://github.com/Mohammedazizhedia/Azkar/actions/runs/48167204272 until 2026-12-22 21:37 UTC. This is not an APK size or proof of permanent catalog publication.
+
+The source text and structural metadata remain separate. Tanzil metadata v1.0 is pinned at 77,234 bytes with SHA-256 `8867c1d88191472adec9db694b3cd9f135b1a2ef580574d32cf888dcb22c5c7a`. The known 56/6,236 ayah-to-page and 25/604 page-start differences against the KFGQPC-derived comparator mean the Tanzil text is adopted, but exact KFGQPC pagination is not yet approved. Keep the page-equivalence gate open.
+
+See `TANZIL_HAFS_TEXT_ADOPTION_2026-12-09.md` for download steps, caveats, artifact details, and remaining gates.
