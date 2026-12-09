@@ -2102,3 +2102,9 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Added an explicit accessible collapse affordance to the expanded external bubble because the scrolling text movement handler can consume normal tap events. The same affordance supports long-press burst.
 - This is a first mitigation, not proof that all gestures coexist. Free drag and side-dismiss while the long-text view is active still require device-level touch-dispatch verification.
 - Latest source/documentation head must be re-fetched from GitHub before next execution. Exact-head CI has not been observed for this commit.
+
+
+## Bubble Studio — external long-text gesture arbitration (2026-12-09)
+- Latest code follow-up: `0b39205d6eab836d222f74fca79dac7031382b9b` adds touch arbitration to the expanded external long-text orb. Horizontal-dominant movement routes to overlay drag/side-dismiss; vertical movement is passed to the TextView scrolling handler; long-press burst remains scheduled; ordinary drag saves position.
+- Status: implemented in source, NOT verified on a device. Diagonal gestures and Android touch-dispatch behavior after switching from pass-through to consuming remain risks. Do not mark long-text interaction accepted until exact-head CI and physical-device QA.
+- PR #71 remains Draft/open/unmerged. No APK or device acceptance claimed.
