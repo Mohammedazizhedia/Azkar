@@ -61,7 +61,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import android.widget.Toast
 import android.graphics.BitmapFactory
-import android.graphics.Typeface
 import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -176,14 +175,18 @@ internal fun QuranReaderScreen(
     val activePackage = installedPackage
     // Built-in quran-ws Hafs data keeps the reader usable offline before an
     // optional user-installed package is selected. Installed packages take priority.
-    val bundledMushaf = remember(context) {
-        runCatching { QuranWsMushafDataSource.bundled() }.getOrNull()
+    val bundledMushaf by produceState<QuranWsMushafDataSource?>(initialValue = null, context) {
+        value = withContext(Dispatchers.IO) {
+            runCatching { QuranWsMushafDataSource.bundled() }.getOrNull()
+        }
     }
-    val bundledPage = remember(bundledMushaf, selectedPage) {
-        runCatching { bundledMushaf?.page(selectedPage) }.getOrNull()
+    val bundledPage by produceState<ai.bfb.azkar.data.quran.QuranWsMushafPage?>(initialValue = null, bundledMushaf, selectedPage) {
+        value = withContext(Dispatchers.Default) {
+            runCatching { bundledMushaf?.page(selectedPage) }.getOrNull()
+        }
     }
-    val bundledTypeface = remember(bundledMushaf, context) {
-        bundledMushaf?.verifiedTypeface(context)
+    val bundledTypeface by produceState<android.graphics.Typeface?>(initialValue = null, bundledMushaf, context) {
+        value = withContext(Dispatchers.IO) { bundledMushaf?.verifiedTypeface(context) }
     }
     val bundledFontFamily = remember(bundledTypeface) {
         bundledTypeface?.let { FontFamily(it) }
