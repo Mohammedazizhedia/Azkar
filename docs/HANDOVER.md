@@ -1383,3 +1383,10 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - User reports the old color persists inside the app and the outside-app bubble never appeared. Code inspection found the chain renderer hard-coded a gradient and ignored palette/opacity. External service is a separate WindowManager overlay and is gated by saved switches, overlay permission, foreground service and lifecycle callbacks; its failure has not yet been isolated.
 - Ask/verify whether Android's “Display over other apps” permission is granted and the Outside-app toggle has been applied. Then test service launch/visibility after leaving Azkar, notification Restore, and returning to Azkar.
 - No CI pass, APK, device test, or merge is claimed.
+
+
+## Handover — external bubble empty-text regression (2026-12-10)
+- User confirmed Android overlay permission was granted and that the outside-app bubble worked in an earlier build.
+- History comparison found the 2026-12-09 integration added `dhikrText != null && dhikrText.isBlank()` to `OutsideAppDhikrBubbleService.sync` as a service-stop condition. The same integration changed `MainActivity` to pass `bubbleDhikrText.orEmpty()` from a list filtered by `longTextDisplayEnabled`; if no eligible item exists, the blank value stops the external service. The pre-integration code passed the first visible dhikr or `سبحان الله وبحمده` and did not stop on blank text.
+- Follow-up commit `958dfb0b43f0b20fa236c0804a50e73ac7cbbac5` treats blank text as absent, omits the extra, and preserves the existing/default text. Check exact-head CI; no APK or physical-device test yet.
+- PR #86 remains Draft/unmerged and stacked on PR #84. No Release/signing changes.
