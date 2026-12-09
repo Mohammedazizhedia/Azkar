@@ -163,3 +163,9 @@ Dedup:
 - مخطط الإغلاق v3 يحفظ نوع اليوم، ويقبل محرك الإغلاق تواريخ العيد صراحةً؛ لم يتم بعد ربط ذلك بمصدر تقويم أو إعداد يدوي للمستخدم.
 
 - اختبارات المحرك والـ Coordinator نُقلت إلى JVM unit tests لتعمل ضمن اختبار Gradle المعتاد. اختبار مخزن SharedPreferences ما زال Android instrumentation؛ الـ CI الحالي يترجمه ولا يشغله لعدم وجود تشغيل Emulator في المسار الحالي.
+
+
+## Latest verification
+- GitHub Actions run 1963 failed in Kotlin compilation because the Elvis fallback comparison in `DailyPlanClosureCoordinator.kt` was parsed with the wrong precedence.
+- Corrected the expression by parenthesizing the fallback progress comparison. Fix commit: `0b620af341d6ec603bfed5e86bc0eccc462b56a3`.
+- A fresh CI run is required; no passing result is claimed yet. Debug APK and release APK jobs were skipped in run 1963; no APK was produced by that run.
