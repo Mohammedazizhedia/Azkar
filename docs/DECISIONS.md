@@ -492,3 +492,8 @@ The Debug application remains isolated as `ai.bfb.azkar.debug`. CI must use a pr
 ## Bubble palette consistency — 2026-12-10
 - The in-app chain renderer must use the same saved `BubblePalette` and `opacityPercent` preferences as the single floating bubble; hard-coded colors that ignore user selection are not acceptable.
 - External-app rendering remains a separate Android WindowManager foreground-service path. Do not treat the in-app Compose overlay as proof that the external overlay works; permission, service lifecycle, and device acceptance must be verified independently.
+
+
+## External overlay activation and empty content
+- The external overlay must not be stopped merely because a UI content filter temporarily returns no eligible dhikr text. Blank text is treated as absent content, not as a feature-disable signal; persisted master/outside-app switches and system overlay permission govern activation.
+- Keep service lifecycle recovery and content selection separate. A fresh service may use its established default dhikr; an already-running service retains its last valid text.
