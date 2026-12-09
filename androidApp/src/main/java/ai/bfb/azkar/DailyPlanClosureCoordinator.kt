@@ -9,6 +9,7 @@ import ai.bfb.azkar.domain.dailyplan.DailyPlanEngine
 import ai.bfb.azkar.domain.dailyplan.PlanAxis
 import ai.bfb.azkar.domain.dailyplan.PlanItem
 import ai.bfb.azkar.domain.dailyplan.PlanWeights
+import ai.bfb.azkar.domain.dailyplan.PlanDayKind
 import ai.bfb.azkar.domain.prayer.PrayerAccountabilityDay
 import org.json.JSONArray
 import org.json.JSONObject
@@ -28,6 +29,7 @@ internal object DailyPlanClosureCoordinator {
         quranProgress: Map<String, QuranTaskPageProgress>,
         prayerDay: PrayerAccountabilityDay?,
         weights: PlanWeights = PlanWeights(),
+        eidDates: Map<LocalDate, PlanDayKind> = emptyMap(),
         timezoneId: String = ZoneId.systemDefault().id,
         closedAtEpochMillis: Long = System.currentTimeMillis()
     ): DailyPlanClosureSnapshot {
@@ -67,7 +69,7 @@ internal object DailyPlanClosureCoordinator {
 
         val plan = DailyPlan(
             date = date,
-            dayKind = DailyPlanEngine.dayKind(date),
+            dayKind = DailyPlanEngine.dayKind(date, eidDates),
             items = items,
             isCustomized = tasks.isNotEmpty(),
             templateRevision = 0
@@ -86,7 +88,8 @@ internal object DailyPlanClosureCoordinator {
             totalItemCount = summary.totalItemCount,
             progressSnapshotJson = createProgressSnapshotJson(
                 date, today, tasks, counterProgress, counterTargets, quranProgress, prayerDay
-            )
+            ),
+            dayKind = DailyPlanEngine.dayKind(date, eidDates)
         )
     }
 
@@ -100,7 +103,8 @@ internal object DailyPlanClosureCoordinator {
         counterTargets: Map<String, Int>,
         quranProgress: Map<String, QuranTaskPageProgress>,
         prayerDay: PrayerAccountabilityDay?,
-        weights: PlanWeights = PlanWeights()
+        weights: PlanWeights = PlanWeights(),
+        eidDates: Map<LocalDate, PlanDayKind> = emptyMap()
     ): DailyPlanClosureSnapshot {
         // Repeated close requests return the archived record rather than recomputing
         // from counters that may have changed since the day was closed.
@@ -108,7 +112,7 @@ internal object DailyPlanClosureCoordinator {
         return store.close(
             createSnapshot(
                 date, today, tasks, rawPlanJson, counterProgress, counterTargets,
-                quranProgress, prayerDay, weights
+                quranProgress, prayerDay, weights, eidDates
             )
         )
     }
