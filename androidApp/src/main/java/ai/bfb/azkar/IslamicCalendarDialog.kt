@@ -207,6 +207,7 @@ internal fun IslamicCalendarDialog(
                                         val tint = when {
                                             isSelected -> palette.accent
                                             isEid -> Color(0xFFB58A35).copy(alpha = .18f)
+                                            day.event != IslamicCalendarEvent.NONE -> palette.accent.copy(alpha = .10f)
                                             day.isFriday -> palette.accent.copy(alpha = .16f)
                                             day.isMondayOrThursday -> palette.muted.copy(alpha = .12f)
                                             else -> palette.surface
@@ -239,9 +240,13 @@ internal fun IslamicCalendarDialog(
                                             )
                                             val marker = when {
                                                 isEid -> "عيد"
+                                                day.event == IslamicCalendarEvent.ARAFAH -> "عرفة"
+                                                day.event == IslamicCalendarEvent.TASHREEQ -> "تشريق"
                                                 day.isFriday -> "جمعة"
                                                 day.isMondayOrThursday -> "صوم"
-                                                day.event != IslamicCalendarEvent.NONE -> "•"
+                                                day.event == IslamicCalendarEvent.FIRST_TEN_DHUL_HIJJAH -> "عشر"
+                                                day.event == IslamicCalendarEvent.RAMADAN -> "رمضان"
+                                                day.event == IslamicCalendarEvent.ASHURA -> "عاشوراء"
                                                 else -> ""
                                             }
                                             if (marker.isNotEmpty()) {
