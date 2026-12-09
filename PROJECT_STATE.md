@@ -1,3 +1,15 @@
+## Daily Plan automatic routine and focused prayer follow-up — 2026-12-10 (latest)
+
+- PR #80 now seeds three compact default groups per plan date: Morning, Evening, Sleep. Creation is automatic once per date for today/tomorrow; existing custom tasks are preserved, and a per-date marker prevents silently recreating defaults after user deletion.
+- Morning order: V11 `أذكار الصباح` → `الأوراد اليومية` → `الأحزاب الكبرى`, default 06:00. Evening order: V11 `أذكار المساء` → `الأوراد اليومية` → `الأحزاب الكبرى`, default 16:00. Sleep: V11 `أذكار النوم`, default 00:00 at the next local midnight.
+- Each group is one compact card with aggregate member count/progress and an ordered session. Canonical V11 master IDs prevent duplicates within a group. Shared daily-awrad/major-hizb members keep one daily counter state across morning/evening; switching sessions never resets progress.
+- Schedule controls are available from Daily Plan: morning/evening/sleep times and morning/evening reminder lead (default 10 minutes). Sleep reminder is at the configured time.
+- Quran Wird remains a separate schedule, using its existing 20:00 default. V11 `الأحزاب الكبرى` are Dhikr catalogue content, not Quran hizb.
+- Post-prayer follow-up defaults to enabled/30 minutes only when no saved user preference exists. MainActivity reconciles prayer alarms on resume; boot/time/timezone/exact-alarm receiver paths remain in place.
+- Prayer follow-up notification deep-links to the specific prayer. The accountability panel now shows five collapsible branches and expands only the selected prayer in focused notification mode.
+- PR #80 remains Draft/unmerged. CI run #48423826621 was created for earlier head `5a4f1954b7930c0e05384f22dac2e80ad3bd3672`; it does not validate the latest head. Await exact-head CI and device acceptance. No APK/device test is claimed.
+- No version/build number, package identity, signing, V11 content, Quran reader, bubble/curtain, or Adhan changes.
+
 ## Daily Plan automatic routine — 2026-12-10
 
 - The recurring default plan is now designed as compact group cards, not one card per individual Dhikr. It seeds automatically once per date for today/tomorrow, preserving custom tasks and never re-adding a user-deleted default after initialization.

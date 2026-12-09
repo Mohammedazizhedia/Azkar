@@ -1,5 +1,15 @@
 ## 2026-12-10 — Automatic Daily Plan routine and prayer follow-up UX
 
+- Added automatic compact Morning, Evening and Sleep routine groups from V11; order is morning/evening adhkar → daily awrad → major hizbs, and sleep adhkar.
+- Defaults: 06:00 morning, 16:00 evening, 00:00 next local midnight sleep; editable schedule controls; 10-minute reminder lead for morning/evening and exact-time sleep reminder.
+- Group cards show aggregate progress and open ordered sessions. Canonical V11 IDs deduplicate within a group; shared daily-awrad/major-hizb counter state is preserved across morning/evening.
+- Quran Wird remains independent (existing 20:00 schedule).
+- Post-prayer follow-up defaults to enabled at 30 minutes only when no saved preference exists; alarms reconcile on app resume.
+- Prayer follow-up opens the selected prayer branch; five fard branches are collapsible.
+- PR #80 remains Draft/unmerged. CI run #48423826621 is for an earlier head; current head needs exact-head CI. No APK/device acceptance claimed.
+
+## 2026-12-10 — Automatic Daily Plan routine and prayer follow-up UX
+
 - Added automatic per-date default groups for morning, evening and sleep from the V11 catalogue, in the requested order; canonical IDs prevent duplicate members inside each group.
 - Added editable schedule defaults: morning 06:00, evening 16:00, sleep 00:00 at the following local midnight; morning/evening reminders default to 10 minutes early.
 - Group cards open ordered Dhikr sessions and show member count/progress; existing custom tasks and counters are preserved.

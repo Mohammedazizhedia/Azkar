@@ -1,3 +1,11 @@
+## 2026-12-10 — Automatic Daily Plan and focused prayer follow-up
+
+- Automatic per-date V11 group tasks added: morning, evening, sleep, with explicit order and canonical-ID de-duplication.
+- Default times: 06:00, 16:00, and 00:00 at next local midnight. Morning/evening reminder lead 10 minutes; schedule controls are editable.
+- Group cards show aggregate progress and open ordered sessions; shared daily awrad/major-hizb progress is not reset between morning/evening.
+- Quran Wird remains separate. Prayer follow-up defaults to enabled/30 minutes only without stored preference; alarms reconcile on app resume.
+- Notification deep link opens the selected prayer branch; five branches are collapsible.
+- PR #80 remains Draft/unmerged. CI #48423826621 was triggered on earlier head `5a4f1954...`; current head requires a fresh exact-head run. No APK/device acceptance claimed.
 ## 2026-12-10 — Daily Plan automatic defaults and prayer UX
 
 - Added auto-seeded compact V11 groups for morning, evening and sleep with explicit category order, canonical de-duplication, aggregate progress and ordered sessions.

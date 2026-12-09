@@ -1,3 +1,14 @@
+## 2026-12-10 — Automatic daily routine and prayer follow-up
+
+- Automatically seed one compact group task per routine period/date: Morning, Evening, Sleep. Do not require manual baseline setup.
+- Morning order: `أذكار الصباح`, `الأوراد اليومية`, `الأحزاب الكبرى`; evening: `أذكار المساء`, `الأوراد اليومية`, `الأحزاب الكبرى`. Sleep uses `أذكار النوم`. Deduplicate members within each group using canonical V11 master IDs.
+- Shared daily-awrad/major-hizb members use the same daily counter state across morning/evening; switching sessions must not reset progress. Quran Wird is independent and is not the V11 `الأحزاب الكبرى` section.
+- Defaults: 06:00 morning, 16:00 evening, 00:00 at the next local midnight for sleep. Morning/evening reminder lead 10 minutes; sleep reminder at configured time. All times are editable.
+- Seed once per date, preserve custom tasks, and store a per-date marker so manually deleted defaults are not silently recreated.
+- Post-prayer follow-up defaults to enabled/30 minutes only when no saved preference exists. Existing preferences are authoritative. Reconcile alarms on app resume.
+- Notification tap opens the relevant prayer branch; show five collapsible prayer branches and expand only the selected one in focused mode.
+- Keep in PR #80 until exact-head CI and device acceptance pass.
+
 ## 2026-12-10 — Daily Plan recurring default routine
 
 - Automatically create one compact group card per routine section/date: Morning, Evening, Sleep. Do not require users to manually add the baseline V11 routine.
