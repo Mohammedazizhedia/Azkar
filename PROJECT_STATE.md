@@ -1,3 +1,14 @@
+## Verified checkpoint — Quran reader/catalog integration merged (2026-12-10)
+
+- PR [#83](https://github.com/Mohammedazizhedia/Azkar/pull/83) merged to main via squash commit `0005c08684d4f77bac24add76a95a39022ef26a3`; PR head was `760597e7f32b8e311b08697f95bd3ad0a9b13837`.
+- Exact-head CI [run #2306](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48423136455) succeeded: Gradle/SDK setup, Kotlin compilation, unit tests, Android test compilation, lint, Quran catalog builder/signature tests, pinned Quran.ws archive validation and Tanzil package validation all passed.
+- Stable Debug signing certificate check passed. APK build was skipped; no new APK exists from this run. No device acceptance is claimed.
+- The supplied URL is present as Download Center default on main. The `quran-content` branch still does not exist; catalog URL is not live (404), and no signed catalog has been published.
+- Publishing remains blocked until the dedicated `AZKAR_QURAN_CATALOG_PRIVATE_KEY_BASE64` GitHub Actions secret is available and the manual `publish_catalog=true` workflow is run. The private key must never be sent in chat. The current GitHub connector exposes no workflow-dispatch action, so manual dispatch cannot be performed from this session.
+- Next: verify/configure the dedicated publisher secret in GitHub Settings (without revealing it), manually run the publisher workflow, verify both `catalog.json` and `catalog.json.sig`, then produce a Debug APK and test download/install/offline reading on tablet and phone.
+
+---
+
 ## 2026-12-10 — User-provided signed catalog URL wired into Download Center
 
 - The supplied stable URL is now the default catalog URL in `QuranDownloadCenterRepository`; a previously saved custom URL remains respected and the field remains editable.
