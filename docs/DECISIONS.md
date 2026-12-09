@@ -455,3 +455,9 @@ The Debug application remains isolated as `ai.bfb.azkar.debug`. CI must use a pr
 ## Notification action state propagation — 2026-12-09
 
 - When a foreground-service notification changes a persisted setting, any still-composed settings UI must observe the same SharedPreferences store and refresh its local state. The listener is scoped to the settings composable lifetime and removed on disposal.
+
+
+## Foreground-service recreation semantics — 2026-12-09
+
+- Any non-STOP notification or lifecycle command must ensure foreground promotion before it can return from `onStartCommand`, including when a PendingIntent recreates the service.
+- A fresh service instance cannot infer that an Activity is visible; default to background and require Activity lifecycle synchronization to explicitly set foreground. Existing service instances continue to use ACTION_FOREGROUND/ACTION_BACKGROUND.
