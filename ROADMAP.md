@@ -1125,3 +1125,16 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 
 - The Android workflow's `push` verification job is conditional on `[build]` in the commit message; normal documentation pushes are intentionally skipped. The APK job is separately restricted to manual dispatch with its explicit Debug build input enabled.
 - PR #55 exact-head verification run #48278133672 passed. Post-merge `main` verification remains open; no APK should be built until Build 10 certificate compatibility is proven.
+
+
+## Post-merge main verification — 2026-12-09
+
+- [x] Run deliberate main verification: [Actions #2156 / #48283109163](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48283109163) passed.
+- [x] Verify Quran catalog builder/Ed25519 tests and Tanzil offline package generation/validation.
+- [x] Verify JVM unit tests, Android test-source compilation, Kotlin compilation, and Debug/Release lint.
+- [x] Confirm no APK was produced; the manual Debug build job remained skipped.
+- [ ] Triage non-blocking compiler warnings: unchecked generic casts in experience preferences; nullable JSONArray access in import test; deprecated Android/Compose APIs.
+- [ ] Update GitHub Actions dependencies for Node 24-compatible action versions and setup-java v5.
+- [ ] Resolve installed Build 10 signing certificate mismatch before any update-compatible Debug APK.
+- [ ] Complete SAF import/preservation and visual/behavioral QA on Huawei MatePad 2023 and Samsung S25 Ultra.
+- [ ] Finish independent Quran/hadith/virtue review; keep V11 DRAFT until approved.
