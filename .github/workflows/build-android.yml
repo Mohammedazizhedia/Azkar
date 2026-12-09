@@ -8,6 +8,11 @@ on:
         required: false
         type: boolean
         default: false
+      allow_one_time_signing_migration:
+        description: "Explicitly authorize a new-key Debug APK after a data-safe migration plan is ready"
+        required: false
+        type: boolean
+        default: false
       build_release_apk:
         description: "Build a release-signed test APK using the existing Azkar signing key"
         required: false
@@ -115,16 +120,16 @@ jobs:
           retention-days: 14
 
   build-debug:
-    if: (github.event_name == 'workflow_dispatch' && inputs.build_debug_apk) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[build]'))
+    if: github.event_name == 'workflow_dispatch' && inputs.build_debug_apk && inputs.allow_one_time_signing_migration
     needs: verify
     name: Build update-compatible Debug APK (pinned signing certificate)
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
       AZKAR_DEBUG_KEYSTORE_BASE64: ${{ secrets.AZKAR_DEBUG_KEYSTORE_BASE64 }}
-      AZKAR_DEBUG_KEYSTORE_PASSWORD: ${{ secrets.AZKAR_DEBUG_KEYSTORE_PASSWORD }}
-      AZKAR_DEBUG_KEY_ALIAS: ${{ secrets.AZKAR_DEBUG_KEY_ALIAS }}
-      AZKAR_DEBUG_KEY_PASSWORD: ${{ secrets.AZKAR_DEBUG_KEY_PASSWORD }}
+      AZKAR_DEBUG_KEYSTORE_PASSWORD: ${{ secrets.AZKAR_KEYSTORE_PASSWORD }}
+      AZKAR_DEBUG_KEY_ALIAS: ${{ secrets.AZKAR_KEY_ALIAS }}
+      AZKAR_DEBUG_KEY_PASSWORD: ${{ secrets.AZKAR_KEY_PASSWORD }}
 
     steps:
       - name: Checkout
