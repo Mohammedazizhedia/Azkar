@@ -34,3 +34,13 @@ internal fun popDhikrCompletionUndo(
     history: List<DhikrCompletionUndo>
 ): Pair<DhikrCompletionUndo?, List<DhikrCompletionUndo>> =
     history.lastOrNull()?.let { it to history.dropLast(1) } ?: (null to history)
+
+
+/** Returns the visible canonical members of a plan session without mutating global visibility. */
+internal fun visibleDhikrSessionIds(
+    sessionIds: List<String>,
+    hiddenIds: Set<String>,
+    dismissedIds: Set<String>,
+    showCompleted: Boolean
+): List<String> = if (showCompleted) sessionIds else
+    sessionIds.filterNot { it in hiddenIds || it in dismissedIds }
