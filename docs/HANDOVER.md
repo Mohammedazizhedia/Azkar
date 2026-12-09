@@ -1375,3 +1375,11 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - Latest PR check query returned no workflow runs yet. Do not report CI pass or APK. Check PR #84 exact-head Actions before any further claim.
 - Manual acceptance still required on an Android phone and Huawei MatePad 2023, including stationary expanded reading, scrolling long text, collapse/resume, dismissal and persistence.
 - Keep Draft and unmerged until CI and user acceptance. Curtain PR #81 is independent.
+
+
+## Handover — Bubble palette and external visibility (2026-12-10)
+- Continue on Draft branch `fix/bubble-palette-and-external-visibility-2026-12-10`, based on PR #84 head `689745b0894a78f31d5a2f212332b14de7b406b0`.
+- Commit `2f9dda6f57bb2bec46ab1a15f048cd1e4a2fcee4` wires saved palette and opacity into `ChainOfBubblesOverlay.kt`; verify exact diff and compile.
+- User reports the old color persists inside the app and the outside-app bubble never appeared. Code inspection found the chain renderer hard-coded a gradient and ignored palette/opacity. External service is a separate WindowManager overlay and is gated by saved switches, overlay permission, foreground service and lifecycle callbacks; its failure has not yet been isolated.
+- Ask/verify whether Android's “Display over other apps” permission is granted and the Outside-app toggle has been applied. Then test service launch/visibility after leaving Azkar, notification Restore, and returning to Azkar.
+- No CI pass, APK, device test, or merge is claimed.
