@@ -1103,3 +1103,18 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Synchronized all 638 by_sheet item-text projections with the normalized master_items bodies so subgroup mapping remains exact.
 - Validation: 638/638 exact matches, 0 unmatched rows, 0 legacy curly wrappers, 313 canonical Quran wrapper pairs in repeated projections.
 - Source blob SHA: `2d83b10d6f82bab92ed3ace96bf4e5f6e5d9a3ce`. No memberships, order, titles or non-text source fields changed.
+
+
+## V11 encyclopedia + Quran routing — PR #55 merged (2026-12-09)
+
+- [x] Merge PR [#55](https://github.com/Mohammedazizhedia/Azkar/pull/55) into `main` at `b78834b51d60119af6f93d7488744f086f8abed9` (user explicitly authorized full PR merge, including bubble/shared-settings/manifest and prayer-related paths).
+- [x] V11 importer regression baseline: 288 records, 347 placements, 25 sections, zero unclassified placements.
+- [x] Route duplicate Surah Al-Mulk source rows 69/196 to Quran/Mushaf rather than adhkar import; exclude technical properties row 260.
+- [x] Normalize Quranic text wrappers to `﴿ ... ﴾` across master source and all 638 sheet item projections; preserve ordinary literal braces in non-Quran adhkar.
+- [x] Add non-destructive content migration/revision protections and regression coverage for existing current/staged/approved content.
+- [x] Exact PR-head CI run #48278133672 passed main verification; APK job was skipped for PR event.
+- [ ] Verify post-merge CI on `main` and review its exact merge-commit result.
+- [ ] Physical Huawei/Samsung SAF import and preservation acceptance; confirm user batches survive and the V11 288/347 baseline is available.
+- [ ] Resolve Build 10 signing certificate mismatch via verified, user-approved recovery/migration only; no key replacement or guard bypass. No APK is currently claimed.
+- [ ] Complete independent religious source review; keep encyclopedia DRAFT until individually verified.
+- [ ] Debug APK only after signing compatibility is proven; no Release APK.
