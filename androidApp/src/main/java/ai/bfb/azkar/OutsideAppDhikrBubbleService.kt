@@ -369,6 +369,80 @@ internal class OutsideAppDhikrBubbleService : Service() {
             this.x = x
             this.y = y
         }
+        // In expanded long-text mode the TextView owns vertical scrolling. Arbitrate
+        // horizontal gestures here so they can still move/dismiss the overlay without
+        // stealing vertical reading gestures from ScrollingMovementMethod.
+        var orbGestureMode = 0 // 0 = undecided/vertical reading, 1 = horizontal bubble drag
+        var orbDownRawX = 0f
+        var orbDownRawY = 0f
+        var orbStartX = 0
+        var orbStartY = 0
+        orb.setOnTouchListener { _, event ->
+            if (!expanded || !preferences.longTextDisplayEnabled) {
+                false
+            } else {
+                when (event.actionMasked) {
+                    MotionEvent.ACTION_DOWN -> {
+                        orbGestureMode = 0
+                        orbDownRawX = event.rawX
+                        orbDownRawY = event.rawY
+                        orbStartX = params.x
+                        orbStartY = params.y
+                        handler.removeCallbacks(longPress)
+                        longPressTriggered = false
+                        handler.postDelayed(longPress, LONG_PRESS_MS)
+                        false // Let TextView/ScrollingMovementMethod receive the DOWN.
+                    }
+                    MotionEvent.ACTION_MOVE -> {
+                        val dx = (event.rawX - orbDownRawX).toInt()
+                        val dy = (event.rawY - orbDownRawY).toInt()
+                        if (orbGestureMode == 0 &&
+                            abs(dx) > dp(8) && abs(dx) > abs(dy) * 1.2f
+                        ) {
+                            orbGestureMode = 1
+                            handler.removeCallbacks(longPress)
+                        } else if (abs(dy) > dp(8) && orbGestureMode == 0) {
+                            // A vertical gesture belongs to reading, never to the overlay.
+                            handler.removeCallbacks(longPress)
+                        }
+                        if (orbGestureMode == 1) {
+                            params.x = (orbStartX + dx).coerceIn(
+                                0, (resources.displayMetrics.widthPixels - root.width).coerceAtLeast(0)
+                            )
+                            params.y = (orbStartY + dy).coerceIn(
+                                dp(16), (resources.displayMetrics.heightPixels - root.height).coerceAtLeast(dp(16))
+                            )
+                            runCatching { windowManager.updateViewLayout(root, params) }
+                            true
+                        } else {
+                            false
+                        }
+                    }
+                    MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                        handler.removeCallbacks(longPress)
+                        if (orbGestureMode == 1 && event.actionMasked == MotionEvent.ACTION_UP) {
+                            val dx = (event.rawX - orbDownRawX).toInt()
+                            if (abs(dx) >= dp(72)) {
+                                val exit = if (dx < 0) -resources.displayMetrics.widthPixels
+                                    else resources.displayMetrics.widthPixels
+                                dismissed = true
+                                root.animate().translationX(exit.toFloat()).alpha(0f).setDuration(230L)
+                                    .withEndAction {
+                                        removeBubble()
+                                        updateNotification("تم إخفاء الفقاعة بالسحب — يمكنك إظهارها من الإشعار")
+                                    }.start()
+                            } else {
+                                prefs.edit().putInt(KEY_X, params.x).putInt(KEY_Y, params.y).apply()
+                            }
+                            true
+                        } else {
+                            false
+                        }
+                    }
+                    else -> orbGestureMode == 1
+                }
+            }
+        }
         root.setOnTouchListener { view, event ->
             when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
