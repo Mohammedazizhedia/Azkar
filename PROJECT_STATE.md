@@ -2108,3 +2108,9 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Latest code follow-up: `0b39205d6eab836d222f74fca79dac7031382b9b` adds touch arbitration to the expanded external long-text orb. Horizontal-dominant movement routes to overlay drag/side-dismiss; vertical movement is passed to the TextView scrolling handler; long-press burst remains scheduled; ordinary drag saves position.
 - Status: implemented in source, NOT verified on a device. Diagonal gestures and Android touch-dispatch behavior after switching from pass-through to consuming remain risks. Do not mark long-text interaction accepted until exact-head CI and physical-device QA.
 - PR #71 remains Draft/open/unmerged. No APK or device acceptance claimed.
+
+
+## Bubble Studio — external touch-stream correction (2026-12-09)
+- Commit `8ce86816ee7f9278b2554c1bf0c3bb8cdc36bf7b` corrects the prior listener's ACTION_DOWN handling. The listener now captures the full pointer stream and explicitly forwards vertical events to `TextView.onTouchEvent` so ScrollingMovementMethod can process them; horizontal-dominant motion cancels text handling and routes to overlay drag/side-dismiss.
+- Tap-to-collapse is explicitly forwarded to the root click handler; the dedicated collapse control remains.
+- Status: source correction only. Physical QA is still required for vertical scrolling, tap, diagonal movement, drag, side-dismiss, long-press burst and collapse. Exact-head CI has not run; PR #71 remains Draft/open/unmerged. No APK/device acceptance claimed.
