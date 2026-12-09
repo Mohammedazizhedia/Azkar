@@ -96,7 +96,11 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitHorizontalTouchSlopOrCancellation
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.horizontalDrag
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.horizontalScroll
@@ -262,11 +266,34 @@ private fun ThemeId.toLegacyPaletteIndex(): Int = ordinal
 private fun Int.toThemeId(): ThemeId = ThemeId.values()[coerceIn(0, ThemeId.values().lastIndex)]
 
 class MainActivity : ComponentActivity() {
+    override fun onStart() {
+        super.onStart()
+        OutsideAppDhikrBubbleService.setAppForeground(this, true)
+    }
+
+    override fun onStop() {
+        // A configuration change (for example tablet rotation) immediately recreates the
+        // activity; it is not a real app-background transition and must not flash the overlay.
+        if (!isChangingConfigurations) {
+            OutsideAppDhikrBubbleService.setAppForeground(this, false)
+        }
+        super.onStop()
+    }
+
     override fun onResume() {
         super.onResume()
         // A DND restoration alarm may have fired while policy access was revoked.
         // Reconcile it when returning from system settings or reopening the app.
         restorePrayerQuietModeIfExpired(this)
+        val bubblePreferences = runCatching {
+            SharedPreferencesAdhkarExperiencePreferencesRepository(applicationContext).loadBubble()
+        }.getOrDefault(ai.bfb.azkar.domain.experience.DhikrBubblePreferences())
+        OutsideAppDhikrBubbleService.sync(
+            applicationContext,
+            bubblePreferences,
+            null,
+            appForeground = true
+        )
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -1166,7 +1193,10 @@ private fun AzkarApp(
     ) {
         ModalNavigationDrawer(
             drawerState = drawerState,
-            gesturesEnabled = isAdhkarExperienceRoute && curtainPreferences.enabled && curtainPreferences.openFromRightEdge,
+            // Edge-only gestures are handled by the content pointerInput below. Disable the
+            // Material drawer's broad swipe recognizer so a swipe in the middle of a list
+            // cannot open the curtain unexpectedly.
+            gesturesEnabled = false,
             drawerContent = {
                 ModalDrawerSheet(
                     modifier = Modifier.fillMaxWidth(curtainPreferences.widthPercent / 100f).widthIn(max = 380.dp),
@@ -1531,23 +1561,38 @@ private fun AzkarApp(
                 Column(
                     Modifier.fillMaxSize().padding(horizontal = 12.dp)
                         .pointerInput(isAdhkarExperienceRoute, curtainPreferences) {
-                            if (isAdhkarExperienceRoute && curtainPreferences.enabled && curtainPreferences.openFromLeftEdge) {
-                                var startX = Float.POSITIVE_INFINITY
-                                var dragDistance = 0f
-                                detectHorizontalDragGestures(
-                                    onDragStart = { startX = it.x; dragDistance = 0f },
-                                    onHorizontalDrag = { _, amount -> dragDistance += amount },
-                                    onDragEnd = {
-                                        val beganAtLeftEdge = startX <= size.width * 0.07f
-                                        val crossedThreshold = dragDistance >= size.width * 0.10f
-                                        if (beganAtLeftEdge && crossedThreshold && drawerState.isClosed) {
-                                            scope.launch { drawerState.open() }
+                            if (isAdhkarExperienceRoute && curtainPreferences.enabled &&
+                                (curtainPreferences.openFromLeftEdge || curtainPreferences.openFromRightEdge)) {
+                                awaitEachGesture {
+                                    // Ignore gestures that do not begin at an enabled physical edge.
+                                    // This leaves horizontal gestures on adhkar cards available to
+                                    // their own swipe/dismiss handlers.
+                                    val down = awaitFirstDown(requireUnconsumed = true)
+                                    val beganAtLeftEdge = down.position.x <= size.width * 0.07f
+                                    val beganAtRightEdge = down.position.x >= size.width * 0.93f
+                                    val allowedEdge = (curtainPreferences.openFromLeftEdge && beganAtLeftEdge) ||
+                                        (curtainPreferences.openFromRightEdge && beganAtRightEdge)
+                                    if (allowedEdge) {
+                                        var dragDistance = 0f
+                                        val slopChange = awaitHorizontalTouchSlopOrCancellation(down.id) { change, overSlop ->
+                                            dragDistance += overSlop
+                                            change.consume()
                                         }
-                                        startX = Float.POSITIVE_INFINITY
-                                        dragDistance = 0f
-                                    },
-                                    onDragCancel = { startX = Float.POSITIVE_INFINITY; dragDistance = 0f }
-                                )
+                                        if (slopChange != null) {
+                                            val completed = horizontalDrag(slopChange.id) { change ->
+                                                dragDistance += change.position.x - change.previousPosition.x
+                                                change.consume()
+                                            }
+                                            val openedFromLeft = curtainPreferences.openFromLeftEdge &&
+                                                beganAtLeftEdge && dragDistance >= size.width * 0.10f
+                                            val openedFromRight = curtainPreferences.openFromRightEdge &&
+                                                beganAtRightEdge && dragDistance <= -size.width * 0.10f
+                                            if (completed && (openedFromLeft || openedFromRight) && drawerState.isClosed) {
+                                                scope.launch { drawerState.open() }
+                                            }
+                                        }
+                                    }
+                                }
                             }
                         }
                 ) {
@@ -1555,7 +1600,7 @@ private fun AzkarApp(
                     Modifier.fillMaxWidth().height(56.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    if (isAdhkarExperienceRoute && curtainPreferences.showHamburgerTrigger) {
+                    if (isAdhkarExperienceRoute && curtainPreferences.enabled && curtainPreferences.showHamburgerTrigger) {
                         IconButton(onClick = { scope.launch { drawerState.open() } }) {
                             Icon(Icons.Default.Menu, contentDescription = "فتح قوائم الأذكار", tint = palette.accent)
                         }
@@ -1941,7 +1986,7 @@ private fun AzkarApp(
                                         if (selectedCollection == "favorites") "استخدم علامة القلب على أي ذكر ليظهر هنا." else "اختر قسمًا آخر من قائمة الأذكار.",
                                         color = palette.muted, fontSize = 11.sp
                                     )
-                                    if (curtainPreferences.showHamburgerTrigger) {
+                                    if (curtainPreferences.enabled && curtainPreferences.showHamburgerTrigger) {
                                         TextButton(onClick = { scope.launch { drawerState.open() } }) {
                                             Text("استعراض الأقسام", color = palette.accent)
                                         }
@@ -3653,6 +3698,16 @@ private fun AzkarApp(
             }
         }
                 
+            val overlayContext = LocalContext.current
+            LaunchedEffect(bubblePreferences, visibleAdhkar.firstOrNull()?.text) {
+                OutsideAppDhikrBubbleService.sync(
+                    overlayContext,
+                    bubblePreferences,
+                    visibleAdhkar.firstOrNull()?.text ?: "سبحان الله وبحمده",
+                    appForeground = true
+                )
+            }
+
             if (bubblePreferences.enabled && bubblePreferences.showInApp && !bubbleDismissed) {
                 DhikrFloatingBubbleOverlay(
                     preferences = bubblePreferences,

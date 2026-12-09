@@ -991,3 +991,47 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Protected shared files while this workstream is active: `MainActivity.kt`, `AndroidManifest.xml`, `AdhkarExperienceSettingsSection.kt`, `OutsideAppDhikrBubbleService.kt`, `OutsideAppBubbleActivationPolicy.kt`.
 - Exit criteria: exact-head CI green; source/diff review; Huawei MatePad 2023 and Android phone tests for permission grant/revocation, foreground/background behavior, notification controls, tap/long-press/drag, teardown and OEM restrictions; review `specialUse` policy before release. No lock-screen or boot-auto-start guarantee.
 - No merge/build/download is authorized by this roadmap entry. Keep Debug-only and preserve version/build/package identity.
+
+
+## 2026-12-09 — Bubble + curtain integration checkpoint
+
+- [x] Create a clean integration branch from the latest main without modifying source PR branches.
+- [x] Port the outside-app bubble implementation and combine both curtain hamburger guards in `MainActivity.kt`.
+- [ ] Confirm integration-branch CI (Kotlin, tests, lint, Quran package checks; no APK).
+- [ ] Perform physical QA on Huawei MatePad 2023 and a current Android phone: overlay grant/revocation, foreground/background, notification Restore/Stop, tap/drag/long-press, and curtain edge gestures/disabled-state behavior.
+- [ ] Coordinator approval required before merge. Keep all related PRs Draft until accepted.
+
+## 2026-12-09 — Bubble/curtain static review follow-up
+
+- [x] Review Android overlay service lifecycle, permission re-checks, notification actions, and curtain entry points.
+- [x] Start external-bubble duration only while the app is backgrounded; cancel the timer when returning to Azkar.
+- [x] Make notification Stop persistently disable outside-app display.
+- [x] Wire external-bubble motion and haptic preferences into the overlay renderer.
+- [x] Hide settings controls whose runtime behavior is not implemented (scheduled triggers/quiet hours, lock-screen request, reduced-motion); preserve stored fields.
+- [ ] Run exact-head CI after review fixes (no APK jobs).
+- [ ] Physical QA on Huawei MatePad 2023 and a current Android phone remains required before merge.
+- [x] Restrict curtain opening to explicitly enabled left/right edge gestures; disable broad drawer swipe recognition.
+- [x] Prevent configuration-change/rotation from being treated as app background.
+- [x] Make service synchronization re-read durable preferences before start, protecting notification Stop from stale UI snapshots.
+
+
+## 2026-12-09 — Curtain gesture regression prevention
+
+- [x] Restrict custom curtain pointer handling to enabled physical-edge starts before claiming horizontal gestures.
+- [x] Preserve horizontal swipe handling for adhkar cards and other content that starts away from the screen edges.
+- [ ] Validate the Compose gesture implementation in exact-head CI.
+- [ ] Verify edge gestures versus card swipe/dismiss on Huawei MatePad 2023 and an Android phone, in RTL and with each edge setting independently enabled/disabled.
+
+
+## 2026-12-09 — Notification/settings state consistency
+
+- [x] Keep the external-bubble settings switch synchronized with notification Stop even if the settings screen remains composed while the app is backgrounded.
+- [x] Unregister preference listeners when the settings section is disposed.
+- [ ] Validate notification Stop/return-to-settings state on Android 13+ and Huawei MatePad 2023.
+
+
+## 2026-12-09 — Bubble service recreation resilience
+
+- [x] Promote a recreated service before processing notification Restore/lifecycle commands.
+- [x] Do not assume a newly created service has an active Azkar Activity; activity start intents provide the foreground state explicitly.
+- [ ] Verify Restore after force-stop/process reclamation and notification interaction on supported Android versions and Huawei firmware.

@@ -1223,3 +1223,44 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - No APK was built; no Huawei/Samsung physical-device test is complete. Overlay permission grant/revoke, notification Restore/Stop, foreground/background lifecycle, gestures, teardown and OEM behavior remain acceptance items.
 - Android implementation only. HarmonyOS requires native ArkUI work. No lock-screen visibility or boot auto-start is guaranteed. Review `specialUse` foreground-service policy before release.
 - No PR merge, APK build/download, or release action is authorized by this handover. Keep version `0.3.0-dev`, build `10`, and current package identity unchanged.
+
+
+## Handover — Bubble + curtain coordination (2026-12-09)
+
+- Clean integration branch: `integration/bubble-curtain-coordination-main-2026-12-09`, based on current main `51a8fc703997eb6e8d99dbd8d717645255aac0e3`.
+- Ports PR #50 Android overlay implementation and preserves `MainActivity.kt` bubble `onStart`/`onStop`, `onResume` permission/settings reconciliation, and current-dhikr/preferences synchronization. It also applies PR #47's `curtainPreferences.enabled && curtainPreferences.showHamburgerTrigger` guard to the main adhkar hamburger and empty-state browse-categories action.
+- Original PR #47 and #50 branches were not modified. No force-push, merge, APK/Release, package ID, version/build-number, or signing changes.
+- CI and physical QA remain pending. Test Huawei MatePad 2023 and a current Android phone for overlay grant/revocation, foreground/background, Restore/Stop, touch/drag/long-press, and curtain gestures/disabled-state behavior.
+
+## Handover — Bubble/curtain static review fixes (2026-12-09)
+
+- Latest reviewed integration branch: `integration/bubble-curtain-coordination-main-2026-12-09`.
+- Fixed external bubble timer semantics so duration begins on background visibility and pauses while Azkar is foreground.
+- Notification Stop now persists outside-app display disabled; lifecycle synchronization will not restart it.
+- External bubble now uses configured motion and haptics.
+- Removed misleading UI toggles for unsupported lock-screen request, unimplemented scheduled triggers/quiet hours, and unimplemented curtain reduced-motion. Existing preference fields were retained for compatibility.
+- Exact-head CI must be rerun; physical QA on Huawei MatePad 2023 and an Android phone remains mandatory. No APK/Release, merge, version, build number, package ID, or signing change was made.
+- Curtain gestures now use explicit configurable left/right edge detection; generic drawer swipe recognition is disabled to prevent accidental opening from the middle of content.
+- Activity configuration changes (including tablet rotation) no longer trigger a false background state. Service sync reads durable preferences before starting, so a stale UI snapshot cannot undo notification Stop.
+
+
+## Handover — Curtain gesture interception fix (2026-12-09)
+
+- Commit `0705e9deedd5c37582ab8beaea38cd59b7f97ef5` updates `MainActivity.kt` on the coordinated integration branch.
+- The previous recognizer observed horizontal drags across the entire content column and only filtered by edge at drag end; that could consume horizontal swipes intended for adhkar cards. The replacement checks the initial down position first, requires an unconsumed down, and only then participates in horizontal touch-slop/drag handling for the enabled physical edge.
+- Exact-head CI and physical touch QA remain pending. No APK/Release, merge, package ID, version/build number, or signing change.
+
+
+## Handover — Notification/settings preference synchronization (2026-12-09)
+
+- Commit `597be291047acb6a66778f7719ebd23dbf558f81` adds a SharedPreferences listener to `AdhkarExperienceSettingsSection` so an external notification Stop action is reflected in the UI when returning to an already-composed settings screen.
+- Listener reloads the additive experience preference snapshots and unregisters on disposal. Verify there are no duplicate listeners/leaks during settings navigation and that the external switch visibly turns OFF after Stop.
+- Exact-head CI and device QA pending. No APK/Release, merge, package ID, version/build-number, or signing changes.
+
+
+## Handover — Restore after service process recreation (2026-12-09)
+
+- Commits `1084a3cff86507f5e4e62d449da4f88b25855c8d` and `8db9a2cc33ee50f1b2daf08c6b69c49e53a51e34` harden the notification Restore path.
+- Non-STOP commands promote the service to foreground before dispatch. A fresh service instance defaults to background; MainActivity start/resume synchronization explicitly passes foreground=true.
+- Test notification Restore after the app process is reclaimed while Azkar is not visible. Also verify that opening Azkar still removes the outside overlay and that a live service preserves its current foreground/background state.
+- Exact-head CI and physical-device QA pending. No APK/Release or merge.

@@ -1136,3 +1136,39 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Quality reports artifact ID `16221941251`; Tanzil offline source package artifact ID `16217764820` (308,457 bytes). These are separate artifacts, not APK contents.
 - No Release APK was generated, no release signing secrets were used, and VERSION/BUILD_NUMBER/application ID were not changed. No physical-device installation or interaction test is claimed.
 - Next acceptance: install and test on Huawei MatePad 2023 and a current Android phone; verify update/install behavior, RTL, curtain/bubble gestures, reorder persistence, counters/Undo/history, notifications, Quran offline reading and prayer/Adhan behavior. If an existing Debug installation refuses to update, do not uninstall before backing up local data; signing continuity with older Debug builds has not been established.
+
+
+## 2026-12-09 — Bubble + curtain coordination
+
+- Ported the Android outside-app bubble implementation onto current main and combined it with both curtain disabled-state hamburger guards. The bubble lifecycle/synchronization remains intact, and both explicit curtain entry points now honor the curtain master switch and hamburger visibility setting.
+- Source PR branches #47 and #50 remain untouched. No APK/Release generated; physical-device QA remains pending.
+
+## 2026-12-09 — Bubble/curtain static review fixes
+
+- Corrected external-bubble duration semantics: the visibility timer now starts when the app goes to background and is cancelled while Azkar is foreground, so keeping the app open no longer consumes the external display duration.
+- Made the notification Stop action durable by persisting `showOutsideApp=false`; later lifecycle synchronization cannot silently restart the bubble.
+- Applied the configured external-bubble motion and haptic preferences to the Android overlay.
+- Removed UI controls that were not connected to runtime behavior (lock-screen request, scheduled triggers/quiet hours, and curtain reduced-motion). Existing stored fields are retained for backward compatibility; the UI now explains deferred platform/scheduler behavior.
+- Static review only; exact-head CI and physical-device QA are pending. No APK/Release generated.
+- Further hardening: explicit left/right edge-only gesture detection now replaces the broad Material drawer swipe recognizer; activity rotation no longer emits a false background transition; bubble sync re-reads durable preferences so stale Compose state cannot undo notification Stop.
+
+
+## 2026-12-09 — Curtain gesture interception fix
+
+- Tightened edge-only curtain detection so a gesture must begin on an enabled physical edge before horizontal touch slop is claimed. Horizontal swipes that begin inside the adhkar content are no longer intercepted by the curtain recognizer, preserving card-level swipe/dismiss interactions.
+- The drawer's broad framework swipe recognizer remains disabled; explicit left/right edge settings and both hamburger guards remain in force.
+- Source commit: `0705e9deedd5c37582ab8beaea38cd59b7f97ef5`. Exact-head CI must validate the Compose gesture API; physical touch QA remains required. No APK/Release generated.
+
+
+## 2026-12-09 — Bubble settings state reconciliation
+
+- Added a lifecycle-safe SharedPreferences listener to the bubble/curtain settings section. When the persistent notification disables the outside-app bubble, the still-composed settings screen now reloads the durable preference and reflects the OFF state on return instead of displaying stale ON state.
+- The listener refreshes the additive experience preferences and unregisters when the settings section leaves composition.
+- Source commit: `597be291047acb6a66778f7719ebd23dbf558f81`. Exact-head CI pending; no APK/Release generated.
+
+
+## 2026-12-09 — Bubble service process-recreation recovery
+
+- Promote the overlay service to foreground immediately after validating activation and overlay permission, before dispatching notification Restore or lifecycle actions. This covers a notification action that recreates the service after process reclamation.
+- A newly created service now starts with `appForeground=false`; normal activity synchronization explicitly supplies the foreground state. This lets notification Restore work when the app process was reclaimed while the app was not active, instead of incorrectly treating a new service as foreground and suppressing the bubble.
+- Commits: `1084a3cff86507f5e4e62d449da4f88b25855c8d`, `8db9a2cc33ee50f1b2daf08c6b69c49e53a51e34`. Exact-head CI pending; no APK/Release.

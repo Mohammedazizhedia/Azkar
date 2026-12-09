@@ -1902,3 +1902,40 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Acceptance still required: physical Huawei MatePad 2023 and Android phone testing; grant/revoke overlay permission; notification Restore/Stop; foreground/background lifecycle; tap/long-press/drag/dock; teardown and OEM/battery behavior. No APK was built and no device acceptance is claimed.
 - Android only. HarmonyOS requires a separate ArkUI implementation. Lock-screen visibility and boot auto-start are not promised. Review Android `specialUse` foreground-service/store policy before release.
 - No merge, APK build, download, version/build change, package-ID change, or release action was performed for this handover. Preserve `0.3.0-dev` / build `10` and Debug-only policy.
+
+
+## 2026-12-09 — Bubble + curtain coordinated implementation
+
+- Isolated integration branch `integration/bubble-curtain-coordination-main-2026-12-09` is based on current `main` (`51a8fc703997eb6e8d99dbd8d717645255aac0e3`), retaining its latest project-state documentation.
+- Ports the Android outside-app bubble implementation from PR #50 and combines both curtain entry-point guards from PR #47 in `MainActivity.kt`. Bubble lifecycle, permission reconciliation, and current-dhikr synchronization are retained; both hamburger entry points require `curtainPreferences.enabled && curtainPreferences.showHamburgerTrigger`.
+- Original PR branches #47 and #50 are unchanged. CI and physical-device QA remain pending. No APK/Release, package ID, version/build number, or signing changes.
+
+## 2026-12-09 — Bubble/curtain review follow-up
+
+- Static review found and fixed a lifecycle-duration bug: the external bubble's duration had been counted while Azkar was foreground, potentially stopping the service before the user left the app. The timer now runs only during the background display window and is paused on foreground return.
+- Notification Stop now persists the outside-app switch as disabled, preventing a later `onResume`/Compose sync from restarting it.
+- External bubble now honors motion and haptic preferences.
+- Removed misleading inactive settings controls for lock-screen visibility, scheduled triggers/quiet hours, and curtain reduced-motion. Persisted fields remain untouched for compatibility.
+- Exact-head CI and Huawei MatePad 2023/Android phone QA are pending; no APK or Release was built.
+- Additional fixes: the curtain now opens only from the enabled physical edge(s), not from arbitrary horizontal drags in the list; rotation/configuration changes no longer briefly show the external bubble; service sync re-reads persisted preferences to respect notification Stop even when UI state is stale.
+
+
+## 2026-12-09 — Additional curtain gesture hardening
+
+- Static review found that the previous `detectHorizontalDragGestures` recognizer began tracking horizontal drags across the whole content column, even though it only opened the drawer after checking the starting edge. This could compete with horizontal card gestures (including swipe-to-dismiss).
+- Replaced it with an edge-filtered pointer sequence: require an unconsumed down event, accept only enabled physical edge starts, wait for horizontal touch slop, and open only after a completed drag in the configured direction. Middle-of-content gestures are left to child controls.
+- Commit: `0705e9deedd5c37582ab8beaea38cd59b7f97ef5`. Pending exact-head CI and physical-device touch testing; no APK or merge.
+
+
+## 2026-12-09 — Notification-to-settings state consistency
+
+- Static review found that notification Stop correctly persisted `showOutsideApp=false`, but an already-composed settings section could retain its old local Compose snapshot and display the external-bubble switch as ON until the screen was recreated.
+- Added a SharedPreferences change listener in `AdhkarExperienceSettingsSection` to reload bubble, curtain, and restoration preferences when the backing store changes; listener is removed on disposal.
+- Commit: `597be291047acb6a66778f7719ebd23dbf558f81`. CI and physical-device validation pending; no APK/merge.
+
+
+## 2026-12-09 — Notification Restore after process reclamation
+
+- Static lifecycle review found that `ACTION_RESTORE` could recreate the service after Android reclaimed its process. In that case the old implementation skipped `startForegroundCompat()` in the action branch and the service's default `appForeground=true` suppressed rendering even though no Activity was active.
+- Fixed by promoting the service before non-STOP command dispatch and defaulting a newly created service to background until an explicit Activity start intent says otherwise. Existing live-service foreground/background state remains controlled by lifecycle actions.
+- Commits: `1084a3cff86507f5e4e62d449da4f88b25855c8d`, `8db9a2cc33ee50f1b2daf08c6b69c49e53a51e34`. CI/device QA pending.

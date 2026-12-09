@@ -422,3 +422,42 @@ The Debug application remains isolated as `ai.bfb.azkar.debug`. CI must use a pr
 - App-level time display preference is SYSTEM / HOUR_12 / HOUR_24, default SYSTEM. It changes display formatting only; stored prayer instants, timezone rules and alarm scheduling remain unchanged. It is applied to Home, Prayer, Daily Plan and Settings previews.
 - Opacity for glass surfaces, Home cards, per-card overrides and Home image overlay supports 0–100%. Text contrast is computed independently and must not be faded as a side effect of surface opacity.
 - Color selection is visual-first via gradient HSV picker. HEX remains optional under advanced controls, not the primary input path.
+
+
+## Android outside-app bubble — 2026-12-09
+
+- Use a separate Android `WindowManager` service with `TYPE_APPLICATION_OVERLAY`; do not overload the in-app Compose bubble.
+- Require the user to explicitly grant `SYSTEM_ALERT_WINDOW`; the setting must not report active when permission is missing.
+- Use a user-visible `specialUse` foreground service with a persistent Stop/Restore notification for ongoing overlay operation. The declared subtype explains the user-enabled dhikr reminder use case.
+- Hide the external window while the Azkar activity is foregrounded to prevent duplicate in-app/external bubbles.
+- Persist only the overlay's dock coordinates in a dedicated preference file; reuse the existing bubble preferences for size, opacity, palette and duration.
+- Do not promise lock-screen display or boot auto-start. Validate OEM behavior separately.
+- HarmonyOS requires a separate ArkUI/system-overlay design; Android APIs are not assumed portable.
+- This is an implementation checkpoint, not release approval: CI, device QA and Play policy review remain outstanding.
+
+# Architecture & Product Decisions
+
+## Bubble/curtain review decisions — 2026-12-09
+
+- External-bubble duration means maximum background-visible time, not service lifetime while the app is foreground. The timer is cancelled on foreground entry and restarted on background entry/notification restore.
+- Notification Stop is a user opt-out and persists `showOutsideApp=false`; this avoids lifecycle callbacks restarting a service the user explicitly stopped.
+- Do not expose settings that currently have no runtime implementation. Lock-screen visibility remains platform/OEM-dependent; scheduled triggers/quiet hours await scheduler integration; curtain reduced-motion awaits animation wiring. Existing serialized preference fields are retained for compatibility.
+- Curtain edge settings are literal edge-only gestures. Disable the framework's broad drawer swipe recognizer and route only the selected left/right edge drags to `drawerState.open()`.
+- Configuration changes are not app-background transitions; suppress the background signal during activity recreation to avoid overlay flashes.
+
+
+## Curtain gesture ownership clarification — 2026-12-09
+
+- A curtain edge recognizer must not claim horizontal gestures that start in the middle of the adhkar content. Filter the initial pointer-down against enabled physical edge zones before waiting for horizontal touch slop; use `requireUnconsumed=true` so child controls retain already-claimed gestures.
+- The framework drawer swipe recognizer remains disabled. Only a completed drag from a configured edge in the matching direction may open the curtain.
+
+
+## Notification action state propagation — 2026-12-09
+
+- When a foreground-service notification changes a persisted setting, any still-composed settings UI must observe the same SharedPreferences store and refresh its local state. The listener is scoped to the settings composable lifetime and removed on disposal.
+
+
+## Foreground-service recreation semantics — 2026-12-09
+
+- Any non-STOP notification or lifecycle command must ensure foreground promotion before it can return from `onStartCommand`, including when a PendingIntent recreates the service.
+- A fresh service instance cannot infer that an Activity is visible; default to background and require Activity lifecycle synchronization to explicitly set foreground. Existing service instances continue to use ACTION_FOREGROUND/ACTION_BACKGROUND.

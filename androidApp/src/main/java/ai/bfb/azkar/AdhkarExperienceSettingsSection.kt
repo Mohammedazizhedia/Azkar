@@ -1,7 +1,8 @@
 package ai.bfb.azkar
 
-import android.app.TimePickerDialog
-import java.util.Locale
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
 
 import ai.bfb.azkar.data.experience.SharedPreferencesAdhkarExperiencePreferencesRepository
 import ai.bfb.azkar.domain.experience.*
@@ -12,6 +13,9 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
@@ -21,6 +25,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -48,11 +53,48 @@ internal fun AdhkarExperienceSettingsSection() {
     }
     var storageError by remember { mutableStateOf<String?>(null) }
 
+    // The persistent notification can disable the outside-app bubble while this screen
+    // remains composed in the background. Observe the same preference file so the switch
+    // reflects that durable change when the user returns, instead of showing a stale ON state.
+    DisposableEffect(context, repository) {
+        val preferences = context.getSharedPreferences(
+            SharedPreferencesAdhkarExperiencePreferencesRepository.PREFERENCES_NAME,
+            android.content.Context.MODE_PRIVATE
+        )
+        val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
+            runCatching { repository.loadBubble() }.onSuccess { bubble = it }
+            runCatching { repository.loadCurtain() }.onSuccess { curtain = it }
+            runCatching { repository.loadRestoration() }.onSuccess { restoration = it }
+        }
+        preferences.registerOnSharedPreferenceChangeListener(listener)
+        onDispose { preferences.unregisterOnSharedPreferenceChangeListener(listener) }
+    }
+    var showOverlayPermissionDialog by remember { mutableStateOf(false) }
+    var pendingOverlayEnable by remember { mutableStateOf(false) }
     fun saveBubble(next: DhikrBubblePreferences) {
         runCatching { repository.saveBubble(next) }
-            .onSuccess { bubble = next; storageError = null }
+            .onSuccess {
+            bubble = next
+            storageError = null
+            OutsideAppDhikrBubbleService.sync(
+                context.applicationContext, next, "سبحان الله وبحمده", appForeground = true
+            )
+        }
             .onFailure { storageError = it.message ?: "تعذر حفظ إعدادات الفقاعة" }
     }
+    val overlayPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) {
+        if (pendingOverlayEnable) {
+            pendingOverlayEnable = false
+            if (Settings.canDrawOverlays(context)) {
+                saveBubble(bubble.copy(showOutsideApp = true))
+            } else {
+                storageError = "لم يُمنح إذن الظهور فوق التطبيقات؛ ستظل الفقاعة الخارجية متوقفة."
+            }
+        }
+    }
+
     fun saveCurtain(next: AdhkarCurtainPreferences) {
         runCatching { repository.saveCurtain(next) }
             .onSuccess { curtain = next; storageError = null }
@@ -75,12 +117,25 @@ internal fun AdhkarExperienceSettingsSection() {
                 PreferenceSwitchRow("داخل تطبيق Azkar", "تظهر أثناء تصفح الأذكار وباقي صفحات التطبيق المسموح بها.", bubble.showInApp) {
                     saveBubble(bubble.copy(showInApp = it))
                 }
-                PreferenceSwitchRow("خارج التطبيق", "يتطلب إذن الظهور فوق التطبيقات الأخرى على Android.", bubble.showOutsideApp) {
-                    saveBubble(bubble.copy(showOutsideApp = it))
+                PreferenceSwitchRow(
+                    "خارج التطبيق",
+                    if (Settings.canDrawOverlays(context)) "الإذن متاح على هذا الجهاز." else "يحتاج إذن الظهور فوق التطبيقات؛ لن تعمل الفقاعة قبل منحه.",
+                    bubble.showOutsideApp && Settings.canDrawOverlays(context)
+                ) { enabled ->
+                    if (!enabled) {
+                        saveBubble(bubble.copy(showOutsideApp = false))
+                    } else if (Settings.canDrawOverlays(context)) {
+                        saveBubble(bubble.copy(showOutsideApp = true))
+                    } else {
+                        pendingOverlayEnable = true
+                        showOverlayPermissionDialog = true
+                    }
                 }
-                PreferenceSwitchRow("طلب الظهور على شاشة القفل", "يخضع لقيود Android والشركة المصنعة، ولا يمكن ضمانه على كل الأجهزة.", bubble.requestLockScreenVisibility) {
-                    saveBubble(bubble.copy(requestLockScreenVisibility = it))
-                }
+                Text(
+                    "الظهور فوق شاشة القفل غير مضمون؛ Android والشركة المصنعة يتحكمان في ذلك. لن نعرض مفتاحًا يوحي بضمان وظيفة غير مدعومة حاليًا.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
                 PreferenceSliderRow("الشفافية", "${bubble.opacityPercent}%", bubble.opacityPercent.toFloat(), 0f..100f) {
                     saveBubble(bubble.copy(opacityPercent = it.toInt().coerceIn(0, 100)))
                 }
@@ -119,47 +174,17 @@ internal fun AdhkarExperienceSettingsSection() {
                         )
                     }
                 }
-                PreferenceSwitchRow("الاهتزاز اللمسي", "تنبيه اهتزازي عند موعد الذكر أو التفاعل.", bubble.hapticsEnabled) {
+                PreferenceSwitchRow("الاهتزاز اللمسي", "اهتزاز خفيف عند التفاعل مع الفقاعة.", bubble.hapticsEnabled) {
                     saveBubble(bubble.copy(hapticsEnabled = it))
                 }
                 PreferenceSwitchRow("التنبيه الصوتي", "صوت مستقل يمكن إيقافه.", bubble.soundEnabled) {
                     saveBubble(bubble.copy(soundEnabled = it))
                 }
-                Text("مواعيد الظهور", style = MaterialTheme.typography.labelLarge)
-                PreferenceSwitchRow("أذكار الصباح", "إظهار الفقاعة عند موعد أذكار الصباح.", bubble.morningTriggerEnabled) {
-                    saveBubble(bubble.copy(morningTriggerEnabled = it))
-                }
-                PreferenceSwitchRow("أذكار المساء", "إظهار الفقاعة عند موعد أذكار المساء.", bubble.eveningTriggerEnabled) {
-                    saveBubble(bubble.copy(eveningTriggerEnabled = it))
-                }
-                PreferenceSwitchRow("مواقيت الصلاة", "إظهار الفقاعة عند دخول وقت الصلاة.", bubble.prayerTriggerEnabled) {
-                    saveBubble(bubble.copy(prayerTriggerEnabled = it))
-                }
-                PreferenceTimeRow("موعد أذكار الصباح", bubble.morningTimeMinuteOfDay) {
-                    TimePickerDialog(context, { _, hour, minute ->
-                        saveBubble(bubble.copy(morningTimeMinuteOfDay = hour * 60 + minute))
-                    }, bubble.morningTimeMinuteOfDay / 60, bubble.morningTimeMinuteOfDay % 60, true).show()
-                }
-                PreferenceTimeRow("موعد أذكار المساء", bubble.eveningTimeMinuteOfDay) {
-                    TimePickerDialog(context, { _, hour, minute ->
-                        saveBubble(bubble.copy(eveningTimeMinuteOfDay = hour * 60 + minute))
-                    }, bubble.eveningTimeMinuteOfDay / 60, bubble.eveningTimeMinuteOfDay % 60, true).show()
-                }
-                PreferenceSwitchRow("فترة الهدوء", "احترام وقت الهدوء عند جدولة التنبيهات.", bubble.quietHoursEnabled) {
-                    saveBubble(bubble.copy(quietHoursEnabled = it))
-                }
-                if (bubble.quietHoursEnabled) {
-                    PreferenceTimeRow("بداية الهدوء", bubble.quietStartMinuteOfDay) {
-                        TimePickerDialog(context, { _, hour, minute ->
-                            saveBubble(bubble.copy(quietStartMinuteOfDay = hour * 60 + minute))
-                        }, bubble.quietStartMinuteOfDay / 60, bubble.quietStartMinuteOfDay % 60, true).show()
-                    }
-                    PreferenceTimeRow("نهاية الهدوء", bubble.quietEndMinuteOfDay) {
-                        TimePickerDialog(context, { _, hour, minute ->
-                            saveBubble(bubble.copy(quietEndMinuteOfDay = hour * 60 + minute))
-                        }, bubble.quietEndMinuteOfDay / 60, bubble.quietEndMinuteOfDay % 60, true).show()
-                    }
-                }
+                Text(
+                    "التذكير التلقائي في أوقات الصباح والمساء والصلاة وفترة الهدوء لم يُربط بعد بمحرك الجدولة؛ أُخفيت مفاتيحه مؤقتًا حتى لا تظهر خيارات لا تنفّذ فعلًا.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
         }
 
@@ -220,9 +245,11 @@ internal fun AdhkarExperienceSettingsSection() {
                 PreferenceSliderRow("حجم الأيقونات", "${curtain.iconSizeDp} dp", curtain.iconSizeDp.toFloat(), 16f..32f) {
                     saveCurtain(curtain.copy(iconSizeDp = it.toInt().coerceIn(16, 32)))
                 }
-                PreferenceSwitchRow("تقليل الحركة", "استخدام انتقالات أخف للستارة.", curtain.reduceMotion) {
-                    saveCurtain(curtain.copy(reduceMotion = it))
-                }
+                Text(
+                    "التحكم في تقليل حركة انتقالات الستارة مؤجل؛ لن يظهر كمفتاح قبل ربطه فعليًا بحركة الفتح والإغلاق.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
         }
 
@@ -239,26 +266,35 @@ internal fun AdhkarExperienceSettingsSection() {
                 Text("زر التراجع العادي يحتفظ بوظيفته الحالية. الضغط المطول عليه يستعيد جميع الأذكار المخفية.", style = MaterialTheme.typography.bodySmall)
             }
         }
-        if (storageError != null) {
-            Text(storageError!!, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-        }
+        if (showOverlayPermissionDialog) {
+        AlertDialog(
+            onDismissRequest = { showOverlayPermissionDialog = false; pendingOverlayEnable = false },
+            title = { Text("السماح بظهور فقاعة الذكر") },
+            text = {
+                Text("سيظهر عنصر عائم صغير فوق التطبيقات الأخرى لتذكيرك بالذكر. يمكنك إيقافه في أي وقت من إعدادات Azkar أو من إشعاره المستمر. Android سيطلب منك منح الإذن يدويًا من صفحة النظام.")
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    showOverlayPermissionDialog = false
+                    overlayPermissionLauncher.launch(
+                        Intent(
+                            Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                            Uri.parse("package:${context.packageName}")
+                        )
+                    )
+                }) { Text("فتح إعدادات الإذن") }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    showOverlayPermissionDialog = false
+                    pendingOverlayEnable = false
+                }) { Text("ليس الآن") }
+            }
+        )
     }
-}
 
-@Composable
-private fun PreferenceTimeRow(
-    title: String,
-    minuteOfDay: Int,
-    onClick: () -> Unit
-) {
-    Row(
-        Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween
-    ) {
-        Text(title, style = MaterialTheme.typography.bodyMedium)
-        TextButton(onClick = onClick) {
-            Text(String.format(Locale.ROOT, "%02d:%02d", minuteOfDay / 60, minuteOfDay % 60))
+    if (storageError != null) {
+            Text(storageError!!, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
         }
     }
 }
