@@ -24,7 +24,7 @@ import android.view.SoundEffectConstants
 import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
-import android.widget.LinearLayout
+import android.widget.FrameLayout
 import android.widget.TextView
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
@@ -40,7 +40,7 @@ import kotlin.math.abs
  */
 internal class OutsideAppDhikrBubbleService : Service() {
     private lateinit var windowManager: WindowManager
-    private var bubbleRoot: LinearLayout? = null
+    private var bubbleRoot: FrameLayout? = null
     private var bubbleParams: WindowManager.LayoutParams? = null
     private var motionAnimator: ObjectAnimator? = null
     private var expanded = false
@@ -224,7 +224,7 @@ internal class OutsideAppDhikrBubbleService : Service() {
             !Settings.canDrawOverlays(this) || bubbleRoot != null) return
 
         val diameter = dp(preferences.sizeDp)
-        val root = android.widget.FrameLayout(this).apply {
+        val root = FrameLayout(this).apply {
             contentDescription = "فقاعة ذكر عائمة. اضغط لتكبير الذكر، اسحب لتحريكها أو اسحب جانبياً لإخفائها، واضغط مطولاً لتفجيرها."
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
             clipChildren = false
@@ -232,13 +232,12 @@ internal class OutsideAppDhikrBubbleService : Service() {
         }
         val orb = TextView(this).apply {
             text = dhikrText
-            textSize = 10f
+            textSize = (900f / dhikrText.length.coerceAtLeast(90)).coerceIn(8f, 10f)
             typeface = Typeface.create("sans-serif", Typeface.BOLD)
             setTextColor(0xFF173B3A.toInt())
             gravity = Gravity.CENTER
             textAlignment = View.TEXT_ALIGNMENT_CENTER
             setPadding(dp(10), dp(10), dp(10), dp(10))
-            maxLines = 8
             includeFontPadding = true
             contentDescription = "الذكر الكامل. اضغط لتكبيره"
             background = GradientDrawable(GradientDrawable.Orientation.TL_BR, paletteColors()).apply {
@@ -248,7 +247,7 @@ internal class OutsideAppDhikrBubbleService : Service() {
             }
             elevation = dp(10).toFloat()
         }
-        root.addView(orb, android.widget.FrameLayout.LayoutParams(diameter, diameter, Gravity.CENTER))
+        root.addView(orb, FrameLayout.LayoutParams(diameter, diameter, Gravity.CENTER))
 
         // A small specular highlight gives the orb depth without any rectangular backing.
         val highlight = View(this).apply {
@@ -275,8 +274,18 @@ internal class OutsideAppDhikrBubbleService : Service() {
                     lp.width = value
                     lp.height = value
                     orb.layoutParams = lp
+                    windowParams?.let { params ->
+                        params.width = value
+                        params.height = value
+                        val screenWidth = resources.displayMetrics.widthPixels
+                        val screenHeight = resources.displayMetrics.heightPixels
+                        params.x = params.x.coerceIn(0, (screenWidth - value).coerceAtLeast(0))
+                        params.y = params.y.coerceIn(dp(16), (screenHeight - value).coerceAtLeast(dp(16)))
+                        runCatching { windowManager.updateViewLayout(root, params) }
+                    }
                     val fraction = (value - diameter).toFloat() / (dp(276) - diameter).coerceAtLeast(1)
-                    orb.textSize = 10f + 7f * fraction.coerceIn(0f, 1f)
+                    val expandedTextSize = (1700f / dhikrText.length.coerceAtLeast(100)).coerceIn(9f, 17f)
+                    orb.textSize = (8f + (expandedTextSize - 8f) * fraction.coerceIn(0f, 1f))
                     orb.setPadding(dp(if (expanded) 24 else 10), dp(10), dp(if (expanded) 24 else 10), dp(10))
                 }
                 start()
