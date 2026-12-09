@@ -2023,3 +2023,13 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Inspected `.github/workflows/build-android.yml`: on `push` to `main`, the verification job runs only when the head commit message contains `[build]`; the Debug APK job runs only for `workflow_dispatch` with `build_debug_apk=true`.
 - Push runs #48282560854 (merge commit), #48282655055 (PROJECT_STATE update), and #48282663951 (ROADMAP update) completed with `skipped` jobs. This is workflow gating, not a test failure and not a successful post-merge verification.
 - Exact PR-head run #48278133672 remains the successful code verification evidence. A post-merge main verification is still outstanding. Do not trigger APK assembly until the Build 10 signing certificate mismatch is resolved.
+
+
+## Post-merge main verification passed — 2026-12-09 10:43 UTC
+
+- Main-branch workflow run [#48283109163](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48283109163) completed successfully against commit `9c54fb5071002107ad07a8550ed008ef30ae64a0`.
+- Passed: Quran catalog builder/Ed25519 tests, Tanzil offline package build/validation, Gradle unit tests, Android test-source compilation, Debug/Release Kotlin compilation and Debug/Release lint. No APK was assembled; the Debug APK job was skipped by design.
+- Artifacts: validated Tanzil package ID `16273222928`; quality reports ID `16272503197` (both expire 2026-12-23 UTC).
+- Non-blocking warnings remain: deprecated Android/Compose APIs (including notification/location/display APIs and directional icons), three unchecked generic casts in `SharedPreferencesAdhkarExperiencePreferencesRepository.kt`, one nullable JSONArray access in `AzkarEncyclopediaAssetImportTest.kt`, and GitHub Actions Node 20/setup-java deprecation notices. No build failure resulted. These should be handled in focused follow-up cleanup, not mixed into this merge.
+- Signing remains blocked: canonical configured Debug cert `57fd77f3...` differs from inspected installed Build 10 cert `baf36530...`. Do not change secrets, bypass the install-compatibility guard, or build an update APK until verified key continuity is restored.
+- Physical-device SAF import/preservation and UI acceptance remain outstanding; content remains DRAFT pending independent religious review.
