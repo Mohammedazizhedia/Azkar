@@ -150,3 +150,13 @@ A read-only audit was performed against the Library copy `azkar-encyclopedia-v10
 - Import regression acceptance should now assert: 290 non-technical canonical records; 25 user-facing groups; 348 authoritative memberships pending source-owner reconciliation; exactly two projection gaps (IDs 221 and 224) with a visible review warning or fail-closed policy; one excluded technical row; and preservation of all original Arabic/source/count fields. Do not silently rewrite the Library source JSON or claim the older 347 count is confirmed.
 
 **Decision:** retain the master membership matrix as the placement source of truth, but do not mark the V10_2 import accepted until the 347-vs-348 count and the two missing `by_sheet` rows are resolved against the approved source. Keep all imported material DRAFT / USER_SUBMITTED_UNVERIFIED.
+
+
+## Engineering follow-up — 2026-12-09 07:39 +02:00
+- Quran PR #42: the prior exact-head run #2003 failed one newly added test because it constructed an invalid `QuranAyah` before entering `assertThrows`; the model correctly rejected the invalid value at construction time. The test was corrected to assert the model-level copy operation itself. Fix commit: `d849faea4cb0db39cfc6bebd9d65bfcb5d2365c0`. Fresh exact-head run #2024 (`48237212993`) is in progress; the Kotlin/unit-test/Android-test-compilation/lint step has not completed yet.
+- Import PR #54: created isolated branch `fix/matrix-import-projection-audit-2026-12-09`. It changes only `AzkarEncyclopediaJsonImporter.kt` and its JVM test. The importer now reports missing/ambiguous/unmatched `by_sheet` projection metadata while retaining authoritative `master_items[].groups` placements, and avoids guessing subgroup ownership when duplicate texts make mapping ambiguous. It also uses the source title instead of hard-coding V11. Exact-head run #2027 (`48237549850`) is in progress; no test pass is claimed yet.
+- Prayer PR #45 exact-head run #2004 remains successful. Its instrumentation sources were compiled, not device-executed.
+- The latest coordinator documentation change is on PR #53; run #2023 (`48237107531`) is queued. Check its exact-head result after completion.
+- PR #43 remains Draft/unmerged with no exact-head CI run for its current SHA `c9d03b2c448fa618f0b3e3b5fbae650768edff18`; base drift and documentation overlap remain to be reconciled before merge.
+
+**No PR was merged and no APK was produced.**
