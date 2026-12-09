@@ -77,7 +77,7 @@ jobs:
         run: python -m pip install --disable-pip-version-check cryptography==44.0.3
 
       - name: Test Quran catalog builder and Ed25519 signing
-        run: python3 -m unittest scripts.test_create_quran_catalog
+        run: python3 -m unittest scripts.test_create_quran_catalog scripts.test_build_quran_offline_package
 
       - name: Build and validate Tanzil offline source package
         id: quran_package
