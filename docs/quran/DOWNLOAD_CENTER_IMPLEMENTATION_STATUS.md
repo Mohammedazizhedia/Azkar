@@ -101,3 +101,12 @@ The signed catalog and download lifecycle work has been carried into `work/praye
 - This does not mean page downloads are live: there is still no published signed `madinah_pages` catalog entry and no dedicated TAR.GZ worker/UI connected to the installer.
 - Keep the current worker allowlist for `quran_text`; implement a separate HTTPS-restricted TAR.GZ path with signed-catalog validation before enabling the page package in the Download Center.
 - No APK or device acceptance is claimed from this merge.
+
+## 2026-12-10 — Madinah pages reader and publisher follow-up (PRs pending)
+
+- Reader wiring is proposed in PR #82: it discovers the separately installed Quran.ws page package, reads the selected verified QVP page off the UI thread, and renders it through `QuranWsPageSurface`. It preserves the existing Tanzil text package/store and Daily Plan page routing. This PR is Draft; exact-head CI and device acceptance are pending.
+- The signed catalog publisher follow-up is being prepared on a separate clean branch. It adds the Quran.ws `madinah_pages` entry only after the pinned 51,834,293-byte archive matches SHA-256 `ea87660242ebdbffa9aad5014d3b055536df60f4472f9630dd196bc5cd9e0a04` and the upstream 604-page/internal-manifest verifier succeeds.
+- The page archive remains hosted by the immutable upstream Quran.ws release; Azkar publishes only its signed catalog metadata and does not re-host the archive.
+- Publication still requires the repository secret `AZKAR_QURAN_CATALOG_PRIVATE_KEY_BASE64` matching the public key pinned in Android and a manual `publish_catalog=true` workflow dispatch. No secret has been accessed and no catalog has been published.
+- After both PRs are merged and the catalog is published, paste `https://raw.githubusercontent.com/Mohammedazizhedia/Azkar/quran-content/catalog.json` into the Download Center's signed-catalog URL field, press Update, then download the Madinah pages package.
+- No APK, Release output, or physical-device acceptance is claimed by these source/documentation changes.
