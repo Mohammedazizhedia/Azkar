@@ -1374,3 +1374,9 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - Commit `8ce86816ee7f9278b2554c1bf0c3bb8cdc36bf7b` fixes a flaw in the prior listener: returning false on ACTION_DOWN does not guarantee that the listener receives subsequent MOVE/UP events.
 - The expanded long-text orb now captures the complete stream and explicitly forwards vertical events to `TextView.onTouchEvent`; horizontal-dominant movement sends ACTION_CANCEL to the TextView before overlay drag/side-dismiss takes over. Tap-to-collapse is forwarded to the root click handler; collapse button remains.
 - This corrects the event-routing design in source but is not physical-device proof. Verify vertical scroll, taps, diagonal gestures, horizontal dismissal, long-press burst and collapse on phone/tablet. Latest-head CI still needs to run.
+
+
+### Gesture-axis classifier follow-up — 2026-12-09
+- Added pure Kotlin `BubbleOverlayGestureClassifier` in the experience domain and connected the outside-app overlay listener to it.
+- Added unit coverage for sub-slop movement, vertical scroll, horizontal drag, diagonal movement and negative horizontal direction. Test source is committed; latest-head CI execution is not yet available.
+- Device QA remains mandatory for real TextView/WindowManager touch dispatch, scroll boundaries, diagonal drags, collapse and long-press.
