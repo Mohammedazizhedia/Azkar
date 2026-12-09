@@ -1909,3 +1909,11 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Isolated integration branch `integration/bubble-curtain-coordination-main-2026-12-09` is based on current `main` (`51a8fc703997eb6e8d99dbd8d717645255aac0e3`), retaining its latest project-state documentation.
 - Ports the Android outside-app bubble implementation from PR #50 and combines both curtain entry-point guards from PR #47 in `MainActivity.kt`. Bubble lifecycle, permission reconciliation, and current-dhikr synchronization are retained; both hamburger entry points require `curtainPreferences.enabled && curtainPreferences.showHamburgerTrigger`.
 - Original PR branches #47 and #50 are unchanged. CI and physical-device QA remain pending. No APK/Release, package ID, version/build number, or signing changes.
+
+## 2026-12-09 — Bubble/curtain review follow-up
+
+- Static review found and fixed a lifecycle-duration bug: the external bubble's duration had been counted while Azkar was foreground, potentially stopping the service before the user left the app. The timer now runs only during the background display window and is paused on foreground return.
+- Notification Stop now persists the outside-app switch as disabled, preventing a later `onResume`/Compose sync from restarting it.
+- External bubble now honors motion and haptic preferences.
+- Removed misleading inactive settings controls for lock-screen visibility, scheduled triggers/quiet hours, and curtain reduced-motion. Persisted fields remain untouched for compatibility.
+- Exact-head CI and Huawei MatePad 2023/Android phone QA are pending; no APK or Release was built.
