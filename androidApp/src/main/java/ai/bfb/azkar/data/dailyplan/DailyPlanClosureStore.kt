@@ -80,21 +80,33 @@ class DailyPlanClosureStore(
         }
     }
 
-    @Synchronized
-    fun close(snapshot: DailyPlanClosureSnapshot): DailyPlanClosureSnapshot {
-        val existing = load(snapshot.date)
-        if (existing != null) {
-            check(existing == snapshot) {
-                "هذا اليوم مغلق بالفعل. لا يمكن استبدال سجل المحاسبة دون إجراء تصحيح صريح."
-            }
-            return existing
+    /**
+     * Serializes every DailyPlanStore mutation against day closure. All store instances
+     * share this process-wide lock, so a write cannot pass the open check and race a close.
+     * Corrupt/unreadable closure metadata propagates as a failure and therefore blocks writes.
+     */
+    fun <T> withOpenDate(date: LocalDate, action: () -> T): T = synchronized(DAY_WRITE_LOCK) {
+        check(load(date) == null) {
+            "هذا اليوم مغلق ومحفوظ في سجل المحاسبة؛ لا يمكن تعديل بياناته."
         }
-        val encoded = encode(snapshot).toString()
-        check(preferences.edit().putString(key(snapshot.date), encoded).commit()) {
-            "تعذر حفظ سجل إغلاق خطة ${snapshot.date}"
-        }
-        return snapshot
+        action()
     }
+
+    fun close(snapshot: DailyPlanClosureSnapshot): DailyPlanClosureSnapshot =
+        synchronized(DAY_WRITE_LOCK) {
+            val existing = load(snapshot.date)
+            if (existing != null) {
+                check(existing == snapshot) {
+                    "هذا اليوم مغلق بالفعل. لا يمكن استبدال سجل المحاسبة دون إجراء تصحيح صريح."
+                }
+                return@synchronized existing
+            }
+            val encoded = encode(snapshot).toString()
+            check(preferences.edit().putString(key(snapshot.date), encoded).commit()) {
+                "تعذر حفظ سجل إغلاق خطة ${snapshot.date}"
+            }
+            snapshot
+        }
 
     @Synchronized
     fun isClosed(date: LocalDate): Boolean = load(date) != null
@@ -152,6 +164,7 @@ class DailyPlanClosureStore(
     private fun key(date: LocalDate) = "$DAY_PREFIX$date"
 
     private companion object {
+        val DAY_WRITE_LOCK = Any()
         const val PREFERENCES_NAME = "azkar_daily_plan_closures_v1"
         const val DAY_PREFIX = "closed_"
         const val SCHEMA_VERSION = 3

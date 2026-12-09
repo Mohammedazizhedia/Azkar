@@ -1038,3 +1038,10 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Added the missing explicit import for `DailyPlanClosureStore` in the new Android instrumentation regression test. No product behavior changed in this correction.
 - The persistence guard and its regression test are committed on this feature branch; the exact latest HEAD still requires a fresh CI result. Instrumentation tests are compiled by the current workflow, not executed on an emulator.
 - PR #43 remains draft/unmerged. No APK or device acceptance is claimed.
+
+
+## Closed-day write serialization hardening — 2026-12-09
+- Strengthened the persistence guard from a check-then-write sequence to a shared process-wide lock. `DailyPlanClosureStore.withOpenDate` serializes plan/Quran/dhikr writes against day closure, preventing an in-process write from racing the close operation.
+- All four `DailyPlanStore` mutation paths now execute inside that shared guard; unreadable closure records still fail closed. Nested writes use the same re-entrant JVM monitor.
+- The Android instrumentation regression test exercises save, Quran-page recording, dhikr completion, and corrupt-plan recovery after closure. It remains pending execution on an Android emulator/device; CI compiles instrumentation sources only.
+- Exact-head workflow must pass before this batch is considered validated. PR #43 remains draft/unmerged; no APK/device acceptance is claimed.

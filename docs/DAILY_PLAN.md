@@ -187,3 +187,10 @@ Dedup:
 
 
 > Exact-head verification trigger: persistence guard, instrumentation test, and all documentation updates are now in the same feature-branch history; verify the workflow for the resulting branch head before treating this batch as validated.
+
+
+## Closed-day write serialization hardening — 2026-12-09
+- Strengthened the persistence guard from a check-then-write sequence to a shared process-wide lock. `DailyPlanClosureStore.withOpenDate` serializes plan/Quran/dhikr writes against day closure, preventing an in-process write from racing the close operation.
+- All four `DailyPlanStore` mutation paths now execute inside that shared guard; unreadable closure records still fail closed. Nested writes use the same re-entrant JVM monitor.
+- The Android instrumentation regression test exercises save, Quran-page recording, dhikr completion, and corrupt-plan recovery after closure. It remains pending execution on an Android emulator/device; CI compiles instrumentation sources only.
+- Exact-head workflow must pass before this batch is considered validated. PR #43 remains draft/unmerged; no APK/device acceptance is claimed.
