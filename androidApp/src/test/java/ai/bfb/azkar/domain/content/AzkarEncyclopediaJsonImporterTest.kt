@@ -1,6 +1,7 @@
 package ai.bfb.azkar.domain.content
 
 import java.io.File
+import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -33,6 +34,36 @@ class AzkarEncyclopediaJsonImporterTest {
         assertTrue(imported.dhikr.all { it.bodyAr.isNotBlank() && it.referenceText?.isNotBlank() == true })
         assertTrue(imported.dhikr.none { it.bodyAr.contains("حقل نوع المادة") })
         assertTrue(imported.placements.none { it.sectionTitleAr.orEmpty().contains("خصائص التطبيق") })
+    }
+
+    @Test
+    fun allV11BySheetProjectionBodiesMatchCanonicalMasterAfterWrapperNormalization() {
+        val root = JSONObject(originalSourceFile().readText(Charsets.UTF_8))
+        val master = root.getJSONArray("master_items")
+        val masterTexts = buildSet {
+            for (index in 0 until master.length()) {
+                add(master.getJSONObject(index).getString("text"))
+            }
+        }
+        val bySheet = root.getJSONObject("by_sheet")
+        val sheetNames = bySheet.keys()
+        var projectionRows = 0
+        var canonicalPairs = 0
+        while (sheetNames.hasNext()) {
+            val entries = bySheet.getJSONArray(sheetNames.next())
+            for (index in 0 until entries.length()) {
+                val entry = entries.optJSONObject(index) ?: continue
+                if (entry.optString("type") != "item") continue
+                val body = entry.optString("text")
+                projectionRows++
+                assertTrue("Every by_sheet body must exactly match master_items", masterTexts.contains(body))
+                assertFalse("No legacy Quran wrapper may remain in a by_sheet projection",
+                    body.contains("{") || body.contains("}"))
+                canonicalPairs += Regex("﴿[^﴿﴾]+﴾").findAll(body).count()
+            }
+        }
+        assertEquals(638, projectionRows)
+        assertEquals(313, canonicalPairs)
     }
 
     @Test
