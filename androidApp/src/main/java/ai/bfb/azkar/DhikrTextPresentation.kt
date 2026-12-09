@@ -46,7 +46,7 @@ internal fun presentDhikrText(rawText: String): DhikrTextPresentation {
         // A brace pair after the basmala is source markup only when the record
         // carries an explicit Quranic reference. Do not strip literal braces
         // from ordinary text merely because it also contains the basmala.
-        if (reference != null && value.startsWith("{") && value.endsWith("}")) {
+        if (surahAndAyah != null && value.startsWith("{") && value.endsWith("}")) {
             value.substring(1, value.length - 1).trim()
         } else {
             value
