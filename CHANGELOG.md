@@ -1,3 +1,11 @@
+## 2026-12-10 — Quran reader and signed catalog integration merged
+
+- Merged PR #83 as `0005c08684d4f77bac24add76a95a39022ef26a3`: reader routing for installed Quran.ws Madinah pages, signed catalog publisher entry, and Download Center default URL.
+- Exact-head CI #2306 passed all verification jobs, including Kotlin/tests/lint, catalog signer tests, pinned 604-page Quran.ws archive validation and Tanzil package validation.
+- APK job was skipped. No APK, live catalog publication, or physical-device acceptance is claimed. Catalog URL remains 404 until manual signed publication.
+
+---
+
 ## 2026-12-09 — Daily Plan unified Dhikr session navigation
 
 - Added date-scoped navigation from any Dhikr task into one normal Dhikr list containing all selected Dhikr tasks for that date.
