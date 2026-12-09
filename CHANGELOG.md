@@ -1234,3 +1234,11 @@ Quran metadata provenance audit
 - Added Android instrumentation regressions for preservation of existing current, staged and approved content, and for collision-free first-install revisions.
 - Made Surah Al-Mulk duplicate fingerprint matching ignore both legacy braces and canonical Quranic ornaments, so the unified Quran wrapper format does not reintroduce Al-Mulk into adhkar.
 - PR #55 synchronized against current main. Exact-head CI is running; no APK or device import is claimed.
+
+
+## 2026-12-09 — Complete V11 Quran wrapper normalization
+
+- Integrated unified Quranic presentation from PR #64 into the V11 workstream.
+- Normalized 120 standalone Quranic records and 24 embedded Quranic quotations in six composite source records (IDs 190, 240, 252, 261, 262, 263), for 144 canonical wrapper pairs across 126 records.
+- Kept the V11 source inventory at 291 master rows and verified all non-text fields unchanged. Only external delimiter characters changed; no Quran wording, diacritics, references, verse numbers, counts, benefits, or group memberships were edited.
+- Added Android asset regression coverage for legacy-wrapper absence and canonical-pair count. No APK or physical-device validation is claimed.
