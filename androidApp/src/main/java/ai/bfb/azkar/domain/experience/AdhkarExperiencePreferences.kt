@@ -77,6 +77,26 @@ object BubbleOverlayGestureClassifier {
     }
 }
 
+/**
+ * Locks the first decisive axis until the pointer stream ends. This prevents a
+ * diagonal drift after vertical reading has started from becoming a window drag.
+ */
+class BubbleOverlayGestureSession(private val touchSlop: Int) {
+    var axis: BubbleOverlayGestureAxis = BubbleOverlayGestureAxis.UNDECIDED
+        private set
+
+    fun update(dx: Int, dy: Int): BubbleOverlayGestureAxis {
+        if (axis == BubbleOverlayGestureAxis.UNDECIDED) {
+            axis = BubbleOverlayGestureClassifier.classify(dx, dy, touchSlop)
+        }
+        return axis
+    }
+
+    fun reset() {
+        axis = BubbleOverlayGestureAxis.UNDECIDED
+    }
+}
+
 /** Pure reducer so gesture semantics can be tested without Android/Compose runtime. */
 object BubbleInteractionReducer {
     fun reduce(state: BubblePresentationState, gesture: BubbleGesture): BubblePresentationState =
