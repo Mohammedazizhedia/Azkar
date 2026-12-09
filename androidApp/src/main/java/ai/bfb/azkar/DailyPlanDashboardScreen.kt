@@ -109,6 +109,10 @@ internal fun resolveDailyPlanDhikrSessionIds(
     tasks: List<DailyPlanTask>,
     canonicalDhikrIds: List<String>
 ): List<String> {
+    val allowed = canonicalDhikrIds.toSet()
+    if (tasks.size == 1 && tasks.first().dhikrIds.isNotEmpty()) {
+        return tasks.first().dhikrIds.distinct().filter { it in allowed }
+    }
     val selectedIds = tasks.flatMap { it.dhikrIds + listOfNotNull(it.dhikrId) }.toSet()
     return canonicalDhikrIds.distinct().filter { it in selectedIds }
 }
@@ -472,6 +476,9 @@ internal fun dailyPlanDateScopedTaskProgress(
     return dailyPlanTaskProgress(task, counterProgress, counterTargets, quranProgress, prayerDay)
 }
 
+internal fun dailyPlanTaskDueDate(planDate: LocalDate, dayOffset: Int): LocalDate =
+    planDate.plusDays(dayOffset.coerceIn(0, 1).toLong())
+
 internal fun findMissedDailyPlanTasks(
     tasks: List<DailyPlanTask>,
     counterProgress: Map<String, Int>,
@@ -483,7 +490,7 @@ internal fun findMissedDailyPlanTasks(
     prayerDay: PrayerAccountabilityDay? = null
 ): List<DailyPlanTask> = tasks.mapNotNull { task ->
     val time = task.scheduledTime?.let { runCatching { LocalTime.parse(it) }.getOrNull() } ?: return@mapNotNull null
-    val due = LocalDateTime.of(planDate.plusDays(task.scheduleDayOffset.toLong().coerceIn(0L, 1L)), time)
+    val due = LocalDateTime.of(dailyPlanTaskDueDate(planDate, task.scheduleDayOffset), time)
     val progress = dailyPlanDateScopedTaskProgress(task, planDate, today, counterProgress, counterTargets, quranProgress, prayerDay)
     task.takeIf { progress < 1f && !due.isAfter(now) }?.let { due to it }
 }.sortedBy { it.first }.map { it.second }

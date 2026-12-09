@@ -313,4 +313,65 @@ class DailyPlanTaskProgressTest {
         )
     }
 
+    @Test fun defaultRoutineBuildsMorningEveningAndSleepInTheRequestedOrder() {
+        val items = listOf(
+            Dhikr("m1", "صباح", "نص", "", "", 3, categoryLabel = "أذكار الصباح", canonicalDhikrId = "canonical-m"),
+            Dhikr("a1", "ورد", "نص", "", "", 2, categoryLabel = "الأوراد اليومية", canonicalDhikrId = "canonical-a"),
+            Dhikr("a1-duplicate-placement", "ورد مكرر", "نص", "", "", 2, categoryLabel = "الأوراد اليومية", canonicalDhikrId = "canonical-a"),
+            Dhikr("h1", "حزب", "نص", "", "", 1, categoryLabel = "الأحزاب الكبرى", canonicalDhikrId = "canonical-h"),
+            Dhikr("e1", "مساء", "نص", "", "", 3, categoryLabel = "أذكار المساء", canonicalDhikrId = "canonical-e"),
+            Dhikr("s1", "نوم", "نص", "", "", 1, categoryLabel = "أذكار النوم", canonicalDhikrId = "canonical-s")
+        )
+        val date = LocalDate.of(2026, 12, 10)
+        val generated = createDefaultDailyPlanDhikrTasks(
+            date, items, emptyMap(), emptyMap(), DailyPlanSchedulePreferences()
+        )
+        assertEquals(listOf("default_${date}_MORNING", "default_${date}_EVENING", "default_${date}_SLEEP"), generated.map { it.id })
+        assertEquals(listOf("m1", "a1", "h1"), generated[0].dhikrIds)
+        assertEquals(listOf("e1", "a1", "h1"), generated[1].dhikrIds)
+        assertEquals(listOf("s1"), generated[2].dhikrIds)
+        assertEquals("06:00", generated[0].scheduledTime)
+        assertEquals("16:00", generated[1].scheduledTime)
+        assertEquals("00:00", generated[2].scheduledTime)
+        assertEquals(1, generated[2].scheduleDayOffset)
+        assertEquals(0, generated[2].reminderMinutes)
+    }
+
+    @Test fun defaultRoutineExcludesCanonicalDhikrAlreadyAddedManually() {
+        val items = listOf(
+            Dhikr("m1", "صباح", "نص", "", "", 3, categoryLabel = "أذكار الصباح", canonicalDhikrId = "canonical-m"),
+            Dhikr("a1", "ورد", "نص", "", "", 2, categoryLabel = "الأوراد اليومية", canonicalDhikrId = "canonical-a"),
+            Dhikr("h1", "حزب", "نص", "", "", 1, categoryLabel = "الأحزاب الكبرى", canonicalDhikrId = "canonical-h")
+        )
+        val generated = createDefaultDailyPlanDhikrTasks(
+            LocalDate.of(2026, 12, 10), items, emptyMap(), emptyMap(),
+            DailyPlanSchedulePreferences(), setOf("canonical-a")
+        )
+        assertEquals(listOf("m1", "h1"), generated.first().dhikrIds)
+    }
+
+    @Test fun defaultRoutineProgressAggregatesEveryMemberUsingItsOwnTarget() {
+        val group = task(dhikrId = null).copy(dhikrIds = listOf("a", "b"))
+        assertEquals(
+            0.75f,
+            dailyPlanTaskProgress(group, mapOf("a" to 5, "b" to 10), mapOf("a" to 10, "b" to 20)),
+            0.001f
+        )
+    }
+
+    @Test fun defaultRoutineSessionPreservesItsExplicitCategoryOrder() {
+        val group = task(dhikrId = null).copy(dhikrIds = listOf("morning", "awrad", "major"))
+        assertEquals(
+            listOf("morning", "awrad", "major"),
+            resolveDailyPlanDhikrSessionIds(listOf(group), listOf("awrad", "major", "morning"))
+        )
+    }
+
+    @Test fun sleepReminderDateRollsForwardToTheNextLocalDay() {
+        val date = LocalDate.of(2026, 12, 10)
+        assertEquals(date.plusDays(1), dailyPlanTaskDueDate(date, 1))
+        assertEquals(date, dailyPlanTaskDueDate(date, 0))
+    }
+
+
 }

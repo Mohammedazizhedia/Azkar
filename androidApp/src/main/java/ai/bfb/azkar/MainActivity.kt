@@ -3581,8 +3581,8 @@ private fun AzkarApp(
                     }
                 },
                 onOpenDhikrSession = { dhikrIds, taskDate ->
-                    val validIds = dhikrIds.toSet().intersect(allAdhkar.map { it.id }.toSet())
-                    val orderedSessionIds = allAdhkar.map { it.id }.filter { it in validIds }
+                    val validIds = allAdhkar.map { it.id }.toSet()
+                    val orderedSessionIds = dhikrIds.distinct().filter { it in validIds }
                     val firstDhikr = allAdhkar.firstOrNull { it.id == orderedSessionIds.firstOrNull() }
                     if (firstDhikr != null) {
                         showStatistics = false
@@ -3593,7 +3593,7 @@ private fun AzkarApp(
                         returnToDailyPlanAfterDhikr = true
                         openTomorrowPlan = taskDate == LocalDate.now().plusDays(1)
                         selectedCollection = firstDhikr.categoryId
-                        selectedSubgroupId = firstDhikr.subgroupId
+                        selectedSubgroupId = if (orderedSessionIds.size == 1) firstDhikr.subgroupId else null
                         prayerSessionDhikrIds = null
                         dailyPlanSessionDhikrIds = orderedSessionIds
                         adhkarBrowseLevel = 2

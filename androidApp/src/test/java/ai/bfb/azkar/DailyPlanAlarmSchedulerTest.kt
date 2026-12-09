@@ -28,6 +28,11 @@ class DailyPlanAlarmSchedulerTest {
     @Test fun eligiblePrioritizedDhikrGetsOneFutureMissedReminder() {
         assertEquals(true, shouldScheduleMissedDhikrReminder(true, true, true, false, 10_001L, 10_000L))
     }
+    @Test fun groupReminderIsSuppressedWhenAllMembersAreComplete() {
+        assertEquals(false, shouldDeliverDailyPlanReminder(true, true, true, false, false))
+        assertEquals(true, shouldDeliverDailyPlanReminder(true, true, false, false, false))
+    }
+
     @Test fun deliveryRechecksThatTaskStillExists() {
         assertEquals(false, shouldDeliverDailyPlanReminder(false, true, false, true, true))
     }
@@ -46,6 +51,11 @@ class DailyPlanAlarmSchedulerTest {
     @Test fun ordinaryReminderCanStillTargetAnExistingNonDhikrTask() {
         assertEquals(true, shouldDeliverDailyPlanReminder(true, false, false, false, false))
         assertEquals(false, shouldDeliverDailyPlanReminder(true, false, true, false, false))
+    }
+
+    @Test fun sleepTaskDueDateRollsToFollowingMidnight() {
+        val date = LocalDate.of(2026, 12, 10)
+        assertEquals(date.plusDays(1), dailyPlanTaskDueDate(date, 1))
     }
 
     @Test fun reminderTriggerUsesLocalMidnightAndLeadMinutes() {
