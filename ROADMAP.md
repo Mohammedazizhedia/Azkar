@@ -1,7 +1,6 @@
-## Daily Plan Dhikr session navigation — 2026-12-09
+## Daily Plan session visibility follow-up — 2026-12-09
 
-Implementation branch `feature/daily-plan-dhikr-session-mainline-2026-12-09` is based on current main. The task route now opens one unified normal Dhikr list for all selected Dhikr members of the chosen date, resolved by canonical V11 IDs and source order. Back returns to the same plan date. JVM regression tests were added; CI pending. Remaining Issue #24 work and phone/tablet acceptance stay open. The older 2026-12-07 branch is divergent and is not merged.
-
+PR #78 is merged into main (`4a1abfa0b5bbded73b19c399692f7c65e5bd45bf`). PR #80 https://github.com/Mohammedazizhedia/Azkar/pull/80 isolates temporary completed/swiped visibility and sequential undo to the Daily Plan Dhikr session, with visibility reset on reopening the same date/member set while counters/history remain intact. JVM tests were added. CI is pending for PR #80 exact head; no APK or device acceptance is claimed. Issue #24 remains open for reminder audit, missed-task reporting, rollover and navigation coverage, and phone/tablet acceptance.
 ## Latest verified checkpoint — Daily Plan and Hijri calendar merged (2026-12-09 19:56 UTC)
 
 - **Authoritative main HEAD:** `aa0292077118722577cf0dde8cf3d8fa2c86a111` (merge commit for PR #73; first parent `128f77c35fd7b63a754f6afa57df330f67992c15`).

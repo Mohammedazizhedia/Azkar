@@ -1,10 +1,10 @@
-## Daily Plan Dhikr session navigation batch — 2026-12-09
+## Daily Plan Dhikr session visibility follow-up — 2026-12-09
 
-- Branch: `feature/daily-plan-dhikr-session-mainline-2026-12-09` from current main `38e9312941b46ae9314fe23d3c532cb348081f8e`.
-- Unified cross-group session route implemented using canonical V11 IDs and source order; exact selected date retained on return.
-- JVM regression tests added; CI pending. Issue #24 remains open for remaining visibility/undo/reminder/reporting and device acceptance gates.
-- Old 2026-12-07 feature branch is divergent and remains reference-only.
-
+- PR #78 unified task-to-session navigation merged into main at `4a1abfa0b5bbded73b19c399692f7c65e5bd45bf`.
+- PR #80 branch: `feature/daily-plan-session-visibility-2026-12-09`.
+- Session-local hide/dismiss state and a separate undo stack have been added. Reopening the same plan date/member set restores visibility without resetting counter/history.
+- Added JVM tests; CI is pending for PR #80 exact head.
+- Issue #24 remains open for reminder audit, missed-task reporting, rollover edge cases, navigation coverage, and Huawei MatePad/Android acceptance. No APK/device test is claimed.
 ## Latest verified checkpoint — Daily Plan and Hijri calendar merged (2026-12-09 19:56 UTC)
 
 - **Authoritative main HEAD:** `aa0292077118722577cf0dde8cf3d8fa2c86a111` (merge commit for PR #73; first parent `128f77c35fd7b63a754f6afa57df330f67992c15`).

@@ -1,7 +1,6 @@
-## Daily Plan Dhikr session navigation — 2026-12-09
+## Daily Plan Dhikr session visibility follow-up — 2026-12-09
 
-A clean implementation branch from current main now routes Dhikr plan tasks into a unified normal Dhikr session spanning selected main groups/subgroups. Membership is resolved against V11 canonical IDs, de-duplicated, and rendered in source order. Back returns to the exact originating plan date. Two JVM tests were added; CI is pending. This does not close Issue #24 or device acceptance. Do not merge the old divergent 2026-12-07 feature branch.
-
+PR #78 unified navigation is merged into main (`4a1abfa0b5bbded73b19c399692f7c65e5bd45bf`). Follow-up PR #80 adds session-only completed/swiped visibility, resets it on reopening the same date/member set, and retains a separate sequential completion-undo stack across return to the plan. Canonical counter values and activity history are not reset. JVM tests were added; CI is pending for PR #80 exact head. No APK/device acceptance is claimed. Remaining Issue #24 work is still open.
 ## Latest verified checkpoint — Daily Plan and Hijri calendar merged (2026-12-09 19:56 UTC)
 
 - **Authoritative main HEAD:** `aa0292077118722577cf0dde8cf3d8fa2c86a111` (merge commit for PR #73; first parent `128f77c35fd7b63a754f6afa57df330f67992c15`).
