@@ -417,3 +417,17 @@ Dropbox ليس شرطًا ولا مصدرًا ملزمًا؛ يُستفاد من
 - No data or font was downloaded/imported, no runtime code was changed, and no APK was built in this batch.
 - Next gate: obtain and SHA-256-verify the exact official source ZIP; independently extract/compare all page and line boundaries; visually verify representative and boundary pages; settle redistribution terms; then implement madinah_pages and page-mode separately from quran_text.
 - Full evidence and caveats: [Quran metadata provenance audit](quran/QURAN_METADATA_PROVENANCE_AUDIT.md).
+
+## 2026-12-09 — quran-ws integrated into the Android reader (pending PR checks)
+
+- [x] Add `ws.quran:quran-text:0.1.0` to the Android app and align the Kotlin Gradle plugin to 2.1.20.
+- [x] Add `QuranWsMushafDataSource` adapter for bundled Hafs page rendering and font SHA-256 verification.
+- [x] Use quran-ws as an offline reader fallback when no user-installed Azkar Quran package is active; keep installed Azkar packages higher priority and preserve the Tanzil catalog/package path.
+- [x] Add unit tests for 77,432 words, 6,236 ayahs, 604 pages, first/last page rendering, and invalid page rejection.
+- [x] Add an in-app source/licensing notice.
+- [!] quran-ws page boundaries are attributed to the KFGQPC v3.0 Hafs Word source; its line breaks are reconstructed and checked against a 2022 KFGQPC layout CSV. They are not raw v3.0 printed-line offsets.
+- [!] quran-ws reports two differences between layout-derived juz starts and printed divisions (juz 4 and 11). Keep page, line, juz-layout, and printed-division provenance separate.
+- [!] The dependency bundles Quran text and the KFGQPC font. CC BY 4.0 applies to quran-ws project work, not the underlying Quran text/font; confirm the exact redistribution scope before production release.
+- [ ] CI compile/tests/lint on PR #65 and review the complete diff.
+- [ ] Visual QA of page rendering/font/RTL on Huawei MatePad 2023 and Android phone; compare representative and edge pages with official references.
+- [ ] Decide merge only after CI, visual QA, and licensing gate. No APK has been built in this batch.
