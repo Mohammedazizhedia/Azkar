@@ -124,23 +124,15 @@ internal fun QuranReaderScreen(
     val prefs = remember(context) { context.getSharedPreferences("azkar_quran_reader", android.content.Context.MODE_PRIVATE) }
     val packageRepository = remember(context) { QuranOfflinePackageRepository(context.applicationContext) }
     val madinahPageDirectory = remember(context) { File(context.filesDir, "quran-ws/madinah-pages-data-v0.7.0") }
-    var madinahPagesInstalled by remember(madinahPageDirectory) {
-        mutableStateOf(runCatching {
-            val store = QuranWsPageStore(madinahPageDirectory)
-            store.readPageBytes(1).isNotEmpty() && store.readPageBytes(604).isNotEmpty()
-        }.getOrDefault(false))
-    }
+    var madinahPagesInstalled by remember(madinahPageDirectory) { mutableStateOf(false) }
     var madinahPageBytes by remember { mutableStateOf<ByteArray?>(null) }
     var madinahPageError by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(selectedPage, madinahPagesInstalled) {
-        madinahPageBytes = null
-        madinahPageError = null
-        if (madinahPagesInstalled) {
-            val result = withContext(Dispatchers.IO) {
-                runCatching { QuranWsPageStore(madinahPageDirectory).readPageBytes(selectedPage) }
-            }
-            result.onSuccess { madinahPageBytes = it }
-                .onFailure { madinahPageError = it.message ?: "تعذر تحميل صفحة المصحف المثبتة." }
+    LaunchedEffect(madinahPageDirectory) {
+        madinahPagesInstalled = withContext(Dispatchers.IO) {
+            runCatching {
+                val store = QuranWsPageStore(madinahPageDirectory)
+                store.readPageBytes(1).isNotEmpty() && store.readPageBytes(604).isNotEmpty()
+            }.getOrDefault(false)
         }
     }
     val libraryStore = remember(context) { QuranReaderLibraryStore(context.applicationContext) }
@@ -174,6 +166,18 @@ internal fun QuranReaderScreen(
     }
     var selectedPage by remember {
         mutableIntStateOf(prefs.getInt("last_read_page", 1).coerceIn(1, 604))
+    }
+
+    LaunchedEffect(selectedPage, madinahPagesInstalled) {
+        madinahPageBytes = null
+        madinahPageError = null
+        if (madinahPagesInstalled) {
+            val result = withContext(Dispatchers.IO) {
+                runCatching { QuranWsPageStore(madinahPageDirectory).readPageBytes(selectedPage) }
+            }
+            result.onSuccess { madinahPageBytes = it }
+                .onFailure { madinahPageError = it.message ?: "تعذر تحميل صفحة المصحف المثبتة." }
+        }
     }
     var taskInitialPageReady by remember(activeQuranTaskId, initialPage) { mutableStateOf(activeQuranTaskId == null) }
     var packageError by remember { mutableStateOf<String?>(null) }
