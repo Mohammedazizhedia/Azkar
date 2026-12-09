@@ -101,3 +101,12 @@ The separate QVP Android 0.11.0 AAR is pinned in Gradle to its official release 
 - Quran.ws text adapter, QVP renderer dependency/Compose host, and installed-page reader boundary are now on main. This is not yet a complete Mushaf reader.
 - Dedicated installer work is isolated in clean-base PR #69. PR #68 was closed as superseded. PR #69 exact-head CI is the merge gate.
 - No signed `madinah_pages` catalog, download worker/UI, actual 604-sidecar reconciliation, reader routing, APK, or physical-device acceptance is complete.
+
+
+## Secure page installer merged and sidecar identity verified — 2026-12-09
+
+- PR #69 merged to `main` as `3f6eed072a3b8d550313da894328013fe778315b`; it adds the dedicated Quran.ws Madinah TAR.GZ installer without changing the Tanzil `quran_text` ZIP path.
+- Exact-head CI [#48324057139](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48324057139) passed archive validation, unit tests, Kotlin compilation, Android test-source compilation and lint.
+- The downloaded CI test report confirms that all 604 real upstream `.words.json` sidecars reconcile exactly with the word identities assigned to each page by `Mushaf.hafs()`. The QVP key's last component is treated as a 1-based index within its ayah and mapped to the shared quran-text word number.
+- The installer is implemented and merged, but no signed `madinah_pages` catalog item or dedicated download worker/UI is wired yet. No live reader route has switched to QVP pages; no APK or physical-device acceptance is claimed.
+- Next gates: signed catalog publication, dedicated TAR.GZ download lifecycle, reader integration preserving state/bookmarks/Daily Plan, and device/offline visual acceptance.
