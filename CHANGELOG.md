@@ -1286,3 +1286,8 @@ Quran metadata provenance audit
 - Applied the same Quran wrapper-only normalization to all 638 by_sheet item projections as to their master_items source bodies.
 - Added a regression asserting exact projection-to-master text matches: 638 rows, zero unmatched, zero legacy wrappers, 313 canonical wrapper pairs in projections.
 - No memberships, ordering, section titles, Arabic wording, diacritics, references, counts, benefits, or other non-text fields changed. Source blob SHA: `2d83b10d6f82bab92ed3ace96bf4e5f6e5d9a3ce`.
+
+
+### Bubble Experience — CI fix (2026-12-09)
+- Fixed external bubble resize to update the stored `bubbleParams` WindowManager layout params instead of an undefined `windowParams` identifier.
+- Removed the 500-character input truncation so the outside-app bubble receives the full dhikr string. Long-text fit still requires UI/device verification.
