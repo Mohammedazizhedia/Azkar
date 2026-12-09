@@ -1190,3 +1190,11 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - All four `DailyPlanStore` mutation paths now execute inside that shared guard; unreadable closure records still fail closed. Nested writes use the same re-entrant JVM monitor.
 - The Android instrumentation regression test exercises save, Quran-page recording, dhikr completion, and corrupt-plan recovery after closure. It remains pending execution on an Android emulator/device; CI compiles instrumentation sources only.
 - Exact-head workflow must pass before this batch is considered validated. PR #43 remains draft/unmerged; no APK/device acceptance is claimed.
+
+
+## Eid date configuration — 2026-12-09
+- Added a local, user-managed Eid date store for Eid al-Fitr and Eid al-Adha, with validation of date keys and event types; corrupt settings block day closure rather than silently classifying a day incorrectly.
+- Added a date-picker entry point in the Daily Plan screen and a type-selection dialog, plus removal of a previously assigned Eid date.
+- The selected Eid-date map is passed to the closure coordinator. The resulting archive stores its day kind, so later edits to the Eid calendar do not mutate closed history.
+- Added Android instrumentation coverage for persistence, reload, and removal of Eid dates. CI compiles these instrumentation sources but does not execute them on an emulator/device.
+- Exact-head CI is pending; PR #43 remains draft/unmerged. No APK or device acceptance is claimed.

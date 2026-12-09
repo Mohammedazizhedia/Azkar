@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import ai.bfb.azkar.data.dailyplan.DailyPlanClosureStore
+import ai.bfb.azkar.domain.dailyplan.PlanDayKind
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Test
@@ -13,6 +14,31 @@ import java.util.UUID
 
 @RunWith(AndroidJUnit4::class)
 class DailyPlanStoreTest {
+    @Test fun eidDateOverridesPersistAcrossReloadAndCanBeRemoved() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val prefs = context.getSharedPreferences("azkar_daily_plan_special_dates_v1", Context.MODE_PRIVATE)
+        val original = prefs.getString("eid_dates_v1", null)
+        val fitrDate = LocalDate.now().plusDays(3700)
+        val adhaDate = fitrDate.plusDays(70)
+        try {
+            val store = DailyPlanSpecialDateStore(context)
+            store.set(fitrDate, PlanDayKind.EID_FITR)
+            store.set(adhaDate, PlanDayKind.EID_ADHA)
+
+            assertEquals(
+                mapOf(fitrDate to PlanDayKind.EID_FITR, adhaDate to PlanDayKind.EID_ADHA),
+                DailyPlanSpecialDateStore(context).load()
+            )
+
+            store.remove(fitrDate)
+            assertEquals(mapOf(adhaDate to PlanDayKind.EID_ADHA), DailyPlanSpecialDateStore(context).load())
+        } finally {
+            val editor = prefs.edit()
+            if (original == null) editor.remove("eid_dates_v1") else editor.putString("eid_dates_v1", original)
+            editor.commit()
+        }
+    }
+
     @Test fun quranPageProgressSurvivesStoreReloadAndCountsDistinctInRangePages() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val prefs = context.getSharedPreferences("azkar_daily_plans_v1", Context.MODE_PRIVATE)

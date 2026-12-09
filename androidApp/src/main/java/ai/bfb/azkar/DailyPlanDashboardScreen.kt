@@ -1,6 +1,7 @@
 package ai.bfb.azkar
 
 import android.Manifest
+import android.app.DatePickerDialog
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
@@ -59,6 +60,7 @@ import ai.bfb.azkar.domain.quran.QuranWirdTargetKind
 import ai.bfb.azkar.domain.prayer.FardPrayer
 import ai.bfb.azkar.domain.prayer.PrayerOutcome
 import ai.bfb.azkar.data.dailyplan.DailyPlanClosureStore
+import ai.bfb.azkar.domain.dailyplan.PlanDayKind
 import ai.bfb.azkar.data.prayer.SharedPreferencesPrayerAccountabilityRepository
 import ai.bfb.azkar.data.widget.SharedPreferencesPrayerDashboardRepository
 import ai.bfb.azkar.domain.prayer.*
@@ -559,6 +561,11 @@ internal fun DailyPlanDashboardScreen(
     val context = LocalContext.current
     val store = remember(context) { DailyPlanStore(context) }
     val closureStore = remember(context) { DailyPlanClosureStore(context) }
+    val specialDateStore = remember(context) { DailyPlanSpecialDateStore(context.applicationContext) }
+    var eidDatesLoad by remember(specialDateStore) { mutableStateOf(runCatching { specialDateStore.load() }) }
+    val eidDates = eidDatesLoad.getOrDefault(emptyMap())
+    var pendingEidDate by remember { mutableStateOf<LocalDate?>(null) }
+    var showEidKindDialog by remember { mutableStateOf(false) }
     var today by remember { mutableStateOf(LocalDate.now()) }
     var selectedDate by remember { mutableStateOf(initialDate) }
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -738,6 +745,24 @@ internal fun DailyPlanDashboardScreen(
     val completedCount = progressSummary.completed
     val percent = selectedClosure?.let { (it.overallScore * 100).toInt() } ?: progressSummary.percent
     val dateLabel = selectedDate.format(DateTimeFormatter.ofPattern("EEEE d MMMM", Locale("ar", "EG")))
+    val selectedEidKindLabel = when (eidDates[selectedDate]) {
+        PlanDayKind.EID_FITR -> "عيد الفطر"
+        PlanDayKind.EID_ADHA -> "عيد الأضحى"
+        else -> null
+    }
+
+    fun saveEidDate(date: LocalDate, kind: PlanDayKind?) {
+        runCatching {
+            if (kind == null) specialDateStore.remove(date) else specialDateStore.set(date, kind)
+            specialDateStore.load()
+        }.onSuccess { updated ->
+            eidDatesLoad = Result.success(updated)
+            notice = if (kind == null) "تم إزالة تصنيف العيد من $date" else "تم حفظ $date كتاريخ $selectedEidKindLabel"
+        }.onFailure { failure ->
+            eidDatesLoad = Result.failure(failure)
+            notice = failure.message ?: "تعذر حفظ تاريخ العيد"
+        }
+    }
     val weeklyPlans = remember(selectedDate, tasks, today, counterProgress, counterTargets, prayerAccountabilityRepository, closureReloadToken) {
         (6 downTo 0).map { offset ->
             val date = selectedDate.minusDays(offset.toLong())
@@ -770,8 +795,53 @@ internal fun DailyPlanDashboardScreen(
             IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, contentDescription = "رجوع", tint = palette.text) }
             Column(Modifier.weight(1f)) {
                 Text("خطة الورد اليومية", color = palette.text, fontSize = 19.sp, fontWeight = FontWeight.Bold)
-                Text(dateLabel, color = palette.muted, fontSize = 11.sp)
+                Text(
+                    if (selectedEidKindLabel != null) "$dateLabel • $selectedEidKindLabel" else dateLabel,
+                    color = if (selectedEidKindLabel != null) palette.accent else palette.muted,
+                    fontSize = 11.sp
+                )
             }
+            TextButton(onClick = {
+                DatePickerDialog(
+                    context,
+                    { _, year, month, day ->
+                        pendingEidDate = LocalDate.of(year, month + 1, day)
+                        showEidKindDialog = true
+                    },
+                    selectedDate.year,
+                    selectedDate.monthValue - 1,
+                    selectedDate.dayOfMonth
+                ).show()
+            }) { Text("تحديد العيد", fontSize = 11.sp) }
+        }
+        if (showEidKindDialog && pendingEidDate != null) {
+            val targetDate = requireNotNull(pendingEidDate)
+            val existingKind = eidDates[targetDate]
+            val targetLabel = targetDate.format(DateTimeFormatter.ofPattern("d MMMM yyyy", Locale("ar", "EG")))
+            AlertDialog(
+                onDismissRequest = { showEidKindDialog = false },
+                title = { Text("تصنيف يوم العيد") },
+                text = { Text("اختر نوع المناسبة لتاريخ $targetLabel. سيُحفظ التصنيف مع محاسبة اليوم عند إغلاقه.") },
+                confirmButton = {
+                    Column(horizontalAlignment = Alignment.End) {
+                        TextButton(onClick = {
+                            saveEidDate(targetDate, PlanDayKind.EID_FITR)
+                            showEidKindDialog = false
+                        }) { Text("عيد الفطر") }
+                        TextButton(onClick = {
+                            saveEidDate(targetDate, PlanDayKind.EID_ADHA)
+                            showEidKindDialog = false
+                        }) { Text("عيد الأضحى") }
+                        if (existingKind != null) {
+                            TextButton(onClick = {
+                                saveEidDate(targetDate, null)
+                                showEidKindDialog = false
+                            }) { Text("إزالة تصنيف العيد") }
+                        }
+                        TextButton(onClick = { showEidKindDialog = false }) { Text("إلغاء") }
+                    }
+                }
+            )
         }
         selectedPlanError?.let { error ->
             Text(
@@ -902,7 +972,8 @@ internal fun DailyPlanDashboardScreen(
                 } else {
                     Button(
                         enabled = selectedDate <= today && selectedClosureLoad.isSuccess &&
-                            selectedPlanLoad.isSuccess && quranProgressError == null && prayerDayLoad.isSuccess,
+                            selectedPlanLoad.isSuccess && quranProgressError == null && prayerDayLoad.isSuccess &&
+                            eidDatesLoad.isSuccess,
                         onClick = {
                             runCatching {
                                 DailyPlanClosureCoordinator.closeDay(
@@ -914,7 +985,8 @@ internal fun DailyPlanDashboardScreen(
                                     counterProgress = counterProgress,
                                     counterTargets = counterTargets,
                                     quranProgress = quranProgress,
-                                    prayerDay = prayerDay
+                                    prayerDay = prayerDay,
+                                    eidDates = eidDatesLoad.getOrThrow()
                                 )
                             }.onSuccess {
                                 closureReloadToken += 1
