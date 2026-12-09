@@ -1264,3 +1264,14 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - Non-STOP commands promote the service to foreground before dispatch. A fresh service instance defaults to background; MainActivity start/resume synchronization explicitly passes foreground=true.
 - Test notification Restore after the app process is reclaimed while Azkar is not visible. Also verify that opening Azkar still removes the outside overlay and that a live service preserves its current foreground/background state.
 - Exact-head CI and physical-device QA pending. No APK/Release or merge.
+
+
+## Handover — PR #55 post-merge verification (2026-12-09)
+
+- PR #55 is merged to main at `b78834b51d60119af6f93d7488744f086f8abed9`.
+- Main verification run #48283109163 passed against main commit `9c54fb5071002107ad07a8550ed008ef30ae64a0`: JVM tests, Android test-source compilation, Kotlin compilation, Debug/Release lint, Quran catalog tests, and Tanzil offline package validation.
+- Artifacts: Tanzil offline package ID `16273222928`; quality reports ID `16272503197`. Both have 14-day retention from 2026-12-09.
+- No APK was built. No Release artifact was built.
+- Non-blocking warnings: deprecated Android/Compose APIs, unchecked casts in `SharedPreferencesAdhkarExperiencePreferencesRepository.kt`, nullable JSONArray test access in `AzkarEncyclopediaAssetImportTest.kt`, and GitHub Actions Node 20/setup-java deprecation notices. Follow up separately.
+- Hard blocker for update APK: configured Debug certificate `57fd77f3...` does not match installed Build 10 certificate `baf36530...`. Do not alter secrets, create a replacement key, bypass guard, or uninstall the user's app. Recover the exact installed signing key or establish an explicitly approved migration/backup path first.
+- Next acceptance: physical SAF import/preservation + device QA (Huawei MatePad 2023 and Samsung S25 Ultra); independent Quran/hadith/virtue source review. Keep V11 DRAFT pending that review.
