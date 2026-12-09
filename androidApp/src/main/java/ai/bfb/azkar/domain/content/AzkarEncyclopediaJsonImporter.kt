@@ -175,9 +175,35 @@ object AzkarEncyclopediaJsonImporter {
         val sheets = root.getJSONArray("sheets")
         val bySheet = root.optJSONObject("by_sheet") ?: JSONObject()
         val technicalGroup = "مقترح - خصائص التطبيق"
-        // V11 source item 69 is Surah Al-Mulk. Keep it in the immutable source asset,
-        // but do not turn Quran text into an ordinary Dhikr card: the Mushaf owns it.
-        val quranOnlyV11SourceItemIds = setOf(69)
+        // V11 contains Surah Al-Mulk twice: ID 69 is the unclassified canonical row,
+        // while ID 196 is its sleep-section projection (with the opening basmala omitted).
+        // Keep both source rows untouched, but route the surah exclusively through the Mushaf.
+        fun normalizeQuranComparisonText(value: String): String =
+            java.text.Normalizer.normalize(value, java.text.Normalizer.Form.NFD)
+                .replace(Regex("[\\u064B-\\u065F\\u0670\\u0640]"), "")
+                .replace(Regex("\\s+"), "")
+                .removePrefix("بسماللهالرحمنالرحيم")
+
+        val alMulkSourceRecord = (0 until master.length())
+            .map { master.getJSONObject(it) }
+            .singleOrNull { it.optInt("id", -1) == 69 }
+            ?: error("V11 source is missing the canonical Surah Al-Mulk record (ID 69).")
+        val alMulkFingerprint = normalizeQuranComparisonText(alMulkSourceRecord.getString("text"))
+        require(alMulkFingerprint.contains("تباركالذيبيـدهالملك") ||
+            alMulkFingerprint.contains("تباركالذييدهالملك")) {
+            "V11 source ID 69 no longer matches the expected Surah Al-Mulk text."
+        }
+        val quranOnlyV11SourceItemIds = (0 until master.length())
+            .map { master.getJSONObject(it) }
+            .filter { item ->
+                item.optInt("id", -1) == 69 ||
+                    normalizeQuranComparisonText(item.optString("text")) == alMulkFingerprint
+            }
+            .map { it.getInt("id") }
+            .toSet()
+        require(196 in quranOnlyV11SourceItemIds) {
+            "V11 Surah Al-Mulk duplicate (ID 196) was not detected for Quran-only routing."
+        }
         fun isProposedGroup(value: String): Boolean =
             value.startsWith("مقترح - ") || value.startsWith("مَقْتَرَحٌ — ") || value.startsWith("مَقْتَرَحٌ - ")
 
