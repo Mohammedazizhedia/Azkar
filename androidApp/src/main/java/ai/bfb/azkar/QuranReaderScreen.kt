@@ -197,7 +197,7 @@ internal fun QuranReaderScreen(
         }
     }
     val activePackage = installedPackage
-    LaunchedEffect(initialPage, activePackage, activeQuranTaskId) {
+    LaunchedEffect(initialPage, activePackage, activeQuranTaskId, madinahPagesInstalled) {
         val requestedPage = initialPage
         if (requestedPage != null && (activePackage != null || madinahPagesInstalled) && requestedPage in 1..604) {
             selectedPage = requestedPage
@@ -206,7 +206,7 @@ internal fun QuranReaderScreen(
             if (activeQuranTaskId != null) onQuranPageViewed(requestedPage)
         }
     }
-    LaunchedEffect(selectedPage, activeQuranTaskId, initialPage) {
+    LaunchedEffect(selectedPage, activeQuranTaskId, initialPage, madinahPagesInstalled) {
         if (taskInitialPageReady && activeQuranTaskId != null && (activePackage != null || madinahPagesInstalled) && initialPage != null && selectedPage != initialPage) onQuranPageViewed(selectedPage)
     }
     fun performQuranSearch(query: String = searchQuery) {
@@ -1035,10 +1035,9 @@ internal fun QuranReaderScreen(
             installedPackage = activePackage,
             onDismiss = {
                 installedPackage = runCatching { packageRepository.load() }.getOrNull()
-                madinahPagesInstalled = runCatching {
-                    val store = QuranWsPageStore(madinahPageDirectory)
-                    store.readPageBytes(1).isNotEmpty() && store.readPageBytes(604).isNotEmpty()
-                }.getOrDefault(false)
+                madinahPagesInstalled =
+                    File(madinahPageDirectory, "001.qvp").isFile &&
+                    File(madinahPageDirectory, "604.qvp").isFile
                 showDownloadCenter = false
             },
             onImport = {
