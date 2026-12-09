@@ -155,6 +155,13 @@ internal fun AdhkarExperienceSettingsSection() {
                 PreferenceSliderRow("حجم الفقاعة", "${bubble.sizeDp} dp", bubble.sizeDp.toFloat(), 40f..160f) {
                     saveBubble(bubble.copy(sizeDp = it.toInt().coerceIn(40, 160)))
                 }
+                PreferenceSwitchRow(
+                    "عرض النص الطويل",
+                    "عند فتح الفقاعة، يعرض الذكر كاملًا بحجم قراءة مريح مع تمرير رأسي بدل تصغير الخط بشدة. الإعداد مفعّل افتراضيًا.",
+                    bubble.longTextDisplayEnabled
+                ) { enabled ->
+                    saveBubble(bubble.copy(longTextDisplayEnabled = enabled))
+                }
                 PreferenceSliderRow("مدة الظهور", "${bubble.durationMinutes} دقيقة", bubble.durationMinutes.toFloat(), 1f..240f) {
                     saveBubble(bubble.copy(durationMinutes = it.toInt().coerceIn(1, 240)))
                 }
