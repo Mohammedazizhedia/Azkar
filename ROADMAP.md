@@ -1024,3 +1024,10 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - عُدّل المستورد ليحسب بصمة نص سورة الملك من ID 69 ويستبعد كل نسخة مطابقة بعد تطبيع التشكيل والمسافات والاختلاف الافتتاحي للبسملة. المصدر الأصلي محفوظ دون تعديل.
 - الأعداد الصحيحة: 288 سجلًا / 347 موضعًا / 25 قسمًا / صفر غير مصنف؛ مع سجل تكميلي واحد: 289/348.
 - أُضيف تأكيد صريح على غياب ID 69 و196 في اختبارات JVM وAndroid asset instrumentation. يلزم CI جديد على الرأس الأحدث، ثم اختبار SAF وفتح سورة الملك من المصحف على جهاز فعلي.
+
+## 2026-12-09 — CI failure diagnosis and correction
+- [x] Inspect exact-head workflow #48240615772 logs: Kotlin unit-test source compilation failed on three nullable sourceDescription / changeSummary diagnostic assertions.
+- [x] Fix those assertions with orEmpty() before contains in importer tests (commit 388d9c7f7e5a35c34112e04e66cbabdacdc7f9f8).
+- [x] Confirm preceding setup, Quran catalog signing tests, Tanzil package validation and upload succeeded in that run.
+- [ ] Run the full verification on the current branch head; no current-head pass is claimed.
+- [ ] Safely synchronize the branch with the five commits now on main and resolve overlapping documentation changes before merge.
