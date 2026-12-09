@@ -36,3 +36,11 @@ The Download Center routes `madinah_pages` entries to this worker and displays p
 - Legal metadata for the exact upstream QVP package must be reviewed and included in the signed catalog before publication.
 - The installed page directory is not yet connected to `QuranWsPageSurface` or the existing reader navigation/bookmark/Daily Plan state.
 - No APK or physical-device acceptance is claimed by this PR.
+
+## License metadata pin
+
+The catalog contract requires the release's own license notice:
+- License label: `Quran.ws CC BY 4.0 data; KFGQPC artwork terms`
+- Notice URL: `https://github.com/quran-ws/quran-engine/blob/data-v0.7.0/LICENSE`
+
+The upstream release notice states that Quran.ws data/content are CC BY 4.0 with an attribution waiver for use inside a product, while third-party KFGQPC material remains under the Complex's published usage terms. The exact archive's `NOTICE.txt` is retained by the installer. Catalog publication remains gated on confirming the final signed entry and displayed attribution against those notices.
