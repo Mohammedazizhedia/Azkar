@@ -800,8 +800,9 @@ private fun AzkarApp(
         activePlanDhikrDate = null
     }
     val visibleAdhkar = remember(allAdhkar, selectedCollection, selectedSubgroupId, favoriteIds, hiddenCompletedIds, dismissedCompletedIds, hiddenDhikrIds, showCompletedDhikr, appSettings.completionBehavior, personalizationRevision, prayerSessionDhikrIds, dailyPlanSessionDhikrIds) {
-        val selectedItems = if (dailyPlanSessionDhikrIds != null) {
-            val sessionIds = dailyPlanSessionDhikrIds.toSet()
+        val planSessionIds = dailyPlanSessionDhikrIds
+        val selectedItems = if (planSessionIds != null) {
+            val sessionIds = planSessionIds.toSet()
             allAdhkar.filter { it.id in sessionIds }
         } else if (selectedCollection == "favorites") {
             allAdhkar.filter { it.id in favoriteIds }
@@ -813,7 +814,7 @@ private fun AzkarApp(
         }
         // A cross-group plan session follows the canonical V11 catalogue order;
         // it must not inherit the first group's local personalization order.
-        val orderedItems = if (dailyPlanSessionDhikrIds != null) selectedItems else
+        val orderedItems = if (planSessionIds != null) selectedItems else
             personalizationRepository.ordered(dhikrOrderScopeId(selectedCollection, selectedSubgroupId), selectedItems)
         val notTrashed = orderedItems.filterNot { it.id in hiddenDhikrIds }
         if (showCompletedDhikr) notTrashed else notTrashed.filterNot { item ->
@@ -921,6 +922,7 @@ private fun AzkarApp(
         }
     }
     handleAdhkarCollectionChange = { nextCollectionId ->
+        dailyPlanSessionDhikrIds = null
         val previousCollectionId = selectedCollection
         if (nextCollectionId != previousCollectionId) {
             val previousItems = (if (previousCollectionId == "favorites") allAdhkar.filter { it.id in favoriteIds } else allAdhkar.filter { it.categoryId == previousCollectionId }).filterNot { it.id in hiddenDhikrIds }
