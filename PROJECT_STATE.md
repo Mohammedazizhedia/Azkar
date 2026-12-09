@@ -1,3 +1,15 @@
+## Outside-app dhikr bubble implementation checkpoint — 2026-12-09
+
+- Active isolated branch: `feature/outside-app-dhikr-bubble-2026-12-09` (branched from `main`; separate from curtain PR #47 and historical PR #31).
+- Added Android `WindowManager` overlay service using `TYPE_APPLICATION_OVERLAY`, gated by the master/outside-app preferences and `Settings.canDrawOverlays()`.
+- Added explicit in-app explanation and system overlay-permission launch from the outside-app setting; permission absence leaves the feature inactive and reports the reason.
+- Added a special-use foreground service declaration/permission and persistent notification with Restore and Stop actions. The service suppresses the overlay while Azkar is foregrounded, restores it when the app backgrounds, supports tap expand/collapse, drag with persisted coordinates, long-press hide, and preference duration timeout.
+- Current displayed dhikr text is passed from the visible adhkar list; bubble size, opacity, and palette reuse existing preferences. Existing in-app Compose bubble remains a separate component.
+- Added pure activation policy and four JVM tests.
+- **Not yet verified:** latest branch compilation/CI, Android runtime behavior, overlay permission revocation, Android 15/OEM restrictions, notification permission presentation, lock-screen behavior, Huawei MatePad 2023 and phone QA. No APK was built or downloaded. No HarmonyOS overlay implementation is included.
+- Foreground service uses Android `specialUse`; review Google Play policy/justification before any store release. No boot auto-start is claimed.
+- PR #47 remains independent; no merge/rebase or changes to PR #31.
+
 ## Coordinator checkpoint — 2026-12-08 18:30 UTC
 
 **Authoritative current main:** `8d315638a4c4488fa488c6fb76a5c6dc787dc692`. Product version `0.3.0-dev`; build/versionCode `10`; Debug only. No Release build is authorized.
