@@ -487,3 +487,8 @@ The Debug application remains isolated as `ai.bfb.azkar.debug`. CI must use a pr
 - Default rise duration is 45 seconds, and user control spans 15–180 seconds. Legacy persisted values are clamped to the supported range to preserve startup compatibility.
 - This is a presentation-only change: dhikr content, IDs, counters, progress, chain selection and scheduling semantics are not changed.
 - Treat code/CI validation and physical reading comfort as separate acceptance gates. Do not merge before both are reviewed with the user.
+
+
+## Bubble palette consistency — 2026-12-10
+- The in-app chain renderer must use the same saved `BubblePalette` and `opacityPercent` preferences as the single floating bubble; hard-coded colors that ignore user selection are not acceptable.
+- External-app rendering remains a separate Android WindowManager foreground-service path. Do not treat the in-app Compose overlay as proof that the external overlay works; permission, service lifecycle, and device acceptance must be verified independently.
