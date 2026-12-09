@@ -105,8 +105,8 @@ class AzkarEncyclopediaJsonImporterTest {
             }
             assertEquals(null, placement.subgroupTitleAr)
         }
-        assertTrue(imported.batch.sourceDescription.contains("2 موضعًا بلا صف مطابق"))
-        assertTrue(imported.batch.changeSummary.contains("تم الاحتفاظ بعضويات master_items"))
+        assertTrue(imported.batch.sourceDescription.orEmpty().contains("2 موضعًا بلا صف مطابق"))
+        assertTrue(imported.batch.changeSummary.orEmpty().contains("تم الاحتفاظ بعضويات master_items"))
         assertEquals(BatchStatus.DRAFT, imported.batch.status)
     }
 
@@ -132,8 +132,8 @@ class AzkarEncyclopediaJsonImporterTest {
         assertFalse(imported.dhikr.any { it.id == "encyclopedia-v11-196" })
         assertFalse(imported.placements.any { it.sourceItemId == 69 || it.sourceItemId == 196 })
         assertTrue(imported.placements.all { it.sectionId != null })
-        assertTrue(imported.batch.sourceDescription.contains("سورة الملك"))
-        assertTrue(imported.batch.sourceDescription.contains("69 و196"))
+        assertTrue(imported.batch.sourceDescription.orEmpty().contains("سورة الملك"))
+        assertTrue(imported.batch.sourceDescription.orEmpty().contains("69 و196"))
         assertEquals(BatchStatus.DRAFT, imported.batch.status)
     }
 
@@ -305,9 +305,9 @@ class AzkarEncyclopediaJsonImporterTest {
         assertEquals(1, imported.placements.size)
         assertEquals("مجموعة اختبار", imported.placements.single().sectionTitleAr)
         assertEquals(null, imported.placements.single().subgroupTitleAr)
-        assertTrue(imported.batch.sourceDescription.contains("موسوعة اختبار مصفوفية"))
-        assertTrue(imported.batch.sourceDescription.contains("1 موضعًا بلا صف مطابق"))
-        assertTrue(imported.batch.changeSummary.contains("تم الاحتفاظ بعضويات master_items"))
+        assertTrue(imported.batch.sourceDescription.orEmpty().contains("موسوعة اختبار مصفوفية"))
+        assertTrue(imported.batch.sourceDescription.orEmpty().contains("1 موضعًا بلا صف مطابق"))
+        assertTrue(imported.batch.changeSummary.orEmpty().contains("تم الاحتفاظ بعضويات master_items"))
         assertEquals(BatchStatus.DRAFT, imported.batch.status)
     }
 
@@ -349,7 +349,7 @@ class AzkarEncyclopediaJsonImporterTest {
         assertEquals(2, imported.dhikr.size)
         assertEquals(2, imported.placements.size)
         assertTrue(imported.placements.all { it.subgroupTitleAr == null })
-        assertTrue(imported.batch.changeSummary.contains("1 صفوفًا ملتبسة"))
+        assertTrue(imported.batch.changeSummary.orEmpty().contains("1 صفوفًا ملتبسة"))
         assertEquals(BatchStatus.DRAFT, imported.batch.status)
     }
 
