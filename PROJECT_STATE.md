@@ -1,3 +1,14 @@
+## Daily Plan Dhikr session navigation — implementation batch (2026-12-09)
+
+- Work branch: `feature/daily-plan-dhikr-session-mainline-2026-12-09`, created from current `main` HEAD `38e9312941b46ae9314fe23d3c532cb348081f8e`; the older `feature/daily-plan-dhikr-session-2026-12-07` is divergent (33 ahead / 394 behind) and is reference-only, not merged.
+- Replaced single-item routing with a date-scoped unified session containing every Dhikr task in that selected date's plan. Session membership is resolved against canonical V11 IDs, de-duplicated, unknown IDs discarded, and rendered in canonical source order using the normal Dhikr list/card UI.
+- Counter/target/progress storage remains keyed by canonical Dhikr ID. Returning with system Back or the list toolbar returns to the same plan date; the exact selected date is retained rather than reducing the return target to Today/Tomorrow only.
+- Added JVM tests for cross-group session membership, canonical ordering, duplicate IDs, non-Dhikr tasks and unknown IDs.
+- CI has not yet been observed for this branch. This is a focused navigation implementation batch, **not completion of all Issue #24**. Session-only visibility/undo, reminder scheduling, missed-task reporting, rollover and device acceptance remain to be verified/implemented as applicable. No APK or device test is claimed.
+- Scope guard: no prayer, Mushaf/QVP, widget, bubble or curtain implementation changes; V11 remains the sole bundled Dhikr content source.
+
+---
+
 ## Latest verified checkpoint — Daily Plan and Hijri calendar merged (2026-12-09 19:56 UTC)
 
 - **Authoritative main HEAD:** `aa0292077118722577cf0dde8cf3d8fa2c86a111` (merge commit for PR #73; first parent `128f77c35fd7b63a754f6afa57df330f67992c15`).
