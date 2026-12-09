@@ -1,3 +1,5 @@
+> **Current consolidated routing:** See [Project Memory Index](MEMORY_INDEX.md) for the live main SHA, all domains, prompts, Dropbox originals, 59-branch inventory, open PR/issue map, and current verification gates. This file is a dated workstream checkpoint; newer exact-head evidence in the index supersedes any conflicting status below.
+
 # Azkar — Workstream Status & Execution Roadmap
 
 **Checkpoint:** 2026-12-09 05:27 UTC  
