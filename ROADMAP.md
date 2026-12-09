@@ -1173,3 +1173,14 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - [ ] Implement separate signed `madinah_pages` store/installer and connect it to `QuranWsPageStore`.
 - [ ] Wire QVP surface into existing reader with saved page position, word/ayah navigation and Daily Plan deep links.
 - [ ] Verify page renderer and offline operation on Huawei MatePad 2023 and Android phone.
+
+
+## Quran.ws Mushaf foundation — 2026-12-09
+
+- [x] Merge Quran.ws Hafs text/QVP renderer foundation (PR #67; merge commit `3ee1dd2fceeaa6e3980c4687937709ba1ae5e172`). Exact-head CI #48318643211 passed Kotlin/unit tests, Android test-source compilation, lint, and pinned 604-page source archive validation; APK job skipped.
+- [ ] Complete secure Madinah pages installer (PR #69, clean six-file delta; exact-head CI pending).
+- [ ] Run exact page-sidecar identity reconciliation against all 604 actual upstream sidecars before enabling word taps.
+- [ ] Add signed `madinah_pages` catalog publication and a separate TAR.GZ download worker; do not reuse the Tanzil `quran_text` ZIP path.
+- [ ] Route installed QVP pages into the existing Quran reader while preserving bookmarks, reading progress and Daily Plan links.
+- [ ] Perform offline, RTL, scaling, swipe and word-tap acceptance on Huawei MatePad 2023 and an Android phone.
+- No APK was built from PR #67; version/build/package identity and signing key were not changed.

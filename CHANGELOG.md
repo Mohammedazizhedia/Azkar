@@ -1258,3 +1258,11 @@ Quran metadata provenance audit
 - Applied the same Quran wrapper-only normalization to all 638 by_sheet item projections as to their master_items source bodies.
 - Added a regression asserting exact projection-to-master text matches: 638 rows, zero unmatched, zero legacy wrappers, 313 canonical wrapper pairs in projections.
 - No memberships, ordering, section titles, Arabic wording, diacritics, references, counts, benefits, or other non-text fields changed. Source blob SHA: `2d83b10d6f82bab92ed3ace96bf4e5f6e5d9a3ce`.
+
+
+## 2026-12-09 — Quran.ws Mushaf foundation merged
+
+- Merged PR #67 as `3ee1dd2fceeaa6e3980c4687937709ba1ae5e172`, adding the Quran.ws Hafs text adapter, pinned QVP Android renderer, Compose page host, guarded QVP page store, tests and provenance documentation.
+- Exact-head CI #48318643211 passed Kotlin/unit tests, Android test-source compilation, lint and pinned 604-page archive validation. The APK job was skipped; no APK was built.
+- PR #68 was closed as superseded after its stacked comparison became unsuitable. Clean-base PR #69 contains the six-file Madinah installer delta; compilation fixes and full 64-byte QVP header validation are included, with exact-head CI pending.
+- The 604-page archive has been validated by CI on the runner, but the app does not yet download/install it, route Mushaf pages in the reader, or validate all 604 real word sidecars. No device acceptance or APK is claimed.

@@ -85,3 +85,10 @@ The signed catalog and download lifecycle work has been carried into `work/praye
 - The current installer remains restricted to `quran_text`. No `madinah_pages` catalog package, page store, installer, or immutable QVP release manifest has been integrated yet.
 - Do not show QVP pages as downloadable/installed or switch the live reader until a signed `madinah_pages` package and 604-page integrity validation are complete.
 - Exact-head CI and device acceptance are pending; no APK or catalog publication is claimed.
+
+
+## 2026-12-09 — Quran.ws page package path remains gated
+
+- Quran.ws foundation PR #67 is merged to main. The exact-head verification run passed source/package validation, Kotlin/unit tests, Android test-source compilation and lint; no APK was built.
+- Dedicated secure TAR.GZ installer work is in clean-base PR #69. It remains separate from the existing Tanzil `quran_text` ZIP installer. The previous stacked PR #68 is closed as superseded.
+- The current installer does not publish a signed catalog item, schedule downloads, or expose page data in the UI. All 604 real word sidecars still require exact identity-set reconciliation before word taps are enabled.

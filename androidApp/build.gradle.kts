@@ -130,6 +130,8 @@ dependencies {
     implementation("androidx.work:work-runtime-ktx:2.10.0")
     // Ed25519 verification is required below Android 13 (API 33).
     implementation("org.bouncycastle:bcprov-jdk18on:1.87")
+    // Safe streaming TAR.GZ parsing for the independently signed Madinah page package.
+    implementation("org.apache.commons:commons-compress:1.27.1")
     // Quran.ws source-verified Hafs text and native vector Mushaf page renderer.
     implementation("ws.quran:quran-text:0.1.0")
     implementation(qvpAarDependency)
