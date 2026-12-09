@@ -45,7 +45,7 @@ class QuranWsMadinahPagesInstaller(
 
         try {
             val inventory = extractAndVerify(archiveFile, staging)
-            verifyPageInventory(inventory)
+            verifyPageInventory(inventory, staging)
             if (installRoot.exists()) {
                 check(installRoot.renameTo(backup)) { "Cannot move the previous page package aside." }
             }
@@ -148,7 +148,7 @@ class QuranWsMadinahPagesInstaller(
         return digests.keys
     }
 
-    private fun verifyPageInventory(files: Set<String>) {
+    private fun verifyPageInventory(files: Set<String>, staging: File) {
         val pages = (1..PAGE_COUNT).map { "%03d.qvp".format(it) }.toSet()
         val words = (1..PAGE_COUNT).map { "%03d.words.json".format(it) }.toSet()
         require(pages.all(files::contains)) { "One or more of the 604 QVP pages are missing." }
@@ -161,13 +161,21 @@ class QuranWsMadinahPagesInstaller(
         }
         REQUIRED_ASSETS.forEach { require(it in files) { "Required asset is missing: $it" } }
         pages.forEach { name ->
-            val file = File(installRootForVerification, name)
-            // Header validation is performed against staged bytes in the caller's staging directory.
+            val file = File(staging, name)
+            require(file.isFile && file.length() >= QVP_HEADER_SIZE) { "QVP page is truncated: $name" }
+            file.inputStream().use { input ->
+                val header = ByteArray(QVP_HEADER_SIZE)
+                require(input.read(header) == QVP_HEADER_SIZE) { "QVP page header is truncated: $name" }
+                require(header.copyOfRange(0, 4).contentEquals(byteArrayOf(81, 86, 80, 49))) {
+                    "Invalid QVP1 magic: $name"
+                }
+                val version = (header[4].toInt() and 0xff) or ((header[5].toInt() and 0xff) shl 8)
+                val pageNumber = (header[8].toInt() and 0xff) or ((header[9].toInt() and 0xff) shl 8)
+                require(version == 1 && pageNumber == name.substringBefore('.').toInt()) {
+                    "QVP header version/page number mismatch: $name"
+                }
+            }
         }
-    }
-
-    // Kept as a helper so verification never depends on a live installed directory.
-    private lateinit var installRootForVerification: File
 
     private fun sha256(file: File): String {
         val digest = MessageDigest.getInstance("SHA-256")
@@ -190,7 +198,7 @@ class QuranWsMadinahPagesInstaller(
         const val ARCHIVE_SIZE_BYTES = 51_834_293L
         const val ARCHIVE_SHA256 = "ea87660242ebdbffa9aad5014d3b055536df60f4472f9630dd196bc5cd9e0a04"
         private const val MAX_ARCHIVE_BYTES = 128L * 1024 * 1024
-        private const val DEFAULT_MAX_EXPANDED_BYTES = 256L * 1024 * 1024
+        private const val DEFAULT_MAX_EXPANDED_BYTES = 512L * 1024 * 1024
         private const val MAX_EXPANDED_BYTES = 512L * 1024 * 1024
         private const val MAX_SINGLE_FILE_BYTES = 64L * 1024 * 1024
         private val SHA256 = Regex("^[a-fA-F0-9]{64}$")
