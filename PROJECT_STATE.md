@@ -68,7 +68,7 @@
 
 # Azkar — Project State
 
-**Last updated:** 2026-12-07 14:32 UTC  
+**Last updated:** 2026-12-09 06:12 UTC  
 **Product version:** 0.3.0-dev  
 **Build number / Android versionCode:** 10  
 **Repository:** https://github.com/Mohammedazizhedia/Azkar  
@@ -77,9 +77,14 @@
 **Merge commit:** 38b23c18d41c280ae33c74a8007d8e3ad20156ef
 
 ## Current verified state
+
+- Active V11 correction branch: fix/v11-quran-surah-al-mulk-routing-2026-12-09; Draft PR #55 is open and unmerged. PR #54 is closed unmerged as superseded.
+- V11 output after the duplicate Surah Al-Mulk audit: 288 canonical adhkar / 347 placements / 25 sections / zero unclassified placements. One supplemental record yields 289/348.
+- Surah Al-Mulk appears in source IDs 69 and 196 (same surah text, with/without opening basmala); both are excluded from adhkar by normalized text fingerprint. Original V11 source JSON remains unchanged. Quran/Mushaf continues to use its independent Quran source.
+- Latest PR head: 30ee9eb76fcd044008a88185250f09f6879fa164. CI run #48240615772 is tied to the older head c7b5ce66dd07a70818e63458b22b3105c2df5181; no CI run is recorded for the latest head yet. No current-head Gradle pass, APK, merge, SAF import, or device acceptance is claimed.
 - V11 is the sole bundled adhkar encyclopedia source: `androidApp/src/main/assets/content/azkar-encyclopedia-v11.source.json`, copied from Dropbox `/AZKAR/Alzekr Encyclopedia/موسوعة_الأذكار_الشاملة_V11.json`.
-- The bundled title is normalized to V11. The source declares 291 master records; the importer excludes the one technical application-feature record and stages 290 dhikr records.
-- Importer regression assertions: 349 placements total, 348 assigned to sections and one retained as unassigned; 25 distinct section IDs. Source reliability labels are preserved as metadata and are not treated as independent religious verification.
+- The bundled title is normalized to V11. The source declares 291 master records; the importer excludes technical row ID 260 and both Quran-only Surah Al-Mulk rows IDs 69/196, leaving 288 adhkar records.
+- Importer regression assertions: 347 placements total, all assigned to 25 sections with zero unclassified placements. Source reliability labels are preserved as metadata and are not treated as independent religious verification.
 - Old V10/V10_2/235-placement source packages and legacy seed data are not merged into the active startup content. The one-time migration replaces old content package revisions while keeping counters, favorites, notes, and personalization in separate stores.
 - JSON source importer supports the V11 `master_items` / `total_unique_items` / `by_sheet` matrix format; canonical user-import JSON is schema v1 and remains a separate format. CSV/XLSX import paths and Arabic repetition parsing include regression coverage; real device/provider import acceptance is still pending.
 - PR #22 was merged into main at `38b23c18d41c280ae33c74a8007d8e3ad20156ef`.
