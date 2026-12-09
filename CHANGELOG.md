@@ -1164,3 +1164,8 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - استُبدل الاستبعاد المعتمد على ID واحد ببصمة نصية للسورة؛ يستبعد المستورد النسختين من حزمة الأذكار ويبقي ملف V11 الأصلي كما هو.
 - صُححت التوقعات إلى 288 سجلًا / 347 موضعًا / 25 قسمًا، وإلى 289/348 بعد إضافة سجل تكميلي.
 - أُحدثت اختبارات JVM وAndroid instrumentation لتتحقق من استبعاد كلا المعرّفين. لا تُعد هذه الخطوة تحققًا شرعيًا أو اختبارًا فعليًا للمصحف.
+
+## 2026-12-09 — CI failure diagnosis
+- Run #48240615772 failed during :androidApp:compileDebugUnitTestKotlin on the previous PR head because three importer-test diagnostic assertions called contains() on nullable sourceDescription / changeSummary.
+- Corrected all such assertions with orEmpty().contains() in commit 388d9c7f7e5a35c34112e04e66cbabdacdc7f9f8.
+- Quran publisher/signing tests and Tanzil offline package validation/upload passed in that older run; JVM tests did not execute. A fresh exact-head CI run remains required.
