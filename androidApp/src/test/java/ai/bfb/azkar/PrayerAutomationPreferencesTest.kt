@@ -98,4 +98,55 @@ class PrayerAutomationPreferencesTest {
     fun blankAudioUriIsRejected() {
         PrayerAutomationPreferences(adhanAudioUris = mapOf(PrayerName.FAJR to " "))
     }
+
+    @Test
+    fun afterAdhanIqamaReminderCrossesLocalMidnight() {
+        val setting = IqamaReminderSetting(IqamaReminderMode.AFTER_ADHAN, delayMinutes = 20)
+        val prayerAt = ZonedDateTime.of(
+            LocalDate.of(2026, 12, 8),
+            LocalTime.of(23, 50),
+            ZoneId.of("Africa/Cairo")
+        )
+
+        val reminderAt = setting.reminderAt(prayerAt)
+
+        assertEquals(LocalDate.of(2026, 12, 9), reminderAt?.toLocalDate())
+        assertEquals(LocalTime.of(0, 10), reminderAt?.toLocalTime())
+        assertEquals(ZoneId.of("Africa/Cairo"), reminderAt?.zone)
+    }
+
+    @Test
+    fun afterAdhanIqamaReminderUsesElapsedTimeAcrossSpringDstGap() {
+        val setting = IqamaReminderSetting(IqamaReminderMode.AFTER_ADHAN, delayMinutes = 30)
+        val zone = ZoneId.of("Europe/Berlin")
+        val prayerAt = ZonedDateTime.of(
+            LocalDate.of(2026, 3, 29),
+            LocalTime.of(1, 50),
+            zone
+        )
+
+        val reminderAt = setting.reminderAt(prayerAt)
+
+        assertEquals(LocalTime.of(3, 20), reminderAt?.toLocalTime())
+        assertEquals(zone, reminderAt?.zone)
+    }
+
+    @Test
+    fun afterAdhanIqamaReminderUsesElapsedTimeAcrossAutumnDstOverlap() {
+        val zone = ZoneId.of("Europe/Berlin")
+        val summerOffset = java.time.ZoneOffset.ofHours(2)
+        val prayerAt = ZonedDateTime.ofLocal(
+            LocalDate.of(2026, 10, 25).atTime(2, 50),
+            zone,
+            summerOffset
+        )
+        val setting = IqamaReminderSetting(IqamaReminderMode.AFTER_ADHAN, delayMinutes = 20)
+
+        val reminderAt = setting.reminderAt(prayerAt)
+
+        assertEquals(LocalTime.of(2, 10), reminderAt?.toLocalTime())
+        assertEquals(java.time.ZoneOffset.ofHours(1), reminderAt?.offset)
+        assertEquals(zone, reminderAt?.zone)
+    }
+
 }
