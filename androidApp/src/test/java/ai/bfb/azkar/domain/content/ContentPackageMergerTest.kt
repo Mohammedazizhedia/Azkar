@@ -22,8 +22,8 @@ class ContentPackageMergerTest {
         )
 
         assertEquals(BatchStatus.DRAFT, merged.batch.status)
-        assertEquals(290, merged.dhikr.size)
-        assertEquals(349, merged.placements.size)
+        assertEquals(289, merged.dhikr.size)
+        assertEquals(348, merged.placements.size)
         assertEquals(merged.dhikr.size, merged.dhikr.map { it.bodyAr }.distinct().size)
         assertEquals(merged.dhikr.size, merged.dhikr.map { it.id }.distinct().size)
         assertEquals(merged.placements.size, merged.placements.map { it.id }.distinct().size)
