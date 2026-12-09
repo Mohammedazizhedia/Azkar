@@ -16,7 +16,7 @@ internal object QuranWsMadinahPackageContract {
     const val SOURCE_NAME = "quran-ws/quran-engine"
     const val SOURCE_URL = "https://github.com/quran-ws/quran-engine"
     const val LICENSE_NAME = "Quran.ws CC BY 4.0 data; KFGQPC artwork terms"
-    const val LICENSE_URL = "https://github.com/quran-ws/quran-engine/blob/main/LICENSE"
+    const val LICENSE_URL = "https://github.com/quran-ws/quran-engine/blob/data-v0.7.0/LICENSE"
     const val ARCHIVE_URL =
         "https://github.com/quran-ws/quran-engine/releases/download/data-v0.7.0/quran-engine-pages-hafs-kfgqpc.tar.gz"
     const val ARCHIVE_SIZE_BYTES = 51_834_293L
