@@ -1,3 +1,10 @@
+## 2026-12-10 — Reminder permission recovery
+
+- When a Daily Plan reminder or post-prayer follow-up fires while app notifications, Android 13+ notification permission, or its notification channel is disabled, retain a bounded local pending record.
+- On app resume after notification access becomes available, revalidate the task/prayer state and replay only fresh reminders (12 hours for plan reminders; 6 hours for prayer follow-up). Discard expired entries and do not notify for a completed plan task or a prayer already recorded as performed/missed.
+
+---
+
 ## 2026-12-10 — Missed-prayer report
 
 - The prayer-accountability analytics period must expose the actual missed records, not only aggregate counts. Show date, fard, recorded reason, makeup status and reason-specific prevention guidance, newest first. The report is read-only; corrections remain in the prayer's editable record.

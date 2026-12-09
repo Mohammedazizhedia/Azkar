@@ -1,3 +1,9 @@
+## Notification permission recovery — PR #80
+
+Deferred Daily Plan reminders (12-hour window) and post-prayer follow-ups (6-hour window) are replayed on app resume after notifications become available. The replay revalidates task completion and prayer-accountability outcome. Remaining validation: exact-head CI and real Android/Huawei notification delivery, including channel-level permission changes.
+
+---
+
 ## Prayer accountability report — PR #80
 
 Detailed missed-prayer history is now implemented in the selected analytics period, newest first, with makeup status and reason guidance. Remaining validation: exact-head CI, notification permission recovery/delivery, time-zone behavior, navigation tests and phone/tablet acceptance.

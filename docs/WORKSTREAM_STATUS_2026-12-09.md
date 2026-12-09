@@ -1,3 +1,9 @@
+## 2026-12-10 — Deferred notification recovery
+
+- Daily Plan reminders are queued if Android notification permission, app notifications or the Daily Plan channel is disabled; replay on resume only within 12 hours after revalidating the current task.
+- Prayer follow-ups are queued when notifications/app/channel are unavailable; replay on resume within six hours and suppress if the prayer outcome is already recorded as performed/missed.
+- Added unit coverage for both freshness windows and prayer outcome suppression. Exact-head CI and real device delivery remain pending.
+
 ## 2026-12-10 — Detailed missed-prayer history
 
 - Added a selected-period missed-prayer report, newest first, with date, prayer, reason, makeup status and prevention tip.

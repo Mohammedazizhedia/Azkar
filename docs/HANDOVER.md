@@ -1,3 +1,9 @@
+## 2026-12-10 — Reminder permission recovery
+
+PR #80 now queues Daily Plan reminders that fire while notifications are unavailable and replays them on app resume within 12 hours, re-reading the plan task before display. Post-prayer follow-ups use a six-hour pending window, respect per-prayer channel settings, and are suppressed if the prayer has already been recorded as performed or missed. Unit tests cover freshness windows and outcome suppression. Exact-head CI and physical notification delivery tests remain pending.
+
+---
+
 ## 2026-12-10 — Missed-prayer report
 
 PR #80 now includes a detailed missed-prayer history within the selected analytics period (day/week/month/year): newest-first entries with date, prayer, reason, whether makeup is complete, and prevention guidance. First five entries are shown with an expand-all control. Pure domain ordering and makeup-state regression coverage were added. Exact-head CI, notification permission recovery/delivery, timezone tests and device acceptance remain pending.

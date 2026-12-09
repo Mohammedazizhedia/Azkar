@@ -1,3 +1,10 @@
+## 2026-12-10 — Deferred reminder recovery (PR #80, Draft)
+
+- Daily Plan and post-prayer follow-up reminders are now retained when notification permission/app/channel notifications are disabled and replayed after the user enables notifications and returns to the app, within bounded freshness windows.
+- Replay rechecks task/prayer state to avoid stale or duplicate alerts; added unit coverage. Exact-head CI remains pending.
+
+---
+
 ## 2026-12-10 — Detailed missed-prayer history (PR #80, Draft)
 
 - Added a detailed missed-prayer report for the selected day/week/month/year range, including date, prayer, reason, makeup status and prevention guidance.
