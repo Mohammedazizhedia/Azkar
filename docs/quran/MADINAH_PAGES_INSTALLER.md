@@ -1,8 +1,8 @@
 # Quran.ws Madinah page package installer
 
 **Date:** 2026-12-09  
-**Implementation branch:** `feature/quran-ws-madinah-pages-installer-2026-12-09`  
-**Stacked PR:** #68, targeting the Quran.ws integration branch in PR #67.
+**Implementation branch:** `fix/quran-ws-installer-pr68-clean-base-2026-12-09`  
+**Pull request:** #69, targeting `main` after PR #67 was merged.
 
 ## Package identity
 
@@ -14,7 +14,7 @@
 - Format: gzip-compressed TAR; root folder `quran-engine-pages-hafs-kfgqpc/`
 - Page format: QVP1, format version 1, 604 numbered page files.
 
-## Installer behavior added in PR #68
+## Installer behavior in PR #69
 
 `QuranWsMadinahPagesInstaller` is a separate installer. It does not call or modify the Tanzil `quran_text` ZIP installer.
 
@@ -30,7 +30,7 @@ The installer keeps the source archive's `VERSION.json` and `NOTICE.txt` in the 
 
 ## Test coverage
 
-A synthetic TAR.GZ test fixture exercises successful installation of the complete 604-page inventory and rejection when the publisher digest is wrong. The exact-head Android CI run is pending; no compile/test pass is claimed for PR #68 until GitHub reports it.
+A synthetic TAR.GZ test fixture exercises successful installation of the complete 604-page inventory and rejection when the publisher digest is wrong. The earlier stacked PR #68 exposed a missing method-closing brace and an undefined QVP header-size constant in the installer. Both are corrected in PR #69; its exact-head CI must pass before merge.
 
 ## Remaining integration gates
 
@@ -44,4 +44,4 @@ A synthetic TAR.GZ test fixture exercises successful installation of the complet
 
 ## Status boundary
 
-PR #68 currently adds the archive installer and its unit tests only. It does not yet expose page downloads in the UI, does not install the archive automatically, does not validate word-ID alignment, and does not render a page in the application. No APK or device acceptance is claimed.
+PR #69 currently adds the archive installer and its unit tests only. It does not yet expose page downloads in the UI, does not install the archive automatically, does not validate word-ID alignment, and does not render a page in the application. No APK or device acceptance is claimed.
