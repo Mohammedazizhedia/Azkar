@@ -437,3 +437,8 @@ The Debug application remains isolated as `ai.bfb.azkar.debug`. CI must use a pr
 
 # Architecture & Product Decisions
 
+## Bubble/curtain review decisions — 2026-12-09
+
+- External-bubble duration means maximum background-visible time, not service lifetime while the app is foreground. The timer is cancelled on foreground entry and restarted on background entry/notification restore.
+- Notification Stop is a user opt-out and persists `showOutsideApp=false`; this avoids lifecycle callbacks restarting a service the user explicitly stopped.
+- Do not expose settings that currently have no runtime implementation. Lock-screen visibility remains platform/OEM-dependent; scheduled triggers/quiet hours await scheduler integration; curtain reduced-motion awaits animation wiring. Existing serialized preference fields are retained for compatibility.
