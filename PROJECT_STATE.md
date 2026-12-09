@@ -1939,3 +1939,9 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - المستورد يستبعد الآن كلا السجلين عبر بصمة نصية بعد تطبيع التشكيل/المسافات، لا بمجرد الاعتماد على ID 69. ملف V11 الأصلي لم يتغير.
 - الأعداد المصححة: 288 سجلًا / 347 موضعًا / 25 قسمًا / صفر غير مصنف. دمج سجل تكميلي واحد ينتج 289/348.
 - اختبارات JVM وAndroid instrumentation أُحدثت لتمنع عودة أي من ID 69 أو 196 إلى بطاقات الأذكار. CI على الرأس الجديد مطلوب؛ لا APK ولا دمج ولا اختبار جهاز حتى الآن.
+
+## CI result and immediate follow-up — 2026-12-09
+- Run #48240615772 completed FAILURE on the old PR merge ref for c7b5ce66dd07a70818e63458b22b3105c2df5181. The failure was three nullable test assertions in AzkarEncyclopediaJsonImporterTest, not an importer production-source compile error; compileDebugUnitTestKotlin stopped before JVM tests.
+- Corrected all sourceDescription/changeSummary contains assertions with orEmpty() in commit 388d9c7f7e5a35c34112e04e66cbabdacdc7f9f8.
+- Quran publisher/signing tests and Tanzil package generation/validation/upload passed in that old run. This does not validate the newer dual-ID Al-Mulk exclusion.
+- Latest branch head after the assertion fix: 388d9c7f7e5a35c34112e04e66cbabdacdc7f9f8. No exact-head workflow run is recorded. Branch remains 5 commits behind main; synchronize/review before merge.
