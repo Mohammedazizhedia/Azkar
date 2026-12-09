@@ -1231,3 +1231,12 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - Ports PR #50 Android overlay implementation and preserves `MainActivity.kt` bubble `onStart`/`onStop`, `onResume` permission/settings reconciliation, and current-dhikr/preferences synchronization. It also applies PR #47's `curtainPreferences.enabled && curtainPreferences.showHamburgerTrigger` guard to the main adhkar hamburger and empty-state browse-categories action.
 - Original PR #47 and #50 branches were not modified. No force-push, merge, APK/Release, package ID, version/build-number, or signing changes.
 - CI and physical QA remain pending. Test Huawei MatePad 2023 and a current Android phone for overlay grant/revocation, foreground/background, Restore/Stop, touch/drag/long-press, and curtain gestures/disabled-state behavior.
+
+## Handover — Bubble/curtain static review fixes (2026-12-09)
+
+- Latest reviewed integration branch: `integration/bubble-curtain-coordination-main-2026-12-09`.
+- Fixed external bubble timer semantics so duration begins on background visibility and pauses while Azkar is foreground.
+- Notification Stop now persists outside-app display disabled; lifecycle synchronization will not restart it.
+- External bubble now uses configured motion and haptics.
+- Removed misleading UI toggles for unsupported lock-screen request, unimplemented scheduled triggers/quiet hours, and unimplemented curtain reduced-motion. Existing preference fields were retained for compatibility.
+- Exact-head CI must be rerun; physical QA on Huawei MatePad 2023 and an Android phone remains mandatory. No APK/Release, merge, version, build number, package ID, or signing change was made.
