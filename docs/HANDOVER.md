@@ -1365,3 +1365,12 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - Latest CI run at the time of this note: [#48423058284](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48423058284), pending; PR #83 remains Draft/unmerged.
 - Do not expose or request the Ed25519 private key in chat. Publication requires the repository secret `AZKAR_QURAN_CATALOG_PRIVATE_KEY_BASE64` matching Android's pinned public key and manual `publish_catalog=true` dispatch.
 - After publication, verify both `catalog.json` and `catalog.json.sig`, then test update/download/install and offline page reading on tablet and phone. Do not claim success before those checks.
+
+
+## 2026-12-10 — Quran catalog publishing handover
+
+- PR #85 is merged to main as `1ce87f93673277fe87e2071290544249231dff1c`. Exact-head CI run #2329 passed; APK job skipped.
+- User added the dedicated repository secret `AZKAR_QURAN_CATALOG_PRIVATE_KEY_BASE64`. Never read, print, or request its private value in chat.
+- To publish: GitHub repository → Actions → “Publish signed Quran content catalog (no APK)” → Run workflow, select branch `main`, set `publish_catalog=true`.
+- The current connector cannot dispatch workflows. At this handover, `quran-content` does not exist and raw `catalog.json` / `catalog.json.sig` return 404. Do not claim publication until the workflow succeeds and both files plus signature verification are confirmed.
+- This publisher does not build an APK. Next after publication: verify stable URL and Download Center catalog/signature behavior, then Debug build/device acceptance separately.
