@@ -171,3 +171,32 @@ A read-only audit was performed against the Library copy `azkar-encyclopedia-v10
 - **Import Issue #4**, **Quran Issue #5**, **Prayer Issue #10**, and **Daily Plan Issue #24** received status comments with the above evidence and remaining acceptance gates.
 
 **No PR merged, no runtime Quran data changed, no workbook/source JSON modified, and no APK/Release/device acceptance was produced.**
+
+---
+
+## Reconciliation addendum — 2026-12-09 06:08 UTC
+
+This addendum supersedes stale status statements above where they conflict with the live repository state. Earlier V9/V10.2 audits remain historical audit records only; **V11 is the sole current encyclopedia source**.
+
+### Canonical content source
+- The canonical bundled source on `main` is `androidApp/src/main/assets/content/azkar-encyclopedia-v11.source.json`.
+- V11 remains the approved source line; do not restore V10.2 or retain a parallel V10.2 asset as an active import source.
+- PR #55 (`fix/v11-quran-surah-al-mulk-routing-2026-12-09`) is the active V11 importer/review workstream, current head `c7b5ce66dd07a70818e63458b22b3105c2df5181`. Exact-head workflow #2062 (`48240615772`) is still in progress at this checkpoint. Do not claim its tests passed or merge it until the current review is complete and exact-head CI succeeds.
+- V11 decisions to preserve: Surah Al-Mulk stays in the Quran/Mushaf source and is not projected as a Dhikr card; source-provided wording/counts are preserved; proposed categories remain visibly marked as proposals; no staged or approved user batches may be silently overwritten. Expected import projection currently recorded by PR #55 is 289 Dhikr records / 348 placements / 25 groups / zero unclassified placements, subject to the active source review.
+
+### Verified active workstream snapshots
+- **Bubble + curtain:** PR #52 merged successfully into `main` as `dc80bb283d4236155e8af6392c706a48430b21d2`. Exact-head CI #2045 (`48239096565`) succeeded on source head `d11b24c5bec65f66be24a6331496e67446a645f1`. No APK was built. Physical-device QA remains open.
+- **Quran structural metadata:** PR #42 current head `d849faea4cb0db39cfc6bebd9d65bfcb5d2365c0`; exact-head workflow #2024 (`48237212993`) succeeded. This is structural validation, not page-for-page official Mushaf edition acceptance.
+- **Tanzil metadata pin:** PR #49 current head `515473da4b8256005dcf7b5b74d4cad621f57e98`; exact-head workflow #1991 (`48232495480`) succeeded.
+- **Quran metadata provenance:** PR #46 current head `b12e803cf218fbb4e81140e654334c5de6eac4b4`; exact-head workflow #1990 (`48232378217`) succeeded.
+- **Prayer/Adhan boundary tests:** PR #45 current head `026a20290f3b6da37a9cd1cf96ca272b5768191c`; exact-head workflow #2004 (`48235873365`) succeeded. Instrumentation sources were compiled, not executed on physical hardware.
+- **Daily Plan:** PR #43 current head `496c959b1ca6b799570c0200b774ebd0fa2d2097`; no workflow run is recorded for this exact head and GitHub reports it non-mergeable/dirty. Keep it independent; reconcile base drift and shared-file conflicts before merge.
+- **Coordinator documentation:** this PR #53 head is `af96e340aa140b34e0f36bfe61260d3d2654480d`; exact-head workflow #2033 (`48237877270`) succeeded. This addendum creates a new commit and therefore requires a fresh exact-head workflow.
+
+### Superseded integration candidates
+- PR #52 is the accepted integration source and is now merged. PR #51, #57, #50 and #47 are older source/integration candidates for the same bubble/curtain scope; do not merge them separately or reapply their changes. Retain their history for traceability until their closure is coordinated.
+- PR #54 was closed unmerged after its V11 matrix/projection audit was ported into PR #55.
+- Do not delete historical audit notes merely because they refer to V10.2. They are retained as historical evidence, but they must not be used as the current content baseline.
+
+### Build gate
+No APK is produced by the verification workflow. A Debug APK may be built only from a single verified, integrated `main` state after the V11 review/import fixes and other selected ready workstreams have been reconciled and exact-head CI has passed. Do not label an APK current if it omits any merged/latest accepted update. Device QA remains separately reported; CI does not substitute for device testing.
