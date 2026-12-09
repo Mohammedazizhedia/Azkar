@@ -59,10 +59,18 @@ internal class OutsideAppDhikrBubbleService : Service() {
         longPressTriggered = true
         if (preferences.hapticsEnabled) bubbleRoot?.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
         dismissed = true
-        bubbleRoot?.animate()?.scaleX(1.35f)?.scaleY(1.35f)?.alpha(0f)?.setDuration(220)?.withEndAction {
-            removeBubble()
-            updateNotification("تم إخفاء الفقاعة — يمكنك إظهارها من الإشعار")
-        }?.start()
+        // A visible compress -> pop -> fade sequence, rather than a plain hide.
+        bubbleRoot?.animate()?.cancel()
+        bubbleRoot?.animate()
+            ?.scaleX(0.72f)?.scaleY(0.72f)?.setDuration(90)
+            ?.withEndAction {
+                bubbleRoot?.animate()
+                    ?.scaleX(1.42f)?.scaleY(1.42f)?.alpha(0f)?.setDuration(190)
+                    ?.withEndAction {
+                        removeBubble()
+                        updateNotification("تم تفجير الفقاعة — يمكنك إظهار فقاعة جديدة من الإشعار")
+                    }?.start()
+            }?.start()
     }
     private val expiry = Runnable { stopOverlay() }
 
@@ -215,58 +223,77 @@ internal class OutsideAppDhikrBubbleService : Service() {
         if (appForeground || dismissed || !preferences.enabled || !preferences.showOutsideApp ||
             !Settings.canDrawOverlays(this) || bubbleRoot != null) return
 
-        val root = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
-            setPadding(dp(8), dp(8), dp(8), dp(8))
-            contentDescription = "فقاعة ذكر عائمة. اضغط لعرض الذكر، اسحب لتغيير المكان، واضغط مطولاً لإخفائها."
+        val diameter = dp(preferences.sizeDp)
+        val root = android.widget.FrameLayout(this).apply {
+            contentDescription = "فقاعة ذكر عائمة. اضغط لتكبير الذكر، اسحب لتحريكها أو اسحب جانبياً لإخفائها، واضغط مطولاً لتفجيرها."
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
-        }
-        val details = TextView(this).apply {
-            text = dhikrText
-            textSize = 15f
-            typeface = Typeface.create("sans-serif", Typeface.BOLD)
-            setTextColor(0xFF17252B.toInt())
-            gravity = Gravity.CENTER
-            setPadding(dp(14), dp(10), dp(14), dp(10))
-            val opacityAlpha = preferences.opacityPercent.coerceIn(0, 100) * 255 / 100
-            background = rounded((opacityAlpha shl 24) or 0x00FFFFFF, dp(16))
-            visibility = View.GONE
+            clipChildren = false
+            clipToPadding = false
         }
         val orb = TextView(this).apply {
-            text = "ذِكر"
-            textSize = 13f
+            text = dhikrText
+            textSize = 10f
             typeface = Typeface.create("sans-serif", Typeface.BOLD)
             setTextColor(0xFF173B3A.toInt())
             gravity = Gravity.CENTER
-            contentDescription = "افتح الذكر"
+            textAlignment = View.TEXT_ALIGNMENT_CENTER
+            setPadding(dp(10), dp(10), dp(10), dp(10))
+            maxLines = 8
+            includeFontPadding = true
+            contentDescription = "الذكر الكامل. اضغط لتكبيره"
             background = GradientDrawable(GradientDrawable.Orientation.TL_BR, paletteColors()).apply {
                 shape = GradientDrawable.OVAL
                 setStroke(dp(2), 0xCCFFFFFF.toInt())
                 alpha = preferences.opacityPercent * 255 / 100
             }
-            elevation = dp(8).toFloat()
+            elevation = dp(10).toFloat()
         }
-        root.addView(details, LinearLayout.LayoutParams(dp(244), LinearLayout.LayoutParams.WRAP_CONTENT).apply {
-            bottomMargin = dp(8)
+        root.addView(orb, android.widget.FrameLayout.LayoutParams(diameter, diameter, Gravity.CENTER))
+
+        // A small specular highlight gives the orb depth without any rectangular backing.
+        val highlight = View(this).apply {
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(0x66FFFFFF)
+            }
+            isClickable = false
+        }
+        root.addView(highlight, android.widget.FrameLayout.LayoutParams(dp(18), dp(9), Gravity.TOP or Gravity.LEFT).apply {
+            leftMargin = (diameter * .27f).toInt()
+            topMargin = (diameter * .19f).toInt()
         })
-        root.addView(orb, LinearLayout.LayoutParams(dp(preferences.sizeDp), dp(preferences.sizeDp)))
-        root.tag = details
-        root.isClickable = true
+
         root.setOnClickListener {
             if (preferences.hapticsEnabled) root.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
             expanded = !expanded
-            details.visibility = if (expanded) View.VISIBLE else View.GONE
-            orb.contentDescription = if (expanded) "إغلاق نص الذكر" else "افتح الذكر"
+            val target = if (expanded) dp(276) else diameter
+            val lp = orb.layoutParams as android.widget.FrameLayout.LayoutParams
+            android.animation.ValueAnimator.ofInt(lp.width, target).apply {
+                duration = 300L
+                addUpdateListener { animator ->
+                    val value = animator.animatedValue as Int
+                    lp.width = value
+                    lp.height = value
+                    orb.layoutParams = lp
+                    val fraction = (value - diameter).toFloat() / (dp(276) - diameter).coerceAtLeast(1)
+                    orb.textSize = 10f + 7f * fraction.coerceIn(0f, 1f)
+                    orb.setPadding(dp(if (expanded) 24 else 10), dp(10), dp(if (expanded) 24 else 10), dp(10))
+                }
+                start()
+            }
+            orb.text = dhikrText
+            orb.contentDescription = if (expanded) "الذكر كاملًا. اضغط للطي" else "الذكر كاملًا. اضغط للتكبير"
+            highlight.visibility = if (expanded) View.GONE else View.VISIBLE
         }
+
         val prefs = getSharedPreferences(POSITION_PREFS, MODE_PRIVATE)
         val width = resources.displayMetrics.widthPixels
         val height = resources.displayMetrics.heightPixels
-        val x = prefs.getInt(KEY_X, width - dp(88)).coerceIn(0, (width - dp(preferences.sizeDp + 16)).coerceAtLeast(0))
-        val y = prefs.getInt(KEY_Y, height / 2).coerceIn(dp(24), (height - dp(preferences.sizeDp + 48)).coerceAtLeast(dp(24)))
+        val x = prefs.getInt(KEY_X, width - dp(88)).coerceIn(0, (width - diameter).coerceAtLeast(0))
+        val y = prefs.getInt(KEY_Y, height / 2).coerceIn(dp(24), (height - diameter - dp(24)).coerceAtLeast(dp(24)))
         val params = WindowManager.LayoutParams(
-            WindowManager.LayoutParams.WRAP_CONTENT,
-            WindowManager.LayoutParams.WRAP_CONTENT,
+            diameter,
+            diameter,
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
             PixelFormat.TRANSLUCENT
@@ -290,12 +317,10 @@ internal class OutsideAppDhikrBubbleService : Service() {
                 MotionEvent.ACTION_MOVE -> {
                     val dx = (event.rawX - downRawX).toInt()
                     val dy = (event.rawY - downRawY).toInt()
-                    if (abs(dx) > dp(6) || abs(dy) > dp(6)) handler.removeCallbacks(longPress)
-                    if (!longPressTriggered && (abs(dx) > dp(6) || abs(dy) > dp(6))) {
-                        val viewWidth = view.width.takeIf { it > 0 } ?: dp(preferences.sizeDp + 16)
-                        val viewHeight = view.height.takeIf { it > 0 } ?: dp(preferences.sizeDp + 48)
-                        params.x = (startX + dx).coerceIn(0, (resources.displayMetrics.widthPixels - viewWidth).coerceAtLeast(0))
-                        params.y = (startY + dy).coerceIn(dp(16), (resources.displayMetrics.heightPixels - viewHeight).coerceAtLeast(dp(16)))
+                    if (abs(dx) > dp(8) || abs(dy) > dp(8)) handler.removeCallbacks(longPress)
+                    if (!longPressTriggered && (abs(dx) > dp(8) || abs(dy) > dp(8))) {
+                        params.x = (startX + dx).coerceIn(0, (resources.displayMetrics.widthPixels - view.width).coerceAtLeast(0))
+                        params.y = (startY + dy).coerceIn(dp(16), (resources.displayMetrics.heightPixels - view.height).coerceAtLeast(dp(16)))
                         runCatching { windowManager.updateViewLayout(view, params) }
                     }
                     true
@@ -303,15 +328,19 @@ internal class OutsideAppDhikrBubbleService : Service() {
                 MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                     handler.removeCallbacks(longPress)
                     if (!longPressTriggered && event.actionMasked == MotionEvent.ACTION_UP) {
-                        val moved = abs(event.rawX - downRawX) > dp(6) || abs(event.rawY - downRawY) > dp(6)
-                        if (moved) {
-                            val screenWidth = resources.displayMetrics.widthPixels
-                            val viewWidth = view.width.takeIf { it > 0 } ?: dp(preferences.sizeDp + 16)
-                            val viewHeight = view.height.takeIf { it > 0 } ?: dp(preferences.sizeDp + 48)
-                            params.x = if (params.x + viewWidth / 2 < screenWidth / 2) 0
-                                else (screenWidth - viewWidth).coerceAtLeast(0)
-                            params.y = params.y.coerceIn(dp(16), (resources.displayMetrics.heightPixels - viewHeight).coerceAtLeast(dp(16)))
-                            runCatching { windowManager.updateViewLayout(view, params) }
+                        val dx = (event.rawX - downRawX).toInt()
+                        val dy = (event.rawY - downRawY).toInt()
+                        val moved = abs(dx) > dp(8) || abs(dy) > dp(8)
+                        if (moved && abs(dx) >= dp(72)) {
+                            // Side swipe dismisses; it must not merely dock the bubble at an edge.
+                            val exit = if (dx < 0) -resources.displayMetrics.widthPixels else resources.displayMetrics.widthPixels
+                            dismissed = true
+                            view.animate().translationX(exit.toFloat()).alpha(0f).setDuration(230L)
+                                .withEndAction {
+                                    removeBubble()
+                                    updateNotification("تم إخفاء الفقاعة بالسحب — يمكنك إظهارها من الإشعار")
+                                }.start()
+                        } else if (moved) {
                             getSharedPreferences(POSITION_PREFS, MODE_PRIVATE).edit()
                                 .putInt(KEY_X, params.x).putInt(KEY_Y, params.y).apply()
                         } else {
