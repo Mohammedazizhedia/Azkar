@@ -978,3 +978,16 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Quality reports artifact ID `16221941251`; Tanzil offline source package artifact ID `16217764820` (308,457 bytes). These are separate artifacts, not APK contents.
 - No Release APK was generated, no release signing secrets were used, and VERSION/BUILD_NUMBER/application ID were not changed. No physical-device installation or interaction test is claimed.
 - Next acceptance: install and test on Huawei MatePad 2023 and a current Android phone; verify update/install behavior, RTL, curtain/bubble gestures, reorder persistence, counters/Undo/history, notifications, Quran offline reading and prayer/Adhan behavior. If an existing Debug installation refuses to update, do not uninstall before backing up local data; signing continuity with older Debug builds has not been established.
+
+
+## 2026-12-09 — External Android Dhikr Bubble workstream (PR #50)
+
+**Status: implementation submitted; exact-head CI and device acceptance pending.**
+
+- Tracker: [Issue #48](https://github.com/Mohammedazizhedia/Azkar/issues/48) · [PR #50](https://github.com/Mohammedazizhedia/Azkar/pull/50) · branch `feature/outside-app-dhikr-bubble-2026-12-09`.
+- Scope: real Android overlay service, explicit overlay permission flow, user-started foreground service with persistent controls, app foreground/background lifecycle, tap/long-press/drag interactions and persisted placement. Android only; HarmonyOS native equivalent is a separate future task.
+- Latest head: `0612f606b9e657183aa389bcc01119e1486f7bc2`. Exact-head CI #1994 is currently in progress; #1992 passed only on an older head. No APK or device validation.
+- Dependency/coordination: curtain entry-point fix [PR #47](https://github.com/Mohammedazizhedia/Azkar/pull/47) is independent but overlaps `MainActivity.kt`. Preserve both changes during a reviewed integration; do not merge either blindly. PR #31 remains untouched.
+- Protected shared files while this workstream is active: `MainActivity.kt`, `AndroidManifest.xml`, `AdhkarExperienceSettingsSection.kt`, `OutsideAppDhikrBubbleService.kt`, `OutsideAppBubbleActivationPolicy.kt`.
+- Exit criteria: exact-head CI green; source/diff review; Huawei MatePad 2023 and Android phone tests for permission grant/revocation, foreground/background behavior, notification controls, tap/long-press/drag, teardown and OEM restrictions; review `specialUse` policy before release. No lock-screen or boot-auto-start guarantee.
+- No merge/build/download is authorized by this roadmap entry. Keep Debug-only and preserve version/build/package identity.
