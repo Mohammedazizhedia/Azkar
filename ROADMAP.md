@@ -22,6 +22,20 @@
 - Issue [#25](https://github.com/Mohammedazizhedia/Azkar/issues/25) remains open only for physical phone/tablet acceptance: RTL layout, group switching/restoration, multi-step Undo, date-specific Today/Tomorrow behavior, notifications and permission/exact-alarm behavior.
 
 ## Bubble Experience System — active dedicated workstream (2026-12-09)
+### Implementation progress (source-level; device acceptance pending)
+
+- [x] In-app text is rendered inside the same circular surface in collapsed/expanded states.
+- [x] In-app size setting is no longer overridden by a hard minimum; expanded movement bounds use animated size; horizontal swipe is evaluated by gesture displacement.
+- [x] External text is rendered in the orb instead of a detached card; expansion resizes the orb/window.
+- [x] External side swipe exits the screen; long press has a visible compress/pop/fade sequence.
+- [x] Bubble settings are staged; Apply persists and Cancel rolls back.
+- [ ] External next-dhikr selection / no-repeat pool and stable IDs.
+- [ ] Guarantee full visibility of very long Arabic text in the closed external orb without truncation.
+- [ ] Fully realistic 3D/iridescent rendering and lighting.
+- [ ] Full Bubble Studio controls, live preview, all colors/custom palette and advanced interaction controls.
+- [ ] Chain of Bubbles scheduling, counts, independent timing and sound.
+- [ ] Automated interaction tests, exact-head CI success and real-device QA.
+
 
 - Canonical requirements and acceptance criteria: [`docs/UX/BUBBLE_STUDIO_SPEC_AR.md`](docs/UX/BUBBLE_STUDIO_SPEC_AR.md), version 1.0.
 - Active implementation: [PR #71](https://github.com/Mohammedazizhedia/Azkar/pull/71), Draft/unmerged, branch `feature/3d-dhikr-bubble-studio-2026-12-09`.
