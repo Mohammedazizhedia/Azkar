@@ -991,3 +991,16 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Protected shared files while this workstream is active: `MainActivity.kt`, `AndroidManifest.xml`, `AdhkarExperienceSettingsSection.kt`, `OutsideAppDhikrBubbleService.kt`, `OutsideAppBubbleActivationPolicy.kt`.
 - Exit criteria: exact-head CI green; source/diff review; Huawei MatePad 2023 and Android phone tests for permission grant/revocation, foreground/background behavior, notification controls, tap/long-press/drag, teardown and OEM restrictions; review `specialUse` policy before release. No lock-screen or boot-auto-start guarantee.
 - No merge/build/download is authorized by this roadmap entry. Keep Debug-only and preserve version/build/package identity.
+
+
+## 2026-12-09 — V11 content audit and safe refresh
+
+**Status: implementation on isolated branch; CI and device acceptance pending.**
+
+- Branch: `fix/v11-quran-surah-al-mulk-routing-2026-12-09` (based on main SHA `51a8fc703997eb6e8d99dbd8d717645255aac0e3`).
+- Source reconciliation: 291 V11 master rows; exclude technical ID 260 and route Quran-only Surah Al-Mulk ID 69 away from adhkar; expected adhkar output 289 records, 348 placements, 25 groups, no unclassified placements.
+- Preserve “مقترح —” labels and namespace proposed groups; do not merge similar-text pairs; keep blank virtues blank; preserve exact source repetition wording.
+- Repair parser behavior for ID 88 (10/100/1 alternatives), ID 206 (10/100 alternatives), and ID 153 (open-ended 100-or-more).
+- Add non-destructive content refresh/revision handling: protect reviewed/approved current packages and preserve other user staged/approved batches.
+- See `docs/content/ENCYCLOPEDIA_IMPORT_REVIEW.md` for exact audit results.
+- CI/Gradle and physical SAF import are not yet validated. No APK or merge is claimed.
