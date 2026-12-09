@@ -24,7 +24,7 @@
 4. Requires `VERSION.json` and `NOTICE.txt`; checks package identity, QVP format version, 604 pages, 114 surah-name assets, exact payload inventory, and every internal SHA-256 in the manifest.
 5. Requires 604 page files, 604 word sidecars, 114 numbered surah-name QVP files, 114 numbered SVG files, and the required atlas/surah-name assets.
 6. Checks all staged page headers for QVP1 magic, version 1 and embedded page number.
-7. Activates the verified directory by rename, keeping a rollback copy of the previous install until activation succeeds.
+7. Activates the verified directory through staged directory renames, keeping a rollback copy of the previous install until activation succeeds. The two-rename swap has a brief unavailable interval; it is rollback-safe, not a single filesystem-atomic exchange.
 
 The installer keeps the source archive's `VERSION.json` and `NOTICE.txt` in the installed root. `QuranWsPageStore` reads the numbered `NNN.qvp` files from this root.
 
