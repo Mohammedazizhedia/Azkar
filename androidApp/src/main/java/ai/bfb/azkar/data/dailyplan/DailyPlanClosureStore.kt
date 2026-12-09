@@ -1,0 +1,172 @@
+package ai.bfb.azkar.data.dailyplan
+
+import android.content.Context
+import android.content.SharedPreferences
+import ai.bfb.azkar.domain.dailyplan.PlanAxis
+import ai.bfb.azkar.domain.dailyplan.PlanDayKind
+import ai.bfb.azkar.domain.dailyplan.DailyPlanEngine
+import org.json.JSONArray
+import org.json.JSONObject
+import java.time.LocalDate
+import java.time.ZoneId
+
+/** Immutable, date-keyed archive for completed daily plans. */
+data class ClosedPlanAxisScore(
+    val axis: PlanAxis,
+    val completedUnits: Int,
+    val targetUnits: Int,
+    val score: Double
+) {
+    init {
+        require(completedUnits >= 0 && targetUnits >= 0)
+        require(completedUnits <= targetUnits)
+        require(score.isFinite() && score in 0.0..1.0)
+        require((targetUnits == 0 && score == 0.0) || targetUnits > 0)
+    }
+}
+
+data class DailyPlanClosureSnapshot(
+    val date: LocalDate,
+    val timezoneId: String,
+    val closedAtEpochMillis: Long,
+    /** Exact JSON payload returned by DailyPlanStore.rawPlan(date); "[]" when no explicit tasks exist. */
+    val planJson: String,
+    val axisScores: List<ClosedPlanAxisScore>,
+    val overallScore: Double,
+    val recordedItemCount: Int,
+    val totalItemCount: Int,
+    val algorithmVersion: Int = 1,
+    /** Frozen item counters, Quran page visits and prayer records at the moment of closure. */
+    val progressSnapshotJson: String = "{}",
+    val dayKind: PlanDayKind = DailyPlanEngine.dayKind(date)
+) {
+    init {
+        require(timezoneId.isNotBlank())
+        require(runCatching { ZoneId.of(timezoneId) }.isSuccess) { "Invalid timezone ID" }
+        require(closedAtEpochMillis > 0)
+        require(runCatching { JSONArray(planJson) }.isSuccess) { "Daily plan snapshot must be a JSON array" }
+        require(runCatching { JSONObject(progressSnapshotJson) }.isSuccess) {
+            "Daily plan progress snapshot must be a JSON object"
+        }
+        require(overallScore.isFinite() && overallScore in 0.0..1.0)
+        require(recordedItemCount >= 0 && totalItemCount >= 0)
+        require(recordedItemCount <= totalItemCount)
+        require(axisScores.map { it.axis }.distinct().size == axisScores.size)
+        require(algorithmVersion > 0)
+    }
+}
+
+/**
+ * The live plan remains editable until closure. Closing stores an immutable copy;
+ * identical retries are safe, while changed retries require an explicit correction flow.
+ */
+class DailyPlanClosureStore(
+    context: Context,
+    private val preferences: SharedPreferences = context.applicationContext
+        .getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
+) {
+    @Synchronized
+    fun load(date: LocalDate): DailyPlanClosureSnapshot? {
+        val raw = preferences.getString(key(date), null) ?: return null
+        return try {
+            decode(JSONObject(raw)).also { snapshot ->
+                require(snapshot.date == date) { "Stored closure date does not match its key" }
+            }
+        } catch (failure: Exception) {
+            throw IllegalStateException(
+                "تعذر قراءة سجل إغلاق خطة $date؛ احتفظنا بالبيانات الأصلية ولم نغيّرها.",
+                failure
+            )
+        }
+    }
+
+    /**
+     * Serializes every DailyPlanStore mutation against day closure. All store instances
+     * share this process-wide lock, so a write cannot pass the open check and race a close.
+     * Corrupt/unreadable closure metadata propagates as a failure and therefore blocks writes.
+     */
+    fun <T> withOpenDate(date: LocalDate, action: () -> T): T = synchronized(DAY_WRITE_LOCK) {
+        check(load(date) == null) {
+            "هذا اليوم مغلق ومحفوظ في سجل المحاسبة؛ لا يمكن تعديل بياناته."
+        }
+        action()
+    }
+
+    fun close(snapshot: DailyPlanClosureSnapshot): DailyPlanClosureSnapshot =
+        synchronized(DAY_WRITE_LOCK) {
+            val existing = load(snapshot.date)
+            if (existing != null) {
+                check(existing == snapshot) {
+                    "هذا اليوم مغلق بالفعل. لا يمكن استبدال سجل المحاسبة دون إجراء تصحيح صريح."
+                }
+                return@synchronized existing
+            }
+            val encoded = encode(snapshot).toString()
+            check(preferences.edit().putString(key(snapshot.date), encoded).commit()) {
+                "تعذر حفظ سجل إغلاق خطة ${snapshot.date}"
+            }
+            snapshot
+        }
+
+    @Synchronized
+    fun isClosed(date: LocalDate): Boolean = load(date) != null
+
+    private fun encode(snapshot: DailyPlanClosureSnapshot) = JSONObject().apply {
+        put("schemaVersion", SCHEMA_VERSION)
+        put("date", snapshot.date.toString())
+        put("timezoneId", snapshot.timezoneId)
+        put("closedAtEpochMillis", snapshot.closedAtEpochMillis)
+        put("planJson", snapshot.planJson)
+        put("axisScores", JSONArray().apply {
+            snapshot.axisScores.forEach { score ->
+                put(JSONObject()
+                    .put("axis", score.axis.name)
+                    .put("completedUnits", score.completedUnits)
+                    .put("targetUnits", score.targetUnits)
+                    .put("score", score.score))
+            }
+        })
+        put("overallScore", snapshot.overallScore)
+        put("recordedItemCount", snapshot.recordedItemCount)
+        put("totalItemCount", snapshot.totalItemCount)
+        put("algorithmVersion", snapshot.algorithmVersion)
+        put("progressSnapshotJson", snapshot.progressSnapshotJson)
+        put("dayKind", snapshot.dayKind.name)
+    }
+
+    private fun decode(json: JSONObject): DailyPlanClosureSnapshot {
+        require(json.getInt("schemaVersion") == SCHEMA_VERSION) { "Unsupported daily-plan closure schema" }
+        val scores = json.getJSONArray("axisScores")
+        val axisScores = (0 until scores.length()).map { index ->
+            val item = scores.getJSONObject(index)
+            ClosedPlanAxisScore(
+                axis = PlanAxis.valueOf(item.getString("axis")),
+                completedUnits = item.getInt("completedUnits"),
+                targetUnits = item.getInt("targetUnits"),
+                score = item.getDouble("score")
+            )
+        }
+        return DailyPlanClosureSnapshot(
+            date = LocalDate.parse(json.getString("date")),
+            timezoneId = json.getString("timezoneId"),
+            closedAtEpochMillis = json.getLong("closedAtEpochMillis"),
+            planJson = json.getString("planJson"),
+            axisScores = axisScores,
+            overallScore = json.getDouble("overallScore"),
+            recordedItemCount = json.getInt("recordedItemCount"),
+            totalItemCount = json.getInt("totalItemCount"),
+            algorithmVersion = json.getInt("algorithmVersion"),
+            progressSnapshotJson = json.getString("progressSnapshotJson"),
+            dayKind = PlanDayKind.valueOf(json.getString("dayKind"))
+        )
+    }
+
+    private fun key(date: LocalDate) = "$DAY_PREFIX$date"
+
+    private companion object {
+        val DAY_WRITE_LOCK = Any()
+        const val PREFERENCES_NAME = "azkar_daily_plan_closures_v1"
+        const val DAY_PREFIX = "closed_"
+        const val SCHEMA_VERSION = 3
+    }
+}

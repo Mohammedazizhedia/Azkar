@@ -470,3 +470,12 @@ The Debug application remains isolated as `ai.bfb.azkar.debug`. CI must use a pr
 - Set `docs/INSTALLED_DEBUG_CERT_SHA256` to the same fingerprint as the canonical pin to record the approved clean-install baseline. This is not key generation or rotation.
 - Every future Debug APK must be signed by the same pinned certificate. Any future rotation requires explicit user approval and a documented migration/backup plan. Never silently generate an ephemeral key.
 - Uninstalling the current app can erase local app data; advise a backup first. Debug only; no Release APK.
+
+
+## Daily Plan clean-main integration decision — 2026-12-09
+
+- Treat current `main` as the sole source of truth for all existing product code and cross-workstream state. Recover only the reviewed Daily Plan/calendar delta from PR #43 onto a new branch based directly on current main; do not merge, rebase, or force-push the divergent PR #43 branch.
+- Preserve current-main `MainActivity.kt`, QuranWirdTargetResolver/Quran.ws integration, V11 content, prayer runtime, outside-app bubble/curtain, workflow and signing configuration. Do not edit bubble/curtain-owned files in the Daily Plan integration.
+- The Daily Plan screen may be transplanted only after its callback signature is checked against current MainActivity. Quran tasks must continue to open the target through the installed offline corpus and the current Quran resolver; no parallel Quran navigation resolver is introduced.
+- Shared project documents are updated as a separate documentation/memory synchronization commit on the integration branch. Historical status snapshots are not current truth once superseded by the latest coordinator checkpoint.
+- CI and device acceptance are separate gates. The PR workflow's quality verification does not build an APK; no build, merge, or device result is inferred from source transfer.

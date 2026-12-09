@@ -1,6 +1,7 @@
 package ai.bfb.azkar
 
 import android.Manifest
+import android.app.DatePickerDialog
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
@@ -30,6 +31,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.DeleteOutline
@@ -58,6 +60,11 @@ import ai.bfb.azkar.domain.quran.QuranWirdPlanGenerator
 import ai.bfb.azkar.domain.quran.QuranWirdTargetKind
 import ai.bfb.azkar.domain.prayer.FardPrayer
 import ai.bfb.azkar.domain.prayer.PrayerOutcome
+import ai.bfb.azkar.data.dailyplan.DailyPlanClosureStore
+import ai.bfb.azkar.domain.dailyplan.PlanDayKind
+import ai.bfb.azkar.domain.calendar.IslamicCalendarEngine
+import ai.bfb.azkar.domain.calendar.IslamicCalendarEvent
+import ai.bfb.azkar.data.calendar.IslamicCalendarPreferencesStore
 import ai.bfb.azkar.data.prayer.SharedPreferencesPrayerAccountabilityRepository
 import ai.bfb.azkar.data.widget.SharedPreferencesPrayerDashboardRepository
 import ai.bfb.azkar.domain.prayer.*
@@ -103,6 +110,33 @@ internal fun mergeDailyPlanTasksByDhikrId(
             task.prayerName != null && task.prayerSubtask != null ->
                 seenPrayerTasks.add("${task.prayerName}:${task.prayerSubtask}")
             else -> true
+        }
+    }
+}
+
+/**
+ * Builds the date classification window used by the close action. Explicit local Eid
+ * dates always win; inferred dates are added only where no manual classification exists.
+ */
+internal fun mergeDailyPlanEidDates(
+    selectedDate: LocalDate,
+    manualDates: Map<LocalDate, PlanDayKind>,
+    hijriOffsetDays: Int,
+    searchRadiusDays: Long = 370L
+): Map<LocalDate, PlanDayKind> {
+    require(hijriOffsetDays in -2..2) { "Hijri date adjustment must be between -2 and +2 days." }
+    require(searchRadiusDays in 0L..400L)
+    return buildMap {
+        putAll(manualDates)
+        for (offset in -searchRadiusDays..searchRadiusDays) {
+            val date = selectedDate.plusDays(offset)
+            if (date !in manualDates) {
+                when (runCatching { IslamicCalendarEngine.eventFor(date, hijriOffsetDays) }.getOrNull()) {
+                    IslamicCalendarEvent.EID_FITR -> put(date, PlanDayKind.EID_FITR)
+                    IslamicCalendarEvent.EID_ADHA -> put(date, PlanDayKind.EID_ADHA)
+                    else -> Unit
+                }
+            }
         }
     }
 }
@@ -401,6 +435,7 @@ internal fun summarizeDailyPlanProgressIncludingPrayer(
 internal class DailyPlanStore(context: Context) {
     private val appContext = context.applicationContext
     private val prefs = appContext.getSharedPreferences("azkar_daily_plans_v1", Context.MODE_PRIVATE)
+    private val closureStore = DailyPlanClosureStore(appContext)
 
     fun load(date: LocalDate): List<DailyPlanTask> {
         val raw = try {
@@ -471,45 +506,48 @@ internal class DailyPlanStore(context: Context) {
         }
     }
 
-    fun recordQuranPage(date: LocalDate, taskId: String, page: Int, firstPage: Int, lastPage: Int) {
-        require(taskId.isNotBlank() && firstPage in 1..604 && lastPage in firstPage..604)
-        if (page !in firstPage..lastPage) return
-        val progress = loadQuranProgress(date).toMutableMap()
-        val current = progress[taskId]?.takeIf { it.firstPage == firstPage && it.lastPage == lastPage }
-            ?: QuranTaskPageProgress(firstPage, lastPage, emptySet())
-        val updated = current.record(page)
-        if (updated == current) return
-        progress[taskId] = updated
-        val root = JSONObject()
-        progress.forEach { (id, value) ->
-            root.put(id, JSONObject()
-                .put("first", value.firstPage)
-                .put("last", value.lastPage)
-                .put("visited", JSONArray().also { array -> value.visitedInRange.sorted().forEach(array::put) }))
+    fun recordQuranPage(date: LocalDate, taskId: String, page: Int, firstPage: Int, lastPage: Int) =
+        closureStore.withOpenDate(date) {
+            require(taskId.isNotBlank() && firstPage in 1..604 && lastPage in firstPage..604)
+            if (page !in firstPage..lastPage) return@withOpenDate
+            val progress = loadQuranProgress(date).toMutableMap()
+            val current = progress[taskId]?.takeIf { it.firstPage == firstPage && it.lastPage == lastPage }
+                ?: QuranTaskPageProgress(firstPage, lastPage, emptySet())
+            val updated = current.record(page)
+            if (updated == current) return@withOpenDate
+            progress[taskId] = updated
+            val root = JSONObject()
+            progress.forEach { (id, value) ->
+                root.put(id, JSONObject()
+                    .put("first", value.firstPage)
+                    .put("last", value.lastPage)
+                    .put("visited", JSONArray().also { array -> value.visitedInRange.sorted().forEach(array::put) }))
+            }
+            check(prefs.edit().putString("quran_progress_$date", root.toString()).commit()) { "تعذر حفظ تقدم ورد القرآن" }
         }
-        check(prefs.edit().putString("quran_progress_$date", root.toString()).commit()) { "تعذر حفظ تقدم ورد القرآن" }
-    }
 
-    fun setDhikrCompleted(date: LocalDate, dhikrId: String, completed: Boolean) {
-        val current = load(date)
-        val updated = current.map { task ->
-            if (task.dhikrId == dhikrId) task.copy(completed = completed) else task
+    fun setDhikrCompleted(date: LocalDate, dhikrId: String, completed: Boolean) =
+        closureStore.withOpenDate(date) {
+            val current = load(date)
+            val updated = current.map { task ->
+                if (task.dhikrId == dhikrId) task.copy(completed = completed) else task
+            }
+            if (updated != current) {
+                save(date, updated)
+                DailyPlanAlarmScheduler.scheduleUpcoming(appContext)
+            }
         }
-        if (updated != current) {
-            save(date, updated)
-            DailyPlanAlarmScheduler.scheduleUpcoming(appContext)
-        }
-    }
 
     fun rawPlan(date: LocalDate): String? = prefs.getString(date.toString(), null)
 
-    fun resetCorruptPlanAfterBackup(date: LocalDate, expectedRaw: String) {
-        val currentRaw = prefs.getString(date.toString(), null)
-        check(currentRaw == expectedRaw) { "تغيرت بيانات الخطة منذ إنشاء النسخة الاحتياطية؛ لم يتم تعديلها." }
-        check(prefs.edit().putString(date.toString(), "[]").commit()) { "تعذر تهيئة الخطة بعد النسخ الاحتياطي." }
-    }
+    fun resetCorruptPlanAfterBackup(date: LocalDate, expectedRaw: String) =
+        closureStore.withOpenDate(date) {
+            val currentRaw = prefs.getString(date.toString(), null)
+            check(currentRaw == expectedRaw) { "تغيرت بيانات الخطة منذ إنشاء النسخة الاحتياطية؛ لم يتم تعديلها." }
+            check(prefs.edit().putString(date.toString(), "[]").commit()) { "تعذر تهيئة الخطة بعد النسخ الاحتياطي." }
+        }
 
-    fun save(date: LocalDate, tasks: List<DailyPlanTask>) {
+    fun save(date: LocalDate, tasks: List<DailyPlanTask>) = closureStore.withOpenDate(date) {
         // Validate the existing payload before writing. If it is corrupt, keep
         // the original raw value intact until the user explicitly recovers it.
         load(date)
@@ -553,8 +591,23 @@ internal fun DailyPlanDashboardScreen(
 ) {
     val context = LocalContext.current
     val store = remember(context) { DailyPlanStore(context) }
+    val closureStore = remember(context) { DailyPlanClosureStore(context) }
+    val specialDateStore = remember(context) { DailyPlanSpecialDateStore(context.applicationContext) }
+    var eidDatesLoad by remember(specialDateStore) { mutableStateOf(runCatching { specialDateStore.load() }) }
+    val manualEidDates = eidDatesLoad.getOrDefault(emptyMap())
+    val calendarPreferencesStore = remember(context) { IslamicCalendarPreferencesStore(context.applicationContext) }
+    var hijriOffsetLoad by remember(calendarPreferencesStore) {
+        mutableStateOf(runCatching { calendarPreferencesStore.loadOffsetDays() })
+    }
+    val hijriOffsetDays = hijriOffsetLoad.getOrDefault(0)
+    var showIslamicCalendar by remember { mutableStateOf(false) }
+    var pendingEidDate by remember { mutableStateOf<LocalDate?>(null) }
+    var showEidKindDialog by remember { mutableStateOf(false) }
     var today by remember { mutableStateOf(LocalDate.now()) }
     var selectedDate by remember { mutableStateOf(initialDate) }
+    val eidDates = remember(manualEidDates, selectedDate, hijriOffsetDays) {
+        mergeDailyPlanEidDates(selectedDate, manualEidDates, hijriOffsetDays)
+    }
     val lifecycleOwner = LocalLifecycleOwner.current
     val latestToday by rememberUpdatedState(today)
     val latestSelectedDate by rememberUpdatedState(selectedDate)
@@ -592,6 +645,11 @@ internal fun DailyPlanDashboardScreen(
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
     var planReloadToken by remember(selectedDate) { mutableIntStateOf(0) }
+    var closureReloadToken by remember(selectedDate) { mutableIntStateOf(0) }
+    val selectedClosureLoad = remember(closureStore, selectedDate, closureReloadToken) {
+        runCatching { closureStore.load(selectedDate) }
+    }
+    val selectedClosure = selectedClosureLoad.getOrNull()
     val selectedPlanLoad = remember(store, selectedDate, planReloadToken) { runCatching { store.load(selectedDate) } }
     var tasks by remember(selectedDate) { mutableStateOf(selectedPlanLoad.getOrDefault(emptyList())) }
     val selectedPlanError = selectedPlanLoad.exceptionOrNull()?.message
@@ -635,6 +693,14 @@ internal fun DailyPlanDashboardScreen(
     LaunchedEffect(selectedDate) { DailyPlanAlarmScheduler.scheduleUpcoming(context) }
 
     fun save(next: List<DailyPlanTask>) {
+        if (selectedClosureLoad.isFailure) {
+            notice = "تعذر التحقق من سجل إغلاق هذا اليوم؛ أوقفنا التعديل حفاظاً على البيانات."
+            return
+        }
+        if (selectedClosure != null) {
+            notice = "هذا اليوم مغلق ومحفوظ في سجل المحاسبة؛ لا يمكن تعديل خطته."
+            return
+        }
         runCatching { store.save(selectedDate, next) }
             .onSuccess {
                 tasks = next
@@ -650,6 +716,7 @@ internal fun DailyPlanDashboardScreen(
     // are never rewritten, so user edits and completed page history remain intact.
     LaunchedEffect(selectedDate, today, quranWirdConfig, planReloadToken) {
         if (!quranWirdConfig.enabled || selectedDate < today || selectedDate > today.plusDays(1)) return@LaunchedEffect
+        if (runCatching { closureStore.isClosed(selectedDate) }.getOrDefault(true)) return@LaunchedEffect
         val cursorAdvancedForToday = context.getSharedPreferences("azkar_preferences", Context.MODE_PRIVATE)
             .getBoolean("quran_wird_cursor_advanced_$today", false)
         val dayOffset = if (selectedDate == today.plusDays(1) && !cursorAdvancedForToday) 1 else 0
@@ -716,11 +783,36 @@ internal fun DailyPlanDashboardScreen(
         LocalDateTime.now(), prayerDay
     )
     val completedCount = progressSummary.completed
-    val percent = progressSummary.percent
+    val percent = selectedClosure?.let { (it.overallScore * 100).toInt() } ?: progressSummary.percent
     val dateLabel = selectedDate.format(DateTimeFormatter.ofPattern("EEEE d MMMM", Locale("ar", "EG")))
-    val weeklyPlans = remember(selectedDate, tasks, today, counterProgress, counterTargets, prayerAccountabilityRepository) {
+    val selectedEidKindLabel = when (eidDates[selectedDate]) {
+        PlanDayKind.EID_FITR -> "عيد الفطر"
+        PlanDayKind.EID_ADHA -> "عيد الأضحى"
+        else -> null
+    }
+
+    fun saveEidDate(date: LocalDate, kind: PlanDayKind?) {
+        runCatching {
+            if (kind == null) specialDateStore.remove(date) else specialDateStore.set(date, kind)
+            specialDateStore.load()
+        }.onSuccess { updated ->
+            eidDatesLoad = Result.success(updated)
+            notice = when (kind) {
+                null -> "تم إزالة تصنيف العيد من $date"
+                PlanDayKind.EID_FITR -> "تم حفظ $date كتاريخ عيد الفطر"
+                PlanDayKind.EID_ADHA -> "تم حفظ $date كتاريخ عيد الأضحى"
+                else -> "تم تحديث تصنيف اليوم $date"
+            }
+        }.onFailure { failure ->
+            eidDatesLoad = Result.failure(failure)
+            notice = failure.message ?: "تعذر حفظ تاريخ العيد"
+        }
+    }
+    val weeklyPlans = remember(selectedDate, tasks, today, counterProgress, counterTargets, prayerAccountabilityRepository, closureReloadToken) {
         (6 downTo 0).map { offset ->
             val date = selectedDate.minusDays(offset.toLong())
+            val closedDayLoad = runCatching { closureStore.load(date) }
+            val closedDay = closedDayLoad.getOrNull()
             val dayTasks = runCatching { store.load(date) }
             val dayQuranProgress = runCatching { store.loadQuranProgress(date) }.getOrDefault(emptyMap())
             val dayPrayer = runCatching { prayerAccountabilityRepository.loadDay(date) }.getOrNull()
@@ -733,19 +825,101 @@ internal fun DailyPlanDashboardScreen(
             }
             val ratio = if (values.isEmpty()) 0f else values.average().toFloat()
             val implicitPrayerItems = if (loadedTasks.any { it.prayerName != null }) 0 else (dayPrayer?.let { 6 } ?: 0)
-            Triple(date, if (dayTasks.isSuccess) loadedTasks.size + implicitPrayerItems else -1, ratio)
+            when {
+                closedDayLoad.isFailure -> Triple(date, -1, 0f)
+                closedDay != null -> Triple(date, closedDay.totalItemCount, closedDay.overallScore.toFloat())
+                else -> Triple(date, if (dayTasks.isSuccess) loadedTasks.size + implicitPrayerItems else -1, ratio)
+            }
         }
     }
     val adhkarGroups = tasks.filter { it.dhikrId != null }.groupBy { it.detail.ifBlank { "أذكار أخرى" } }
     val dhikrById = remember(adhkarOptions) { adhkarOptions.associateBy { it.id } }
 
-    Column(Modifier.fillMaxSize().background(palette.background).padding(horizontal = 14.dp)) {
+    Column(Modifier.fillMaxSize().background(palette.background).verticalScroll(rememberScrollState()).padding(horizontal = 14.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
             IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, contentDescription = "رجوع", tint = palette.text) }
             Column(Modifier.weight(1f)) {
                 Text("خطة الورد اليومية", color = palette.text, fontSize = 19.sp, fontWeight = FontWeight.Bold)
-                Text(dateLabel, color = palette.muted, fontSize = 11.sp)
+                Text(
+                    if (selectedEidKindLabel != null) "$dateLabel • $selectedEidKindLabel" else dateLabel,
+                    color = if (selectedEidKindLabel != null) palette.accent else palette.muted,
+                    fontSize = 11.sp
+                )
             }
+            FilledTonalButton(
+                onClick = { showIslamicCalendar = true },
+                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+                modifier = Modifier.heightIn(min = 38.dp)
+            ) {
+                Icon(Icons.Default.DateRange, contentDescription = null, modifier = Modifier.size(15.dp))
+                Spacer(Modifier.width(5.dp))
+                Text("التقويم الهجري", fontSize = 10.sp, maxLines = 1)
+            }
+            TextButton(onClick = {
+                DatePickerDialog(
+                    context,
+                    { _, year, month, day ->
+                        pendingEidDate = LocalDate.of(year, month + 1, day)
+                        showEidKindDialog = true
+                    },
+                    selectedDate.year,
+                    selectedDate.monthValue - 1,
+                    selectedDate.dayOfMonth
+                ).show()
+            }) { Text("تحديد العيد", fontSize = 11.sp) }
+        }
+        if (showIslamicCalendar) {
+            IslamicCalendarDialog(
+                palette = palette,
+                initialDate = selectedDate,
+                initialOffsetDays = hijriOffsetDays,
+                onOffsetChanged = { value ->
+                    runCatching { calendarPreferencesStore.saveOffsetDays(value) }
+                        .onSuccess { hijriOffsetLoad = Result.success(value) }
+                        .onFailure { failure -> hijriOffsetLoad = Result.failure(failure) }
+                },
+                onDismiss = { showIslamicCalendar = false },
+                onUseDate = { date ->
+                    selectedDate = date
+                    showIslamicCalendar = false
+                }
+            )
+        }
+        if (hijriOffsetLoad.isFailure) {
+            Text(
+                "تعذر قراءة إعداد تصحيح التقويم الهجري؛ لن نستخدم تصنيفاً تلقائياً للأعياد حتى إصلاح الإعداد.",
+                color = MaterialTheme.colorScheme.error,
+                fontSize = 10.sp
+            )
+        }
+        if (showEidKindDialog && pendingEidDate != null) {
+            val targetDate = requireNotNull(pendingEidDate)
+            val existingKind = eidDates[targetDate]
+            val targetLabel = targetDate.format(DateTimeFormatter.ofPattern("d MMMM yyyy", Locale("ar", "EG")))
+            AlertDialog(
+                onDismissRequest = { showEidKindDialog = false },
+                title = { Text("تصنيف يوم العيد") },
+                text = { Text("اختر نوع المناسبة لتاريخ $targetLabel. سيُحفظ التصنيف مع محاسبة اليوم عند إغلاقه.") },
+                confirmButton = {
+                    Column(horizontalAlignment = Alignment.End) {
+                        TextButton(onClick = {
+                            saveEidDate(targetDate, PlanDayKind.EID_FITR)
+                            showEidKindDialog = false
+                        }) { Text("عيد الفطر") }
+                        TextButton(onClick = {
+                            saveEidDate(targetDate, PlanDayKind.EID_ADHA)
+                            showEidKindDialog = false
+                        }) { Text("عيد الأضحى") }
+                        if (existingKind != null) {
+                            TextButton(onClick = {
+                                saveEidDate(targetDate, null)
+                                showEidKindDialog = false
+                            }) { Text("إزالة تصنيف العيد") }
+                        }
+                        TextButton(onClick = { showEidKindDialog = false }) { Text("إلغاء") }
+                    }
+                }
+            )
         }
         selectedPlanError?.let { error ->
             Text(
@@ -781,7 +955,9 @@ internal fun DailyPlanDashboardScreen(
                 confirmButton = {
                     TextButton(onClick = {
                         val expected = backupRaw
-                        if (expected == null) {
+                        if (selectedClosureLoad.isFailure || selectedClosure != null) {
+                            notice = "تعذر التأكد من حالة سجل الإغلاق؛ لم نغيّر بيانات الخطة."
+                        } else if (expected == null) {
                             notice = "احفظ النسخة الاحتياطية أولاً"
                         } else {
                             runCatching { store.resetCorruptPlanAfterBackup(selectedDate, expected) }
@@ -841,8 +1017,67 @@ internal fun DailyPlanDashboardScreen(
             loadError = prayerDayLoad.exceptionOrNull()?.message,
             schedule = prayerSchedule,
             palette = palette,
-            onOpenAccountability = onOpenPrayerAccountability
+            onOpenAccountability = {
+                if (selectedClosure == null && selectedClosureLoad.isSuccess) onOpenPrayerAccountability()
+                else notice = "سجل هذا اليوم محفوظ؛ لا يمكن تعديل محاسبة الصلاة بعد إغلاقه."
+            }
         )
+
+        Spacer(Modifier.height(8.dp))
+        Surface(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), color = palette.surface) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 9.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        if (selectedClosure != null) "اليوم محفوظ في سجل المحاسبة" else "إغلاق اليوم وحفظ المحاسبة",
+                        color = palette.text, fontWeight = FontWeight.SemiBold, fontSize = 12.sp
+                    )
+                    Text(
+                        when {
+                            selectedClosure != null -> "السجل ثابت ولا يتغير بتعديل القوالب أو العدادات لاحقاً."
+                            selectedClosureLoad.isFailure -> "تعذر قراءة سجل الإغلاق؛ لن نكتب فوق بيانات غير مقروءة."
+                            selectedDate > today -> "يمكن إغلاق اليوم بعد انتهائه."
+                            else -> "احفظ نسخة ثابتة من الخطة ونتائج الصلاة والأذكار والقرآن."
+                        },
+                        color = palette.muted, fontSize = 9.sp, lineHeight = 13.sp
+                    )
+                }
+                if (selectedClosure != null) {
+                    AssistChip(onClick = {}, label = { Text("مغلق") }, enabled = false)
+                } else {
+                    Button(
+                        enabled = selectedDate <= today && selectedClosureLoad.isSuccess &&
+                            selectedPlanLoad.isSuccess && quranProgressError == null && prayerDayLoad.isSuccess &&
+                            eidDatesLoad.isSuccess && hijriOffsetLoad.isSuccess,
+                        onClick = {
+                            runCatching {
+                                DailyPlanClosureCoordinator.closeDay(
+                                    store = closureStore,
+                                    date = selectedDate,
+                                    today = today,
+                                    tasks = tasks,
+                                    rawPlanJson = store.rawPlan(selectedDate),
+                                    counterProgress = counterProgress,
+                                    counterTargets = counterTargets,
+                                    quranProgress = quranProgress,
+                                    prayerDay = prayerDay,
+                                    eidDates = eidDates
+                                )
+                            }.onSuccess {
+                                closureReloadToken += 1
+                                notice = "تم حفظ محاسبة اليوم كسجل ثابت."
+                            }.onFailure { failure ->
+                                notice = failure.message ?: "تعذر إغلاق اليوم؛ لم يتم تغيير الخطة."
+                            }
+                        },
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 7.dp)
+                    ) { Text("إغلاق اليوم", fontSize = 11.sp) }
+                }
+            }
+        }
 
         Spacer(Modifier.height(8.dp))
         Surface(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), color = palette.surface) {
@@ -858,7 +1093,11 @@ internal fun DailyPlanDashboardScreen(
                     trackColor = palette.accent.copy(alpha = .12f)
                 )
                 Text(
-                    "مكتمل: $completedCount • جزئي: ${progressSummary.partial} • لم يبدأ: ${progressSummary.notStarted} • فائت: ${progressSummary.missed}",
+                    if (selectedClosure != null) {
+                        "السجل الثابت: ${selectedClosure.recordedItemCount} عنصرًا مسجلًا من ${selectedClosure.totalItemCount}."
+                    } else {
+                        "مكتمل: $completedCount • جزئي: ${progressSummary.partial} • لم يبدأ: ${progressSummary.notStarted} • فائت: ${progressSummary.missed}"
+                    },
                     color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp
                 )
                 Text(
@@ -891,7 +1130,11 @@ internal fun DailyPlanDashboardScreen(
             Spacer(Modifier.height(8.dp))
             Text("إنجاز مجموعات الأذكار", color = palette.text, fontWeight = FontWeight.Bold, fontSize = 13.sp)
             adhkarGroups.entries.forEachIndexed { groupIndex, (groupName, groupTasks) ->
-                val groupDone = groupTasks.count { dailyPlanDateScopedTaskProgress(it, selectedDate, today, counterProgress, counterTargets, quranProgress) >= 1f }
+                val groupDone = selectedClosure?.let {
+                    DailyPlanClosureCoordinator.closedDhikrGroupCompletedCount(it.progressSnapshotJson, groupTasks)
+                } ?: groupTasks.count {
+                    dailyPlanDateScopedTaskProgress(it, selectedDate, today, counterProgress, counterTargets, quranProgress) >= 1f
+                }
                 Surface(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(13.dp), color = palette.surface) {
                     Column(Modifier.padding(horizontal = 8.dp, vertical = 7.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -941,20 +1184,23 @@ internal fun DailyPlanDashboardScreen(
                 textAlign = TextAlign.Center
             )
         } else {
-            LazyColumn(
-                Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(7.dp),
-                contentPadding = PaddingValues(bottom = 14.dp)
+            Column(
+                Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(7.dp)
             ) {
-                items(tasks, key = { it.id }) { task ->
+                tasks.forEach { task ->
                     val sameGroupTasks = tasks.filter { it.dhikrId != null && it.detail == task.detail }
                     val groupPosition = sameGroupTasks.indexOfFirst { it.id == task.id }
                     Surface(
                         onClick = {
-                            when {
-                                task.dhikrId != null -> onOpenDhikr(task.dhikrId, selectedDate)
-                                task.kind.name.startsWith("QURAN_") -> onOpenQuran(task, selectedDate)
-                                task.prayerName != null -> onOpenPrayerAccountability()
+                            if (selectedClosure != null || selectedClosureLoad.isFailure) {
+                                notice = "هذا اليوم محفوظ أو تعذر التحقق من سجله؛ العرض متاح دون تغيير التقدم."
+                            } else {
+                                when {
+                                    task.dhikrId != null -> onOpenDhikr(task.dhikrId, selectedDate)
+                                    task.kind.name.startsWith("QURAN_") -> onOpenQuran(task, selectedDate)
+                                    task.prayerName != null -> onOpenPrayerAccountability()
+                                }
                             }
                         },
                         modifier = Modifier.fillMaxWidth(),
@@ -969,16 +1215,20 @@ internal fun DailyPlanDashboardScreen(
                             val isPrayerTask = task.prayerName != null && task.prayerSubtask != null
                             val prayerRecordManaged = isPrayerTask
                             val readingProgress = quranProgress[task.id]
-                            val taskProgressForCheckbox = dailyPlanDateScopedTaskProgress(
+                            val taskProgressForCheckbox = selectedClosure?.let {
+                                DailyPlanClosureCoordinator.closedTaskProgress(it.progressSnapshotJson, task.id) ?: 0f
+                            } ?: dailyPlanDateScopedTaskProgress(
                                 task, selectedDate, today, counterProgress, counterTargets, quranProgress, prayerDay
                             )
                             Checkbox(
                                 checked = when {
-                                    isQuranTask -> readingProgress?.isComplete == true
+                                    isQuranTask -> taskProgressForCheckbox >= 1f
                                     prayerRecordManaged -> taskProgressForCheckbox >= 1f
+                                    selectedClosure != null -> taskProgressForCheckbox >= 1f
                                     else -> task.completed
                                 },
-                                enabled = !isQuranTask && !prayerRecordManaged,
+                                enabled = !isQuranTask && !prayerRecordManaged &&
+                                    selectedClosure == null && selectedClosureLoad.isSuccess,
                                 onCheckedChange = { checked ->
                                     save(tasks.map { if (it.id == task.id) it.copy(completed = checked) else it })
                                 }
@@ -1012,7 +1262,9 @@ internal fun DailyPlanDashboardScreen(
                                         color = palette.accent, fontSize = 9.sp, fontWeight = FontWeight.Medium
                                     )
                                 }
-                                val taskProgress = dailyPlanDateScopedTaskProgress(task, selectedDate, today, counterProgress, counterTargets, quranProgress, prayerDay)
+                                val taskProgress = selectedClosure?.let {
+                                    DailyPlanClosureCoordinator.closedTaskProgress(it.progressSnapshotJson, task.id) ?: 0f
+                                } ?: dailyPlanDateScopedTaskProgress(task, selectedDate, today, counterProgress, counterTargets, quranProgress, prayerDay)
                                 if (isPrayerTask) {
                                     Text(
                                         "مرتبطة بسجل الصلاة • ${(taskProgress * 100).toInt()}٪",
@@ -1025,9 +1277,11 @@ internal fun DailyPlanDashboardScreen(
                                         trackColor = palette.accent.copy(alpha = .12f)
                                     )
                                 } else if (isQuranTask) {
-                                    val visited = readingProgress?.visitedInRange?.size ?: 0
-                                    val total = readingProgress?.let { it.lastPage - it.firstPage + 1 }
-                                        ?: "—"
+                                    val visited = selectedClosure?.let {
+                                        DailyPlanClosureCoordinator.closedQuranVisitedPageCount(it.progressSnapshotJson, task.id) ?: 0
+                                    } ?: (readingProgress?.visitedInRange?.size ?: 0)
+                                    val total = if (selectedClosure != null) task.target
+                                        else readingProgress?.let { it.lastPage - it.firstPage + 1 } ?: "—"
                                     Text("الصفحات التي فُتحت: $visited / $total", color = palette.accent, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
                                     LinearProgressIndicator(
                                         progress = { taskProgress },
@@ -1036,9 +1290,14 @@ internal fun DailyPlanDashboardScreen(
                                         trackColor = palette.accent.copy(alpha = .12f)
                                     )
                                 } else if (task.dhikrId != null) {
-                                    val current = (counterProgress[task.dhikrId] ?: 0).coerceAtLeast(0)
+                                    val frozenCounter = selectedClosure?.let {
+                                        DailyPlanClosureCoordinator.closedDhikrCounterValues(it.progressSnapshotJson, task.dhikrId)
+                                            ?: (0 to task.target)
+                                    }
+                                    val current = frozenCounter?.first ?: (counterProgress[task.dhikrId] ?: 0).coerceAtLeast(0)
+                                    val target = frozenCounter?.second ?: (counterTargets[task.dhikrId] ?: task.target)
                                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                        Text("الإنجاز $current / ${counterTargets[task.dhikrId] ?: task.target}", color = palette.accent, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                                        Text("الإنجاز $current / $target", color = palette.accent, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
                                         Text("${(taskProgress * 100).toInt()}٪", color = palette.muted, fontSize = 9.sp)
                                     }
                                     LinearProgressIndicator(
@@ -1049,19 +1308,19 @@ internal fun DailyPlanDashboardScreen(
                                     )
                                 }
                                 if (task.prayerName != null) {
-                                    TextButton(onClick = onOpenPrayerAccountability, contentPadding = PaddingValues(0.dp), modifier = Modifier.heightIn(min = 30.dp)) {
+                                    TextButton(onClick = onOpenPrayerAccountability, enabled = selectedClosure == null && selectedClosureLoad.isSuccess, contentPadding = PaddingValues(0.dp), modifier = Modifier.heightIn(min = 30.dp)) {
                                         Icon(Icons.Default.Launch, contentDescription = null, modifier = Modifier.size(13.dp))
                                         Spacer(Modifier.width(4.dp))
                                         Text("فتح متابعة الصلاة", fontSize = 10.sp)
                                     }
                                 } else if (task.kind.name.startsWith("QURAN_")) {
-                                    TextButton(onClick = { onOpenQuran(task, selectedDate) }, contentPadding = PaddingValues(0.dp), modifier = Modifier.heightIn(min = 30.dp)) {
+                                    TextButton(onClick = { onOpenQuran(task, selectedDate) }, enabled = selectedClosure == null && selectedClosureLoad.isSuccess, contentPadding = PaddingValues(0.dp), modifier = Modifier.heightIn(min = 30.dp)) {
                                         Icon(Icons.Default.Launch, contentDescription = null, modifier = Modifier.size(13.dp))
                                         Spacer(Modifier.width(4.dp))
                                         Text("فتح المصحف", fontSize = 10.sp)
                                     }
                                 } else if (task.dhikrId != null) {
-                                    TextButton(onClick = { onOpenDhikr(task.dhikrId, selectedDate) }, contentPadding = PaddingValues(0.dp), modifier = Modifier.heightIn(min = 30.dp)) {
+                                    TextButton(onClick = { onOpenDhikr(task.dhikrId, selectedDate) }, enabled = selectedClosure == null && selectedClosureLoad.isSuccess, contentPadding = PaddingValues(0.dp), modifier = Modifier.heightIn(min = 30.dp)) {
                                         Icon(Icons.Default.Launch, contentDescription = null, modifier = Modifier.size(13.dp))
                                         Spacer(Modifier.width(4.dp))
                                         Text("فتح الذكر", fontSize = 10.sp)

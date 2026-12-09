@@ -1,3 +1,19 @@
+## Latest handover — Daily Plan clean-main integration (2026-12-09)
+
+- Current main baseline at integration start: `0f7b233469531e9efc3b3b563917e5e1680bb72d`.
+- Integration branch: `integration/daily-plan-mainline-2026-12-09`; source transplant commit: `b4aa2aae6becdae30f952cf0a6417ecf631a4473`.
+- Draft review PR [#73](https://github.com/Mohammedazizhedia/Azkar/pull/73) is open against main. Always inspect Actions for the latest exact PR HEAD; do not use a result from an earlier commit.
+- PR #43 remains an untouched historical Draft/unmerged branch at `2ed659e3bee2880f7de2cd94bd912b3ed51bc74e`; it diverges 120 ahead / 145 behind current main. Do not merge/rebase it.
+- Transferred 14 Daily Plan/calendar Kotlin source and test files plus `docs/DAILY_PLAN.md`. No unrelated source files were transplanted.
+- Current-main `MainActivity.kt` was retained. Static signature inspection confirms the transferred `DailyPlanDashboardScreen` callback contract matches the current invocation; Quran navigation continues through the current `QuranWirdTargetResolver` and installed offline Quran package.
+- Quran.ws/QVP installer, V11 content, prayer code, outside-app bubble/curtain, workflow, signing, VERSION and BUILD_NUMBER are inherited unchanged from main. No bubble/curtain source files were edited.
+- Exact-head Actions run [#2243](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48373303823) completed successfully on `aea40c66567e4472539b5237e69f3184ebdde34c` at 18:41:17 UTC. It passed 362 JVM tests (0 failures/0 ignored), Kotlin compilation, Android instrumentation-source compilation, Debug and Release lint (0 errors; 36 warnings), Quran.ws Hafs QVP verification, Tanzil offline package validation/upload and stable Debug signing verification.
+- CI artifact `azkar-quality-reports` (ID `16322756041`) was inspected. Android instrumentation sources were compiled but not run. APK build job was skipped; no APK was produced.
+- **Next:** review runtime behavior and test calendar selection, Eid override precedence, closed-day immutability, dhikr/Quran navigation, RTL, scrolling and phone/tablet layouts on Huawei MatePad 2023 and an Android phone. Keep PR Draft until those gates are reviewed.
+- No physical-device acceptance, merge, release, version/build change, package-ID change or signing-key change is claimed.
+
+---
+
 ## Coordinator checkpoint — 2026-12-08 18:30 UTC
 
 **Authoritative current main:** `8d315638a4c4488fa488c6fb76a5c6dc787dc692`. Product version `0.3.0-dev`; build/versionCode `10`; Debug only. No Release build is authorized.

@@ -1,3 +1,34 @@
+# Current authoritative workstream status — 2026-12-09
+
+**Observed main HEAD at integration start:** `0f7b233469531e9efc3b3b563917e5e1680bb72d`  
+**Daily Plan integration branch:** `integration/daily-plan-mainline-2026-12-09`  
+**Source transplant commit:** `b4aa2aae6becdae30f952cf0a6417ecf631a4473`  
+**Version/build:** `0.3.0-dev` / `10`; application ID `ai.bfb.azkar`.
+
+## Daily Plan integration
+- Clean-base review PR [#73](https://github.com/Mohammedazizhedia/Azkar/pull/73) is open as Draft, unmerged, with base `main`. Use the latest Actions run attached to the exact current PR head as the validation source; older branch/commit runs do not validate a later head.
+- PR #43 remains open, Draft, unmerged and non-mergeable. Current GitHub head: `2ed659e3bee2880f7de2cd94bd912b3ed51bc74e`; base: `9dda899b7c9fd0fa46b07caf7d7048a84dfb1187`; compare with current main: 120 ahead / 145 behind. Its old ancestry is not used for integration.
+- A clean branch was created directly from current main. Fourteen Kotlin source/test files and `docs/DAILY_PLAN.md` were transplanted by their exact reviewed file blobs.
+- Current-main `MainActivity.kt` and its callback wiring remain unchanged. Static API inspection found the Daily Plan screen signature compatible with current dhikr, prayer and Quran callbacks; Quran navigation remains on the current `QuranWirdTargetResolver` path.
+- The transfer includes the offline Hijri calendar, local adjustment, manual Eid dates, immutable closure archive, fail-closed write protection, dashboard scroll fix and calendar action.
+- No source overlap was found between the PR #43 code files and the 145 commits introduced on main after the merge base. Shared documentation was reconciled separately on this integration branch.
+- Exact-head Actions run [#2243](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48373303823) passed on `aea40c66567e4472539b5237e69f3184ebdde34c`: 362 JVM tests (0 failures/0 ignored), Kotlin compilation, Android instrumentation-source compilation, Debug/Release lint (0 errors; 36 warnings), Quran.ws QVP and Tanzil package validation, and stable Debug signing verification. The report artifact was inspected. Instrumentation sources were compiled, not executed; APK job skipped; no APK or device acceptance.
+
+## Preservation and ownership
+- Current-main Quran.ws/QVP installer and Quran sources, V11 content, prayer/Adhan, outside-app bubble/curtain, Android workflow, signing configuration and version/build files are preserved.
+- Bubble/curtain implementation remains owned by its separate workstream; no implementation file in that scope was changed.
+- Keep `VERSION=0.3.0-dev`, `BUILD_NUMBER=10`, application ID and existing signing identity unchanged.
+- The old PR #43 remains open as a reference until the clean integration PR is reviewed; do not merge or rebase it.
+
+## Next gates
+1. Open a Draft PR from the clean integration branch to main.
+2. Inspect Actions on the exact PR head, including JVM tests, Kotlin compilation, Android test-source compilation, lint, Quran package validation and stable Debug signing verification.
+3. Resolve all failures before device testing.
+4. Verify Hijri date selection, manual/inferred Eid precedence, closed-day immutability, plan-to-dhikr and plan-to-Quran navigation, RTL, full-page scrolling and phone/tablet layouts.
+5. No APK or Release output unless separately requested.
+
+---
+
 # Azkar — Workstream Status & Execution Roadmap
 
 **Checkpoint:** 2026-12-09 05:27 UTC  
@@ -224,3 +255,22 @@ No APK is produced by the verification workflow. A Debug APK may be built only f
 - **Orphan branch audit:** `feature/adhkar-experience-redesign-2026-12-08-clean` is an older subset superseded by PR #41/#31; `feature/mushaf-reader-redesign-2026-12-07` is fully behind main; the two `work/*mushaf-download-center*` branches are older snapshots of download-center files already present in the later mainline integrations. No branch was deleted.
 - This refresh creates a new documentation commit. Run #2070 validates only the previous document head; a fresh exact-head run is required for this commit.
 - No APK has been produced. `VERSION=0.3.0-dev` and `BUILD_NUMBER=10` remain unchanged; the JSON content source version V11 is distinct from the app build number.
+
+
+## Daily Plan PR #73 compile correction — 2026-12-09 18:16 UTC
+
+- Exact-head verification run #2225 on `cbc9ae0dfbd803de47ef3e5ad7e2e9d08e486ce7` completed with failure in the Kotlin/Gradle step. The stable Debug keystore verification passed; Quran.ws QVP archive verification and Tanzil offline source package validation passed.
+- The compiler reported one source error: `DailyPlanDashboardScreen.kt:853` referenced unresolved `Icons.Default.Today`.
+- Fixed the calendar button to use the supported Material `DateRange` icon and added its explicit import. Commit: `f3cc2dfcbdae63c9bb3a0da2551807d5293b15fe`.
+- PR #73 remains open and Draft. The previous run #2225 applies to the old head and is not evidence of a passing build for the fix.
+- No workflow run/check is yet visible for the corrected head. The GitHub contents commit did not produce a new Actions run in the observed API results; a fresh CI execution is still required before marking the fix verified.
+- APK job was skipped; no APK/release/device test was produced. Version/build, application ID and signing material were not changed.
+
+
+## PR #73 exact-head CI synchronization — 2026-12-09 18:23 UTC
+
+- PR #73 current head is `7ceaec71e3a4716c9061290e2eafa1e755b8d397`; run #2241 (`48371998548`) was triggered on the immediately preceding code-fix commit `f3cc2dfcbdae63c9bb3a0da2551807d5293b15fe` before the subsequent status-documentation commit.
+- At this checkpoint, run #2241 is still in progress. The stable Debug signing job and Quran.ws QVP plus Tanzil package validation steps have passed; Gradle unit tests, Android test compilation, Kotlin compilation and lint are still running.
+- Treat #2241 as useful validation of the source-code fix, but not as exact-current-PR-head evidence. A fresh pull_request run on the current PR head is required before approval/merge.
+- Job log retrieval returned an upstream BlobNotFound response while the job was active; this is a log retrieval limitation, not evidence of a build failure.
+- No APK, release, merge, version/build/package ID change, or signing-key change has occurred.

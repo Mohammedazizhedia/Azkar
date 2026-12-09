@@ -3,6 +3,8 @@ package ai.bfb.azkar
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import ai.bfb.azkar.data.dailyplan.DailyPlanClosureStore
+import ai.bfb.azkar.domain.dailyplan.PlanDayKind
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Test
@@ -12,6 +14,31 @@ import java.util.UUID
 
 @RunWith(AndroidJUnit4::class)
 class DailyPlanStoreTest {
+    @Test fun eidDateOverridesPersistAcrossReloadAndCanBeRemoved() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val prefs = context.getSharedPreferences("azkar_daily_plan_special_dates_v1", Context.MODE_PRIVATE)
+        val original = prefs.getString("eid_dates_v1", null)
+        val fitrDate = LocalDate.now().plusDays(3700)
+        val adhaDate = fitrDate.plusDays(70)
+        try {
+            val store = DailyPlanSpecialDateStore(context)
+            store.set(fitrDate, PlanDayKind.EID_FITR)
+            store.set(adhaDate, PlanDayKind.EID_ADHA)
+
+            assertEquals(
+                mapOf(fitrDate to PlanDayKind.EID_FITR, adhaDate to PlanDayKind.EID_ADHA),
+                DailyPlanSpecialDateStore(context).load()
+            )
+
+            store.remove(fitrDate)
+            assertEquals(mapOf(adhaDate to PlanDayKind.EID_ADHA), DailyPlanSpecialDateStore(context).load())
+        } finally {
+            val editor = prefs.edit()
+            if (original == null) editor.remove("eid_dates_v1") else editor.putString("eid_dates_v1", original)
+            editor.commit()
+        }
+    }
+
     @Test fun quranPageProgressSurvivesStoreReloadAndCountsDistinctInRangePages() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val prefs = context.getSharedPreferences("azkar_daily_plans_v1", Context.MODE_PRIVATE)
@@ -120,6 +147,71 @@ class DailyPlanStoreTest {
             val editor = prefs.edit()
             if (original == null) editor.remove(key) else editor.putString(key, original)
             editor.commit()
+        }
+    }
+
+
+    @Test fun everyPersistenceWriteRejectsAnAlreadyClosedDay() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val prefs = context.getSharedPreferences("azkar_daily_plans_v1", Context.MODE_PRIVATE)
+        val closurePrefs = context.getSharedPreferences("azkar_daily_plan_closures_v1", Context.MODE_PRIVATE)
+        val date = LocalDate.now().plusDays(3654)
+        val archiveKey = "closed_$date"
+        val originalPlan = prefs.getString(date.toString(), null)
+        val originalQuran = prefs.getString("quran_progress_$date", null)
+        val originalArchive = closurePrefs.getString(archiveKey, null)
+        val store = DailyPlanStore(context)
+        val task = DailyPlanTask(
+            id = "closed-task-${UUID.randomUUID()}",
+            kind = DailyTaskKind.FREE_DHIKR,
+            title = "ذكر محفوظ",
+            detail = "",
+            target = 3,
+            completed = false,
+            dhikrId = "closed-dhikr"
+        )
+        try {
+            store.save(date, listOf(task))
+            val frozenPlan = requireNotNull(store.rawPlan(date))
+            DailyPlanClosureStore(context).close(
+                ai.bfb.azkar.data.dailyplan.DailyPlanClosureSnapshot(
+                    date = date,
+                    timezoneId = "UTC",
+                    closedAtEpochMillis = 1L,
+                    planJson = frozenPlan,
+                    axisScores = emptyList(),
+                    overallScore = 0.0,
+                    recordedItemCount = 0,
+                    totalItemCount = 0
+                )
+            )
+
+            val attempts = listOf<() -> Unit>(
+                { store.save(date, emptyList()) },
+                { store.recordQuranPage(date, task.id, 100, 100, 102) },
+                { store.setDhikrCompleted(date, "closed-dhikr", true) },
+                { store.resetCorruptPlanAfterBackup(date, frozenPlan) }
+            )
+            attempts.forEach { attempt ->
+                var rejected = false
+                try {
+                    attempt()
+                } catch (_: IllegalStateException) {
+                    rejected = true
+                }
+                assertEquals(true, rejected)
+            }
+
+            assertEquals(frozenPlan, store.rawPlan(date))
+            assertEquals(originalQuran, prefs.getString("quran_progress_$date", null))
+        } finally {
+            val editor = prefs.edit()
+            if (originalPlan == null) editor.remove(date.toString()) else editor.putString(date.toString(), originalPlan)
+            if (originalQuran == null) editor.remove("quran_progress_$date") else editor.putString("quran_progress_$date", originalQuran)
+            editor.commit()
+            val archiveEditor = closurePrefs.edit()
+            if (originalArchive == null) archiveEditor.remove(archiveKey) else archiveEditor.putString(archiveKey, originalArchive)
+            archiveEditor.commit()
         }
     }
 

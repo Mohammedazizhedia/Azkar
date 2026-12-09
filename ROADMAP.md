@@ -1,3 +1,16 @@
+## Daily Plan and Hijri calendar — clean-main integration checkpoint (2026-12-09)
+
+- [x] Create a clean integration branch directly from current main `0f7b233469531e9efc3b3b563917e5e1680bb72d`.
+- [x] Open Draft review PR [#73](https://github.com/Mohammedazizhedia/Azkar/pull/73); do not merge until latest exact-head CI and review gates pass.
+- [x] Transfer the Daily Plan dashboard, closure/archive layer, local Eid-date settings, offline Hijri calendar, domain engines, and their JVM/Android test sources from PR #43 without importing its stale branch ancestry.
+- [x] Preserve current-main Quran.ws/QVP, V11, prayer, bubble/curtain, Android workflow, package identity, version/build, and signing files; keep current-main `MainActivity.kt` and its Quran resolver callback.
+- [x] Exact-head PR verification passed on `aea40c66567e4472539b5237e69f3184ebdde34c` — Actions run [#2243](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48373303823): 362 JVM tests, Kotlin compilation, Android test-source compilation, Debug/Release lint (0 errors), Quran.ws QVP and Tanzil package checks, and stable Debug signing verification all passed.
+- [x] Reviewed CI report artifact: 362 tests, 0 failures, 0 ignored; lint 0 errors and 36 warnings. Android instrumentation sources compiled but were not executed.
+- [ ] Validate the actual calendar, plan navigation, and tablet/phone layouts on Huawei MatePad 2023 and an Android phone.
+- No APK was built. Source transfer is not UI acceptance or feature completion.
+
+---
+
 ## Prayer experience — verification checkpoint (2026-12-08)
 
 - Active branch: `feature/prayer-experience-implementation`; PR [#28](https://github.com/Mohammedazizhedia/Azkar/pull/28) is open and unmerged. No changes have been merged into `main`.
