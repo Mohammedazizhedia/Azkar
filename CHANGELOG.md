@@ -1141,7 +1141,8 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 ## 2026-12-09 — V11 import and Quran-routing audit (in progress)
 
 - Created isolated branch `fix/v11-quran-surah-al-mulk-routing-2026-12-09` from main; Draft PR [#55](https://github.com/Mohammedazizhedia/Azkar/pull/55) is open and unmerged.
-- Corrected V11 import counts: keep source ID 69 (Surah Al-Mulk) in the original JSON but exclude it from adhkar cards; exclude technical row ID 260; expected package = 289 adhkar / 348 placements / 25 groups / zero unclassified placements.
+- Corrected V11 import counts: keep source ID 69 (Surah Al-Mulk) in the original JSON but exclude it from adhkar cards; exclude technical row ID 260; expected package = 289 adhkar / 348 placements / 25 groups / zero unclassified placements. The separate Quran package builder validates 114 surahs / 6,236 ayahs.
+- Reconciled one matrix/projection mismatch in proposed Quran duas: 38 matrix memberships vs 36 `by_sheet` entries; IDs 221 and 224 remain included without invented subgroup assignments.
 - Kept 15 proposed categories visibly marked “مقترح —”; preserved missing virtues for IDs 262/263; retained normalized-similar records 91/200 and 120/246 separately.
 - Fixed count parsing for alternative and open-ended source wording (IDs 88, 153, 206) and added regression tests.
 - Hardened authoritative content refresh so importer changes create an immutable revision without deleting other staged/approved user batches; approved/reviewed current content is not silently replaced.
