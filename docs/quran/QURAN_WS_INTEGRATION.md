@@ -19,9 +19,10 @@ The app keeps its current Tanzil text package and Quran repository intact during
 ### Dependencies
 
 - `ws.quran:quran-text:0.1.0` — Maven Central Kotlin/JVM library; bundles the Hafs data and its font.
-- `ws.quran:qvp-android:0.3.0` — Maven Central Android Canvas/JNI renderer.
+- Official QVP Android renderer release `qvp-android-0.11.0.aar` — fetched from the Quran.ws GitHub release URL during the Gradle build and verified against SHA-256 `3205091a23a0d4b722c939424e9835957456ad82283096b2a3de43c7a8679393` before it enters the compile classpath.
+- The Gradle task reuses a cached AAR only when its digest matches; a stale/corrupt cache is replaced only after the downloaded bytes pass the pinned digest check. The AAR is not committed to the app repository.
 
-The quran-engine source repository's current changelog documents source version 0.11.0, while the Maven Central version index inspected for this integration listed 0.3.0 as the latest published `qvp-android` artifact. The dependency is therefore pinned to the published artifact, not to an unpublished source version. Exact API/data compatibility must pass Azkar's own CI before this dependency is treated as production-ready. Do not silently change this pin to 0.11.0 unless that exact artifact is verified in Maven Central.
+The Maven Central index inspected during this work listed only `qvp-android:0.3.0`, which is older than the current engine source. Rather than silently pin that older wrapper or assume that 0.11.0 exists on Maven Central, the build uses the exact official 0.11.0 release asset and its GitHub-published digest. CI must still prove that the AAR resolves, compiles and works with the selected QVP data release.
 
 ### Added source files
 
