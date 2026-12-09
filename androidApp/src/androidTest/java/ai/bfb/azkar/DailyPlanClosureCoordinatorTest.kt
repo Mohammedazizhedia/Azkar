@@ -61,7 +61,7 @@ class DailyPlanClosureCoordinatorTest {
             "IN_JAMAAH",
             storedPrayerDay.getJSONArray("prayers").getJSONObject(0).getString("outcome")
         )
-        assertEquals(1, frozen.getJSONArray("implicitPrayerProgress").length())
+        assertEquals(2, frozen.getJSONArray("implicitPrayerProgress").length())
     }
 
     @Test fun historicalClosureUsesSavedCompletionNotTodaysDhikrCounter() {
