@@ -1,3 +1,8 @@
+## 2026-12-10 — Current validation gate
+
+- Legacy duplicate regression found on obsolete heads is fixed in the current branch, with tests that preserve intentional morning/evening shared members.
+- Keep PR #80 Draft until CI succeeds on the current exact head; no APK or physical-device validation has been performed.
+
 ## 2026-12-10 — Legacy duplicate cleanup
 
 - Existing and incoming manual Dhikr duplicates are removed by canonical V11 ID.
