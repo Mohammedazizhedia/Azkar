@@ -177,10 +177,19 @@ object AzkarEncyclopediaJsonImporter {
         // V11 source item 69 is Surah Al-Mulk. Keep it in the immutable source asset,
         // but do not turn Quran text into an ordinary Dhikr card: the Mushaf owns it.
         val quranOnlyV11SourceItemIds = setOf(69)
-        fun cleanGroupTitle(value: String): String = value.removePrefix("مقترح - ").removePrefix("مَقْتَرَحٌ — ").removePrefix("مَقْتَرَحٌ - ").trim()
+        fun isProposedGroup(value: String): Boolean =
+            value.startsWith("مقترح - ") || value.startsWith("مَقْتَرَحٌ — ") || value.startsWith("مَقْتَرَحٌ - ")
+
+        fun cleanGroupTitle(value: String): String =
+            value.removePrefix("مقترح - ").removePrefix("مَقْتَرَحٌ — ").removePrefix("مَقْتَرَحٌ - ").trim()
+
+        fun displayGroupTitle(value: String): String =
+            if (isProposedGroup(value)) "مقترح — \${cleanGroupTitle(value)}" else cleanGroupTitle(value)
+
         fun sectionId(title: String): String {
             val clean = cleanGroupTitle(title)
-            return sections[clean]?.id ?: dynamicSectionId(clean)
+            val baseId = sections[clean]?.id ?: dynamicSectionId(clean)
+            return if (isProposedGroup(title)) "proposed-$baseId" else baseId
         }
         fun collectionFor(title: String): DhikrCollection = sections[cleanGroupTitle(title)]?.collection ?: DhikrCollection.GENERAL
 
@@ -236,7 +245,7 @@ object AzkarEncyclopediaJsonImporter {
             for (entryIndex in 0 until entries.length()) {
                 val entry = entries.optJSONObject(entryIndex) ?: continue
                 when (entry.optString("type")) {
-                    "section" -> activeSubgroup = cleanGroupTitle(entry.optString("title")).takeIf { it.isNotBlank() }
+                    "section" -> activeSubgroup = displayGroupTitle(entry.optString("title")).takeIf { it.isNotBlank() }
                     "item" -> {
                         val sourceId = bodyToSourceId[entry.optString("text")] ?: continue
                         if (!activeSubgroup.isNullOrBlank()) subgroupByGroupAndSourceId[rawTitle to sourceId] = activeSubgroup!!
@@ -266,7 +275,7 @@ object AzkarEncyclopediaJsonImporter {
                 placements += DhikrPlacement(
                     id = "${record.id}--$groupId", dhikrId = record.id, collection = collectionFor(rawGroup),
                     position = position, repetition = repetition, sectionId = groupId,
-                    sectionTitleAr = cleanGroupTitle(rawGroup),
+                    sectionTitleAr = displayGroupTitle(rawGroup),
                     subgroupId = subgroup?.let { "subgroup-${java.lang.Integer.toUnsignedString(it.hashCode(), 16)}" },
                     subgroupTitleAr = subgroup, sourceItemId = sourceId
                 )
@@ -281,7 +290,7 @@ object AzkarEncyclopediaJsonImporter {
             groups.length() > 0 && (0 until groups.length()).all { groups.getString(it) == technicalGroup }
         }
         val excludedQuran = quranOnlyV11SourceItemIds.count { it in seenSourceIds }
-        val displayGroups = orderedGroups.map(::cleanGroupTitle)
+        val displayGroups = orderedGroups.map(::displayGroupTitle)
         return ContentPackage(
             schemaVersion = ContentPackage.CURRENT_SCHEMA_VERSION, contentVersion = "encyclopedia-v11-draft",
             batch = ContentBatch(
