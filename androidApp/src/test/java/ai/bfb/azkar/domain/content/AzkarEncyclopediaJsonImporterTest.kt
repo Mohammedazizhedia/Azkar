@@ -93,7 +93,12 @@ class AzkarEncyclopediaJsonImporterTest {
         assertEquals(1, imported.placements.count { it.sectionId == null })
         assertEquals(25, imported.placements.mapNotNull { it.sectionId }.distinct().size)
         assertTrue(imported.dhikr.none { it.bodyAr.contains("حقل نوع المادة") })
-        assertTrue(imported.placements.all { !it.sectionTitleAr.orEmpty().contains("مقترح") })
+        assertTrue(imported.placements.any {
+            it.sectionTitleAr == "مقترح — أدعية القرآن" && it.sectionId?.startsWith("proposed-") == true
+        })
+        assertTrue(imported.placements.none { it.sectionTitleAr == "أدعية القرآن" })
+        assertEquals(null, imported.dhikr.single { it.id == "encyclopedia-v11-262" }.virtueAr)
+        assertEquals(null, imported.dhikr.single { it.id == "encyclopedia-v11-263" }.virtueAr)
         assertEquals(BatchStatus.DRAFT, imported.batch.status)
     }
 
