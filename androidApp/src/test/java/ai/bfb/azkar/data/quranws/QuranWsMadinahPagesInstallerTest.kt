@@ -22,9 +22,12 @@ class QuranWsMadinahPagesInstallerTest {
     fun installsOnlyAfterOuterAndEveryInternalDigestPass() {
         val archive = createValidArchive()
         val output = File(temp.root, "installed/pages")
-        val installed = QuranWsMadinahPagesInstaller(output).install(
-            archive, archive.length(), sha256(archive)
-        )
+        val archiveHash = sha256(archive)
+        val installed = QuranWsMadinahPagesInstaller(
+            output,
+            expectedReleaseSizeBytes = archive.length(),
+            expectedReleaseSha256 = archiveHash
+        ).install(archive, archive.length(), archiveHash)
         assertTrue(File(installed, "001.qvp").isFile)
         assertTrue(File(installed, "604.qvp").isFile)
         assertTrue(File(installed, "604.words.json").isFile)
@@ -35,9 +38,12 @@ class QuranWsMadinahPagesInstallerTest {
     @Test(expected = IllegalArgumentException::class)
     fun rejectsArchiveWithWrongPublisherDigestBeforeExtraction() {
         val archive = createValidArchive()
-        QuranWsMadinahPagesInstaller(File(temp.root, "pages")).install(
-            archive, archive.length(), "0".repeat(64)
-        )
+        val archiveHash = sha256(archive)
+        QuranWsMadinahPagesInstaller(
+            File(temp.root, "pages"),
+            expectedReleaseSizeBytes = archive.length(),
+            expectedReleaseSha256 = archiveHash
+        ).install(archive, archive.length(), "0".repeat(64))
     }
 
     private fun createValidArchive(): File {
