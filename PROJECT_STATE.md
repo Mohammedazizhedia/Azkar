@@ -1906,7 +1906,7 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 
 ## V11 encyclopedia import audit — 2026-12-09 (workstream in progress)
 
-- Active branch: `fix/v11-quran-surah-al-mulk-routing-2026-12-09`, based on main at `51a8fc703997eb6e8d99dbd8d717645255aac0e3`. No PR has been opened or merged at this checkpoint.
+- Active branch: `fix/v11-quran-surah-al-mulk-routing-2026-12-09`, based on main at `51a8fc703997eb6e8d99dbd8d717645255aac0e3`. Draft PR [#55](https://github.com/Mohammedazizhedia/Azkar/pull/55) is open and unmerged.
 - User decision recorded: Surah Al-Mulk (V11 source ID 69) remains in the original JSON but is not an adhkar card; its display belongs to Quran/Mushaf. The V11 adhkar importer now excludes it rather than placing it in an unclassified GENERAL fallback. The importer does not itself add the surah to the Quran asset.
 - V11 source inventory: 291 master rows; technical feature row ID 260 excluded; Quran-only ID 69 excluded from adhkar package; expected output 289 canonical adhkar, 348 placements, 25 groups, zero unclassified placements.
 - Importer now preserves visible “مقترح —” labels and `proposed-` IDs for 15 proposed groups; preserves two empty virtue fields (IDs 262/263); retains two normalized-similar pairs (91/200 and 120/246) as separate records.
