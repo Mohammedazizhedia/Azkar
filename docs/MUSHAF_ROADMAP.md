@@ -371,3 +371,5 @@ Dropbox ليس شرطًا ولا مصدرًا ملزمًا؛ يُستفاد من
 - تأكدنا أن اختبارات الاكتمال والترتيب لا تكفي وحدها لإثبات التطابق صفحة بصفحة مع إصدار محدد من مصحف المدينة.
 - بوابة المطابقة المستقلة ما زالت مفتوحة: نحتاج فهرسًا رسميًا خاصًا بالإصدار، checksum خارجيًا، مقارنة 6,236 موضعًا، fixtures واختبارات، ثم قبولًا بصريًا على الأجهزة.
 - لم يتغير الكود أو النص القرآني أو الإصدار/رقم البناء، ولم يُنشأ APK.
+
+- **2026-12-09 follow-up:** identified quran-ws/quran-text as a stronger KFGQPC-derived Hafs comparator. Its page layer is read from 603 explicit page breaks in the KFGQPC v3.0 Word source; its provenance and known limitations are documented in `docs/quran/QURAN_METADATA_PROVENANCE_AUDIT.md`. Its 2022 CSV juz column has two documented disagreements with printed Hafs divisions, so page and juz comparisons must remain separate. No source data has been imported or substituted.
