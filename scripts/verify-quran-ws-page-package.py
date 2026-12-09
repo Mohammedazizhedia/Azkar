@@ -193,7 +193,7 @@ def main() -> None:
         github_env = os.environ.get("GITHUB_ENV")
         if github_env:
             with open(github_env, "a", encoding="utf-8") as env_file:
-                env_file.write(f"AZKAR_QURAN_WS_ARCHIVE={persisted_archive}\\n")
+                env_file.write(f"AZKAR_QURAN_WS_ARCHIVE={persisted_archive}\n")
 
 
 if __name__ == "__main__":
