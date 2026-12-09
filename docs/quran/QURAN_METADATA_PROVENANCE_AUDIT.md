@@ -46,3 +46,30 @@ These are separate claims and must not be conflated.
 Do not describe the current package as independently proven page-for-page identical to the official Madinah Mushaf. The accurate description is: **Tanzil Hafs/Uthmani text with Tanzil metadata v1.0 structural page/juz/hizb-quarter mapping, subject to independent edition-specific comparison**.
 
 No application code, Quran text, user data, version/build number, package identity, signing configuration, or APK was changed by this audit.
+
+
+## Stronger comparator identified — quran-ws/quran-text (2026-12-09)
+
+A more directly relevant reference has now been identified: `quran-ws/quran-text`, which documents its Hafs page layer as derived from KFGQPC's own Hafs v3.0 Word document, with explicit page-break elements, and cross-checks the layout against KFGQPC's 2022 Hafs CSV release.
+
+Evidence recorded by that project:
+- The Hafs text source is `UthmanicHafs-v-3.0.zip :: UthmanicHafs-v-3.0.docx`, SHA-256 `cdec7341b7c684e7b8dd469c4b68988914d2784e924c7e6cbb9cb4b57c24f013`, attributed to the publisher portal `qurancomplex.gov.sa`.
+- Its source notes say the Word document contains 603 explicit page-break elements, yielding 604 pages; its page mapping is read from those page breaks, not inferred.
+- Its known-issues record reports the Hafs document reconstruction matches all 6,236 ayahs for page mapping after correction of line-layout logic. This is a valuable cross-check lead, not yet our own independently reproduced result.
+- Its 2022 layout CSV has SHA-256 `a7b0e5591945712ec5e4d6142938ae4d1e9b49bdc89dff06222789bfebdfd72c`. The same project explicitly records two disagreements between the CSV's juz column and the printed Hafs divisions: Juz 4 (CSV 3:92 vs print 3:93) and Juz 11 (CSV 9:94 vs print 9:93). Therefore its page layer is a strong comparison candidate, but its CSV juz column must not be treated as unquestionable printed truth.
+- The quran-ws derived data is licensed CC BY 4.0, with its notice stating attribution is waived for use inside a product. The embedded KFGQPC text, typesetting and fonts remain governed by KFGQPC's own terms; quran-ws reproduces those terms. Any Azkar redistribution of source data still requires a separate review of the exact source terms and whether the output is redistributed as data.
+
+Primary references:
+- https://github.com/quran-ws/quran-text/blob/main/docs/sources.md
+- https://github.com/quran-ws/quran-text/blob/main/docs/known-issues.md
+- https://github.com/quran-ws/quran-text/blob/main/data/manifest.json
+- https://github.com/quran-ws/quran-text/blob/main/NOTICE.md
+
+## Revised verification sequence
+
+1. Retrieve the exact quran-ws Hafs JSON (or its published format endpoint) and record its repository commit, file SHA-256, and provenance header.
+2. Obtain the current Azkar Tanzil metadata artifact used by the package builder, pin its exact SHA-256, and parse both into canonical (surah, ayah) → page maps.
+3. Compare all 6,236 positions; report every mismatch, not just totals or first/last boundaries. Also compare page start/end ayahs and all 603 transitions.
+4. Resolve mismatches against the KFGQPC v3.0 source page breaks where possible; do not assume quran-ws derived output is infallible.
+5. Treat Juz and Hizb-quarter boundaries as separate comparisons. In particular, investigate the documented Hafs CSV-vs-print disagreements before choosing a Juz source.
+6. Do not replace the current metadata until the comparison, source/license review, deterministic fixtures, and CI checks are complete.
