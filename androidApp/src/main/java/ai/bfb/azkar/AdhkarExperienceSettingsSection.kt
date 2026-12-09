@@ -157,7 +157,7 @@ internal fun AdhkarExperienceSettingsSection() {
                 }
                 PreferenceSwitchRow(
                     "عرض النص الطويل",
-                    "عند فتح الفقاعة، يعرض الذكر كاملًا بحجم قراءة مريح مع تمرير رأسي بدل تصغير الخط بشدة. الإعداد مفعّل افتراضيًا.",
+                    "في الفقاعة الخارجية: عند فتحها يعرض الذكر كاملًا بحجم قراءة مريح مع تمرير رأسي بدل تصغير الخط بشدة. الفقاعة الداخلية والسلسلة تحتفظان بالتمرير الكامل دائمًا. الإعداد مفعّل افتراضيًا.",
                     bubble.longTextDisplayEnabled
                 ) { enabled ->
                     saveBubble(bubble.copy(longTextDisplayEnabled = enabled))
