@@ -129,6 +129,29 @@ class DailyPlanClosureCoordinatorTest {
         assertEquals(2, counters.length())
         assertEquals("m1", counters.getJSONObject(0).getString("contentId"))
         assertEquals("a1", counters.getJSONObject(1).getString("contentId"))
+        assertEquals(0, DailyPlanClosureCoordinator.closedDhikrGroupCompletedCount(snapshot.progressSnapshotJson, listOf(task)))
+    }
+
+
+    @Test fun closedGroupedRoutineCountsCompleteOnlyWhenEveryMemberIsComplete() {
+        val date = LocalDate.of(2026, 12, 10)
+        val task = DailyPlanTask(
+            id = "default_${date}_EVENING",
+            kind = DailyTaskKind.EVENING,
+            title = "أذكار المساء",
+            detail = "أذكار المساء ← الأوراد اليومية ← الأحزاب الكبرى",
+            target = 2,
+            completed = true,
+            dhikrIds = listOf("e1", "a1"),
+            completedDhikrIds = setOf("e1", "a1")
+        )
+        val snapshot = DailyPlanClosureCoordinator.createSnapshot(
+            date, date, listOf(task), "[]",
+            counterProgress = mapOf("e1" to 2, "a1" to 4),
+            counterTargets = mapOf("e1" to 2, "a1" to 4),
+            quranProgress = emptyMap(), prayerDay = null,
+            timezoneId = "Africa/Cairo", closedAtEpochMillis = 1_797_000_000_700
+        )
         assertEquals(1, DailyPlanClosureCoordinator.closedDhikrGroupCompletedCount(snapshot.progressSnapshotJson, listOf(task)))
     }
 
