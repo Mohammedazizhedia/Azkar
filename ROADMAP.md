@@ -1000,3 +1000,13 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - [ ] Confirm integration-branch CI (Kotlin, tests, lint, Quran package checks; no APK).
 - [ ] Perform physical QA on Huawei MatePad 2023 and a current Android phone: overlay grant/revocation, foreground/background, notification Restore/Stop, tap/drag/long-press, and curtain edge gestures/disabled-state behavior.
 - [ ] Coordinator approval required before merge. Keep all related PRs Draft until accepted.
+
+## 2026-12-09 — Bubble/curtain static review follow-up
+
+- [x] Review Android overlay service lifecycle, permission re-checks, notification actions, and curtain entry points.
+- [x] Start external-bubble duration only while the app is backgrounded; cancel the timer when returning to Azkar.
+- [x] Make notification Stop persistently disable outside-app display.
+- [x] Wire external-bubble motion and haptic preferences into the overlay renderer.
+- [x] Hide settings controls whose runtime behavior is not implemented (scheduled triggers/quiet hours, lock-screen request, reduced-motion); preserve stored fields.
+- [ ] Run exact-head CI after review fixes (no APK jobs).
+- [ ] Physical QA on Huawei MatePad 2023 and a current Android phone remains required before merge.
