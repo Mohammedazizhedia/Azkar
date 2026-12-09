@@ -36,7 +36,7 @@ A synthetic TAR.GZ test fixture exercises successful installation of the complet
 
 - Wire a dedicated `madinah_pages` catalog item and download worker. The current worker explicitly accepts only `quran_text`; do not loosen that restriction or pass this TAR.GZ to the ZIP installer.
 - Restrict HTTP redirects to HTTPS and the expected GitHub release asset host(s); the catalog signature, package ID, version, size and SHA must all match the pinned page package.
-- Parse the 604 `NNN.words.json` sidecars and validate every global `w` word identity against `Mushaf.hafs()` before enabling tap navigation. Same publisher/project does not prove that word numbering is interchangeable.
+- Parse each QVP `wordKey` as `surah:ayah:wordWithinAyah`; its final component is an ayah-local 1-based index, not a global word ID. Resolve it through `Mushaf.hafs().word(surah, ayah, index).number` to obtain quran-text's shared cross-riwayah word number. The adapter method `QuranWsHafsTextSource.sharedWordNumber` and basic mapping tests are now included. Still validate every page's word-key set and per-ayah word counts against the sidecars/text before enabling tap navigation; mismatches must be skipped, never guessed.
 - Connect verified page bytes to `QuranWsPageSurface` and the existing reader navigation state. Preserve bookmarks, page progress and Daily Plan deep links.
 - Keep Tanzil text and Quran.ws page art as separate stores and provenance records.
 - Add instrumentation/visual acceptance on a tablet and phone, including offline launch, page scaling, swipe, word taps, memory cleanup and reinstall/update behavior.
