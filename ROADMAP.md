@@ -1258,3 +1258,13 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - [ ] Connect installed QVP pages to the existing reader, preserving bookmarks, reading position, ayah/word navigation and Daily Plan deep links.
 - [ ] Perform offline, RTL, scaling, swipe, word-tap, lifecycle and update acceptance on Huawei MatePad 2023 and an Android phone.
 - No APK was built by PR #69 CI. Stable Debug certificate, package ID, version/build and Release configuration were not changed.
+
+
+## Quran signed catalog publication — 2026-12-10
+
+- [x] Merge dedicated Ed25519 key rotation PR #85: commit `1ce87f93673277fe87e2071290544249231dff1c`.
+- [x] Exact-head CI run #2329 passed all verification jobs (Kotlin/tests/lint, catalog signature tests, Quran.ws pinned archive, Tanzil package, stable Debug certificate check); APK job skipped.
+- [x] User confirmed adding `AZKAR_QURAN_CATALOG_PRIVATE_KEY_BASE64` to repository Actions secrets.
+- [ ] Manually dispatch “Publish signed Quran content catalog (no APK)” on `main` with `publish_catalog=true`. Connector has no workflow-dispatch action; user must start this run in GitHub Actions.
+- [ ] Verify `quran-content/catalog.json`, `catalog.json.sig`, and raw URL; currently branch and both files return 404.
+- [ ] After publication, verify Download Center signature/catalog listing, then arrange Debug APK and device/offline acceptance. No APK or device test is claimed.
