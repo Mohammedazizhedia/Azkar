@@ -156,7 +156,7 @@ internal fun AdhkarExperienceSettingsSection() {
                         )
                     }
                 }
-                PreferenceSwitchRow("الاهتزاز اللمسي", "تنبيه اهتزازي عند موعد الذكر أو التفاعل.", bubble.hapticsEnabled) {
+                PreferenceSwitchRow("الاهتزاز اللمسي", "اهتزاز خفيف عند التفاعل مع الفقاعة.", bubble.hapticsEnabled) {
                     saveBubble(bubble.copy(hapticsEnabled = it))
                 }
                 PreferenceSwitchRow("التنبيه الصوتي", "صوت مستقل يمكن إيقافه.", bubble.soundEnabled) {
