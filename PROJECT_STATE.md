@@ -2033,3 +2033,12 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Non-blocking warnings remain: deprecated Android/Compose APIs (including notification/location/display APIs and directional icons), three unchecked generic casts in `SharedPreferencesAdhkarExperiencePreferencesRepository.kt`, one nullable JSONArray access in `AzkarEncyclopediaAssetImportTest.kt`, and GitHub Actions Node 20/setup-java deprecation notices. No build failure resulted. These should be handled in focused follow-up cleanup, not mixed into this merge.
 - Signing remains blocked: canonical configured Debug cert `57fd77f3...` differs from inspected installed Build 10 cert `baf36530...`. Do not change secrets, bypass the install-compatibility guard, or build an update APK until verified key continuity is restored.
 - Physical-device SAF import/preservation and UI acceptance remain outstanding; content remains DRAFT pending independent religious review.
+
+
+## Debug signing continuity — clean-install baseline approved (2026-12-09 10:55 UTC)
+
+- User explicitly approved that the next Debug installation may be a clean install after uninstalling the currently installed Build 10; local app data may be lost unless backed up first.
+- The existing GitHub signing secrets remain unchanged. The canonical Debug certificate SHA-256 is pinned to `57fd77f3d60faa95c362668b89c83cfe80a4ffd32f9f68edcf731d5b2064ce3c` in `docs/DEBUG_SIGNING_CERT_SHA256`.
+- Updated `docs/INSTALLED_DEBUG_CERT_SHA256` to the same fingerprint as the approved clean-install baseline. This aligns the existing workflow compatibility guard with the user's explicit clean-install approval; it does not replace or regenerate the signing key.
+- Future Debug APKs must continue to verify against this exact certificate fingerprint. Never rotate the four existing signing secrets or update the pin without explicit user approval. No APK has yet been built or delivered from this new baseline.
+- Next: manually dispatch `.github/workflows/build-android.yml` with `build_debug_apk=true`; require successful signing verification and inspect the APK certificate before sharing. Debug only; no Release APK.
