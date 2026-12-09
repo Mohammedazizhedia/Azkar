@@ -105,6 +105,8 @@ class AzkarEncyclopediaJsonImporterTest {
             }
             assertEquals(null, placement.subgroupTitleAr)
         }
+        assertTrue(imported.batch.sourceDescription.contains("2 موضعًا بلا صف مطابق"))
+        assertTrue(imported.batch.changeSummary.contains("تم الاحتفاظ بعضويات master_items"))
         assertEquals(BatchStatus.DRAFT, imported.batch.status)
     }
 
