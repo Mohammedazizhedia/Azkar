@@ -422,3 +422,18 @@ The Debug application remains isolated as `ai.bfb.azkar.debug`. CI must use a pr
 - App-level time display preference is SYSTEM / HOUR_12 / HOUR_24, default SYSTEM. It changes display formatting only; stored prayer instants, timezone rules and alarm scheduling remain unchanged. It is applied to Home, Prayer, Daily Plan and Settings previews.
 - Opacity for glass surfaces, Home cards, per-card overrides and Home image overlay supports 0–100%. Text contrast is computed independently and must not be faded as a side effect of surface opacity.
 - Color selection is visual-first via gradient HSV picker. HEX remains optional under advanced controls, not the primary input path.
+
+
+## Android outside-app bubble — 2026-12-09
+
+- Use a separate Android `WindowManager` service with `TYPE_APPLICATION_OVERLAY`; do not overload the in-app Compose bubble.
+- Require the user to explicitly grant `SYSTEM_ALERT_WINDOW`; the setting must not report active when permission is missing.
+- Use a user-visible `specialUse` foreground service with a persistent Stop/Restore notification for ongoing overlay operation. The declared subtype explains the user-enabled dhikr reminder use case.
+- Hide the external window while the Azkar activity is foregrounded to prevent duplicate in-app/external bubbles.
+- Persist only the overlay's dock coordinates in a dedicated preference file; reuse the existing bubble preferences for size, opacity, palette and duration.
+- Do not promise lock-screen display or boot auto-start. Validate OEM behavior separately.
+- HarmonyOS requires a separate ArkUI/system-overlay design; Android APIs are not assumed portable.
+- This is an implementation checkpoint, not release approval: CI, device QA and Play policy review remain outstanding.
+
+# Architecture & Product Decisions
+
