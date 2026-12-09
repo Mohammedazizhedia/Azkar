@@ -1944,7 +1944,7 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Run #48240615772 completed FAILURE on the old PR merge ref for c7b5ce66dd07a70818e63458b22b3105c2df5181. The failure was three nullable test assertions in AzkarEncyclopediaJsonImporterTest, not an importer production-source compile error; compileDebugUnitTestKotlin stopped before JVM tests.
 - Corrected all sourceDescription/changeSummary contains assertions with orEmpty() in commit 388d9c7f7e5a35c34112e04e66cbabdacdc7f9f8.
 - Quran publisher/signing tests and Tanzil package generation/validation/upload passed in that old run. This does not validate the newer dual-ID Al-Mulk exclusion.
-- Test-source correction commit: 388d9c7f7e5a35c34112e04e66cbabdacdc7f9f8. Latest PR head after subsequent documentation commits: 9872422e671bb73cbc8d017b1c0ac7c68f78095a. No exact-head workflow run is recorded. Branch remains 5 commits behind main; synchronize/review before merge.
+- Test-source correction commit: 388d9c7f7e5a35c34112e04e66cbabdacdc7f9f8. Latest importer correction: 721fa31c980217b4f712ec53e0278b22f9a31326; latest source regression: 3a36003d22b1daf83ca7ed48ed1627d5ce6fd3f8. No exact-head workflow run is recorded. Branch is 6 commits behind main; synchronize/review before merge.
 
 ## V11 diagnostic refinement — 2026-12-09
 - The by_sheet sleep worksheet contains the ID 196 Surah Al-Mulk projection. Since both canonical Quran rows are now excluded, the importer explicitly recognizes that projection by the same normalized Al-Mulk fingerprint and does not misreport it as an unmatched adhkar row.
