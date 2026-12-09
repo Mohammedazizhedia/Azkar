@@ -73,3 +73,42 @@ Primary references:
 4. Resolve mismatches against the KFGQPC v3.0 source page breaks where possible; do not assume quran-ws derived output is infallible.
 5. Treat Juz and Hizb-quarter boundaries as separate comparisons. In particular, investigate the documented Hafs CSV-vs-print disagreements before choosing a Juz source.
 6. Do not replace the current metadata until the comparison, source/license review, deterministic fixtures, and CI checks are complete.
+
+
+## First full ayah/page comparison — 2026-12-09
+
+A deterministic comparison was run against two pinned repository snapshots:
+
+- Hafs comparator: `quran-ws/quran-text`, commit `c3b19838f0c46adc09be0b6a2c7db337052993a5`, normative file `data/mushaf/hafs.json`, Git blob SHA `4c8acbd240a863a9c57b1a940eac8c803556a99e`. The file declares 6,236 ayahs, 604 page starts, 30 Juz starts, and 240 rubuʿ al-hizb starts. Its provenance identifies the Hafs v3.0 KFGQPC DOCX (SHA-256 `cdec7341b7c684e7b8dd469c4b68988914d2784e924c7e6cbb9cb4b57c24f013`) and says page starts are read from explicit page breaks.
+- Tanzil metadata comparator: `GregoryMorse/IslamSource`, commit `58df0ab6a667f35d312c365f808d5d7fee9f4ae9`, `metadata/quran-data.xml`, Git blob SHA `2b71048eb70fe5b120145638520cd73579896edc`. Its header declares Tanzil metadata version 1.0. This is a pinned mirror of the same version named by the Azkar builder, not a direct retrieval of the live Tanzil endpoint during this run.
+
+The comparison normalized both sources to the same 6,236 ordered Hafs ayah keys. For the quran-ws word-position layers, each ayah was assigned the latest page/division start at or before its first word position. For Tanzil, the builder's documented boundary rule was applied: latest (surah, ayah) boundary at or before the ayah key.
+
+### Results
+
+| Layer | Result | Interpretation |
+|---|---:|---|
+| Ayah-to-page assignment | **56 / 6,236 ayahs differ** | The two 604-page layouts are not interchangeable. |
+| Page boundary keys | **25 / 604 differ** | The discrepancy is concentrated at specific page transitions, not a simple global offset. |
+| Juz vs quran-ws v2 layout CSV | **2 / 30 differ** | Juz 4: quran-ws CSV 3:92 vs Tanzil 3:93; Juz 11: quran-ws CSV 9:94 vs Tanzil 9:93. These are the two already documented CSV-vs-print disagreements. |
+| Juz vs quran-ws printed quarter grid | **0 / 30 differ** | Every eighth quran-ws printed rubuʿ start agrees with the Tanzil Juz boundary list in this comparison. |
+| Rubuʿ al-hizb starts | **1 / 240 differs** | Boundary 106: quran-ws 15:49 vs Tanzil 15:50. |
+
+Examples of differing page starts include page 121 (quran-ws 5:78; Tanzil 5:77), page 145 (quran-ws 6:131; Tanzil 6:132), page 586 (quran-ws 80:41; Tanzil 81:1), and page 600 (quran-ws 100:6; Tanzil 100:10). The complete deterministic counts and first/last mismatch samples were computed from the full arrays; no Quran text was changed.
+
+### What this proves — and what it does not
+
+- It proves that the pinned quran-ws Hafs page layer and the pinned Tanzil v1.0 metadata mirror produce materially different ayah-to-page mappings.
+- It supports treating the quran-ws page layer as a stronger KFGQPC-derived comparison candidate, because its provenance traces page starts to explicit breaks in the KFGQPC Hafs v3.0 DOCX.
+- It does **not** independently prove that quran-ws's derived JSON is error-free, nor does it prove that the pinned Tanzil mirror is byte-identical to the live Tanzil endpoint currently fetched by CI.
+- The original v3.0 DOCX is verifiable by its published SHA-256 but quran-ws records that its download URL/date were not retained. This remains a provenance limitation.
+- The printed-quarter comparison is a separate evidence path from the old CSV Juz column; do not silently replace one with the other.
+
+### Required next actions
+
+1. Re-fetch the live Tanzil metadata XML in a reproducible environment and record its SHA-256; compare it byte-for-byte with the pinned v1.0 mirror.
+2. Reproduce the comparison against the exact Tanzil XML artifact consumed by the Azkar package build, not only the repository mirror.
+3. Produce a checked-in machine-readable mismatch report with all 56 ayah differences and all 25 differing page boundary keys, preserving source provenance and checksums.
+4. Inspect each differing page against the corresponding KFGQPC printed Hafs page and resolve whether the selected product target is the standard 604-page Madinah Hafs edition represented by the KFGQPC source.
+5. Review redistribution terms before importing any quran-ws-derived data or KFGQPC source material.
+6. Keep the app's current Tanzil mapping unchanged until the source checksums, print-level resolution, license review, regression fixtures, CI, and device page acceptance are complete.
