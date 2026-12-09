@@ -231,7 +231,7 @@ class DailyPlanTaskProgressTest {
         val date = LocalDate.of(2026, 12, 7)
         val tasks = listOf(
             task().copy(id = "later", title = "المساء", scheduledTime = "08:00"),
-            task(dhikrId = null).copy(id = "done", kind = DailyTaskKind.QURAN_SURAH, title = "مكتمل", scheduledTime = "06:00", completed = true),
+            task(dhikrId = null).copy(id = "done", title = "مكتمل", scheduledTime = "06:00", completed = true),
             task().copy(id = "partial", title = "جزئي", scheduledTime = "07:00"),
             task().copy(id = "future", title = "لاحق", scheduledTime = "12:00")
         )
