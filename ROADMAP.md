@@ -1195,3 +1195,13 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - [ ] Implement separate signed `madinah_pages` store/installer and connect it to `QuranWsPageStore`.
 - [ ] Wire QVP surface into existing reader with saved page position, word/ayah navigation and Daily Plan deep links.
 - [ ] Verify page renderer and offline operation on Huawei MatePad 2023 and Android phone.
+
+
+## Bubble Experience — long dhikr and exact-head verification (2026-12-09)
+- [x] Record user's mandatory requirement for very long dhikr across in-app, outside-app and chain bubbles.
+- [x] Define full-text acceptance: compact collapsed preview may be used only with one-tap access to the exact full text; expanded orb must scroll vertically inside the circular boundary; preserve RTL/diacritics; no truncation, ellipsis, summary or character/line cap.
+- [x] Require gesture separation so reading scroll cannot accidentally move, dismiss or burst the bubble; accessibility must expose the full source string.
+- [ ] Implement an explicit scrollable full-text reading surface for the outside-app bubble and preserve tap/drag/long-press semantics.
+- [ ] Verify very long multi-line and diacritized Arabic text at start/middle/end on phone and tablet, for internal/external/chain bubbles.
+- [ ] Verify exact latest PR head with CI, then perform physical-device QA. PR #71 stays Draft/unmerged; no APK is claimed.
+- Canonical acceptance details: `docs/UX/BUBBLE_STUDIO_SPEC_AR.md` section 16.
