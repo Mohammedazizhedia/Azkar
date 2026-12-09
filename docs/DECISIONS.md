@@ -1,3 +1,8 @@
+## 2026-12-10 — Copying today's plan to tomorrow
+
+- Do not copy stable default Morning/Evening/Sleep cards into tomorrow as random duplicate tasks; tomorrow already has its own date-scoped defaults.
+- Preserve tomorrow's existing default cards, copy only user-added tasks from today, reset copied completion, and deduplicate Dhikr by canonical V11 master ID.
+
 ## 2026-12-10 — Grouped task integrity and closure history
 
 - Manual Dhikr additions must be checked against canonical V11 master IDs, not only placement IDs, to prevent the same content being inserted from another category.

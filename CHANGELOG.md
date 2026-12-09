@@ -1,3 +1,7 @@
+## 2026-12-10 — Tomorrow plan copy compatibility
+
+- Copy Today → Tomorrow now keeps tomorrow's automatic Morning/Evening/Sleep defaults, copies custom tasks only, resets copied completion, and deduplicates Dhikr by canonical V11 ID.
+
 ## 2026-12-10 — Grouped routine integrity
 
 - Prevented manual Dhikr additions from duplicating V11 master content already represented in automatic groups, even when the same master content has a different category placement.

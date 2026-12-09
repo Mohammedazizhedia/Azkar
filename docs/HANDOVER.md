@@ -1,3 +1,7 @@
+## 2026-12-10 — Tomorrow plan copy
+
+Copy Today → Tomorrow now retains the tomorrow date's own default routine cards and copies only custom tasks from today with completion reset. Canonical V11 IDs prevent a copied manual task from duplicating a member already present in a default group. Exact-head CI remains pending; do not claim validation or merge yet.
+
 ## 2026-12-10 — Grouped routine integrity
 
 The automatic routine now deduplicates manual additions by canonical V11 content ID even across different placements. Grouped Dhikr progress is included in the day-closure snapshot with each member counter and target, and the routine session retains its explicit category order. Keep PR #80 Draft until exact-head CI and physical-device acceptance pass.

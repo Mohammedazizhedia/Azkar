@@ -1,3 +1,9 @@
+## Copy-to-tomorrow compatibility — 2026-12-10
+
+- Copy Today → Tomorrow now preserves the already seeded tomorrow defaults, excludes today's stable default group cards from copying, and copies only user-added/custom tasks with completion reset.
+- Copied custom Dhikr tasks are merged against tomorrow's default group members by canonical V11 master ID, preventing duplicates across category placements.
+- The latest branch includes this compatibility change; exact-head CI remains pending and no device acceptance is claimed.
+
 ## Grouped routine closure and canonical duplicate safeguards — 2026-12-10
 
 - Manual additions are deduplicated against existing group members by canonical V11 content ID, including different placements of the same master item.

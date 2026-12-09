@@ -1,3 +1,7 @@
+## 2026-12-10 — Tomorrow plan copy
+
+- Copy Today → Tomorrow preserves tomorrow's automatic defaults, copies custom tasks only, resets completion, and deduplicates Dhikr by canonical V11 ID.
+- Current PR remains Draft/unmerged; exact-head CI and device acceptance are still required.
 ## 2026-12-10 — Grouped task integrity
 
 - Canonical V11 master IDs now prevent duplicate manual additions across different placements.

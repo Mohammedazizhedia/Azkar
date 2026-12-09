@@ -1,3 +1,7 @@
+## Tomorrow plan copy compatibility — 2026-12-10
+
+The copy-today-to-tomorrow action now preserves tomorrow's automatically seeded defaults and copies only custom tasks, resetting completion and deduplicating V11 content by canonical master ID. Exact-head CI and device acceptance remain open.
+
 ## Grouped routine integrity — 2026-12-10
 
 Grouped automatic routine cards now deduplicate manual additions by canonical V11 master ID, preserve the requested session order, and archive member-level counters in daily closure snapshots. Remaining gates are exact-head CI, alarm/permission device validation, and Huawei MatePad 2023 / Android acceptance.
