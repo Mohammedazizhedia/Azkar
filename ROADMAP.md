@@ -995,3 +995,12 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Quality reports artifact ID `16221941251`; Tanzil offline source package artifact ID `16217764820` (308,457 bytes). These are separate artifacts, not APK contents.
 - No Release APK was generated, no release signing secrets were used, and VERSION/BUILD_NUMBER/application ID were not changed. No physical-device installation or interaction test is claimed.
 - Next acceptance: install and test on Huawei MatePad 2023 and a current Android phone; verify update/install behavior, RTL, curtain/bubble gestures, reorder persistence, counters/Undo/history, notifications, Quran offline reading and prayer/Adhan behavior. If an existing Debug installation refuses to update, do not uninstall before backing up local data; signing continuity with older Debug builds has not been established.
+
+
+## 2026-12-09 — Bubble + curtain integration checkpoint
+
+- [x] Create a separate integration branch from the bubble implementation without modifying either source PR.
+- [x] Combine both curtain hamburger guards with bubble lifecycle/synchronization in `MainActivity.kt`.
+- [ ] Confirm integration-branch CI (Kotlin, tests, lint, Quran package checks; no APK).
+- [ ] Perform physical QA on Huawei MatePad 2023 and a current Android phone, including overlay permission revocation, app foreground/background, notification Restore/Stop, drag/tap/long-press, and curtain edge gestures/disabled-state behavior.
+- [ ] Coordinator approval required before any merge; keep source PRs and integration PR Draft until accepted.
