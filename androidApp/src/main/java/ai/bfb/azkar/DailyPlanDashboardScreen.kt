@@ -642,6 +642,10 @@ internal fun DailyPlanDashboardScreen(
     LaunchedEffect(selectedDate) { DailyPlanAlarmScheduler.scheduleUpcoming(context) }
 
     fun save(next: List<DailyPlanTask>) {
+        if (selectedClosureLoad.isFailure) {
+            notice = "تعذر التحقق من سجل إغلاق هذا اليوم؛ أوقفنا التعديل حفاظاً على البيانات."
+            return
+        }
         if (selectedClosure != null) {
             notice = "هذا اليوم مغلق ومحفوظ في سجل المحاسبة؛ لا يمكن تعديل خطته."
             return
@@ -793,7 +797,9 @@ internal fun DailyPlanDashboardScreen(
                 confirmButton = {
                     TextButton(onClick = {
                         val expected = backupRaw
-                        if (expected == null) {
+                        if (selectedClosureLoad.isFailure || selectedClosure != null) {
+                            notice = "تعذر التأكد من حالة سجل الإغلاق؛ لم نغيّر بيانات الخطة."
+                        } else if (expected == null) {
                             notice = "احفظ النسخة الاحتياطية أولاً"
                         } else {
                             runCatching { store.resetCorruptPlanAfterBackup(selectedDate, expected) }
@@ -1017,10 +1023,14 @@ internal fun DailyPlanDashboardScreen(
                     val groupPosition = sameGroupTasks.indexOfFirst { it.id == task.id }
                     Surface(
                         onClick = {
-                            when {
-                                task.dhikrId != null -> onOpenDhikr(task.dhikrId, selectedDate)
-                                task.kind.name.startsWith("QURAN_") -> onOpenQuran(task, selectedDate)
-                                task.prayerName != null -> onOpenPrayerAccountability()
+                            if (selectedClosure != null || selectedClosureLoad.isFailure) {
+                                notice = "هذا اليوم محفوظ أو تعذر التحقق من سجله؛ العرض متاح دون تغيير التقدم."
+                            } else {
+                                when {
+                                    task.dhikrId != null -> onOpenDhikr(task.dhikrId, selectedDate)
+                                    task.kind.name.startsWith("QURAN_") -> onOpenQuran(task, selectedDate)
+                                    task.prayerName != null -> onOpenPrayerAccountability()
+                                }
                             }
                         },
                         modifier = Modifier.fillMaxWidth(),
@@ -1115,19 +1125,19 @@ internal fun DailyPlanDashboardScreen(
                                     )
                                 }
                                 if (task.prayerName != null) {
-                                    TextButton(onClick = onOpenPrayerAccountability, contentPadding = PaddingValues(0.dp), modifier = Modifier.heightIn(min = 30.dp)) {
+                                    TextButton(onClick = onOpenPrayerAccountability, enabled = selectedClosure == null && selectedClosureLoad.isSuccess, contentPadding = PaddingValues(0.dp), modifier = Modifier.heightIn(min = 30.dp)) {
                                         Icon(Icons.Default.Launch, contentDescription = null, modifier = Modifier.size(13.dp))
                                         Spacer(Modifier.width(4.dp))
                                         Text("فتح متابعة الصلاة", fontSize = 10.sp)
                                     }
                                 } else if (task.kind.name.startsWith("QURAN_")) {
-                                    TextButton(onClick = { onOpenQuran(task, selectedDate) }, contentPadding = PaddingValues(0.dp), modifier = Modifier.heightIn(min = 30.dp)) {
+                                    TextButton(onClick = { onOpenQuran(task, selectedDate) }, enabled = selectedClosure == null && selectedClosureLoad.isSuccess, contentPadding = PaddingValues(0.dp), modifier = Modifier.heightIn(min = 30.dp)) {
                                         Icon(Icons.Default.Launch, contentDescription = null, modifier = Modifier.size(13.dp))
                                         Spacer(Modifier.width(4.dp))
                                         Text("فتح المصحف", fontSize = 10.sp)
                                     }
                                 } else if (task.dhikrId != null) {
-                                    TextButton(onClick = { onOpenDhikr(task.dhikrId, selectedDate) }, contentPadding = PaddingValues(0.dp), modifier = Modifier.heightIn(min = 30.dp)) {
+                                    TextButton(onClick = { onOpenDhikr(task.dhikrId, selectedDate) }, enabled = selectedClosure == null && selectedClosureLoad.isSuccess, contentPadding = PaddingValues(0.dp), modifier = Modifier.heightIn(min = 30.dp)) {
                                         Icon(Icons.Default.Launch, contentDescription = null, modifier = Modifier.size(13.dp))
                                         Spacer(Modifier.width(4.dp))
                                         Text("فتح الذكر", fontSize = 10.sp)
