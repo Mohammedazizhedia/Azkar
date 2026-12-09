@@ -1341,3 +1341,8 @@ Quran metadata provenance audit
 - Corrected the earlier gesture-arbitration attempt: returning false on ACTION_DOWN could prevent the listener from receiving subsequent pointer events.
 - The orb now captures the complete touch stream, forwards vertical events explicitly to TextView.onTouchEvent for ScrollingMovementMethod, and takes over horizontal-dominant gestures after cancelling the text gesture. Tap-to-collapse remains wired through root.performClick; the explicit collapse affordance remains available.
 - Source-level fix only; validate scrolling, tap, diagonal drag, side-dismiss and long-press on physical Android devices.
+
+
+### External bubble — gesture axis classifier (2026-12-09)
+- Extracted the gesture-axis decision into pure Kotlin `BubbleOverlayGestureClassifier` and wired the Android overlay to use it. Vertical and diagonal-dominant movement stays with text reading; horizontal drag requires clear horizontal dominance beyond touch slop.
+- Added unit cases for undecided, vertical, horizontal and diagonal movement. Execution on CI and physical touch-dispatch QA are still pending.
