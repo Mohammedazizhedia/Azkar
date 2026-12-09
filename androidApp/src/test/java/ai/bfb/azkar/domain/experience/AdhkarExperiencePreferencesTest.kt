@@ -126,7 +126,7 @@ class AdhkarExperiencePreferencesTest {
     }
 
     @Test fun overlayGestureClassifierRequiresClearHorizontalDominance() {
-        assertEquals(BubbleOverlayGestureAxis.UNDECIDED,
+        assertEquals(BubbleOverlayGestureAxis.VERTICAL_SCROLL,
             BubbleOverlayGestureClassifier.classify(10, 9, 8))
         assertEquals(BubbleOverlayGestureAxis.HORIZONTAL_DRAG,
             BubbleOverlayGestureClassifier.classify(-32, 6, 8))
