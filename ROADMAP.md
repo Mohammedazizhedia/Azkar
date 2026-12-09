@@ -1032,3 +1032,9 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Added an Android instrumentation regression test covering all four write paths and confirming the archived plan/Quran progress remain unchanged. The workflow compiles instrumentation sources but does not execute this test on an emulator/device.
 - Source commit: `949d8c4ab0bbd82187c1128d7f3b350580c89f11`; instrumentation test commit: `cbbbaaa3c32ac8cddc390e8f9eaef0b8d294eca9`.
 - Exact-head validation for these latest commits is pending. No APK or device acceptance is claimed. PR #43 remains draft and unmerged; bubble/curtain files remain out of scope.
+
+
+## Daily Plan — follow-up validation note (2026-12-09)
+- Added the missing explicit import for `DailyPlanClosureStore` in the new Android instrumentation regression test. No product behavior changed in this correction.
+- The persistence guard and its regression test are committed on this feature branch; the exact latest HEAD still requires a fresh CI result. Instrumentation tests are compiled by the current workflow, not executed on an emulator.
+- PR #43 remains draft/unmerged. No APK or device acceptance is claimed.
