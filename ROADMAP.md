@@ -992,3 +992,15 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - [ ] Analytics, coach, settings, accessibility and responsive UI.
 - [ ] Exact-head tests, Kotlin compile, lint, Debug APK and device acceptance.
 - Guardrails: no bubble/curtain edits, no Release APK, no version/package/signing changes, no merge to main without coordinated review.
+
+
+## 2026-12-09 — خطة اليوم: تنفيذ الدفعة الثانية
+- [x] تقوية قواعد Domain: أوزان finite، IDs فريدة، Dedup للأذكار فقط، واستمرارية لا تُصفّر بسبب أن اليوم الحالي ما زال مفتوحاً.
+- [x] إنشاء أرشيف إغلاق يومي immutable بإصدار schema ونسخة JSON مطابقة للخطة وملخص المحاور والمنطقة الزمنية.
+- [x] ربط الأرشفة بمصادر التقدم الحالية: مهام الخطة، عدادات الأذكار وأهدافها، صفحات الورد، وسجل الصلاة.
+- [x] إضافة إجراء إغلاق صريح في شاشة الخطة، ومنع الحفظ المعتاد وتوليد ورد جديد على يوم مغلق.
+- [x] إضافة اختبارات مصدرية للتخزين والإغلاق المتكرر ومنع الكتابة فوق السجل التالف واحتساب التقدم.
+- [ ] تنفيذ اختبارات فعلية وKotlin compile/lint على نفس HEAD؛ لا يوجد workflow run ظاهر حتى الآن.
+- [ ] إضافة تدفق تصحيح تاريخي صريح ومدقق بدلاً من إعادة الكتابة الصامتة.
+- [ ] ربط تقويم العيد/التعديل اليدوي، ثم جلسات الأذكار المدمجة، تسلسل القرآن، مدرب الصلاة، التحليلات والإعدادات.
+- [ ] Debug APK وقبول على MatePad والهاتف بعد نجاح التحقق.
