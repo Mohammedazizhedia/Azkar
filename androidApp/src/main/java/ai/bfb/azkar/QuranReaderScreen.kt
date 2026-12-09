@@ -175,33 +175,33 @@ internal fun QuranReaderScreen(
     val activePackage = installedPackage
     // Built-in quran-ws Hafs data keeps the reader usable offline before an
     // optional user-installed package is selected. Installed packages take priority.
-    val bundledMushaf by produceState<QuranWsMushafDataSource?>(initialValue = null, context) {
+    val bundledMushaf by produceState<QuranWsMushafDataSource?>(null, context) {
         value = withContext(Dispatchers.IO) {
             runCatching { QuranWsMushafDataSource.bundled() }.getOrNull()
         }
     }
-    val bundledPage by produceState<ai.bfb.azkar.data.quran.QuranWsMushafPage?>(initialValue = null, bundledMushaf, selectedPage) {
+    val bundledPage by produceState<ai.bfb.azkar.data.quran.QuranWsMushafPage?>(null, bundledMushaf, selectedPage) {
         value = withContext(Dispatchers.Default) {
             runCatching { bundledMushaf?.page(selectedPage) }.getOrNull()
         }
     }
-    val bundledTypeface by produceState<android.graphics.Typeface?>(initialValue = null, bundledMushaf, context) {
+    val bundledTypeface by produceState<android.graphics.Typeface?>(null, bundledMushaf, context) {
         value = withContext(Dispatchers.IO) { bundledMushaf?.verifiedTypeface(context) }
     }
     val bundledFontFamily = remember(bundledTypeface) {
         bundledTypeface?.let { FontFamily(it) }
     }
-    LaunchedEffect(initialPage, activePackage, activeQuranTaskId) {
+    LaunchedEffect(initialPage, activePackage, bundledMushaf, activeQuranTaskId) {
         val requestedPage = initialPage
-        if (requestedPage != null && activePackage != null && requestedPage in 1..604) {
+        if (requestedPage != null && (activePackage != null || bundledMushaf != null) && requestedPage in 1..604) {
             selectedPage = requestedPage
             prefs.edit().putInt("last_read_page", requestedPage).apply()
             taskInitialPageReady = true
             if (activeQuranTaskId != null) onQuranPageViewed(requestedPage)
         }
     }
-    LaunchedEffect(selectedPage, activeQuranTaskId, initialPage) {
-        if (taskInitialPageReady && activeQuranTaskId != null && activePackage != null && initialPage != null && selectedPage != initialPage) onQuranPageViewed(selectedPage)
+    LaunchedEffect(selectedPage, activeQuranTaskId, initialPage, bundledMushaf) {
+        if (taskInitialPageReady && activeQuranTaskId != null && (activePackage != null || bundledMushaf != null) && initialPage != null && selectedPage != initialPage) onQuranPageViewed(selectedPage)
     }
     fun performQuranSearch(query: String = searchQuery) {
         val surah = searchSurahFilter.toIntOrNull()
