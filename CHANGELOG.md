@@ -1150,3 +1150,4 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Applied the configured external-bubble motion and haptic preferences to the Android overlay.
 - Removed UI controls that were not connected to runtime behavior (lock-screen request, scheduled triggers/quiet hours, and curtain reduced-motion). Existing stored fields are retained for backward compatibility; the UI now explains deferred platform/scheduler behavior.
 - Static review only; exact-head CI and physical-device QA are pending. No APK/Release generated.
+- Further hardening: explicit left/right edge-only gesture detection now replaces the broad Material drawer swipe recognizer; activity rotation no longer emits a false background transition; bubble sync re-reads durable preferences so stale Compose state cannot undo notification Stop.
