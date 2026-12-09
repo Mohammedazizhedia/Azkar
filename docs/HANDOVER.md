@@ -1232,3 +1232,11 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - Quality reports artifact ID `16221941251`; Tanzil offline source package artifact ID `16217764820` (308,457 bytes). These are separate artifacts, not APK contents.
 - No Release APK was generated, no release signing secrets were used, and VERSION/BUILD_NUMBER/application ID were not changed. No physical-device installation or interaction test is claimed.
 - Next acceptance: install and test on Huawei MatePad 2023 and a current Android phone; verify update/install behavior, RTL, curtain/bubble gestures, reorder persistence, counters/Undo/history, notifications, Quran offline reading and prayer/Adhan behavior. If an existing Debug installation refuses to update, do not uninstall before backing up local data; signing continuity with older Debug builds has not been established.
+
+
+## Handover — Bubble + curtain coordination (2026-12-09)
+
+- Integration branch: `integration/bubble-curtain-coordination-2026-12-09`, created from PR #50 head `b70bdfba7186152552a30b8f67bb2768df38ec5a`.
+- `MainActivity.kt` preserves PR #50 `onStart`/`onStop`, `onResume` overlay permission/settings reconciliation, and Compose current-dhikr/preferences synchronization. It also applies PR #47's `curtainPreferences.enabled && curtainPreferences.showHamburgerTrigger` guard to both the main adhkar hamburger and empty-state browse-categories action.
+- Source branches #47 and #50 are unchanged. No force-push, merge, APK, Release, package ID, version, build-number, or signing changes were made.
+- CI is required on this integration head before merge consideration. CI does not replace physical testing on Huawei MatePad 2023 and a current Android phone. Verify overlay grant/revocation, foreground/background, Restore/Stop, touch/drag/long-press, and curtain gestures/disabled-state behavior.
