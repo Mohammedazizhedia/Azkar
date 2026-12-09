@@ -1028,3 +1028,10 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - [x] Keep the external-bubble settings switch synchronized with notification Stop even if the settings screen remains composed while the app is backgrounded.
 - [x] Unregister preference listeners when the settings section is disposed.
 - [ ] Validate notification Stop/return-to-settings state on Android 13+ and Huawei MatePad 2023.
+
+
+## 2026-12-09 — Bubble service recreation resilience
+
+- [x] Promote a recreated service before processing notification Restore/lifecycle commands.
+- [x] Do not assume a newly created service has an active Azkar Activity; activity start intents provide the foreground state explicitly.
+- [ ] Verify Restore after force-stop/process reclamation and notification interaction on supported Android versions and Huawei firmware.
