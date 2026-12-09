@@ -1234,3 +1234,9 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - Added tests: `data/dailyplan/DailyPlanClosureStoreTest.kt`, `DailyPlanClosureCoordinatorTest.kt`, and additional `DailyPlanEngineTest.kt` cases. All are source-only at this checkpoint; not run.
 - No GitHub Actions run was returned for the exact head SHA; no compile, lint, test, APK or device QA is claimed. Do not merge PR #43 yet.
 - Next: audit every remaining write/edit path on closed dates; design explicit audited correction; feed Eid calendar/manual override; then merge adhkar session and Quran/prayer integrations. Continue to avoid bubble/curtain files.
+
+
+## Daily Plan handover update — closure schema v2
+- `DailyPlanClosureSnapshot.progressSnapshotJson` is now the frozen detail payload, not just aggregate scores. It stores task-level progress, dhikr counter/target, Quran visited pages, prayer records (including missed reason, makeup, rawatib, adhan/dua, jamaah and post-prayer adhkar), night prayer, and implicit prayer progress.
+- Dashboard uses archive values for closed-day overall percentage, weekly history and task/group progress. It blocks edits/navigation into mutating adhkar/Quran/prayer workflows for a closed date. Archive read errors block edits and are flagged in weekly history.
+- Workflow run `48229584624` was observed pending on prior code head `791b6a718e3b6e8de56b6dfe8c83903a4cbb93d7`; after the next commit, check the new exact-head workflow instead. No test/build success claim.
