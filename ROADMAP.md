@@ -995,7 +995,7 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 
 ## 2026-12-09 — V11 content audit and safe refresh
 
-**Status: implementation on isolated branch; CI and device acceptance pending.**
+**Status: implementation submitted in Draft PR [#55](https://github.com/Mohammedazizhedia/Azkar/pull/55); CI and device acceptance pending.**
 
 - Branch: `fix/v11-quran-surah-al-mulk-routing-2026-12-09` (based on main SHA `51a8fc703997eb6e8d99dbd8d717645255aac0e3`).
 - Source reconciliation: 291 V11 master rows; exclude technical ID 260 and route Quran-only Surah Al-Mulk ID 69 away from adhkar; expected adhkar output 289 records, 348 placements, 25 groups, no unclassified placements.
