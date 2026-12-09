@@ -2088,3 +2088,11 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Added the explicit test/acceptance rule to `docs/UX/BUBBLE_STUDIO_SPEC_AR.md` section 16 and PR #71 description. The outside-app scroll implementation and UI/device verification remain OPEN; do not mark complete.
 - Current CI run #2246 is still running on event SHA `1e0d209f1df484e1e1b7874705b8833eccb518fe`, not current branch head `e12b4973f757725bbfa0690670fb518dd2ad2a8b`. Earlier run #2240 failed on the old undefined `windowParams` reference; the current source now uses `bubbleParams`. Do not treat either run as exact-head success.
 - No APK, physical-device QA, merge, or final bubble acceptance is claimed.
+
+
+## Bubble Studio — user-requested long-text display setting (2026-12-09)
+- Added `longTextDisplayEnabled` to `DhikrBubblePreferences`, default ON, and persisted it in the existing bubble JSON preference record. Existing installs migrate safely because missing JSON key defaults to true.
+- Added a Bubble Studio switch labelled “عرض النص الطويل”. It controls the outside-app bubble; in-app orb and Chain of Bubbles already keep full text in vertically scrollable Compose content.
+- First outside-app implementation: when expanded and enabled, the TextView disables auto-shrink, uses 17sp text, enables vertical scrolling, and clips to the circular outline. When disabled it returns to adaptive auto-size. The original unmodified dhikr string remains the TextView text.
+- Added a unit test for default-on and opt-out preference values.
+- IMPORTANT: this is source implementation only. The outside overlay's touch dispatch must still be tested to ensure scrolling coexists with collapse, drag, side-dismiss and long-press burst. Verify RTL/diacritics and very long strings on phone/tablet. Do not mark acceptance complete yet.
