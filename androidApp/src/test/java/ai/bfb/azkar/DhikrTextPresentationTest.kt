@@ -53,6 +53,14 @@ class DhikrTextPresentationTest {
     }
 
     @Test
+    fun preservesLiteralBracesAfterBasmalaWhenThereIsNoQuranReference() {
+        val result = presentDhikrText("بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ\n{نص تجريبي}")
+
+        assertEquals("بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ", result.basmala)
+        assertEquals("{نص تجريبي}", result.displayContent)
+    }
+
+    @Test
     fun leavesOrdinaryDhikrTextUnwrapped() {
         val result = presentDhikrText("سُبْحَانَ اللَّهِ وَبِحَمْدِهِ")
 
