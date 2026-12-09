@@ -1368,3 +1368,9 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - Latest follow-up commit `0b39205d6eab836d222f74fca79dac7031382b9b` adds an orb-level touch arbiter while the external bubble is expanded in long-text mode.
 - Horizontal-dominant movement beyond the threshold moves the overlay; a horizontal displacement of at least 72dp dismisses it. Vertical movement is passed through to `ScrollingMovementMethod`; long-press timer remains attached to the orb; non-dismiss movement saves overlay coordinates.
 - This is not device-verified. Potential edge cases include diagonal gestures and the TextView's handling after the listener changes from pass-through to consuming. Exact-head CI has not yet run; do not mark this accepted.
+
+
+### External bubble touch-stream correction — 2026-12-09
+- Commit `8ce86816ee7f9278b2554c1bf0c3bb8cdc36bf7b` fixes a flaw in the prior listener: returning false on ACTION_DOWN does not guarantee that the listener receives subsequent MOVE/UP events.
+- The expanded long-text orb now captures the complete stream and explicitly forwards vertical events to `TextView.onTouchEvent`; horizontal-dominant movement sends ACTION_CANCEL to the TextView before overlay drag/side-dismiss takes over. Tap-to-collapse is forwarded to the root click handler; collapse button remains.
+- This corrects the event-routing design in source but is not physical-device proof. Verify vertical scroll, taps, diagonal gestures, horizontal dismissal, long-press burst and collapse on phone/tablet. Latest-head CI still needs to run.
