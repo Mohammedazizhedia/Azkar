@@ -1908,3 +1908,11 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Added instrumentation tests for closure persistence, immutability, corrupt archive protection, progress-source mapping, historical dhikr and edited targets. Tests are authored, NOT executed.
 - Current feature head at this update: `8821622cfdfd675c68937b4a9fde93a90f1042db`. PR #43 remains open/draft; no workflow run was returned for the exact head, so no compile/test/lint/build/APK/device success is claimed. Main remains unchanged.
 - Remaining: wire Eid date source/manual override into closure day-kind; ensure all closed-date edit paths are blocked; add explicit audited correction/reopen flow; then integrate adhkar merged sessions, Quran sequencing/deep links, prayer coach/settings/analytics.
+
+
+## 2026-12-09 — Daily Plan closure hardening, batch 3
+- Closure archive schema advanced to v2 and now freezes a structured `progressSnapshotJson`: per-task axis/target/completed/progress, current dhikr counts and targets, Quran visited pages, all five prayer records and night-prayer values, plus implicit prayer progress.
+- Dashboard analytics now prefer archived overall scores for closed dates and the weekly chart uses archived scores; closed task rows/groups read frozen progress instead of live counters. If archive status cannot be read, normal edits are blocked and weekly history flags the date rather than silently treating it as open.
+- Prayer-accountability navigation and adhkar/Quran task actions are blocked for a closed date; existing prayer, adhkar and Quran repositories remain unchanged.
+- Added regression assertions for frozen counter values, Quran pages and prayer records. These tests remain unexecuted pending CI.
+- Latest code checkpoint before documentation update: `791b6a718e3b6e8de56b6dfe8c83903a4cbb93d7`; PR #43 has workflow run 48229584624 pending at that head. No result yet.
