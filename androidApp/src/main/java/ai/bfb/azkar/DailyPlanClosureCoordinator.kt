@@ -114,6 +114,36 @@ internal object DailyPlanClosureCoordinator {
     }
 
 
+    fun closedTaskProgress(progressSnapshotJson: String, taskId: String): Float? = runCatching {
+        val items = JSONObject(progressSnapshotJson).getJSONArray("items")
+        (0 until items.length()).firstNotNullOfOrNull { index ->
+            val item = items.getJSONObject(index)
+            if (item.getString("taskId") == taskId) item.getDouble("progress").toFloat().coerceIn(0f, 1f)
+            else null
+        }
+    }.getOrNull()
+
+    fun closedDhikrGroupCompletedCount(
+        progressSnapshotJson: String,
+        groupTasks: List<DailyPlanTask>
+    ): Int {
+        val completedIds = runCatching {
+            val counters = JSONObject(progressSnapshotJson).getJSONArray("dhikrCounters")
+            buildSet {
+                for (index in 0 until counters.length()) {
+                    val counter = counters.getJSONObject(index)
+                    if (counter.getInt("count") >= counter.getInt("target")) {
+                        add(counter.getString("contentId"))
+                    }
+                }
+            }
+        }.getOrDefault(emptySet())
+        return groupTasks.count { task ->
+            task.dhikrId?.let { it in completedIds }
+                ?: (closedTaskProgress(progressSnapshotJson, task.id) ?: 0f) >= 1f
+        }
+    }
+
     private fun createProgressSnapshotJson(
         date: LocalDate,
         today: LocalDate,
