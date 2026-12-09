@@ -24,9 +24,9 @@ class AzkarEncyclopediaJsonImporterTest {
             "azkar-encyclopedia-v11-test"
         )
 
-        assertEquals(289, imported.dhikr.size)
-        assertEquals(348, imported.placements.size)
-        assertEquals(348, imported.placements.count { it.sectionId != null })
+        assertEquals(288, imported.dhikr.size)
+        assertEquals(347, imported.placements.size)
+        assertEquals(347, imported.placements.count { it.sectionId != null })
         assertEquals(0, imported.placements.count { it.sectionId == null })
         assertEquals(25, imported.placements.mapNotNull { it.sectionId }.distinct().size)
         assertEquals(BatchStatus.DRAFT, imported.batch.status)
@@ -87,9 +87,9 @@ class AzkarEncyclopediaJsonImporterTest {
     fun bundledV11SourceImportsTheFullMatrixWithoutTechnicalFeatureContent() {
         val source = File("src/main/assets/content/azkar-encyclopedia-v11.source.json").readText(Charsets.UTF_8)
         val imported = AzkarEncyclopediaJsonImporter.importDraft(source, "v11-bundled-source-test")
-        assertEquals(289, imported.dhikr.size)
-        assertEquals(348, imported.placements.size)
-        assertEquals(348, imported.placements.count { it.sectionId != null })
+        assertEquals(288, imported.dhikr.size)
+        assertEquals(347, imported.placements.size)
+        assertEquals(347, imported.placements.count { it.sectionId != null })
         assertEquals(0, imported.placements.count { it.sectionId == null })
         assertEquals(25, imported.placements.mapNotNull { it.sectionId }.distinct().size)
         assertTrue(imported.dhikr.none { it.bodyAr.contains("حقل نوع المادة") })
@@ -126,12 +126,14 @@ class AzkarEncyclopediaJsonImporterTest {
             "v11-quran-routing-test"
         )
 
-        assertEquals(289, imported.dhikr.size)
-        assertEquals(348, imported.placements.size)
+        assertEquals(288, imported.dhikr.size)
+        assertEquals(347, imported.placements.size)
         assertFalse(imported.dhikr.any { it.id == "encyclopedia-v11-069" })
-        assertFalse(imported.placements.any { it.sourceItemId == 69 })
+        assertFalse(imported.dhikr.any { it.id == "encyclopedia-v11-196" })
+        assertFalse(imported.placements.any { it.sourceItemId == 69 || it.sourceItemId == 196 })
         assertTrue(imported.placements.all { it.sectionId != null })
         assertTrue(imported.batch.sourceDescription.contains("سورة الملك"))
+        assertTrue(imported.batch.sourceDescription.contains("69 و196"))
         assertEquals(BatchStatus.DRAFT, imported.batch.status)
     }
 
