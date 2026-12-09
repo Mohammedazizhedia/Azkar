@@ -25,6 +25,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -51,6 +52,23 @@ internal fun AdhkarExperienceSettingsSection() {
         mutableStateOf(runCatching { repository.loadRestoration() }.getOrDefault(HiddenAdhkarRestorationPreferences()))
     }
     var storageError by remember { mutableStateOf<String?>(null) }
+
+    // The persistent notification can disable the outside-app bubble while this screen
+    // remains composed in the background. Observe the same preference file so the switch
+    // reflects that durable change when the user returns, instead of showing a stale ON state.
+    DisposableEffect(context, repository) {
+        val preferences = context.getSharedPreferences(
+            SharedPreferencesAdhkarExperiencePreferencesRepository.PREFERENCES_NAME,
+            android.content.Context.MODE_PRIVATE
+        )
+        val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
+            runCatching { repository.loadBubble() }.onSuccess { bubble = it }
+            runCatching { repository.loadCurtain() }.onSuccess { curtain = it }
+            runCatching { repository.loadRestoration() }.onSuccess { restoration = it }
+        }
+        preferences.registerOnSharedPreferenceChangeListener(listener)
+        onDispose { preferences.unregisterOnSharedPreferenceChangeListener(listener) }
+    }
     var showOverlayPermissionDialog by remember { mutableStateOf(false) }
     var pendingOverlayEnable by remember { mutableStateOf(false) }
     fun saveBubble(next: DhikrBubblePreferences) {
