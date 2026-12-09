@@ -1266,3 +1266,12 @@ Quran metadata provenance audit
 - Exact-head CI #48318643211 passed Kotlin/unit tests, Android test-source compilation, lint and pinned 604-page archive validation. The APK job was skipped; no APK was built.
 - PR #68 was closed as superseded after its stacked comparison became unsuitable. Clean-base PR #69 contains the six-file Madinah installer delta; compilation fixes and full 64-byte QVP header validation are included, with exact-head CI pending.
 - The 604-page archive has been validated by CI on the runner, but the app does not yet download/install it, route Mushaf pages in the reader, or validate all 604 real word sidecars. No device acceptance or APK is claimed.
+
+
+## 2026-12-09 — Secure Quran.ws Madinah installer merged
+
+- Squash-merged PR #69 as `3f6eed072a3b8d550313da894328013fe778315b`.
+- Exact-head CI #48324057139 passed pinned archive validation, JVM unit tests, Debug/Release Kotlin compilation, Android test-source compilation, and Debug/Release lint; stable Debug signing certificate verification passed.
+- Inspected CI test reports: the real-release integration test reconciled all 604 Quran.ws word sidecars against Hafs page word identities successfully. Synthetic installer success and bad-publisher-digest rejection tests passed.
+- Added a dedicated staged TAR.GZ installer with outer archive pinning, safe extraction, exact internal inventory/hash validation, full 604-page QVP1 header checks, and rollback-protected activation.
+- Remaining work: signed `madinah_pages` catalog, dedicated downloader/worker/UI, reader routing and device acceptance. No APK was built; no app identity, version/build or signing key changed.
