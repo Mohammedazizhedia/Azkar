@@ -1242,3 +1242,12 @@ Quran metadata provenance audit
 - Normalized 120 standalone Quranic records and 24 embedded Quranic quotations in six composite source records (IDs 190, 240, 252, 261, 262, 263), for 144 canonical wrapper pairs across 126 records.
 - Kept the V11 source inventory at 291 master rows and verified all non-text fields unchanged. Only external delimiter characters changed; no Quran wording, diacritics, references, verse numbers, counts, benefits, or group memberships were edited.
 - Added Android asset regression coverage for legacy-wrapper absence and canonical-pair count. No APK or physical-device validation is claimed.
+
+
+## 2026-12-09 — Final PR #55 review refinements
+
+- Fixed a Quran-presentation regression: unreferenced literal braces in ordinary adhkar are no longer classified or wrapped as Quranic text; legacy curly wrappers are normalized only with a parsed surah/ayah reference.
+- Added tests for whole-string ordinary adhkar braces, including external non-Quran references.
+- Clarified V11 final baseline as 288 records / 347 placements / 25 sections / 0 unclassified; earlier provisional counts are superseded.
+- Removed the unused Release APK dispatch input; CI remains Debug-only for artifact generation.
+- Exact-head CI run #48276518066 is pending; no merge or APK is claimed.
