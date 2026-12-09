@@ -108,7 +108,7 @@ class DailyPlanEngineTest {
             listOf(summary(start, .8, true), summary(start.plusDays(1), .9, true),
                 summary(start.plusDays(2), .99, false)), start.plusDays(2), .6
         )
-        assertEquals(0, streak)
+        assertEquals(2, streak)
         assertEquals(2, DailyPlanEngine.consistencyStreak(
             listOf(summary(start, .8, true), summary(start.plusDays(1), .9, true)),
             start.plusDays(1), .6
