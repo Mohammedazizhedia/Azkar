@@ -1,3 +1,7 @@
+## 2026-12-10 — Future date defaults
+
+- Seed the automatic daily routine for any selected date on/after today so users can prepare plans beyond tomorrow. Never auto-populate historical dates.
+
 ## 2026-12-10 — Quran tasks during plan copy
 
 - Generated Quran Wird tasks belong to their target date and must not be duplicated by copying the source date. Preserve target-date Quran tasks and copy only custom non-Quran tasks.

@@ -1,3 +1,8 @@
+## Future-date default seeding — 2026-12-10
+
+- The V11 Morning/Evening/Sleep defaults are seeded for any selected plan date on or after today, not only today/tomorrow. Past dates are never auto-populated or rewritten.
+- The scheduler still schedules only its upcoming local window; future plans receive alarms as their date approaches and the app reconciles schedules on resume.
+
 ## Copy-to-tomorrow preserves Quran schedule — 2026-12-10
 
 - Copy Today → Tomorrow preserves tomorrow's automatically seeded Morning/Evening/Sleep groups and the Quran tasks already generated for tomorrow.

@@ -1,3 +1,7 @@
+## 2026-12-10 — Future plan dates
+
+- Automatic V11 routine seeding now applies to any future plan date selected in the calendar, while leaving past dates untouched.
+
 ## 2026-12-10 — Copy plan without duplicating Quran Wird
 
 - Copy Today → Tomorrow now preserves tomorrow's generated Quran Wird tasks as well as the V11 default routine, while copying custom non-Quran tasks only.

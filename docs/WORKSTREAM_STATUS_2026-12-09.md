@@ -1,3 +1,7 @@
+## 2026-12-10 — Future-date defaults
+
+- Automatic routine seeding applies to any selected future date; past plans remain unchanged.
+- Alarm scheduler remains limited to upcoming local dates and is reconciled on resume.
 ## 2026-12-10 — Copy/Quran separation
 
 - Copy Today → Tomorrow preserves generated Quran tasks on the target date and does not duplicate source-generated Quran Wird tasks.

@@ -1,3 +1,7 @@
+## Future-date routine seeding — 2026-12-10
+
+The automatic V11 routine can now be seeded for any selected future date (including calendar/Eid planning), while historical dates remain unchanged. Alarm delivery is still scheduled only for the upcoming window.
+
 ## Copy-to-tomorrow and Quran schedule — 2026-12-10
 
 Copy Today → Tomorrow retains tomorrow's V11 default routine and generated Quran Wird tasks, avoiding duplicate Quran schedules; custom non-Quran tasks are copied with completion reset. Exact-head CI and device acceptance remain open.

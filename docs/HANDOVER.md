@@ -1,3 +1,7 @@
+## 2026-12-10 — Future-date plan defaults
+
+The automatic V11 routine now seeds for any selected future plan date, not only today/tomorrow. Historical dates are left untouched. The alarm scheduler continues to schedule only its upcoming window and rebuilds it as the date approaches.
+
 ## 2026-12-10 — Quran tasks during plan copy
 
 Copy Today → Tomorrow now preserves generated Quran Wird tasks already attached to the target date and does not copy the source date's generated Quran tasks as duplicates. Custom non-Quran tasks are copied with completion reset; V11 members are deduplicated against target defaults.
