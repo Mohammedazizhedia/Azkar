@@ -28,9 +28,6 @@ internal fun shouldDeliverDailyPlanReminder(
 ): Boolean = taskExists && !taskCompleted &&
     (!missedReminder || (isDhikr && isPriority))
 
-internal fun dailyPlanTaskDueDate(planDate: LocalDate, dayOffset: Int): LocalDate =
-    planDate.plusDays(dayOffset.coerceIn(0, 1).toLong())
-
 internal fun dailyPlanReminderTriggerAtMillis(
     date: LocalDate,
     time: LocalTime,
