@@ -59,7 +59,7 @@ internal object DailyPlanAlarmScheduler {
     private const val PENDING_PREFS = "azkar_daily_plan_pending_reminders"
     private const val PENDING_KEY = "pending"
 
-    private fun notificationsAvailable(context: Context): Boolean {
+    internal fun notificationsAvailable(context: Context): Boolean {
         if (!DailyPlanAlarmScheduler.notificationsAvailable(context)) {
             DailyPlanAlarmScheduler.deferReminder(context, intent)
             return

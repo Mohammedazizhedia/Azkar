@@ -149,4 +149,24 @@ class PrayerAutomationPreferencesTest {
         assertEquals(zone, reminderAt?.zone)
     }
 
+    @Test
+    fun deferredPrayerFollowUpIsReplayedOnlyWithinSixHours() {
+        val now = 2_000_000L
+        assertTrue(shouldReplayDeferredPrayerFollowUp(now - 60_000L, now))
+        assertTrue(shouldReplayDeferredPrayerFollowUp(now - 6L * 60L * 60L * 1000L, now))
+        assertFalse(shouldReplayDeferredPrayerFollowUp(now - 6L * 60L * 60L * 1000L - 1L, now))
+        assertFalse(shouldReplayDeferredPrayerFollowUp(now + 1L, now))
+        assertFalse(shouldReplayDeferredPrayerFollowUp(0L, now))
+    }
+
+    @Test
+    fun followUpIsSuppressedAfterPrayerHasBeenRecorded() {
+        assertTrue(shouldShowPrayerFollowUpForOutcome(ai.bfb.azkar.domain.prayer.PrayerOutcome.NOT_RECORDED))
+        assertTrue(shouldShowPrayerFollowUpForOutcome(ai.bfb.azkar.domain.prayer.PrayerOutcome.NOT_YET))
+        assertFalse(shouldShowPrayerFollowUpForOutcome(ai.bfb.azkar.domain.prayer.PrayerOutcome.IN_JAMAAH))
+        assertFalse(shouldShowPrayerFollowUpForOutcome(ai.bfb.azkar.domain.prayer.PrayerOutcome.ON_TIME))
+        assertFalse(shouldShowPrayerFollowUpForOutcome(ai.bfb.azkar.domain.prayer.PrayerOutcome.MISSED))
+    }
+
+
 }
