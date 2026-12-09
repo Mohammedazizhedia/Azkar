@@ -101,6 +101,14 @@ data class PrayerAccountabilityDay(
     }
 }
 
+/** Returns the detailed missed-prayer history for the selected analytics range, newest first. */
+fun missedPrayerRecords(days: List<PrayerAccountabilityDay>): List<PrayerAccountabilityRecord> =
+    days.asSequence()
+        .flatMap { it.prayers.asSequence() }
+        .filter { it.outcome == PrayerOutcome.MISSED }
+        .sortedWith(compareByDescending<PrayerAccountabilityRecord> { it.date }.thenBy { it.prayer.ordinal })
+        .toList()
+
 data class PostPrayerFollowUpConfig(
     val enabled: Boolean = true,
     val defaultDelayMinutes: Int = 30,

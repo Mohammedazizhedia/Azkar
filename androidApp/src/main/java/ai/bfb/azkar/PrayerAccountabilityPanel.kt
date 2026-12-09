@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import java.time.LocalDate
 import java.time.DayOfWeek
 import java.time.temporal.TemporalAdjusters
+import java.time.format.DateTimeFormatter
 
 @Composable
 internal fun PrayerAccountabilityPanel(
@@ -77,6 +78,8 @@ internal fun PrayerAccountabilityPanel(
             .sortedBy { it.date }
     }
     val periodSummary = remember(periodDays) { PrayerAccountabilityEngine.summarize(periodDays) }
+    val missedRecords = remember(periodDays) { missedPrayerRecords(periodDays) }
+    var showAllMissedRecords by remember(date, selectedPeriod) { mutableStateOf(false) }
 
     fun saveDay(updated: PrayerAccountabilityDay) {
         if (storageError != null) return
@@ -413,6 +416,37 @@ internal fun PrayerAccountabilityPanel(
                     color = muted,
                     style = MaterialTheme.typography.bodySmall
                 )
+                if (missedRecords.isEmpty()) {
+                    Text("لا توجد صلوات فائتة مسجلة في هذه الفترة.", color = muted, style = MaterialTheme.typography.bodySmall)
+                } else {
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text("سجل الصلوات الفائتة", color = text, fontWeight = FontWeight.SemiBold)
+                        missedRecords.take(if (showAllMissedRecords) missedRecords.size else 5).forEach { missed ->
+                            Column(Modifier.fillMaxWidth().padding(vertical = 3.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Text(
+                                    "${missed.prayer.arabicLabel} • ${missed.date.format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))}",
+                                    color = text,
+                                    fontWeight = FontWeight.Medium,
+                                    style = MaterialTheme.typography.bodySmall
+                                )
+                                Text(
+                                    "السبب: ${missed.missedReason?.labelAr ?: "غير محدد"} • القضاء: ${if (missed.makeupCompleted) "تم" else "لم يتم"}",
+                                    color = muted,
+                                    style = MaterialTheme.typography.bodySmall
+                                )
+                                missed.missedReason?.preventionTipAr?.let {
+                                    Text("خطوة مقترحة: $it", color = muted, style = MaterialTheme.typography.labelSmall)
+                                }
+                            }
+                            HorizontalDivider(color = muted.copy(alpha = 0.10f))
+                        }
+                        if (missedRecords.size > 5) {
+                            TextButton(onClick = { showAllMissedRecords = !showAllMissedRecords }) {
+                                Text(if (showAllMissedRecords) "عرض أقل" else "عرض كل الفوائت (${missedRecords.size})")
+                            }
+                        }
+                    }
+                }
                 Text(
                     "الرواتب: ${periodSummary.rawatibCompletedRakaat} / ${periodSummary.rawatibRequiredRakaat} • النوافل: ${periodSummary.additionalNawafilRakaat} • الوتر: ${periodSummary.shafAndWitrRakaat} • القيام: ${periodSummary.qiyamRakaat}",
                     color = muted,
