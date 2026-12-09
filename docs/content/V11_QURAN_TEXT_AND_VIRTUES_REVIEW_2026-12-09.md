@@ -1,0 +1,217 @@
+# V11 Quran text and attached-virtue review — 2026-12-09
+
+## Scope and baseline
+
+- Repository: `Mohammedazizhedia/Azkar`
+- Source: `androidApp/src/main/assets/content/azkar-encyclopedia-v11.source.json`
+- Source SHA on `main`: `e2becc32fd7a3f51d0be029ab1d561c6b44361e5`
+- Exact inventory filter: `note === "قرآن كريم"`
+- Inventory result: **119 rows** out of 291 `master_items`.
+- This review is separate from PR #62 (the 172-row non-Quran/hadith queue). Mixed Qur'an-plus-hadith rows such as ID 240 are not in this exact-note inventory and are cross-referenced from PR #62.
+- This branch is documentation-only. Do not change V11 source text, Qur'an text, importer, or user-facing labels from this review without a separately reviewed proposal.
+
+## Verification standard
+
+1. Verify every displayed ayah against a pinned Uthmani Mushaf text and the exact surah/ayah range. Use Tanzil Uthmani 1.1 as the comparison baseline: https://tanzil.net/pub/download/index.php. Tanzil states its Uthmani text matches the Madinah Mushaf and allows verbatim use only; it must not be silently normalized or edited. Keep its required attribution and link in any future app integration.
+2. Separately verify whether the verse range is complete, an excerpt, or has a prefixed/suffixed non-Qur'anic phrase.
+3. Separate Qur'anic meaning/context from a claimed special virtue or prescribed use. A verse being Qur'an does not authenticate a special ritual use.
+4. Separate permissibility of general recitation/ruqyah from a narrated fixed count, time, or guaranteed result. Counts such as 3, 7, or “once” are not hadith counts unless the cited evidence explicitly establishes them.
+5. Keep scholarly tafsir/contextual interpretation distinguishable from a guaranteed effect. A verse describing an event involving Musa, the People of the Cave, Lut, or Dhul-Qarnayn is not automatically a formula guaranteeing the same event for every reciter.
+6. Keep hadith grading disagreements visible. “موثوق” can describe the Qur'anic wording, but must not automatically certify every adjacent benefit, count, or ruqyah claim.
+
+## Initial high-priority findings — first review pass
+
+| V11 ID | Finding | Required editorial treatment |
+|---:|---|---|
+| 1 | Al-Fatiha is Qur'an 1:1–7. Its status as the greatest surah and its use in ruqyah are independently supported by hadith (Bukhari 4474 and 2276; Muslim 2201). | Keep the Qur'anic text and the separately sourced virtue. Do not treat the “once” UI default as a fixed Prophetic count for all uses. |
+| 2 | The row displays only al-Baqarah 1–5 but its benefit cites the virtue of taking/reciting **Surah al-Baqarah as a whole** (“أخذها بركة وتركها حسرة”, Muslim 804). | Do not attach the whole-surah virtue to verses 1–5 alone. Either present the full surah as the object of that virtue or state that the five verses are an excerpt and limit their benefit to their meaning. |
+| 3–10 | The listed verses (al-Baqarah 7, 18, 20, 102, 137, 165, 171, 251) are Qur'anic passages, but the individual rows assign fixed 3 / 3-or-7 repetition counts and bespoke protection/defeat outcomes without a specific Prophetic count source in the row. | Keep general Qur'an recitation/ruqyah available, but mark these counts as optional personal organization, not Sunnah or established specific effects. Benefits must describe the verse's meaning rather than promise a guaranteed result. |
+| 11 | Ayat al-Kursi is correctly identified as al-Baqarah 2:255. The row's “protected from jinn until evening” benefit cites al-Hakim, Nasa'i, and al-Tabarani and al-Albani's grading, but the exact morning/evening report and its route must be distinguished from the stronger bedtime report (Bukhari 5010) and post-obligatory-prayer report. | Keep the verse. Verify the precise cited chain/wording for the morning/evening benefit and do not merge the three distinct contexts/counts. |
+| 12 | Al-Baqarah 2:285–286 and the night virtue “كفتاه” are supported by Bukhari 5009 and Muslim 808. The explanatory parenthesis “كفتاه من كل سوء وشر ومن قيام الليل” is tafsir/explanation, not the literal wording of the hadith. | Keep the hadith virtue, but label the parenthetical interpretation as scholarly explanation, not as the matn's exact wording. |
+| 13–22 | These passages (Al Imran 26, 54, 126, 139, 160; al-Nisa 45; al-Ma'idah 11; al-An'am 61/103; al-A'raf 46) have generic counts of 1/3 or 3 and benefits framed as protection, victory, concealment, or divine defense. The source rows do not provide specific transmitted counts for those verse selections. | Present them as selected Qur'anic reflections/duas, not as a prescribed quantified wird with guaranteed worldly outcomes. |
+| 23 | Al-A'raf 7:117–122 is an established Qur'anic account of Musa's contest with the magicians and is used by scholars in ruqyah. The row's 3-or-7 count and reading over a patient/water are not a fixed count established by the cited Qur'anic text. | May be listed as Qur'an recited in ruqyah; label the count as optional/ruqyah practice, not a Prophetic specification. Avoid the categorical guarantee that it removes every type of eaten/drunk/knotted magic. |
+| 24 | Al-A'raf 7:200 commands seeking refuge when provoked by Satan. The row's single count is not itself a prescribed count; the context of seeking refuge is valid. | Keep the meaning/context; present the isti'adha wording and the verse as distinct if needed. Avoid presenting “once” as a special hadith count. |
+| 25 | Al-Anfal 8:30 describes the plot against the Prophet and Allah's counter-plan. | The verse is not a general formula promising to nullify every plot when recited. Keep contextual meaning, remove guaranteed-effect phrasing. |
+| 26 | At-Tawbah 9:129 is Qur'an, but the seven-times promise “كفاه الله ما أهمه” comes from the separate Abu al-Darda report (Abu Dawud 5081), not from the verse itself. That report is mawquf and has a serious grading dispute (see PR #62, ID 97). | Split the Qur'anic verse from the companion report. Do not label the combined row unqualified “موثوق”; show the report's mawquf status and grading disagreement, or remove the seven-times promise pending second review. |
+| 27–35 | Yونس 10:21; Yunus 10:81–82; Hud 11:52; Yusuf 12:64; ar-Ra'd 13:11/42; Ibrahim 14:46; al-Hijr 15:9/17 are meaningful Qur'anic passages, but the rows assign fixed 3/7 counts and specific protection/anti-magic/anti-conspiracy results without a transmitted count or a specific hadith for these exact verse selections. | Keep general recitation/ruqyah as appropriate, but do not turn contextual meanings into guaranteed individual protection. Fixed counts must be removed as Sunnah claims or clearly labelled personal repetition settings. |
+| 34–35 | Al-Hijr 15:9 and 15:17 speak about preservation of the Reminder and protection of the heaven. The latter context is not a direct promise that reciting these two verses three times protects an individual from devils. | Correct the benefit description to the verse's context; do not describe the pair as a specific prophetic protection formula without independent evidence. |
+| 36 | Al-Isra 17:45–46 describes a veil between the Prophet and those who disbelieve when the Qur'an is recited. Tafsir mentions the context of the Prophet's concealment from Quraysh; it does not establish a universal guaranteed veil for every reciter. | Label the historical/contextual tafsir accurately. Remove the guaranteed protection from attackers/devils and the fixed three-times claim unless independently sourced. |
+| 37 | Al-Kahf 18:11 says Allah caused the People of the Cave to be struck upon their ears for years (sleep); it does not say they became invisible to observers. | The row's “آيات الستر والإخفاء عن أعين الظلمة” benefit is not the verse's stated meaning. Correct it to the sleep/People of the Cave context. No fixed three-times count is established. |
+| 38–39 | Al-Kahf 18:16 and 18:18–19 describe the youths' withdrawal and their state in the cave. The “concealment” inference is contextual, not a general recitation guarantee. ID 39 also has two alternative counts in one field and duplicated/overlapping benefit prose. | Keep as Qur'anic narrative/dua selections; clarify context, remove guaranteed invisibility, and resolve the mixed count field. |
+| 41 | Al-Kahf 18:96 describes Dhul-Qarnayn's barrier between two mountains against Ya'juj and Ma'juj. | It is not a general protective barrier formula for every reciter. Correct the benefit to its narrative context and remove the unsupported count. |
+| 42 | Taha 20:69 contains the statement that the magicians' craft is only a magician's plot and that the magician does not succeed. Ibn Baz includes it among verses used in ruqyah. | Keep the ruqyah-use attribution as scholarly practice, but do not state a fixed 3/7 count or guaranteed destruction of every magician's effect as a Prophetic specification. |
+| 43 | Al-Anbiya 21:70 is the account of the plot against Ibrahim being made the losers. | Do not promise that reciting it causes every plot to turn against its makers. Remove unsupported fixed count. |
+| 44 | Al-Anbiya 21:87 contains the supplication of Dhun-Nun. Tirmidhi 3505 supports the virtue of the supplication in distress. | Keep the authentic/graded hadith virtue with its wording and grade, but do not invent a fixed repetition count. The verse's narrative opening should remain distinguishable from the supplication itself. |
+| 45–49 | These selections (al-Hajj 22:38–40; ash-Shu'ara 26:212; al-Qasas 28:11/35; ar-Rum 30:47) describe divine defense, the devils' inability to hear, Musa's support, and the aid given to believers. | Their narrative/theological meaning is sound, but the row-specific claims of an invisible shield, guaranteed victory, or blocking all hostile plans are not established by the verse alone. Counts of three are not established. |
+| 50 | **Major mismatched record:** the text is the complete Surah as-Sajdah (32:1–30), but the benefit says “Surah al-Mulk intercedes...” and the source cites Tirmidhi 2892. Tirmidhi 2892 reports that the Prophet did not sleep until reciting **both** “Alif Lam Mim Tanzil” (as-Sajdah) and “Tabarak alladhi biyadihi al-mulk” (al-Mulk). | Correct the benefit to identify the two-surah bedtime practice, and do not attach al-Mulk's independent intercession virtue to as-Sajdah alone. Either include the second surah as a separate linked entry or make the paired practice explicit. |
+| 51 | Al-Ahzab 33:56 is the Qur'anic command to send blessings and peace upon the Prophet. | The general command is accurate. Any count of one or “as much as possible” is an app/UI choice, not a fixed verse count. |
+| 52–54 | Saba 34:54; Fatir 35:10/43 are verses about the disbelievers' regret, good words rising to Allah, and the consequence of evil plotting. | They do not establish a three-times protective barrier or guaranteed reversal of every plot. Correct benefits to the actual context and label counts optional. |
+| 55 | Yasin 36:8–9 is linked in V11 to the Prophet's Hijrah concealment story, but the commonly cited report concerns reciting the **opening of Yasin** (often described as its first verses), not a clean proof that reciting only 36:8–9 three or seven times makes the reciter invisible. The row's benefit repeats this story in several variants. | Verify the exact sira report and recited verse range; do not attribute the entire concealment event to this exact two-verse text or to a three/seven count. Keep the historical account distinct from a guaranteed contemporary effect. |
+| 56–59 | Yasin 36:66–67; as-Saffat 37:7; Sad 38:32 and other narrative passages are assigned personal shielding/eye-blinding/vanishing benefits not stated as general recitation promises by their Qur'anic context. In particular, Sad 38:32 concerns Sulayman's attention to the horses and the setting of the sun, not an invisibility formula. | Correct benefits to their actual context; remove unsupported fixed counts and guaranteed effects. |
+| 60–68 | Ghafir 40:44–45/51; Fussilat 41:12; az-Zukhruf 43:13–14; al-Fath 48:20/24; al-Qamar 54:37; al-Hadid 57:13; al-Munafiqun 63:8 are Qur'anic passages, but many rows attach three-times counts and individual promises of protection, victory, concealment, or an impermeable barrier. | Verify each passage's immediate context; do not promote an explanatory reflection to a guaranteed personal effect or fixed Sunnah count. ID 63 is separately supported as the travel/ride remembrance by Muslim 1342, and is already covered in PR #62 ID 240 (but its wrapper braces need correction). |
+| 69 | Full Surah al-Mulk is correctly present. Its intercession virtue is specifically Tirmidhi 2891 (Abu Hurayrah; Tirmidhi grades it hasan). Tirmidhi 2892 is a different report about reciting both as-Sajdah and al-Mulk before sleep. The grave-punishment wording comes from Tirmidhi 2890, whose grading is disputed/weak in some editions/assessments. | Separate the intercession virtue (2891), paired bedtime practice (2892), and grave-punishment report (2890) with its grading disagreement. Do not cite 2892 as the source for al-Mulk's intercession. |
+| 70 | Al-Qalam 68:51–52 is often discussed in tafsir in connection with the evil eye, but the verse itself is not a fixed three-times ruqyah instruction and does not say it independently cancels the evil eye. | Present the tafsir interpretation as interpretation; do not state a prescribed count or a guaranteed anti-eye effect. |
+| 71–74 | Al-Jinn 72:9; al-Mutaffifin 83:15; at-Tariq 86:4 and 86:15–17 describe devils' eavesdropping, the disbelievers' veil from their Lord, every soul's guardian, and the disbelievers' plotting. | These are not general personal protection/anti-plot formulas. Correct benefits to their context and remove unsupported three-times claims. |
+| 75 | Al-Kafirun 109:1–6 before sleep has a separate report in Abu Dawud 5055/Tirmidhi 3403 describing it as a disavowal of shirk. | Keep the bedtime context with the report and its grade. Do not treat the count as more than the reported single recitation. |
+| 76–78 | Al-Ikhlas, al-Falaq, and an-Nas recited three times morning/evening are supported by Abu Dawud 5082 and Tirmidhi 3575. Their recitation before sleep is also supported in a separate report (Bukhari 5017). | Preserve the three-times morning/evening Sunnah and the separate bedtime practice. Do not imply that the same three-times count is prescribed in every listed group (e.g. after each prayer); distinguish after-prayer recitation from morning/evening and bedtime. |
+| 196 | Duplicate full Surah al-Mulk record of ID 69. | Consolidate duplicates without losing separate virtue references and their grading differences. |
+| 197 | Al-Mulk 67:3–4 is Qur'an, but V11 itself admits that specializing it as ruqyah for the evil eye is ijtihad and that no Prophetic hadith establishes that specialization. The row still sets three repetitions. | Keep any such selection explicitly marked as personal/ijtihadi, not “موثوق” as a special ruqyah formula; remove the fixed count as a Sunnah claim. |
+
+## Initial audit conclusions
+
+- The exact Qur'anic source text has **not yet been byte/character-compared** against the pinned Tanzil Uthmani 1.1 dataset. The above is a source/context and editorial-risk pass, not a completed letter-by-letter mushaf verification.
+- Many entries in IDs 3–10, 13–22, 25, 27–35, 37–43, 45–49, 52–68, and 70–74 are selected verses with personal counts and guaranteed-effect language. These need a common editorial rule: recitation is permissible, but fixed count and specific effect are not Sunnah without evidence.
+- ID 50 is a clear source/benefit mismatch (as-Sajdah text vs al-Mulk intercession).
+- ID 69 cites the wrong Tirmidhi number for the intercession virtue and combines distinct reports; ID 196 duplicates it.
+- IDs 26 and 97 share the disputed Abu al-Darda report; keep the disagreement visible.
+- IDs 2 and 12 need careful separation between the displayed excerpt and the virtue of the full surah/ayah set.
+- IDs 36, 37, 39, 41, 47, 48, 55, 59, 66, 72, and 73 apply context-specific passages to universal protective outcomes without a specific proof for that application.
+
+## Full 119-row inventory (exact filter: note = قرآن كريم)
+
+| ID | Surah/ayah reference in V11 | Current default count |
+|---:|---|---|
+| 1 | الفاتحة : 1-7 | مَرَّةً وَاحِدَةً |
+| 2 | البقرة : 1-5 | مَرَّةً وَاحِدَةً |
+| 3 | البقرة : 7 | ثَلَاثَ مَرَّاتٍ |
+| 4 | البقرة : 18 | ثَلَاثَ مَرَّاتٍ |
+| 5 | البقرة : 20 | مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا |
+| 6 | البقرة : 102 | ثَلَاثَ مَرَّاتٍ |
+| 7 | البقرة : 137 | ثَلَاثَ مَرَّاتٍ أَوْ سَبْعًا |
+| 8 | البقرة : 165 | ثَلَاثَ مَرَّاتٍ |
+| 9 | البقرة : 171 | ثَلَاثَ مَرَّاتٍ |
+| 10 | البقرة : 251 | مَرَّةً وَاحِدَةً |
+| 11 | البقرة : 255 | مَرَّةً وَاحِدَةً |
+| 12 | البقرة : 285-286 | مَرَّةً وَاحِدَةً |
+| 13 | آل عمران : 26 | مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا |
+| 14 | آل عمران : 54 | ثَلَاثَ مَرَّاتٍ |
+| 15 | آل عمران : 126 | مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا |
+| 16 | آل عمران : 139 | مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا |
+| 17 | آل عمران : 160 | مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا |
+| 18 | النساء : 45 | ثَلَاثَ مَرَّاتٍ |
+| 19 | المائدة : 11 | مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا |
+| 20 | الأنعام : 61 | مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا |
+| 21 | الأنعام : 103 | مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا |
+| 22 | الأعراف : 46 | مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا |
+| 23 | الأعراف : 117-122 | ثَلَاثَ مَرَّاتٍ أَوْ سَبْعًا (تُقْرَأُ عَلَى الْمَرِيضِ أَوْ فِي الْمَاءِ) |
+| 24 | الأعراف : 200 | مَرَّةً وَاحِدَةً |
+| 25 | الأنفال : 30 | مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا |
+| 26 | التوبة : 129 | سَبْعَ مَرَّاتٍ |
+| 27 | يونس : 21 | ثَلَاثَ مَرَّاتٍ |
+| 28 | يونس : 81-82 | ثَلَاثَ مَرَّاتٍ أَوْ سَبْعًا |
+| 29 | هود : 52 | مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا |
+| 30 | يوسف : 64 | ثَلَاثَ مَرَّاتٍ أَوْ سَبْعًا |
+| 31 | الرعد : 11 | مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا |
+| 32 | الرعد : 42 | ثَلَاثَ مَرَّاتٍ |
+| 33 | إبراهيم : 46 | ثَلَاثَ مَرَّاتٍ |
+| 34 | الحجر : 9 | ثَلَاثَ مَرَّاتٍ |
+| 35 | الحجر : 17 | ثَلَاثَ مَرَّاتٍ |
+| 36 | الإسراء : 45-46 | ثَلَاثَ مَرَّاتٍ |
+| 37 | الكهف : 11 | ثَلَاثَ مَرَّاتٍ |
+| 38 | الكهف : 16 | مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا |
+| 39 | الكهف : 18-19 | ثَلَاثَ مَرَّاتٍ / مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا |
+| 41 | الكهف : 96 | مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا |
+| 42 | طه : 69 | ثَلَاثَ مَرَّاتٍ أَوْ سَبْعًا |
+| 43 | الأنبياء : 70 | ثَلَاثَ مَرَّاتٍ |
+| 44 | الأنبياء : 87 | مَرَّةً وَاحِدَةً أَوْ يُكَرِّرُهَا |
+| 45 | الحج : 38-40 | ثَلَاثَ مَرَّاتٍ |
+| 46 | الشعراء : 212 | ثَلَاثَ مَرَّاتٍ |
+| 47 | القصص : 11 | ثَلَاثَ مَرَّاتٍ |
+| 48 | القصص : 35 | ثَلَاثَ مَرَّاتٍ |
+| 49 | الروم : 47 | مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا |
+| 50 | السجدة : 1-30 | مَرَّةً وَاحِدَةً قَبْلَ النَّوْمِ |
+| 51 | الأحزاب : 56 | مَرَّةً وَاحِدَةً أَوْ مَا تَيَسَّرَ |
+| 52 | سبأ : 54 | ثَلَاثَ مَرَّاتٍ |
+| 53 | فاطر : 10 | مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا |
+| 54 | فاطر : 43 | ثَلَاثَ مَرَّاتٍ |
+| 55 | يس : 8-9 | ثَلَاثَ مَرَّاتٍ أَوْ سَبْعًا / ثَلَاثَ مَرَّاتٍ |
+| 56 | يس : 66-67 | ثَلَاثَ مَرَّاتٍ |
+| 57 | الصافات : 7 | ثَلَاثَ مَرَّاتٍ |
+| 58 | الصافات : 98 | ثَلَاثَ مَرَّاتٍ |
+| 59 | ص : 32 | مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا |
+| 60 | غافر : 44-45 | ثَلَاثَ مَرَّاتٍ |
+| 61 | غافر : 51 | مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا |
+| 62 | فصلت : 12 | ثَلَاثَ مَرَّاتٍ |
+| 63 | الزخرف : 13-14 | مَرَّةً وَاحِدَةً عِنْدَ الرُّكُوبِ |
+| 64 | الفتح : 20 | مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا |
+| 65 | الفتح : 24 | مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا |
+| 66 | القمر : 37 | ثَلَاثَ مَرَّاتٍ |
+| 67 | الحديد : 13 | مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا |
+| 68 | المنافقون : 8 | ثَلَاثَ مَرَّاتٍ |
+| 69 | الملك : 1-30 | مَرَّةً وَاحِدَةً قَبْلَ النَّوْمِ / ثَلَاثَ مَرَّاتٍ |
+| 70 | القلم : 51-52 | ثَلَاثَ مَرَّاتٍ |
+| 71 | الجن : 9 | ثَلَاثَ مَرَّاتٍ |
+| 72 | المطففين : 15 | مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا |
+| 73 | الطارق : 4 | مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا |
+| 74 | الطارق : 15-17 | ثَلَاثَ مَرَّاتٍ |
+| 75 | الكافرون : 1-6 | مَرَّةً وَاحِدَةً ثُمَّ النَّوْمُ عَلَى خَاتِمَتِهَا |
+| 76 | الإخلاص : 1-4 | ثَلَاثَ مَرَّاتٍ |
+| 77 | الفلق : 1-5 | ثَلَاثَ مَرَّاتٍ |
+| 78 | الناس : 1-6 | ثَلَاثَ مَرَّاتٍ |
+| 196 | الملك : 1-30 | مَرَّةً وَاحِدَةً قَبْلَ النَّوْمِ |
+| 197 | الملك : 3-4 | ثَلَاثَ مَرَّاتٍ |
+| 216 | البقرة : 127-128 | مَا تَيَسَّرَ |
+| 217 | البقرة : 201 | مَا تَيَسَّرَ |
+| 218 | البقرة : 250 | مَا تَيَسَّرَ |
+| 219 | آل عمران : 8 | مَا تَيَسَّرَ |
+| 220 | آل عمران : 38 | مَا تَيَسَّرَ |
+| 221 | إبراهيم : 40 | مَا تَيَسَّرَ |
+| 222 | طه : 25-28 | مَا تَيَسَّرَ |
+| 223 | طه : 114 | مَا تَيَسَّرَ |
+| 224 | الكهف : 10 | مَا تَيَسَّرَ |
+| 225 | الفرقان : 74 | مَا تَيَسَّرَ |
+| 247 | آل عمران : 135 | مَا تَيَسَّرَ |
+| 250 | الحشر : 22-24 | مَا تَيَسَّرَ |
+| 264 | البقرة : 285 | مَا تَيَسَّرَ |
+| 265 | البقرة : 286 | مَا تَيَسَّرَ |
+| 266 | آل عمران : 53 | مَا تَيَسَّرَ |
+| 267 | آل عمران : 147 | مَا تَيَسَّرَ |
+| 268 | آل عمران : 191-194 | مَا تَيَسَّرَ |
+| 269 | الأعراف : 23 | مَا تَيَسَّرَ |
+| 270 | الأعراف : 47 | مَا تَيَسَّرَ |
+| 271 | الأعراف : 126 | مَا تَيَسَّرَ |
+| 272 | الأعراف : 151 | مَا تَيَسَّرَ |
+| 273 | يونس : 85-86 | مَا تَيَسَّرَ |
+| 274 | هود : 47 | مَا تَيَسَّرَ |
+| 275 | يوسف : 101 | مَا تَيَسَّرَ |
+| 276 | إبراهيم : 40-41 | مَا تَيَسَّرَ |
+| 277 | الأنبياء : 89 | مَا تَيَسَّرَ |
+| 278 | المؤمنون : 97-98 | مَا تَيَسَّرَ |
+| 279 | المؤمنون : 109 | مَا تَيَسَّرَ |
+| 280 | المؤمنون : 118 | مَا تَيَسَّرَ |
+| 281 | الفرقان : 65 | مَا تَيَسَّرَ |
+| 282 | الشعراء : 83-85 | مَا تَيَسَّرَ |
+| 283 | النمل : 19 | مَا تَيَسَّرَ |
+| 284 | القصص : 16 | مَا تَيَسَّرَ |
+| 285 | العنكبوت : 30 | مَا تَيَسَّرَ |
+| 286 | الصافات : 100 | مَا تَيَسَّرَ |
+| 287 | غافر : 7-9 | مَا تَيَسَّرَ |
+| 288 | الأحقاف : 15 | مَا تَيَسَّرَ |
+| 289 | الحشر : 10 | مَا تَيَسَّرَ |
+| 290 | الممتحنة : 4 | مَا تَيَسَّرَ |
+| 291 | التحريم : 8 | مَا تَيَسَّرَ |
+
+## Remaining work
+
+1. Complete exact Arabic text comparison for all 119 rows against Tanzil Uthmani 1.1, including ayah numbers, hamza/alif carriers, diacritics, waqf marks, and exact range boundaries. Do not “normalize” the Quranic text in-place; record differences and use the approved canonical format.
+2. Audit the remaining Qur'anic rows outside IDs 1–78 and 196–197, 216–225, 247, 250, 264–291 for source/benefit/count associations.
+3. Cross-reference mixed records in PR #62 (including ID 240) to avoid duplicate or contradictory corrections.
+4. Only after a second qualified Qur'an reviewer signs off should any source JSON corrections be proposed in a separate branch.
+
+## Sources and references
+
+- Tanzil Quran text download and terms: https://tanzil.net/pub/download/index.php
+- Tanzil documentation on Uthmani text matching the Madinah Mushaf: https://tanzil.net/docs/
+- Bukhari 4474 / Fatiha virtue and ruqyah: https://sunnah.com/bukhari:4474 and https://sunnah.com/bukhari:2276
+- Muslim 804 / Surah al-Baqarah: https://sunnah.com/muslim:804
+- Bukhari 5009 / Muslim 808 / last two verses of al-Baqarah: https://sunnah.com/bukhari:5009 and https://sunnah.com/muslim:808
+- Tirmidhi 2891 / al-Mulk intercession: https://sunnah.com/tirmidhi:2891
+- Tirmidhi 2892 / as-Sajdah and al-Mulk before sleep: https://sunnah.com/tirmidhi:2892
+- Tirmidhi 2890 / grave-punishment report and grading: https://sunnah.com/tirmidhi:2890
+- Abu Dawud 5082 / Tirmidhi 3575 / three Quls morning/evening: https://sunnah.com/abudawud:5082 and https://sunnah.com/tirmidhi:3575
+- Tirmidhi 3505 / supplication of Dhun-Nun: https://sunnah.com/tirmidhi:3505
+- PR #62 / Abu al-Darda report and grading disagreement: https://github.com/Mohammedazizhedia/Azkar/pull/62
+
+## Status
+
+Documentation-only initial pass. No source JSON or runtime code has been changed. Not all 119 texts have yet received exact Uthmani string comparison, and the remaining IDs still need detailed review. No APK/build/device verification is claimed.
