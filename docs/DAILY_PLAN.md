@@ -190,7 +190,7 @@ Dedup:
 
 
 ## Closed-day write serialization hardening — 2026-12-09
-- Strengthened the persistence guard from a check-then-write sequence to a shared process-wide lock. `DailyPlanClosureStore.withOpenDate` serializes plan/Quran/dhikr writes against day closure, preventing an in-process write from racing the close operation.
+- Strengthened the persistence guard from a check-then-write sequence to a shared process-wide lock. `close()` uses the same lock, making closure and all guarded writes mutually exclusive within the app process. `DailyPlanClosureStore.withOpenDate` serializes plan/Quran/dhikr writes against day closure, preventing an in-process write from racing the close operation.
 - All four `DailyPlanStore` mutation paths now execute inside that shared guard; unreadable closure records still fail closed. Nested writes use the same re-entrant JVM monitor.
 - The Android instrumentation regression test exercises save, Quran-page recording, dhikr completion, and corrupt-plan recovery after closure. It remains pending execution on an Android emulator/device; CI compiles instrumentation sources only.
 - Exact-head workflow must pass before this batch is considered validated. PR #43 remains draft/unmerged; no APK/device acceptance is claimed.
