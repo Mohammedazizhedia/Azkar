@@ -1,0 +1,178 @@
+package ai.bfb.azkar
+
+import ai.bfb.azkar.domain.experience.BubbleDhikrCandidate
+import ai.bfb.azkar.domain.experience.BubbleDhikrSelector
+import ai.bfb.azkar.domain.experience.DhikrBubblePreferences
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.delay
+
+private data class RisingDhikrBubble(
+    val instanceId: Int,
+    val candidate: BubbleDhikrCandidate,
+    val horizontalFraction: Float
+)
+
+/**
+ * First in-app Chain of Bubbles renderer. Scheduling is bounded by the saved
+ * user preferences; each bubble receives a source-backed candidate and keeps
+ * the exact text while rising. The outside-app chain remains a separate gate.
+ */
+@Composable
+internal fun ChainOfBubblesOverlay(
+    preferences: DhikrBubblePreferences,
+    candidates: List<BubbleDhikrCandidate>,
+    modifier: Modifier = Modifier
+) {
+    val active = remember { mutableStateListOf<RisingDhikrBubble>() }
+
+    LaunchedEffect(
+        preferences.chainEnabled,
+        preferences.chainIntervalSeconds,
+        preferences.bubblesPerChain,
+        preferences.maxConcurrentBubbles,
+        preferences.chainCount,
+        preferences.chainBubbleSizeDp,
+        preferences.chainRiseDurationSeconds,
+        candidates
+    ) {
+        active.clear()
+        if (!preferences.enabled || !preferences.showInApp || !preferences.chainEnabled || candidates.isEmpty()) {
+            return@LaunchedEffect
+        }
+
+        var emittedChains = 0
+        var serial = 0
+        var previousId: String? = null
+        val spacingMs = (preferences.chainIntervalSeconds * 1_000L /
+            preferences.bubblesPerChain).coerceAtLeast(700L)
+
+        while (preferences.chainCount == 0 || emittedChains < preferences.chainCount) {
+            repeat(preferences.bubblesPerChain) {
+                while (active.size >= preferences.maxConcurrentBubbles) delay(160L)
+                val candidate = BubbleDhikrSelector.next(previousId, candidates) ?: return@repeat
+                previousId = candidate.id
+                val slot = serial % 5
+                val fraction = when (slot) {
+                    0 -> .18f
+                    1 -> .38f
+                    2 -> .62f
+                    3 -> .82f
+                    else -> .50f
+                }
+                active.add(RisingDhikrBubble(serial++, candidate, fraction))
+                delay(spacingMs)
+            }
+            emittedChains++
+            if (preferences.chainCount == 0 || emittedChains < preferences.chainCount) {
+                delay(preferences.chainIntervalSeconds * 1_000L)
+            }
+        }
+    }
+
+    BoxWithConstraints(modifier = modifier.fillMaxSize()) {
+        active.toList().forEach { bubble ->
+            key(bubble.instanceId) {
+                RisingBubbleItem(
+                    bubble = bubble,
+                    screenWidth = maxWidth,
+                    screenHeight = maxHeight,
+                    size = preferences.chainBubbleSizeDp.dp,
+                    riseDurationMs = preferences.chainRiseDurationSeconds * 1_000,
+                    onExpired = { active.removeAll { it.instanceId == bubble.instanceId } }
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun RisingBubbleItem(
+    bubble: RisingDhikrBubble,
+    screenWidth: Dp,
+    screenHeight: Dp,
+    size: Dp,
+    riseDurationMs: Int,
+    onExpired: () -> Unit
+) {
+    val progress = remember(bubble.instanceId) { Animatable(0f) }
+    var expanded = remember(bubble.instanceId) { androidx.compose.runtime.mutableStateOf(false) }
+
+    LaunchedEffect(bubble.instanceId) {
+        progress.animateTo(1f, tween(riseDurationMs.coerceIn(3_000, 60_000)))
+        delay(250L)
+        onExpired()
+    }
+
+    val diameter = if (expanded.value) (size * 2.8f).coerceAtMost(220.dp) else size
+    val x = (screenWidth * bubble.horizontalFraction - diameter / 2).coerceIn(0.dp, (screenWidth - diameter).coerceAtLeast(0.dp))
+    val y = screenHeight * (1f - progress.value) - diameter * progress.value
+
+    Box(
+        modifier = Modifier
+            .offset(x = x, y = y)
+            .size(diameter)
+            .shadow(14.dp, CircleShape, clip = false)
+            .clip(CircleShape)
+            .background(
+                Brush.radialGradient(
+                    listOf(
+                        Color.White.copy(alpha = .96f),
+                        Color(0xFFB9E7E5).copy(alpha = .86f),
+                        Color(0xFF9BB7E7).copy(alpha = .74f),
+                        Color(0xFFE8D8F3).copy(alpha = .72f)
+                    )
+                )
+            )
+            .border(1.2.dp, Brush.sweepGradient(listOf(Color.White, Color(0xFFB5E7E8), Color(0xFFE6D8F5), Color.White)), CircleShape)
+            .pointerInput(bubble.instanceId) {
+                detectTapGestures(onTap = { expanded.value = !expanded.value })
+            },
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = bubble.candidate.text,
+            color = Color(0xFF173B3A),
+            textAlign = TextAlign.Center,
+            style = MaterialTheme.typography.bodySmall,
+            fontSize = if (expanded.value) 15.sp else (preferencesFontSize(size)).sp,
+            lineHeight = if (expanded.value) 23.sp else 15.sp,
+            modifier = Modifier
+                .fillMaxSize(.78f)
+                .verticalScroll(rememberScrollState())
+                .padding(if (expanded.value) 12.dp else 5.dp)
+        )
+    }
+}
+
+private fun preferencesFontSize(size: Dp): Float = (size.value / 7f).coerceIn(8f, 13f)
