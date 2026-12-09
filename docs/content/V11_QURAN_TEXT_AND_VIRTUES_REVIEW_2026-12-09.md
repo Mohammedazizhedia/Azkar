@@ -59,7 +59,7 @@
 
 ## Initial audit conclusions
 
-- The exact Qur'anic source text has **not yet been byte/character-compared** against the pinned Tanzil Uthmani 1.1 dataset. The above is a source/context and editorial-risk pass, not a completed letter-by-letter mushaf verification.
+- The exact Qur'anic source text has **not yet been cleared by a completed letter-by-letter comparison** against the selected KFGQPC Hafs 3.0 reference. The above is a source/context and editorial-risk pass, not final text clearance.
 - Many entries in IDs 3–10, 13–22, 25, 27–35, 37–43, 45–49, 52–68, and 70–74 are selected verses with personal counts and guaranteed-effect language. These need a common editorial rule: recitation is permissible, but fixed count and specific effect are not Sunnah without evidence.
 - ID 50 is a clear source/benefit mismatch (as-Sajdah text vs al-Mulk intercession).
 - ID 69 cites the wrong Tirmidhi number for the intercession virtue and combines distinct reports; ID 196 duplicates it.
@@ -193,15 +193,14 @@
 
 ## Remaining work
 
-1. Complete exact Arabic text comparison for all 119 rows against Tanzil Uthmani 1.1, including ayah numbers, hamza/alif carriers, diacritics, waqf marks, and exact range boundaries. Do not “normalize” the Quranic text in-place; record differences and use the approved canonical format.
+1. Complete the exact Arabic text comparison for all 119 rows against the selected KFGQPC Hafs 3.0 reference. Distinguish code-point differences, Uthmanic/imla'i spelling, small-letter signs, word-boundary conventions, and excerpt boundaries. Never normalize or rewrite Quranic text in-place.
 2. Audit the remaining Qur'anic rows outside IDs 1–78 and 196–197, 216–225, 247, 250, 264–291 for source/benefit/count associations.
 3. Cross-reference mixed records in PR #62 (including ID 240) to avoid duplicate or contradictory corrections.
 4. Only after a second qualified Qur'an reviewer signs off should any source JSON corrections be proposed in a separate branch.
 
 ## Sources and references
 
-- Tanzil Quran text download and terms: https://tanzil.net/pub/download/index.php
-- Tanzil documentation on Uthmani text matching the Madinah Mushaf: https://tanzil.net/docs/
+- KFGQPC official Hafs 3.0 source, description, and published ZIP checksum: https://qurancomplex.gov.sa/fonts/hafs
 - Bukhari 4474 / Fatiha virtue and ruqyah: https://sunnah.com/bukhari:4474 and https://sunnah.com/bukhari:2276
 - Muslim 804 / Surah al-Baqarah: https://sunnah.com/muslim:804
 - Bukhari 5009 / Muslim 808 / last two verses of al-Baqarah: https://sunnah.com/bukhari:5009 and https://sunnah.com/muslim:808
@@ -271,7 +270,7 @@ Documentation-only initial pass. No source JSON or runtime code has been changed
 - IDs 270, 279, 287, 290, and 291 should retain their correct speaker/context attribution.
 - No source text has been edited in this audit.
 
-**Coverage note:** this semantic pass now includes the listed late-range rows. Exact character-by-character comparison of all 119 rows against Tanzil Uthmani 1.1 remains a separate pending gate.
+**Coverage note:** this semantic pass now includes the listed late-range rows. Exact character-by-character comparison of all 119 rows against the selected KFGQPC Hafs 3.0 reference remains a separate pending gate.
 
 
 ## Pinned canonical source and preliminary comparison — 2026-12-09
