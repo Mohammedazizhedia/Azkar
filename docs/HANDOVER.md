@@ -1337,3 +1337,5 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - Latest branch/PR head: `1cf810bcd84f6db77ffce88fbb24d4692183bd4d`. Run #2246 was running for an earlier PR event SHA and does not yet establish success for this exact head.
 
 - Chain scheduling is now lifecycle-aware: it cancels/clears active bubbles when the app leaves STARTED state and resumes only while the app is foregrounded.
+
+- Chain bubbles now remain available after reaching the top while expanded for reading; the lifetime cleanup resumes after the user collapses the bubble (long-press burst still removes it).
