@@ -189,8 +189,7 @@ object AzkarEncyclopediaJsonImporter {
             .singleOrNull { it.optInt("id", -1) == 69 }
             ?: error("V11 source is missing the canonical Surah Al-Mulk record (ID 69).")
         val alMulkFingerprint = normalizeQuranComparisonText(alMulkSourceRecord.getString("text"))
-        require(alMulkFingerprint.contains("تباركالذيبيـدهالملك") ||
-            alMulkFingerprint.contains("تباركالذييدهالملك")) {
+        require(alMulkFingerprint.contains("تباركالذيبيدهالملك")) {
             "V11 source ID 69 no longer matches the expected Surah Al-Mulk text."
         }
         val quranOnlyV11SourceItemIds = (0 until master.length())
@@ -351,7 +350,7 @@ object AzkarEncyclopediaJsonImporter {
             schemaVersion = ContentPackage.CURRENT_SCHEMA_VERSION, contentVersion = "encyclopedia-matrix-draft",
             batch = ContentBatch(
                 id = batchId, revision = 1, status = BatchStatus.DRAFT,
-                sourceDescription = "$sourceTitle؛ صيغة استيراد مصفوفية. استُبعدت $excludedTechnical مادة تقنية و$excludedQuran مادة قرآنية (سورة الملك، ID 69) من حزمة الأذكار مع بقائها محفوظة في ملف المصدر الأصلي لتُعرض عبر المصحف. النصوص والمصادر لم تخضع لتحقق شرعي مستقل. $projectionWarning",
+                sourceDescription = "$sourceTitle؛ صيغة استيراد مصفوفية. استُبعدت $excludedTechnical مادة تقنية و$excludedQuran مادة قرآنية (سورة الملك، IDs ${quranOnlyV11SourceItemIds.sorted().joinToString(" و")}) من حزمة الأذكار مع بقائها محفوظة في ملف المصدر الأصلي لتُعرض عبر المصحف. النصوص والمصادر لم تخضع لتحقق شرعي مستقل. $projectionWarning",
                 submittedAt = root.optString("generated_at", "").takeIf { it.isNotBlank() },
                 changeSummary = "استيراد ${canonicalBySourceId.size} سجل أذكار و${placements.count { it.sectionId != null }} موضعًا ضمن ${displayGroups.size} مجموعة. $projectionWarning"
             ),
