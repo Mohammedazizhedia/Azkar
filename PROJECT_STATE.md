@@ -2145,3 +2145,10 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Wired the outside-app orb to this tested session; vertical reading cannot become horizontal dragging after later diagonal drift, and horizontal drag cannot switch into vertical reading mid-gesture.
 - Added unit tests for vertical-lock, horizontal-lock and reset behavior. Source/test commits: `ae5276f847252759e02333d1a748b5fb3c4911f8`, `b64353629db76d414d4bfcd92079177024b0989b`, `cd5da01311f86bbbe4aa055a757b7221cf3e1847`, `78c4429f7732286ee30abfc06aa83ee55993a67a`.
 - Tests are committed but not executed. CI on exact latest head and physical device validation remain outstanding; PR #71 remains Draft/open/unmerged.
+
+## Bubble gesture-stream cleanup — 2026-12-09
+
+- مراجعة إضافية لخدمة الفقاعة الخارجية كشفت أن جلسة تصنيف محور الإيماءة كانت تُعاد عند `ACTION_DOWN` التالي فقط، لا عند نهاية/إلغاء اللمسة الحالية.
+- عُدّل `OutsideAppDhikrBubbleService` لإعادة ضبط `BubbleOverlayGestureSession` ووضع التحكيم عند `ACTION_UP` و`ACTION_CANCEL`، مع تصفير علامة الحركة عند الإلغاء. هذا يغلق حالة احتفاظ الجلسة بحالة قديمة بعد إنهاء/إلغاء تدفق اللمس.
+- التغيير مصدر فقط؛ لم تُشغّل الاختبارات، ولا يوجد CI على الرأس الجديد أو APK أو تحقق جهاز/TalkBack. يجب إبقاء قبول التمرير واللمس الفعلي مفتوحًا.
+- Commit: `e9b8772fd109e56c6b7d201f3bf57a86f15f1e0f` على فرع PR #71؛ PR يظل Draft ومفتوحًا وغير مدمج.
