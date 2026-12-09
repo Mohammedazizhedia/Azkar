@@ -1385,3 +1385,9 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 ### Accessibility source-text follow-up — 2026-12-09
 - Outside-app orb TextView now exposes the exact source dhikr string through its accessibility content description in both collapsed and expanded modes; RTL is explicit and the TextView is accessibility-focusable.
 - The collapse affordance remains separately labeled. TalkBack output and long-text navigation have not yet been tested on a device.
+
+
+### Persisted long-text preference test coverage — 2026-12-09
+- Added Android instrumentation cases for preference round-trip with long-text mode disabled, the safe default-on behavior for a missing preference, and backward compatibility with legacy `bubble_v1` JSON that predates `longTextDisplayEnabled`.
+- Commit: `ff2daf5623c27b05b86b9073fd1eb6312f6e2366`.
+- These are test-source additions only; they have not been executed. Exact-head CI and physical-device checks for long-text scrolling, gesture arbitration and TalkBack remain required.
