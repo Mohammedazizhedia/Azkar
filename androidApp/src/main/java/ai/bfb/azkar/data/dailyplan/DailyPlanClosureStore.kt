@@ -3,6 +3,8 @@ package ai.bfb.azkar.data.dailyplan
 import android.content.Context
 import android.content.SharedPreferences
 import ai.bfb.azkar.domain.dailyplan.PlanAxis
+import ai.bfb.azkar.domain.dailyplan.PlanDayKind
+import ai.bfb.azkar.domain.dailyplan.DailyPlanEngine
 import org.json.JSONArray
 import org.json.JSONObject
 import java.time.LocalDate
@@ -34,7 +36,8 @@ data class DailyPlanClosureSnapshot(
     val totalItemCount: Int,
     val algorithmVersion: Int = 1,
     /** Frozen item counters, Quran page visits and prayer records at the moment of closure. */
-    val progressSnapshotJson: String = "{}"
+    val progressSnapshotJson: String = "{}",
+    val dayKind: PlanDayKind = DailyPlanEngine.dayKind(date)
 ) {
     init {
         require(timezoneId.isNotBlank())
@@ -114,6 +117,7 @@ class DailyPlanClosureStore(
         put("totalItemCount", snapshot.totalItemCount)
         put("algorithmVersion", snapshot.algorithmVersion)
         put("progressSnapshotJson", snapshot.progressSnapshotJson)
+        put("dayKind", snapshot.dayKind.name)
     }
 
     private fun decode(json: JSONObject): DailyPlanClosureSnapshot {
@@ -138,7 +142,8 @@ class DailyPlanClosureStore(
             recordedItemCount = json.getInt("recordedItemCount"),
             totalItemCount = json.getInt("totalItemCount"),
             algorithmVersion = json.getInt("algorithmVersion"),
-            progressSnapshotJson = json.getString("progressSnapshotJson")
+            progressSnapshotJson = json.getString("progressSnapshotJson"),
+            dayKind = PlanDayKind.valueOf(json.getString("dayKind"))
         )
     }
 
@@ -147,6 +152,6 @@ class DailyPlanClosureStore(
     private companion object {
         const val PREFERENCES_NAME = "azkar_daily_plan_closures_v1"
         const val DAY_PREFIX = "closed_"
-        const val SCHEMA_VERSION = 2
+        const val SCHEMA_VERSION = 3
     }
 }
