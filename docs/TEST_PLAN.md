@@ -1,3 +1,16 @@
+## 2026-12-09 — Side curtain UX repair acceptance (not yet executed)
+
+- [ ] Drag a category across multiple non-adjacent positions in List mode; verify exact drop position and persisted order after process restart.
+- [ ] Repeat category drag/drop in Grid mode; verify target highlighting and normalized IDs.
+- [ ] Drag a subgroup within its parent category; verify it cannot move into another category.
+- [ ] Expand a subgroup, drag a Dhikr entry before/after a non-adjacent sibling, reopen the curtain and verify persisted order remains inside that subgroup.
+- [ ] Cancel/interruption/background during drag must not persist a partial order.
+- [ ] Scroll while dragging near the top/bottom edge; verify auto-scroll and target resolution.
+- [ ] Verify every category, subgroup, Dhikr row and curtain tool is rendered as a compact card with a visible semantic icon when icon display is enabled.
+- [ ] Verify icon-hide preference, labels, selected state, List/compact/Grid layouts, reduced motion, RTL and contrast.
+- [ ] Verify compact width/icon sizing on a phone and Huawei MatePad 2023; no clipping or oversized cards.
+- Execution status: **not run**. Source edits alone do not establish working runtime behavior.
+
 # Azkar — Verification and Release Test Plan
 
 **Status:** Planned; execution is intentionally deferred until the implementation batch is complete.  
