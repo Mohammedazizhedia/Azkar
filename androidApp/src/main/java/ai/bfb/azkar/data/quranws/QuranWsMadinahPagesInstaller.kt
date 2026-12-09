@@ -186,6 +186,8 @@ class QuranWsMadinahPagesInstaller(
             }
         }
 
+    }
+
     private fun sha256(file: File): String {
         val digest = MessageDigest.getInstance("SHA-256")
         FileInputStream(file).use { input ->
@@ -210,6 +212,7 @@ class QuranWsMadinahPagesInstaller(
         private const val DEFAULT_MAX_EXPANDED_BYTES = 512L * 1024 * 1024
         private const val MAX_EXPANDED_BYTES = 512L * 1024 * 1024
         private const val MAX_SINGLE_FILE_BYTES = 64L * 1024 * 1024
+        private const val QVP_HEADER_SIZE = 10
         private val SHA256 = Regex("^[a-fA-F0-9]{64}$")
         private val REQUIRED_ASSETS = setOf(
             "atlas.qva", "atlas.json", "surah-names/qvp/all.qvp",
