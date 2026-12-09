@@ -227,9 +227,11 @@ internal fun AdhkarExperienceSettingsSection() {
                 PreferenceSliderRow("حجم الأيقونات", "${curtain.iconSizeDp} dp", curtain.iconSizeDp.toFloat(), 16f..32f) {
                     saveCurtain(curtain.copy(iconSizeDp = it.toInt().coerceIn(16, 32)))
                 }
-                PreferenceSwitchRow("تقليل الحركة", "استخدام انتقالات أخف للستارة.", curtain.reduceMotion) {
-                    saveCurtain(curtain.copy(reduceMotion = it))
-                }
+                Text(
+                    "التحكم في تقليل حركة انتقالات الستارة مؤجل؛ لن يظهر كمفتاح قبل ربطه فعليًا بحركة الفتح والإغلاق.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
         }
 
