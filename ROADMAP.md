@@ -1085,3 +1085,14 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Normalized 120 standalone Quranic records plus 24 embedded quotations in composite IDs 190, 240, 252, 261, 262 and 263: 144 pairs across 126 source records.
 - Verified that all 291 master rows and all non-text fields remain intact. Source blob SHA: `35c0b0caefb298e081153ee68e4408808a1d55f3`.
 - CI must validate the combined importer, store-migration and presentation changes before merge. Religious text/virtue verification and physical-device SAF/Mushaf acceptance remain separate gates.
+
+
+## 2026-12-09 — PR #55 final review refinement
+
+- [x] Preserve current/staged/approved user content during first V11 source migration; allocate immutable revisions without deleting user batches.
+- [x] Fix ordinary adhkar literal-brace handling so only Quran-referenced legacy `{ }` wrappers are normalized; add regression tests.
+- [x] Lock the V11 import baseline at 288/347/25/0 and explicitly supersede provisional historical counts.
+- [x] Remove the unused Release APK workflow dispatch option; Debug-only artifact workflow remains.
+- [ ] Wait for exact-head CI on PR #55 to pass all JVM, Android instrumentation compilation, Kotlin and lint tasks.
+- [ ] Complete physical-device SAF import validation and independent Quran/hadith/virtue review; the V11 package remains DRAFT.
+- [ ] Resolve Debug signing certificate continuity before producing an update APK: current secret certificate `57fd77f3...` differs from installed Build 10 certificate `baf36530...`.
