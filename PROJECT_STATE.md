@@ -1985,3 +1985,12 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Source scan: 120 standalone Quranic records plus 24 embedded Quranic quotations in composite IDs 190, 240, 252, 261, 262 and 263; **144 canonical wrapper pairs across 126 source records**.
 - Only outer delimiter characters changed. All 291 master rows remain, and all non-text fields were compared and found identical. Final source blob SHA: `35c0b0caefb298e081153ee68e4408808a1d55f3`.
 - Regression coverage checks no referenced Quran passage retains the legacy curly wrapper and verifies the canonical wrapper count. Exact-head CI for the combined V11/import/formatting change is required before merge; no APK or device acceptance is claimed.
+
+
+## PR #55 final review checkpoint — 2026-12-09
+
+- Final parser review found and fixed a case where an ordinary adhkar wrapped entirely in literal `{ }` could be misclassified as Quranic. Legacy curly wrappers now require a parsed surah/ayah reference; explicit Quran ornaments remain canonical. Regression tests cover whole-string literal braces and external references.
+- The V11 import baseline is fixed at 288 records / 347 placements / 25 sections / 0 unclassified. Older provisional counts are superseded; 289/348 is only a supplemental test-fixture count.
+- The Android workflow now exposes only a manual Debug APK option; no Release APK job or dispatch input remains.
+- Latest PR #55 head: `de1a9f0734fea6b9650f3c82da828a70424ce00e`. Exact-head Actions run #48276518066 must be checked after the documentation-only head update; the prior exact head was still pending. The V11 package remains DRAFT pending religious review and physical SAF acceptance.
+- Signing continuity remains blocked: current user keystore fingerprint `57fd77f3...` differs from inspected Build 10 certificate `baf36530...`. No APK is released until update compatibility is resolved safely.
