@@ -65,3 +65,19 @@ No page data, SVG archive, font, QVP bundle, ornaments, or letter layers have be
 ## Current truthful status
 
 The app now has a source adapter for Quran.ws Hafs and a Compose wrapper for its QVP renderer in the feature branch. This is an integration foundation, not a completed 604-page offline Mushaf. No QVP page data is installed, no existing reader route is switched to it, no catalog entry is published, and no APK/device acceptance is claimed.
+
+## Pinned upstream QVP data candidate — data-v0.7.0
+
+The upstream GitHub release metadata for `quran-ws/quran-engine` identifies:
+
+- Tag: `data-v0.7.0`
+- Full Hafs/KFGQPC page archive: `quran-engine-pages-hafs-kfgqpc.tar.gz`
+- Published size: 51,834,293 bytes
+- Published GitHub asset digest: `sha256:ea87660242ebdbffa9aad5014d3b055536df60f4472f9630dd196bc5cd9e0a04`
+- Asset URL: `https://github.com/quran-ws/quran-engine/releases/download/data-v0.7.0/quran-engine-pages-hafs-kfgqpc.tar.gz`
+- The release also lists a separate `ornaments.qvo` asset (1,242,834 bytes; SHA-256 `ce509302fb1d2da595e7fcb4ff3174c589b28d303c83a6a2a5d3ad173d9635c9`) and page/letter sample assets. Do not assume the optional ornaments or letter layers are part of the main archive without inspecting its internal manifest.
+
+**Important:** these are publisher release metadata values, not a locally downloaded-and-recomputed hash. The binary archive could not be materialized in this execution environment, so no extraction, internal `VERSION.json` inspection, page-count audit, or page-level checksum validation is claimed. This exact archive is now the candidate input for the next verification run. Before creating an Azkar catalog entry, download it in a permitted build environment, verify the published outer SHA-256 before extraction, then verify every internal file against `VERSION.json`.
+
+The separate QVP Android 0.11.0 AAR is pinned in Gradle to its official release digest:
+`3205091a23a0d4b722c939424e9835957456ad82283096b2a3de43c7a8679393`.
