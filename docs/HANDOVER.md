@@ -1344,3 +1344,10 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - Main chat is the sole owner of final integration review and merge. Verify current-main compatibility, exact-head CI, and physical Android QA before acceptance.
 - No APK/device test has been run by this handoff. Do not claim validation.
 - Deferred decision: long adhkar should have an option to suppress display; the detailed independent-mode/font/line-spacing controls are pending the user's visual review. Do not implement until explicitly approved.
+
+
+## TRANSFER NOTICE — PR #71 (2026-12-09)
+- Source PR: **#71 — Redesign dhikr bubble as a full-text 3D orb** ([PR #71](https://github.com/Mohammedazizhedia/Azkar/pull/71)); keep OPEN/Draft and unchanged as a reference for other active chats.
+- Transferred implementation destination: [`feature/bubble-experience-main-integration-2026-12-09`](https://github.com/Mohammedazizhedia/Azkar/tree/feature/bubble-experience-main-integration-2026-12-09), based on current `main`.
+- A replacement PR has not yet been created; therefore no replacement PR number/title exists at this checkpoint. Do not invent one.
+- **Removal condition:** after the replacement PR for `feature/bubble-experience-main-integration-2026-12-09` is confirmed MERGED, remove this notice from PR #71 and these branch handoff notes. Until then, preserve the notice.
