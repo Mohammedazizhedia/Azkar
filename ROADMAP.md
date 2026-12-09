@@ -1066,3 +1066,14 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - [ ] Configure and verify the separate Ed25519 catalog signing secret, publish the signed catalog/package, and verify the stable HTTPS URLs before setting the app default catalog URL.
 - [ ] Verify package download/import/offline reading on Android phone and Huawei MatePad. No APK/device acceptance is implied by the CI artifact.
 - Detailed report: `docs/quran/TANZIL_HAFS_TEXT_ADOPTION_2026-12-09.md`.
+
+## 2026-12-09 — V11 import safety and Quran-only routing (updated)
+
+**Status: PR #55 implementation updated and synchronized; exact-head CI running.**
+
+- Final baseline is 288 adhkar / 347 placements / 25 sections / 0 unclassified. Supplemental test merge: 289/348. Source IDs 69 and 196 (duplicate Surah Al-Mulk) and technical ID 260 remain in the original JSON but are excluded from adhkar; Al-Mulk is served by the separate Quran/Mushaf source.
+- master_items.groups remains authoritative for membership; by_sheet supplies optional subgroup headings only for unique exact matches. IDs 221/224 stay at the section root; no guessed subgroup labels.
+- Import preserves proposed-category markers, blank virtues, similar-but-distinct records, and exact repetition wording.
+- First source migration is fail-safe/non-destructive: preserve current, staged and approved packages; create a collision-free immutable source revision; only initialize current when no current package exists.
+- Al-Mulk fingerprint matching strips legacy braces and canonical Quranic ornaments, preserving duplicate detection when the V11 source uses the unified ﴿ ﴾ format.
+- Exit gates: exact-head CI green; inspect unit-test and lint reports; verify Android SAF import and Al-Mulk launch from Mushaf on physical devices; complete separate Quran/hadith/virtue review. Package remains DRAFT; no APK or device acceptance claimed.
