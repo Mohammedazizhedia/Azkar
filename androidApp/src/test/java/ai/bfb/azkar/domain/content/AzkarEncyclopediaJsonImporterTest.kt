@@ -2,6 +2,7 @@ package ai.bfb.azkar.domain.content
 
 import java.io.File
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Assert.assertThrows
 import org.junit.Test
@@ -23,10 +24,10 @@ class AzkarEncyclopediaJsonImporterTest {
             "azkar-encyclopedia-v11-test"
         )
 
-        assertEquals(290, imported.dhikr.size)
-        assertEquals(349, imported.placements.size)
+        assertEquals(289, imported.dhikr.size)
+        assertEquals(348, imported.placements.size)
         assertEquals(348, imported.placements.count { it.sectionId != null })
-        assertEquals(1, imported.placements.count { it.sectionId == null })
+        assertEquals(0, imported.placements.count { it.sectionId == null })
         assertEquals(25, imported.placements.mapNotNull { it.sectionId }.distinct().size)
         assertEquals(BatchStatus.DRAFT, imported.batch.status)
         assertTrue(imported.dhikr.all { it.bodyAr.isNotBlank() && it.referenceText?.isNotBlank() == true })
@@ -93,6 +94,31 @@ class AzkarEncyclopediaJsonImporterTest {
         assertEquals(25, imported.placements.mapNotNull { it.sectionId }.distinct().size)
         assertTrue(imported.dhikr.none { it.bodyAr.contains("حقل نوع المادة") })
         assertTrue(imported.placements.all { !it.sectionTitleAr.orEmpty().contains("مقترح") })
+        assertEquals(BatchStatus.DRAFT, imported.batch.status)
+    }
+
+    @Test
+    fun surahAlMulkRemainsInV11SourceButIsNotImportedAsDhikrOrUnclassifiedPlacement() {
+        val sourceText = originalSourceFile().readText(Charsets.UTF_8)
+        val root = org.json.JSONObject(sourceText)
+        val master = root.getJSONArray("master_items")
+        val surahAlMulk = (0 until master.length())
+            .map { master.getJSONObject(it) }
+            .single { it.getInt("id") == 69 }
+
+        assertTrue(surahAlMulk.getString("text").contains("الملك"))
+
+        val imported = AzkarEncyclopediaJsonImporter.importDraft(
+            sourceText,
+            "v11-quran-routing-test"
+        )
+
+        assertEquals(289, imported.dhikr.size)
+        assertEquals(348, imported.placements.size)
+        assertFalse(imported.dhikr.any { it.id == "encyclopedia-v11-069" })
+        assertFalse(imported.placements.any { it.sourceItemId == 69 })
+        assertTrue(imported.placements.all { it.sectionId != null })
+        assertTrue(imported.batch.sourceDescription.contains("سورة الملك"))
         assertEquals(BatchStatus.DRAFT, imported.batch.status)
     }
 
