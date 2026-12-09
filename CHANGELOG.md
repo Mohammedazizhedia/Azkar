@@ -5,6 +5,7 @@
 - External long press now performs a visible compress/pop/fade sequence before removal.
 - In-app orb now honors the configured closed size (removed the hard 104dp floor), uses bounds based on its animated diameter, and distinguishes horizontal swipe displacement from its absolute screen position.
 - Bubble settings are now staged as a draft and persist only after explicit Apply; Cancel restores the last persisted settings.
+- Applying settings no longer injects a placeholder dhikr into the external service; the currently selected text is preserved.
 - These are source changes only. Exact-head CI is pending; no physical-device validation is claimed. External next-dhikr rotation, fully realistic 3D material, complete full-text fit for arbitrarily long adhkar, full Bubble Studio controls, and Chain of Bubbles remain open.
 
 ## 2026-12-09 — Bubble Experience System v1.0 adopted (Issue #70 / PR #71)
