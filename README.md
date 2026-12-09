@@ -35,6 +35,8 @@ Azkar is an Arabic-first adhkar application under active development. The reposi
 
 ## Project status and continuity
 
+- [Project Memory Index](docs/MEMORY_INDEX.md) — project-wide source-of-truth map for all workstreams, prompts, Dropbox originals, branches, PRs, issues, constraints, and next actions.
+
 - [PROJECT_STATE.md](PROJECT_STATE.md) — current implementation facts, limitations, and handover.
 - [ROADMAP.md](ROADMAP.md) — staged product plan and acceptance gates.
 - [docs/HANDOVER.md](docs/HANDOVER.md) — continuation instructions and latest implementation baseline.
