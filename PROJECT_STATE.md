@@ -1902,3 +1902,10 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Acceptance still required: physical Huawei MatePad 2023 and Android phone testing; grant/revoke overlay permission; notification Restore/Stop; foreground/background lifecycle; tap/long-press/drag/dock; teardown and OEM/battery behavior. No APK was built and no device acceptance is claimed.
 - Android only. HarmonyOS requires a separate ArkUI implementation. Lock-screen visibility and boot auto-start are not promised. Review Android `specialUse` foreground-service/store policy before release.
 - No merge, APK build, download, version/build change, package-ID change, or release action was performed for this handover. Preserve `0.3.0-dev` / build `10` and Debug-only policy.
+
+
+## 2026-12-09 — Bubble + curtain coordinated implementation
+
+- Isolated integration branch `integration/bubble-curtain-coordination-main-2026-12-09` is based on current `main` (`51a8fc703997eb6e8d99dbd8d717645255aac0e3`), retaining its latest project-state documentation.
+- Ports the Android outside-app bubble implementation from PR #50 and combines both curtain entry-point guards from PR #47 in `MainActivity.kt`. Bubble lifecycle, permission reconciliation, and current-dhikr synchronization are retained; both hamburger entry points require `curtainPreferences.enabled && curtainPreferences.showHamburgerTrigger`.
+- Original PR branches #47 and #50 are unchanged. CI and physical-device QA remain pending. No APK/Release, package ID, version/build number, or signing changes.
