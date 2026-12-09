@@ -289,10 +289,10 @@ class MainActivity : ComponentActivity() {
         // A daily-plan alarm may have been consumed while notification permission
         // was denied. Rebuild the upcoming window whenever the user returns after
         // changing notification permission in system settings.
-        DailyPlanAlarmScheduler.scheduleUpcoming(this)
+        runCatching { DailyPlanAlarmScheduler.scheduleUpcoming(this) }
         // Reconcile prayer follow-ups on launch/resume, including the first run
         // when the default 30-minute post-prayer reminders have no saved preference yet.
-        PrayerAlarmScheduler.scheduleUpcoming(this)
+        runCatching { PrayerAlarmScheduler.scheduleUpcoming(this) }
         // A DND restoration alarm may have fired while policy access was revoked.
         // Reconcile it when returning from system settings or reopening the app.
         restorePrayerQuietModeIfExpired(this)
