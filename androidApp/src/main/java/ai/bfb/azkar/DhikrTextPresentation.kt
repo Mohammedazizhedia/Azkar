@@ -51,7 +51,7 @@ internal fun presentDhikrText(rawText: String): DhikrTextPresentation {
 
     // Normalize a source wrapper around the verse body, including wrappers
     // that follow a separate basmala line. Do not strip literal adhkar braces.
-    val hasCurlyVerseWrapper = content.startsWith("{") && content.endsWith("}")
+    val hasCurlyVerseWrapper = surahAndAyah != null && content.startsWith("{") && content.endsWith("}")
     val hasOrnamentalVerseWrapper = content.startsWith("﴿") && content.endsWith("﴾")
     if (hasCurlyVerseWrapper || hasOrnamentalVerseWrapper) {
         content = content.substring(1, content.length - 1).trim()
