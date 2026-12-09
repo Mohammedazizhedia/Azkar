@@ -1,6 +1,8 @@
 package ai.bfb.azkar
 
 import ai.bfb.azkar.data.quran.QuranOfflinePackageRepository
+import ai.bfb.azkar.data.quranws.QuranWsPageStore
+import ai.bfb.azkar.quranws.QuranWsPageSurface
 import ai.bfb.azkar.data.quran.QuranReaderLibraryStore
 import ai.bfb.azkar.data.quran.SharedPreferencesQuranAyahReflectionRepository
 import ai.bfb.azkar.domain.quran.QuranAyahDisplay
@@ -121,6 +123,26 @@ internal fun QuranReaderScreen(
     val context = LocalContext.current
     val prefs = remember(context) { context.getSharedPreferences("azkar_quran_reader", android.content.Context.MODE_PRIVATE) }
     val packageRepository = remember(context) { QuranOfflinePackageRepository(context.applicationContext) }
+    val madinahPageDirectory = remember(context) { File(context.filesDir, "quran-ws/madinah-pages-data-v0.7.0") }
+    var madinahPagesInstalled by remember(madinahPageDirectory) {
+        mutableStateOf(runCatching {
+            val store = QuranWsPageStore(madinahPageDirectory)
+            store.readPageBytes(1).isNotEmpty() && store.readPageBytes(604).isNotEmpty()
+        }.getOrDefault(false))
+    }
+    var madinahPageBytes by remember { mutableStateOf<ByteArray?>(null) }
+    var madinahPageError by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(selectedPage, madinahPagesInstalled) {
+        madinahPageBytes = null
+        madinahPageError = null
+        if (madinahPagesInstalled) {
+            val result = withContext(Dispatchers.IO) {
+                runCatching { QuranWsPageStore(madinahPageDirectory).readPageBytes(selectedPage) }
+            }
+            result.onSuccess { madinahPageBytes = it }
+                .onFailure { madinahPageError = it.message ?: "تعذر تحميل صفحة المصحف المثبتة." }
+        }
+    }
     val libraryStore = remember(context) { QuranReaderLibraryStore(context.applicationContext) }
     var libraryBookmarks by remember(libraryStore) { mutableStateOf(libraryStore.bookmarks()) }
     var isFocusMode by remember { mutableStateOf(false) }
@@ -303,7 +325,7 @@ internal fun QuranReaderScreen(
             }
         }
         HorizontalDivider(color = accent.copy(alpha = .25f))
-        if (activePackage != null) {
+        if (activePackage != null || madinahPagesInstalled) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = { if (selectedPage > 1) { selectedPage--; prefs.edit().putInt("last_read_page", selectedPage).apply() } }, enabled = selectedPage > 1) {
                     Icon(Icons.Default.ChevronRight, contentDescription = "الصفحة السابقة", tint = accent)
@@ -333,7 +355,12 @@ internal fun QuranReaderScreen(
                 }
             }
         }
-        if (displayedPage.isEmpty()) {
+        if (madinahPageBytes != null) {
+            QuranWsPageSurface(
+                pageBytes = madinahPageBytes!!,
+                modifier = Modifier.fillMaxSize().padding(horizontal = 8.dp, vertical = 4.dp)
+            )
+        } else if (displayedPage.isEmpty()) {
             Column(
                 Modifier.fillMaxSize().padding(28.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -341,17 +368,25 @@ internal fun QuranReaderScreen(
             ) {
                 Icon(Icons.Default.Book, contentDescription = null, tint = accent, modifier = Modifier.size(58.dp))
                 Spacer(Modifier.height(16.dp))
-                Text("قارئ المصحف جاهز لربط الحزمة المعتمدة", color = text, fontSize = 18.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                Text(
+                    if (madinahPagesInstalled) "تعذر فتح صفحة المصحف" else "قارئ المصحف جاهز لربط الحزمة المعتمدة",
+                    color = text, fontSize = 18.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center
+                )
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    "لم تُضف بعد ملفات صفحات مصحف المدينة ونص القرآن وبيانات التجويد المرخّصة. لن أعرض نصًا تجريبيًا على أنه مصحف.",
+                    madinahPageError ?: if (madinahPagesInstalled)
+                        "الحزمة موجودة، لكن الصفحة الحالية لم تُقرأ. جرّب الانتقال إلى صفحة أخرى أو أعد فتح القارئ."
+                    else
+                        "لم تُثبت بعد حزمة صفحات مصحف المدينة أو حزمة النص القرآني. لن أعرض نصًا تجريبيًا على أنه مصحف.",
                     color = muted, fontSize = 13.sp, lineHeight = 21.sp, textAlign = TextAlign.Center
                 )
                 Spacer(Modifier.height(18.dp))
-                OutlinedButton(onClick = { packagePicker.launch(arrayOf("application/zip", "application/octet-stream")) }) { Text("استيراد حزمة المصحف للعمل دون إنترنت") }
+                OutlinedButton(onClick = { showDownloadCenter = true }) { Text("فتح مركز تنزيل المصحف") }
+                Spacer(Modifier.height(8.dp))
+                OutlinedButton(onClick = { packagePicker.launch(arrayOf("application/zip", "application/octet-stream")) }) { Text("استيراد حزمة نص المصحف") }
                 Spacer(Modifier.height(8.dp))
                 OutlinedButton(onClick = { showColorOptions = true }) { Text("تخصيص لون الكلمات الصعبة") }
-                Text("الحزمة المطلوبة يجب أن تحتوي النص العثماني الكامل، بيانات السور، وأرقام صفحات مصحف المدينة، مع بيان المصدر والترخيص وبصمة التحقق.", color = muted, fontSize = 10.sp, lineHeight = 16.sp, textAlign = TextAlign.Center)
+                Text("حزمة الصفحات تُثبّت في مخزن مستقل عن حزمة النص، ولا تستبدلها.", color = muted, fontSize = 10.sp, lineHeight = 16.sp, textAlign = TextAlign.Center)
             }
         } else {
             LazyColumn(
@@ -996,6 +1031,10 @@ internal fun QuranReaderScreen(
             installedPackage = activePackage,
             onDismiss = {
                 installedPackage = runCatching { packageRepository.load() }.getOrNull()
+                madinahPagesInstalled = runCatching {
+                    val store = QuranWsPageStore(madinahPageDirectory)
+                    store.readPageBytes(1).isNotEmpty() && store.readPageBytes(604).isNotEmpty()
+                }.getOrDefault(false)
                 showDownloadCenter = false
             },
             onImport = {
