@@ -32,12 +32,17 @@ data class DailyPlanClosureSnapshot(
     val overallScore: Double,
     val recordedItemCount: Int,
     val totalItemCount: Int,
-    val algorithmVersion: Int = 1
+    val algorithmVersion: Int = 1,
+    /** Frozen item counters, Quran page visits and prayer records at the moment of closure. */
+    val progressSnapshotJson: String = "{}"
 ) {
     init {
         require(timezoneId.isNotBlank())
         require(closedAtEpochMillis > 0)
         require(runCatching { JSONArray(planJson) }.isSuccess) { "Daily plan snapshot must be a JSON array" }
+        require(runCatching { JSONObject(progressSnapshotJson) }.isSuccess) {
+            "Daily plan progress snapshot must be a JSON object"
+        }
         require(overallScore.isFinite() && overallScore in 0.0..1.0)
         require(recordedItemCount >= 0 && totalItemCount >= 0)
         require(recordedItemCount <= totalItemCount)
@@ -108,6 +113,7 @@ class DailyPlanClosureStore(
         put("recordedItemCount", snapshot.recordedItemCount)
         put("totalItemCount", snapshot.totalItemCount)
         put("algorithmVersion", snapshot.algorithmVersion)
+        put("progressSnapshotJson", snapshot.progressSnapshotJson)
     }
 
     private fun decode(json: JSONObject): DailyPlanClosureSnapshot {
@@ -131,7 +137,8 @@ class DailyPlanClosureStore(
             overallScore = json.getDouble("overallScore"),
             recordedItemCount = json.getInt("recordedItemCount"),
             totalItemCount = json.getInt("totalItemCount"),
-            algorithmVersion = json.getInt("algorithmVersion")
+            algorithmVersion = json.getInt("algorithmVersion"),
+            progressSnapshotJson = json.getString("progressSnapshotJson")
         )
     }
 
@@ -140,6 +147,6 @@ class DailyPlanClosureStore(
     private companion object {
         const val PREFERENCES_NAME = "azkar_daily_plan_closures_v1"
         const val DAY_PREFIX = "closed_"
-        const val SCHEMA_VERSION = 1
+        const val SCHEMA_VERSION = 2
     }
 }
