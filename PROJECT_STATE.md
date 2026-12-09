@@ -1916,3 +1916,9 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Prayer-accountability navigation and adhkar/Quran task actions are blocked for a closed date; existing prayer, adhkar and Quran repositories remain unchanged.
 - Added regression assertions for frozen counter values, Quran pages and prayer records. These tests remain unexecuted pending CI.
 - Latest code checkpoint before documentation update: `791b6a718e3b6e8de56b6dfe8c83903a4cbb93d7`; PR #43 has workflow run 48229584624 pending at that head. No result yet.
+
+
+## 2026-12-09 — Special-day archive metadata
+- Closure archive schema advanced to v3 and now persists `PlanDayKind` (ordinary/Friday/Eid al-Fitr/Eid al-Adha) plus validates the timezone identifier.
+- `DailyPlanClosureCoordinator` accepts explicit Eid date overrides so the archive can preserve the local calendar decision without embedding a hard-coded global Eid date.
+- Added tests for Eid override propagation and round-tripping frozen progress/day-kind metadata. Still pending execution.
