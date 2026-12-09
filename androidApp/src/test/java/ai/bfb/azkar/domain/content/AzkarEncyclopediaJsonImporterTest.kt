@@ -87,10 +87,10 @@ class AzkarEncyclopediaJsonImporterTest {
     fun bundledV11SourceImportsTheFullMatrixWithoutTechnicalFeatureContent() {
         val source = File("src/main/assets/content/azkar-encyclopedia-v11.source.json").readText(Charsets.UTF_8)
         val imported = AzkarEncyclopediaJsonImporter.importDraft(source, "v11-bundled-source-test")
-        assertEquals(290, imported.dhikr.size)
-        assertEquals(349, imported.placements.size)
+        assertEquals(289, imported.dhikr.size)
+        assertEquals(348, imported.placements.size)
         assertEquals(348, imported.placements.count { it.sectionId != null })
-        assertEquals(1, imported.placements.count { it.sectionId == null })
+        assertEquals(0, imported.placements.count { it.sectionId == null })
         assertEquals(25, imported.placements.mapNotNull { it.sectionId }.distinct().size)
         assertTrue(imported.dhikr.none { it.bodyAr.contains("حقل نوع المادة") })
         assertTrue(imported.placements.any {
