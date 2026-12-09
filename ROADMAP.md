@@ -1161,3 +1161,15 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - [ ] Wire the existing reader and Daily Plan navigation to verified installed QVP pages; retain Tanzil as a separately identified text source until comparison/decision is complete.
 - [ ] Verify 604-page coverage, atlas/ayah mapping, offline reading, lifecycle and visual parity on Huawei MatePad 2023 and Android phone.
 - Details: `docs/quran/QURAN_WS_INTEGRATION.md`. No APK or merge is claimed.
+
+
+## Quran.ws QVP page store and data integrity gate (2026-12-09)
+
+- [x] Add read-only `QuranWsPageStore` with QVP1 header/page-number checks.
+- [x] Add unit tests for page-store bounds, magic/version and filename/header consistency.
+- [x] Expand Hafs text tests to cover all 604 pages and the sum of all 114 surah ayah counts.
+- [x] Add a CI script for the pinned `data-v0.7.0` release: archive SHA/size, tar safety, VERSION.json hashes, page headers, sidecars and atlas/surah assets.
+- [ ] Reopen PR to run exact-head CI on the final AAR download task and QVP package verifier.
+- [ ] Implement separate signed `madinah_pages` store/installer and connect it to `QuranWsPageStore`.
+- [ ] Wire QVP surface into existing reader with saved page position, word/ayah navigation and Daily Plan deep links.
+- [ ] Verify page renderer and offline operation on Huawei MatePad 2023 and Android phone.
