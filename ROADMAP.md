@@ -1013,3 +1013,11 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - [x] Restrict curtain opening to explicitly enabled left/right edge gestures; disable broad drawer swipe recognition.
 - [x] Prevent configuration-change/rotation from being treated as app background.
 - [x] Make service synchronization re-read durable preferences before start, protecting notification Stop from stale UI snapshots.
+
+
+## 2026-12-09 — Curtain gesture regression prevention
+
+- [x] Restrict custom curtain pointer handling to enabled physical-edge starts before claiming horizontal gestures.
+- [x] Preserve horizontal swipe handling for adhkar cards and other content that starts away from the screen edges.
+- [ ] Validate the Compose gesture implementation in exact-head CI.
+- [ ] Verify edge gestures versus card swipe/dismiss on Huawei MatePad 2023 and an Android phone, in RTL and with each edge setting independently enabled/disabled.
