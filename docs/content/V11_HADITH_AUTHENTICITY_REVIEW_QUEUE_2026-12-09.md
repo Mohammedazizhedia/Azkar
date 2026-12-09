@@ -284,3 +284,13 @@ The following are **provisional item checks**, not a completed independent schol
 - **ID 86:** The V11 source cites al-Albani's authentication only; a documented opposing chain assessment exists. This is a grading dispute, not an unqualified consensus.
 
 **Progress update:** 12 of 172 queued non-Quran rows now have an initial source-level check (IDs 79–90 excluding 88 variants still pending, plus IDs 81–86; note IDs 88/90 contain unresolved sub-claims). 160 rows have not yet received an item-level check. This number counts reviewed records, not fully cleared records.
+
+## Third-pass reconciliation of citations — IDs 82, 83, 88
+
+A deeper lookup refined the preliminary notes above:
+
+- **ID 82 — retain as a documented grading disagreement, not a settled weak verdict.** Ibn Baz's own grading is recorded as “إسناده حسن” in *Majmu' Fatawa Ibn Baz* 26/30 ([Dorar record](https://dorar.net/h/l6vOujM8)); other graders including al-Albani, Shu'ayb al-Arna'ut and Zubair Ali Zai grade the Abu Dawud 5073 route weak ([Dorar / Abu Dawud record](https://dorar.net/h/b7qOm1hR), [comparison](https://www.sahmglobal.com/sunnah/abudawud/5073)). Therefore V11's attribution to Ibn Baz is real, but presenting “موثوق” without recording the opposing assessments is incomplete. Display the disagreement and source each view.
+- **ID 83 — exact wording confirmed through Ahmad, but the Abu Dawud citation is a different variant.** Ahmad 18967 contains the V11 wording “رضيت بالله ربًا وبالإسلام دينًا وبمحمد نبيًا” and explicitly says three times morning and evening ([Dorar primary text](https://dorar.net/h/5FZ7xmOP/osoul)); Shu'ayb al-Arna'ut grades this route “صحيح لغيره” ([Dorar grading](https://dorar.net/h/UuyC8dhT)). The Abu Dawud 5072 route is a related variant, not the same exact wording. Do not attribute the Ahmad wording to Abu Dawud without marking the variant.
+- **ID 88 — the Abu Dawud 5077 citation supports a once-per-morning wording, not a ten-times count.** Its text says “من قال إذا أصبح…” and promises the reward of freeing one person, ten good deeds, removal of ten sins, and ten ranks ([Abu Dawud 5077 record](https://mohaddis.com/View/Abu-Daud/T2/5077)). Bukhari 3293 / Muslim 2691 support the hundred-times version and its distinct virtue. The source's attribution “للعشر والواحدة” to Abu Dawud 5077 is therefore not accurate as stated. The ten-times alternative needs its own exact hadith reference; keep it pending.
+
+These corrections supersede any overbroad wording in the initial ID 83 and ID 88 notes. The source JSON remains unchanged.
