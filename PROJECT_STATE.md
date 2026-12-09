@@ -1975,3 +1975,4 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Manual prayer schedules are displayed only for the matching current local date; dates without a date-specific manual timetable show an explicit limitation rather than reusing inaccurate times.
 - This work is on feature/daily-plan-accountability-2026-12-09, PR #43 remains Draft/unmerged. No APK was built. No changes were made to bubble/curtain work, package ID, version, build number, or signing.
 - The earlier exact-head workflow run 1996 (48232783207) was observed in progress on 33ff824bc18768823b9e85cfce5ac5d5ded5a669; it does not validate the calendar changes added afterward. A new exact-head CI run is required after this commit.
+- Calendar implementation commit: ac971e9d84cefc1a899805aa8137f9fcabdc3775. The branch update is pushed; exact-head Actions verification for this new feature remains pending.
