@@ -1158,3 +1158,9 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - No Quran source asset, V11 source JSON, approved package, user counters, APK, version/build, or package identity was changed. PR #55 remains Draft/unmerged; device SAF and Mushaf launch/read acceptance remain pending.
 
 - Closed PR #54 as superseded (not merged) after porting its full matrix-projection diagnostics and regression coverage into PR #55; the old branch remains available for reference.
+
+## 2026-12-09 — V11: منع تكرار سورة الملك داخل الأذكار
+- اكتُشفت نسختان من سورة الملك في `master_items`: ID 69 مع البسملة ومن دون مجموعة، وID 196 ضمن «أذكار النوم» من دون البسملة.
+- استُبدل الاستبعاد المعتمد على ID واحد ببصمة نصية للسورة؛ يستبعد المستورد النسختين من حزمة الأذكار ويبقي ملف V11 الأصلي كما هو.
+- صُححت التوقعات إلى 288 سجلًا / 347 موضعًا / 25 قسمًا، وإلى 289/348 بعد إضافة سجل تكميلي.
+- أُحدثت اختبارات JVM وAndroid instrumentation لتتحقق من استبعاد كلا المعرّفين. لا تُعد هذه الخطوة تحققًا شرعيًا أو اختبارًا فعليًا للمصحف.
