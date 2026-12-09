@@ -1256,3 +1256,11 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - Commit `597be291047acb6a66778f7719ebd23dbf558f81` adds a SharedPreferences listener to `AdhkarExperienceSettingsSection` so an external notification Stop action is reflected in the UI when returning to an already-composed settings screen.
 - Listener reloads the additive experience preference snapshots and unregisters on disposal. Verify there are no duplicate listeners/leaks during settings navigation and that the external switch visibly turns OFF after Stop.
 - Exact-head CI and device QA pending. No APK/Release, merge, package ID, version/build-number, or signing changes.
+
+
+## Handover — Restore after service process recreation (2026-12-09)
+
+- Commits `1084a3cff86507f5e4e62d449da4f88b25855c8d` and `8db9a2cc33ee50f1b2daf08c6b69c49e53a51e34` harden the notification Restore path.
+- Non-STOP commands promote the service to foreground before dispatch. A fresh service instance defaults to background; MainActivity start/resume synchronization explicitly passes foreground=true.
+- Test notification Restore after the app process is reclaimed while Azkar is not visible. Also verify that opening Azkar still removes the outside overlay and that a live service preserves its current foreground/background state.
+- Exact-head CI and physical-device QA pending. No APK/Release or merge.
