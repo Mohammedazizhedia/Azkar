@@ -1365,3 +1365,13 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - Latest CI run at the time of this note: [#48423058284](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48423058284), pending; PR #83 remains Draft/unmerged.
 - Do not expose or request the Ed25519 private key in chat. Publication requires the repository secret `AZKAR_QURAN_CATALOG_PRIVATE_KEY_BASE64` matching Android's pinned public key and manual `publish_catalog=true` dispatch.
 - After publication, verify both `catalog.json` and `catalog.json.sig`, then test update/download/install and offline page reading on tablet and phone. Do not claim success before those checks.
+
+
+## Handover — Bubble reading-speed correction (2026-12-10)
+
+- Continue from Draft PR [#84](https://github.com/Mohammedazizhedia/Azkar/pull/84), branch `fix/bubble-reading-speed-hold-2026-12-10`, based directly on main SHA `228a572db1ba256e187201608ae02e45ce830e51`.
+- Changed `ChainOfBubblesOverlay.kt`: expansion cancels the rise animation at the current progress; collapse resumes it. Default rise duration 45 seconds; range 15–180 seconds. Preference loading clamps legacy values.
+- Updated Bubble Studio speed slider, CHANGELOG and TEST_PLAN. No counter, content, chain selection, app identity or signing changes.
+- Latest PR check query returned no workflow runs yet. Do not report CI pass or APK. Check PR #84 exact-head Actions before any further claim.
+- Manual acceptance still required on an Android phone and Huawei MatePad 2023, including stationary expanded reading, scrolling long text, collapse/resume, dismissal and persistence.
+- Keep Draft and unmerged until CI and user acceptance. Curtain PR #81 is independent.
