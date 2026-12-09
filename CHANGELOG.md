@@ -1157,3 +1157,6 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Closed-day score, weekly history and task/group progress now read the frozen archive rather than mutable live counters.
 - Closed-day prayer/adhkar/Quran navigation is restricted to avoid changing progress after closure; archive read failures fail closed.
 - Regression assertions added; execution pending CI.
+
+- Closure archive schema v3 now preserves day classification (ordinary/Friday/Eid) and validates timezone IDs; explicit Eid overrides are supported by the coordinator.
+- Added archive round-trip coverage for frozen progress and Eid day kind.
