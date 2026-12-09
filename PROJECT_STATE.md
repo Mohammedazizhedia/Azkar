@@ -2069,3 +2069,6 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 
 
 **Bubble selection update:** Added `BubbleDhikrSelector` with stable-ID rotation and unit tests. MainActivity now uses eligible visible adhkar and advances by ID, not mutable list index; the empty-pool case returns no item and the service is stopped for blank text. Commit sequence includes `00ae52e`, `66208a4`, `42a8bee`, `5d0516c`, `e8f13b3`. Exact-head CI has not yet been observed for latest branch SHA; no build/device acceptance claimed.
+
+
+**Chain of Bubbles update:** Added opt-in bounded in-app chain scheduler/renderer and persisted controls: interval, count per chain, maximum concurrent, chain count (0=continuous), size and rise duration. Each rising bubble receives the full source-backed text via stable-ID selection. This is an initial in-app slice only; external-app chain, collision-aware paths, full gestures/audio and device acceptance remain incomplete. Exact-head CI pending.
