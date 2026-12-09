@@ -94,6 +94,13 @@ class PrayerAccountabilityTest {
         assertEquals(12, updated.prayers.sumOf { it.prayer.rawatibRequired })
     }
 
+    @Test fun followUpIsEnabledByDefaultAfterThirtyMinutes() {
+        val config = PostPrayerFollowUpConfig()
+        assertTrue(config.enabled)
+        assertEquals(30, config.defaultDelayMinutes)
+        assertTrue(config.isEnabledFor(FardPrayer.FAJR))
+    }
+
     @Test fun followUpDefaultsToThirtyMinutesAndSupportsPerPrayerOverrides() {
         val config = PostPrayerFollowUpConfig(
             enabled = true,

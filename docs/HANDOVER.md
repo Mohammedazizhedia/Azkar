@@ -1,3 +1,9 @@
+## 2026-12-10 — Daily Plan automatic routine and prayer follow-up (PR #80, Draft)
+
+PR #80 continues PR #78's unified V11 Dhikr session navigation. It adds date-scoped Morning (06:00), Evening (16:00) and Sleep (00:00) routine cards; ordered V11 members; shared canonical progress for daily awrad/major hizb; future-date seeding; copy-to-tomorrow preservation; session-local completion hide/undo; and a time-ordered missed-task report. It also adds compact focused prayer follow-up navigation. PR #80 is still Draft and unmerged. Current exact-head CI, permission/timezone/delivery tests, missed-prayer reporting review, route tests and physical-device acceptance remain open. No APK or device acceptance is claimed.
+
+---
+
 ## 2026-12-10 — Quran reader/catalog integration merged
 
 PR #83 is merged to main as `0005c08684d4f77bac24add76a95a39022ef26a3`. Exact-head CI #2306 passed Kotlin/tests/lint, catalog builder/signature tests, pinned Quran.ws archive validation and Tanzil package validation. The stable Debug certificate check passed; APK build was skipped. The default Download Center URL is in main, but the `quran-content` branch/catalog is not published and the URL still returns 404. Next gate: dedicated Ed25519 publisher secret + manual `publish_catalog=true` workflow; then verify catalog/signature, build Debug APK and perform tablet/phone offline acceptance. No device test or APK delivery is claimed.

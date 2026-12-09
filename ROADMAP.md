@@ -1,3 +1,12 @@
+## Daily Plan routine delivery — PR #80 (Draft; validation pending)
+
+- Implemented automatic V11 Morning/Evening/Sleep routines, future-date planning, ordered grouped sessions, canonical progress sharing and copy-to-tomorrow compatibility.
+- Implemented session-local hide/undo and time-ordered missed-task reporting.
+- Added focused post-prayer follow-up navigation; still requires permission/delivery validation.
+- Remaining gates: exact-head CI, counter/target mutation audit, missed-prayer reporting review, notification permission/timezone tests, route/back tests, Huawei MatePad 2023 and Android phone acceptance. Do not merge before these pass.
+
+---
+
 ## Verified checkpoint — Quran reader/catalog integration merged (2026-12-10)
 
 - PR [#83](https://github.com/Mohammedazizhedia/Azkar/pull/83) is merged to main (squash commit `0005c08684d4f77bac24add76a95a39022ef26a3`).

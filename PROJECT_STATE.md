@@ -1,3 +1,15 @@
+## Daily Plan unified routine and prayer follow-up — PR #80 (2026-12-10)
+
+- PR #80 remains Draft until exact-head CI, review, and device acceptance pass. It continues the unified Dhikr session navigation merged in PR #78.
+- Automatic V11 routine: Morning 06:00 (أذكار الصباح → الأوراد اليومية → الأحزاب الكبرى), Evening 16:00 (أذكار المساء → الأوراد اليومية → الأحزاب الكبرى), Sleep 00:00 at the next local midnight. Any selected future date is seeded; past dates are untouched. Reminder lead defaults to 10 minutes for morning/evening; times are editable.
+- Morning/evening default cards remain distinct while shared daily-awrad/major-hizb content uses the same canonical V11 counter/progress. Existing and incoming manual Dhikr duplicates are deduplicated by canonical V11 ID. Per-date initialization prevents deleted defaults from silently reappearing.
+- Copy Today → Tomorrow preserves target-date V11 defaults and generated Quran tasks; copies custom non-Quran tasks with completion reset; canonical IDs prevent duplicates. Quran Wird remains separate from V11 الأحزاب الكبرى.
+- Session completion hide/swipe/undo remains local to the active Daily Plan session. Reopening restores visibility without resetting counters/history. Missed-task list is time-ordered.
+- Prayer follow-up defaults to 30 minutes only when no saved preference exists; focused notifications open the selected prayer branch among five collapsible branches. Permission recovery and actual delivery remain to be tested.
+- No APK or physical-device acceptance is claimed. Current exact-head CI is required before merge.
+
+---
+
 ## Verified checkpoint — Quran reader/catalog integration merged (2026-12-10)
 
 - PR [#83](https://github.com/Mohammedazizhedia/Azkar/pull/83) merged to main via squash commit `0005c08684d4f77bac24add76a95a39022ef26a3`; PR head was `760597e7f32b8e311b08697f95bd3ad0a9b13837`.

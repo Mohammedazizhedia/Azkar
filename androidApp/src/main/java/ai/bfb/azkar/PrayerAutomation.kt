@@ -432,6 +432,7 @@ internal class PrayerAlarmReceiver : BroadcastReceiver() {
         val launch = context.packageManager.getLaunchIntentForPackage(context.packageName)
         val contentIntent = launch?.let {
             it.putExtra("open_prayer_accountability", true)
+            it.putExtra("open_prayer_name", prayer.name)
             PendingIntent.getActivity(context, 9300 + prayer.ordinal, it, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         }
         val builder = NotificationCompat.Builder(context, channelId)

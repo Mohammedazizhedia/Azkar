@@ -227,6 +227,33 @@ class DailyPlanTaskProgressTest {
         assertEquals(true, thirdAccepted)
         assertEquals(setOf("two", "three"), withThird.filter { it.priority }.map { it.id }.toSet())
     }
+    @Test fun missedTaskReportReturnsOnlyOverdueIncompleteTasksInTimeOrder() {
+        val date = LocalDate.of(2026, 12, 7)
+        val tasks = listOf(
+            task().copy(id = "later", title = "المساء", scheduledTime = "08:00"),
+            task(dhikrId = null).copy(id = "done", title = "مكتمل", scheduledTime = "06:00", completed = true),
+            task().copy(id = "partial", title = "جزئي", scheduledTime = "07:00"),
+            task().copy(id = "future", title = "لاحق", scheduledTime = "12:00")
+        )
+        val missed = findMissedDailyPlanTasks(
+            tasks, mapOf("morning-1" to 25), emptyMap(), emptyMap(),
+            date, date, LocalDateTime.of(date, java.time.LocalTime.of(9, 0))
+        )
+        assertEquals(listOf("partial", "later"), missed.map { it.id })
+    }
+
+    @Test fun missedTaskReportDoesNotMarkHistoricalDhikrCompleteTodayAsMissed() {
+        val date = LocalDate.of(2026, 12, 6)
+        val task = task(completed = true).copy(scheduledTime = "06:00")
+        assertEquals(
+            emptyList<DailyPlanTask>(),
+            findMissedDailyPlanTasks(
+                listOf(task), mapOf("morning-1" to 0), emptyMap(), emptyMap(),
+                date, date.plusDays(1), LocalDateTime.of(date.plusDays(1), java.time.LocalTime.NOON)
+            )
+        )
+    }
+
     @Test fun dailyPlanSummarySeparatesCompletedPartialNotStartedAndMissedTasks() {
         val date = LocalDate.of(2026, 12, 7)
         val tasks = listOf(
@@ -285,5 +312,156 @@ class DailyPlanTaskProgressTest {
             0.001f
         )
     }
+
+    @Test fun defaultRoutineBuildsMorningEveningAndSleepInTheRequestedOrder() {
+        val items = listOf(
+            Dhikr("m1", "صباح", "نص", "", "", 3, categoryLabel = "أذكار الصباح", canonicalDhikrId = "canonical-m"),
+            Dhikr("a1", "ورد", "نص", "", "", 2, categoryLabel = "الأوراد اليومية", canonicalDhikrId = "canonical-a"),
+            Dhikr("a1-duplicate-placement", "ورد مكرر", "نص", "", "", 2, categoryLabel = "الأوراد اليومية", canonicalDhikrId = "canonical-a"),
+            Dhikr("h1", "حزب", "نص", "", "", 1, categoryLabel = "الأحزاب الكبرى", canonicalDhikrId = "canonical-h"),
+            Dhikr("e1", "مساء", "نص", "", "", 3, categoryLabel = "أذكار المساء", canonicalDhikrId = "canonical-e"),
+            Dhikr("s1", "نوم", "نص", "", "", 1, categoryLabel = "أذكار النوم", canonicalDhikrId = "canonical-s")
+        )
+        val date = LocalDate.of(2026, 12, 10)
+        val generated = createDefaultDailyPlanDhikrTasks(
+            date, items, emptyMap(), emptyMap(), DailyPlanSchedulePreferences()
+        )
+        assertEquals(listOf("default_${date}_MORNING", "default_${date}_EVENING", "default_${date}_SLEEP"), generated.map { it.id })
+        assertEquals(listOf("m1", "a1", "h1"), generated[0].dhikrIds)
+        assertEquals(listOf("e1", "a1", "h1"), generated[1].dhikrIds)
+        assertEquals(listOf("s1"), generated[2].dhikrIds)
+        assertEquals("06:00", generated[0].scheduledTime)
+        assertEquals("16:00", generated[1].scheduledTime)
+        assertEquals("00:00", generated[2].scheduledTime)
+        assertEquals(1, generated[2].scheduleDayOffset)
+        assertEquals(0, generated[2].reminderMinutes)
+    }
+
+    @Test fun defaultRoutineExcludesCanonicalDhikrAlreadyAddedManually() {
+        val items = listOf(
+            Dhikr("m1", "صباح", "نص", "", "", 3, categoryLabel = "أذكار الصباح", canonicalDhikrId = "canonical-m"),
+            Dhikr("a1", "ورد", "نص", "", "", 2, categoryLabel = "الأوراد اليومية", canonicalDhikrId = "canonical-a"),
+            Dhikr("h1", "حزب", "نص", "", "", 1, categoryLabel = "الأحزاب الكبرى", canonicalDhikrId = "canonical-h")
+        )
+        val generated = createDefaultDailyPlanDhikrTasks(
+            LocalDate.of(2026, 12, 10), items, emptyMap(), emptyMap(),
+            DailyPlanSchedulePreferences(), setOf("canonical-a")
+        )
+        assertEquals(listOf("m1", "h1"), generated.first().dhikrIds)
+    }
+
+    @Test fun defaultRoutineProgressAggregatesEveryMemberUsingItsOwnTarget() {
+        val group = task(dhikrId = null).copy(dhikrIds = listOf("a", "b"))
+        assertEquals(
+            0.75f,
+            dailyPlanTaskProgress(group, mapOf("a" to 10, "b" to 10), mapOf("a" to 10, "b" to 20)),
+            0.001f
+        )
+    }
+
+    @Test fun defaultRoutineSessionPreservesItsExplicitCategoryOrder() {
+        val group = task(dhikrId = null).copy(dhikrIds = listOf("morning", "awrad", "major"))
+        assertEquals(
+            listOf("morning", "awrad", "major"),
+            resolveDailyPlanDhikrSessionIds(listOf(group), listOf("awrad", "major", "morning"))
+        )
+    }
+
+    @Test fun sleepReminderDateRollsForwardToTheNextLocalDay() {
+        val date = LocalDate.of(2026, 12, 10)
+        assertEquals(date.plusDays(1), dailyPlanTaskDueDate(date, 1))
+        assertEquals(date, dailyPlanTaskDueDate(date, 0))
+    }
+
+
+    @Test fun recurringScheduleDefaultsToMorningEveningAndMidnightSleep() {
+        val defaults = DailyPlanSchedulePreferences()
+        assertEquals("06:00", defaults.morningTime)
+        assertEquals("16:00", defaults.eveningTime)
+        assertEquals("00:00", defaults.sleepTime)
+        assertEquals(10, defaults.reminderLeadMinutes)
+    }
+
+
+    @Test fun manuallyAddingDhikrAlreadyInsideDefaultGroupDoesNotDuplicateIt() {
+        val morningGroup = task(dhikrId = null).copy(id = "default-morning", dhikrIds = listOf("morning-1", "morning-2"))
+        val duplicate = task().copy(id = "manual-duplicate", dhikrId = "morning-2")
+        val unique = task().copy(id = "manual-unique", dhikrId = "evening-1")
+        val merged = mergeDailyPlanTasksByDhikrId(listOf(morningGroup), listOf(duplicate, unique))
+        assertEquals(listOf("default-morning", "manual-unique"), merged.map { it.id })
+    }
+
+    @Test fun mergingGroupedTasksFiltersOnlyMembersAlreadyPresent() {
+        val existing = task(dhikrId = null).copy(id = "existing", dhikrIds = listOf("a", "b"))
+        val incoming = task(dhikrId = null).copy(id = "incoming", dhikrIds = listOf("b", "c"))
+        val merged = mergeDailyPlanTasksByDhikrId(listOf(existing), listOf(incoming))
+        assertEquals(listOf("a", "b"), merged[0].dhikrIds)
+        assertEquals(listOf("c"), merged[1].dhikrIds)
+    }
+
+
+    @Test fun canonicalV11DuplicateAcrossDifferentPlacementsIsNotAdded() {
+        val existing = task(dhikrId = null).copy(id = "morning-group", dhikrIds = listOf("morning-placement"))
+        val incoming = task().copy(id = "evening-copy", dhikrId = "evening-placement")
+        val merged = mergeDailyPlanTasksByDhikrId(
+            listOf(existing),
+            listOf(incoming),
+            canonicalByPlacement = mapOf(
+                "morning-placement" to "v11-master-42",
+                "evening-placement" to "v11-master-42"
+            )
+        )
+        assertEquals(listOf("morning-group"), merged.map { it.id })
+    }
+
+
+    @Test fun copyingTodayToTomorrowKeepsTomorrowDefaultsAndCopiesOnlyCustomTasks() {
+        val today = LocalDate.of(2026, 12, 10)
+        val targetDefault = task(dhikrId = null).copy(
+            id = "default_${today.plusDays(1)}_MORNING",
+            dhikrIds = listOf("morning-placement")
+        )
+        val targetQuran = task(dhikrId = null).copy(id = "quran-tomorrow", kind = DailyTaskKind.QURAN_SURAH, source = "template")
+        val source = listOf(
+            task(dhikrId = null).copy(id = "default_${today}_MORNING", dhikrIds = listOf("morning-placement")),
+            task().copy(id = "manual-duplicate", dhikrId = "same-master-evening-placement", completed = true),
+            task().copy(id = "manual-custom", dhikrId = "custom-placement", completed = true, completedDhikrIds = setOf("custom-placement")),
+            task(dhikrId = null).copy(id = "quran-today", kind = DailyTaskKind.QURAN_SURAH, source = "template")
+        )
+        val copied = copyDailyPlanCustomTasksToNextDate(
+            sourceTasks = source,
+            targetAutomaticTasks = listOf(targetDefault, targetQuran),
+            sourceDate = today,
+            canonicalByPlacement = mapOf(
+                "morning-placement" to "master-1",
+                "same-master-evening-placement" to "master-1",
+                "custom-placement" to "master-2"
+            ),
+            idFactory = { "copy-${it.id}" }
+        )
+        assertEquals(listOf(targetDefault.id, targetQuran.id, "copy-manual-custom"), copied.map { it.id })
+        assertEquals(false, copied.last().completed)
+        assertEquals(emptySet<String>(), copied.last().completedDhikrIds)
+    }
+
+
+    @Test fun defaultRoutineSeedsAnyFutureDateButNeverRecreatesPastPlans() {
+        val today = LocalDate.of(2026, 12, 10)
+        assertEquals(true, shouldSeedDailyPlanDate(today, today))
+        assertEquals(true, shouldSeedDailyPlanDate(today.plusDays(1), today))
+        assertEquals(true, shouldSeedDailyPlanDate(today.plusDays(30), today))
+        assertEquals(false, shouldSeedDailyPlanDate(today.minusDays(1), today))
+    }
+
+
+    @Test fun defaultMorningAndEveningGroupsKeepTheirIntentionalSharedMembers() {
+        val morning = task(dhikrId = null).copy(id = "default_2026-12-10_MORNING", dhikrIds = listOf("morning-only", "daily-awrad"))
+        val evening = task(dhikrId = null).copy(id = "default_2026-12-10_EVENING", dhikrIds = listOf("evening-only", "daily-awrad"))
+        val merged = mergeDailyPlanTasksByDhikrId(listOf(morning, evening), emptyList())
+        assertEquals(listOf(morning.id, evening.id), merged.map { it.id })
+        assertEquals(listOf("morning-only", "daily-awrad"), merged[0].dhikrIds)
+        assertEquals(listOf("evening-only", "daily-awrad"), merged[1].dhikrIds)
+    }
+
 
 }

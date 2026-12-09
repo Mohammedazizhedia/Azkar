@@ -1,3 +1,12 @@
+## 2026-12-10 — Daily Plan automatic routines and focused prayer follow-up (PR #80, Draft)
+
+- Added date-scoped V11 Morning, Evening and Sleep default routines, future-date seeding, editable schedules, ordered grouped sessions and shared canonical progress.
+- Added copy-to-tomorrow preservation for target-date defaults/Quran tasks and custom-task deduplication.
+- Isolated session completion visibility/undo and added a detailed missed-task list.
+- Added focused post-prayer follow-up navigation and collapsible fard branches. CI and device acceptance remain pending; no APK was built.
+
+---
+
 ## 2026-12-10 — Quran reader and signed catalog integration merged
 
 - Merged PR #83 as `0005c08684d4f77bac24add76a95a39022ef26a3`: reader routing for installed Quran.ws Madinah pages, signed catalog publisher entry, and Download Center default URL.

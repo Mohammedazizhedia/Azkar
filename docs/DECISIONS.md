@@ -1,3 +1,14 @@
+## 2026-12-10 — Daily Plan automatic routine and session behavior (PR #80, Draft)
+
+- Use V11 as the only Dhikr content source. Seed date-scoped Morning, Evening and Sleep groups for selected dates on/after today; never auto-populate historical dates.
+- Morning order is أذكار الصباح → الأوراد اليومية → الأحزاب الكبرى; Evening order is أذكار المساء → الأوراد اليومية → الأحزاب الكبرى. Shared daily-awrad/major-hizb members share canonical counter/progress across periods, while the default period cards remain separate.
+- Remove duplicate manual Dhikr tasks by canonical V11 master ID, including legacy duplicates, without collapsing intentional default Morning/Evening sharing.
+- Copy Today → Tomorrow preserves target-date defaults and generated Quran tasks; copies custom non-Quran tasks with completion reset.
+- Completion hiding/swipe/undo in a plan session is session-local and must not mutate ordinary global visibility preferences.
+- Prayer follow-up opens the selected prayer branch in a compact focused view rather than expanding the full dashboard.
+
+---
+
 # Architecture & Product Decisions
 
 ## Daily Plan & Dhikr — merged and CI-validated (2026-12-07)

@@ -1,10 +1,61 @@
-## Daily Plan Dhikr session navigation batch — 2026-12-09
+## 2026-12-10 — Current validation gate
 
-- Branch: `feature/daily-plan-dhikr-session-mainline-2026-12-09` from current main `38e9312941b46ae9314fe23d3c532cb348081f8e`.
-- Unified cross-group session route implemented using canonical V11 IDs and source order; exact selected date retained on return.
-- JVM regression tests added; CI pending. Issue #24 remains open for remaining visibility/undo/reminder/reporting and device acceptance gates.
-- Old 2026-12-07 feature branch is divergent and remains reference-only.
+- Legacy duplicate regression found on obsolete heads is fixed in the current branch, with tests that preserve intentional morning/evening shared members.
+- Keep PR #80 Draft until CI succeeds on the current exact head; no APK or physical-device validation has been performed.
 
+## 2026-12-10 — Legacy duplicate cleanup
+
+- Existing and incoming manual Dhikr duplicates are removed by canonical V11 ID.
+- Default Morning/Evening cards remain distinct with intentional shared daily-awrad/major-hizb members.
+- Regression tests added; current head still needs exact-head CI.
+## 2026-12-10 — Future-date defaults
+
+- Automatic routine seeding applies to any selected future date; past plans remain unchanged.
+- Alarm scheduler remains limited to upcoming local dates and is reconciled on resume.
+## 2026-12-10 — Copy/Quran separation
+
+- Copy Today → Tomorrow preserves generated Quran tasks on the target date and does not duplicate source-generated Quran Wird tasks.
+- Custom non-Quran tasks are copied with completion reset and V11 member de-duplication.
+## 2026-12-10 — Tomorrow plan copy
+
+- Copy Today → Tomorrow preserves tomorrow's automatic defaults, copies custom tasks only, resets completion, and deduplicates Dhikr by canonical V11 ID.
+- Current PR remains Draft/unmerged; exact-head CI and device acceptance are still required.
+## 2026-12-10 — Grouped task integrity
+
+- Canonical V11 master IDs now prevent duplicate manual additions across different placements.
+- Daily closure snapshots archive grouped member counters and aggregate progress.
+- Routine sessions preserve the requested morning/evening category order.
+- PR #80 remains Draft/unmerged; exact-head CI and device acceptance remain outstanding.
+## 2026-12-10 — Automatic Daily Plan and focused prayer follow-up
+
+- Automatic per-date V11 group tasks added: morning, evening, sleep, with explicit order and canonical-ID de-duplication.
+- Default times: 06:00, 16:00, and 00:00 at next local midnight. Morning/evening reminder lead 10 minutes; schedule controls are editable.
+- Group cards show aggregate progress and open ordered sessions; shared daily awrad/major-hizb progress is not reset between morning/evening.
+- Quran Wird remains separate. Prayer follow-up defaults to enabled/30 minutes only without stored preference; alarms reconcile on app resume.
+- Notification deep link opens the selected prayer branch; five branches are collapsible.
+- PR #80 remains Draft/unmerged. CI #48423826621 was triggered on earlier head `5a4f1954...`; current head requires a fresh exact-head run. No APK/device acceptance claimed.
+## 2026-12-10 — Daily Plan automatic defaults and prayer UX
+
+- Added auto-seeded compact V11 groups for morning, evening and sleep with explicit category order, canonical de-duplication, aggregate progress and ordered sessions.
+- Default schedule: 06:00 morning, 16:00 evening, 00:00 next local midnight sleep; morning/evening reminder lead 10 minutes; editable from Daily Plan.
+- Quran Wird remains a separate 20:00 task stream. V11 `الأحزاب الكبرى` are Dhikr catalogue entries, not Quran hizb.
+- Prayer follow-up defaults to enabled/30 minutes only when no saved user preference exists. Notification deep link focuses the relevant prayer; five branches are collapsible.
+- PR #80 remains Draft/unmerged. Exact-head CI and physical-device acceptance are outstanding. No APK is generated.
+## Daily Plan reminder delivery safeguards — 2026-12-09
+
+- Verified exact-head CI run #48409821886 succeeded on PR #80 head `efb4159c3e7a2fb94a716f67777e5cfc4316d07f`; APK build was skipped.
+- Receiver delivery now rechecks persisted task existence, Dhikr completion and current priority for missed reminders.
+- MainActivity.onResume reschedules the upcoming reminder window after users return from notification settings.
+- Added JVM tests for stale/deleted/completed tasks, priority gating, local-midnight lead time and DST gap/overlap.
+- PR #80 remains Draft/unmerged. The next patch requires exact-head CI; physical permission/delivery tests and Huawei MatePad/Android acceptance remain open.
+
+## Daily Plan Dhikr session visibility follow-up — 2026-12-09
+
+- PR #78 unified task-to-session navigation merged into main at `4a1abfa0b5bbded73b19c399692f7c65e5bd45bf`.
+- PR #80 branch: `feature/daily-plan-session-visibility-2026-12-09`.
+- Session-local hide/dismiss state and a separate undo stack have been added. Reopening the same plan date/member set restores visibility without resetting counter/history.
+- Added JVM tests; CI passed on previous head `2f8c5c3`; current head `fe8721b` requires a fresh run.
+- Issue #24 remains open for reminder audit, missed-task reporting, rollover edge cases, navigation coverage, and Huawei MatePad/Android acceptance. No APK/device test is claimed.
 ## Latest verified checkpoint — Daily Plan and Hijri calendar merged (2026-12-09 19:56 UTC)
 
 - **Authoritative main HEAD:** `aa0292077118722577cf0dde8cf3d8fa2c86a111` (merge commit for PR #73; first parent `128f77c35fd7b63a754f6afa57df330f67992c15`).
