@@ -113,6 +113,33 @@ internal fun mergeDailyPlanTasksByDhikrId(
     }
 }
 
+/**
+ * Builds the date classification window used by the close action. Explicit local Eid
+ * dates always win; inferred dates are added only where no manual classification exists.
+ */
+internal fun mergeDailyPlanEidDates(
+    selectedDate: LocalDate,
+    manualDates: Map<LocalDate, PlanDayKind>,
+    hijriOffsetDays: Int,
+    searchRadiusDays: Long = 370L
+): Map<LocalDate, PlanDayKind> {
+    require(hijriOffsetDays in -2..2) { "Hijri date adjustment must be between -2 and +2 days." }
+    require(searchRadiusDays in 0L..400L)
+    return buildMap {
+        putAll(manualDates)
+        for (offset in -searchRadiusDays..searchRadiusDays) {
+            val date = selectedDate.plusDays(offset)
+            if (date !in manualDates) {
+                when (runCatching { IslamicCalendarEngine.eventFor(date, hijriOffsetDays) }.getOrNull()) {
+                    IslamicCalendarEvent.EID_FITR -> put(date, PlanDayKind.EID_FITR)
+                    IslamicCalendarEvent.EID_ADHA -> put(date, PlanDayKind.EID_ADHA)
+                    else -> Unit
+                }
+            }
+        }
+    }
+}
+
 internal fun createPrayerDailyPlanTasks(
     date: LocalDate,
     selectedPrayers: Set<FardPrayer>,
@@ -578,19 +605,7 @@ internal fun DailyPlanDashboardScreen(
     var today by remember { mutableStateOf(LocalDate.now()) }
     var selectedDate by remember { mutableStateOf(initialDate) }
     val eidDates = remember(manualEidDates, selectedDate, hijriOffsetDays) {
-        buildMap {
-            putAll(manualEidDates)
-            (-370L..370L).forEach { offset ->
-                val date = selectedDate.plusDays(offset)
-                if (date !in manualEidDates) {
-                    when (runCatching { IslamicCalendarEngine.eventFor(date, hijriOffsetDays) }.getOrNull()) {
-                        IslamicCalendarEvent.EID_FITR -> put(date, PlanDayKind.EID_FITR)
-                        IslamicCalendarEvent.EID_ADHA -> put(date, PlanDayKind.EID_ADHA)
-                        else -> Unit
-                    }
-                }
-            }
-        }
+        mergeDailyPlanEidDates(selectedDate, manualEidDates, hijriOffsetDays)
     }
     val lifecycleOwner = LocalLifecycleOwner.current
     val latestToday by rememberUpdatedState(today)
