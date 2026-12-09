@@ -1023,3 +1023,12 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - GitHub Actions run 1963 failed in Kotlin compilation because the Elvis fallback comparison in `DailyPlanClosureCoordinator.kt` was parsed with the wrong precedence.
 - Corrected the expression by parenthesizing the fallback progress comparison. Fix commit: `0b620af341d6ec603bfed5e86bc0eccc462b56a3`.
 - A fresh CI run is required; no passing result is claimed yet. Debug APK and release APK jobs were skipped in run 1963; no APK was produced by that run.
+
+
+## Daily Plan — persistence-level closed-day protection (2026-12-09)
+- GitHub Actions run **1964** (`48230571856`) passed: JVM unit tests, Android instrumentation-source compilation, Kotlin compilation and lint, plus Quran source package validation. Debug/Release APK jobs were skipped; this run produced no APK.
+- Added a storage-layer guard to `DailyPlanStore`: `save`, `recordQuranPage`, `setDhikrCompleted`, and `resetCorruptPlanAfterBackup` now reject writes when the date is archived as closed.
+- Closure lookup errors fail closed: unreadable/corrupt closure metadata blocks mutation instead of assuming the day is open.
+- Added an Android instrumentation regression test covering all four write paths and confirming the archived plan/Quran progress remain unchanged. The workflow compiles instrumentation sources but does not execute this test on an emulator/device.
+- Source commit: `949d8c4ab0bbd82187c1128d7f3b350580c89f11`; instrumentation test commit: `cbbbaaa3c32ac8cddc390e8f9eaef0b8d294eca9`.
+- Exact-head validation for these latest commits is pending. No APK or device acceptance is claimed. PR #43 remains draft and unmerged; bubble/curtain files remain out of scope.
