@@ -43,7 +43,10 @@ internal fun presentDhikrText(rawText: String): DhikrTextPresentation {
     val content = (if (basmalaIndex >= 0) {
         body.substring(basmalaIndex + requireNotNull(basmala).length).trim().removePrefix("*").trim()
     } else body).let { value ->
-        if (value.startsWith("{") && value.endsWith("}")) {
+        // A brace pair after the basmala is source markup only when the record
+        // carries an explicit Quranic reference. Do not strip literal braces
+        // from ordinary text merely because it also contains the basmala.
+        if (reference != null && value.startsWith("{") && value.endsWith("}")) {
             value.substring(1, value.length - 1).trim()
         } else {
             value
