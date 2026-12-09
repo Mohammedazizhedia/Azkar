@@ -45,6 +45,7 @@ internal fun AdhkarExperienceSettingsSection() {
     var bubble by remember(repository) {
         mutableStateOf(runCatching { repository.loadBubble() }.getOrDefault(DhikrBubblePreferences()))
     }
+    var savedBubble by remember(repository) { mutableStateOf(bubble) }
     var curtain by remember(repository) {
         mutableStateOf(runCatching { repository.loadCurtain() }.getOrDefault(AdhkarCurtainPreferences()))
     }
@@ -62,7 +63,10 @@ internal fun AdhkarExperienceSettingsSection() {
             android.content.Context.MODE_PRIVATE
         )
         val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
-            runCatching { repository.loadBubble() }.onSuccess { bubble = it }
+            runCatching { repository.loadBubble() }.onSuccess { latest ->
+                if (bubble == savedBubble) bubble = latest
+                savedBubble = latest
+            }
             runCatching { repository.loadCurtain() }.onSuccess { curtain = it }
             runCatching { repository.loadRestoration() }.onSuccess { restoration = it }
         }
@@ -72,15 +76,24 @@ internal fun AdhkarExperienceSettingsSection() {
     var showOverlayPermissionDialog by remember { mutableStateOf(false) }
     var pendingOverlayEnable by remember { mutableStateOf(false) }
     fun saveBubble(next: DhikrBubblePreferences) {
-        runCatching { repository.saveBubble(next) }
+        // Bubble Studio edits remain a draft until the user explicitly applies them.
+        bubble = next
+        storageError = null
+    }
+    fun applyBubbleDraft() {
+        runCatching { repository.saveBubble(bubble) }
             .onSuccess {
-            bubble = next
-            storageError = null
-            OutsideAppDhikrBubbleService.sync(
-                context.applicationContext, next, "سبحان الله وبحمده", appForeground = true
-            )
-        }
+                savedBubble = bubble
+                storageError = null
+                OutsideAppDhikrBubbleService.sync(
+                    context.applicationContext, bubble, null, appForeground = true
+                )
+            }
             .onFailure { storageError = it.message ?: "تعذر حفظ إعدادات الفقاعة" }
+    }
+    fun cancelBubbleDraft() {
+        bubble = savedBubble
+        storageError = null
     }
     val overlayPermissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -142,6 +155,13 @@ internal fun AdhkarExperienceSettingsSection() {
                 PreferenceSliderRow("حجم الفقاعة", "${bubble.sizeDp} dp", bubble.sizeDp.toFloat(), 40f..160f) {
                     saveBubble(bubble.copy(sizeDp = it.toInt().coerceIn(40, 160)))
                 }
+                PreferenceSwitchRow(
+                    "إظهار الأذكار الطويلة في الفقاعات",
+                    "متوقف افتراضيًا: تُستبعد الأذكار الطويلة من الفقاعة الداخلية والخارجية والسلسلة. عند التفعيل يظهر النص كاملًا دون قص، مع تمرير رأسي مريح داخل الفقاعة.",
+                    bubble.longTextDisplayEnabled
+                ) { enabled ->
+                    saveBubble(bubble.copy(longTextDisplayEnabled = enabled))
+                }
                 PreferenceSliderRow("مدة الظهور", "${bubble.durationMinutes} دقيقة", bubble.durationMinutes.toFloat(), 1f..240f) {
                     saveBubble(bubble.copy(durationMinutes = it.toInt().coerceIn(1, 240)))
                 }
@@ -160,6 +180,53 @@ internal fun AdhkarExperienceSettingsSection() {
                         )
                     }
                 }
+                Text("سلسلة الفقاعات — Chain of Bubbles", style = MaterialTheme.typography.titleSmall)
+                PreferenceSwitchRow(
+                    "تفعيل سلسلة الفقاعات داخل التطبيق",
+                    "تُطلق فقاعات تحمل أذكارًا مختلفة من أسفل الشاشة. يمكن إيقافها في أي وقت.",
+                    bubble.chainEnabled
+                ) { saveBubble(bubble.copy(chainEnabled = it)) }
+                PreferenceSliderRow(
+                    "الفاصل بين السلاسل",
+                    "${bubble.chainIntervalSeconds} ثانية",
+                    bubble.chainIntervalSeconds.toFloat(),
+                    5f..600f
+                ) { saveBubble(bubble.copy(chainIntervalSeconds = it.toInt().coerceIn(5, 600))) }
+                PreferenceSliderRow(
+                    "عدد الفقاعات في السلسلة",
+                    "${bubble.bubblesPerChain}",
+                    bubble.bubblesPerChain.toFloat(),
+                    1f..20f
+                ) { saveBubble(bubble.copy(bubblesPerChain = it.toInt().coerceIn(1, 20))) }
+                PreferenceSliderRow(
+                    "أقصى عدد ظاهر معًا",
+                    "${bubble.maxConcurrentBubbles}",
+                    bubble.maxConcurrentBubbles.toFloat(),
+                    1f..10f
+                ) { saveBubble(bubble.copy(maxConcurrentBubbles = it.toInt().coerceIn(1, 10))) }
+                PreferenceSliderRow(
+                    "عدد السلاسل",
+                    if (bubble.chainCount == 0) "مستمر" else "${bubble.chainCount}",
+                    bubble.chainCount.toFloat(),
+                    0f..100f
+                ) { saveBubble(bubble.copy(chainCount = it.toInt().coerceIn(0, 100))) }
+                PreferenceSliderRow(
+                    "حجم فقاعات السلسلة",
+                    "${bubble.chainBubbleSizeDp} dp",
+                    bubble.chainBubbleSizeDp.toFloat(),
+                    32f..120f
+                ) { saveBubble(bubble.copy(chainBubbleSizeDp = it.toInt().coerceIn(32, 120))) }
+                PreferenceSliderRow(
+                    "مدة صعود الفقاعة",
+                    "${bubble.chainRiseDurationSeconds} ثانية",
+                    bubble.chainRiseDurationSeconds.toFloat(),
+                    3f..60f
+                ) { saveBubble(bubble.copy(chainRiseDurationSeconds = it.toInt().coerceIn(3, 60))) }
+                Text(
+                    "إعدادات السلسلة تحفظ مع زر تطبيق التغييرات. الصوت المستقل ومسارات الحركة المتقدمة للفقاعات ما زالا قيد التنفيذ.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
                 Text("الحركة", style = MaterialTheme.typography.labelLarge)
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     listOf(BubbleMotion.STILL, BubbleMotion.GENTLE_DRIFT, BubbleMotion.WIND_FLOAT).forEach { motion ->
@@ -185,6 +252,14 @@ internal fun AdhkarExperienceSettingsSection() {
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                    TextButton(onClick = { applyBubbleDraft() }, enabled = bubble != savedBubble) {
+                        Text("تطبيق التغييرات")
+                    }
+                    TextButton(onClick = { cancelBubbleDraft() }, enabled = bubble != savedBubble) {
+                        Text("إلغاء")
+                    }
+                }
             }
         }
 

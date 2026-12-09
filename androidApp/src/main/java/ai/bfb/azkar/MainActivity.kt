@@ -12,6 +12,8 @@ import ai.bfb.azkar.data.experience.SharedPreferencesAdhkarExperiencePreferences
 import ai.bfb.azkar.domain.experience.AdhkarCurtainPreferences
 import ai.bfb.azkar.domain.experience.DrawerPresentation
 import ai.bfb.azkar.domain.experience.HiddenAdhkarRestorationPreferences
+import ai.bfb.azkar.domain.experience.BubbleDhikrCandidate
+import ai.bfb.azkar.domain.experience.BubbleDhikrSelector
 import ai.bfb.azkar.domain.settings.AppSettings
 import ai.bfb.azkar.domain.settings.AccessibilitySettings
 import ai.bfb.azkar.domain.settings.AppearanceMode
@@ -3698,20 +3700,42 @@ private fun AzkarApp(
             }
         }
                 
+            val bubbleDhikrCandidates = remember(visibleAdhkar, bubblePreferences.longTextDisplayEnabled) {
+                val sourceCandidates = visibleAdhkar.map { BubbleDhikrCandidate(id = it.id, text = it.text) }
+                BubbleDhikrSelector.filterForDisplay(sourceCandidates, bubblePreferences.longTextDisplayEnabled)
+            }
+            var bubbleDhikrId by remember(bubbleDhikrCandidates) {
+                mutableStateOf(bubbleDhikrCandidates.firstOrNull()?.id)
+            }
+            val bubbleDhikr = bubbleDhikrCandidates.firstOrNull { it.id == bubbleDhikrId }
+                ?: bubbleDhikrCandidates.firstOrNull()
+            val bubbleDhikrText = bubbleDhikr?.text.orEmpty()
             val overlayContext = LocalContext.current
-            LaunchedEffect(bubblePreferences, visibleAdhkar.firstOrNull()?.text) {
+            LaunchedEffect(bubblePreferences, bubbleDhikrText) {
                 OutsideAppDhikrBubbleService.sync(
                     overlayContext,
                     bubblePreferences,
-                    visibleAdhkar.firstOrNull()?.text ?: "سبحان الله وبحمده",
+                    bubbleDhikrText,
                     appForeground = true
                 )
             }
 
-            if (bubblePreferences.enabled && bubblePreferences.showInApp && !bubbleDismissed) {
+            if (bubblePreferences.enabled && bubblePreferences.showInApp && bubblePreferences.chainEnabled) {
+                ChainOfBubblesOverlay(
+                    preferences = bubblePreferences,
+                    candidates = bubbleDhikrCandidates
+                )
+            }
+
+            if (bubblePreferences.enabled && bubblePreferences.showInApp && !bubbleDismissed && bubbleDhikrText.isNotBlank()) {
                 DhikrFloatingBubbleOverlay(
                     preferences = bubblePreferences,
-                    dhikrText = visibleAdhkar.firstOrNull()?.text ?: "سبحان الله وبحمده",
+                    dhikrText = bubbleDhikrText,
+                    onRequestNextDhikr = {
+                        BubbleDhikrSelector.next(bubbleDhikrId, bubbleDhikrCandidates)?.let { next ->
+                            bubbleDhikrId = next.id
+                        }
+                    },
                     onDismiss = { bubbleDismissed = true }
                 )
             }

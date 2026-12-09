@@ -32,7 +32,15 @@ class SharedPreferencesAdhkarExperiencePreferencesRepository(
             eveningTimeMinuteOfDay = json.optInt("eveningTimeMinuteOfDay", 960),
             quietHoursEnabled = json.optBoolean("quietHoursEnabled", false),
             quietStartMinuteOfDay = json.optInt("quietStartMinuteOfDay", 1320),
-            quietEndMinuteOfDay = json.optInt("quietEndMinuteOfDay", 360)
+            quietEndMinuteOfDay = json.optInt("quietEndMinuteOfDay", 360),
+            chainEnabled = json.optBoolean("chainEnabled", false),
+            chainIntervalSeconds = json.optInt("chainIntervalSeconds", 45),
+            bubblesPerChain = json.optInt("bubblesPerChain", 5),
+            maxConcurrentBubbles = json.optInt("maxConcurrentBubbles", 3),
+            chainCount = json.optInt("chainCount", 1),
+            chainBubbleSizeDp = json.optInt("chainBubbleSizeDp", 52),
+            chainRiseDurationSeconds = json.optInt("chainRiseDurationSeconds", 12),
+            longTextDisplayEnabled = json.optBoolean("longTextDisplayEnabled", false)
         )
     }
 
@@ -58,6 +66,14 @@ class SharedPreferencesAdhkarExperiencePreferencesRepository(
             .put("quietHoursEnabled", value.quietHoursEnabled)
             .put("quietStartMinuteOfDay", value.quietStartMinuteOfDay)
             .put("quietEndMinuteOfDay", value.quietEndMinuteOfDay)
+            .put("chainEnabled", value.chainEnabled)
+            .put("chainIntervalSeconds", value.chainIntervalSeconds)
+            .put("bubblesPerChain", value.bubblesPerChain)
+            .put("maxConcurrentBubbles", value.maxConcurrentBubbles)
+            .put("chainCount", value.chainCount)
+            .put("chainBubbleSizeDp", value.chainBubbleSizeDp)
+            .put("chainRiseDurationSeconds", value.chainRiseDurationSeconds)
+            .put("longTextDisplayEnabled", value.longTextDisplayEnabled)
     )
 
     override fun loadCurtain(): AdhkarCurtainPreferences = read(KEY_CURTAIN) { json ->

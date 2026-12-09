@@ -43,7 +43,15 @@ class SharedPreferencesAdhkarExperiencePreferencesRepositoryTest {
             eveningTimeMinuteOfDay = 1015,
             quietHoursEnabled = true,
             quietStartMinuteOfDay = 1380,
-            quietEndMinuteOfDay = 390
+            quietEndMinuteOfDay = 390,
+            chainEnabled = true,
+            chainIntervalSeconds = 75,
+            bubblesPerChain = 7,
+            maxConcurrentBubbles = 4,
+            chainCount = 0,
+            chainBubbleSizeDp = 68,
+            chainRiseDurationSeconds = 21,
+            longTextDisplayEnabled = false
         )
         val curtain = AdhkarCurtainPreferences(
             enabled = true,
@@ -72,9 +80,24 @@ class SharedPreferencesAdhkarExperiencePreferencesRepositoryTest {
         assertFalse(repository.loadBubble().enabled)
         assertTrue(repository.loadBubble().showOutsideApp)
         assertTrue(repository.loadBubble().requestLockScreenVisibility)
+        assertTrue(repository.loadBubble().longTextDisplayEnabled)
         assertTrue(repository.loadCurtain().enabled)
         assertFalse(repository.loadCurtain().showHamburgerTrigger)
         assertEquals(HiddenAdhkarRestorationPreferences(), repository.loadRestoration())
+    }
+
+    @Test fun legacyBubblePreferencesDefaultLongTextDisplayToEnabled() {
+        val prefs = context.getSharedPreferences(
+            SharedPreferencesAdhkarExperiencePreferencesRepository.PREFERENCES_NAME,
+            Context.MODE_PRIVATE
+        )
+        // Simulate a version written before longTextDisplayEnabled existed.
+        prefs.edit().putString("bubble_v1", """{"enabled":true,"sizeDp":72}""").commit()
+
+        val loaded = repository.loadBubble()
+
+        assertTrue(loaded.enabled)
+        assertTrue(loaded.longTextDisplayEnabled)
     }
 
     @Test fun malformedPreferencesAreNotSilentlyOverwritten() {
