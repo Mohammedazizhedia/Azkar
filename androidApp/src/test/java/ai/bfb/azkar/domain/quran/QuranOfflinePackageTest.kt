@@ -145,4 +145,77 @@ class QuranOfflinePackageTest {
             valid.copy(surahArabicNames = valid.surahArabicNames - 114)
         }
     }
+    @Test fun rejectsMissingJuzOrHizbCoverage() {
+        val valid = validPackage()
+        val missingLastJuz = valid.ayahs.map { ayah ->
+            if (ayah.juzNumber == 30) ayah.copy(juzNumber = 29) else ayah
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            valid.copy(ayahs = missingLastJuz)
+        }
+        val missingLastHizbQuarter = valid.ayahs.map { ayah ->
+            if (ayah.hizbQuarter == 240) ayah.copy(hizbQuarter = 239) else ayah
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            valid.copy(ayahs = missingLastHizbQuarter)
+        }
+    }
+
+    @Test fun rejectsJuzAndHizbMetadataThatMovesBackwards() {
+        val valid = validPackage()
+        val outOfOrderJuz = valid.ayahs.toMutableList().apply {
+            this[1000] = this[1000].copy(juzNumber = 30)
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            valid.copy(ayahs = outOfOrderJuz)
+        }
+
+        val outOfOrderHizb = valid.ayahs.toMutableList().apply {
+            this[1000] = this[1000].copy(hizbQuarter = 240)
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            valid.copy(ayahs = outOfOrderHizb)
+        }
+    }
+
+
+    @Test fun rejectsInvalidSurahNumbersAndBlankSurahNames() {
+        val valid = validPackage()
+        // QuranAyah validates its own identity before a package can be constructed.
+        assertThrows(IllegalArgumentException::class.java) {
+            valid.ayahs.first().copy(surahNumber = 0)
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            valid.copy(surahArabicNames = valid.surahArabicNames + (57 to " "))
+        }
+    }
+
+    @Test fun rejectsAyahSequenceGapsAndSurahOrderDiscontinuities() {
+        val valid = validPackage()
+        val missingMiddleAyah = valid.ayahs.toMutableList().apply {
+            this[100] = this[100].copy(ayahNumber = this[100].ayahNumber + 1)
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            valid.copy(ayahs = missingMiddleAyah)
+        }
+
+        val skippedSurah = valid.ayahs.toMutableList().apply {
+            val firstAyahOfSurahTwo = indexOfFirst { it.surahNumber == 2 }
+            this[firstAyahOfSurahTwo] = this[firstAyahOfSurahTwo].copy(surahNumber = 3)
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            valid.copy(ayahs = skippedSurah)
+        }
+    }
+
+    @Test fun rejectsPageMetadataThatMovesBackwards() {
+        val valid = validPackage()
+        val outOfOrderPages = valid.ayahs.toMutableList().apply {
+            this[1000] = this[1000].copy(pageNumber = 604)
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            valid.copy(ayahs = outOfOrderPages)
+        }
+    }
+
 }
