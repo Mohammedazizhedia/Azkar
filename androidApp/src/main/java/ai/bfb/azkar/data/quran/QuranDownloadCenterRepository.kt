@@ -1,6 +1,9 @@
 package ai.bfb.azkar.data.quran
 
 import ai.bfb.azkar.BuildConfig
+import ai.bfb.azkar.data.quranws.QuranWsMadinahPackageContract
+import ai.bfb.azkar.data.quranws.QuranWsMadinahPagesDownloadWorker
+import ai.bfb.azkar.data.quranws.QuranWsPageStore
 import android.content.Context
 import android.os.StatFs
 import androidx.work.Constraints
@@ -11,6 +14,7 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import java.net.HttpURLConnection
 import java.net.URL
+import java.io.File
 
 data class QuranDownloadCatalogItem(
     val packageId: String,
@@ -58,37 +62,67 @@ class QuranDownloadCenterRepository(private val context: Context) {
     }
 
     fun enqueueDownload(catalogUrl: String, item: QuranDownloadCatalogItem, allowMetered: Boolean) {
-        require(item.category == CATEGORY_QURAN_TEXT) {
-            "هذا النوع يحتاج مخزنًا ومثبتًا مستقلًا قبل السماح بتنزيله."
-        }
-        require(item.sourceName == TANZIL_SOURCE_NAME &&
-            item.sourceUrl == TANZIL_SOURCE_URL &&
-            item.licenseName == TANZIL_LICENSE_NAME &&
-            item.licenseUrl == TANZIL_LICENSE_URL
-        ) { "Standalone Quran text downloads are currently restricted to the verified Tanzil license." }
-        require(item.sizeBytes <= MAX_INSTALLABLE_QURAN_BYTES) { "حجم حزمة النص القرآني يتجاوز الحد الحالي." }
         require(isTrustedHttpsUrl(catalogUrl))
         check(availableStorageBytes() >= item.sizeBytes + STORAGE_RESERVE_BYTES) {
-            "المساحة المتاحة لا تكفي لتنزيل الحزمة وتثبيتها بأمان."
+            "المساحة المتاحة لا تكفي لتنزيل الحزمة."
         }
+
         val constraints = Constraints.Builder()
             .setRequiredNetworkType(if (allowMetered) NetworkType.CONNECTED else NetworkType.UNMETERED)
             .build()
-        val request = OneTimeWorkRequestBuilder<QuranPackageDownloadWorker>()
-            .setConstraints(constraints)
-            .setInputData(
-                Data.Builder()
-                    .putString(QuranPackageDownloadWorker.KEY_CATALOG_URL, catalogUrl)
-                    .putString(QuranPackageDownloadWorker.KEY_PACKAGE_ID, item.packageId)
-                    .putLong(QuranPackageDownloadWorker.KEY_EXPECTED_SIZE, item.sizeBytes)
+        val request = when (item.category) {
+            CATEGORY_QURAN_TEXT -> {
+                require(item.sourceName == TANZIL_SOURCE_NAME &&
+                    item.sourceUrl == TANZIL_SOURCE_URL &&
+                    item.licenseName == TANZIL_LICENSE_NAME &&
+                    item.licenseUrl == TANZIL_LICENSE_URL
+                ) { "Standalone Quran text downloads are currently restricted to the verified Tanzil license." }
+                require(item.sizeBytes <= MAX_INSTALLABLE_QURAN_BYTES) {
+                    "حجم حزمة النص القرآني يتجاوز الحد الحالي."
+                }
+                OneTimeWorkRequestBuilder<QuranPackageDownloadWorker>()
+                    .setConstraints(constraints)
+                    .setInputData(
+                        Data.Builder()
+                            .putString(QuranPackageDownloadWorker.KEY_CATALOG_URL, catalogUrl)
+                            .putString(QuranPackageDownloadWorker.KEY_PACKAGE_ID, item.packageId)
+                            .putLong(QuranPackageDownloadWorker.KEY_EXPECTED_SIZE, item.sizeBytes)
+                            .build()
+                    )
                     .build()
-            )
-            .build()
+            }
+            CATEGORY_MADINAH_PAGES -> {
+                QuranWsMadinahPackageContract.validate(item)
+                check(availableStorageBytes() >= item.sizeBytes + MADINAH_EXPANSION_RESERVE_BYTES) {
+                    "تحتاج صفحات المصحف إلى مساحة إضافية لاستخراج الحزمة والتحقق منها بأمان."
+                }
+                OneTimeWorkRequestBuilder<QuranWsMadinahPagesDownloadWorker>()
+                    .setConstraints(constraints)
+                    .setInputData(
+                        Data.Builder()
+                            .putString(QuranWsMadinahPagesDownloadWorker.KEY_CATALOG_URL, catalogUrl)
+                            .putString(QuranWsMadinahPagesDownloadWorker.KEY_PACKAGE_ID, item.packageId)
+                            .putLong(QuranWsMadinahPagesDownloadWorker.KEY_EXPECTED_SIZE, item.sizeBytes)
+                            .build()
+                    )
+                    .build()
+            }
+            else -> error("هذا النوع يحتاج مخزنًا ومثبتًا مستقلين قبل السماح بتنزيله.")
+        }
+
         WorkManager.getInstance(context).enqueueUniqueWork(
             workName(item.packageId),
             ExistingWorkPolicy.KEEP,
             request
         )
+    }
+
+    fun isMadinahPagesInstalled(): Boolean {
+        val directory = File(context.filesDir, "quran-ws/madinah-pages-${QuranWsMadinahPackageContract.VERSION}")
+        return runCatching {
+            val store = QuranWsPageStore(directory)
+            store.readPageBytes(1).isNotEmpty() && store.readPageBytes(604).isNotEmpty()
+        }.getOrDefault(false)
     }
 
     fun cancelDownload(packageId: String) {
@@ -142,6 +176,7 @@ class QuranDownloadCenterRepository(private val context: Context) {
 
     companion object {
         const val CATEGORY_QURAN_TEXT = "quran_text"
+        const val CATEGORY_MADINAH_PAGES = "madinah_pages"
         const val TANZIL_SOURCE_NAME = "Tanzil Project"
         const val TANZIL_SOURCE_URL = "https://tanzil.net"
         const val TANZIL_LICENSE_NAME = "Creative Commons Attribution 3.0"
@@ -156,6 +191,7 @@ class QuranDownloadCenterRepository(private val context: Context) {
         private const val MAX_SIGNATURE_BYTES = 4096
         const val MAX_INSTALLABLE_QURAN_BYTES = 20L * 1024L * 1024L
         const val STORAGE_RESERVE_BYTES = 10L * 1024L * 1024L
+        private const val MADINAH_EXPANSION_RESERVE_BYTES = 560L * 1024L * 1024L
         private val PACKAGE_ID_PATTERN = Regex("^[a-zA-Z0-9][a-zA-Z0-9._-]{0,95}$")
     }
 }
