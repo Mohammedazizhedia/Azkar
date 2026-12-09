@@ -175,7 +175,7 @@ internal fun DhikrFloatingBubbleOverlay(
                     ),
                     shape = CircleShape
                 )
-                .pointerInput(widthPx, heightPx, preferences.sizeDp, expandedDiameter) {
+                .pointerInput(widthPx, heightPx, preferences.sizeDp, expanded) {
                     detectDragGestures(
                         onDragStart = { dragDelta = Offset.Zero },
                         onDragEnd = {
