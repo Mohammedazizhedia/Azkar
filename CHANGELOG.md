@@ -1303,3 +1303,9 @@ Quran metadata provenance audit
 - Added bounded chain preferences with independent series interval, bubbles per chain, max concurrent bubbles, chain count, bubble size and rise duration.
 - Added a bottom-to-top in-app chain renderer that selects source-backed adhkar by stable ID, keeps the complete text in each bubble, caps concurrency and expires bubbles after their rise.
 - Added Bubble Studio controls and preference round-trip coverage. Outside-app chain, swipe/long-press parity, advanced paths/audio, lifecycle/device QA remain open.
+
+
+### Chain of Bubbles — first in-app slice (2026-12-09)
+- Added an opt-in in-app chain renderer with source-backed, stable-ID dhikr rotation, bounded concurrent bubbles, configurable chain interval/count, bubble size and rise duration.
+- Persisted chain preferences and exposed controls in the existing bubble settings section. Defaults remain disabled; chain count 0 means continuous.
+- Added unit tests for safe defaults and preference bounds. This is an initial implementation, not final visual/device acceptance; advanced paths, per-bubble gesture/dismiss controls, opacity integration and external-app chain remain open.
