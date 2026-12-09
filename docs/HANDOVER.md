@@ -1223,3 +1223,11 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - No APK was built; no Huawei/Samsung physical-device test is complete. Overlay permission grant/revoke, notification Restore/Stop, foreground/background lifecycle, gestures, teardown and OEM behavior remain acceptance items.
 - Android implementation only. HarmonyOS requires native ArkUI work. No lock-screen visibility or boot auto-start is guaranteed. Review `specialUse` foreground-service policy before release.
 - No PR merge, APK build/download, or release action is authorized by this handover. Keep version `0.3.0-dev`, build `10`, and current package identity unchanged.
+
+
+## Handover — Bubble + curtain coordination (2026-12-09)
+
+- Clean integration branch: `integration/bubble-curtain-coordination-main-2026-12-09`, based on current main `51a8fc703997eb6e8d99dbd8d717645255aac0e3`.
+- Ports PR #50 Android overlay implementation and preserves `MainActivity.kt` bubble `onStart`/`onStop`, `onResume` permission/settings reconciliation, and current-dhikr/preferences synchronization. It also applies PR #47's `curtainPreferences.enabled && curtainPreferences.showHamburgerTrigger` guard to the main adhkar hamburger and empty-state browse-categories action.
+- Original PR #47 and #50 branches were not modified. No force-push, merge, APK/Release, package ID, version/build-number, or signing changes.
+- CI and physical QA remain pending. Test Huawei MatePad 2023 and a current Android phone for overlay grant/revocation, foreground/background, Restore/Stop, touch/drag/long-press, and curtain gestures/disabled-state behavior.
