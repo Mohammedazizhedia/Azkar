@@ -1323,3 +1323,11 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - Extracted the automatic/manual Eid date merge into pure helper `mergeDailyPlanEidDates` in `DailyPlanDashboardScreen.kt`; the close flow continues to consume the same merged map. Manual classifications retain priority and the helper rejects unsupported Hijri offsets rather than silently classifying with an invalid setting.
 - Added `androidApp/src/test/java/ai/bfb/azkar/DailyPlanEidDateMapTest.kt` covering both inferred Eids, manual override precedence, preservation of manual dates outside the inference window, and invalid offsets.
 - Source commit: `76da8f1675399b7c314590e813f3b7a9de4b63f8`; test commit: `c9d03b2c448fa618f0b3e3b5fbae650768edff18`. These tests have been added but not executed in this session; exact-HEAD CI is still required. No APK built.
+
+
+## 2026-12-09 — Daily Plan usability correction handoff
+- User reported that the plan in the installed APK looked unprofessional and that calendar/hyperlinks were missing. Do not dismiss this as user error: the APK may predate the unmerged PR branch, and source code is not evidence of delivered UI.
+- PR #43 branch received commit `c309d89deaa6eecd26e69c63e13af2fe624737fc`: full-screen vertical scrolling and a more discoverable Hijri calendar action. The task list was changed from an isolated weighted LazyColumn to a normal Column within the scrolling page.
+- Current Quran task action resolves the task range using the installed Quran corpus and opens the Quran reader at the resolved first page. Dhikr tasks open by stable ID; prayer tasks open prayer accountability. These are in-app navigation actions, not external hyperlinks. Sequential Quran wird continuity is still pending.
+- No exact-HEAD Actions run exists yet; no APK/device acceptance; PR remains Draft/unmerged. Do not claim completion.
+- Next: run exact-HEAD validation (JVM tests, Android test source compilation, Kotlin compile, lint); fix failures; review visual hierarchy on phone/tablet; then build only when the user explicitly requests an APK. Preserve package ID, signing, version/build, and keep bubble/curtain files untouched.
