@@ -1983,7 +1983,7 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 
 - Unified Quranic wrapper work from PR #64 has been integrated into the active V11 work branch together with the importer safety fix.
 - Source scan: 120 standalone Quranic records plus 24 embedded Quranic quotations in composite IDs 190, 240, 252, 261, 262 and 263; **144 canonical wrapper pairs across 126 source records**.
-- Only outer delimiter characters changed. All 291 master rows remain, and all non-text fields were compared and found identical. Final source blob SHA: `35c0b0caefb298e081153ee68e4408808a1d55f3`.
+- Only outer delimiter characters changed. All 291 master rows remain, and all non-text fields were compared and found identical. Final source blob SHA: `2d83b10d6f82bab92ed3ace96bf4e5f6e5d9a3ce`.
 - Regression coverage checks no referenced Quran passage retains the legacy curly wrapper and verifies the canonical wrapper count. Exact-head CI for the combined V11/import/formatting change is required before merge; no APK or device acceptance is claimed.
 
 
@@ -1994,3 +1994,10 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - The Android workflow now exposes only a manual Debug APK option; no Release APK job or dispatch input remains.
 - Latest PR #55 head: `de1a9f0734fea6b9650f3c82da828a70424ce00e`. Exact-head Actions run #48276518066 must be checked after the documentation-only head update; the prior exact head was still pending. The V11 package remains DRAFT pending religious review and physical SAF acceptance.
 - Signing continuity remains blocked: current user keystore fingerprint `57fd77f3...` differs from inspected Build 10 certificate `baf36530...`. No APK is released until update compatibility is resolved safely.
+
+
+## V11 by_sheet exact-match preservation — 2026-12-09
+
+- Propagated the canonical Quran wrapper changes from master_items into all 638 by_sheet item projections using exact old-body → normalized-body mapping.
+- Verified 638/638 projection rows match a master_items body; 0 unmatched, 0 legacy curly wrappers, 313 canonical Quran wrapper pairs across repeated projections.
+- No projection membership/order or non-text fields changed. Final source blob SHA: `2d83b10d6f82bab92ed3ace96bf4e5f6e5d9a3ce`.

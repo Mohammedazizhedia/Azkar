@@ -232,7 +232,7 @@ This section supersedes earlier provisional V11 counts and the earlier single-ID
 - الفحص البنيوي أكد 291 سجلًا، مع تطابق جميع الحقول غير النصية بين المصدر قبل التنسيق وبعده.
 - شمل التغيير 120 سجلًا قرآنيًا مستقلًا، ثم عُثر على 24 اقتباسًا قرآنيًا مضمّنًا إضافيًا داخل السجلات المركبة 190 و240 و252 و261 و262 و263. الإجمالي **144 زوج تغليف** في **126 سجل مصدر**.
 - التغيير محصور في محارف التغليف الخارجية؛ لا يثبت صحة النص القرآني أو مطابقة كل آية لطبعة مصحف بعينها، ولا يغيّر التشكيل أو الأرقام أو المراجع أو الأعداد أو الفوائد أو المجموعات.
-- بصمة ملف المصدر بعد التحديث: `35c0b0caefb298e081153ee68e4408808a1d55f3`.
+- بصمة ملف المصدر بعد التحديث: `2d83b10d6f82bab92ed3ace96bf4e5f6e5d9a3ce`.
 
 
 ## تثبيت الأعداد النهائية ومنع الالتباس — 2026-12-09
@@ -248,3 +248,10 @@ This section supersedes earlier provisional V11 counts and the earlier single-ID
 - لا يجوز استخدام أعداد الاختبارات أو العدّ التاريخي بدل نتيجة استيراد المصدر الفعلي.
 - يظل سجل المصدر الخام 291 صفًا؛ لا تُحذف صفوف الملك أو السجل التقني من JSON الأصلي. الاستبعاد يخص حزمة الأذكار ومواضع العرض فقط.
 - أي تقرير أو اختبار أو شاشة استيراد جديدة يجب أن تعرض 288/347/25/0 بوصفها baseline، وتذكر صراحةً إن كان العدّ يشمل fixtures اختبارية.
+
+
+## Exact projection-text synchronization — 2026-12-09
+
+- The same wrapper-only normalization was propagated to all 638 `by_sheet` item projections by exact mapping from old master text to normalized master text.
+- Verified 638/638 projection bodies exactly match a `master_items` body, with zero unmatched rows and zero remaining legacy curly wrappers. The repeated projections contain 313 canonical Quran wrapper pairs.
+- No sheet membership, order, title, count, benefit, reference, or non-text source field changed. Final source blob SHA: `2d83b10d6f82bab92ed3ace96bf4e5f6e5d9a3ce`.

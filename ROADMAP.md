@@ -1083,7 +1083,7 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 
 - Integrated the PR #64 presentation rule into the active V11 branch. The canonical Quran wrapper is `﴿ ... ﴾`; ordinary adhkar braces remain untouched.
 - Normalized 120 standalone Quranic records plus 24 embedded quotations in composite IDs 190, 240, 252, 261, 262 and 263: 144 pairs across 126 source records.
-- Verified that all 291 master rows and all non-text fields remain intact. Source blob SHA: `35c0b0caefb298e081153ee68e4408808a1d55f3`.
+- Verified that all 291 master rows and all non-text fields remain intact. Source blob SHA: `2d83b10d6f82bab92ed3ace96bf4e5f6e5d9a3ce`.
 - CI must validate the combined importer, store-migration and presentation changes before merge. Religious text/virtue verification and physical-device SAF/Mushaf acceptance remain separate gates.
 
 
@@ -1096,3 +1096,10 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - [ ] Wait for exact-head CI on PR #55 to pass all JVM, Android instrumentation compilation, Kotlin and lint tasks.
 - [ ] Complete physical-device SAF import validation and independent Quran/hadith/virtue review; the V11 package remains DRAFT.
 - [ ] Resolve Debug signing certificate continuity before producing an update APK: current secret certificate `57fd77f3...` differs from installed Build 10 certificate `baf36530...`.
+
+
+## 2026-12-09 — Preserve exact by_sheet projections
+
+- Synchronized all 638 by_sheet item-text projections with the normalized master_items bodies so subgroup mapping remains exact.
+- Validation: 638/638 exact matches, 0 unmatched rows, 0 legacy curly wrappers, 313 canonical Quran wrapper pairs in repeated projections.
+- Source blob SHA: `2d83b10d6f82bab92ed3ace96bf4e5f6e5d9a3ce`. No memberships, order, titles or non-text source fields changed.

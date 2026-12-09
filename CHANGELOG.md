@@ -1251,3 +1251,10 @@ Quran metadata provenance audit
 - Clarified V11 final baseline as 288 records / 347 placements / 25 sections / 0 unclassified; earlier provisional counts are superseded.
 - Removed the unused Release APK dispatch input; CI remains Debug-only for artifact generation.
 - Exact-head CI run #48276518066 is pending; no merge or APK is claimed.
+
+
+## 2026-12-09 — Synchronize Quran wrappers in V11 projections
+
+- Applied the same Quran wrapper-only normalization to all 638 by_sheet item projections as to their master_items source bodies.
+- Added a regression asserting exact projection-to-master text matches: 638 rows, zero unmatched, zero legacy wrappers, 313 canonical wrapper pairs in projections.
+- No memberships, ordering, section titles, Arabic wording, diacritics, references, counts, benefits, or other non-text fields changed. Source blob SHA: `2d83b10d6f82bab92ed3ace96bf4e5f6e5d9a3ce`.
