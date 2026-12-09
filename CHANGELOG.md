@@ -1,3 +1,10 @@
+## 2026-12-09 — Bubble Experience System v1.0 adopted (Issue #70 / PR #71)
+
+- Replaced the earlier draft with the user's full 15-section Bubble Experience System v1.0 in `docs/UX/BUBBLE_STUDIO_SPEC_AR.md`.
+- Hard invariant: Preview means smaller font only; the complete original dhikr text is always present, with no truncation, summary or omitted characters.
+- Scope explicitly covers the in-app orb, Android outside-app bubble, Chain of Bubbles and Bubble Studio; side curtain and unrelated app logic remain protected.
+- PR #71 remains Draft/unmerged. CI #2218 passed on the pre-v1.0 head; the new specification commit has not yet been validated by CI.
+
 ## 2026-12-09 — 3D dhikr bubble redesign (Issue #70, implementation in progress)
 
 - Added the approved Arabic Bubble Studio specification at `docs/UX/BUBBLE_STUDIO_SPEC_AR.md`.
