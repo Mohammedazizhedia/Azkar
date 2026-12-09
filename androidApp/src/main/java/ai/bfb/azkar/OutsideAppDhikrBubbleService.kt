@@ -237,8 +237,10 @@ internal class OutsideAppDhikrBubbleService : Service() {
                     val dy = (event.rawY - downRawY).toInt()
                     if (abs(dx) > dp(6) || abs(dy) > dp(6)) handler.removeCallbacks(longPress)
                     if (!longPressTriggered && (abs(dx) > dp(6) || abs(dy) > dp(6))) {
-                        params.x = (startX + dx).coerceIn(0, (resources.displayMetrics.widthPixels - dp(preferences.sizeDp + 16)).coerceAtLeast(0))
-                        params.y = (startY + dy).coerceIn(dp(16), (resources.displayMetrics.heightPixels - dp(preferences.sizeDp + 48)).coerceAtLeast(dp(16)))
+                        val viewWidth = view.width.takeIf { it > 0 } ?: dp(preferences.sizeDp + 16)
+                        val viewHeight = view.height.takeIf { it > 0 } ?: dp(preferences.sizeDp + 48)
+                        params.x = (startX + dx).coerceIn(0, (resources.displayMetrics.widthPixels - viewWidth).coerceAtLeast(0))
+                        params.y = (startY + dy).coerceIn(dp(16), (resources.displayMetrics.heightPixels - viewHeight).coerceAtLeast(dp(16)))
                         runCatching { windowManager.updateViewLayout(view, params) }
                     }
                     true
@@ -248,6 +250,13 @@ internal class OutsideAppDhikrBubbleService : Service() {
                     if (!longPressTriggered && event.actionMasked == MotionEvent.ACTION_UP) {
                         val moved = abs(event.rawX - downRawX) > dp(6) || abs(event.rawY - downRawY) > dp(6)
                         if (moved) {
+                            val screenWidth = resources.displayMetrics.widthPixels
+                            val viewWidth = view.width.takeIf { it > 0 } ?: dp(preferences.sizeDp + 16)
+                            val viewHeight = view.height.takeIf { it > 0 } ?: dp(preferences.sizeDp + 48)
+                            params.x = if (params.x + viewWidth / 2 < screenWidth / 2) 0
+                                else (screenWidth - viewWidth).coerceAtLeast(0)
+                            params.y = params.y.coerceIn(dp(16), (resources.displayMetrics.heightPixels - viewHeight).coerceAtLeast(dp(16)))
+                            runCatching { windowManager.updateViewLayout(view, params) }
                             getSharedPreferences(POSITION_PREFS, MODE_PRIVATE).edit()
                                 .putInt(KEY_X, params.x).putInt(KEY_Y, params.y).apply()
                         } else {
