@@ -1898,3 +1898,13 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Added initial regression tests for snapshot precedence, rolling-template progress reset, Friday detection, deduplication, weighted score and closed-day streak behavior. Tests are authored, NOT executed.
 - Documentation and source are on the feature branch only; no PR, merge, build, CI, APK or device QA is claimed. Main remains unchanged. Bubble/curtain files are out of scope.
 - Next: inspect and integrate DailyPlanStore serialization, existing prayer/adhkar/Quran sources of truth; add persistence/snapshot/close semantics and then wire UI in isolated batches. Preserve version `0.3.0-dev`, build `10`, application ID `ai.bfb.azkar`, Debug-only policy.
+
+
+## 2026-12-09 — Daily Plan implementation batch 2
+- Hardened `DailyPlanEngine`: finite/non-negative weights, unique item IDs, adhkar-only canonical-ID deduplication, and streak semantics that preserve the previous closed-day streak while today remains open. Added edge-case tests.
+- Added `data/dailyplan/DailyPlanClosureStore.kt`: versioned immutable per-date archive, exact plan JSON snapshot, timezone and close timestamp, per-axis scores, overall score, and algorithm version. Identical retries are idempotent; different second closes are rejected; corrupt archive payloads are never overwritten.
+- Added `DailyPlanClosureCoordinator.kt` to map existing DailyPlanTask progress, current dhikr counters/targets, Quran page progress and existing prayer records into closure summaries. Historical adhkar completion uses the saved date-scoped completion flag; current dhikr uses the live configured target.
+- Added a dashboard action to explicitly close a date at or before today, show archived status, and block normal plan saves/Quran auto-generation for a closed date. No automatic midnight closure is performed.
+- Added instrumentation tests for closure persistence, immutability, corrupt archive protection, progress-source mapping, historical dhikr and edited targets. Tests are authored, NOT executed.
+- Current feature head at this update: `8821622cfdfd675c68937b4a9fde93a90f1042db`. PR #43 remains open/draft; no workflow run was returned for the exact head, so no compile/test/lint/build/APK/device success is claimed. Main remains unchanged.
+- Remaining: wire Eid date source/manual override into closure day-kind; ensure all closed-date edit paths are blocked; add explicit audited correction/reopen flow; then integrate adhkar merged sessions, Quran sequencing/deep links, prayer coach/settings/analytics.
