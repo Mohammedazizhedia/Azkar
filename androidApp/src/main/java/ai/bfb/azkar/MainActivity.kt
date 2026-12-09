@@ -3698,10 +3698,15 @@ private fun AzkarApp(
             }
         }
                 
-            var bubbleDhikrIndex by remember { mutableIntStateOf(0) }
-            val bubbleDhikrText = visibleAdhkar.getOrNull(
-                if (visibleAdhkar.isEmpty()) 0 else bubbleDhikrIndex.mod(visibleAdhkar.size)
-            )?.text ?: "سبحان الله وبحمده"
+            val bubbleDhikrCandidates = remember(visibleAdhkar) {
+                visibleAdhkar.map { BubbleDhikrCandidate(id = it.id, text = it.text) }
+            }
+            var bubbleDhikrId by remember(bubbleDhikrCandidates) {
+                mutableStateOf(bubbleDhikrCandidates.firstOrNull()?.id)
+            }
+            val bubbleDhikr = bubbleDhikrCandidates.firstOrNull { it.id == bubbleDhikrId }
+                ?: bubbleDhikrCandidates.firstOrNull()
+            val bubbleDhikrText = bubbleDhikr?.text.orEmpty()
             val overlayContext = LocalContext.current
             LaunchedEffect(bubblePreferences, bubbleDhikrText) {
                 OutsideAppDhikrBubbleService.sync(
@@ -3717,8 +3722,8 @@ private fun AzkarApp(
                     preferences = bubblePreferences,
                     dhikrText = bubbleDhikrText,
                     onRequestNextDhikr = {
-                        if (visibleAdhkar.size > 1) {
-                            bubbleDhikrIndex = (bubbleDhikrIndex + 1) % visibleAdhkar.size
+                        BubbleDhikrSelector.next(bubbleDhikrId, bubbleDhikrCandidates)?.let { next ->
+                            bubbleDhikrId = next.id
                         }
                     },
                     onDismiss = { bubbleDismissed = true }
