@@ -14,6 +14,9 @@ data class PlanWeights(
     val quran: Double = 0.25
 ) {
     init {
+        require(prayer.isFinite() && adhkar.isFinite() && quran.isFinite()) {
+            "Plan weights must be finite numbers"
+        }
         require(prayer >= 0.0 && adhkar >= 0.0 && quran >= 0.0)
         require(prayer + adhkar + quran > 0.0)
     }
@@ -39,6 +42,7 @@ data class PlanItem(
         require(title.isNotBlank())
         require(target > 0)
         require(completed >= 0)
+        require(canonicalContentId == null || canonicalContentId.isNotBlank())
     }
 
     val progress: Double get() = (completed.toDouble() / target).coerceIn(0.0, 1.0)
@@ -50,7 +54,14 @@ data class DailyPlan(
     val items: List<PlanItem>,
     val isCustomized: Boolean,
     val templateRevision: Int
-)
+) {
+    init {
+        require(templateRevision >= 0)
+        require(items.map { it.id }.distinct().size == items.size) {
+            "Daily plan item IDs must be unique"
+        }
+    }
+}
 
 data class AxisScore(
     val axis: PlanAxis,
@@ -110,8 +121,8 @@ object DailyPlanEngine {
     fun deduplicate(items: List<PlanItem>): List<PlanItem> {
         val seen = HashSet<String>()
         return items.filter { item ->
-            val key = item.canonicalContentId
-            key == null || seen.add(key)
+            val key = item.canonicalContentId?.takeIf { it.isNotBlank() }
+            item.axis != PlanAxis.ADHKAR || key == null || seen.add(key)
         }
     }
 
@@ -173,11 +184,13 @@ object DailyPlanEngine {
         threshold: Double = 0.60
     ): Int {
         require(threshold in 0.0..1.0)
-        val byDate = summaries.filter { it.isClosed }.associateBy { it.date }
-        var date = today
+        val byDate = summaries.associateBy { it.date }
+        // An open current day must not erase the streak earned through yesterday.
+        // A closed current day is included and can reset the streak if below threshold.
+        var date = if (byDate[today]?.isClosed == true) today else today.minusDays(1)
         var streak = 0
         while (true) {
-            val summary = byDate[date] ?: break
+            val summary = byDate[date]?.takeIf { it.isClosed } ?: break
             if (summary.overallScore < threshold) break
             streak++
             date = date.minusDays(1)
