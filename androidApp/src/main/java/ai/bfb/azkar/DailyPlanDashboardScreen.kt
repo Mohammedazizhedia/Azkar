@@ -97,6 +97,19 @@ internal data class DailyPlanTask(
     val prayerSubtask: String? = null
 )
 
+
+/**
+ * Resolves a date's planned Dhikr membership to canonical catalogue order.
+ * Unknown/retired IDs are ignored; overlapping task memberships are deduplicated.
+ */
+internal fun resolveDailyPlanDhikrSessionIds(
+    tasks: List<DailyPlanTask>,
+    canonicalDhikrIds: List<String>
+): List<String> {
+    val selectedIds = tasks.mapNotNull { it.dhikrId }.toSet()
+    return canonicalDhikrIds.distinct().filter { it in selectedIds }
+}
+
 internal fun mergeDailyPlanTasksByDhikrId(
     existing: List<DailyPlanTask>,
     incoming: List<DailyPlanTask>
@@ -582,7 +595,7 @@ internal fun DailyPlanDashboardScreen(
     counterProgress: Map<String, Int>,
     counterTargets: Map<String, Int>,
     onBack: () -> Unit,
-    onOpenDhikr: (String, LocalDate) -> Unit,
+    onOpenDhikrSession: (List<String>, LocalDate) -> Unit,
     onOpenQuran: (DailyPlanTask, LocalDate) -> Unit,
     onOpenPrayerAccountability: () -> Unit = {},
     initialDate: LocalDate = LocalDate.now(),
@@ -1197,7 +1210,7 @@ internal fun DailyPlanDashboardScreen(
                                 notice = "هذا اليوم محفوظ أو تعذر التحقق من سجله؛ العرض متاح دون تغيير التقدم."
                             } else {
                                 when {
-                                    task.dhikrId != null -> onOpenDhikr(task.dhikrId, selectedDate)
+                                    task.dhikrId != null -> onOpenDhikrSession(resolveDailyPlanDhikrSessionIds(tasks, adhkarOptions.map { it.id }), selectedDate)
                                     task.kind.name.startsWith("QURAN_") -> onOpenQuran(task, selectedDate)
                                     task.prayerName != null -> onOpenPrayerAccountability()
                                 }
@@ -1320,10 +1333,10 @@ internal fun DailyPlanDashboardScreen(
                                         Text("فتح المصحف", fontSize = 10.sp)
                                     }
                                 } else if (task.dhikrId != null) {
-                                    TextButton(onClick = { onOpenDhikr(task.dhikrId, selectedDate) }, enabled = selectedClosure == null && selectedClosureLoad.isSuccess, contentPadding = PaddingValues(0.dp), modifier = Modifier.heightIn(min = 30.dp)) {
+                                    TextButton(onClick = { onOpenDhikrSession(resolveDailyPlanDhikrSessionIds(tasks, adhkarOptions.map { it.id }), selectedDate) }, enabled = selectedClosure == null && selectedClosureLoad.isSuccess, contentPadding = PaddingValues(0.dp), modifier = Modifier.heightIn(min = 30.dp)) {
                                         Icon(Icons.Default.Launch, contentDescription = null, modifier = Modifier.size(13.dp))
                                         Spacer(Modifier.width(4.dp))
-                                        Text("فتح الذكر", fontSize = 10.sp)
+                                        Text("فتح جلسة الأذكار", fontSize = 10.sp)
                                     }
                                 }
                             }

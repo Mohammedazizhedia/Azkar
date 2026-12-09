@@ -1,3 +1,16 @@
+## Navigation implementation update — 2026-12-09
+
+### Completed in this batch
+- A Dhikr task click now opens one unified normal Dhikr list/session containing all Dhikr members selected in that date's plan, rather than only the clicked Dhikr's original category/subgroup.
+- Session members are selected by canonical V11 IDs, de-duplicated, unknown IDs dropped, and displayed in canonical source order.
+- Existing normal card UI and canonical counter/progress keys are reused. Both system Back and the list toolbar return to the originating plan; the exact date is retained.
+- Added JVM tests for source ordering, duplicates, non-Dhikr tasks and unknown IDs.
+
+### Validation and remaining scope
+- Branch `feature/daily-plan-dhikr-session-mainline-2026-12-09` was created from current main `38e9312941b46ae9314fe23d3c532cb348081f8e`. The older branch `feature/daily-plan-dhikr-session-2026-12-07` is 33 commits ahead and 394 behind current main; do not merge it wholesale.
+- CI is pending. This batch does not complete Issue #24: session-only completion visibility and sequential undo, reminder behavior, missed-task reporting, rollover edge cases and physical device acceptance remain open.
+- V11 remains the only bundled Dhikr content source. Prayer, Mushaf/QVP, widgets, bubble and curtain paths are outside this patch.
+
 # Daily Plan — Group and Individual Dhikr Selection
 
 ## Daily Plan & Dhikr — merged and CI-validated (2026-12-07)

@@ -1,3 +1,10 @@
+## Daily Plan Dhikr session navigation batch — 2026-12-09
+
+- Branch: `feature/daily-plan-dhikr-session-mainline-2026-12-09` from current main `38e9312941b46ae9314fe23d3c532cb348081f8e`.
+- Unified cross-group session route implemented using canonical V11 IDs and source order; exact selected date retained on return.
+- JVM regression tests added; CI pending. Issue #24 remains open for remaining visibility/undo/reminder/reporting and device acceptance gates.
+- Old 2026-12-07 feature branch is divergent and remains reference-only.
+
 ## Latest verified checkpoint — Daily Plan and Hijri calendar merged (2026-12-09 19:56 UTC)
 
 - **Authoritative main HEAD:** `aa0292077118722577cf0dde8cf3d8fa2c86a111` (merge commit for PR #73; first parent `128f77c35fd7b63a754f6afa57df330f67992c15`).
