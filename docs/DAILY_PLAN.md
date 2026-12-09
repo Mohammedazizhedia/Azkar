@@ -249,3 +249,10 @@ Dedup:
 - Commit: `c309d89deaa6eecd26e69c63e13af2fe624737fc`.
 - Exact-HEAD Actions is not yet available. No APK was generated and no device acceptance is claimed. This UI correction must pass compile/lint and be verified on Huawei MatePad 2023 and a phone before it is accepted.
 - Remaining work: improve the visual hierarchy of the overview and task cards; add sequential Quran wird navigation/progression and explicit source/range presentation; verify the task-to-reader navigation end-to-end; provide screenshots from a real built APK. Do not merge or mark complete on source inspection alone.
+
+
+## Main-vs-feature delivery diagnosis — 2026-12-09 19:xx +02:00
+- Re-fetched the same Daily Plan source from `main` and the feature branch after the user reported the missing calendar. The current `main` version is an older 89,580-character implementation and contains no `IslamicCalendarDialog` or Hijri calendar entry. The feature branch version contains the calendar dialog, its entry point, and the single-scroll-page UI correction.
+- This confirms the calendar work has not reached `main`; an APK built from current `main` would not show the new Hijri calendar. The installed APK's exact source commit/build provenance is still unknown, so do not assert which APK was installed without its build metadata.
+- Latest compare currently reports PR branch 117 commits ahead and 145 behind `main`, status `diverged`, and PR #43 is not mergeable. Its base SHA is stale (`9dda899b7c9fd0fa46b07caf7d7048a84dfb1187`). Do not merge, force-push, or rebase blindly. First inspect the 145 incoming main commits and identify overlaps, especially shared app navigation and Quran reader changes; then prepare a coordinated integration branch/merge plan.
+- Feature branch UI correction commit: `c309d89deaa6eecd26e69c63e13af2fe624737fc`; latest docs checkpoint at time of writing follows it. Exact-HEAD CI remains absent. No APK built, no device acceptance, no merge.
