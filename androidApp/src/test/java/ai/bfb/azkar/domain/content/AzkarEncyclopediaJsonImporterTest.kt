@@ -202,4 +202,46 @@ class AzkarEncyclopediaJsonImporterTest {
         assertEquals(100, imported.placements.mapNotNull { it.sectionId }.distinct().size)
     }
 
+    @Test
+    fun matrixImportSurfacesMissingBySheetMembershipWithoutDroppingAuthoritativePlacement() {
+        val source = """
+            {
+              "title": "موسوعة اختبار V10_2",
+              "total_unique_items": 2,
+              "sheets": ["الشيت المجمع الشامل", "مجموعة اختبار", "مقترح - خصائص التطبيق"],
+              "master_items": [
+                {
+                  "id": 1, "text": "ذكر تجريبي", "default_count": "مَرَّةً وَاحِدَةً",
+                  "custom_count": "", "benefit": "فائدة", "source": "مصدر",
+                  "reliability": "غير متحقق", "note": "",
+                  "groups": ["مجموعة اختبار"]
+                },
+                {
+                  "id": 2, "text": "سطر تقني", "default_count": "مرجع تقني",
+                  "custom_count": "", "benefit": "ملاحظة", "source": "مصدر تقني",
+                  "reliability": "اجتهاد", "note": "",
+                  "groups": ["مقترح - خصائص التطبيق"]
+                }
+              ],
+              "by_sheet": {
+                "مجموعة اختبار": [
+                  {"type": "section", "title": "مجموعة اختبار"}
+                ]
+              }
+            }
+        """.trimIndent()
+
+        val imported = AzkarEncyclopediaJsonImporter.importDraft(source, "matrix-projection-gap-test")
+
+        assertEquals("encyclopedia-matrix-draft", imported.contentVersion)
+        assertEquals(1, imported.dhikr.size)
+        assertEquals(1, imported.placements.size)
+        assertEquals("مجموعة اختبار", imported.placements.single().sectionTitleAr)
+        assertEquals(null, imported.placements.single().subgroupTitleAr)
+        assertTrue(imported.batch.sourceDescription.contains("موسوعة اختبار V10_2"))
+        assertTrue(imported.batch.sourceDescription.contains("1 موضعًا بلا صف مطابق"))
+        assertTrue(imported.batch.changeSummary.contains("تم الاحتفاظ بعضويات master_items"))
+        assertEquals(BatchStatus.DRAFT, imported.batch.status)
+    }
+
 }
