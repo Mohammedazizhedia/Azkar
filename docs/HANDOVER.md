@@ -1310,3 +1310,10 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - Fixed the external bubble resize compile errors by updating the stored `bubbleParams` object; removed the 500-character dhikr truncation at service input.
 - Commit: `1e0d209f1df484e1e1b7874705b8833eccb518fe`.
 - Awaiting exact-head CI. This is source-level only; no APK, device QA, 3D acceptance, no-repeat rotation, Chain of Bubbles or full Bubble Studio acceptance is claimed.
+
+
+## Bubble PR #71 — stable selection follow-up (2026-12-09)
+- Added `domain/experience/BubbleDhikrSelector.kt` and unit tests. Selection advances using stable source-backed IDs, avoids immediate repeat when multiple eligible items exist, handles one-item and empty pools, and preserves the exact text.
+- MainActivity derives bubble candidates from current `visibleAdhkar`; no default/fabricated fallback text is used when the eligible pool is empty. External service is stopped for blank candidate text.
+- External service resize compile fix uses `bubbleParams`; removed the 500-character truncation.
+- Latest known head at this note must be re-fetched from GitHub before work continues. CI for the exact latest head has not yet been returned. No APK or physical-device test.
