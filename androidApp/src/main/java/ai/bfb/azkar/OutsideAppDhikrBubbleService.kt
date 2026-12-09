@@ -10,6 +10,9 @@ import android.content.pm.ServiceInfo
 import android.graphics.PixelFormat
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.animation.ObjectAnimator
+import android.animation.ValueAnimator
+import android.view.animation.AccelerateDecelerateInterpolator
 import android.os.Build
 import android.os.Handler
 import android.os.IBinder
@@ -39,6 +42,7 @@ internal class OutsideAppDhikrBubbleService : Service() {
     private lateinit var windowManager: WindowManager
     private var bubbleRoot: LinearLayout? = null
     private var bubbleParams: WindowManager.LayoutParams? = null
+    private var motionAnimator: ObjectAnimator? = null
     private var expanded = false
     private var appForeground = true
     private var dismissed = false
@@ -239,6 +243,7 @@ internal class OutsideAppDhikrBubbleService : Service() {
         root.tag = details
         root.isClickable = true
         root.setOnClickListener {
+            if (preferences.hapticsEnabled) root.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
             expanded = !expanded
             details.visibility = if (expanded) View.VISIBLE else View.GONE
             orb.contentDescription = if (expanded) "إغلاق نص الذكر" else "افتح الذكر"
@@ -310,7 +315,21 @@ internal class OutsideAppDhikrBubbleService : Service() {
         }
         bubbleRoot = root
         bubbleParams = params
-        runCatching { windowManager.addView(root, params) }.onFailure {
+        runCatching {
+            windowManager.addView(root, params)
+            if (preferences.motionEnabled && preferences.motion != ai.bfb.azkar.domain.experience.BubbleMotion.STILL) {
+                val amplitude = if (preferences.motion == ai.bfb.azkar.domain.experience.BubbleMotion.WIND_FLOAT) dp(7).toFloat() else dp(3).toFloat()
+                motionAnimator = ObjectAnimator.ofFloat(root, View.TRANSLATION_Y, -amplitude, amplitude).apply {
+                    duration = if (preferences.motion == ai.bfb.azkar.domain.experience.BubbleMotion.WIND_FLOAT) 1800L else 3200L
+                    repeatCount = ValueAnimator.INFINITE
+                    repeatMode = ValueAnimator.REVERSE
+                    interpolator = AccelerateDecelerateInterpolator()
+                    start()
+                }
+            }
+        }.onFailure {
+            motionAnimator?.cancel()
+            motionAnimator = null
             bubbleRoot = null
             bubbleParams = null
         }
@@ -330,6 +349,8 @@ internal class OutsideAppDhikrBubbleService : Service() {
     }
 
     private fun removeBubble() {
+        motionAnimator?.cancel()
+        motionAnimator = null
         bubbleRoot?.let { runCatching { windowManager.removeView(it) } }
         bubbleRoot = null
         bubbleParams = null
