@@ -998,7 +998,8 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 **Status: implementation submitted in Draft PR [#55](https://github.com/Mohammedazizhedia/Azkar/pull/55); CI and device acceptance pending.**
 
 - Branch: `fix/v11-quran-surah-al-mulk-routing-2026-12-09` (based on main SHA `51a8fc703997eb6e8d99dbd8d717645255aac0e3`).
-- Source reconciliation: 291 V11 master rows; exclude technical ID 260 and route Quran-only Surah Al-Mulk ID 69 away from adhkar; expected adhkar output 289 records, 348 placements, 25 groups, no unclassified placements.
+- Source reconciliation: 291 V11 master rows; exclude technical ID 260 and route Quran-only Surah Al-Mulk ID 69 away from adhkar; expected adhkar output 289 records, 348 placements, 25 groups, no unclassified placements. Quran/Mushaf uses its separate Tanzil pipeline (114 surahs / 6,236 ayahs).
+- Matrix-vs-sheet audit: proposed Quran-dua group has 38 master memberships but 36 projection entries; IDs 221 and 224 stay at section root without guessed subgroup labels.
 - Preserve “مقترح —” labels and namespace proposed groups; do not merge similar-text pairs; keep blank virtues blank; preserve exact source repetition wording.
 - Repair parser behavior for ID 88 (10/100/1 alternatives), ID 206 (10/100 alternatives), and ID 153 (open-ended 100-or-more).
 - Add non-destructive content refresh/revision handling: protect reviewed/approved current packages and preserve other user staged/approved batches.
