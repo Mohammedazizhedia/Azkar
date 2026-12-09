@@ -91,7 +91,6 @@ class LocalContentPackageStore(context: Context) {
                     (it.batch.status == BatchStatus.DRAFT || it.batch.status == BatchStatus.REVIEW)
             }
             val canSafelyRefreshCurrent = current.batch.id == previousBatchId &&
-                current.batch.id == packageToInstall.batch.id &&
                 current.batch.status == BatchStatus.DRAFT &&
                 current.batch.revision == 1 &&
                 !hasLaterStagedRevision
