@@ -283,7 +283,7 @@ class MainActivity : ComponentActivity() {
         OutsideAppDhikrBubbleService.sync(
             applicationContext,
             bubblePreferences,
-            "سبحان الله وبحمده",
+            null,
             appForeground = true
         )
     }
