@@ -51,7 +51,7 @@ class QuranWsMadinahPagesInstaller(
             }
             if (!staging.renameTo(installRoot)) {
                 if (backup.exists()) backup.renameTo(installRoot)
-                error("Cannot atomically activate the verified Quran page package.")
+                error("Cannot activate the verified Quran page package.")
             }
             backup.deleteRecursively()
             return installRoot
