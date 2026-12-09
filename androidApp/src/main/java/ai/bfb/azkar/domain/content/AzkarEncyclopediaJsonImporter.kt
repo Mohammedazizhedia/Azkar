@@ -284,6 +284,9 @@ object AzkarEncyclopediaJsonImporter {
                         val body = entry.optString("text")
                         val sourceId = bodyToSourceId[body]
                         if (sourceId == null) {
+                            // The sleep-sheet projection also contains Surah Al-Mulk (ID 196).
+                            // It is intentionally routed to the Mushaf, not an orphaned adhkar row.
+                            if (normalizeQuranComparisonText(body) == alMulkFingerprint) continue
                             if (sourceIdsByBody[body].orEmpty().size > 1) ambiguousProjectionRows++
                             else unmatchedProjectionRows++
                             continue
