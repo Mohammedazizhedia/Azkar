@@ -39,7 +39,7 @@ data class QuranDownloadCatalogItem(
 class QuranDownloadCenterRepository(private val context: Context) {
     private val preferences = context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
 
-    fun savedCatalogUrl(): String = preferences.getString(KEY_CATALOG_URL, "").orEmpty()
+    fun savedCatalogUrl(): String = preferences.getString(KEY_CATALOG_URL, DEFAULT_SIGNED_CATALOG_URL).orEmpty()
 
     fun saveCatalogUrl(value: String) {
         val normalized = value.trim()
@@ -187,6 +187,7 @@ class QuranDownloadCenterRepository(private val context: Context) {
         )
         private const val PREFERENCES = "azkar_quran_download_center"
         private const val KEY_CATALOG_URL = "signed_catalog_url"
+        const val DEFAULT_SIGNED_CATALOG_URL = "https://raw.githubusercontent.com/Mohammedazizhedia/Azkar/quran-content/catalog.json"
         private const val MAX_CATALOG_BYTES = 512 * 1024
         private const val MAX_SIGNATURE_BYTES = 4096
         const val MAX_INSTALLABLE_QURAN_BYTES = 20L * 1024L * 1024L
