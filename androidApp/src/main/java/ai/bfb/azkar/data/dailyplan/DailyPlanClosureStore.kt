@@ -8,6 +8,7 @@ import ai.bfb.azkar.domain.dailyplan.DailyPlanEngine
 import org.json.JSONArray
 import org.json.JSONObject
 import java.time.LocalDate
+import java.time.ZoneId
 
 /** Immutable, date-keyed archive for completed daily plans. */
 data class ClosedPlanAxisScore(
@@ -41,6 +42,7 @@ data class DailyPlanClosureSnapshot(
 ) {
     init {
         require(timezoneId.isNotBlank())
+        require(runCatching { ZoneId.of(timezoneId) }.isSuccess) { "Invalid timezone ID" }
         require(closedAtEpochMillis > 0)
         require(runCatching { JSONArray(planJson) }.isSuccess) { "Daily plan snapshot must be a JSON array" }
         require(runCatching { JSONObject(progressSnapshotJson) }.isSuccess) {
