@@ -1,3 +1,11 @@
+## 2026-12-09 — Outside-app dhikr bubble implementation
+
+- Added an Android-only `WindowManager` overlay service with runtime overlay-permission gating and a user-facing permission explanation.
+- Added special-use foreground-service declaration, persistent Stop/Restore notification, foreground-app suppression, drag/dock coordinate persistence, tap expansion, long-press hide, and duration timeout.
+- Connected existing bubble preferences and current visible dhikr text; retained the in-app Compose bubble separately.
+- Added pure activation-policy unit tests.
+- Runtime/device QA and CI remain pending; no APK generated or downloaded. HarmonyOS is out of scope for this Android branch.
+
 ## 2026-12-08 — Coordinator audit and scope split
 
 - Reconciled merged PRs, open workstreams and current main at `8d315638a4c4488fa488c6fb76a5c6dc787dc692`.
