@@ -1227,3 +1227,11 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - [ ] Connect installed QVP pages to the existing reader, preserving bookmarks, reading position, ayah/word navigation and Daily Plan deep links.
 - [ ] Perform offline, RTL, scaling, swipe, word-tap, lifecycle and update acceptance on Huawei MatePad 2023 and an Android phone.
 - No APK was built by PR #69 CI. Stable Debug certificate, package ID, version/build and Release configuration were not changed.
+
+
+## Bubble Experience — integration handoff (2026-12-09)
+- [x] Create a fresh working branch from current `main` without moving or rewriting PR #71.
+- [x] Transplant bubble source, tests, and Arabic specification onto that branch.
+- [ ] Main-chat review of shared integration points and current-main compatibility.
+- [ ] Exact-head CI, Android phone/tablet interaction QA, and TalkBack verification.
+- [ ] Complete remaining Bubble Studio/3D/chain acceptance gates before any merge.
