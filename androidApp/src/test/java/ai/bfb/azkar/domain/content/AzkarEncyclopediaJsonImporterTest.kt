@@ -41,9 +41,15 @@ class AzkarEncyclopediaJsonImporterTest {
         val root = JSONObject(originalSourceFile().readText(Charsets.UTF_8))
         val master = root.getJSONArray("master_items")
         val masterTexts = buildSet {
+            var masterPairs = 0
             for (index in 0 until master.length()) {
-                add(master.getJSONObject(index).getString("text"))
+                val body = master.getJSONObject(index).getString("text")
+                add(body)
+                assertFalse("No legacy Quran wrapper may remain in a master row",
+                    body.contains("{") || body.contains("}"))
+                masterPairs += Regex("﴿[^﴿﴾]+﴾").findAll(body).count()
             }
+            assertEquals(144, masterPairs)
         }
         val bySheet = root.getJSONObject("by_sheet")
         val sheetNames = bySheet.keys()
