@@ -219,7 +219,8 @@ internal class OutsideAppDhikrBubbleService : Service() {
             setTextColor(0xFF17252B.toInt())
             gravity = Gravity.CENTER
             setPadding(dp(14), dp(10), dp(14), dp(10))
-            background = rounded(0xF2FFFFFF.toInt(), dp(16))
+            val opacityAlpha = preferences.opacityPercent.coerceIn(0, 100) * 255 / 100
+            background = rounded((opacityAlpha shl 24) or 0x00FFFFFF, dp(16))
             visibility = View.GONE
         }
         val orb = TextView(this).apply {
