@@ -61,6 +61,15 @@ class DhikrTextPresentationTest {
     }
 
     @Test
+    fun preservesLiteralBracesAfterBasmalaWhenReferenceIsNotASurahAyahReference() {
+        val result = presentDhikrText("بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ\\n{نص تجريبي} [مرجع خارجي]")
+
+        assertEquals("{نص تجريبي}", result.displayContent)
+        assertEquals(null, result.surahName)
+        assertEquals(null, result.ayahReference)
+    }
+
+    @Test
     fun leavesOrdinaryDhikrTextUnwrapped() {
         val result = presentDhikrText("سُبْحَانَ اللَّهِ وَبِحَمْدِهِ")
 
