@@ -6,6 +6,7 @@
 **Version/build:** `0.3.0-dev` / `10`; application ID `ai.bfb.azkar`.
 
 ## Daily Plan integration
+- Clean-base review PR [#73](https://github.com/Mohammedazizhedia/Azkar/pull/73) is open as Draft, unmerged, with base `main`. Use the latest Actions run attached to the exact current PR head as the validation source; older branch/commit runs do not validate a later head.
 - PR #43 remains open, Draft, unmerged and non-mergeable. Current GitHub head: `2ed659e3bee2880f7de2cd94bd912b3ed51bc74e`; base: `9dda899b7c9fd0fa46b07caf7d7048a84dfb1187`; compare with current main: 120 ahead / 145 behind. Its old ancestry is not used for integration.
 - A clean branch was created directly from current main. Fourteen Kotlin source/test files and `docs/DAILY_PLAN.md` were transplanted by their exact reviewed file blobs.
 - Current-main `MainActivity.kt` and its callback wiring remain unchanged. Static API inspection found the Daily Plan screen signature compatible with current dhikr, prayer and Quran callbacks; Quran navigation remains on the current `QuranWirdTargetResolver` path.

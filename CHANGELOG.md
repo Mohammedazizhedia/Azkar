@@ -3,7 +3,7 @@
 - Created `integration/daily-plan-mainline-2026-12-09` directly from main `0f7b233469531e9efc3b3b563917e5e1680bb72d` and transplanted 14 Daily Plan/calendar source and test files plus the feature specification from PR #43, without importing the old branch ancestry.
 - Preserved the current-main `MainActivity.kt` integration and QuranWirdTargetResolver path; retained current Quran.ws/QVP, V11, prayer, bubble/curtain, workflow and signing updates.
 - Included the full-page scrolling and visible Hijri-calendar control source changes.
-- Exact-head CI is pending. No compile/test/lint success, APK, device acceptance, merge, version/build change, package-ID change, or signing-key change is claimed.
+- Draft review PR [#73](https://github.com/Mohammedazizhedia/Azkar/pull/73) is open. Exact-head Actions status must be checked on the latest PR head; no compile/test/lint success, APK, device acceptance, merge, version/build change, package-ID change, or signing-key change is claimed.
 
 ## 2026-12-09 — Quranic ayah card formatting (PR #61)
 

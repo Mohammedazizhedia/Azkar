@@ -2,6 +2,7 @@
 
 - Current main baseline at integration start: `0f7b233469531e9efc3b3b563917e5e1680bb72d`.
 - Integration branch: `integration/daily-plan-mainline-2026-12-09`; source transplant commit: `b4aa2aae6becdae30f952cf0a6417ecf631a4473`.
+- Draft review PR [#73](https://github.com/Mohammedazizhedia/Azkar/pull/73) is open against main. Always inspect Actions for the latest exact PR HEAD; do not use a result from an earlier commit.
 - PR #43 remains an untouched historical Draft/unmerged branch at `2ed659e3bee2880f7de2cd94bd912b3ed51bc74e`; it diverges 120 ahead / 145 behind current main. Do not merge/rebase it.
 - Transferred 14 Daily Plan/calendar Kotlin source and test files plus `docs/DAILY_PLAN.md`. No unrelated source files were transplanted.
 - Current-main `MainActivity.kt` was retained. Static signature inspection confirms the transferred `DailyPlanDashboardScreen` callback contract matches the current invocation; Quran navigation continues through the current `QuranWirdTargetResolver` and installed offline Quran package.

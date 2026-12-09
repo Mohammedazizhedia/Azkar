@@ -262,5 +262,6 @@ Dedup:
 
 - Source specification is now present on `integration/daily-plan-mainline-2026-12-09`, based on main `0f7b233469531e9efc3b3b563917e5e1680bb72d`.
 - Implementation transfer commit: `b4aa2aae6becdae30f952cf0a6417ecf631a4473`; it contains the calendar, date stores, closure archive/coordinator, Daily Plan dashboard update and their tests.
+- Draft review PR [#73](https://github.com/Mohammedazizhedia/Azkar/pull/73) is open; exact-head CI and device acceptance remain separate gates.
 - PR #43 remains Draft/unmerged and is retained only as the historical source branch; its ancestry was not merged.
 - Current-main navigation and Quran resolver were preserved. Exact-head CI and physical-device acceptance remain pending; no APK was built.

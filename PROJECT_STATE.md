@@ -2,6 +2,7 @@
 
 - **Observed main HEAD:** `0f7b233469531e9efc3b3b563917e5e1680bb72d`.
 - **Daily Plan integration branch:** `integration/daily-plan-mainline-2026-12-09`, based directly on the observed main HEAD; source transplant commit: `b4aa2aae6becdae30f952cf0a6417ecf631a4473`.
+- **Review PR:** [#73](https://github.com/Mohammedazizhedia/Azkar/pull/73), open Draft, unmerged; review the latest Actions run against the exact current PR HEAD before acceptance.
 - **PR #43 reference state:** open, Draft, unmerged; head `2ed659e3bee2880f7de2cd94bd912b3ed51bc74e`, base `9dda899b7c9fd0fa46b07caf7d7048a84dfb1187`. Current compare against main: 120 commits ahead / 145 behind, diverged, not mergeable. Do not merge or rebase that branch.
 - **Transferred scope:** 14 Daily Plan/calendar Kotlin source and test files plus `docs/DAILY_PLAN.md`. The current-main `MainActivity.kt` was preserved; its existing Daily Plan callbacks and `QuranWirdTargetResolver` contract were checked against the transferred screen signature. No MainActivity change was needed.
 - **Preserved scope:** all mainline Quran.ws/QVP installer and Quran source work, V11 content, prayer changes, outside-app bubble/curtain integration, Android workflow, version/build identity and signing configuration remain inherited from main. No bubble/curtain implementation file was changed.
