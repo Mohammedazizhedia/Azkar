@@ -1212,3 +1212,12 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - Quality reports artifact ID `16221941251`; Tanzil offline source package artifact ID `16217764820` (308,457 bytes). These are separate artifacts, not APK contents.
 - No Release APK was generated, no release signing secrets were used, and VERSION/BUILD_NUMBER/application ID were not changed. No physical-device installation or interaction test is claimed.
 - Next acceptance: install and test on Huawei MatePad 2023 and a current Android phone; verify update/install behavior, RTL, curtain/bubble gestures, reorder persistence, counters/Undo/history, notifications, Quran offline reading and prayer/Adhan behavior. If an existing Debug installation refuses to update, do not uninstall before backing up local data; signing continuity with older Debug builds has not been established.
+
+
+## 2026-12-09 — Curtain disabled-state entry-point guard
+
+- On a fresh branch from current `main`, the two hamburger entry points in `MainActivity.kt` now require both `curtainPreferences.enabled` and `curtainPreferences.showHamburgerTrigger`: the main adhkar header and the empty-state “browse categories” action.
+- This prevents either visible hamburger action from opening the navigation drawer after the user disables the curtain. Existing edge-gesture gates remain unchanged.
+- Source change commit: `bc1e67b553cfccfdb4cabc7ec222168617ae2413`; branch: `fix/curtain-disabled-entrypoints-2026-12-09`.
+- Validation status: source change was written and its exact branch contents are to be re-read; no build, unit/UI test, lint, device test, or APK build has been run for this change. Do not describe it as tested or merge-ready.
+- Next: add focused regression coverage where the current UI architecture permits, run repository verification/CI, then perform RTL and curtain gesture checks on phone/tablet. No package ID, version, build number, or signing configuration changed.
