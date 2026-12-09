@@ -12,7 +12,7 @@
 
 ## Verification standard
 
-1. Verify every displayed ayah against a pinned Uthmani Mushaf text and the exact surah/ayah range. Use Tanzil Uthmani 1.1 as the comparison baseline: https://tanzil.net/pub/download/index.php. Tanzil states its Uthmani text matches the Madinah Mushaf and allows verbatim use only; it must not be silently normalized or edited. Keep its required attribution and link in any future app integration.
+1. Verify every displayed ayah against one pinned Uthmani Mushaf text and the exact surah/ayah range. Use the King Fahd Glorious Qur'an Printing Complex (KFGQPC), Ḥafṣ ʿan ʿĀṣim, standard Uthmanic script, release 3.0: https://qurancomplex.gov.sa/fonts/hafs. The publisher describes the included digitally signed Word document as the complete Qur'an in the Uthmanic rasm corresponding to the Madinah Mushaf. Do not silently normalize or edit the canonical text.
 2. Separately verify whether the verse range is complete, an excerpt, or has a prefixed/suffixed non-Qur'anic phrase.
 3. Separate Qur'anic meaning/context from a claimed special virtue or prescribed use. A verse being Qur'an does not authenticate a special ritual use.
 4. Separate permissibility of general recitation/ruqyah from a narrated fixed count, time, or guaranteed result. Counts such as 3, 7, or “once” are not hadith counts unless the cited evidence explicitly establishes them.
@@ -274,10 +274,42 @@ Documentation-only initial pass. No source JSON or runtime code has been changed
 **Coverage note:** this semantic pass now includes the listed late-range rows. Exact character-by-character comparison of all 119 rows against Tanzil Uthmani 1.1 remains a separate pending gate.
 
 
-## Exact-text comparison readiness check
+## Pinned canonical source and preliminary comparison — 2026-12-09
 
-- The repository's current `androidApp/src/main/assets/content/` directory contains only `azkar-encyclopedia-v11.source.json`; no pinned local Tanzil/Mushaf corpus or Quran text checksum manifest is present in that directory.
-- Therefore, this review does not claim an exact-string comparison based on an in-repository canonical corpus. The next exact-text gate must obtain the official Tanzil Uthmani 1.1 source (or a verified copy with its unchanged attribution/license block), record the exact downloaded artifact and SHA-256, and compare each V11 ayah range against its `surah:ayah` references.
-- Tanzil's published terms permit verbatim distribution only; a normalization routine may be used for diagnostics to detect differences, but must never rewrite or silently normalize the Quranic text that is shipped/displayed.
-- Do not add a third-party Quran text dump as a replacement source without establishing its provenance against Tanzil/Madinah Mushaf and its applicable terms.
+### Single selected reference
 
+The sole canonical reference selected for this audit is:
+
+- Publisher: King Fahd Glorious Qur'an Printing Complex (KFGQPC).
+- Edition: Ḥafṣ ʿan ʿĀṣim al-Kūfī, standard Uthmanic script, release 3.0.
+- Official publisher page: https://qurancomplex.gov.sa/fonts/hafs
+- Official ZIP artifact: `hafs-3.0.zip`, 827.3 KB.
+- Official publisher SHA-256 for the ZIP: `DB6329E457B912E012160EC1EAA5CF15BD2116F47EA0F466A6C8951EA5F95C29`.
+- The publisher states that the ZIP includes a digitally signed Word document containing the complete Qur'an in Uthmanic rasm corresponding to the Madinah Mushaf, and that the computer font was developed by the Complex.
+- Riwayah/qira'ah: Ḥafṣ / ʿĀṣim al-Kūfī. Counting system in the derived dataset: Kufi, 6,236 ayahs.
+
+### Available machine-readable extraction and provenance boundary
+
+For an initial programmatic coordinate check, the public `quran-ws/quran-text` project was inspected at commit `c3b19838f0c46adc09be0b6a2c7db337052993a5`, file `data/mushaf/hafs.json`. Its embedded provenance identifies the text as `UthmanicHafs-v-3.0.zip :: UthmanicHafs-v-3.0.docx`, with extracted DOCX SHA-256 `cdec7341b7c684e7b8dd469c4b68988914d2784e924c7e6cbb9cb4b57c24f013`. The file contains 114 surahs and 6,236 ayahs.
+
+Important limitation: the quran-ws source notes say the v3.0 DOCX was obtained from the publisher's portal, but its exact download URL/date were not retained (`origin.recorded=false`). Its extracted DOCX hash is distinct from the official ZIP hash above. The official ZIP could not be downloaded and locally hash-verified in this execution environment. Therefore the extracted corpus is a documented derivative of the selected KFGQPC release, but this execution has **not** independently verified that its ZIP bytes match the official publisher ZIP hash. Do not claim that it has.
+
+### Preliminary V11 comparison performed
+
+- The V11 source on `main` was read without modification; baseline SHA remains `e2becc32fd7a3f51d0be029ab1d561c6b44361e5`.
+- All 119 rows whose `note === "قرآن كريم"` were parsed against their bracketed surah/ayah references: **119/119 references resolved; zero rows skipped**.
+- A preliminary comparison was run against the KFGQPC-derived Hafs v3.0 word/ayah data. A strict character-for-character comparison is not a valid pass/fail test by itself: V11 contains conventional/imla'i spellings and editorial verse-number wrappers, while the KFGQPC source is Uthmanic rasm with small letters, superscript signs, and different word-boundary conventions.
+- Examples of expected orthographic/typographic differences that must not be misreported as Qur'anic wording errors include `الصلاة/الصلوة`, `الحياة/الحيوة`, and joined versus separated `يأيها/يا أيها`. Pronoun signs such as small high waw/yeh and dagger alif also require a documented reading-aware comparison rule.
+- Some V11 records contain only a supplication excerpt from a larger referenced ayah range (for example IDs 216–225 and 264–291). Those must be checked as exact in-range excerpts, not compared as though each record contains every word of the full range.
+- The first automated pass produced candidate differences, but its orthographic normalization is not yet sufficiently validated to classify those candidates as errors. **No candidate is promoted to a confirmed Qur'anic text error from this preliminary pass.**
+- The next exact-text gate is to obtain the official `hafs-3.0.zip` (or the included DOCX) and verify its SHA-256 against the publisher's published checksum; then parse its ayah text and compare every V11 row using a reviewable, lossless mapping that reports (a) exact code-point differences, (b) Uthmanic/imla'i spelling differences, (c) excerpt boundaries, and (d) genuine missing/added/replaced words separately.
+- Any diagnostic normalization is comparison-only. It must never rewrite, normalize, or replace Qur'anic text in V11 or the app.
+
+### References
+
+- KFGQPC official Hafs page and release 3.0 checksum: https://qurancomplex.gov.sa/fonts/hafs
+- KFGQPC-derived machine-readable Hafs corpus and its provenance: https://github.com/quran-ws/quran-text
+- Pinned inspected corpus file: https://github.com/quran-ws/quran-text/blob/c3b19838f0c46adc09be0b6a2c7db337052993a5/data/mushaf/hafs.json
+- Provenance notes and the explicit missing-origin limitation: https://github.com/quran-ws/quran-text/blob/c3b19838f0c46adc09be0b6a2c7db337052993a5/docs/sources.md
+
+No V11 source, importer, runtime, UI, or APK was modified by this audit.
