@@ -212,3 +212,15 @@ No APK is produced by the verification workflow. A Debug APK may be built only f
 - PR #58 carries the Quran provenance documentation and comparison fixture onto current main. Its exact-head workflow #2068 (`48241537558`) is in progress; do not merge until it succeeds.
 - This documentation PR's previous exact-head run #2064 applies only to the preceding document commit. The refresh itself requires a new exact-head CI run.
 - No APK has been produced. No release, version/build/package/signing change has been made.
+
+
+## Final coordination refresh — 2026-12-09 06:17 UTC
+
+- Current `main` is `6ffca51d062ca6fca6d12f8cdbfd72d9ab15de77`. PR #58 has merged; exact-head CI #2068 (`48241537558`) succeeded on `47cae15f35557971fe13300370fbce7101ec8f92`.
+- **V11 remains the only bundled encyclopedia source.** The active review PR #55 has continued moving; latest observed head is `82acd4063bbf2badbdb1ca6d9a7d7cecef6e28d8`. Run #2062 failed on the older head `c7b5ce66dd07a70818e63458b22b3105c2df5181`; no exact-head workflow is visible for the current head. PR #55 remains dirty against main because its shared project documents predate the mainline merges. The parallel V11 reviewer has been notified; do not overwrite or merge this branch from the coordinator.
+- **Daily Plan orphan work:** branch `feature/daily-plan-dhikr-session-2026-12-07` at `fc70b230847afd62d2e90aa270368ec393567f43` has 33 commits and no PR. It contains session-scoped completion visibility/undo, missed-dhikr reminders, per-task reminder controls, overdue/partial task reporting, and subgroup-aware grouping. These symbols/features are not present in current main. It overlaps PR #43 files and has no exact-head CI; PR #43 has been notified to compare it before declaring Daily Plan complete. Do not merge either snapshot blindly.
+- **Daily Plan PR #43:** GitHub head remains `496c959b1ca6b799570c0200b774ebd0fa2d2097`; a separate report referenced `5afd04646d47876a25efda9ecee91424917ef04d`, which is not the current GitHub PR head. No exact-head CI exists and the PR remains dirty/non-mergeable. Keep its feature branch untouched pending reconciliation.
+- **Adhkar redesign PR #31:** PR #41 already merged a clean integration of earlier work, and PR #52 separately merged the hardened external bubble/curtain. PR #31 remains a large divergent WIP with shared-file overlap and no exact-head CI; extract only remaining approved deltas on a current-main branch. Do not merge its historical branch wholesale.
+- **Orphan branch audit:** `feature/adhkar-experience-redesign-2026-12-08-clean` is an older subset superseded by PR #41/#31; `feature/mushaf-reader-redesign-2026-12-07` is fully behind main; the two `work/*mushaf-download-center*` branches are older snapshots of download-center files already present in the later mainline integrations. No branch was deleted.
+- This refresh creates a new documentation commit. Run #2070 validates only the previous document head; a fresh exact-head run is required for this commit.
+- No APK has been produced. `VERSION=0.3.0-dev` and `BUILD_NUMBER=10` remain unchanged; the JSON content source version V11 is distinct from the app build number.
