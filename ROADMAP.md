@@ -1077,3 +1077,11 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - First source migration is fail-safe/non-destructive: preserve current, staged and approved packages; create a collision-free immutable source revision; only initialize current when no current package exists.
 - Al-Mulk fingerprint matching strips legacy braces and canonical Quranic ornaments, preserving duplicate detection when the V11 source uses the unified ﴿ ﴾ format.
 - Exit gates: exact-head CI green; inspect unit-test and lint reports; verify Android SAF import and Al-Mulk launch from Mushaf on physical devices; complete separate Quran/hadith/virtue review. Package remains DRAFT; no APK or device acceptance claimed.
+
+
+## 2026-12-09 — Unified Quran wrappers in V11
+
+- Integrated the PR #64 presentation rule into the active V11 branch. The canonical Quran wrapper is `﴿ ... ﴾`; ordinary adhkar braces remain untouched.
+- Normalized 120 standalone Quranic records plus 24 embedded quotations in composite IDs 190, 240, 252, 261, 262 and 263: 144 pairs across 126 source records.
+- Verified that all 291 master rows and all non-text fields remain intact. Source blob SHA: `35c0b0caefb298e081153ee68e4408808a1d55f3`.
+- CI must validate the combined importer, store-migration and presentation changes before merge. Religious text/virtue verification and physical-device SAF/Mushaf acceptance remain separate gates.
