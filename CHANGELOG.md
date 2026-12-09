@@ -1317,3 +1317,10 @@ Quran metadata provenance audit
 - Scrolling must not accidentally drag, dismiss or burst the bubble; accessibility must expose the complete text.
 - Source review found Compose in-app and chain text already placed in vertically scrollable content. The outside-app renderer still uses a bounded auto-sizing TextView without an explicit scroll container; therefore very-long-text acceptance remains OPEN until implemented and tested on devices.
 - Full criteria: `docs/UX/BUBBLE_STUDIO_SPEC_AR.md` section 16.
+
+
+### Bubble Studio — long-text display option (2026-12-09)
+- Added a default-enabled “عرض النص الطويل” setting to Bubble Studio and persisted it with backward-compatible default true for existing installs.
+- Outside-app expanded bubble now has a first scrollable reading mode: 17sp full source text, vertical scrolling, circular clipping, and no auto-shrink while the option is enabled. Turning the option off restores adaptive auto-size; the source text is not truncated.
+- In-app and chain bubbles already use vertically scrollable Compose text and remain so regardless of this outside-app setting.
+- Added a preference unit test. Gesture arbitration, very-long-text visual QA, RTL/diacritics and device testing remain open.
