@@ -123,6 +123,25 @@ internal object DailyPlanClosureCoordinator {
         }
     }.getOrNull()
 
+    fun closedDhikrCounterValues(progressSnapshotJson: String, contentId: String): Pair<Int, Int>? = runCatching {
+        val counters = JSONObject(progressSnapshotJson).getJSONArray("dhikrCounters")
+        (0 until counters.length()).firstNotNullOfOrNull { index ->
+            val counter = counters.getJSONObject(index)
+            if (counter.getString("contentId") == contentId) {
+                counter.getInt("count") to counter.getInt("target")
+            } else null
+        }
+    }.getOrNull()
+
+    fun closedQuranVisitedPageCount(progressSnapshotJson: String, taskId: String): Int? = runCatching {
+        val tasks = JSONObject(progressSnapshotJson).getJSONArray("quranPageProgress")
+        (0 until tasks.length()).firstNotNullOfOrNull { index ->
+            val item = tasks.getJSONObject(index)
+            if (item.getString("taskId") == taskId) item.getJSONArray("visitedPages").length()
+            else null
+        }
+    }.getOrNull()
+
     fun closedDhikrGroupCompletedCount(
         progressSnapshotJson: String,
         groupTasks: List<DailyPlanTask>
