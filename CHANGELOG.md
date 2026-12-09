@@ -1291,3 +1291,9 @@ Quran metadata provenance audit
 ### Bubble Experience — CI fix (2026-12-09)
 - Fixed external bubble resize to update the stored `bubbleParams` WindowManager layout params instead of an undefined `windowParams` identifier.
 - Removed the 500-character input truncation so the outside-app bubble receives the full dhikr string. Long-text fit still requires UI/device verification.
+
+
+### Stable bubble dhikr selection (2026-12-09)
+- Added a pure selector keyed by stable dhikr IDs and regression tests for forward rotation, unknown IDs, single-item pools, empty pools and exact text preservation.
+- In-app bubble now selects from the currently eligible visible adhkar list; no fabricated fallback dhikr is shown when that list is empty.
+- Outside-app service stops rather than displaying an empty bubble when no eligible dhikr text is available.
