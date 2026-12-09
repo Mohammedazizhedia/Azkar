@@ -27,7 +27,7 @@ internal data class DhikrTextPresentation(
  */
 internal fun presentDhikrText(rawText: String): DhikrTextPresentation {
     val raw = rawText.trim()
-    val referenceMatch = Regex("""\\s*\\[([^\\]]+)]\\s*$""").find(raw)
+    val referenceMatch = Regex("""\s*\[([^\]]+)]\s*$""").find(raw)
     val reference = referenceMatch?.groupValues?.get(1)?.trim()
     var body = if (referenceMatch != null) raw.substring(0, referenceMatch.range.first).trim() else raw
 
@@ -36,7 +36,7 @@ internal fun presentDhikrText(rawText: String): DhikrTextPresentation {
     if (hasOuterCurly || hasOuterQuranicOrnaments) body = body.substring(1, body.length - 1).trim()
 
     val surahAndAyah = reference?.let {
-        Regex("""^(.+?)\\s*[:：]\\s*(.+)$""").matchEntire(it)
+        Regex("""^(.+?)\s*[:：]\s*(.+)$""").matchEntire(it)
     }
     val basmala = listOf(
         "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
