@@ -2051,3 +2051,11 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Existing Tanzil text source, package identity, version/build number, signing keys and Release configuration are unchanged.
 - Exact-head CI and device acceptance are pending. No APK, installed page bundle, production catalog entry, or merge is claimed.
 - Full source/licence/version caveats and gates: `docs/quran/QURAN_WS_INTEGRATION.md`.
+
+
+## Quran.ws QVP page-store and upstream CI gate (2026-12-09)
+
+- Added a read-only `QuranWsPageStore` for installed QVP1 pages. It checks 1–604 bounds, QVP1 magic/version, and the embedded page number before handing bytes to the renderer. It is not an installer and does not replace signed-package validation.
+- Added tests for page-store bounds/header checks and all 604 Quran.ws Hafs text pages plus total surah ayah count.
+- Added a CI verifier for the pinned Quran.ws `data-v0.7.0` archive: outer size/SHA-256, safe tar inventory, VERSION.json per-file digests, 604 page headers, sidecars, atlas and surah-name coverage.
+- The exact final branch head still requires a fresh workflow run. No APK, page archive install, signed `madinah_pages` installer, reader-route switch or device acceptance is claimed.
