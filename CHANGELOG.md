@@ -1148,3 +1148,11 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Hardened authoritative content refresh so importer changes create an immutable revision without deleting other staged/approved user batches; approved/reviewed current content is not silently replaced.
 - Updated `docs/content/ENCYCLOPEDIA_IMPORT_REVIEW.md`, `PROJECT_STATE.md`, and `ROADMAP.md` with the audit decisions and validation boundaries.
 - Exact-head CI/Gradle tests remain pending. No APK, physical-device import, merge, or release is claimed.
+
+## 2026-12-09 — V11 matrix projection diagnostics and test correction
+
+- Ported the safe matrix-vs-by_sheet audit into the V11 routing branch: master memberships remain authoritative; ambiguous duplicate-text rows never receive guessed subgroup assignments; missing/unmatched projections are disclosed in the draft summary.
+- Added regressions for missing projection rows and duplicate-text ambiguity; the real V11 fixture asserts that IDs 221 and 224 remain in the proposed Quran-dua section root without invented subgroups.
+- Corrected two stale unit-test expectations after Surah Al-Mulk (ID 69) and technical row (ID 260) are excluded from adhkar: importer 289/348; supplemental merge 290/349.
+- Previous exact-head CI 48239217604 failed only at two stale count assertions in ContentPackageJsonCodecTest and ContentPackageMergerTest; Kotlin compilation and Android test-source compilation succeeded, Quran source package validation/upload succeeded. Latest branch head requires a fresh exact-head CI run; no pass is claimed.
+- No Quran source asset, V11 source JSON, approved package, user counters, APK, version/build, or package identity was changed. PR #55 remains Draft/unmerged; device SAF and Mushaf launch/read acceptance remain pending.
