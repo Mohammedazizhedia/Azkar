@@ -79,4 +79,14 @@ class DailyPlanAlarmSchedulerTest {
         assertEquals(date.atTime(1, 30).atZone(zone).toInstant().toEpochMilli(), trigger)
     }
 
+    @Test fun deferredPlanReminderIsReplayedOnlyWithinItsTwelveHourWindow() {
+        val now = 1_000_000L
+        assertTrue(shouldReplayDeferredPlanReminder(now - 60_000L, now))
+        assertTrue(shouldReplayDeferredPlanReminder(now - 12L * 60L * 60L * 1000L, now))
+        assertFalse(shouldReplayDeferredPlanReminder(now - 12L * 60L * 60L * 1000L - 1L, now))
+        assertFalse(shouldReplayDeferredPlanReminder(now + 1L, now))
+        assertFalse(shouldReplayDeferredPlanReminder(0L, now))
+    }
+
+
 }
