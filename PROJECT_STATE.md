@@ -2066,3 +2066,6 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Fixed the external bubble resize compile errors by updating the stored `bubbleParams` object; removed the 500-character dhikr truncation at service input.
 - Commit: `1e0d209f1df484e1e1b7874705b8833eccb518fe`.
 - Awaiting exact-head CI. This is source-level only; no APK, device QA, 3D acceptance, no-repeat rotation, Chain of Bubbles or full Bubble Studio acceptance is claimed.
+
+
+**Bubble selection update:** Added `BubbleDhikrSelector` with stable-ID rotation and unit tests. MainActivity now uses eligible visible adhkar and advances by ID, not mutable list index; the empty-pool case returns no item and the service is stopped for blank text. Commit sequence includes `00ae52e`, `66208a4`, `42a8bee`, `5d0516c`, `e8f13b3`. Exact-head CI has not yet been observed for latest branch SHA; no build/device acceptance claimed.
