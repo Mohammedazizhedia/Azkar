@@ -128,3 +128,26 @@ For comparison, the pinned IslamSource mirror content used above (Git blob `2b71
 The official Tanzil documentation describes metadata v1.0 as the latest release and lists pages, Juz, Hizb quarters, and Medina Mushaf page numbers; the metadata change log dates v1.0 to 2008-02-28. The official endpoint could not be retrieved through the available web reader in this pass. Required gate: retrieve the actual endpoint bytes in a reproducible build environment, record SHA-256/size, compare to both pinned copies, and rerun the complete mapping comparison against those exact bytes. Until then, the earlier mismatch counts remain a valid comparison between the two pinned mirrors only, not a proven comparison against the live build input.
 
 The current Azkar CI run #1971 completed successfully for older head `37a7ea96949fe1a4ff5956e70f51eb1a3d5953e3`; it is not an exact-head run for the current PR tip and does not close this new source-pinning gate.
+
+
+## Verified Tanzil metadata snapshot and rerun — 2026-12-09
+
+A byte-for-byte Tanzil metadata v1.0 snapshot was recovered from a public GitHub source repository:
+- Repository: mahmoud-khaled23/quran_reel_maker
+- Commit: 62ebef7b51b4d4124cdaeda62d5ea1d13f7d6fa0
+- Path: assets/quran/quran-data.xml
+- The repository's provenance file identifies the official Tanzil metadata URL as its source.
+- Retrieved snapshot size: **77,234 UTF-8 bytes**.
+- Independently recomputed SHA-256: 8867c1d88191472adec9db694b3cd9f135b1a2ef580574d32cf888dcb22c5c7a.
+- This exactly matches the dated 2026-11-03 acquisition record in quran-graph and the same fingerprint published by additional provenance registries.
+
+The comparison was rerun using these exact recovered XML bytes (not the differing IslamSource mirror) against the pinned quran-ws Hafs JSON:
+- Ayah-to-page assignments: **56 / 6,236 differ**.
+- Page boundary keys: **25 / 604 differ**.
+- Juz starts: **2 / 30 differ** against quran-ws juz_starts (3:93 vs 3:92; 9:93 vs 9:94).
+- Rubuʿ al-hizb starts: **1 / 240 differs** (15:50 vs 15:49).
+- The separate comparison against the quran-ws printed quarter grid remains 0 / 30, as documented above.
+
+This resolves the earlier mirror discrepancy for the dated, checksum-identified Tanzil snapshot: the IslamSource mirror is not byte-identical, but the recovered snapshot matches the independent official-URL acquisition fingerprint exactly. It also confirms that the previously reported mapping differences are unchanged when calculated from the checksum-verified snapshot.
+
+**Remaining distinction:** the file was retrieved from a third-party repository snapshot whose provenance names the official Tanzil URL; this run did not make a direct HTTP GET to Tanzil's live endpoint. The Azkar builder still fetches the live URL without verifying a pinned SHA-256. Therefore this verifies and compares the exact recovered 77,234-byte snapshot, but does not prove that every future/current live response is byte-identical. The next engineering gate is to decide and implement a fail-closed checksum pin in the builder (with an intentional update procedure), or capture the builder's exact response and verify it before package generation. No runtime metadata is replaced until that gate, print-level discrepancy review, and license/device acceptance are complete.
