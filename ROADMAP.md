@@ -1258,3 +1258,12 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - [ ] Connect installed QVP pages to the existing reader, preserving bookmarks, reading position, ayah/word navigation and Daily Plan deep links.
 - [ ] Perform offline, RTL, scaling, swipe, word-tap, lifecycle and update acceptance on Huawei MatePad 2023 and an Android phone.
 - No APK was built by PR #69 CI. Stable Debug certificate, package ID, version/build and Release configuration were not changed.
+
+
+## Bubble reading-speed correction (2026-12-10)
+- [x] Pause the in-app chain bubble at its current position while expanded for reading; resume from that point when collapsed.
+- [x] Raise default rise duration to 45 seconds and widen the saved setting to 15–180 seconds, with legacy-value clamping.
+- [ ] Exact-head CI: unit tests, Android test compilation, lint and Debug assemble.
+- [ ] Verify expanded bubble remains stationary while reading/scrolling, then resumes smoothly after collapse.
+- [ ] Verify slider persistence and 15/180-second endpoints on phone and Huawei MatePad 2023.
+- [ ] Deliver a Debug APK only after the dedicated build workflow succeeds; no Release build.
