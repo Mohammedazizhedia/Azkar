@@ -244,3 +244,24 @@ Do not overwrite the source row during research. Record results in a separate re
 ## Current completion status
 
 **0 / 172** entries independently verified by this report. This is an inventory, not a claim of completed hadith authentication.
+
+## First source-level checks — 2026-12-09
+
+The following are **provisional item checks**, not a completed independent scholarly fatwa. Exact wording and cited numbering were compared with searchable reproductions of the primary collections and hadith reference records. Where the source combines variants, only the supported portion is accepted.
+
+| V11 ID | Check | Evidence located | Finding / action |
+|---:|---|---|---|
+| 79 | Sayyid al-Istighfar | Sahih al-Bukhari 6306, narrated by Shaddad ibn Aws; [Alifta/Sunna record](https://sunna.alifta.gov.sa/BookToc/ViewMatnPage?MainID=9775), [Diwan al-Sunnah](https://diwanalsunnah.com/ar/hadith/bukhari/5831) | **Text and morning/evening conditional virtue confirmed** in Bukhari. V11's one-time default is compatible with the singular instruction; retain the condition of certainty and the day/night death wording. |
+| 80 | Morning/evening: “أصبحنا وأصبح الملك لله” | Sahih Muslim 2723, Ibn Mas'ud; [Dorar](https://dorar.net/hadith/sharh/20406), [Sahih Muslim text](https://ar.wikisource.org/wiki/صحيح_مسلم/كتاب_الذكر_والدعاء_والتوبة_والاستغفار) | **Morning/evening wording supported** by Muslim 2723. Preserve the specific day/night wording variant; do not merge alternate narrations into one invented composite. |
+| 87 | “سبحان الله وبحمده عدد خلقه…” | Sahih Muslim 2726, Juwayriyah; [Dorar source-text record](https://dorar.net/h/hkw9Soia?osoul=1), [primary text and “three times”](https://dorar.net/h/5GBldTGi/osoul) | **Text and count three times confirmed**. The source record contains the wording “لقد قلت بعدك أربع كلمات، ثلاث مرات”. |
+| 88 | Tahlil 100 / 10 / once | Sahih al-Bukhari 3293 and Sahih Muslim 2691 support the 100-times version and its stated virtue; [Alifta/Sunna Bukhari text](https://sunna.alifta.gov.sa/BookToc/ViewMatnPage?bookId=1&mainId=5264), [Dorar primary-source comparison](https://dorar.net/h/nO8HQkLK?osoul=1), [Muslim text](https://sunna.alifta.gov.sa/BookToc/ViewMatnPage?MainID=19771) | **100-times version confirmed.** The V11 alternatives “10 times” and “once when tired” are not authenticated by the references checked in this pass; keep them pending and do not attach the 100-times virtue to them. The Abu Dawud 5077 citation needs its own exact-text lookup. |
+| 89 | “سبحان الله وبحمده” 100 morning/evening | Sahih Muslim 2692; [Dorar](https://dorar.net/hadith/sharh/37183), [Diwan al-Sunnah](https://diwanalsunnah.com/ar/hadith/muslim/4858) | **Text, count, and morning/evening timing confirmed** in Muslim 2692. |
+| 90 | “أستغفر الله وأتوب إليه” 100/day | Sahih al-Bukhari 6307 has the exact formula with “more than seventy”; Sahih Muslim 2702 has 100/day but the wording is “أتوب في اليوم إليه مائة مرة” / “أستغفر الله في اليوم مائة مرة” in its variants; [Bukhari 6307](https://sunnah.com/bukhari/80/4), [Muslim 2702](https://sunna.alifta.gov.sa/BookToc/ViewMatnPage?MainID=19789), [Dorar cross-reference](https://dorar.net/hadith/sharh/10599) | **Composite wording/count requires correction or explicit variant separation.** The exact combined wording with a 100 count is not established by the two cited reports as written. Bukhari supports the phrase with “more than seventy”; Muslim supports 100/day for repentance/istighfar with a different wording. Do not keep the V11 row as if one single hadith says this exact phrase 100 times. |
+
+### Immediate editorial flags raised by this pass
+
+1. **ID 90:** separate the Bukhari wording/count (>70) from the Muslim report/count (100), or choose one exact transmitted wording. Do not silently combine the text of one narration with the count of another.
+2. **ID 88:** separate the verified 100-times form from the 10-times form and the “once when tired” allowance. The latter two require distinct sourcing.
+3. **ID 87:** preserve the exact wording and three repetitions; do not replace “عدد خلقه ورضا نفسه…” with the alternate Tirmidhi repetition format without identifying it as a variant.
+
+**Progress:** 6 of 172 queued non-Quran rows received an initial source-level check in this pass. This is not the final status for the remaining 166 rows, and a second reviewer is still required before any source label is changed.
