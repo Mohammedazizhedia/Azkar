@@ -369,14 +369,15 @@ internal class OutsideAppDhikrBubbleService : Service() {
             this.x = x
             this.y = y
         }
-        // In expanded long-text mode the TextView owns vertical scrolling. Arbitrate
-        // horizontal gestures here so they can still move/dismiss the overlay without
-        // stealing vertical reading gestures from ScrollingMovementMethod.
-        var orbGestureMode = 0 // 0 = undecided/vertical reading, 1 = horizontal bubble drag
+        // Capture the complete pointer stream on the orb, then explicitly forward
+        // vertical gestures to TextView so ScrollingMovementMethod keeps working.
+        // Returning false on ACTION_DOWN would lose the listener's later MOVE events.
+        var orbGestureMode = 0 // 0 = tap/vertical reading, 1 = horizontal bubble drag
         var orbDownRawX = 0f
         var orbDownRawY = 0f
         var orbStartX = 0
         var orbStartY = 0
+        var orbMoved = false
         orb.setOnTouchListener { _, event ->
             if (!expanded || !preferences.longTextDisplayEnabled) {
                 false
@@ -384,6 +385,7 @@ internal class OutsideAppDhikrBubbleService : Service() {
                 when (event.actionMasked) {
                     MotionEvent.ACTION_DOWN -> {
                         orbGestureMode = 0
+                        orbMoved = false
                         orbDownRawX = event.rawX
                         orbDownRawY = event.rawY
                         orbStartX = params.x
@@ -391,19 +393,24 @@ internal class OutsideAppDhikrBubbleService : Service() {
                         handler.removeCallbacks(longPress)
                         longPressTriggered = false
                         handler.postDelayed(longPress, LONG_PRESS_MS)
-                        false // Let TextView/ScrollingMovementMethod receive the DOWN.
+                        orb.onTouchEvent(event)
+                        true
                     }
                     MotionEvent.ACTION_MOVE -> {
                         val dx = (event.rawX - orbDownRawX).toInt()
                         val dy = (event.rawY - orbDownRawY).toInt()
+                        if (abs(dx) > dp(8) || abs(dy) > dp(8)) {
+                            orbMoved = true
+                            handler.removeCallbacks(longPress)
+                        }
                         if (orbGestureMode == 0 &&
                             abs(dx) > dp(8) && abs(dx) > abs(dy) * 1.2f
                         ) {
+                            // Cancel the TextView's pending scroll gesture before taking over.
+                            orb.onTouchEvent(MotionEvent.obtain(event).apply {
+                                action = MotionEvent.ACTION_CANCEL
+                            }.also { cancel -> cancel.recycle() })
                             orbGestureMode = 1
-                            handler.removeCallbacks(longPress)
-                        } else if (abs(dy) > dp(8) && orbGestureMode == 0) {
-                            // A vertical gesture belongs to reading, never to the overlay.
-                            handler.removeCallbacks(longPress)
                         }
                         if (orbGestureMode == 1) {
                             params.x = (orbStartX + dx).coerceIn(
@@ -413,14 +420,15 @@ internal class OutsideAppDhikrBubbleService : Service() {
                                 dp(16), (resources.displayMetrics.heightPixels - root.height).coerceAtLeast(dp(16))
                             )
                             runCatching { windowManager.updateViewLayout(root, params) }
-                            true
                         } else {
-                            false
+                            // Vertical and still-undecided motion belongs to text reading.
+                            orb.onTouchEvent(event)
                         }
+                        true
                     }
-                    MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    MotionEvent.ACTION_UP -> {
                         handler.removeCallbacks(longPress)
-                        if (orbGestureMode == 1 && event.actionMasked == MotionEvent.ACTION_UP) {
+                        if (orbGestureMode == 1) {
                             val dx = (event.rawX - orbDownRawX).toInt()
                             if (abs(dx) >= dp(72)) {
                                 val exit = if (dx < 0) -resources.displayMetrics.widthPixels
@@ -434,12 +442,25 @@ internal class OutsideAppDhikrBubbleService : Service() {
                             } else {
                                 prefs.edit().putInt(KEY_X, params.x).putInt(KEY_Y, params.y).apply()
                             }
-                            true
                         } else {
-                            false
+                            orb.onTouchEvent(event)
+                            if (!orbMoved && !longPressTriggered) {
+                                root.performClick()
+                            }
+                        }
+                        true
+                    }
+                    MotionEvent.ACTION_CANCEL -> {
+                        handler.removeCallbacks(longPress)
+                        orb.onTouchEvent(event)
+                        true
+                    }
+                    else -> {
+                        if (orbGestureMode == 1) true else {
+                            orb.onTouchEvent(event)
+                            true
                         }
                     }
-                    else -> orbGestureMode == 1
                 }
             }
         }
