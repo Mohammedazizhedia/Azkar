@@ -173,6 +173,53 @@ internal fun AdhkarExperienceSettingsSection() {
                         )
                     }
                 }
+                Text("سلسلة الفقاعات — Chain of Bubbles", style = MaterialTheme.typography.titleSmall)
+                PreferenceSwitchRow(
+                    "تفعيل سلسلة الفقاعات داخل التطبيق",
+                    "تُطلق فقاعات تحمل أذكارًا مختلفة من أسفل الشاشة. يمكن إيقافها في أي وقت.",
+                    bubble.chainEnabled
+                ) { saveBubble(bubble.copy(chainEnabled = it)) }
+                PreferenceSliderRow(
+                    "الفاصل بين السلاسل",
+                    "${bubble.chainIntervalSeconds} ثانية",
+                    bubble.chainIntervalSeconds.toFloat(),
+                    5f..600f
+                ) { saveBubble(bubble.copy(chainIntervalSeconds = it.toInt().coerceIn(5, 600))) }
+                PreferenceSliderRow(
+                    "عدد الفقاعات في السلسلة",
+                    "${bubble.bubblesPerChain}",
+                    bubble.bubblesPerChain.toFloat(),
+                    1f..20f
+                ) { saveBubble(bubble.copy(bubblesPerChain = it.toInt().coerceIn(1, 20))) }
+                PreferenceSliderRow(
+                    "أقصى عدد ظاهر معًا",
+                    "${bubble.maxConcurrentBubbles}",
+                    bubble.maxConcurrentBubbles.toFloat(),
+                    1f..10f
+                ) { saveBubble(bubble.copy(maxConcurrentBubbles = it.toInt().coerceIn(1, 10))) }
+                PreferenceSliderRow(
+                    "عدد السلاسل",
+                    if (bubble.chainCount == 0) "مستمر" else "${bubble.chainCount}",
+                    bubble.chainCount.toFloat(),
+                    0f..100f
+                ) { saveBubble(bubble.copy(chainCount = it.toInt().coerceIn(0, 100))) }
+                PreferenceSliderRow(
+                    "حجم فقاعات السلسلة",
+                    "${bubble.chainBubbleSizeDp} dp",
+                    bubble.chainBubbleSizeDp.toFloat(),
+                    32f..120f
+                ) { saveBubble(bubble.copy(chainBubbleSizeDp = it.toInt().coerceIn(32, 120))) }
+                PreferenceSliderRow(
+                    "مدة صعود الفقاعة",
+                    "${bubble.chainRiseDurationSeconds} ثانية",
+                    bubble.chainRiseDurationSeconds.toFloat(),
+                    3f..60f
+                ) { saveBubble(bubble.copy(chainRiseDurationSeconds = it.toInt().coerceIn(3, 60))) }
+                Text(
+                    "إعدادات السلسلة تحفظ مع زر تطبيق التغييرات. الصوت المستقل ومسارات الحركة المتقدمة للفقاعات ما زالا قيد التنفيذ.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
                 Text("الحركة", style = MaterialTheme.typography.labelLarge)
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     listOf(BubbleMotion.STILL, BubbleMotion.GENTLE_DRIFT, BubbleMotion.WIND_FLOAT).forEach { motion ->
