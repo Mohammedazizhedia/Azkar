@@ -124,12 +124,6 @@ internal data class DailyPlanSchedulePreferences(
     val sleepTime: String = "00:00",
     val reminderLeadMinutes: Int = 10
 ) {
-    init {
-        require(listOf(morningTime, eveningTime, sleepTime).all {
-            it.matches(Regex("(?:[01]\\d|2[0-3]):[0-5]\\d"))
-        })
-        require(reminderLeadMinutes in 0..60)
-    }
 }
 
 internal class DailyPlanSchedulePreferencesStore(context: Context) {
@@ -141,6 +135,10 @@ internal class DailyPlanSchedulePreferencesStore(context: Context) {
         reminderLeadMinutes = prefs.getInt("reminder_lead_minutes", 10).coerceIn(0, 60)
     )
     fun save(value: DailyPlanSchedulePreferences) {
+        require(listOf(value.morningTime, value.eveningTime, value.sleepTime).all {
+            it.matches(Regex("(?:[01]\\d|2[0-3]):[0-5]\\d"))
+        })
+        require(value.reminderLeadMinutes in 0..60)
         check(prefs.edit()
             .putString("morning_time", value.morningTime)
             .putString("evening_time", value.eveningTime)
@@ -180,9 +178,9 @@ internal fun createDefaultDailyPlanDhikrTasks(
             kind = kind,
             title = title,
             detail = when (period) {
-                "MORNING" -> "الفترة الصباحية"
-                "EVENING" -> "الفترة المسائية"
-                else -> "ورد يومي"
+                "MORNING" -> "أذكار الصباح ← الأوراد اليومية ← الأحزاب الكبرى"
+                "EVENING" -> "أذكار المساء ← الأوراد اليومية ← الأحزاب الكبرى"
+                else -> "قبل النوم"
             },
             target = ids.size,
             completed = completedIds.containsAll(ids),
@@ -873,13 +871,17 @@ internal fun DailyPlanDashboardScreen(
         val generated = createDefaultDailyPlanDhikrTasks(
             selectedDate, adhkarOptions, counterProgress, counterTargets, schedulePreferences, excludedCanonicalIds
         )
-        if (generated.isEmpty()) return@LaunchedEffect
+        if (generated.isEmpty()) {
+            if (adhkarOptions.any { it.categoryLabel in setOf("أذكار الصباح", "أذكار المساء", "الأوراد اليومية", "الأحزاب الكبرى", "أذكار النوم") }) {
+                markerPrefs.edit().putBoolean(markerKey, true).apply()
+            }
+            return@LaunchedEffect
+        }
         val existingDefaults = existing.filter { it.id.startsWith("default_${selectedDate}_") }.associateBy { it.id }
         val mergedDefaults = generated.map { generatedTask ->
             val previous = existingDefaults[generatedTask.id]
             if (previous == null) generatedTask else {
-                val completedIds = (previous.completedDhikrIds + generatedTask.completedDhikrIds)
-                    .intersect(generatedTask.dhikrIds.toSet())
+                val completedIds = generatedTask.completedDhikrIds.intersect(generatedTask.dhikrIds.toSet())
                 generatedTask.copy(
                     completedDhikrIds = completedIds,
                     completed = completedIds.containsAll(generatedTask.dhikrIds),
