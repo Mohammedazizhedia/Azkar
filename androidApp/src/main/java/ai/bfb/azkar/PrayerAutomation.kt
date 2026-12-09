@@ -172,7 +172,7 @@ internal class PrayerAutomationRepository(context: Context) {
     }
 }
 
-/** Schedules the next 31 local days; exact alarms are used when Android grants access. */
+/** Schedules a rolling seven-day local window; a midnight alarm refreshes it. Exact alarms are used when Android grants access. */
 internal object PrayerAlarmScheduler {
     private const val ACTION_ALERT = "ai.bfb.azkar.PRAYER_ALERT"
     private const val ACTION_REMINDER = "ai.bfb.azkar.PRAYER_REMINDER"
