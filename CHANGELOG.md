@@ -1306,3 +1306,11 @@ Quran metadata provenance audit
 - Inspected CI test reports: the real-release integration test reconciled all 604 Quran.ws word sidecars against Hafs page word identities successfully. Synthetic installer success and bad-publisher-digest rejection tests passed.
 - Added a dedicated staged TAR.GZ installer with outer archive pinning, safe extraction, exact internal inventory/hash validation, full 604-page QVP1 header checks, and rollback-protected activation.
 - Remaining work: signed `madinah_pages` catalog, dedicated downloader/worker/UI, reader routing and device acceptance. No APK was built; no app identity, version/build or signing key changed.
+
+
+## 2026-12-10 — Mushaf pages delivery work (not a release)
+
+- Consolidated reader and signed-catalog work in Draft PR #83: connect the installed Quran.ws QVP pages to the reader and publish the pinned `madinah_pages` catalog entry after full archive verification.
+- PR #82 was closed as superseded after its reader change was copied into PR #83.
+- Exact-head CI is pending; no merge, catalog publication, APK, or device acceptance is claimed.
+- Version/build and Android signing identity remain unchanged.
