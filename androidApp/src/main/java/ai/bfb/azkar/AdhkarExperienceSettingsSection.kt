@@ -55,6 +55,17 @@ internal fun AdhkarExperienceSettingsSection() {
     var storageError by remember { mutableStateOf<String?>(null) }
     var showOverlayPermissionDialog by remember { mutableStateOf(false) }
     var pendingOverlayEnable by remember { mutableStateOf(false) }
+    fun saveBubble(next: DhikrBubblePreferences) {
+        runCatching { repository.saveBubble(next) }
+            .onSuccess {
+            bubble = next
+            storageError = null
+            OutsideAppDhikrBubbleService.sync(
+                context.applicationContext, next, "سبحان الله وبحمده", appForeground = true
+            )
+        }
+            .onFailure { storageError = it.message ?: "تعذر حفظ إعدادات الفقاعة" }
+    }
     val overlayPermissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) {
@@ -68,17 +79,6 @@ internal fun AdhkarExperienceSettingsSection() {
         }
     }
 
-    fun saveBubble(next: DhikrBubblePreferences) {
-        runCatching { repository.saveBubble(next) }
-            .onSuccess {
-            bubble = next
-            storageError = null
-            OutsideAppDhikrBubbleService.sync(
-                context.applicationContext, next, "سبحان الله وبحمده", appForeground = true
-            )
-        }
-            .onFailure { storageError = it.message ?: "تعذر حفظ إعدادات الفقاعة" }
-    }
     fun saveCurtain(next: AdhkarCurtainPreferences) {
         runCatching { repository.saveCurtain(next) }
             .onSuccess { curtain = next; storageError = null }
