@@ -645,7 +645,7 @@ This range contains a mixture of established individual dhikr, source variants, 
 - ID 259 must cite three independent practices, not only the hadith about the Friday response hour.
 - ID 260 is technical metadata, not a user-facing dhikr. IDs 261–263 are authored awrad with provenance still to be documented, not Prophetic hadith.
 
-**Progress:** 171 of 172 queued non-Quran rows have now received an initial source-level check. This is not a count of records cleared for publication. One remaining row is still to be identified/reconciled against the 172-row inventory; do not close the audit until the inventory reconciliation is complete.
+**Historical checkpoint (superseded):** the earlier first-pass note recorded 171/172 rows checked. The final inventory reconciliation below supersedes that checkpoint: all 172 queue rows have an initial source-level check recorded. This is not a count of records authenticated or cleared for publication.
 
 
 ## Final inventory reconciliation — V11 ID 240
