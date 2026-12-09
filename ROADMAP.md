@@ -1021,3 +1021,10 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - [x] Preserve horizontal swipe handling for adhkar cards and other content that starts away from the screen edges.
 - [ ] Validate the Compose gesture implementation in exact-head CI.
 - [ ] Verify edge gestures versus card swipe/dismiss on Huawei MatePad 2023 and an Android phone, in RTL and with each edge setting independently enabled/disabled.
+
+
+## 2026-12-09 — Notification/settings state consistency
+
+- [x] Keep the external-bubble settings switch synchronized with notification Stop even if the settings screen remains composed while the app is backgrounded.
+- [x] Unregister preference listeners when the settings section is disposed.
+- [ ] Validate notification Stop/return-to-settings state on Android 13+ and Huawei MatePad 2023.
