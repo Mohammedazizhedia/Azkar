@@ -1018,3 +1018,9 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Exit gates: exact-head Gradle/JVM/Android-test-source/lint success; review DRAFT projection warnings; physical Android SAF JSON import; verify Al-Mulk opens from Quran/Mushaf source; human editorial review. No APK/merge/release claim. Preserve 0.3.0-dev / build 10, Debug-only.
 
 - PR #54 was closed unmerged as superseded after its projection-audit changes/tests were ported into PR #55. Do not reopen or merge the duplicate branch independently.
+
+## 2026-12-09 — تصحيح ازدواج سورة الملك في V11
+- كشف فحص `master_items` أن سورة الملك موجودة مرتين: ID 69 (بالبسملة، بلا مجموعة) وID 196 (ضمن أذكار النوم، بلا البسملة). استبعاد ID 69 وحده كان يترك نسخة ID 196 داخل الأذكار.
+- عُدّل المستورد ليحسب بصمة نص سورة الملك من ID 69 ويستبعد كل نسخة مطابقة بعد تطبيع التشكيل والمسافات والاختلاف الافتتاحي للبسملة. المصدر الأصلي محفوظ دون تعديل.
+- الأعداد الصحيحة: 288 سجلًا / 347 موضعًا / 25 قسمًا / صفر غير مصنف؛ مع سجل تكميلي واحد: 289/348.
+- أُضيف تأكيد صريح على غياب ID 69 و196 في اختبارات JVM وAndroid asset instrumentation. يلزم CI جديد على الرأس الأحدث، ثم اختبار SAF وفتح سورة الملك من المصحف على جهاز فعلي.
