@@ -93,3 +93,11 @@ The separate QVP Android 0.11.0 AAR is pinned in Gradle to its official release 
 - Added `scripts/verify-quran-ws-page-package.py` and wired it into `.github/workflows/build-android.yml`.
 - The CI gate downloads only the pinned `data-v0.7.0` release asset, checks the exact outer size and SHA-256 before opening the archive, rejects unsafe/non-regular tar entries, validates `VERSION.json` and its per-file digests, and checks all 604 QVP1 page headers/numbers, 604 word sidecars, 114 surah-name QVP/SVG assets, atlas files, and optional letter-layer/ornament metadata.
 - This verifies the published data package in CI without copying the 51.8 MB page archive into the app repository or APK. The package installer still needs a separate signed `madinah_pages` workflow.
+
+
+## 2026-12-09 — Foundation merged; page installer remains under review
+
+- PR #67 merged to main as `3ee1dd2fceeaa6e3980c4687937709ba1ae5e172`. Exact-head CI #48318643211 passed Kotlin/unit tests, Android test-source compilation, lint, and pinned QVP archive validation; APK job was skipped.
+- Quran.ws text adapter, QVP renderer dependency/Compose host, and installed-page reader boundary are now on main. This is not yet a complete Mushaf reader.
+- Dedicated installer work is isolated in clean-base PR #69. PR #68 was closed as superseded. PR #69 exact-head CI is the merge gate.
+- No signed `madinah_pages` catalog, download worker/UI, actual 604-sidecar reconciliation, reader routing, APK, or physical-device acceptance is complete.
