@@ -12,7 +12,7 @@
 - Current-main `MainActivity.kt` and its callback wiring remain unchanged. Static API inspection found the Daily Plan screen signature compatible with current dhikr, prayer and Quran callbacks; Quran navigation remains on the current `QuranWirdTargetResolver` path.
 - The transfer includes the offline Hijri calendar, local adjustment, manual Eid dates, immutable closure archive, fail-closed write protection, dashboard scroll fix and calendar action.
 - No source overlap was found between the PR #43 code files and the 145 commits introduced on main after the merge base. Shared documentation was reconciled separately on this integration branch.
-- No Actions run exists yet for the integration source commit. No test, compile, lint, APK, device acceptance or merge is claimed.
+- Exact-head Actions run [#2243](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48373303823) passed on `aea40c66567e4472539b5237e69f3184ebdde34c`: 362 JVM tests (0 failures/0 ignored), Kotlin compilation, Android instrumentation-source compilation, Debug/Release lint (0 errors; 36 warnings), Quran.ws QVP and Tanzil package validation, and stable Debug signing verification. The report artifact was inspected. Instrumentation sources were compiled, not executed; APK job skipped; no APK or device acceptance.
 
 ## Preservation and ownership
 - Current-main Quran.ws/QVP installer and Quran sources, V11 content, prayer/Adhan, outside-app bubble/curtain, Android workflow, signing configuration and version/build files are preserved.
