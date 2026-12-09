@@ -1,6 +1,7 @@
 package ai.bfb.azkar
 
 import ai.bfb.azkar.domain.dailyplan.PlanAxis
+import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.time.LocalDate
@@ -22,6 +23,14 @@ class DailyPlanClosureCoordinatorTest {
         assertEquals(2.0 / 3.0, snapshot.axisScores.first { it.axis == PlanAxis.QURAN }.score, 0.0001)
         assertEquals(0.0, snapshot.axisScores.first { it.axis == PlanAxis.PRAYER }.score, 0.0001)
         assertEquals("""[{"id":"dhikr-1"},{"id":"quran-1"}]""", snapshot.planJson)
+        val frozenProgress = JSONObject(snapshot.progressSnapshotJson)
+        assertEquals(2, frozenProgress.getJSONArray("dhikrCounters").getJSONObject(0).getInt("count"))
+        assertEquals(5, frozenProgress.getJSONArray("dhikrCounters").getJSONObject(0).getInt("target"))
+        assertEquals(
+            2,
+            frozenProgress.getJSONArray("quranPageProgress").getJSONObject(0)
+                .getJSONArray("visitedPages").length()
+        )
     }
 
     @Test fun historicalClosureUsesSavedCompletionNotTodaysDhikrCounter() {
