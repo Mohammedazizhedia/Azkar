@@ -1,3 +1,11 @@
+## Persisted curtain defaults correction — 2026-12-10
+
+- Source review found the preferences repository still supplied legacy fallback values (20dp icons / 78% width) when no curtain preferences had been saved, overriding the new data-class defaults.
+- Updated repository fallback values to 18dp / 72% in commit `353755da63f6e217c7f802a43fed1bd9a6b5894d`. This makes first-run and missing-key preferences match the compact design; explicit user-saved values remain unchanged.
+- This commit supersedes the previous exact-head CI queue. Wait for a workflow run on the newest branch head before declaring validation complete.
+
+---
+
 ## CI follow-up — 2026-12-10 00:20 +02
 
 - CI run #2278 (run ID 48406108989) failed on earlier branch head `e8a0547e3b15eb783058806df504718ab274b409`, specifically `MainActivity.kt:1602:58` with Kotlin syntax error: “Expecting ')'”.
