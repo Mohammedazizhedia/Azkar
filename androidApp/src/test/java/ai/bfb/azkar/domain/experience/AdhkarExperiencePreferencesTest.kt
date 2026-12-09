@@ -16,6 +16,35 @@ class AdhkarExperiencePreferencesTest {
         DhikrBubblePreferences(opacityPercent = 101)
     }
 
+    @Test fun chainOfBubblesPreferencesExposeIndependentBoundedValues() {
+        val preferences = DhikrBubblePreferences(
+            chainEnabled = true,
+            chainIntervalSeconds = 120,
+            bubblesPerChain = 7,
+            maxConcurrentBubbles = 4,
+            chainCount = 0,
+            chainBubbleSizeDp = 72,
+            chainRiseDurationSeconds = 18
+        )
+        assertTrue(preferences.chainEnabled)
+        assertEquals(120, preferences.chainIntervalSeconds)
+        assertEquals(7, preferences.bubblesPerChain)
+        assertEquals(4, preferences.maxConcurrentBubbles)
+        assertEquals(0, preferences.chainCount)
+        assertEquals(72, preferences.chainBubbleSizeDp)
+        assertEquals(18, preferences.chainRiseDurationSeconds)
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun chainRejectsUnboundedConcurrency() {
+        DhikrBubblePreferences(maxConcurrentBubbles = 11)
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun chainRejectsInvalidInterval() {
+        DhikrBubblePreferences(chainIntervalSeconds = 4)
+    }
+
     @Test fun bubbleScheduleTimesAcceptMinuteOfDayBounds() {
         val preferences = DhikrBubblePreferences(
             morningTimeMinuteOfDay = 0,
