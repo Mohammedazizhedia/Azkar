@@ -21,6 +21,14 @@
 - Version remains **0.3.0-dev / Build 10**; Debug only. No Release APK was built.
 - Issue [#25](https://github.com/Mohammedazizhedia/Azkar/issues/25) remains open only for physical phone/tablet acceptance: RTL layout, group switching/restoration, multi-step Undo, date-specific Today/Tomorrow behavior, notifications and permission/exact-alarm behavior.
 
+## Bubble Experience System — active dedicated workstream (2026-12-09)
+
+- Canonical requirements and acceptance criteria: [`docs/UX/BUBBLE_STUDIO_SPEC_AR.md`](docs/UX/BUBBLE_STUDIO_SPEC_AR.md), version 1.0.
+- Active implementation: [PR #71](https://github.com/Mohammedazizhedia/Azkar/pull/71), Draft/unmerged, branch `feature/3d-dhikr-bubble-studio-2026-12-09`.
+- First in-app implementation slice exists, but the v1.0 scope is **not complete**: Chain of Bubbles, full Bubble Studio persistence/preview, outside-app parity, robust state/selection, automated tests and physical-device QA remain gates until proven.
+- CI #2218 passed on pre-v1.0 head `83c44c5c25ba696dcfba49cde15071db7ac93a63`; the newer v1.0 specification commit needs exact-head CI. No APK or device validation is claimed.
+- Preserve complete dhikr text in all states; Preview changes font size only. Do not change protected app domains or signing/version identifiers.
+
 # Azkar — Product & Engineering Roadmap
 
 Last updated: 2026-12-07  
