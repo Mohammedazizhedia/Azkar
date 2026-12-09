@@ -16,6 +16,8 @@ import android.os.IBinder
 import android.os.Looper
 import android.provider.Settings
 import android.view.Gravity
+import android.view.HapticFeedbackConstants
+import android.view.SoundEffectConstants
 import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
@@ -50,6 +52,7 @@ internal class OutsideAppDhikrBubbleService : Service() {
     private var startY = 0
     private val longPress = Runnable {
         longPressTriggered = true
+        if (preferences.hapticsEnabled) bubbleRoot?.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
         dismissed = true
         bubbleRoot?.animate()?.scaleX(1.35f)?.scaleY(1.35f)?.alpha(0f)?.setDuration(220)?.withEndAction {
             removeBubble()
@@ -195,6 +198,12 @@ internal class OutsideAppDhikrBubbleService : Service() {
         })
         root.addView(orb, LinearLayout.LayoutParams(dp(preferences.sizeDp), dp(preferences.sizeDp)))
         root.tag = details
+        root.isClickable = true
+        root.setOnClickListener {
+            expanded = !expanded
+            details.visibility = if (expanded) View.VISIBLE else View.GONE
+            orb.contentDescription = if (expanded) "إغلاق نص الذكر" else "افتح الذكر"
+        }
         val prefs = getSharedPreferences(POSITION_PREFS, MODE_PRIVATE)
         val width = resources.displayMetrics.widthPixels
         val height = resources.displayMetrics.heightPixels
@@ -242,9 +251,8 @@ internal class OutsideAppDhikrBubbleService : Service() {
                             getSharedPreferences(POSITION_PREFS, MODE_PRIVATE).edit()
                                 .putInt(KEY_X, params.x).putInt(KEY_Y, params.y).apply()
                         } else {
-                            expanded = !expanded
-                            details.visibility = if (expanded) View.VISIBLE else View.GONE
-                            orb.contentDescription = if (expanded) "إغلاق نص الذكر" else "افتح الذكر"
+                            if (preferences.soundEnabled) view.playSoundEffect(SoundEffectConstants.CLICK)
+                            view.performClick()
                         }
                     }
                     true
