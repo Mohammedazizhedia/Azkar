@@ -1,3 +1,11 @@
+## 2026-12-09 — Side curtain UX repair (in progress)
+
+- Fixed the category drag target-key mismatch that prevented category reordering in List and Grid presentations.
+- Added compact bordered cards and visible icon tiles for categories, subgroups, expanded Dhikr entries and curtain actions/tools.
+- Added subgroup-scoped drag-and-drop for individual Dhikr entries; order is saved through the existing personalization repository and remains within the parent subgroup.
+- Reduced default curtain width/icon size to 72% / 18dp and tightened the supported width/icon controls.
+- Source-only at this checkpoint. Exact-head CI, automated tests, lint and device QA are pending; no APK or merge is claimed.
+
 ## 2026-12-09 — Daily Plan unified Dhikr session navigation
 
 - Added date-scoped navigation from any Dhikr task into one normal Dhikr list containing all selected Dhikr tasks for that date.
