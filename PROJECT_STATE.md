@@ -2013,3 +2013,10 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - This is a source-level correction only. Exact-HEAD CI has not run; no APK or physical-device acceptance is claimed. PR #43 remains Draft and unmerged.
 - Quran task navigation already resolves the task's surah/juz/hizb/page range against the installed offline corpus and opens the reader at the first page; dhikr tasks navigate by stable dhikr ID. Sequential Quran-wird progression and user-visible range confirmation remain incomplete.
 - Acceptance is blocked until exact-HEAD compile/tests/lint pass, a Debug APK is built in an explicitly requested build step, and the user verifies the result on Huawei MatePad 2023 and a phone.
+
+
+## Main-vs-feature delivery diagnosis — 2026-12-09 19:xx +02:00
+- Re-fetched the same Daily Plan source from `main` and the feature branch after the user reported the missing calendar. The current `main` version is an older 89,580-character implementation and contains no `IslamicCalendarDialog` or Hijri calendar entry. The feature branch version contains the calendar dialog, its entry point, and the single-scroll-page UI correction.
+- This confirms the calendar work has not reached `main`; an APK built from current `main` would not show the new Hijri calendar. The installed APK's exact source commit/build provenance is still unknown, so do not assert which APK was installed without its build metadata.
+- Latest compare currently reports PR branch 117 commits ahead and 145 behind `main`, status `diverged`, and PR #43 is not mergeable. Its base SHA is stale (`9dda899b7c9fd0fa46b07caf7d7048a84dfb1187`). Do not merge, force-push, or rebase blindly. First inspect the 145 incoming main commits and identify overlaps, especially shared app navigation and Quran reader changes; then prepare a coordinated integration branch/merge plan.
+- Feature branch UI correction commit: `c309d89deaa6eecd26e69c63e13af2fe624737fc`; latest docs checkpoint at time of writing follows it. Exact-HEAD CI remains absent. No APK built, no device acceptance, no merge.
