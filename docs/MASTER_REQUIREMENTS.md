@@ -1,3 +1,5 @@
+> **Current implementation and project routing:** [docs/MEMORY_INDEX.md](MEMORY_INDEX.md). This requirements baseline was consolidated on 2026-12-06; any version/build/status claims in this historical snapshot must be checked against the current main HEAD and live PR evidence before use.
+
 # Azkar — Master Product Requirements & Implementation Audit
 
 **Last consolidated:** 2026-12-06
