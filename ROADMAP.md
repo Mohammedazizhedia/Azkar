@@ -1030,7 +1030,7 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - [x] Fix those assertions with orEmpty() before contains in importer tests (commit 388d9c7f7e5a35c34112e04e66cbabdacdc7f9f8).
 - [x] Confirm preceding setup, Quran catalog signing tests, Tanzil package validation and upload succeeded in that run.
 - [ ] Run the full verification on the current branch head; no current-head pass is claimed.
-- [ ] Safely synchronize the branch with the five commits now on main and resolve overlapping documentation changes before merge.
+- [ ] Safely synchronize the branch with the six commits now on main and resolve overlapping documentation changes before merge.
 
 ## 2026-12-09 — Al-Mulk projection diagnostic refinement
 - [x] Exclude the sleep-sheet by_sheet row that is the same Al-Mulk text as source ID 69/196 from unmatched-row diagnostics; it is intentionally Quran-only.
