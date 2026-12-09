@@ -1,3 +1,10 @@
+## 2026-12-10 — Synchronize plan completion after target changes
+
+- Any target change (global, Ijtihadi mode/group, category, individual override, or reset to inherited target) must preserve the current count and recompute the planned Dhikr's completion against the new effective target.
+- Apply completion changes in one batch to every individual/group task containing the affected Dhikr ID, so shared Morning/Evening members remain consistent and reminders read current completion state.
+
+---
+
 ## 2026-12-10 — Reminder permission recovery
 
 - When a Daily Plan reminder or post-prayer follow-up fires while app notifications, Android 13+ notification permission, or its notification channel is disabled, retain a bounded local pending record.

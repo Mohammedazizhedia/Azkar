@@ -1,3 +1,10 @@
+## 2026-12-10 — Target changes keep Daily Plan progress consistent
+
+- Global, Ijtihadi, category and individual target changes now re-evaluate the saved completion state for all affected Daily Plan groups without resetting current counts.
+- Batched shared-member updates and added regression tests.
+
+---
+
 ## 2026-12-10 — Deferred reminder recovery (PR #80, Draft)
 
 - Daily Plan and post-prayer follow-up reminders are now retained when notification permission/app/channel notifications are disabled and replayed after the user enables notifications and returns to the app, within bounded freshness windows.

@@ -1,3 +1,9 @@
+## 2026-12-10 — Target-change synchronization
+
+Global, Ijtihadi, category, individual and reset-to-inherited target paths now recalculate the plan completion flag using the preserved current count and effective target. Updates are batched by Dhikr ID and applied to all plan cards containing that ID, including shared Morning/Evening groups. Counter values are unchanged. Regression tests cover a shared member changing from completed to incomplete and a single-item task.
+
+---
+
 ## 2026-12-10 — Reminder permission recovery
 
 PR #80 now queues Daily Plan reminders that fire while notifications are unavailable and replays them on app resume within 12 hours, re-reading the plan task before display. Post-prayer follow-ups use a six-hour pending window, respect per-prayer channel settings, and are suppressed if the prayer has already been recorded as performed or missed. Unit tests cover freshness windows and outcome suppression. Exact-head CI and physical notification delivery tests remain pending.

@@ -1,3 +1,11 @@
+## Target changes synchronize Daily Plan completion — 2026-12-10
+
+- Global repetition, Ijtihadi mode/group, category, individual target and reset-to-inherited target paths now recompute completion from the preserved current counter versus the effective target.
+- Completion updates are batched by Dhikr ID and applied to every individual/group task containing that Dhikr, including intentionally shared Morning/Evening members. Counter values are not reset.
+- Added regression tests for shared group completion and single-item completion updates.
+
+---
+
 ## Reminder permission recovery — PR #80 (2026-12-10)
 
 - Daily Plan reminders that fire while notification permission/app notifications/a notification channel is disabled are stored locally and revalidated when the user returns to the app after enabling notifications. Pending reminders older than 12 hours are discarded; task existence, canonical Dhikr identity, completion and current reminder preferences are re-read before display. Disabling all Daily Plan reminders clears the pending plan queue; disabling missed-Dhikr reminders suppresses deferred missed alerts.

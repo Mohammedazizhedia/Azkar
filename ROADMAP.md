@@ -1,3 +1,9 @@
+## Target-change consistency — PR #80
+
+All target-changing settings paths now preserve the existing counter and synchronize completion flags across every Daily Plan task containing the affected Dhikr ID. Shared Morning/Evening groups are updated together. Remaining verification focuses on exact-head CI, counter-reset behavior and device acceptance.
+
+---
+
 ## Notification permission recovery — PR #80
 
 Deferred Daily Plan reminders (12-hour window) and post-prayer follow-ups (6-hour window) are replayed on app resume after notifications become available. The replay revalidates task completion and prayer-accountability outcome. Remaining validation: exact-head CI and real Android/Huawei notification delivery, including channel-level permission changes.
@@ -15,7 +21,7 @@ Detailed missed-prayer history is now implemented in the selected analytics peri
 - Implemented automatic V11 Morning/Evening/Sleep routines, future-date planning, ordered grouped sessions, canonical progress sharing and copy-to-tomorrow compatibility.
 - Implemented session-local hide/undo and time-ordered missed-task reporting.
 - Added focused post-prayer follow-up navigation; still requires permission/delivery validation.
-- Remaining gates: exact-head CI, counter/target mutation audit, missed-prayer reporting review, notification permission/timezone tests, route/back tests, Huawei MatePad 2023 and Android phone acceptance. Do not merge before these pass.
+- Remaining gates: exact-head CI, counter-reset and grouped-progress regression verification, missed-prayer reporting review, notification permission/timezone tests, route/back tests, Huawei MatePad 2023 and Android phone acceptance. Do not merge before these pass.
 
 ---
 

@@ -1,3 +1,9 @@
+## 2026-12-10 — Target-change consistency
+
+- All target-changing settings paths recompute plan completion from current counter versus effective target, preserving the counter.
+- Completion updates are batched across every task containing the affected Dhikr ID, including both Morning/Evening groups when a member is shared.
+- Added tests for group and single-item completion synchronization. Counter-reset and device acceptance remain to be verified.
+
 ## 2026-12-10 — Deferred notification recovery
 
 - Daily Plan reminders are queued if Android notification permission, app notifications or the Daily Plan channel is disabled; replay on resume only within 12 hours after revalidating the current task and current global/missed-reminder toggles; disabling global plan reminders clears pending plan alerts.
