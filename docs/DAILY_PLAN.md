@@ -184,3 +184,6 @@ Dedup:
 - Added the missing explicit import for `DailyPlanClosureStore` in the new Android instrumentation regression test. No product behavior changed in this correction.
 - The persistence guard and its regression test are committed on this feature branch; the exact latest HEAD still requires a fresh CI result. Instrumentation tests are compiled by the current workflow, not executed on an emulator.
 - PR #43 remains draft/unmerged. No APK or device acceptance is claimed.
+
+
+> Exact-head verification trigger: persistence guard, instrumentation test, and all documentation updates are now in the same feature-branch history; verify the workflow for the resulting branch head before treating this batch as validated.
