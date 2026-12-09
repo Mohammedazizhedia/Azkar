@@ -115,3 +115,16 @@ Examples of differing page starts include page 121 (quran-ws 5:78; Tanzil 5:77),
 
 
 The complete deterministic output is now checked in at `docs/quran/fixtures/HAFS_TANZIL_VS_KFGQPC_COMPARISON_2026-12-09.json`. It contains all 56 ayah-to-page assignment differences, all 25 page-boundary key differences, both CSV Juz differences, the zero-difference printed-quarter Juz comparison, and the single rubuʿ boundary difference. This fixture records the exact repository commits and Git blob identifiers used; it is a comparison artifact, not approved replacement data.
+
+
+## Live-source checksum cross-check — 2026-12-09
+
+The Azkar package builder was inspected directly at `scripts/build-quran-offline-package.py` on the repository default branch. It fetches the live metadata URL `https://tanzil.net/res/text/metadata/quran-data.xml` on every build and applies the XML page/Juz/quarter boundaries to the ayah records. It does not pin a metadata checksum today. Its notice explicitly identifies the structural metadata as Tanzil metadata version 1.0.
+
+A separate 2026-11-03 acquisition record in `mohamed-soubhi/quran-graph` records a SHA-256 for a downloaded copy of that same official URL: `8867c1d88191472adec9db694b3cd9f135b1a2ef580574d32cf888dcb22c5c7a` and size 77,234 bytes. This is an independent third-party acquisition record, not a source file we downloaded in this run.
+
+For comparison, the pinned IslamSource mirror content used above (Git blob `2b71048eb70fe5b120145638520cd73579896edc`) decodes to 77,211 UTF-8 bytes and computes to SHA-256 `423afa57b81ccee79a4f15a2df1b8aa6a6c06498cfe8ce12e627adc41512c4a9`. It therefore does **not** byte-match the independent 2026-11-03 acquisition record. The XML metadata version is still 1.0, but that alone is insufficient to establish byte identity or identical boundary content.
+
+The official Tanzil documentation describes metadata v1.0 as the latest release and lists pages, Juz, Hizb quarters, and Medina Mushaf page numbers; the metadata change log dates v1.0 to 2008-02-28. The official endpoint could not be retrieved through the available web reader in this pass. Required gate: retrieve the actual endpoint bytes in a reproducible build environment, record SHA-256/size, compare to both pinned copies, and rerun the complete mapping comparison against those exact bytes. Until then, the earlier mismatch counts remain a valid comparison between the two pinned mirrors only, not a proven comparison against the live build input.
+
+The current Azkar CI run #1971 completed successfully for older head `37a7ea96949fe1a4ff5956e70f51eb1a3d5953e3`; it is not an exact-head run for the current PR tip and does not close this new source-pinning gate.
