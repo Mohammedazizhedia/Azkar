@@ -1267,3 +1267,11 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - [ ] Verify expanded bubble remains stationary while reading/scrolling, then resumes smoothly after collapse.
 - [ ] Verify slider persistence and 15/180-second endpoints on phone and Huawei MatePad 2023.
 - [ ] Deliver a Debug APK only after the dedicated build workflow succeeds; no Release build.
+
+
+## Bubble palette and external visibility follow-up (2026-12-10)
+- [x] Connect the in-app chain bubble to the saved palette and opacity preferences instead of hard-coded colors.
+- [ ] Verify all palette choices and opacity endpoints in the in-app chain and single-bubble renderer.
+- [ ] Diagnose external-app service startup and background transition on a real device with overlay permission granted.
+- [ ] Verify notification restore/stop, app foreground/background transitions, and Android 13/14+ foreground-service behavior.
+- [ ] Exact-head CI and Debug APK build; install and verify on phone and tablet. No Release build.
