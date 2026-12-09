@@ -2,7 +2,7 @@
 
 - تاريخ إنشاء السجل: 2026-12-09
 - مصدر الجرد: `androidApp/src/main/assets/content/azkar-encyclopedia-v11.source.json`
-- بصمة ملف المصدر (Git blob SHA): `e2becc32fd7a3f51d0be029ab1d561c6b44361e5`
+- بصمة ملف المصدر (Git blob SHA): `35c0b0caefb298e081153ee68e4408808a1d55f3`
 - النطاق: جرد السجلات الـ291 كما وردت في `master_items`، مع فصل القرآن عن الأذكار، واستبعاد سجلي الملك المكررين من مجموعة الأذكار والسجل التقني.
 - **الحالة العامة: DRAFT / NOT RELIGIOUSLY VERIFIED.** هذا الملف جرد تدقيقي، وليس تصحيحًا حديثيًا ولا تزكية شرعية.
 
@@ -3657,3 +3657,17 @@
 - [سنن أبي داود 5088 — بسم الله الذي لا يضر](https://hadits.net/abudawud:5088)
 
 > تنبيه منهجي: هذه الروابط تثبت مواضع النصوص في قواعد الحديث المنشورة، لكنها لا تغني عن مراجعة طبعة محققة عند وجود اختلاف في الترقيم أو اللفظ أو الحكم. لم تُغيّر حالات السجلات إلى `verified_sahih` في هذه الدفعة لأن بعض السجلات تحتاج تحرير اختلافات أو ضبط مطابقة النص.
+
+
+## Inventory and source-fingerprint reconciliation — 2026-12-09
+
+The V11 source's presentation-only wrapper update changed the source blob SHA to `35c0b0caefb298e081153ee68e4408808a1d55f3`. It retained all 291 master rows and every non-text field; only Quran wrapper delimiters changed. Arabic wording, diacritics, verse numbers, references, counts, benefits and group memberships were not changed by that formatting pass.
+
+The three audit inventories use different, intentional filters and reconcile as follows:
+
+- **Exact Quran-note filter:** 119 rows where `note === "قرآن كريم"`, including Al-Mulk IDs 69 and 196. Of these, 117 remain in the 288-row content audit ledger; IDs 69/196 are excluded from adhkar and remain in the independent Mushaf route.
+- **Mixed Quran-bearing rows:** IDs 40, 240 and 252 contain Quranic text alongside a hadith/dua/other text and do not have the exact note value above. They belong in the hadith/mixed-record queue as well as the Quran-bearing review set; they must not be treated as purely non-Quran content.
+- **288-row content audit ledger:** after excluding Al-Mulk IDs 69/196 and technical ID 260, the ledger contains 120 Quran-bearing rows (117 exact-note Quran rows plus mixed IDs 40/240/252) and 168 non-Quran rows.
+- **172-row hadith/mixed queue:** the exact-note complement of the 119 Quran rows is 172 rows. It consists of the 168 non-Quran rows, the three mixed Quran-bearing rows (40/240/252), and technical ID 260. ID 260 is retained in the audit queue only for inventory reconciliation and is not a user-facing dhikr.
+
+These are inventory boundaries, not religious verdicts. The review statuses and open editorial issues remain in force; no record is cleared for publication by this reconciliation.
