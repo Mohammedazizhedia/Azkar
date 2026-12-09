@@ -15,7 +15,7 @@ The associated GitHub Actions secret names supplied by the user are:
 - Alias: `AZKAR_KEY_ALIAS`
 - Private-key password: `AZKAR_KEY_PASSWORD`
 
-The workflow reads the existing keystore secret `AZKAR_KEYSTORE_BASE64` and maps the existing password and alias secrets to the internal Debug signing environment variables. No new GitHub Actions secret is required. Do not ask the user to upload the keystore again or create another key.
+The workflow reads the existing keystore secret `AZKAR_KEYSTORE_BASE64` and maps the existing password and alias secrets to the internal Debug signing environment variables. CI successfully decoded and opened this keystore, but its certificate fingerprint did not match the separately uploaded Debug keystore fingerprint (`8c2d...`). The actual public certificate fingerprint will be printed by the next verification run so we can identify whether this is the installed Build 10 key or another key. No secret values are printed. Do not ask the user to upload the keystore again or create another key.
 
 ## Installed Build 10 identity — verified from the exact Actions artifact
 
@@ -54,7 +54,7 @@ Do not:
 
 ## Required next stage
 
-1. Confirm CI can open the provided JKS using the already-configured GitHub Actions secrets and verify fingerprint `8c2d244d...`.
+1. Identify the actual certificate fingerprint from the existing `AZKAR_KEYSTORE_BASE64` secret. CI can open it, but the first check showed that it is not the uploaded Debug JKS fingerprint `8c2d244d...`. Compare the public fingerprint against the known installed Build 10 certificate before selecting the correct signing continuity path.
 2. Design and implement a verified app-data export/import migration path, including integrity checks and a recovery procedure, before changing signing identity on the user's device.
 3. Obtain the user's explicit approval for the one-time migration and explain that Android cannot accept the new signing key as an in-place update of Build 10.
 4. Only after the data-safe migration is ready and all intended workstreams are merged with exact-main CI passing, build a Debug migration APK. Release remains out of scope.
