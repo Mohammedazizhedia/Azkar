@@ -1,3 +1,10 @@
+## Grouped routine closure and canonical duplicate safeguards — 2026-12-10
+
+- Manual additions are deduplicated against existing group members by canonical V11 content ID, including different placements of the same master item.
+- Grouped Dhikr members are included in daily closure progress snapshots individually; group completion and historical progress remain recoverable from the closure archive.
+- Group cards preserve category order in the session UI rather than being re-sorted by global catalogue order.
+- Current implementation head is tracked by PR #80; exact-head CI and device validation remain required.
+
 ## Daily Plan automatic routine and focused prayer follow-up — 2026-12-10 (latest)
 
 - PR #80 now seeds three compact default groups per plan date: Morning, Evening, Sleep. Creation is automatic once per date for today/tomorrow; existing custom tasks are preserved, and a per-date marker prevents silently recreating defaults after user deletion.

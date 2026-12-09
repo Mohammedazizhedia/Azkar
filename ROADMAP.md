@@ -1,3 +1,7 @@
+## Grouped routine integrity — 2026-12-10
+
+Grouped automatic routine cards now deduplicate manual additions by canonical V11 master ID, preserve the requested session order, and archive member-level counters in daily closure snapshots. Remaining gates are exact-head CI, alarm/permission device validation, and Huawei MatePad 2023 / Android acceptance.
+
 ## Daily Plan defaults and prayer flow — 2026-12-10
 
 PR #80 now includes automatic V11 Morning (06:00), Evening (16:00) and Sleep (00:00 next local midnight) group cards, schedule controls, ordered Dhikr sessions, aggregate progress, and focused prayer follow-up. Daily awrad and major hizbs are shared counter state across the morning/evening templates, not reset when switching. Quran Wird remains separate at its existing 20:00 default. Prayer follow-up defaults to enabled/30 minutes only when no stored preference exists, and notification tap opens the relevant collapsible prayer branch. MainActivity reschedules prayer alarms on resume. Remaining gates: exact-head CI, audit all counter-target mutation paths, permission/actual delivery test, and Huawei MatePad 2023 / Android phone acceptance. PR #80 remains Draft/unmerged; no APK or device test is claimed.

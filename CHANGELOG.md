@@ -1,3 +1,9 @@
+## 2026-12-10 — Grouped routine integrity
+
+- Prevented manual Dhikr additions from duplicating V11 master content already represented in automatic groups, even when the same master content has a different category placement.
+- Included grouped Dhikr members and their counter values in daily closure snapshots and completed-group reporting.
+- Preserved explicit category order when opening grouped sessions.
+
 ## 2026-12-10 — Automatic Daily Plan routine and prayer follow-up UX
 
 - Added automatic compact Morning, Evening and Sleep routine groups from V11; order is morning/evening adhkar → daily awrad → major hizbs, and sleep adhkar.

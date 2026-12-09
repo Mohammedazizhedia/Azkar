@@ -1,3 +1,9 @@
+## 2026-12-10 — Grouped task integrity and closure history
+
+- Manual Dhikr additions must be checked against canonical V11 master IDs, not only placement IDs, to prevent the same content being inserted from another category.
+- A grouped routine is one plan item for the dashboard but its member counters must be archived individually; closure snapshots preserve group percentage and each member's counter/target.
+- A group session must preserve the explicit category order stored by its routine template.
+
 ## 2026-12-10 — Automatic daily routine and prayer follow-up
 
 - Automatically seed one compact group task per routine period/date: Morning, Evening, Sleep. Do not require manual baseline setup.

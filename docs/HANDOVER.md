@@ -1,3 +1,7 @@
+## 2026-12-10 — Grouped routine integrity
+
+The automatic routine now deduplicates manual additions by canonical V11 content ID even across different placements. Grouped Dhikr progress is included in the day-closure snapshot with each member counter and target, and the routine session retains its explicit category order. Keep PR #80 Draft until exact-head CI and physical-device acceptance pass.
+
 ## 2026-12-10 — Daily Plan automatic defaults and prayer flow
 
 PR #80 now automatically seeds compact V11 routine groups: Morning (06:00) = morning adhkar → daily awrad → major hizbs; Evening (16:00) = evening adhkar → daily awrad → major hizbs; Sleep (00:00 at the following local midnight). Schedule controls are available in Daily Plan; morning/evening reminder lead defaults to 10 minutes and sleep alerts at the configured time. Each group opens an ordered session and reports aggregate progress. Canonical V11 IDs deduplicate within a group; daily awrad/major-hizb counter state is shared across morning/evening without reset. Quran Wird remains separate at its existing 20:00 schedule. Post-prayer follow-up defaults to enabled/30 minutes only if no saved preference exists, and alarms reconcile on app resume. The notification opens only the relevant prayer branch; five branches are collapsible. PR #80 remains Draft/unmerged. Run #48423826621 belongs to earlier head `5a4f1954...`; current head needs exact-head CI. No APK or physical-device validation is claimed.

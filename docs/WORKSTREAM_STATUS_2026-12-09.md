@@ -1,3 +1,9 @@
+## 2026-12-10 — Grouped task integrity
+
+- Canonical V11 master IDs now prevent duplicate manual additions across different placements.
+- Daily closure snapshots archive grouped member counters and aggregate progress.
+- Routine sessions preserve the requested morning/evening category order.
+- PR #80 remains Draft/unmerged; exact-head CI and device acceptance remain outstanding.
 ## 2026-12-10 — Automatic Daily Plan and focused prayer follow-up
 
 - Automatic per-date V11 group tasks added: morning, evening, sleep, with explicit order and canonical-ID de-duplication.
