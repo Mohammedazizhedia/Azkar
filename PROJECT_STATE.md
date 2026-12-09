@@ -1932,3 +1932,10 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Static review found that notification Stop correctly persisted `showOutsideApp=false`, but an already-composed settings section could retain its old local Compose snapshot and display the external-bubble switch as ON until the screen was recreated.
 - Added a SharedPreferences change listener in `AdhkarExperienceSettingsSection` to reload bubble, curtain, and restoration preferences when the backing store changes; listener is removed on disposal.
 - Commit: `597be291047acb6a66778f7719ebd23dbf558f81`. CI and physical-device validation pending; no APK/merge.
+
+
+## 2026-12-09 — Notification Restore after process reclamation
+
+- Static lifecycle review found that `ACTION_RESTORE` could recreate the service after Android reclaimed its process. In that case the old implementation skipped `startForegroundCompat()` in the action branch and the service's default `appForeground=true` suppressed rendering even though no Activity was active.
+- Fixed by promoting the service before non-STOP command dispatch and defaulting a newly created service to background until an explicit Activity start intent says otherwise. Existing live-service foreground/background state remains controlled by lifecycle actions.
+- Commits: `1084a3cff86507f5e4e62d449da4f88b25855c8d`, `8db9a2cc33ee50f1b2daf08c6b69c49e53a51e34`. CI/device QA pending.
