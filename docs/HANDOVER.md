@@ -1237,3 +1237,7 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 
 
 Coordination note: PR #56 was an intermediate integration candidate based on PR #50's branch and is superseded by mainline-based PR #57. PR #56 is retained only as an audit trail until the replacement PR's validation is confirmed; do not merge both candidates.
+
+
+## Open acceptance gap — outside-bubble settings
+Static review of the combined candidate found that the settings UI currently exposes motion mode, morning/evening/prayer triggers, quiet-hours controls, and a lock-screen visibility request, while the outside-app service path does not yet consume these preference fields. Do not describe these controls as operational for the external overlay until implementation and device verification are complete; either scope them to in-app behavior or track implementation as follow-up. No lock-screen visibility guarantee is made.
