@@ -1205,3 +1205,13 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - [ ] Verify very long multi-line and diacritized Arabic text at start/middle/end on phone and tablet, for internal/external/chain bubbles.
 - [ ] Verify exact latest PR head with CI, then perform physical-device QA. PR #71 stays Draft/unmerged; no APK is claimed.
 - Canonical acceptance details: `docs/UX/BUBBLE_STUDIO_SPEC_AR.md` section 16.
+
+
+## Bubble Studio — long-text display setting (2026-12-09)
+- [x] Add default-enabled long-text display preference with backward-compatible persistence.
+- [x] Add a visible Bubble Studio switch for long-text display mode.
+- [x] Add first external-bubble expanded scrolling mode with readable fixed text size and circular clipping; preserve exact source text.
+- [x] Add unit coverage for the default and opt-out preference values.
+- [ ] Verify touch dispatch so vertical reading scroll coexists with tap-to-collapse, free drag, side-dismiss and long-press burst.
+- [ ] Verify very long Arabic and diacritics in external overlay on phone/tablet; confirm internal/chain behavior.
+- [ ] Exact-head CI and physical-device acceptance remain required.
