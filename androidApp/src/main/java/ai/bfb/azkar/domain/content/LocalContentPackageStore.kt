@@ -56,7 +56,12 @@ class LocalContentPackageStore(context: Context) {
                     existing.contentVersion == packageToInstall.contentVersion &&
                     existing.dhikr.size == packageToInstall.dhikr.size &&
                     existing.dhikr.zip(packageToInstall.dhikr).all { (stored, incoming) ->
-                        stored.copy(editorialStatus = incoming.editorialStatus) == incoming
+                        val comparable = if (stored.editorialStatus == EditorialStatus.VERIFIED) {
+                            stored.copy(editorialStatus = incoming.editorialStatus)
+                        } else {
+                            stored
+                        }
+                        comparable == incoming
                     } &&
                     existing.placements == packageToInstall.placements
 
