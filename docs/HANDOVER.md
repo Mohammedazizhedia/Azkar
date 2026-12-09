@@ -1234,3 +1234,6 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - Static review: both explicit curtain entry points are gated. The remaining drawer gesture path is unchanged and still requires test/QA. Android overlay only; HarmonyOS requires a separate native implementation. Review of Android `specialUse` policy is required before any release.
 - Physical-device QA is still required on Huawei MatePad 2023 and a current Android phone, including overlay permission grant/revocation, notification Restore/Stop, foreground/background lifecycle, drag/position persistence, long-press hide, disabled curtain behavior, RTL and service teardown.
 - No APK/Release was produced; no version/build/package/signing change was made.
+
+
+Coordination note: PR #56 was an intermediate integration candidate based on PR #50's branch and is superseded by mainline-based PR #57. PR #56 is retained only as an audit trail until the replacement PR's validation is confirmed; do not merge both candidates.
