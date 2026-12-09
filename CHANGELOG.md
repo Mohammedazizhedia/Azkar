@@ -1329,3 +1329,9 @@ Quran metadata provenance audit
 ### External bubble — long-text interaction refinement (2026-12-09)
 - Added a visible, accessible collapse affordance for expanded long-text mode and long-press burst on that control, so the scrolling text surface does not leave the user without an obvious way to close the expanded view.
 - Drag/side-dismiss parity while scrolling remains unverified and is still an acceptance gate.
+
+
+### External bubble — gesture arbitration first slice (2026-12-09)
+- Added touch arbitration on the expanded long-text surface: clear horizontal movement routes to overlay drag/side-dismiss, while vertical movement remains with `ScrollingMovementMethod` for reading.
+- Long-press burst scheduling remains active on the orb surface; non-dismiss drag persists the new overlay position.
+- Source-level implementation only. Touch dispatch, diagonal gestures, collapse affordance interaction and long-text scrolling still require physical-device QA; no acceptance claim.
