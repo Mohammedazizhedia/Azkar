@@ -60,8 +60,8 @@ class DhikrTextPresentationTest {
 
     @Test
     fun preservesLiteralBracesAfterBasmalaWithoutQuranReference() {
-        val noReference = presentDhikrText("بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ\\n{نص تجريبي}")
-        val externalReference = presentDhikrText("بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ\\n{نص تجريبي} [مرجع خارجي]")
+        val noReference = presentDhikrText("بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ\n{نص تجريبي}")
+        val externalReference = presentDhikrText("بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ\n{نص تجريبي} [مرجع خارجي]")
 
         assertFalse(noReference.isQuranic)
         assertEquals("{نص تجريبي}", noReference.displayContent)
