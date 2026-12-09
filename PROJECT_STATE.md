@@ -2120,3 +2120,8 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Added pure Kotlin `BubbleOverlayGestureClassifier` and wired the outside-app orb listener to classify touch movement using touch slop and clear horizontal dominance (>1.2× vertical displacement).
 - Added unit tests for undecided/sub-slop, vertical reading, horizontal drag, diagonal movement and negative horizontal direction.
 - Status: test source committed but not executed on latest head. Android TextView/WindowManager dispatch and physical device behavior remain unverified. PR #71 stays Draft/open/unmerged; no APK or device acceptance claimed.
+
+
+### Outside-app bubble accessibility update (2026-12-09)
+- The orb TextView now retains the exact dhikr source string as its accessibility content description rather than replacing it with generic instructions. RTL direction and accessibility focusability are explicit.
+- Status: source change committed; TalkBack behavior still requires device verification. Latest-head CI is still unavailable; no APK/device validation claimed.
