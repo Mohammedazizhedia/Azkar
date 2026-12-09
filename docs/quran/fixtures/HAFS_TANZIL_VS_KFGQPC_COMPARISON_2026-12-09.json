@@ -17,7 +17,7 @@
       "path": "metadata/quran-data.xml",
       "gitBlobSha": "2b71048eb70fe5b120145638520cd73579896edc",
       "metadataVersion": "1.0",
-      "note": "Pinned mirror; live Tanzil endpoint was not retrieved in this run.",
+      "note": "The verified 77,234-byte recovered snapshot matches the independent 2026-11-03 official-URL acquisition fingerprint. The live endpoint was not queried directly in this run; the builder still fetches it without a checksum pin.",
       "independentAcquisitionRecord": {
         "repository": "mohamed-soubhi/quran-graph",
         "recordedDownloadDate": "2026-11-03",
@@ -28,7 +28,29 @@
       },
       "pinnedMirrorDecodedUtf8Bytes": 77211,
       "pinnedMirrorComputedSha256": "423afa57b81ccee79a4f15a2df1b8aa6a6c06498cfe8ce12e627adc41512c4a9",
-      "byteIdentityWithIndependentAcquisition": "not-matching"
+      "byteIdentityWithIndependentAcquisition": "not-matching",
+      "verifiedSnapshot": {
+        "repository": "mahmoud-khaled23/quran_reel_maker",
+        "commit": "62ebef7b51b4d4124cdaeda62d5ea1d13f7d6fa0",
+        "path": "assets/quran/quran-data.xml",
+        "provenanceUrl": "https://tanzil.net/res/text/metadata/quran-data.xml",
+        "repositoryProvenancePath": "assets/quran/README.md",
+        "retrievedSnapshotSizeBytes": 77234,
+        "computedSha256": "8867c1d88191472adec9db694b3cd9f135b1a2ef580574d32cf888dcb22c5c7a",
+        "matchesIndependentAcquisitionRecord": true,
+        "directLiveEndpointGetPerformedInThisRun": false
+      },
+      "mappingComparisonAgainstVerifiedSnapshot": {
+        "ayahToPageAssignmentDifferences": 56,
+        "ayahCount": 6236,
+        "pageBoundaryKeyDifferences": 25,
+        "pageCount": 604,
+        "juzStartDifferences": 2,
+        "juzCount": 30,
+        "rubuAlHizbStartDifferences": 1,
+        "rubuAlHizbCount": 240,
+        "resultsMatchEarlierPinnedMirrorComparison": true
+      }
     }
   },
   "method": {
@@ -786,9 +808,11 @@
   ],
   "limitations": [
     "The quran-ws JSON is a derived comparator; its KFGQPC DOCX source is documented by hash but its original download URL/date were not retained.",
-    "The Tanzil XML is a pinned repository mirror of metadata version 1.0, not a byte-for-byte capture of the live endpoint consumed by CI.",
+    "The IslamSource mirror differs from the recovered 77,234-byte Tanzil snapshot; the snapshot's hash matches independent acquisition records, but no direct live Tanzil GET was performed in this run.",
     "A data-level comparison does not replace checking every disputed transition against the selected printed Mushaf pages.",
     "No Quran text or app data was changed, and no source is approved for replacement.",
-    "The pinned IslamSource XML mirror computes to a different SHA-256 and size than an independent 2026-11-03 acquisition record for the official Tanzil URL; live endpoint bytes still need to be retrieved and compared."
+    "The pinned IslamSource XML mirror computes to a different SHA-256 and size than the verified recovered snapshot; the recovered snapshot itself matches the independent official-URL acquisition fingerprint. The builder still needs a fail-closed checksum pin or direct response capture.",
+    "The verified recovered Tanzil snapshot was obtained from a third-party repository that documents the official Tanzil URL; this run did not directly request the current live endpoint.",
+    "The Azkar builder currently fetches the live Tanzil metadata URL without checking the verified snapshot SHA-256; future-response identity is not yet enforced."
   ]
 }
