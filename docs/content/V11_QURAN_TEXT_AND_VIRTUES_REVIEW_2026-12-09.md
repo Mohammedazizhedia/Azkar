@@ -215,3 +215,60 @@
 ## Status
 
 Documentation-only initial pass. No source JSON or runtime code has been changed. Not all 119 texts have yet received exact Uthmani string comparison, and the remaining IDs still need detailed review. No APK/build/device verification is claimed.
+
+
+## Additional semantic checks — Qur'anic supplication and selection rows (IDs 216–225, 247, 250, 264–291)
+
+| V11 ID | Finding | Required editorial treatment |
+|---:|---|---|
+| 216 | Al-Baqarah 2:127–128 is the supplication of Ibrahim and Ismail asking acceptance, submission, rites, and repentance. The verse range and description align. | Keep as Qur'anic dua; “ما تيسر” is an open user-selected repetition, not a fixed Sunnah count. |
+| 217 | Al-Baqarah 2:201 is a Qur'anic dua and is reported as among the Prophet's most frequent supplications (Bukhari 6389; Muslim 2690). | Keep the hadith association. “ما تيسر” is fine as an open count; do not convert it to a numeric prescribed count. |
+| 218 | Al-Baqarah 2:250 is the supplication of Talut's followers at the encounter with Jalut. | Accurate contextual description; no special repeated count is transmitted. |
+| 219 | Al Imran 3:8 is a supplication for steadfastness after guidance. | Accurate; no special count or exclusive occasion is established by this verse alone. |
+| 220 | Al Imran 3:38 is Zakariya's supplication for good offspring. | Accurate; no fixed count is established. |
+| 221 | Ibrahim 14:40 is a supplication for establishing prayer and acceptance. It is repeated as part of the longer passage in ID 276 (14:40–41). | Consolidate or cross-link the overlapping entry; preserve the complete 14:40–41 version as canonical if both verses are intended. |
+| 222 | Taha 20:25–28 is Musa's supplication for an expanded chest, ease, and clarity of speech. | Accurate; “ما تيسر” is a flexible recitation setting, not a prescribed number. |
+| 223 | Taha 20:114 is “رب زدني علما”. The verse commands the Prophet to ask for increase in knowledge. | Accurate. Present as a Qur'anic supplication/verse, without claiming a special fixed count. |
+| 224 | Al-Kahf 18:10 is the supplication of the People of the Cave for mercy and right guidance. | Accurate contextual description; no special count is established. |
+| 225 | Al-Furqan 25:74 is the supplication of the servants of the Most Merciful for spouses/offspring as comfort and leadership among the pious. | Accurate; no special count is established. |
+| 247 | Al Imran 3:135 describes believers who remember Allah and seek forgiveness after wrongdoing, and do not persist knowingly. It is not itself a direct supplication formula. | Keep as a reflective Qur'anic passage in repentance content, but label it as a verse describing repentance, not as a spoken dua. |
+| 250 | Al-Hashr 59:22–24 lists divine names and attributes. | Correct range and thematic description. It is not the same thing as a hadith enumerating exactly 99 names; do not infer such a claim from this passage. |
+| 264 | Al-Baqarah 2:285 excerpt “سمعنا وأطعنا غفرانك ربنا وإليك المصير” is part of the full verse, and also appears inside ID 12 (2:285–286). | Mark as an excerpt and cross-link to ID 12; avoid duplicate entries that imply independent special virtue. |
+| 265 | Al-Baqarah 2:286 is the final verse of the same passage as ID 12 and is also displayed in full there. | Cross-link or consolidate with ID 12. The special night virtue “كفتاه” is for the two final verses together, not for this verse alone. |
+| 266 | Al Imran 3:53 is the supplication of the disciples declaring belief and asking to be recorded among the witnesses. | Accurate; no special count established. |
+| 267 | Al Imran 3:147 is a supplication in the account of earlier believers asking forgiveness, firmness, and victory. | Accurate context; no special count established. |
+| 268 | Al Imran 3:191–194 contains the supplications of people of understanding after reflecting on creation. | Accurate. The description “خواتيم سورة آل عمران” is broad; it is not the last verses of the surah (the surah ends at 3:200). Use “من أواخر آل عمران” or the exact 191–194 reference. Do not imply a special fixed bedtime/after-prayer count without separate evidence. |
+| 269 | Al-A'raf 7:23 is the supplication of Adam and his spouse after the lapse. | Accurate; no special count established. |
+| 270 | Al-A'raf 7:47 is the supplication of the People of the Heights, not a general formula attributed to a Prophet. | The benefit is thematically consistent, but identify the speakers correctly. |
+| 271 | Al-A'raf 7:126 is the supplication of the magicians after they believed in Musa. | Accurate; no special count established. |
+| 272 | Al-A'raf 7:151 is Musa's supplication for forgiveness for himself and his brother and entry into mercy. | Accurate. |
+| 273 | Yunus 10:85–86 is the supplication of Musa's people, including reliance on Allah and rescue from the wrongdoing people. | Accurate; no special count established. |
+| 274 | Hud 11:47 is Nuh's supplication, asking refuge from asking what he has no knowledge of and seeking forgiveness/mercy. | Accurate. |
+| 275 | Yusuf 12:101 is Yusuf's supplication thanking Allah for the kingdom/interpretation and asking to die Muslim and join the righteous. | Accurate. |
+| 276 | Ibrahim 14:40–41 includes the same 14:40 verse already listed as ID 221, plus the dua for forgiveness for himself, his parents, and believers. | Keep the longer passage as the canonical record or clearly mark ID 221 as an excerpt; avoid duplicate count/progress tracking if both are presented. |
+| 277 | Al-Anbiya 21:89 is Zakariya's supplication not to be left alone/without an heir. | Accurate; no special count established. |
+| 278 | Al-Mu'minun 23:97–98 is a Qur'anic supplication seeking refuge from satanic promptings and their presence. | Accurate; the count remains open-ended, not a transmitted fixed number. |
+| 279 | Al-Mu'minun 23:109 quotes the prayer of a group of Allah's servants asking forgiveness and mercy. | Accurate; identify it as a Qur'anic supplication quoted in the narrative, not a named individual prayer if no speaker is specified. |
+| 280 | Al-Mu'minun 23:118 is a direct supplication for forgiveness and mercy. | Accurate; no special count established. |
+| 281 | Al-Furqan 25:65 is the supplication of the servants of the Most Merciful seeking refuge from Hell's punishment. | Accurate. |
+| 282 | Ash-Shu'ara 26:83–85 is Ibrahim's supplication for wisdom, joining the righteous, good remembrance, and inheritance of the Garden. | Accurate. |
+| 283 | An-Naml 27:19 is Sulayman's supplication for gratitude, righteous action, and entry by Allah's mercy among righteous servants. | Accurate. |
+| 284 | Al-Qasas 28:16 is Musa's supplication after acknowledging wrongdoing and asking forgiveness. | Accurate. |
+| 285 | Al-Ankabut 29:30 is Lut's supplication for help against the corrupt people. | Accurate; no fixed count established. |
+| 286 | As-Saffat 37:100 is Ibrahim's request for a child from among the righteous. | Accurate; no fixed count established. |
+| 287 | Ghafir 40:7–9 quotes the angels who bear the Throne asking forgiveness and Paradise for believers and their righteous families. | Accurate. Keep the attribution to the angels, not to a specific human Prophet. |
+| 288 | Al-Ahqaf 46:15 is a human supplication about gratitude, righteous action, offspring, repentance, and submission. | Accurate, but it is not explicitly attributed to a named Prophet in the verse; do not invent one. |
+| 289 | Al-Hashr 59:10 is the supplication of believers for forgiveness for those who preceded them in faith and for hearts free of rancour. | Accurate. |
+| 290 | Al-Mumtahanah 60:4 is the supplication/example of Ibrahim and those with him: reliance, turning to Allah, and return. | Accurate; identify the narrative speakers/context. |
+| 291 | At-Tahrim 66:8 is the supplication of believers asking Allah to complete their light and forgive them. | Accurate; no special count established. |
+
+### Findings from the additional supplication rows
+
+- The “ما تيسر” count is a suitable open-ended user setting for these Qur'anic duas, provided the UI does not describe it as a transmitted count.
+- IDs 221 and 276 overlap at Ibrahim 14:40; IDs 12, 264, and 265 overlap in al-Baqarah 2:285–286. Cross-link or consolidate to avoid duplicate progress and misleading standalone virtues.
+- ID 247 is a descriptive verse about repentance, not itself a supplication.
+- ID 268 is 3:191–194, not the literal final verses of Al Imran; adjust the title/description to avoid that imprecision.
+- IDs 270, 279, 287, 290, and 291 should retain their correct speaker/context attribution.
+- No source text has been edited in this audit.
+
+**Coverage note:** this semantic pass now includes the listed late-range rows. Exact character-by-character comparison of all 119 rows against Tanzil Uthmani 1.1 remains a separate pending gate.
