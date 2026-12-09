@@ -9,7 +9,7 @@ internal data class DhikrTextPresentation(
     val ayahReference: String?
 ) {
     val displayContent: String
-        get() = if (isQuranic) "{$contentText}" else contentText
+        get() = contentText
     val referenceLabel: String?
         get() = when {
             surahName != null && ayahReference != null -> "السورة: $surahName • الآية/الآيات: $ayahReference"
