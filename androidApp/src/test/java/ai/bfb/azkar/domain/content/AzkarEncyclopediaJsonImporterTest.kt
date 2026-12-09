@@ -266,4 +266,89 @@ class AzkarEncyclopediaJsonImporterTest {
         assertEquals(100, imported.placements.mapNotNull { it.sectionId }.distinct().size)
     }
 
+
+    @Test
+    fun matrixImportReportsMissingSubgroupProjectionWithoutDroppingMembership() {
+        val source = """
+            {
+              "title": "موسوعة اختبار مصفوفية",
+              "total_unique_items": 2,
+              "sheets": ["الشيت المجمع الشامل", "مجموعة اختبار", "مقترح - خصائص التطبيق"],
+              "master_items": [
+                {
+                  "id": 1, "text": "ذكر تجريبي", "default_count": "مَرَّةً وَاحِدَةً",
+                  "custom_count": "", "benefit": "فائدة", "source": "مصدر",
+                  "reliability": "غير متحقق", "note": "",
+                  "groups": ["مجموعة اختبار"]
+                },
+                {
+                  "id": 2, "text": "سطر تقني", "default_count": "مرجع تقني",
+                  "custom_count": "", "benefit": "ملاحظة", "source": "مصدر تقني",
+                  "reliability": "اجتهاد", "note": "",
+                  "groups": ["مقترح - خصائص التطبيق"]
+                }
+              ],
+              "by_sheet": {
+                "مجموعة اختبار": [
+                  {"type": "section", "title": "مجموعة اختبار"}
+                ]
+              }
+            }
+        """.trimIndent()
+
+        val imported = AzkarEncyclopediaJsonImporter.importDraft(source, "matrix-projection-gap-test")
+
+        assertEquals("encyclopedia-matrix-draft", imported.contentVersion)
+        assertEquals(1, imported.dhikr.size)
+        assertEquals(1, imported.placements.size)
+        assertEquals("مجموعة اختبار", imported.placements.single().sectionTitleAr)
+        assertEquals(null, imported.placements.single().subgroupTitleAr)
+        assertTrue(imported.batch.sourceDescription.contains("موسوعة اختبار مصفوفية"))
+        assertTrue(imported.batch.sourceDescription.contains("1 موضعًا بلا صف مطابق"))
+        assertTrue(imported.batch.changeSummary.contains("تم الاحتفاظ بعضويات master_items"))
+        assertEquals(BatchStatus.DRAFT, imported.batch.status)
+    }
+
+    @Test
+    fun matrixImportDoesNotGuessSubgroupWhenDuplicateTextsMakeProjectionAmbiguous() {
+        val source = """
+            {
+              "title": "اختبار النصوص المتطابقة",
+              "total_unique_items": 3,
+              "sheets": ["الشيت المجمع الشامل", "مجموعة اختبار", "مقترح - خصائص التطبيق"],
+              "master_items": [
+                {
+                  "id": 1, "text": "ذكر متكرر", "default_count": "مَرَّةً وَاحِدَةً",
+                  "custom_count": "", "benefit": "فائدة أولى", "source": "مصدر أول",
+                  "reliability": "غير متحقق", "note": "", "groups": ["مجموعة اختبار"]
+                },
+                {
+                  "id": 2, "text": "ذكر متكرر", "default_count": "ثَلَاثَ مَرَّاتٍ",
+                  "custom_count": "", "benefit": "فائدة ثانية", "source": "مصدر ثان",
+                  "reliability": "غير متحقق", "note": "", "groups": ["مجموعة اختبار"]
+                },
+                {
+                  "id": 3, "text": "سطر تقني", "default_count": "مرجع تقني",
+                  "custom_count": "", "benefit": "ملاحظة", "source": "مصدر تقني",
+                  "reliability": "اجتهاد", "note": "", "groups": ["مقترح - خصائص التطبيق"]
+                }
+              ],
+              "by_sheet": {
+                "مجموعة اختبار": [
+                  {"type": "section", "title": "مجموعة فرعية"},
+                  {"type": "item", "serial": 1, "text": "ذكر متكرر"}
+                ]
+              }
+            }
+        """.trimIndent()
+
+        val imported = AzkarEncyclopediaJsonImporter.importDraft(source, "matrix-ambiguous-text-test")
+
+        assertEquals(2, imported.dhikr.size)
+        assertEquals(2, imported.placements.size)
+        assertTrue(imported.placements.all { it.subgroupTitleAr == null })
+        assertTrue(imported.batch.changeSummary.contains("1 صفوفًا ملتبسة"))
+        assertEquals(BatchStatus.DRAFT, imported.batch.status)
+    }
+
 }
