@@ -1336,3 +1336,11 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - Added `scripts/verify-quran-ws-page-package.py` to CI. It pins `data-v0.7.0` outer size/hash and validates the internal manifest/file hashes, all QVP page headers, sidecars, atlas and surah-name coverage before any future app integration.
 - Current branch still has no QVP data installed and no dedicated signed `madinah_pages` installer; existing Quran reader is not switched. Exact final-head CI is required before merge.
 - No APK, package/version/signing changes or device acceptance.
+
+
+## Bubble Experience handoff — 2026-12-09
+- Review branch: `feature/bubble-experience-main-integration-2026-12-09` (based on current `main`). Transplanted 12 Android source/test files and `docs/UX/BUBBLE_STUDIO_SPEC_AR.md` from PR #71 in commit `89479f39a05147f373dc9b45835e7cee86067fba`.
+- Reference PR #71 remains OPEN/Draft/unmerged and unchanged. It is retained for other concurrent chats; do not close or repurpose it.
+- Main chat is the sole owner of final integration review and merge. Verify current-main compatibility, exact-head CI, and physical Android QA before acceptance.
+- No APK/device test has been run by this handoff. Do not claim validation.
+- Deferred decision: long adhkar should have an option to suppress display; the detailed independent-mode/font/line-spacing controls are pending the user's visual review. Do not implement until explicitly approved.
