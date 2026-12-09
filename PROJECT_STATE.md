@@ -1977,3 +1977,11 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - First authoritative-source migration is now non-destructive: it preserves an existing current package and every staged/approved package, stages the source as an immutable revision, and selects a collision-free revision when the source batch ID already exists. It sets the authoritative package current only when no current package exists. Android instrumentation regressions cover these cases.
 - Al-Mulk fingerprint normalization accepts legacy braces and canonical Quranic ornaments so the unified-bracket V11 source update does not break duplicate routing.
 - CI run #48273577325 is running on the synchronized PR merge ref; signing-secret verification passed. JVM/Android test compilation/lint and Quran package validation remain pending at this checkpoint. No APK or device SAF acceptance is claimed. Keep V11 DRAFT pending independent religious/editorial review.
+
+
+## V11 Quran formatting coverage — 2026-12-09
+
+- Unified Quranic wrapper work from PR #64 has been integrated into the active V11 work branch together with the importer safety fix.
+- Source scan: 120 standalone Quranic records plus 24 embedded Quranic quotations in composite IDs 190, 240, 252, 261, 262 and 263; **144 canonical wrapper pairs across 126 source records**.
+- Only outer delimiter characters changed. All 291 master rows remain, and all non-text fields were compared and found identical. Final source blob SHA: `35c0b0caefb298e081153ee68e4408808a1d55f3`.
+- Regression coverage checks no referenced Quran passage retains the legacy curly wrapper and verifies the canonical wrapper count. Exact-head CI for the combined V11/import/formatting change is required before merge; no APK or device acceptance is claimed.
