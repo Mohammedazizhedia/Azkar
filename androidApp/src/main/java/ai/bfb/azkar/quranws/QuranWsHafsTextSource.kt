@@ -42,6 +42,24 @@ object QuranWsHafsTextSource {
         )
     }
 
+    /**
+     * Converts the QVP shared identity `surah:ayah:wordWithinAyah` into quran-text's
+     * cross-riwayah shared word number. The final QVP component is NOT a global ID.
+     */
+    fun sharedWordNumber(qvpWordKey: String): Int {
+        val parts = qvpWordKey.split(':')
+        require(parts.size == 3 && parts.all { it.matches(Regex("^[0-9]{1,3}$")) }) {
+            "QVP word key must be surah:ayah:wordWithinAyah."
+        }
+        val surah = parts[0].toInt()
+        val ayah = parts[1].toInt()
+        val wordWithinAyah = parts[2].toInt()
+        require(surah in 1..SURAH_COUNT && ayah > 0 && wordWithinAyah > 0) {
+            "QVP word key components are outside the valid range."
+        }
+        return mushaf.word(surah, ayah, wordWithinAyah).number
+    }
+
     /** The printed ayah count for a surah in this exact Hafs edition. */
     fun surahAyahCount(surahNumber: Int): Int {
         require(surahNumber in 1..SURAH_COUNT) {
