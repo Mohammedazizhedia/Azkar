@@ -2,9 +2,9 @@ package ai.bfb.azkar.quranws
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
 import ws.quran.qvp.QvpPage
@@ -36,13 +36,13 @@ fun QuranWsPageSurface(
                 viewRef.value = view
                 view.page = page
                 view.onWordTap = { word, _ -> latestOnWordTap.value?.invoke(word.wordKey) }
-            view.onSwipe = { delta -> latestOnPageSwipe.value?.invoke(delta) }
                 view.onSwipe = { delta -> latestOnPageSwipe.value?.invoke(delta) }
             }
         },
         update = { view ->
             if (view.page !== page) view.page = page
-            view.onWordTap = { word, _ -> latestOnWordTap.value?.invoke(word.text) }
+            view.onWordTap = { word, _ -> latestOnWordTap.value?.invoke(word.wordKey) }
+            view.onSwipe = { delta -> latestOnPageSwipe.value?.invoke(delta) }
         }
     )
 
@@ -51,7 +51,7 @@ fun QuranWsPageSurface(
             viewRef.value?.let { view ->
                 if (view.page === page) view.page = null
             }
-            if (viewRef.value?.page !== page) page.close()
+            page.close()
             viewRef.value = null
         }
     }
