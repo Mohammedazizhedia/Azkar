@@ -103,7 +103,7 @@ class QuranCatalogPublisherTest(unittest.TestCase):
         public_key = read_pinned_public_key(Path("androidApp/build.gradle.kts"))
         self.assertEqual(
             public_key,
-            "MCowBQYDK2VwAyEAREXC+2Kwqq4uQw4OVHHDscf0g2Ov17P2tGYUWdHWTqI=",
+            "MCowBQYDK2VwAyEAQwz5zTEhGNYF17xskvsN+bKYJtlBOa+d5nTOfhq197Q=",
         )
 
     def test_ed25519_signature_verifies_and_matches_pinned_public_key(self):
