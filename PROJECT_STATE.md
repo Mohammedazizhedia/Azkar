@@ -1939,3 +1939,13 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Static lifecycle review found that `ACTION_RESTORE` could recreate the service after Android reclaimed its process. In that case the old implementation skipped `startForegroundCompat()` in the action branch and the service's default `appForeground=true` suppressed rendering even though no Activity was active.
 - Fixed by promoting the service before non-STOP command dispatch and defaulting a newly created service to background until an explicit Activity start intent says otherwise. Existing live-service foreground/background state remains controlled by lifecycle actions.
 - Commits: `1084a3cff86507f5e4e62d449da4f88b25855c8d`, `8db9a2cc33ee50f1b2daf08c6b69c49e53a51e34`. CI/device QA pending.
+
+
+## 2026-12-09 — Quranic ayah card formatting (PR #61)
+
+- Created Draft PR [#61](https://github.com/Mohammedazizhedia/Azkar/pull/61) from `fix/quran-ayah-card-format-no-wrapper-braces-2026-12-09`.
+- Corrected `DhikrTextPresentation.displayContent` so Quranic ayah text is not re-wrapped in outer curly braces.
+- Corrected the parser to remove source-markup braces around the ayah body after basmala separation; this is important for V11 records 77 (Al-Falaq) and 78 (An-Nas), where the basmala precedes the braced ayah body.
+- Added JVM regression tests for ordinary Quranic text, basmala-separated text, Al-Falaq, and An-Nas. Verse numbers and surah/ayah references remain intact.
+- V11 source JSON remains unchanged. This is a presentation-only patch; no content verification is implied.
+- Exact-head CI has not yet been observed; no APK or device QA is claimed. Keep PR Draft pending CI and visual QA.
