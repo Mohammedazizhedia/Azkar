@@ -1,3 +1,8 @@
+## 2026-12-10 — Curtain CI correction
+
+- CI run #2278 found one Kotlin syntax error in the subgroup Dhikr drag-handle block (`MainActivity.kt:1602`): duplicate closing parenthesis.
+- Removed the extra parenthesis in commit `8da084068100e4d34075530f8f166e87bc266aee`. Exact-head CI for this correction is pending; no build success or APK is claimed.
+
 ## 2026-12-09 — Side curtain UX repair (in progress)
 
 - Fixed the category drag target-key mismatch that prevented category reordering in List and Grid presentations.
