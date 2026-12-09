@@ -298,4 +298,54 @@ class LocalContentPackageStoreTest {
         )
     }
 
+    @Test
+    fun authoritativeSourceRefreshCreatesRevisionAndPreservesOtherBatches() {
+        val original = draft(batchId = "azkar-encyclopedia-v11")
+        store.installAuthoritativeDraft(original)
+
+        val userStaged = draft(batchId = "user-import-after-v11")
+        store.stage(userStaged)
+        approve(draft(batchId = "user-approved-after-v11"))
+        store.activateDraftForPersonalUse(original.batch.id, original.batch.revision)
+
+        val changedSource = original.copy(
+            contentVersion = "encyclopedia-v11-transform-2",
+            dhikr = original.dhikr.map { it.copy(bodyAr = "نص بعد إصلاح التحويل") }
+        )
+        val refreshed = store.installAuthoritativeDraft(changedSource)
+
+        assertEquals(2, refreshed.batch.revision)
+        assertEquals(1, refreshed.batch.supersedesRevision)
+        assertEquals(BatchStatus.DRAFT, refreshed.batch.status)
+        assertEquals(BatchStatus.SUPERSEDED, store.readStaged(original.batch.id, 1)?.batch?.status)
+        assertEquals(refreshed, store.readCurrent())
+        assertTrue(store.listStaged().any { it.batch.id == userStaged.batch.id })
+        assertTrue(store.listApproved().any { it.batch.id == "user-approved-after-v11" })
+    }
+
+    @Test
+    fun authoritativeRefreshDoesNotReplaceAnApprovedCurrentPackage() {
+        val original = draft(batchId = "azkar-encyclopedia-v11")
+        store.installAuthoritativeDraft(original)
+        val verified = original.dhikr.map { it.copy(editorialStatus = EditorialStatus.VERIFIED) }
+        val reviewedDraft = store.reviseStaged(original.batch.id, 1, verified)
+        val review = store.submitForReview(reviewedDraft.batch.id, reviewedDraft.batch.revision)
+        val approved = store.approve(
+            review.batch.id,
+            review.batch.revision,
+            store.previewDiff(review.batch.id, review.batch.revision).fingerprint
+        )
+
+        val changedSource = original.copy(
+            contentVersion = "encyclopedia-v11-transform-2",
+            dhikr = original.dhikr.map { it.copy(bodyAr = "نص مصدر أحدث") }
+        )
+        val returned = store.installAuthoritativeDraft(changedSource)
+
+        assertEquals(approved, returned)
+        assertEquals(approved, store.readCurrent())
+        assertEquals(3, store.readStaged(original.batch.id, 3)?.batch?.revision)
+        assertEquals(BatchStatus.DRAFT, store.readStaged(original.batch.id, 3)?.batch?.status)
+    }
+
 }
