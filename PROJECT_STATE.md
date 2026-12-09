@@ -1928,3 +1928,9 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Moved pure `DailyPlanEngineTest` and `DailyPlanClosureCoordinatorTest` into `androidApp/src/test` so the repository's `:androidApp:testDebugUnitTest` workflow executes them.
 - `DailyPlanClosureStoreTest` remains under `src/androidTest` because it exercises Android SharedPreferences/ApplicationProvider; the current workflow compiles Android tests but does not run them on an emulator. This limitation is explicit until an instrumentation runner is added.
 - Workflow run 48229999073 was pending on the preceding head; run 48229999073's job list was empty at last inspection. A new exact-head run is expected after the source-set move.
+
+
+## Latest verification
+- GitHub Actions run 1963 failed in Kotlin compilation because the Elvis fallback comparison in `DailyPlanClosureCoordinator.kt` was parsed with the wrong precedence.
+- Corrected the expression by parenthesizing the fallback progress comparison. Fix commit: `0b620af341d6ec603bfed5e86bc0eccc462b56a3`.
+- A fresh CI run is required; no passing result is claimed yet. Debug APK and release APK jobs were skipped in run 1963; no APK was produced by that run.
