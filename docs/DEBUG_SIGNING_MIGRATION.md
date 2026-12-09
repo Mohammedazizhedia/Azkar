@@ -35,7 +35,7 @@ The inspected Build 10 artifact therefore has a different signing certificate fr
 - Keep the four existing signing secrets above as the only configured source of Debug signing credentials.
 - Never create or fall back to an ephemeral Android Debug key.
 - Never overwrite, regenerate, rename, or ask the user to re-enter the existing secrets.
-- Keep Release signing configuration separate and unchanged.
+- Release signing configuration remains separate; the Release packaging job is removed from this Debug-only workflow.
 - Preserve application IDs, VERSION, and BUILD_NUMBER.
 - Do not produce or distribute a Debug APK as an in-place update for Build 10 unless its signing certificate is confirmed compatible, or a data-preserving migration is implemented and explicitly approved.
 - Do not ask the user to uninstall the app as a workaround.
@@ -45,7 +45,7 @@ The inspected Build 10 artifact therefore has a different signing certificate fr
 - Verify the existing configured keystore, alias, and pinned public certificate without producing an APK.
 - Sign Debug APKs only with the existing configured keystore and verify the resulting APK certificate before packaging.
 - Keep Debug packaging manual-only; no automatic push-triggered APK build.
-- The one-time migration gate remains closed by default until the Build 10 installation compatibility/data-preservation issue is resolved.
+- Debug APK packaging has a hard compatibility guard: the configured signing certificate must match both `docs/DEBUG_SIGNING_CERT_SHA256` (the sole canonical signing key) and `docs/INSTALLED_DEBUG_CERT_SHA256` (a public certificate fingerprint used only to identify the currently installed Build 10). The two currently differ, so packaging is refused. There is no override or checkbox that bypasses this check.
 - Do not introduce any additional GitHub Actions secret names.
 
 ## Build identity remains unchanged
@@ -56,3 +56,10 @@ The inspected Build 10 artifact therefore has a different signing certificate fr
 - Release application ID: `ai.bfb.azkar`
 
 The content dataset version (for example JSON V11) is independent of Android Build 10.
+
+
+## Installed Build 10 compatibility reference
+
+`docs/INSTALLED_DEBUG_CERT_SHA256` records the public certificate fingerprint extracted from the exact Build 10 APK artifact in Actions run #1776. It is not a private key, keystore, secret, or alternate signing source. It exists only to prevent CI from producing a Debug APK that Android would reject as an in-place update. Do not replace the canonical signing secret with this fingerprint or with the separately uploaded JKS.
+
+Until the configured key and installed Build 10 certificate are proven compatible, no Debug APK is emitted. Do not uninstall the app or accept a data-loss workaround.
