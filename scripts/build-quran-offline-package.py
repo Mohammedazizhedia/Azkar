@@ -7,6 +7,7 @@ punctuation changes, or basmala insertion/removal is performed.
 from __future__ import annotations
 
 import hashlib
+import hmac
 import json
 import urllib.parse
 import urllib.request
@@ -16,6 +17,8 @@ from pathlib import Path
 
 TEXT_URL = "https://tanzil.net/pub/download/index.php"
 METADATA_URL = "https://tanzil.net/res/text/metadata/quran-data.xml"
+# Pinned from the 77,234-byte Tanzil metadata v1.0 snapshot; update only after source review.
+METADATA_SHA256 = "8867c1d88191472adec9db694b3cd9f135b1a2ef580574d32cf888dcb22c5c7a"
 LICENSE_URL = "https://creativecommons.org/licenses/by/3.0/"
 OUT = Path("dist/quran/tanzil-hafs-uthmani-v1_1.zip")
 EXPECTED_AYAH_COUNTS = [
@@ -52,6 +55,17 @@ def fetch(url: str, data: bytes | None = None) -> bytes:
             raise RuntimeError(f"Source returned HTTP {response.status}: {url}")
         return response.read()
 
+def verify_sha256(data: bytes, expected_sha256: str, source_label: str) -> str:
+    """Fail closed when a downloaded source differs from its reviewed snapshot."""
+    actual_sha256 = hashlib.sha256(data).hexdigest()
+    if not hmac.compare_digest(actual_sha256, expected_sha256):
+        raise ValueError(
+            f"{source_label} SHA-256 mismatch: expected {expected_sha256}, "
+            f"got {actual_sha256}. Review the upstream change before updating the pin."
+        )
+    return actual_sha256
+
+
 def boundary_map(root: ET.Element, group: str, child_tag: str, expected: int) -> list[tuple[int,int,int]]:
     node = root.find(group)
     if node is None:
@@ -84,7 +98,9 @@ def main() -> None:
         "agree": "true",
     }).encode()
     text_root = ET.fromstring(fetch(TEXT_URL, form))
-    metadata_root = ET.fromstring(fetch(METADATA_URL))
+    metadata_bytes = fetch(METADATA_URL)
+    verify_sha256(metadata_bytes, METADATA_SHA256, "Tanzil Quran metadata v1.0")
+    metadata_root = ET.fromstring(metadata_bytes)
 
     sura_nodes = metadata_root.findall("./suras/sura")
     if len(sura_nodes) != 114:
