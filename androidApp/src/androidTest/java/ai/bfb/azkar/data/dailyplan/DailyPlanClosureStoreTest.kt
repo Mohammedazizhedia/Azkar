@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import ai.bfb.azkar.domain.dailyplan.PlanAxis
+import ai.bfb.azkar.domain.dailyplan.PlanDayKind
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -23,7 +24,9 @@ class DailyPlanClosureStoreTest {
             date, "Africa/Cairo", 1_797_000_000_000,
             """[{"id":"task-1","title":"أذكار الصباح"}]""",
             listOf(ClosedPlanAxisScore(PlanAxis.ADHKAR, 2, 3, 2.0 / 3.0)),
-            2.0 / 3.0, 1, 2
+            2.0 / 3.0, 1, 2,
+            progressSnapshotJson = """{"items":[]}""",
+            dayKind = PlanDayKind.EID_ADHA
         )
         try {
             val store = DailyPlanClosureStore(context)
