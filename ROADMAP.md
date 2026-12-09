@@ -1016,3 +1016,5 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Expected content counts after routing: 289 adhkar / 348 placements / 25 groups / zero unclassified placements. One supplemental test record yields 290/349 after merge.
 - Two old tests expecting 290/349 and 291/350 were corrected. Previous CI run #48239217604 failed those two assertions; latest exact-head CI must pass before merge.
 - Exit gates: exact-head Gradle/JVM/Android-test-source/lint success; review DRAFT projection warnings; physical Android SAF JSON import; verify Al-Mulk opens from Quran/Mushaf source; human editorial review. No APK/merge/release claim. Preserve 0.3.0-dev / build 10, Debug-only.
+
+- PR #54 was closed unmerged as superseded after its projection-audit changes/tests were ported into PR #55. Do not reopen or merge the duplicate branch independently.
