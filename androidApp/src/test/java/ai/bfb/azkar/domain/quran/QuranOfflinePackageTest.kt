@@ -178,4 +178,46 @@ class QuranOfflinePackageTest {
         }
     }
 
+
+    @Test fun rejectsInvalidSurahNumbersAndBlankSurahNames() {
+        val valid = validPackage()
+        val invalidSurah = valid.ayahs.toMutableList().apply {
+            this[0] = this[0].copy(surahNumber = 0)
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            valid.copy(ayahs = invalidSurah)
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            valid.copy(surahArabicNames = valid.surahArabicNames + (57 to " "))
+        }
+    }
+
+    @Test fun rejectsAyahSequenceGapsAndSurahOrderDiscontinuities() {
+        val valid = validPackage()
+        val missingMiddleAyah = valid.ayahs.toMutableList().apply {
+            this[100] = this[100].copy(ayahNumber = this[100].ayahNumber + 1)
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            valid.copy(ayahs = missingMiddleAyah)
+        }
+
+        val skippedSurah = valid.ayahs.toMutableList().apply {
+            val firstAyahOfSurahTwo = indexOfFirst { it.surahNumber == 2 }
+            this[firstAyahOfSurahTwo] = this[firstAyahOfSurahTwo].copy(surahNumber = 3)
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            valid.copy(ayahs = skippedSurah)
+        }
+    }
+
+    @Test fun rejectsPageMetadataThatMovesBackwards() {
+        val valid = validPackage()
+        val outOfOrderPages = valid.ayahs.toMutableList().apply {
+            this[1000] = this[1000].copy(pageNumber = 604)
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            valid.copy(ayahs = outOfOrderPages)
+        }
+    }
+
 }
