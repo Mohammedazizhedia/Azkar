@@ -349,11 +349,20 @@ private fun CatalogPackageCard(
     val total = workInfo?.progress?.getLong(QuranPackageDownloadWorker.KEY_PROGRESS_TOTAL, item.sizeBytes) ?: item.sizeBytes
     var actionError by remember(item.packageId) { mutableStateOf<String?>(null) }
     val isPrimaryText = item.category == QuranDownloadCenterRepository.CATEGORY_QURAN_TEXT
+    val isMadinahPages = item.category == QuranDownloadCenterRepository.CATEGORY_MADINAH_PAGES
+    val canDownload = isPrimaryText || isMadinahPages
+    val madinahPagesInstalled = remember(item.packageId, state) {
+        isMadinahPages && repository.isMadinahPagesInstalled()
+    }
     val isRunning = state == WorkInfo.State.RUNNING || state == WorkInfo.State.ENQUEUED || state == WorkInfo.State.BLOCKED
-    val alreadyInstalled = installedPackageId == item.packageId && installedPackageVersion == item.version && state != WorkInfo.State.RUNNING
+    val alreadyInstalled = if (isPrimaryText) {
+        installedPackageId == item.packageId && installedPackageVersion == item.version && state != WorkInfo.State.RUNNING
+    } else {
+        madinahPagesInstalled && state != WorkInfo.State.RUNNING
+    }
 
     LaunchedEffect(workInfo?.id, state) {
-        if (state == WorkInfo.State.SUCCEEDED) onPackageInstalled()
+        if (state == WorkInfo.State.SUCCEEDED && isPrimaryText) onPackageInstalled()
     }
 
     Card(colors = CardDefaults.cardColors(containerColor = surface), shape = RoundedCornerShape(16.dp)) {
@@ -383,10 +392,15 @@ private fun CatalogPackageCard(
             if (item.description.isNotBlank()) Text(item.description, color = muted, fontSize = 11.sp)
             if (item.updatedAt.isNotBlank()) Text("آخر تحديث: ${item.updatedAt}", color = muted, fontSize = 9.sp)
             when {
-                !isPrimaryText -> Text(
+                !canDownload -> Text(
                     "غير مفعّل بعد: هذا النوع يحتاج مخزنًا ومثبتًا مستقلين ومراجعة ترخيص المحتوى قبل التنزيل.",
                     color = muted,
                     fontSize = 10.sp
+                )
+                isMadinahPages && alreadyInstalled -> Text(
+                    "صفحات مصحف المدينة مثبتة محليًا: 604 صفحة، ويمكن توصيلها بالقارئ بعد اكتمال واجهة المصحف.",
+                    color = accent,
+                    fontSize = 11.sp
                 )
                 alreadyInstalled -> Text("هذه الحزمة مثبتة حاليًا.", color = accent, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                 isRunning -> {
@@ -403,7 +417,7 @@ private fun CatalogPackageCard(
             actionError?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 10.sp) }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 when {
-                    !isPrimaryText -> OutlinedButton(onClick = {}, enabled = false, modifier = Modifier.weight(1f)) {
+                    !canDownload -> OutlinedButton(onClick = {}, enabled = false, modifier = Modifier.weight(1f)) {
                         Text("غير متاح بعد")
                     }
                     alreadyInstalled -> OutlinedButton(onClick = {}, enabled = false, modifier = Modifier.weight(1f)) {
@@ -426,7 +440,7 @@ private fun CatalogPackageCard(
                         modifier = Modifier.weight(1f)
                     ) {
                         Icon(Icons.Default.Download, contentDescription = null)
-                        Text(if (state == WorkInfo.State.CANCELLED || state == WorkInfo.State.FAILED) "استكمال / إعادة المحاولة" else "تنزيل")
+                        Text(if (state == WorkInfo.State.CANCELLED || state == WorkInfo.State.FAILED) "استكمال / إعادة المحاولة" else if (isMadinahPages) "تنزيل صفحات المصحف" else "تنزيل")
                     }
                 }
             }
