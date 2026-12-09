@@ -1113,8 +1113,15 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - [x] Normalize Quranic text wrappers to `﴿ ... ﴾` across master source and all 638 sheet item projections; preserve ordinary literal braces in non-Quran adhkar.
 - [x] Add non-destructive content migration/revision protections and regression coverage for existing current/staged/approved content.
 - [x] Exact PR-head CI run #48278133672 passed main verification; APK job was skipped for PR event.
-- [ ] Verify post-merge CI on `main` and review its exact merge-commit result.
+- [x] Inspect post-merge workflow behavior: runs #48282560854/#48282655055/#48282663951 were skipped by the workflow's `[build]` push gate; this is not a post-merge test pass.
+- [ ] Trigger and review a deliberate main-branch verification run (no APK).
 - [ ] Physical Huawei/Samsung SAF import and preservation acceptance; confirm user batches survive and the V11 288/347 baseline is available.
 - [ ] Resolve Build 10 signing certificate mismatch via verified, user-approved recovery/migration only; no key replacement or guard bypass. No APK is currently claimed.
 - [ ] Complete independent religious source review; keep encyclopedia DRAFT until individually verified.
 - [ ] Debug APK only after signing compatibility is proven; no Release APK.
+
+
+## Post-merge CI gating clarification — 2026-12-09
+
+- The Android workflow's `push` verification job is conditional on `[build]` in the commit message; normal documentation pushes are intentionally skipped. The APK job is separately restricted to manual dispatch with its explicit Debug build input enabled.
+- PR #55 exact-head verification run #48278133672 passed. Post-merge `main` verification remains open; no APK should be built until Build 10 certificate compatibility is proven.
