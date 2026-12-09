@@ -2131,3 +2131,10 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Added Android instrumentation coverage for saving/restoring `longTextDisplayEnabled = false`, confirming the default is enabled when no preference exists, and confirming legacy `bubble_v1` JSON without the new field defaults to enabled.
 - Test source commit: `ff2daf5623c27b05b86b9073fd1eb6312f6e2366`.
 - Status: test coverage added but not executed. Exact-head CI and physical-device validation of scroll/touch/TalkBack remain outstanding. PR #71 stays Draft/open/unmerged; no APK or device acceptance claimed.
+
+
+## Bubble Studio — lock gesture axis after recognition (2026-12-09)
+- Fixed an edge case in the expanded outside-app long-text orb: once vertical scrolling or horizontal dragging wins the gesture classifier, that axis now stays locked for the remainder of the pointer stream. This prevents a diagonal finger drift during reading from unexpectedly switching into window movement.
+- Horizontal classification uses Android's `ViewConfiguration.scaledTouchSlop` instead of a hard-coded 8dp threshold.
+- Source commit: `89608ac05b0cebdd5b9300fe63269ff1920be8bf`.
+- Status: source-only correction. No exact-head CI run/status checks are present yet; no tests executed, no APK, no physical-device QA. PR #71 remains Draft/open/unmerged.
