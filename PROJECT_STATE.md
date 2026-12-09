@@ -2159,3 +2159,13 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - The secure TAR.GZ installer is now on main. It validates pinned outer size/SHA-256, safe TAR members, exact VERSION.json inventory and internal hashes, 604 QVP page files/sidecars, 114 surah-name assets, required assets, and 64-byte QVP1 headers before staged activation with rollback.
 - Still not complete: signed `madinah_pages` catalog publication, dedicated HTTPS-restricted TAR.GZ download worker/UI, connecting installer to the worker, reader routing/navigation/bookmark integration, and visual/device acceptance. The existing `quran_text` ZIP path remains separate and must not be loosened for TAR.GZ.
 - No APK was produced in this PR CI; APK job was skipped. No physical-device test is claimed. Version/build remain `0.3.0-dev` / 10, package identity and stable Debug signing certificate remain unchanged; Debug only.
+
+
+## 2026-12-10 — Dedicated Quran catalog signing key merged; publication pending
+
+- PR [#85](https://github.com/Mohammedazizhedia/Azkar/pull/85) was squash-merged to main as `1ce87f93673277fe87e2071290544249231dff1c`; main HEAD verified at that commit.
+- Exact-head Actions run [#2329](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48431109062) succeeded. Stable Debug certificate check, Kotlin/unit tests, Android test-source compilation, lint, Ed25519 catalog tests, pinned Quran.ws archive verification and Tanzil package validation passed. APK job was skipped; no APK was built.
+- Android now pins the newly provisioned dedicated Ed25519 catalog public key. Matching secret was added by the user as `AZKAR_QURAN_CATALOG_PRIVATE_KEY_BASE64`; its private value was not read or exposed.
+- Publisher workflow `.github/workflows/publish-quran-catalog.yml` is manual-only and requires `main` plus `publish_catalog=true`. The available GitHub connection has no workflow-dispatch action, so this session could not start it.
+- Verified after merge: branch `quran-content` is still absent; both raw `catalog.json` and `catalog.json.sig` URLs return 404. **Catalog is not published.**
+- Next action: open Actions → “Publish signed Quran content catalog (no APK)” → Run workflow on `main` with `publish_catalog=true`; then verify branch, catalog, signature and stable raw URL. No APK/version/build/package/signing changes were made.
