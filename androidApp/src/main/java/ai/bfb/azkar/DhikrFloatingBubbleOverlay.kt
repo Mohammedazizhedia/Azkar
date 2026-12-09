@@ -72,11 +72,12 @@ internal fun DhikrFloatingBubbleOverlay(
     var bursting by remember { mutableStateOf(false) }
     var dismissedBySwipe by remember { mutableStateOf(false) }
     var offset by remember { mutableStateOf(Offset.Zero) }
+    var dragDelta by remember { mutableStateOf(Offset.Zero) }
     val haptics = LocalHapticFeedback.current
     val view = LocalView.current
     val density = LocalDensity.current
 
-    val closedDiameter = maxOf(preferences.sizeDp, 104).dp
+    val closedDiameter = preferences.sizeDp.dp
     val expandedDiameter by animateDpAsState(
         targetValue = if (expanded) 284.dp else closedDiameter,
         animationSpec = tween(if (expanded) 360 else 300),
@@ -131,8 +132,9 @@ internal fun DhikrFloatingBubbleOverlay(
         val widthPx = with(density) { maxWidth.toPx() }
         val heightPx = with(density) { maxHeight.toPx() }
         val edgeThreshold = with(density) { 76.dp.toPx() }
-        val maxX = (widthPx / 2f - with(density) { closedDiameter.toPx() / 2f }).coerceAtLeast(0f)
-        val maxY = (heightPx / 2f - with(density) { closedDiameter.toPx() / 2f }).coerceAtLeast(0f)
+        val currentDiameterPx = with(density) { expandedDiameter.toPx() }
+        val maxX = (widthPx / 2f - currentDiameterPx / 2f).coerceAtLeast(0f)
+        val maxY = (heightPx / 2f - currentDiameterPx / 2f).coerceAtLeast(0f)
 
         Box(
             modifier = Modifier
@@ -173,10 +175,11 @@ internal fun DhikrFloatingBubbleOverlay(
                     ),
                     shape = CircleShape
                 )
-                .pointerInput(widthPx, heightPx, preferences.sizeDp) {
+                .pointerInput(widthPx, heightPx, preferences.sizeDp, expandedDiameter) {
                     detectDragGestures(
+                        onDragStart = { dragDelta = Offset.Zero },
                         onDragEnd = {
-                            if (offset.x <= -edgeThreshold || offset.x >= edgeThreshold) {
+                            if (kotlin.math.abs(dragDelta.x) >= edgeThreshold && kotlin.math.abs(dragDelta.x) > kotlin.math.abs(dragDelta.y)) {
                                 dismissedBySwipe = true
                                 if (preferences.hapticsEnabled) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                             } else {
@@ -191,6 +194,7 @@ internal fun DhikrFloatingBubbleOverlay(
                         },
                         onDrag = { change, amount ->
                             change.consume()
+                            dragDelta += amount
                             offset = Offset(
                                 (offset.x + amount.x).coerceIn(-widthPx * .72f, widthPx * .72f),
                                 (offset.y + amount.y).coerceIn(-heightPx * .72f, heightPx * .72f)
@@ -270,8 +274,8 @@ internal fun DhikrFloatingBubbleOverlay(
                         color = Color(0xFF173F3A).copy(alpha = .96f),
                         textAlign = TextAlign.Center,
                         style = MaterialTheme.typography.bodyMedium,
-                        fontSize = if (expanded) 17.sp else 10.sp,
-                        lineHeight = if (expanded) 27.sp else 14.sp
+                        fontSize = if (expanded) 17.sp else (preferences.sizeDp / 8f).coerceIn(10f, 16f).sp,
+                        lineHeight = if (expanded) 27.sp else (preferences.sizeDp / 5f).coerceIn(14f, 20f).sp
                     )
                 }
             }
