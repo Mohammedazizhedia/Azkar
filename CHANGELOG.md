@@ -1159,3 +1159,10 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Inspected the live-source package builder: it fetches Tanzil metadata directly and does not currently pin its SHA-256.
 - Found an independent 2026-11-03 download record (SHA-256 `8867c1d8…c5c7a`, 77,234 bytes); the pinned mirror used in the comparison computes to a different SHA-256 (`423afa57…12c4a9`, 77,211 bytes).
 - Recorded the discrepancy and added a hard gate to rerun mapping comparison against the exact live bytes. Existing mapping counts remain explicitly mirror-to-mirror only until then.
+
+
+### 2026-12-09 — verified Tanzil metadata snapshot comparison
+- Recovered the 77,234-byte Tanzil metadata v1.0 snapshot from a public repository whose provenance names the official Tanzil URL; independently recomputed SHA-256 8867c1d88191472adec9db694b3cd9f135b1a2ef580574d32cf888dcb22c5c7a, matching the 2026-11-03 acquisition record.
+- Re-ran the complete 6,236-ayah comparison against those exact snapshot bytes: 56 page-assignment differences, 25 page-boundary differences, 2 Juz-start differences, and 1 rubuʿ boundary difference. Counts match the earlier mirror comparison.
+- Clarified that this validates the recovered snapshot, not a direct live HTTP response from Tanzil in this run. The builder still lacks a checksum pin; fail-closed source pinning remains open.
+- Documentation/fixture only; no app runtime data, Quran text, version/build, package identity, APK, or PR #31 files changed.
