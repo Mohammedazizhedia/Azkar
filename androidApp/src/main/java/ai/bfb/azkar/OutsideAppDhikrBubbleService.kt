@@ -391,8 +391,20 @@ internal class OutsideAppDhikrBubbleService : Service() {
         @Volatile var isRunning: Boolean = false
             private set
 
-        fun sync(context: Context, preferences: DhikrBubblePreferences, dhikrText: String?, appForeground: Boolean) {
-            if (!preferences.enabled || !preferences.showOutsideApp || !Settings.canDrawOverlays(context)) {
+        fun sync(
+            context: Context,
+            @Suppress("UNUSED_PARAMETER") preferences: DhikrBubblePreferences,
+            dhikrText: String?,
+            appForeground: Boolean
+        ) {
+            // Always consult durable preferences: callers may still hold an older Compose
+            // snapshot after the user presses Stop in the persistent notification.
+            val persisted = runCatching {
+                SharedPreferencesAdhkarExperiencePreferencesRepository(context.applicationContext).loadBubble()
+            }.getOrNull()
+            if (persisted == null || !persisted.enabled || !persisted.showOutsideApp ||
+                !Settings.canDrawOverlays(context)
+            ) {
                 context.stopService(Intent(context, OutsideAppDhikrBubbleService::class.java))
                 return
             }
