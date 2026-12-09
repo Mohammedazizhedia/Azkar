@@ -96,7 +96,10 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitHorizontalTouchSlopOrCancellation
+import androidx.compose.foundation.gestures.horizontalDrag
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.horizontalScroll
@@ -1559,26 +1562,36 @@ private fun AzkarApp(
                         .pointerInput(isAdhkarExperienceRoute, curtainPreferences) {
                             if (isAdhkarExperienceRoute && curtainPreferences.enabled &&
                                 (curtainPreferences.openFromLeftEdge || curtainPreferences.openFromRightEdge)) {
-                                var startX = Float.POSITIVE_INFINITY
-                                var dragDistance = 0f
-                                detectHorizontalDragGestures(
-                                    onDragStart = { startX = it.x; dragDistance = 0f },
-                                    onHorizontalDrag = { _, amount -> dragDistance += amount },
-                                    onDragEnd = {
-                                        val beganAtLeftEdge = startX <= size.width * 0.07f
-                                        val beganAtRightEdge = startX >= size.width * 0.93f
-                                        val openedFromLeft = curtainPreferences.openFromLeftEdge &&
-                                            beganAtLeftEdge && dragDistance >= size.width * 0.10f
-                                        val openedFromRight = curtainPreferences.openFromRightEdge &&
-                                            beganAtRightEdge && dragDistance <= -size.width * 0.10f
-                                        if ((openedFromLeft || openedFromRight) && drawerState.isClosed) {
-                                            scope.launch { drawerState.open() }
+                                awaitEachGesture {
+                                    // Ignore gestures that do not begin at an enabled physical edge.
+                                    // This leaves horizontal gestures on adhkar cards available to
+                                    // their own swipe/dismiss handlers.
+                                    val down = awaitFirstDown(requireUnconsumed = true)
+                                    val beganAtLeftEdge = down.position.x <= size.width * 0.07f
+                                    val beganAtRightEdge = down.position.x >= size.width * 0.93f
+                                    val allowedEdge = (curtainPreferences.openFromLeftEdge && beganAtLeftEdge) ||
+                                        (curtainPreferences.openFromRightEdge && beganAtRightEdge)
+                                    if (allowedEdge) {
+                                        var dragDistance = 0f
+                                        val slopChange = awaitHorizontalTouchSlopOrCancellation(down.id) { change, overSlop ->
+                                            dragDistance += overSlop
+                                            change.consume()
                                         }
-                                        startX = Float.POSITIVE_INFINITY
-                                        dragDistance = 0f
-                                    },
-                                    onDragCancel = { startX = Float.POSITIVE_INFINITY; dragDistance = 0f }
-                                )
+                                        if (slopChange != null) {
+                                            val completed = horizontalDrag(slopChange.id) { change ->
+                                                dragDistance += change.position.x - change.previousPosition.x
+                                                change.consume()
+                                            }
+                                            val openedFromLeft = curtainPreferences.openFromLeftEdge &&
+                                                beganAtLeftEdge && dragDistance >= size.width * 0.10f
+                                            val openedFromRight = curtainPreferences.openFromRightEdge &&
+                                                beganAtRightEdge && dragDistance <= -size.width * 0.10f
+                                            if (completed && (openedFromLeft || openedFromRight) && drawerState.isClosed) {
+                                                scope.launch { drawerState.open() }
+                                            }
+                                        }
+                                    }
+                                }
                             }
                         }
                 ) {
