@@ -32,10 +32,10 @@ class DhikrTextPresentationTest {
     @Test
     fun removesOnlyPresentationBracesFromAlFalaqAndAnNasWhileKeepingVerseNumbers() {
         val alFalaq = presentDhikrText(
-            "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ\\n{قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ (1) مِن شَرِّ مَا خَلَقَ (2)} [الفلق : 1-5]"
+            "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ\n{قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ (1) مِن شَرِّ مَا خَلَقَ (2)} [الفلق : 1-5]"
         )
         val anNas = presentDhikrText(
-            "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ\\n{قُلْ أَعُوذُ بِرَبِّ النَّاسِ (1) مَلِكِ النَّاسِ (2)} [الناس : 1-6]"
+            "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ\n{قُلْ أَعُوذُ بِرَبِّ النَّاسِ (1) مَلِكِ النَّاسِ (2)} [الناس : 1-6]"
         )
 
         assertTrue(alFalaq.isQuranic)
