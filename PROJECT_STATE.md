@@ -1968,3 +1968,12 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - تحذير: المقارنة المسجلة وجدت 56/6,236 اختلافاً في تعيين الآيات للصفحات و25/604 اختلافاً في بدايات الصفحات مقابل مرجع KFGQPC المشتق؛ اعتماد النص لا يعني اعتماد مطابقة الصفحات. تظل المطابقة الرسمية للصفحات بوابة مفتوحة.
 - لم يُنشر catalog دائم، ولم يتغير default catalog URL، ولم يُبنَ APK أو تتغير VERSION/BUILD_NUMBER/package ID أو أسرار توقيع التطبيق. النشر الدائم ينتظر سر Ed25519 المنفصل المطابق للمفتاح العام وموافقة النشر.
 - التقرير التفصيلي: `docs/quran/TANZIL_HAFS_TEXT_ADOPTION_2026-12-09.md`.
+
+## V11 encyclopedia import — coordinator update (2026-12-09)
+
+- PR [#55](https://github.com/Mohammedazizhedia/Azkar/pull/55) is the active V11 importer/store workstream. Its branch has been synchronized with current main using a merge commit; shared state/roadmap/changelog files were retained from main and updated additively.
+- Final source-import baseline: **288 canonical adhkar / 347 placements / 25 sections / 0 unclassified placements**. One separate supplemental test record yields 289/348. V11 source IDs 69 and 196 are duplicate Surah Al-Mulk records and ID 260 is technical; all three remain untouched in the source JSON but are excluded from adhkar cards. Al-Mulk belongs to the independent Quran/Mushaf source.
+- master_items.groups is authoritative; by_sheet adds optional subgroup headings only for unique exact matches. IDs 221/224 remain at the proposed Quran-dua section root without guessed subgroup assignments. Proposed labels, blank virtues (262/263), distinct pairs (91/200 and 120/246), and original repetition wording are preserved.
+- First authoritative-source migration is now non-destructive: it preserves an existing current package and every staged/approved package, stages the source as an immutable revision, and selects a collision-free revision when the source batch ID already exists. It sets the authoritative package current only when no current package exists. Android instrumentation regressions cover these cases.
+- Al-Mulk fingerprint normalization accepts legacy braces and canonical Quranic ornaments so the unified-bracket V11 source update does not break duplicate routing.
+- CI run #48273577325 is running on the synchronized PR merge ref; signing-secret verification passed. JVM/Android test compilation/lint and Quran package validation remain pending at this checkpoint. No APK or device SAF acceptance is claimed. Keep V11 DRAFT pending independent religious/editorial review.
