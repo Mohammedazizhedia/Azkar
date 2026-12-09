@@ -1324,3 +1324,8 @@ Quran metadata provenance audit
 - Outside-app expanded bubble now has a first scrollable reading mode: 17sp full source text, vertical scrolling, circular clipping, and no auto-shrink while the option is enabled. Turning the option off restores adaptive auto-size; the source text is not truncated.
 - In-app and chain bubbles already use vertically scrollable Compose text and remain so regardless of this outside-app setting.
 - Added a preference unit test. Gesture arbitration, very-long-text visual QA, RTL/diacritics and device testing remain open.
+
+
+### External bubble — long-text interaction refinement (2026-12-09)
+- Added a visible, accessible collapse affordance for expanded long-text mode and long-press burst on that control, so the scrolling text surface does not leave the user without an obvious way to close the expanded view.
+- Drag/side-dismiss parity while scrolling remains unverified and is still an acceptance gate.
