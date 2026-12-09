@@ -131,3 +131,9 @@ This addendum supersedes earlier status statements above where the branch head o
 6. Do not edit bubble/curtain implementation, shared navigation, prayer runtime, or import runtime as part of this documentation-only coordinator update.
 
 **This checkpoint changes documentation only. No application source, runtime data, version/build/package/signing, APK, merge, or device state was changed.**
+
+
+## CI result follow-up — 2026-12-09 07:31 +02:00
+- Prayer/Adhan PR #45 exact-head workflow #2004 (`48235873365`) has now completed successfully on `026a20290f3b6da37a9cd1cf96ca272b5768191c`. This confirms the current JVM/unit tests, Android instrumentation-source compilation, Kotlin compilation, lint, and Quran source-package validation. It does **not** execute the instrumentation tests on a device and does not validate actual AlarmManager delivery or Adhan playback.
+- Coordinator PR #53's first documentation-only workflow #2005 (`48236129358`) completed successfully on its previous head. This new append-only checkpoint creates a fresh exact-head run; its result must be checked separately.
+- Quran PR #42 workflow #2003 (`48235592291`) remains in progress at this check; its Kotlin/test/lint step has not yet completed. Do not report it as passed until the run concludes successfully.
