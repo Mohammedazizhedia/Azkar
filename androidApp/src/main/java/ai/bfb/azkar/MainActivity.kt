@@ -1483,7 +1483,7 @@ private fun AzkarApp(
                                 label = { Text("كل التصنيفات", fontSize = if (!curtainPreferences.showLabels) 1.sp else if (curtainPreferences.presentation == DrawerPresentation.COMPACT_LIST) 12.sp else 14.sp, color = if (curtainPreferences.showLabels) palette.text else Color.Transparent) },
                                 selected = selectedSubgroupId == null && adhkarBrowseLevel == 1,
                                 icon = { if (curtainPreferences.showIcons) Icon(Icons.Default.FolderOpen, contentDescription = null, modifier = Modifier.size((curtainPreferences.iconSizeDp - if (curtainPreferences.presentation == DrawerPresentation.COMPACT_LIST) 2 else 0).dp)) },
-                                onClick = { selectedSubgroupId = null; adhkarBrowseLevel = 1; scope.launch { drawerState.close() } }
+                                onClick = { exitDailyPlanDhikrSessionForBrowse(); selectedSubgroupId = null; adhkarBrowseLevel = 1; scope.launch { drawerState.close() } }
                             )
                             drawerSubgroups.forEach { sub ->
                                 val subgroupId = sub.subgroupId.orEmpty()
@@ -1501,6 +1501,7 @@ private fun AzkarApp(
                                             selected = selectedSubgroupId == subgroupId && adhkarBrowseLevel == 2,
                                             icon = { if (curtainPreferences.showIcons) Icon(Icons.Default.FolderOpen, contentDescription = null, modifier = Modifier.size((curtainPreferences.iconSizeDp - if (curtainPreferences.presentation == DrawerPresentation.COMPACT_LIST) 2 else 0).dp)) },
                                             onClick = {
+                                                exitDailyPlanDhikrSessionForBrowse()
                                                 selectedSubgroupId = subgroupId
                                                 adhkarBrowseLevel = 2
                                                 scope.launch { drawerState.close() }
@@ -1548,6 +1549,7 @@ private fun AzkarApp(
                                                     selected = pendingPlanDhikrId == entry.id && adhkarBrowseLevel == 2,
                                                     icon = { if (curtainPreferences.showIcons) Icon(Icons.Default.Circle, contentDescription = null, modifier = Modifier.size((curtainPreferences.iconSizeDp / 2).dp)) },
                                                     onClick = {
+                                                        exitDailyPlanDhikrSessionForBrowse()
                                                         selectedSubgroupId = subgroupId
                                                         adhkarBrowseLevel = 2
                                                         pendingPlanDhikrId = entry.id
