@@ -1,3 +1,11 @@
+## Daily Plan reminder delivery safeguards — 2026-12-09
+
+- Verified exact-head CI run #48409821886 succeeded on PR #80 head `efb4159c3e7a2fb94a716f67777e5cfc4316d07f`; APK build was skipped.
+- Receiver delivery now rechecks persisted task existence, Dhikr completion and current priority for missed reminders.
+- MainActivity.onResume reschedules the upcoming reminder window after users return from notification settings.
+- Added JVM tests for stale/deleted/completed tasks, priority gating, local-midnight lead time and DST gap/overlap.
+- PR #80 remains Draft/unmerged. The next patch requires exact-head CI; physical permission/delivery tests and Huawei MatePad/Android acceptance remain open.
+
 ## Daily Plan Dhikr session visibility follow-up — 2026-12-09
 
 - PR #78 unified task-to-session navigation merged into main at `4a1abfa0b5bbded73b19c399692f7c65e5bd45bf`.

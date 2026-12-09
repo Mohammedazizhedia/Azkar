@@ -284,6 +284,10 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        // A daily-plan alarm may have been consumed while notification permission
+        // was denied. Rebuild the upcoming window whenever the user returns after
+        // changing notification permission in system settings.
+        DailyPlanAlarmScheduler.scheduleUpcoming(this)
         // A DND restoration alarm may have fired while policy access was revoked.
         // Reconcile it when returning from system settings or reopening the app.
         restorePrayerQuietModeIfExpired(this)

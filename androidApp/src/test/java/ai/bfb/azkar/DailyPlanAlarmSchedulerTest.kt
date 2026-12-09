@@ -2,6 +2,9 @@ package ai.bfb.azkar
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import java.time.LocalDate
+import java.time.LocalTime
+import java.time.ZoneId
 
 class DailyPlanAlarmSchedulerTest {
     @Test fun missedReminderRequiresGlobalAndMissedReminderSettings() {
@@ -25,4 +28,44 @@ class DailyPlanAlarmSchedulerTest {
     @Test fun eligiblePrioritizedDhikrGetsOneFutureMissedReminder() {
         assertEquals(true, shouldScheduleMissedDhikrReminder(true, true, true, false, 10_001L, 10_000L))
     }
+    @Test fun deliveryRechecksThatTaskStillExists() {
+        assertEquals(false, shouldDeliverDailyPlanReminder(false, true, false, true, true))
+    }
+
+    @Test fun completedDhikrDoesNotReceiveAStaleReminder() {
+        assertEquals(false, shouldDeliverDailyPlanReminder(true, true, true, true, true))
+        assertEquals(false, shouldDeliverDailyPlanReminder(true, true, true, false, false))
+    }
+
+    @Test fun missedReminderRequiresCurrentPriorityDhikr() {
+        assertEquals(false, shouldDeliverDailyPlanReminder(true, false, false, true, true))
+        assertEquals(false, shouldDeliverDailyPlanReminder(true, true, false, false, true))
+        assertEquals(true, shouldDeliverDailyPlanReminder(true, true, false, true, true))
+    }
+
+    @Test fun ordinaryReminderCanStillTargetAnExistingNonDhikrTask() {
+        assertEquals(true, shouldDeliverDailyPlanReminder(true, false, false, false, false))
+    }
+
+    @Test fun reminderTriggerUsesLocalMidnightAndLeadMinutes() {
+        val zone = ZoneId.of("Africa/Cairo")
+        val date = LocalDate.of(2026, 12, 10)
+        val trigger = dailyPlanReminderTriggerAtMillis(date, LocalTime.MIDNIGHT, zone, 10)
+        assertEquals(date.atStartOfDay(zone).toInstant().toEpochMilli() - 600_000L, trigger)
+    }
+
+    @Test fun reminderTriggerResolvesSpringDstGapUsingZoneRules() {
+        val zone = ZoneId.of("America/New_York")
+        val date = LocalDate.of(2026, 3, 8)
+        val trigger = dailyPlanReminderTriggerAtMillis(date, LocalTime.of(2, 30), zone, 0)
+        assertEquals(date.atTime(3, 30).atZone(zone).toInstant().toEpochMilli(), trigger)
+    }
+
+    @Test fun reminderTriggerUsesEarlierOffsetForDstOverlap() {
+        val zone = ZoneId.of("America/New_York")
+        val date = LocalDate.of(2026, 11, 1)
+        val trigger = dailyPlanReminderTriggerAtMillis(date, LocalTime.of(1, 30), zone, 0)
+        assertEquals(date.atTime(1, 30).atZone(zone).toInstant().toEpochMilli(), trigger)
+    }
+
 }

@@ -1,3 +1,7 @@
+## Daily Plan reminder delivery safeguards — 2026-12-09
+
+PR #80 remains Draft/unmerged. Exact-head CI run [#48409821886](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48409821886) passed on `efb4159c3e7a2fb94a716f67777e5cfc4316d07f`; APK job skipped. Reminder delivery now rechecks current task existence/completion/priority, and MainActivity reschedules upcoming alarms when returning from notification settings. JVM tests cover stale/deleted/completed Dhikr reminders, priority gating, local midnight and DST gap/overlap. Remaining gates: exact-head CI for this new patch, inspect task mutation paths, test permission recovery/delivery on devices, UI navigation tests, Huawei MatePad 2023 and Android phone acceptance. No APK, merge, or issue completion is claimed.
+
 ## Daily Plan session visibility follow-up — 2026-12-09
 
 PR #78 is merged into main (`4a1abfa0b5bbded73b19c399692f7c65e5bd45bf`). PR #80 https://github.com/Mohammedazizhedia/Azkar/pull/80 isolates temporary completed/swiped visibility and sequential undo to the Daily Plan Dhikr session, with visibility reset on reopening the same date/member set while counters/history remain intact. JVM tests were added, including detailed missed-task ordering and historical completion cases. CI passed on previous head `2f8c5c3`; current head `fe8721b` requires a fresh run. The prior run skipped APK creation; no device acceptance is claimed. Issue #24 remains open for reminder audit, missed-task reporting, rollover and navigation coverage, and phone/tablet acceptance.

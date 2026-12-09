@@ -1,3 +1,13 @@
+## Daily Plan reminders and session follow-up — 2026-12-09 (latest verified)
+
+- PR #78 unified Dhikr task navigation is merged into main at `4a1abfa0b5bbded73b19c399692f7c65e5bd45bf`.
+- PR #80 remains open/Draft on branch `feature/daily-plan-session-visibility-2026-12-09`, head `efb4159c3e7a2fb94a716f67777e5cfc4316d07f`, base main `4a1abfa0b5bbded73b19c399692f7c65e5bd45bf`.
+- Exact-head CI run [#48409821886](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48409821886) succeeded on that exact SHA: JVM tests, Android test-source compilation, Kotlin compilation, lint, Quran package validation and stable Debug keystore verification passed. APK job was skipped; no APK/device test is claimed.
+- Reminder audit found that the receiver previously did not re-read the saved task before posting, and a notification alarm consumed while POST_NOTIFICATIONS was denied was not automatically rebuilt when permission was later granted from system settings.
+- Follow-up changes now revalidate task existence and current Dhikr completion/priority at delivery, and rebuild upcoming reminders from MainActivity.onResume after returning from system settings. Added JVM coverage for stale/deleted/completed tasks and local-time/DST trigger resolution.
+- Still open: verify reminder permission recovery and delivery on device; review all task-completion and schedule mutation paths; UI route tests; Huawei MatePad 2023 and Android phone acceptance. No APK, merge, or Issue #24 completion is claimed.
+- V11 remains the only Dhikr content source. Bubble/curtain, Quran reader, prayer automation, package identity, version/build and signing remain outside this patch.
+
 ## Daily Plan Dhikr session visibility and undo — follow-up batch (2026-12-09)
 
 - PR #78 unified Dhikr task navigation was merged into main at `4a1abfa0b5bbded73b19c399692f7c65e5bd45bf`.

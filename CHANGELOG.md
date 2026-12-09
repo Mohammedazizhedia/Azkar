@@ -1,3 +1,11 @@
+## 2026-12-09 — Daily Plan reminder delivery safeguards
+
+- Exact-head CI run [#48409821886](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48409821886) passed on PR #80 head `efb4159c3e7a2fb94a716f67777e5cfc4316d07f`; APK job skipped.
+- Reminder receiver now rechecks that the task still exists and that a Dhikr is not already completed; missed reminders additionally require the current task to remain a prioritized Dhikr.
+- MainActivity rebuilds upcoming Daily Plan reminders on resume, covering return from system settings after notification permission was granted.
+- Added JVM tests for stale task suppression, completed Dhikr suppression, priority gating, local-midnight lead time, and DST gap/overlap resolution.
+- PR #80 remains Draft/unmerged. No APK or physical-device validation is claimed.
+
 ## 2026-12-09 — Daily Plan session visibility follow-up
 
 - PR #78 unified Dhikr task navigation merged into main at `4a1abfa0b5bbded73b19c399692f7c65e5bd45bf`.
