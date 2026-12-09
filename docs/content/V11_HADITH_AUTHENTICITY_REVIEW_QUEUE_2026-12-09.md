@@ -646,3 +646,17 @@ This range contains a mixture of established individual dhikr, source variants, 
 - ID 260 is technical metadata, not a user-facing dhikr. IDs 261–263 are authored awrad with provenance still to be documented, not Prophetic hadith.
 
 **Progress:** 171 of 172 queued non-Quran rows have now received an initial source-level check. This is not a count of records cleared for publication. One remaining row is still to be identified/reconciled against the 172-row inventory; do not close the audit until the inventory reconciliation is complete.
+
+
+## Final inventory reconciliation — V11 ID 240
+
+| V11 ID | Check | Evidence located | Finding / action |
+|---:|---|---|---|
+| 240 | Qur'anic travel verse followed by “اللهم إنا نسألك في سفرنا هذا البر والتقوى…” | Qur'an 43:13–14; Muslim 1342, [primary travel supplication](https://sunnah.com/muslim:1342) | **Both components are correctly sourced, but the presentation needs two fixes.** The first component is Qur'an 43:13–14 and the following supplication is the opening part of the longer travel dua in Muslim 1342. V11 wraps the ayah in curly braces, contrary to the mandatory Qur'anic formatting rule; remove the wrapper braces and retain the surah/ayah reference in the agreed format. The displayed dua is only the opening clause of the full Muslim travel supplication; either label it as an excerpt or restore the remaining clauses before retaining broader benefits such as travel protection. The single-at-boarding count is a presentation of the reported occurrence, not a separate repeated-count prescription. |
+
+### Inventory reconciliation
+
+- The non-Quran queue contains 172 rows (291 master rows minus 119 rows whose note is exactly “قرآن كريم”).
+- Every one of the 172 queued rows now has an initial source-level check recorded in this document.
+- “Initial source-level check” does not mean “authenticated” or “cleared for publication”: unresolved grades, exact variants, counts, virtues, source numbering, authored-formula provenance, and Qur'anic formatting remain explicitly listed above.
+- No source JSON, importer, runtime, UI, prayer-time, or APK files were changed in this audit branch.
