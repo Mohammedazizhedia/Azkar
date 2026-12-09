@@ -262,11 +262,30 @@ private fun ThemeId.toLegacyPaletteIndex(): Int = ordinal
 private fun Int.toThemeId(): ThemeId = ThemeId.values()[coerceIn(0, ThemeId.values().lastIndex)]
 
 class MainActivity : ComponentActivity() {
+    override fun onStart() {
+        super.onStart()
+        OutsideAppDhikrBubbleService.setAppForeground(this, true)
+    }
+
+    override fun onStop() {
+        OutsideAppDhikrBubbleService.setAppForeground(this, false)
+        super.onStop()
+    }
+
     override fun onResume() {
         super.onResume()
         // A DND restoration alarm may have fired while policy access was revoked.
         // Reconcile it when returning from system settings or reopening the app.
         restorePrayerQuietModeIfExpired(this)
+        val bubblePreferences = runCatching {
+            SharedPreferencesAdhkarExperiencePreferencesRepository(applicationContext).loadBubble()
+        }.getOrDefault(ai.bfb.azkar.domain.experience.DhikrBubblePreferences())
+        OutsideAppDhikrBubbleService.sync(
+            applicationContext,
+            bubblePreferences,
+            null,
+            appForeground = true
+        )
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -1555,7 +1574,7 @@ private fun AzkarApp(
                     Modifier.fillMaxWidth().height(56.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    if (isAdhkarExperienceRoute && curtainPreferences.showHamburgerTrigger) {
+                    if (isAdhkarExperienceRoute && curtainPreferences.enabled && curtainPreferences.showHamburgerTrigger) {
                         IconButton(onClick = { scope.launch { drawerState.open() } }) {
                             Icon(Icons.Default.Menu, contentDescription = "فتح قوائم الأذكار", tint = palette.accent)
                         }
@@ -1941,7 +1960,7 @@ private fun AzkarApp(
                                         if (selectedCollection == "favorites") "استخدم علامة القلب على أي ذكر ليظهر هنا." else "اختر قسمًا آخر من قائمة الأذكار.",
                                         color = palette.muted, fontSize = 11.sp
                                     )
-                                    if (curtainPreferences.showHamburgerTrigger) {
+                                    if (curtainPreferences.enabled && curtainPreferences.showHamburgerTrigger) {
                                         TextButton(onClick = { scope.launch { drawerState.open() } }) {
                                             Text("استعراض الأقسام", color = palette.accent)
                                         }
@@ -3653,6 +3672,16 @@ private fun AzkarApp(
             }
         }
                 
+            val overlayContext = LocalContext.current
+            LaunchedEffect(bubblePreferences, visibleAdhkar.firstOrNull()?.text) {
+                OutsideAppDhikrBubbleService.sync(
+                    overlayContext,
+                    bubblePreferences,
+                    visibleAdhkar.firstOrNull()?.text ?: "سبحان الله وبحمده",
+                    appForeground = true
+                )
+            }
+
             if (bubblePreferences.enabled && bubblePreferences.showInApp && !bubbleDismissed) {
                 DhikrFloatingBubbleOverlay(
                     preferences = bubblePreferences,
