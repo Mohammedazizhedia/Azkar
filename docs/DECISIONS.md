@@ -479,3 +479,9 @@ The Debug application remains isolated as `ai.bfb.azkar.debug`. CI must use a pr
 - The Daily Plan screen may be transplanted only after its callback signature is checked against current MainActivity. Quran tasks must continue to open the target through the installed offline corpus and the current Quran resolver; no parallel Quran navigation resolver is introduced.
 - Shared project documents are updated as a separate documentation/memory synchronization commit on the integration branch. Historical status snapshots are not current truth once superseded by the latest coordinator checkpoint.
 - CI and device acceptance are separate gates. The PR workflow's quality verification does not build an APK; no build, merge, or device result is inferred from source transfer.
+
+
+## 2026-12-09 — Bubble branch continuity decision
+- PR #71 is retained unchanged as an OPEN Draft reference for concurrent chats. A separate branch, `feature/bubble-experience-main-integration-2026-12-09`, starts from current `main` and carries the selected bubble implementation/spec/test files.
+- No PR merge, APK build, CI validation, or physical-device acceptance is implied. Final review and merge are owned by the main project chat.
+- Long-adhkar visibility/typography options remain deferred until user review; this transplant does not authorize implementing them.
