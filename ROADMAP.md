@@ -1,3 +1,18 @@
+## Side curtain UX repair — 2026-12-09
+
+Implementation branch: `fix/curtain-cards-icons-reorder-2026-12-09`, based on current `main`.
+
+- [x] Correct category drag/drop key mismatch for List and Grid presentations.
+- [x] Replace plain category/subgroup rows with compact card surfaces and visible icon tiles.
+- [x] Present expanded Dhikr entries as compact icon cards and add subgroup-scoped drag/drop with persisted ordering.
+- [x] Present curtain actions/tools as compact icon cards.
+- [x] Reduce default width/icon dimensions and cap oversized stored values at runtime.
+- [ ] Run exact-head CI: JVM tests, Android Kotlin/Compose compile, Android test-source compile and lint.
+- [ ] Add/verify automated regression coverage for drag target identity and scoped order persistence.
+- [ ] Verify drag handles, insertion feedback, edge auto-scroll, scrolling and cancellation on phone and Huawei MatePad 2023.
+- [ ] Verify RTL, icon visibility settings, compact/list/grid layouts, accessibility and saved order after app restart.
+- No APK, merge or physical-device success is claimed at this stage.
+
 ## Daily Plan Dhikr session navigation — 2026-12-09
 
 Implementation branch `feature/daily-plan-dhikr-session-mainline-2026-12-09` is based on current main. The task route now opens one unified normal Dhikr list for all selected Dhikr members of the chosen date, resolved by canonical V11 IDs and source order. Back returns to the same plan date. JVM regression tests were added; CI pending. Remaining Issue #24 work and phone/tablet acceptance stay open. The older 2026-12-07 branch is divergent and is not merged.
