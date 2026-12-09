@@ -1901,3 +1901,10 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Quality reports artifact ID `16221941251`; Tanzil offline source package artifact ID `16217764820` (308,457 bytes). These are separate artifacts, not APK contents.
 - No Release APK was generated, no release signing secrets were used, and VERSION/BUILD_NUMBER/application ID were not changed. No physical-device installation or interaction test is claimed.
 - Next acceptance: install and test on Huawei MatePad 2023 and a current Android phone; verify update/install behavior, RTL, curtain/bubble gestures, reorder persistence, counters/Undo/history, notifications, Quran offline reading and prayer/Adhan behavior. If an existing Debug installation refuses to update, do not uninstall before backing up local data; signing continuity with older Debug builds has not been established.
+
+
+## 2026-12-09 — Bubble + curtain integration branch
+
+- Created isolated coordination branch `integration/bubble-curtain-coordination-2026-12-09` from outside-app bubble head `b70bdfba7186152552a30b8f67bb2768df38ec5a`; source PR branches #47 and #50 remain untouched.
+- Combined the two curtain entry-point guards from PR #47 with the bubble lifecycle hooks from PR #50 in `MainActivity.kt`: the app foreground/background callbacks, permission/settings reconciliation, and current-dhikr synchronization remain intact; both hamburger entry points now also require `curtainPreferences.enabled` and `showHamburgerTrigger`.
+- No APK/Release generated. No package ID, version, build number, or signing changes. CI and device QA are tracked separately; Huawei MatePad 2023 and phone tests remain pending.
