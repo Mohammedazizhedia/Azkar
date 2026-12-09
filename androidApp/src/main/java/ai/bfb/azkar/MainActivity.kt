@@ -262,6 +262,16 @@ private fun ThemeId.toLegacyPaletteIndex(): Int = ordinal
 private fun Int.toThemeId(): ThemeId = ThemeId.values()[coerceIn(0, ThemeId.values().lastIndex)]
 
 class MainActivity : ComponentActivity() {
+    override fun onStart() {
+        super.onStart()
+        OutsideAppDhikrBubbleService.setAppForeground(this, true)
+    }
+
+    override fun onStop() {
+        OutsideAppDhikrBubbleService.setAppForeground(this, false)
+        super.onStop()
+    }
+
     override fun onResume() {
         super.onResume()
         // A DND restoration alarm may have fired while policy access was revoked.
@@ -3653,6 +3663,16 @@ private fun AzkarApp(
             }
         }
                 
+            val overlayContext = LocalContext.current
+            LaunchedEffect(bubblePreferences, visibleAdhkar.firstOrNull()?.text) {
+                OutsideAppDhikrBubbleService.sync(
+                    overlayContext,
+                    bubblePreferences,
+                    visibleAdhkar.firstOrNull()?.text ?: "سبحان الله وبحمده",
+                    appForeground = true
+                )
+            }
+
             if (bubblePreferences.enabled && bubblePreferences.showInApp && !bubbleDismissed) {
                 DhikrFloatingBubbleOverlay(
                     preferences = bubblePreferences,
