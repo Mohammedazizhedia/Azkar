@@ -1014,3 +1014,6 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 
 - [x] حفظ نوع اليوم داخل سجل الإغلاق، مع تمرير تواريخ العيد كمدخل صريح والتحقق من المنطقة الزمنية.
 - [ ] توصيل مصدر تقويم العيد أو إعداد تعديل يدوي داخل واجهة الإعدادات.
+
+- [x] نقل اختبارات المحرك والـ Coordinator إلى JVM unit tests لتدخل ضمن `:androidApp:testDebugUnitTest`.
+- [ ] اختبارات SharedPreferences ما زالت Android instrumentation؛ workflow الحالي يترجمها فقط ولا يشغلها على Emulator.
