@@ -1,6 +1,6 @@
 ## Side curtain UX repair — handover (2026-12-09)
 
-- Continue from branch `fix/curtain-cards-icons-reorder-2026-12-09`, created from current `main`. Do not revive closed PR #31 as an integration base.
+- Continue from branch `fix/curtain-cards-icons-reorder-current-main-2026-12-09`, created from current `main`. Do not revive closed PR #31 as an integration base.
 - A confirmed source defect caused category drag/drop to fail: `itemOrder` used raw category IDs while measured row centres were stored as `category:<id>`. List and Grid now use the same namespaced IDs and normalize the target before saving.
 - Categories/subgroups, expanded Dhikr rows and curtain tools now use compact card/icon treatments. Dhikr rows have subgroup-scoped drag handles and are ordered through `SharedPreferencesDhikrPersonalizationRepository`; they must never move across parent subgroups.
 - Defaults are now 72% width and 18dp icons; runtime caps width at 84% and the visible icon setting at 24dp. Confirm old persisted preferences do not cause layout regressions.
