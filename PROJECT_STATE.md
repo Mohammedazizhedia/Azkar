@@ -2059,3 +2059,15 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Added tests for page-store bounds/header checks and all 604 Quran.ws Hafs text pages plus total surah ayah count.
 - Added a CI verifier for the pinned Quran.ws `data-v0.7.0` archive: outer size/SHA-256, safe tar inventory, VERSION.json per-file digests, 604 page headers, sidecars, atlas and surah-name coverage.
 - The exact final branch head still requires a fresh workflow run. No APK, page archive install, signed `madinah_pages` installer, reader-route switch or device acceptance is claimed.
+
+
+## Quran.ws Mushaf foundation — 2026-12-09
+
+- PR [#67](https://github.com/Mohammedazizhedia/Azkar/pull/67) was squash-merged into `main` as `3ee1dd2fceeaa6e3980c4687937709ba1ae5e172`.
+- Exact-head CI [#48318643211](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48318643211) completed successfully: Kotlin/unit tests, Android test-source compilation, lint, and pinned Quran.ws page-package validation passed. The APK job was skipped; no APK was produced.
+- Integrated Quran.ws Hafs text adapter, pinned QVP Android renderer AAR, Compose page surface, and guarded installed-page store. This is a foundation, not a finished reader or an installed page package.
+- CI validated the pinned 604-page upstream archive on its runner. The app still has no signed `madinah_pages` catalog entry, dedicated download worker/UI, or reader routing.
+- PR #68 was closed as superseded after the stacked comparison became polluted by the merged foundation. A clean-base installer PR [#69](https://github.com/Mohammedazizhedia/Azkar/pull/69) now contains only the six-file installer delta. Its exact-head verification is pending.
+- PR #69 also fixes the installer compile errors found by the failed #68 run: the missing `verifyPageInventory` closing brace and the QVP header-size constant. Header validation now requires the full 64-byte header expected by `QuranWsPageStore`.
+- Open gates: exact-head installer CI; run the word-sidecar verifier against all 604 real release sidecars; publish a signed `madinah_pages` catalog entry and dedicated downloader; integrate page rendering/navigation; visual/device acceptance. No APK or device acceptance is claimed.
+- Product version remains `0.3.0-dev`, build 10; Debug only. Package ID and signing certificate remain unchanged.
