@@ -402,6 +402,22 @@ internal fun summarizeDailyPlanProgressIncludingPrayer(
 internal class DailyPlanStore(context: Context) {
     private val appContext = context.applicationContext
     private val prefs = appContext.getSharedPreferences("azkar_daily_plans_v1", Context.MODE_PRIVATE)
+    private val closureStore = DailyPlanClosureStore(appContext)
+
+    /**
+     * Enforce the closed-day boundary at the persistence layer, not only in UI actions.
+     * A corrupt/unreadable closure record is treated as closed so no caller can overwrite
+     * historical data by bypassing the dashboard.
+     */
+    private fun requireOpenForWrite(date: LocalDate) {
+        val closed = runCatching { closureStore.isClosed(date) }.getOrElse { failure ->
+            throw IllegalStateException(
+                "تعذر التحقق من سجل إغلاق $date؛ أوقفنا التعديل حفاظاً على البيانات.",
+                failure
+            )
+        }
+        check(!closed) { "هذا اليوم مغلق ومحفوظ في سجل المحاسبة؛ لا يمكن تعديل بياناته." }
+    }
 
     fun load(date: LocalDate): List<DailyPlanTask> {
         val raw = try {
@@ -473,6 +489,7 @@ internal class DailyPlanStore(context: Context) {
     }
 
     fun recordQuranPage(date: LocalDate, taskId: String, page: Int, firstPage: Int, lastPage: Int) {
+        requireOpenForWrite(date)
         require(taskId.isNotBlank() && firstPage in 1..604 && lastPage in firstPage..604)
         if (page !in firstPage..lastPage) return
         val progress = loadQuranProgress(date).toMutableMap()
@@ -492,6 +509,7 @@ internal class DailyPlanStore(context: Context) {
     }
 
     fun setDhikrCompleted(date: LocalDate, dhikrId: String, completed: Boolean) {
+        requireOpenForWrite(date)
         val current = load(date)
         val updated = current.map { task ->
             if (task.dhikrId == dhikrId) task.copy(completed = completed) else task
@@ -505,12 +523,14 @@ internal class DailyPlanStore(context: Context) {
     fun rawPlan(date: LocalDate): String? = prefs.getString(date.toString(), null)
 
     fun resetCorruptPlanAfterBackup(date: LocalDate, expectedRaw: String) {
+        requireOpenForWrite(date)
         val currentRaw = prefs.getString(date.toString(), null)
         check(currentRaw == expectedRaw) { "تغيرت بيانات الخطة منذ إنشاء النسخة الاحتياطية؛ لم يتم تعديلها." }
         check(prefs.edit().putString(date.toString(), "[]").commit()) { "تعذر تهيئة الخطة بعد النسخ الاحتياطي." }
     }
 
     fun save(date: LocalDate, tasks: List<DailyPlanTask>) {
+        requireOpenForWrite(date)
         // Validate the existing payload before writing. If it is corrupt, keep
         // the original raw value intact until the user explicitly recovers it.
         load(date)
