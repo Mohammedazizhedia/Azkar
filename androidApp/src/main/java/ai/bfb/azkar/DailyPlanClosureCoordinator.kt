@@ -10,6 +10,8 @@ import ai.bfb.azkar.domain.dailyplan.PlanAxis
 import ai.bfb.azkar.domain.dailyplan.PlanItem
 import ai.bfb.azkar.domain.dailyplan.PlanWeights
 import ai.bfb.azkar.domain.prayer.PrayerAccountabilityDay
+import org.json.JSONArray
+import org.json.JSONObject
 import java.time.LocalDate
 import java.time.ZoneId
 import kotlin.math.roundToInt
@@ -33,7 +35,10 @@ internal object DailyPlanClosureCoordinator {
             val progress = dailyPlanDateScopedTaskProgress(
                 task, date, today, counterProgress, counterTargets, quranProgress, prayerDay
             )
-            val target = (task.dhikrId?.let { counterTargets[it] } ?: task.target).coerceAtLeast(1)
+            val target = (
+                if (date == today) task.dhikrId?.let { counterTargets[it] } ?: task.target
+                else task.target
+            ).coerceAtLeast(1)
             PlanItem(
                 id = task.id,
                 axis = task.kind.toPlanAxis(),
@@ -78,7 +83,10 @@ internal object DailyPlanClosureCoordinator {
             },
             overallScore = summary.overallScore,
             recordedItemCount = summary.recordedItemCount,
-            totalItemCount = summary.totalItemCount
+            totalItemCount = summary.totalItemCount,
+            progressSnapshotJson = createProgressSnapshotJson(
+                date, today, tasks, counterProgress, counterTargets, quranProgress, prayerDay
+            )
         )
     }
 
@@ -103,6 +111,96 @@ internal object DailyPlanClosureCoordinator {
                 quranProgress, prayerDay, weights
             )
         )
+    }
+
+
+    private fun createProgressSnapshotJson(
+        date: LocalDate,
+        today: LocalDate,
+        tasks: List<DailyPlanTask>,
+        counterProgress: Map<String, Int>,
+        counterTargets: Map<String, Int>,
+        quranProgress: Map<String, QuranTaskPageProgress>,
+        prayerDay: PrayerAccountabilityDay?
+    ): String {
+        val itemSnapshots = JSONArray()
+        val dhikrSnapshots = JSONArray()
+        val seenDhikrIds = mutableSetOf<String>()
+        tasks.forEach { task ->
+            val isCurrentDay = date == today
+            val target = (
+                if (isCurrentDay) task.dhikrId?.let { counterTargets[it] } ?: task.target
+                else task.target
+            ).coerceAtLeast(1)
+            val progress = dailyPlanDateScopedTaskProgress(
+                task, date, today, counterProgress, counterTargets, quranProgress, prayerDay
+            ).coerceIn(0f, 1f)
+            val completedUnits = (progress * target).roundToInt().coerceIn(0, target)
+            itemSnapshots.put(JSONObject()
+                .put("taskId", task.id)
+                .put("axis", task.kind.toPlanAxis().name)
+                .put("targetUnits", target)
+                .put("completedUnits", completedUnits)
+                .put("progress", progress.toDouble())
+                .put("canonicalContentId", task.dhikrId ?: JSONObject.NULL))
+
+            val dhikrId = task.dhikrId
+            if (dhikrId != null && seenDhikrIds.add(dhikrId)) {
+                val count = if (isCurrentDay) {
+                    (counterProgress[dhikrId] ?: 0).coerceAtLeast(0)
+                } else if (task.completed) task.target else 0
+                dhikrSnapshots.put(JSONObject()
+                    .put("contentId", dhikrId)
+                    .put("count", count)
+                    .put("target", target))
+            }
+        }
+
+        val quranSnapshots = JSONArray()
+        tasks.filter { it.kind.name.startsWith("QURAN_") }.forEach { task ->
+            quranProgress[task.id]?.let { progress ->
+                quranSnapshots.put(JSONObject()
+                    .put("taskId", task.id)
+                    .put("firstPage", progress.firstPage)
+                    .put("lastPage", progress.lastPage)
+                    .put("visitedPages", JSONArray().apply {
+                        progress.visitedInRange.sorted().forEach(::put)
+                    }))
+            }
+        }
+
+        val prayerSnapshot: Any = prayerDay?.let { day ->
+            JSONObject().apply {
+                put("date", day.date.toString())
+                put("prayers", JSONArray().apply {
+                    day.prayers.forEach { record ->
+                        put(JSONObject()
+                            .put("prayer", record.prayer.name)
+                            .put("outcome", record.outcome.name)
+                            .put("missedReason", record.missedReason?.name ?: JSONObject.NULL)
+                            .put("makeupCompleted", record.makeupCompleted)
+                            .put("rawatibBeforeCompleted", record.rawatibBeforeCompleted)
+                            .put("rawatibAfterCompleted", record.rawatibAfterCompleted)
+                            .put("additionalNawafilRakaat", record.additionalNawafilRakaat)
+                            .put("adhanResponseCompleted", record.adhanResponseCompleted)
+                            .put("duaAfterAdhanCompleted", record.duaAfterAdhanCompleted)
+                            .put("firstJamaahCompleted", record.firstJamaahCompleted)
+                            .put("postPrayerAdhkarCompleted", record.postPrayerAdhkarCompleted))
+                    }
+                })
+                put("night", JSONObject()
+                    .put("shafAndWitrRakaat", day.night.shafAndWitrRakaat)
+                    .put("qiyamRakaat", day.night.qiyamRakaat))
+            }
+        } ?: JSONObject.NULL
+
+        return JSONObject()
+            .put("date", date.toString())
+            .put("items", itemSnapshots)
+            .put("dhikrCounters", dhikrSnapshots)
+            .put("quranPageProgress", quranSnapshots)
+            .put("prayerDay", prayerSnapshot)
+            .toString()
     }
 
     private fun DailyTaskKind.toPlanAxis(): PlanAxis = when (this) {
