@@ -169,6 +169,15 @@ internal object DailyPlanClosureCoordinator {
             }
         }
 
+        val implicitPrayerSnapshots = JSONArray()
+        if (tasks.none { it.prayerName != null } && prayerDay != null) {
+            prayerDailyPlanProgressValues(prayerDay).forEachIndexed { index, progress ->
+                implicitPrayerSnapshots.put(JSONObject()
+                    .put("itemId", "implicit_prayer_${date}_$index")
+                    .put("completed", progress >= 1f))
+            }
+        }
+
         val prayerSnapshot: Any = prayerDay?.let { day ->
             JSONObject().apply {
                 put("date", day.date.toString())
@@ -199,6 +208,7 @@ internal object DailyPlanClosureCoordinator {
             .put("items", itemSnapshots)
             .put("dhikrCounters", dhikrSnapshots)
             .put("quranPageProgress", quranSnapshots)
+            .put("implicitPrayerProgress", implicitPrayerSnapshots)
             .put("prayerDay", prayerSnapshot)
             .toString()
     }
