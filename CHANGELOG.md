@@ -1297,3 +1297,9 @@ Quran metadata provenance audit
 - Added a pure selector keyed by stable dhikr IDs and regression tests for forward rotation, unknown IDs, single-item pools, empty pools and exact text preservation.
 - In-app bubble now selects from the currently eligible visible adhkar list; no fabricated fallback dhikr is shown when that list is empty.
 - Outside-app service stops rather than displaying an empty bubble when no eligible dhikr text is available.
+
+
+### In-app Chain of Bubbles first slice (2026-12-09)
+- Added bounded chain preferences with independent series interval, bubbles per chain, max concurrent bubbles, chain count, bubble size and rise duration.
+- Added a bottom-to-top in-app chain renderer that selects source-backed adhkar by stable ID, keeps the complete text in each bubble, caps concurrency and expires bubbles after their rise.
+- Added Bubble Studio controls and preference round-trip coverage. Outside-app chain, swipe/long-press parity, advanced paths/audio, lifecycle/device QA remain open.
