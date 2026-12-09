@@ -1,3 +1,14 @@
+## Side curtain UX repair — 2026-12-09
+
+- Work branch: `fix/curtain-cards-icons-reorder-2026-12-09`, created from current `main`; no direct write to `main`.
+- Source audit found a concrete category drag/drop defect: category target IDs were unprefixed while measured row-centre keys used the `category:` namespace. The drag resolver therefore found no valid category drop target in either List or Grid mode. Both modes now use matching namespaced keys and strip the namespace before persisting the category order.
+- Curtain category and subgroup rows are being converted from plain Material navigation rows into compact bordered cards with visible icon tiles, selected-state treatment and smaller typography. Expanded subgroup Dhikr entries now use compact icon cards and subgroup-scoped drag handles; the reordered sequence is rendered from the personalization repository and persisted within that subgroup only.
+- Curtain action/tool entries are also presented as compact icon cards. Default width/icon size reduced to 72% / 18dp; runtime width capped at 84% and icon controls capped at 24dp. Existing preference storage remains additive.
+- This is a source implementation batch only. Exact-head CI, Gradle tests, Compose compilation, lint, APK, TalkBack, RTL and physical-device acceptance have not yet been verified. Keep PR Draft until these gates pass.
+- Historical PR #31 is closed and remains reference-only; this repair uses a clean branch from current main. No version/build/package/signing changes.
+
+---
+
 ## Daily Plan Dhikr session navigation — implementation batch (2026-12-09)
 
 - Work branch: `feature/daily-plan-dhikr-session-mainline-2026-12-09`, created from current `main` HEAD `38e9312941b46ae9314fe23d3c532cb348081f8e`; the older `feature/daily-plan-dhikr-session-2026-12-07` is divergent (33 ahead / 394 behind) and is reference-only, not merged.
