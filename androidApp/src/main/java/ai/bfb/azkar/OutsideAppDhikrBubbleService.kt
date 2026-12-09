@@ -44,7 +44,8 @@ internal class OutsideAppDhikrBubbleService : Service() {
     private var bubbleParams: WindowManager.LayoutParams? = null
     private var motionAnimator: ObjectAnimator? = null
     private var expanded = false
-    private var appForeground = true
+    // A freshly recreated service has no live Activity unless a start intent explicitly says otherwise.
+    private var appForeground = false
     private var dismissed = false
     private var dhikrText = DEFAULT_DHIKR
     private var preferences = DhikrBubblePreferences()
