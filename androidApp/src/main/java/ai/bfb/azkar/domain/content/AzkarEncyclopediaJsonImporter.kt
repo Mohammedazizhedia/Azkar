@@ -163,7 +163,7 @@ object AzkarEncyclopediaJsonImporter {
     }
 
     /**
-     * Import the V11 matrix-first format. master_items.groups is the
+     * Import the matrix-first source format. master_items.groups is the
      * authoritative membership matrix; the app-feature row is excluded.
      */
     private fun importV11Draft(root: JSONObject, batchId: String): ContentPackage {
