@@ -1324,3 +1324,6 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - Added `ChainOfBubblesOverlay.kt`: opt-in in-app scheduler, bubbles rise from bottom, stable-ID candidate selection, full dhikr text, bounded concurrency, tap-to-expand and auto-expiry.
 - Settings section exposes each independent value; unit and Android preference round-trip tests updated.
 - Still incomplete: outside-app chain renderer, drag/swipe/long-press parity for chain items, overlap-aware trajectories, custom material/lighting, licensed audio, lifecycle/device QA. This slice is not yet CI-verified.
+
+
+- Chain bubble long-press now triggers a visible scale/pop/fade burst before the item is removed (source-only; gesture acceptance still needs UI/device tests).
