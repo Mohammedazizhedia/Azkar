@@ -1,6 +1,6 @@
 ## 2026-12-10 — Deferred notification recovery
 
-- Daily Plan reminders are queued if Android notification permission, app notifications or the Daily Plan channel is disabled; replay on resume only within 12 hours after revalidating the current task.
+- Daily Plan reminders are queued if Android notification permission, app notifications or the Daily Plan channel is disabled; replay on resume only within 12 hours after revalidating the current task and current global/missed-reminder toggles; disabling global plan reminders clears pending plan alerts.
 - Prayer follow-ups are queued when notifications/app/channel are unavailable; replay on resume within six hours and suppress if the prayer outcome is already recorded as performed/missed.
 - Added unit coverage for both freshness windows and prayer outcome suppression. Exact-head CI and real device delivery remain pending.
 

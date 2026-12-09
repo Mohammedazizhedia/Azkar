@@ -1,6 +1,6 @@
 ## Reminder permission recovery — PR #80 (2026-12-10)
 
-- Daily Plan reminders that fire while notification permission/app notifications/a notification channel is disabled are stored locally and revalidated when the user returns to the app after enabling notifications. Pending reminders older than 12 hours are discarded; task existence, canonical Dhikr identity and completion are re-read before display.
+- Daily Plan reminders that fire while notification permission/app notifications/a notification channel is disabled are stored locally and revalidated when the user returns to the app after enabling notifications. Pending reminders older than 12 hours are discarded; task existence, canonical Dhikr identity, completion and current reminder preferences are re-read before display. Disabling all Daily Plan reminders clears the pending plan queue; disabling missed-Dhikr reminders suppresses deferred missed alerts.
 - Post-prayer follow-ups are similarly deferred when notifications are unavailable, replayed on resume within a six-hour window, and suppressed if the prayer is already recorded as performed or missed. Per-prayer channel disablement keeps the reminder pending until enabled or expired.
 - Added pure tests for replay windows and prayer-outcome suppression. Exact-head CI is pending; no device delivery test or APK is claimed.
 
