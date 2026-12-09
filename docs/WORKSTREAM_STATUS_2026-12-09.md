@@ -200,3 +200,15 @@ This addendum supersedes stale status statements above where they conflict with 
 
 ### Build gate
 No APK is produced by the verification workflow. A Debug APK may be built only from a single verified, integrated `main` state after the V11 review/import fixes and other selected ready workstreams have been reconciled and exact-head CI has passed. Do not label an APK current if it omits any merged/latest accepted update. Device QA remains separately reported; CI does not substitute for device testing.
+
+
+## Mainline reconciliation refresh — 2026-12-09 06:11 UTC
+
+- Current `main` is `fc855d2c945f92648600e099db76c57c8d8fc970`.
+- Since the previous addendum, PR #44 was merged as `fc855d2c945f92648600e099db76c57c8d8fc970`; it corrects only the scheduler's stale seven-day-window KDoc and does not change runtime scheduling.
+- PR #52, #42, #49, and #45 remain merged as recorded above. Their physical-device and/or official-edition acceptance gates remain open where stated.
+- V11 review PR #55 has continued to move in the parallel review conversation. Latest observed head is `30ee9eb76fcd044008a88185250f09f6879fa164`; no exact-head workflow run was visible for that SHA at this checkpoint. GitHub reports the branch dirty against current main because its shared documentation snapshots predate the merged mainline updates. The V11 review owner has been notified; this coordinator branch does not edit PR #55 or its implementation files.
+- Daily Plan PR #43 remains at `496c959b1ca6b799570c0200b774ebd0fa2d2097`, with no exact-head CI and unresolved base/shared-file reconciliation. Keep it isolated.
+- PR #58 carries the Quran provenance documentation and comparison fixture onto current main. Its exact-head workflow #2068 (`48241537558`) is in progress; do not merge until it succeeds.
+- This documentation PR's previous exact-head run #2064 applies only to the preceding document commit. The refresh itself requires a new exact-head CI run.
+- No APK has been produced. No release, version/build/package/signing change has been made.
