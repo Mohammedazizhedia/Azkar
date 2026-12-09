@@ -1154,3 +1154,8 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Recorded exact repository commits/blob IDs and limitations in `docs/quran/QURAN_METADATA_PROVENANCE_AUDIT.md`. No Quran text, runtime data, app code, version/build, package identity, or APK changed.
 
 - Added the full machine-readable comparison fixture at `docs/quran/fixtures/HAFS_TANZIL_VS_KFGQPC_COMPARISON_2026-12-09.json`, including all 56 ayah/page differences and 25 page-boundary differences; it is explicitly comparison-only, not adopted runtime data.
+
+### 2026-12-09 — Tanzil metadata source pinning
+- Inspected the live-source package builder: it fetches Tanzil metadata directly and does not currently pin its SHA-256.
+- Found an independent 2026-11-03 download record (SHA-256 `8867c1d8…c5c7a`, 77,234 bytes); the pinned mirror used in the comparison computes to a different SHA-256 (`423afa57…12c4a9`, 77,211 bytes).
+- Recorded the discrepancy and added a hard gate to rerun mapping comparison against the exact live bytes. Existing mapping counts remain explicitly mirror-to-mirror only until then.
