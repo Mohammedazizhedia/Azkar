@@ -1217,3 +1217,12 @@ Quran metadata provenance audit
 - Confirmed the adhkar card in `MainActivity.kt` consumes `DhikrTextPresentation.displayContent`.
 - Restricted brace cleanup after basmala separation to records carrying an explicit Quranic reference; added a regression test preserving literal braces when no Quran reference is present.
 - No V11 source changes. Exact-head CI for the latest commit is not yet available; no build, APK, device QA, or merge is claimed.
+
+
+## 2026-12-09 — Adopt Tanzil Hafs/Uthmani text source
+
+- Documented Tanzil Uthmani v1.1 as the verbatim Hafs Quran text source, official XML download options, attribution/license requirements, and package-generation process.
+- Recorded GitHub Actions run #1911 artifact `azkar-quran-offline-package-tanzil-v1.1` (308,457 bytes; about 301 KiB for the Actions artifact archive, not APK size) and its expiry/download route.
+- Clarified that Tanzil metadata v1.0 is a separately pinned structural source; its current page map is not yet proven identical to an edition-specific KFGQPC 604-page reference.
+- No Quran text, runtime code, default catalog URL, signing secrets, app version/build number, package ID, or APK was changed in this documentation update.
+- Full report: `docs/quran/TANZIL_HAFS_TEXT_ADOPTION_2026-12-09.md`.
