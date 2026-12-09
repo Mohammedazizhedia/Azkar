@@ -1,3 +1,10 @@
+## 2026-12-09 — Quranic ayah card formatting (PR #61)
+
+- Removed the extra curly-brace wrapper from Quranic text rendered in adhkar cards.
+- Stripped source-markup braces after basmala separation so Al-Falaq and An-Nas render without visible wrapper braces.
+- Preserved source JSON, ayah wording, embedded verse numbers, basmala, and surah/ayah references.
+- Added JVM regression tests. Exact-head CI and physical-device QA remain pending; no APK or merge.
+
 ## 2026-12-08 — Coordinator audit and scope split
 
 - Reconciled merged PRs, open workstreams and current main at `8d315638a4c4488fa488c6fb76a5c6dc787dc692`.
@@ -1204,3 +1211,9 @@ Quran metadata provenance audit
 
 ### Follow-up after PR #49 merge
 - PR #49 has now merged into main. `scripts/build-quran-offline-package.py` verifies the reviewed Tanzil metadata SHA-256 and the CI workflow runs the source-pin regression tests. The earlier “builder lacks a checksum pin” statements above describe the pre-merge checkpoint only.
+
+
+### 2026-12-09 — Quran ayah presentation guard refinement (PR #61)
+- Confirmed the adhkar card in `MainActivity.kt` consumes `DhikrTextPresentation.displayContent`.
+- Restricted brace cleanup after basmala separation to records carrying an explicit Quranic reference; added a regression test preserving literal braces when no Quran reference is present.
+- No V11 source changes. Exact-head CI for the latest commit is not yet available; no build, APK, device QA, or merge is claimed.

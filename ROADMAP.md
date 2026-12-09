@@ -1035,3 +1035,23 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - [x] Promote a recreated service before processing notification Restore/lifecycle commands.
 - [x] Do not assume a newly created service has an active Azkar Activity; activity start intents provide the foreground state explicitly.
 - [ ] Verify Restore after force-stop/process reclamation and notification interaction on supported Android versions and Huawei firmware.
+
+
+## 2026-12-09 — Quran ayah display formatting (PR #61)
+
+- [x] Preserve V11 source JSON unchanged.
+- [x] Remove presentation-only outer braces from rendered Quranic text, including the case where basmala is a separate leading element.
+- [x] Add JVM regression coverage for Al-Falaq (V11 ID 77), An-Nas (V11 ID 78), and generic ayah rendering.
+- [ ] Confirm exact-head CI for PR #61.
+- [ ] Verify card appearance on Huawei MatePad 2023 and an Android phone, including basmala, verse numbers, RTL alignment, and surah/ayah references.
+- [ ] Keep PR Draft until CI and visual acceptance are complete. No APK or merge is claimed.
+
+
+## 2026-12-09 — Quran ayah display parser boundary (PR #61)
+
+- [x] Confirm the live adhkar card renders the shared presentation model output.
+- [x] Limit post-basmala brace cleanup to records with an explicit Quranic reference.
+- [x] Add regression coverage preserving literal braces when no Quranic reference exists.
+- [ ] Run exact-head CI after the latest branch update.
+- [ ] Verify visual output on Huawei MatePad 2023 and an Android phone.
+- [ ] Keep PR Draft until CI and visual acceptance are complete; no APK or merge is claimed.

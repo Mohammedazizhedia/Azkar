@@ -9,7 +9,7 @@ internal data class DhikrTextPresentation(
     val ayahReference: String?
 ) {
     val displayContent: String
-        get() = if (isQuranic) "{$contentText}" else contentText
+        get() = contentText
     val referenceLabel: String?
         get() = when {
             surahName != null && ayahReference != null -> "السورة: $surahName • الآية/الآيات: $ayahReference"
@@ -40,9 +40,18 @@ internal fun presentDhikrText(rawText: String): DhikrTextPresentation {
     ).firstOrNull { body.contains(it) }
     val basmalaIndex = basmala?.let { body.indexOf(it) } ?: -1
     val leading = if (basmalaIndex > 0) body.substring(0, basmalaIndex).trim() else ""
-    val content = if (basmalaIndex >= 0) {
+    val content = (if (basmalaIndex >= 0) {
         body.substring(basmalaIndex + requireNotNull(basmala).length).trim().removePrefix("*").trim()
-    } else body
+    } else body).let { value ->
+        // A brace pair after the basmala is source markup only when the record
+        // carries an explicit Quranic reference. Do not strip literal braces
+        // from ordinary text merely because it also contains the basmala.
+        if (surahAndAyah != null && value.startsWith("{") && value.endsWith("}")) {
+            value.substring(1, value.length - 1).trim()
+        } else {
+            value
+        }
+    }
 
     return DhikrTextPresentation(
         leadingText = leading,
