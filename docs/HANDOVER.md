@@ -1249,3 +1249,10 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - Commit `0705e9deedd5c37582ab8beaea38cd59b7f97ef5` updates `MainActivity.kt` on the coordinated integration branch.
 - The previous recognizer observed horizontal drags across the entire content column and only filtered by edge at drag end; that could consume horizontal swipes intended for adhkar cards. The replacement checks the initial down position first, requires an unconsumed down, and only then participates in horizontal touch-slop/drag handling for the enabled physical edge.
 - Exact-head CI and physical touch QA remain pending. No APK/Release, merge, package ID, version/build number, or signing change.
+
+
+## Handover — Notification/settings preference synchronization (2026-12-09)
+
+- Commit `597be291047acb6a66778f7719ebd23dbf558f81` adds a SharedPreferences listener to `AdhkarExperienceSettingsSection` so an external notification Stop action is reflected in the UI when returning to an already-composed settings screen.
+- Listener reloads the additive experience preference snapshots and unregisters on disposal. Verify there are no duplicate listeners/leaks during settings navigation and that the external switch visibly turns OFF after Stop.
+- Exact-head CI and device QA pending. No APK/Release, merge, package ID, version/build-number, or signing changes.
