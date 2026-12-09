@@ -2096,3 +2096,9 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - First outside-app implementation: when expanded and enabled, the TextView disables auto-shrink, uses 17sp text, enables vertical scrolling, and clips to the circular outline. When disabled it returns to adaptive auto-size. The original unmodified dhikr string remains the TextView text.
 - Added a unit test for default-on and opt-out preference values.
 - IMPORTANT: this is source implementation only. The outside overlay's touch dispatch must still be tested to ensure scrolling coexists with collapse, drag, side-dismiss and long-press burst. Verify RTL/diacritics and very long strings on phone/tablet. Do not mark acceptance complete yet.
+
+
+## Bubble long-text mode — interaction refinement (2026-12-09)
+- Added an explicit accessible collapse affordance to the expanded external bubble because the scrolling text movement handler can consume normal tap events. The same affordance supports long-press burst.
+- This is a first mitigation, not proof that all gestures coexist. Free drag and side-dismiss while the long-text view is active still require device-level touch-dispatch verification.
+- Latest source/documentation head must be re-fetched from GitHub before next execution. Exact-head CI has not been observed for this commit.
