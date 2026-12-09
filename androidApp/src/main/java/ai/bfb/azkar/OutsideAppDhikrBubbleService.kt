@@ -460,7 +460,7 @@ internal class OutsideAppDhikrBubbleService : Service() {
                 SharedPreferencesAdhkarExperiencePreferencesRepository(context.applicationContext).loadBubble()
             }.getOrNull()
             if (persisted == null || !persisted.enabled || !persisted.showOutsideApp ||
-                !Settings.canDrawOverlays(context)
+                !Settings.canDrawOverlays(context) || dhikrText != null && dhikrText.isBlank()
             ) {
                 context.stopService(Intent(context, OutsideAppDhikrBubbleService::class.java))
                 return
