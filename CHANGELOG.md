@@ -1335,3 +1335,9 @@ Quran metadata provenance audit
 - Changed the default rise duration from 12 to 45 seconds and widened the persisted speed-control range to 15–180 seconds. Longer duration means slower movement.
 - Existing saved values remain intact; only a missing preference uses the new 45-second default. No counter, dhikr content, or scheduling semantics changed.
 - Exact-head Gradle/CI and phone/tablet validation are still required; no APK or device test is claimed.
+
+
+## 2026-12-10 — Bubble palette consistency
+- Wired the saved bubble palette and opacity setting into the in-app Chain of Bubbles renderer. The chain no longer uses a hard-coded turquoise/blue/lilac gradient regardless of the selected palette.
+- The same selected palette now drives the chain bubble fill and rim; the saved opacity percentage controls its overall visibility.
+- External-app bubble visibility remains under investigation; it requires the Android overlay permission and a successful foreground-service lifecycle. No device test or APK is claimed.
