@@ -364,3 +364,48 @@ Dropbox ليس شرطًا ولا مصدرًا ملزمًا؛ يُستفاد من
 - [ ] Add QuranEnc translation packages one edition at a time with full license/transcript/version/attribution compliance.
 - [ ] Select and verify a redistributable tafsir edition; until then keep tafsir disabled.
 - [ ] Publish a durable signed catalog and package host using the pinned Ed25519 publisher key.
+
+
+## 2026-12-09 — تدقيق مصدر بيانات الصفحات والحدود البنيوية
+- أُضيف `docs/quran/QURAN_METADATA_PROVENANCE_AUDIT.md` لتوثيق أن نص القرآن يأتي من Tanzil، بينما حدود الصفحات/الأجزاء/الأرباع تأتي من ملف Tanzil metadata v1.0 المنفصل.
+- تأكدنا أن اختبارات الاكتمال والترتيب لا تكفي وحدها لإثبات التطابق صفحة بصفحة مع إصدار محدد من مصحف المدينة.
+- بوابة المطابقة المستقلة ما زالت مفتوحة: نحتاج فهرسًا رسميًا خاصًا بالإصدار، checksum خارجيًا، مقارنة 6,236 موضعًا، fixtures واختبارات، ثم قبولًا بصريًا على الأجهزة.
+- لم يتغير الكود أو النص القرآني أو الإصدار/رقم البناء، ولم يُنشأ APK.
+
+- **2026-12-09 follow-up:** identified quran-ws/quran-text as a stronger KFGQPC-derived Hafs comparator. Its page layer is read from 603 explicit page breaks in the KFGQPC v3.0 Word source; its provenance and known limitations are documented in `docs/quran/QURAN_METADATA_PROVENANCE_AUDIT.md`. Its 2022 CSV juz column has two documented disagreements with printed Hafs divisions, so page and juz comparisons must remain separate. No source data has been imported or substituted.
+
+
+## 2026-12-09 — نتيجة المقارنة الفعلية لبيانات صفحات حفص
+
+- [x] إجراء مقارنة أولية كاملة على 6,236 آية بين quran-ws Hafs v3.0-derived page layer وTanzil metadata v1.0 mirror.
+- [x] تسجيل 56 اختلافًا في إسناد رقم الصفحة إلى الآيات، و25 اختلافًا في مفاتيح بدايات الصفحات من أصل 604.
+- [x] فصل مقارنة الأجزاء: ملف CSV القديم يختلف في موضعين، بينما شبكة الأرباع المطبوعة (كل ثامن ربع) تطابقت مع بدايات الأجزاء في Tanzil في هذه المقارنة.
+- [x] تسجيل اختلاف واحد في 240 ربع حزب: 15:49 مقابل 15:50.
+- [ ] تثبيت SHA-256 لنسخة Tanzil الحية ومقارنتها بالنسخة المرآتية المثبتة.
+- [ ] إنتاج mismatch report كامل قابل لإعادة التشغيل ومراجعة كل اختلاف مع صفحات المصحف المطبوع.
+- [ ] إنهاء مراجعة الترخيص، ثم إضافة fixtures واختبارات regression وقبول بصري على Huawei MatePad 2023 وهاتف Android.
+- **قرار مؤقت:** لا تغيير لبيانات التطبيق أو نص القرآن، ولا اعتماد مصدر بديل، حتى إغلاق بوابات المصدر/الطباعة/الترخيص/الاختبارات.
+
+- [x] حفظ تقرير فروق كامل قابل للقراءة الآلية في `docs/quran/fixtures/HAFS_TANZIL_VS_KFGQPC_COMPARISON_2026-12-09.json` (56 فروق آية/صفحة، 25 مفتاح بداية صفحة، فروق الأجزاء والأرباع).
+
+
+## بوابة تثبيت مصدر بيانات Tanzil — 9 ديسمبر 2026
+- [x] فحص سكربت البناء الفعلي: `scripts/build-quran-offline-package.py` يجلب metadata مباشرة من رابط Tanzil الحي ولا يثبت SHA-256 حاليًا.
+- [x] العثور على سجل تنزيل مستقل بتاريخ 2026-11-03 يسجل SHA-256 `8867c1d88191472adec9db694b3cd9f135b1a2ef580574d32cf888dcb22c5c7a` وحجم 77,234 بايت.
+- [x] حساب بصمة نسخة المرآة المثبتة في التدقيق: SHA-256 `423afa57b81ccee79a4f15a2df1b8aa6a6c06498cfe8ce12e627adc41512c4a9` وحجم 77,211 بايت؛ لا تطابق سجل التنزيل المستقل.
+- [ ] تنزيل bytes من endpoint الرسمي داخل بيئة قابلة لإعادة الإنتاج، وتثبيت بصمتها، ثم إعادة المقارنة على نفس bytes التي يستهلكها builder.
+- **قرار:** لا نعتمد مقارنة المرآتين كحكم نهائي على live build input؛ لا تغيير في البيانات الحالية.
+
+
+## تحديث بوابة مصدر Tanzil — 9 ديسمبر 2026 (استكمال)
+- [x] استرجاع نسخة XML خام من مستودع عام يوثق تنزيلها من رابط Tanzil الرسمي: mahmoud-khaled23/quran_reel_maker، commit 62ebef7b51b4d4124cdaeda62d5ea1d13f7d6fa0.
+- [x] حساب SHA-256 للبايتات المسترجعة: 8867c1d88191472adec9db694b3cd9f135b1a2ef580574d32cf888dcb22c5c7a، والحجم 77,234 بايت؛ تطابق تام مع سجل التنزيل المستقل بتاريخ 2026-11-03.
+- [x] إعادة مقارنة 6,236 آية على هذه النسخة المحددة: 56 اختلاف إسناد صفحة، و25 اختلاف مفتاح بداية صفحة، و2 اختلاف بداية جزء، واختلاف واحد في 240 ربع حزب.
+- [ ] لا يزال يلزم إثبات استجابة Tanzil الحية التي سيستهلكها كل بناء، أو تثبيت SHA-256 داخل builder مع فشل مغلق واختبار/إجراء تحديث مقصود.
+- **توضيح:** أصبح لدينا snapshot موثّق ومطابق للبصمة المنشورة، لكننا لم ننفذ GET مباشرًا إلى endpoint الرسمي في هذه الجولة. لا نرفع حالة التحقق إلى «live endpoint pinned» قبل ذلك أو قبل تثبيت البصمة في builder.
+
+
+## Current implementation follow-up — 2026-12-09
+
+- PR #42 and PR #49 have since been merged into main. Structural Juz/Hizb validation is present, and Tanzil metadata SHA-256 pinning is now enforced by the offline package builder.
+- The source comparison remains evidence and not a replacement for the runtime page mapping. Official-edition acceptance and physical-device reader QA remain open.

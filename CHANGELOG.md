@@ -1172,3 +1172,35 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Promote the overlay service to foreground immediately after validating activation and overlay permission, before dispatching notification Restore or lifecycle actions. This covers a notification action that recreates the service after process reclamation.
 - A newly created service now starts with `appForeground=false`; normal activity synchronization explicitly supplies the foreground state. This lets notification Restore work when the app process was reclaimed while the app was not active, instead of incorrectly treating a new service as foreground and suppressing the bubble.
 - Commits: `1084a3cff86507f5e4e62d449da4f88b25855c8d`, `8db9a2cc33ee50f1b2daf08c6b69c49e53a51e34`. Exact-head CI pending; no APK/Release.
+Quran metadata provenance audit
+- Added a source audit distinguishing Tanzil Quran text from Tanzil metadata v1.0 used for page/juz/hizb-quarter boundaries.
+- Recorded that structural coverage tests do not prove page-for-page equivalence with a specific King Fahd Complex Madinah Mushaf edition.
+- Added the independent reference artifact, out-of-band checksum, 6,236-ayah comparison, fixtures, and device acceptance as explicit open gates.
+- Documentation-only change; no app code, Quran text, APK, version/build, or package identity changed.
+
+- Follow-up research identified a KFGQPC-derived Hafs page comparator with explicit provenance and documented limitations; recorded its source hashes and separate Juz caveats in the Quran metadata audit. No runtime or Quran data changes.
+
+
+### 2026-12-09 — Quran page metadata comparison
+- Compared all 6,236 Hafs ayah starts against a pinned Tanzil metadata v1.0 mirror and the quran-ws KFGQPC-derived Hafs page layer.
+- Found 56 ayah-to-page assignment differences and 25 differing page boundary keys out of 604.
+- Separated Juz evidence: two differences against the old quran-ws CSV layout, zero against its printed quarter grid; one of 240 rubuʿ boundaries differs (15:49 vs 15:50).
+- Recorded exact repository commits/blob IDs and limitations in `docs/quran/QURAN_METADATA_PROVENANCE_AUDIT.md`. No Quran text, runtime data, app code, version/build, package identity, or APK changed.
+
+- Added the full machine-readable comparison fixture at `docs/quran/fixtures/HAFS_TANZIL_VS_KFGQPC_COMPARISON_2026-12-09.json`, including all 56 ayah/page differences and 25 page-boundary differences; it is explicitly comparison-only, not adopted runtime data.
+
+### 2026-12-09 — Tanzil metadata source pinning
+- Inspected the live-source package builder: it fetches Tanzil metadata directly and does not currently pin its SHA-256.
+- Found an independent 2026-11-03 download record (SHA-256 `8867c1d8…c5c7a`, 77,234 bytes); the pinned mirror used in the comparison computes to a different SHA-256 (`423afa57…12c4a9`, 77,211 bytes).
+- Recorded the discrepancy and added a hard gate to rerun mapping comparison against the exact live bytes. Existing mapping counts remain explicitly mirror-to-mirror only until then.
+
+
+### 2026-12-09 — verified Tanzil metadata snapshot comparison
+- Recovered the 77,234-byte Tanzil metadata v1.0 snapshot from a public repository whose provenance names the official Tanzil URL; independently recomputed SHA-256 8867c1d88191472adec9db694b3cd9f135b1a2ef580574d32cf888dcb22c5c7a, matching the 2026-11-03 acquisition record.
+- Re-ran the complete 6,236-ayah comparison against those exact snapshot bytes: 56 page-assignment differences, 25 page-boundary differences, 2 Juz-start differences, and 1 rubuʿ boundary difference. Counts match the earlier mirror comparison.
+- Clarified that this validates the recovered snapshot, not a direct live HTTP response from Tanzil in this run. The builder still lacks a checksum pin; fail-closed source pinning remains open.
+- Documentation/fixture only; no app runtime data, Quran text, version/build, package identity, APK, or PR #31 files changed.
+
+
+### Follow-up after PR #49 merge
+- PR #49 has now merged into main. `scripts/build-quran-offline-package.py` verifies the reviewed Tanzil metadata SHA-256 and the CI workflow runs the source-pin regression tests. The earlier “builder lacks a checksum pin” statements above describe the pre-merge checkpoint only.
