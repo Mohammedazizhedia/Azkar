@@ -28,6 +28,7 @@ import androidx.core.content.ContextCompat
 import ai.bfb.azkar.data.experience.SharedPreferencesAdhkarExperiencePreferencesRepository
 import ai.bfb.azkar.domain.experience.BubblePalette
 import ai.bfb.azkar.domain.experience.DhikrBubblePreferences
+import ai.bfb.azkar.domain.experience.OutsideAppBubbleActivationPolicy
 import kotlin.math.abs
 
 /**
@@ -78,7 +79,9 @@ internal class OutsideAppDhikrBubbleService : Service() {
         val repository = SharedPreferencesAdhkarExperiencePreferencesRepository(applicationContext)
         preferences = runCatching { repository.loadBubble() }.getOrDefault(DhikrBubblePreferences())
         dhikrText = intent?.getStringExtra(EXTRA_DHIKR_TEXT)?.take(500) ?: dhikrText
-        if (!preferences.enabled || !preferences.showOutsideApp || !Settings.canDrawOverlays(this)) {
+        if (!OutsideAppBubbleActivationPolicy.shouldRun(
+                preferences.enabled, preferences.showOutsideApp, Settings.canDrawOverlays(this)
+            )) {
             stopOverlay()
             return START_NOT_STICKY
         }
@@ -235,7 +238,7 @@ internal class OutsideAppDhikrBubbleService : Service() {
                 }
                 MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                     handler.removeCallbacks(longPress)
-                    if (!longPressTriggered) {
+                    if (!longPressTriggered && event.actionMasked == MotionEvent.ACTION_UP) {
                         val moved = abs(event.rawX - downRawX) > dp(6) || abs(event.rawY - downRawY) > dp(6)
                         if (moved) {
                             getSharedPreferences(POSITION_PREFS, MODE_PRIVATE).edit()
