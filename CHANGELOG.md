@@ -1206,3 +1206,5 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Added selected-date prayer times using the existing configured calculation engine and location; manual times are not reused for unrelated dates.
 - Connected inferred Eid dates to Daily Plan closure classification while preserving manual overrides and immutable closed-day archives.
 - Added JVM unit tests. Exact-head CI and device acceptance remain pending; no APK produced.
+
+- Fixed the Daily Plan closure call to pass the merged automatic Hijri Eid map instead of only the manual override store, preserving manual priority.

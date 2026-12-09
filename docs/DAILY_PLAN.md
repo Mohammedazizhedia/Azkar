@@ -211,3 +211,5 @@ Dedup:
 - The selected date can be applied directly to Daily Plan. Automatically detected Eid dates are passed to the existing day-classification/closure flow, while explicit user Eid overrides remain higher priority. Closed-day archive snapshots remain immutable.
 - Added JVM tests for Hijri month construction, Eid/Arafah markers, weekday markers, date adjustment, month rollover, and invalid adjustment values.
 - Calendar dates are estimates from the device's Umm al-Qura chronology, not a declaration of local moon sighting. The adjustment exists so the user can align the display with their local authority. Exact-head CI and device verification are still pending.
+
+- Integration review found and corrected a wiring omission: the first UI implementation built the inferred Eid map but the close action passed only the manually entered map. The current implementation passes the merged map to `DailyPlanClosureCoordinator.closeDay`; explicit manual dates win over inferred dates.

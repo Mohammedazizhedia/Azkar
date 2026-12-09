@@ -1064,3 +1064,5 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - [ ] Run exact-HEAD CI for the calendar commit; resolve any Kotlin/test/lint failures.
 - [ ] Verify dates and prayer times on Huawei MatePad 2023 and a phone; compare local Hijri date with the user's official local moon-sighting authority.
 - [ ] Consider an optional date-specific manual prayer timetable workflow for users who do not use calculated prayer times.
+
+- [x] Review and correct the final handoff of inferred Hijri Eid dates into the existing day-closure coordinator; explicit manual overrides retain priority (commit `8101154737205b8674c20b586a2bda630b1158d9`).

@@ -1295,3 +1295,5 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - New JVM test: androidApp/src/test/java/ai/bfb/azkar/domain/calendar/IslamicCalendarEngineTest.kt.
 - Next: inspect the final commit diff, run exact-HEAD CI, fix any failures, then test month boundaries and selected-date prayer times on real devices. Do not build Release or merge PR #43 without approval.
 - Bubble/curtain work remains out of scope and untouched.
+
+- Integration fix: `DailyPlanDashboardScreen` now passes the merged `eidDates` map (manual override map plus inferred Hijri Eid dates for missing keys) to `closeDay`. This was corrected in commit `8101154737205b8674c20b586a2bda630b1158d9`; before this fix, the automatic dates were calculated but not used at closure.
