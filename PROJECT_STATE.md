@@ -1964,3 +1964,14 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - The selected Eid-date map is passed to the closure coordinator. The resulting archive stores its day kind, so later edits to the Eid calendar do not mutate closed history.
 - Added Android instrumentation coverage for persistence, reload, and removal of Eid dates. CI compiles these instrumentation sources but does not execute them on an emulator/device.
 - Exact-head CI is pending; PR #43 remains draft/unmerged. No APK or device acceptance is claimed.
+
+
+## 2026-12-09 — Islamic Hijri calendar work in progress
+- Added an offline Hijri calendar domain engine using HijrahChronology, Arabic month labels, Gregorian mapping, Saturday-first month layout data, month navigation, and a bounded local moon-sighting adjustment (-2..+2 days).
+- Added event classification for Eid al-Fitr, Eid al-Adha, Arafah, Tashreeq, Ramadan, Ashura, and the first ten days of Dhul Hijjah; weekday flags identify Friday and Monday/Thursday.
+- Added a full-screen calendar dialog to the Daily Plan screen. A selected date shows its Hijri/Gregorian labels and prayer times from the existing prayer settings/calculator; the date can be applied to the plan.
+- Automatically inferred Eid dates are supplied to the existing Daily Plan day classifier when closing a day. Explicit manual Eid assignments take precedence. Historical closure snapshots are not rewritten.
+- Added JVM tests for calendar conversion/markers/adjustment/navigation. Tests have not yet run on the new HEAD.
+- Manual prayer schedules are displayed only for the matching current local date; dates without a date-specific manual timetable show an explicit limitation rather than reusing inaccurate times.
+- This work is on feature/daily-plan-accountability-2026-12-09, PR #43 remains Draft/unmerged. No APK was built. No changes were made to bubble/curtain work, package ID, version, build number, or signing.
+- The earlier exact-head workflow run 1996 (48232783207) was observed in progress on 33ff824bc18768823b9e85cfce5ac5d5ded5a669; it does not validate the calendar changes added afterward. A new exact-head CI run is required after this commit.

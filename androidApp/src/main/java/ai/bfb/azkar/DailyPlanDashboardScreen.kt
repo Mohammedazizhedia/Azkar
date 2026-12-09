@@ -61,6 +61,9 @@ import ai.bfb.azkar.domain.prayer.FardPrayer
 import ai.bfb.azkar.domain.prayer.PrayerOutcome
 import ai.bfb.azkar.data.dailyplan.DailyPlanClosureStore
 import ai.bfb.azkar.domain.dailyplan.PlanDayKind
+import ai.bfb.azkar.domain.calendar.IslamicCalendarEngine
+import ai.bfb.azkar.domain.calendar.IslamicCalendarEvent
+import ai.bfb.azkar.data.calendar.IslamicCalendarPreferencesStore
 import ai.bfb.azkar.data.prayer.SharedPreferencesPrayerAccountabilityRepository
 import ai.bfb.azkar.data.widget.SharedPreferencesPrayerDashboardRepository
 import ai.bfb.azkar.domain.prayer.*
@@ -563,11 +566,32 @@ internal fun DailyPlanDashboardScreen(
     val closureStore = remember(context) { DailyPlanClosureStore(context) }
     val specialDateStore = remember(context) { DailyPlanSpecialDateStore(context.applicationContext) }
     var eidDatesLoad by remember(specialDateStore) { mutableStateOf(runCatching { specialDateStore.load() }) }
-    val eidDates = eidDatesLoad.getOrDefault(emptyMap())
+    val manualEidDates = eidDatesLoad.getOrDefault(emptyMap())
+    val calendarPreferencesStore = remember(context) { IslamicCalendarPreferencesStore(context.applicationContext) }
+    var hijriOffsetLoad by remember(calendarPreferencesStore) {
+        mutableStateOf(runCatching { calendarPreferencesStore.loadOffsetDays() })
+    }
+    val hijriOffsetDays = hijriOffsetLoad.getOrDefault(0)
+    var showIslamicCalendar by remember { mutableStateOf(false) }
     var pendingEidDate by remember { mutableStateOf<LocalDate?>(null) }
     var showEidKindDialog by remember { mutableStateOf(false) }
     var today by remember { mutableStateOf(LocalDate.now()) }
     var selectedDate by remember { mutableStateOf(initialDate) }
+    val eidDates = remember(manualEidDates, selectedDate, hijriOffsetDays) {
+        buildMap {
+            putAll(manualEidDates)
+            (-370L..370L).forEach { offset ->
+                val date = selectedDate.plusDays(offset)
+                if (date !in manualEidDates) {
+                    when (runCatching { IslamicCalendarEngine.eventFor(date, hijriOffsetDays) }.getOrNull()) {
+                        IslamicCalendarEvent.EID_FITR -> put(date, PlanDayKind.EID_FITR)
+                        IslamicCalendarEvent.EID_ADHA -> put(date, PlanDayKind.EID_ADHA)
+                        else -> Unit
+                    }
+                }
+            }
+        }
+    }
     val lifecycleOwner = LocalLifecycleOwner.current
     val latestToday by rememberUpdatedState(today)
     val latestSelectedDate by rememberUpdatedState(selectedDate)
@@ -806,6 +830,9 @@ internal fun DailyPlanDashboardScreen(
                     fontSize = 11.sp
                 )
             }
+            TextButton(onClick = { showIslamicCalendar = true }) {
+                Text("التقويم الهجري", fontSize = 11.sp)
+            }
             TextButton(onClick = {
                 DatePickerDialog(
                     context,
@@ -818,6 +845,30 @@ internal fun DailyPlanDashboardScreen(
                     selectedDate.dayOfMonth
                 ).show()
             }) { Text("تحديد العيد", fontSize = 11.sp) }
+        }
+        if (showIslamicCalendar) {
+            IslamicCalendarDialog(
+                palette = palette,
+                initialDate = selectedDate,
+                initialOffsetDays = hijriOffsetDays,
+                onOffsetChanged = { value ->
+                    runCatching { calendarPreferencesStore.saveOffsetDays(value) }
+                        .onSuccess { hijriOffsetLoad = Result.success(value) }
+                        .onFailure { failure -> hijriOffsetLoad = Result.failure(failure) }
+                },
+                onDismiss = { showIslamicCalendar = false },
+                onUseDate = { date ->
+                    selectedDate = date
+                    showIslamicCalendar = false
+                }
+            )
+        }
+        if (hijriOffsetLoad.isFailure) {
+            Text(
+                "تعذر قراءة إعداد تصحيح التقويم الهجري؛ لن نستخدم تصنيفاً تلقائياً للأعياد حتى إصلاح الإعداد.",
+                color = MaterialTheme.colorScheme.error,
+                fontSize = 10.sp
+            )
         }
         if (showEidKindDialog && pendingEidDate != null) {
             val targetDate = requireNotNull(pendingEidDate)
@@ -978,7 +1029,7 @@ internal fun DailyPlanDashboardScreen(
                     Button(
                         enabled = selectedDate <= today && selectedClosureLoad.isSuccess &&
                             selectedPlanLoad.isSuccess && quranProgressError == null && prayerDayLoad.isSuccess &&
-                            eidDatesLoad.isSuccess,
+                            eidDatesLoad.isSuccess && hijriOffsetLoad.isSuccess,
                         onClick = {
                             runCatching {
                                 DailyPlanClosureCoordinator.closeDay(

@@ -202,3 +202,12 @@ Dedup:
 - The selected Eid-date map is passed to the closure coordinator. The resulting archive stores its day kind, so later edits to the Eid calendar do not mutate closed history.
 - Added Android instrumentation coverage for persistence, reload, and removal of Eid dates. CI compiles these instrumentation sources but does not execute them on an emulator/device.
 - Exact-head CI is pending; PR #43 remains draft/unmerged. No APK or device acceptance is claimed.
+
+
+## Islamic calendar integration — 2026-12-09
+- Added an offline Hijri calendar based on Android's HijrahChronology (Umm al-Qura implementation), with Arabic month names, Gregorian equivalents, month navigation, and a user-controlled local adjustment from -2 to +2 days for local moon-sighting differences.
+- The calendar marks Eid al-Fitr (1 Shawwal), Eid al-Adha (10 Dhul Hijjah), the days of Tashreeq (11–13 Dhul Hijjah), Arafah, the first ten days of Dhul Hijjah, Ramadan, and Ashura. It separately highlights Fridays and Mondays/Thursdays.
+- Selecting a date displays the five prayer times plus sunrise using the existing PrayerTimeCalculator and the user's existing prayer location, timezone, calculation method, Asr rule, high-latitude rule, and minute adjustments. The existing manual timetable is shown only for its matching current local date; the app does not misrepresent one manual day's times as historical/future times.
+- The selected date can be applied directly to Daily Plan. Automatically detected Eid dates are passed to the existing day-classification/closure flow, while explicit user Eid overrides remain higher priority. Closed-day archive snapshots remain immutable.
+- Added JVM tests for Hijri month construction, Eid/Arafah markers, weekday markers, date adjustment, month rollover, and invalid adjustment values.
+- Calendar dates are estimates from the device's Umm al-Qura chronology, not a declaration of local moon sighting. The adjustment exists so the user can align the display with their local authority. Exact-head CI and device verification are still pending.

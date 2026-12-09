@@ -1053,3 +1053,14 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - The selected Eid-date map is passed to the closure coordinator. The resulting archive stores its day kind, so later edits to the Eid calendar do not mutate closed history.
 - Added Android instrumentation coverage for persistence, reload, and removal of Eid dates. CI compiles these instrumentation sources but does not execute them on an emulator/device.
 - Exact-head CI is pending; PR #43 remains draft/unmerged. No APK or device acceptance is claimed.
+
+
+## Islamic calendar — added to Daily Plan workstream (2026-12-09)
+- [x] Offline Hijri month engine with Arabic labels, Gregorian dates, month navigation, and local adjustment setting.
+- [x] Mark Eid al-Fitr, Eid al-Adha, Arafah, Tashreeq, Ramadan, Ashura, and the first ten days of Dhul Hijjah.
+- [x] Highlight Fridays and Mondays/Thursdays.
+- [x] Show date-specific prayer times through the existing prayer calculation settings and engine.
+- [x] Apply the selected calendar date to Daily Plan and feed automatically detected Eid dates into day closure classification.
+- [ ] Run exact-HEAD CI for the calendar commit; resolve any Kotlin/test/lint failures.
+- [ ] Verify dates and prayer times on Huawei MatePad 2023 and a phone; compare local Hijri date with the user's official local moon-sighting authority.
+- [ ] Consider an optional date-specific manual prayer timetable workflow for users who do not use calculated prayer times.

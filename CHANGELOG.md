@@ -1198,3 +1198,11 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - The selected Eid-date map is passed to the closure coordinator. The resulting archive stores its day kind, so later edits to the Eid calendar do not mutate closed history.
 - Added Android instrumentation coverage for persistence, reload, and removal of Eid dates. CI compiles these instrumentation sources but does not execute them on an emulator/device.
 - Exact-head CI is pending; PR #43 remains draft/unmerged. No APK or device acceptance is claimed.
+
+
+## 2026-12-09 — Islamic Hijri calendar (feature branch, validation pending)
+- Added offline Hijri calendar with Arabic month names, Gregorian mapping, month navigation, and local +/-2-day adjustment.
+- Added markers for both Eids, Arafah, Tashreeq, Ramadan, Ashura, first ten days of Dhul Hijjah, Fridays, and Mondays/Thursdays.
+- Added selected-date prayer times using the existing configured calculation engine and location; manual times are not reused for unrelated dates.
+- Connected inferred Eid dates to Daily Plan closure classification while preserving manual overrides and immutable closed-day archives.
+- Added JVM unit tests. Exact-head CI and device acceptance remain pending; no APK produced.

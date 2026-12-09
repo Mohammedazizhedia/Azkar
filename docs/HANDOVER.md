@@ -1282,3 +1282,16 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - The selected Eid-date map is passed to the closure coordinator. The resulting archive stores its day kind, so later edits to the Eid calendar do not mutate closed history.
 - Added Android instrumentation coverage for persistence, reload, and removal of Eid dates. CI compiles these instrumentation sources but does not execute them on an emulator/device.
 - Exact-head CI is pending; PR #43 remains draft/unmerged. No APK or device acceptance is claimed.
+
+
+## Handover — Islamic Hijri calendar work in progress (2026-12-09)
+- Current branch: feature/daily-plan-accountability-2026-12-09; PR #43 remains Draft and unmerged.
+- New domain: androidApp/src/main/java/ai/bfb/azkar/domain/calendar/IslamicCalendarEngine.kt.
+- New local preferences: androidApp/src/main/java/ai/bfb/azkar/data/calendar/IslamicCalendarPreferencesStore.kt.
+- New UI: androidApp/src/main/java/ai/bfb/azkar/IslamicCalendarDialog.kt, launched from the Daily Plan header.
+- Daily Plan now combines inferred Hijri Eid dates with user-managed Eid overrides; manual overrides win. The existing DailyPlanEngine continues to classify Friday independently. The calendar marks Mondays/Thursdays for optional fasting.
+- Prayer times reuse SharedPreferencesPrayerDashboardRepository and PrayerTimeCalculator; no duplicate prayer calculation source was introduced.
+- Manual prayer schedule caveat: only show it for the configured timezone's current date. For other dates the calendar explains that the single manual schedule is not date-specific.
+- New JVM test: androidApp/src/test/java/ai/bfb/azkar/domain/calendar/IslamicCalendarEngineTest.kt.
+- Next: inspect the final commit diff, run exact-HEAD CI, fix any failures, then test month boundaries and selected-date prayer times on real devices. Do not build Release or merge PR #43 without approval.
+- Bubble/curtain work remains out of scope and untouched.
