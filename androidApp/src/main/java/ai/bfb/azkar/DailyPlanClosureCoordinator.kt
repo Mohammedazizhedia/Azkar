@@ -164,7 +164,7 @@ internal object DailyPlanClosureCoordinator {
                     .put("firstPage", progress.firstPage)
                     .put("lastPage", progress.lastPage)
                     .put("visitedPages", JSONArray().apply {
-                        progress.visitedInRange.sorted().forEach(::put)
+                        progress.visitedInRange.sorted().forEach { page -> put(page) }
                     }))
             }
         }
