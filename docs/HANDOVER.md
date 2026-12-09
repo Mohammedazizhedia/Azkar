@@ -1339,3 +1339,12 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - Chain scheduling is now lifecycle-aware: it cancels/clears active bubbles when the app leaves STARTED state and resumes only while the app is foregrounded.
 
 - Chain bubbles now remain available after reaching the top while expanded for reading; the lifetime cleanup resumes after the user collapses the bubble (long-press burst still removes it).
+
+
+## Bubble PR #71 — very long dhikr readability gate (2026-12-09)
+- User explicitly requires very long adhkar to display appropriately. This is a mandatory gate for the in-app orb, outside-app orb and every chain bubble.
+- Compose in-app orb and ChainOfBubblesOverlay currently place the original string in vertically scrollable content. OutsideAppDhikrBubbleService still renders a bounded TextView with adaptive auto-sizing but no explicit internal scroll container; this is not sufficient proof for arbitrarily long text.
+- Required: collapsed compact preview is allowed only when one tap opens the exact complete text; expanded circle must support vertical reading scroll; no truncation/ellipsis/summary/character or line cap; preserve RTL and diacritics; reading scroll must not drag/dismiss/burst; accessibility exposes full text.
+- Criteria were added to spec section 16, PROJECT_STATE, CHANGELOG and PR #71 body. Outside-app scroll implementation and UI/device verification remain OPEN.
+- Branch head after documentation updates: `4df4770eddec0bdd75bf5db8c544c3a11e59ab73`. PR #71 remains open Draft and unmerged.
+- CI #2246 is still running on older event SHA `1e0d209f1df484e1e1b7874705b8833eccb518fe`; earlier #2240 failed on `windowParams` before the source fix. Neither proves the latest head. No APK/device QA claimed.
