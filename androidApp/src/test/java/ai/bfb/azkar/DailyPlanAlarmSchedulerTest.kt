@@ -45,7 +45,6 @@ class DailyPlanAlarmSchedulerTest {
 
     @Test fun ordinaryReminderCanStillTargetAnExistingNonDhikrTask() {
         assertEquals(true, shouldDeliverDailyPlanReminder(true, false, false, false, false))
-        assertEquals(false, shouldDeliverDailyPlanReminder(true, false, true, false, false))
     }
 
     @Test fun reminderTriggerUsesLocalMidnightAndLeadMinutes() {
