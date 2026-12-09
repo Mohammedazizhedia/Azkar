@@ -1017,3 +1017,9 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 
 - [x] نقل اختبارات المحرك والـ Coordinator إلى JVM unit tests لتدخل ضمن `:androidApp:testDebugUnitTest`.
 - [ ] اختبارات SharedPreferences ما زالت Android instrumentation؛ workflow الحالي يترجمها فقط ولا يشغلها على Emulator.
+
+
+## Latest verification
+- GitHub Actions run 1963 failed in Kotlin compilation because the Elvis fallback comparison in `DailyPlanClosureCoordinator.kt` was parsed with the wrong precedence.
+- Corrected the expression by parenthesizing the fallback progress comparison. Fix commit: `0b620af341d6ec603bfed5e86bc0eccc462b56a3`.
+- A fresh CI run is required; no passing result is claimed yet. Debug APK and release APK jobs were skipped in run 1963; no APK was produced by that run.
