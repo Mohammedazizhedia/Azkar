@@ -156,6 +156,8 @@ jobs:
           )"
           EXPECTED_CERT_SHA256="$(tr -d '\r\n' < docs/DEBUG_SIGNING_CERT_SHA256)"
           EXPECTED_CERT_SHA256="${EXPECTED_CERT_SHA256,,}"
+          echo "Configured keystore certificate SHA-256: $ACTUAL_CERT_SHA256"
+          echo "Expected uploaded Debug certificate SHA-256: $EXPECTED_CERT_SHA256"
           if [[ "$ACTUAL_CERT_SHA256" != "$EXPECTED_CERT_SHA256" ]]; then
             echo "::error::The provided Debug keystore does not match the pinned Azkar Debug certificate."
             exit 1
