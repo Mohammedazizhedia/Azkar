@@ -461,3 +461,12 @@ The Debug application remains isolated as `ai.bfb.azkar.debug`. CI must use a pr
 
 - Any non-STOP notification or lifecycle command must ensure foreground promotion before it can return from `onStartCommand`, including when a PendingIntent recreates the service.
 - A fresh service instance cannot infer that an Activity is visible; default to background and require Activity lifecycle synchronization to explicitly set foreground. Existing service instances continue to use ACTION_FOREGROUND/ACTION_BACKGROUND.
+
+
+## Debug signing key continuity and clean-install baseline — 2026-12-09
+
+- The user approved uninstalling the currently installed Build 10 before installing the next Debug APK; this permits a clean install rather than an in-place update from the old certificate.
+- Retain the existing GitHub signing secrets unchanged. The permanent Debug signing certificate pin is `57fd77f3d60faa95c362668b89c83cfe80a4ffd32f9f68edcf731d5b2064ce3c`.
+- Set `docs/INSTALLED_DEBUG_CERT_SHA256` to the same fingerprint as the canonical pin to record the approved clean-install baseline. This is not key generation or rotation.
+- Every future Debug APK must be signed by the same pinned certificate. Any future rotation requires explicit user approval and a documented migration/backup plan. Never silently generate an ephemeral key.
+- Uninstalling the current app can erase local app data; advise a backup first. Debug only; no Release APK.
