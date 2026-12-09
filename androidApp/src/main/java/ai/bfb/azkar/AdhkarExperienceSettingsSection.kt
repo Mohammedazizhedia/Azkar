@@ -1,6 +1,9 @@
 package ai.bfb.azkar
 
 import android.app.TimePickerDialog
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
 import java.util.Locale
 
 import ai.bfb.azkar.data.experience.SharedPreferencesAdhkarExperiencePreferencesRepository
@@ -12,6 +15,9 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
@@ -47,10 +53,30 @@ internal fun AdhkarExperienceSettingsSection() {
         mutableStateOf(runCatching { repository.loadRestoration() }.getOrDefault(HiddenAdhkarRestorationPreferences()))
     }
     var storageError by remember { mutableStateOf<String?>(null) }
+    var showOverlayPermissionDialog by remember { mutableStateOf(false) }
+    var pendingOverlayEnable by remember { mutableStateOf(false) }
+    val overlayPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) {
+        if (pendingOverlayEnable) {
+            pendingOverlayEnable = false
+            if (Settings.canDrawOverlays(context)) {
+                saveBubble(bubble.copy(showOutsideApp = true))
+            } else {
+                storageError = "لم يُمنح إذن الظهور فوق التطبيقات؛ ستظل الفقاعة الخارجية متوقفة."
+            }
+        }
+    }
 
     fun saveBubble(next: DhikrBubblePreferences) {
         runCatching { repository.saveBubble(next) }
-            .onSuccess { bubble = next; storageError = null }
+            .onSuccess {
+            bubble = next
+            storageError = null
+            OutsideAppDhikrBubbleService.sync(
+                context.applicationContext, next, "سبحان الله وبحمده", appForeground = true
+            )
+        }
             .onFailure { storageError = it.message ?: "تعذر حفظ إعدادات الفقاعة" }
     }
     fun saveCurtain(next: AdhkarCurtainPreferences) {
@@ -75,8 +101,19 @@ internal fun AdhkarExperienceSettingsSection() {
                 PreferenceSwitchRow("داخل تطبيق Azkar", "تظهر أثناء تصفح الأذكار وباقي صفحات التطبيق المسموح بها.", bubble.showInApp) {
                     saveBubble(bubble.copy(showInApp = it))
                 }
-                PreferenceSwitchRow("خارج التطبيق", "يتطلب إذن الظهور فوق التطبيقات الأخرى على Android.", bubble.showOutsideApp) {
-                    saveBubble(bubble.copy(showOutsideApp = it))
+                PreferenceSwitchRow(
+                    "خارج التطبيق",
+                    if (Settings.canDrawOverlays(context)) "الإذن متاح على هذا الجهاز." else "يحتاج إذن الظهور فوق التطبيقات؛ لن تعمل الفقاعة قبل منحه.",
+                    bubble.showOutsideApp && Settings.canDrawOverlays(context)
+                ) { enabled ->
+                    if (!enabled) {
+                        saveBubble(bubble.copy(showOutsideApp = false))
+                    } else if (Settings.canDrawOverlays(context)) {
+                        saveBubble(bubble.copy(showOutsideApp = true))
+                    } else {
+                        pendingOverlayEnable = true
+                        showOverlayPermissionDialog = true
+                    }
                 }
                 PreferenceSwitchRow("طلب الظهور على شاشة القفل", "يخضع لقيود Android والشركة المصنعة، ولا يمكن ضمانه على كل الأجهزة.", bubble.requestLockScreenVisibility) {
                     saveBubble(bubble.copy(requestLockScreenVisibility = it))
@@ -239,7 +276,34 @@ internal fun AdhkarExperienceSettingsSection() {
                 Text("زر التراجع العادي يحتفظ بوظيفته الحالية. الضغط المطول عليه يستعيد جميع الأذكار المخفية.", style = MaterialTheme.typography.bodySmall)
             }
         }
-        if (storageError != null) {
+        if (showOverlayPermissionDialog) {
+        AlertDialog(
+            onDismissRequest = { showOverlayPermissionDialog = false; pendingOverlayEnable = false },
+            title = { Text("السماح بظهور فقاعة الذكر") },
+            text = {
+                Text("سيظهر عنصر عائم صغير فوق التطبيقات الأخرى لتذكيرك بالذكر. يمكنك إيقافه في أي وقت من إعدادات Azkar أو من إشعاره المستمر. Android سيطلب منك منح الإذن يدويًا من صفحة النظام.")
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    showOverlayPermissionDialog = false
+                    overlayPermissionLauncher.launch(
+                        Intent(
+                            Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                            Uri.parse("package:${context.packageName}")
+                        )
+                    )
+                }) { Text("فتح إعدادات الإذن") }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    showOverlayPermissionDialog = false
+                    pendingOverlayEnable = false
+                }) { Text("ليس الآن") }
+            }
+        )
+    }
+
+    if (storageError != null) {
             Text(storageError!!, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
         }
     }
