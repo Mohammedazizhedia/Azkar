@@ -1,3 +1,7 @@
+## Copy-to-tomorrow and Quran schedule — 2026-12-10
+
+Copy Today → Tomorrow retains tomorrow's V11 default routine and generated Quran Wird tasks, avoiding duplicate Quran schedules; custom non-Quran tasks are copied with completion reset. Exact-head CI and device acceptance remain open.
+
 ## Tomorrow plan copy compatibility — 2026-12-10
 
 The copy-today-to-tomorrow action now preserves tomorrow's automatically seeded defaults and copies only custom tasks, resetting completion and deduplicating V11 content by canonical master ID. Exact-head CI and device acceptance remain open.

@@ -1,3 +1,7 @@
+## 2026-12-10 — Quran tasks during plan copy
+
+- Generated Quran Wird tasks belong to their target date and must not be duplicated by copying the source date. Preserve target-date Quran tasks and copy only custom non-Quran tasks.
+
 ## 2026-12-10 — Copying today's plan to tomorrow
 
 - Do not copy stable default Morning/Evening/Sleep cards into tomorrow as random duplicate tasks; tomorrow already has its own date-scoped defaults.

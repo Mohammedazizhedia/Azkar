@@ -1,3 +1,8 @@
+## Copy-to-tomorrow preserves Quran schedule — 2026-12-10
+
+- Copy Today → Tomorrow preserves tomorrow's automatically seeded Morning/Evening/Sleep groups and the Quran tasks already generated for tomorrow.
+- Source generated Quran tasks are not copied as manual duplicates; custom non-Quran tasks are copied with completion reset and V11 Dhikr members are deduplicated against tomorrow's defaults.
+
 ## Copy-to-tomorrow compatibility — 2026-12-10
 
 - Copy Today → Tomorrow now preserves the already seeded tomorrow defaults, excludes today's stable default group cards from copying, and copies only user-added/custom tasks with completion reset.

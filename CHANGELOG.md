@@ -1,3 +1,7 @@
+## 2026-12-10 — Copy plan without duplicating Quran Wird
+
+- Copy Today → Tomorrow now preserves tomorrow's generated Quran Wird tasks as well as the V11 default routine, while copying custom non-Quran tasks only.
+
 ## 2026-12-10 — Tomorrow plan copy compatibility
 
 - Copy Today → Tomorrow now keeps tomorrow's automatic Morning/Evening/Sleep defaults, copies custom tasks only, resets copied completion, and deduplicates Dhikr by canonical V11 ID.

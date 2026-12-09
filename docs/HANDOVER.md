@@ -1,3 +1,7 @@
+## 2026-12-10 — Quran tasks during plan copy
+
+Copy Today → Tomorrow now preserves generated Quran Wird tasks already attached to the target date and does not copy the source date's generated Quran tasks as duplicates. Custom non-Quran tasks are copied with completion reset; V11 members are deduplicated against target defaults.
+
 ## 2026-12-10 — Tomorrow plan copy
 
 Copy Today → Tomorrow now retains the tomorrow date's own default routine cards and copies only custom tasks from today with completion reset. Canonical V11 IDs prevent a copied manual task from duplicating a member already present in a default group. Exact-head CI remains pending; do not claim validation or merge yet.

@@ -1,3 +1,7 @@
+## 2026-12-10 — Copy/Quran separation
+
+- Copy Today → Tomorrow preserves generated Quran tasks on the target date and does not duplicate source-generated Quran Wird tasks.
+- Custom non-Quran tasks are copied with completion reset and V11 member de-duplication.
 ## 2026-12-10 — Tomorrow plan copy
 
 - Copy Today → Tomorrow preserves tomorrow's automatic defaults, copies custom tasks only, resets completion, and deduplicates Dhikr by canonical V11 ID.
