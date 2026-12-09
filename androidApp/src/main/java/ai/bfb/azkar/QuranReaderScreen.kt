@@ -199,7 +199,7 @@ internal fun QuranReaderScreen(
     val activePackage = installedPackage
     LaunchedEffect(initialPage, activePackage, activeQuranTaskId) {
         val requestedPage = initialPage
-        if (requestedPage != null && activePackage != null && requestedPage in 1..604) {
+        if (requestedPage != null && (activePackage != null || madinahPagesInstalled) && requestedPage in 1..604) {
             selectedPage = requestedPage
             prefs.edit().putInt("last_read_page", requestedPage).apply()
             taskInitialPageReady = true
@@ -207,7 +207,7 @@ internal fun QuranReaderScreen(
         }
     }
     LaunchedEffect(selectedPage, activeQuranTaskId, initialPage) {
-        if (taskInitialPageReady && activeQuranTaskId != null && activePackage != null && initialPage != null && selectedPage != initialPage) onQuranPageViewed(selectedPage)
+        if (taskInitialPageReady && activeQuranTaskId != null && (activePackage != null || madinahPagesInstalled) && initialPage != null && selectedPage != initialPage) onQuranPageViewed(selectedPage)
     }
     fun performQuranSearch(query: String = searchQuery) {
         val surah = searchSurahFilter.toIntOrNull()
