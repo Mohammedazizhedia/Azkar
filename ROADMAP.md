@@ -1,3 +1,6 @@
+- [x] Align SharedPreferences fallback values with compact curtain defaults (18dp icons / 72% width); existing explicit user preferences remain intact.
+- [ ] Confirm CI on the newest branch head after the persisted-default correction.
+
 ## Curtain repair — CI correction status (2026-12-10)
 
 - [x] Inspect failed CI #2278 and identify the Kotlin syntax error at MainActivity.kt:1602.
