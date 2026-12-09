@@ -1,3 +1,17 @@
+## Daily Plan automatic routine — 2026-12-10
+
+- The recurring default plan is now designed as compact group cards, not one card per individual Dhikr. It seeds automatically once per date for today/tomorrow, preserving custom tasks and never re-adding a user-deleted default after initialization.
+- Morning group order: V11 `أذكار الصباح` → `الأوراد اليومية` → `الأحزاب الكبرى`; default time 06:00.
+- Evening group order: V11 `أذكار المساء` → `الأوراد اليومية` → `الأحزاب الكبرى`; default time 16:00.
+- Sleep group: V11 `أذكار النوم`; default 00:00 at the next local midnight (the end of the selected plan date).
+- Group sessions preserve the exact section order and deduplicate by the V11 canonical content ID. Shared daily-awrad/major-hizb items retain the same daily counter state when appearing in both morning/evening groups; they are not reset on switching sessions.
+- Default reminder lead for morning/evening is 10 minutes; sleep reminder is at the configured time. Schedule settings are available from the Daily Plan UI.
+- Quran Wird remains a separate generated task stream; its existing default schedule begins at 20:00 and remains independent from V11 `الأحزاب الكبرى`.
+- Prayer follow-up now defaults to enabled, 30 minutes after each configured prayer time, only when no saved follow-up preference exists. Existing saved preferences remain authoritative.
+- Prayer follow-up notification opens a focused view with the selected prayer branch expanded; the five prayer branches are individually collapsible rather than a long expanded list.
+- This implementation is on PR #80, still Draft/unmerged. Await exact-head CI after the current patch; no APK/device acceptance is claimed.
+- No version/build number, package identity, signing, V11 content, Quran reader, bubble/curtain, or Adhan behavior changes are included.
+
 ## Daily Plan reminders and session follow-up — 2026-12-09 (latest verified)
 
 - PR #78 unified Dhikr task navigation is merged into main at `4a1abfa0b5bbded73b19c399692f7c65e5bd45bf`.

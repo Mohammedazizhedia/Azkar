@@ -1,3 +1,14 @@
+## 2026-12-10 — Daily Plan recurring default routine
+
+- Automatically create one compact group card per routine section/date: Morning, Evening, Sleep. Do not require users to manually add the baseline V11 routine.
+- Morning order is `أذكار الصباح`, then `الأوراد اليومية`, then `الأحزاب الكبرى`; evening uses the same order with `أذكار المساء` first. Deduplicate within each group using the canonical V11 master content ID.
+- Morning/evening share the same daily-awrad and major-hizb counter state; switching between them never resets progress. Quran Wird is a separate schedule and must not be confused with V11 `الأحزاب الكبرى`.
+- Defaults: morning 06:00, evening 16:00, sleep 00:00 at the next local midnight; morning/evening reminder lead 10 minutes, sleep alert at its configured time. All three times are user-editable.
+- Seed once per plan date, preserve custom tasks, and use a per-date initialization marker so manually deleted default groups are not silently recreated.
+- Post-prayer follow-up defaults to enabled/30 minutes only when no stored preference exists; persisted user settings must not be overwritten.
+- Prayer reminder tap opens only the relevant prayer branch; the five fard prayers are individually collapsible.
+- Keep this work in PR #80 until exact-head CI and device acceptance pass.
+
 # Architecture & Product Decisions
 
 ## Daily Plan & Dhikr — merged and CI-validated (2026-12-07)

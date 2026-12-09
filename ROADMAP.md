@@ -1,3 +1,7 @@
+## Daily Plan automatic defaults — 2026-12-10
+
+PR #80 now includes the automatic V11 morning/evening/sleep routine, schedule controls, ordered grouped sessions, and focused prayer follow-up. Defaults: 06:00 morning, 16:00 evening, 00:00 next local midnight for sleep; 10-minute lead for morning/evening; prayer follow-up enabled at 30 minutes when no prior preference exists. Quran Wird remains separate at its existing 20:00 schedule. Next gates: exact-head CI, inspect current task completion/target mutation paths, verify notification permission and alarms on device, and test the focused prayer route on Huawei MatePad 2023 and Android phone. PR #80 is still Draft/unmerged; no APK or device test is claimed.
+
 ## Daily Plan reminder delivery safeguards — 2026-12-09
 
 PR #80 remains Draft/unmerged. Exact-head CI run [#48409821886](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48409821886) passed on `efb4159c3e7a2fb94a716f67777e5cfc4316d07f`; APK job skipped. Reminder delivery now rechecks current task existence/completion/priority, and MainActivity reschedules upcoming alarms when returning from notification settings. JVM tests cover stale/deleted/completed Dhikr reminders, priority gating, local midnight and DST gap/overlap. Remaining gates: exact-head CI for this new patch, inspect task mutation paths, test permission recovery/delivery on devices, UI navigation tests, Huawei MatePad 2023 and Android phone acceptance. No APK, merge, or issue completion is claimed.

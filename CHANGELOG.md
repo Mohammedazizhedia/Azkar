@@ -1,3 +1,13 @@
+## 2026-12-10 — Automatic Daily Plan routine and prayer follow-up UX
+
+- Added automatic per-date default groups for morning, evening and sleep from the V11 catalogue, in the requested order; canonical IDs prevent duplicate members inside each group.
+- Added editable schedule defaults: morning 06:00, evening 16:00, sleep 00:00 at the following local midnight; morning/evening reminders default to 10 minutes early.
+- Group cards open ordered Dhikr sessions and show member count/progress; existing custom tasks and counters are preserved.
+- Kept Quran Wird separate (existing 20:00 default) from V11 `الأحزاب الكبرى`.
+- Enabled post-prayer follow-up by default at 30 minutes only for installations with no saved preference; existing saved settings are preserved.
+- Follow-up notifications now open only the selected prayer accountability branch, with the five branches collapsed/expandable.
+- PR #80 remains Draft/unmerged; current patch requires exact-head CI and device acceptance. No APK generated.
+
 ## 2026-12-09 — Daily Plan reminder delivery safeguards
 
 - Exact-head CI run [#48409821886](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48409821886) passed on PR #80 head `efb4159c3e7a2fb94a716f67777e5cfc4316d07f`; APK job skipped.

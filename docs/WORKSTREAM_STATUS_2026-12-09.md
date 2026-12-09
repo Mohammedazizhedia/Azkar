@@ -1,3 +1,10 @@
+## 2026-12-10 — Daily Plan automatic defaults and prayer UX
+
+- Added auto-seeded compact V11 groups for morning, evening and sleep with explicit category order, canonical de-duplication, aggregate progress and ordered sessions.
+- Default schedule: 06:00 morning, 16:00 evening, 00:00 next local midnight sleep; morning/evening reminder lead 10 minutes; editable from Daily Plan.
+- Quran Wird remains a separate 20:00 task stream. V11 `الأحزاب الكبرى` are Dhikr catalogue entries, not Quran hizb.
+- Prayer follow-up defaults to enabled/30 minutes only when no saved user preference exists. Notification deep link focuses the relevant prayer; five branches are collapsible.
+- PR #80 remains Draft/unmerged. Exact-head CI and physical-device acceptance are outstanding. No APK is generated.
 ## Daily Plan reminder delivery safeguards — 2026-12-09
 
 - Verified exact-head CI run #48409821886 succeeded on PR #80 head `efb4159c3e7a2fb94a716f67777e5cfc4316d07f`; APK build was skipped.
