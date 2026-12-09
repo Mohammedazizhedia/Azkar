@@ -63,7 +63,7 @@ class QuranDownloadCatalogParserTest {
 
     @Test
     fun rejectsMissingLicenseAndInvalidHash() {
-        val missingLicense = validCatalogText().replace("\\"licenseName\\":\\"Creative Commons Attribution 3.0\\",", "").toByteArray()
+        val missingLicense = validCatalogText().replace("\"licenseName\":\"Creative Commons Attribution 3.0\",", "").toByteArray()
         assertThrows(Exception::class.java) {
             QuranDownloadCatalogParser.parse(missingLicense)
         }
