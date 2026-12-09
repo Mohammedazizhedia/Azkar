@@ -1189,7 +1189,9 @@ private fun AzkarApp(
     ) {
         ModalNavigationDrawer(
             drawerState = drawerState,
-            gesturesEnabled = isAdhkarExperienceRoute && curtainPreferences.enabled && curtainPreferences.openFromRightEdge,
+            // Edge-only gestures are handled by the content pointerInput below. Disable the
+            // Material drawer's broad swipe recognizer so a swipe in the middle of a list
+            // cannot open the curtain unexpectedly.
             drawerContent = {
                 ModalDrawerSheet(
                     modifier = Modifier.fillMaxWidth(curtainPreferences.widthPercent / 100f).widthIn(max = 380.dp),
@@ -1554,7 +1556,8 @@ private fun AzkarApp(
                 Column(
                     Modifier.fillMaxSize().padding(horizontal = 12.dp)
                         .pointerInput(isAdhkarExperienceRoute, curtainPreferences) {
-                            if (isAdhkarExperienceRoute && curtainPreferences.enabled && curtainPreferences.openFromLeftEdge) {
+                            if (isAdhkarExperienceRoute && curtainPreferences.enabled &&
+                                (curtainPreferences.openFromLeftEdge || curtainPreferences.openFromRightEdge)) {
                                 var startX = Float.POSITIVE_INFINITY
                                 var dragDistance = 0f
                                 detectHorizontalDragGestures(
@@ -1562,8 +1565,12 @@ private fun AzkarApp(
                                     onHorizontalDrag = { _, amount -> dragDistance += amount },
                                     onDragEnd = {
                                         val beganAtLeftEdge = startX <= size.width * 0.07f
-                                        val crossedThreshold = dragDistance >= size.width * 0.10f
-                                        if (beganAtLeftEdge && crossedThreshold && drawerState.isClosed) {
+                                        val beganAtRightEdge = startX >= size.width * 0.93f
+                                        val openedFromLeft = curtainPreferences.openFromLeftEdge &&
+                                            beganAtLeftEdge && dragDistance >= size.width * 0.10f
+                                        val openedFromRight = curtainPreferences.openFromRightEdge &&
+                                            beganAtRightEdge && dragDistance <= -size.width * 0.10f
+                                        if ((openedFromLeft || openedFromRight) && drawerState.isClosed) {
                                             scope.launch { drawerState.open() }
                                         }
                                         startX = Float.POSITIVE_INFINITY
