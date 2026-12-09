@@ -1005,3 +1005,14 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Add non-destructive content refresh/revision handling: protect reviewed/approved current packages and preserve other user staged/approved batches.
 - See `docs/content/ENCYCLOPEDIA_IMPORT_REVIEW.md` for exact audit results.
 - CI/Gradle and physical SAF import are not yet validated. No APK or merge is claimed.
+
+## 2026-12-09 — V11 projection audit and CI recovery
+
+**Active work:** PR #55 (Draft, unmerged), branch fix/v11-quran-surah-al-mulk-routing-2026-12-09.
+
+- Surah Al-Mulk source ID 69 remains untouched in V11 JSON but is excluded from the adhkar package; Quran/Mushaf must obtain it from the separate Tanzil Quran source. CI package generation is not equivalent to APK inclusion, durable hosting, or device installation.
+- master_items.groups is the authoritative category-membership matrix. by_sheet only supplies optional subgroup headings. Missing memberships and ambiguous exact-text matches are reported, not guessed or discarded.
+- V11's proposed Quran-dua section has 38 matrix memberships and 36 projection rows; IDs 221 and 224 remain in the section root. Regression tests cover this gap and duplicate-text ambiguity.
+- Expected content counts after routing: 289 adhkar / 348 placements / 25 groups / zero unclassified placements. One supplemental test record yields 290/349 after merge.
+- Two old tests expecting 290/349 and 291/350 were corrected. Previous CI run #48239217604 failed those two assertions; latest exact-head CI must pass before merge.
+- Exit gates: exact-head Gradle/JVM/Android-test-source/lint success; review DRAFT projection warnings; physical Android SAF JSON import; verify Al-Mulk opens from Quran/Mushaf source; human editorial review. No APK/merge/release claim. Preserve 0.3.0-dev / build 10, Debug-only.
