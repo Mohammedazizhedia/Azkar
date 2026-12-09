@@ -239,3 +239,13 @@ Dedup:
 - Extracted the automatic/manual Eid date merge into pure helper `mergeDailyPlanEidDates` in `DailyPlanDashboardScreen.kt`; the close flow continues to consume the same merged map. Manual classifications retain priority and the helper rejects unsupported Hijri offsets rather than silently classifying with an invalid setting.
 - Added `androidApp/src/test/java/ai/bfb/azkar/DailyPlanEidDateMapTest.kt` covering both inferred Eids, manual override precedence, preservation of manual dates outside the inference window, and invalid offsets.
 - Source commit: `76da8f1675399b7c314590e813f3b7a9de4b63f8`; test commit: `c9d03b2c448fa618f0b3e3b5fbae650768edff18`. These tests have been added but not executed in this session; exact-HEAD CI is still required. No APK built.
+
+
+## Daily Plan screen usability correction — 2026-12-09
+- User acceptance feedback: the plan experience shown in the installed APK was not professional; calendar and actionable links were not discoverable. The feature branch contained newer work than the installed APK, so source presence was not treated as proof of delivery.
+- Updated `DailyPlanDashboardScreen` so the entire page (date controls, prayer summary, weekly progress, adhkar groups, and task cards) participates in one vertical scroll. Previously, only the task list used a weighted LazyColumn while the preceding content remained in a non-scrolling parent, which could constrain or hide content on smaller viewports.
+- Promoted the Hijri calendar entry from a small text button to a visibly styled tonal action with a calendar/today icon.
+- Kept task behavior and persistence unchanged. Existing Quran task action resolves the configured surah/juz/hizb/page range against the installed offline Quran package and opens the reader at the first resolved page; adhkar task action opens the exact dhikr by stable ID; prayer action opens accountability. These are in-app navigation actions, not external web hyperlinks.
+- Commit: `c309d89deaa6eecd26e69c63e13af2fe624737fc`.
+- Exact-HEAD Actions is not yet available. No APK was generated and no device acceptance is claimed. This UI correction must pass compile/lint and be verified on Huawei MatePad 2023 and a phone before it is accepted.
+- Remaining work: improve the visual hierarchy of the overview and task cards; add sequential Quran wird navigation/progression and explicit source/range presentation; verify the task-to-reader navigation end-to-end; provide screenshots from a real built APK. Do not merge or mark complete on source inspection alone.
