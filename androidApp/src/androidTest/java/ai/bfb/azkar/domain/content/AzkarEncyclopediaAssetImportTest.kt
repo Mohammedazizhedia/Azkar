@@ -13,22 +13,43 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class AzkarEncyclopediaAssetImportTest {
     @Test
-    fun allReferencedQuranPassagesUseCanonicalOrnamentsNotLegacyBraces() {
+    fun QuranWrappersAreCanonicalInMasterRowsAndEveryBySheetProjectionMatches() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val root = JSONObject(
             context.assets.open("content/azkar-encyclopedia-v11.source.json")
                 .bufferedReader(Charsets.UTF_8).use { it.readText() }
         )
         val items = root.getJSONArray("master_items")
-        var canonicalPairs = 0
-        val legacyReferencedPassage = Regex("""\{[^{}]+\}\s*\[[^\]]+[:：]\s*[^\]]+\]""")
-        for (index in 0 until items.length()) {
-            val text = items.getJSONObject(index).optString("text")
-            assertFalse("Legacy Quran wrapper remains in source ID ${items.getJSONObject(index).optInt("id")}",
-                legacyReferencedPassage.containsMatchIn(text))
-            canonicalPairs += Regex("﴿[^﴿﴾]+﴾").findAll(text).count()
+        val masterTexts = buildSet {
+            var masterPairs = 0
+            val legacyReferencedPassage = Regex("""\{[^{}]+\}\s*\[[^\]]+[:：]\s*[^\]]+\]""")
+            for (index in 0 until items.length()) {
+                val text = items.getJSONObject(index).optString("text")
+                add(text)
+                assertFalse("Legacy Quran wrapper remains in master ID ${items.getJSONObject(index).optInt("id")}",
+                    legacyReferencedPassage.containsMatchIn(text))
+                masterPairs += Regex("﴿[^﴿﴾]+﴾").findAll(text).count()
+            }
+            assertEquals(144, masterPairs)
         }
-        assertEquals(144, canonicalPairs)
+
+        val bySheet = root.getJSONObject("by_sheet")
+        var projectionRows = 0
+        var projectionPairs = 0
+        for (sheetIndex in 0 until bySheet.length()) {
+            val entries = bySheet.getJSONArray(bySheet.names().getString(sheetIndex))
+            for (entryIndex in 0 until entries.length()) {
+                val entry = entries.optJSONObject(entryIndex) ?: continue
+                if (entry.optString("type") != "item") continue
+                val text = entry.optString("text")
+                projectionRows++
+                assertTrue("by_sheet projection must exactly match a master_items body", masterTexts.contains(text))
+                assertFalse("Legacy Quran wrapper remains in by_sheet", text.contains("{") || text.contains("}"))
+                projectionPairs += Regex("﴿[^﴿﴾]+﴾").findAll(text).count()
+            }
+        }
+        assertEquals(638, projectionRows)
+        assertEquals(313, projectionPairs)
     }
 
     @Test
