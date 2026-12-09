@@ -450,3 +450,8 @@ The Debug application remains isolated as `ai.bfb.azkar.debug`. CI must use a pr
 
 - A curtain edge recognizer must not claim horizontal gestures that start in the middle of the adhkar content. Filter the initial pointer-down against enabled physical edge zones before waiting for horizontal touch slop; use `requireUnconsumed=true` so child controls retain already-claimed gestures.
 - The framework drawer swipe recognizer remains disabled. Only a completed drag from a configured edge in the matching direction may open the curtain.
+
+
+## Notification action state propagation — 2026-12-09
+
+- When a foreground-service notification changes a persisted setting, any still-composed settings UI must observe the same SharedPreferences store and refresh its local state. The listener is scoped to the settings composable lifetime and removed on disposal.
