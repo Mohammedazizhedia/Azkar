@@ -1391,3 +1391,9 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - Added Android instrumentation cases for preference round-trip with long-text mode disabled, the safe default-on behavior for a missing preference, and backward compatibility with legacy `bubble_v1` JSON that predates `longTextDisplayEnabled`.
 - Commit: `ff2daf5623c27b05b86b9073fd1eb6312f6e2366`.
 - These are test-source additions only; they have not been executed. Exact-head CI and physical-device checks for long-text scrolling, gesture arbitration and TalkBack remain required.
+
+
+### Gesture-axis lock after recognition — 2026-12-09
+- Commit `89608ac05b0cebdd5b9300fe63269ff1920be8bf` locks the expanded outside-app orb gesture to the first decisive axis: vertical remains text scrolling; horizontal remains overlay drag/side-dismiss until pointer-up/cancel. This prevents a diagonal drift mid-scroll from changing the gesture into a window drag.
+- Uses `ViewConfiguration.scaledTouchSlop` rather than a fixed 8dp classifier threshold.
+- Source-level correction only. Latest-head CI, Android tests and physical phone/tablet QA remain outstanding.
