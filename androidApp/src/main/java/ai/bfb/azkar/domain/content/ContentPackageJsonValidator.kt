@@ -12,12 +12,19 @@ internal object ContentPackageJsonValidator {
 
     fun validate(json: String) {
         val root = JSONObject(json)
-        objectFields(root, setOf("schemaVersion", "contentVersion", "batch", "dhikr", "placements"), emptySet(), "$")
+        objectFields(root, setOf("schemaVersion", "contentVersion", "batch", "dhikr", "placements"), setOf("groupOrder"), "$")
         require(integer(root.get("schemaVersion"), "$.schemaVersion") == ContentPackage.CURRENT_SCHEMA_VERSION) { "$.schemaVersion must be integer 1" }
         nonBlank(root.get("contentVersion"), "$.contentVersion")
         validateBatch(root.getJSONObject("batch"))
         validateDhikr(root.getJSONArray("dhikr"))
         validatePlacements(root.getJSONArray("placements"))
+        if (root.has("groupOrder") && !root.isNull("groupOrder")) {
+            val order = root.getJSONArray("groupOrder")
+            val keys = buildList { for (index in 0 until order.length()) add(string(order.get(index), "$.groupOrder[$index]")) }
+            require(keys.all { it.isNotBlank() } && keys.distinct().size == keys.size) {
+                "$.groupOrder must contain unique non-blank keys"
+            }
+        }
     }
 
     private fun validateBatch(obj: JSONObject) {
