@@ -1499,3 +1499,15 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - Haptics/sound use the existing AccessibilitySettings repository and are read by the existing increment/decrement handlers; no inert switches were added.
 - The center is an initial working slice, not the complete 12-center Settings Studio. Still pending: card-vs-counter separation and per-scope appearance, source/virtue/repetition visibility, long-text controls, undo duration, double-tap protection and Cover Mode.
 - Latest code head: 91f0abd841825d69d39dad2b7995dbaebae243f8. CI for this exact head has not yet been observed. No APK, device test, merge, version/build/signing change.
+
+
+## Handover update — Dhikr card content controls — 2026-12-10
+
+- PR #98 remains Draft/open/unmerged on `feature/dhikr-encyclopedia-management-2026-12-10`.
+- Added device-persisted controls for showing/hiding virtue, source, source repetition wording and when-to-say note on dhikr cards.
+- Added an always-expanded details mode; disabling it restores the existing per-card expand/collapse interaction.
+- The source toggle now governs both the source-count summary and the source citation line. The repetition toggle governs source repetition wording in both locations.
+- Editorial verification status and repetition-review warning remain visible in the details panel.
+- Code commits: `544d58b0fba7df8ee8e366ae89920e53879b4db8` and `00212cf77a4a50695f735032d62c731e381c68a3`.
+- Prior run #48606346763 passed on older head `675387700ca6605faf4232918d73e03b653f8468`; it is not validation of the new UI code. No exact-head workflow run is currently associated with `00212cf77a4a50695f735032d62c731e381c68a3`.
+- No APK/Release, device test, merge, or package/version/build/signing change.
