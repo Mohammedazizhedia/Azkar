@@ -1371,3 +1371,15 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - [ ] Surface current/upcoming occasion adhkar and optional Daily Plan additions/reminders.
 - [ ] Add calendar source/authority selection, manual date adjustment and moon-sighting confirmation UX.
 - [ ] Exact-head CI and subsequent review; no APK/device acceptance/merge yet.
+
+
+## 2026-12-10 — Hijri occasion engine next steps
+
+- [x] Add typed placement-level triggers and explicit matcher; extend schema/import/codec compatibly.
+- [x] Triage Actions run #48596261162 and fix the missing `assertTrue` test import at the exact reported test location.
+- [ ] Obtain a fresh exact-head CI result for `c6d2f5b1e79ee4f2542d5318d12c08bddc4355ed`.
+- [ ] Build an opt-in current/upcoming occasion center using explicit reviewed mappings only.
+- [ ] Add optional, user-confirmed Daily Plan suggestions and reminders; never mutate the plan silently.
+- [ ] Add calendar authority/method selection, manual date adjustment and moon-sighting confirmation.
+- [ ] Reconcile mappings against the exact V11 source workbook before adding canonical tags.
+- No APK, device acceptance, or merge is claimed.
