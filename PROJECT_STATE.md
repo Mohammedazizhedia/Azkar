@@ -2291,3 +2291,13 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Preserved `timingNoteAr` as original free text. No automatic text-to-trigger inference and no occasion rules have been added to the canonical V11 source yet.
 - Added unit tests for matching, invalid rules, import and codec round-trip. Exact-head CI run #48595588287 on `918d1b61838f383ddcc2fc51eedbdf466c243df9` was cancelled before any jobs started; no exact-head validation.
 - Still pending: wire matched placements to an optional occasion center/upcoming list, Daily Plan suggestions and reminders; review source-backed mappings; explicit moon-sighting confirmation and calendar authority settings. No APK, device test or merge.
+
+
+## 2026-12-10 — Exact-head CI triage and compiler fix
+
+- PR #98 remains Draft/open/unmerged. Latest code commit: `c6d2f5b1e79ee4f2542d5318d12c08bddc4355ed` (`[build] fix missing assertTrue test import`).
+- Inspected failed workflow run #48596261162. The Kotlin verification job failed on one test-source compiler error: `ContentPackageJsonCodecTest.kt:104` used `assertTrue` without importing it. Stable Debug keystore verification passed; Debug APK job was skipped.
+- Added the missing `org.junit.Assert.assertTrue` import only. This is a test compilation fix; no production behavior or app identity changed.
+- The new commit has no reported workflow run/status yet. Exact-head CI remains pending; do not treat the fix as validated until a fresh run completes.
+- Next: verify a fresh exact-head CI run; if green, continue with optional current/upcoming occasion presentation, opt-in Daily Plan suggestions/reminders, then calendar authority/manual adjustment UX. Keep V11 mappings explicit and source-reviewed; no heuristic mapping from `timingNoteAr`.
+- No APK/Release build, device test, merge, version/build/signing change.
