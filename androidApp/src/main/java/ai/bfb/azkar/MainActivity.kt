@@ -3827,6 +3827,20 @@ private fun AzkarApp(
                     syncDailyPlanDhikrTargets(changedItems.map { it.id })
                 },
                 ijtihadiGroupTargets = ijtihadiGroupTargets,
+                ijtihadiRules = ijtihadiCountRules,
+                ijtihadiRuleStorageError = ijtihadiRuleStorageError,
+                onSaveIjtihadiRules = { rules ->
+                    runCatching {
+                        ijtihadiCountRulesRepository.saveRules(rules)
+                        ijtihadiCountRules = rules
+                        ijtihadiRuleStorageError = null
+                        val changedItems = allAdhkar.filter { customTargets[it.id] != true }
+                        if (appSettings.useIjtihadiCounts) {
+                            changedItems.forEach { item -> targets = targets + (item.id to ijtihadiDefaultTarget(item)) }
+                            syncDailyPlanDhikrTargets(changedItems.map { it.id })
+                        }
+                    }.exceptionOrNull()?.message
+                },
                 onSetIjtihadiGroupCount = { groupKey, value ->
                     val updated = ijtihadiGroupTargets.toMutableMap()
                     if (value == null) {
@@ -5460,6 +5474,9 @@ private fun SettingsDialog(
     useIjtihadiCounts: Boolean,
     onSetUseIjtihadiCounts: (Boolean) -> Unit,
     ijtihadiGroupTargets: Map<String, Int>,
+    ijtihadiRules: List<IjtihadiCountRule>,
+    ijtihadiRuleStorageError: String?,
+    onSaveIjtihadiRules: (List<IjtihadiCountRule>) -> String?,
     onSetIjtihadiGroupCount: (String, Int?) -> Unit,
     targets: Map<String, Int>,
     customTargets: Map<String, Boolean>,
@@ -5483,6 +5500,12 @@ private fun SettingsDialog(
     var selectedSection by remember { mutableStateOf("general") }
     var dashboardGroupOrderMenuId by remember { mutableStateOf<String?>(null) }
     var itemSearch by remember { mutableStateOf("") }
+    var ruleSourceCountText by remember { mutableStateOf("") }
+    var ruleIjtihadiCountText by remember { mutableStateOf("") }
+    var ruleIsGlobal by remember { mutableStateOf(true) }
+    var selectedRuleGroupIds by remember { mutableStateOf(emptySet<String>()) }
+    var draftIjtihadiRules by remember(ijtihadiRules) { mutableStateOf(ijtihadiRules) }
+    var ijtihadiRuleEditorError by remember { mutableStateOf<String?>(null) }
     val context = LocalContext.current
     val prayerRepository = remember(context) { SharedPreferencesPrayerDashboardRepository(context.applicationContext) }
     var prayerSettings by remember(prayerRepository) { mutableStateOf(runCatching { prayerRepository.load() }.getOrNull()) }
