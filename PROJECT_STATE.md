@@ -2256,3 +2256,5 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Corrected legacy count handling: explicit user-authored source-file ijtihadi counts are active and preserved; no automatic fallback to 7 is created when absent. Resolution order: placement override > most-specific matching rule evaluated against original source count > explicit legacy source-file ijtihadi count > original source count.
 - Dropbox currently exposes V10 XLSX and V11 JSON; V11 JSON `custom_count` is blank in inspected `master_items` and `by_sheet`. Exact original workbook-to-JSON reconciliation remains pending; V10 is not substituted for V11.
 - Central management UI, per-placement UI integration, occasion/name schema, Hijri event triggers, and app-wide wiring remain pending. No APK/Release, device test, or merge.
+
+- Added `initializeCopiedPlacementOverride(destinationPlacementId, sourceActiveCount)` to snapshot the source placement's current active count into a new independent destination override. The move/copy UI/service still needs to invoke it when copying an existing placement.
