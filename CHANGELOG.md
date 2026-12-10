@@ -1385,3 +1385,11 @@ Quran metadata provenance audit
 - Fixed two reminder-window test fixtures that previously generated negative timestamps; production guards remain unchanged.
 - Preserved the current Quran reader/Mushaf path and excluded unrelated PR #80 publisher/workflow changes.
 - Pending exact-head CI and review. Not merged; no APK or device test.
+
+
+## 2026-12-10 — Daily Plan/prayer integration and project memory archive merged
+
+- Merged PR #90 (`c6566e8188d126b988a26e3bd660e5874f99ec99`): clean-main memory index and eight preserved historical Dropbox Markdown source documents. Exact-head CI run #48459601127 passed.
+- Merged PR #89 (`189c471dcf6932bc8c57a896dddc6657093b8651`): selective Daily Plan grouped routines/progress, reminder replay/closure, prayer automation/accountability, missed-prayer history and task-specific prayer-row routing. Exact-head CI run #48457869061 passed.
+- Closed original PRs #74 and #80 unmerged after confirming their source material/functionality was preserved or already present; original branches retained for traceability.
+- Kotlin, unit tests, Android test compilation, lint, Quran/Tanzil validation and Debug signing checks passed on both PR heads. APK jobs were skipped; no APK or device acceptance is claimed.
