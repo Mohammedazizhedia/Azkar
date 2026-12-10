@@ -158,7 +158,7 @@ internal data class Dhikr(
     val virtue: String,
     val source: String,
     val initialTarget: Int,
-    val ijtihadiTarget: Int = suggestedIjtihadiCount(initialTarget),
+    val ijtihadiTarget: Int? = null,
     val targetOptions: List<Int> = emptyList(),
     val categoryId: String = "sample",
     val categoryLabel: String = "أذكار",
@@ -183,8 +183,7 @@ private fun ContentPackage.toDisplayAdhkar(): List<Dhikr> {
                 source = item.referenceText ?: "لم يُدرج مصدر لهذا الذكر في الحزمة.",
                 initialTarget = placement.repetition.defaultCount
                     ?: placement.repetition.options.firstOrNull() ?: 1,
-                ijtihadiTarget = placement.repetition.ijtihadiCount
-                    ?: suggestedIjtihadiCount(placement.repetition.defaultCount),
+                ijtihadiTarget = placement.repetition.ijtihadiCount,
                 targetOptions = if (placement.repetition.selectionPolicy == CountSelectionPolicy.USER_SELECTABLE) {
                     placement.repetition.options.distinct()
                 } else emptyList(),
@@ -913,7 +912,8 @@ private fun AzkarApp(
     fun ijtihadiDefaultTarget(item: Dhikr): Int =
         (item.subgroupId?.let { ijtihadiGroupTargets["subgroup:$it"] }
             ?: ijtihadiGroupTargets["section:${item.categoryId}"]
-            ?: item.ijtihadiTarget).coerceAtLeast(1)
+            ?: item.ijtihadiTarget
+            ?: normalDefaultTarget(item)).coerceAtLeast(1)
     fun effectiveDefaultTarget(item: Dhikr): Int =
         if (appSettings.useIjtihadiCounts) ijtihadiDefaultTarget(item) else normalDefaultTarget(item)
     var showGroupTargetDialog by remember { mutableStateOf(false) }
@@ -5958,12 +5958,21 @@ private fun SettingsDialog(
                         }
                         ijtihadiRows.forEach { (key, label) ->
                             val sample = if (key.startsWith("subgroup:")) adhkar.first { it.subgroupId == key.removePrefix("subgroup:") } else adhkar.first { it.categoryId == key.removePrefix("section:") }
-                            val fallback = sample.ijtihadiTarget
-                            var value by remember(key, ijtihadiGroupTargets[key]) { mutableStateOf((ijtihadiGroupTargets[key] ?: fallback).toString()) }
+                            val sourceIjtihadiCount = sample.ijtihadiTarget
+                            var value by remember(key, ijtihadiGroupTargets[key]) {
+                                mutableStateOf((ijtihadiGroupTargets[key] ?: sourceIjtihadiCount)?.toString().orEmpty())
+                            }
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Column(Modifier.weight(1f)) {
                                     Text(label, color = palette.text, fontSize = 11.sp)
-                                    Text(if (ijtihadiGroupTargets[key] == null) "الاقتراح المحسوب: $fallback" else "عدد اجتهادي مخصص للمجموعة", color = palette.muted, fontSize = 9.sp)
+                                    Text(
+                                        when {
+                                            ijtihadiGroupTargets[key] != null -> "عدد اجتهادي مخصص للمجموعة"
+                                            sourceIjtihadiCount != null -> "عدد اجتهادي وارد من ملف المصدر"
+                                            else -> "لم يُحدد عدد اجتهادي؛ أدخل اختيارك عند الحاجة"
+                                        },
+                                        color = palette.muted, fontSize = 9.sp
+                                    )
                                 }
                                 OutlinedTextField(value, { value = it.filter(Char::isDigit).take(5) }, modifier = Modifier.width(70.dp), singleLine = true)
                                 IconButton(onClick = { value.toIntOrNull()?.takeIf { it > 0 }?.let { onSetIjtihadiGroupCount(key, it) } }) { Icon(Icons.Default.Check, contentDescription = "حفظ العدد الاجتهادي", tint = palette.accent) }
