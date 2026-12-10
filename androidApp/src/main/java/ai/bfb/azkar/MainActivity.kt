@@ -7568,7 +7568,9 @@ private fun ContentManagementScreen(
             matrixPackage.placements.groupBy { it.sectionId to it.subgroupId }
         }
         val matrixPlacementsByDhikr = remember(matrixPackage.batch.id, matrixPackage.batch.revision) {
-            matrixPackage.placements.groupBy { it.dhikrId }
+            matrixPackage.placements.groupBy { it.dhikrId }.mapValues { (_, placements) ->
+                placements.sortedWith(compareBy({ it.sectionTitleAr.orEmpty() }, { it.subgroupTitleAr.orEmpty() }, { it.position }))
+            }
         }
         val matrixPlacementById = remember(matrixPackage.batch.id, matrixPackage.batch.revision) {
             matrixPackage.placements.associateBy { it.id }
@@ -7624,10 +7626,14 @@ private fun ContentManagementScreen(
         val matrixGroupOrderRank = remember(matrixGroupOrder) {
             matrixGroupOrder.withIndex().associate { it.value to it.index }
         }
-        val matrixGroups = (baseMatrixGroups + additionalMatrixGroups).sortedBy { group ->
-            matrixGroupOrderRank[group.key] ?: Int.MAX_VALUE
+        val matrixGroups = remember(baseMatrixGroups, additionalMatrixGroups, matrixGroupOrderRank) {
+            (baseMatrixGroups + additionalMatrixGroups).sortedBy { group ->
+                matrixGroupOrderRank[group.key] ?: Int.MAX_VALUE
+            }
         }
-        val matrixGroupByScope = matrixGroups.associateBy { it.sectionId to it.subgroupId }
+        val matrixGroupByScope = remember(matrixGroups) {
+            matrixGroups.associateBy { it.sectionId to it.subgroupId }
+        }
         var showAddMatrixGroup by remember { mutableStateOf(false) }
         var showRenameMatrixGroup by remember { mutableStateOf(false) }
         var editingMatrixGroup by remember { mutableStateOf<ContentMatrixGroupOption?>(null) }
@@ -7714,9 +7720,11 @@ private fun ContentManagementScreen(
                     placement.subgroupId?.let { put(it, 2) }
                 }
             ).effectiveCount
-        val filteredRecords = matrixPackage.dhikr.filter { record ->
-            matrixQuery.isBlank() || record.titleAr.contains(matrixQuery, ignoreCase = true) ||
-                record.bodyAr.contains(matrixQuery, ignoreCase = true)
+        val filteredRecords = remember(matrixPackage.dhikr, matrixQuery) {
+            matrixPackage.dhikr.filter { record ->
+                matrixQuery.isBlank() || record.titleAr.contains(matrixQuery, ignoreCase = true) ||
+                    record.bodyAr.contains(matrixQuery, ignoreCase = true)
+            }
         }
         AlertDialog(
             onDismissRequest = { showMembershipMatrix = false },
@@ -7806,7 +7814,6 @@ private fun ContentManagementScreen(
                     ) {
                         items(filteredRecords, key = { it.id }) { record ->
                             val sourceChoices = matrixPlacementsByDhikr[record.id].orEmpty()
-                                .sortedWith(compareBy({ it.sectionTitleAr.orEmpty() }, { it.subgroupTitleAr.orEmpty() }, { it.position }))
                             var sourceMenuExpanded by remember(record.id) { mutableStateOf(false) }
                             val selectedSource = sourceChoices.firstOrNull { it.id == matrixCountSourceByDhikr[record.id] }
                                 ?: sourceChoices.firstOrNull()
