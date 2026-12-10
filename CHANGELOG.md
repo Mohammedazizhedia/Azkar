@@ -1396,3 +1396,5 @@ Quran metadata provenance audit
 - Added unit and Android instrumentation tests. Exact-head CI is pending; PR #98 remains Draft/open/unmerged. No APK or device test.
 
 - Added a repository helper and Android test for copying the source placement's active count into an independent destination override; caller wiring remains pending.
+
+- Clarified source provenance: GitHub V11 JSON has 291 master rows but blank `custom_count`; Dropbox's filename V11 JSON internally says V10; available XLSX is V10 only. No V11 XLSX found in Library. Exact workbook comparison remains blocked until the actual V11 workbook is available.
