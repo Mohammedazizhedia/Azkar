@@ -563,3 +563,14 @@ The Debug application remains isolated as `ai.bfb.azkar.debug`. CI must use a pr
 - A count-target change must preserve current progress. Hiding a completed dhikr is a visibility action, not deletion; restoration and Undo remain available.
 - Counter haptics and sound are user preferences and must be wired to actual counter interactions. Defaults: haptics enabled, sound disabled.
 - Advanced settings should be progressively disclosed; do not expose a control until its persistence and behavior are implemented and tested.
+
+
+## قرارات مركز إعدادات الأذكار — محتوى البطاقة — 2026-12-10
+
+- تفضيلات إظهار الفائدة والفضل والمصدر ووصف التكرار ووقت القول إعدادات عرض محلية مستقلة عن بيانات الموسوعة.
+- القيم الافتراضية تحافظ على السلوك السابق: العناصر ظاهرة، والتفاصيل قابلة للفتح والإغلاق.
+- وضع «عرض التفاصيل دائمًا» بديل عن الفتح اليدوي، ويمكن الرجوع للوضع القابل للطي.
+- إخفاء المصدر يخفي ملخص العدد/العبارة المصدرية وسطر الاستشهاد معًا؛ وإخفاء وصف التكرار يخفي العبارة في جميع مواضع عرضها.
+- لا تسمح هذه المفاتيح بإخفاء حالة التوثيق أو تحذير مراجعة العدد داخل لوحة التفاصيل.
+- لا تغيّر تفضيلات العرض نص الذكر أو المصدر المرجعي أو العدد المستهدف أو التقدم.
+- لا تُضاف إعدادات شكلية أخرى قبل ربطها بسلوك محفوظ واختبارها.
