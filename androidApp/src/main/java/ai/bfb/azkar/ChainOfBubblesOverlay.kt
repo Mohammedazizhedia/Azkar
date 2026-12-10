@@ -199,7 +199,7 @@ private fun RisingBubbleItem(
             .offset(x = x, y = y)
             .graphicsLayer { scaleX = burstScale; scaleY = burstScale; alpha = burstAlpha }
             .size(diameter)
-            .shadow(14.dp, CircleShape, clip = false)
+            .shadow(14.dp * bubbleAlpha, CircleShape, clip = false)
             .clip(CircleShape)
             .background(
                 Brush.radialGradient(
