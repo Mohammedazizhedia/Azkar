@@ -549,6 +549,9 @@ All listed tests are authored or planned; none are represented as executed until
 
  
 ## 2026-12-10 — Consolidated bubble acceptance
+- [x] Add JVM coverage for the 45-second rise default, valid 15/180-second endpoints, and rejection outside the supported range.
+- [x] Keep in-app and outside-app opacity semantics aligned: fade bubble fill/border/shadow/highlight while keeping dhikr text and the collapse control readable.
+- [x] Expose the Lavender palette alongside Aurora, Pearl, and Ocean in the settings selector.
 - [ ] Exact-head CI passes on `integration/bubble-consolidation-2026-12-10`; verify the tested SHA is the current branch head.
 - [ ] Confirm Debug APK job actually runs and uploads an APK (quality-report artifacts alone are not an APK).
 - [ ] Verify APK package ID, version/build, and Debug signing certificate; do not alter Release signing or secrets.
