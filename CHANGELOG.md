@@ -1,3 +1,11 @@
+## 2026-12-10 — Structured Hijri occasion trigger foundation
+
+- Added placement-level structured triggers for Islamic events, Hijri months/dates/ranges and weekdays, plus a pure matcher using the existing Hijri calendar day model.
+- Extended content schema v1, JSON codec and V11/legacy JSON import paths without changing existing free-text occasion notes.
+- Added regression tests for matching, validation, importer behavior and codec round-trip. Exact-head CI is pending; no APK, device test or merge.
+
+---
+
 ## 2026-12-10 — تثبيت V11 كمصدر موسوعة الأذكار المرجعي
 
 - تم توثيق V11 كمصدر JSON المرجعي الوحيد لموسوعة الأذكار، ببصمة Git blob `2d83b10d6f82bab92ed3ace96bf4e5f6e5d9a3ce`.
