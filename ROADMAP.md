@@ -1,3 +1,16 @@
+## Optimization — parallel performance follow-up (2026-12-11)
+
+- [x] PR #98: move encyclopedia matrix placement construction, count snapshots, override persistence, staged revision write and rollback cleanup to IO; snapshot mutable Compose state on Main first.
+- [x] PR #99: isolate the one-second prayer countdown into a dedicated composable; keep parent dashboard tick minute-aligned.
+- [ ] Exact-head CI for PR #98 [#2560](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48658044636) — in progress.
+- [ ] Exact-head CI for PR #99 [#2563](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48658632908) — in progress.
+- [ ] Review failure/cancellation/double-submit behavior for the matrix transaction.
+- [ ] Verify prayer countdown at prayer boundaries, midnight, timezone changes, DST, and ON_RESUME.
+- [ ] Measure recomposition/frame-time and responsiveness on Huawei MatePad 2023 and an Android phone.
+- [ ] Keep both PRs Draft until CI and device acceptance pass; no APK/Release or merge yet.
+
+---
+
 ## V11 — خط أساس الموسوعة المعتمد تقنيًا (2026-12-10)
 
 - [x] تثبيت ملف V11 كمصدر JSON المرجعي الوحيد في التطبيق؛ blob SHA: `2d83b10d6f82bab92ed3ace96bf4e5f6e5d9a3ce`.
