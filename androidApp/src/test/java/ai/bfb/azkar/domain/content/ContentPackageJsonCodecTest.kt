@@ -2,6 +2,7 @@ package ai.bfb.azkar.domain.content
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ContentPackageJsonCodecTest {
