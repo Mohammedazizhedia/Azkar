@@ -475,6 +475,11 @@ private fun AzkarApp(
     var showVerificationColors by remember { mutableStateOf(prefs.getBoolean("show_verification_colors", true)) }
     var verificationColorStyle by remember { mutableStateOf((prefs.getString("verification_color_style", "SIDE_BAR") ?: "SIDE_BAR").takeIf { it in setOf("SIDE_BAR", "CORNER", "BORDER") } ?: "SIDE_BAR") }
     var showCompletedDhikr by remember { mutableStateOf(prefs.getBoolean("show_completed_dhikr", false)) }
+    var showDhikrVirtue by remember { mutableStateOf(prefs.getBoolean("dhikr_card_show_virtue", true)) }
+    var showDhikrSource by remember { mutableStateOf(prefs.getBoolean("dhikr_card_show_source", true)) }
+    var showDhikrRepetition by remember { mutableStateOf(prefs.getBoolean("dhikr_card_show_repetition", true)) }
+    var showDhikrTiming by remember { mutableStateOf(prefs.getBoolean("dhikr_card_show_timing", true)) }
+    var dhikrDetailsAlwaysExpanded by remember { mutableStateOf(prefs.getBoolean("dhikr_card_details_always_expanded", false)) }
     var dailyPlanRemindersEnabled by remember { mutableStateOf(prefs.getBoolean("daily_plan_reminders_enabled", true)) }
     var missedDhikrRemindersEnabled by remember { mutableStateOf(prefs.getBoolean("missed_dhikr_reminders_enabled", false)) }
     var showAppearance by remember { mutableStateOf(false) }
@@ -2440,6 +2445,11 @@ private fun AzkarApp(
                         DhikrCard(
                             dhikr = dhikr,
                             showVerificationColors = showVerificationColors,
+                            showVirtue = showDhikrVirtue,
+                            showSource = showDhikrSource,
+                            showRepetitionDescription = showDhikrRepetition,
+                            showTimingNote = showDhikrTiming,
+                            detailsAlwaysExpanded = dhikrDetailsAlwaysExpanded,
                             verificationColorStyle = verificationColorStyle,
                             onEditDhikr = { edited -> personalizationRepository.save(edited); personalizationRevision++ },
                             onDismissCompleted = {
@@ -3908,6 +3918,16 @@ private fun AzkarApp(
                 globalTarget = globalTarget,
                 categoryTargets = categoryTargets,
                 completionBehavior = appSettings.completionBehavior,
+                showDhikrVirtue = showDhikrVirtue,
+                onSetShowDhikrVirtue = { enabled -> showDhikrVirtue = enabled; prefs.edit().putBoolean("dhikr_card_show_virtue", enabled).apply() },
+                showDhikrSource = showDhikrSource,
+                onSetShowDhikrSource = { enabled -> showDhikrSource = enabled; prefs.edit().putBoolean("dhikr_card_show_source", enabled).apply() },
+                showDhikrRepetition = showDhikrRepetition,
+                onSetShowDhikrRepetition = { enabled -> showDhikrRepetition = enabled; prefs.edit().putBoolean("dhikr_card_show_repetition", enabled).apply() },
+                showDhikrTiming = showDhikrTiming,
+                onSetShowDhikrTiming = { enabled -> showDhikrTiming = enabled; prefs.edit().putBoolean("dhikr_card_show_timing", enabled).apply() },
+                dhikrDetailsAlwaysExpanded = dhikrDetailsAlwaysExpanded,
+                onSetDhikrDetailsAlwaysExpanded = { enabled -> dhikrDetailsAlwaysExpanded = enabled; prefs.edit().putBoolean("dhikr_card_details_always_expanded", enabled).apply() },
                 openLeafGroupsDirectly = openLeafGroupsDirectly,
                 onSetOpenLeafGroupsDirectly = { enabled ->
                     openLeafGroupsDirectly = enabled
@@ -4110,6 +4130,11 @@ private fun DhikrCard(
     reorderVisibleIds: List<String>,
     target: Int, count: Int, targetOptions: List<Int>,
     showIjtihadiCountNote: Boolean = false,
+    showVirtue: Boolean = true,
+    showSource: Boolean = true,
+    showRepetitionDescription: Boolean = true,
+    showTimingNote: Boolean = true,
+    detailsAlwaysExpanded: Boolean = false,
     isFavorite: Boolean, onToggleFavorite: () -> Unit,
     note: String, onSaveNote: (String) -> Unit,
     onMoveToTrash: () -> Unit,
@@ -4173,7 +4198,7 @@ private fun DhikrCard(
                 )
             }
     ) {
-        var showDetails by remember(dhikr.id) { mutableStateOf(false) }
+        var showDetails by remember(dhikr.id, detailsAlwaysExpanded) { mutableStateOf(detailsAlwaysExpanded) }
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (showVerificationColors && verificationColorStyle == "SIDE_BAR") {
                 Box(Modifier.width(4.dp).height(22.dp).clip(RoundedCornerShape(4.dp)).background(verificationColor))
@@ -4283,7 +4308,7 @@ private fun DhikrCard(
                 modifier = Modifier.fillMaxWidth()
             )
         }
-        dhikr.timingNoteAr?.takeIf { it.isNotBlank() }?.let { timing ->
+        if (showTimingNote) dhikr.timingNoteAr?.takeIf { it.isNotBlank() }?.let { timing ->
             Text(
                 "متى يقال: $timing",
                 color = palette.accent,
@@ -4329,15 +4354,17 @@ private fun DhikrCard(
                 modifier = Modifier.fillMaxWidth().padding(top = 2.dp, bottom = 4.dp))
         }
         Spacer(Modifier.height(6.dp))
-        TextButton(onClick = { showDetails = !showDetails }, contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp), modifier = Modifier.align(Alignment.Start).heightIn(min = 32.dp)) {
+        if (!detailsAlwaysExpanded) TextButton(onClick = { showDetails = !showDetails }, contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp), modifier = Modifier.align(Alignment.Start).heightIn(min = 32.dp)) {
             Text(if (showDetails) "إخفاء الفائدة والمصدر" else "عرض الفائدة والمصدر", fontSize = 11.sp)
             Icon(if (showDetails) Icons.Default.ExpandLess else Icons.Default.ExpandMore, contentDescription = null)
         }
         if (showDetails) {
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(palette.background.copy(alpha = .55f)).padding(10.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                Text("الفائدة والفضل", color = palette.accent, fontSize = (12 * fontScale).sp, fontWeight = FontWeight.Bold)
-                Text(dhikr.virtue, color = palette.text, fontSize = (12 * fontScale).sp, lineHeight = (19 * fontScale).sp)
-                Text("المصدر: ${dhikr.source}", color = palette.muted, fontSize = (10 * fontScale).sp, lineHeight = (15 * fontScale).sp)
+                if (showVirtue) {
+                    Text("الفائدة والفضل", color = palette.accent, fontSize = (12 * fontScale).sp, fontWeight = FontWeight.Bold)
+                    Text(dhikr.virtue, color = palette.text, fontSize = (12 * fontScale).sp, lineHeight = (19 * fontScale).sp)
+                }
+                if (showSource) Text("المصدر: ${dhikr.source}", color = palette.muted, fontSize = (10 * fontScale).sp, lineHeight = (15 * fontScale).sp)
                 val editorialStatusLabel = when (dhikr.editorialStatus) {
                     ai.bfb.azkar.domain.content.EditorialStatus.VERIFIED -> "موثّق"
                     ai.bfb.azkar.domain.content.EditorialStatus.IJTIHAD -> "اجتهادي"
@@ -4346,7 +4373,7 @@ private fun DhikrCard(
                     ai.bfb.azkar.domain.content.EditorialStatus.USER_SUBMITTED_UNVERIFIED -> "غير موثّق"
                 }
                 Text("حالة التوثيق: $editorialStatusLabel", color = if (showVerificationColors) ensureContrast(verificationColor, listOf(palette.surface)) else palette.muted, fontSize = (10 * fontScale).sp, fontWeight = FontWeight.SemiBold)
-                dhikr.repetitionDescription?.takeIf { it.isNotBlank() }?.let { Text("وصف التكرار في المصدر: $it", color = palette.muted, fontSize = (10 * fontScale).sp, lineHeight = (15 * fontScale).sp) }
+                if (showRepetitionDescription) dhikr.repetitionDescription?.takeIf { it.isNotBlank() }?.let { Text("وصف التكرار في المصدر: $it", color = palette.muted, fontSize = (10 * fontScale).sp, lineHeight = (15 * fontScale).sp) }
                 if (dhikr.repetitionNeedsReview) Text("العدد يحتاج مراجعة؛ القيمة الحالية للعداد الشخصي وليست اعتمادًا للعدد.", color = Color(0xFF9A6419), fontSize = (10 * fontScale).sp, lineHeight = (15 * fontScale).sp)
             }
         }
@@ -5568,6 +5595,16 @@ private fun SettingsDialog(
     timeFormatPreference: TimeFormatPreference,
     onSetTimeFormatPreference: (TimeFormatPreference) -> Unit,
     completionBehavior: CompletionBehavior,
+    showDhikrVirtue: Boolean,
+    onSetShowDhikrVirtue: (Boolean) -> Unit,
+    showDhikrSource: Boolean,
+    onSetShowDhikrSource: (Boolean) -> Unit,
+    showDhikrRepetition: Boolean,
+    onSetShowDhikrRepetition: (Boolean) -> Unit,
+    showDhikrTiming: Boolean,
+    onSetShowDhikrTiming: (Boolean) -> Unit,
+    dhikrDetailsAlwaysExpanded: Boolean,
+    onSetDhikrDetailsAlwaysExpanded: (Boolean) -> Unit,
     openLeafGroupsDirectly: Boolean,
     onSetOpenLeafGroupsDirectly: (Boolean) -> Unit,
     onSetCompletionBehavior: (CompletionBehavior) -> Unit,
@@ -5859,6 +5896,26 @@ private fun SettingsDialog(
                             }
                         }
                         Text("الإخفاء لا يحذف الذكر ولا يمس تقدمه؛ ويمكن إظهاره مجددًا من خيار الأذكار المكتملة.", color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp)
+                        HorizontalDivider(color = palette.accent.copy(alpha = .16f))
+                        Text("محتوى بطاقة الذكر", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        listOf(
+                            Triple("الفائدة والفضل", showDhikrVirtue, onSetShowDhikrVirtue),
+                            Triple("المصدر", showDhikrSource, onSetShowDhikrSource),
+                            Triple("وصف التكرار الوارد في المصدر", showDhikrRepetition, onSetShowDhikrRepetition),
+                            Triple("وقت القول", showDhikrTiming, onSetShowDhikrTiming)
+                        ).forEach { (label, enabled, onChange) ->
+                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                Text(label, color = palette.text, fontSize = 11.sp, modifier = Modifier.weight(1f))
+                                Switch(checked = enabled, onCheckedChange = onChange)
+                            }
+                        }
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text("عرض التفاصيل دائمًا", color = palette.text, fontSize = 11.sp)
+                                Text("عند الإيقاف تظل التفاصيل قابلة للفتح من داخل البطاقة.", color = palette.muted, fontSize = 10.sp)
+                            }
+                            Switch(checked = dhikrDetailsAlwaysExpanded, onCheckedChange = onSetDhikrDetailsAlwaysExpanded)
+                        }
                         HorizontalDivider(color = palette.accent.copy(alpha = .16f))
                         Text("استجابة العداد", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                         Row(verticalAlignment = Alignment.CenterVertically) {
