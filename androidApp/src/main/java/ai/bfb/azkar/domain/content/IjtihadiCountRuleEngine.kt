@@ -70,7 +70,11 @@ object IjtihadiCountRuleEngine {
             return ResolvedDhikrCount(sourceCount, placementOverride, DhikrCountOrigin.PLACEMENT_OVERRIDE)
         }
         if (sourceCount == null) {
-            return ResolvedDhikrCount(null, null, DhikrCountOrigin.SOURCE)
+            return if (sourceFileIjtihadiCount != null) {
+                ResolvedDhikrCount(null, sourceFileIjtihadiCount, DhikrCountOrigin.SOURCE_FILE_IJTIHADI)
+            } else {
+                ResolvedDhikrCount(null, null, DhikrCountOrigin.SOURCE)
+            }
         }
         val matching = rules.filter { rule ->
             rule.enabled && rule.sourceCount == sourceCount &&
