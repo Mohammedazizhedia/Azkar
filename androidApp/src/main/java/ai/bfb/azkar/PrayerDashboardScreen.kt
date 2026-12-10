@@ -123,8 +123,10 @@ internal fun PrayerDashboardScreen(
     LaunchedEffect(Unit) {
         while (true) {
             clock = System.currentTimeMillis()
-            val untilNextMinute = 60_000L - (clock % 60_000L)
-            delay(untilNextMinute.coerceAtLeast(250L))
+            // Keep next-prayer highlighting responsive without invalidating the
+            // whole dashboard every second. The countdown card remains one-second precise.
+            val untilNextRefresh = 15_000L - (clock % 15_000L)
+            delay(untilNextRefresh.coerceAtLeast(250L))
         }
     }
     val now = remember(settings, clock) {
