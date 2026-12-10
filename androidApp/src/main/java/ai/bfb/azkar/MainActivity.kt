@@ -4410,21 +4410,6 @@ private fun DhikrCard(
 }
 
 
-
-) {
-    Column(Modifier.clickable(onClick = onClick).padding(horizontal = 8.dp, vertical = 3.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        AzkarGlassIconTile(
-            modifier = Modifier.size(32.dp),
-            accent = p.accent,
-            glow = p.glassGlow,
-            enabled = p.surface.alpha < 0.999f || p.glassGlow > 0f
-        ) {
-            Icon(icon, contentDescription = label, tint = p.accent, modifier = Modifier.size(18.dp))
-        }
-        Text(label, color = p.muted, fontSize = 10.sp)
-    }
-}
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun AppearanceSheet(
