@@ -1427,3 +1427,10 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - After saving, the UI returns to record review and refreshes the draft revision pointer; cancel leaves the draft unchanged.
 - Commit: `f534c4c480d7d9a13649efaa32f390bb034a94f3`. Exact-head CI run #48619494812 was created and is pending at this checkpoint; no test/build success is claimed yet. No APK, device test, release, or merge.
 - Remaining work: unify daily management (search/filter and hierarchy/placement editing outside the content-draft workflow), then implement the standalone Hijri occasions screen and explicit Daily Plan opt-in integration.
+
+
+## 2026-12-10 — Editor error feedback and verification state
+
+- Follow-up code commit `7c0d7758e76aab1d877280cd18f366b743bf438f` displays save/validation failures inside the staged record editor instead of leaving the user without visible feedback.
+- The PR head now points to this commit. A workflow lookup for this exact head returned no run; the earlier run #48619494812 for commit `f534c4c480d7d9a13649efaa32f390bb034a94f3` was cancelled and returned no jobs. Therefore this implementation is committed but **not yet CI-verified**.
+- No build, APK, device test, release, or merge is claimed.
