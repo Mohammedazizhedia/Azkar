@@ -7612,6 +7612,24 @@ private fun ContentManagementScreen(
                     .map { it.dhikrId }.toSet()
             })
         }
+        var matrixOrderByGroup by remember(matrixPackage.batch.id, matrixPackage.batch.revision) {
+            mutableStateOf(matrixGroups.associate { group ->
+                group.key to matrixPackage.placements
+                    .filter { it.sectionId == group.sectionId && it.subgroupId == group.subgroupId }
+                    .sortedBy { it.position }
+                    .map { it.dhikrId }
+            })
+        }
+        fun moveMatrixMember(groupKey: String, dhikrId: String, direction: Int) {
+            val currentOrder = matrixOrderByGroup[groupKey].orEmpty()
+            val currentIndex = currentOrder.indexOf(dhikrId)
+            val targetIndex = currentIndex + direction
+            if (currentIndex < 0 || targetIndex !in currentOrder.indices) return
+            matrixOrderByGroup = matrixOrderByGroup + (groupKey to currentOrder.toMutableList().apply {
+                val moved = removeAt(currentIndex)
+                add(targetIndex, moved)
+            })
+        }
         var matrixQuery by remember(matrixPackage.batch.id, matrixPackage.batch.revision) { mutableStateOf("") }
         var matrixCountSourceByDhikr by remember(matrixPackage.batch.id, matrixPackage.batch.revision) {
             mutableStateOf(matrixPackage.dhikr.associate { record ->
@@ -7755,15 +7773,45 @@ private fun ContentManagementScreen(
                                     matrixGroups.forEach { group ->
                                         val checked = record.id in matrixMembership[group.key].orEmpty()
                                         Box(Modifier.width(112.dp), contentAlignment = Alignment.Center) {
-                                            Checkbox(
-                                                checked = checked,
-                                                onCheckedChange = { nextChecked ->
-                                                    matrixMembership = matrixMembership.toMutableMap().also { updated ->
-                                                        val members = updated[group.key].orEmpty()
-                                                        updated[group.key] = if (nextChecked) members + record.id else members - record.id
+                                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                                Checkbox(
+                                                    checked = checked,
+                                                    onCheckedChange = { nextChecked ->
+                                                        matrixMembership = matrixMembership.toMutableMap().also { updated ->
+                                                            val members = updated[group.key].orEmpty()
+                                                            updated[group.key] = if (nextChecked) members + record.id else members - record.id
+                                                        }
+                                                        val currentOrder = matrixOrderByGroup[group.key].orEmpty()
+                                                        matrixOrderByGroup = matrixOrderByGroup + (
+                                                            group.key to if (nextChecked) {
+                                                                if (record.id in currentOrder) currentOrder else currentOrder + record.id
+                                                            } else currentOrder - record.id
+                                                        )
+                                                    }
+                                                )
+                                                if (checked) {
+                                                    Column {
+                                                        TextButton(
+                                                            onClick = { moveMatrixMember(group.key, record.id, -1) },
+                                                            enabled = matrixOrderByGroup[group.key].orEmpty().indexOf(record.id) > 0,
+                                                            contentPadding = PaddingValues(0.dp),
+                                                            modifier = Modifier.width(22.dp).height(18.dp)
+                                                        ) { Text("↑", fontSize = 9.sp, lineHeight = 10.sp) }
+                                                        TextButton(
+                                                            onClick = {
+                                                                val order = matrixOrderByGroup[group.key].orEmpty()
+                                                                if (order.indexOf(record.id) in 0 until (order.size - 1)) {
+                                                                    moveMatrixMember(group.key, record.id, 1)
+                                                                }
+                                                            },
+                                                            enabled = matrixOrderByGroup[group.key].orEmpty().indexOf(record.id) in
+                                                                0 until (matrixOrderByGroup[group.key].orEmpty().size - 1),
+                                                            contentPadding = PaddingValues(0.dp),
+                                                            modifier = Modifier.width(22.dp).height(18.dp)
+                                                        ) { Text("↓", fontSize = 9.sp, lineHeight = 10.sp) }
                                                     }
                                                 }
-                                            )
+                                            }
                                         }
                                     }
                                 }
@@ -7786,29 +7834,32 @@ private fun ContentManagementScreen(
                                             it.subgroupId == group.subgroupId &&
                                             it.dhikrId in members
                                     }
-                                    .sortedBy { it.position }
-                                val existingIds = existing.map { it.dhikrId }.toSet()
-                                val additions = (members - existingIds).sortedBy { dhikrId ->
+                                val existingByDhikrId = existing.associateBy { it.dhikrId }
+                                val requestedOrder = matrixOrderByGroup[group.key].orEmpty()
+                                    .filter { it in members }.distinct()
+                                val missingFromOrder = (members - requestedOrder.toSet()).sortedBy { dhikrId ->
                                     matrixPackage.placements.firstOrNull { it.id == matrixCountSourceByDhikr[dhikrId] }?.position
                                         ?: Int.MAX_VALUE
                                 }
-                                val combined = existing + additions.mapNotNull { dhikrId ->
-                                    val source = matrixPackage.placements
-                                        .firstOrNull { it.id == matrixCountSourceByDhikr[dhikrId] && it.dhikrId == dhikrId }
-                                        ?: matrixPackage.placements.firstOrNull { it.dhikrId == dhikrId }
-                                    source?.let {
-                                        val newId = "placement-copy-${java.util.UUID.randomUUID()}"
-                                        val copied = it.copy(
-                                            id = newId,
-                                            collection = group.collection,
-                                            sectionId = group.sectionId,
-                                            sectionTitleAr = group.sectionId?.let { group.sectionTitle },
-                                            subgroupId = group.subgroupId,
-                                            subgroupTitleAr = group.subgroupTitle
-                                        )
-                                        val effectiveCount = resolvePlacementEffectiveCount(it)
-                                        if (effectiveCount != null) pendingCountSnapshots += newId to effectiveCount
-                                        copied
+                                val combined = (requestedOrder + missingFromOrder).mapNotNull { dhikrId ->
+                                    existingByDhikrId[dhikrId] ?: run {
+                                        val source = matrixPackage.placements
+                                            .firstOrNull { it.id == matrixCountSourceByDhikr[dhikrId] && it.dhikrId == dhikrId }
+                                            ?: matrixPackage.placements.firstOrNull { it.dhikrId == dhikrId }
+                                        source?.let {
+                                            val newId = "placement-copy-${java.util.UUID.randomUUID()}"
+                                            val copied = it.copy(
+                                                id = newId,
+                                                collection = group.collection,
+                                                sectionId = group.sectionId,
+                                                sectionTitleAr = group.sectionId?.let { group.sectionTitle },
+                                                subgroupId = group.subgroupId,
+                                                subgroupTitleAr = group.subgroupTitle
+                                            )
+                                            val effectiveCount = resolvePlacementEffectiveCount(it)
+                                            if (effectiveCount != null) pendingCountSnapshots += newId to effectiveCount
+                                            copied
+                                        }
                                     }
                                 }
                                 combined.forEachIndexed { index, placement ->
@@ -8013,6 +8064,7 @@ private fun ContentManagementScreen(
                             }
                             additionalMatrixGroups = additionalMatrixGroups + group
                             matrixMembership = matrixMembership + (group.key to emptySet())
+                            matrixOrderByGroup = matrixOrderByGroup + (group.key to emptyList())
                             newMatrixGroupTitle = ""
                             createMatrixSubgroup = false
                             newMatrixParentSectionId = null
