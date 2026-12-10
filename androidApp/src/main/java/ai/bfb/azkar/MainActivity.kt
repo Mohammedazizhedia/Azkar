@@ -6930,6 +6930,8 @@ private fun ContentManagementScreen(
             errorMessage = null
             try {
                 action()
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
             } catch (failure: Exception) {
                 errorMessage = failure.message ?: fallbackMessage
             } finally {
