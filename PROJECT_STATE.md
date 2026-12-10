@@ -2289,5 +2289,5 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Added explicit matcher against the existing `IslamicCalendarDay` model. Only placements with structured triggers are selected.
 - Added optional `occasionTriggers` to content schema v1, JSON codec and V11/legacy JSON import paths; existing packages remain compatible when the field is absent.
 - Preserved `timingNoteAr` as original free text. No automatic text-to-trigger inference and no occasion rules have been added to the canonical V11 source yet.
-- Added unit tests for matching, invalid rules, import and codec round-trip. Exact-head CI is running on `918d1b61838f383ddcc2fc51eedbdf466c243df9`; do not claim pass until complete.
+- Added unit tests for matching, invalid rules, import and codec round-trip. Exact-head CI run #48595588287 on `918d1b61838f383ddcc2fc51eedbdf466c243df9` was cancelled before any jobs started; no exact-head validation.
 - Still pending: wire matched placements to an optional occasion center/upcoming list, Daily Plan suggestions and reminders; review source-backed mappings; explicit moon-sighting confirmation and calendar authority settings. No APK, device test or merge.
