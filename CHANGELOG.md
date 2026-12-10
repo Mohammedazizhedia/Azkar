@@ -1384,7 +1384,7 @@ Quran metadata provenance audit
 - Added direct routing from each prayer task to its matching accountability row.
 - Fixed two reminder-window test fixtures that previously generated negative timestamps; production guards remain unchanged.
 - Preserved the current Quran reader/Mushaf path and excluded unrelated PR #80 publisher/workflow changes.
-- Pending exact-head CI and review. Not merged; no APK or device test.
+- Historical status at the time of this entry: exact-head CI and review were pending. Superseded on 2026-12-10: exact-head CI run `48457869061` passed and PR #89 was merged to main as `189c471dcf6932bc8c57a896dddc6657093b8651`. No APK or device test was performed.
 
 
 ## 2026-12-10 — Daily Plan/prayer integration and project memory archive merged
