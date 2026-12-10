@@ -94,6 +94,13 @@ class PrayerAccountabilityTest {
         assertEquals(12, updated.prayers.sumOf { it.prayer.rawatibRequired })
     }
 
+    @Test fun followUpIsEnabledByDefaultAfterThirtyMinutes() {
+        val config = PostPrayerFollowUpConfig()
+        assertTrue(config.enabled)
+        assertEquals(30, config.defaultDelayMinutes)
+        assertTrue(config.isEnabledFor(FardPrayer.FAJR))
+    }
+
     @Test fun followUpDefaultsToThirtyMinutesAndSupportsPerPrayerOverrides() {
         val config = PostPrayerFollowUpConfig(
             enabled = true,
@@ -141,4 +148,32 @@ class PrayerAccountabilityTest {
         assertEquals(50, summary.onTimePercent)
         assertEquals(1, summary.unresolvedMissedCount)
     }
+    @Test fun missedPrayerReportListsAllMissedRecordsNewestFirstAndKeepsMakeupState() {
+        val olderDate = date.minusDays(2)
+        val newerDate = date.minusDays(1)
+        val older = PrayerAccountabilityDay.empty(olderDate).replace(
+            PrayerAccountabilityRecord(
+                olderDate,
+                FardPrayer.ISHA,
+                outcome = PrayerOutcome.MISSED,
+                missedReason = MissedPrayerReason.SLEEP
+            )
+        )
+        val newer = PrayerAccountabilityDay.empty(newerDate).replace(
+            PrayerAccountabilityRecord(
+                newerDate,
+                FardPrayer.FAJR,
+                outcome = PrayerOutcome.MISSED,
+                missedReason = MissedPrayerReason.WORK_OR_TRAVEL,
+                makeupCompleted = true
+            )
+        )
+        val report = missedPrayerRecords(listOf(older, newer))
+        assertEquals(listOf(newerDate, olderDate), report.map { it.date })
+        assertEquals(listOf(FardPrayer.FAJR, FardPrayer.ISHA), report.map { it.prayer })
+        assertTrue(report.first().makeupCompleted)
+        assertEquals(MissedPrayerReason.WORK_OR_TRAVEL, report.first().missedReason)
+    }
+
+
 }
