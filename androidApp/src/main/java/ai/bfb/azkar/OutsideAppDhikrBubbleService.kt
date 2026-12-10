@@ -261,7 +261,7 @@ internal class OutsideAppDhikrBubbleService : Service() {
         val highlight = View(this).apply {
             background = GradientDrawable().apply {
                 shape = GradientDrawable.OVAL
-                setColor(0x66FFFFFF)
+                setColor(android.graphics.Color.argb(0x66 * preferences.opacityPercent / 100, 255, 255, 255))
             }
             isClickable = false
         }
