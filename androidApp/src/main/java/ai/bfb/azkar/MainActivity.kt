@@ -7276,6 +7276,9 @@ private fun ContentManagementScreen(
         var showAddMatrixGroup by remember { mutableStateOf(false) }
         var newMatrixGroupTitle by remember { mutableStateOf("") }
         var newMatrixGroupCollection by remember { mutableStateOf(DhikrCollection.GENERAL) }
+        var createMatrixSubgroup by remember { mutableStateOf(false) }
+        var newMatrixParentSectionId by remember { mutableStateOf<String?>(null) }
+        var showMatrixParentMenu by remember { mutableStateOf(false) }
         var showMatrixCollectionMenu by remember { mutableStateOf(false) }
         var matrixMembership by remember(matrixPackage.batch.id, matrixPackage.batch.revision) {
             mutableStateOf(matrixGroups.associate { group ->
@@ -7305,7 +7308,7 @@ private fun ContentManagementScreen(
             text = {
                 Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        "كل صف ذكر واحد، وكل عمود مجموعة أو مجموعة فرعية. علامة الصح تعني أن الذكر يظهر فيها. عند إضافة ظهور جديد اختر القائمة التي تريد نسخ العدد الحالي منها؛ سيُحفظ العدد الجديد مستقلًا عن المصدر.",
+                        "كل صف ذكر واحد، وكل عمود مجموعة أو مجموعة فرعية. علامة الصح تعني أن الذكر يظهر فيها. للنسخ اترك المجموعة الأصلية محددة وأضف الجديدة؛ وللنقل أزل علامة المجموعة الأصلية وحدد الوجهة. اختر مصدر العدد قبل الحفظ ليُنسخ العدد الفعلي ويُحفظ مستقلًا.",
                         color = palette.muted, fontSize = 11.sp, lineHeight = 17.sp
                     )
                     OutlinedTextField(
@@ -7528,9 +7531,41 @@ private fun ContentManagementScreen(
                             onValueChange = { newMatrixGroupTitle = it.take(80) },
                             modifier = Modifier.fillMaxWidth(),
                             singleLine = true,
-                            label = { Text("اسم المجموعة") }
+                            label = { Text("اسم المجموعة أو المجموعة الفرعية") }
                         )
-                        Box {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Checkbox(
+                                checked = createMatrixSubgroup,
+                                onCheckedChange = { createMatrixSubgroup = it }
+                            )
+                            Text("إنشاء مجموعة فرعية داخل مجموعة رئيسية", color = palette.text, fontSize = 10.sp)
+                        }
+                        if (createMatrixSubgroup) {
+                            Box {
+                                OutlinedButton(onClick = { showMatrixParentMenu = true }) {
+                                    Text(
+                                        baseMatrixGroups.firstOrNull { it.subgroupId == null && it.sectionId == newMatrixParentSectionId }?.sectionTitle
+                                            ?: "اختر المجموعة الرئيسية"
+                                    )
+                                }
+                                DropdownMenu(
+                                    expanded = showMatrixParentMenu,
+                                    onDismissRequest = { showMatrixParentMenu = false }
+                                ) {
+                                    baseMatrixGroups.filter { it.subgroupId == null && it.sectionId != null }.forEach { parent ->
+                                        DropdownMenuItem(
+                                            text = { Text(parent.sectionTitle) },
+                                            onClick = {
+                                                newMatrixParentSectionId = parent.sectionId
+                                                newMatrixGroupCollection = parent.collection
+                                                showMatrixParentMenu = false
+                                            }
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                        if (!createMatrixSubgroup) Box {
                             OutlinedButton(onClick = { showMatrixCollectionMenu = true }) {
                                 Text(
                                     when (newMatrixGroupCollection) {
@@ -7579,22 +7614,49 @@ private fun ContentManagementScreen(
                 confirmButton = {
                     TextButton(onClick = {
                         val title = newMatrixGroupTitle.trim()
-                        if (title.isNotEmpty() && matrixGroups.none { it.sectionTitle.equals(title, ignoreCase = true) }) {
-                            val id = "custom-section-${java.util.UUID.randomUUID()}"
-                            val group = ContentMatrixGroupOption(
-                                key = "section:$id",
-                                sectionId = id,
-                                sectionTitle = title,
-                                subgroupId = null,
-                                subgroupTitle = null,
-                                collection = newMatrixGroupCollection
-                            )
+                        val parent = baseMatrixGroups.firstOrNull {
+                            it.subgroupId == null && it.sectionId == newMatrixParentSectionId && it.sectionId != null
+                        }
+                        val duplicate = if (createMatrixSubgroup) {
+                            parent == null || matrixGroups.any {
+                                it.sectionId == parent.sectionId && it.subgroupTitle.equals(title, ignoreCase = true)
+                            }
+                        } else {
+                            matrixGroups.any { it.subgroupId == null && it.sectionTitle.equals(title, ignoreCase = true) }
+                        }
+                        if (title.isNotEmpty() && !duplicate) {
+                            val id = "custom-${if (createMatrixSubgroup) "subgroup" else "section"}-${java.util.UUID.randomUUID()}"
+                            val group = if (createMatrixSubgroup) {
+                                ContentMatrixGroupOption(
+                                    key = "subgroup:${parent!!.sectionId}:$id",
+                                    sectionId = parent.sectionId,
+                                    sectionTitle = parent.sectionTitle,
+                                    subgroupId = id,
+                                    subgroupTitle = title,
+                                    collection = parent.collection
+                                )
+                            } else {
+                                ContentMatrixGroupOption(
+                                    key = "section:$id",
+                                    sectionId = id,
+                                    sectionTitle = title,
+                                    subgroupId = null,
+                                    subgroupTitle = null,
+                                    collection = newMatrixGroupCollection
+                                )
+                            }
                             additionalMatrixGroups = additionalMatrixGroups + group
                             matrixMembership = matrixMembership + (group.key to emptySet())
                             newMatrixGroupTitle = ""
+                            createMatrixSubgroup = false
+                            newMatrixParentSectionId = null
                             showAddMatrixGroup = false
                         } else {
-                            errorMessage = if (title.isEmpty()) "اكتب اسم المجموعة أولًا." else "اسم المجموعة موجود بالفعل."
+                            errorMessage = when {
+                                title.isEmpty() -> "اكتب اسم المجموعة أولًا."
+                                createMatrixSubgroup && parent == null -> "اختر المجموعة الرئيسية أولًا."
+                                else -> "اسم المجموعة موجود بالفعل."
+                            }
                         }
                     }) { Text("إضافة") }
                 },
