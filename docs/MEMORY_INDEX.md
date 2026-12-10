@@ -72,3 +72,13 @@ Dropbox remains the original location for the V10 workbook, V11 source JSON, leg
 ## 8. Evidence boundary
 
 This is a documentation-only refresh. No app source, package ID, version/build identity or signing material is changed. No APK/build or physical-device test is performed. The original #74 branch remains unmerged and unchanged.
+
+
+## 9. Dhikr encyclopedia management (2026-12-10)
+
+- Canonical specification and phased plan: `docs/DHIKR_ENCYCLOPEDIA_MANAGEMENT_ROADMAP_2026-12-10.md`.
+- Active implementation branch: `feature/dhikr-encyclopedia-management-2026-12-10`; started from main checkpoint `189c471dcf6932bc8c57a896dddc6657093b8651`.
+- The branch introduces a pure domain ijtihadi count rule engine and placement move/copy operations with unit tests. CI is not yet confirmed.
+- Important migration warning: V11 importer currently synthesizes ijtihadi defaults (including fallback 7); classify existing values before changing or migrating them.
+- Preserve V11 source verbatim; keep canonical dhikr separate from placements; use per-placement count overrides and local numbering.
+- No APK/build, device test, or merge.
