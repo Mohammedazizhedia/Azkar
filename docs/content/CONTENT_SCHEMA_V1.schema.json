@@ -91,7 +91,7 @@
         "hijriDay": { "type": ["integer", "null"], "minimum": 1, "maximum": 30 },
         "startHijriDay": { "type": ["integer", "null"], "minimum": 1, "maximum": 30 },
         "endHijriDay": { "type": ["integer", "null"], "minimum": 1, "maximum": 30 },
-        "weekdayIso": { "type": ["integer", "null], "minimum": 1, "maximum": 7 },
+        "weekdayIso": { "type": ["integer", "null"], "minimum": 1, "maximum": 7 },
         "labelAr": { "type": ["string", "null"] },
         "sourceReference": { "type": ["string", "null"] }
       },
