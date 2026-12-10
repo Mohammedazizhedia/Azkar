@@ -1361,3 +1361,13 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Source names are preserved; unnamed items display placement-local numbering. When-to-say metadata imports from XLSX/JSON and appears on cards/Focus Mode; users can edit it as device-only personalization.
 - Conditional ijtihadi rules and per-placement overrides are persistent and wired to active targets and Daily Plan without resetting progress.
 - Pending: structured Hijri triggers and automatic calendar surfacing, moon-sighting confirmation, exact V11 workbook reconciliation, day-boundary integration, and latest-head CI. No APK/Release/device test/merge.
+
+
+## 2026-12-10 — Hijri occasions linked to the encyclopedia (implementation foundation)
+
+- [x] Typed occasion-trigger model and explicit matcher added on PR #98.
+- [x] Content schema v1 and JSON importer/codec extended compatibly; legacy free-text timing notes remain untouched.
+- [ ] Add reviewed occasion mappings to V11 content.
+- [ ] Surface current/upcoming occasion adhkar and optional Daily Plan additions/reminders.
+- [ ] Add calendar source/authority selection, manual date adjustment and moon-sighting confirmation UX.
+- [ ] Exact-head CI and subsequent review; no APK/device acceptance/merge yet.
