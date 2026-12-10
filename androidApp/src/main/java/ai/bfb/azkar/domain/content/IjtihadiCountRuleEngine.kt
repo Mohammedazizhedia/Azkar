@@ -1,0 +1,99 @@
+package ai.bfb.azkar.domain.content
+
+/** User-authored rule; sourceCount always means the immutable source count. */
+data class IjtihadiCountRule(
+    val id: String,
+    val sourceCount: Int,
+    val ijtihadiCount: Int,
+    val groupIds: Set<String> = emptySet(),
+    val enabled: Boolean = true
+) {
+    init {
+        require(id.isNotBlank())
+        require(sourceCount > 0)
+        require(ijtihadiCount > 0)
+        require(groupIds.none { it.isBlank() })
+    }
+    val isGlobal: Boolean get() = groupIds.isEmpty()
+}
+
+enum class DhikrCountOrigin { PLACEMENT_OVERRIDE, IJTIHADI_RULE, SOURCE }
+
+data class ResolvedDhikrCount(
+    val sourceCount: Int?,
+    val effectiveCount: Int?,
+    val origin: DhikrCountOrigin,
+    val appliedRuleId: String? = null
+)
+
+class ConflictingIjtihadiCountRulesException(message: String) : IllegalArgumentException(message)
+
+/**
+ * Precedence: placement override > most-specific matching rule > source count.
+ * Rule matching always uses the source count, never a previous rule's output.
+ */
+object IjtihadiCountRuleEngine {
+    fun validate(rules: List<IjtihadiCountRule>) {
+        require(rules.map { it.id }.distinct().size == rules.size) {
+            "Ijtihadi rule IDs must be unique"
+        }
+        val enabled = rules.filter { it.enabled }
+        for (i in enabled.indices) {
+            val left = enabled[i]
+            for (j in i + 1 until enabled.size) {
+                val right = enabled[j]
+                if (left.sourceCount != right.sourceCount ||
+                    left.ijtihadiCount == right.ijtihadiCount ||
+                    !scopesOverlap(left.groupIds, right.groupIds)
+                ) continue
+                if (specificity(left.groupIds) == specificity(right.groupIds)) {
+                    throw ConflictingIjtihadiCountRulesException(
+                        "Conflicting rules " + left.id + " and " + right.id +
+                            " match source count " + left.sourceCount + " with equal group specificity."
+                    )
+                }
+            }
+        }
+    }
+
+    fun resolve(
+        sourceCount: Int?,
+        groupId: String?,
+        rules: List<IjtihadiCountRule>,
+        placementOverride: Int? = null
+    ): ResolvedDhikrCount {
+        require(placementOverride == null || placementOverride > 0)
+        validate(rules)
+        if (placementOverride != null) {
+            return ResolvedDhikrCount(sourceCount, placementOverride, DhikrCountOrigin.PLACEMENT_OVERRIDE)
+        }
+        if (sourceCount == null) {
+            return ResolvedDhikrCount(null, null, DhikrCountOrigin.SOURCE)
+        }
+        val matching = rules.filter { rule ->
+            rule.enabled && rule.sourceCount == sourceCount &&
+                (rule.isGlobal || (groupId != null && groupId in rule.groupIds))
+        }
+        if (matching.isEmpty()) {
+            return ResolvedDhikrCount(sourceCount, sourceCount, DhikrCountOrigin.SOURCE)
+        }
+        val bestSpecificity = matching.maxOf { specificity(it.groupIds) }
+        val winners = matching.filter { specificity(it.groupIds) == bestSpecificity }
+        val outputs = winners.map { it.ijtihadiCount }.distinct()
+        if (outputs.size > 1) {
+            throw ConflictingIjtihadiCountRulesException(
+                "Equally specific matching rules disagree for source count " + sourceCount
+            )
+        }
+        val winner = winners.first()
+        return ResolvedDhikrCount(
+            sourceCount, winner.ijtihadiCount, DhikrCountOrigin.IJTIHADI_RULE, winner.id
+        )
+    }
+
+    private fun scopesOverlap(a: Set<String>, b: Set<String>): Boolean =
+        a.isEmpty() || b.isEmpty() || a.any { it in b }
+
+    private fun specificity(groupIds: Set<String>): Int =
+        if (groupIds.isEmpty()) 0 else Int.MAX_VALUE - groupIds.size
+}
