@@ -7997,7 +7997,7 @@ private fun ContentManagementScreen(
                                                                 groupTitleOverridesSnapshot[it.key] ?: it.sectionTitle
                                                             } ?: placement.sectionTitleAr,
                                                             subgroupTitleAr = subgroupGroup?.let {
-                                                                matrixGroupTitleOverrides[it.key] ?: it.subgroupTitle
+                                                                groupTitleOverridesSnapshot[it.key] ?: it.subgroupTitle
                                                             } ?: placement.subgroupTitleAr
                                                         )
                                                     )
@@ -8005,7 +8005,7 @@ private fun ContentManagementScreen(
                                             }
                                             matrixPackage.dhikr.forEach { record ->
                                                 val hasMembership = matrixGroups.any { group ->
-                                                    record.id in matrixMembership[group.key].orEmpty()
+                                                    record.id in membershipSnapshot[group.key].orEmpty()
                                                 }
                                                 if (!hasMembership) {
                                                     val fallback = matrixPackage.placements.firstOrNull { it.dhikrId == record.id }
