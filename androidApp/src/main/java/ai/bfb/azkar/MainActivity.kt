@@ -6880,36 +6880,12 @@ private fun ContentManagementScreen(
     val repository = remember(context) { LocalContentRepository(context.applicationContext) }
     val screenPrefs = remember(context) { context.getSharedPreferences("azkar_content_ui", Context.MODE_PRIVATE) }
     var storageError by remember { mutableStateOf<String?>(null) }
-    var current by remember {
-        mutableStateOf(runCatching { repository.current() }.getOrElse {
-            storageError = it.message ?: "تعذرت قراءة الإصدار المعتمد."
-            null
-        })
-    }
-    var staged by remember(repository) {
-        mutableStateOf(runCatching {
-            repository.stagedRevisions().lastOrNull { it.contentVersion == "encyclopedia-v11-draft" }
-                ?: screenPrefs.getString("staged_batch_id", null)?.let { batchId ->
-                    val revision = screenPrefs.getInt("staged_revision", -1)
-                    if (revision > 0) repository.staged(batchId, revision) else null
-                } ?: repository.stagedRevisions().lastOrNull()
-        }.getOrElse {
-            storageError = it.message ?: "تعذرت قراءة المسودة المحفوظة."
-            null
-        })
-    }
-    var stagedRevisions by remember(repository) {
-        mutableStateOf(runCatching { repository.stagedRevisions() }.getOrElse {
-            storageError = it.message ?: "تعذرت قراءة سجل المسودات."
-            emptyList()
-        })
-    }
-    var approvedRevisions by remember(repository) {
-        mutableStateOf(runCatching { repository.approvedRevisions() }.getOrElse {
-            storageError = it.message ?: "تعذرت قراءة سجل الإصدارات المعتمدة."
-            emptyList()
-        })
-    }
+    var current by remember { mutableStateOf<ContentPackage?>(null) }
+    var staged by remember { mutableStateOf<ContentPackage?>(null) }
+    var stagedRevisions by remember { mutableStateOf<List<ContentPackage>>(emptyList()) }
+    var approvedRevisions by remember { mutableStateOf<List<ContentPackage>>(emptyList()) }
+    var isLoadingStorage by remember { mutableStateOf(true) }
+    var isStorageBusy by remember { mutableStateOf(false) }
     var rollbackCandidate by remember { mutableStateOf<ContentPackage?>(null) }
     var preview by remember { mutableStateOf<ContentPackageDiff?>(null) }
     var showImportDialog by remember { mutableStateOf(false) }
@@ -6929,19 +6905,59 @@ private fun ContentManagementScreen(
     var isImportingFile by remember { mutableStateOf(false) }
     val importScope = rememberCoroutineScope()
 
-    fun refreshRevisionHistory() {
-        runCatching {
+    suspend fun refreshRevisionHistory() {
+        val refreshed = withContext(Dispatchers.IO) {
             val refreshedCurrent = repository.current()
             val refreshedStaged = repository.stagedRevisions()
             val refreshedApproved = repository.approvedRevisions()
             Triple(refreshedCurrent, refreshedStaged, refreshedApproved)
-        }.onSuccess { refreshed ->
-            current = refreshed.first
-            stagedRevisions = refreshed.second
-            approvedRevisions = refreshed.third
+        }
+        current = refreshed.first
+        stagedRevisions = refreshed.second
+        approvedRevisions = refreshed.third
+        staged = refreshed.second.lastOrNull { it.contentVersion == "encyclopedia-v11-draft" }
+            ?: screenPrefs.getString("staged_batch_id", null)?.let { batchId ->
+                val revision = screenPrefs.getInt("staged_revision", -1)
+                if (revision > 0) withContext(Dispatchers.IO) { repository.staged(batchId, revision) } else null
+            } ?: refreshed.second.lastOrNull()
+        storageError = null
+    }
+
+    fun launchStorageAction(fallbackMessage: String, action: suspend () -> Unit) {
+        if (isStorageBusy || isLoadingStorage || isImportingFile) return
+        importScope.launch {
+            isStorageBusy = true
+            errorMessage = null
+            try {
+                action()
+            } catch (failure: Exception) {
+                errorMessage = failure.message ?: fallbackMessage
+            } finally {
+                isStorageBusy = false
+            }
+        }
+    }
+
+    LaunchedEffect(repository) {
+        try {
+            val initial = withContext(Dispatchers.IO) {
+                val stagedItems = repository.stagedRevisions()
+                val selected = stagedItems.lastOrNull { it.contentVersion == "encyclopedia-v11-draft" }
+                    ?: screenPrefs.getString("staged_batch_id", null)?.let { batchId ->
+                        val revision = screenPrefs.getInt("staged_revision", -1)
+                        if (revision > 0) repository.staged(batchId, revision) else null
+                    } ?: stagedItems.lastOrNull()
+                Triple(repository.current(), selected, stagedItems to repository.approvedRevisions())
+            }
+            current = initial.first
+            staged = initial.second
+            stagedRevisions = initial.third.first
+            approvedRevisions = initial.third.second
             storageError = null
-        }.onFailure { failure ->
-            storageError = failure.message ?: "تعذرت قراءة سجل حزم المحتوى؛ لم نغيّر الملفات."
+        } catch (failure: Exception) {
+            storageError = failure.message ?: "تعذرت قراءة ملفات المحتوى المحفوظة."
+        } finally {
+            isLoadingStorage = false
         }
     }
 
@@ -7070,7 +7086,7 @@ private fun ContentManagementScreen(
                                     color = palette.muted, fontSize = 11.sp, lineHeight = 17.sp
                                 )
                             }
-                            IconButton(onClick = { refreshRevisionHistory() }) {
+                            IconButton(onClick = { launchStorageAction("تعذرت إعادة فحص ملفات المحتوى.") { refreshRevisionHistory() } }) {
                                 Icon(Icons.Default.Refresh, contentDescription = "إعادة فحص ملفات المحتوى", tint = palette.accent)
                             }
                         }
@@ -7110,6 +7126,10 @@ private fun ContentManagementScreen(
                             .padding(16.dp)
                     ) {
                         Text("إضافة حزمة محتوى", color = palette.text, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                        if (isLoadingStorage || isStorageBusy) {
+                            LinearProgressIndicator(Modifier.fillMaxWidth())
+                            Text(if (isLoadingStorage) "جارٍ تحميل سجل المحتوى..." else "جارٍ حفظ التغييرات بأمان...", color = palette.muted, fontSize = 10.sp)
+                        }
                         Spacer(Modifier.height(6.dp))
                         Text(
                             "يمكنك لصق حزمة التطبيق أو ملف موسوعة الأذكار الأصلي JSON. ستُفحص البيانات وتُحفظ كمسودة دون استبدال المحتوى المعتمد.",
@@ -7180,12 +7200,14 @@ private fun ContentManagementScreen(
                             Spacer(Modifier.height(10.dp))
                             Button(
                                 onClick = {
-                                    runCatching {
-                                        current = repository.activateDraftForPersonalUse(staged!!.batch.id, staged!!.batch.revision)
+                                    launchStorageAction("تعذر تطبيق النسخة على الجهاز.") {
+                                        val selected = staged ?: error("لم تعد هناك مسودة مفتوحة.")
+                                        current = withContext(Dispatchers.IO) {
+                                            repository.activateDraftForPersonalUse(selected.batch.id, selected.batch.revision)
+                                        }
                                         onContentChanged()
                                         infoMessage = "تم تطبيق النسخة على هذا الجهاز كمسودة. النصوص ما زالت غير مراجعة، ويمكنك متابعة المراجعة أو الرجوع لنسخة معتمدة."
-                                        errorMessage = null
-                                    }.onFailure { errorMessage = it.message ?: "تعذر تطبيق النسخة على الجهاز." }
+                                    }
                                 },
                                 modifier = Modifier.fillMaxWidth(),
                                 colors = ButtonDefaults.buttonColors(containerColor = palette.accent, contentColor = palette.background)
@@ -7208,13 +7230,15 @@ private fun ContentManagementScreen(
                             when (staged!!.batch.status) {
                                 BatchStatus.DRAFT -> Button(
                                     onClick = {
-                                        runCatching {
-                                            staged = repository.submitForReview(staged!!.batch.id, staged!!.batch.revision)
+                                        launchStorageAction("تعذر إرسال المسودة للمراجعة.") {
+                                            val selected = staged ?: error("لم تعد هناك مسودة مفتوحة.")
+                                            staged = withContext(Dispatchers.IO) {
+                                                repository.submitForReview(selected.batch.id, selected.batch.revision)
+                                            }
                                             refreshRevisionHistory()
                                             preview = null
                                             infoMessage = "تم نقل المسودة إلى مرحلة المراجعة."
-                                            errorMessage = null
-                                        }.onFailure { errorMessage = it.message ?: "تعذر إرسال المسودة للمراجعة." }
+                                        }
                                     },
                                     modifier = Modifier.fillMaxWidth(),
                                     colors = ButtonDefaults.buttonColors(containerColor = palette.accent, contentColor = palette.background)
@@ -7222,10 +7246,12 @@ private fun ContentManagementScreen(
                                 BatchStatus.REVIEW -> {
                                     OutlinedButton(
                                         onClick = {
-                                            runCatching {
-                                                preview = repository.previewDiff(staged!!.batch.id, staged!!.batch.revision)
-                                                errorMessage = null
-                                            }.onFailure { errorMessage = it.message ?: "تعذر إنشاء المقارنة." }
+                                            launchStorageAction("تعذر إنشاء المقارنة.") {
+                                                val selected = staged ?: error("لم تعد هناك مسودة مفتوحة.")
+                                                preview = withContext(Dispatchers.IO) {
+                                                    repository.previewDiff(selected.batch.id, selected.batch.revision)
+                                                }
+                                            }
                                         },
                                         modifier = Modifier.fillMaxWidth()
                                     ) { Text("معاينة الفروقات", color = palette.text) }
@@ -7236,20 +7262,19 @@ private fun ContentManagementScreen(
                                         Button(
                                             enabled = unverifiedCount == 0,
                                             onClick = {
-                                                runCatching {
-                                                    current = repository.approve(
-                                                        staged!!.batch.id,
-                                                        staged!!.batch.revision,
-                                                        preview!!.fingerprint
-                                                    )
+                                                launchStorageAction("تعذر اعتماد الحزمة. أعد معاينة الفروقات.") {
+                                                    val selected = staged ?: error("لم تعد هناك مسودة مفتوحة.")
+                                                    val reviewed = preview ?: error("يجب معاينة الفروقات أولاً.")
+                                                    current = withContext(Dispatchers.IO) {
+                                                        repository.approve(selected.batch.id, selected.batch.revision, reviewed.fingerprint)
+                                                    }
                                                     onContentChanged()
                                                     staged = null
                                                     refreshRevisionHistory()
                                                     screenPrefs.edit().remove("staged_batch_id").remove("staged_revision").apply()
                                                     preview = null
                                                     infoMessage = "تم اعتماد الحزمة وحفظ نسختها."
-                                                    errorMessage = null
-                                                }.onFailure { errorMessage = it.message ?: "تعذر اعتماد الحزمة. أعد معاينة الفروقات." }
+                                                }
                                             },
                                             modifier = Modifier.fillMaxWidth(),
                                             colors = ButtonDefaults.buttonColors(containerColor = palette.accent, contentColor = palette.background)
@@ -7362,17 +7387,13 @@ private fun ContentManagementScreen(
             },
             confirmButton = {
                 TextButton(onClick = {
-                    runCatching {
-                        current = repository.rollbackTo(
-                            rollbackCandidate!!.batch.id,
-                            rollbackCandidate!!.batch.revision
-                        )
+                    launchStorageAction("تعذرت استعادة النسخة.") {
+                        val selected = rollbackCandidate ?: error("لم يتم تحديد نسخة للاستعادة.")
+                        current = withContext(Dispatchers.IO) {
+                            repository.rollbackTo(selected.batch.id, selected.batch.revision)
+                        }
                         onContentChanged()
                         infoMessage = "تم استعادة النسخة المعتمدة المطلوبة."
-                        errorMessage = null
-                        rollbackCandidate = null
-                    }.onFailure {
-                        errorMessage = it.message ?: "تعذرت استعادة النسخة."
                         rollbackCandidate = null
                     }
                 }) { Text("تأكيد الاستعادة") }
@@ -7455,8 +7476,8 @@ private fun ContentManagementScreen(
                 }
             },
             confirmButton = {
-                TextButton(onClick = {
-                    runCatching {
+                TextButton(enabled = !isStorageBusy, onClick = {
+                    launchStorageAction("تعذر حفظ حالات المراجعة.") {
                         val updated = reviewPackage.dhikr.map { record ->
                             val nextStatus = when {
                                 record.id in reviewCheckedIds -> EditorialStatus.VERIFIED
@@ -7468,17 +7489,15 @@ private fun ContentManagementScreen(
                         if (updated == reviewPackage.dhikr) {
                             infoMessage = "لا توجد تغييرات في حالات المراجعة."
                         } else {
-                            val revised = repository.reviseStaged(reviewPackage.batch.id, reviewPackage.batch.revision, updated)
+                            val revised = withContext(Dispatchers.IO) {
+                                repository.reviseStaged(reviewPackage.batch.id, reviewPackage.batch.revision, updated)
+                            }
                             staged = revised
                             screenPrefs.edit().putString("staged_batch_id", revised.batch.id).putInt("staged_revision", revised.batch.revision).apply()
                             refreshRevisionHistory()
                             preview = null
                             infoMessage = "حُفظت حالات المراجعة في مراجعة جديدة. أرسلها للمراجعة ثم عاين الفروقات قبل الاعتماد."
                         }
-                        errorMessage = null
-                        showRecordReview = false
-                    }.onFailure {
-                        errorMessage = it.message ?: "تعذر حفظ حالات المراجعة."
                         showRecordReview = false
                     }
                 }) { Text("حفظ حالات المراجعة") }
@@ -7545,7 +7564,7 @@ private fun ContentManagementScreen(
                 TextButton(
                     enabled = editRecordTitle.isNotBlank() && editRecordBody.isNotBlank(),
                     onClick = {
-                        runCatching {
+                        launchStorageAction("تعذر حفظ تعديل سجل الذكر.") {
                             val currentDraft = staged ?: error("لم تعد هناك مسودة مفتوحة.")
                             val existing = currentDraft.dhikr.firstOrNull { it.id == recordBeingEdited.id }
                                 ?: error("لم يعد سجل الذكر موجودًا في المسودة الحالية.")
@@ -7558,11 +7577,9 @@ private fun ContentManagementScreen(
                                     revision = record.revision + 1
                                 )
                             }
-                            val revised = repository.reviseStaged(
-                                currentDraft.batch.id,
-                                currentDraft.batch.revision,
-                                revisedRecords
-                            )
+                            val revised = withContext(Dispatchers.IO) {
+                                repository.reviseStaged(currentDraft.batch.id, currentDraft.batch.revision, revisedRecords)
+                            }
                             staged = revised
                             screenPrefs.edit()
                                 .putString("staged_batch_id", revised.batch.id)
@@ -7571,11 +7588,8 @@ private fun ContentManagementScreen(
                             refreshRevisionHistory()
                             preview = null
                             infoMessage = "تم حفظ تحرير السجل في مراجعة جديدة مع الحفاظ على المعرّف والمواضع والأعداد والتقدم الشخصي."
-                            errorMessage = null
                             editingRecord = null
                             showRecordReview = true
-                        }.onFailure { failure ->
-                            errorMessage = failure.message ?: "تعذر حفظ تعديل سجل الذكر."
                         }
                     }
                 ) { Text("حفظ كمراجعة جديدة") }
@@ -7932,8 +7946,8 @@ private fun ContentManagementScreen(
                 }
             },
             confirmButton = {
-                TextButton(onClick = {
-                    runCatching {
+                TextButton(enabled = !isStorageBusy, onClick = {
+                    launchStorageAction("تعذر حفظ مصفوفة المجموعات.") {
                         val pendingCountSnapshots = mutableListOf<Pair<String, Int>>()
                         val updatedPlacements = buildList {
                             matrixGroups.forEach { group ->
@@ -8033,8 +8047,6 @@ private fun ContentManagementScreen(
                         infoMessage = "تم حفظ توزيع الأذكار في مراجعة جديدة. أُنشئ لكل ظهور مضاف موضع مستقل، وحُفظ عدده الفعلي من قائمة المصدر المحددة؛ أما المواضع الموجودة فلم تتغير."
                         errorMessage = null
                         showMembershipMatrix = false
-                    }.onFailure { failure ->
-                        errorMessage = failure.message ?: "تعذر حفظ مصفوفة المجموعات."
                     }
                 }) { Text("حفظ التوزيع والأعداد" ) }
             },
