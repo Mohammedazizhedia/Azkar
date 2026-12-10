@@ -39,6 +39,22 @@ class IjtihadiCountRuleEngineTest {
         assertEquals("morning-subgroup", result.appliedRuleId)
     }
 
+    @Test fun narrowerMultiGroupRuleOverridesBroaderRuleWithinSameLevel() {
+        val rules = listOf(
+            IjtihadiCountRule("morning-evening", 7, 9, setOf("morning", "evening")),
+            IjtihadiCountRule("morning-only", 7, 11, setOf("morning"))
+        )
+        val result = IjtihadiCountRuleEngine.resolve(
+            sourceCount = 7,
+            groupId = null,
+            rules = rules,
+            placementGroupIds = setOf("morning"),
+            placementGroupDepths = mapOf("morning" to 1)
+        )
+        assertEquals(11, result.effectiveCount)
+        assertEquals("morning-only", result.appliedRuleId)
+    }
+
     @Test fun rulesDoNotChainTheirResults() {
         val rules = listOf(IjtihadiCountRule("seven-to-eleven", 7, 11), IjtihadiCountRule("eleven-to-thirteen", 11, 13))
         val result = IjtihadiCountRuleEngine.resolve(7, "morning", rules)
