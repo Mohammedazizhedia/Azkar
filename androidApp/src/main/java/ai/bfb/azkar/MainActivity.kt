@@ -7,6 +7,7 @@ import ai.bfb.azkar.data.session.SharedPreferencesFocusSessionRepository
 import ai.bfb.azkar.data.user.SharedPreferencesFavoritesRepository
 import ai.bfb.azkar.data.user.SharedPreferencesNotesRepository
 import ai.bfb.azkar.data.user.SharedPreferencesDhikrPersonalizationRepository
+import ai.bfb.azkar.data.user.SharedPreferencesIjtihadiCountRulesRepository
 import ai.bfb.azkar.data.settings.SharedPreferencesSettingsRepository
 import ai.bfb.azkar.data.experience.SharedPreferencesAdhkarExperiencePreferencesRepository
 import ai.bfb.azkar.domain.experience.AdhkarCurtainPreferences
@@ -158,6 +159,7 @@ internal data class Dhikr(
     val virtue: String,
     val source: String,
     val initialTarget: Int,
+    val sourceDefaultCount: Int? = initialTarget,
     val ijtihadiTarget: Int? = null,
     val targetOptions: List<Int> = emptyList(),
     val categoryId: String = "sample",
@@ -183,6 +185,7 @@ private fun ContentPackage.toDisplayAdhkar(): List<Dhikr> {
                 source = item.referenceText ?: "لم يُدرج مصدر لهذا الذكر في الحزمة.",
                 initialTarget = placement.repetition.defaultCount
                     ?: placement.repetition.options.firstOrNull() ?: 1,
+                sourceDefaultCount = placement.repetition.defaultCount,
                 ijtihadiTarget = placement.repetition.ijtihadiCount,
                 targetOptions = if (placement.repetition.selectionPolicy == CountSelectionPolicy.USER_SELECTABLE) {
                     placement.repetition.options.distinct()
@@ -347,6 +350,23 @@ private fun AzkarApp(
     val view = LocalView.current
     val activityWindow = (view.context as? ComponentActivity)?.window
     val prefs = remember { context.getSharedPreferences("azkar_preferences", Context.MODE_PRIVATE) }
+    val ijtihadiCountRulesRepository = remember(context) {
+        SharedPreferencesIjtihadiCountRulesRepository(context.applicationContext)
+    }
+    val initialIjtihadiCountStorage = remember(ijtihadiCountRulesRepository) {
+        runCatching {
+            ijtihadiCountRulesRepository.loadRules() to ijtihadiCountRulesRepository.loadPlacementOverrides()
+        }
+    }
+    var ijtihadiCountRules by remember(ijtihadiCountRulesRepository) {
+        mutableStateOf(initialIjtihadiCountStorage.getOrNull()?.first.orEmpty())
+    }
+    var ijtihadiPlacementOverrides by remember(ijtihadiCountRulesRepository) {
+        mutableStateOf(initialIjtihadiCountStorage.getOrNull()?.second.orEmpty())
+    }
+    var ijtihadiRuleStorageError by remember(ijtihadiCountRulesRepository) {
+        mutableStateOf(initialIjtihadiCountStorage.exceptionOrNull()?.message)
+    }
     val quranReadingSettingsRepository = remember(context) {
         SharedPreferencesQuranReadingSettingsRepository(context.applicationContext)
     }
@@ -909,11 +929,26 @@ private fun AzkarApp(
     }
     fun normalDefaultTarget(item: Dhikr): Int =
         (item.subgroupId?.let { subgroupTargets[it] } ?: categoryTargets[item.categoryId] ?: item.initialTarget).coerceAtLeast(1)
-    fun ijtihadiDefaultTarget(item: Dhikr): Int =
-        (item.subgroupId?.let { ijtihadiGroupTargets["subgroup:$it"] }
+    fun ijtihadiDefaultTarget(item: Dhikr): Int {
+        val resolved = IjtihadiCountRuleEngine.resolve(
+            sourceCount = item.sourceDefaultCount,
+            groupId = item.categoryId,
+            rules = ijtihadiCountRules,
+            placementOverride = ijtihadiPlacementOverrides[item.id],
+            sourceFileIjtihadiCount = item.ijtihadiTarget,
+            placementGroupIds = setOfNotNull(item.categoryId, item.subgroupId),
+            placementGroupDepths = buildMap {
+                put(item.categoryId, 1)
+                item.subgroupId?.let { put(it, 2) }
+            }
+        )
+        val legacyGroupTarget = item.subgroupId?.let { ijtihadiGroupTargets["subgroup:$it"] }
             ?: ijtihadiGroupTargets["section:${item.categoryId}"]
-            ?: item.ijtihadiTarget
-            ?: normalDefaultTarget(item)).coerceAtLeast(1)
+        return when (resolved.origin) {
+            DhikrCountOrigin.PLACEMENT_OVERRIDE, DhikrCountOrigin.IJTIHADI_RULE -> resolved.effectiveCount
+            DhikrCountOrigin.SOURCE_FILE_IJTIHADI, DhikrCountOrigin.SOURCE -> legacyGroupTarget ?: resolved.effectiveCount
+        }?.coerceAtLeast(1) ?: normalDefaultTarget(item)
+    }
     fun effectiveDefaultTarget(item: Dhikr): Int =
         if (appSettings.useIjtihadiCounts) ijtihadiDefaultTarget(item) else normalDefaultTarget(item)
     var showGroupTargetDialog by remember { mutableStateOf(false) }
