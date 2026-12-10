@@ -24,6 +24,26 @@ class AdhkarXlsxImporterTest {
         assertEquals(33, imported.placements.single().repetition.defaultCount)
     }
 
+    @Test fun importsWhenToSayColumnAndKeepsPlacementLocalSerials() {
+        val headers = listOf("مسلسل", "اسم الذكر", "الذكر", "العدد الافتراضي", "متى يقال")
+        val sheet = inlineWorksheet(listOf(
+            headers,
+            listOf("9", "", "ذكر أول", "1", "عند رؤية الهلال"),
+            listOf("7", "", "ذكر ثان", "3", "عند دخول شهر رمضان")
+        ))
+        val imported = AdhkarXlsxImporter.importDraft(
+            workbookWithNamedSheets(listOf("أذكار المناسبات" to sheet)),
+            "occasion-column-test"
+        )
+        assertEquals(listOf("ذكر", "ذكر"), imported.dhikr.map { it.titleAr })
+        assertEquals(listOf(1, 2), imported.placements.map { it.position })
+        assertEquals(listOf(9, 7), imported.placements.map { it.sourceItemId })
+        assertEquals(
+            listOf("عند رؤية الهلال", "عند دخول شهر رمضان"),
+            imported.placements.map { it.timingNoteAr }
+        )
+    }
+
     @Test fun importsCategorySheetsAndSkipsIndexAndConsolidatedSheets() {
         val headers = listOf("مسلسل", "الذِّكْرُ", "عدد المرات", "الفائدة", "السند", "التوثيق", "ملاحظة التوثيق")
         val morning = inlineWorksheet(listOf(
