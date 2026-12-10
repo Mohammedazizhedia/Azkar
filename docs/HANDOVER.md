@@ -1437,5 +1437,14 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - Selected prayer task names are passed to `PrayerDashboardScreen.initialAccountabilityPrayer`, and the accountability panel expands the corresponding prayer. General entry remains non-specific.
 - The two failing PR #80 reminder tests used synthetic `now` timestamps too small for their look-back subtraction. Their fixtures were moved to `100,000,000L`; production predicates were not changed.
 - Existing Quran/Mushaf reader routing is preserved; no redesign or unrelated catalog workflow was transplanted.
-- Current branch has not yet passed exact-head CI. No merge, APK, Release output, or device acceptance is claimed.
+- Historical status before final validation: the integration branch had not yet passed exact-head CI. Superseded on 2026-12-10: exact-head CI run `48457869061` passed and PR #89 was merged as `189c471dcf6932bc8c57a896dddc6657093b8651`. No APK, Release output, or physical-device acceptance is claimed.
 - Detailed file inventory and validation gates: [Daily Plan PR #80 integration handover](DAILY_PLAN_PR80_INTEGRATION_HANDOVER_2026-12-10.md).
+
+
+## Latest verified handover — PR #90 and #89 merged (2026-12-10 03:00 UTC)
+
+- Project memory/archive PR #90 merged as `c6566e8188d126b988a26e3bd660e5874f99ec99`; exact-head CI run [#48459601127](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48459601127) passed. Eight original Markdown source documents are preserved under `docs/archive/dropbox/AZKAR/`; current index: `docs/MEMORY_INDEX.md`.
+- Daily Plan/prayer selective integration PR #89 merged as `189c471dcf6932bc8c57a896dddc6657093b8651`; exact-head CI run [#48457869061](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48457869061) passed.
+- PR #74 and original PR #80 were closed unmerged only after preservation/audit. Their source branches were not altered. See `docs/DAILY_PLAN_PR80_INTEGRATION_HANDOVER_2026-12-10.md` for transferred/excluded files and CI diagnosis.
+- Both verification workflows passed tests, Kotlin/Android test compilation, lint, Quran/Tanzil validation and Debug signing-key verification. APK jobs were skipped; no APK was built or device acceptance performed.
+- Continue with device acceptance and import/Quran/notification checks; do not build unless explicitly authorized.

@@ -500,7 +500,7 @@ The Debug application remains isolated as `ai.bfb.azkar.debug`. CI must use a pr
 - Do not merge the stale/diverged PR #80 branch wholesale. Selectively port its Daily Plan and prayer work onto a fresh branch from current main.
 - Current-main implementations take precedence for files/hunks already changed by PR #88, especially the side curtain. Do not copy the three stale curtain-overlap hunks from PR #80 MainActivity.
 - Preserve the current-main Quran reader and signed-catalog work. Do not copy PR #80's Quran publisher/workflow changes unless a separate review proves they are still needed.
-- Keep the original PR #80 open and unchanged for traceability. Merge the new integration PR only after exact-head CI and code review pass, and only with user approval.
+- Historical decision before integration: keep original PR #80 open and unchanged for traceability. Superseded on 2026-12-10: selected changes were transferred to PR #89, exact-head CI passed, PR #89 was merged, and original PR #80 was closed unmerged. Its branch remains unchanged for traceability.
 - Reminder freshness tests must use positive synthetic epoch timestamps that remain positive after subtracting their full replay window; do not weaken production time-window predicates to accommodate invalid fixtures.
 
 
@@ -511,3 +511,11 @@ The Debug application remains isolated as `ai.bfb.azkar.debug`. CI must use a pr
 - A Daily Plan prayer task must pass its specific Fard prayer to accountability navigation; the panel expands the matching prayer. Generic entry opens the overview.
 - Keep positive timestamp validation in production. Tests must use a synthetic `now` value greater than their 12-hour/6-hour subtraction windows.
 - Merge gate: exact-head CI green, final diff reviewed, then explicit user approval. No APK build during this integration.
+
+
+## Integration decision — selective PR #80 and memory archive (2026-12-10)
+
+- Do not merge divergent PR #80 wholesale. Its Daily Plan/prayer changes were selectively transferred to clean current-main PR #89 and merged as `189c471dcf6932bc8c57a896dddc6657093b8651` after exact-head CI #48457869061 passed.
+- Do not merge stale PR #74 snapshots. Its eight original Markdown source documents and refreshed memory index were preserved on clean current-main PR #90, merged as `c6566e8188d126b988a26e3bd660e5874f99ec99` after exact-head CI #48459601127 passed.
+- PR #74 and #80 are closed unmerged; their original branches remain available for traceability. Three stale #80 documentation files were intentionally excluded; five source/workflow files and Quran catalog tests were already present on main.
+- Both merges were verification-only: Kotlin/tests/Android test compilation/lint/Quran source checks/Debug signing passed; APK jobs were skipped. No APK or physical-device acceptance is claimed.

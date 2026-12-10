@@ -2,7 +2,7 @@
 
 **Updated:** 2026-12-10 (Egypt time)  
 **Repository:** https://github.com/Mohammedazizhedia/Azkar  
-**Main baseline:** `c4e1f1a99482cc4a1cbb960e96e6e90326ce91da`  
+**Main checkpoint after selective integrations:** `189c471dcf6932bc8c57a896dddc6657093b8651`  
 **Recorded product identity:** `ai.bfb.azkar`, `VERSION=0.3.0-dev`, `BUILD_NUMBER=10`. Do not change these without explicit approval.
 
 > Routing aid only. Feature specifications and current source code remain authoritative. Verify live GitHub/CI state before any action; archived prompts are historical references, not current implementation instructions.
@@ -26,15 +26,16 @@
 - **#78 unified dhikr session navigation:** merged; merge commit `4a1abfa0b5bbded73b19c399692f7c65e5bd45bf`.
 - **#83 Quran/Mushaf integration:** merged; 604-page Madinah package/catalog route connected. Offline publication/install and device acceptance are separate gates.
 - **#84 and #86:** closed unmerged; bubble changes consolidated into #87. Do not re-port duplicates.
-- **#74:** older documentation-only PR, still Draft/open and based on a stale main snapshot. Its original branch remains historical; do not merge stale root-doc snapshots.
-- **#80:** original Daily Plan/prayer branch remains Draft/open and unchanged; do not merge wholesale.
-- **#89:** selective current-main integration for Daily Plan/prayer; Draft/open/unmerged. Head `71ff76c95813d5a4dd5052ecbbddc28b204599a7`. Exact-head run `48457869061` was pending with zero jobs instantiated at last observation; this is not a passing CI result. Do not merge until exact-head checks pass.
+- **#90:** merged; documentation-only clean-main archive/index integration. Merge commit `c6566e8188d126b988a26e3bd660e5874f99ec99`; exact-head CI run `48459601127` succeeded. Original #74 was closed unmerged after verifying its source archive/index was preserved by #90.
+- **#89:** merged; selective Daily Plan/prayer integration. Merge commit `189c471dcf6932bc8c57a896dddc6657093b8651`; exact-head CI run `48457869061` succeeded, including Kotlin, unit tests, Android test compilation, lint, Quran source validation and Debug signing-key verification. APK job skipped.
+- **#80:** original divergent Draft branch closed unmerged after file-by-file audit and confirmation that its selected functionality was integrated by #89 and remaining code/tests were already on main; stale documentation snapshots were intentionally excluded. Original branch remains available for traceability.
+- **#74:** original stale documentation Draft branch closed unmerged after its eight source docs and refreshed memory index were preserved on clean current main by #90.
 
 ## 3. Daily Plan and prayer transfer from #80 to #89
 
 Selected transfer includes reminder replay/closure, grouped routines and shared dhikr progress, target-change completion sync, copy-to-tomorrow, closure snapshots, session-local hide/undo, missed-task ordering, prayer automation/accountability, collapsible prayer branches and task-specific routing to the selected Fard prayer row.
 
-Two invalid synthetic-time fixtures were changed to positive timestamps; production replay-window guards were not weakened. A Kotlin callback compile failure was corrected by passing `task.prayerName` to `onOpenPrayerAccountability`. Latest exact-head CI remains unverified because the recorded run had no jobs. PR #80's branch was not modified.
+Two invalid synthetic-time fixtures were changed to positive timestamps; production replay-window guards were not weakened. A Kotlin callback compile failure was corrected by passing `task.prayerName` to `onOpenPrayerAccountability`. Exact-head CI run `48457869061` succeeded on head `71ff76c95813d5a4dd5052ecbbddc28b204599a7`; the PR was merged as `189c471dcf6932bc8c57a896dddc6657093b8651`. PR #80's original branch was not modified and was closed unmerged after the audit.
 
 ## 4. Quran / Mushaf
 
@@ -60,15 +61,22 @@ Dropbox remains the original location for the V10 workbook, V11 source JSON, leg
 
 ## 7. Active gates
 
-1. Complete #89 exact-head CI before merge; no APK build.
-2. After #89 validation/integration, compare #80 file-by-file against main and #89; document transferred/excluded work, then close obsolete #80 only after preservation is proven.
-3. Validate #74 archive/index on a clean current-main branch; never merge its stale root-doc snapshots.
+1. Daily Plan/prayer selective integration #89 is merged and exact-head CI passed; physical-device acceptance remains open. No APK build.
+2. Original #80 is closed unmerged after documented file-by-file audit; no additional functional source was lost.
+3. Memory archive/index #90 is merged on clean current main; original #74 is closed unmerged. Eight original Markdown documents are preserved.
 4. Test actual V10 workbook import through Android SAF on target devices.
 5. Complete Quran page integrity, catalog publication, offline install and device acceptance.
 6. Complete curtain/bubble gesture, RTL, accessibility and persistence acceptance on Android and Huawei MatePad.
 7. Continue prayer scheduling/audio/location validation and device acceptance.
 8. Keep Settings Studio, visual system, widgets, home/dashboard and HarmonyOS work tied to their canonical specs.
 
-## 8. Evidence boundary
+## 8. Latest verified integration results (2026-12-10)
+
+- PR #90 CI: `48459601127` success on `42b35372d8221f561fc826d5d1c15d12accb47e0`; merge `c6566e8188d126b988a26e3bd660e5874f99ec99`.
+- PR #89 CI: `48457869061` success on `71ff76c95813d5a4dd5052ecbbddc28b204599a7`; merge `189c471dcf6932bc8c57a896dddc6657093b8651`.
+- Both workflows verified tests/Kotlin/Android test compilation/lint, Quran/Tanzil package checks and Debug signing key; APK jobs skipped. No APK or device acceptance.
+- #74 and #80 closed unmerged only after their content was preserved or proven already present; original branches remain for traceability.
+
+## 9. Evidence boundary
 
 This is a documentation-only refresh. No app source, package ID, version/build identity or signing material is changed. No APK/build or physical-device test is performed. The original #74 branch remains unmerged and unchanged.

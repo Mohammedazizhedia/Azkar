@@ -1337,7 +1337,20 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - [x] Route a prayer task to the matching Fajr/Dhuhr/Asr/Maghrib/Isha accountability row.
 - [x] Correct the two invalid negative-time test fixtures without weakening production guards.
 - [x] Synchronize latest main documentation checkpoint.
-- [ ] Run exact-head GitHub Actions CI and inspect every job/log.
-- [ ] Resolve all CI/compiler/lint issues; perform final diff review.
-- [ ] Merge only after successful checks and explicit user approval.
+- [x] Historical gate completed on the integration branch: exact-head CI run `48457869061` passed; PR #89 was merged to main as `189c471dcf6932bc8c57a896dddc6657093b8651`. This pending item is superseded; physical-device acceptance remains open.
+- [x] Historical integration CI/compiler/lint issues resolved and final diff reviewed before PR #89 merge; exact-head run `48457869061` passed. This gate is complete.
+- [x] Historical merge gate completed: PR #89 was merged after successful exact-head checks and approval. This item is superseded; device acceptance remains separate.
 - [ ] Physical-device acceptance on Huawei MatePad 2023 and Android phone remains separate; no APK build unless explicitly requested (Debug only).
+
+
+## Verified integration checkpoint — 2026-12-10
+
+- [x] Merge clean-main project memory/archive PR #90 (`c6566e8188d126b988a26e3bd660e5874f99ec99`); exact-head CI #48459601127 passed.
+- [x] Selectively transfer and merge Daily Plan/prayer work from PR #80 through PR #89 (`189c471dcf6932bc8c57a896dddc6657093b8651`); exact-head CI #48457869061 passed.
+- [x] Audit and close original PR #74 and PR #80 unmerged; preserve original branches for traceability and avoid stale/duplicate merges.
+- [ ] Complete physical-device acceptance for Daily Plan/prayer notifications, prayer task deep links, grouped counters/undo, timezone rollover, RTL and tablet/phone layouts.
+- [ ] Validate V10 workbook import through Android SAF on target devices.
+- [ ] Complete Quran catalog download/signature/offline install and Mushaf acceptance on target devices.
+- [ ] Complete curtain/bubble gesture and accessibility acceptance on Android and Huawei MatePad.
+
+No APK was built during the two merges. Continue without building unless explicitly authorized.
