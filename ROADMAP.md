@@ -1338,8 +1338,8 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - [x] Correct the two invalid negative-time test fixtures without weakening production guards.
 - [x] Synchronize latest main documentation checkpoint.
 - [x] Historical gate completed on the integration branch: exact-head CI run `48457869061` passed; PR #89 was merged to main as `189c471dcf6932bc8c57a896dddc6657093b8651`. This pending item is superseded; physical-device acceptance remains open.
-- [ ] Resolve all CI/compiler/lint issues; perform final diff review.
-- [ ] Merge only after successful checks and explicit user approval.
+- [x] Historical integration CI/compiler/lint issues resolved and final diff reviewed before PR #89 merge; exact-head run `48457869061` passed. This gate is complete.
+- [x] Historical merge gate completed: PR #89 was merged after successful exact-head checks and approval. This item is superseded; device acceptance remains separate.
 - [ ] Physical-device acceptance on Huawei MatePad 2023 and Android phone remains separate; no APK build unless explicitly requested (Debug only).
 
 
