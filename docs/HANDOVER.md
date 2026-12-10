@@ -1489,3 +1489,13 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - Added only `import org.junit.Assert.assertTrue` to that test file. No production behavior changed.
 - No workflow run/status was yet associated with the new commit at handover time; exact-head CI remains pending.
 - Next: obtain fresh exact-head CI, then implement optional current/upcoming occasion presentation and opt-in Daily Plan suggestions/reminders. Continue to prohibit heuristic parsing of `timingNoteAr`, unreviewed V11 mappings, silent plan changes, APK/Release builds and merge.
+
+
+## Handover — Azkar settings center implementation — 2026-12-10
+
+- PR #98 remains Draft/open/unmerged on feature/dhikr-encyclopedia-management-2026-12-10.
+- Added dedicated الأذكار والعداد settings navigation and moved global count/completion controls from General into this section.
+- Center currently includes global repetition default, optional ijtihadi counts, show completed dhikr, completion behavior, haptics and system click sound, plus shortcuts to group settings, per-dhikr customization and advanced reading/typography.
+- Haptics/sound use the existing AccessibilitySettings repository and are read by the existing increment/decrement handlers; no inert switches were added.
+- The center is an initial working slice, not the complete 12-center Settings Studio. Still pending: card-vs-counter separation and per-scope appearance, source/virtue/repetition visibility, long-text controls, undo duration, double-tap protection and Cover Mode.
+- Latest code head: 91f0abd841825d69d39dad2b7995dbaebae243f8. CI for this exact head has not yet been observed. No APK, device test, merge, version/build/signing change.
