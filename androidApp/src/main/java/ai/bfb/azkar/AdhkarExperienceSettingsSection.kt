@@ -167,7 +167,7 @@ internal fun AdhkarExperienceSettingsSection() {
                 }
                 Text("ألوان الفقاعة", style = MaterialTheme.typography.labelLarge)
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    listOf(BubblePalette.AURORA, BubblePalette.PEARL, BubblePalette.OCEAN).forEach { palette ->
+                    listOf(BubblePalette.AURORA, BubblePalette.PEARL, BubblePalette.OCEAN, BubblePalette.LAVENDER).forEach { palette ->
                         FilterChip(
                             selected = bubble.palette == palette,
                             onClick = { saveBubble(bubble.copy(palette = palette)) },
@@ -175,6 +175,7 @@ internal fun AdhkarExperienceSettingsSection() {
                                 BubblePalette.AURORA -> "شفق"
                                 BubblePalette.PEARL -> "لؤلؤ"
                                 BubblePalette.OCEAN -> "محيط"
+                                BubblePalette.LAVENDER -> "لافندر"
                                 else -> palette.name
                             }) }
                         )
