@@ -1468,3 +1468,6 @@ Quran metadata provenance audit
 - After saving, the UI returns to record review and refreshes the draft revision pointer; cancel leaves the draft unchanged.
 - Commit: `f534c4c480d7d9a13649efaa32f390bb034a94f3`. Exact-head CI run #48619494812 was created and is pending at this checkpoint; no test/build success is claimed yet. No APK, device test, release, or merge.
 - Remaining work: unify daily management (search/filter and hierarchy/placement editing outside the content-draft workflow), then implement the standalone Hijri occasions screen and explicit Daily Plan opt-in integration.
+
+
+- CI follow-up: workflow run #48619494812 for the initial code commit was cancelled when the PR head advanced; it produced no job results. The editor change therefore remains unverified by CI at this point. A new code-head run is required before treating the change as validated.
