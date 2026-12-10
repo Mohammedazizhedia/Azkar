@@ -315,11 +315,11 @@ internal fun AdhkarExperienceSettingsSection() {
                 PreferenceSwitchRow("إظهار أسماء العناصر", "إظهار أو إخفاء عناوين القوائم.", curtain.showLabels) {
                     saveCurtain(curtain.copy(showLabels = it))
                 }
-                PreferenceSliderRow("عرض الستارة", "${curtain.widthPercent}%", curtain.widthPercent.toFloat(), 60f..90f) {
-                    saveCurtain(curtain.copy(widthPercent = it.toInt().coerceIn(60, 90)))
+                PreferenceSliderRow("عرض الستارة", "${curtain.widthPercent.coerceIn(60, 84)}%", curtain.widthPercent.coerceIn(60, 84).toFloat(), 60f..84f) {
+                    saveCurtain(curtain.copy(widthPercent = it.toInt().coerceIn(60, 84)))
                 }
-                PreferenceSliderRow("حجم الأيقونات", "${curtain.iconSizeDp} dp", curtain.iconSizeDp.toFloat(), 16f..32f) {
-                    saveCurtain(curtain.copy(iconSizeDp = it.toInt().coerceIn(16, 32)))
+                PreferenceSliderRow("حجم الأيقونات", "${curtain.iconSizeDp.coerceIn(16, 24)} dp", curtain.iconSizeDp.coerceIn(16, 24).toFloat(), 16f..24f) {
+                    saveCurtain(curtain.copy(iconSizeDp = it.toInt().coerceIn(16, 24)))
                 }
                 Text(
                     "التحكم في تقليل حركة انتقالات الستارة مؤجل؛ لن يظهر كمفتاح قبل ربطه فعليًا بحركة الفتح والإغلاق.",

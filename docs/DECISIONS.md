@@ -487,3 +487,9 @@ The Debug application remains isolated as `ai.bfb.azkar.debug`. CI must use a pr
 - Preserve current-main Quran catalog public key, application identity, version/build, and signing configuration.
 - The outside-app empty-text change is a candidate recovery fix, not proof that overlay visibility works on a real device. Treat CI, APK production, and device acceptance as separate gates.
 - Superseded PRs and branches must remain available until the consolidated implementation is validated and merged. No destructive cleanup before verified merge.
+
+
+## PR #88 synchronization decision — 2026-12-10
+- Never merge #88 while its shared preference/settings/test files revert PR #87's 45-second default, 15–180-second duration bounds, Lavender option or regression tests.
+- Reconcile on the #88 branch using current-main versions as the baseline, then reapply only #88 curtain-specific defaults and ordering helper. Preserve MainActivity curtain behavior and avoid overwriting unrelated current-main work.
+- Keep #88 Draft/unmerged until exact-head no-APK CI and later physical-device acceptance. No APK unless the user explicitly requests it.

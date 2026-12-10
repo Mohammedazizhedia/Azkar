@@ -169,3 +169,23 @@ class AdhkarExperiencePreferencesTest {
     }
 
 }
+
+
+class CurtainOrderTest {
+    @Test fun movesAnItemBeforeItsTargetFromEitherDirection() {
+        assertEquals(listOf("b", "a", "c", "d"), CurtainOrder.moveBefore(listOf("a", "b", "c", "d"), "a", "c"))
+        assertEquals(listOf("a", "d", "b", "c"), CurtainOrder.moveBefore(listOf("a", "b", "c", "d"), "d", "b"))
+    }
+
+    @Test fun rejectsSameItemAndUnknownIdsWithoutChangingTheInput() {
+        val original = listOf("a", "b", "c")
+        assertEquals(null, CurtainOrder.moveBefore(original, "a", "a"))
+        assertEquals(null, CurtainOrder.moveBefore(original, "missing", "b"))
+        assertEquals(null, CurtainOrder.moveBefore(original, "a", "missing"))
+        assertEquals(listOf("a", "b", "c"), original)
+    }
+
+    @Test fun movingBeforeItsCurrentSuccessorIsANoOp() {
+        assertEquals(null, CurtainOrder.moveBefore(listOf("a", "b", "c"), "b", "c"))
+    }
+}

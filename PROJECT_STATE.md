@@ -2201,3 +2201,10 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Current-main changes were preserved, including the updated Quran catalog public key in `androidApp/build.gradle.kts`; that file was not copied from either older PR branch.
 - The integration branch has not yet passed exact-head CI or produced a Debug APK. No physical-device verification is complete. PR #84 and #86 remain open until the consolidated branch is validated and merged.
 - No changes were made to counters, dhikr content, IDs, scheduling semantics, package identity, version/build numbers, or signing configuration.
+
+
+## Side curtain continuation — PR #88 synchronized with bubble merge (2026-12-10)
+- PR #88 branch `fix/curtain-cards-icons-reorder-current-mainline-2026-12-10` is being synchronized against main after PR #87 merged as `176f9aa27385d75888a993577953ac816ef91b97`.
+- The original #88 branch had stale copies of the four shared bubble preference/settings/test files. Those copies reverted the 45-second default, 15–180-second range, Lavender selector and related regression tests. They are being reconciled without dropping #88's curtain defaults (72% width / 18dp icons) or `CurtainOrder.moveBefore`.
+- Curtain implementation remains in MainActivity: semantic card/icon rendering, scoped reorder operations, stable target matching, and controlled edge auto-scroll (8px per 16ms tick). Exact-head CI must be rerun after synchronization.
+- PR #88 remains Draft/open and is not approved for merge. No APK/build or physical-device acceptance is claimed. No changes to package ID, version/build, signing, counters, Quran or prayer semantics.

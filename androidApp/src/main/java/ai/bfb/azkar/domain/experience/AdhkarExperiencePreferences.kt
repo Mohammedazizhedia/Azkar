@@ -122,8 +122,8 @@ data class AdhkarCurtainPreferences(
     val presentation: DrawerPresentation = DrawerPresentation.LIST,
     val showIcons: Boolean = true,
     val showLabels: Boolean = true,
-    val iconSizeDp: Int = 20,
-    val widthPercent: Int = 78,
+    val iconSizeDp: Int = 18,
+    val widthPercent: Int = 72,
     val reduceMotion: Boolean = false
 ) {
     init {
@@ -163,4 +163,22 @@ interface AdhkarExperiencePreferencesRepository {
     fun saveCurtain(value: AdhkarCurtainPreferences)
     fun loadRestoration(): HiddenAdhkarRestorationPreferences
     fun saveRestoration(value: HiddenAdhkarRestorationPreferences)
+}
+
+
+/** Pure, testable ordering primitive shared by curtain category, subgroup and Dhikr lists. */
+object CurtainOrder {
+    /** Moves [movingId] immediately before [targetId], or returns null for invalid/no-op moves. */
+    fun <T> moveBefore(items: List<T>, movingId: T, targetId: T): List<T>? {
+        if (movingId == targetId) return null
+        val fromIndex = items.indexOf(movingId)
+        val targetIndex = items.indexOf(targetId)
+        if (fromIndex < 0 || targetIndex < 0) return null
+        val reordered = items.toMutableList()
+        val moving = reordered.removeAt(fromIndex)
+        val insertionIndex = reordered.indexOf(targetId)
+        if (insertionIndex < 0) return null
+        reordered.add(insertionIndex, moving)
+        return reordered.takeIf { it != items }
+    }
 }
