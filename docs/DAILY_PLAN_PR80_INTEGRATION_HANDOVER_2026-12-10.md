@@ -53,3 +53,12 @@ The Quran task-to-reader routing in MainActivity was compared with current main 
 - [ ] Ask for user approval before merging.
 
 **No APK was built.** No physical-device acceptance is claimed. Application ID, version/build, and signing configuration were not intentionally changed. PR #80 remains untouched; PRs #84/#86 remain open.
+
+
+## Follow-up CI diagnosis — 2026-12-10
+
+- CI run [48455911091](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48455911091) reached Kotlin compilation and failed in `DailyPlanDashboardScreen.kt:1520`: the selected-prayer callback was invoked without its required `String?` argument.
+- Corrected the task click route to pass `task.prayerName`, preserving task-specific accountability navigation.
+- Fix commit: `eb6f0a59227daf6b8fe27bf20c412f3fd87d2292`.
+- The fix is committed, but a fresh exact-head CI result is still required before merge. Do not treat the previous run as passing.
+- APK remains intentionally unbuilt; no device testing is claimed.
