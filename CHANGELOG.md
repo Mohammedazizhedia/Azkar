@@ -1471,3 +1471,10 @@ Quran metadata provenance audit
 
 
 - CI follow-up: workflow run #48619494812 for the initial code commit was cancelled when the PR head advanced; it produced no job results. The editor change therefore remains unverified by CI at this point. A new code-head run is required before treating the change as validated.
+
+
+## 2026-12-10 — Editor error feedback and verification state
+
+- Follow-up code commit `7c0d7758e76aab1d877280cd18f366b743bf438f` displays save/validation failures inside the staged record editor instead of leaving the user without visible feedback.
+- The PR head now points to this commit. A workflow lookup for this exact head returned no run; the earlier run #48619494812 for commit `f534c4c480d7d9a13649efaa32f390bb034a94f3` was cancelled and returned no jobs. Therefore this implementation is committed but **not yet CI-verified**.
+- No build, APK, device test, release, or merge is claimed.
