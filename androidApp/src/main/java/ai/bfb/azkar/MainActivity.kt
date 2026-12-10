@@ -7219,19 +7219,49 @@ private fun ContentManagementScreen(
 
     if (showMembershipMatrix && staged != null) {
         val matrixPackage = staged!!
+        data class MatrixGroupOption(
+            val key: String,
+            val sectionId: String,
+            val sectionTitle: String,
+            val subgroupId: String?,
+            val subgroupTitle: String?,
+            val collection: DhikrCollection
+        )
         val matrixGroups = remember(matrixPackage.batch.id, matrixPackage.batch.revision) {
             matrixPackage.placements
                 .filter { it.sectionId != null && !it.sectionTitleAr.isNullOrBlank() }
-                .groupBy { it.sectionId!! }
-                .map { (id, entries) -> id to entries.first().sectionTitleAr.orEmpty() }
+                .groupBy { Triple(it.sectionId!!, it.subgroupId, it.collection) }
+                .map { (key, entries) ->
+                    val first = entries.first()
+                    MatrixGroupOption(
+                        key = if (key.second == null) "section:${key.first}" else "subgroup:${key.second}",
+                        sectionId = key.first,
+                        sectionTitle = first.sectionTitleAr.orEmpty(),
+                        subgroupId = key.second,
+                        subgroupTitle = first.subgroupTitleAr,
+                        collection = key.third
+                    )
+                }
+                .sortedWith(compareBy<MatrixGroupOption>({ it.sectionTitle }, { it.subgroupTitle.orEmpty() }))
         }
         var matrixMembership by remember(matrixPackage.batch.id, matrixPackage.batch.revision) {
-            mutableStateOf(matrixGroups.associate { (groupId, _) ->
-                groupId to matrixPackage.placements.filter { it.sectionId == groupId }.map { it.dhikrId }.toSet()
+            mutableStateOf(matrixGroups.associate { group ->
+                group.key to matrixPackage.placements
+                    .filter { it.sectionId == group.sectionId && it.subgroupId == group.subgroupId }
+                    .map { it.dhikrId }.toSet()
             })
         }
         var matrixQuery by remember(matrixPackage.batch.id, matrixPackage.batch.revision) { mutableStateOf("") }
+        var matrixCountSourceByDhikr by remember(matrixPackage.batch.id, matrixPackage.batch.revision) {
+            mutableStateOf(matrixPackage.dhikr.associate { record ->
+                record.id to (matrixPackage.placements.filter { it.dhikrId == record.id }
+                    .minByOrNull { it.position }?.id.orEmpty())
+            })
+        }
         val matrixHorizontalScroll = rememberScrollState()
+        val countRulesRepository = remember(context) {
+            ai.bfb.azkar.data.user.SharedPreferencesIjtihadiCountRulesRepository(context.applicationContext)
+        }
         val filteredRecords = matrixPackage.dhikr.filter { record ->
             matrixQuery.isBlank() || record.titleAr.contains(matrixQuery, ignoreCase = true) ||
                 record.bodyAr.contains(matrixQuery, ignoreCase = true)
@@ -7242,7 +7272,7 @@ private fun ContentManagementScreen(
             text = {
                 Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        "كل صف ذكر واحد، وكل عمود مجموعة. علامة الصح تعني أن الذكر عضو في المجموعة. يمكنك الإضافة أو الإزالة ثم حفظ نسخة جديدة من المسودة.",
+                        "كل صف ذكر واحد، وكل عمود مجموعة أو مجموعة فرعية. علامة الصح تعني أن الذكر يظهر فيها. عند إضافة ظهور جديد اختر القائمة التي تريد نسخ العدد الحالي منها؛ سيُحفظ العدد الجديد مستقلًا عن المصدر.",
                         color = palette.muted, fontSize = 11.sp, lineHeight = 17.sp
                     )
                     OutlinedTextField(
@@ -7254,15 +7284,18 @@ private fun ContentManagementScreen(
                         leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) }
                     )
                     Text(
-                        "${matrixPackage.dhikr.size} ذكرًا • ${matrixGroups.size} مجموعة • ${matrixPackage.placements.count { it.sectionId != null }} عضوية",
+                        "${matrixPackage.dhikr.size} ذكرًا • ${matrixGroups.size} موضع مجموعة • ${matrixPackage.placements.size} عضوية",
                         color = palette.accent, fontSize = 10.sp, fontWeight = FontWeight.Bold
                     )
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        Text("الذكر", Modifier.width(148.dp), color = palette.text, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                        Text("الذكر / مصدر العدد", Modifier.width(148.dp), color = palette.text, fontWeight = FontWeight.Bold, fontSize = 10.sp)
                         Row(Modifier.weight(1f).horizontalScroll(matrixHorizontalScroll)) {
-                            matrixGroups.forEach { (_, groupTitle) ->
+                            matrixGroups.forEach { group ->
                                 Box(Modifier.width(112.dp).padding(4.dp), contentAlignment = Alignment.Center) {
-                                    Text(groupTitle, color = palette.text, fontSize = 10.sp, textAlign = TextAlign.Center, lineHeight = 14.sp)
+                                    Text(
+                                        if (group.subgroupTitle.isNullOrBlank()) group.sectionTitle else "↳ ${group.subgroupTitle}",
+                                        color = palette.text, fontSize = 9.sp, textAlign = TextAlign.Center, lineHeight = 13.sp
+                                    )
                                 }
                             }
                         }
@@ -7273,21 +7306,60 @@ private fun ContentManagementScreen(
                         verticalArrangement = Arrangement.spacedBy(2.dp)
                     ) {
                         items(filteredRecords, key = { it.id }) { record ->
-                            Row(Modifier.fillMaxWidth().heightIn(min = 54.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Column(Modifier.width(148.dp).padding(end = 6.dp)) {
+                            val sourceChoices = matrixPackage.placements.filter { it.dhikrId == record.id }
+                                .sortedWith(compareBy({ it.sectionTitleAr.orEmpty() }, { it.subgroupTitleAr.orEmpty() }, { it.position }))
+                            var sourceMenuExpanded by remember(record.id) { mutableStateOf(false) }
+                            val selectedSource = sourceChoices.firstOrNull { it.id == matrixCountSourceByDhikr[record.id] }
+                                ?: sourceChoices.firstOrNull()
+                            Row(Modifier.fillMaxWidth().heightIn(min = 58.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Column(Modifier.width(148.dp).padding(end = 6.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                     Text(record.titleAr, color = palette.text, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, maxLines = 2)
                                     Text(record.bodyAr, color = palette.muted, fontSize = 8.sp, maxLines = 2, lineHeight = 11.sp)
+                                    if (sourceChoices.isNotEmpty()) {
+                                        Box {
+                                            TextButton(
+                                                onClick = { sourceMenuExpanded = true },
+                                                contentPadding = PaddingValues(horizontal = 2.dp, vertical = 0.dp)
+                                            ) {
+                                                Text(
+                                                    "مصدر العدد: ${selectedSource?.sectionTitleAr.orEmpty()}${selectedSource?.subgroupTitleAr?.let { " / $it" }.orEmpty()}",
+                                                    color = palette.accent, fontSize = 8.sp, maxLines = 2
+                                                )
+                                            }
+                                            DropdownMenu(
+                                                expanded = sourceMenuExpanded,
+                                                onDismissRequest = { sourceMenuExpanded = false }
+                                            ) {
+                                                sourceChoices.forEach { choice ->
+                                                    DropdownMenuItem(
+                                                        text = {
+                                                            Text(
+                                                                "${choice.sectionTitleAr.orEmpty()}${choice.subgroupTitleAr?.let { " / $it" }.orEmpty()} • ${choice.repetition.ijtihadiCount ?: choice.repetition.defaultCount?.toString() ?: "غير محدد"}",
+                                                                fontSize = 10.sp
+                                                            )
+                                                        },
+                                                        onClick = {
+                                                            matrixCountSourceByDhikr = matrixCountSourceByDhikr + (record.id to choice.id)
+                                                            sourceMenuExpanded = false
+                                                        }
+                                                    )
+                                                }
+                                            }
+                                        }
+                                    } else {
+                                        Text("لا يوجد موضع مصدر؛ سيستخدم العدد الافتراضي إن توفر.", color = palette.muted, fontSize = 8.sp)
+                                    }
                                 }
                                 Row(Modifier.weight(1f).horizontalScroll(matrixHorizontalScroll), verticalAlignment = Alignment.CenterVertically) {
-                                    matrixGroups.forEach { (groupId, _) ->
-                                        val checked = record.id in matrixMembership[groupId].orEmpty()
+                                    matrixGroups.forEach { group ->
+                                        val checked = record.id in matrixMembership[group.key].orEmpty()
                                         Box(Modifier.width(112.dp), contentAlignment = Alignment.Center) {
                                             Checkbox(
                                                 checked = checked,
                                                 onCheckedChange = { nextChecked ->
                                                     matrixMembership = matrixMembership.toMutableMap().also { updated ->
-                                                        val members = updated[groupId].orEmpty()
-                                                        updated[groupId] = if (nextChecked) members + record.id else members - record.id
+                                                        val members = updated[group.key].orEmpty()
+                                                        updated[group.key] = if (nextChecked) members + record.id else members - record.id
                                                     }
                                                 }
                                             )
@@ -7303,42 +7375,63 @@ private fun ContentManagementScreen(
             confirmButton = {
                 TextButton(onClick = {
                     runCatching {
+                        val pendingCountSnapshots = mutableListOf<Pair<String, Int>>()
                         val updatedPlacements = buildList {
-                            matrixGroups.forEach { (groupId, groupTitle) ->
-                                val members = matrixMembership[groupId].orEmpty()
+                            matrixGroups.forEach { group ->
+                                val members = matrixMembership[group.key].orEmpty()
                                 val existing = matrixPackage.placements
-                                    .filter { it.sectionId == groupId && it.dhikrId in members }
+                                    .filter {
+                                        it.sectionId == group.sectionId &&
+                                            it.subgroupId == group.subgroupId &&
+                                            it.dhikrId in members
+                                    }
                                     .sortedBy { it.position }
                                 val existingIds = existing.map { it.dhikrId }.toSet()
                                 val additions = members - existingIds
                                 val combined = existing + additions.mapNotNull { dhikrId ->
-                                    matrixPackage.placements.firstOrNull { it.dhikrId == dhikrId }
-                                        ?.copy(
-                                            id = "${dhikrId}--${groupId}",
-                                            collection = when (groupTitle) {
-                                                "أذكار الصباح" -> DhikrCollection.MORNING
-                                                "أذكار المساء" -> DhikrCollection.EVENING
-                                                "أذكار الصلاة" -> DhikrCollection.AFTER_PRAYER
-                                                else -> DhikrCollection.GENERAL
-                                            },
-                                            sectionId = groupId,
-                                            sectionTitleAr = groupTitle,
-                                            subgroupId = null,
-                                            subgroupTitleAr = null
+                                    val source = matrixPackage.placements
+                                        .firstOrNull { it.id == matrixCountSourceByDhikr[dhikrId] && it.dhikrId == dhikrId }
+                                        ?: matrixPackage.placements.firstOrNull { it.dhikrId == dhikrId }
+                                    source?.let {
+                                        val newId = "placement-copy-${java.util.UUID.randomUUID()}"
+                                        val copied = it.copy(
+                                            id = newId,
+                                            collection = group.collection,
+                                            sectionId = group.sectionId,
+                                            sectionTitleAr = group.sectionTitle,
+                                            subgroupId = group.subgroupId,
+                                            subgroupTitleAr = group.subgroupTitle
                                         )
+                                        val effectiveCount = countRulesRepository.resolve(
+                                            sourceCount = it.repetition.defaultCount,
+                                            groupId = it.sectionId,
+                                            rules = countRulesRepository.loadRules(),
+                                            placementOverride = countRulesRepository.loadPlacementOverrides()[it.id],
+                                            sourceFileIjtihadiCount = it.repetition.ijtihadiCount,
+                                            placementGroupIds = setOfNotNull(it.sectionId, it.subgroupId),
+                                            placementGroupDepths = buildMap {
+                                                it.sectionId?.let { id -> put(id, 1) }
+                                                it.subgroupId?.let { id -> put(id, 2) }
+                                            }
+                                        ).effectiveCount
+                                        if (effectiveCount != null) pendingCountSnapshots += newId to effectiveCount
+                                        copied
+                                    }
                                 }
                                 combined.forEachIndexed { index, placement ->
-                                    add(placement.copy(position = index + 1, sectionTitleAr = groupTitle))
+                                    add(placement.copy(position = index + 1))
                                 }
                             }
                             matrixPackage.dhikr.forEach { record ->
-                                val hasGroup = matrixGroups.any { (groupId, _) -> record.id in matrixMembership[groupId].orEmpty() }
-                                if (!hasGroup) {
+                                val hasMembership = matrixGroups.any { group ->
+                                    record.id in matrixMembership[group.key].orEmpty()
+                                }
+                                if (!hasMembership) {
                                     val fallback = matrixPackage.placements.firstOrNull { it.dhikrId == record.id }
                                         ?: error("لا يوجد موضع مصدر محفوظ للذكر: ${record.id}")
                                     add(
                                         fallback.copy(
-                                            id = record.id,
+                                            id = fallback.id,
                                             collection = DhikrCollection.GENERAL,
                                             position = 1,
                                             sectionId = null,
@@ -7350,11 +7443,21 @@ private fun ContentManagementScreen(
                                 }
                             }
                         }
-                        val revised = repository.reviseStagedPlacements(
-                            matrixPackage.batch.id,
-                            matrixPackage.batch.revision,
-                            updatedPlacements
-                        )
+                        pendingCountSnapshots.forEach { (placementId, count) ->
+                            countRulesRepository.initializeCopiedPlacementOverride(placementId, count)
+                        }
+                        val revised = try {
+                            repository.reviseStagedPlacements(
+                                matrixPackage.batch.id,
+                                matrixPackage.batch.revision,
+                                updatedPlacements
+                            )
+                        } catch (failure: Exception) {
+                            pendingCountSnapshots.forEach { (placementId, _) ->
+                                runCatching { countRulesRepository.savePlacementOverride(placementId, null) }
+                            }
+                            throw failure
+                        }
                         staged = revised
                         screenPrefs.edit()
                             .putString("staged_batch_id", revised.batch.id)
@@ -7362,18 +7465,19 @@ private fun ContentManagementScreen(
                             .apply()
                         refreshRevisionHistory()
                         preview = null
-                        infoMessage = "تم حفظ مصفوفة المجموعات في مراجعة جديدة. لم تتغير نصوص الأذكار أو مصادرها أو التكرارات."
+                        infoMessage = "تم حفظ توزيع الأذكار في مراجعة جديدة. أُنشئ لكل ظهور مضاف موضع مستقل، وحُفظ عدده الفعلي من قائمة المصدر المحددة؛ أما المواضع الموجودة فلم تتغير."
                         errorMessage = null
                         showMembershipMatrix = false
                     }.onFailure { failure ->
                         errorMessage = failure.message ?: "تعذر حفظ مصفوفة المجموعات."
                     }
-                }) { Text("حفظ التوزيع") }
+                }) { Text("حفظ التوزيع والأعداد" ) }
             },
             dismissButton = { TextButton(onClick = { showMembershipMatrix = false }) { Text("إغلاق") } },
             containerColor = palette.surface
         )
     }
+
     if (showImportDialog) {
         AlertDialog(
             onDismissRequest = { showImportDialog = false },
