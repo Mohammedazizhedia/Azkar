@@ -482,13 +482,21 @@ Head: `31f9eb727174587e385ccbdd34193103d95a0bc4`
 
 ## 27. تنفيذ تحسين أداء إدارة المحتوى — PR #98 — 10 ديسمبر 2026
 
-- نُفذ التغيير في `androidApp/src/main/java/ai/bfb/azkar/MainActivity.kt` على فرع PR #98، دون نقل/حذف ملفات أو تعديل `LocalContentPackageStore` أو تغيير قواعده.
-- أصبحت القراءة الأولية لـ current/staged/approved revisions داخل `LaunchedEffect` مع `Dispatchers.IO` بدل تنفيذها داخل `remember` المتزامن على Main.
-- أصبحت `refreshRevisionHistory()` دالة suspend تقرأ السجلات على IO ثم تحدث Compose state على Main.
-- نُقلت عمليات submit-for-review وpreview-diff وapprove وactivate-draft وrollback، وكذلك تحرير السجلات وحفظ حالات المراجعة ومصفوفة المجموعات، إلى IO.
-- أضيف حاجز `isStorageBusy` لمنع بدء عملية تخزين ثانية بالتوازي، ومؤشر تحميل/انشغال، مع معالجة أخطاء العمليات في واجهة المستخدم. تمت المحافظة على إلغاء coroutine بإعادة رمي `CancellationException`.
-- تظل كتابة تفضيلات الشاشة الصغيرة عبر SharedPreferences على Main؛ التغيير يستهدف عمليات مستودع حزم المحتوى وعمليات المصفوفة/العداد المرتبطة بالحفظ.
-- Commits التنفيذ: `1b3bc576a40abac938af1aa98f066959a9de28f7`، إصلاح سلوك الإلغاء `450995769c9fd81d0841f2e4c226cdd738e7c1e6`، ثم إصلاح يحافظ على اختيار المسودة عند تحديث سجل الإصدارات `bdfa1a0dc20de21a938797ed4368d4a3dd36bbcc` (رأس PR الحالي وقت التوثيق).
-- تشغيل CI [#2542](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48650883167) على commit التنفيذ الأول ظل في مرحلة تحقق QVP ثم أُلغي تلقائيًا بعد تحديث الفرع. التشغيل [#2543](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48651092201) أُلغي تلقائيًا عند وصول commit لاحق. CI exact-head الحالي [#2546](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48651398775) على الرأس `bdfa1a0dc20de21a938797ed4368d4a3dd36bbcc` كان `pending` عند آخر تحقق؛ لا نسجل نجاح compile/tests/lint قبل اكتماله. فحص شهادة Debug نجح في التشغيل السابق #2542 على commit التنفيذ الأول، لكن لا APK تم بناؤه.
-- لم يثبت بعد قياس زمني أو اختبار ANR/استجابة على جهاز؛ هذا التغيير يزيل عمليات IO المعروفة من Main في مسار إدارة المحتوى، لكنه لا يثبت تحسنًا رقميًا قبل القياس.
+- نُفذت تغييرات إدارة المحتوى على فرع PR #98 في `androidApp/src/main/java/ai/bfb/azkar/MainActivity.kt`، دون تعديل `LocalContentPackageStore` أو قواعده، ودون نقل/حذف ملفات.
+- القراءة الأولية لـ current/staged/approved revisions داخل `LaunchedEffect`، وتحديث `refreshRevisionHistory()`، وعمليات submit-for-review وpreview-diff وapprove وactivate-draft وrollback، وتحرير السجلات وحفظ حالات المراجعة، تعمل على `Dispatchers.IO`. تحديث Compose state يحدث بعد العودة إلى Main.
+- **تصحيح مهم بعد مراجعة التنفيذ الفعلي:** بقي حفظ مصفوفة المجموعات سابقًا ينفذ بناء placements وقراءة قواعد الأعداد وكتابة overrides ومراجعة `LocalContentRepository` على Main، رغم أن بقية مسارات المراجعة نُقلت إلى IO. عولج هذا الآن في commit `cd119efd9bc224a2a2a3030e2e206ddc8897974a`: تُؤخذ نسخ immutable من خرائط العضويات والترتيب وعناوين المجموعات وترتيب المجموعات على Main، ثم ينتقل بناء قائمة المواضع وحساب snapshots للأعداد وحفظ overrides وإنشاء revision ومعالجة rollback إلى `Dispatchers.IO`. لا تُقرأ mutable Compose state من داخل مهمة IO.
+- حُفظ ترتيب المعاملة: تهيئة overrides للمواضع المنسوخة، ثم إنشاء مراجعة placements؛ وعند فشل الحفظ تُزال overrides التي أُنشئت لهذه العملية ثم يعاد رمي الخطأ الأصلي. بعد النجاح فقط يتم تحديث `staged` وSharedPreferences الخاصة باختيار الشاشة والرسائل وحالة المعاينة على Main.
+- حاجز `isStorageBusy` يمنع عملية تخزين ثانية، وتظل `CancellationException` معاد رميها. لا تغيير لمعرفات الذكر أو placement IDs القائمة أو قواعد الترقيم أو snapshots العدد أو تقدم المستخدم.
+- أضيف تعليق متابعة على PR #98 (review ID `6289102886`) يوثق التنفيذ وحدود التحقق. CI exact-head [#2560](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48658044636) على commit `cd119efd9bc224a2a2a3030e2e206ddc8897974a` كان `pending` بلا jobs ظاهرة عند آخر تحقق؛ لا نسجل نجاح compile/tests/lint قبل اكتماله. لم يُبن APK ولم يُجر اختبار جهاز.
+- لا توجد قياسات فعلية لزمن الحفظ أو ANR أو إطارات الواجهة؛ إزالة عمليات التخزين/المعالجة المعروفة من Main لا تعادل إثبات تحسن رقمي.
 - لم يحدث دمج PR #98 أو تغيير V11 أو بيانات المستخدم أو package/version/build/signing، ولم يُبن APK أو Release.
+
+## 28. عزل ساعة لوحة الصلاة — مرشح Optimization مؤكد من تتبع المصدر
+
+- الملف: `androidApp/src/main/java/ai/bfb/azkar/PrayerDashboardScreen.kt` على `main` عند blob `954ee836038fb099e78e49028c1278a7962370d9`.
+- داخل `PrayerDashboardScreen` توجد `LaunchedEffect(Unit)` بحلقة تحدث `clock` كل 1,000ms. وتُشتق `now` باستخدام `remember(settings, clock)` داخل composable الشاشة الكبيرة؛ لذلك كل tick ي invalidates scope الشاشة الأم ويعيد تشغيل تركيبها، وليس فقط نص العد التنازلي.
+- `scheduleResult` محفوظ باستخدام `remember(settings, now?.toLocalDate())`؛ لذا حساب جداول الأمس/اليوم/الغد لا يعاد لمجرد تغير الثانية. لا ننسب تكلفة حساب مواقيت الصلاة كل ثانية.
+- قيمة الوقت الحي مستخدمة في العد التنازلي للصلاة والإقامة، تاريخ اليوم، تقدم الشمس، وتحديد اليوم الحالي في الجدول الأسبوعي/الشهري. لذلك لا يصح إيقاف tick الثواني أو إبطاؤه دون فصل الاستخدامات.
+- اتجاه الإصلاح: إبقاء تاريخ/منطقة زمنية الشاشة في state منخفض التواتر، ونقل tick الثواني إلى composable صغير يملك العد التنازلي الحي، ثم فصل مؤشرات الإقامة/الشمس فقط عند الحاجة. يلزم الحفاظ على إعادة الحساب عند منتصف الليل، تغيير المنطقة الزمنية والسفر، DST، و`ON_RESUME`.
+- لم يتغير `PrayerDashboardScreen.kt` في هذه الدفعة. لا قياسات CPU/frame time أو اختبار جهاز؛ هذا تدقيق ساكن وخطة إصلاح، وليس إثبات ANR أو تحسن أداء.
+
