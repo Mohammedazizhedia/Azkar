@@ -929,12 +929,15 @@ private fun AzkarApp(
     }
     fun normalDefaultTarget(item: Dhikr): Int =
         (item.subgroupId?.let { subgroupTargets[it] } ?: categoryTargets[item.categoryId] ?: item.initialTarget).coerceAtLeast(1)
-    fun ijtihadiDefaultTarget(item: Dhikr): Int {
+    fun ijtihadiDefaultTarget(
+        item: Dhikr,
+        placementOverrides: Map<String, Int> = ijtihadiPlacementOverrides
+    ): Int {
         val resolved = IjtihadiCountRuleEngine.resolve(
             sourceCount = item.sourceDefaultCount,
             groupId = item.categoryId,
             rules = ijtihadiCountRules,
-            placementOverride = ijtihadiPlacementOverrides[item.id],
+            placementOverride = placementOverrides[item.id],
             sourceFileIjtihadiCount = item.ijtihadiTarget,
             placementGroupIds = setOfNotNull(item.categoryId, item.subgroupId),
             placementGroupDepths = buildMap {
@@ -3829,6 +3832,22 @@ private fun AzkarApp(
                 ijtihadiGroupTargets = ijtihadiGroupTargets,
                 ijtihadiRules = ijtihadiCountRules,
                 ijtihadiRuleStorageError = ijtihadiRuleStorageError,
+                ijtihadiPlacementOverrides = ijtihadiPlacementOverrides,
+                onSetIjtihadiPlacementOverride = { placementId, value ->
+                    runCatching {
+                        ijtihadiCountRulesRepository.savePlacementOverride(placementId, value)
+                        val updated = ijtihadiPlacementOverrides.toMutableMap().apply {
+                            if (value == null) remove(placementId) else put(placementId, value)
+                        }.toMap()
+                        ijtihadiPlacementOverrides = updated
+                        ijtihadiRuleStorageError = null
+                        val item = allAdhkar.first { it.id == placementId }
+                        if (appSettings.useIjtihadiCounts && customTargets[placementId] != true) {
+                            targets = targets + (placementId to ijtihadiDefaultTarget(item, updated))
+                            syncDailyPlanDhikrTargets(listOf(placementId))
+                        }
+                    }.exceptionOrNull()?.message
+                },
                 onSaveIjtihadiRules = { rules ->
                     runCatching {
                         ijtihadiCountRulesRepository.saveRules(rules)
@@ -5476,6 +5495,8 @@ private fun SettingsDialog(
     ijtihadiGroupTargets: Map<String, Int>,
     ijtihadiRules: List<IjtihadiCountRule>,
     ijtihadiRuleStorageError: String?,
+    ijtihadiPlacementOverrides: Map<String, Int>,
+    onSetIjtihadiPlacementOverride: (String, Int?) -> String?,
     onSaveIjtihadiRules: (List<IjtihadiCountRule>) -> String?,
     onSetIjtihadiGroupCount: (String, Int?) -> Unit,
     targets: Map<String, Int>,
@@ -5506,6 +5527,11 @@ private fun SettingsDialog(
     var selectedRuleGroupIds by remember { mutableStateOf(emptySet<String>()) }
     var draftIjtihadiRules by remember(ijtihadiRules) { mutableStateOf(ijtihadiRules) }
     var ijtihadiRuleEditorError by remember { mutableStateOf<String?>(null) }
+    var placementCountSearch by remember { mutableStateOf("") }
+    var placementCountDrafts by remember(ijtihadiPlacementOverrides) {
+        mutableStateOf(ijtihadiPlacementOverrides.mapValues { it.value.toString() })
+    }
+    var placementCountEditorError by remember { mutableStateOf<String?>(null) }
     val context = LocalContext.current
     val prayerRepository = remember(context) { SharedPreferencesPrayerDashboardRepository(context.applicationContext) }
     var prayerSettings by remember(prayerRepository) { mutableStateOf(runCatching { prayerRepository.load() }.getOrNull()) }
@@ -6112,6 +6138,87 @@ private fun SettingsDialog(
                                 IconButton(onClick = { onSetIjtihadiGroupCount(key, null) }, enabled = ijtihadiGroupTargets.containsKey(key)) { Icon(Icons.Default.Refresh, contentDescription = "استعادة العدد الاجتهادي المقترح", tint = palette.muted) }
                             }
                             HorizontalDivider(color = palette.accent.copy(alpha = .1f))
+                        }
+
+                        HorizontalDivider(color = palette.accent.copy(alpha = .18f))
+                        Text("تخصيص عدد لكل ظهور من الذكر", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        Text(
+                            "هذا التخصيص يخص هذا الموضع وحده، ولا يغيّر العدد الأصلي أو بقية المجموعات التي يظهر فيها الذكر.",
+                            color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp
+                        )
+                        OutlinedTextField(
+                            value = placementCountSearch,
+                            onValueChange = { placementCountSearch = it.take(80) },
+                            modifier = Modifier.fillMaxWidth(),
+                            singleLine = true,
+                            label = { Text("ابحث باسم الذكر أو نصه") },
+                            leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) }
+                        )
+                        val placementCountItems = adhkar.filter { item ->
+                            placementCountSearch.isBlank() ||
+                                item.title.contains(placementCountSearch, ignoreCase = true) ||
+                                item.text.contains(placementCountSearch, ignoreCase = true)
+                        }.take(60)
+                        placementCountItems.forEach { item ->
+                            val overrideText = placementCountDrafts[item.id].orEmpty()
+                            Column(
+                                Modifier.fillMaxWidth().padding(vertical = 5.dp),
+                                verticalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                Text(item.title, color = palette.text, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                                Text(
+                                    "المجموعة: ${item.categoryLabel}${item.subgroupLabel?.let { " / $it" }.orEmpty()} • العدد الأصلي: ${item.sourceDefaultCount?.toString() ?: "غير محدد"}",
+                                    color = palette.muted, fontSize = 9.sp, lineHeight = 14.sp
+                                )
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    OutlinedTextField(
+                                        value = overrideText,
+                                        onValueChange = { value ->
+                                            placementCountDrafts = placementCountDrafts + (item.id to value.filter(Char::isDigit).take(6))
+                                        },
+                                        modifier = Modifier.weight(1f),
+                                        singleLine = true,
+                                        label = { Text("عدد اجتهادي لهذا الموضع") },
+                                        placeholder = { Text("اتركه فارغًا لاستخدام القاعدة") }
+                                    )
+                                    IconButton(
+                                        onClick = {
+                                            val value = placementCountDrafts[item.id]?.toIntOrNull()
+                                            if (value == null || value <= 0) {
+                                                placementCountEditorError = "أدخل عددًا صحيحًا أكبر من صفر."
+                                            } else {
+                                                placementCountEditorError = onSetIjtihadiPlacementOverride(item.id, value)
+                                            }
+                                        }
+                                    ) { Icon(Icons.Default.Check, contentDescription = "حفظ عدد هذا الموضع", tint = palette.accent) }
+                                    IconButton(
+                                        onClick = {
+                                            placementCountEditorError = onSetIjtihadiPlacementOverride(item.id, null)
+                                            if (placementCountEditorError == null) {
+                                                placementCountDrafts = placementCountDrafts - item.id
+                                            }
+                                        },
+                                        enabled = ijtihadiPlacementOverrides.containsKey(item.id)
+                                    ) { Icon(Icons.Default.Refresh, contentDescription = "إزالة تخصيص الموضع", tint = palette.muted) }
+                                }
+                                Text(
+                                    if (ijtihadiPlacementOverrides[item.id] != null) "عدد مستقل محفوظ لهذا الظهور"
+                                    else "يتبع قاعدة المجموعة أو العدد الاجتهادي الوارد من المصدر",
+                                    color = palette.muted, fontSize = 9.sp
+                                )
+                            }
+                            HorizontalDivider(color = palette.accent.copy(alpha = .08f))
+                        }
+                        if (adhkar.count { item ->
+                                placementCountSearch.isBlank() ||
+                                    item.title.contains(placementCountSearch, ignoreCase = true) ||
+                                    item.text.contains(placementCountSearch, ignoreCase = true)
+                            } > placementCountItems.size
+                        ) {
+                            Text("يتم عرض أول 60 نتيجة؛ ضيّق البحث للوصول إلى ذكر بعينه.", color = palette.muted, fontSize = 9.sp)
+                        }
+                        if (placementCountEditorError != null) {
+                            Text(placementCountEditorError.orEmpty(), color = Color(0xFFCB6262), fontSize = 10.sp)
                         }
                     }
                 }
