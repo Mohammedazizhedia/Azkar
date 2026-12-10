@@ -1478,3 +1478,11 @@ Quran metadata provenance audit
 - Follow-up code commit `7c0d7758e76aab1d877280cd18f366b743bf438f` displays save/validation failures inside the staged record editor instead of leaving the user without visible feedback.
 - The PR head now points to this commit. A workflow lookup for this exact head returned no run; the earlier run #48619494812 for commit `f534c4c480d7d9a13649efaa32f390bb034a94f3` was cancelled and returned no jobs. Therefore this implementation is committed but **not yet CI-verified**.
 - No build, APK, device test, release, or merge is claimed.
+
+
+## 2026-12-10 — Upcoming Hijri occasion resolution
+
+- Added a shared calendar-day resolver with Gregorian weekday and adjusted Hijri date/event metadata.
+- Added bounded upcoming-occurrence resolution for explicitly tagged dhikr placements.
+- Added tests ensuring free-text timing notes are never interpreted as structured occasion rules.
+- Commit: `98322b81bcbd072fd2cb19f29f7334208e4b9382`. CI pending at documentation time; no APK/Release or merge.

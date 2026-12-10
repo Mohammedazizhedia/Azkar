@@ -221,3 +221,13 @@
 - Follow-up code commit `7c0d7758e76aab1d877280cd18f366b743bf438f` displays save/validation failures inside the staged record editor instead of leaving the user without visible feedback.
 - The PR head now points to this commit. A workflow lookup for this exact head returned no run; the earlier run #48619494812 for commit `f534c4c480d7d9a13649efaa32f390bb034a94f3` was cancelled and returned no jobs. Therefore this implementation is committed but **not yet CI-verified**.
 - No build, APK, device test, release, or merge is claimed.
+
+
+## 2026-12-10 — Upcoming Hijri occasion resolution foundation
+
+- Added `IslamicCalendarEngine.dayFor(date, offsetDays)` to provide a single calendar-day value containing the Gregorian date/weekday, adjusted Hijri date, and computed named-event marker.
+- Added `HijriOccasionOccurrenceResolver.upcoming(...)` to scan a bounded 1–366 day window and return only dates with placements matched by explicit structured `occasionTriggers`.
+- Free-text `timingNoteAr` remains display-only and is not parsed or used to infer occasions.
+- Added unit tests for adjusted day resolution, explicit month/date matching, free-text exclusion and window validation.
+- Code commit: `98322b81bcbd072fd2cb19f29f7334208e4b9382`. Exact-head CI was not yet available at documentation time.
+- This is domain groundwork only: the standalone occasions screen, reviewed V11 trigger mappings, moon-sighting confirmation, and opt-in Daily Plan suggestions remain pending. No APK, device test, Release or merge.

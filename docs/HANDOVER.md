@@ -1538,3 +1538,12 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - Follow-up code commit `7c0d7758e76aab1d877280cd18f366b743bf438f` displays save/validation failures inside the staged record editor instead of leaving the user without visible feedback.
 - The PR head now points to this commit. A workflow lookup for this exact head returned no run; the earlier run #48619494812 for commit `f534c4c480d7d9a13649efaa32f390bb034a94f3` was cancelled and returned no jobs. Therefore this implementation is committed but **not yet CI-verified**.
 - No build, APK, device test, release, or merge is claimed.
+
+
+## Handover — Upcoming Hijri occasion resolver — 2026-12-10
+
+- Added `IslamicCalendarEngine.dayFor` for a date value that keeps the Gregorian date/weekday while applying the configured Hijri adjustment to Hijri fields and event marker.
+- Added `HijriOccasionOccurrenceResolver.upcoming` to return upcoming days only when explicit structured placement triggers match.
+- Added regression tests for Hijri adjustment, explicit month/date rules, exclusion of free-text timing notes and the supported date-window bounds.
+- Commit: `98322b81bcbd072fd2cb19f29f7334208e4b9382`.
+- Exact-head CI status must be checked before treating this work as verified. The occasions screen, reviewed source mappings, moon-sighting confirmation and opt-in Daily Plan integration are still pending. No APK/Release, device test or merge.

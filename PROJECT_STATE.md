@@ -2351,3 +2351,12 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Follow-up code commit `7c0d7758e76aab1d877280cd18f366b743bf438f` displays save/validation failures inside the staged record editor instead of leaving the user without visible feedback.
 - The PR head now points to this commit. A workflow lookup for this exact head returned no run; the earlier run #48619494812 for commit `f534c4c480d7d9a13649efaa32f390bb034a94f3` was cancelled and returned no jobs. Therefore this implementation is committed but **not yet CI-verified**.
 - No build, APK, device test, release, or merge is claimed.
+
+
+## 2026-12-10 — Upcoming Hijri occasion resolution foundation
+
+- Active PR #98 / branch `feature/dhikr-encyclopedia-management-2026-12-10` now includes `IslamicCalendarEngine.dayFor` and `HijriOccasionOccurrenceResolver.upcoming`.
+- Resolver returns only dates with explicitly structured trigger matches; legacy free-text timing notes are excluded.
+- Added tests for adjusted Hijri dates, month/date matching, free-text exclusion and window bounds.
+- Code commit: `98322b81bcbd072fd2cb19f29f7334208e4b9382`; exact-head CI must be confirmed.
+- Pending: occasions UI, reviewed V11 mappings, moon-sighting confirmation and explicit Daily Plan opt-in. No APK, device test, Release or merge.
