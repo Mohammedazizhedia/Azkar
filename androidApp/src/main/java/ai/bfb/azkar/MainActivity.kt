@@ -6615,7 +6615,7 @@ private fun readBytesLimited(input: InputStream, maxBytes: Int): ByteArray {
 }
 
 
-private data class ContentContentMatrixGroupOption(
+private data class ContentMatrixGroupOption(
     val key: String,
     val sectionId: String,
     val sectionTitle: String,
