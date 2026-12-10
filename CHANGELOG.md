@@ -1376,3 +1376,12 @@ Quran metadata provenance audit
 - Daily Plan prayer cards now pass the selected prayer to the accountability screen; the corresponding prayer branch opens expanded.
 - Preserved current-main Quran reader routing and PR #88 curtain changes; skipped three stale curtain-overlap hunks from PR #80.
 - Fixed the two synthetic timestamp fixtures that caused the previous PR #80 reminder-window tests to fail. Exact-head CI is pending; no APK or device test was performed.
+
+
+## 2026-12-10 — Daily Plan / Prayer selective integration branch
+
+- Ported selected Daily Plan reminder replay, grouped routine progress, closure snapshots, session visibility/undo and prayer accountability/automation changes from PR #80 onto a clean mainline integration branch.
+- Added direct routing from each prayer task to its matching accountability row.
+- Fixed two reminder-window test fixtures that previously generated negative timestamps; production guards remain unchanged.
+- Preserved the current Quran reader/Mushaf path and excluded unrelated PR #80 publisher/workflow changes.
+- Pending exact-head CI and review. Not merged; no APK or device test.

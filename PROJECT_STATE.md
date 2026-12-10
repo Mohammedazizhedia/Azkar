@@ -2235,3 +2235,13 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Corrected two invalid test fixtures from PR #80: their synthetic `now` values were smaller than the 12-hour/6-hour subtraction, producing negative timestamps rejected by the production predicate. Tests now use a positive epoch large enough to exercise the exact boundary.
 - Exact-head CI for this integration branch is still required. No APK was built, no device acceptance is claimed, and no package ID/version/build/signing changes were made.
 - Mushaf remains as-is; the existing Quran task-to-reader route and offline package requirement are preserved. No Quran publisher/workflow files were copied from PR #80 because the relevant Quran integration is already on main.
+
+
+## Daily Plan / Prayer integration — selective PR #80 port (2026-12-10)
+
+- Integration branch: `integration/daily-plan-mainline-2026-12-10`, based on current main after PR #88 and synchronized with the latest main documentation checkpoint.
+- Selectively ported Daily Plan reminder replay/closure behavior, grouped routines/progress, session visibility/undo, prayer follow-up/accountability behavior, and regression tests from PR #80. The original PR #80 branch remains untouched and unmerged.
+- Prayer task routing now passes the selected prayer name from the task to the accountability panel, which expands that prayer's row. General accountability entry remains an overview.
+- Two reminder replay test fixtures now use a positive synthetic timestamp large enough to cover their 12-hour/6-hour look-back windows; production time validation was not relaxed.
+- Quran reader routing is preserved from main; no Mushaf redesign or PR #80 Quran publisher/workflow transplant.
+- **Status: integration branch only; exact-head CI and review pending. No merge, APK build, Release build, or device acceptance is claimed.**

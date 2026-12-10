@@ -1328,3 +1328,16 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - [ ] Run exact-head CI on the integration PR; investigate and fix any failures.
 - [ ] Review all diffs against current main, including the three intentionally skipped PR #80 curtain-overlap hunks.
 - [ ] After CI succeeds, request user review/approval before merge. No APK unless separately authorized; device acceptance remains a later step.
+
+
+## Daily Plan / prayer selective integration from PR #80 — 2026-12-10
+
+- [x] Create a clean integration branch from the post-PR #88 mainline; preserve the original PR #80 branch untouched.
+- [x] Selectively port reminder replay, grouped routines/progress, closure snapshots, session visibility/undo, prayer automation/accountability, and associated tests.
+- [x] Route a prayer task to the matching Fajr/Dhuhr/Asr/Maghrib/Isha accountability row.
+- [x] Correct the two invalid negative-time test fixtures without weakening production guards.
+- [x] Synchronize latest main documentation checkpoint.
+- [ ] Run exact-head GitHub Actions CI and inspect every job/log.
+- [ ] Resolve all CI/compiler/lint issues; perform final diff review.
+- [ ] Merge only after successful checks and explicit user approval.
+- [ ] Physical-device acceptance on Huawei MatePad 2023 and Android phone remains separate; no APK build unless explicitly requested (Debug only).

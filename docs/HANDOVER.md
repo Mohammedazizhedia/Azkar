@@ -1428,3 +1428,14 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - Existing Quran task routing was compared with current main and is unchanged. Do not redesign or replace the Mushaf.
 - PR #80 CI run `48436387839` failed only two reminder-window assertions in 428 tests. The tests used `now=1,000,000` and `now=2,000,000`, making the 12-hour/6-hour boundary timestamps negative. Integration fixtures now use `100,000,000`; production freshness checks were not weakened.
 - Next: create/update the integration PR and run exact-head no-APK CI. No APK, physical-device test, or merge is claimed. Keep PRs #84/#86 open; do not close them without explicit approval.
+
+
+## 2026-12-10 — Daily Plan / Prayer selective PR #80 integration
+
+- Working branch: `integration/daily-plan-mainline-2026-12-10`; original PR #80 remains untouched and unmerged.
+- Scope transferred: reminder replay and closure safeguards; grouped Daily Plan routines/progress; session visibility/undo; prayer automation/accountability and selected-prayer navigation; related regression tests.
+- Selected prayer task names are passed to `PrayerDashboardScreen.initialAccountabilityPrayer`, and the accountability panel expands the corresponding prayer. General entry remains non-specific.
+- The two failing PR #80 reminder tests used synthetic `now` timestamps too small for their look-back subtraction. Their fixtures were moved to `100,000,000L`; production predicates were not changed.
+- Existing Quran/Mushaf reader routing is preserved; no redesign or unrelated catalog workflow was transplanted.
+- Current branch has not yet passed exact-head CI. No merge, APK, Release output, or device acceptance is claimed.
+- Detailed file inventory and validation gates: [Daily Plan PR #80 integration handover](DAILY_PLAN_PR80_INTEGRATION_HANDOVER_2026-12-10.md).

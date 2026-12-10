@@ -502,3 +502,12 @@ The Debug application remains isolated as `ai.bfb.azkar.debug`. CI must use a pr
 - Preserve the current-main Quran reader and signed-catalog work. Do not copy PR #80's Quran publisher/workflow changes unless a separate review proves they are still needed.
 - Keep the original PR #80 open and unchanged for traceability. Merge the new integration PR only after exact-head CI and code review pass, and only with user approval.
 - Reminder freshness tests must use positive synthetic epoch timestamps that remain positive after subtracting their full replay window; do not weaken production time-window predicates to accommodate invalid fixtures.
+
+
+## Selective integration of PR #80 — 2026-12-10
+
+- Decision: do not merge the stale/diverged PR #80 branch wholesale. Transfer only reviewed Daily Plan/prayer behavior onto a branch based on current main.
+- Preserve mainline Quran/Mushaf integration and current curtain implementation; do not transplant unrelated Quran publisher/workflow or old curtain changes.
+- A Daily Plan prayer task must pass its specific Fard prayer to accountability navigation; the panel expands the matching prayer. Generic entry opens the overview.
+- Keep positive timestamp validation in production. Tests must use a synthetic `now` value greater than their 12-hour/6-hour subtraction windows.
+- Merge gate: exact-head CI green, final diff reviewed, then explicit user approval. No APK build during this integration.
