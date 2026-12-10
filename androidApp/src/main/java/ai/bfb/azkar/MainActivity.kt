@@ -7942,10 +7942,10 @@ private fun ContentManagementScreen(
                                         }
                                         }
                                         },
-                                        confirmButton = {
-                                        TextButton(enabled = !isStorageBusy, onClick = {
-                                        launchStorageAction("تعذر حفظ مصفوفة المجموعات.") {
-                                                    // Snapshot Compose state on Main before moving CPU/storage work off-thread.
+                        confirmButton = {
+                            TextButton(enabled = !isStorageBusy, onClick = {
+                                launchStorageAction("تعذر حفظ مصفوفة المجموعات.") {
+                                    // Snapshot Compose state on Main before moving CPU/storage work off-thread.
                                     val membershipSnapshot = matrixMembership.mapValues { (_, ids) -> ids.toSet() }
                                     val orderSnapshot = matrixOrderByGroup.mapValues { (_, ids) -> ids.toList() }
                                     val groupTitleOverridesSnapshot = matrixGroupTitleOverrides.toMap()
@@ -8040,18 +8040,18 @@ private fun ContentManagementScreen(
                                             }
                                             throw failure
                                         }
-                                        }
-                                        staged = revised
-                                        screenPrefs.edit()
-                                            .putString("staged_batch_id", revised.batch.id)
-                                            .putInt("staged_revision", revised.batch.revision)
-                                            .apply()
-                                        refreshRevisionHistory()
-                                        preview = null
-                                        infoMessage = "تم حفظ توزيع الأذكار في مراجعة جديدة. أُنشئ لكل ظهور مضاف موضع مستقل، وحُفظ عدده الفعلي من قائمة المصدر المحددة؛ أما المواضع الموجودة فلم تتغير."
-                                        errorMessage = null
+                                    }
+                                    staged = revised
+                                    screenPrefs.edit()
+                                        .putString("staged_batch_id", revised.batch.id)
+                                        .putInt("staged_revision", revised.batch.revision)
+                                        .apply()
+                                    refreshRevisionHistory()
+                                    preview = null
+                                    infoMessage = "تم حفظ توزيع الأذكار في مراجعة جديدة. أُنشئ لكل ظهور مضاف موضع مستقل، وحُفظ عدده الفعلي من قائمة المصدر المحددة؛ أما المواضع الموجودة فلم تتغير."
+                                    errorMessage = null
                                     showMembershipMatrix = false
-                    }
+                                }
                 }) { Text("حفظ التوزيع والأعداد" ) }
             },
             dismissButton = { TextButton(onClick = { showMembershipMatrix = false }) { Text("إغلاق") } },
