@@ -86,3 +86,6 @@ This is a documentation-only refresh. No app source, package ID, version/build i
 - Count storage now includes a helper for copying the source placement's active count into a new independent destination override; live move/copy action wiring remains pending.
 
 - Source evidence boundary: GitHub V11 JSON is 291 rows with blank `custom_count`; Dropbox file named V11 JSON internally labels itself V10; available workbook is V10 XLSX, not V11. The user's manually entered ijtihadi counts must be retained, but exact V11 workbook comparison is still blocked.
+
+
+- UI integration checkpoint: MainActivity now wires the rule engine, provides searchable per-placement count overrides, and refreshes linked Daily Plan targets without resetting progress. Cards show the source-defined count/wording and label an active ijtihadi target as an additional choice. Actual move/copy UI wiring remains pending.
