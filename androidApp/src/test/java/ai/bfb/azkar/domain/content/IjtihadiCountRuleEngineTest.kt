@@ -32,7 +32,8 @@ class IjtihadiCountRuleEngineTest {
             sourceCount = 7,
             groupId = null,
             rules = rules,
-            placementGroupIds = setOf("morning", "morning-subgroup")
+            placementGroupIds = setOf("morning", "morning-subgroup"),
+            placementGroupDepths = mapOf("morning" to 1, "morning-subgroup" to 2)
         )
         assertEquals(11, result.effectiveCount)
         assertEquals("morning-subgroup", result.appliedRuleId)
