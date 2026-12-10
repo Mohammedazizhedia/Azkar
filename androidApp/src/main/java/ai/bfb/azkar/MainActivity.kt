@@ -1273,7 +1273,7 @@ private fun AzkarApp(
         initialPlanDeepLinkConsumed = true
     }
     val snackbarHostState = remember { SnackbarHostState() }
-    BackHandler(enabled = showContentManagement) { showContentManagement = false }
+    BackHandler(enabled = showContentManagement) { showContentManagement = false; showSettings = true }
     BackHandler(enabled = showHijriOccasions) { showHijriOccasions = false }
     BackHandler(enabled = !showHomeDashboard && !showQuranReader && !showPrayerDashboard && !showWidgetStudio && !showSettings && !showContentManagement && !showHijriOccasions) {
         selectionMode = false
