@@ -1,5 +1,7 @@
 package ai.bfb.azkar
 
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -50,7 +52,8 @@ internal fun DailyEncyclopediaManagerScreen(
 ) {
     var query by remember { mutableStateOf("") }
     var selectedCategoryId by remember { mutableStateOf<String?>(null) }
-    var selectedSubgroupId by remember { mutableStateOf<String?>(null) }
+    var selectedSubgroup by remember { mutableStateOf<Pair<String, String>?>(null) }
+    BackHandler { onBack() }
     var expandedItemId by remember { mutableStateOf<String?>(null) }
     var editingItem by remember { mutableStateOf<Dhikr?>(null) }
 
@@ -61,15 +64,14 @@ internal fun DailyEncyclopediaManagerScreen(
         adhkar.asSequence()
             .filter { selectedCategoryId == null || it.categoryId == selectedCategoryId }
             .filter { it.subgroupId != null }
-            .distinctBy { it.subgroupId }
-            .map { it.subgroupId!! to (it.subgroupLabel ?: it.subgroupId!!) }
-            .toList()
+            .groupBy { it.categoryId to it.subgroupId!! }
+            .map { (key, items) -> key to (items.first().subgroupLabel ?: key.second) }
     }
     val filtered = remember(adhkar, query, selectedCategoryId, selectedSubgroupId) {
         val normalized = query.trim()
         adhkar.filter { item ->
             (selectedCategoryId == null || item.categoryId == selectedCategoryId) &&
-                (selectedSubgroupId == null || item.subgroupId == selectedSubgroupId) &&
+                (selectedSubgroup == null || (item.categoryId == selectedSubgroup!!.first && item.subgroupId == selectedSubgroup!!.second)) &&
                 (normalized.isBlank() || item.title.contains(normalized, true) || item.text.contains(normalized, true) ||
                     item.virtue.contains(normalized, true) || item.source.contains(normalized, true))
         }
@@ -113,16 +115,16 @@ internal fun DailyEncyclopediaManagerScreen(
                     }
                 )
                 Text("المجموعات الرئيسية", fontWeight = FontWeight.SemiBold, fontSize = 11.sp)
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     FilterChip(
                         selected = selectedCategoryId == null,
-                        onClick = { selectedCategoryId = null; selectedSubgroupId = null },
+                        onClick = { selectedCategoryId = null; selectedSubgroup = null },
                         label = { Text("الكل", fontSize = 10.sp) }
                     )
                     categories.entries.forEach { (id, label) ->
                         FilterChip(
                             selected = selectedCategoryId == id,
-                            onClick = { selectedCategoryId = if (selectedCategoryId == id) null else id; selectedSubgroupId = null },
+                            onClick = { selectedCategoryId = if (selectedCategoryId == id) null else id; selectedSubgroup = null },
                             label = { Text(label, fontSize = 10.sp) }
                         )
                     }
@@ -131,14 +133,14 @@ internal fun DailyEncyclopediaManagerScreen(
                     Text("المجموعات الفرعية", fontWeight = FontWeight.SemiBold, fontSize = 11.sp)
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         FilterChip(
-                            selected = selectedSubgroupId == null,
-                            onClick = { selectedSubgroupId = null },
+                            selected = selectedSubgroup == null,
+                            onClick = { selectedSubgroup = null },
                             label = { Text("كل الفرعيات", fontSize = 10.sp) }
                         )
-                        subgroupOptions.forEach { (id, label) ->
+                        subgroupOptions.forEach { (key, label) ->
                             FilterChip(
-                                selected = selectedSubgroupId == id,
-                                onClick = { selectedSubgroupId = if (selectedSubgroupId == id) null else id },
+                                selected = selectedSubgroup == key,
+                                onClick = { selectedSubgroup = if (selectedSubgroup == key) null else key },
                                 label = { Text(label, fontSize = 10.sp) }
                             )
                         }
