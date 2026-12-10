@@ -101,6 +101,7 @@ class ContentPackageJsonCodecTest {
         assertEquals(288, imported.dhikr.size)
         assertEquals(347, imported.placements.size)
         assertEquals(0, imported.placements.count { it.sectionId == null })
+        assertTrue(imported.placements.all { it.occasionTriggers.isEmpty() })
         assertEquals(false, imported.dhikr.any { it.bodyAr.contains("حقل نوع المادة") })
         assertEquals(false, imported.placements.any { it.sectionTitleAr.orEmpty().contains("خصائص التطبيق") })
     }
