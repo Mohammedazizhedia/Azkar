@@ -197,21 +197,21 @@ private fun RisingBubbleItem(
     Box(
         modifier = Modifier
             .offset(x = x, y = y)
-            .graphicsLayer { scaleX = burstScale; scaleY = burstScale; alpha = burstAlpha * bubbleAlpha }
+            .graphicsLayer { scaleX = burstScale; scaleY = burstScale; alpha = burstAlpha }
             .size(diameter)
             .shadow(14.dp, CircleShape, clip = false)
             .clip(CircleShape)
             .background(
                 Brush.radialGradient(
                     listOf(
-                        Color.White.copy(alpha = .96f),
-                        paletteColors[0].copy(alpha = .86f),
-                        paletteColors[1].copy(alpha = .74f),
-                        paletteColors[2].copy(alpha = .72f)
+                        Color.White.copy(alpha = .96f * bubbleAlpha),
+                        paletteColors[0].copy(alpha = .86f * bubbleAlpha),
+                        paletteColors[1].copy(alpha = .74f * bubbleAlpha),
+                        paletteColors[2].copy(alpha = .72f * bubbleAlpha)
                     )
                 )
             )
-            .border(1.2.dp, Brush.sweepGradient(listOf(Color.White, paletteColors[1], paletteColors[2], Color.White)), CircleShape)
+            .border(1.2.dp, Brush.sweepGradient(listOf(Color.White.copy(alpha = bubbleAlpha), paletteColors[1].copy(alpha = bubbleAlpha), paletteColors[2].copy(alpha = bubbleAlpha), Color.White.copy(alpha = bubbleAlpha))), CircleShape)
             .pointerInput(bubble.instanceId) {
                 detectTapGestures(
                     onTap = { if (!bursting.value) expanded.value = !expanded.value },
