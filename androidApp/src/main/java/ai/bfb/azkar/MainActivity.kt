@@ -7228,7 +7228,7 @@ private fun ContentManagementScreen(
 
     if (showMembershipMatrix && staged != null) {
         val matrixPackage = staged!!
-        val matrixGroups = remember(matrixPackage.batch.id, matrixPackage.batch.revision) {
+        val baseMatrixGroups = remember(matrixPackage.batch.id, matrixPackage.batch.revision) {
             val sections = matrixPackage.placements
                 .filter { it.sectionId != null && !it.sectionTitleAr.isNullOrBlank() }
                 .distinctBy { it.sectionId }
@@ -7261,6 +7261,14 @@ private fun ContentManagementScreen(
             }.distinctBy { it.key }
                 .sortedWith(compareBy<ContentMatrixGroupOption>({ it.sectionTitle }, { it.subgroupTitle.orEmpty() }))
         }
+        var additionalMatrixGroups by remember(matrixPackage.batch.id, matrixPackage.batch.revision) {
+            mutableStateOf(emptyList<ContentMatrixGroupOption>())
+        }
+        val matrixGroups = baseMatrixGroups + additionalMatrixGroups
+        var showAddMatrixGroup by remember { mutableStateOf(false) }
+        var newMatrixGroupTitle by remember { mutableStateOf("") }
+        var newMatrixGroupCollection by remember { mutableStateOf(DhikrCollection.GENERAL) }
+        var showMatrixCollectionMenu by remember { mutableStateOf(false) }
         var matrixMembership by remember(matrixPackage.batch.id, matrixPackage.batch.revision) {
             mutableStateOf(matrixGroups.associate { group ->
                 group.key to matrixPackage.placements
@@ -7304,6 +7312,14 @@ private fun ContentManagementScreen(
                         "${matrixPackage.dhikr.size} ذكرًا • ${matrixGroups.size} موضع مجموعة • ${matrixPackage.placements.size} عضوية",
                         color = palette.accent, fontSize = 10.sp, fontWeight = FontWeight.Bold
                     )
+                    OutlinedButton(
+                        onClick = { showAddMatrixGroup = true },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Icon(Icons.Default.CreateNewFolder, contentDescription = null)
+                        Spacer(Modifier.width(6.dp))
+                        Text("إضافة مجموعة جديدة", color = palette.text)
+                    }
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Text("الذكر / مصدر العدد", Modifier.width(148.dp), color = palette.text, fontWeight = FontWeight.Bold, fontSize = 10.sp)
                         Row(Modifier.weight(1f).horizontalScroll(matrixHorizontalScroll)) {
@@ -7493,6 +7509,93 @@ private fun ContentManagementScreen(
             dismissButton = { TextButton(onClick = { showMembershipMatrix = false }) { Text("إغلاق") } },
             containerColor = palette.surface
         )
+        if (showAddMatrixGroup) {
+            AlertDialog(
+                onDismissRequest = { showAddMatrixGroup = false },
+                title = { Text("إضافة مجموعة إلى الموسوعة", color = palette.text) },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedTextField(
+                            value = newMatrixGroupTitle,
+                            onValueChange = { newMatrixGroupTitle = it.take(80) },
+                            modifier = Modifier.fillMaxWidth(),
+                            singleLine = true,
+                            label = { Text("اسم المجموعة") }
+                        )
+                        Box {
+                            OutlinedButton(onClick = { showMatrixCollectionMenu = true }) {
+                                Text(
+                                    when (newMatrixGroupCollection) {
+                                        DhikrCollection.MORNING -> "أذكار الصباح"
+                                        DhikrCollection.EVENING -> "أذكار المساء"
+                                        DhikrCollection.AFTER_PRAYER -> "أذكار الصلاة"
+                                        DhikrCollection.GENERAL -> "مجموعة عامة"
+                                    }
+                                )
+                            }
+                            DropdownMenu(
+                                expanded = showMatrixCollectionMenu,
+                                onDismissRequest = { showMatrixCollectionMenu = false }
+                            ) {
+                                listOf(
+                                    DhikrCollection.MORNING,
+                                    DhikrCollection.EVENING,
+                                    DhikrCollection.AFTER_PRAYER,
+                                    DhikrCollection.GENERAL
+                                ).forEach { collection ->
+                                    DropdownMenuItem(
+                                        text = {
+                                            Text(
+                                                when (collection) {
+                                                    DhikrCollection.MORNING -> "أذكار الصباح"
+                                                    DhikrCollection.EVENING -> "أذكار المساء"
+                                                    DhikrCollection.AFTER_PRAYER -> "أذكار الصلاة"
+                                                    DhikrCollection.GENERAL -> "مجموعة عامة"
+                                                }
+                                            )
+                                        },
+                                        onClick = {
+                                            newMatrixGroupCollection = collection
+                                            showMatrixCollectionMenu = false
+                                        }
+                                    )
+                                }
+                            }
+                        }
+                        Text(
+                            "ستظهر المجموعة كعمود جديد. اختر الأذكار التي تريد إضافتها إليها، ولن تُحفظ المجموعة فارغة.",
+                            color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp
+                        )
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = {
+                        val title = newMatrixGroupTitle.trim()
+                        if (title.isNotEmpty() && matrixGroups.none { it.sectionTitle.equals(title, ignoreCase = true) }) {
+                            val id = "custom-section-${java.util.UUID.randomUUID()}"
+                            val group = ContentMatrixGroupOption(
+                                key = "section:$id",
+                                sectionId = id,
+                                sectionTitle = title,
+                                subgroupId = null,
+                                subgroupTitle = null,
+                                collection = newMatrixGroupCollection
+                            )
+                            additionalMatrixGroups = additionalMatrixGroups + group
+                            matrixMembership = matrixMembership + (group.key to emptySet())
+                            newMatrixGroupTitle = ""
+                            showAddMatrixGroup = false
+                        } else {
+                            errorMessage = if (title.isEmpty()) "اكتب اسم المجموعة أولًا." else "اسم المجموعة موجود بالفعل."
+                        }
+                    }) { Text("إضافة") }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showAddMatrixGroup = false }) { Text("إلغاء") }
+                },
+                containerColor = palette.surface
+            )
+        }
     }
 
     if (showImportDialog) {
