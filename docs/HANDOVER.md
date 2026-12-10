@@ -1578,3 +1578,15 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - Code commit: `bb9f8127176abad89909babdbd07fbc3c20b87b5`; instruction text: `a24f9356baac48fc5e9b6091c77a623895547527`.
 - Exact-head Actions run [#48628898194](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48628898194) is pending. Do not claim compilation/tests/lint success until it completes.
 - Still pending: persistent order for group columns (requires a model/codec migration), and a standalone searchable daily encyclopedia manager outside the staged content workflow. No APK, Release, device test or merge.
+
+
+## Handover — encyclopedia drag-and-drop ordering — 2026-12-10
+
+- PR #98 branch remains `feature/dhikr-encyclopedia-management-2026-12-10` and Draft/open/unmerged.
+- Replaced arrow buttons with long-press drag handles for dhikr ordering within each membership column. Drop targets are restricted to dhikr that are already members of that same group; the resulting order is written to `DhikrPlacement.position`.
+- Added group drag-and-drop in the matrix header. Parent groups move with their subgroup block; subgroup reordering is constrained to siblings in the same parent.
+- Persisted group order as optional `ContentPackage.groupOrder`, with schema v1 JSON codec and validator support. Legacy packages without the field decode with an empty list and preserve the existing source-derived fallback order.
+- Matrix save writes placements and group order together in one staged revision. Existing placement IDs and count overrides are preserved.
+- CI run #48629076357 failed on the previous head due to the rename dialog being outside its local composable state scope. The scope was corrected and the current head must be checked with a fresh exact-head workflow before claiming compilation/tests/lint success.
+- No APK/Release, device test, or merge.
+
