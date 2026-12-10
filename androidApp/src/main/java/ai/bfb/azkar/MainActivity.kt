@@ -7389,7 +7389,10 @@ private fun ContentManagementScreen(
                                 ?: sourceChoices.firstOrNull()
                             Row(Modifier.fillMaxWidth().heightIn(min = 58.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Column(Modifier.width(148.dp).padding(end = 6.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                    Text(record.titleAr, color = palette.text, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, maxLines = 2)
+                                    Text(
+                                        if (record.titleAr == "ذكر") "ذكر رقم ${selectedSource?.position ?: "—"}" else record.titleAr,
+                                        color = palette.text, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, maxLines = 2
+                                    )
                                     Text(record.bodyAr, color = palette.muted, fontSize = 8.sp, maxLines = 2, lineHeight = 11.sp)
                                     if (sourceChoices.isNotEmpty()) {
                                         Box {
