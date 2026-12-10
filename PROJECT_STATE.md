@@ -1,3 +1,13 @@
+## Verified checkpoint — signed Quran catalog published (2026-12-10)
+
+- Manual GitHub Actions run [#48434660875](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48434660875) for **Publish signed Quran content catalog (no APK)** completed with conclusion `success`; all steps succeeded, including Tanzil package validation, pinned Quran.ws 604-page archive validation, Ed25519 catalog signing, and publication to `quran-content`.
+- Verified `quran-content` branch contains `catalog.json`, `catalog.json.sig`, `catalog.json.sha256`, and `tanzil-hafs-uthmani-v1_1.zip`. The raw catalog, signature and checksum URLs returned content successfully.
+- Published catalog version `1.2` includes Tanzil Uthmani v1.1 Hafs text and Quran.ws Madinah Hafs pages `data-v0.7.0` (604 pages). The Quran.ws archive remains hosted at its pinned upstream release URL.
+- Stable catalog URL: https://raw.githubusercontent.com/Mohammedazizhedia/Azkar/quran-content/catalog.json
+- Workflow explicitly did not build an APK. No new APK, Release build, installation, or physical-device acceptance is claimed. Next: validate Download Center fetch/signature acceptance and package download/install/offline reading on Huawei MatePad 2023 and an Android phone, then build Debug only when the user requests it and the source is ready.
+
+---
+
 ## Verified checkpoint — Quran reader/catalog integration merged (2026-12-10)
 
 - PR [#83](https://github.com/Mohammedazizhedia/Azkar/pull/83) merged to main via squash commit `0005c08684d4f77bac24add76a95a39022ef26a3`; PR head was `760597e7f32b8e311b08697f95bd3ad0a9b13837`.
