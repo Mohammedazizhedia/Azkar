@@ -1510,3 +1510,14 @@ Quran metadata provenance audit
 - Added ↑/↓ controls for each selected dhikr membership, allowing the same canonical dhikr to have independent positions in different groups/subgroups.
 - Saving persists local placement positions. Existing placement IDs and count overrides remain attached to their placements; copied placements still receive new IDs and source-count snapshots.
 - Commits: `bb9f812`, `a24f935`. Exact-head CI run #48628898194 pending; no APK/Release or merge.
+
+
+## 2026-12-10 — Drag-and-drop ordering in encyclopedia management
+
+- Replaced the per-dhikr ↑/↓ controls in the membership matrix with a dedicated long-press drag handle. A dhikr can be reordered independently within each selected parent group or subgroup.
+- Added horizontal drag-and-drop for group columns. Parent groups move together with their subgroups; subgroup reordering is restricted to siblings under the same parent so the hierarchy cannot be broken.
+- Added optional `groupOrder` to content schema v1, strict JSON validation and codec round-trip. Legacy packages without this field remain readable and use their source-derived order.
+- Saving the matrix now persists both placement-local dhikr positions and group order in a new immutable staged revision. Existing placement IDs and count overrides remain attached to their placements.
+- Fixed the rename-dialog composable-scope issue reported by exact-head CI run #48629076357. The earlier run also reported the failure; the new implementation still requires a fresh exact-head CI result.
+- No APK/Release build, device test, merge, or identity/signing change.
+
