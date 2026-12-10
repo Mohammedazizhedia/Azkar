@@ -1511,3 +1511,13 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - Code commits: `544d58b0fba7df8ee8e366ae89920e53879b4db8` and `00212cf77a4a50695f735032d62c731e381c68a3`.
 - Prior run #48606346763 passed on older head `675387700ca6605faf4232918d73e03b653f8468`; it is not validation of the new UI code. No exact-head workflow run is currently associated with `00212cf77a4a50695f735032d62c731e381c68a3`.
 - No APK/Release, device test, merge, or package/version/build/signing change.
+
+
+## 2026-12-10 — Exact-head CI and screen audit checkpoint
+
+- Verified PR #98 head `94f11b92e50fff04b5f99354cf891991c77d9310` on `feature/dhikr-encyclopedia-management-2026-12-10`; PR remains Draft/open/unmerged.
+- Exact-head Actions run #48610934682 completed successfully. The stable Debug keystore verification job and the Kotlin/unit tests/Android-test compilation/Kotlin compilation/lint/Quran-source validation job both passed. The Debug APK job was **skipped** by workflow configuration; this is not an APK build or device test.
+- UI audit: the content-draft workflow contains a working V11 membership matrix for parent groups/subgroups, multi-membership, add-group/subgroup, move/copy, local numbering and active-count snapshots. It is not yet a unified day-to-day encyclopedia management screen.
+- Settings > الأذكار والعداد has persisted global count/completion/card metadata and counter-feedback controls. Settings > المجموعات includes group targets/rules and custom-group controls; Settings > كل ذكر currently provides search and per-item count customization, not full canonical text/name editing or full placement-level edit/reorder management.
+- The current MainActivity has no call to `HijriOccasionMatcher` and no `occasionTriggers` UI binding. Structured trigger model/matcher/codec/importer/tests exist, but the standalone current/upcoming occasion screen and opt-in Daily Plan suggestions remain unimplemented.
+- Next implementation order: (1) finish a unified encyclopedia management surface with safe canonical text/title edits and placement-level operations, preserving IDs/progress/provenance; (2) build the occasion center using the existing calendar-day provider/model after locating the authoritative calendar integration; (3) add opt-in Daily Plan suggestions only after explicit user confirmation. No free-text timing heuristics, silent plan edits, APK/Release, device test, merge, or identity/signing changes.
