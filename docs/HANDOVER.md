@@ -1439,3 +1439,12 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - Existing Quran/Mushaf reader routing is preserved; no redesign or unrelated catalog workflow was transplanted.
 - Current branch has not yet passed exact-head CI. No merge, APK, Release output, or device acceptance is claimed.
 - Detailed file inventory and validation gates: [Daily Plan PR #80 integration handover](DAILY_PLAN_PR80_INTEGRATION_HANDOVER_2026-12-10.md).
+
+
+## Dhikr encyclopedia management handover — 2026-12-10
+
+- PR #98 Draft/open: https://github.com/Mohammedazizhedia/Azkar/pull/98.
+- Implemented: rule engine, hierarchical group/subgroup scope matching, no chaining, explicit legacy ijtihadi value preservation, no synthetic 7 fallback, move/copy domain operations, SharedPreferences rules and placement override repository, tests, and roadmap/memory documentation.
+- Still to implement: connect repository to live counter target resolution and settings UI; add the central encyclopedia screen; per-placement count editor; canonical dhikr names; occasion/when-to-say data and structured Hijri/calendar triggers; safe Excel/JSON provenance reconciliation; full placement copy integration for active count; end-to-end app-wide paths.
+- Source evidence: Dropbox V10 workbook and V11 JSON are present; V11 JSON's inspected `custom_count` fields are blank. Do not assume the V10 workbook is the V11 original.
+- Exact-head CI not yet confirmed. No merge, APK, Release, device test, or package/version/signing changes.
