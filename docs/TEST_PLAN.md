@@ -562,3 +562,12 @@ All listed tests are authored or planned; none are represented as executed until
 - [ ] Verify the external overlay with permission granted and both feature switches enabled: app background/foreground, blank candidate while content loads, later valid text, fresh service start, notification Restore/Stop, and service restart.
 - [ ] Install and test on an Android phone and Huawei MatePad 2023 (HarmonyOS 4.2/Android compatibility path if available).
 - [ ] Do not close/delete PR #84/#86 until the consolidated implementation is merged and verified on main.
+
+
+## PR #88 synchronized validation — 2026-12-10
+- [x] Preserve #87's 45-second default, 15/180-second endpoints, invalid-range rejection tests, Lavender selector and settings labels while retaining curtain 72% width / 18dp icon defaults.
+- [x] Retain the pure `CurtainOrder.moveBefore` helper and its existing JVM regression coverage.
+- [ ] Run exact-head Kotlin/unit tests, Android test-source compilation, lint and Quran package checks on the synchronized #88 SHA. APK job must remain skipped.
+- [ ] Verify category/subgroup/Dhikr drag targets, scoped ordering, persisted order, cancellation, RTL and controlled edge auto-scroll on phone and Huawei MatePad 2023.
+- [ ] Verify compact card/icon presentation, touch targets, TalkBack descriptions and no interference with vertical scrolling or counter taps.
+- No APK or physical-device result is claimed.

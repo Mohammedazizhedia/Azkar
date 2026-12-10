@@ -1394,3 +1394,10 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - Previous PR #84 CI run #2325 and PR #86 CI run #2343 succeeded for their old heads, but PR #86's Debug APK job was skipped. Those results do not validate this new integration head.
 - Next: inspect diff, wait for/run exact-head CI, produce Debug APK only after checks, inspect artifact/signing/package/version, then ask user to test on Android phone and Huawei MatePad 2023. No device test or merge is claimed.
 - Keep PRs #84/#86 and their branches until the new PR is merged and the main branch is verified. Then close/delete superseded resources.
+
+
+## Handover — PR #88 post-#87 synchronization (2026-12-10)
+- Current main includes PR #87 merge commit `176f9aa27385d75888a993577953ac816ef91b97`.
+- PR #88 originally branched from pre-#87 main and had stale versions of four overlapping files. Reconciliation must retain 45-second default, 15–180-second bounds, Lavender palette and #87 regression tests, while preserving #88's curtain 72%/18dp defaults and `CurtainOrder.moveBefore`.
+- Curtain implementation remains Draft in PR #88. Next gate is exact-head CI on the synchronized branch, no APK. Then obtain explicit user/device acceptance before any merge.
+- Keep #84/#86 open for traceability unless user explicitly authorizes closing them; leave #80 untouched.

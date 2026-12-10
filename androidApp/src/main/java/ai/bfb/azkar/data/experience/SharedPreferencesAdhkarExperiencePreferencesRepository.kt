@@ -85,8 +85,8 @@ class SharedPreferencesAdhkarExperiencePreferencesRepository(
             presentation = enumValue(json.optString("presentation"), DrawerPresentation.LIST),
             showIcons = json.optBoolean("showIcons", true),
             showLabels = json.optBoolean("showLabels", true),
-            iconSizeDp = json.optInt("iconSizeDp", 20),
-            widthPercent = json.optInt("widthPercent", 78),
+            iconSizeDp = json.optInt("iconSizeDp", 18),
+            widthPercent = json.optInt("widthPercent", 72),
             reduceMotion = json.optBoolean("reduceMotion", false)
         )
     }

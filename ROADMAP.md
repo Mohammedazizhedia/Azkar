@@ -1292,3 +1292,12 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - [ ] Device-test speed 15/45/180 seconds, pause/resume while reading, all palettes, opacity endpoints, and external overlay lifecycle on phone and Huawei MatePad 2023.
 - [ ] Merge the consolidated PR to main only after checks and user acceptance.
 - [ ] Only after verifying the merge, close superseded PRs #84/#86 and delete their old branches if safe.
+
+
+## Side curtain integration after PR #87 (2026-12-10)
+- [x] Preserve PR #87 bubble rise default (45 seconds) and supported range (15–180 seconds) in the shared domain model, preferences repository, and settings UI.
+- [x] Preserve #87 Lavender palette and rise-duration regression tests while retaining #88 curtain defaults (72% width, 18dp icons) and `CurtainOrder.moveBefore`.
+- [ ] Confirm synchronized branch diff contains only intended curtain code/docs plus the four shared preference/settings/test files.
+- [ ] Run exact-head no-APK CI on the synchronized PR #88 head.
+- [ ] Keep PR #88 Draft; do not merge without explicit user authorization and successful CI.
+- [ ] Complete drag/drop, RTL, accessibility, persistence and edge-scroll acceptance on Android phone and Huawei MatePad 2023. No APK unless separately authorized.

@@ -1353,3 +1353,9 @@ Quran metadata provenance audit
 - Exact-head CI, Debug APK creation, and physical-device acceptance on phone/tablet remain pending. No merge or device success is claimed.
 
 - Follow-up review: bubble opacity now affects the glass fill, border, shadow, and highlight without fading dhikr text or the collapse control; Lavender is selectable; JVM tests cover the rise-duration default and limits.
+
+
+## 2026-12-10 — PR #88 curtain branch synchronized with #87
+- Reconciled the shared bubble preference model, repository, settings selector and tests with the merged #87 behavior.
+- Preserved the curtain's compact defaults (72% width / 18dp icons), reorder helper, and scoped drag/drop implementation.
+- Synchronized documentation from current main before recording this continuation; exact-head CI and device acceptance remain pending. No APK built.
