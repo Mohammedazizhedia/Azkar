@@ -4255,6 +4255,14 @@ private fun DhikrCard(
                 lineHeight = (15 * fontScale).sp,
                 modifier = Modifier.fillMaxWidth()
             )
+        } else {
+            Text(
+                "لم يحدد المصدر عددًا ثابتًا لهذا الذكر؛ الهدف الحالي للعداد للاستخدام الشخصي.",
+                color = palette.muted,
+                fontSize = (10 * fontScale).sp,
+                lineHeight = (15 * fontScale).sp,
+                modifier = Modifier.fillMaxWidth()
+            )
         }
         if (showIjtihadiCountNote) {
             Text(
