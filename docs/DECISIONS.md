@@ -554,3 +554,12 @@ The Debug application remains isolated as `ai.bfb.azkar.debug`. CI must use a pr
 - A trigger may carry an Arabic display label and source reference. The source reference is provenance text, not proof of religious authenticity.
 - No automatic trigger mappings are being written into canonical V11 until each mapping is reviewed. Calculated dates and physical moon-sighting confirmation remain distinct states.
 - Occasion recommendations/reminders must remain optional and must not silently alter the user's Daily Plan.
+
+
+## Azkar settings center boundaries — 2026-12-10
+
+- Azkar settings must have a dedicated الأذكار والعداد center rather than being buried in General.
+- Keep card presentation settings separate from counter behavior settings. Scope-aware appearance (all cards, group, individual dhikr) must not mutate content or progress.
+- A count-target change must preserve current progress. Hiding a completed dhikr is a visibility action, not deletion; restoration and Undo remain available.
+- Counter haptics and sound are user preferences and must be wired to actual counter interactions. Defaults: haptics enabled, sound disabled.
+- Advanced settings should be progressively disclosed; do not expose a control until its persistence and behavior are implemented and tested.
