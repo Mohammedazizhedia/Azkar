@@ -4412,8 +4412,7 @@ private fun DhikrCard(
 
 
 
-@Composable
-private fun NavigationItem(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, p: Palette, onClick: () -> Unit = {}) {
+) {
     Column(Modifier.clickable(onClick = onClick).padding(horizontal = 8.dp, vertical = 3.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         AzkarGlassIconTile(
             modifier = Modifier.size(32.dp),
