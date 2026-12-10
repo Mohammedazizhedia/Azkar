@@ -1,3 +1,5 @@
+> **Current project memory index:** [docs/MEMORY_INDEX.md](docs/MEMORY_INDEX.md). Use it for cross-workstream routing; verify live GitHub/CI state before acting.
+
 ## قرار مرجعي موثق — موسوعة الأذكار V11 (2026-12-10)
 
 - **القرار التقني:** اعتماد V11 بوصفها المصدر المرجعي الوحيد لموسوعة الأذكار المضمنة في التطبيق. لا تستبدلها بـV10 أو بحزم 235 سجلًا القديمة، ولا تعدّل المصدر الأصلي أو تعيد تطبيعه بصمت.
