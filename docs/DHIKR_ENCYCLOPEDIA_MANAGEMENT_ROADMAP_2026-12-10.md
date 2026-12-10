@@ -204,3 +204,13 @@
 - Settings > الأذكار والعداد has persisted global count/completion/card metadata and counter-feedback controls. Settings > المجموعات includes group targets/rules and custom-group controls; Settings > كل ذكر currently provides search and per-item count customization, not full canonical text/name editing or full placement-level edit/reorder management.
 - The current MainActivity has no call to `HijriOccasionMatcher` and no `occasionTriggers` UI binding. Structured trigger model/matcher/codec/importer/tests exist, but the standalone current/upcoming occasion screen and opt-in Daily Plan suggestions remain unimplemented.
 - Next implementation order: (1) finish a unified encyclopedia management surface with safe canonical text/title edits and placement-level operations, preserving IDs/progress/provenance; (2) build the occasion center using the existing calendar-day provider/model after locating the authoritative calendar integration; (3) add opt-in Daily Plan suggestions only after explicit user confirmation. No free-text timing heuristics, silent plan edits, APK/Release, device test, merge, or identity/signing changes.
+
+
+## 2026-12-10 — Safe staged record editor (first management-screen slice)
+
+- Added an edit action to each canonical record in Content Management > record review.
+- The editor allows changes to Arabic title, body, virtue and reference, validates non-empty title/body, and saves through `LocalContentRepository.reviseStaged` as a new draft revision.
+- It preserves the canonical record ID, provenance, editorial status, repetition data, all placements, placement counts and device-local counter progress. It increments the record's own revision and does not edit the bundled V11 source asset or auto-approve content.
+- After saving, the UI returns to record review and refreshes the draft revision pointer; cancel leaves the draft unchanged.
+- Commit: `f534c4c480d7d9a13649efaa32f390bb034a94f3`. Exact-head CI run #48619494812 was created and is pending at this checkpoint; no test/build success is claimed yet. No APK, device test, release, or merge.
+- Remaining work: unify daily management (search/filter and hierarchy/placement editing outside the content-draft workflow), then implement the standalone Hijri occasions screen and explicit Daily Plan opt-in integration.
