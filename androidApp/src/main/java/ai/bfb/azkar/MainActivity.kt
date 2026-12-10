@@ -8084,7 +8084,6 @@ private fun ContentManagementScreen(
                 containerColor = palette.surface
             )
         }
-    }
 
     if (showRenameMatrixGroup && editingMatrixGroup != null) {
         val groupBeingRenamed = editingMatrixGroup!!
@@ -8147,6 +8146,7 @@ private fun ContentManagementScreen(
             },
             containerColor = palette.surface
         )
+    }
     }
 
     if (showImportDialog) {
