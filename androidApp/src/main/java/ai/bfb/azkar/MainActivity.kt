@@ -8062,7 +8062,7 @@ private fun ContentManagementScreen(
                 TextButton(onClick = {
                     val title = editingMatrixGroupTitle.trim()
                     val duplicate = matrixGroups.any { other ->
-                        other.key != groupBeingRenamed.key &&
+                        other.key != groupBeingRenamed.key && (
                             if (isSubgroup) {
                                 other.sectionId == groupBeingRenamed.sectionId &&
                                     other.subgroupId != null &&
@@ -8073,6 +8073,7 @@ private fun ContentManagementScreen(
                                     (matrixGroupTitleOverrides[other.key] ?: other.sectionTitle)
                                         .equals(title, ignoreCase = true)
                             }
+                        )
                     }
                     when {
                         title.isBlank() -> errorMessage = "اكتب اسمًا للمجموعة."
