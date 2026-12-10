@@ -1351,3 +1351,5 @@ Quran metadata provenance audit
 - The 45-second default and 15–180-second rise-duration range remain; expanded reading pauses at the current animation progress and collapsing resumes movement.
 - Palette selection and opacity are wired into the in-app chain renderer. Empty/transient external dhikr text no longer acts as a service-stop condition.
 - Exact-head CI, Debug APK creation, and physical-device acceptance on phone/tablet remain pending. No merge or device success is claimed.
+
+- Follow-up review: bubble opacity now affects the glass fill, border, shadow, and highlight without fading dhikr text or the collapse control; Lavender is selectable; JVM tests cover the rise-duration default and limits.
