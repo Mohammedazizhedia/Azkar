@@ -255,3 +255,15 @@ This section supersedes earlier provisional V11 counts and the earlier single-ID
 - The same wrapper-only normalization was propagated to all 638 `by_sheet` item projections by exact mapping from old master text to normalized master text.
 - Verified 638/638 projection bodies exactly match a `master_items` body, with zero unmatched rows and zero remaining legacy curly wrappers. The repeated projections contain 313 canonical Quran wrapper pairs.
 - No sheet membership, order, title, count, benefit, reference, or non-text source field changed. Final source blob SHA: `2d83b10d6f82bab92ed3ace96bf4e5f6e5d9a3ce`.
+
+## حالة الدمج النهائية — PR #55 — 2026-12-10
+
+- تؤكد بيانات GitHub أن PR [#55](https://github.com/Mohammedazizhedia/Azkar/pull/55) دُمج إلى `main` يوم **2026-12-09 الساعة 10:34:40 UTC**، أي **12:34:40 ظهرًا بتوقيت مصر (UTC+02:00)**.
+- Merge commit: `b78834b51d60119af6f93d7488744f086f8abed9`.
+- فرع التنفيذ: `fix/v11-quran-surah-al-mulk-routing-2026-12-09`؛ المسار الوظيفي: V11 Encyclopedia / Adhkar Importer & Content Safety.
+- جرد الملفات التفصيلي ونطاق المسؤولية والاختبارات وحدود التحقق موثق في `docs/content/V11_PR55_HANDOVER_2026-12-09.md`.
+- PR #55 النهائي شمل 44 ملفًا وتغييرات متداخلة مع مسارات أخرى؛ لا يعني هذا أن كل تلك الأعمال نُفذت ضمن ملكية مسار V11.
+- CI رقم [48278133672](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48278133672) نجح على رأس PR النهائي، لكن بناء APK كان Skipped؛ لا يُستنتج من ذلك إنتاج APK أو نجاح اختبار جهاز فعلي.
+- تظل موسوعة V11 بحالة DRAFT إلى حين المراجعة العلمية المستقلة للمصادر والأحاديث والفضائل.
+
+هذا القسم يصحح أي ملاحظات تاريخية أقدم في هذا الملف كانت تصف PR #55 بأنه مفتوح أو غير مدمج؛ الحالة النهائية المثبتة هي Merged بالتوقيت والـcommit أعلاه.
