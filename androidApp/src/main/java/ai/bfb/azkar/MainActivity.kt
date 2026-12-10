@@ -3969,40 +3969,9 @@ private fun AzkarApp(
     }
 }
 
-@Composable
-private fun Header(p: Palette, onAppearance: () -> Unit, onSettings: () -> Unit, onContentManagement: () -> Unit) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
-            Text("أذكار", color = p.text, fontSize = 23.sp, fontWeight = FontWeight.Bold)
-        }
-        IconButton(onClick = onAppearance) {
-            Icon(Icons.Default.Palette, contentDescription = "المظهر", tint = p.accent)
-        }
-        IconButton(onClick = onContentManagement) {
-            Icon(Icons.Default.FolderOpen, contentDescription = "إدارة المحتوى", tint = p.accent)
-        }
-        IconButton(onClick = onSettings) {
-            Icon(Icons.Default.Settings, contentDescription = "الإعدادات", tint = p.text)
-        }
-    }
-}
 
-@Composable
-private fun GreetingPanel(p: Palette, scale: Float) {
-    Column(
-        Modifier.fillMaxWidth()
-            .clip(RoundedCornerShape(26.dp))
-            .background(Brush.linearGradient(listOf(p.surface.copy(alpha = .92f), p.surface.copy(alpha = .58f))))
-            .border(1.dp, p.accent.copy(alpha = .28f), RoundedCornerShape(26.dp))
-            .padding(20.dp)
-    ) {
-        Text("السَّلَامُ عَلَيْكُمْ", color = p.accent, fontSize = (13 * scale).sp, fontWeight = FontWeight.SemiBold)
-        Spacer(Modifier.height(7.dp))
-        Text("واجعل لسانك رطبًا بذكر الله", color = p.text, fontSize = (21 * scale).sp, fontWeight = FontWeight.Bold)
-        Spacer(Modifier.height(8.dp))
-        Text("ابدأ وردك بهدوء، وتابع تقدمك ذكرًا بعد ذكر.", color = p.muted, fontSize = (13 * scale).sp)
-    }
-}
+
+
 
 @Composable
 private fun DhikrCard(
@@ -4441,29 +4410,7 @@ private fun DhikrCard(
     }
 }
 
-@Composable
-private fun BottomBar(
-    p: Palette,
-    onStatistics: () -> Unit,
-    onAppearance: () -> Unit,
-    onSettings: () -> Unit,
-    onTrash: () -> Unit
-) {
-    Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
-            .background(p.surface.copy(alpha = .85f))
-            .border(1.dp, p.accent.copy(alpha = (.10f + p.glassGlow * .30f).coerceIn(.10f, .40f)), RoundedCornerShape(20.dp))
-            .padding(vertical = 7.dp),
-        horizontalArrangement = Arrangement.SpaceEvenly,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        NavigationItem(Icons.Default.Home, "الرئيسية", p)
-        NavigationItem(Icons.Default.BarChart, "الإحصائيات", p, onStatistics)
-        NavigationItem(Icons.Default.Palette, "المظهر", p, onAppearance)
-        NavigationItem(Icons.Default.Settings, "الإعدادات", p, onSettings)
-        NavigationItem(Icons.Default.DeleteOutline, "المحذوفات", p, onTrash)
-    }
-}
+
 
 @Composable
 private fun NavigationItem(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, p: Palette, onClick: () -> Unit = {}) {
@@ -5284,119 +5231,7 @@ private fun FocusModeDialog(
     )
 }
 
-@Composable
-private fun StatisticsDialog(
-    palette: Palette,
-    adhkar: List<Dhikr>,
-    targets: Map<String, Int>,
-    progress: Map<String, Int>,
-    sessionHistory: List<ai.bfb.azkar.domain.session.FocusSessionSummary>,
-    counterEvents: List<CounterActivityEvent>,
-    onDismiss: () -> Unit
-) {
-    val completedItems = adhkar.count { item ->
-        (progress[item.id] ?: 0) >= (targets[item.id] ?: item.initialTarget)
-    }
-    val totalItems = adhkar.size
-    val totalCompleted = adhkar.sumOf { progress[it.id] ?: 0 }
-    val totalTarget = adhkar.sumOf { targets[it.id] ?: it.initialTarget }
-    val completedSessionIncrements = sessionHistory.sumOf { it.totalIncrements }
-    val recordedSessionDuration = sessionHistory.sumOf { it.durationMillis }
-    val today = LocalDate.now()
-    val localZone = ZoneId.systemDefault()
-    val todaySessions = sessionHistory.filter {
-        Instant.ofEpochMilli(it.endedAtEpochMillis).atZone(localZone).toLocalDate() == today
-    }
-    val dailyTotals = CounterAnalytics.dailyTotals(counterEvents, today, localZone, 30)
-    val todayCounterIncrements = dailyTotals.lastOrNull()?.increments ?: 0
-    val weekIncrements = dailyTotals.takeLast(7).sumOf { it.increments }
-    val monthIncrements = dailyTotals.sumOf { it.increments }
-    val currentStreak = CounterAnalytics.currentStreak(counterEvents, today, localZone)
-    val fraction = if (totalTarget > 0) (totalCompleted.toFloat() / totalTarget).coerceIn(0f, 1f) else 0f
-    val categoryLabels = adhkar.associate { it.categoryId to it.categoryLabel } + mapOf(
-        "morning" to "أذكار الصباح",
-        "evening" to "أذكار المساء",
-        "after_prayer" to "أذكار الصلاة",
-        "sleep" to "أذكار النوم",
-        "occasions" to "أذكار الأحوال والمناسبات",
-        "ruqyah" to "رقية العين والحسد والسحر",
-        "daily_awrad" to "الأوراد اليومية",
-        "hijab_verses" to "أذكار وآيات الحجب",
-        "general" to "أذكار عامة"
-    )
 
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text("إحصائيات التقدم", color = palette.text) },
-        text = {
-            Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState())) {
-                Text("الإنجاز الحالي", color = palette.accent, fontWeight = FontWeight.Bold)
-                Spacer(Modifier.height(8.dp))
-                Text("$completedItems من $totalItems ذكر مكتمل", color = palette.text)
-                Text("$totalCompleted من $totalTarget تكرارًا", color = palette.muted, fontSize = 12.sp)
-                Spacer(Modifier.height(8.dp))
-                Text("جلسات تركيز مكتملة: ${sessionHistory.size}", color = palette.text, fontSize = 12.sp)
-                Text("تكرارات داخل الجلسات: $completedSessionIncrements", color = palette.muted, fontSize = 11.sp)
-                Text("المدة الزمنية المسجلة: ${recordedSessionDuration / 60_000} دقيقة", color = palette.muted, fontSize = 11.sp)
-                Spacer(Modifier.height(8.dp))
-                Text("نشاط اليوم: $todayCounterIncrements تكرار • ${todaySessions.size} جلسة تركيز", color = palette.text, fontSize = 12.sp)
-                Text("آخر 7 أيام: $weekIncrements تكرار • آخر 30 يومًا: $monthIncrements", color = palette.muted, fontSize = 11.sp)
-                Text("الاستمرارية الحالية: $currentStreak يوم", color = palette.accent, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                Text("نشاط آخر 7 أيام", color = palette.muted, fontSize = 11.sp)
-                val lastWeek = dailyTotals.takeLast(7)
-                val maxDaily = lastWeek.maxOfOrNull { it.increments }?.coerceAtLeast(1) ?: 1
-                lastWeek.forEach { day ->
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(day.date.dayOfMonth.toString(), color = palette.muted, fontSize = 10.sp, modifier = Modifier.width(24.dp))
-                        LinearProgressIndicator(
-                            progress = { day.increments.toFloat() / maxDaily },
-                            modifier = Modifier.weight(1f).height(5.dp).clip(CircleShape),
-                            color = palette.accent,
-                            trackColor = palette.accent.copy(alpha = .12f)
-                        )
-                        Text(day.increments.toString(), color = palette.muted, fontSize = 10.sp, modifier = Modifier.width(28.dp), textAlign = TextAlign.End)
-                    }
-                }
-                Spacer(Modifier.height(8.dp))
-                LinearProgressIndicator(
-                    progress = { fraction },
-                    modifier = Modifier.fillMaxWidth().height(8.dp).clip(CircleShape),
-                    color = palette.accent,
-                    trackColor = palette.accent.copy(alpha = .16f)
-                )
-                Spacer(Modifier.height(16.dp))
-                Text("التقدم حسب المجموعة", color = palette.accent, fontWeight = FontWeight.Bold)
-                Spacer(Modifier.height(6.dp))
-                adhkar.groupBy { it.categoryId }.forEach { (categoryId, items) ->
-                    val done = items.count { item ->
-                        (progress[item.id] ?: 0) >= (targets[item.id] ?: item.initialTarget)
-                    }
-                    Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(categoryLabels[categoryId] ?: categoryId, color = palette.text, modifier = Modifier.weight(1f))
-                            Text("$done / ${items.size}", color = palette.muted, fontSize = 12.sp)
-                        }
-                        LinearProgressIndicator(
-                            progress = { if (items.isEmpty()) 0f else done.toFloat() / items.size },
-                            modifier = Modifier.fillMaxWidth().height(5.dp).clip(CircleShape),
-                            color = palette.accent,
-                            trackColor = palette.accent.copy(alpha = .14f)
-                        )
-                    }
-                }
-                Spacer(Modifier.height(10.dp))
-                Text(
-                    "تعرض التحليلات التكرارات المسجلة على هذا الجهاز فقط. حذف بيانات التطبيق أو إعادة ضبطه قد يزيل السجل المحلي؛ لا توجد مزامنة سحابية حتى الآن.",
-                    color = palette.muted,
-                    fontSize = 11.sp,
-                    lineHeight = 17.sp
-                )
-            }
-        },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("إغلاق") } },
-        containerColor = palette.surface
-    )
-}
 
 @Composable
 private fun SettingsDialog(
@@ -8307,70 +8142,7 @@ private fun AuroraFeatureCard(
     }
 }
 
-@Composable
-private fun HomeDashboardTile(
-    title: String,
-    subtitle: String,
-    icon: AzkarIconKind,
-    accent: Color,
-    surface: Color,
-    text: Color,
-    glassGlow: Float,
-    glassIconScale: Float,
-    modifier: Modifier = Modifier,
-    onClick: () -> Unit
-) {
-    Surface(
-        onClick = onClick,
-        modifier = modifier.heightIn(min = 104.dp),
-        shape = RoundedCornerShape(20.dp),
-        color = Color.Transparent,
-        contentColor = text,
-        shadowElevation = 0.dp
-    ) {
-        AzkarGlassSurface(
-            modifier = Modifier.fillMaxWidth(),
-            tint = surface.copy(alpha = 1f),
-            accent = accent,
-            opacity = surface.alpha,
-            glow = glassGlow,
-            cornerRadius = 20.dp
-        ) {
-            Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                AzkarGlassIconTile(modifier = Modifier.size((34f * glassIconScale).dp), accent = accent, glow = glassGlow, enabled = surface.alpha < 0.999f || glassGlow > 0f) {
-                    AzkarSemanticIcon(icon, tint = accent, modifier = Modifier.size((22f * glassIconScale).dp))
-                }
-                Text(title, color = text, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                Text(subtitle, color = text.copy(alpha = .72f), fontSize = 10.sp, maxLines = 2)
-            }
-        }
-    }
-}
 
-@Composable
-private fun HomeQuickAction(
-    label: String,
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    palette: Palette,
-    onClick: () -> Unit
-) {
-    Surface(
-        onClick = onClick,
-        modifier = Modifier.height(42.dp),
-        shape = RoundedCornerShape(14.dp),
-        color = palette.surface,
-        contentColor = palette.text,
-        border = androidx.compose.foundation.BorderStroke(1.dp, palette.accent.copy(alpha = .16f)),
-        shadowElevation = (1f + palette.glassGlow * 4f).dp
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 11.dp, vertical = 7.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(icon, contentDescription = label, tint = palette.accent, modifier = Modifier.size(17.dp))
-            Text(label, color = palette.text, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
-        }
-    }
-}
+
+
 
