@@ -4271,6 +4271,15 @@ private fun DhikrCard(
                 modifier = Modifier.fillMaxWidth()
             )
         }
+        dhikr.timingNoteAr?.takeIf { it.isNotBlank() }?.let { timing ->
+            Text(
+                "متى يقال: $timing",
+                color = palette.accent,
+                fontSize = (10 * fontScale).sp,
+                lineHeight = (15 * fontScale).sp,
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
         if (showIjtihadiCountNote) {
             Text(
                 "العدد الاجتهادي المعتمد: $target — اختيار إضافي للمنفعة، وليس العدد المنقول عن المصدر.",
@@ -5342,6 +5351,14 @@ private fun FocusModeDialog(
                     fontSize = 10.sp,
                     textAlign = TextAlign.Center
                 )
+                dhikr.timingNoteAr?.takeIf { it.isNotBlank() }?.let { timing ->
+                    Text(
+                        "متى يقال: $timing",
+                        color = palette.accent,
+                        fontSize = 10.sp,
+                        textAlign = TextAlign.Center
+                    )
+                }
                 if (showIjtihadiCountNote) {
                     Text(
                         "العدد الاجتهادي المعتمد: $target — اختيار إضافي للمنفعة، وليس العدد المنقول عن المصدر.",
