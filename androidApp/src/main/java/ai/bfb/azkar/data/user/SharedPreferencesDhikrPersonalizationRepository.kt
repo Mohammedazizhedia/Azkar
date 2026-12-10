@@ -35,7 +35,11 @@ internal class SharedPreferencesDhikrPersonalizationRepository(context: Context)
     fun ordered(categoryId: String, items: List<Dhikr>): List<Dhikr> {
         val saved = readOrder(categoryId) ?: legacyParentOrder(categoryId) ?: return items
         val rank = saved.withIndex().associate { it.value to it.index }
-        return items.sortedWith(compareBy<Dhikr>({ rank[it.id] ?: Int.MAX_VALUE }, { items.indexOf(it) }))
+        // Keep the sort stable in O(n log n); calling items.indexOf from the comparator
+        // made large adhkar groups degrade toward O(n²) during recomposition.
+        return items.withIndex()
+            .sortedWith(compareBy<IndexedValue<Dhikr>>({ rank[it.value.id] ?: Int.MAX_VALUE }, { it.index }))
+            .map { it.value }
     }
 
     fun saveOrder(categoryId: String, ids: List<String>) {
