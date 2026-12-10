@@ -1437,7 +1437,7 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - Selected prayer task names are passed to `PrayerDashboardScreen.initialAccountabilityPrayer`, and the accountability panel expands the corresponding prayer. General entry remains non-specific.
 - The two failing PR #80 reminder tests used synthetic `now` timestamps too small for their look-back subtraction. Their fixtures were moved to `100,000,000L`; production predicates were not changed.
 - Existing Quran/Mushaf reader routing is preserved; no redesign or unrelated catalog workflow was transplanted.
-- Current branch has not yet passed exact-head CI. No merge, APK, Release output, or device acceptance is claimed.
+- Historical status before final validation: the integration branch had not yet passed exact-head CI. Superseded on 2026-12-10: exact-head CI run `48457869061` passed and PR #89 was merged as `189c471dcf6932bc8c57a896dddc6657093b8651`. No APK, Release output, or physical-device acceptance is claimed.
 - Detailed file inventory and validation gates: [Daily Plan PR #80 integration handover](DAILY_PLAN_PR80_INTEGRATION_HANDOVER_2026-12-10.md).
 
 
