@@ -2401,3 +2401,16 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Fixed the rename dialog scope reported by run #48629076357. That run failed Kotlin compilation; this new head needs its own CI verification before the feature can be called validated.
 - No APK/Release, device test, merge, or package/version/signing changes.
 
+
+
+## 2026-12-10 — Parallel stabilization, optimization and feature continuation
+
+- PR #98 remains Draft/open/unmerged. The latest source branch contains the drag-and-drop matrix, optional persisted `groupOrder`, and review-diff coverage for group-order-only changes.
+- Exact-head CI run #48634564610 failed in Android-test compilation at `LocalContentPackageStoreTest.kt:145`: a direct concrete-store call did not pass the new `groupOrder` parameter. The store method now defaults this parameter to an empty list for source compatibility; the test now explicitly verifies persisted group order. This is a targeted compatibility correction, not evidence of a passing build.
+- Optimization pass: replaced the personalization ordering comparator's repeated `items.indexOf` with stable indexed sorting (O(n log n)); pre-indexed encyclopedia placements by section, group scope, dhikr and placement ID; memoized matrix group ordering/search projections; reused sorted per-dhikr placement choices; pre-filtered explicitly occasion-linked adhkar once before scanning the 90-day calendar window.
+- Settings optimization: pre-grouped adhkar by category and subgroup, removing repeated full-list `first`/filter scans while building group count controls and ijtihadi scope rows. Existing setting values, count resolution and progress behavior are unchanged.
+- Settings Center audit: current sections and switches are present for default counts, ijtihadi count use, completion behavior, completed-item visibility, card metadata, counter haptics/sound, group rules and per-item settings. Further audit remains for completeness, layout and actual behavior wiring.
+- Hijri occasions screen is wired from Settings > الأذكار والعداد and shows the calculated adjusted date and explicit trigger-linked upcoming adhkar. No V11 occasion mappings have been inferred; free-text timing notes remain display-only. User-authored explicit trigger management and opt-in Daily Plan suggestions remain pending.
+- Daily encyclopedia manager remains incomplete as a standalone day-to-day browse/search/tree surface; the current content workspace is still centered on staged import/review and its membership matrix.
+- Latest code commits in this continuation: `ce6f189`, `107d884`, `eac4252`, `687678f`, `1134eea`, `26f6a49`, `c12b0a5`, `2404bec`, `0029829`.
+- No APK/Release build, physical-device test, merge, canonical V11 mutation, or package/version/signing change. Exact-head CI for the latest code commit has not yet been observed.
