@@ -511,3 +511,14 @@ The Debug application remains isolated as `ai.bfb.azkar.debug`. CI must use a pr
 - A Daily Plan prayer task must pass its specific Fard prayer to accountability navigation; the panel expands the matching prayer. Generic entry opens the overview.
 - Keep positive timestamp validation in production. Tests must use a synthetic `now` value greater than their 12-hour/6-hour subtraction windows.
 - Merge gate: exact-head CI green, final diff reviewed, then explicit user approval. No APK build during this integration.
+
+
+## Dhikr encyclopedia count semantics — 2026-12-10
+
+- Original source count and its exact wording are immutable source data.
+- A user-authored legacy ijtihadi count from the workbook must be retained as provenance and active fallback; never classify it as an app-generated suggestion.
+- New rules compare only against the original source count, never chain on a prior rule output. Scope order is global < group < subgroup; narrower overlapping multi-group scope wins at the same hierarchy level. Ambiguous overlapping scopes with conflicting outputs are rejected.
+- Effective-count precedence: per-placement override > most-specific matching rule > explicit legacy workbook ijtihadi count > original source count. If all are absent, keep the count unset; do not invent 7 or 33.
+- Move preserves placement identity and count; copy creates a new placement and must carry the active source-placement count as an independent destination override. New group numbering is appended locally.
+- Preserve the V11 source verbatim. Reconcile the actual workbook and JSON before any migration; current Dropbox contains a V10 XLSX and a V11 JSON only.
+- Implementation is isolated in Draft PR #98; merge only after exact-head CI, review, and explicit user approval. No APK build.
