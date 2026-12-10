@@ -37,10 +37,11 @@ internal object DailyPlanClosureCoordinator {
             val progress = dailyPlanDateScopedTaskProgress(
                 task, date, today, counterProgress, counterTargets, quranProgress, prayerDay
             )
-            val target = (
-                if (date == today) task.dhikrId?.let { counterTargets[it] } ?: task.target
-                else task.target
-            ).coerceAtLeast(1)
+            val target = when {
+                task.dhikrIds.isNotEmpty() -> 1000
+                date == today -> (task.dhikrId?.let { counterTargets[it] } ?: task.target).coerceAtLeast(1)
+                else -> task.target.coerceAtLeast(1)
+            }
             PlanItem(
                 id = task.id,
                 axis = task.kind.toPlanAxis(),
@@ -162,8 +163,12 @@ internal object DailyPlanClosureCoordinator {
             }
         }.getOrDefault(emptySet())
         return groupTasks.count { task ->
-            task.dhikrId?.let { it in completedIds }
-                ?: ((closedTaskProgress(progressSnapshotJson, task.id) ?: 0f) >= 1f)
+            when {
+                task.dhikrIds.isNotEmpty() -> task.dhikrIds.all { it in completedIds } ||
+                    ((closedTaskProgress(progressSnapshotJson, task.id) ?: 0f) >= 1f)
+                task.dhikrId != null -> task.dhikrId in completedIds
+                else -> (closedTaskProgress(progressSnapshotJson, task.id) ?: 0f) >= 1f
+            }
         }
     }
 
@@ -181,10 +186,11 @@ internal object DailyPlanClosureCoordinator {
         val seenDhikrIds = mutableSetOf<String>()
         tasks.forEach { task ->
             val isCurrentDay = date == today
-            val target = (
-                if (isCurrentDay) task.dhikrId?.let { counterTargets[it] } ?: task.target
-                else task.target
-            ).coerceAtLeast(1)
+            val target = when {
+                task.dhikrIds.isNotEmpty() -> 1000
+                isCurrentDay -> (task.dhikrId?.let { counterTargets[it] } ?: task.target).coerceAtLeast(1)
+                else -> task.target.coerceAtLeast(1)
+            }
             val progress = dailyPlanDateScopedTaskProgress(
                 task, date, today, counterProgress, counterTargets, quranProgress, prayerDay
             ).coerceIn(0f, 1f)
@@ -197,15 +203,18 @@ internal object DailyPlanClosureCoordinator {
                 .put("progress", progress.toDouble())
                 .put("canonicalContentId", task.dhikrId ?: JSONObject.NULL))
 
-            val dhikrId = task.dhikrId
-            if (dhikrId != null && seenDhikrIds.add(dhikrId)) {
-                val count = if (isCurrentDay) {
-                    (counterProgress[dhikrId] ?: 0).coerceAtLeast(0)
-                } else if (task.completed) task.target else 0
-                dhikrSnapshots.put(JSONObject()
-                    .put("contentId", dhikrId)
-                    .put("count", count)
-                    .put("target", target))
+            val memberIds = task.dhikrIds.ifEmpty { listOfNotNull(task.dhikrId) }
+            memberIds.forEach { dhikrId ->
+                if (seenDhikrIds.add(dhikrId)) {
+                    val memberTarget = if (isCurrentDay) (counterTargets[dhikrId] ?: 1).coerceAtLeast(1) else 1
+                    val count = if (isCurrentDay) {
+                        (counterProgress[dhikrId] ?: 0).coerceAtLeast(0)
+                    } else if (dhikrId in task.completedDhikrIds || (task.dhikrId == dhikrId && task.completed)) memberTarget else 0
+                    dhikrSnapshots.put(JSONObject()
+                        .put("contentId", dhikrId)
+                        .put("count", count)
+                        .put("target", memberTarget))
+                }
             }
         }
 
