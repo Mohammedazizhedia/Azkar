@@ -1,3 +1,14 @@
+## آخر حالة تنفيذية موثقة — 2026-12-10 23:10 بتوقيت مصر
+
+- **المصدر المرجعي:** `main` عند `189c471dcf6932bc8c57a896dddc6657093b8651` حسب رأس الأساس الحالي لطلبات الدمج المفتوحة. لا تُعامل فروع PR على أنها مدمجة.
+- **PR #98 — إدارة الموسوعة/المناسبات/مركز إعدادات الأذكار:** مفتوح Draft على الفرع `feature/dhikr-encyclopedia-management-2026-12-10`، والرأس الحالي `46239ac44c131c5292095ca15c3394fc356eb740`. تشغيل CI الدقيق [#2539](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48644540867) نجح في Kotlin والاختبارات وتجميع Android tests وLint والتحقق من مصادر القرآن وفحص شهادة Debug؛ وظيفة APK كانت Skipped. لم يحدث دمج أو بناء APK أو اختبار جهاز.
+- **بوابة Optimization على PR #98:** المراجعة الساكنة أكدت أن تهيئة سجل الحزم وعمليات المراجعة/المقارنة/الاعتماد وتحديث سجل الإصدارات ما زالت تتضمن عمليات AtomicFile/JSON متزامنة من callbacks أو remember على Main. أُضيفت ملاحظة مراجعة غير مانعة على PR #98 (review ID `6288378395`) تطلب نقل التخزين والمقارنة إلى IO، وتحديث Compose state على Main، وإضافة loading/double-submit/failure-order tests. لم يُقَس ANR؛ هذا خطر استجابة محتمل وليس عطلًا مثبتًا.
+- **PR #96 — تقرير التدقيق والتحسين:** أُحدّث تقرير `docs/OPTIMIZATION_AUDIT_2026-12-10.md` لتوثيق رأس PR #98 ونتيجة CI #2539 وملاحظة UI-thread IO. Commit التحديث `f4b0ac0eb850d0dd25ad3e79f9b6b1e360038eee`; لم يظهر تشغيل PR جديد لهذا commit عند آخر تحقق.
+- **أولوية التنفيذ:** يبقى Optimization/stability المسار الرئيسي المتقاطع. تُنفذ تحسينات الأداء في PRs مستقلة صغيرة، وتُحافظ على ملكية الملفات المشتركة وتُراجع الاعتماديات قبل النقل/الحذف. لا نخلط نجاح CI بقبول الأداء أو الاختبار الفعلي على Huawei MatePad 2023 والهاتف.
+- **القيود المستمرة:** لا تعديل على مصدر V11 المرجعي أو بيانات المستخدم، ولا تغيير package ID أو VERSION/BUILD_NUMBER أو مفاتيح التوقيع، ولا Release APK. لا يُدمج أي PR دون موافقة المستخدم.
+
+---
+
 > **Current project memory index:** [docs/MEMORY_INDEX.md](docs/MEMORY_INDEX.md). Use it for cross-workstream routing; verify live GitHub/CI state before acting.
 
 ## قرار مرجعي موثق — موسوعة الأذكار V11 (2026-12-10)
