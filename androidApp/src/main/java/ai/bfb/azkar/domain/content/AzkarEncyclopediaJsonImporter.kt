@@ -97,7 +97,11 @@ object AzkarEncyclopediaJsonImporter {
                         .map { item.optString(it, "").trim() }
                         .firstOrNull { it.isNotBlank() }
                     val occasionTriggers = HijriOccasionTrigger.fromJsonArray(
-                        item.optJSONArray("occasionTriggers") ?: item.optJSONArray("occasion_triggers"),
+                        when {
+                            item.has("occasionTriggers") -> item.getJSONArray("occasionTriggers")
+                            item.has("occasion_triggers") -> item.getJSONArray("occasion_triggers")
+                            else -> null
+                        },
                         "$itemPath.occasionTriggers"
                     )
                     val stableId = "encyclopedia-${section.id}-${sourceItemId.toString().padStart(3, '0')}"
@@ -355,7 +359,11 @@ object AzkarEncyclopediaJsonImporter {
                 .map { sourceItem.optString(it, "").trim() }
                 .firstOrNull { it.isNotBlank() }
             val occasionTriggers = HijriOccasionTrigger.fromJsonArray(
-                sourceItem.optJSONArray("occasionTriggers") ?: sourceItem.optJSONArray("occasion_triggers"),
+                when {
+                    sourceItem.has("occasionTriggers") -> sourceItem.getJSONArray("occasionTriggers")
+                    sourceItem.has("occasion_triggers") -> sourceItem.getJSONArray("occasion_triggers")
+                    else -> null
+                },
                 "$.master_items[$sourceId].occasionTriggers"
             )
             val repetition = parseRepetition(
