@@ -3567,6 +3567,11 @@ private fun AzkarApp(
                     palette = palette,
                     dhikr = currentDhikr,
                     target = targets[currentDhikr.id] ?: currentDhikr.initialTarget,
+                    showIjtihadiCountNote = appSettings.useIjtihadiCounts &&
+                        customTargets[currentDhikr.id] != true &&
+                        (currentDhikr.ijtihadiTarget != null ||
+                            (currentDhikr.sourceDefaultCount != null &&
+                                (targets[currentDhikr.id] ?: currentDhikr.initialTarget) != currentDhikr.sourceDefaultCount)),
                     count = progress[currentDhikr.id] ?: 0,
                     totalIncrements = session.totalIncrements,
                     onIncrement = {
@@ -5286,6 +5291,7 @@ private fun FocusModeDialog(
     dhikr: Dhikr,
     target: Int,
     count: Int,
+    showIjtihadiCountNote: Boolean = false,
     totalIncrements: Int,
     onIncrement: () -> Unit,
     onDecrement: () -> Unit,
@@ -5324,6 +5330,24 @@ private fun FocusModeDialog(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(dhikr.title, color = palette.accent, fontWeight = FontWeight.Bold)
+                Text(
+                    if (dhikr.sourceDefaultCount != null) {
+                        "العدد الوارد في المصدر: ${dhikr.sourceDefaultCount}${dhikr.repetitionDescription?.let { " • $it" }.orEmpty()}"
+                    } else {
+                        "لم يحدد المصدر عددًا ثابتًا لهذا الذكر؛ الهدف الحالي للاستخدام الشخصي."
+                    },
+                    color = palette.muted,
+                    fontSize = 10.sp,
+                    textAlign = TextAlign.Center
+                )
+                if (showIjtihadiCountNote) {
+                    Text(
+                        "العدد الاجتهادي المعتمد: $target — اختيار إضافي للمنفعة، وليس العدد المنقول عن المصدر.",
+                        color = palette.accent,
+                        fontSize = 10.sp,
+                        textAlign = TextAlign.Center
+                    )
+                }
                 Spacer(Modifier.height(12.dp))
                 Text(
                     dhikr.text,
