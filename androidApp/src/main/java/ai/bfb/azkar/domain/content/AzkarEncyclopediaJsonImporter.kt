@@ -506,7 +506,7 @@ object AzkarEncyclopediaJsonImporter {
             .replace('۴', '4').replace('۵', '5').replace('۶', '6').replace('۷', '7')
             .replace('۸', '8').replace('۹', '9')
             .trim()
-        Regex("^([0-9]{1,6})(?:\\\\s*(?:مرة|مرات))?$").matchEntire(normalizedDigits)
+        Regex("^([0-9]{1,6})(?:\\s*(?:مرة|مرات))?$").matchEntire(normalizedDigits)
             ?.groupValues?.get(1)?.toIntOrNull()?.takeIf { it > 0 }?.let { return it }
         return extractSimpleCount(sourceText)
     }
