@@ -19,7 +19,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Event
 import androidx.compose.material.icons.filled.Remove
@@ -77,7 +77,7 @@ internal fun HijriOccasionsScreen(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "رجوع")
+                Icon(Icons.Default.ArrowBack, contentDescription = "رجوع")
             }
             Column(Modifier.weight(1f)) {
                 Text("مركز المناسبات الهجرية", fontSize = 19.sp, fontWeight = FontWeight.Bold)
@@ -187,6 +187,7 @@ internal fun HijriOccasionsScreen(
                                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                         Text(dhikr.title, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
                                         Text(dhikr.categoryLabel, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
+                                        Text(dhikr.source, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
                                     }
                                 }
                             }

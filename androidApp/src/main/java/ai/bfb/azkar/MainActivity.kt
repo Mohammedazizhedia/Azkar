@@ -1,9 +1,6 @@
 package ai.bfb.azkar
 
 import ai.bfb.azkar.domain.CounterProgress
-import ai.bfb.azkar.domain.calendar.IslamicCalendarEngine
-import ai.bfb.azkar.domain.calendar.HijriOccasionMatcher
-import ai.bfb.azkar.domain.calendar.IslamicCalendarEvent
 import ai.bfb.azkar.domain.content.HijriOccasionTrigger
 import ai.bfb.azkar.domain.content.*
 import ai.bfb.azkar.data.counter.SharedPreferencesCounterProgressRepository
