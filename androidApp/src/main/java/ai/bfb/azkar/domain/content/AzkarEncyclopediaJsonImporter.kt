@@ -84,7 +84,7 @@ object AzkarEncyclopediaJsonImporter {
                 for (itemIndex in 0 until items.length()) {
                     val item = items.getJSONObject(itemIndex)
                     val itemPath = "$groupPath.items[$itemIndex]"
-                    requireKeys(item, setOf("id", "text", "count", "benefit", "source"), itemPath, setOf("editorialStatus", "ijtihadiCount", "sourceIjtihadiTextAr"))
+                    requireKeys(item, setOf("id", "text", "count", "benefit", "source"), itemPath, setOf("editorialStatus", "ijtihadiCount", "sourceIjtihadiTextAr", "whenToSay", "when_to_say", "timingNoteAr", "occasion", "occasion_ar", "timing", "title", "titleAr", "name"))
                     val sourceItemId = positiveInt(item.get("id"), "$itemPath.id")
                     require(sectionItemIds.add(sourceItemId)) {
                         "رقم العنصر $sourceItemId مكرر داخل قسم $title."
@@ -93,11 +93,14 @@ object AzkarEncyclopediaJsonImporter {
                     val countText = nonBlank(item.get("count"), "$itemPath.count")
                     val benefit = item.optString("benefit", "").trim().takeIf { it.isNotBlank() }
                     val source = item.optString("source", "").trim().takeIf { it.isNotBlank() } ?: ""
+                    val timingNote = sequenceOf("whenToSay", "when_to_say", "timingNoteAr", "occasion", "occasion_ar", "timing")
+                        .map { item.optString(it, "").trim() }
+                        .firstOrNull { it.isNotBlank() }
                     val stableId = "encyclopedia-${section.id}-${sourceItemId.toString().padStart(3, '0')}"
                     val subgroup = subgroupFor(section.id, groupTitle, groupIndex, sourceItemId)
-                    val titleAr = body.substringBefore(':').substringBefore('：').trim()
-                        .takeIf { it.isNotBlank() && it.length < 100 }
-                        ?: "${title} — ${sourceItemId.toString().padStart(2, '0')}"
+                    val titleAr = sequenceOf("titleAr", "title", "name")
+                        .map { item.optString(it, "").trim() }
+                        .firstOrNull { it.isNotBlank() } ?: "ذكر"
 
                     canonical += DhikrContent(
                         id = stableId,
@@ -133,6 +136,7 @@ object AzkarEncyclopediaJsonImporter {
                         sectionTitleAr = title,
                         subgroupId = subgroup?.id,
                         subgroupTitleAr = subgroup?.titleAr,
+                        timingNoteAr = timingNote,
                         sourceItemId = sourceItemId
                     )
                 }
