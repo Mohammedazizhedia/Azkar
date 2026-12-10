@@ -6832,6 +6832,11 @@ private fun ContentManagementScreen(
     var preview by remember { mutableStateOf<ContentPackageDiff?>(null) }
     var showImportDialog by remember { mutableStateOf(false) }
     var showRecordReview by remember { mutableStateOf(false) }
+    var editingRecord by remember { mutableStateOf<DhikrContent?>(null) }
+    var editRecordTitle by remember { mutableStateOf("") }
+    var editRecordBody by remember { mutableStateOf("") }
+    var editRecordVirtue by remember { mutableStateOf("") }
+    var editRecordReference by remember { mutableStateOf("") }
     var showMembershipMatrix by remember { mutableStateOf(false) }
     var reviewCheckedIds by remember(staged?.batch?.id, staged?.batch?.revision) {
         mutableStateOf(staged?.dhikr?.filter { it.editorialStatus == EditorialStatus.VERIFIED }?.map { it.id }?.toSet().orEmpty())
@@ -7348,6 +7353,17 @@ private fun ContentManagementScreen(
                                     )
                                 }
                                 Text(record.bodyAr, color = palette.text, fontSize = 15.sp, lineHeight = 25.sp)
+                                TextButton(
+                                    onClick = {
+                                        editingRecord = record
+                                        editRecordTitle = record.titleAr
+                                        editRecordBody = record.bodyAr
+                                        editRecordVirtue = record.virtueAr.orEmpty()
+                                        editRecordReference = record.referenceText.orEmpty()
+                                        showRecordReview = false
+                                    },
+                                    contentPadding = PaddingValues(horizontal = 5.dp, vertical = 0.dp)
+                                ) { Text("تحرير السجل", fontSize = 10.sp) }
                                 Text("التكرار: " + (placement?.repetition?.sourceTextAr ?: ""), color = palette.muted, fontSize = 10.sp)
                                 Text("الفضيلة: " + (record.virtueAr ?: ""), color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp)
                                 Text("المصدر: " + (record.referenceText ?: ""), color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp)
@@ -7386,6 +7402,100 @@ private fun ContentManagementScreen(
                 }) { Text("حفظ حالات المراجعة") }
             },
             dismissButton = { TextButton(onClick = { showRecordReview = false }) { Text("إغلاق") } },
+            containerColor = palette.surface
+        )
+    }
+
+    if (editingRecord != null) {
+        val recordBeingEdited = editingRecord!!
+        AlertDialog(
+            onDismissRequest = { editingRecord = null },
+            title = { Text("تحرير سجل الذكر", color = palette.text) },
+            text = {
+                Column(
+                    Modifier.fillMaxWidth().heightIn(max = 520.dp).verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(9.dp)
+                ) {
+                    Text(
+                        "التعديل هنا ينشئ مراجعة جديدة في المسودة. سيظل معرّف الذكر ومصدره وحالته التحريرية ومواضع عرضه وأعدادها كما هي؛ ولن يتغير التقدم الشخصي.",
+                        color = palette.muted,
+                        fontSize = 10.sp,
+                        lineHeight = 15.sp
+                    )
+                    OutlinedTextField(
+                        value = editRecordTitle,
+                        onValueChange = { editRecordTitle = it.take(160) },
+                        modifier = Modifier.fillMaxWidth(),
+                        label = { Text("اسم الذكر") },
+                        singleLine = true
+                    )
+                    OutlinedTextField(
+                        value = editRecordBody,
+                        onValueChange = { editRecordBody = it.take(12000) },
+                        modifier = Modifier.fillMaxWidth(),
+                        label = { Text("نص الذكر") },
+                        minLines = 4,
+                        maxLines = 10
+                    )
+                    OutlinedTextField(
+                        value = editRecordVirtue,
+                        onValueChange = { editRecordVirtue = it.take(4000) },
+                        modifier = Modifier.fillMaxWidth(),
+                        label = { Text("الفائدة والفضل (اختياري)") },
+                        minLines = 2,
+                        maxLines = 5
+                    )
+                    OutlinedTextField(
+                        value = editRecordReference,
+                        onValueChange = { editRecordReference = it.take(2000) },
+                        modifier = Modifier.fillMaxWidth(),
+                        label = { Text("المصدر والتخريج (اختياري)") },
+                        minLines = 2,
+                        maxLines = 4
+                    )
+                    Text("المعرّف الثابت: ${recordBeingEdited.id}", color = palette.muted, fontSize = 9.sp)
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = editRecordTitle.isNotBlank() && editRecordBody.isNotBlank(),
+                    onClick = {
+                        runCatching {
+                            val currentDraft = staged ?: error("لم تعد هناك مسودة مفتوحة.")
+                            val existing = currentDraft.dhikr.firstOrNull { it.id == recordBeingEdited.id }
+                                ?: error("لم يعد سجل الذكر موجودًا في المسودة الحالية.")
+                            val revisedRecords = currentDraft.dhikr.map { record ->
+                                if (record.id != existing.id) record else record.copy(
+                                    titleAr = editRecordTitle.trim(),
+                                    bodyAr = editRecordBody.trim(),
+                                    virtueAr = editRecordVirtue.trim().takeIf { it.isNotEmpty() },
+                                    referenceText = editRecordReference.trim().takeIf { it.isNotEmpty() },
+                                    revision = record.revision + 1
+                                )
+                            }
+                            val revised = repository.reviseStaged(
+                                currentDraft.batch.id,
+                                currentDraft.batch.revision,
+                                revisedRecords
+                            )
+                            staged = revised
+                            screenPrefs.edit()
+                                .putString("staged_batch_id", revised.batch.id)
+                                .putInt("staged_revision", revised.batch.revision)
+                                .apply()
+                            refreshRevisionHistory()
+                            preview = null
+                            infoMessage = "تم حفظ تحرير السجل في مراجعة جديدة مع الحفاظ على المعرّف والمواضع والأعداد والتقدم الشخصي."
+                            errorMessage = null
+                            editingRecord = null
+                            showRecordReview = true
+                        }.onFailure { failure ->
+                            errorMessage = failure.message ?: "تعذر حفظ تعديل سجل الذكر."
+                        }
+                    }
+                ) { Text("حفظ كمراجعة جديدة") }
+            },
+            dismissButton = { TextButton(onClick = { editingRecord = null }) { Text("إلغاء") } },
             containerColor = palette.surface
         )
     }
