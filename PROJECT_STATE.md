@@ -1,3 +1,17 @@
+## قرار مرجعي موثق — موسوعة الأذكار V11 (2026-12-10)
+
+- **القرار التقني:** اعتماد V11 بوصفها المصدر المرجعي الوحيد لموسوعة الأذكار المضمنة في التطبيق. لا تستبدلها بـV10 أو بحزم 235 سجلًا القديمة، ولا تعدّل المصدر الأصلي أو تعيد تطبيعه بصمت.
+- **المصدر:** `androidApp/src/main/assets/content/azkar-encyclopedia-v11.source.json`.
+- **بصمة Git blob الحالية:** `2d83b10d6f82bab92ed3ace96bf4e5f6e5d9a3ce`؛ تم التحقق من تطابقها مع الملف الموجود على `main`.
+- **خط الأساس النهائي للاستيراد:** 288 سجل ذكر / 347 موضع عرض / 25 قسمًا / صفر مواضع غير مصنفة. المصدر الخام يحتفظ بـ291 سجلًا؛ استُبعد ID 69 و196 (سورة الملك المكررة) وID 260 (خصائص تقنية) من بطاقات الأذكار فقط، مع إبقاء السجلات الأصلية في JSON.
+- **إثبات الدمج:** PR [#55](https://github.com/Mohammedazizhedia/Azkar/pull/55) مدمج في `main` بتاريخ 2026-12-09 الساعة 12:34:40 ظهرًا بتوقيت مصر؛ merge commit `b78834b51d60119af6f93d7488744f086f8abed9`.
+- **التحقق الآلي:** CI [run #48278133672](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48278133672) نجح على رأس PR النهائي. وظيفة APK كانت Skipped؛ لا يوجد ادعاء ببناء APK أو اختبار استيراد SAF على جهاز فعلي.
+- **حد الاعتماد:** الاعتماد هنا تقني/بنيوي لمسار المصدر والاستيراد فقط. تظل الحالة التحريرية/الدينية `DRAFT` إلى أن توثق مراجعة بشرية مستقلة لكل نص ومصدر وحديث وفضيلة وتخريج. وسوم «موثوق» الموروثة من الملف ليست إثباتًا مستقلًا.
+- **مراجع التنفيذ:** [تقرير التسليم V11](docs/content/V11_PR55_HANDOVER_2026-12-09.md)، [تقرير مراجعة الاستيراد](docs/content/ENCYCLOPEDIA_IMPORT_REVIEW.md)، [PR #55](https://github.com/Mohammedazizhedia/Azkar/pull/55).
+- هذا القرار لا يغيّر هوية الحزمة أو VERSION/BUILD_NUMBER أو التوقيع، ولا يعلن اكتمال مراجعة دينية أو قبولًا على جهاز.
+
+---
+
 ## Verified checkpoint — signed Quran catalog published (2026-12-10)
 
 - Manual GitHub Actions run [#48434660875](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48434660875) for **Publish signed Quran content catalog (no APK)** completed with conclusion `success`; all steps succeeded, including Tanzil package validation, pinned Quran.ws 604-page archive validation, Ed25519 catalog signing, and publication to `quran-content`.

@@ -1,3 +1,18 @@
+## تسليم مرجعية موسوعة الأذكار V11 — 2026-12-10
+
+**المصدر المرجعي الوحيد:** `androidApp/src/main/assets/content/azkar-encyclopedia-v11.source.json`  
+**Git blob SHA:** `2d83b10d6f82bab92ed3ace96bf4e5f6e5d9a3ce`  
+**الدمج:** PR #55، merge commit `b78834b51d60119af6f93d7488744f086f8abed9`، 2026-12-09 12:34:40 بتوقيت مصر.  
+**CI:** run #48278133672 ناجح؛ APK job تخطاه workflow.
+
+خط الأساس 288 سجلًا / 347 موضع عرض / 25 قسمًا / صفر غير مصنف. احتفظ بسجلات المصدر الخام الـ291 كما هي؛ استبعاد ID 69 و196 و260 يخص إسقاط بطاقات الأذكار، لا حذفها من JSON.
+
+**حدود القبول:** V11 معتمدة تقنيًا كمصدر التطبيق. لا تعتبر المراجعة البنيوية أو وسم «موثوق» في المصدر اعتمادًا دينيًا. المراجعة العلمية البشرية لكل مادة، واختبار الاستيراد عبر SAF على جهاز فعلي، ما زالا مفتوحين. لا يوجد APK أو اختبار جهاز مثبت في هذا التسليم.
+
+المراجع: [PR #55](https://github.com/Mohammedazizhedia/Azkar/pull/55) | [V11 handover](content/V11_PR55_HANDOVER_2026-12-09.md) | [import review](content/ENCYCLOPEDIA_IMPORT_REVIEW.md).
+
+---
+
 ## 2026-12-10 — Quran reader/catalog integration merged
 
 PR #83 is merged to main as `0005c08684d4f77bac24add76a95a39022ef26a3`. Exact-head CI #2306 passed Kotlin/tests/lint, catalog builder/signature tests, pinned Quran.ws archive validation and Tanzil package validation. The stable Debug certificate check passed; APK build was skipped. The default Download Center URL is in main, but the `quran-content` branch/catalog is not published and the URL still returns 404. Next gate: dedicated Ed25519 publisher secret + manual `publish_catalog=true` workflow; then verify catalog/signature, build Debug APK and perform tablet/phone offline acceptance. No device test or APK delivery is claimed.

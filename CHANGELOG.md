@@ -1,3 +1,12 @@
+## 2026-12-10 — تثبيت V11 كمصدر موسوعة الأذكار المرجعي
+
+- تم توثيق V11 كمصدر JSON المرجعي الوحيد لموسوعة الأذكار، ببصمة Git blob `2d83b10d6f82bab92ed3ace96bf4e5f6e5d9a3ce`.
+- PR #55 مدمج في `main` عبر `b78834b51d60119af6f93d7488744f086f8abed9`؛ CI النهائي #48278133672 نجح.
+- baseline الاستيراد: 288 سجل ذكر / 347 موضع عرض / 25 قسمًا / صفر غير مصنف.
+- الاعتماد تقني فقط؛ المراجعة العلمية المستقلة والاختبار الفعلي للاستيراد على الأجهزة ما زالا بوابتين مفتوحتين. لا APK ناتج عن CI هذا.
+
+---
+
 ## 2026-12-10 — Quran reader and signed catalog integration merged
 
 - Merged PR #83 as `0005c08684d4f77bac24add76a95a39022ef26a3`: reader routing for installed Quran.ws Madinah pages, signed catalog publisher entry, and Download Center default URL.
