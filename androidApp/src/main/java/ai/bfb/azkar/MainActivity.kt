@@ -6915,11 +6915,6 @@ private fun ContentManagementScreen(
         current = refreshed.first
         stagedRevisions = refreshed.second
         approvedRevisions = refreshed.third
-        staged = refreshed.second.lastOrNull { it.contentVersion == "encyclopedia-v11-draft" }
-            ?: screenPrefs.getString("staged_batch_id", null)?.let { batchId ->
-                val revision = screenPrefs.getInt("staged_revision", -1)
-                if (revision > 0) withContext(Dispatchers.IO) { repository.staged(batchId, revision) } else null
-            } ?: refreshed.second.lastOrNull()
         storageError = null
     }
 
