@@ -80,5 +80,5 @@ This is a documentation-only refresh. No app source, package ID, version/build i
 - Active implementation branch: `feature/dhikr-encyclopedia-management-2026-12-10`; started from main checkpoint `189c471dcf6932bc8c57a896dddc6657093b8651`.
 - The branch introduces a pure domain ijtihadi count rule engine and placement move/copy operations with unit tests. CI is not yet confirmed.
 - Provenance correction: user confirms ijtihadi values such as 7 were deliberately entered in the original Excel workbook before app import. Preserve them as user-authored values. Importer now activates explicit source custom counts and leaves missing values unset; MainActivity no longer synthesizes 7. The inspected V11 JSON has blank `custom_count` in master_items/by_sheet; Dropbox currently exposes V10 XLSX and V11 JSON, so exact V11 workbook-to-JSON mapping remains to be verified.
-- Preserve V11 source verbatim; keep canonical dhikr separate from placements; use per-placement count overrides and local numbering.
+- Preserve V11 source verbatim; keep canonical dhikr separate from placements; use per-placement count overrides and local numbering. Count precedence is placement override > matching rule evaluated against original source count > explicit legacy workbook ijtihadi count > original source count.
 - No APK/build, device test, or merge.
