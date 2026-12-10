@@ -1268,3 +1268,15 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - [ ] Manually dispatch “Publish signed Quran content catalog (no APK)” on `main` with `publish_catalog=true`. Connector has no workflow-dispatch action; user must start this run in GitHub Actions.
 - [ ] Verify `quran-content/catalog.json`, `catalog.json.sig`, and raw URL; currently branch and both files return 404.
 - [ ] After publication, verify Download Center signature/catalog listing, then arrange Debug APK and device/offline acceptance. No APK or device test is claimed.
+
+
+
+## 2026-12-10 — Quran catalog publication completed
+
+- [x] Merge publisher and reader/catalog integration work (PR #83 and PR #85; see `PROJECT_STATE.md`).
+- [x] Configure the dedicated Ed25519 publisher secret without exposing its value in chat.
+- [x] Run the manual publisher workflow on `main`: [Actions run #48434660875](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48434660875) — success.
+- [x] Verify `quran-content` branch and published catalog, signature, checksum and Tanzil ZIP.
+- [ ] Verify Download Center catalog retrieval and Ed25519 signature acceptance in the app.
+- [ ] Download/install the Tanzil and Madinah page packages and verify offline reading on Huawei MatePad 2023 and an Android phone.
+- [ ] Build a Debug APK only after the app-side checks are ready and the user requests a build; no Release output.
