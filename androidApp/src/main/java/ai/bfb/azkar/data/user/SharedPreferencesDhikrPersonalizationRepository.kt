@@ -18,7 +18,8 @@ internal class SharedPreferencesDhikrPersonalizationRepository(context: Context)
                 title = json.optString("title", item.title),
                 text = json.optString("text", item.text),
                 virtue = json.optString("virtue", item.virtue),
-                source = json.optString("source", item.source)
+                source = json.optString("source", item.source),
+                timingNoteAr = json.optString("timingNoteAr", item.timingNoteAr.orEmpty()).takeIf { it.isNotBlank() }
             )
         }.getOrDefault(item)
     }
@@ -27,6 +28,7 @@ internal class SharedPreferencesDhikrPersonalizationRepository(context: Context)
         val json = org.json.JSONObject()
             .put("title", item.title).put("text", item.text)
             .put("virtue", item.virtue).put("source", item.source)
+            .put("timingNoteAr", item.timingNoteAr.orEmpty())
         prefs.edit().putString("edit_${item.id}", json.toString()).apply()
     }
 
