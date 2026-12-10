@@ -86,6 +86,7 @@ object AdhkarXlsxImporter {
             val sourceIndex = column("السند", "المصدر", "المرجع", "source", "reference", "referenceText")
             val statusIndex = column("التوثيق", "حالة التوثيق", "درجة الحديث", "hadithGrade")
             val noteIndex = column("ملاحظة التوثيق", "ملاحظات", "ملاحظة", "editorial note")
+            val timingIndex = column("متى يقال", "متى يقال الذكر", "وقت الذكر", "المناسبة", "مناسبة الذكر", "when to say", "timing", "occasion", "timingNoteAr")
             if (countIndex == null && benefitIndex == null && sourceIndex == null) {
                 throw IllegalArgumentException(
                     "ورقة «${sheet.name}» لا تحتوي على أي عمود بيانات أساسي: العدد أو الفائدة أو المصدر."
@@ -126,13 +127,14 @@ object AdhkarXlsxImporter {
                 val source = cell(sourceIndex)
                 val statusText = cell(statusIndex)
                 val note = cell(noteIndex)
+                val timingNote = cell(timingIndex).ifBlank { null }
                 val reference = buildList {
                     if (source.isNotBlank()) add("السند/المصدر: $source")
                     if (statusText.isNotBlank()) add("حالة التوثيق كما وردت في الملف: $statusText")
                     if (note.isNotBlank()) add("ملاحظة التوثيق كما وردت في الملف: $note")
                     if (rawIjtihadi.isNotBlank()) add("العدد الاجتهادي الأصلي في الملف: $rawIjtihadi")
                 }.joinToString("\n").ifBlank { null }
-                val title = cell(titleIndex).ifBlank { "$sectionLabel — $serial" }
+                val title = cell(titleIndex).ifBlank { "ذكر" }
                 val editorialStatus = editorialStatusFromSource(statusText)
                 val canonicalId = "xlsx-dhikr-${stableHash(body)}"
                 val locator = "${sheet.name}!row $rowNumber"
@@ -182,6 +184,7 @@ object AdhkarXlsxImporter {
                     sectionTitleAr = sectionLabel,
                     subgroupId = subgroupId,
                     subgroupTitleAr = subgroupTitle,
+                    timingNoteAr = timingNote,
                     sourceItemId = serial
                 )
                 totalRows++
