@@ -1486,3 +1486,11 @@ Quran metadata provenance audit
 - Added bounded upcoming-occurrence resolution for explicitly tagged dhikr placements.
 - Added tests ensuring free-text timing notes are never interpreted as structured occasion rules.
 - Commit: `98322b81bcbd072fd2cb19f29f7334208e4b9382`. CI pending at documentation time; no APK/Release or merge.
+
+
+## 2026-12-10 — Hijri occasions screen
+
+- Added a first standalone Hijri occasions screen under Settings > الأذكار والعداد.
+- Added a persisted ±2-day calendar adjustment and upcoming 90-day event/explicit-adhkar view.
+- The screen does not infer links from free-text timing notes or claim calculated dates prove moon sighting.
+- Commit: `4c10d77b92a1302e360fe311a7e9265288ce8551`. Exact-head CI pending; no APK/Release or merge.

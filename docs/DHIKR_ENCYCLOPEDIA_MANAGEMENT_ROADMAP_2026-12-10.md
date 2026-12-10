@@ -231,3 +231,14 @@
 - Added unit tests for adjusted day resolution, explicit month/date matching, free-text exclusion and window validation.
 - Code commit: `98322b81bcbd072fd2cb19f29f7334208e4b9382`. Exact-head CI was not yet available at documentation time.
 - This is domain groundwork only: the standalone occasions screen, reviewed V11 trigger mappings, moon-sighting confirmation, and opt-in Daily Plan suggestions remain pending. No APK, device test, Release or merge.
+
+
+## 2026-12-10 — First Hijri occasions screen slice
+
+- Added a standalone Hijri occasions screen reachable from Settings > الأذكار والعداد.
+- The screen displays today's adjusted Hijri date, upcoming named calendar markers and explicitly trigger-linked adhkar within a 90-day window.
+- Added a persisted user-adjustable calendar offset from -2 to +2 days. The UI clearly states that the calculated date is not physical moon-sighting confirmation.
+- Carried each placement's structured `occasionTriggers` into the display model; legacy `timingNoteAr` remains display-only.
+- Files: `MainActivity.kt`, new `HijriOccasionsScreen.kt`; domain resolver and tests are in the preceding commit.
+- Commit: `4c10d77b92a1302e360fe311a7e9265288ce8551`. Exact-head workflow run #48622135087 was pending at this checkpoint; no successful build/test is claimed.
+- Still pending: reviewed source-backed occasion mappings, explicit moon-sighting confirmation/provider choice, event-level details/content references, and opt-in Daily Plan suggestions/reminders. No APK/Release, device test or merge.

@@ -2360,3 +2360,12 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Added tests for adjusted Hijri dates, month/date matching, free-text exclusion and window bounds.
 - Code commit: `98322b81bcbd072fd2cb19f29f7334208e4b9382`; exact-head CI must be confirmed.
 - Pending: occasions UI, reviewed V11 mappings, moon-sighting confirmation and explicit Daily Plan opt-in. No APK, device test, Release or merge.
+
+
+## 2026-12-10 — Hijri occasions screen slice
+
+- PR #98 now includes a first standalone Hijri occasions screen linked from Settings > الأذكار والعداد.
+- Shows upcoming named calendar markers and only adhkar with explicit structured placement triggers; free-text timing notes are not parsed.
+- Persisted date offset is constrained to -2..+2; UI disclaims physical moon-sighting confirmation.
+- Commit: `4c10d77b92a1302e360fe311a7e9265288ce8551`; exact-head workflow #48622135087 was pending at checkpoint.
+- Pending: reviewed V11 trigger mappings, moon-sighting confirmation/provider choice, event details and opt-in Daily Plan suggestions/reminders. No APK/device test/Release/merge.

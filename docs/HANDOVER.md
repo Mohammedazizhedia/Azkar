@@ -1547,3 +1547,13 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - Added regression tests for Hijri adjustment, explicit month/date rules, exclusion of free-text timing notes and the supported date-window bounds.
 - Commit: `98322b81bcbd072fd2cb19f29f7334208e4b9382`.
 - Exact-head CI status must be checked before treating this work as verified. The occasions screen, reviewed source mappings, moon-sighting confirmation and opt-in Daily Plan integration are still pending. No APK/Release, device test or merge.
+
+
+## Handover — First Hijri occasions screen slice — 2026-12-10
+
+- Added a standalone screen reachable from Settings > الأذكار والعداد.
+- Shows the current adjusted Hijri date, upcoming named calendar markers and adhkar linked by explicit structured placement triggers in a 90-day window.
+- Date adjustment is persisted in app preferences and constrained to -2..+2 days. Screen copy explicitly distinguishes calculated calendar dates from verified moon sighting.
+- Structured triggers now travel with each display dhikr. Legacy free-text timing notes are not interpreted.
+- Commit: `4c10d77b92a1302e360fe311a7e9265288ce8551`; exact-head CI run #48622135087 was pending at handover. Check the latest Actions status before claiming verification.
+- Pending: source-reviewed V11 mappings, moon-sighting confirmation, event details and opt-in Daily Plan integration. No APK/Release, device test or merge.
