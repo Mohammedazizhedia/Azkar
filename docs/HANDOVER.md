@@ -1374,3 +1374,13 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - To publish: GitHub repository → Actions → “Publish signed Quran content catalog (no APK)” → Run workflow, select branch `main`, set `publish_catalog=true`.
 - The current connector cannot dispatch workflows. At this handover, `quran-content` does not exist and raw `catalog.json` / `catalog.json.sig` return 404. Do not claim publication until the workflow succeeds and both files plus signature verification are confirmed.
 - This publisher does not build an APK. Next after publication: verify stable URL and Download Center catalog/signature behavior, then Debug build/device acceptance separately.
+
+
+
+## Handover — signed Quran catalog successfully published (2026-12-10)
+
+- Publisher workflow [run #48434660875](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48434660875) completed successfully; all job steps passed.
+- `quran-content` now exists and contains `catalog.json`, `catalog.json.sig`, `catalog.json.sha256` and `tanzil-hafs-uthmani-v1_1.zip`. The catalog and signature raw URLs were fetched successfully after publication.
+- Catalog version 1.2 advertises Tanzil Uthmani v1.1 Hafs text and Quran.ws Madinah Hafs pages `data-v0.7.0` (604 pages). Stable URL: https://raw.githubusercontent.com/Mohammedazizhedia/Azkar/quran-content/catalog.json
+- The publishing job validates the generated signature before publication; all signing and publish steps completed successfully. Do not expose the private key.
+- This workflow builds no APK. Next owner: app integration/device QA — verify catalog retrieval and signature acceptance in Download Center, package download/install, and offline reading on Huawei MatePad 2023 and an Android phone. Debug APK only if separately requested; no Release build.
