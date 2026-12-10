@@ -44,12 +44,15 @@ object IjtihadiCountRuleEngine {
                 val right = enabled[j]
                 if (left.sourceCount != right.sourceCount || left.ijtihadiCount == right.ijtihadiCount) continue
                 val bothGlobal = left.isGlobal && right.isGlobal
-                val overlappingGroupScopes = !left.isGlobal && !right.isGlobal &&
+                val overlaps = !left.isGlobal && !right.isGlobal &&
                     left.groupIds.any { it in right.groupIds }
-                if (bothGlobal || overlappingGroupScopes) {
+                val nestedScopes = left.groupIds.containsAll(right.groupIds) ||
+                    right.groupIds.containsAll(left.groupIds)
+                val conflictingScopes = overlaps && (!nestedScopes || left.groupIds == right.groupIds)
+                if (bothGlobal || conflictingScopes) {
                     throw ConflictingIjtihadiCountRulesException(
                         "Conflicting rules " + left.id + " and " + right.id +
-                            " match source count " + left.sourceCount + " with equal group specificity."
+                            " have overlapping, equally scoped targets for source count " + left.sourceCount + "."
                     )
                 }
             }
@@ -67,6 +70,7 @@ object IjtihadiCountRuleEngine {
     ): ResolvedDhikrCount {
         require(placementOverride == null || placementOverride > 0)
         require(sourceFileIjtihadiCount == null || sourceFileIjtihadiCount > 0)
+        require(placementGroupDepths.values.all { it > 0 })
         validate(rules)
         if (placementOverride != null) {
             return ResolvedDhikrCount(sourceCount, placementOverride, DhikrCountOrigin.PLACEMENT_OVERRIDE)
@@ -84,7 +88,7 @@ object IjtihadiCountRuleEngine {
             val matchingIds = rule.groupIds.filter { it == groupId || it in placementGroupIds }
             if (matchingIds.isEmpty()) return@mapNotNull null
             val depth = matchingIds.maxOf { placementGroupDepths[it] ?: 1 }
-            rule to depth
+            rule to (depth to -rule.groupIds.size)
         }
         if (matching.isEmpty()) {
             return if (sourceFileIjtihadiCount != null) {
