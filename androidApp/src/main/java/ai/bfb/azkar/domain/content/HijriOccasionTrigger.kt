@@ -28,18 +28,18 @@ data class HijriOccasionTrigger(
             HijriOccasionTriggerType.ISLAMIC_EVENT ->
                 require(!eventKey.isNullOrBlank()) { "An Islamic event trigger requires eventKey." }
             HijriOccasionTriggerType.HIJRI_MONTH ->
-                require(hijriMonth in 1..12) { "A Hijri month trigger requires hijriMonth 1..12." }
+                require(hijriMonth != null && hijriMonth in 1..12) { "A Hijri month trigger requires hijriMonth 1..12." }
             HijriOccasionTriggerType.HIJRI_DATE ->
-                require(hijriMonth in 1..12 && hijriDay in 1..30) {
+                require(hijriMonth != null && hijriMonth in 1..12 && hijriDay != null && hijriDay in 1..30) {
                     "A Hijri date trigger requires hijriMonth 1..12 and hijriDay 1..30."
                 }
             HijriOccasionTriggerType.HIJRI_DAY_RANGE ->
-                require(hijriMonth in 1..12 && startHijriDay in 1..30 &&
-                    endHijriDay in 1..30 && startHijriDay <= endHijriDay) {
+                require(hijriMonth != null && hijriMonth in 1..12 && startHijriDay != null && startHijriDay in 1..30 &&
+                    endHijriDay != null && endHijriDay in 1..30 && startHijriDay <= endHijriDay) {
                     "A Hijri day-range trigger requires a valid month and inclusive day range."
                 }
             HijriOccasionTriggerType.WEEKDAY ->
-                require(weekdayIso in 1..7) { "weekdayIso must use ISO weekday numbering 1..7." }
+                require(weekdayIso != null && weekdayIso in 1..7) { "weekdayIso must use ISO weekday numbering 1..7." }
         }
     }
 
