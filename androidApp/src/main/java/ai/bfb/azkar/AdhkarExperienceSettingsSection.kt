@@ -217,11 +217,11 @@ internal fun AdhkarExperienceSettingsSection() {
                     32f..120f
                 ) { saveBubble(bubble.copy(chainBubbleSizeDp = it.toInt().coerceIn(32, 120))) }
                 PreferenceSliderRow(
-                    "مدة صعود الفقاعة",
-                    "${bubble.chainRiseDurationSeconds} ثانية",
+                    "مدة صعود الفقاعة — تحكم في السرعة",
+                    "${bubble.chainRiseDurationSeconds} ثانية (الأطول أبطأ)",
                     bubble.chainRiseDurationSeconds.toFloat(),
-                    3f..60f
-                ) { saveBubble(bubble.copy(chainRiseDurationSeconds = it.toInt().coerceIn(3, 60))) }
+                    15f..180f
+                ) { saveBubble(bubble.copy(chainRiseDurationSeconds = it.toInt().coerceIn(15, 180))) }
                 Text(
                     "إعدادات السلسلة تحفظ مع زر تطبيق التغييرات. الصوت المستقل ومسارات الحركة المتقدمة للفقاعات ما زالا قيد التنفيذ.",
                     style = MaterialTheme.typography.bodySmall,
