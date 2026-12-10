@@ -519,6 +519,7 @@ private fun AzkarApp(
     var openTomorrowPlan by remember { mutableStateOf(openTomorrowPlanInitially) }
     var showTrashDialog by remember { mutableStateOf(false) }
     var showContentManagement by remember { mutableStateOf(false) }
+    var showDailyEncyclopediaManager by remember { mutableStateOf(false) }
     var showHijriOccasions by remember { mutableStateOf(false) }
     var hijriDateOffsetDays by remember { mutableIntStateOf(prefs.getInt("hijri_date_offset_days", 0).coerceIn(-2, 2)) }
     var contentRevision by remember { mutableIntStateOf(0) }
@@ -2805,6 +2806,21 @@ private fun AzkarApp(
                     )
                 }
             }
+            if (showDailyEncyclopediaManager) {
+                AzkarAppearanceProvider(
+                    fontScale = appSettings.accessibility.fontScale,
+                    fontFamilyChoice = appSettings.accessibility.fontFamily
+                ) {
+                    DailyEncyclopediaManagerScreen(
+                        adhkar = allAdhkar,
+                        onBack = { showDailyEncyclopediaManager = false; showSettings = true },
+                        onSavePersonalEdit = { updated ->
+                            personalizationRepository.save(updated)
+                            personalizationRevision++
+                        }
+                    )
+                }
+            }
             if (showContentManagement) {
                 AzkarAppearanceProvider(
                     fontScale = appSettings.accessibility.fontScale,
@@ -3351,7 +3367,7 @@ private fun AzkarApp(
                 hostState = snackbarHostState,
                 modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 84.dp)
             )
-            if (!showSettings && !showWidgetStudio && !showContentManagement && !showHijriOccasions) {
+            if (!showSettings && !showWidgetStudio && !showContentManagement && !showHijriOccasions && !showDailyEncyclopediaManager) {
                 AzkarAppearanceProvider(
                     fontScale = appSettings.accessibility.fontScale,
                     fontFamilyChoice = appSettings.accessibility.fontFamily
@@ -4047,6 +4063,10 @@ private fun AzkarApp(
                 onOpenContentManagement = {
                     showSettings = false
                     showContentManagement = true
+                },
+                onOpenDailyEncyclopediaManager = {
+                    showSettings = false
+                    showDailyEncyclopediaManager = true
                 },
                 quranReadingPreferences = quranReadingPreferences,
                 onUpdateQuranReadingPreferences = { value ->
@@ -5681,6 +5701,7 @@ private fun SettingsDialog(
     onOpenQuranReader: () -> Unit,
     onOpenHijriOccasions: () -> Unit,
     onOpenContentManagement: () -> Unit,
+    onOpenDailyEncyclopediaManager: () -> Unit,
     quranReadingPreferences: QuranReadingPreferences,
     onUpdateQuranReadingPreferences: (QuranReadingPreferences) -> Unit,
     quranWirdScheduleConfig: QuranWirdScheduleConfig,
@@ -5891,10 +5912,15 @@ private fun SettingsDialog(
                             Spacer(Modifier.width(8.dp))
                             Text("مركز المناسبات الهجرية وربطها بالأذكار")
                         }
+                        OutlinedButton(onClick = onOpenDailyEncyclopediaManager, modifier = Modifier.fillMaxWidth()) {
+                            Icon(Icons.Default.MenuBook, contentDescription = null)
+                            Spacer(Modifier.width(8.dp))
+                            Text("إدارة الأذكار اليومية • بحث وتحرير")
+                        }
                         OutlinedButton(onClick = onOpenContentManagement, modifier = Modifier.fillMaxWidth()) {
                             Icon(Icons.Default.FolderOpen, contentDescription = null)
                             Spacer(Modifier.width(8.dp))
-                            Text("إدارة موسوعة الأذكار ومراجعة السجلات")
+                            Text("إدارة موسوعة الأذكار ومراجعة السجلات والاستيراد")
                         }
                         HorizontalDivider(color = palette.accent.copy(alpha = .16f))
                         Text("العدد الافتراضي", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
