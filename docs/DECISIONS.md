@@ -500,7 +500,7 @@ The Debug application remains isolated as `ai.bfb.azkar.debug`. CI must use a pr
 - Do not merge the stale/diverged PR #80 branch wholesale. Selectively port its Daily Plan and prayer work onto a fresh branch from current main.
 - Current-main implementations take precedence for files/hunks already changed by PR #88, especially the side curtain. Do not copy the three stale curtain-overlap hunks from PR #80 MainActivity.
 - Preserve the current-main Quran reader and signed-catalog work. Do not copy PR #80's Quran publisher/workflow changes unless a separate review proves they are still needed.
-- Keep the original PR #80 open and unchanged for traceability. Merge the new integration PR only after exact-head CI and code review pass, and only with user approval.
+- Historical decision before integration: keep original PR #80 open and unchanged for traceability. Superseded on 2026-12-10: selected changes were transferred to PR #89, exact-head CI passed, PR #89 was merged, and original PR #80 was closed unmerged. Its branch remains unchanged for traceability.
 - Reminder freshness tests must use positive synthetic epoch timestamps that remain positive after subtracting their full replay window; do not weaken production time-window predicates to accommodate invalid fixtures.
 
 
