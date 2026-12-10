@@ -84,7 +84,7 @@ object IjtihadiCountRuleEngine {
         }
         val matching = rules.mapNotNull { rule ->
             if (!rule.enabled || rule.sourceCount != sourceCount) return@mapNotNull null
-            if (rule.isGlobal) return@mapNotNull rule to 0
+            if (rule.isGlobal) return@mapNotNull rule to (0 to 0)
             val matchingIds = rule.groupIds.filter { it == groupId || it in placementGroupIds }
             if (matchingIds.isEmpty()) return@mapNotNull null
             val depth = matchingIds.maxOf { placementGroupDepths[it] ?: 1 }
@@ -97,7 +97,8 @@ object IjtihadiCountRuleEngine {
                 ResolvedDhikrCount(sourceCount, sourceCount, DhikrCountOrigin.SOURCE)
             }
         }
-        val bestSpecificity = matching.maxOf { it.second }
+        val bestSpecificity = matching.map { it.second }
+            .maxWithOrNull(compareBy<Pair<Int, Int>>({ it.first }, { it.second }))!!
         val winners = matching.filter { it.second == bestSpecificity }.map { it.first }
         val outputs = winners.map { it.ijtihadiCount }.distinct()
         if (outputs.size > 1) {
