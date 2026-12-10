@@ -23,6 +23,21 @@ class IjtihadiCountRuleEngineTest {
         assertEquals(9, IjtihadiCountRuleEngine.resolve(7, "evening", rules).effectiveCount)
     }
 
+    @Test fun parentGroupRuleAppliesToSubgroupsAndSubgroupRuleTakesPrecedence() {
+        val rules = listOf(
+            IjtihadiCountRule("morning-all", 7, 9, setOf("morning")),
+            IjtihadiCountRule("morning-subgroup", 7, 11, setOf("morning-subgroup"))
+        )
+        val result = IjtihadiCountRuleEngine.resolve(
+            sourceCount = 7,
+            groupId = null,
+            rules = rules,
+            placementGroupIds = setOf("morning", "morning-subgroup")
+        )
+        assertEquals(11, result.effectiveCount)
+        assertEquals("morning-subgroup", result.appliedRuleId)
+    }
+
     @Test fun rulesDoNotChainTheirResults() {
         val rules = listOf(IjtihadiCountRule("seven-to-eleven", 7, 11), IjtihadiCountRule("eleven-to-thirteen", 11, 13))
         val result = IjtihadiCountRuleEngine.resolve(7, "morning", rules)
