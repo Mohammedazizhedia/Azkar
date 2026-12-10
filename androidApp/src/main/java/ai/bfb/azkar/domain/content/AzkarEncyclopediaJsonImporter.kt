@@ -259,11 +259,16 @@ object AzkarEncyclopediaJsonImporter {
             val benefit = item.optString("benefit", "").trim().takeIf { it.isNotBlank() }
             val source = nonBlank(item.get("source"), "$.master_items[$index].source")
             val reliability = item.optString("reliability", "").trim().takeIf { it.isNotBlank() }
+            val timingNote = sequenceOf("when_to_say", "whenToSay", "timingNoteAr", "occasion", "occasion_ar", "timing")
+                .map { item.optString(it, "").trim() }
+                .firstOrNull { it.isNotBlank() }
             sourceGroupById[sourceId] = groups
             sourceItemById[sourceId] = item
             val status = if (reliability == "اجتهاد") EditorialStatus.IJTIHAD else EditorialStatus.USER_SUBMITTED_UNVERIFIED
             val stableId = "encyclopedia-v11-${sourceId.toString().padStart(3, '0')}"
-            val titleAr = body.substringBefore(':').substringBefore('：').trim().takeIf { it.isNotBlank() && it.length < 100 } ?: "ذكر $sourceId"
+            val titleAr = sequenceOf("titleAr", "title", "name")
+                .map { item.optString(it, "").trim() }
+                .firstOrNull { it.isNotBlank() } ?: "ذكر"
             canonicalBySourceId[sourceId] = DhikrContent(
                 id = stableId, titleAr = titleAr, bodyAr = body, virtueAr = benefit,
                 referenceText = source, hadithGrade = reliability, editorialStatus = status,
@@ -355,12 +360,12 @@ object AzkarEncyclopediaJsonImporter {
                     position = position, repetition = repetition, sectionId = groupId,
                     sectionTitleAr = displayGroupTitle(rawGroup),
                     subgroupId = subgroup?.let { "subgroup-${java.lang.Integer.toUnsignedString(it.hashCode(), 16)}" },
-                    subgroupTitleAr = subgroup, sourceItemId = sourceId
+                    subgroupTitleAr = subgroup, timingNoteAr = timingNote, sourceItemId = sourceId
                 )
             }
             if (groups.isEmpty()) placements += DhikrPlacement(
                 id = record.id, dhikrId = record.id, collection = DhikrCollection.GENERAL,
-                position = 1, repetition = repetition, sourceItemId = sourceId
+                position = 1, repetition = repetition, timingNoteAr = timingNote, sourceItemId = sourceId
             )
         }
         val excludedTechnical = (0 until master.length()).count { index ->
