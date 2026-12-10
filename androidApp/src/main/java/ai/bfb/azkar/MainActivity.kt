@@ -169,7 +169,8 @@ internal data class Dhikr(
     val repetitionDescription: String? = null,
     val repetitionNeedsReview: Boolean = false,
     val editorialStatus: ai.bfb.azkar.domain.content.EditorialStatus = ai.bfb.azkar.domain.content.EditorialStatus.USER_SUBMITTED_UNVERIFIED,
-    val canonicalDhikrId: String = id
+    val canonicalDhikrId: String = id,
+    val timingNoteAr: String? = null
 )
 
 private fun ContentPackage.toDisplayAdhkar(): List<Dhikr> {
@@ -179,7 +180,7 @@ private fun ContentPackage.toDisplayAdhkar(): List<Dhikr> {
             val item = byId[placement.dhikrId] ?: return@mapNotNull null
             Dhikr(
                 id = placement.id,
-                title = item.titleAr,
+                title = if (item.titleAr == "ذكر") "ذكر رقم ${placement.position}" else item.titleAr,
                 text = item.bodyAr,
                 virtue = item.virtueAr.orEmpty(),
                 source = item.referenceText ?: "لم يُدرج مصدر لهذا الذكر في الحزمة.",
@@ -207,7 +208,8 @@ private fun ContentPackage.toDisplayAdhkar(): List<Dhikr> {
                 repetitionDescription = placement.repetition.sourceTextAr ?: placement.repetition.noteAr,
                 repetitionNeedsReview = placement.repetition.selectionPolicy == CountSelectionPolicy.EDITORIAL_REVIEW_REQUIRED,
                 editorialStatus = item.editorialStatus,
-                canonicalDhikrId = item.id
+                canonicalDhikrId = item.id,
+                timingNoteAr = placement.timingNoteAr
             )
         }
 }
