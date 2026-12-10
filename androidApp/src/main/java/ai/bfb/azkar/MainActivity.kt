@@ -6006,6 +6006,81 @@ private fun SettingsDialog(
                         HorizontalDivider(color = palette.accent.copy(alpha = .16f))
                         Text("الأعداد الاجتهادية لكل مجموعة", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                         Text("هذه القيم مستقلة عن الأعداد الافتراضية، ولا تُستخدم إلا عند تفعيل اعتماد الاجتهادي. يمكنك تخصيص كل قسم أو مجموعة فرعية على حدة.", color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp)
+                        Text("قواعد تحويل مشروطة بالعدد الأصلي", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                        Text("مثال: إذا كان العدد الأصلي 7 فاجعله 11. القاعدة لا تُطبق على ناتج قاعدة أخرى.", color = palette.muted, fontSize = 10.sp)
+                        if (ijtihadiRuleStorageError != null) {
+                            Text("تعذر تحميل القواعد المحفوظة: $ijtihadiRuleStorageError. لن يتم استبدال البيانات التالفة.", color = Color(0xFFCB6262), fontSize = 10.sp)
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                            OutlinedTextField(ruleSourceCountText, { ruleSourceCountText = it.filter(Char::isDigit).take(6) }, label = { Text("العدد الأصلي") }, modifier = Modifier.weight(1f), singleLine = true)
+                            OutlinedTextField(ruleIjtihadiCountText, { ruleIjtihadiCountText = it.filter(Char::isDigit).take(6) }, label = { Text("العدد الاجتهادي") }, modifier = Modifier.weight(1f), singleLine = true)
+                        }
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Checkbox(checked = ruleIsGlobal, onCheckedChange = {
+                                ruleIsGlobal = it
+                                if (it) selectedRuleGroupIds = emptySet()
+                            })
+                            Text("تطبيق على كل الأذكار", color = palette.text, fontSize = 11.sp)
+                        }
+                        val ruleScopes = buildList {
+                            adhkar.distinctBy { it.categoryId }.forEach { add(it.categoryId to it.categoryLabel) }
+                            adhkar.filter { it.subgroupId != null }.distinctBy { it.subgroupId }.forEach {
+                                add(it.subgroupId!! to (it.categoryLabel + " / " + (it.subgroupLabel ?: it.subgroupId)))
+                            }
+                        }.distinctBy { it.first }
+                        if (!ruleIsGlobal) {
+                            Text("حدد المجموعات التي تنطبق عليها القاعدة:", color = palette.text, fontSize = 11.sp)
+                            ruleScopes.forEach { (scopeId, scopeLabel) ->
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Checkbox(checked = scopeId in selectedRuleGroupIds, onCheckedChange = { checked ->
+                                        selectedRuleGroupIds = if (checked) selectedRuleGroupIds + scopeId else selectedRuleGroupIds - scopeId
+                                    })
+                                    Text(scopeLabel, color = palette.text, fontSize = 10.sp)
+                                }
+                            }
+                        }
+                        Button(
+                            onClick = {
+                                val sourceCount = ruleSourceCountText.toIntOrNull()
+                                val ijtihadiCount = ruleIjtihadiCountText.toIntOrNull()
+                                if (sourceCount == null || sourceCount <= 0 || ijtihadiCount == null || ijtihadiCount <= 0) {
+                                    ijtihadiRuleEditorError = "أدخل عددين صحيحين أكبر من صفر."
+                                } else if (!ruleIsGlobal && selectedRuleGroupIds.isEmpty()) {
+                                    ijtihadiRuleEditorError = "حدد مجموعة واحدة على الأقل أو اختر التطبيق العام."
+                                } else if (draftIjtihadiRules.size >= 100) {
+                                    ijtihadiRuleEditorError = "وصلت إلى الحد الأقصى وهو 100 قاعدة."
+                                } else {
+                                    val rule = IjtihadiCountRule(UUID.randomUUID().toString(), sourceCount, ijtihadiCount, if (ruleIsGlobal) emptySet() else selectedRuleGroupIds)
+                                    runCatching { IjtihadiCountRuleEngine.validate(draftIjtihadiRules + rule) }
+                                        .onSuccess {
+                                            draftIjtihadiRules = draftIjtihadiRules + rule
+                                            ruleSourceCountText = ""
+                                            ruleIjtihadiCountText = ""
+                                            selectedRuleGroupIds = emptySet()
+                                            ijtihadiRuleEditorError = null
+                                        }
+                                        .onFailure { ijtihadiRuleEditorError = it.message ?: "توجد قاعدة متعارضة." }
+                                }
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                            colors = ButtonDefaults.buttonColors(containerColor = palette.accent, contentColor = palette.background)
+                        ) { Text("إضافة قاعدة") }
+                        draftIjtihadiRules.forEach { rule ->
+                            val scopeText = if (rule.isGlobal) "كل الأذكار" else rule.groupIds.joinToString("، ") { id -> ruleScopes.firstOrNull { it.first == id }?.second ?: id }
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Column(Modifier.weight(1f)) {
+                                    Text("إذا كان الأصلي ${rule.sourceCount} ← اجتهادي ${rule.ijtihadiCount}", color = palette.text, fontSize = 11.sp)
+                                    Text(scopeText, color = palette.muted, fontSize = 9.sp)
+                                }
+                                IconButton(onClick = { draftIjtihadiRules = draftIjtihadiRules.filterNot { it.id == rule.id }; ijtihadiRuleEditorError = null }) {
+                                    Icon(Icons.Default.DeleteOutline, contentDescription = "حذف القاعدة", tint = palette.muted)
+                                }
+                            }
+                        }
+                        if (ijtihadiRuleEditorError != null) Text(ijtihadiRuleEditorError.orEmpty(), color = Color(0xFFCB6262), fontSize = 10.sp)
+                        OutlinedButton(onClick = { ijtihadiRuleEditorError = onSaveIjtihadiRules(draftIjtihadiRules) }, modifier = Modifier.fillMaxWidth()) {
+                            Text("حفظ القواعد الشرطية")
+                        }
                         val ijtihadiRows = buildList {
                             adhkar.map { it.categoryId }.distinct().forEach { id ->
                                 add(("section:$id") to (adhkar.first { it.categoryId == id }.categoryLabel))
