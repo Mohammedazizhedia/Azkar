@@ -1,3 +1,14 @@
+## 2026-12-11 — Parallel performance optimization follow-up
+
+- PR [#98](https://github.com/Mohammedazizhedia/Azkar/pull/98): moved encyclopedia content-store reads/writes, review/diff/approval operations, membership-matrix placement construction, copied-count snapshots, override persistence, revision writes and rollback cleanup to `Dispatchers.IO`; mutable Compose state is snapshotted on Main first. Exact-head CI [#2560](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48658044636) passed. No APK or device acceptance.
+- PR [#99](https://github.com/Mohammedazizhedia/Azkar/pull/99): isolated the one-second live prayer countdown in its own composable. The parent dashboard refreshes every 15 seconds to preserve responsive next-prayer highlighting, while countdown and iqama timers remain second-precise. A date-mismatch guard refreshes the parent schedule at midnight/time jumps. Latest exact-head CI [#2576](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48665230887) is pending; no pass claimed.
+- PR [#101](https://github.com/Mohammedazizhedia/Azkar/pull/101): memoized daily-plan group/task indexes and precomputed row positions by task ID, replacing repeated full-list filtering and per-row linear position lookup. Latest exact-head CI [#2573](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48665012708) is pending; no pass claimed.
+- PRs #98, #99 and #101 remain Draft/open/unmerged. Debug signing checks passed in the relevant earlier runs; APK jobs were skipped/not requested. No APK, Release or physical-device acceptance is claimed.
+- PR #100 was closed as a duplicate of PR #99 and was not merged.
+- No canonical V11 source, user progress, prayer calculation rules, alarm scheduling, package identity, version/build number, or signing configuration changed.
+
+---
+
 ## 2026-12-10 — تثبيت V11 كمصدر موسوعة الأذكار المرجعي
 
 - تم توثيق V11 كمصدر JSON المرجعي الوحيد لموسوعة الأذكار، ببصمة Git blob `2d83b10d6f82bab92ed3ace96bf4e5f6e5d9a3ce`.

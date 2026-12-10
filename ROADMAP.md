@@ -1,3 +1,19 @@
+## Optimization — parallel performance work (2026-12-11)
+
+- [x] PR #98: move encyclopedia content-store and review operations, including membership-matrix placement/count snapshots and rollback cleanup, to IO after taking immutable Compose snapshots on Main. Exact-head CI #2560 passed.
+- [x] PR #99: isolate the one-second prayer countdown in a dedicated composable; parent refresh every 15 seconds to keep next-prayer highlighting responsive; guard midnight/date mismatch.
+- [x] PR #101: memoize daily-plan group indexes and precompute task positions by ID to remove repeated full-list scans.
+- [ ] Exact-head CI for PR #99 [#2576](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48665230887) — pending.
+- [ ] Exact-head CI for PR #101 [#2573](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48665012708) — pending.
+- [ ] Review cancellation/failure/double-submit behavior for the content membership-matrix transaction.
+- [ ] Verify prayer countdown at prayer boundaries, midnight, manual clock/time-zone changes, DST, and ON_RESUME.
+- [ ] Measure recomposition/frame-time, memory and responsiveness on Huawei MatePad 2023 and an Android phone.
+- [ ] Keep PRs #98/#99/#101 Draft until required checks and device acceptance pass; no APK/Release or merge.
+- [ ] Replace remaining arrow-based ordering controls in the Daily Plan screen with drag-and-drop, including grouped Dhikr members; keep the existing category/subgroup/custom-group drag-and-drop in the encyclopedia drawer.
+- [ ] Continue the separate daily-vs-session-vs-lifetime counter design with transactional recovery tests; do not reset or migrate existing progress before tests.
+
+---
+
 ## V11 — خط أساس الموسوعة المعتمد تقنيًا (2026-12-10)
 
 - [x] تثبيت ملف V11 كمصدر JSON المرجعي الوحيد في التطبيق؛ blob SHA: `2d83b10d6f82bab92ed3ace96bf4e5f6e5d9a3ce`.

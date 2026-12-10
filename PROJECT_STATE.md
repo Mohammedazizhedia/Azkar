@@ -1,3 +1,27 @@
+## آخر حالة تنفيذية موثقة — 2026-12-11 00:40 بتوقيت مصر
+
+- **الفرع المرجعي:** `main` عند `189c471dcf6932bc8c57a896dddc6657093b8651`. جميع PRs التالية Draft/open وغير مدمجة إلا PR #100 الذي أُغلق كتكرار.
+- **PR #98 — إدارة الموسوعة/المناسبات/مركز إعدادات الأذكار:** الرأس `cd119efd9bc224a2a2a3030e2e206ddc8897974a`. CI exact-head [#2560](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48658044636) نجح. تمت إعادة فحص MainActivity وتأكيد نقل مسارات التخزين والمراجعة ومصفوفة المجموعات إلى IO بعد snapshot لحالة Compose على Main. ملاحظة الأداء السابقة على PR #98 تم تحديثها بعد إعادة الفحص: العمليات التي كانت موضع الملاحظة أصبحت على IO في الرأس الحالي، مع تسجيل follow-up يوضح حدود التحقق. لا APK أو اختبار جهاز أو دمج.
+- **PR #99 — عزل ساعة الصلاة:** الرأس الحالي `09552f221b89870db34c52e85c6858e18e88124e`. الشاشة الأم تحدث كل 15 ثانية (بدل كل ثانية) للحفاظ على تحديث تمييز الصلاة القادمة، وبطاقة العد التنازلي لها tick داخلي كل ثانية. أضيف guard لانتقال التاريخ حتى لا تستدعى خوارزمية الصلاة بجدول يوم قديم؛ عند mismatch تطلب البطاقة تحديث الأب فورًا. CI exact-head [#2576](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48665230887) Pending عند آخر تحقق؛ لا APK أو اختبار جهاز.
+- **PR #101 — تحسين فهارس الخطة اليومية:** الرأس الحالي `6a73eac21149c55552458c0335d56b0a5b14492b`. تم memoize فهرس مجموعات الأذكار حسب `tasks` وبناء فهرس حسب `detail` ومواضع حسب `task.id` بدل تكرار تصفية/بحث خطي لكل صف. CI exact-head [#2573](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48665012708) Pending عند آخر تحقق؛ التشغيل #2572 كان على رأس أقدم ولا يثبت الرأس الحالي. لا APK أو اختبار جهاز.
+- **PR #100:** أُغلق دون دمج لأنه يكرر PR #99؛ لا يُستخدم كمسار تنفيذ.
+- **PR #96 — توثيق Optimization:** حُدّثت `docs/OPTIMIZATION_AUDIT_2026-12-10.md` و`CHANGELOG.md` و`ROADMAP.md` و`docs/HANDOVER.md` و`docs/DECISIONS.md` لتسجيل النتائج والقيود والخطوات التالية. آخر تحديث للتقرير أضاف فصل نطاق drag-and-drop بين الموسوعة والخطة اليومية؛ commit التقرير `9407f2fd81b052ac98938221c85ce3e188c135f0`. لم يُحدّث `docs/RELEASE_HISTORY.md` لأن هذه ليست دفعة إصدار، ولم تتغير VERSION/BUILD_NUMBER.
+- **الأولوية المتقاطعة:** Optimization يظل المسار الرئيسي. لا نعتبر CI قبول أداء رقميًا؛ يلزم قياس على جهاز حقيقي. لا تعديل على V11 أو بيانات المستخدم، ولا تغيير package ID أو VERSION/BUILD_NUMBER أو signing، ولا Release APK أو دمج دون موافقة المستخدم.
+
+---
+
+## آخر حالة تنفيذية موثقة — 2026-12-11 00:15 بتوقيت مصر
+
+- **المصدر المرجعي:** `main` عند `189c471dcf6932bc8c57a896dddc6657093b8651`. الفروع التالية Draft/open وغير مدمجة.
+- **PR #98 — إدارة الموسوعة والمناسبات ومركز إعدادات الأذكار:** الرأس `cd119efd9bc224a2a2a3030e2e206ddc8897974a`. حفظ مصفوفة المجموعات أصبح ينفذ بناء placements وقراءة/حفظ count overrides وإنشاء revision والـrollback على `Dispatchers.IO` بعد snapshot لحالة Compose على Main. CI exact-head [#2560](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48658044636) قيد التنفيذ؛ فحص Debug keystore نجح، ووظيفة Kotlin/tests/lint/Quran package ما زالت تعمل. لا APK أو اختبار جهاز أو دمج.
+- **PR #99 — عزل ساعة لوحة الصلاة:** الرأس `e5d57d3ac4249e9bb84d30f45b145c8bffcafb0a`. الشاشة الأم تتحدث كل دقيقة، وبطاقة العد التنازلي المستقلة تحتفظ بساعة كل ثانية وتعيد حساب الصلاة القادمة/السابقة من محرك الحساب الحالي. CI exact-head [#2563](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48658632908) قيد التنفيذ؛ فحص Debug keystore نجح، وKotlin/tests/lint/Quran package ما زالت تعمل. اختبار midnight/timezone/DST/ON_RESUME والجهاز ما زال مطلوبًا.
+- **PR #96 — تقرير Optimization:** آخر تحديث تقرير `docs/OPTIMIZATION_AUDIT_2026-12-10.md` يوثق الإصلاحين وحدود التحقق. Commit التقرير `d400eee10cbdd99763bb57a5da69f05f7e3f7f18`. كما حدث `CHANGELOG.md` عبر `51a8b33fa75afd577b777cff38b538e8cdd0d80c` و`ROADMAP.md` عبر `6ca862ae13d006225f1dfe7bbddd36d5d2e6dfd3`. PR #96 مفتوح Draft.
+- **مسارات Optimization الأخرى:** PRs #92/#93/#94/#95/#97 ما زالت مفتوحة Draft؛ آخر CI المؤكد سابقًا لها نجح. لا دمج تلقائي.
+- **القيود المستمرة:** لا تعديل على مصدر V11 المرجعي، ولا حذف/ترحيل بيانات المستخدم دون اختبارات صريحة، ولا تغيير package ID أو VERSION/BUILD_NUMBER أو مفاتيح التوقيع، ولا Release APK. لا دمج أي PR دون موافقة المستخدم.
+
+
+---
+
 > **Current project memory index:** [docs/MEMORY_INDEX.md](docs/MEMORY_INDEX.md). Use it for cross-workstream routing; verify live GitHub/CI state before acting.
 
 ## قرار مرجعي موثق — موسوعة الأذكار V11 (2026-12-10)

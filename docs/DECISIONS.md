@@ -1,5 +1,13 @@
 # Architecture & Product Decisions
 
+## Engineering decisions — optimization follow-up (2026-12-11)
+
+- **Main-thread policy for content packages:** JSON parsing, AtomicFile storage, revision/diff calculation, approval and rollback must run on `Dispatchers.IO`. Any mutable Compose state required by the operation is snapshotted on Main before dispatch; UI state is updated only after returning to Main. Preserve AtomicFile failure/corruption semantics, revision fingerprints, placement IDs/order and count snapshots.
+- **Prayer dashboard tick isolation:** the live countdown and iqama seconds remain second-precise inside a dedicated composable. Parent dashboard date/timetable/solar content refreshes every 15 seconds rather than every second, preserving responsive next-prayer highlighting without invalidating the entire dashboard 60 times per minute. A date mismatch between the card clock and date-scoped schedule triggers an immediate parent refresh before strict prayer calculations.
+- **Daily Plan list indexing:** group summaries and task indexes are memoized by the task list; row positions are precomputed by task ID. Ordering and membership semantics must remain unchanged.
+- These are implementation decisions under Draft PRs #98, #99 and #101, not release acceptance. Keep them unmerged until exact-head CI and relevant device/regression checks pass.
+
+
 ## Daily Plan & Dhikr — merged and CI-validated (2026-12-07)
 
 - PR [#26](https://github.com/Mohammedazizhedia/Azkar/pull/26) was squash-merged into `main` as commit `c5465fa8d71bb7d28f30c59fe90cfbd49384027b`.
