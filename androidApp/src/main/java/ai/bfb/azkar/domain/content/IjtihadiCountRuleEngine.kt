@@ -17,7 +17,7 @@ data class IjtihadiCountRule(
     val isGlobal: Boolean get() = groupIds.isEmpty()
 }
 
-enum class DhikrCountOrigin { PLACEMENT_OVERRIDE, IJTIHADI_RULE, SOURCE }
+enum class DhikrCountOrigin { PLACEMENT_OVERRIDE, IJTIHADI_RULE, SOURCE_FILE_IJTIHADI, SOURCE }
 
 data class ResolvedDhikrCount(
     val sourceCount: Int?,
@@ -60,9 +60,11 @@ object IjtihadiCountRuleEngine {
         sourceCount: Int?,
         groupId: String?,
         rules: List<IjtihadiCountRule>,
-        placementOverride: Int? = null
+        placementOverride: Int? = null,
+        sourceFileIjtihadiCount: Int? = null
     ): ResolvedDhikrCount {
         require(placementOverride == null || placementOverride > 0)
+        require(sourceFileIjtihadiCount == null || sourceFileIjtihadiCount > 0)
         validate(rules)
         if (placementOverride != null) {
             return ResolvedDhikrCount(sourceCount, placementOverride, DhikrCountOrigin.PLACEMENT_OVERRIDE)
@@ -75,7 +77,11 @@ object IjtihadiCountRuleEngine {
                 (rule.isGlobal || (groupId != null && groupId in rule.groupIds))
         }
         if (matching.isEmpty()) {
-            return ResolvedDhikrCount(sourceCount, sourceCount, DhikrCountOrigin.SOURCE)
+            return if (sourceFileIjtihadiCount != null) {
+                ResolvedDhikrCount(sourceCount, sourceFileIjtihadiCount, DhikrCountOrigin.SOURCE_FILE_IJTIHADI)
+            } else {
+                ResolvedDhikrCount(sourceCount, sourceCount, DhikrCountOrigin.SOURCE)
+            }
         }
         val bestSpecificity = matching.maxOf { specificity(it.groupIds) }
         val winners = matching.filter { specificity(it.groupIds) == bestSpecificity }
