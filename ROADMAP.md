@@ -1396,3 +1396,14 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - [ ] Review undo duration and repeated-tap protection; expose controls only after implementation and tests.
 - [ ] Complete advanced reading and immersive Cover Mode controls.
 - [ ] Run exact-head CI and inspect the full diff before considering merge. No APK/device acceptance/merge.
+
+
+## مركز إعدادات الأذكار — تحديث 2026-12-10
+
+- [x] إضافة مفاتيح محفوظة لإظهار/إخفاء الفائدة والفضل والمصدر ووصف التكرار ووقت القول.
+- [x] إضافة وضع عرض التفاصيل دائمًا مع الإبقاء على نمط الفتح/الإغلاق اليدوي.
+- [x] ربط الإعدادات ببطاقات الأذكار وعدم تغيير النص الأصلي أو التقدم أو بيانات المصدر.
+- [ ] مراجعة خيارات التعامل مع النصوص الطويلة وطرق عرض البطاقة (قائمة/بطاقات/تركيز) دون خلطها بسلوك العداد.
+- [ ] دراسة مدة التراجع والحماية من الضغطات المتكررة؛ لا تظهر خيارات قبل وجود تنفيذ فعلي واختبارات.
+- [ ] استكمال Cover Mode وإعدادات القراءة المتقدمة.
+- [ ] إعادة فحص CI على head الحالي ثم مراجعة diff كاملًا. لا APK أو اختبار جهاز أو دمج في هذه المرحلة.
