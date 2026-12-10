@@ -7547,6 +7547,18 @@ private fun ContentManagementScreen(
 
     if (showMembershipMatrix && staged != null) {
         val matrixPackage = staged!!
+        val matrixPlacementsBySection = remember(matrixPackage.batch.id, matrixPackage.batch.revision) {
+            matrixPackage.placements.filter { it.sectionId != null }.groupBy { it.sectionId!! }
+        }
+        val matrixPlacementsByScope = remember(matrixPackage.batch.id, matrixPackage.batch.revision) {
+            matrixPackage.placements.groupBy { it.sectionId to it.subgroupId }
+        }
+        val matrixPlacementsByDhikr = remember(matrixPackage.batch.id, matrixPackage.batch.revision) {
+            matrixPackage.placements.groupBy { it.dhikrId }
+        }
+        val matrixPlacementById = remember(matrixPackage.batch.id, matrixPackage.batch.revision) {
+            matrixPackage.placements.associateBy { it.id }
+        }
         val baseMatrixGroups = remember(matrixPackage.batch.id, matrixPackage.batch.revision) {
             val sections = matrixPackage.placements
                 .filter { it.sectionId != null && !it.sectionTitleAr.isNullOrBlank() }
@@ -7555,20 +7567,17 @@ private fun ContentManagementScreen(
                 sections.forEach { section ->
                     val sectionId = section.sectionId!!
                     add(sectionId to null)
-                    matrixPackage.placements
-                        .filter { it.sectionId == sectionId && it.subgroupId != null }
+                    matrixPlacementsBySection[sectionId].orEmpty()
+                        .filter { it.subgroupId != null }
                         .map { it.subgroupId to it.subgroupTitleAr }
                         .distinctBy { it.first }
                         .forEach { (subgroupId, _) -> add(sectionId to subgroupId) }
                 }
             }
             groups.mapNotNull { (sectionId, subgroupId) ->
-                val first = matrixPackage.placements.firstOrNull {
-                    it.sectionId == sectionId && (subgroupId == null || it.subgroupId == subgroupId)
-                } ?: return@mapNotNull null
-                val subgroupTitle = if (subgroupId == null) null else matrixPackage.placements
-                    .firstOrNull { it.sectionId == sectionId && it.subgroupId == subgroupId }
-                    ?.subgroupTitleAr
+                val scopedPlacements = matrixPlacementsByScope[sectionId to subgroupId].orEmpty()
+                val first = scopedPlacements.firstOrNull() ?: return@mapNotNull null
+                val subgroupTitle = if (subgroupId == null) null else scopedPlacements.firstOrNull()?.subgroupTitleAr
                 ContentMatrixGroupOption(
                     key = if (subgroupId == null) "section:$sectionId" else "subgroup:$sectionId:$subgroupId",
                     sectionId = sectionId,
@@ -7598,9 +7607,13 @@ private fun ContentManagementScreen(
                     baseMatrixGroups.map { it.key }.filterNot { it in savedOrder }).distinct()
             )
         }
-        val matrixGroups = (baseMatrixGroups + additionalMatrixGroups).sortedBy { group ->
-            matrixGroupOrder.indexOf(group.key).let { if (it < 0) Int.MAX_VALUE else it }
+        val matrixGroupOrderRank = remember(matrixGroupOrder) {
+            matrixGroupOrder.withIndex().associate { it.value to it.index }
         }
+        val matrixGroups = (baseMatrixGroups + additionalMatrixGroups).sortedBy { group ->
+            matrixGroupOrderRank[group.key] ?: Int.MAX_VALUE
+        }
+        val matrixGroupByScope = matrixGroups.associateBy { it.sectionId to it.subgroupId }
         var showAddMatrixGroup by remember { mutableStateOf(false) }
         var showRenameMatrixGroup by remember { mutableStateOf(false) }
         var editingMatrixGroup by remember { mutableStateOf<ContentMatrixGroupOption?>(null) }
@@ -7616,17 +7629,14 @@ private fun ContentManagementScreen(
         var showMatrixCollectionMenu by remember { mutableStateOf(false) }
         var matrixMembership by remember(matrixPackage.batch.id, matrixPackage.batch.revision) {
             mutableStateOf(matrixGroups.associate { group ->
-                group.key to matrixPackage.placements
-                    .filter { it.sectionId == group.sectionId && it.subgroupId == group.subgroupId }
-                    .map { it.dhikrId }.toSet()
+                group.key to matrixPlacementsByScope[group.sectionId to group.subgroupId]
+                    .orEmpty().map { it.dhikrId }.toSet()
             })
         }
         var matrixOrderByGroup by remember(matrixPackage.batch.id, matrixPackage.batch.revision) {
             mutableStateOf(matrixGroups.associate { group ->
-                group.key to matrixPackage.placements
-                    .filter { it.sectionId == group.sectionId && it.subgroupId == group.subgroupId }
-                    .sortedBy { it.position }
-                    .map { it.dhikrId }
+                group.key to matrixPlacementsByScope[group.sectionId to group.subgroupId]
+                    .orEmpty().sortedBy { it.position }.map { it.dhikrId }
             })
         }
         var matrixGroupCenters by remember { mutableStateOf(emptyMap<String, Float>()) }
@@ -7670,7 +7680,7 @@ private fun ContentManagementScreen(
         var matrixQuery by remember(matrixPackage.batch.id, matrixPackage.batch.revision) { mutableStateOf("") }
         var matrixCountSourceByDhikr by remember(matrixPackage.batch.id, matrixPackage.batch.revision) {
             mutableStateOf(matrixPackage.dhikr.associate { record ->
-                record.id to (matrixPackage.placements.filter { it.dhikrId == record.id }
+                record.id to (matrixPlacementsByDhikr[record.id].orEmpty()
                     .minByOrNull { it.position }?.id.orEmpty())
             })
         }
@@ -7781,7 +7791,7 @@ private fun ContentManagementScreen(
                         verticalArrangement = Arrangement.spacedBy(2.dp)
                     ) {
                         items(filteredRecords, key = { it.id }) { record ->
-                            val sourceChoices = matrixPackage.placements.filter { it.dhikrId == record.id }
+                            val sourceChoices = matrixPlacementsByDhikr[record.id].orEmpty()
                                 .sortedWith(compareBy({ it.sectionTitleAr.orEmpty() }, { it.subgroupTitleAr.orEmpty() }, { it.position }))
                             var sourceMenuExpanded by remember(record.id) { mutableStateOf(false) }
                             val selectedSource = sourceChoices.firstOrNull { it.id == matrixCountSourceByDhikr[record.id] }
@@ -7881,24 +7891,20 @@ private fun ContentManagementScreen(
                         val updatedPlacements = buildList {
                             matrixGroups.forEach { group ->
                                 val members = matrixMembership[group.key].orEmpty()
-                                val existing = matrixPackage.placements
-                                    .filter {
-                                        it.sectionId == group.sectionId &&
-                                            it.subgroupId == group.subgroupId &&
-                                            it.dhikrId in members
-                                    }
+                                val existing = matrixPlacementsByScope[group.sectionId to group.subgroupId]
+                                    .orEmpty().filter { it.dhikrId in members }
                                 val existingByDhikrId = existing.associateBy { it.dhikrId }
                                 val requestedOrder = matrixOrderByGroup[group.key].orEmpty()
                                     .filter { it in members }.distinct()
                                 val missingFromOrder = (members - requestedOrder.toSet()).sortedBy { dhikrId ->
-                                    matrixPackage.placements.firstOrNull { it.id == matrixCountSourceByDhikr[dhikrId] }?.position
+                                    matrixPlacementById[matrixCountSourceByDhikr[dhikrId]]?.position
                                         ?: Int.MAX_VALUE
                                 }
                                 val combined = (requestedOrder + missingFromOrder).mapNotNull { dhikrId ->
                                     existingByDhikrId[dhikrId] ?: run {
-                                        val source = matrixPackage.placements
-                                            .firstOrNull { it.id == matrixCountSourceByDhikr[dhikrId] && it.dhikrId == dhikrId }
-                                            ?: matrixPackage.placements.firstOrNull { it.dhikrId == dhikrId }
+                                        val source = matrixPlacementById[matrixCountSourceByDhikr[dhikrId]]
+                                            ?.takeIf { it.dhikrId == dhikrId }
+                                            ?: matrixPlacementsByDhikr[dhikrId]?.firstOrNull()
                                         source?.let {
                                             val newId = "placement-copy-${java.util.UUID.randomUUID()}"
                                             val copied = it.copy(
@@ -7916,12 +7922,9 @@ private fun ContentManagementScreen(
                                     }
                                 }
                                 combined.forEachIndexed { index, placement ->
-                                    val sectionGroup = matrixGroups.firstOrNull {
-                                        it.sectionId == placement.sectionId && it.subgroupId == null
-                                    }
-                                    val subgroupGroup = matrixGroups.firstOrNull {
-                                        it.sectionId == placement.sectionId && it.subgroupId == placement.subgroupId &&
-                                            it.subgroupId != null
+                                    val sectionGroup = matrixGroupByScope[placement.sectionId to null]
+                                    val subgroupGroup = placement.subgroupId?.let {
+                                        matrixGroupByScope[placement.sectionId to it]
                                     }
                                     add(
                                         placement.copy(
