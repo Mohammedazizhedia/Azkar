@@ -1398,3 +1398,11 @@ Quran metadata provenance audit
 - Added a repository helper and Android test for copying the source placement's active count into an independent destination override; caller wiring remains pending.
 
 - Clarified source provenance: GitHub V11 JSON has 291 master rows but blank `custom_count`; Dropbox's filename V11 JSON internally says V10; available XLSX is V10 only. No V11 XLSX found in Library. Exact workbook comparison remains blocked until the actual V11 workbook is available.
+
+
+## 2026-12-10 — Per-placement ijtihadi count UI
+
+- Added a conditional rule editor to Settings > Groups, with global/group/subgroup scopes and persistence.
+- Added searchable per-placement override editing; overrides persist by placement ID and recalculate the target plus linked Daily Plan target without resetting current progress or overwriting manually customized targets.
+- Dhikr cards display the source count/source wording and explicitly distinguish an active ijtihadi target from the source-defined number.
+- Move/copy UI wiring remains pending. No APK, device test, or merge.
