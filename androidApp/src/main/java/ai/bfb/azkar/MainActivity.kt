@@ -6616,6 +6616,16 @@ private fun readBytesLimited(input: InputStream, maxBytes: Int): ByteArray {
 
 
 @Composable
+private data class ContentContentMatrixGroupOption(
+    val key: String,
+    val sectionId: String,
+    val sectionTitle: String,
+    val subgroupId: String?,
+    val subgroupTitle: String?,
+    val collection: DhikrCollection
+)
+
+@Composable
 private fun ContentManagementScreen(
     palette: Palette,
     onBack: () -> Unit,
@@ -7219,18 +7229,10 @@ private fun ContentManagementScreen(
 
     if (showMembershipMatrix && staged != null) {
         val matrixPackage = staged!!
-        data class MatrixGroupOption(
-            val key: String,
-            val sectionId: String,
-            val sectionTitle: String,
-            val subgroupId: String?,
-            val subgroupTitle: String?,
-            val collection: DhikrCollection
-        )
         val matrixGroups = remember(matrixPackage.batch.id, matrixPackage.batch.revision) {
             matrixPackage.placements
                 .filter { it.sectionId != null && !it.sectionTitleAr.isNullOrBlank() }
-                .groupBy { Triple(it.sectionId!!, it.subgroupId, it.collection) }
+                .groupBy { it.sectionId!! to it.subgroupId }
                 .map { (key, entries) ->
                     val first = entries.first()
                     MatrixGroupOption(
@@ -7239,7 +7241,7 @@ private fun ContentManagementScreen(
                         sectionTitle = first.sectionTitleAr.orEmpty(),
                         subgroupId = key.second,
                         subgroupTitle = first.subgroupTitleAr,
-                        collection = key.third
+                        collection = first.collection
                     )
                 }
                 .sortedWith(compareBy<MatrixGroupOption>({ it.sectionTitle }, { it.subgroupTitle.orEmpty() }))
