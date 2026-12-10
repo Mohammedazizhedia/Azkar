@@ -7673,19 +7673,26 @@ private fun ContentManagementScreen(
                             matrixGroups.forEach { group ->
                                 Box(Modifier.width(112.dp).padding(4.dp), contentAlignment = Alignment.Center) {
                                     val originalTitle = if (group.subgroupTitle.isNullOrBlank()) group.sectionTitle else group.subgroupTitle
-                                    TextButton(
-                                        onClick = {
-                                            editingMatrixGroup = group
-                                            editingMatrixGroupTitle = matrixGroupTitleOverrides[group.key] ?: originalTitle.orEmpty()
-                                            showRenameMatrixGroup = true
-                                        },
-                                        contentPadding = PaddingValues(horizontal = 2.dp, vertical = 0.dp)
-                                    ) {
+                                    if (group.sectionId == null) {
                                         Text(
-                                            (if (group.subgroupTitle.isNullOrBlank()) "" else "↳ ") +
-                                                (matrixGroupTitleOverrides[group.key] ?: originalTitle.orEmpty()),
+                                            originalTitle.orEmpty(),
                                             color = palette.text, fontSize = 9.sp, textAlign = TextAlign.Center, lineHeight = 13.sp
                                         )
+                                    } else {
+                                        TextButton(
+                                            onClick = {
+                                                editingMatrixGroup = group
+                                                editingMatrixGroupTitle = matrixGroupTitleOverrides[group.key] ?: originalTitle.orEmpty()
+                                                showRenameMatrixGroup = true
+                                            },
+                                            contentPadding = PaddingValues(horizontal = 2.dp, vertical = 0.dp)
+                                        ) {
+                                            Text(
+                                                (if (group.subgroupTitle.isNullOrBlank()) "" else "↳ ") +
+                                                    (matrixGroupTitleOverrides[group.key] ?: originalTitle.orEmpty()),
+                                                color = palette.text, fontSize = 9.sp, textAlign = TextAlign.Center, lineHeight = 13.sp
+                                            )
+                                        }
                                     }
                                 }
                             }
