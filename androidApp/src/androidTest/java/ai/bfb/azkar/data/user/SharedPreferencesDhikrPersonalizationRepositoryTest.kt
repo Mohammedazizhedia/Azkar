@@ -52,6 +52,17 @@ class SharedPreferencesDhikrPersonalizationRepositoryTest {
     }
 
     @Test
+    fun reorderingVisibleSubsetPreservesHiddenPlacementSlots() {
+        assertEquals(
+            listOf("c", "hidden", "b", "a"),
+            mergeDhikrPlacementOrder(
+                existingOrder = listOf("a", "hidden", "b", "c"),
+                reorderedIds = listOf("c", "a")
+            )
+        )
+    }
+
+    @Test
     fun subgroupOrderCanBeSavedIndependentlyFromItsParent() {
         val repository = SharedPreferencesDhikrPersonalizationRepository(context)
         val items = listOf(sampleDhikr("a"), sampleDhikr("b"), sampleDhikr("c"))
