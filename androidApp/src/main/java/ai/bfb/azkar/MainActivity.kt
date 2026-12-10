@@ -498,6 +498,7 @@ private fun AzkarApp(
     var returnToDailyPlanAfterPrayerDashboard by remember { mutableStateOf(false) }
     var showPrayerDashboard by remember { mutableStateOf(openPrayerAccountability) }
     var openPrayerAccountabilityPanel by remember { mutableStateOf(openPrayerAccountability) }
+    var selectedAccountabilityPrayerName by remember { mutableStateOf(initialPrayerName) }
     var showHomeDashboard by remember { mutableStateOf(!openPlanFromNotification && !openPrayerAccountability) }
     var showQuranReader by remember { mutableStateOf(false) }
     var pendingQuranPage by remember { mutableStateOf<Int?>(null) }
@@ -3140,7 +3141,7 @@ private fun AzkarApp(
                         glassGlow = palette.glassGlow,
                         isDarkAppearance = isDarkAppearance,
                         openAccountabilityInitially = openPrayerAccountabilityPanel,
-                        initialAccountabilityPrayer = initialPrayerName?.let { runCatching { ai.bfb.azkar.domain.prayer.FardPrayer.valueOf(it) }.getOrNull() },
+                        initialAccountabilityPrayer = selectedAccountabilityPrayerName?.let { runCatching { ai.bfb.azkar.domain.prayer.FardPrayer.valueOf(it) }.getOrNull() },
                         onOpenPrayerDhikr = { canonicalIds ->
                             val matched = allAdhkar.filter { it.id in canonicalIds }
                             if (matched.isNotEmpty()) {
@@ -3694,7 +3695,8 @@ private fun AzkarApp(
                         pendingPlanDhikrId = orderedSessionIds.first()
                     }
                 },
-                onOpenPrayerAccountability = {
+                onOpenPrayerAccountability = { prayerName ->
+                    selectedAccountabilityPrayerName = prayerName
                     returnToDailyPlanAfterPrayerDashboard = true
                     returnToSettingsAfterPrayerDashboard = false
                     openPrayerAccountabilityPanel = true

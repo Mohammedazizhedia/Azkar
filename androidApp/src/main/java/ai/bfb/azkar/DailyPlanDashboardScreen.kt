@@ -795,7 +795,7 @@ internal fun DailyPlanDashboardScreen(
     onBack: () -> Unit,
     onOpenDhikrSession: (List<String>, LocalDate) -> Unit,
     onOpenQuran: (DailyPlanTask, LocalDate) -> Unit,
-    onOpenPrayerAccountability: () -> Unit = {},
+    onOpenPrayerAccountability: (String?) -> Unit = {},
     initialDate: LocalDate = LocalDate.now(),
     quranWirdConfig: QuranWirdScheduleConfig = QuranWirdScheduleConfig(),
     timeFormatPreference: TimeFormatPreference
@@ -1305,7 +1305,7 @@ internal fun DailyPlanDashboardScreen(
             schedule = prayerSchedule,
             palette = palette,
             onOpenAccountability = {
-                if (selectedClosure == null && selectedClosureLoad.isSuccess) onOpenPrayerAccountability()
+                if (selectedClosure == null && selectedClosureLoad.isSuccess) onOpenPrayerAccountability(null)
                 else notice = "سجل هذا اليوم محفوظ؛ لا يمكن تعديل محاسبة الصلاة بعد إغلاقه."
             }
         )
@@ -1633,7 +1633,7 @@ internal fun DailyPlanDashboardScreen(
                                     )
                                 }
                                 if (task.prayerName != null) {
-                                    TextButton(onClick = onOpenPrayerAccountability, enabled = selectedClosure == null && selectedClosureLoad.isSuccess, contentPadding = PaddingValues(0.dp), modifier = Modifier.heightIn(min = 30.dp)) {
+                                    TextButton(onClick = { onOpenPrayerAccountability(task.prayerName) }, enabled = selectedClosure == null && selectedClosureLoad.isSuccess, contentPadding = PaddingValues(0.dp), modifier = Modifier.heightIn(min = 30.dp)) {
                                         Icon(Icons.Default.Launch, contentDescription = null, modifier = Modifier.size(13.dp))
                                         Spacer(Modifier.width(4.dp))
                                         Text("فتح متابعة الصلاة", fontSize = 10.sp)
