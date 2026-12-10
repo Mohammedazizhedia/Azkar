@@ -1,6 +1,10 @@
 package ai.bfb.azkar
 
 import ai.bfb.azkar.domain.CounterProgress
+import ai.bfb.azkar.domain.calendar.IslamicCalendarEngine
+import ai.bfb.azkar.domain.calendar.HijriOccasionMatcher
+import ai.bfb.azkar.domain.calendar.IslamicCalendarEvent
+import ai.bfb.azkar.domain.content.HijriOccasionTrigger
 import ai.bfb.azkar.domain.content.*
 import ai.bfb.azkar.data.counter.SharedPreferencesCounterProgressRepository
 import ai.bfb.azkar.data.session.SharedPreferencesFocusSessionRepository
@@ -170,7 +174,8 @@ internal data class Dhikr(
     val repetitionNeedsReview: Boolean = false,
     val editorialStatus: ai.bfb.azkar.domain.content.EditorialStatus = ai.bfb.azkar.domain.content.EditorialStatus.USER_SUBMITTED_UNVERIFIED,
     val canonicalDhikrId: String = id,
-    val timingNoteAr: String? = null
+    val timingNoteAr: String? = null,
+    val occasionTriggers: List<HijriOccasionTrigger> = emptyList()
 )
 
 private fun ContentPackage.toDisplayAdhkar(): List<Dhikr> {
@@ -209,7 +214,8 @@ private fun ContentPackage.toDisplayAdhkar(): List<Dhikr> {
                 repetitionNeedsReview = placement.repetition.selectionPolicy == CountSelectionPolicy.EDITORIAL_REVIEW_REQUIRED,
                 editorialStatus = item.editorialStatus,
                 canonicalDhikrId = item.id,
-                timingNoteAr = placement.timingNoteAr
+                timingNoteAr = placement.timingNoteAr,
+                occasionTriggers = placement.occasionTriggers
             )
         }
 }
@@ -516,6 +522,8 @@ private fun AzkarApp(
     var openTomorrowPlan by remember { mutableStateOf(openTomorrowPlanInitially) }
     var showTrashDialog by remember { mutableStateOf(false) }
     var showContentManagement by remember { mutableStateOf(false) }
+    var showHijriOccasions by remember { mutableStateOf(false) }
+    var hijriDateOffsetDays by remember { mutableIntStateOf(prefs.getInt("hijri_date_offset_days", 0).coerceIn(-2, 2)) }
     var contentRevision by remember { mutableIntStateOf(0) }
     var showWidgetStudio by remember { mutableStateOf(false) }
     var returnToPrayerAfterWidgetStudio by remember { mutableStateOf(false) }
@@ -1120,7 +1128,7 @@ private fun AzkarApp(
         }
     }
     val isAdhkarExperienceRoute = !showHomeDashboard && !showPrayerDashboard && !showQuranReader &&
-        !showSettings && !showWidgetStudio && !showContentManagement && !showStatistics &&
+        !showSettings && !showWidgetStudio && !showContentManagement && !showHijriOccasions && !showStatistics &&
         !showAppearance && !showFocusMode
     LaunchedEffect(isAdhkarExperienceRoute, showHomeDashboard, showPrayerDashboard, showQuranReader) {
         if (!isAdhkarExperienceRoute) drawerState.close()
@@ -1269,7 +1277,8 @@ private fun AzkarApp(
     }
     val snackbarHostState = remember { SnackbarHostState() }
     BackHandler(enabled = showContentManagement) { showContentManagement = false }
-    BackHandler(enabled = !showHomeDashboard && !showQuranReader && !showPrayerDashboard && !showWidgetStudio && !showSettings && !showContentManagement) {
+    BackHandler(enabled = showHijriOccasions) { showHijriOccasions = false }
+    BackHandler(enabled = !showHomeDashboard && !showQuranReader && !showPrayerDashboard && !showWidgetStudio && !showSettings && !showContentManagement && !showHijriOccasions) {
         selectionMode = false
         selectedDhikrIds = emptySet()
         val shouldReturnToDailyPlan = returnToDailyPlanAfterDhikr
@@ -2783,6 +2792,22 @@ private fun AzkarApp(
                     )
                 }
             }
+            if (showHijriOccasions) {
+                AzkarAppearanceProvider(
+                    fontScale = appSettings.accessibility.fontScale,
+                    fontFamilyChoice = appSettings.accessibility.fontFamily
+                ) {
+                    HijriOccasionsScreen(
+                        adhkar = allAdhkar,
+                        offsetDays = hijriDateOffsetDays,
+                        onOffsetDaysChange = { value ->
+                            hijriDateOffsetDays = value.coerceIn(-2, 2)
+                            prefs.edit().putInt("hijri_date_offset_days", hijriDateOffsetDays).apply()
+                        },
+                        onBack = { showHijriOccasions = false }
+                    )
+                }
+            }
             if (showContentManagement) {
                 AzkarAppearanceProvider(
                     fontScale = appSettings.accessibility.fontScale,
@@ -3329,7 +3354,7 @@ private fun AzkarApp(
                 hostState = snackbarHostState,
                 modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 84.dp)
             )
-            if (!showSettings && !showWidgetStudio && !showContentManagement) {
+            if (!showSettings && !showWidgetStudio && !showContentManagement && !showHijriOccasions) {
                 AzkarAppearanceProvider(
                     fontScale = appSettings.accessibility.fontScale,
                     fontFamilyChoice = appSettings.accessibility.fontFamily
@@ -4017,6 +4042,10 @@ private fun AzkarApp(
                 onOpenQuranReader = {
                     showSettings = false
                     showQuranReader = true
+                },
+                onOpenHijriOccasions = {
+                    showSettings = false
+                    showHijriOccasions = true
                 },
                 quranReadingPreferences = quranReadingPreferences,
                 onUpdateQuranReadingPreferences = { value ->
@@ -5649,6 +5678,7 @@ private fun SettingsDialog(
     onOpenWidgetStudio: () -> Unit,
     onOpenPrayerDashboard: () -> Unit,
     onOpenQuranReader: () -> Unit,
+    onOpenHijriOccasions: () -> Unit,
     quranReadingPreferences: QuranReadingPreferences,
     onUpdateQuranReadingPreferences: (QuranReadingPreferences) -> Unit,
     quranWirdScheduleConfig: QuranWirdScheduleConfig,
@@ -5853,6 +5883,11 @@ private fun SettingsDialog(
                                 Text("مركز إعدادات الأذكار والعداد", color = palette.text, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                                 Text("إدارة طريقة العرض والعدّ والإكمال، مع فصل إعدادات المجموعات وكل ذكر.", color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp)
                             }
+                        }
+                        OutlinedButton(onClick = onOpenHijriOccasions, modifier = Modifier.fillMaxWidth()) {
+                            Icon(Icons.Default.Event, contentDescription = null)
+                            Spacer(Modifier.width(8.dp))
+                            Text("مركز المناسبات الهجرية وربطها بالأذكار")
                         }
                         HorizontalDivider(color = palette.accent.copy(alpha = .16f))
                         Text("العدد الافتراضي", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
