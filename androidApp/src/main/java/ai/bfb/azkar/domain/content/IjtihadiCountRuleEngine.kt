@@ -42,11 +42,11 @@ object IjtihadiCountRuleEngine {
             val left = enabled[i]
             for (j in i + 1 until enabled.size) {
                 val right = enabled[j]
-                if (left.sourceCount != right.sourceCount ||
-                    left.ijtihadiCount == right.ijtihadiCount ||
-                    !scopesOverlap(left.groupIds, right.groupIds)
-                ) continue
-                if (specificity(left.groupIds) == specificity(right.groupIds)) {
+                if (left.sourceCount != right.sourceCount || left.ijtihadiCount == right.ijtihadiCount) continue
+                val bothGlobal = left.isGlobal && right.isGlobal
+                val overlappingGroupScopes = !left.isGlobal && !right.isGlobal &&
+                    left.groupIds.any { it in right.groupIds }
+                if (bothGlobal || overlappingGroupScopes) {
                     throw ConflictingIjtihadiCountRulesException(
                         "Conflicting rules " + left.id + " and " + right.id +
                             " match source count " + left.sourceCount + " with equal group specificity."
@@ -62,7 +62,8 @@ object IjtihadiCountRuleEngine {
         rules: List<IjtihadiCountRule>,
         placementOverride: Int? = null,
         sourceFileIjtihadiCount: Int? = null,
-        placementGroupIds: Set<String> = emptySet()
+        placementGroupIds: Set<String> = emptySet(),
+        placementGroupDepths: Map<String, Int> = emptyMap()
     ): ResolvedDhikrCount {
         require(placementOverride == null || placementOverride > 0)
         require(sourceFileIjtihadiCount == null || sourceFileIjtihadiCount > 0)
@@ -77,9 +78,13 @@ object IjtihadiCountRuleEngine {
                 ResolvedDhikrCount(null, null, DhikrCountOrigin.SOURCE)
             }
         }
-        val matching = rules.filter { rule ->
-            rule.enabled && rule.sourceCount == sourceCount &&
-                (rule.isGlobal || rule.groupIds.any { it == groupId || it in placementGroupIds })
+        val matching = rules.mapNotNull { rule ->
+            if (!rule.enabled || rule.sourceCount != sourceCount) return@mapNotNull null
+            if (rule.isGlobal) return@mapNotNull rule to 0
+            val matchingIds = rule.groupIds.filter { it == groupId || it in placementGroupIds }
+            if (matchingIds.isEmpty()) return@mapNotNull null
+            val depth = matchingIds.maxOf { placementGroupDepths[it] ?: 1 }
+            rule to depth
         }
         if (matching.isEmpty()) {
             return if (sourceFileIjtihadiCount != null) {
@@ -88,8 +93,8 @@ object IjtihadiCountRuleEngine {
                 ResolvedDhikrCount(sourceCount, sourceCount, DhikrCountOrigin.SOURCE)
             }
         }
-        val bestSpecificity = matching.maxOf { specificity(it.groupIds) }
-        val winners = matching.filter { specificity(it.groupIds) == bestSpecificity }
+        val bestSpecificity = matching.maxOf { it.second }
+        val winners = matching.filter { it.second == bestSpecificity }.map { it.first }
         val outputs = winners.map { it.ijtihadiCount }.distinct()
         if (outputs.size > 1) {
             throw ConflictingIjtihadiCountRulesException(
@@ -102,9 +107,4 @@ object IjtihadiCountRuleEngine {
         )
     }
 
-    private fun scopesOverlap(a: Set<String>, b: Set<String>): Boolean =
-        a.isEmpty() || b.isEmpty() || a.any { it in b }
-
-    private fun specificity(groupIds: Set<String>): Int =
-        if (groupIds.isEmpty()) 0 else Int.MAX_VALUE - groupIds.size
 }
