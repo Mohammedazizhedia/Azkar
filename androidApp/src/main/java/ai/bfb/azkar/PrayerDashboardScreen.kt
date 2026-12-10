@@ -202,6 +202,7 @@ internal fun PrayerDashboardScreen(
                         today = schedule.second,
                         tomorrow = schedule.third,
                         automation = automation,
+                        onScheduleDateMismatch = { clock = System.currentTimeMillis() },
                         formatter = formatter,
                         surface = surface,
                         accent = accent,
@@ -766,6 +767,7 @@ private fun PrayerCountdownCard(
     today: PrayerTimesDay,
     tomorrow: PrayerTimesDay,
     automation: PrayerAutomationPreferences,
+    onScheduleDateMismatch: () -> Unit,
     formatter: DateTimeFormatter,
     surface: Color,
     accent: Color,
@@ -782,6 +784,13 @@ private fun PrayerCountdownCard(
     val now = remember(clock, settings.timeZoneId) {
         runCatching { Instant.ofEpochMilli(clock).atZone(ZoneId.of(settings.timeZoneId)) }.getOrNull()
     } ?: return
+    // The child clock can cross midnight just before the minute-aligned parent refreshes
+    // its date-scoped schedules. Never pass a mismatched date to the strict calculator.
+    val scheduleDateMatches = today.date == now.toLocalDate()
+    LaunchedEffect(scheduleDateMatches, today.date, now.toLocalDate()) {
+        if (!scheduleDateMatches) onScheduleDateMismatch()
+    }
+    if (!scheduleDateMatches) return
     val next = PrayerCountdownCalculator.nextPrayer(now, today, tomorrow)
     val lastPrayer = PrayerCountdownCalculator.previousPrayer(now, yesterday, today)
     val seconds = next.remaining.seconds.coerceAtLeast(0)
