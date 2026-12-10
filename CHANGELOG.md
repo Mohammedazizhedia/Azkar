@@ -1335,3 +1335,11 @@ Quran metadata provenance audit
 - Merged PR #85; pinned a newly generated dedicated Ed25519 public key for signed Quran catalog verification and documented its fingerprint.
 - Exact-head CI #2329 passed; APK build skipped. No app version/build or Android application-signing changes.
 - Catalog publication remains pending manual Actions workflow dispatch with `publish_catalog=true`; the `quran-content` branch and signed catalog files are not yet present.
+
+
+
+## 2026-12-10 — Quran catalog publication
+
+- Published signed catalog version 1.2 to the `quran-content` branch using successful Actions run [#48434660875](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48434660875).
+- Catalog includes Tanzil Uthmani v1.1 Hafs text and Quran.ws Madinah Hafs `data-v0.7.0` pages (604 pages); published artifacts include `catalog.json`, `catalog.json.sig`, `catalog.json.sha256` and the Tanzil ZIP.
+- No APK was built by the publication workflow.
