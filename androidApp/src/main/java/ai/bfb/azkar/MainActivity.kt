@@ -4119,6 +4119,7 @@ private fun DhikrCard(
     var editText by remember(dhikr.id) { mutableStateOf(dhikr.text) }
     var editVirtue by remember(dhikr.id) { mutableStateOf(dhikr.virtue) }
     var editSource by remember(dhikr.id) { mutableStateOf(dhikr.source) }
+    var editTimingNote by remember(dhikr.id) { mutableStateOf(dhikr.timingNoteAr.orEmpty()) }
     var swipeDistance by remember(dhikr.id) { mutableFloatStateOf(0f) }
     var noteText by remember(dhikr.id, note) { mutableStateOf(note) }
     var targetText by remember(target) { mutableStateOf(target.toString()) }
@@ -4217,7 +4218,7 @@ private fun DhikrCard(
                     DropdownMenuItem(
                         text = { Text("تعديل الذكر") },
                         leadingIcon = { Icon(Icons.Default.Edit, contentDescription = null) },
-                        onClick = { showMoreMenu = false; editTitle = dhikr.title; editText = dhikr.text; editVirtue = dhikr.virtue; editSource = dhikr.source; showEditDhikr = true }
+                        onClick = { showMoreMenu = false; editTitle = dhikr.title; editText = dhikr.text; editVirtue = dhikr.virtue; editSource = dhikr.source; editTimingNote = dhikr.timingNoteAr.orEmpty(); showEditDhikr = true }
                     )
                     DropdownMenuItem(
                         text = { Text("تحريك لأعلى") },
@@ -4427,12 +4428,13 @@ private fun DhikrCard(
                     OutlinedTextField(editText, { editText = it }, label = { Text("نص الذكر") }, minLines = 3)
                     OutlinedTextField(editVirtue, { editVirtue = it }, label = { Text("الفائدة والفضل") }, minLines = 2)
                     OutlinedTextField(editSource, { editSource = it }, label = { Text("المصدر") }, minLines = 2)
+                    OutlinedTextField(editTimingNote, { editTimingNote = it }, label = { Text("متى يقال / المناسبة") }, minLines = 2)
                 }
             },
             confirmButton = {
                 TextButton(onClick = {
                     if (editTitle.isNotBlank() && editText.isNotBlank()) {
-                        onEditDhikr(dhikr.copy(title = editTitle.trim(), text = editText.trim(), virtue = editVirtue.trim(), source = editSource.trim()))
+                        onEditDhikr(dhikr.copy(title = editTitle.trim(), text = editText.trim(), virtue = editVirtue.trim(), source = editSource.trim(), timingNoteAr = editTimingNote.trim().takeIf { it.isNotBlank() }))
                     }
                     showEditDhikr = false
                 }) { Text("حفظ التعديلات") }
