@@ -7593,6 +7593,12 @@ private fun ContentManagementScreen(
         }
         val matrixGroups = baseMatrixGroups + additionalMatrixGroups
         var showAddMatrixGroup by remember { mutableStateOf(false) }
+        var showRenameMatrixGroup by remember { mutableStateOf(false) }
+        var editingMatrixGroup by remember { mutableStateOf<ContentMatrixGroupOption?>(null) }
+        var editingMatrixGroupTitle by remember { mutableStateOf("") }
+        var matrixGroupTitleOverrides by remember(matrixPackage.batch.id, matrixPackage.batch.revision) {
+            mutableStateOf(emptyMap<String, String>())
+        }
         var newMatrixGroupTitle by remember { mutableStateOf("") }
         var newMatrixGroupCollection by remember { mutableStateOf(DhikrCollection.GENERAL) }
         var createMatrixSubgroup by remember { mutableStateOf(false) }
@@ -7666,10 +7672,21 @@ private fun ContentManagementScreen(
                         Row(Modifier.weight(1f).horizontalScroll(matrixHorizontalScroll)) {
                             matrixGroups.forEach { group ->
                                 Box(Modifier.width(112.dp).padding(4.dp), contentAlignment = Alignment.Center) {
-                                    Text(
-                                        if (group.subgroupTitle.isNullOrBlank()) group.sectionTitle else "↳ ${group.subgroupTitle}",
-                                        color = palette.text, fontSize = 9.sp, textAlign = TextAlign.Center, lineHeight = 13.sp
-                                    )
+                                    val originalTitle = if (group.subgroupTitle.isNullOrBlank()) group.sectionTitle else group.subgroupTitle
+                                    TextButton(
+                                        onClick = {
+                                            editingMatrixGroup = group
+                                            editingMatrixGroupTitle = matrixGroupTitleOverrides[group.key] ?: originalTitle.orEmpty()
+                                            showRenameMatrixGroup = true
+                                        },
+                                        contentPadding = PaddingValues(horizontal = 2.dp, vertical = 0.dp)
+                                    ) {
+                                        Text(
+                                            (if (group.subgroupTitle.isNullOrBlank()) "" else "↳ ") +
+                                                (matrixGroupTitleOverrides[group.key] ?: originalTitle.orEmpty()),
+                                            color = palette.text, fontSize = 9.sp, textAlign = TextAlign.Center, lineHeight = 13.sp
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -7788,7 +7805,24 @@ private fun ContentManagementScreen(
                                     }
                                 }
                                 combined.forEachIndexed { index, placement ->
-                                    add(placement.copy(position = index + 1))
+                                    val sectionGroup = matrixGroups.firstOrNull {
+                                        it.sectionId == placement.sectionId && it.subgroupId == null
+                                    }
+                                    val subgroupGroup = matrixGroups.firstOrNull {
+                                        it.sectionId == placement.sectionId && it.subgroupId == placement.subgroupId &&
+                                            it.subgroupId != null
+                                    }
+                                    add(
+                                        placement.copy(
+                                            position = index + 1,
+                                            sectionTitleAr = sectionGroup?.let {
+                                                matrixGroupTitleOverrides[it.key] ?: it.sectionTitle
+                                            } ?: placement.sectionTitleAr,
+                                            subgroupTitleAr = subgroupGroup?.let {
+                                                matrixGroupTitleOverrides[it.key] ?: it.subgroupTitle
+                                            } ?: placement.subgroupTitleAr
+                                        )
+                                    )
                                 }
                             }
                             matrixPackage.dhikr.forEach { record ->
@@ -7991,6 +8025,68 @@ private fun ContentManagementScreen(
                 containerColor = palette.surface
             )
         }
+    }
+
+    if (showRenameMatrixGroup && editingMatrixGroup != null) {
+        val groupBeingRenamed = editingMatrixGroup!!
+        val isSubgroup = groupBeingRenamed.subgroupId != null
+        AlertDialog(
+            onDismissRequest = {
+                showRenameMatrixGroup = false
+                editingMatrixGroup = null
+            },
+            title = { Text(if (isSubgroup) "إعادة تسمية المجموعة الفرعية" else "إعادة تسمية المجموعة الرئيسية") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(
+                        value = editingMatrixGroupTitle,
+                        onValueChange = { editingMatrixGroupTitle = it.take(80) },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                        label = { Text("الاسم الجديد") }
+                    )
+                    Text(
+                        "سيُحفظ الاسم مع توزيع العضويات عند الضغط على «حفظ التوزيع والأعداد» في المصفوفة. لن تتغير معرّفات المجموعات أو الأذكار أو أعدادها أو تقدمها.",
+                        color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    val title = editingMatrixGroupTitle.trim()
+                    val duplicate = matrixGroups.any { other ->
+                        other.key != groupBeingRenamed.key &&
+                            if (isSubgroup) {
+                                other.sectionId == groupBeingRenamed.sectionId &&
+                                    other.subgroupId != null &&
+                                    (matrixGroupTitleOverrides[other.key] ?: other.subgroupTitle.orEmpty())
+                                        .equals(title, ignoreCase = true)
+                            } else {
+                                other.subgroupId == null &&
+                                    (matrixGroupTitleOverrides[other.key] ?: other.sectionTitle)
+                                        .equals(title, ignoreCase = true)
+                            }
+                    }
+                    when {
+                        title.isBlank() -> errorMessage = "اكتب اسمًا للمجموعة."
+                        duplicate -> errorMessage = "يوجد بالفعل اسم مطابق في المستوى نفسه."
+                        else -> {
+                            matrixGroupTitleOverrides = matrixGroupTitleOverrides + (groupBeingRenamed.key to title)
+                            errorMessage = null
+                            showRenameMatrixGroup = false
+                            editingMatrixGroup = null
+                        }
+                    }
+                }) { Text("حفظ الاسم") }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    showRenameMatrixGroup = false
+                    editingMatrixGroup = null
+                }) { Text("إلغاء") }
+            },
+            containerColor = palette.surface
+        )
     }
 
     if (showImportDialog) {
