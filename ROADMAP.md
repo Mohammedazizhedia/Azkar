@@ -1383,3 +1383,16 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - [ ] Add calendar authority/method selection, manual date adjustment and moon-sighting confirmation.
 - [ ] Reconcile mappings against the exact V11 source workbook before adding canonical tags.
 - No APK, device acceptance, or merge is claimed.
+
+
+## 2026-12-10 — Azkar settings center (first implementation batch)
+
+- [x] Add a dedicated الأذكار والعداد entry to settings navigation.
+- [x] Move global repetition default, ijtihadi-count opt-in, completed-item visibility and completion behavior into the dedicated center.
+- [x] Add shortcuts to group/rule management, per-dhikr customization and advanced reading settings.
+- [x] Wire counter haptics and system click sound to persisted settings and existing counter callbacks.
+- [ ] Add separate presentation controls for all cards / group / individual dhikr without coupling them to counter behavior.
+- [ ] Add visibility controls for virtue, source, repetition wording and long-text handling.
+- [ ] Review undo duration and repeated-tap protection; expose controls only after implementation and tests.
+- [ ] Complete advanced reading and immersive Cover Mode controls.
+- [ ] Run exact-head CI and inspect the full diff before considering merge. No APK/device acceptance/merge.
