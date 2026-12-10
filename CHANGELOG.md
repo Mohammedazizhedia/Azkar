@@ -1385,3 +1385,12 @@ Quran metadata provenance audit
 - Fixed two reminder-window test fixtures that previously generated negative timestamps; production guards remain unchanged.
 - Preserved the current Quran reader/Mushaf path and excluded unrelated PR #80 publisher/workflow changes.
 - Pending exact-head CI and review. Not merged; no APK or device test.
+
+
+## 2026-12-10 — Dhikr encyclopedia management foundation
+
+- Added ijtihadi count-rule engine with immutable source-count matching, global/group/subgroup scopes, non-chaining rules, conflict validation, and per-placement overrides.
+- Added persistence for user-authored rules and placement overrides; malformed stored data is preserved rather than silently overwritten.
+- Added move/copy placement operations with local numbering and preserved active repetition settings.
+- Fixed importer and MainActivity so explicit source-file ijtihadi counts are honored and missing values do not default to 7.
+- Added unit and Android instrumentation tests. Exact-head CI is pending; PR #98 remains Draft/open/unmerged. No APK or device test.
