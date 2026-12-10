@@ -8288,6 +8288,9 @@ private fun ContentDiffSummary(diff: ContentPackageDiff, palette: Palette) {
     ) {
         Text("ملخص الفروقات", color = palette.text, fontWeight = FontWeight.Bold, fontSize = 13.sp)
         Text("جديد: $added  •  معدل: $modified  •  محذوف: $removed  •  دون تغيير: $unchanged", color = palette.muted, fontSize = 11.sp)
+        if (diff.groupOrderChanged) {
+            Text("تم تغيير ترتيب المجموعات أو المجموعات الفرعية.", color = palette.accent, fontSize = 11.sp)
+        }
         if (diff.removedPlacementIds.isNotEmpty()) {
             Spacer(Modifier.height(8.dp))
             Text(
