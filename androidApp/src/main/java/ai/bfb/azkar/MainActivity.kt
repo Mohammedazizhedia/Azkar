@@ -7453,6 +7453,9 @@ private fun ContentManagementScreen(
                         minLines = 2,
                         maxLines = 4
                     )
+                    if (errorMessage != null) {
+                        Text(errorMessage.orEmpty(), color = MaterialTheme.colorScheme.error, fontSize = 10.sp)
+                    }
                     Text("المعرّف الثابت: ${recordBeingEdited.id}", color = palette.muted, fontSize = 9.sp)
                 }
             },
