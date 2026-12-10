@@ -2506,6 +2506,10 @@ private fun AzkarApp(
                             reorderVisibleIds = visibleAdhkar.map { it.id },
                             target = target,
                             count = count,
+                            showIjtihadiCountNote = appSettings.useIjtihadiCounts &&
+                                customTargets[dhikr.id] != true &&
+                                (dhikr.ijtihadiTarget != null ||
+                                    (dhikr.sourceDefaultCount != null && target != dhikr.sourceDefaultCount)),
                             targetOptions = dhikr.targetOptions,
                             isFavorite = dhikr.id in favoriteIds,
                             note = notes[dhikr.id].orEmpty(),
@@ -4087,6 +4091,7 @@ private fun DhikrCard(
     reorderListState: LazyListState,
     reorderVisibleIds: List<String>,
     target: Int, count: Int, targetOptions: List<Int>,
+    showIjtihadiCountNote: Boolean = false,
     isFavorite: Boolean, onToggleFavorite: () -> Unit,
     note: String, onSaveNote: (String) -> Unit,
     onMoveToTrash: () -> Unit,
@@ -4235,6 +4240,32 @@ private fun DhikrCard(
             textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()
         )
         Spacer(Modifier.height(5.dp))
+        if (dhikr.sourceDefaultCount != null || !dhikr.repetitionDescription.isNullOrBlank()) {
+            val sourceCountLabel = buildString {
+                append("العدد الوارد في المصدر: ")
+                append(dhikr.sourceDefaultCount?.toString() ?: "غير محدد")
+                dhikr.repetitionDescription?.takeIf { it.isNotBlank() }?.let {
+                    append(" • ").append(it)
+                }
+            }
+            Text(
+                sourceCountLabel,
+                color = palette.muted,
+                fontSize = (10 * fontScale).sp,
+                lineHeight = (15 * fontScale).sp,
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+        if (showIjtihadiCountNote) {
+            Text(
+                "العدد الاجتهادي المعتمد: $target — اختيار إضافي للمنفعة، وليس العدد المنقول عن المصدر.",
+                color = palette.accent,
+                fontSize = (10 * fontScale).sp,
+                lineHeight = (15 * fontScale).sp,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
         val textPresentation = remember(dhikr.id, dhikr.text) { presentDhikrText(dhikr.text) }
         val quranTextModifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
             .pointerInput(dhikr.id) { detectTapGestures(onLongPress = { onLongPressSelect() }) }
