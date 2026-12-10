@@ -2281,3 +2281,13 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Explicit source names are preserved. Unnamed records use the local placement serial in the active list (`ذكر رقم N`), not the global source ID.
 - Regression coverage added for XLSX occasion column/local serial, V11 occasion metadata across multiple placements, and Android persistence/backward compatibility of personal timing edits.
 - Still pending: structured Hijri/calendar trigger rules and automatic event surfacing; explicit moon-sighting confirmation; exact V11 workbook reconciliation; integration of the approved day-boundary policy (midnight/Fajr/Maghrib) with plans, stats, sessions and reminders; exact-head CI for latest source. No APK/Release, device test or merge.
+
+
+## 2026-12-10 — Structured Hijri occasion trigger foundation (PR #98)
+
+- Added typed placement-level occasion rules: named Islamic event, Hijri month, exact Hijri date, inclusive Hijri day range, and ISO weekday.
+- Added explicit matcher against the existing `IslamicCalendarDay` model. Only placements with structured triggers are selected.
+- Added optional `occasionTriggers` to content schema v1, JSON codec and V11/legacy JSON import paths; existing packages remain compatible when the field is absent.
+- Preserved `timingNoteAr` as original free text. No automatic text-to-trigger inference and no occasion rules have been added to the canonical V11 source yet.
+- Added unit tests for matching, invalid rules, import and codec round-trip. Exact-head CI is running on `1c39da56a95da7a4b097fcf378dbcb6c3a444afb`; do not claim pass until complete.
+- Still pending: wire matched placements to an optional occasion center/upcoming list, Daily Plan suggestions and reminders; review source-backed mappings; explicit moon-sighting confirmation and calendar authority settings. No APK, device test or merge.
