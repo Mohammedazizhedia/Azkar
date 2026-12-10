@@ -6274,6 +6274,10 @@ private fun SettingsDialog(
                         ) { Text("إضافة سورة إلى الجدول اليومي") }
                     }
                 }
+                val adhkarByCategory = remember(adhkar) { adhkar.groupBy { it.categoryId } }
+                val adhkarBySubgroup = remember(adhkar) {
+                    adhkar.filter { it.subgroupId != null }.groupBy { it.subgroupId!! }
+                }
                 if (selectedSection == "groups") {
                     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(palette.background.copy(alpha = .48f)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text("طريقة فتح المجموعات", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
@@ -6287,10 +6291,11 @@ private fun SettingsDialog(
                         HorizontalDivider(color = palette.accent.copy(alpha = .12f))
                         Text("تكرار كل مجموعة", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                         Text("حدد عددًا مخصصًا للمجموعة، أو أزل التخصيص للعودة إلى الأعداد الأصلية المحفوظة مع كل ذكر.", color = palette.muted, fontSize = 11.sp)
-                        adhkar.map { it.categoryId }.distinct().forEach { categoryId ->
-                            var categoryText by remember(categoryId, categoryTargets[categoryId]) { mutableStateOf((categoryTargets[categoryId] ?: adhkar.first { it.categoryId == categoryId }.initialTarget).toString()) }
+                        adhkarByCategory.forEach { (categoryId, categoryItems) ->
+                            val categorySample = categoryItems.first()
+                            var categoryText by remember(categoryId, categoryTargets[categoryId]) { mutableStateOf((categoryTargets[categoryId] ?: categorySample.initialTarget).toString()) }
                             Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Column(Modifier.weight(1f)) { Text(adhkar.firstOrNull { it.categoryId == categoryId }?.categoryLabel ?: collectionLabel(categoryId), color = palette.text, fontSize = 12.sp); Text(if (categoryTargets[categoryId] == null) "الأعداد الأصلية من المحتوى" else "عدد مخصص للمجموعة", color = palette.muted, fontSize = 10.sp) }
+                                Column(Modifier.weight(1f)) { Text(categorySample.categoryLabel.ifBlank { collectionLabel(categoryId) }, color = palette.text, fontSize = 12.sp); Text(if (categoryTargets[categoryId] == null) "الأعداد الأصلية من المحتوى" else "عدد مخصص للمجموعة", color = palette.muted, fontSize = 10.sp) }
                                 OutlinedTextField(categoryText, { categoryText = it.filter(Char::isDigit).take(5) }, modifier = Modifier.width(76.dp), singleLine = true)
                                 IconButton(onClick = { categoryText.toIntOrNull()?.takeIf { it > 0 }?.let { onSetCategory(categoryId, it) } }) { Icon(Icons.Default.Check, contentDescription = "حفظ عدد المجموعة", tint = palette.accent) }
                                 IconButton(onClick = { onSetCategory(categoryId, null) }, enabled = categoryTargets[categoryId] != null) { Icon(Icons.Default.Refresh, contentDescription = "إعادة للعدد العام", tint = palette.muted) }
@@ -6316,12 +6321,15 @@ private fun SettingsDialog(
                             })
                             Text("تطبيق على كل الأذكار", color = palette.text, fontSize = 11.sp)
                         }
-                        val ruleScopes = buildList {
-                            adhkar.distinctBy { it.categoryId }.forEach { add(it.categoryId to it.categoryLabel) }
-                            adhkar.filter { it.subgroupId != null }.distinctBy { it.subgroupId }.forEach {
-                                add(it.subgroupId!! to (it.categoryLabel + " / " + (it.subgroupLabel ?: it.subgroupId)))
-                            }
-                        }.distinctBy { it.first }
+                        val ruleScopes = remember(adhkarByCategory, adhkarBySubgroup) {
+                            buildList {
+                                adhkarByCategory.forEach { (id, items) -> add(id to items.first().categoryLabel) }
+                                adhkarBySubgroup.forEach { (id, items) ->
+                                    val sample = items.first()
+                                    add(id to (sample.categoryLabel + " / " + (sample.subgroupLabel ?: id)))
+                                }
+                            }.distinctBy { it.first }
+                        }
                         if (!ruleIsGlobal) {
                             Text("حدد المجموعات التي تنطبق عليها القاعدة:", color = palette.text, fontSize = 11.sp)
                             ruleScopes.forEach { (scopeId, scopeLabel) ->
@@ -6375,16 +6383,22 @@ private fun SettingsDialog(
                         OutlinedButton(onClick = { ijtihadiRuleEditorError = onSaveIjtihadiRules(draftIjtihadiRules) }, modifier = Modifier.fillMaxWidth()) {
                             Text("حفظ القواعد الشرطية")
                         }
-                        val ijtihadiRows = buildList {
-                            adhkar.map { it.categoryId }.distinct().forEach { id ->
-                                add(("section:$id") to (adhkar.first { it.categoryId == id }.categoryLabel))
-                            }
-                            adhkar.mapNotNull { it.subgroupId?.let { id -> id to (adhkar.first { item -> item.subgroupId == id }.subgroupLabel ?: id) } }.distinctBy { it.first }.forEach { (id, label) ->
-                                add(("subgroup:$id") to label)
+                        val ijtihadiRows = remember(adhkarByCategory, adhkarBySubgroup) {
+                            buildList {
+                                adhkarByCategory.forEach { (id, items) ->
+                                    add(("section:$id") to items.first().categoryLabel)
+                                }
+                                adhkarBySubgroup.forEach { (id, items) ->
+                                    add(("subgroup:$id") to (items.first().subgroupLabel ?: id))
+                                }
                             }
                         }
                         ijtihadiRows.forEach { (key, label) ->
-                            val sample = if (key.startsWith("subgroup:")) adhkar.first { it.subgroupId == key.removePrefix("subgroup:") } else adhkar.first { it.categoryId == key.removePrefix("section:") }
+                            val sample = if (key.startsWith("subgroup:")) {
+                                adhkarBySubgroup[key.removePrefix("subgroup:")].orEmpty().first()
+                            } else {
+                                adhkarByCategory[key.removePrefix("section:")].orEmpty().first()
+                            }
                             val sourceIjtihadiCount = sample.ijtihadiTarget
                             var value by remember(key, ijtihadiGroupTargets[key]) {
                                 mutableStateOf((ijtihadiGroupTargets[key] ?: sourceIjtihadiCount)?.toString().orEmpty())
