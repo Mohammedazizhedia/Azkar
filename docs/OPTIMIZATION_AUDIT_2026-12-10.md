@@ -479,3 +479,16 @@ Head: `31f9eb727174587e385ccbdd34193103d95a0bc4`
 - هذا القسم يوثق متطلبات المستخدم بوضوح، ولا يمثل تنفيذًا برمجيًا.
 - لم يتم تعديل العدادات الحالية أو حذفها أو ترحيلها، ولم يتم تغيير سلوك الجلسات أو الإخفاء.
 - لا APK، لا Release، لا دمج PR، ولا اختبار جهاز فعلي.
+
+## 27. تنفيذ تحسين أداء إدارة المحتوى — PR #98 — 10 ديسمبر 2026
+
+- نُفذ التغيير في `androidApp/src/main/java/ai/bfb/azkar/MainActivity.kt` على فرع PR #98، دون نقل/حذف ملفات أو تعديل `LocalContentPackageStore` أو تغيير قواعده.
+- أصبحت القراءة الأولية لـ current/staged/approved revisions داخل `LaunchedEffect` مع `Dispatchers.IO` بدل تنفيذها داخل `remember` المتزامن على Main.
+- أصبحت `refreshRevisionHistory()` دالة suspend تقرأ السجلات على IO ثم تحدث Compose state على Main.
+- نُقلت عمليات submit-for-review وpreview-diff وapprove وactivate-draft وrollback، وكذلك تحرير السجلات وحفظ حالات المراجعة ومصفوفة المجموعات، إلى IO.
+- أضيف حاجز `isStorageBusy` لمنع بدء عملية تخزين ثانية بالتوازي، ومؤشر تحميل/انشغال، مع معالجة أخطاء العمليات في واجهة المستخدم. تمت المحافظة على إلغاء coroutine بإعادة رمي `CancellationException`.
+- تظل كتابة تفضيلات الشاشة الصغيرة عبر SharedPreferences على Main؛ التغيير يستهدف عمليات مستودع حزم المحتوى وعمليات المصفوفة/العداد المرتبطة بالحفظ.
+- Commit التنفيذ الأول `1b3bc576a40abac938af1aa98f066959a9de28f7`، ثم إصلاح سلوك الإلغاء `450995769c9fd81d0841f2e4c226cdd738e7c1e6` (رأس PR الحالي وقت التوثيق).
+- CI exact-head [run #2543](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48651092201) بدأ على الرأس الحالي، لكنه ما زال `pending` عند آخر تحقق؛ لا نسجل نجاح compile/tests/lint قبل اكتماله. وظيفة التحقق من شهادة Debug نجحت في التشغيل السابق #2542 على commit التنفيذ الأول، لكن لا APK تم بناؤه.
+- لم يثبت بعد قياس زمني أو اختبار ANR/استجابة على جهاز؛ هذا التغيير يزيل عمليات IO المعروفة من Main في مسار إدارة المحتوى، لكنه لا يثبت تحسنًا رقميًا قبل القياس.
+- لم يحدث دمج PR #98 أو تغيير V11 أو بيانات المستخدم أو package/version/build/signing، ولم يُبن APK أو Release.
