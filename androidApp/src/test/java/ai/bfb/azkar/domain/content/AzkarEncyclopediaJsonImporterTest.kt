@@ -153,12 +153,18 @@ class AzkarEncyclopediaJsonImporterTest {
         root.getJSONArray("master_items").getJSONObject(0)
             .put("titleAr", "اسم ذكر صريح")
             .put("when_to_say", "عند رؤية الهلال")
+            .put("occasionTriggers", org.json.JSONArray().put(
+                JSONObject().put("id", "ramadan-month").put("type", "hijri_month")
+                    .put("hijriMonth", 9).put("labelAr", "رمضان")
+                    .put("sourceReference", "مصدر يراجَع قبل الاعتماد")
+            ))
         val imported = AzkarEncyclopediaJsonImporter.importDraft(root.toString(), "occasion-v11-test")
         val canonical = imported.dhikr.single { it.id == "encyclopedia-v11-001" }
         val placements = imported.placements.filter { it.dhikrId == canonical.id }
         assertEquals("اسم ذكر صريح", canonical.titleAr)
         assertTrue(placements.isNotEmpty())
         assertTrue(placements.all { it.timingNoteAr == "عند رؤية الهلال" })
+        assertTrue(placements.all { it.occasionTriggers.single().hijriMonth == 9 })
     }
 
     @Test
