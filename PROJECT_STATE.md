@@ -2247,3 +2247,13 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Two reminder replay test fixtures now use a positive synthetic timestamp large enough to cover their 12-hour/6-hour look-back windows; production time validation was not relaxed.
 - Quran reader routing is preserved from main; no Mushaf redesign or PR #80 Quran publisher/workflow transplant.
 - **Status: integration branch only; exact-head CI and review pending. No merge, APK build, Release build, or device acceptance is claimed.**
+
+
+## Verified integration checkpoint — Daily Plan + memory archive (2026-12-10 03:00 UTC)
+
+- PR #90 merged as `c6566e8188d126b988a26e3bd660e5874f99ec99`; exact-head CI run `48459601127` succeeded. It preserves eight original Dropbox Markdown source documents and adds `docs/MEMORY_INDEX.md` from a clean current-main branch. Original PR #74 was closed unmerged after preservation was verified.
+- PR #89 merged as `189c471dcf6932bc8c57a896dddc6657093b8651`; exact-head CI run `48457869061` succeeded on `71ff76c95813d5a4dd5052ecbbddc28b204599a7`. It selectively integrates Daily Plan grouped routines/progress, reminder recovery, prayer accountability/history and task-specific prayer routing.
+- Original PR #80 was closed unmerged after a file-by-file audit. Its selected functionality is in #89; remaining source/workflow files and Quran catalog tests were already present on main; three stale docs were excluded. The original #80 branch was not modified.
+- Both workflows passed Kotlin compilation, unit tests, Android test compilation, lint, Quran/Tanzil source checks and Debug signing verification. APK jobs were skipped. No APK build, install or physical-device test is claimed.
+- `VERSION`, `BUILD_NUMBER`, application ID and signing identity were not changed. Continue without building unless explicitly authorized.
+- Device QA remains open: grouped progress/undo, notification delivery and permission/channel handling, prayer-row deep links, local midnight/timezone behavior, RTL, curtain/bubble gestures, and Android/Huawei MatePad acceptance.
