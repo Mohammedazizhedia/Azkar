@@ -7938,9 +7938,9 @@ private fun ContentManagementScreen(
                                         }
                                         }
                                         HorizontalDivider(color = palette.muted.copy(alpha = .12f))
-                                        }
-                                        }
-                                        }
+                                    }
+                                }
+                            }
                         },
                         confirmButton = {
                             TextButton(enabled = !isStorageBusy, onClick = {
