@@ -76,6 +76,12 @@
       "items": {
         "$ref": "#/$defs/placement"
       }
+    },
+    "groupOrder": {
+      "type": "array",
+      "description": "Optional stable order of group and subgroup keys; omitted by legacy packages.",
+      "items": { "type": "string", "minLength": 1 },
+      "uniqueItems": true
     }
   },
   "$defs": {
