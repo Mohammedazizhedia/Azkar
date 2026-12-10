@@ -1,0 +1,63 @@
+package ai.bfb.azkar.domain.content
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
+
+class IjtihadiCountRuleEngineTest {
+    @Test fun sourceCountIsUsedWhenNoRuleMatches() {
+        val result = IjtihadiCountRuleEngine.resolve(3, "morning", emptyList())
+        assertEquals(3, result.effectiveCount)
+        assertEquals(DhikrCountOrigin.SOURCE, result.origin)
+    }
+
+    @Test fun globalRuleMatchesOriginalSourceCount() {
+        val result = IjtihadiCountRuleEngine.resolve(1, "morning", listOf(IjtihadiCountRule("one-to-three", 1, 3)))
+        assertEquals(3, result.effectiveCount)
+        assertEquals("one-to-three", result.appliedRuleId)
+    }
+
+    @Test fun groupScopedRuleOverridesGlobalRule() {
+        val rules = listOf(IjtihadiCountRule("global", 7, 9), IjtihadiCountRule("morning", 7, 11, setOf("morning")))
+        assertEquals(11, IjtihadiCountRuleEngine.resolve(7, "morning", rules).effectiveCount)
+        assertEquals(9, IjtihadiCountRuleEngine.resolve(7, "evening", rules).effectiveCount)
+    }
+
+    @Test fun rulesDoNotChainTheirResults() {
+        val rules = listOf(IjtihadiCountRule("seven-to-eleven", 7, 11), IjtihadiCountRule("eleven-to-thirteen", 11, 13))
+        val result = IjtihadiCountRuleEngine.resolve(7, "morning", rules)
+        assertEquals(11, result.effectiveCount)
+        assertEquals("seven-to-eleven", result.appliedRuleId)
+    }
+
+    @Test fun placementOverrideHasHighestPriority() {
+        val result = IjtihadiCountRuleEngine.resolve(1, "morning", listOf(IjtihadiCountRule("rule", 1, 3)), 5)
+        assertEquals(5, result.effectiveCount)
+        assertEquals(DhikrCountOrigin.PLACEMENT_OVERRIDE, result.origin)
+    }
+
+    @Test fun unknownSourceCountDoesNotInventATarget() {
+        val result = IjtihadiCountRuleEngine.resolve(null, "morning", listOf(IjtihadiCountRule("rule", 1, 3)))
+        assertNull(result.effectiveCount)
+        assertEquals(DhikrCountOrigin.SOURCE, result.origin)
+    }
+
+    @Test fun disabledRulesAreIgnored() {
+        val rule = IjtihadiCountRule("disabled", 3, 7, enabled = false)
+        assertEquals(3, IjtihadiCountRuleEngine.resolve(3, "morning", listOf(rule)).effectiveCount)
+    }
+
+    @Test(expected = ConflictingIjtihadiCountRulesException::class)
+    fun overlappingEqualSpecificityRulesWithDifferentResultsAreRejected() {
+        IjtihadiCountRuleEngine.validate(listOf(
+            IjtihadiCountRule("first", 7, 9, setOf("morning", "sleep")),
+            IjtihadiCountRule("second", 7, 11, setOf("morning", "evening"))
+        ))
+    }
+
+    @Test fun moreSpecificRuleOverridesGeneralRule() {
+        val rules = listOf(IjtihadiCountRule("all", 7, 9), IjtihadiCountRule("morning", 7, 11, setOf("morning")))
+        IjtihadiCountRuleEngine.validate(rules)
+        assertEquals(11, IjtihadiCountRuleEngine.resolve(7, "morning", rules).effectiveCount)
+    }
+}
