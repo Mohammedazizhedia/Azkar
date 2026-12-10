@@ -526,3 +526,12 @@ The Debug application remains isolated as `ai.bfb.azkar.debug`. CI must use a pr
 - Copying an existing placement snapshots its current effective count into an independent destination override. Later source edits/rule changes do not silently change the copied placement. Moving keeps the original placement ID and therefore its existing override.
 
 - Do not infer user-authored ijtihadi counts from the JSON when `custom_count` is blank. GitHub V11 JSON is 291 rows but empty custom counts; Dropbox file named V11 JSON has internal title V10; the only available XLSX is V10. The exact V11 workbook is required for source reconciliation; never substitute V10.
+
+
+## UI and count-provenance decisions — 2026-12-10
+
+- Conditional ijtihadi rules are editable from the existing group settings section and may be global or scoped to selected parent/subgroup IDs.
+- Per-placement overrides are stored against placement IDs, searchable by dhikr title/text, and do not change other appearances of the same canonical dhikr.
+- Applying or removing an override updates the active target and linked Daily Plan target only for items without an explicit manual target; current progress is preserved.
+- Every dhikr card displays the source-defined count and source repetition wording when present. When an ijtihadi target is active, the card states that it is an additional choice and not the source count.
+- The helper for copying an active count exists, but actual move/copy UI/service wiring is not complete.
