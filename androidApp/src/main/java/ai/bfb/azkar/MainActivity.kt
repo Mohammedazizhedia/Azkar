@@ -2813,7 +2813,7 @@ private fun AzkarApp(
                     ContentManagementScreen(
                         palette = palette,
                         activeTargets = targets,
-                        onBack = { showContentManagement = false },
+                        onBack = { showContentManagement = false; showSettings = true },
                         onContentChanged = { contentRevision++ }
                     )
                 }
@@ -4043,6 +4043,10 @@ private fun AzkarApp(
                 onOpenHijriOccasions = {
                     showSettings = false
                     showHijriOccasions = true
+                },
+                onOpenContentManagement = {
+                    showSettings = false
+                    showContentManagement = true
                 },
                 quranReadingPreferences = quranReadingPreferences,
                 onUpdateQuranReadingPreferences = { value ->
@@ -5676,6 +5680,7 @@ private fun SettingsDialog(
     onOpenPrayerDashboard: () -> Unit,
     onOpenQuranReader: () -> Unit,
     onOpenHijriOccasions: () -> Unit,
+    onOpenContentManagement: () -> Unit,
     quranReadingPreferences: QuranReadingPreferences,
     onUpdateQuranReadingPreferences: (QuranReadingPreferences) -> Unit,
     quranWirdScheduleConfig: QuranWirdScheduleConfig,
@@ -5885,6 +5890,11 @@ private fun SettingsDialog(
                             Icon(Icons.Default.Event, contentDescription = null)
                             Spacer(Modifier.width(8.dp))
                             Text("مركز المناسبات الهجرية وربطها بالأذكار")
+                        }
+                        OutlinedButton(onClick = onOpenContentManagement, modifier = Modifier.fillMaxWidth()) {
+                            Icon(Icons.Default.FolderOpen, contentDescription = null)
+                            Spacer(Modifier.width(8.dp))
+                            Text("إدارة موسوعة الأذكار ومراجعة السجلات")
                         }
                         HorizontalDivider(color = palette.accent.copy(alpha = .16f))
                         Text("العدد الافتراضي", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
