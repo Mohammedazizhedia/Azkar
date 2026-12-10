@@ -102,7 +102,10 @@ object ContentPackageJsonCodec {
             contentVersion = root.getString("contentVersion"),
             batch = batch,
             dhikr = dhikr,
-            placements = placements
+            placements = placements,
+            groupOrder = root.optJSONArray("groupOrder")?.let { array ->
+                buildList { for (index in 0 until array.length()) add(array.getString(index)) }
+            }.orEmpty()
         )
     }
 
@@ -172,6 +175,7 @@ object ContentPackageJsonCodec {
             .put("batch", batch)
             .put("dhikr", dhikr)
             .put("placements", placements)
+            .put("groupOrder", JSONArray(content.groupOrder))
             .toString(2)
     }
 
