@@ -46,6 +46,24 @@ internal class SharedPreferencesIjtihadiCountRulesRepository(
         }
     }
 
+    /**
+     * A copied placement starts with the source placement's current effective count,
+     * then owns that value independently of future source edits or rule changes.
+     */
+    fun initializeCopiedPlacementOverride(destinationPlacementId: String, sourceActiveCount: Int) =
+        synchronized(storageLock) {
+            require(destinationPlacementId.isNotBlank())
+            require(sourceActiveCount > 0)
+            val overrides = decodeOverrides(prefs.getString(KEY_PLACEMENT_OVERRIDES, null)).toMutableMap()
+            require(destinationPlacementId !in overrides) {
+                "Destination placement already has an explicit count override."
+            }
+            overrides[destinationPlacementId] = sourceActiveCount
+            check(prefs.edit().putString(KEY_PLACEMENT_OVERRIDES, encodeOverrides(overrides)).commit()) {
+                "Failed to initialize copied placement count."
+            }
+        }
+
     fun resolve(
         sourceCount: Int?,
         placementGroupIds: Set<String>,
