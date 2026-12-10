@@ -53,6 +53,33 @@ class DhikrPlacementOperationsTest {
         assertEquals(0, result.count { it.sectionId == "evening" })
     }
 
+    @Test fun copyNumbersWithinDestinationSubgroupNotAcrossItsParentSection() {
+        val otherSubgroup = (1..12).map {
+            placement("other-$it", "other-dhikr-$it", "morning", it, 1).copy(
+                subgroupId = "other-subgroup",
+                subgroupTitleAr = "مجموعة أخرى"
+            )
+        }
+        val destinationSubgroup = (1..9).map {
+            placement("dest-$it", "dest-dhikr-$it", "morning", it, 1).copy(
+                subgroupId = "target-subgroup",
+                subgroupTitleAr = "المجموعة المقصودة"
+            )
+        }
+        val source = placement("source", "source-dhikr", "evening", 1, 3)
+        val result = DhikrPlacementOperations.copy(
+            otherSubgroup + destinationSubgroup + source,
+            "source",
+            "copied",
+            "morning",
+            "الصباح",
+            DhikrCollection.MORNING,
+            destinationSubgroupId = "target-subgroup",
+            destinationSubgroupTitleAr = "المجموعة المقصودة"
+        )
+        assertEquals(10, result.single { it.id == "copied" }.position)
+    }
+
     @Test(expected = IllegalArgumentException::class)
     fun duplicateDhikrInDestinationIsRejected() {
         val items = listOf(placement("p1", "d1", "evening", 1, 3), placement("p2", "d1", "morning", 1, 3))
