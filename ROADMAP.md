@@ -1341,3 +1341,13 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - [ ] Resolve all CI/compiler/lint issues; perform final diff review.
 - [ ] Merge only after successful checks and explicit user approval.
 - [ ] Physical-device acceptance on Huawei MatePad 2023 and Android phone remains separate; no APK build unless explicitly requested (Debug only).
+
+
+## إدارة موسوعة الأذكار والقواعد الاجتهادية — 2026-12-10
+
+- مواصفات وخطة التنفيذ: [docs/DHIKR_ENCYCLOPEDIA_MANAGEMENT_ROADMAP_2026-12-10.md](docs/DHIKR_ENCYCLOPEDIA_MANAGEMENT_ROADMAP_2026-12-10.md).
+- تم تثبيت القرارات: مصدر V11 الأصلي لا يتغير؛ الذكر القانوني منفصل عن مواضع ظهوره؛ العدد الأصلي مستقل عن قواعد اجتهادية متعددة وعن تجاوز كل موضع.
+- بدأ التنفيذ على فرع مستقل بمحرك قواعد اجتهادية ونطاق مجموعات وأولوية الموضع، مع اختبارات وحدات، وبعمليات نقل/نسخ موضعية تحفظ العدد الفعلي وتعيد الترقيم محليًا.
+- الفحص كشف أن مستورد V11 الحالي يقترح عددًا اجتهاديًا تلقائيًا (fallback إلى 7). لا تُحذف القيم القديمة قبل تحليل مصدرها وترحيل محافظ.
+- لم تُنفذ بعد واجهة مركز الموسوعة أو حقول الاسم/المناسبة أو ربط التقويم؛ هذه مراحل تالية في الخطة.
+- لا APK ولا Release ولا دمج دون موافقة المستخدم.
