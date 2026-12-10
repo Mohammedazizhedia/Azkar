@@ -4284,29 +4284,31 @@ private fun DhikrCard(
             textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()
         )
         Spacer(Modifier.height(5.dp))
-        if (dhikr.sourceDefaultCount != null || !dhikr.repetitionDescription.isNullOrBlank()) {
-            val sourceCountLabel = buildString {
-                append("العدد الوارد في المصدر: ")
-                append(dhikr.sourceDefaultCount?.toString() ?: "غير محدد")
-                dhikr.repetitionDescription?.takeIf { it.isNotBlank() }?.let {
-                    append(" • ").append(it)
+        if (showSource) {
+            if (dhikr.sourceDefaultCount != null || (showRepetitionDescription && !dhikr.repetitionDescription.isNullOrBlank())) {
+                val sourceCountLabel = buildString {
+                    append("العدد الوارد في المصدر: ")
+                    append(dhikr.sourceDefaultCount?.toString() ?: "غير محدد")
+                    if (showRepetitionDescription) dhikr.repetitionDescription?.takeIf { it.isNotBlank() }?.let {
+                        append(" • ").append(it)
+                    }
                 }
+                Text(
+                    sourceCountLabel,
+                    color = palette.muted,
+                    fontSize = (10 * fontScale).sp,
+                    lineHeight = (15 * fontScale).sp,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            } else if (dhikr.sourceDefaultCount == null) {
+                Text(
+                    "لم يحدد المصدر عددًا ثابتًا لهذا الذكر؛ الهدف الحالي للعداد للاستخدام الشخصي.",
+                    color = palette.muted,
+                    fontSize = (10 * fontScale).sp,
+                    lineHeight = (15 * fontScale).sp,
+                    modifier = Modifier.fillMaxWidth()
+                )
             }
-            Text(
-                sourceCountLabel,
-                color = palette.muted,
-                fontSize = (10 * fontScale).sp,
-                lineHeight = (15 * fontScale).sp,
-                modifier = Modifier.fillMaxWidth()
-            )
-        } else {
-            Text(
-                "لم يحدد المصدر عددًا ثابتًا لهذا الذكر؛ الهدف الحالي للعداد للاستخدام الشخصي.",
-                color = palette.muted,
-                fontSize = (10 * fontScale).sp,
-                lineHeight = (15 * fontScale).sp,
-                modifier = Modifier.fillMaxWidth()
-            )
         }
         if (showTimingNote) dhikr.timingNoteAr?.takeIf { it.isNotBlank() }?.let { timing ->
             Text(
