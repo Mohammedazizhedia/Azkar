@@ -2301,3 +2301,14 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - The new commit has no reported workflow run/status yet. Exact-head CI remains pending; do not treat the fix as validated until a fresh run completes.
 - Next: verify a fresh exact-head CI run; if green, continue with optional current/upcoming occasion presentation, opt-in Daily Plan suggestions/reminders, then calendar authority/manual adjustment UX. Keep V11 mappings explicit and source-reviewed; no heuristic mapping from `timingNoteAr`.
 - No APK/Release build, device test, merge, version/build/signing change.
+
+
+## 2026-12-10 — Dedicated Azkar settings center added
+
+- Added a dedicated الأذكار والعداد section to the existing settings navigation; it now owns the global repetition default, opt-in ijtihadi-count switch, completed-dhikr visibility, and completion behavior.
+- Added direct navigation from the center to group-level count/rule management, per-dhikr customization, and advanced typography/reading settings.
+- Moved the global count and completion controls out of the general settings section to avoid duplicate control surfaces.
+- Wired counter haptics and system click-sound toggles to the existing AccessibilitySettings persistence and the already-used counter interaction callbacks. Defaults remain haptics ON and sound OFF.
+- Existing progress/count state is not reset by these preference changes. No new display-style or card-style controls are claimed in this batch.
+- Next settings-center work: inspect and implement supported controls for card presentation vs counter behavior, show/hide virtue/source/repetition metadata, long-text reading, undo duration, double-tap protection, and advanced reading/Cover Mode. Each new setting must be persisted and wired to actual behavior before being exposed.
+- Latest code commits: 605410eb2cf1e441e368ec7ee7cb0ee0065eaa7e (center) and 91f0abd841825d69d39dad2b7995dbaebae243f8 (haptics/sound wiring). Latest-head CI has not yet been observed; no APK/device test/merge.
