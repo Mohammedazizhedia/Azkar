@@ -2179,3 +2179,12 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Publisher workflow `.github/workflows/publish-quran-catalog.yml` is manual-only and requires `main` plus `publish_catalog=true`. The available GitHub connection has no workflow-dispatch action, so this session could not start it.
 - Verified after merge: branch `quran-content` is still absent; both raw `catalog.json` and `catalog.json.sig` URLs return 404. **Catalog is not published.**
 - Next action: open Actions → “Publish signed Quran content catalog (no APK)” → Run workflow on `main` with `publish_catalog=true`; then verify branch, catalog, signature and stable raw URL. No APK/version/build/package/signing changes were made.
+
+
+## Verified checkpoint — Download Center app-side review (2026-12-10)
+
+- Published catalog checksum and Ed25519 detached signature independently verified against the Android-pinned public key.
+- Static review confirms separate authenticated download/install paths for Tanzil `quran_text` ZIP and Quran.ws `madinah_pages` TAR.GZ, with the reader refreshing page-package state when the Download Center closes.
+- Exact code CI passed on PR #83 run #48423136455 and PR #85 run #48431109062; APK jobs were skipped. Current main HEAD `4d27a89e5ef9c878367212a221f2d588e8aafa49` is documentation-only; push run #48438903676 was skipped by workflow gating.
+- Remaining review gaps: Installed tab omits the separately installed Madinah page package; no unit tests currently exercise either download worker's HTTP lifecycle/resume/error paths. No APK, runtime, or device acceptance is claimed. Debug smoke-test build can be triggered from Actions with `build_debug_apk=true` when ready; Release remains unauthorized.
+- Detailed findings: `docs/quran/DOWNLOAD_CENTER_IMPLEMENTATION_STATUS.md`.
