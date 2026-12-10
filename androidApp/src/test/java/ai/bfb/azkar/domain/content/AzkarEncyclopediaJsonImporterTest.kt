@@ -244,17 +244,6 @@ class AzkarEncyclopediaJsonImporterTest {
     }
 
     @Test
-    fun suggestedIjtihadiCountFollowsTheSpecifiedDefaults() {
-        assertEquals(4, suggestedIjtihadiCount(4))
-        assertEquals(7, suggestedIjtihadiCount(7))
-        assertEquals(100, suggestedIjtihadiCount(100))
-        assertEquals(7, suggestedIjtihadiCount(1))
-        assertEquals(7, suggestedIjtihadiCount(3))
-        assertEquals(7, suggestedIjtihadiCount(10))
-        assertEquals(7, suggestedIjtihadiCount(null))
-    }
-
-    @Test
     fun importerAssignsSeparateIjtihadiCountsWithoutChangingSourceDefaults() {
         val source = """
             {
@@ -302,6 +291,37 @@ class AzkarEncyclopediaJsonImporterTest {
         assertEquals(1, repetition.defaultCount)
         assertEquals(13, repetition.ijtihadiCount)
         assertEquals("ثلاث عشرة مرة اجتهادًا", repetition.sourceIjtihadiTextAr)
+    }
+
+    @Test
+    fun matrixImportUsesAnExplicitWorkbookIjtihadiCountWithoutInventingMissingCounts() {
+        val source = """
+            {
+              "title": "اختبار أعداد Excel الاجتهادية",
+              "total_unique_items": 2,
+              "sheets": ["الشيت المجمع الشامل", "أذكار الصباح"],
+              "master_items": [
+                {
+                  "id": 1, "text": "ذكر بعدده الاجتهادي", "default_count": "ثَلَاثَ مَرَّاتٍ",
+                  "custom_count": "١١", "benefit": "فائدة", "source": "مصدر",
+                  "reliability": "غير متحقق", "note": "", "groups": ["أذكار الصباح"]
+                },
+                {
+                  "id": 2, "text": "ذكر بلا عدد اجتهادي", "default_count": "مَرَّةً وَاحِدَةً",
+                  "custom_count": "", "benefit": "فائدة", "source": "مصدر",
+                  "reliability": "غير متحقق", "note": "", "groups": ["أذكار الصباح"]
+                }
+              ],
+              "by_sheet": {}
+            }
+        """.trimIndent()
+        val imported = AzkarEncyclopediaJsonImporter.importDraft(source, "excel-ijtihadi-provenance-test")
+        val explicit = imported.placements.single { it.sourceItemId == 1 }.repetition
+        val absent = imported.placements.single { it.sourceItemId == 2 }.repetition
+        assertEquals(3, explicit.defaultCount)
+        assertEquals(11, explicit.ijtihadiCount)
+        assertEquals("١١", explicit.sourceIjtihadiTextAr)
+        assertEquals(null, absent.ijtihadiCount)
     }
 
     @Test
