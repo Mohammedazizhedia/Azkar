@@ -56,10 +56,13 @@ internal fun HijriOccasionsScreen(
     val todayInfo = remember(today, offsetDays) {
         IslamicCalendarEngine.dayFor(today, offsetDays)
     }
-    val upcoming = remember(adhkar, today, offsetDays) {
+    val occasionLinkedAdhkar = remember(adhkar) {
+        adhkar.filter { it.occasionTriggers.isNotEmpty() }
+    }
+    val upcoming = remember(occasionLinkedAdhkar, today, offsetDays) {
         (0 until 90).mapNotNull { index ->
             val day = IslamicCalendarEngine.dayFor(today.plusDays(index.toLong()), offsetDays)
-            val linked = adhkar.filter { item ->
+            val linked = occasionLinkedAdhkar.filter { item ->
                 item.occasionTriggers.any { trigger -> HijriOccasionMatcher.matches(trigger, day) }
             }
             if (day.event != IslamicCalendarEvent.NONE || linked.isNotEmpty()) {
