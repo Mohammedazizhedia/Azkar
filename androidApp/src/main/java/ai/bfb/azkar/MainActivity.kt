@@ -7737,17 +7737,16 @@ private fun ContentManagementScreen(
                                 ) {
                                     val originalTitle = if (group.subgroupTitle.isNullOrBlank()) group.sectionTitle else group.subgroupTitle
                                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
-                                        Text(
-                                            "⠿",
-                                            modifier = Modifier.size(30.dp).matrixGroupReorderDragHandle(
+                                        Icon(
+                                            Icons.Default.DragHandle,
+                                            contentDescription = "اسحب لإعادة ترتيب المجموعة",
+                                            modifier = Modifier.size(44.dp).matrixGroupReorderDragHandle(
                                                 groupKey = group.key,
                                                 groupOrder = matrixGroups.map { it.key },
                                                 itemCenters = matrixGroupCenters,
                                                 onDrop = { targetKey -> reorderMatrixGroup(group.key, targetKey) }
                                             ),
-                                            color = palette.accent,
-                                            fontSize = 17.sp,
-                                            textAlign = TextAlign.Center
+                                            tint = palette.accent
                                         )
                                         if (group.sectionId == null) {
                                             Text(
@@ -7850,9 +7849,10 @@ private fun ContentManagementScreen(
                                                     }
                                                 )
                                                 if (checked) {
-                                                    Text(
-                                                        "⠿",
-                                                        modifier = Modifier.size(36.dp).dhikrReorderDragHandle(
+                                                    Icon(
+                                                        Icons.Default.DragHandle,
+                                                        contentDescription = "اسحب لإعادة ترتيب الذكر داخل المجموعة",
+                                                        modifier = Modifier.size(44.dp).dhikrReorderDragHandle(
                                                             dhikrId = record.id,
                                                             listState = matrixListState,
                                                             visibleIds = filteredRecords
@@ -7861,9 +7861,7 @@ private fun ContentManagementScreen(
                                                             onDrop = { targetId -> moveMatrixMemberTo(group.key, record.id, targetId) },
                                                             onTargetChanged = { }
                                                         ),
-                                                        color = palette.accent,
-                                                        fontSize = 18.sp,
-                                                        textAlign = TextAlign.Center
+                                                        tint = palette.accent
                                                     )
                                                 }
                                             }
