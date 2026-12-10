@@ -1503,3 +1503,10 @@ Quran metadata provenance audit
 - The general collection remains a fixed label because it has no section ID.
 - Commits: `e087f6a`, `58df742`, `facb783`, `6f75c70`, `c551b3e`.
 - Exact-head Actions run #48628319264 is pending. No APK/Release, device test or merge.
+
+
+## 2026-12-10 — Per-group dhikr ordering in encyclopedia matrix
+
+- Added ↑/↓ controls for each selected dhikr membership, allowing the same canonical dhikr to have independent positions in different groups/subgroups.
+- Saving persists local placement positions. Existing placement IDs and count overrides remain attached to their placements; copied placements still receive new IDs and source-count snapshots.
+- Commits: `bb9f812`, `a24f935`. Exact-head CI run #48628898194 pending; no APK/Release or merge.

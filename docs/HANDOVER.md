@@ -1569,3 +1569,12 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - Code commits: `e087f6ae0060ddcfb60a453d8615405343cfbf10`, `58df74234b10def8b3b650ae28f4b707f717d7e0`, `facb783637400b3e2e266af9b325aff955d1050b`, `6f75c70c38d54e7c44038164b39e174f264ba987`, `c551b3e7fe068ea1eb7ea572a01df05f35187f00`.
 - Latest exact-head workflow: [#48628319264](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48628319264), currently pending. Do not infer success from earlier runs. No APK, Release, device test or merge.
 - Next: wait for exact-head CI; then add placement-local reorder and durable group-order representation, followed by a normal searchable day-to-day encyclopedia manager rather than relying solely on the staged import/review flow.
+
+
+## Handover — per-group adhkar ordering — 2026-12-10
+
+- Added per-membership ↑/↓ controls to the content membership matrix. Ordering is independent per parent group/subgroup, not a single global order.
+- On save, the ordered list is written to `DhikrPlacement.position` for that destination group. Existing placement IDs are reused; new placements continue to use new IDs and selected-source active-count snapshots.
+- Code commit: `bb9f8127176abad89909babdbd07fbc3c20b87b5`; instruction text: `a24f9356baac48fc5e9b6091c77a623895547527`.
+- Exact-head Actions run [#48628898194](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48628898194) is pending. Do not claim compilation/tests/lint success until it completes.
+- Still pending: persistent order for group columns (requires a model/codec migration), and a standalone searchable daily encyclopedia manager outside the staged content workflow. No APK, Release, device test or merge.

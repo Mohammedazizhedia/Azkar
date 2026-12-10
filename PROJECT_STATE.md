@@ -2381,3 +2381,12 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Exact-head Actions run [#48628319264](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48628319264) is pending; no Kotlin/test/lint result is claimed yet. The previous run #48624557088 had not completed its main verification job when this note was written.
 - Still pending: a day-to-day searchable encyclopedia surface outside the staged-import workflow, placement-level reorder controls, persistent group ordering, richer filters and complete per-placement count/editorial controls.
 - No APK, Release, device test, merge, package/version/build/signing change is claimed.
+
+
+## PR #98 — per-group dhikr ordering — 2026-12-10
+
+- Added ↑/↓ controls in each checked membership cell of the staged encyclopedia matrix. Each group/subgroup has its own independent ordering list.
+- Saving the matrix writes the selected order to each placement's local `position`; existing placement IDs are retained, while newly copied placements still receive independent IDs and active-count snapshots.
+- Commit: `bb9f8127176abad89909babdbd07fbc3c20b87b5`; UI instruction clarification: `a24f9356baac48fc5e9b6091c77a623895547527`.
+- PR head after the code change: `a24f9356baac48fc5e9b6091c77a623895547527`; exact-head Actions run [#48628898194](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48628898194) is pending. No test success is claimed.
+- Persistent ordering of group columns is still pending because the current content model has no independent group-order field. No APK, Release, device test or merge.
