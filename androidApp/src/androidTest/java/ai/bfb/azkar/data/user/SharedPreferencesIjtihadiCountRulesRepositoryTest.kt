@@ -55,10 +55,19 @@ class SharedPreferencesIjtihadiCountRulesRepositoryTest {
     @Test
     fun resolutionUsesPlacementThenRuleThenLegacySourceThenOriginal() {
         val repository = SharedPreferencesIjtihadiCountRulesRepository(context, preferences)
-        repository.saveRules(listOf(IjtihadiCountRule("seven-to-eleven", 7, 11)))
+        repository.saveRules(
+            listOf(
+                IjtihadiCountRule("global-seven", 7, 11),
+                IjtihadiCountRule("morning-subgroup-seven", 7, 13, setOf("morning-subgroup"))
+            )
+        )
+        assertEquals(
+            13,
+            repository.resolve(7, setOf("morning", "morning-subgroup"), "morning-1", 9).effectiveCount
+        )
         assertEquals(
             11,
-            repository.resolve(7, setOf("morning", "morning-subgroup"), "morning-1", 9).effectiveCount
+            repository.resolve(7, setOf("morning"), "morning-2", 9).effectiveCount
         )
         assertEquals(
             9,
