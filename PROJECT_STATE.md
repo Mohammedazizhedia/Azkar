@@ -2247,3 +2247,12 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Two reminder replay test fixtures now use a positive synthetic timestamp large enough to cover their 12-hour/6-hour look-back windows; production time validation was not relaxed.
 - Quran reader routing is preserved from main; no Mushaf redesign or PR #80 Quran publisher/workflow transplant.
 - **Status: integration branch only; exact-head CI and review pending. No merge, APK build, Release build, or device acceptance is claimed.**
+
+
+## Dhikr encyclopedia management foundation — 2026-12-10
+
+- Active Draft PR #98: https://github.com/Mohammedazizhedia/Azkar/pull/98 on `feature/dhikr-encyclopedia-management-2026-12-10`; not merged.
+- Added source-count-based ijtihadi rule engine, group/subgroup scope resolution, local move/copy placement operations, persistent rule/placement override storage, and importer regression coverage.
+- Corrected legacy count handling: explicit user-authored source-file ijtihadi counts are active and preserved; no automatic fallback to 7 is created when absent. Resolution order: placement override > most-specific matching rule evaluated against original source count > explicit legacy source-file ijtihadi count > original source count.
+- Dropbox currently exposes V10 XLSX and V11 JSON; V11 JSON `custom_count` is blank in inspected `master_items` and `by_sheet`. Exact original workbook-to-JSON reconciliation remains pending; V10 is not substituted for V11.
+- Central management UI, per-placement UI integration, occasion/name schema, Hijri event triggers, and app-wide wiring remain pending. No APK/Release, device test, or merge.
