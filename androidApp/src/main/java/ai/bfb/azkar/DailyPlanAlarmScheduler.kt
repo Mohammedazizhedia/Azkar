@@ -49,6 +49,9 @@ internal fun shouldReplayDeferredPlanReminder(
 ): Boolean = triggerAtMillis > 0L && triggerAtMillis <= nowMillis &&
     nowMillis - triggerAtMillis <= maxAgeMillis
 
+internal fun hasDhikrTaskMembers(singleDhikrId: String?, groupedDhikrCount: Int): Boolean =
+    !singleDhikrId.isNullOrBlank() || groupedDhikrCount > 0
+
 internal fun shouldScheduleMissedDhikrReminder(
     remindersEnabled: Boolean,
     isDhikr: Boolean,
@@ -192,7 +195,7 @@ internal object DailyPlanAlarmScheduler {
                 val missedAt = dueAt + 30L * 60_000L
                 if (shouldScheduleMissedDhikrReminder(
                         remindersEnabled = missedRemindersEnabled,
-                        isDhikr = dhikrId != null,
+                        isDhikr = hasDhikrTaskMembers(dhikrId, task.optJSONArray("dhikrIds")?.length() ?: 0),
                         isPriority = task.optBoolean("priority", false),
                         isCompleted = task.optBoolean("completed", false),
                         missedAtMillis = missedAt,
