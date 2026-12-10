@@ -7945,96 +7945,101 @@ private fun ContentManagementScreen(
             confirmButton = {
                 TextButton(enabled = !isStorageBusy, onClick = {
                     launchStorageAction("تعذر حفظ مصفوفة المجموعات.") {
+                        // Snapshot Compose state on Main before moving CPU/storage work off-thread.
+                        val membershipSnapshot = matrixMembership.mapValues { (_, ids) -> ids.toSet() }
+                        val orderSnapshot = matrixOrderByGroup.mapValues { (_, ids) -> ids.toList() }
+                        val groupTitleOverridesSnapshot = matrixGroupTitleOverrides.toMap()
+                        val groupOrderSnapshot = groupOrderSnapshot.toList()
                         val revised = withContext(Dispatchers.IO) {
-        val pendingCountSnapshots = mutableListOf<Pair<String, Int>>()
-        val updatedPlacements = buildList {
-            matrixGroups.forEach { group ->
-                val members = matrixMembership[group.key].orEmpty()
-                val existing = matrixPlacementsByScope[group.sectionId to group.subgroupId]
-                    .orEmpty().filter { it.dhikrId in members }
-                val existingByDhikrId = existing.associateBy { it.dhikrId }
-                val requestedOrder = matrixOrderByGroup[group.key].orEmpty()
-                    .filter { it in members }.distinct()
-                val missingFromOrder = (members - requestedOrder.toSet()).sortedBy { dhikrId ->
-                    matrixPlacementById[matrixCountSourceByDhikr[dhikrId]]?.position
-                        ?: Int.MAX_VALUE
-                }
-                val combined = (requestedOrder + missingFromOrder).mapNotNull { dhikrId ->
-                    existingByDhikrId[dhikrId] ?: run {
-                        val source = matrixPlacementById[matrixCountSourceByDhikr[dhikrId]]
-                            ?.takeIf { it.dhikrId == dhikrId }
-                            ?: matrixPlacementsByDhikr[dhikrId]?.firstOrNull()
-                        source?.let {
-                            val newId = "placement-copy-${java.util.UUID.randomUUID()}"
-                            val copied = it.copy(
-                                id = newId,
-                                collection = group.collection,
-                                sectionId = group.sectionId,
-                                sectionTitleAr = group.sectionId?.let { group.sectionTitle },
-                                subgroupId = group.subgroupId,
-                                subgroupTitleAr = group.subgroupTitle
-                            )
-                            val effectiveCount = resolvePlacementEffectiveCount(it)
-                            if (effectiveCount != null) pendingCountSnapshots += newId to effectiveCount
-                            copied
+            val pendingCountSnapshots = mutableListOf<Pair<String, Int>>()
+            val updatedPlacements = buildList {
+                matrixGroups.forEach { group ->
+                    val members = membershipSnapshot[group.key].orEmpty()
+                    val existing = matrixPlacementsByScope[group.sectionId to group.subgroupId]
+                        .orEmpty().filter { it.dhikrId in members }
+                    val existingByDhikrId = existing.associateBy { it.dhikrId }
+                    val requestedOrder = orderSnapshot[group.key].orEmpty()
+                        .filter { it in members }.distinct()
+                    val missingFromOrder = (members - requestedOrder.toSet()).sortedBy { dhikrId ->
+                        matrixPlacementById[matrixCountSourceByDhikr[dhikrId]]?.position
+                            ?: Int.MAX_VALUE
+                    }
+                    val combined = (requestedOrder + missingFromOrder).mapNotNull { dhikrId ->
+                        existingByDhikrId[dhikrId] ?: run {
+                            val source = matrixPlacementById[matrixCountSourceByDhikr[dhikrId]]
+                                ?.takeIf { it.dhikrId == dhikrId }
+                                ?: matrixPlacementsByDhikr[dhikrId]?.firstOrNull()
+                            source?.let {
+                                val newId = "placement-copy-${java.util.UUID.randomUUID()}"
+                                val copied = it.copy(
+                                    id = newId,
+                                    collection = group.collection,
+                                    sectionId = group.sectionId,
+                                    sectionTitleAr = group.sectionId?.let { group.sectionTitle },
+                                    subgroupId = group.subgroupId,
+                                    subgroupTitleAr = group.subgroupTitle
+                                )
+                                val effectiveCount = resolvePlacementEffectiveCount(it)
+                                if (effectiveCount != null) pendingCountSnapshots += newId to effectiveCount
+                                copied
+                            }
                         }
                     }
-                }
-                combined.forEachIndexed { index, placement ->
-                    val sectionGroup = matrixGroupByScope[placement.sectionId to null]
-                    val subgroupGroup = placement.subgroupId?.let {
-                        matrixGroupByScope[placement.sectionId to it]
+                    combined.forEachIndexed { index, placement ->
+                        val sectionGroup = matrixGroupByScope[placement.sectionId to null]
+                        val subgroupGroup = placement.subgroupId?.let {
+                            matrixGroupByScope[placement.sectionId to it]
+                        }
+                        add(
+                            placement.copy(
+                                position = index + 1,
+                                sectionTitleAr = sectionGroup?.let {
+                                    groupTitleOverridesSnapshot[it.key] ?: it.sectionTitle
+                                } ?: placement.sectionTitleAr,
+                                subgroupTitleAr = subgroupGroup?.let {
+                                    groupTitleOverridesSnapshot[it.key] ?: it.subgroupTitle
+                                } ?: placement.subgroupTitleAr
+                            )
+                        )
                     }
-                    add(
-                        placement.copy(
-                            position = index + 1,
-                            sectionTitleAr = sectionGroup?.let {
-                                matrixGroupTitleOverrides[it.key] ?: it.sectionTitle
-                            } ?: placement.sectionTitleAr,
-                            subgroupTitleAr = subgroupGroup?.let {
-                                matrixGroupTitleOverrides[it.key] ?: it.subgroupTitle
-                            } ?: placement.subgroupTitleAr
+                }
+                matrixPackage.dhikr.forEach { record ->
+                    val hasMembership = matrixGroups.any { group ->
+                        record.id in membershipSnapshot[group.key].orEmpty()
+                    }
+                    if (!hasMembership) {
+                        val fallback = matrixPackage.placements.firstOrNull { it.dhikrId == record.id }
+                            ?: error("لا يوجد موضع مصدر محفوظ للذكر: ${record.id}")
+                        add(
+                            fallback.copy(
+                                id = fallback.id,
+                                collection = DhikrCollection.GENERAL,
+                                position = 1,
+                                sectionId = null,
+                                sectionTitleAr = null,
+                                subgroupId = null,
+                                subgroupTitleAr = null
+                            )
                         )
-                    )
+                    }
                 }
             }
-            matrixPackage.dhikr.forEach { record ->
-                val hasMembership = matrixGroups.any { group ->
-                    record.id in matrixMembership[group.key].orEmpty()
+            try {
+                pendingCountSnapshots.forEach { (placementId, count) ->
+                    countRulesRepository.initializeCopiedPlacementOverride(placementId, count)
                 }
-                if (!hasMembership) {
-                    val fallback = matrixPackage.placements.firstOrNull { it.dhikrId == record.id }
-                        ?: error("لا يوجد موضع مصدر محفوظ للذكر: ${record.id}")
-                    add(
-                        fallback.copy(
-                            id = fallback.id,
-                            collection = DhikrCollection.GENERAL,
-                            position = 1,
-                            sectionId = null,
-                            sectionTitleAr = null,
-                            subgroupId = null,
-                            subgroupTitleAr = null
-                        )
-                    )
+                repository.reviseStagedPlacements(
+                    matrixPackage.batch.id,
+                    matrixPackage.batch.revision,
+                    updatedPlacements,
+                    groupOrderSnapshot
+                )
+            } catch (failure: Exception) {
+                pendingCountSnapshots.forEach { (placementId, _) ->
+                    runCatching { countRulesRepository.savePlacementOverride(placementId, null) }
                 }
+                throw failure
             }
-        }
-        try {
-            pendingCountSnapshots.forEach { (placementId, count) ->
-                countRulesRepository.initializeCopiedPlacementOverride(placementId, count)
-            }
-            repository.reviseStagedPlacements(
-                matrixPackage.batch.id,
-                matrixPackage.batch.revision,
-                updatedPlacements,
-                matrixGroupOrder
-            )
-        } catch (failure: Exception) {
-            pendingCountSnapshots.forEach { (placementId, _) ->
-                runCatching { countRulesRepository.savePlacementOverride(placementId, null) }
-            }
-            throw failure
-        }
                         }
                         staged = revised
                         screenPrefs.edit()
