@@ -7298,6 +7298,19 @@ private fun ContentManagementScreen(
         val countRulesRepository = remember(context) {
             ai.bfb.azkar.data.user.SharedPreferencesIjtihadiCountRulesRepository(context.applicationContext)
         }
+        fun resolvePlacementEffectiveCount(placement: DhikrPlacement): Int? =
+            countRulesRepository.resolve(
+                sourceCount = placement.repetition.defaultCount,
+                groupId = placement.sectionId,
+                rules = countRulesRepository.loadRules(),
+                placementOverride = countRulesRepository.loadPlacementOverrides()[placement.id],
+                sourceFileIjtihadiCount = placement.repetition.ijtihadiCount,
+                placementGroupIds = setOfNotNull(placement.sectionId, placement.subgroupId),
+                placementGroupDepths = buildMap {
+                    placement.sectionId?.let { put(it, 1) }
+                    placement.subgroupId?.let { put(it, 2) }
+                }
+            ).effectiveCount
         val filteredRecords = matrixPackage.dhikr.filter { record ->
             matrixQuery.isBlank() || record.titleAr.contains(matrixQuery, ignoreCase = true) ||
                 record.bodyAr.contains(matrixQuery, ignoreCase = true)
@@ -7378,7 +7391,7 @@ private fun ContentManagementScreen(
                                                     DropdownMenuItem(
                                                         text = {
                                                             Text(
-                                                                "${choice.sectionTitleAr.orEmpty()}${choice.subgroupTitleAr?.let { " / $it" }.orEmpty()} • ${choice.repetition.ijtihadiCount ?: choice.repetition.defaultCount?.toString() ?: "غير محدد"}",
+                                                                "${choice.sectionTitleAr.orEmpty()}${choice.subgroupTitleAr?.let { " / $it" }.orEmpty()} • العدد الحالي: ${resolvePlacementEffectiveCount(choice)?.toString() ?: "غير محدد"}",
                                                                 fontSize = 10.sp
                                                             )
                                                         },
@@ -7446,18 +7459,7 @@ private fun ContentManagementScreen(
                                             subgroupId = group.subgroupId,
                                             subgroupTitleAr = group.subgroupTitle
                                         )
-                                        val effectiveCount = countRulesRepository.resolve(
-                                            sourceCount = it.repetition.defaultCount,
-                                            groupId = it.sectionId,
-                                            rules = countRulesRepository.loadRules(),
-                                            placementOverride = countRulesRepository.loadPlacementOverrides()[it.id],
-                                            sourceFileIjtihadiCount = it.repetition.ijtihadiCount,
-                                            placementGroupIds = setOfNotNull(it.sectionId, it.subgroupId),
-                                            placementGroupDepths = buildMap {
-                                                it.sectionId?.let { id -> put(id, 1) }
-                                                it.subgroupId?.let { id -> put(id, 2) }
-                                            }
-                                        ).effectiveCount
+                                        val effectiveCount = resolvePlacementEffectiveCount(it)
                                         if (effectiveCount != null) pendingCountSnapshots += newId to effectiveCount
                                         copied
                                     }
