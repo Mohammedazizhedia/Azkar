@@ -7322,11 +7322,9 @@ private fun ContentManagementScreen(
         fun resolvePlacementEffectiveCount(placement: DhikrPlacement): Int? =
             countRulesRepository.resolve(
                 sourceCount = placement.repetition.defaultCount,
-                groupId = placement.sectionId,
-                rules = countRulesRepository.loadRules(),
-                placementOverride = countRulesRepository.loadPlacementOverrides()[placement.id],
-                sourceFileIjtihadiCount = placement.repetition.ijtihadiCount,
                 placementGroupIds = setOfNotNull(placement.sectionId, placement.subgroupId),
+                placementId = placement.id,
+                sourceFileIjtihadiCount = placement.repetition.ijtihadiCount,
                 placementGroupDepths = buildMap {
                     placement.sectionId?.let { put(it, 1) }
                     placement.subgroupId?.let { put(it, 2) }
