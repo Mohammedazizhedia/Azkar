@@ -105,4 +105,4 @@ This is a documentation-only refresh. No app source, package ID, version/build i
 - PR #98 adds a typed placement-level trigger model and pure matcher for Islamic event, Hijri month/date/range and weekday rules.
 - Content schema v1, JSON codec and V11/legacy JSON importer accept optional `occasionTriggers`; absent fields remain backward compatible.
 - Existing `timingNoteAr` remains display-only. No canonical V11 mappings have been inferred or added.
-- Latest exact-head CI: run #48595588287 on `918d1b61838f383ddcc2fc51eedbdf466c243df9`, pending at last check. No APK/device test/merge.
+- Latest exact-head CI: run #48595588287 on `918d1b61838f383ddcc2fc51eedbdf466c243df9`, cancelled before any jobs started; no exact-head validation. No APK/device test/merge.
