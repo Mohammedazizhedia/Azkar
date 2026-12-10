@@ -72,7 +72,8 @@ class ContentPackageJsonCodecTest {
                     selectionPolicy = CountSelectionPolicy.FIXED
                 )
             )
-        )
+        ),
+        groupOrder = listOf("section:morning", "subgroup:morning:after-fajr", "collection:general")
     )
 
     @Test
@@ -91,6 +92,23 @@ class ContentPackageJsonCodecTest {
         )
         assertThrows(IllegalArgumentException::class.java) {
             ContentPackageJsonCodec.decode(invalid)
+        }
+    }
+
+    @Test
+    fun legacyPackageWithoutGroupOrderDecodesWithSourceDefault() {
+        val root = org.json.JSONObject(ContentPackageJsonCodec.encode(packageFixture()))
+        root.remove("groupOrder")
+        val decoded = ContentPackageJsonCodec.decode(root.toString())
+        assertEquals(emptyList<String>(), decoded.groupOrder)
+    }
+
+    @Test
+    fun groupOrderRejectsDuplicateKeys() {
+        val root = org.json.JSONObject(ContentPackageJsonCodec.encode(packageFixture()))
+        root.put("groupOrder", org.json.JSONArray(listOf("section:morning", "section:morning")))
+        assertThrows(IllegalArgumentException::class.java) {
+            ContentPackageJsonCodec.decode(root.toString())
         }
     }
 
