@@ -1517,7 +1517,7 @@ internal fun DailyPlanDashboardScreen(
                                         onOpenDhikrSession(resolveDailyPlanDhikrSessionIds(listOf(task), adhkarOptions.map { it.id }), selectedDate)
                                     }
                                     task.kind.name.startsWith("QURAN_") -> onOpenQuran(task, selectedDate)
-                                    task.prayerName != null -> onOpenPrayerAccountability()
+                                    task.prayerName != null -> onOpenPrayerAccountability(task.prayerName)
                                 }
                             }
                         },
