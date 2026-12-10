@@ -7591,7 +7591,16 @@ private fun ContentManagementScreen(
         var additionalMatrixGroups by remember(matrixPackage.batch.id, matrixPackage.batch.revision) {
             mutableStateOf(emptyList<ContentMatrixGroupOption>())
         }
-        val matrixGroups = baseMatrixGroups + additionalMatrixGroups
+        var matrixGroupOrder by remember(matrixPackage.batch.id, matrixPackage.batch.revision) {
+            val savedOrder = matrixPackage.groupOrder
+            mutableStateOf(
+                (savedOrder.filter { key -> baseMatrixGroups.any { it.key == key } } +
+                    baseMatrixGroups.map { it.key }.filterNot { it in savedOrder }).distinct()
+            )
+        }
+        val matrixGroups = (baseMatrixGroups + additionalMatrixGroups).sortedBy { group ->
+            matrixGroupOrder.indexOf(group.key).let { if (it < 0) Int.MAX_VALUE else it }
+        }
         var showAddMatrixGroup by remember { mutableStateOf(false) }
         var showRenameMatrixGroup by remember { mutableStateOf(false) }
         var editingMatrixGroup by remember { mutableStateOf<ContentMatrixGroupOption?>(null) }
@@ -7620,15 +7629,43 @@ private fun ContentManagementScreen(
                     .map { it.dhikrId }
             })
         }
-        fun moveMatrixMember(groupKey: String, dhikrId: String, direction: Int) {
-            val currentOrder = matrixOrderByGroup[groupKey].orEmpty()
-            val currentIndex = currentOrder.indexOf(dhikrId)
-            val targetIndex = currentIndex + direction
-            if (currentIndex < 0 || targetIndex !in currentOrder.indices) return
-            matrixOrderByGroup = matrixOrderByGroup + (groupKey to currentOrder.toMutableList().apply {
-                val moved = removeAt(currentIndex)
-                add(targetIndex, moved)
-            })
+        var matrixGroupCenters by remember { mutableStateOf(emptyMap<String, Float>()) }
+        fun reorderMatrixGroup(sourceKey: String, targetKey: String) {
+            if (sourceKey == targetKey) return
+            val source = matrixGroups.firstOrNull { it.key == sourceKey } ?: return
+            val target = matrixGroups.firstOrNull { it.key == targetKey } ?: return
+            val reordered = matrixGroups.toMutableList()
+            when {
+                source.subgroupId == null && target.subgroupId == null -> {
+                    val sourceBlock = reordered.filter { it.sectionId == source.sectionId }
+                    if (sourceBlock.isEmpty()) return
+                    reordered.removeAll(sourceBlock.toSet())
+                    val targetIndex = reordered.indexOfFirst { it.key == targetKey }
+                    if (targetIndex < 0) return
+                    reordered.addAll(targetIndex, sourceBlock)
+                }
+                source.subgroupId != null && target.subgroupId != null &&
+                    source.sectionId == target.sectionId -> {
+                    reordered.removeAll { it.key == sourceKey }
+                    val targetIndex = reordered.indexOfFirst { it.key == targetKey }
+                    if (targetIndex < 0) return
+                    reordered.add(targetIndex, source)
+                }
+                else -> return
+            }
+            matrixGroupOrder = reordered.map { it.key }
+        }
+        fun moveMatrixMemberTo(groupKey: String, dhikrId: String, targetDhikrId: String) {
+            if (dhikrId == targetDhikrId) return
+            val members = matrixMembership[groupKey].orEmpty()
+            if (dhikrId !in members || targetDhikrId !in members) return
+            val currentOrder = matrixOrderByGroup[groupKey].orEmpty().filter { it in members }.toMutableList()
+            val fromIndex = currentOrder.indexOf(dhikrId)
+            val targetIndex = currentOrder.indexOf(targetDhikrId)
+            if (fromIndex < 0 || targetIndex < 0) return
+            val moved = currentOrder.removeAt(fromIndex)
+            currentOrder.add(targetIndex, moved)
+            matrixOrderByGroup = matrixOrderByGroup + (groupKey to currentOrder)
         }
         var matrixQuery by remember(matrixPackage.batch.id, matrixPackage.batch.revision) { mutableStateOf("") }
         var matrixCountSourceByDhikr by remember(matrixPackage.batch.id, matrixPackage.batch.revision) {
@@ -7638,6 +7675,7 @@ private fun ContentManagementScreen(
             })
         }
         val matrixHorizontalScroll = rememberScrollState()
+        val matrixListState = rememberLazyListState()
         val countRulesRepository = remember(context) {
             ai.bfb.azkar.data.user.SharedPreferencesIjtihadiCountRulesRepository(context.applicationContext)
         }
@@ -7662,7 +7700,7 @@ private fun ContentManagementScreen(
             text = {
                 Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        "كل صف ذكر واحد، وكل عمود مجموعة أو مجموعة فرعية. علامة الصح تعني أن الذكر يظهر فيها. للنسخ اترك المجموعة الأصلية محددة وأضف الجديدة؛ وللنقل أزل علامة المجموعة الأصلية وحدد الوجهة. استخدم السهمين ↑ و↓ بجوار التحديد لترتيب الذكر داخل كل مجموعة. اختر مصدر العدد قبل الحفظ ليُنسخ العدد الفعلي ويُحفظ مستقلًا.",
+                        "اسحب مقبض المجموعة لتغيير ترتيب الأعمدة؛ واسحب مقبض الذكر داخل عمود المجموعة لترتيب ظهوره فيها بشكل مستقل. للنسخ اترك المجموعة الأصلية محددة وأضف الوجهة، وللنقل أزل عضوية المصدر. اختر مصدر العدد قبل الحفظ ليُحفظ العدد الفعلي مستقلًا.",
                         color = palette.muted, fontSize = 11.sp, lineHeight = 17.sp
                     )
                     OutlinedTextField(
@@ -7689,27 +7727,48 @@ private fun ContentManagementScreen(
                         Text("الذكر / مصدر العدد", Modifier.width(148.dp), color = palette.text, fontWeight = FontWeight.Bold, fontSize = 10.sp)
                         Row(Modifier.weight(1f).horizontalScroll(matrixHorizontalScroll)) {
                             matrixGroups.forEach { group ->
-                                Box(Modifier.width(112.dp).padding(4.dp), contentAlignment = Alignment.Center) {
-                                    val originalTitle = if (group.subgroupTitle.isNullOrBlank()) group.sectionTitle else group.subgroupTitle
-                                    if (group.sectionId == null) {
-                                        Text(
-                                            originalTitle.orEmpty(),
-                                            color = palette.text, fontSize = 9.sp, textAlign = TextAlign.Center, lineHeight = 13.sp
+                                Box(
+                                    Modifier.width(112.dp).padding(4.dp).onGloballyPositioned { coordinates ->
+                                        matrixGroupCenters = matrixGroupCenters + (
+                                            group.key to (coordinates.positionInRoot().x + coordinates.size.width / 2f)
                                         )
-                                    } else {
-                                        TextButton(
-                                            onClick = {
-                                                editingMatrixGroup = group
-                                                editingMatrixGroupTitle = matrixGroupTitleOverrides[group.key] ?: originalTitle.orEmpty()
-                                                showRenameMatrixGroup = true
-                                            },
-                                            contentPadding = PaddingValues(horizontal = 2.dp, vertical = 0.dp)
-                                        ) {
+                                    },
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    val originalTitle = if (group.subgroupTitle.isNullOrBlank()) group.sectionTitle else group.subgroupTitle
+                                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+                                        Text(
+                                            "⠿",
+                                            modifier = Modifier.size(30.dp).matrixGroupReorderDragHandle(
+                                                groupKey = group.key,
+                                                groupOrder = matrixGroups.map { it.key },
+                                                itemCenters = matrixGroupCenters,
+                                                onDrop = { targetKey -> reorderMatrixGroup(group.key, targetKey) }
+                                            ),
+                                            color = palette.accent,
+                                            fontSize = 17.sp,
+                                            textAlign = TextAlign.Center
+                                        )
+                                        if (group.sectionId == null) {
                                             Text(
-                                                (if (group.subgroupTitle.isNullOrBlank()) "" else "↳ ") +
-                                                    (matrixGroupTitleOverrides[group.key] ?: originalTitle.orEmpty()),
+                                                originalTitle.orEmpty(),
                                                 color = palette.text, fontSize = 9.sp, textAlign = TextAlign.Center, lineHeight = 13.sp
                                             )
+                                        } else {
+                                            TextButton(
+                                                onClick = {
+                                                    editingMatrixGroup = group
+                                                    editingMatrixGroupTitle = matrixGroupTitleOverrides[group.key] ?: originalTitle.orEmpty()
+                                                    showRenameMatrixGroup = true
+                                                },
+                                                contentPadding = PaddingValues(horizontal = 2.dp, vertical = 0.dp)
+                                            ) {
+                                                Text(
+                                                    (if (group.subgroupTitle.isNullOrBlank()) "↳ " else "") +
+                                                        (matrixGroupTitleOverrides[group.key] ?: originalTitle.orEmpty()),
+                                                    color = palette.text, fontSize = 9.sp, textAlign = TextAlign.Center, lineHeight = 13.sp
+                                                )
+                                            }
                                         }
                                     }
                                 }
@@ -7718,7 +7777,8 @@ private fun ContentManagementScreen(
                     }
                     HorizontalDivider(color = palette.accent.copy(alpha = .3f))
                     LazyColumn(
-                        Modifier.fillMaxWidth().heightIn(max = 390.dp),
+                        state = matrixListState,
+                        modifier = Modifier.fillMaxWidth().heightIn(max = 390.dp),
                         verticalArrangement = Arrangement.spacedBy(2.dp)
                     ) {
                         items(filteredRecords, key = { it.id }) { record ->
@@ -7790,26 +7850,21 @@ private fun ContentManagementScreen(
                                                     }
                                                 )
                                                 if (checked) {
-                                                    Column {
-                                                        TextButton(
-                                                            onClick = { moveMatrixMember(group.key, record.id, -1) },
-                                                            enabled = matrixOrderByGroup[group.key].orEmpty().indexOf(record.id) > 0,
-                                                            contentPadding = PaddingValues(0.dp),
-                                                            modifier = Modifier.width(22.dp).height(18.dp)
-                                                        ) { Text("↑", fontSize = 9.sp, lineHeight = 10.sp) }
-                                                        TextButton(
-                                                            onClick = {
-                                                                val order = matrixOrderByGroup[group.key].orEmpty()
-                                                                if (order.indexOf(record.id) in 0 until (order.size - 1)) {
-                                                                    moveMatrixMember(group.key, record.id, 1)
-                                                                }
-                                                            },
-                                                            enabled = matrixOrderByGroup[group.key].orEmpty().indexOf(record.id) in
-                                                                0 until (matrixOrderByGroup[group.key].orEmpty().size - 1),
-                                                            contentPadding = PaddingValues(0.dp),
-                                                            modifier = Modifier.width(22.dp).height(18.dp)
-                                                        ) { Text("↓", fontSize = 9.sp, lineHeight = 10.sp) }
-                                                    }
+                                                    Text(
+                                                        "⠿",
+                                                        modifier = Modifier.size(36.dp).dhikrReorderDragHandle(
+                                                            dhikrId = record.id,
+                                                            listState = matrixListState,
+                                                            visibleIds = filteredRecords
+                                                                .filter { it.id in matrixMembership[group.key].orEmpty() }
+                                                                .map { it.id },
+                                                            onDrop = { targetId -> moveMatrixMemberTo(group.key, record.id, targetId) },
+                                                            onTargetChanged = { }
+                                                        ),
+                                                        color = palette.accent,
+                                                        fontSize = 18.sp,
+                                                        textAlign = TextAlign.Center
+                                                    )
                                                 }
                                             }
                                         }
@@ -7911,7 +7966,8 @@ private fun ContentManagementScreen(
                             repository.reviseStagedPlacements(
                                 matrixPackage.batch.id,
                                 matrixPackage.batch.revision,
-                                updatedPlacements
+                                updatedPlacements,
+                                matrixGroupOrder
                             )
                         } catch (failure: Exception) {
                             pendingCountSnapshots.forEach { (placementId, _) ->
@@ -8063,6 +8119,7 @@ private fun ContentManagementScreen(
                                 )
                             }
                             additionalMatrixGroups = additionalMatrixGroups + group
+                            matrixGroupOrder = matrixGroupOrder + group.key
                             matrixMembership = matrixMembership + (group.key to emptySet())
                             matrixOrderByGroup = matrixOrderByGroup + (group.key to emptyList())
                             newMatrixGroupTitle = ""
