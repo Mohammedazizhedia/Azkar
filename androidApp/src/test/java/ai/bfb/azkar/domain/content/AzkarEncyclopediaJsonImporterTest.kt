@@ -148,6 +148,19 @@ class AzkarEncyclopediaJsonImporterTest {
     }
 
     @Test
+    fun importsExplicitNamesAndWhenToSayMetadataFromV11MasterRows() {
+        val root = JSONObject(originalSourceFile().readText(Charsets.UTF_8))
+        root.getJSONArray("master_items").getJSONObject(0)
+            .put("titleAr", "اسم ذكر صريح")
+            .put("when_to_say", "عند رؤية الهلال")
+        val imported = AzkarEncyclopediaJsonImporter.importDraft(root.toString(), "occasion-v11-test")
+        val canonical = imported.dhikr.single { it.id == "encyclopedia-v11-001" }
+        val placement = imported.placements.single { it.dhikrId == canonical.id }
+        assertEquals("اسم ذكر صريح", canonical.titleAr)
+        assertEquals("عند رؤية الهلال", placement.timingNoteAr)
+    }
+
+    @Test
     fun bothSurahAlMulkSourceCopiesRemainInV11ButAreNotImportedAsDhikr() {
         val sourceText = originalSourceFile().readText(Charsets.UTF_8)
         val root = org.json.JSONObject(sourceText)
