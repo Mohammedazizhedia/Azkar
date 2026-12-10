@@ -104,6 +104,7 @@ data class DhikrPlacement(
     val position: Int,
     val repetition: RepetitionDefinition,
     val timingNoteAr: String? = null,
+    val occasionTriggers: List<HijriOccasionTrigger> = emptyList(),
     val sectionId: String? = null,
     val sectionTitleAr: String? = null,
     val subgroupId: String? = null,
@@ -121,6 +122,9 @@ data class DhikrPlacement(
             "A subgroup requires its section and Arabic title"
         }
         require(sourceItemId == null || sourceItemId >= 1)
+        require(occasionTriggers.map { it.id }.distinct().size == occasionTriggers.size) {
+            "Occasion trigger IDs must be unique within a placement"
+        }
     }
 }
 
