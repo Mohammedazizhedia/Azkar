@@ -9,6 +9,13 @@ import java.time.LocalTime
 import java.time.ZoneId
 
 class DailyPlanAlarmSchedulerTest {
+    @Test fun groupedRoutineCountsAsDhikrForMissedReminderEligibility() {
+        assertTrue(hasDhikrTaskMembers(null, 3))
+        assertTrue(hasDhikrTaskMembers("single", 0))
+        assertFalse(hasDhikrTaskMembers(null, 0))
+        assertTrue(shouldScheduleMissedDhikrReminder(true, hasDhikrTaskMembers(null, 3), true, false, 10_001L, 10_000L))
+    }
+
     @Test fun missedReminderRequiresGlobalAndMissedReminderSettings() {
         assertEquals(false, shouldScheduleMissedDhikrReminder(false, true, true, false, 10_000L, 1_000L))
     }
