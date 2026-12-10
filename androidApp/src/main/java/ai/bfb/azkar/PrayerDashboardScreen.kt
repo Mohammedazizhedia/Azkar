@@ -121,12 +121,13 @@ internal fun PrayerDashboardScreen(
     var clock by remember { mutableLongStateOf(System.currentTimeMillis()) }
     BackHandler(onBack = onBack)
     LaunchedEffect(Unit) {
-        // The dashboard's date/solar/timetable content only needs minute precision.
-        // The visible countdown owns its one-second ticker in PrayerCountdownCard.
+        // Date, solar-progress and timetable content do not need second precision.
+        // Refresh this parent at a modest cadence; the visible countdown owns its
+        // independent one-second ticker in PrayerCountdownCard.
         while (true) {
             val nowMillis = System.currentTimeMillis()
             clock = nowMillis
-            delay(60_000L - (nowMillis % 60_000L))
+            delay(15_000L - (nowMillis % 15_000L))
         }
     }
     val now = remember(settings, clock) {
@@ -146,8 +147,8 @@ internal fun PrayerDashboardScreen(
         }
     }
     val current = if (now != null && scheduleResult.isSuccess) {
-        val (_, today, tomorrow) = scheduleResult.getOrThrow()
-        Triple(now, today, PrayerCountdownCalculator.nextPrayer(now, today, tomorrow))
+        val (_, today, _) = scheduleResult.getOrThrow()
+        now to today
     } else null
     val formatter = clockFormatter(timeFormatPreference, context)
     var showMonthlyTimetable by remember { mutableStateOf(false) }
