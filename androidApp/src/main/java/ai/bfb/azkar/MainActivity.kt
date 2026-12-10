@@ -6617,7 +6617,7 @@ private fun readBytesLimited(input: InputStream, maxBytes: Int): ByteArray {
 
 private data class ContentMatrixGroupOption(
     val key: String,
-    val sectionId: String,
+    val sectionId: String?,
     val sectionTitle: String,
     val subgroupId: String?,
     val subgroupTitle: String?,
@@ -7259,7 +7259,15 @@ private fun ContentManagementScreen(
                     collection = first.collection
                 )
             }.distinctBy { it.key }
-                .sortedWith(compareBy<ContentMatrixGroupOption>({ it.sectionTitle }, { it.subgroupTitle.orEmpty() }))
+                .sortedWith(compareBy<ContentMatrixGroupOption>({ it.sectionTitle }, { it.subgroupTitle.orEmpty() })) +
+                ContentMatrixGroupOption(
+                    key = "collection:general",
+                    sectionId = null,
+                    sectionTitle = "المجموعة العامة",
+                    subgroupId = null,
+                    subgroupTitle = null,
+                    collection = DhikrCollection.GENERAL
+                )
         }
         var additionalMatrixGroups by remember(matrixPackage.batch.id, matrixPackage.batch.revision) {
             mutableStateOf(emptyList<ContentMatrixGroupOption>())
@@ -7431,7 +7439,7 @@ private fun ContentManagementScreen(
                                             id = newId,
                                             collection = group.collection,
                                             sectionId = group.sectionId,
-                                            sectionTitleAr = group.sectionTitle,
+                                            sectionTitleAr = group.sectionId?.let { group.sectionTitle },
                                             subgroupId = group.subgroupId,
                                             subgroupTitleAr = group.subgroupTitle
                                         )
