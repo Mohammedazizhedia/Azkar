@@ -522,3 +522,5 @@ The Debug application remains isolated as `ai.bfb.azkar.debug`. CI must use a pr
 - Move preserves placement identity and count; copy creates a new placement and must carry the active source-placement count as an independent destination override. New group numbering is appended locally.
 - Preserve the V11 source verbatim. Reconcile the actual workbook and JSON before any migration; current Dropbox contains a V10 XLSX and a V11 JSON only.
 - Implementation is isolated in Draft PR #98; merge only after exact-head CI, review, and explicit user approval. No APK build.
+
+- Copying an existing placement snapshots its current effective count into an independent destination override. Later source edits/rule changes do not silently change the copied placement. Moving keeps the original placement ID and therefore its existing override.
