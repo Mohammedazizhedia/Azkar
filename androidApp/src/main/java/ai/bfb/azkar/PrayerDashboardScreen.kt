@@ -759,9 +759,6 @@ internal fun PrayerDashboardScreen(
     }
 }
 
-
-@Composable
-
 @Composable
 private fun PrayerCountdownCard(
     settings: PrayerDashboardPreferences,
@@ -854,6 +851,7 @@ private fun PrayerCountdownCard(
     }
 }
 
+@Composable
 private fun PrayerSetupDialog(
     initial: PrayerDashboardPreferences?,
     externalError: String?,
