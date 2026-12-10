@@ -2260,3 +2260,12 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Added `initializeCopiedPlacementOverride(destinationPlacementId, sourceActiveCount)` to snapshot the source placement's current active count into a new independent destination override. The move/copy UI/service still needs to invoke it when copying an existing placement.
 
 - Source audit clarification: GitHub V11 JSON internally identifies as V11 (291 records) but all inspected `custom_count` values are blank. Dropbox's file named V11 JSON internally identifies as V10; the available XLSX is V10 only. Library search found no V11 XLSX. User-authored Excel ijtihadi values must not be reconstructed from blank JSON or replaced with generated values; exact V11 workbook is required only for reconciliation/migration.
+
+
+## 2026-12-10 — UI integration checkpoint
+
+- Added a conditional-rule editor to the existing group settings UI, including global and selected group/subgroup scopes.
+- Wired rule evaluation into the active target resolver and added searchable per-placement override editing backed by the persistent repository.
+- Saving/removing a placement override updates the active target and linked Daily Plan target only when the target is not a manually customized dhikr target; current progress is left unchanged.
+- Dhikr cards now show the source count and exact source repetition wording, and explicitly label an active ijtihadi target as an additional personal choice rather than a source count.
+- Actual placement move/copy UI and invocation of the copy-count snapshot helper remain pending. Exact-head CI is pending.
