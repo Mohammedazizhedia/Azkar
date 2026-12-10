@@ -63,18 +63,18 @@ class SharedPreferencesIjtihadiCountRulesRepositoryTest {
         )
         assertEquals(
             13,
-            repository.resolve(7, setOf("morning", "morning-subgroup"), "morning-1", 9).effectiveCount
+            repository.resolve(7, setOf("morning", "morning-subgroup"), "morning-1", 9, mapOf("morning" to 1, "morning-subgroup" to 2)).effectiveCount
         )
         assertEquals(
             11,
-            repository.resolve(7, setOf("morning"), "morning-2", 9).effectiveCount
+            repository.resolve(7, setOf("morning"), "morning-2", 9, mapOf("morning" to 1)).effectiveCount
         )
         assertEquals(
             9,
-            repository.resolve(3, setOf("morning", "morning-subgroup"), "morning-1", 9).effectiveCount
+            repository.resolve(3, setOf("morning", "morning-subgroup"), "morning-1", 9, mapOf("morning" to 1, "morning-subgroup" to 2)).effectiveCount
         )
         repository.savePlacementOverride("morning-1", 15)
-        val resolved = repository.resolve(7, setOf("morning", "morning-subgroup"), "morning-1", 9)
+        val resolved = repository.resolve(7, setOf("morning", "morning-subgroup"), "morning-1", 9, mapOf("morning" to 1, "morning-subgroup" to 2))
         assertEquals(15, resolved.effectiveCount)
         assertEquals(DhikrCountOrigin.PLACEMENT_OVERRIDE, resolved.origin)
     }
