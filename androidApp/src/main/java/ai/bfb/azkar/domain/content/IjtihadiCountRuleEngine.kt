@@ -61,7 +61,8 @@ object IjtihadiCountRuleEngine {
         groupId: String?,
         rules: List<IjtihadiCountRule>,
         placementOverride: Int? = null,
-        sourceFileIjtihadiCount: Int? = null
+        sourceFileIjtihadiCount: Int? = null,
+        placementGroupIds: Set<String> = emptySet()
     ): ResolvedDhikrCount {
         require(placementOverride == null || placementOverride > 0)
         require(sourceFileIjtihadiCount == null || sourceFileIjtihadiCount > 0)
@@ -78,7 +79,7 @@ object IjtihadiCountRuleEngine {
         }
         val matching = rules.filter { rule ->
             rule.enabled && rule.sourceCount == sourceCount &&
-                (rule.isGlobal || (groupId != null && groupId in rule.groupIds))
+                (rule.isGlobal || rule.groupIds.any { it == groupId || it in placementGroupIds })
         }
         if (matching.isEmpty()) {
             return if (sourceFileIjtihadiCount != null) {
