@@ -49,7 +49,8 @@ class DhikrPlacementOperationsTest {
         assertEquals(10, moved.position)
         assertEquals(100, moved.repetition.ijtihadiCount)
         assertEquals("morning", moved.sectionId)
-        assertEquals(9, result.count { it.sectionId == "evening" })
+        assertEquals(10, result.count { it.sectionId == "morning" })
+        assertEquals(0, result.count { it.sectionId == "evening" })
     }
 
     @Test(expected = IllegalArgumentException::class)
