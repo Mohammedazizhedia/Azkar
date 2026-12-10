@@ -75,7 +75,9 @@
 
 ### المرحلة 3 — بيانات الاسم والمناسبة والتقويم
 - [ ] إضافة اسم معتمد ووقت القول/المناسبة دون المساس بالنص الأصلي.
-- [ ] تعريف مناسبات منظمة ومصدر توثيقها.
+- [x] تعريف نموذج مناسبات منظم (حدث إسلامي/شهر هجري/تاريخ/مدى أيام/يوم أسبوع) مع مرجع مصدر اختياري.
+- [x] إضافة مطابقة صريحة بين قواعد المناسبة ويوم التقويم؛ لا يتم استنتاج قواعد من النص الحر.
+- [ ] ربط المطابقة بواجهة العرض والخطة اليومية والتنبيهات مع تفعيل اختياري.
 - [ ] ربط آمن بالتقويم الهجري وبأوقات الصلاة؛ التمييز بين الحساب ورؤية الهلال.
 - [ ] اختبارات المناطق الزمنية وتغير التاريخ الهجري وسياسة تأكيد الرؤية.
 
@@ -177,6 +179,14 @@
 - [x] XLSX and JSON import of `timingNoteAr`; display on cards/Focus Mode; device-only personal editing and persistence.
 - [x] Explicit source titles preserved; unnamed records use `ذكر رقم N` based on placement position rather than global source ID.
 - [x] Regression tests for XLSX/JSON occasion metadata and local numbering, plus Android persistence/backward compatibility test for personal timing edits.
+
+### Structured occasion trigger foundation — 2026-12-10
+- [x] Added typed trigger rules for named Islamic events, Hijri months, exact Hijri dates, inclusive Hijri day ranges and ISO weekdays.
+- [x] Added a pure matcher that selects only placements carrying an explicit structured trigger.
+- [x] Added backward-compatible content-package JSON encode/decode and source importer support; free-text timing notes remain unchanged and are never heuristically converted.
+- [x] Added unit coverage for event/date/month/range/weekday matching, validation and JSON round-trip/import.
+- [ ] Add reviewed trigger mappings to source content; none are auto-inferred from legacy prose.
+- [ ] Connect matching results to the optional occasion center, upcoming-event preview, Daily Plan suggestions and reminders.
 
 ### Still pending
 - [ ] Structured Hijri date/month/event trigger model and automatic surfacing of occasion adhkar.
