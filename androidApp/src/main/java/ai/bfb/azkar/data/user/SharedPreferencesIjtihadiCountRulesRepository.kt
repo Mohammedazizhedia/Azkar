@@ -50,7 +50,8 @@ internal class SharedPreferencesIjtihadiCountRulesRepository(
         sourceCount: Int?,
         placementGroupIds: Set<String>,
         placementId: String?,
-        sourceFileIjtihadiCount: Int? = null
+        sourceFileIjtihadiCount: Int? = null,
+        placementGroupDepths: Map<String, Int> = emptyMap()
     ): ResolvedDhikrCount = synchronized(storageLock) {
         val overrides = decodeOverrides(prefs.getString(KEY_PLACEMENT_OVERRIDES, null))
         val rules = decodeRules(prefs.getString(KEY_RULES, null)).also(IjtihadiCountRuleEngine::validate)
@@ -61,7 +62,8 @@ internal class SharedPreferencesIjtihadiCountRulesRepository(
             rules = rules,
             placementOverride = override,
             sourceFileIjtihadiCount = sourceFileIjtihadiCount,
-            placementGroupIds = placementGroupIds
+            placementGroupIds = placementGroupIds,
+            placementGroupDepths = placementGroupDepths
         )
     }
 
