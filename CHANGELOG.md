@@ -1394,3 +1394,5 @@ Quran metadata provenance audit
 - Added move/copy placement operations with local numbering and preserved active repetition settings.
 - Fixed importer and MainActivity so explicit source-file ijtihadi counts are honored and missing values do not default to 7.
 - Added unit and Android instrumentation tests. Exact-head CI is pending; PR #98 remains Draft/open/unmerged. No APK or device test.
+
+- Added a repository helper and Android test for copying the source placement's active count into an independent destination override; caller wiring remains pending.
