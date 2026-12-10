@@ -1452,3 +1452,12 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - Count repository now has `initializeCopiedPlacementOverride` to seed a copied placement from its source's current active count as an independent override. The actual copy action still needs to call this helper.
 
 - Source-file audit: GitHub V11 JSON declares V11 but all inspected `custom_count` values are blank. Dropbox's file named V11 JSON internally declares V10, and the only available XLSX is V10. No V11 XLSX was found in Library. Preserve the user's manually entered workbook counts; do not reconstruct from blank JSON or use V10 as a substitute. Ask for the exact V11 workbook only at the reconciliation/migration stage.
+
+
+## Handover update — count UI integration — 2026-12-10
+
+- New code in MainActivity adds a searchable per-placement ijtihadi override editor, wires persistent save/remove operations, and refreshes the target/Daily Plan target without resetting progress.
+- The group settings now contain a global/scoped conditional rule editor.
+- Dhikr cards display the source-defined count/source wording and distinguish an active ijtihadi target.
+- Still open: actual move/copy UI, invoking the copied-placement count snapshot helper, centralized multi-membership encyclopedia screen, occasion/name schema and Hijri calendar triggers, exact V11 workbook reconciliation.
+- CI run for the current source checkpoint must be checked by exact head; no APK/device/merge.
