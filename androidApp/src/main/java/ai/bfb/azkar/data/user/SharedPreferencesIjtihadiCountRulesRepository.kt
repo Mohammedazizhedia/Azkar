@@ -2,7 +2,6 @@ package ai.bfb.azkar.data.user
 
 import android.content.Context
 import android.content.SharedPreferences
-import ai.bfb.azkar.domain.content.ConflictingIjtihadiCountRulesException
 import ai.bfb.azkar.domain.content.DhikrCountOrigin
 import ai.bfb.azkar.domain.content.IjtihadiCountRule
 import ai.bfb.azkar.domain.content.IjtihadiCountRuleEngine
@@ -25,6 +24,8 @@ internal class SharedPreferencesIjtihadiCountRulesRepository(
     }
 
     fun saveRules(rules: List<IjtihadiCountRule>) = synchronized(storageLock) {
+        val existing = decodeRules(prefs.getString(KEY_RULES, null))
+        IjtihadiCountRuleEngine.validate(existing)
         IjtihadiCountRuleEngine.validate(rules)
         check(prefs.edit().putString(KEY_RULES, encodeRules(rules)).commit()) {
             "Failed to persist ijtihadi count rules."
@@ -50,12 +51,14 @@ internal class SharedPreferencesIjtihadiCountRulesRepository(
         groupId: String?,
         placementId: String?,
         sourceFileIjtihadiCount: Int? = null
-    ): ResolvedDhikrCount {
-        val override = placementId?.let { loadPlacementOverrides()[it] }
-        return IjtihadiCountRuleEngine.resolve(
+    ): ResolvedDhikrCount = synchronized(storageLock) {
+        val overrides = decodeOverrides(prefs.getString(KEY_PLACEMENT_OVERRIDES, null))
+        val rules = decodeRules(prefs.getString(KEY_RULES, null)).also(IjtihadiCountRuleEngine::validate)
+        val override = placementId?.let { overrides[it] }
+        IjtihadiCountRuleEngine.resolve(
             sourceCount = sourceCount,
             groupId = groupId,
-            rules = loadRules(),
+            rules = rules,
             placementOverride = override,
             sourceFileIjtihadiCount = sourceFileIjtihadiCount
         )
