@@ -8312,6 +8312,39 @@ private fun ContentDiffSummary(diff: ContentPackageDiff, palette: Palette) {
 
 
 
+private fun Modifier.matrixGroupReorderDragHandle(
+    groupKey: String,
+    groupOrder: List<String>,
+    itemCenters: Map<String, Float>,
+    onDrop: (String) -> Unit
+): Modifier = pointerInput(groupKey, groupOrder, itemCenters) {
+    kotlinx.coroutines.coroutineScope {
+        var draggedCenterX = 0f
+        var targetKey: String? = null
+        detectDragGesturesAfterLongPress(
+            onDragStart = { touchOffset ->
+                val center = itemCenters[groupKey] ?: 0f
+                draggedCenterX = center + touchOffset.x - size.width / 2f
+                targetKey = null
+            },
+            onDrag = { change, dragAmount ->
+                change.consume()
+                draggedCenterX += dragAmount.x
+                targetKey = groupOrder.asSequence()
+                    .filter { it != groupKey && itemCenters.containsKey(it) }
+                    .minByOrNull { key ->
+                        kotlin.math.abs((itemCenters[key] ?: Float.MAX_VALUE) - draggedCenterX)
+                    }
+            },
+            onDragEnd = {
+                targetKey?.let(onDrop)
+                targetKey = null
+            },
+            onDragCancel = { targetKey = null }
+        )
+    }
+}
+
 private fun Modifier.dhikrReorderDragHandle(
     dhikrId: String,
     listState: LazyListState,
