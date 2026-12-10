@@ -2780,6 +2780,7 @@ private fun AzkarApp(
                 ) {
                     ContentManagementScreen(
                         palette = palette,
+                        activeTargets = targets,
                         onBack = { showContentManagement = false },
                         onContentChanged = { contentRevision++ }
                     )
@@ -6648,6 +6649,7 @@ private data class ContentMatrixGroupOption(
 @Composable
 private fun ContentManagementScreen(
     palette: Palette,
+    activeTargets: Map<String, Int>,
     onBack: () -> Unit,
     onContentChanged: () -> Unit
 ) {
@@ -7320,7 +7322,7 @@ private fun ContentManagementScreen(
             ai.bfb.azkar.data.user.SharedPreferencesIjtihadiCountRulesRepository(context.applicationContext)
         }
         fun resolvePlacementEffectiveCount(placement: DhikrPlacement): Int? =
-            countRulesRepository.resolve(
+            activeTargets[placement.id] ?: countRulesRepository.resolve(
                 sourceCount = placement.repetition.defaultCount,
                 placementGroupIds = setOfNotNull(placement.sectionId, placement.subgroupId),
                 placementId = placement.id,
@@ -7401,7 +7403,7 @@ private fun ContentManagementScreen(
                                                 contentPadding = PaddingValues(horizontal = 2.dp, vertical = 0.dp)
                                             ) {
                                                 Text(
-                                                    "مصدر العدد: ${selectedSource?.sectionTitleAr.orEmpty()}${selectedSource?.subgroupTitleAr?.let { " / $it" }.orEmpty()}",
+                                                    "مصدر العدد: ${selectedSource?.sectionTitleAr ?: "المجموعة العامة"}${selectedSource?.subgroupTitleAr?.let { " / $it" }.orEmpty()} • ${selectedSource?.let { resolvePlacementEffectiveCount(it)?.toString() } ?: "غير محدد"}",
                                                     color = palette.accent, fontSize = 8.sp, maxLines = 2
                                                 )
                                             }
@@ -7466,7 +7468,10 @@ private fun ContentManagementScreen(
                                     }
                                     .sortedBy { it.position }
                                 val existingIds = existing.map { it.dhikrId }.toSet()
-                                val additions = members - existingIds
+                                val additions = (members - existingIds).sortedBy { dhikrId ->
+                                    matrixPackage.placements.firstOrNull { it.id == matrixCountSourceByDhikr[dhikrId] }?.position
+                                        ?: Int.MAX_VALUE
+                                }
                                 val combined = existing + additions.mapNotNull { dhikrId ->
                                     val source = matrixPackage.placements
                                         .firstOrNull { it.id == matrixCountSourceByDhikr[dhikrId] && it.dhikrId == dhikrId }
