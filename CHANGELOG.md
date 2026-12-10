@@ -1429,3 +1429,12 @@ Quran metadata provenance audit
 - Fixed the single Kotlin test compilation error reported by Actions run #48596261162: added the missing `assertTrue` import to `ContentPackageJsonCodecTest.kt`.
 - Test-only import change; no production source, content data, app identity, APK, or device behavior changed.
 - Fresh exact-head CI for commit `c6d2f5b1e79ee4f2542d5318d12c08bddc4355ed` remains pending.
+
+
+## 2026-12-10 — Dedicated Azkar settings center
+
+- Added an الأذكار والعداد settings section and moved global repetition and completion controls into it.
+- Added quick navigation to group rules/counts, per-dhikr settings and advanced reading/typography settings.
+- Added persistent counter haptics and system click-sound switches, wired to the existing increment/decrement interactions.
+- No counter progress, source content, package identity, version/build number or signing configuration was changed.
+- Latest-head CI pending; no APK/device test/merge.
