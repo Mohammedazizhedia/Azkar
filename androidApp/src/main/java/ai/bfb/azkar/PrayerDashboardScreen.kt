@@ -121,9 +121,12 @@ internal fun PrayerDashboardScreen(
     var clock by remember { mutableLongStateOf(System.currentTimeMillis()) }
     BackHandler(onBack = onBack)
     LaunchedEffect(Unit) {
+        // The dashboard's date/solar/timetable content only needs minute precision.
+        // The visible countdown owns its one-second ticker in PrayerCountdownCard.
         while (true) {
-            clock = System.currentTimeMillis()
-            delay(1_000)
+            val nowMillis = System.currentTimeMillis()
+            clock = nowMillis
+            delay(60_000L - (nowMillis % 60_000L))
         }
     }
     val now = remember(settings, clock) {
@@ -145,10 +148,6 @@ internal fun PrayerDashboardScreen(
     val current = if (now != null && scheduleResult.isSuccess) {
         val (_, today, tomorrow) = scheduleResult.getOrThrow()
         Triple(now, today, PrayerCountdownCalculator.nextPrayer(now, today, tomorrow))
-    } else null
-    val previous = if (now != null && scheduleResult.isSuccess) {
-        val (yesterday, today, _) = scheduleResult.getOrThrow()
-        PrayerCountdownCalculator.previousPrayer(now, yesterday, today)
     } else null
     val formatter = clockFormatter(timeFormatPreference, context)
     var showMonthlyTimetable by remember { mutableStateOf(false) }
@@ -194,76 +193,22 @@ internal fun PrayerDashboardScreen(
                     }
                 }
             } else {
-                val now = current.first
                 val today = current.second
-                val next = current.third
-                val lastPrayer = requireNotNull(previous)
-                item {
-                    val seconds = next.remaining.seconds.coerceAtLeast(0)
-                    val intervalSeconds = java.time.Duration.between(lastPrayer.at, next.at).seconds.coerceAtLeast(1)
-                    val elapsedSeconds = lastPrayer.elapsed.seconds.coerceIn(0, intervalSeconds)
-                    val hours = seconds / 3600
-                    val minutes = (seconds % 3600) / 60
-                    val remainingSeconds = seconds % 60
-                    Surface(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(20.dp),
-                        color = surface,
-                    ) {
-                        Column(
-                            Modifier.fillMaxWidth().padding(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(9.dp)
-                        ) {
-                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                    Text("الصلاة القادمة", color = muted, fontSize = 11.sp)
-                                    Text(next.name.arabicLabel, color = text, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                                }
-                                Text(next.at.format(formatter), color = accent, fontSize = 34.sp, fontWeight = FontWeight.ExtraBold)
-                            }
-                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                                Text("المتبقي على الأذان", color = muted, fontSize = 11.sp)
-                                Text("${hours.toString().padStart(2, '0')} س  ${minutes.toString().padStart(2, '0')} د  ${remainingSeconds.toString().padStart(2, '0')} ث", color = text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                            }
-                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                                Text("الصلاة السابقة", color = muted, fontSize = 11.sp)
-                                Text("${lastPrayer.name.arabicLabel} • ${lastPrayer.at.format(formatter)} • منذ ${lastPrayer.elapsed.toHours()} س ${(lastPrayer.elapsed.seconds % 3600) / 60} د", color = text, fontSize = 11.sp, fontWeight = FontWeight.Medium)
-                            }
-                            val nextIqamaSetting = automation.iqamaSettingFor(next.name)
-                            val nextIqamaAt = nextIqamaSetting.reminderAt(next.at)
-                            if (nextIqamaAt != null) {
-                                val iqamaSeconds = java.time.Duration.between(now, nextIqamaAt).seconds.coerceAtLeast(0)
-                                val iqamaHours = iqamaSeconds / 3600
-                                val iqamaMinutes = (iqamaSeconds % 3600) / 60
-                                val iqamaRemainder = iqamaSeconds % 60
-                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                                    Text("تذكير الإقامة الشخصي • ${next.name.arabicLabel}", color = muted, fontSize = 11.sp)
-                                    Text(
-                                        "${iqamaHours.toString().padStart(2, '0')} س ${iqamaMinutes.toString().padStart(2, '0')} د ${iqamaRemainder.toString().padStart(2, '0')} ث",
-                                        color = accent, fontSize = 11.sp, fontWeight = FontWeight.SemiBold
-                                    )
-                                }
-                                val iqamaDescription = when (nextIqamaSetting.mode) {
-                                    IqamaReminderMode.AFTER_ADHAN -> "بعد الأذان بـ ${nextIqamaSetting.delayMinutes} دقيقة حسب إعدادك."
-                                    IqamaReminderMode.FIXED_TIME -> "موعد ثابت ${nextIqamaSetting.fixedTime} حسب التوقيت المحلي."
-                                    IqamaReminderMode.DISABLED -> ""
-                                }
-                                Text("$iqamaDescription وليس موعد إقامة المسجد.", color = muted, fontSize = 10.sp)
-                            }
-                            LinearProgressIndicator(
-                                progress = { (elapsedSeconds.toFloat() / intervalSeconds.toFloat()).coerceIn(0f, 1f) },
-                                modifier = Modifier.fillMaxWidth().height(6.dp).clip(CircleShape),
-                                color = accent,
-                                trackColor = muted.copy(alpha = .16f)
-                            )
-                            HorizontalDivider(color = muted.copy(alpha = .16f))
-                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                                Text(settings?.locationLabel.orEmpty(), color = muted, fontSize = 10.sp)
-                                Text(ArabicDashboardDate.weekday(now.toLocalDate()) + " • " + ArabicDashboardDate.gregorian(now.toLocalDate()) + " • " + ArabicDashboardDate.hijriUmmAlQura(now.toLocalDate()) + " هـ", color = muted, fontSize = 10.sp)
-                            }
-                            Text("التوقيت المحلي • ${now.zone.id}", color = muted, fontSize = 9.sp)
-                        }
-                    }
+                val (yesterdaySchedule, _, tomorrowSchedule) = scheduleResult.getOrThrow()
+                item(key = "prayer_countdown") {
+                    PrayerCountdownCard(
+                        yesterday = yesterdaySchedule,
+                        today = today,
+                        tomorrow = tomorrowSchedule,
+                        automation = automation,
+                        locationLabel = settings?.locationLabel.orEmpty(),
+                        zone = current.first.zone,
+                        formatter = formatter,
+                        surface = surface,
+                        accent = accent,
+                        text = text,
+                        muted = muted
+                    )
                 }
 
                 item {
@@ -812,6 +757,105 @@ internal fun PrayerDashboardScreen(
                     }
             }
         )
+    }
+}
+
+
+
+@Composable
+private fun PrayerCountdownCard(
+    yesterday: PrayerTimesDay,
+    today: PrayerTimesDay,
+    tomorrow: PrayerTimesDay,
+    automation: PrayerAutomationPreferences,
+    locationLabel: String,
+    zone: ZoneId,
+    formatter: DateTimeFormatter,
+    surface: Color,
+    accent: Color,
+    text: Color,
+    muted: Color
+) {
+    // Keep second-by-second state local to this card. The parent dashboard only
+    // refreshes minute-level date, solar-progress and timetable information.
+    var clock by remember(zone, today.date) { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(zone, today.date) {
+        while (true) {
+            clock = System.currentTimeMillis()
+            delay(1_000)
+        }
+    }
+    val now = remember(clock, zone) { Instant.ofEpochMilli(clock).atZone(zone) }
+    val next = remember(now, today, tomorrow) {
+        PrayerCountdownCalculator.nextPrayer(now, today, tomorrow)
+    }
+    val lastPrayer = remember(now, yesterday, today) {
+        PrayerCountdownCalculator.previousPrayer(now, yesterday, today)
+    }
+    val seconds = next.remaining.seconds.coerceAtLeast(0)
+    val intervalSeconds = java.time.Duration.between(lastPrayer.at, next.at).seconds.coerceAtLeast(1)
+    val elapsedSeconds = lastPrayer.elapsed.seconds.coerceIn(0, intervalSeconds)
+    val hours = seconds / 3600
+    val minutes = (seconds % 3600) / 60
+    val remainingSeconds = seconds % 60
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp),
+        color = surface,
+    ) {
+        Column(
+            Modifier.fillMaxWidth().padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(9.dp)
+        ) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text("الصلاة القادمة", color = muted, fontSize = 11.sp)
+                    Text(next.name.arabicLabel, color = text, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                }
+                Text(next.at.format(formatter), color = accent, fontSize = 34.sp, fontWeight = FontWeight.ExtraBold)
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Text("المتبقي على الأذان", color = muted, fontSize = 11.sp)
+                Text("${hours.toString().padStart(2, '0')} س  ${minutes.toString().padStart(2, '0')} د  ${remainingSeconds.toString().padStart(2, '0')} ث", color = text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Text("الصلاة السابقة", color = muted, fontSize = 11.sp)
+                Text("${lastPrayer.name.arabicLabel} • ${lastPrayer.at.format(formatter)} • منذ ${lastPrayer.elapsed.toHours()} س ${(lastPrayer.elapsed.seconds % 3600) / 60} د", color = text, fontSize = 11.sp, fontWeight = FontWeight.Medium)
+            }
+            val nextIqamaSetting = automation.iqamaSettingFor(next.name)
+            val nextIqamaAt = nextIqamaSetting.reminderAt(next.at)
+            if (nextIqamaAt != null) {
+                val iqamaSeconds = java.time.Duration.between(now, nextIqamaAt).seconds.coerceAtLeast(0)
+                val iqamaHours = iqamaSeconds / 3600
+                val iqamaMinutes = (iqamaSeconds % 3600) / 60
+                val iqamaRemainder = iqamaSeconds % 60
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Text("تذكير الإقامة الشخصي • ${next.name.arabicLabel}", color = muted, fontSize = 11.sp)
+                    Text(
+                        "${iqamaHours.toString().padStart(2, '0')} س ${iqamaMinutes.toString().padStart(2, '0')} د ${iqamaRemainder.toString().padStart(2, '0')} ث",
+                        color = accent, fontSize = 11.sp, fontWeight = FontWeight.SemiBold
+                    )
+                }
+                val iqamaDescription = when (nextIqamaSetting.mode) {
+                    IqamaReminderMode.AFTER_ADHAN -> "بعد الأذان بـ ${nextIqamaSetting.delayMinutes} دقيقة حسب إعدادك."
+                    IqamaReminderMode.FIXED_TIME -> "موعد ثابت ${nextIqamaSetting.fixedTime} حسب التوقيت المحلي."
+                    IqamaReminderMode.DISABLED -> ""
+                }
+                Text("$iqamaDescription وليس موعد إقامة المسجد.", color = muted, fontSize = 10.sp)
+            }
+            LinearProgressIndicator(
+                progress = { (elapsedSeconds.toFloat() / intervalSeconds.toFloat()).coerceIn(0f, 1f) },
+                modifier = Modifier.fillMaxWidth().height(6.dp).clip(CircleShape),
+                color = accent,
+                trackColor = muted.copy(alpha = .16f)
+            )
+            HorizontalDivider(color = muted.copy(alpha = .16f))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Text(locationLabel, color = muted, fontSize = 10.sp)
+                Text(ArabicDashboardDate.weekday(now.toLocalDate()) + " • " + ArabicDashboardDate.gregorian(now.toLocalDate()) + " • " + ArabicDashboardDate.hijriUmmAlQura(now.toLocalDate()) + " هـ", color = muted, fontSize = 10.sp)
+            }
+            Text("التوقيت المحلي • ${now.zone.id}", color = muted, fontSize = 9.sp)
+        }
     }
 }
 
