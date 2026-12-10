@@ -1438,3 +1438,13 @@ Quran metadata provenance audit
 - Added persistent counter haptics and system click-sound switches, wired to the existing increment/decrement interactions.
 - No counter progress, source content, package identity, version/build number or signing configuration was changed.
 - Latest-head CI pending; no APK/device test/merge.
+
+
+## 2026-12-10 — Dhikr card content preferences
+
+- Added persisted controls for virtue, source, source repetition wording and when-to-say note visibility.
+- Added an always-expanded details preference while preserving the existing expandable mode.
+- Wired each preference to the actual dhikr card; source metadata is consistently hidden when source visibility is disabled.
+- Kept editorial verification status and repetition-review warning visible in the details area.
+- No dhikr text, canonical source content, counter progress, package identity or version/build settings changed.
+- Latest code head `00212cf77a4a50695f735032d62c731e381c68a3`; exact-head CI is not yet confirmed. No APK/device test/merge.
