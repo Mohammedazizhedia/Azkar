@@ -8312,6 +8312,7 @@ private fun ContentDiffSummary(diff: ContentPackageDiff, palette: Palette) {
 
 
 
+// Horizontal drag reorders group headers while the parent/subgroup constraints are enforced by the matrix state owner.
 private fun Modifier.matrixGroupReorderDragHandle(
     groupKey: String,
     groupOrder: List<String>,
