@@ -2258,3 +2258,5 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Central management UI, per-placement UI integration, occasion/name schema, Hijri event triggers, and app-wide wiring remain pending. No APK/Release, device test, or merge.
 
 - Added `initializeCopiedPlacementOverride(destinationPlacementId, sourceActiveCount)` to snapshot the source placement's current active count into a new independent destination override. The move/copy UI/service still needs to invoke it when copying an existing placement.
+
+- Source audit clarification: GitHub V11 JSON internally identifies as V11 (291 records) but all inspected `custom_count` values are blank. Dropbox's file named V11 JSON internally identifies as V10; the available XLSX is V10 only. Library search found no V11 XLSX. User-authored Excel ijtihadi values must not be reconstructed from blank JSON or replaced with generated values; exact V11 workbook is required only for reconciliation/migration.
