@@ -524,3 +524,5 @@ The Debug application remains isolated as `ai.bfb.azkar.debug`. CI must use a pr
 - Implementation is isolated in Draft PR #98; merge only after exact-head CI, review, and explicit user approval. No APK build.
 
 - Copying an existing placement snapshots its current effective count into an independent destination override. Later source edits/rule changes do not silently change the copied placement. Moving keeps the original placement ID and therefore its existing override.
+
+- Do not infer user-authored ijtihadi counts from the JSON when `custom_count` is blank. GitHub V11 JSON is 291 rows but empty custom counts; Dropbox file named V11 JSON has internal title V10; the only available XLSX is V10. The exact V11 workbook is required for source reconciliation; never substitute V10.
