@@ -51,6 +51,10 @@ class ContentPackageJsonCodecTest {
                     sourceTextAr = "عَشْرَ مَرَّاتٍ أَوْ مِائَةَ مَرَّةٍ"
                 ),
                 timingNoteAr = "بعد الفجر",
+                occasionTriggers = listOf(HijriOccasionTrigger(
+                    id = "ramadan-trigger", type = HijriOccasionTriggerType.HIJRI_MONTH,
+                    hijriMonth = 9, labelAr = "رمضان", sourceReference = "مرجع للمراجعة"
+                )),
                 sectionId = "morning",
                 sectionTitleAr = "أذكار الصباح",
                 subgroupId = null,
