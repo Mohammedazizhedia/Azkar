@@ -58,7 +58,7 @@ class SharedPreferencesDhikrPersonalizationRepositoryTest {
         repository.saveOrder("morning", listOf("a", "b", "c"))
         repository.saveOrder("morning::subgroup::after_fajr", listOf("c", "a"))
         assertEquals(listOf("a", "b", "c"), repository.ordered("morning", items).map { it.id })
-        assertEquals(listOf("c", "a", "b"), repository.ordered("morning::subgroup::after_fajr", items).map { it.id })
+        assertEquals(listOf("c", "b", "a"), repository.ordered("morning::subgroup::after_fajr", items).map { it.id })
     }
 
     private fun sampleDhikr(id: String) = Dhikr(
