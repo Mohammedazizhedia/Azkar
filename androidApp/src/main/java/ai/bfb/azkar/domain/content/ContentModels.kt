@@ -4,8 +4,8 @@ package ai.bfb.azkar.domain.content
  * Typed in-memory representation of content package schema v1.
  *
  * These models intentionally contain seed/editorial data only. Counter progress,
- * user repetition overrides, favorites, notes, sessions, and custom ordering
- * belong to user storage and must never be embedded in this package.
+ * user repetition overrides, favorites, notes, and sessions belong to user storage.
+ * The optional groupOrder field is limited to the staged encyclopedia's group layout.
  */
 data class ContentPackage(
     val schemaVersion: Int,
