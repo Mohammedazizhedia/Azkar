@@ -479,3 +479,11 @@ The Debug application remains isolated as `ai.bfb.azkar.debug`. CI must use a pr
 - The Daily Plan screen may be transplanted only after its callback signature is checked against current MainActivity. Quran tasks must continue to open the target through the installed offline corpus and the current Quran resolver; no parallel Quran navigation resolver is introduced.
 - Shared project documents are updated as a separate documentation/memory synchronization commit on the integration branch. Historical status snapshots are not current truth once superseded by the latest coordinator checkpoint.
 - CI and device acceptance are separate gates. The PR workflow's quality verification does not build an APK; no build, merge, or device result is inferred from source transfer.
+
+ 
+## Bubble consolidation decision — 2026-12-10
+- Do not merge the stacked PR #84/#86 chain directly: #84 was based on an older main commit and GitHub currently reports it as not mergeable; #86 is based on #84 rather than current main.
+- Consolidate the reviewed bubble source changes on a fresh branch created from current main. Transfer only the five relevant Android source files; do not copy stale Gradle/signing/catalog configuration or overwrite current-main documentation wholesale.
+- Preserve current-main Quran catalog public key, application identity, version/build, and signing configuration.
+- The outside-app empty-text change is a candidate recovery fix, not proof that overlay visibility works on a real device. Treat CI, APK production, and device acceptance as separate gates.
+- Superseded PRs and branches must remain available until the consolidated implementation is validated and merged. No destructive cleanup before verified merge.
