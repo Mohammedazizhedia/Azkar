@@ -163,3 +163,24 @@
 - [x] إظهار العدد الأصلي وعبارة التكرار الواردة في المصدر على بطاقة الذكر، مع توضيح صريح عندما يكون الهدف الحالي اجتهاديًا.
 - [ ] ربط عملية نسخ الموضع الفعلية بمساعد snapshot العدد الفعلي؛ لم يُنفذ مسار النقل/النسخ في الواجهة بعد.
 - [ ] اختبار CI على الرأس الحالي؛ لا تُعتبر النتائج السابقة صالحة للرأس الجديد.
+
+
+## Latest implementation status — 2026-12-10
+
+### Completed in PR #98 (not merged)
+- [x] Settings UI for global and scoped conditional ijtihadi rules, persistent storage and conflict validation.
+- [x] Searchable per-placement override editor; active target and linked Daily Plan target refresh without resetting progress.
+- [x] V11 membership matrix includes parent sections, existing subgroups and general collection; supports adding new parent groups and subgroups.
+- [x] Checkbox semantics: keep source + select destination to copy; remove source + select destination to move.
+- [x] Per-row source placement selection; show and snapshot the actual active source target when available, otherwise use the persistent resolver. Each destination placement receives an independent override snapshot.
+- [x] Local destination numbering; additions ordered by selected source placement's local position.
+- [x] XLSX and JSON import of `timingNoteAr`; display on cards/Focus Mode; device-only personal editing and persistence.
+- [x] Explicit source titles preserved; unnamed records use `ذكر رقم N` based on placement position rather than global source ID.
+- [x] Regression tests for XLSX/JSON occasion metadata and local numbering, plus Android persistence/backward compatibility test for personal timing edits.
+
+### Still pending
+- [ ] Structured Hijri date/month/event trigger model and automatic surfacing of occasion adhkar.
+- [ ] Explicit moon-sighting confirmation; calculated calendar dates must not be described as verified physical sightings.
+- [ ] Exact V11 workbook-to-JSON reconciliation; do not substitute V10 or infer missing user-authored counts.
+- [ ] Integrate confirmed day-boundary choices (midnight/Fajr/Maghrib) into one canonical day ID used by plans, stats, sessions and reminders.
+- [ ] Exact-head CI completion for latest source; no APK/Release, device acceptance or merge.

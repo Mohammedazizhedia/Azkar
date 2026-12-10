@@ -535,3 +535,13 @@ The Debug application remains isolated as `ai.bfb.azkar.debug`. CI must use a pr
 - Applying or removing an override updates the active target and linked Daily Plan target only for items without an explicit manual target; current progress is preserved.
 - Every dhikr card displays the source-defined count and source repetition wording when present. When an ijtihadi target is active, the card states that it is an additional choice and not the source count.
 - The helper for copying an active count exists, but actual move/copy UI/service wiring is not complete.
+
+
+## 2026-12-10 — Count, membership and occasion decisions
+
+- Matrix copy/move is expressed through membership checkboxes: retain source + add destination = copy; remove source + add destination = move.
+- The count source is selected per dhikr row. A new placement snapshots the source placement's active target when available; otherwise the persistent count resolver is used. The snapshot is stored under the new placement ID so later source changes do not propagate.
+- New placement positions are assigned within the destination parent/subgroup list, not copied from the source list.
+- `timingNoteAr` is the independent free-text “when to say / occasion” field. It is preserved by XLSX and JSON import, displayed in cards/Focus Mode and editable as device-only personalization.
+- Free-text occasion notes are not sufficient to trigger calendar automation. Structured Hijri/event triggers and moon-sighting confirmation remain a separate phase; do not infer them from prose.
+- Approved day-boundary choices are midnight, Fajr and Maghrib; integrate one canonical day ID across plans, stats, sessions and reminders before claiming completion.

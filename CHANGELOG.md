@@ -1406,3 +1406,11 @@ Quran metadata provenance audit
 - Added searchable per-placement override editing; overrides persist by placement ID and recalculate the target plus linked Daily Plan target without resetting current progress or overwriting manually customized targets.
 - Dhikr cards display the source count/source wording and explicitly distinguish an active ijtihadi target from the source-defined number.
 - Move/copy UI wiring remains pending. No APK, device test, or merge.
+
+
+## 2026-12-10 — Additional encyclopedia management capabilities
+
+- Extended the existing V11 matrix for parent/subgroup/general memberships, adding new groups/subgroups, and moving/copying by membership selection.
+- New placements preserve the selected source placement's actual active count in an independent override and receive local destination numbering.
+- Imported and editable when-to-say notes are shown on dhikr cards and Focus Mode. Unnamed items use local serial labels; explicit source names remain intact.
+- Added importer and Android persistence regression tests. No APK/device test/merge; latest exact-head CI remains pending.

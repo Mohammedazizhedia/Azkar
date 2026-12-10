@@ -1461,3 +1461,12 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - Dhikr cards display the source-defined count/source wording and distinguish an active ijtihadi target.
 - Still open: actual move/copy UI, invoking the copied-placement count snapshot helper, centralized multi-membership encyclopedia screen, occasion/name schema and Hijri calendar triggers, exact V11 workbook reconciliation.
 - CI run for the current source checkpoint must be checked by exact head; no APK/device/merge.
+
+
+## Handover update — matrix, count snapshots and occasion metadata — 2026-12-10
+
+- PR #98 branch `feature/dhikr-encyclopedia-management-2026-12-10` contains hierarchical matrix membership management for parent sections, subgroups and general collection; adding parent groups/subgroups; search and multi-membership selection; and checkbox-driven copy/move semantics.
+- New placements get independent IDs, local destination numbering and a snapshot of the selected source placement's actual active target when available. The matrix shows the resolved source count and orders additions by source-local position.
+- XLSX and V11/legacy JSON import when-to-say metadata into `timingNoteAr`; cards, Focus Mode and personal edit UI expose it. Personalization storage keeps older records compatible.
+- Unnamed dhikr use local placement numbering; explicit source titles are preserved.
+- Pending: structured Hijri/calendar triggers and event surfacing; moon-sighting confirmation; exact V11 workbook reconciliation; day-boundary integration; exact-head CI. No APK/Release, device test, merge, or package/version/signing changes.

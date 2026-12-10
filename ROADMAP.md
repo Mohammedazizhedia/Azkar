@@ -1353,3 +1353,11 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - لا APK ولا Release ولا دمج دون موافقة المستخدم.
 
 - تحديث التنفيذ: محرر القواعد الشرطية أصبح داخل إعدادات المجموعات، وأضيف بحث وتخصيص عدد مستقل لكل موضع مع حفظ دائم وتحديث هدف العد والخطة اليومية دون تصفير التقدم. بطاقات الأذكار تعرض العدد وعبارة التكرار من المصدر، وتوضح صراحة أن العدد الاجتهادي اختيار إضافي أو أن المصدر لم يحدد عددًا ثابتًا. ما زالت شاشة العضويات المركزية والنقل/النسخ الفعلي وربط المناسبات بالتقويم قيد التنفيذ.
+
+
+## 2026-12-10 — Dhikr encyclopedia matrix and occasion fields
+
+- PR #98 implements hierarchical matrix membership management, new parent/subgroup creation, count-source selection, independent copied count snapshots and local numbering.
+- Source names are preserved; unnamed items display placement-local numbering. When-to-say metadata imports from XLSX/JSON and appears on cards/Focus Mode; users can edit it as device-only personalization.
+- Conditional ijtihadi rules and per-placement overrides are persistent and wired to active targets and Daily Plan without resetting progress.
+- Pending: structured Hijri triggers and automatic calendar surfacing, moon-sighting confirmation, exact V11 workbook reconciliation, day-boundary integration, and latest-head CI. No APK/Release/device test/merge.

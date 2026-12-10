@@ -89,3 +89,12 @@ This is a documentation-only refresh. No app source, package ID, version/build i
 
 
 - UI integration checkpoint: MainActivity now wires the rule engine, provides searchable per-placement count overrides, and refreshes linked Daily Plan targets without resetting progress. Cards show the source-defined count/wording and label an active ijtihadi target as an additional choice. Actual move/copy UI wiring remains pending.
+
+
+## 2026-12-10 — Latest encyclopedia management checkpoint
+
+- Canonical roadmap: `docs/DHIKR_ENCYCLOPEDIA_MANAGEMENT_ROADMAP_2026-12-10.md`; active PR #98 remains Draft/open/unmerged.
+- The count-rule engine is wired to settings and active target resolution; per-placement overrides persist independently and preserve progress.
+- The central matrix supports hierarchical membership selection, new parent/subgroups, copy/move semantics, selected source count snapshots and local numbering.
+- When-to-say metadata is imported from XLSX/JSON, displayed, and personally editable. Unnamed entries use local placement serials.
+- Structured calendar triggers, moon-sighting confirmation, exact V11 workbook matching and day-boundary integration remain pending. No APK/device test/merge.

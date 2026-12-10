@@ -2269,3 +2269,15 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Saving/removing a placement override updates the active target and linked Daily Plan target only when the target is not a manually customized dhikr target; current progress is left unchanged.
 - Dhikr cards now show the source count and exact source repetition wording, and explicitly label an active ijtihadi target as an additional personal choice rather than a source count.
 - Actual placement move/copy UI and invocation of the copy-count snapshot helper remain pending. Exact-head CI is pending.
+
+
+## 2026-12-10 — Encyclopedia management implementation checkpoint
+
+- PR #98 remains Draft/open/unmerged on `feature/dhikr-encyclopedia-management-2026-12-10`; source checkpoint before this documentation commit: `e0daace6305031bbe1782a195e7d48436e893ce7`.
+- Settings > Groups has the persistent conditional ijtihadi rule editor and searchable per-placement override editor. Saving/removing an override updates active and linked Daily Plan targets without resetting progress or overwriting manually customized targets.
+- The V11 membership matrix includes parent sections, existing subgroups and the general collection; it supports adding top-level groups and subgroups, and checkbox-based multi-membership. Keeping source checked + selecting destination copies; removing source + selecting destination moves.
+- Each row lets the user select the source placement for its count. When that placement is active, the matrix snapshots its actual active target; otherwise it resolves via placement override, scoped rule, source-file ijtihadi count, then source default. Each new placement gets a unique ID and independent count override. Destination numbering is local and additions follow the selected source placement order.
+- XLSX/JSON importers preserve `timingNoteAr`; cards and Focus Mode display it, and the personal edit dialog can update it without changing canonical source content. The schema documents the field.
+- Explicit source names are preserved. Unnamed records use the local placement serial in the active list (`ذكر رقم N`), not the global source ID.
+- Regression coverage added for XLSX occasion column/local serial, V11 occasion metadata across multiple placements, and Android persistence/backward compatibility of personal timing edits.
+- Still pending: structured Hijri/calendar trigger rules and automatic event surfacing; explicit moon-sighting confirmation; exact V11 workbook reconciliation; integration of the approved day-boundary policy (midnight/Fajr/Maghrib) with plans, stats, sessions and reminders; exact-head CI for latest source. No APK/Release, device test or merge.
