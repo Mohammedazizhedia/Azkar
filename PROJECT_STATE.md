@@ -2390,3 +2390,14 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Commit: `bb9f8127176abad89909babdbd07fbc3c20b87b5`; UI instruction clarification: `a24f9356baac48fc5e9b6091c77a623895547527`.
 - PR head after the code change: `a24f9356baac48fc5e9b6091c77a623895547527`; exact-head Actions run [#48628898194](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48628898194) is pending. No test success is claimed.
 - Persistent ordering of group columns is still pending because the current content model has no independent group-order field. No APK, Release, device test or merge.
+
+
+## 2026-12-10 — Encyclopedia drag-and-drop ordering
+
+- Replaced arrow-based per-dhikr ordering controls with long-press drag handles in each selected membership cell. Ordering remains independent for the same canonical dhikr across different groups.
+- Added drag-and-drop group-column ordering. Parent groups move as a block with their subgroups; subgroup order can change only among siblings of the same parent.
+- Added optional `ContentPackage.groupOrder` to schema v1, codec and strict validator. Legacy JSON without `groupOrder` remains compatible and falls back to the existing source-derived order.
+- The matrix save path persists `groupOrder` and each placement's `position` in the same immutable staged revision.
+- Fixed the rename dialog scope reported by run #48629076357. That run failed Kotlin compilation; this new head needs its own CI verification before the feature can be called validated.
+- No APK/Release, device test, merge, or package/version/signing changes.
+
