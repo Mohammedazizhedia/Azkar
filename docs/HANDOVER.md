@@ -1450,3 +1450,5 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - Exact-head CI not yet confirmed. No merge, APK, Release, device test, or package/version/signing changes.
 
 - Count repository now has `initializeCopiedPlacementOverride` to seed a copied placement from its source's current active count as an independent override. The actual copy action still needs to call this helper.
+
+- Source-file audit: GitHub V11 JSON declares V11 but all inspected `custom_count` values are blank. Dropbox's file named V11 JSON internally declares V10, and the only available XLSX is V10. No V11 XLSX was found in Library. Preserve the user's manually entered workbook counts; do not reconstruct from blank JSON or use V10 as a substitute. Ask for the exact V11 workbook only at the reconciliation/migration stage.
