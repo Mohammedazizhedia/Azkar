@@ -1474,7 +1474,7 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 
 ## PR #98 — structured Hijri occasion trigger foundation — 2026-12-10
 
-- Latest branch head: `918d1b61838f383ddcc2fc51eedbdf466c243df9` on `feature/dhikr-encyclopedia-management-2026-12-10`; PR #98 remains Draft/open/unmerged.
+- Implementation/source head: `918d1b61838f383ddcc2fc51eedbdf466c243df9` on `feature/dhikr-encyclopedia-management-2026-12-10`; later commits update project documentation only. PR #98 remains Draft/open/unmerged.
 - Added typed occasion triggers and matching against the existing `IslamicCalendarDay`; supported match types are Islamic event, Hijri month, Hijri date, Hijri day range and weekday.
 - Content schema v1, JSON codec, V11/legacy JSON importer and tests now carry the optional structured trigger list. Free-text `timingNoteAr` remains unchanged and display-only.
 - Exact-head Actions run #48595588287 is cancelled before any jobs started; no exact-head validation. No APK/Release build, device test, merge, or identity/signing changes.
