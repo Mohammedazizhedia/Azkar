@@ -2222,3 +2222,16 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - The original #88 branch had stale copies of the four shared bubble preference/settings/test files. Those copies reverted the 45-second default, 15–180-second range, Lavender selector and related regression tests. They are being reconciled without dropping #88's curtain defaults (72% width / 18dp icons) or `CurtainOrder.moveBefore`.
 - Curtain implementation remains in MainActivity: semantic card/icon rendering, scoped reorder operations, stable target matching, and controlled edge auto-scroll (8px per 16ms tick). Exact-head CI must be rerun after synchronization.
 - PR #88 remains Draft/open and is not approved for merge. No APK/build or physical-device acceptance is claimed. No changes to package ID, version/build, signing, counters, Quran or prayer semantics.
+
+
+## Daily Plan / prayer integration from PR #80 — selective mainline port (2026-12-10)
+
+- Integration branch: `integration/daily-plan-mainline-2026-12-10`, created from main after PR #88 merge and synchronized with the latest main documentation checkpoint.
+- Selectively ported the Daily Plan and prayer code/tests from PR #80 onto current main. PR #80 itself remains open and unchanged.
+- Included grouped V11 Morning/Evening/Sleep routines, future-date seeding, schedule offsets, canonical Dhikr membership/progress, copy-to-tomorrow handling, session-local hide/undo, missed-task ordering, closure snapshots, and target-change completion synchronization.
+- Included deferred Daily Plan reminder recovery (12-hour freshness window), deferred post-prayer follow-up recovery (6-hour window), stale-state checks, prayer-outcome suppression, detailed missed-prayer history, and collapsible prayer branches.
+- Completed the Daily Plan prayer-task route so the selected prayer name is passed into PrayerDashboardScreen and the matching branch opens expanded. Quran task routing was compared with current main and preserved unchanged.
+- Three MainActivity patch hunks that overlapped the already-merged PR #88 curtain UI were intentionally not copied; current-main curtain implementation remains authoritative.
+- Corrected two invalid test fixtures from PR #80: their synthetic `now` values were smaller than the 12-hour/6-hour subtraction, producing negative timestamps rejected by the production predicate. Tests now use a positive epoch large enough to exercise the exact boundary.
+- Exact-head CI for this integration branch is still required. No APK was built, no device acceptance is claimed, and no package ID/version/build/signing changes were made.
+- Mushaf remains as-is; the existing Quran task-to-reader route and offline package requirement are preserved. No Quran publisher/workflow files were copied from PR #80 because the relevant Quran integration is already on main.

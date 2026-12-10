@@ -1416,3 +1416,15 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - PR #88 originally branched from pre-#87 main and had stale versions of four overlapping files. Reconciliation must retain 45-second default, 15–180-second bounds, Lavender palette and #87 regression tests, while preserving #88's curtain 72%/18dp defaults and `CurtainOrder.moveBefore`.
 - Curtain implementation remains Draft in PR #88. Next gate is exact-head CI on the synchronized branch, no APK. Then obtain explicit user/device acceptance before any merge.
 - Keep #84/#86 open for traceability unless user explicitly authorizes closing them; leave #80 untouched.
+
+
+## Handover — Daily Plan / prayer selective port from PR #80 (2026-12-10)
+
+- Work branch: `integration/daily-plan-mainline-2026-12-10`.
+- Branch started from post-PR #88 main commit `efdf42856b834a65b602f4c58a00e20a3a7f61ec`; latest main documentation commit `c4e1f1a99482cc4a1cbb960e96e6e90326ce91da` was merged into the integration branch.
+- PR #80 remains open and untouched. The integration is selective because its source branch had diverged and contained unrelated Quran publisher/workflow changes.
+- Ported the Daily Plan, prayer accountability, prayer automation, closure, reminder, and related regression-test changes. Three MainActivity hunks in old curtain UI sections were skipped because PR #88 already supplies the current curtain implementation.
+- Added explicit selected-prayer routing: a Daily Plan prayer task passes its `prayerName`; MainActivity stores it; PrayerDashboardScreen receives it as `initialAccountabilityPrayer`; PrayerAccountabilityPanel expands that prayer.
+- Existing Quran task routing was compared with current main and is unchanged. Do not redesign or replace the Mushaf.
+- PR #80 CI run `48436387839` failed only two reminder-window assertions in 428 tests. The tests used `now=1,000,000` and `now=2,000,000`, making the 12-hour/6-hour boundary timestamps negative. Integration fixtures now use `100,000,000`; production freshness checks were not weakened.
+- Next: create/update the integration PR and run exact-head no-APK CI. No APK, physical-device test, or merge is claimed. Keep PRs #84/#86 open; do not close them without explicit approval.

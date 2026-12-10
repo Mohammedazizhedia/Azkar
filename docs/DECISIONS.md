@@ -493,3 +493,12 @@ The Debug application remains isolated as `ai.bfb.azkar.debug`. CI must use a pr
 - Never merge #88 while its shared preference/settings/test files revert PR #87's 45-second default, 15–180-second duration bounds, Lavender option or regression tests.
 - Reconcile on the #88 branch using current-main versions as the baseline, then reapply only #88 curtain-specific defaults and ordering helper. Preserve MainActivity curtain behavior and avoid overwriting unrelated current-main work.
 - Keep #88 Draft/unmerged until exact-head no-APK CI and later physical-device acceptance. No APK unless the user explicitly requests it.
+
+
+## PR #80 selective integration decision — 2026-12-10
+
+- Do not merge the stale/diverged PR #80 branch wholesale. Selectively port its Daily Plan and prayer work onto a fresh branch from current main.
+- Current-main implementations take precedence for files/hunks already changed by PR #88, especially the side curtain. Do not copy the three stale curtain-overlap hunks from PR #80 MainActivity.
+- Preserve the current-main Quran reader and signed-catalog work. Do not copy PR #80's Quran publisher/workflow changes unless a separate review proves they are still needed.
+- Keep the original PR #80 open and unchanged for traceability. Merge the new integration PR only after exact-head CI and code review pass, and only with user approval.
+- Reminder freshness tests must use positive synthetic epoch timestamps that remain positive after subtracting their full replay window; do not weaken production time-window predicates to accommodate invalid fixtures.
