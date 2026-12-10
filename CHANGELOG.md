@@ -1494,3 +1494,12 @@ Quran metadata provenance audit
 - Added a persisted ±2-day calendar adjustment and upcoming 90-day event/explicit-adhkar view.
 - The screen does not infer links from free-text timing notes or claim calculated dates prove moon sighting.
 - Commit: `4c10d77b92a1302e360fe311a7e9265288ce8551`. Exact-head CI pending; no APK/Release or merge.
+
+
+## 2026-12-10 — PR #98 encyclopedia management access and group rename
+
+- Added Settings > الأذكار والعداد shortcut to open the staged encyclopedia/content-management workspace; both in-screen Back and Android system Back return to the settings center.
+- Added staged rename for parent groups and subgroups in the membership matrix. Names are committed only when the user saves the matrix; stable IDs, dhikr records, placement IDs and count snapshots are preserved.
+- The general collection remains a fixed label because it has no section ID.
+- Commits: `e087f6a`, `58df742`, `facb783`, `6f75c70`, `c551b3e`.
+- Exact-head Actions run #48628319264 is pending. No APK/Release, device test or merge.

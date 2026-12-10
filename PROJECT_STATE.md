@@ -2369,3 +2369,15 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Persisted date offset is constrained to -2..+2; UI disclaims physical moon-sighting confirmation.
 - Commit: `4c10d77b92a1302e360fe311a7e9265288ce8551`; exact-head workflow #48622135087 was pending at checkpoint.
 - Pending: reviewed V11 trigger mappings, moon-sighting confirmation/provider choice, event details and opt-in Daily Plan suggestions/reminders. No APK/device test/Release/merge.
+
+
+## PR #98 — Dhikr encyclopedia management access and group rename (2026-12-10)
+
+- PR #98 remains Draft/open/unmerged on `feature/dhikr-encyclopedia-management-2026-12-10`.
+- Added a visible entry in Settings > الأذكار والعداد to open the existing content-management workspace; both the screen back arrow and Android system Back now return to that settings center.
+- The content workspace already supports staged canonical record editing (title/body/virtue/reference) and multi-membership matrix operations (copy/move, parent/subgroup creation and active-count snapshots).
+- Added group/subgroup rename in the membership matrix. The rename is staged locally until «حفظ التوزيع والأعداد» is confirmed; the existing section/subgroup IDs, dhikr IDs, placement IDs and count snapshots remain unchanged. The general collection label is intentionally not renameable because it has no section ID.
+- Code commits: `e087f6ae0060ddcfb60a453d8615405343cfbf10`, `58df74234b10def8b3b650ae28f4b707f717d7e0`, `facb783637400b3e2e266af9b325aff955d1050b`, `6f75c70c38d54e7c44038164b39e174f264ba987`, `c551b3e7fe068ea1eb7ea572a01df05f35187f00`.
+- Exact-head Actions run [#48628319264](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48628319264) is pending; no Kotlin/test/lint result is claimed yet. The previous run #48624557088 had not completed its main verification job when this note was written.
+- Still pending: a day-to-day searchable encyclopedia surface outside the staged-import workflow, placement-level reorder controls, persistent group ordering, richer filters and complete per-placement count/editorial controls.
+- No APK, Release, device test, merge, package/version/build/signing change is claimed.

@@ -242,3 +242,23 @@
 - Files: `MainActivity.kt`, new `HijriOccasionsScreen.kt`; domain resolver and tests are in the preceding commit.
 - Commit: `4c10d77b92a1302e360fe311a7e9265288ce8551`. Exact-head workflow run #48622135087 was pending at this checkpoint; no successful build/test is claimed.
 - Still pending: reviewed source-backed occasion mappings, explicit moon-sighting confirmation/provider choice, event-level details/content references, and opt-in Daily Plan suggestions/reminders. No APK/Release, device test or merge.
+
+
+## تحديث التنفيذ — إتاحة الإدارة وإعادة تسمية المجموعات — 2026-12-10
+
+- [x] إظهار مدخل مباشر من Settings > الأذكار والعداد إلى «إدارة موسوعة الأذكار ومراجعة السجلات».
+- [x] إصلاح الرجوع من شاشة الإدارة إلى مركز إعدادات الأذكار بزر الشاشة وزر الرجوع الخاص بالنظام.
+- [x] تحرير السجل القانوني داخل مسار مراجعة المسودة: الاسم/العنوان، النص، الفائدة، المصدر والتخريج؛ الحفظ ينشئ مراجعة جديدة ولا يعتمدها تلقائيًا.
+- [x] إعادة تسمية المجموعة الرئيسية أو الفرعية من رأس عمودها في مصفوفة العضويات؛ الاسم الجديد يُحفظ عند تأكيد حفظ المصفوفة، مع الحفاظ على IDs والمواضع وأعدادها.
+- [x] منع إعادة تسمية «المجموعة العامة» لأنها ليست قسمًا ذا sectionId مستقلًا.
+- [ ] توفير واجهة موسوعة يومية مستقلة عن استيراد ومراجعة المسودات، تشمل البحث والتصفية وشجرة المجموعات.
+- [ ] إضافة إعادة ترتيب مواضع الذكر داخل كل مجموعة بترقيم محلي مستقر.
+- [ ] إضافة ترتيب دائم للمجموعات الرئيسية والفرعية؛ لا يوجد حقل ترتيب مستقل للمجموعات في النموذج الحالي، فلا نستخدم ترتيبًا شكليًا غير محفوظ.
+- [ ] استكمال محرر العدد لكل موضع مع عرض مصدر العدد الأصلي/الاجتهادي ضمن شاشة الإدارة الموحدة.
+- [ ] مراجعة تغييرات الأسماء/العضويات في preview قبل اعتماد الحزمة، واختبار round-trip وحفظ IDs/التقدم.
+
+### التحقق على الرأس الحالي
+- Commits واجهة الإدارة وإعادة التسمية: `e087f6ae0060ddcfb60a453d8615405343cfbf10`, `58df74234b10def8b3b650ae28f4b707f717d7e0`, `facb783637400b3e2e266af9b325aff955d1050b`, `6f75c70c38d54e7c44038164b39e174f264ba987`, `c551b3e7fe068ea1eb7ea572a01df05f35187f00`.
+- PR #98 ما زال Draft ومفتوحًا.
+- Actions run [#48628319264](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48628319264) قيد الانتظار؛ لم تُعلن نتيجة Kotlin أو الاختبارات أو lint بعد.
+- لا APK ولا Release ولا اختبار جهاز ولا دمج.

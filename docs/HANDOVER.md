@@ -1557,3 +1557,15 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - Structured triggers now travel with each display dhikr. Legacy free-text timing notes are not interpreted.
 - Commit: `4c10d77b92a1302e360fe311a7e9265288ce8551`; exact-head CI run #48622135087 was pending at handover. Check the latest Actions status before claiming verification.
 - Pending: source-reviewed V11 mappings, moon-sighting confirmation, event details and opt-in Daily Plan integration. No APK/Release, device test or merge.
+
+
+## Handover — PR #98 management entry and safe group rename — 2026-12-10
+
+- Current branch: `feature/dhikr-encyclopedia-management-2026-12-10`; PR [#98](https://github.com/Mohammedazizhedia/Azkar/pull/98) remains Draft/open/unmerged.
+- Settings > الأذكار والعداد now exposes the content-management workspace through «إدارة موسوعة الأذكار ومراجعة السجلات».
+- Closing the content-management screen via its toolbar Back or Android system Back returns to the same settings center.
+- The workspace's record editor saves a new staged revision for title/body/virtue/reference and retains canonical record identity and placements.
+- The membership matrix now allows renaming existing parent sections and subgroups. The changed title is staged in the matrix and persisted only when «حفظ التوزيع والأعداد» is confirmed. Placement IDs and active count snapshots are retained; the general collection is not renameable.
+- Code commits: `e087f6ae0060ddcfb60a453d8615405343cfbf10`, `58df74234b10def8b3b650ae28f4b707f717d7e0`, `facb783637400b3e2e266af9b325aff955d1050b`, `6f75c70c38d54e7c44038164b39e174f264ba987`, `c551b3e7fe068ea1eb7ea572a01df05f35187f00`.
+- Latest exact-head workflow: [#48628319264](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48628319264), currently pending. Do not infer success from earlier runs. No APK, Release, device test or merge.
+- Next: wait for exact-head CI; then add placement-local reorder and durable group-order representation, followed by a normal searchable day-to-day encyclopedia manager rather than relying solely on the staged import/review flow.
