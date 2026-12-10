@@ -1343,3 +1343,13 @@ Quran metadata provenance audit
 - Published signed catalog version 1.2 to the `quran-content` branch using successful Actions run [#48434660875](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48434660875).
 - Catalog includes Tanzil Uthmani v1.1 Hafs text and Quran.ws Madinah Hafs `data-v0.7.0` pages (604 pages); published artifacts include `catalog.json`, `catalog.json.sig`, `catalog.json.sha256` and the Tanzil ZIP.
 - No APK was built by the publication workflow.
+
+ 
+## 2026-12-10 — Bubble changes consolidated from PRs #84 and #86
+- Created a fresh integration branch from current `main` (`f4f6138cda5ba8c3b36c31767f7cc5a32da88157`) and transferred the five Android source files containing the bubble reading-speed, palette/opacity, and external-service empty-text changes.
+- Preserved the current-main Quran catalog public key and all unrelated main changes by transferring only the five intended source files.
+- The 45-second default and 15–180-second rise-duration range remain; expanded reading pauses at the current animation progress and collapsing resumes movement.
+- Palette selection and opacity are wired into the in-app chain renderer. Empty/transient external dhikr text no longer acts as a service-stop condition.
+- Exact-head CI, Debug APK creation, and physical-device acceptance on phone/tablet remain pending. No merge or device success is claimed.
+
+- Follow-up review: bubble opacity now affects the glass fill, border, shadow, and highlight without fading dhikr text or the collapse control; Lavender is selectable; JVM tests cover the rise-duration default and limits.

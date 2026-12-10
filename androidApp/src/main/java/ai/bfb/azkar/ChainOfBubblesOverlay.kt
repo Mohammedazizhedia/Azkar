@@ -3,6 +3,7 @@ package ai.bfb.azkar
 import ai.bfb.azkar.domain.experience.BubbleDhikrCandidate
 import ai.bfb.azkar.domain.experience.BubbleDhikrSelector
 import ai.bfb.azkar.domain.experience.DhikrBubblePreferences
+import ai.bfb.azkar.domain.experience.BubblePalette
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -134,6 +135,8 @@ internal fun ChainOfBubblesOverlay(
                     screenHeight = maxHeight,
                     size = preferences.chainBubbleSizeDp.dp,
                     riseDurationMs = preferences.chainRiseDurationSeconds * 1_000,
+                    palette = preferences.palette,
+                    opacityPercent = preferences.opacityPercent,
                     onExpired = { active.removeAll { it.instanceId == bubble.instanceId } }
                 )
             }
@@ -148,6 +151,8 @@ private fun RisingBubbleItem(
     screenHeight: Dp,
     size: Dp,
     riseDurationMs: Int,
+    palette: BubblePalette,
+    opacityPercent: Int,
     onExpired: () -> Unit
 ) {
     val progress = remember(bubble.instanceId) { Animatable(0f) }
@@ -156,12 +161,20 @@ private fun RisingBubbleItem(
     val burstScale by animateFloatAsState(if (bursting.value) 1.38f else 1f, tween(160), label = "chain-bubble-burst-scale")
     val burstAlpha by animateFloatAsState(if (bursting.value) 0f else 1f, tween(230), label = "chain-bubble-burst-alpha")
 
-    LaunchedEffect(bubble.instanceId) {
-        progress.animateTo(1f, tween(riseDurationMs.coerceIn(3_000, 60_000)))
-        // Keep an expanded bubble available for reading until the user collapses it.
-        while (expanded.value && !bursting.value) delay(120L)
-        delay(250L)
-        onExpired()
+    // Opening a bubble cancels the current rise animation at its exact progress.
+    // Collapsing it resumes from that point; the text never travels away while being read.
+    LaunchedEffect(bubble.instanceId, expanded.value, bursting.value) {
+        if (bursting.value) return@LaunchedEffect
+        if (!expanded.value && progress.value < 1f) {
+            progress.animateTo(1f, tween(riseDurationMs.coerceIn(15_000, 180_000)))
+        }
+        if (expanded.value) {
+            while (expanded.value && !bursting.value) delay(120L)
+        }
+        if (!bursting.value) {
+            delay(250L)
+            onExpired()
+        }
     }
     LaunchedEffect(bursting.value) {
         if (bursting.value) {
@@ -170,6 +183,13 @@ private fun RisingBubbleItem(
         }
     }
 
+    val paletteColors = when (palette) {
+        BubblePalette.PEARL -> listOf(Color(0xFFEAF5F7), Color(0xFFB9D6E4), Color(0xFFDCCCF0), Color.White)
+        BubblePalette.OCEAN -> listOf(Color(0xFF63CDE5), Color(0xFF6FE0CE), Color(0xFF799CE0), Color(0xFFE8FFFF))
+        BubblePalette.LAVENDER -> listOf(Color(0xFFDCC5F4), Color(0xFF9DAFF0), Color(0xFFF0D7EC), Color.White)
+        else -> listOf(Color(0xFF83DCCB), Color(0xFF9EA8ED), Color(0xFFE9D1E8), Color(0xFFF7FFFF))
+    }
+    val bubbleAlpha = opacityPercent.coerceIn(0, 100) / 100f
     val diameter = if (expanded.value) (size * 2.8f).coerceAtMost(220.dp) else size
     val x = (screenWidth * bubble.horizontalFraction - diameter / 2).coerceIn(0.dp, (screenWidth - diameter).coerceAtLeast(0.dp))
     val y = screenHeight * (1f - progress.value) - diameter * progress.value
@@ -179,19 +199,19 @@ private fun RisingBubbleItem(
             .offset(x = x, y = y)
             .graphicsLayer { scaleX = burstScale; scaleY = burstScale; alpha = burstAlpha }
             .size(diameter)
-            .shadow(14.dp, CircleShape, clip = false)
+            .shadow(14.dp * bubbleAlpha, CircleShape, clip = false)
             .clip(CircleShape)
             .background(
                 Brush.radialGradient(
                     listOf(
-                        Color.White.copy(alpha = .96f),
-                        Color(0xFFB9E7E5).copy(alpha = .86f),
-                        Color(0xFF9BB7E7).copy(alpha = .74f),
-                        Color(0xFFE8D8F3).copy(alpha = .72f)
+                        Color.White.copy(alpha = .96f * bubbleAlpha),
+                        paletteColors[0].copy(alpha = .86f * bubbleAlpha),
+                        paletteColors[1].copy(alpha = .74f * bubbleAlpha),
+                        paletteColors[2].copy(alpha = .72f * bubbleAlpha)
                     )
                 )
             )
-            .border(1.2.dp, Brush.sweepGradient(listOf(Color.White, Color(0xFFB5E7E8), Color(0xFFE6D8F5), Color.White)), CircleShape)
+            .border(1.2.dp, Brush.sweepGradient(listOf(Color.White.copy(alpha = bubbleAlpha), paletteColors[1].copy(alpha = bubbleAlpha), paletteColors[2].copy(alpha = bubbleAlpha), Color.White.copy(alpha = bubbleAlpha))), CircleShape)
             .pointerInput(bubble.instanceId) {
                 detectTapGestures(
                     onTap = { if (!bursting.value) expanded.value = !expanded.value },

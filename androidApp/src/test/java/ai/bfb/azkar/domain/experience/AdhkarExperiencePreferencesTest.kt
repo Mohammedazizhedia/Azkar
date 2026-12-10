@@ -21,6 +21,22 @@ class AdhkarExperiencePreferencesTest {
         DhikrBubblePreferences(opacityPercent = 101)
     }
 
+    @Test fun chainRiseDurationDefaultsToFortyFiveSecondsAndAcceptsBothLimits() {
+        assertEquals(45, DhikrBubblePreferences().chainRiseDurationSeconds)
+        assertEquals(15, DhikrBubblePreferences(chainRiseDurationSeconds = 15).chainRiseDurationSeconds)
+        assertEquals(180, DhikrBubblePreferences(chainRiseDurationSeconds = 180).chainRiseDurationSeconds)
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun chainRiseDurationRejectsValuesBelowFifteenSeconds() {
+        DhikrBubblePreferences(chainRiseDurationSeconds = 14)
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun chainRiseDurationRejectsValuesAboveOneHundredEightySeconds() {
+        DhikrBubblePreferences(chainRiseDurationSeconds = 181)
+    }
+
     @Test fun chainOfBubblesPreferencesExposeIndependentBoundedValues() {
         val preferences = DhikrBubblePreferences(
             chainEnabled = true,

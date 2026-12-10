@@ -546,3 +546,19 @@ All listed tests are authored or planned; none are represented as executed until
 - First exact-head CI attempt exposed compile errors in the new bubble pointer bounds, missing DrawerPresentation/scrollBy imports and stale list-switch restoration calls. Fixes were committed to the integration branch; the latest head still requires a fresh exact-head CI result.
 - Remaining acceptance: external Android overlay/lock-screen service and scheduled bubble reminders; physical-device gesture QA; final reduced-motion/burst QA; confirm persisted reorder after reopening on phone/tablet. No APK was built or produced.
 - Guardrails unchanged: application ID `ai.bfb.azkar`, version `0.3.0-dev`, build number `10`; no signing secrets or catalog publishing used.
+
+ 
+## 2026-12-10 — Consolidated bubble acceptance
+- [x] Add JVM coverage for the 45-second rise default, valid 15/180-second endpoints, and rejection outside the supported range.
+- [x] Keep in-app and outside-app opacity semantics aligned: fade bubble fill/border/shadow/highlight while keeping dhikr text and the collapse control readable.
+- [x] Expose the Lavender palette alongside Aurora, Pearl, and Ocean in the settings selector.
+- [ ] Exact-head CI passes on `integration/bubble-consolidation-2026-12-10`; verify the tested SHA is the current branch head.
+- [ ] Confirm Debug APK job actually runs and uploads an APK (quality-report artifacts alone are not an APK).
+- [ ] Verify APK package ID, version/build, and Debug signing certificate; do not alter Release signing or secrets.
+- [ ] Set rise duration to 15, 45, and 180 seconds; confirm longer duration moves more slowly and preferences survive restart.
+- [ ] Expand a bubble mid-rise; confirm it remains at the same position while reading/scrolling; collapse and confirm smooth resume without a jump.
+- [ ] Verify PEARL, OCEAN, LAVENDER, and AURORA fallback palettes in the in-app chain.
+- [ ] Verify opacity at 0%, 25%, 50%, 75%, and 100%; document endpoint semantics and text readability.
+- [ ] Verify the external overlay with permission granted and both feature switches enabled: app background/foreground, blank candidate while content loads, later valid text, fresh service start, notification Restore/Stop, and service restart.
+- [ ] Install and test on an Android phone and Huawei MatePad 2023 (HarmonyOS 4.2/Android compatibility path if available).
+- [ ] Do not close/delete PR #84/#86 until the consolidated implementation is merged and verified on main.

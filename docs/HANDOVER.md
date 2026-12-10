@@ -1384,3 +1384,13 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - Catalog version 1.2 advertises Tanzil Uthmani v1.1 Hafs text and Quran.ws Madinah Hafs pages `data-v0.7.0` (604 pages). Stable URL: https://raw.githubusercontent.com/Mohammedazizhedia/Azkar/quran-content/catalog.json
 - The publishing job validates the generated signature before publication; all signing and publish steps completed successfully. Do not expose the private key.
 - This workflow builds no APK. Next owner: app integration/device QA — verify catalog retrieval and signature acceptance in Download Center, package download/install, and offline reading on Huawei MatePad 2023 and an Android phone. Debug APK only if separately requested; no Release build.
+
+ 
+## Handover — Bubble consolidation (2026-12-10)
+- Continue from branch `integration/bubble-consolidation-2026-12-10`, created from main SHA `f4f6138cda5ba8c3b36c31767f7cc5a32da88157`.
+- Source changes transferred from PR #84/#86 are limited to five Android files: chain renderer, settings section, external overlay service, preferences repository, and preferences domain model.
+- The consolidated chain renderer contains both the pause/resume reading behavior and the saved palette/opacity integration. The settings/repository/domain files contain the 45-second default and 15–180-second validated duration range. The external service no longer stops solely because the current dhikr candidate is blank.
+- The current-main Quran catalog public key and unrelated main commits were preserved; do not copy older PR Gradle configuration over main.
+- Previous PR #84 CI run #2325 and PR #86 CI run #2343 succeeded for their old heads, but PR #86's Debug APK job was skipped. Those results do not validate this new integration head.
+- Next: inspect diff, wait for/run exact-head CI, produce Debug APK only after checks, inspect artifact/signing/package/version, then ask user to test on Android phone and Huawei MatePad 2023. No device test or merge is claimed.
+- Keep PRs #84/#86 and their branches until the new PR is merged and the main branch is verified. Then close/delete superseded resources.
