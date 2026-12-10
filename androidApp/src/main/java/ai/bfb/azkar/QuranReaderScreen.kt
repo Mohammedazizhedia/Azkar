@@ -165,7 +165,7 @@ internal fun QuranReaderScreen(
     var pageJumpError by remember { mutableStateOf<String?>(null) }
     var installedPackage by remember(packageRepository) { mutableStateOf<ai.bfb.azkar.domain.quran.QuranOfflinePackage?>(null) }
     var packageLoading by remember(packageRepository) { mutableStateOf(true) }
-    var isPackageInstalling by remember { mutableStateOf(false) }
+    var isPackageBusy by remember { mutableStateOf(false) }
     var selectedPage by remember {
         mutableIntStateOf(prefs.getInt("last_read_page", 1).coerceIn(1, 604))
     }
@@ -202,7 +202,7 @@ internal fun QuranReaderScreen(
     val packagePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
             packageIoScope.launch {
-                isPackageInstalling = true
+                isPackageBusy = true
                 packageError = null
                 val result = withContext(Dispatchers.IO) {
                     runCatching {
@@ -219,7 +219,7 @@ internal fun QuranReaderScreen(
                 }.onFailure { failure ->
                     packageError = failure.message ?: "تعذر تثبيت حزمة المصحف"
                 }
-                isPackageInstalling = false
+                isPackageBusy = false
                 packageLoading = false
             }
         }
@@ -357,7 +357,7 @@ internal fun QuranReaderScreen(
             }
         }
         HorizontalDivider(color = accent.copy(alpha = .25f))
-        if (activePackage != null || madinahPagesInstalled || packageLoading || isPackageInstalling) {
+        if (activePackage != null || madinahPagesInstalled || packageLoading || isPackageBusy) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = { if (selectedPage > 1) { selectedPage--; prefs.edit().putInt("last_read_page", selectedPage).apply() } }, enabled = selectedPage > 1) {
                     Icon(Icons.Default.ChevronRight, contentDescription = "الصفحة السابقة", tint = accent)
@@ -403,7 +403,7 @@ internal fun QuranReaderScreen(
                 Text(
                     when {
                         packageLoading -> "جارٍ فحص حزمة المصحف..."
-                        isPackageInstalling -> "جارٍ تثبيت حزمة المصحف..."
+                        isPackageBusy -> "جارٍ تجهيز حزمة المصحف..."
                         madinahPagesInstalled -> "تعذر فتح صفحة المصحف"
                         else -> "قارئ المصحف جاهز لربط الحزمة المعتمدة"
                     },
@@ -413,7 +413,7 @@ internal fun QuranReaderScreen(
                 Text(
                     when {
                         packageLoading -> "يتم فحص الحزمة المحلية في الخلفية؛ ستظهر الصفحة عند اكتمال الفحص."
-                        isPackageInstalling -> "يتم التحقق من الملف وتثبيته في الخلفية. لا تغلق التطبيق حتى تنتهي العملية."
+                        isPackageBusy -> "يتم التحقق من حزمة المصحف أو تحديثها في الخلفية. انتظر حتى تنتهي العملية."
                         madinahPagesInstalled -> madinahPageError
                             ?: "الحزمة موجودة، لكن الصفحة الحالية لم تُقرأ. جرّب الانتقال إلى صفحة أخرى أو أعد فتح القارئ."
                         else -> "لم تُثبت بعد حزمة صفحات مصحف المدينة أو حزمة النص القرآني. لن أعرض نصًا تجريبيًا على أنه مصحف."
@@ -421,14 +421,14 @@ internal fun QuranReaderScreen(
                     color = muted, fontSize = 13.sp, lineHeight = 21.sp, textAlign = TextAlign.Center
                 )
                 Spacer(Modifier.height(18.dp))
-                if (packageLoading || isPackageInstalling) {
+                if (packageLoading || isPackageBusy) {
                     CircularProgressIndicator(color = accent)
                 } else {
                     OutlinedButton(onClick = { showDownloadCenter = true }) { Text("فتح مركز تنزيل المصحف") }
                     Spacer(Modifier.height(8.dp))
                     OutlinedButton(
                         onClick = { packagePicker.launch(arrayOf("application/zip", "application/octet-stream")) },
-                        enabled = !isPackageInstalling
+                        enabled = !isPackageBusy
                     ) { Text("استيراد حزمة نص المصحف") }
                     Spacer(Modifier.height(8.dp))
                     OutlinedButton(onClick = { showColorOptions = true }) { Text("تخصيص لون الكلمات الصعبة") }
@@ -1090,7 +1090,7 @@ internal fun QuranReaderScreen(
             },
             onRemoveInstalled = {
                 packageIoScope.launch {
-                    isPackageInstalling = true
+                    isPackageBusy = true
                     val result = withContext(Dispatchers.IO) {
                         runCatching { packageRepository.removeInstalledPackage() }
                     }
@@ -1101,7 +1101,7 @@ internal fun QuranReaderScreen(
                     }.onFailure { failure ->
                         packageError = failure.message ?: "تعذر حذف حزمة المصحف"
                     }
-                    isPackageInstalling = false
+                    isPackageBusy = false
                 }
             }
         )
