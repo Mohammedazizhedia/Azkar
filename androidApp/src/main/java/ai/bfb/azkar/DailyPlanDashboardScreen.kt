@@ -94,9 +94,39 @@ internal data class DailyPlanTask(
     val source: String? = null,
     val priority: Boolean = false,
     val prayerName: String? = null,
-    val prayerSubtask: String? = null
+    val prayerSubtask: String? = null,
+    val dhikrIds: List<String> = emptyList(),
+    val completedDhikrIds: Set<String> = emptySet(),
+    val scheduleDayOffset: Int = 0
 )
 
+
+internal fun applyDailyPlanDhikrCompletionUpdates(
+    tasks: List<DailyPlanTask>,
+    completionByDhikrId: Map<String, Boolean>
+): List<DailyPlanTask> {
+    if (completionByDhikrId.isEmpty()) return tasks
+    return tasks.map { task ->
+        when {
+            task.dhikrId != null && task.dhikrId in completionByDhikrId ->
+                task.copy(completed = completionByDhikrId.getValue(task.dhikrId))
+            task.dhikrIds.any { it in completionByDhikrId } -> {
+                val completedIds = task.completedDhikrIds.toMutableSet()
+                task.dhikrIds.forEach { id ->
+                    completionByDhikrId[id]?.let { completed ->
+                        if (completed) completedIds += id else completedIds -= id
+                    }
+                }
+                val normalized = completedIds.intersect(task.dhikrIds.toSet())
+                task.copy(
+                    completedDhikrIds = normalized,
+                    completed = normalized.containsAll(task.dhikrIds)
+                )
+            }
+            else -> task
+        }
+    }
+}
 
 /**
  * Resolves a date's planned Dhikr membership to canonical catalogue order.
@@ -106,25 +136,161 @@ internal fun resolveDailyPlanDhikrSessionIds(
     tasks: List<DailyPlanTask>,
     canonicalDhikrIds: List<String>
 ): List<String> {
-    val selectedIds = tasks.mapNotNull { it.dhikrId }.toSet()
+    val allowed = canonicalDhikrIds.toSet()
+    if (tasks.size == 1 && tasks.first().dhikrIds.isNotEmpty()) {
+        return tasks.first().dhikrIds.distinct().filter { it in allowed }
+    }
+    val selectedIds = tasks.flatMap { it.dhikrIds + listOfNotNull(it.dhikrId) }.toSet()
     return canonicalDhikrIds.distinct().filter { it in selectedIds }
+}
+
+
+internal data class DailyPlanSchedulePreferences(
+    val morningTime: String = "06:00",
+    val eveningTime: String = "16:00",
+    val sleepTime: String = "00:00",
+    val reminderLeadMinutes: Int = 10
+) {
+}
+
+internal class DailyPlanSchedulePreferencesStore(context: Context) {
+    private val prefs = context.applicationContext.getSharedPreferences("azkar_daily_plan_schedule", Context.MODE_PRIVATE)
+    fun load(): DailyPlanSchedulePreferences {
+        val value = DailyPlanSchedulePreferences(
+            morningTime = prefs.getString("morning_time", "06:00") ?: "06:00",
+            eveningTime = prefs.getString("evening_time", "16:00") ?: "16:00",
+            sleepTime = prefs.getString("sleep_time", "00:00") ?: "00:00",
+            reminderLeadMinutes = prefs.getInt("reminder_lead_minutes", 10).coerceIn(0, 60)
+        )
+        require(listOf(value.morningTime, value.eveningTime, value.sleepTime).all {
+            it.matches(Regex("(?:[01]\\d|2[0-3]):[0-5]\\d"))
+        })
+        return value
+    }
+    fun save(value: DailyPlanSchedulePreferences) {
+        require(listOf(value.morningTime, value.eveningTime, value.sleepTime).all {
+            it.matches(Regex("(?:[01]\\d|2[0-3]):[0-5]\\d"))
+        })
+        require(value.reminderLeadMinutes in 0..60)
+        check(prefs.edit()
+            .putString("morning_time", value.morningTime)
+            .putString("evening_time", value.eveningTime)
+            .putString("sleep_time", value.sleepTime)
+            .putInt("reminder_lead_minutes", value.reminderLeadMinutes)
+            .commit()) { "تعذر حفظ مواعيد الخطة اليومية" }
+    }
+}
+
+internal fun createDefaultDailyPlanDhikrTasks(
+    date: LocalDate,
+    adhkarOptions: List<Dhikr>,
+    counterProgress: Map<String, Int>,
+    counterTargets: Map<String, Int>,
+    preferences: DailyPlanSchedulePreferences,
+    excludedCanonicalIds: Set<String> = emptySet()
+): List<DailyPlanTask> {
+    fun createGroup(
+        period: String,
+        kind: DailyTaskKind,
+        title: String,
+        categoryOrder: List<String>,
+        time: String,
+        dayOffset: Int = 0,
+        reminderMinutes: Int = preferences.reminderLeadMinutes
+    ): DailyPlanTask? {
+        val members = categoryOrder.flatMap { label -> adhkarOptions.filter { it.categoryLabel == label } }
+            .distinctBy { it.canonicalDhikrId }
+            .filterNot { it.canonicalDhikrId in excludedCanonicalIds }
+        val ids = members.map { it.id }.distinct()
+        if (ids.isEmpty()) return null
+        val completedIds = members.filter { item ->
+            (counterProgress[item.id] ?: 0) >= (counterTargets[item.id] ?: item.initialTarget).coerceAtLeast(1)
+        }.map { it.id }.toSet()
+        return DailyPlanTask(
+            id = "default_${date}_${period}",
+            kind = kind,
+            title = title,
+            detail = when (period) {
+                "MORNING" -> "أذكار الصباح ← الأوراد اليومية ← الأحزاب الكبرى"
+                "EVENING" -> "أذكار المساء ← الأوراد اليومية ← الأحزاب الكبرى"
+                else -> "قبل النوم"
+            },
+            target = ids.size,
+            completed = completedIds.containsAll(ids),
+            scheduledTime = time,
+            reminderMinutes = reminderMinutes,
+            dhikrIds = ids,
+            completedDhikrIds = completedIds,
+            scheduleDayOffset = dayOffset
+        )
+    }
+    return listOfNotNull(
+        createGroup("MORNING", DailyTaskKind.MORNING, "أذكار الصباح", listOf("أذكار الصباح", "الأوراد اليومية", "الأحزاب الكبرى"), preferences.morningTime),
+        createGroup("EVENING", DailyTaskKind.EVENING, "أذكار المساء", listOf("أذكار المساء", "الأوراد اليومية", "الأحزاب الكبرى"), preferences.eveningTime),
+        createGroup("SLEEP", DailyTaskKind.COLLECTION, "أذكار النوم", listOf("أذكار النوم"), preferences.sleepTime, dayOffset = 1, reminderMinutes = 0)
+    )
+}
+
+internal fun copyDailyPlanCustomTasksToNextDate(
+    sourceTasks: List<DailyPlanTask>,
+    targetAutomaticTasks: List<DailyPlanTask>,
+    sourceDate: LocalDate,
+    canonicalByPlacement: Map<String, String>,
+    idFactory: (DailyPlanTask) -> String = { UUID.randomUUID().toString() }
+): List<DailyPlanTask> {
+    val customCopies = sourceTasks
+        .filterNot { it.id.startsWith("default_${sourceDate}_") || it.kind.name.startsWith("QURAN_") }
+        .map { task ->
+            task.copy(
+                id = idFactory(task),
+                completed = false,
+                completedDhikrIds = emptySet()
+            )
+        }
+    return mergeDailyPlanTasksByDhikrId(targetAutomaticTasks, customCopies, canonicalByPlacement)
 }
 
 internal fun mergeDailyPlanTasksByDhikrId(
     existing: List<DailyPlanTask>,
-    incoming: List<DailyPlanTask>
+    incoming: List<DailyPlanTask>,
+    canonicalByPlacement: Map<String, String> = emptyMap()
 ): List<DailyPlanTask> {
+    fun canonical(id: String): String = canonicalByPlacement[id] ?: id
     val seenDhikrIds = mutableSetOf<String>()
     val seenPrayerTasks = mutableSetOf<String>()
-    // Deduplicate overlapping dhikr groups and repeated prayer/subtask selections.
-    return (existing + incoming).filter { task ->
+    val result = mutableListOf<DailyPlanTask>()
+
+    fun append(task: DailyPlanTask) {
         when {
-            task.dhikrId != null -> seenDhikrIds.add(task.dhikrId)
-            task.prayerName != null && task.prayerSubtask != null ->
-                seenPrayerTasks.add("${task.prayerName}:${task.prayerSubtask}")
-            else -> true
+            // Morning/evening/sleep templates intentionally share daily awrad members.
+            // Preserve each date-scoped default card while marking its canonical members seen.
+            task.id.startsWith("default_") -> {
+                result += task
+                (task.dhikrIds + listOfNotNull(task.dhikrId)).map(::canonical).forEach(seenDhikrIds::add)
+            }
+            task.dhikrIds.isNotEmpty() -> {
+                val uniqueIds = task.dhikrIds.distinctBy(::canonical).filter { seenDhikrIds.add(canonical(it)) }
+                if (uniqueIds.isNotEmpty()) {
+                    val completedIds = task.completedDhikrIds.intersect(uniqueIds.toSet())
+                    result += task.copy(
+                        dhikrIds = uniqueIds,
+                        completedDhikrIds = completedIds,
+                        target = uniqueIds.size,
+                        completed = completedIds.containsAll(uniqueIds)
+                    )
+                }
+            }
+            task.dhikrId != null -> if (seenDhikrIds.add(canonical(task.dhikrId))) result += task
+            task.prayerName != null && task.prayerSubtask != null -> {
+                if (seenPrayerTasks.add("${task.prayerName}:${task.prayerSubtask}")) result += task
+            }
+            else -> result += task
         }
     }
+
+    existing.forEach(::append)
+    incoming.forEach(::append)
+    return result
 }
 
 /**
@@ -315,6 +481,12 @@ internal fun dailyPlanTaskProgress(
     quranProgress: Map<String, QuranTaskPageProgress> = emptyMap(),
     prayerDay: PrayerAccountabilityDay? = null
 ): Float {
+    if (task.dhikrIds.isNotEmpty()) {
+        return task.dhikrIds.map { id ->
+            val target = (counterTargets[id] ?: 1).coerceAtLeast(1)
+            ((counterProgress[id] ?: 0).coerceAtLeast(0).toFloat() / target).coerceIn(0f, 1f)
+        }.average().toFloat().coerceIn(0f, 1f)
+    }
     if (task.prayerName != null && task.prayerSubtask != null) {
         return dailyPrayerTaskProgress(task, prayerDay)
     }
@@ -376,9 +548,31 @@ internal fun dailyPlanDateScopedTaskProgress(
     // Dhikr counters are stored as the current user state, not date-scoped
     // snapshots. Historical charts must use the completion flag saved for
     // that plan date instead of today's counter value.
-    if (task.dhikrId != null && date != today) return if (task.completed) 1f else 0f
+    if ((task.dhikrId != null || task.dhikrIds.isNotEmpty()) && date != today) return if (task.completed) 1f else 0f
     return dailyPlanTaskProgress(task, counterProgress, counterTargets, quranProgress, prayerDay)
 }
+
+internal fun shouldSeedDailyPlanDate(planDate: LocalDate, today: LocalDate): Boolean =
+    !planDate.isBefore(today)
+
+internal fun dailyPlanTaskDueDate(planDate: LocalDate, dayOffset: Int): LocalDate =
+    planDate.plusDays(dayOffset.coerceIn(0, 1).toLong())
+
+internal fun findMissedDailyPlanTasks(
+    tasks: List<DailyPlanTask>,
+    counterProgress: Map<String, Int>,
+    counterTargets: Map<String, Int>,
+    quranProgress: Map<String, QuranTaskPageProgress>,
+    planDate: LocalDate,
+    today: LocalDate,
+    now: LocalDateTime,
+    prayerDay: PrayerAccountabilityDay? = null
+): List<DailyPlanTask> = tasks.mapNotNull { task ->
+    val time = task.scheduledTime?.let { runCatching { LocalTime.parse(it) }.getOrNull() } ?: return@mapNotNull null
+    val due = LocalDateTime.of(dailyPlanTaskDueDate(planDate, task.scheduleDayOffset), time)
+    val progress = dailyPlanDateScopedTaskProgress(task, planDate, today, counterProgress, counterTargets, quranProgress, prayerDay)
+    task.takeIf { progress < 1f && !due.isAfter(now) }?.let { due to it }
+}.sortedBy { it.first }.map { it.second }
 
 internal fun summarizeDailyPlanProgress(
     tasks: List<DailyPlanTask>,
@@ -395,12 +589,7 @@ internal fun summarizeDailyPlanProgress(
     val completed = progress.count { it >= 1f }
     val partial = progress.count { it > 0f && it < 1f }
     val notStarted = progress.count { it <= 0f }
-    val missed = tasks.count { task ->
-        val time = task.scheduledTime?.let { runCatching { LocalTime.parse(it) }.getOrNull() }
-        val due = time?.let { LocalDateTime.of(planDate, it) }
-        val fraction = dailyPlanDateScopedTaskProgress(task, planDate, today, counterProgress, counterTargets, quranProgress, prayerDay)
-        fraction < 1f && due != null && !due.isAfter(now)
-    }
+    val missed = findMissedDailyPlanTasks(tasks, counterProgress, counterTargets, quranProgress, planDate, today, now, prayerDay).size
     val percent = (progress.average() * 100).toInt()
     return DailyPlanProgressSummary(completed, partial, notStarted, missed, percent)
 }
@@ -477,7 +666,10 @@ internal class DailyPlanStore(context: Context) {
                     source = item.optString("source").takeIf { it.isNotBlank() },
                     priority = item.optBoolean("priority", false),
                     prayerName = item.optString("prayerName").takeIf { it.isNotBlank() },
-                    prayerSubtask = item.optString("prayerSubtask").takeIf { it.isNotBlank() }
+                    prayerSubtask = item.optString("prayerSubtask").takeIf { it.isNotBlank() },
+                    dhikrIds = item.optJSONArray("dhikrIds")?.let { array -> (0 until array.length()).map { array.getString(it) }.distinct() }.orEmpty(),
+                    completedDhikrIds = item.optJSONArray("completedDhikrIds")?.let { array -> (0 until array.length()).map { array.getString(it) }.toSet() }.orEmpty(),
+                    scheduleDayOffset = item.optInt("scheduleDayOffset", 0).coerceIn(0, 1)
                 )
             }
         } catch (failure: Exception) {
@@ -540,16 +732,19 @@ internal class DailyPlanStore(context: Context) {
         }
 
     fun setDhikrCompleted(date: LocalDate, dhikrId: String, completed: Boolean) =
+        setDhikrCompletions(date, mapOf(dhikrId to completed))
+
+    fun setDhikrCompletions(date: LocalDate, completionByDhikrId: Map<String, Boolean>) {
+        if (completionByDhikrId.isEmpty()) return
         closureStore.withOpenDate(date) {
             val current = load(date)
-            val updated = current.map { task ->
-                if (task.dhikrId == dhikrId) task.copy(completed = completed) else task
-            }
+            val updated = applyDailyPlanDhikrCompletionUpdates(current, completionByDhikrId)
             if (updated != current) {
                 save(date, updated)
                 DailyPlanAlarmScheduler.scheduleUpcoming(appContext)
             }
         }
+    }
 
     fun rawPlan(date: LocalDate): String? = prefs.getString(date.toString(), null)
 
@@ -582,6 +777,9 @@ internal class DailyPlanStore(context: Context) {
                     .put("priority", task.priority)
                     .put("prayerName", task.prayerName)
                     .put("prayerSubtask", task.prayerSubtask)
+                    .put("dhikrIds", JSONArray().also { array -> task.dhikrIds.forEach(array::put) })
+                    .put("completedDhikrIds", JSONArray().also { array -> task.completedDhikrIds.forEach(array::put) })
+                    .put("scheduleDayOffset", task.scheduleDayOffset)
             )
         }
         check(prefs.edit().putString(date.toString(), array.toString()).commit()) { "تعذر حفظ خطة اليوم" }
@@ -604,6 +802,9 @@ internal fun DailyPlanDashboardScreen(
 ) {
     val context = LocalContext.current
     val store = remember(context) { DailyPlanStore(context) }
+    val schedulePreferencesStore = remember(context) { DailyPlanSchedulePreferencesStore(context) }
+    var schedulePreferencesLoad by remember(schedulePreferencesStore) { mutableStateOf(runCatching { schedulePreferencesStore.load() }) }
+    var schedulePreferences by remember(schedulePreferencesStore) { mutableStateOf(schedulePreferencesLoad.getOrDefault(DailyPlanSchedulePreferences())) }
     val closureStore = remember(context) { DailyPlanClosureStore(context) }
     val specialDateStore = remember(context) { DailyPlanSpecialDateStore(context.applicationContext) }
     var eidDatesLoad by remember(specialDateStore) { mutableStateOf(runCatching { specialDateStore.load() }) }
@@ -667,6 +868,9 @@ internal fun DailyPlanDashboardScreen(
     var tasks by remember(selectedDate) { mutableStateOf(selectedPlanLoad.getOrDefault(emptyList())) }
     val selectedPlanError = selectedPlanLoad.exceptionOrNull()?.message
     var showAdd by remember { mutableStateOf(false) }
+    var showScheduleSettings by remember { mutableStateOf(false) }
+    var scheduleDraft by remember { mutableStateOf(schedulePreferences) }
+    var showMissedDetails by remember(selectedDate) { mutableStateOf(false) }
     var showAddPrayerTasks by remember { mutableStateOf(false) }
     var editingGroupName by remember { mutableStateOf<String?>(null) }
     var groupNameDraft by remember { mutableStateOf("") }
@@ -723,6 +927,63 @@ internal fun DailyPlanDashboardScreen(
                 } else "تم حفظ خطة اليوم"
             }
             .onFailure { notice = it.message ?: "تعذر حفظ الخطة" }
+    }
+
+    // Create the recurring morning/evening/sleep routine automatically once per date.
+    // Existing custom tasks are preserved; canonical V11 IDs prevent cross-section duplicates.
+    LaunchedEffect(selectedDate, today, adhkarOptions, counterProgress, counterTargets, schedulePreferences, planReloadToken) {
+        if (!shouldSeedDailyPlanDate(selectedDate, today)) return@LaunchedEffect
+        if (runCatching { closureStore.isClosed(selectedDate) }.getOrDefault(true)) return@LaunchedEffect
+        if (schedulePreferencesLoad.isFailure) return@LaunchedEffect
+        val markerPrefs = context.getSharedPreferences("azkar_daily_plan_defaults", Context.MODE_PRIVATE)
+        val markerKey = "initialized_${selectedDate}"
+        val initialized = markerPrefs.getBoolean(markerKey, false)
+        val existing = runCatching { store.load(selectedDate) }.getOrNull() ?: return@LaunchedEffect
+        val canonicalByPlacement = adhkarOptions.associate { it.id to it.canonicalDhikrId }
+        val excludedCanonicalIds = if (initialized) emptySet() else existing
+            .filterNot { it.id.startsWith("default_${selectedDate}_") }
+            .flatMap { it.dhikrIds + listOfNotNull(it.dhikrId) }
+            .mapNotNull { canonicalByPlacement[it] }
+            .toSet()
+        val generated = createDefaultDailyPlanDhikrTasks(
+            selectedDate, adhkarOptions, counterProgress, counterTargets, schedulePreferences, excludedCanonicalIds
+        )
+        if (generated.isEmpty()) {
+            if (adhkarOptions.any { it.categoryLabel in setOf("أذكار الصباح", "أذكار المساء", "الأوراد اليومية", "الأحزاب الكبرى", "أذكار النوم") }) {
+                markerPrefs.edit().putBoolean(markerKey, true).apply()
+            }
+            return@LaunchedEffect
+        }
+        val existingDefaults = existing.filter { it.id.startsWith("default_${selectedDate}_") }.associateBy { it.id }
+        val mergedDefaults = generated.map { generatedTask ->
+            val previous = existingDefaults[generatedTask.id]
+            if (previous == null) generatedTask else {
+                val completedIds = generatedTask.completedDhikrIds.intersect(generatedTask.dhikrIds.toSet())
+                generatedTask.copy(
+                    completedDhikrIds = completedIds,
+                    completed = completedIds.containsAll(generatedTask.dhikrIds),
+                    priority = previous.priority
+                )
+            }
+        }
+        val updated = if (initialized) {
+            val defaultsById = mergedDefaults.associateBy { it.id }
+            existing.map { task -> defaultsById[task.id] ?: task }
+        } else {
+            mergedDefaults + existing.filterNot { it.id.startsWith("default_${selectedDate}_") }
+        }
+        if (updated != existing) {
+            runCatching { store.save(selectedDate, updated) }
+                .onSuccess {
+                    tasks = updated
+                    DailyPlanAlarmScheduler.scheduleUpcoming(context)
+                    markerPrefs.edit().putBoolean(markerKey, true).apply()
+                    if (selectedDate == today) notice = "تم إعداد روتين اليوم تلقائيًا: الصباح والمساء والنوم."
+                }
+                .onFailure { notice = it.message ?: "تعذر إنشاء الروتين اليومي الافتراضي" }
+        } else if (!initialized) {
+            markerPrefs.edit().putBoolean(markerKey, true).apply()
+        }
     }
 
     // Generate missing Quran tasks for today/tomorrow only. Existing tasks and progress
@@ -794,6 +1055,9 @@ internal fun DailyPlanDashboardScreen(
     val progressSummary = summarizeDailyPlanProgressIncludingPrayer(
         tasks, counterProgress, counterTargets, quranProgress, selectedDate, today,
         LocalDateTime.now(), prayerDay
+    )
+    val missedTasks = findMissedDailyPlanTasks(
+        tasks, counterProgress, counterTargets, quranProgress, selectedDate, today, LocalDateTime.now(), prayerDay
     )
     val completedCount = progressSummary.completed
     val percent = selectedClosure?.let { (it.overallScore * 100).toInt() } ?: progressSummary.percent
@@ -1017,8 +1281,18 @@ internal fun DailyPlanDashboardScreen(
             Spacer(Modifier.weight(1f))
             TextButton(onClick = {
                 if (selectedDate == today.plusDays(1)) {
-                    runCatching { store.load(today) }
-                        .onSuccess { source -> save(source.map { it.copy(id = UUID.randomUUID().toString(), completed = false) }) }
+                    runCatching {
+                        val source = store.load(today)
+                        val targetAutomaticTasks = store.load(selectedDate).filter {
+                            it.id.startsWith("default_${selectedDate}_") || it.kind.name.startsWith("QURAN_")
+                        }
+                        copyDailyPlanCustomTasksToNextDate(
+                            sourceTasks = source,
+                            targetAutomaticTasks = targetAutomaticTasks,
+                            sourceDate = today,
+                            canonicalByPlacement = adhkarOptions.associate { it.id to it.canonicalDhikrId }
+                        )
+                    }.onSuccess { copied -> save(copied) }
                         .onFailure { notice = it.message ?: "تعذر قراءة خطة اليوم؛ لم يتم نسخها" }
                 } else notice = "اختر خطة الغد أولاً لنسخ خطة اليوم إليها"
             }) { Icon(Icons.Default.ContentCopy, contentDescription = null); Text("نسخ اليوم") }
@@ -1117,6 +1391,34 @@ internal fun DailyPlanDashboardScreen(
                     "يشمل المؤشر الفروض والرواتب المسجلة مع مهام الأذكار والورد القرآني. الشفع والوتر وقيام الليل يظهران كسجل ركعات دون افتراض هدف غير محدد.",
                     color = palette.muted, fontSize = 9.sp, lineHeight = 13.sp
                 )
+                if (missedTasks.isNotEmpty() && selectedClosure == null) {
+                    TextButton(onClick = { showMissedDetails = !showMissedDetails }) {
+                        Text(if (showMissedDetails) "إخفاء تفاصيل المهام الفائتة" else "عرض تفاصيل ${missedTasks.size} مهام فائتة")
+                    }
+                    if (showMissedDetails) {
+                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            missedTasks.forEach { missedTask ->
+                                val fraction = dailyPlanDateScopedTaskProgress(
+                                    missedTask, selectedDate, today, counterProgress, counterTargets, quranProgress, prayerDay
+                                )
+                                Row(
+                                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp))
+                                        .background(palette.background.copy(alpha = .55f)).padding(8.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                        Text(missedTask.title, color = palette.text, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                                        Text(
+                                            listOfNotNull(missedTask.detail.takeIf { it.isNotBlank() }, missedTask.scheduledTime).joinToString(" • "),
+                                            color = palette.muted, fontSize = 9.sp
+                                        )
+                                    }
+                                    Text("${(fraction * 100).toInt()}%", color = palette.accent, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                }
+                            }
+                        }
+                    }
+                }
             }
         }
 
@@ -1177,6 +1479,7 @@ internal fun DailyPlanDashboardScreen(
         Spacer(Modifier.height(8.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("عناصر الخطة", color = palette.text, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+            OutlinedButton(onClick = { scheduleDraft = schedulePreferences; showScheduleSettings = true }) { Text("مواعيد الخطة") }
             OutlinedButton(onClick = { showAddPrayerTasks = true }) { Text("مهام الصلاة") }
             FilledTonalButton(onClick = { showAdd = true }) { Icon(Icons.Default.Add, contentDescription = null); Text("إضافة") }
         }
@@ -1210,7 +1513,9 @@ internal fun DailyPlanDashboardScreen(
                                 notice = "هذا اليوم محفوظ أو تعذر التحقق من سجله؛ العرض متاح دون تغيير التقدم."
                             } else {
                                 when {
-                                    task.dhikrId != null -> onOpenDhikrSession(resolveDailyPlanDhikrSessionIds(tasks, adhkarOptions.map { it.id }), selectedDate)
+                                    task.dhikrId != null || task.dhikrIds.isNotEmpty() -> {
+                                        onOpenDhikrSession(resolveDailyPlanDhikrSessionIds(listOf(task), adhkarOptions.map { it.id }), selectedDate)
+                                    }
                                     task.kind.name.startsWith("QURAN_") -> onOpenQuran(task, selectedDate)
                                     task.prayerName != null -> onOpenPrayerAccountability()
                                 }
@@ -1240,7 +1545,7 @@ internal fun DailyPlanDashboardScreen(
                                     selectedClosure != null -> taskProgressForCheckbox >= 1f
                                     else -> task.completed
                                 },
-                                enabled = !isQuranTask && !prayerRecordManaged &&
+                                enabled = !isQuranTask && !prayerRecordManaged && task.dhikrIds.isEmpty() &&
                                     selectedClosure == null && selectedClosureLoad.isSuccess,
                                 onCheckedChange = { checked ->
                                     save(tasks.map { if (it.id == task.id) it.copy(completed = checked) else it })
@@ -1254,9 +1559,16 @@ internal fun DailyPlanDashboardScreen(
                                     lineHeight = 18.sp, maxLines = 3
                                 )
                                 Text(
-                                    task.kind.label + if (task.detail.isBlank()) "" else " • " + task.detail,
+                                    if (task.dhikrIds.isNotEmpty()) task.detail else
+                                        task.kind.label + if (task.detail.isBlank()) "" else " • " + task.detail,
                                     color = palette.muted, fontSize = 9.sp
                                 )
+                                if (task.dhikrIds.isNotEmpty()) {
+                                    Text(
+                                        "${task.dhikrIds.size} ذكر • إنجاز المجموعة ${(taskProgressForCheckbox * 100).toInt()}%",
+                                        color = palette.accent, fontSize = 9.sp, fontWeight = FontWeight.SemiBold
+                                    )
+                                }
                                 if (task.priority) {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
                                         Icon(Icons.Default.Star, contentDescription = "ذكر مهم", tint = palette.accent, modifier = Modifier.size(12.dp))
@@ -1449,6 +1761,40 @@ internal fun DailyPlanDashboardScreen(
             )
         }
 
+        if (showScheduleSettings) {
+            AlertDialog(
+                onDismissRequest = { showScheduleSettings = false },
+                title = { Text("مواعيد الروتين اليومي", color = palette.text, fontWeight = FontWeight.Bold) },
+                text = {
+                    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("تُنشأ مجموعات الصباح والمساء والنوم تلقائيًا لكل يوم جديد. غيّر المواعيد دون إعادة ضبط الإنجاز.", color = palette.muted, fontSize = 11.sp)
+                        OutlinedTextField(value = scheduleDraft.morningTime, onValueChange = { scheduleDraft = scheduleDraft.copy(morningTime = it.filter { ch -> ch.isDigit() || ch == ':' }.take(5)) }, label = { Text("موعد الصباح") }, singleLine = true)
+                        OutlinedTextField(value = scheduleDraft.eveningTime, onValueChange = { scheduleDraft = scheduleDraft.copy(eveningTime = it.filter { ch -> ch.isDigit() || ch == ':' }.take(5)) }, label = { Text("موعد المساء") }, singleLine = true)
+                        OutlinedTextField(value = scheduleDraft.sleepTime, onValueChange = { scheduleDraft = scheduleDraft.copy(sleepTime = it.filter { ch -> ch.isDigit() || ch == ':' }.take(5)) }, label = { Text("أذكار النوم (00:00 افتراضيًا)") }, singleLine = true)
+                        OutlinedTextField(value = scheduleDraft.reminderLeadMinutes.toString(), onValueChange = { value -> scheduleDraft = scheduleDraft.copy(reminderLeadMinutes = value.filter(Char::isDigit).take(2).toIntOrNull()?.coerceIn(0, 60) ?: 0) }, label = { Text("التنبيه قبل الصباح والمساء بالدقائق (0–60)") }, singleLine = true)
+                    }
+                },
+                confirmButton = {
+                    TextButton(
+                        enabled = listOf(scheduleDraft.morningTime, scheduleDraft.eveningTime, scheduleDraft.sleepTime).all { it.matches(Regex("(?:[01]\\d|2[0-3]):[0-5]\\d")) },
+                        onClick = {
+                            runCatching { schedulePreferencesStore.save(scheduleDraft) }
+                                .onSuccess {
+                                    schedulePreferences = scheduleDraft
+                                    schedulePreferencesLoad = Result.success(scheduleDraft)
+                                    showScheduleSettings = false
+                                    notice = "تم حفظ المواعيد؛ ستُحدّث مواعيد القوالب دون المساس بالتقدم."
+                                    DailyPlanAlarmScheduler.scheduleUpcoming(context)
+                                }
+                                .onFailure { notice = it.message ?: "تعذر حفظ مواعيد الخطة" }
+                        }
+                    ) { Text("حفظ المواعيد") }
+                },
+                dismissButton = { TextButton(onClick = { showScheduleSettings = false }) { Text("إلغاء") } },
+                containerColor = palette.surface
+            )
+        }
+
         if (showAddPrayerTasks) {
             AddPrayerDailyPlanTasksDialog(
                 palette = palette,
@@ -1456,7 +1802,7 @@ internal fun DailyPlanDashboardScreen(
                 initialSchedule = prayerSchedule,
                 onDismiss = { showAddPrayerTasks = false },
                 onAdd = { incoming ->
-                    val merged = mergeDailyPlanTasksByDhikrId(tasks, incoming)
+                    val merged = mergeDailyPlanTasksByDhikrId(tasks, incoming, adhkarOptions.associate { it.id to it.canonicalDhikrId })
                     if (merged.size == tasks.size) notice = "المهام المحددة موجودة بالفعل في الخطة؛ لم يُضف تكرار."
                     else save(merged)
                     showAddPrayerTasks = false
@@ -1471,7 +1817,7 @@ internal fun DailyPlanDashboardScreen(
                 planDate = selectedDate,
                 onDismiss = { showAdd = false },
                 onAdd = { newTasks ->
-                    save(mergeDailyPlanTasksByDhikrId(tasks, newTasks))
+                    save(mergeDailyPlanTasksByDhikrId(tasks, newTasks, adhkarOptions.associate { it.id to it.canonicalDhikrId }))
                     showAdd = false
                 }
             )
