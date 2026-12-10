@@ -1337,7 +1337,7 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - [x] Route a prayer task to the matching Fajr/Dhuhr/Asr/Maghrib/Isha accountability row.
 - [x] Correct the two invalid negative-time test fixtures without weakening production guards.
 - [x] Synchronize latest main documentation checkpoint.
-- [ ] Run exact-head GitHub Actions CI and inspect every job/log.
+- [x] Historical gate completed on the integration branch: exact-head CI run `48457869061` passed; PR #89 was merged to main as `189c471dcf6932bc8c57a896dddc6657093b8651`. This pending item is superseded; physical-device acceptance remains open.
 - [ ] Resolve all CI/compiler/lint issues; perform final diff review.
 - [ ] Merge only after successful checks and explicit user approval.
 - [ ] Physical-device acceptance on Huawei MatePad 2023 and Android phone remains separate; no APK build unless explicitly requested (Debug only).
