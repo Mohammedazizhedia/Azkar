@@ -155,10 +155,6 @@ data class RepetitionDefinition(
     }
 }
 
-/** Default suggested value for the optional ijtihadi counter; never changes source counts. */
-fun suggestedIjtihadiCount(defaultCount: Int?): Int =
-    defaultCount?.takeIf { it == 4 || it == 7 || it == 100 } ?: 7
-
 enum class CountSelectionPolicy {
     FIXED,
     USER_SELECTABLE,
