@@ -1,3 +1,12 @@
+## 2026-12-11 — Parallel performance optimization follow-up
+
+- PR [#98](https://github.com/Mohammedazizhedia/Azkar/pull/98): moved encyclopedia membership-matrix placement construction, copied-count snapshot resolution, SharedPreferences override writes, staged revision persistence, and rollback cleanup to `Dispatchers.IO`; mutable Compose state is snapshotted on Main before dispatch. Exact-head CI [#2560](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48658044636) is in progress; no pass is claimed yet.
+- PR [#99](https://github.com/Mohammedazizhedia/Azkar/pull/99): isolated the one-second live prayer countdown into its own composable; parent dashboard refreshes on minute boundaries while the countdown card recalculates next/previous prayer each second. Exact-head CI [#2563](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48658632908) is in progress.
+- Both PRs are Draft/open/unmerged. Debug keystore verification passed in both workflows; Kotlin/tests/lint/Quran validation jobs are still running. APK jobs are not part of these checks. No APK, Release, or device acceptance is claimed.
+- No canonical V11 source, user progress, prayer calculation rules, alarm scheduling, package identity, version/build number, or signing configuration changed.
+
+---
+
 ## 2026-12-10 — تثبيت V11 كمصدر موسوعة الأذكار المرجعي
 
 - تم توثيق V11 كمصدر JSON المرجعي الوحيد لموسوعة الأذكار، ببصمة Git blob `2d83b10d6f82bab92ed3ace96bf4e5f6e5d9a3ce`.
