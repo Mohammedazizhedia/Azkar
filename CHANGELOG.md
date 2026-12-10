@@ -1521,3 +1521,15 @@ Quran metadata provenance audit
 - Fixed the rename-dialog composable-scope issue reported by exact-head CI run #48629076357. The earlier run also reported the failure; the new implementation still requires a fresh exact-head CI result.
 - No APK/Release build, device test, merge, or identity/signing change.
 
+
+
+## 2026-12-10 — Parallel optimization and stabilization
+
+- Fixed the Android instrumentation test/API mismatch introduced by persisted group order: the staged-store method retains a backward-compatible default, and the matrix revision test now asserts the saved group order.
+- Optimized stable adhkar ordering to O(n log n) rather than repeatedly searching the source list from inside a comparator.
+- Added reusable lookup indexes for encyclopedia placements by section, parent/subgroup scope, canonical dhikr and placement ID. The matrix now reuses these indexes for initial membership/order, source-count selection, copy-source lookup and save assembly.
+- Memoized matrix group ranking, group lookup and filtered search results; cached sorted source placements by dhikr.
+- Pre-grouped adhkar by category/subgroup in the settings UI to avoid repeated scans while rendering category count controls and ijtihadi scope rows.
+- Pre-filtered occasion-linked adhkar before the 90-day Hijri scan. No trigger mappings or V11 source data were invented.
+- CI run #48634564610 failed only at the Android-test compilation step reported in its logs; the missing parameter was corrected. A new exact-head result is still required.
+- No APK/Release, device test or merge.
