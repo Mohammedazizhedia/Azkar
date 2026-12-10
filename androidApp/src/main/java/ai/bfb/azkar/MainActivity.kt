@@ -3832,6 +3832,16 @@ private fun AzkarApp(
                     prefs.edit().putString("verification_color_style", style).apply()
                 },
                 useIjtihadiCounts = appSettings.useIjtihadiCounts,
+                counterHapticsEnabled = appSettings.accessibility.hapticsEnabled,
+                onSetCounterHapticsEnabled = { enabled ->
+                    appSettings = appSettings.copy(accessibility = appSettings.accessibility.copy(hapticsEnabled = enabled))
+                    persistAppSettings(appSettings)
+                },
+                counterSoundEnabled = appSettings.accessibility.soundEnabled,
+                onSetCounterSoundEnabled = { enabled ->
+                    appSettings = appSettings.copy(accessibility = appSettings.accessibility.copy(soundEnabled = enabled))
+                    persistAppSettings(appSettings)
+                },
                 onSetUseIjtihadiCounts = { enabled ->
                     appSettings = appSettings.copy(useIjtihadiCounts = enabled)
                     persistAppSettings(appSettings)
@@ -5576,6 +5586,10 @@ private fun SettingsDialog(
     verificationColorStyle: String,
     onSetVerificationColorStyle: (String) -> Unit,
     useIjtihadiCounts: Boolean,
+    counterHapticsEnabled: Boolean,
+    onSetCounterHapticsEnabled: (Boolean) -> Unit,
+    counterSoundEnabled: Boolean,
+    onSetCounterSoundEnabled: (Boolean) -> Unit,
     onSetUseIjtihadiCounts: (Boolean) -> Unit,
     ijtihadiGroupTargets: Map<String, Int>,
     ijtihadiRules: List<IjtihadiCountRule>,
@@ -5846,6 +5860,22 @@ private fun SettingsDialog(
                         }
                         Text("الإخفاء لا يحذف الذكر ولا يمس تقدمه؛ ويمكن إظهاره مجددًا من خيار الأذكار المكتملة.", color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp)
                         HorizontalDivider(color = palette.accent.copy(alpha = .16f))
+                        Text("استجابة العداد", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text("الاهتزاز عند العدّ", color = palette.text, fontSize = 12.sp)
+                                Text("استجابة لمسية عند زيادة العدد أو إنقاصه.", color = palette.muted, fontSize = 10.sp)
+                            }
+                            Switch(checked = counterHapticsEnabled, onCheckedChange = onSetCounterHapticsEnabled)
+                        }
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text("الصوت عند العدّ", color = palette.text, fontSize = 12.sp)
+                                Text("تشغيل صوت النظام عند زيادة العدد أو إنقاصه.", color = palette.muted, fontSize = 10.sp)
+                            }
+                            Switch(checked = counterSoundEnabled, onCheckedChange = onSetCounterSoundEnabled)
+                        }
+                        HorizontalDivider(color = palette.accent.copy(alpha = .16f))
                         Text("إعدادات تفصيلية", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                         OutlinedButton(onClick = { selectedSection = "groups" }, modifier = Modifier.fillMaxWidth()) {
                             Icon(Icons.Default.Folder, contentDescription = null)
@@ -5856,6 +5886,11 @@ private fun SettingsDialog(
                             Icon(Icons.Default.List, contentDescription = null)
                             Spacer(Modifier.width(7.dp))
                             Text("تخصيص كل ذكر على حدة")
+                        }
+                        OutlinedButton(onClick = onOpenAppearance, modifier = Modifier.fillMaxWidth()) {
+                            Icon(Icons.Default.Tune, contentDescription = null)
+                            Spacer(Modifier.width(7.dp))
+                            Text("إعدادات الخط والقراءة المتقدمة")
                         }
                     }
                 }
