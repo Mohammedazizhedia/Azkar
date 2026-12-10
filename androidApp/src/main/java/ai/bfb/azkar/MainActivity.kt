@@ -8019,7 +8019,7 @@ private fun ContentManagementScreen(
                 }
             }
         }
-        val revised = try {
+        try {
             pendingCountSnapshots.forEach { (placementId, count) ->
                 countRulesRepository.initializeCopiedPlacementOverride(placementId, count)
             }
