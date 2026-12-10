@@ -98,3 +98,11 @@ This is a documentation-only refresh. No app source, package ID, version/build i
 - The central matrix supports hierarchical membership selection, new parent/subgroups, copy/move semantics, selected source count snapshots and local numbering.
 - When-to-say metadata is imported from XLSX/JSON, displayed, and personally editable. Unnamed entries use local placement serials.
 - Structured calendar triggers, moon-sighting confirmation, exact V11 workbook matching and day-boundary integration remain pending. No APK/device test/merge.
+
+
+## 2026-12-10 — Structured Hijri occasion trigger foundation
+
+- PR #98 adds a typed placement-level trigger model and pure matcher for Islamic event, Hijri month/date/range and weekday rules.
+- Content schema v1, JSON codec and V11/legacy JSON importer accept optional `occasionTriggers`; absent fields remain backward compatible.
+- Existing `timingNoteAr` remains display-only. No canonical V11 mappings have been inferred or added.
+- Latest exact-head CI: run #48595368026 on `1c39da56a95da7a4b097fcf378dbcb6c3a444afb`, pending at last check. No APK/device test/merge.
