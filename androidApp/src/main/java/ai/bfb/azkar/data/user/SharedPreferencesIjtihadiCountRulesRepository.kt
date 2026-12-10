@@ -48,7 +48,7 @@ internal class SharedPreferencesIjtihadiCountRulesRepository(
 
     fun resolve(
         sourceCount: Int?,
-        groupId: String?,
+        placementGroupIds: Set<String>,
         placementId: String?,
         sourceFileIjtihadiCount: Int? = null
     ): ResolvedDhikrCount = synchronized(storageLock) {
@@ -57,10 +57,11 @@ internal class SharedPreferencesIjtihadiCountRulesRepository(
         val override = placementId?.let { overrides[it] }
         IjtihadiCountRuleEngine.resolve(
             sourceCount = sourceCount,
-            groupId = groupId,
+            groupId = null,
             rules = rules,
             placementOverride = override,
-            sourceFileIjtihadiCount = sourceFileIjtihadiCount
+            sourceFileIjtihadiCount = sourceFileIjtihadiCount,
+            placementGroupIds = placementGroupIds
         )
     }
 
