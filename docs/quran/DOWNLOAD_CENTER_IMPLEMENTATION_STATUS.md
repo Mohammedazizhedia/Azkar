@@ -119,3 +119,14 @@ The signed catalog and download lifecycle work has been carried into `work/praye
 - The UI explains that downloads are shown only after signature verification and that the default catalog must first be published.
 - The URL was checked against GitHub and currently returns 404 because the `quran-content` branch has not yet been created/published. Do not tell users the catalog is live until the signed publication workflow succeeds.
 - Exact-head CI for the URL-prefill change is pending at Actions run `48423012468`; the earlier base implementation passed its Android verification run, but that does not replace exact-head validation.
+
+
+
+## 2026-12-10 — Signed production catalog published
+
+- Publisher Actions run [#48434660875](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48434660875) completed successfully, including official Tanzil package validation, pinned Quran.ws 604-page archive verification, Ed25519 signing and branch publication.
+- The `quran-content` branch is live and contains `catalog.json`, `catalog.json.sig`, `catalog.json.sha256` and `tanzil-hafs-uthmani-v1_1.zip`. Both the catalog and detached signature were fetched successfully.
+- Stable catalog URL: https://raw.githubusercontent.com/Mohammedazizhedia/Azkar/quran-content/catalog.json
+- Catalog version 1.2 contains Tanzil Uthmani v1.1 Hafs text and Quran.ws Madinah Hafs pages `data-v0.7.0` (604 pages). The Madinah archive remains hosted by the pinned upstream Quran.ws release.
+- **Remaining:** app-side catalog retrieval/signature acceptance, download/install behavior, update/retry/offline checks and real-device reading on Huawei MatePad 2023 and an Android phone. Publication success alone does not prove those app/device paths.
+- No APK was built by the publisher workflow; Debug build and physical-device acceptance remain separate.
