@@ -1470,3 +1470,12 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - XLSX and V11/legacy JSON import when-to-say metadata into `timingNoteAr`; cards, Focus Mode and personal edit UI expose it. Personalization storage keeps older records compatible.
 - Unnamed dhikr use local placement numbering; explicit source titles are preserved.
 - Pending: structured Hijri/calendar triggers and event surfacing; moon-sighting confirmation; exact V11 workbook reconciliation; day-boundary integration; exact-head CI. No APK/Release, device test, merge, or package/version/signing changes.
+
+
+## PR #98 — structured Hijri occasion trigger foundation — 2026-12-10
+
+- Latest branch head: `1c39da56a95da7a4b097fcf378dbcb6c3a444afb` on `feature/dhikr-encyclopedia-management-2026-12-10`; PR #98 remains Draft/open/unmerged.
+- Added typed occasion triggers and matching against the existing `IslamicCalendarDay`; supported match types are Islamic event, Hijri month, Hijri date, Hijri day range and weekday.
+- Content schema v1, JSON codec, V11/legacy JSON importer and tests now carry the optional structured trigger list. Free-text `timingNoteAr` remains unchanged and display-only.
+- Exact-head Actions run #48595368026 is pending as of this handover. No APK/Release build, device test, merge, or identity/signing changes.
+- Next: inspect exact-head CI, then connect matching to optional current/upcoming occasion presentation and Daily Plan suggestions in a separate small batch; do not infer trigger tags from prose or silently mutate plans.
