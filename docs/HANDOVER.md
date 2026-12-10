@@ -1592,3 +1592,20 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 
 
 - Group-order-only changes are now included in `ContentPackageDiff.hasChanges`, displayed in the review summary, and covered by a regression test so changing only the group arrangement cannot bypass approval review.
+
+
+## Handover — parallel optimization and feature continuation — 2026-12-10
+
+- Current branch: `feature/dhikr-encyclopedia-management-2026-12-10`; PR #98 remains Draft/open/unmerged.
+- Latest observed exact-head CI before the compatibility fix: run #48634564610 failed at Android-test compilation because `LocalContentPackageStoreTest.kt:145` called `reviseStagedPlacements` without the new `groupOrder` argument. The store API now defaults the argument to `emptyList()`, and the test explicitly checks group-order persistence.
+- Performance work:
+  - Personalization ordering now uses a stable indexed sort (O(n log n)) rather than repeated `indexOf` calls inside the comparator.
+  - Matrix placement data is indexed once by section, scope pair, canonical dhikr and placement ID; these maps are reused during matrix construction, membership initialization, source choice, copying and saving.
+  - Matrix group rank/lookups and filtered search results are memoized.
+  - Settings group-count and ijtihadi-scope rows reuse pre-grouped category/subgroup maps rather than repeatedly scanning the full adhkar list.
+  - Hijri occasion view filters explicitly linked adhkar once before evaluating the 90-day calendar window.
+- Settings Center currently includes persisted controls for default repetition, ijtihadi count use, completion/hide behavior, completed-item visibility, card metadata visibility, counter haptics/sound, group settings and per-dhikr settings. Continue a detailed completeness/wiring audit; do not remove or silently change existing controls.
+- Hijri occasion screen is reachable from the settings center and only displays explicit structured triggers. No inferred mappings have been added to V11. Next: explicit user-reviewed trigger assignment and optional Daily Plan suggestions, preserving manual plan tasks/progress.
+- Standalone daily encyclopedia browsing/search/tree management is still pending; do not count the staged import/review workspace as completion.
+- Latest exact-head CI for code commits `ce6f189` through `0029829` was not yet returned at this checkpoint. No compilation/test/lint success is claimed.
+- No APK/Release, device test, merge, canonical V11 mutation or identity/signing changes.
