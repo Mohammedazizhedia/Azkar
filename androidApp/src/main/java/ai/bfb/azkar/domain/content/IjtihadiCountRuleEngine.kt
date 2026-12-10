@@ -29,7 +29,7 @@ data class ResolvedDhikrCount(
 class ConflictingIjtihadiCountRulesException(message: String) : IllegalArgumentException(message)
 
 /**
- * Precedence: placement override > most-specific matching rule > source count.
+ * Precedence: placement override > most-specific matching rule > explicit legacy source-file ijtihadi count > source count.
  * Rule matching always uses the source count, never a previous rule's output.
  */
 object IjtihadiCountRuleEngine {
