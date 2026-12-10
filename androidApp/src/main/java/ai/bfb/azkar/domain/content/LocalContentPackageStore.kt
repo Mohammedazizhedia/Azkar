@@ -254,7 +254,8 @@ class LocalContentPackageStore(context: Context) {
     fun reviseStagedPlacements(
         batchId: String,
         revision: Int,
-        updatedPlacements: List<DhikrPlacement>
+        updatedPlacements: List<DhikrPlacement>,
+        groupOrder: List<String>
     ): ContentPackage {
         val current = readStaged(batchId, revision)
             ?: error("Staged content revision was not found")
@@ -269,6 +270,9 @@ class LocalContentPackageStore(context: Context) {
             "Every matrix placement must reference an existing dhikr"
         }
         require(updatedPlacements.all { it.position >= 1 }) { "Matrix placement positions must be positive" }
+        require(groupOrder.all { it.isNotBlank() } && groupOrder.distinct().size == groupOrder.size) {
+            "Matrix group order keys must be unique and non-blank"
+        }
         val next = current.copy(
             batch = current.batch.copy(
                 revision = revision + 1,
@@ -276,7 +280,8 @@ class LocalContentPackageStore(context: Context) {
                 supersedesRevision = revision,
                 changeSummary = "تم تحديث عضويات مجموعات الأذكار من مصفوفة التوزيع؛ النصوص والمصادر والتكرارات لم تتغير."
             ),
-            placements = updatedPlacements
+            placements = updatedPlacements,
+            groupOrder = groupOrder
         )
         stage(next)
         val superseded = current.copy(batch = current.batch.copy(status = BatchStatus.SUPERSEDED))
