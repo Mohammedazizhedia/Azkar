@@ -545,3 +545,12 @@ The Debug application remains isolated as `ai.bfb.azkar.debug`. CI must use a pr
 - `timingNoteAr` is the independent free-text “when to say / occasion” field. It is preserved by XLSX and JSON import, displayed in cards/Focus Mode and editable as device-only personalization.
 - Free-text occasion notes are not sufficient to trigger calendar automation. Structured Hijri/event triggers and moon-sighting confirmation remain a separate phase; do not infer them from prose.
 - Approved day-boundary choices are midnight, Fajr and Maghrib; integrate one canonical day ID across plans, stats, sessions and reminders before claiming completion.
+
+
+## Structured Hijri occasion linkage — 2026-12-10
+
+- Calendar automation must use explicit structured triggers attached to placements; legacy `timingNoteAr` is display text only and must never be parsed heuristically.
+- Trigger types currently supported in the content model: named Islamic event, Hijri month, exact Hijri date, inclusive day range within a Hijri month, and ISO weekday.
+- A trigger may carry an Arabic display label and source reference. The source reference is provenance text, not proof of religious authenticity.
+- No automatic trigger mappings are being written into canonical V11 until each mapping is reviewed. Calculated dates and physical moon-sighting confirmation remain distinct states.
+- Occasion recommendations/reminders must remain optional and must not silently alter the user's Daily Plan.
