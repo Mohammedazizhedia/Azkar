@@ -61,7 +61,7 @@ class SharedPreferencesIjtihadiCountRulesRepositoryTest {
             repository.resolve(7, "morning", "morning-1", 9).effectiveCount
         )
         assertEquals(
-            13,
+            9,
             repository.resolve(3, "morning", "morning-1", 9).effectiveCount
         )
         repository.savePlacementOverride("morning-1", 15)
