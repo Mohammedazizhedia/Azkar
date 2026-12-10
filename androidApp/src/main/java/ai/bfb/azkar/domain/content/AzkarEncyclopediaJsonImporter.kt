@@ -84,7 +84,7 @@ object AzkarEncyclopediaJsonImporter {
                 for (itemIndex in 0 until items.length()) {
                     val item = items.getJSONObject(itemIndex)
                     val itemPath = "$groupPath.items[$itemIndex]"
-                    requireKeys(item, setOf("id", "text", "count", "benefit", "source"), itemPath, setOf("editorialStatus", "ijtihadiCount", "sourceIjtihadiTextAr"))
+                    requireKeys(item, setOf("id", "text", "count", "benefit", "source"), itemPath, setOf("editorialStatus", "ijtihadiCount", "sourceIjtihadiTextAr", "whenToSay", "when_to_say", "timingNoteAr", "occasion", "occasion_ar", "timing", "occasionTriggers", "occasion_triggers", "title", "titleAr", "name"))
                     val sourceItemId = positiveInt(item.get("id"), "$itemPath.id")
                     require(sectionItemIds.add(sourceItemId)) {
                         "رقم العنصر $sourceItemId مكرر داخل قسم $title."
@@ -93,11 +93,22 @@ object AzkarEncyclopediaJsonImporter {
                     val countText = nonBlank(item.get("count"), "$itemPath.count")
                     val benefit = item.optString("benefit", "").trim().takeIf { it.isNotBlank() }
                     val source = item.optString("source", "").trim().takeIf { it.isNotBlank() } ?: ""
+                    val timingNote = sequenceOf("whenToSay", "when_to_say", "timingNoteAr", "occasion", "occasion_ar", "timing")
+                        .map { item.optString(it, "").trim() }
+                        .firstOrNull { it.isNotBlank() }
+                    val occasionTriggers = HijriOccasionTrigger.fromJsonArray(
+                        when {
+                            item.has("occasionTriggers") -> item.getJSONArray("occasionTriggers")
+                            item.has("occasion_triggers") -> item.getJSONArray("occasion_triggers")
+                            else -> null
+                        },
+                        "$itemPath.occasionTriggers"
+                    )
                     val stableId = "encyclopedia-${section.id}-${sourceItemId.toString().padStart(3, '0')}"
                     val subgroup = subgroupFor(section.id, groupTitle, groupIndex, sourceItemId)
-                    val titleAr = body.substringBefore(':').substringBefore('：').trim()
-                        .takeIf { it.isNotBlank() && it.length < 100 }
-                        ?: "${title} — ${sourceItemId.toString().padStart(2, '0')}"
+                    val titleAr = sequenceOf("titleAr", "title", "name")
+                        .map { item.optString(it, "").trim() }
+                        .firstOrNull { it.isNotBlank() } ?: "ذكر"
 
                     canonical += DhikrContent(
                         id = stableId,
@@ -133,6 +144,8 @@ object AzkarEncyclopediaJsonImporter {
                         sectionTitleAr = title,
                         subgroupId = subgroup?.id,
                         subgroupTitleAr = subgroup?.titleAr,
+                        timingNoteAr = timingNote,
+                        occasionTriggers = occasionTriggers,
                         sourceItemId = sourceItemId
                     )
                 }
@@ -263,7 +276,9 @@ object AzkarEncyclopediaJsonImporter {
             sourceItemById[sourceId] = item
             val status = if (reliability == "اجتهاد") EditorialStatus.IJTIHAD else EditorialStatus.USER_SUBMITTED_UNVERIFIED
             val stableId = "encyclopedia-v11-${sourceId.toString().padStart(3, '0')}"
-            val titleAr = body.substringBefore(':').substringBefore('：').trim().takeIf { it.isNotBlank() && it.length < 100 } ?: "ذكر $sourceId"
+            val titleAr = sequenceOf("titleAr", "title", "name")
+                .map { item.optString(it, "").trim() }
+                .firstOrNull { it.isNotBlank() } ?: "ذكر"
             canonicalBySourceId[sourceId] = DhikrContent(
                 id = stableId, titleAr = titleAr, bodyAr = body, virtueAr = benefit,
                 referenceText = source, hadithGrade = reliability, editorialStatus = status,
@@ -340,6 +355,17 @@ object AzkarEncyclopediaJsonImporter {
         val placements = mutableListOf<DhikrPlacement>()
         canonicalBySourceId.forEach { (sourceId, record) ->
             val sourceItem = sourceItemById.getValue(sourceId)
+            val timingNote = sequenceOf("when_to_say", "whenToSay", "timingNoteAr", "occasion", "occasion_ar", "timing")
+                .map { sourceItem.optString(it, "").trim() }
+                .firstOrNull { it.isNotBlank() }
+            val occasionTriggers = HijriOccasionTrigger.fromJsonArray(
+                when {
+                    sourceItem.has("occasionTriggers") -> sourceItem.getJSONArray("occasionTriggers")
+                    sourceItem.has("occasion_triggers") -> sourceItem.getJSONArray("occasion_triggers")
+                    else -> null
+                },
+                "$.master_items[$sourceId].occasionTriggers"
+            )
             val repetition = parseRepetition(
                 nonBlank(sourceItem.get("default_count"), "$.master_items[$sourceId].default_count"),
                 null, sourceItem.optString("custom_count", "").trim().takeIf { it.isNotBlank() }
@@ -355,12 +381,14 @@ object AzkarEncyclopediaJsonImporter {
                     position = position, repetition = repetition, sectionId = groupId,
                     sectionTitleAr = displayGroupTitle(rawGroup),
                     subgroupId = subgroup?.let { "subgroup-${java.lang.Integer.toUnsignedString(it.hashCode(), 16)}" },
-                    subgroupTitleAr = subgroup, sourceItemId = sourceId
+                    subgroupTitleAr = subgroup, timingNoteAr = timingNote,
+                    occasionTriggers = occasionTriggers, sourceItemId = sourceId
                 )
             }
             if (groups.isEmpty()) placements += DhikrPlacement(
                 id = record.id, dhikrId = record.id, collection = DhikrCollection.GENERAL,
-                position = 1, repetition = repetition, sourceItemId = sourceId
+                position = 1, repetition = repetition, timingNoteAr = timingNote,
+                occasionTriggers = occasionTriggers, sourceItemId = sourceId
             )
         }
         val excludedTechnical = (0 until master.length()).count { index ->
@@ -411,10 +439,11 @@ object AzkarEncyclopediaJsonImporter {
         explicitIjtihadiCount: Int? = null,
         sourceIjtihadiTextAr: String? = null
     ): RepetitionDefinition {
-        // User policy: initialize from the source default only for 4, 7, or 100; otherwise 7.
-        // Any workbook-supplied ijtihadi value is retained as audit text, not used as the active value.
-        val ijtihadi = suggestedIjtihadiCount(extractSimpleCount(sourceText))
+        // Never invent an ijtihadi target. Only a value explicitly supplied by the
+        // original workbook/JSON becomes active; preserve its exact source wording.
         val preservedIjtihadiText = sourceIjtihadiTextAr ?: explicitIjtihadiCount?.toString()
+        val ijtihadi = explicitIjtihadiCount
+            ?: sourceIjtihadiTextAr?.let(::parseExplicitIjtihadiCount)
         val normalizedSource = normalizeCountText(sourceText)
         val numericSourceCount = normalizedSource
             .replace('٠', '0').replace('١', '1').replace('٢', '2').replace('٣', '3')
@@ -430,7 +459,7 @@ object AzkarEncyclopediaJsonImporter {
                 selectionPolicy = CountSelectionPolicy.FIXED,
                 noteAr = sourceText,
                 sourceTextAr = sourceText,
-                ijtihadiCount = suggestedIjtihadiCount(numericSourceCount),
+                ijtihadiCount = ijtihadi,
                 sourceIjtihadiTextAr = preservedIjtihadiText
             )
         }
@@ -496,6 +525,20 @@ object AzkarEncyclopediaJsonImporter {
             .lowercase()
 
 
+    private fun parseExplicitIjtihadiCount(sourceText: String): Int? {
+        val normalizedDigits = sourceText
+            .replace('٠', '0').replace('١', '1').replace('٢', '2').replace('٣', '3')
+            .replace('٤', '4').replace('٥', '5').replace('٦', '6').replace('٧', '7')
+            .replace('٨', '8').replace('٩', '9')
+            .replace('۰', '0').replace('۱', '1').replace('۲', '2').replace('۳', '3')
+            .replace('۴', '4').replace('۵', '5').replace('۶', '6').replace('۷', '7')
+            .replace('۸', '8').replace('۹', '9')
+            .trim()
+        Regex("^([0-9]{1,6})(?:\\s*(?:مرة|مرات))?$").matchEntire(normalizedDigits)
+            ?.groupValues?.get(1)?.toIntOrNull()?.takeIf { it > 0 }?.let { return it }
+        return extractSimpleCount(sourceText)
+    }
+
     private fun extractSimpleCount(sourceText: String): Int? {
         val normalized = normalizeCountText(sourceText)
         if (Regex("عدد مفتوح|يكثر|حسب التيسر|يكررها|ما تيسر|او اكثر|او ما تيسر|اسبوعيا").containsMatchIn(normalized)) return null
@@ -523,7 +566,7 @@ object AzkarEncyclopediaJsonImporter {
 
     private fun unresolvedRepetition(
         sourceText: String,
-        ijtihadiCount: Int = suggestedIjtihadiCount(null),
+        ijtihadiCount: Int? = null,
         sourceIjtihadiTextAr: String? = null
     ) = RepetitionDefinition(
         defaultCount = null,

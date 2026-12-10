@@ -511,3 +511,66 @@ The Debug application remains isolated as `ai.bfb.azkar.debug`. CI must use a pr
 - A Daily Plan prayer task must pass its specific Fard prayer to accountability navigation; the panel expands the matching prayer. Generic entry opens the overview.
 - Keep positive timestamp validation in production. Tests must use a synthetic `now` value greater than their 12-hour/6-hour subtraction windows.
 - Merge gate: exact-head CI green, final diff reviewed, then explicit user approval. No APK build during this integration.
+
+
+## Dhikr encyclopedia count semantics — 2026-12-10
+
+- Original source count and its exact wording are immutable source data.
+- A user-authored legacy ijtihadi count from the workbook must be retained as provenance and active fallback; never classify it as an app-generated suggestion.
+- New rules compare only against the original source count, never chain on a prior rule output. Scope order is global < group < subgroup; narrower overlapping multi-group scope wins at the same hierarchy level. Ambiguous overlapping scopes with conflicting outputs are rejected.
+- Effective-count precedence: per-placement override > most-specific matching rule > explicit legacy workbook ijtihadi count > original source count. If all are absent, keep the count unset; do not invent 7 or 33.
+- Move preserves placement identity and count; copy creates a new placement and must carry the active source-placement count as an independent destination override. New group numbering is appended locally.
+- Preserve the V11 source verbatim. Reconcile the actual workbook and JSON before any migration; current Dropbox contains a V10 XLSX and a V11 JSON only.
+- Implementation is isolated in Draft PR #98; merge only after exact-head CI, review, and explicit user approval. No APK build.
+
+- Copying an existing placement snapshots its current effective count into an independent destination override. Later source edits/rule changes do not silently change the copied placement. Moving keeps the original placement ID and therefore its existing override.
+
+- Do not infer user-authored ijtihadi counts from the JSON when `custom_count` is blank. GitHub V11 JSON is 291 rows but empty custom counts; Dropbox file named V11 JSON has internal title V10; the only available XLSX is V10. The exact V11 workbook is required for source reconciliation; never substitute V10.
+
+
+## UI and count-provenance decisions — 2026-12-10
+
+- Conditional ijtihadi rules are editable from the existing group settings section and may be global or scoped to selected parent/subgroup IDs.
+- Per-placement overrides are stored against placement IDs, searchable by dhikr title/text, and do not change other appearances of the same canonical dhikr.
+- Applying or removing an override updates the active target and linked Daily Plan target only for items without an explicit manual target; current progress is preserved.
+- Every dhikr card displays the source-defined count and source repetition wording when present. When an ijtihadi target is active, the card states that it is an additional choice and not the source count.
+- The helper for copying an active count exists, but actual move/copy UI/service wiring is not complete.
+
+
+## 2026-12-10 — Count, membership and occasion decisions
+
+- Matrix copy/move is expressed through membership checkboxes: retain source + add destination = copy; remove source + add destination = move.
+- The count source is selected per dhikr row. A new placement snapshots the source placement's active target when available; otherwise the persistent count resolver is used. The snapshot is stored under the new placement ID so later source changes do not propagate.
+- New placement positions are assigned within the destination parent/subgroup list, not copied from the source list.
+- `timingNoteAr` is the independent free-text “when to say / occasion” field. It is preserved by XLSX and JSON import, displayed in cards/Focus Mode and editable as device-only personalization.
+- Free-text occasion notes are not sufficient to trigger calendar automation. Structured Hijri/event triggers and moon-sighting confirmation remain a separate phase; do not infer them from prose.
+- Approved day-boundary choices are midnight, Fajr and Maghrib; integrate one canonical day ID across plans, stats, sessions and reminders before claiming completion.
+
+
+## Structured Hijri occasion linkage — 2026-12-10
+
+- Calendar automation must use explicit structured triggers attached to placements; legacy `timingNoteAr` is display text only and must never be parsed heuristically.
+- Trigger types currently supported in the content model: named Islamic event, Hijri month, exact Hijri date, inclusive day range within a Hijri month, and ISO weekday.
+- A trigger may carry an Arabic display label and source reference. The source reference is provenance text, not proof of religious authenticity.
+- No automatic trigger mappings are being written into canonical V11 until each mapping is reviewed. Calculated dates and physical moon-sighting confirmation remain distinct states.
+- Occasion recommendations/reminders must remain optional and must not silently alter the user's Daily Plan.
+
+
+## Azkar settings center boundaries — 2026-12-10
+
+- Azkar settings must have a dedicated الأذكار والعداد center rather than being buried in General.
+- Keep card presentation settings separate from counter behavior settings. Scope-aware appearance (all cards, group, individual dhikr) must not mutate content or progress.
+- A count-target change must preserve current progress. Hiding a completed dhikr is a visibility action, not deletion; restoration and Undo remain available.
+- Counter haptics and sound are user preferences and must be wired to actual counter interactions. Defaults: haptics enabled, sound disabled.
+- Advanced settings should be progressively disclosed; do not expose a control until its persistence and behavior are implemented and tested.
+
+
+## قرارات مركز إعدادات الأذكار — محتوى البطاقة — 2026-12-10
+
+- تفضيلات إظهار الفائدة والفضل والمصدر ووصف التكرار ووقت القول إعدادات عرض محلية مستقلة عن بيانات الموسوعة.
+- القيم الافتراضية تحافظ على السلوك السابق: العناصر ظاهرة، والتفاصيل قابلة للفتح والإغلاق.
+- وضع «عرض التفاصيل دائمًا» بديل عن الفتح اليدوي، ويمكن الرجوع للوضع القابل للطي.
+- إخفاء المصدر يخفي ملخص العدد/العبارة المصدرية وسطر الاستشهاد معًا؛ وإخفاء وصف التكرار يخفي العبارة في جميع مواضع عرضها.
+- لا تسمح هذه المفاتيح بإخفاء حالة التوثيق أو تحذير مراجعة العدد داخل لوحة التفاصيل.
+- لا تغيّر تفضيلات العرض نص الذكر أو المصدر المرجعي أو العدد المستهدف أو التقدم.
+- لا تُضاف إعدادات شكلية أخرى قبل ربطها بسلوك محفوظ واختبارها.

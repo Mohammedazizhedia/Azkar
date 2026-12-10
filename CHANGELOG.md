@@ -1,3 +1,11 @@
+## 2026-12-10 — Structured Hijri occasion trigger foundation
+
+- Added placement-level structured triggers for Islamic events, Hijri months/dates/ranges and weekdays, plus a pure matcher using the existing Hijri calendar day model.
+- Extended content schema v1, JSON codec and V11/legacy JSON import paths without changing existing free-text occasion notes.
+- Added regression tests for matching, validation, importer behavior and codec round-trip. Exact-head CI is pending; no APK, device test or merge.
+
+---
+
 ## 2026-12-10 — تثبيت V11 كمصدر موسوعة الأذكار المرجعي
 
 - تم توثيق V11 كمصدر JSON المرجعي الوحيد لموسوعة الأذكار، ببصمة Git blob `2d83b10d6f82bab92ed3ace96bf4e5f6e5d9a3ce`.
@@ -1385,3 +1393,143 @@ Quran metadata provenance audit
 - Fixed two reminder-window test fixtures that previously generated negative timestamps; production guards remain unchanged.
 - Preserved the current Quran reader/Mushaf path and excluded unrelated PR #80 publisher/workflow changes.
 - Pending exact-head CI and review. Not merged; no APK or device test.
+
+
+## 2026-12-10 — Dhikr encyclopedia management foundation
+
+- Added ijtihadi count-rule engine with immutable source-count matching, global/group/subgroup scopes, non-chaining rules, conflict validation, and per-placement overrides.
+- Added persistence for user-authored rules and placement overrides; malformed stored data is preserved rather than silently overwritten.
+- Added move/copy placement operations with local numbering and preserved active repetition settings.
+- Fixed importer and MainActivity so explicit source-file ijtihadi counts are honored and missing values do not default to 7.
+- Added unit and Android instrumentation tests. Exact-head CI is pending; PR #98 remains Draft/open/unmerged. No APK or device test.
+
+- Added a repository helper and Android test for copying the source placement's active count into an independent destination override; caller wiring remains pending.
+
+- Clarified source provenance: GitHub V11 JSON has 291 master rows but blank `custom_count`; Dropbox's filename V11 JSON internally says V10; available XLSX is V10 only. No V11 XLSX found in Library. Exact workbook comparison remains blocked until the actual V11 workbook is available.
+
+
+## 2026-12-10 — Per-placement ijtihadi count UI
+
+- Added a conditional rule editor to Settings > Groups, with global/group/subgroup scopes and persistence.
+- Added searchable per-placement override editing; overrides persist by placement ID and recalculate the target plus linked Daily Plan target without resetting current progress or overwriting manually customized targets.
+- Dhikr cards display the source count/source wording and explicitly distinguish an active ijtihadi target from the source-defined number.
+- Move/copy UI wiring remains pending. No APK, device test, or merge.
+
+
+## 2026-12-10 — Additional encyclopedia management capabilities
+
+- Extended the existing V11 matrix for parent/subgroup/general memberships, adding new groups/subgroups, and moving/copying by membership selection.
+- New placements preserve the selected source placement's actual active count in an independent override and receive local destination numbering.
+- Imported and editable when-to-say notes are shown on dhikr cards and Focus Mode. Unnamed items use local serial labels; explicit source names remain intact.
+- Added importer and Android persistence regression tests. No APK/device test/merge; latest exact-head CI remains pending.
+
+
+## 2026-12-10 — Hijri occasion CI triage
+
+- Fixed the single Kotlin test compilation error reported by Actions run #48596261162: added the missing `assertTrue` import to `ContentPackageJsonCodecTest.kt`.
+- Test-only import change; no production source, content data, app identity, APK, or device behavior changed.
+- Fresh exact-head CI for commit `c6d2f5b1e79ee4f2542d5318d12c08bddc4355ed` remains pending.
+
+
+## 2026-12-10 — Dedicated Azkar settings center
+
+- Added an الأذكار والعداد settings section and moved global repetition and completion controls into it.
+- Added quick navigation to group rules/counts, per-dhikr settings and advanced reading/typography settings.
+- Added persistent counter haptics and system click-sound switches, wired to the existing increment/decrement interactions.
+- No counter progress, source content, package identity, version/build number or signing configuration was changed.
+- Latest-head CI pending; no APK/device test/merge.
+
+
+## 2026-12-10 — Dhikr card content preferences
+
+- Added persisted controls for virtue, source, source repetition wording and when-to-say note visibility.
+- Added an always-expanded details preference while preserving the existing expandable mode.
+- Wired each preference to the actual dhikr card; source metadata is consistently hidden when source visibility is disabled.
+- Kept editorial verification status and repetition-review warning visible in the details area.
+- No dhikr text, canonical source content, counter progress, package identity or version/build settings changed.
+- Latest code head `00212cf77a4a50695f735032d62c731e381c68a3`; exact-head CI is not yet confirmed. No APK/device test/merge.
+
+
+## 2026-12-10 — Exact-head CI and screen audit checkpoint
+
+- Verified PR #98 head `94f11b92e50fff04b5f99354cf891991c77d9310` on `feature/dhikr-encyclopedia-management-2026-12-10`; PR remains Draft/open/unmerged.
+- Exact-head Actions run #48610934682 completed successfully. The stable Debug keystore verification job and the Kotlin/unit tests/Android-test compilation/Kotlin compilation/lint/Quran-source validation job both passed. The Debug APK job was **skipped** by workflow configuration; this is not an APK build or device test.
+- UI audit: the content-draft workflow contains a working V11 membership matrix for parent groups/subgroups, multi-membership, add-group/subgroup, move/copy, local numbering and active-count snapshots. It is not yet a unified day-to-day encyclopedia management screen.
+- Settings > الأذكار والعداد has persisted global count/completion/card metadata and counter-feedback controls. Settings > المجموعات includes group targets/rules and custom-group controls; Settings > كل ذكر currently provides search and per-item count customization, not full canonical text/name editing or full placement-level edit/reorder management.
+- The current MainActivity has no call to `HijriOccasionMatcher` and no `occasionTriggers` UI binding. Structured trigger model/matcher/codec/importer/tests exist, but the standalone current/upcoming occasion screen and opt-in Daily Plan suggestions remain unimplemented.
+- Next implementation order: (1) finish a unified encyclopedia management surface with safe canonical text/title edits and placement-level operations, preserving IDs/progress/provenance; (2) build the occasion center using the existing calendar-day provider/model after locating the authoritative calendar integration; (3) add opt-in Daily Plan suggestions only after explicit user confirmation. No free-text timing heuristics, silent plan edits, APK/Release, device test, merge, or identity/signing changes.
+
+
+## 2026-12-10 — Safe staged record editor (first management-screen slice)
+
+- Added an edit action to each canonical record in Content Management > record review.
+- The editor allows changes to Arabic title, body, virtue and reference, validates non-empty title/body, and saves through `LocalContentRepository.reviseStaged` as a new draft revision.
+- It preserves the canonical record ID, provenance, editorial status, repetition data, all placements, placement counts and device-local counter progress. It increments the record's own revision and does not edit the bundled V11 source asset or auto-approve content.
+- After saving, the UI returns to record review and refreshes the draft revision pointer; cancel leaves the draft unchanged.
+- Commit: `f534c4c480d7d9a13649efaa32f390bb034a94f3`. Exact-head CI run #48619494812 was created and is pending at this checkpoint; no test/build success is claimed yet. No APK, device test, release, or merge.
+- Remaining work: unify daily management (search/filter and hierarchy/placement editing outside the content-draft workflow), then implement the standalone Hijri occasions screen and explicit Daily Plan opt-in integration.
+
+
+- CI follow-up: workflow run #48619494812 for the initial code commit was cancelled when the PR head advanced; it produced no job results. The editor change therefore remains unverified by CI at this point. A new code-head run is required before treating the change as validated.
+
+
+## 2026-12-10 — Editor error feedback and verification state
+
+- Follow-up code commit `7c0d7758e76aab1d877280cd18f366b743bf438f` displays save/validation failures inside the staged record editor instead of leaving the user without visible feedback.
+- The PR head now points to this commit. A workflow lookup for this exact head returned no run; the earlier run #48619494812 for commit `f534c4c480d7d9a13649efaa32f390bb034a94f3` was cancelled and returned no jobs. Therefore this implementation is committed but **not yet CI-verified**.
+- No build, APK, device test, release, or merge is claimed.
+
+
+## 2026-12-10 — Upcoming Hijri occasion resolution
+
+- Added a shared calendar-day resolver with Gregorian weekday and adjusted Hijri date/event metadata.
+- Added bounded upcoming-occurrence resolution for explicitly tagged dhikr placements.
+- Added tests ensuring free-text timing notes are never interpreted as structured occasion rules.
+- Commit: `98322b81bcbd072fd2cb19f29f7334208e4b9382`. CI pending at documentation time; no APK/Release or merge.
+
+
+## 2026-12-10 — Hijri occasions screen
+
+- Added a first standalone Hijri occasions screen under Settings > الأذكار والعداد.
+- Added a persisted ±2-day calendar adjustment and upcoming 90-day event/explicit-adhkar view.
+- The screen does not infer links from free-text timing notes or claim calculated dates prove moon sighting.
+- Commit: `4c10d77b92a1302e360fe311a7e9265288ce8551`. Exact-head CI pending; no APK/Release or merge.
+
+
+## 2026-12-10 — PR #98 encyclopedia management access and group rename
+
+- Added Settings > الأذكار والعداد shortcut to open the staged encyclopedia/content-management workspace; both in-screen Back and Android system Back return to the settings center.
+- Added staged rename for parent groups and subgroups in the membership matrix. Names are committed only when the user saves the matrix; stable IDs, dhikr records, placement IDs and count snapshots are preserved.
+- The general collection remains a fixed label because it has no section ID.
+- Commits: `e087f6a`, `58df742`, `facb783`, `6f75c70`, `c551b3e`.
+- Exact-head Actions run #48628319264 is pending. No APK/Release, device test or merge.
+
+
+## 2026-12-10 — Per-group dhikr ordering in encyclopedia matrix
+
+- Added ↑/↓ controls for each selected dhikr membership, allowing the same canonical dhikr to have independent positions in different groups/subgroups.
+- Saving persists local placement positions. Existing placement IDs and count overrides remain attached to their placements; copied placements still receive new IDs and source-count snapshots.
+- Commits: `bb9f812`, `a24f935`. Exact-head CI run #48628898194 pending; no APK/Release or merge.
+
+
+## 2026-12-10 — Drag-and-drop ordering in encyclopedia management
+
+- Replaced the per-dhikr ↑/↓ controls in the membership matrix with a dedicated long-press drag handle. A dhikr can be reordered independently within each selected parent group or subgroup.
+- Added horizontal drag-and-drop for group columns. Parent groups move together with their subgroups; subgroup reordering is restricted to siblings under the same parent so the hierarchy cannot be broken.
+- Added optional `groupOrder` to content schema v1, strict JSON validation and codec round-trip. Legacy packages without this field remain readable and use their source-derived order.
+- Saving the matrix now persists both placement-local dhikr positions and group order in a new immutable staged revision. Existing placement IDs and count overrides remain attached to their placements.
+- Fixed the rename-dialog composable-scope issue reported by exact-head CI run #48629076357. The earlier run also reported the failure; the new implementation still requires a fresh exact-head CI result.
+- No APK/Release build, device test, merge, or identity/signing change.
+
+
+
+## 2026-12-10 — Parallel optimization and stabilization
+
+- Fixed the Android instrumentation test/API mismatch introduced by persisted group order: the staged-store method retains a backward-compatible default, and the matrix revision test now asserts the saved group order.
+- Optimized stable adhkar ordering to O(n log n) rather than repeatedly searching the source list from inside a comparator.
+- Added reusable lookup indexes for encyclopedia placements by section, parent/subgroup scope, canonical dhikr and placement ID. The matrix now reuses these indexes for initial membership/order, source-count selection, copy-source lookup and save assembly.
+- Memoized matrix group ranking, group lookup and filtered search results; cached sorted source placements by dhikr.
+- Pre-grouped adhkar by category/subgroup in the settings UI to avoid repeated scans while rendering category count controls and ijtihadi scope rows.
+- Pre-filtered occasion-linked adhkar before the 90-day Hijri scan. No trigger mappings or V11 source data were invented.
+- CI run #48634564610 failed only at the Android-test compilation step reported in its logs; the missing parameter was corrected. A new exact-head result is still required.
+- No APK/Release, device test or merge.
