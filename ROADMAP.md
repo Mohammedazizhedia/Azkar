@@ -1280,3 +1280,15 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - [ ] Verify Download Center catalog retrieval and Ed25519 signature acceptance in the app.
 - [ ] Download/install the Tanzil and Madinah page packages and verify offline reading on Huawei MatePad 2023 and an Android phone.
 - [ ] Build a Debug APK only after the app-side checks are ready and the user requests a build; no Release output.
+
+ 
+## Bubble consolidation follow-up (2026-12-10)
+- [x] Create a fresh integration branch from current main.
+- [x] Transfer the bubble reading pause/speed control, saved palette/opacity rendering, and outside-app blank-text recovery into the new branch.
+- [x] Preserve unrelated current-main commits and Quran catalog public-key update.
+- [ ] Review final diff against current main and confirm only intended source/docs paths changed.
+- [ ] Run exact-head CI (Kotlin/unit tests, Android test compilation, lint, and applicable quality checks).
+- [ ] Produce Debug APK only after CI passes; verify package/version/build and stable Debug signing.
+- [ ] Device-test speed 15/45/180 seconds, pause/resume while reading, all palettes, opacity endpoints, and external overlay lifecycle on phone and Huawei MatePad 2023.
+- [ ] Merge the consolidated PR to main only after checks and user acceptance.
+- [ ] Only after verifying the merge, close superseded PRs #84/#86 and delete their old branches if safe.
