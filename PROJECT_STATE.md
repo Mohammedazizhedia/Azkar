@@ -2188,3 +2188,16 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Exact code CI passed on PR #83 run #48423136455 and PR #85 run #48431109062; APK jobs were skipped. Current main HEAD `4d27a89e5ef9c878367212a221f2d588e8aafa49` is documentation-only; push run #48438903676 was skipped by workflow gating.
 - Remaining review gaps: Installed tab omits the separately installed Madinah page package; no unit tests currently exercise either download worker's HTTP lifecycle/resume/error paths. No APK, runtime, or device acceptance is claimed. Debug smoke-test build can be triggered from Actions with `build_debug_apk=true` when ready; Release remains unauthorized.
 - Detailed findings: `docs/quran/DOWNLOAD_CENTER_IMPLEMENTATION_STATUS.md`.
+
+ 
+## Bubble consolidation branch — 2026-12-10
+- Integration branch: `integration/bubble-consolidation-2026-12-10`, created directly from current main SHA `f4f6138cda5ba8c3b36c31767f7cc5a32da88157`.
+- Consolidated the five Android source files from PR #84 and PR #86:
+  - `ChainOfBubblesOverlay.kt`
+  - `AdhkarExperienceSettingsSection.kt`
+  - `OutsideAppDhikrBubbleService.kt`
+  - `data/experience/SharedPreferencesAdhkarExperiencePreferencesRepository.kt`
+  - `domain/experience/AdhkarExperiencePreferences.kt`
+- Current-main changes were preserved, including the updated Quran catalog public key in `androidApp/build.gradle.kts`; that file was not copied from either older PR branch.
+- The integration branch has not yet passed exact-head CI or produced a Debug APK. No physical-device verification is complete. PR #84 and #86 remain open until the consolidated branch is validated and merged.
+- No changes were made to counters, dhikr content, IDs, scheduling semantics, package identity, version/build numbers, or signing configuration.
