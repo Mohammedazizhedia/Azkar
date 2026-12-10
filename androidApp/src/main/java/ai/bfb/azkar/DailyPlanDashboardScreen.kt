@@ -1117,6 +1117,11 @@ internal fun DailyPlanDashboardScreen(
     val adhkarTasksByDetail = remember(tasks) {
         tasks.filter { it.dhikrId != null }.groupBy { it.detail }
     }
+    val adhkarPositionByTaskId = remember(adhkarTasksByDetail) {
+        adhkarTasksByDetail.values.flatMap { group ->
+            group.mapIndexed { index, task -> task.id to index }
+        }.toMap()
+    }
     val dhikrById = remember(adhkarOptions) { adhkarOptions.associateBy { it.id } }
 
     Column(Modifier.fillMaxSize().background(palette.background).verticalScroll(rememberScrollState()).padding(horizontal = 14.dp)) {
@@ -1513,7 +1518,7 @@ internal fun DailyPlanDashboardScreen(
             ) {
                 tasks.forEach { task ->
                     val sameGroupTasks = adhkarTasksByDetail[task.detail].orEmpty()
-                    val groupPosition = sameGroupTasks.indexOfFirst { it.id == task.id }
+                    val groupPosition = adhkarPositionByTaskId[task.id] ?: -1
                     Surface(
                         onClick = {
                             if (selectedClosure != null || selectedClosureLoad.isFailure) {
