@@ -6615,7 +6615,7 @@ private fun readBytesLimited(input: InputStream, maxBytes: Int): ByteArray {
 }
 
 
-private data class ContentMatrixGroupOption(
+private data class ContentContentMatrixGroupOption(
     val key: String,
     val sectionId: String,
     val sectionTitle: String,
@@ -7229,21 +7229,37 @@ private fun ContentManagementScreen(
     if (showMembershipMatrix && staged != null) {
         val matrixPackage = staged!!
         val matrixGroups = remember(matrixPackage.batch.id, matrixPackage.batch.revision) {
-            matrixPackage.placements
+            val sections = matrixPackage.placements
                 .filter { it.sectionId != null && !it.sectionTitleAr.isNullOrBlank() }
-                .groupBy { it.sectionId!! to it.subgroupId }
-                .map { (key, entries) ->
-                    val first = entries.first()
-                    MatrixGroupOption(
-                        key = if (key.second == null) "section:${key.first}" else "subgroup:${key.second}",
-                        sectionId = key.first,
-                        sectionTitle = first.sectionTitleAr.orEmpty(),
-                        subgroupId = key.second,
-                        subgroupTitle = first.subgroupTitleAr,
-                        collection = first.collection
-                    )
+                .distinctBy { it.sectionId }
+            val groups = buildList {
+                sections.forEach { section ->
+                    val sectionId = section.sectionId!!
+                    add(sectionId to null)
+                    matrixPackage.placements
+                        .filter { it.sectionId == sectionId && it.subgroupId != null }
+                        .map { it.subgroupId to it.subgroupTitleAr }
+                        .distinctBy { it.first }
+                        .forEach { (subgroupId, _) -> add(sectionId to subgroupId) }
                 }
-                .sortedWith(compareBy<MatrixGroupOption>({ it.sectionTitle }, { it.subgroupTitle.orEmpty() }))
+            }
+            groups.mapNotNull { (sectionId, subgroupId) ->
+                val first = matrixPackage.placements.firstOrNull {
+                    it.sectionId == sectionId && (subgroupId == null || it.subgroupId == subgroupId)
+                } ?: return@mapNotNull null
+                val subgroupTitle = if (subgroupId == null) null else matrixPackage.placements
+                    .firstOrNull { it.sectionId == sectionId && it.subgroupId == subgroupId }
+                    ?.subgroupTitleAr
+                ContentMatrixGroupOption(
+                    key = if (subgroupId == null) "section:$sectionId" else "subgroup:$sectionId:$subgroupId",
+                    sectionId = sectionId,
+                    sectionTitle = first.sectionTitleAr.orEmpty(),
+                    subgroupId = subgroupId,
+                    subgroupTitle = subgroupTitle,
+                    collection = first.collection
+                )
+            }.distinctBy { it.key }
+                .sortedWith(compareBy<ContentMatrixGroupOption>({ it.sectionTitle }, { it.subgroupTitle.orEmpty() }))
         }
         var matrixMembership by remember(matrixPackage.batch.id, matrixPackage.batch.revision) {
             mutableStateOf(matrixGroups.associate { group ->
@@ -7444,10 +7460,10 @@ private fun ContentManagementScreen(
                                 }
                             }
                         }
-                        pendingCountSnapshots.forEach { (placementId, count) ->
-                            countRulesRepository.initializeCopiedPlacementOverride(placementId, count)
-                        }
                         val revised = try {
+                            pendingCountSnapshots.forEach { (placementId, count) ->
+                                countRulesRepository.initializeCopiedPlacementOverride(placementId, count)
+                            }
                             repository.reviseStagedPlacements(
                                 matrixPackage.batch.id,
                                 matrixPackage.batch.revision,
