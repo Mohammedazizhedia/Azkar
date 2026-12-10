@@ -80,6 +80,21 @@ class SharedPreferencesIjtihadiCountRulesRepositoryTest {
     }
 
     @Test
+    fun copiedPlacementReceivesIndependentSnapshotOfSourceActiveCount() {
+        val repository = SharedPreferencesIjtihadiCountRulesRepository(context, preferences)
+        repository.savePlacementOverride("source-placement", 11)
+        repository.initializeCopiedPlacementOverride("copied-placement", 11)
+
+        repository.savePlacementOverride("source-placement", 15)
+        assertEquals(15, repository.loadPlacementOverrides()["source-placement"])
+        assertEquals(11, repository.loadPlacementOverrides()["copied-placement"])
+
+        repository.savePlacementOverride("copied-placement", 13)
+        assertEquals(15, repository.loadPlacementOverrides()["source-placement"])
+        assertEquals(13, repository.loadPlacementOverrides()["copied-placement"])
+    }
+
+    @Test
     fun malformedOverridePayloadIsNotSilentlyOverwritten() {
         preferences.edit().putString("placement_overrides_v1", "{broken").commit()
         val repository = SharedPreferencesIjtihadiCountRulesRepository(context, preferences)
