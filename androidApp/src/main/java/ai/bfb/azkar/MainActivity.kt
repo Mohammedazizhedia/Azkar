@@ -7941,7 +7941,7 @@ private fun ContentManagementScreen(
                                         }
                                         }
                                         }
-                                        },
+                        }
                         confirmButton = {
                             TextButton(enabled = !isStorageBusy, onClick = {
                                 launchStorageAction("تعذر حفظ مصفوفة المجموعات.") {
