@@ -5,12 +5,10 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -67,7 +65,7 @@ internal fun DailyEncyclopediaManagerScreen(
             .groupBy { it.categoryId to it.subgroupId!! }
             .map { (key, items) -> key to (items.first().subgroupLabel ?: key.second) }
     }
-    val filtered = remember(adhkar, query, selectedCategoryId, selectedSubgroupId) {
+    val filtered = remember(adhkar, query, selectedCategoryId, selectedSubgroup) {
         val normalized = query.trim()
         adhkar.filter { item ->
             (selectedCategoryId == null || item.categoryId == selectedCategoryId) &&
@@ -131,7 +129,7 @@ internal fun DailyEncyclopediaManagerScreen(
                 }
                 if (subgroupOptions.isNotEmpty()) {
                     Text("المجموعات الفرعية", fontWeight = FontWeight.SemiBold, fontSize = 11.sp)
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         FilterChip(
                             selected = selectedSubgroup == null,
                             onClick = { selectedSubgroup = null },
