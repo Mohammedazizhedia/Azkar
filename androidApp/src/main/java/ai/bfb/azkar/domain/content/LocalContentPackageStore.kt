@@ -255,7 +255,7 @@ class LocalContentPackageStore(context: Context) {
         batchId: String,
         revision: Int,
         updatedPlacements: List<DhikrPlacement>,
-        groupOrder: List<String>
+        groupOrder: List<String> = emptyList()
     ): ContentPackage {
         val current = readStaged(batchId, revision)
             ?: error("Staged content revision was not found")
