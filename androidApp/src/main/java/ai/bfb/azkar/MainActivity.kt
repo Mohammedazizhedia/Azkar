@@ -5703,7 +5703,7 @@ private fun SettingsDialog(
             groupLoadError = null
         }.onFailure { groupLoadError = it.message ?: "تعذر حفظ ترتيب المجموعات." }
     }
-    val settingsSections = listOf("general" to "عام", "experience" to "الفقاعة والستارة", "prayer" to "الصلاة", "quran" to "المصحف والورد", "groups" to "المجموعات", "items" to "كل ذكر")
+    val settingsSections = listOf("general" to "عام", "azkar" to "الأذكار والعداد", "groups" to "المجموعات", "items" to "كل ذكر", "experience" to "الفقاعة والستارة", "prayer" to "الصلاة", "quran" to "المصحف والورد")
     AlertDialog(
         modifier = Modifier.fillMaxWidth().widthIn(max = AzkarVisualTokens.CONTENT_MAX_WIDTH_DP.dp)
             .fillMaxHeight(0.94f),
@@ -5749,6 +5749,7 @@ private fun SettingsDialog(
                         val selected = selectedSection == key
                         val sectionIcon = when (key) {
                             "general" -> Icons.Default.Settings
+                            "azkar" -> Icons.Default.List
                             "prayer" -> Icons.Default.Mosque
                             "quran" -> Icons.Default.Book
                             "groups" -> Icons.Default.Folder
@@ -5775,6 +5776,86 @@ private fun SettingsDialog(
                                     textAlign = TextAlign.Center
                                 )
                             }
+                        }
+                    }
+                }
+
+                if (selectedSection == "azkar") {
+                    Column(
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
+                            .background(palette.background.copy(alpha = .48f))
+                            .border(1.dp, palette.accent.copy(alpha = .16f), RoundedCornerShape(16.dp))
+                            .padding(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Box(
+                                Modifier.size(40.dp).clip(RoundedCornerShape(12.dp))
+                                    .background(palette.accent.copy(alpha = .14f)),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(Icons.Default.List, contentDescription = null, tint = palette.accent)
+                            }
+                            Column(Modifier.weight(1f).padding(start = 10.dp)) {
+                                Text("مركز إعدادات الأذكار والعداد", color = palette.text, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                                Text("إدارة طريقة العرض والعدّ والإكمال، مع فصل إعدادات المجموعات وكل ذكر.", color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp)
+                            }
+                        }
+                        HorizontalDivider(color = palette.accent.copy(alpha = .16f))
+                        Text("العدد الافتراضي", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        Text("يُستخدم للأذكار التي لا تملك عددًا مخصصًا على مستوى المجموعة أو الذكر.", color = palette.muted, fontSize = 10.sp)
+                        OutlinedTextField(
+                            value = globalText,
+                            onValueChange = { globalText = it.filter(Char::isDigit).take(5) },
+                            modifier = Modifier.fillMaxWidth(),
+                            label = { Text("العدد الافتراضي") },
+                            singleLine = true
+                        )
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text("اعتماد الأعداد الاجتهادية", color = palette.text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                                Text("مغلق افتراضيًا. عند تفعيله يستخدم العدد الاجتهادي دون تغيير العدد الأصلي أو تصفير التقدم.", color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp)
+                            }
+                            Switch(checked = useIjtihadiCounts, onCheckedChange = onSetUseIjtihadiCounts)
+                        }
+                        HorizontalDivider(color = palette.accent.copy(alpha = .16f))
+                        Text("إدارة اكتمال الأذكار", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text("إظهار الأذكار المكتملة", color = palette.text, fontSize = 12.sp)
+                                Text("يسمح بإظهار الأذكار التي انتهيت منها مرة أخرى.", color = palette.muted, fontSize = 10.sp)
+                            }
+                            Switch(checked = showCompletedDhikr, onCheckedChange = onSetShowCompletedDhikr)
+                        }
+                        Text("ماذا يحدث بعد اكتمال العدد؟", color = palette.text, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                        listOf(
+                            CompletionBehavior.KEEP_VISIBLE to "إبقاؤه ظاهرًا",
+                            CompletionBehavior.HIDE_WITH_UNDO to "إخفاؤه تلقائيًا مع إمكانية التراجع",
+                            CompletionBehavior.HIDE_ON_SWIPE to "إخفاؤه بالسحب بعد اكتماله",
+                            CompletionBehavior.ADVANCE_WITH_UNDO to "الانتقال للتالي مع إمكانية التراجع"
+                        ).forEach { (behavior, label) ->
+                            Row(
+                                Modifier.fillMaxWidth().clip(RoundedCornerShape(9.dp))
+                                    .clickable { onSetCompletionBehavior(behavior) }
+                                    .padding(vertical = 2.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                RadioButton(selected = completionBehavior == behavior, onClick = { onSetCompletionBehavior(behavior) })
+                                Text(label, color = palette.text, fontSize = 11.sp)
+                            }
+                        }
+                        Text("الإخفاء لا يحذف الذكر ولا يمس تقدمه؛ ويمكن إظهاره مجددًا من خيار الأذكار المكتملة.", color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp)
+                        HorizontalDivider(color = palette.accent.copy(alpha = .16f))
+                        Text("إعدادات تفصيلية", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        OutlinedButton(onClick = { selectedSection = "groups" }, modifier = Modifier.fillMaxWidth()) {
+                            Icon(Icons.Default.Folder, contentDescription = null)
+                            Spacer(Modifier.width(7.dp))
+                            Text("إعدادات المجموعات والأعداد والقواعد")
+                        }
+                        OutlinedButton(onClick = { selectedSection = "items" }, modifier = Modifier.fillMaxWidth()) {
+                            Icon(Icons.Default.List, contentDescription = null)
+                            Spacer(Modifier.width(7.dp))
+                            Text("تخصيص كل ذكر على حدة")
                         }
                     }
                 }
@@ -5825,19 +5906,6 @@ private fun SettingsDialog(
                         }
                     }
                     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(palette.background.copy(alpha = .48f)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("إعدادات العدّ الافتراضية", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                        Text("يُطبّق العدد على الأذكار التي لا تملك تخصيصًا مستقلًا.", color = palette.muted, fontSize = 11.sp)
-                        OutlinedTextField(value = globalText, onValueChange = { globalText = it.filter(Char::isDigit).take(5) }, modifier = Modifier.fillMaxWidth(), label = { Text("العدد الافتراضي") }, singleLine = true)
-                        HorizontalDivider(color = palette.accent.copy(alpha = .15f))
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Column(Modifier.weight(1f)) {
-                                Text("اعتماد الأعداد الاجتهادية", color = palette.text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                                Text("مغلق افتراضيًا. عند تفعيله يستخدم العدد الاجتهادي، مع بقاء العدد الأصلي وتقدم العدّ محفوظين.", color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp)
-                            }
-                            Switch(checked = useIjtihadiCounts, onCheckedChange = onSetUseIjtihadiCounts)
-                        }
-                    }
-                    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(palette.background.copy(alpha = .48f)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text("تجربة الاستخدام", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
@@ -5873,14 +5941,6 @@ private fun SettingsDialog(
                         HorizontalDivider(color = palette.accent.copy(alpha = .15f))
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
-                                Text("إظهار الأذكار المكتملة", color = palette.text, fontSize = 12.sp)
-                                Text("يمكنك الرجوع للأذكار التي انتهيت منها وإظهارها مرة أخرى.", color = palette.muted, fontSize = 10.sp)
-                            }
-                            Switch(checked = showCompletedDhikr, onCheckedChange = onSetShowCompletedDhikr)
-                        }
-                        HorizontalDivider(color = palette.accent.copy(alpha = .15f))
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Column(Modifier.weight(1f)) {
                                 Text("تنبيهات الخطة اليومية", color = palette.text, fontSize = 12.sp)
                                 Text("تحكم في تذكيرات مواعيد الأذكار المحفوظة في خطة اليوم والغد.", color = palette.muted, fontSize = 10.sp)
                             }
@@ -5897,19 +5957,6 @@ private fun SettingsDialog(
                                 onCheckedChange = onSetMissedDhikrRemindersEnabled
                             )
                         }
-                        HorizontalDivider(color = palette.accent.copy(alpha = .15f))
-                        Text("طريقة التعامل مع الذكر المكتمل", color = palette.text, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
-                        listOf(
-                            CompletionBehavior.KEEP_VISIBLE to "إبقاؤه ظاهرًا",
-                            CompletionBehavior.HIDE_WITH_UNDO to "إخفاؤه تلقائيًا عند اكتمال العدد",
-                            CompletionBehavior.HIDE_ON_SWIPE to "إخفاؤه بالسحب بعد اكتماله",
-                            CompletionBehavior.ADVANCE_WITH_UNDO to "الانتقال للتالي مع إمكانية التراجع"
-                        ).forEach { (behavior, label) ->
-                            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(9.dp)).clickable { onSetCompletionBehavior(behavior) }.padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-                                RadioButton(selected = completionBehavior == behavior, onClick = { onSetCompletionBehavior(behavior) }); Text(label, color = palette.text, fontSize = 11.sp)
-                            }
-                        }
-                        Text("يؤثر الإخفاء أو الانتقال على القائمة فقط؛ جلسة التركيز لا تنتقل تلقائيًا.", color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp)
                     }
                 }
                 if (selectedSection == "prayer") {
