@@ -1590,3 +1590,5 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - CI run #48629076357 failed on the previous head due to the rename dialog being outside its local composable state scope. The scope was corrected and the current head must be checked with a fresh exact-head workflow before claiming compilation/tests/lint success.
 - No APK/Release, device test, or merge.
 
+
+- Group-order-only changes are now included in `ContentPackageDiff.hasChanges`, displayed in the review summary, and covered by a regression test so changing only the group arrangement cannot bypass approval review.
