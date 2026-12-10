@@ -1479,3 +1479,13 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - Content schema v1, JSON codec, V11/legacy JSON importer and tests now carry the optional structured trigger list. Free-text `timingNoteAr` remains unchanged and display-only.
 - Exact-head Actions run #48595588287 is cancelled before any jobs started; no exact-head validation. No APK/Release build, device test, merge, or identity/signing changes.
 - Next: inspect exact-head CI, then connect matching to optional current/upcoming occasion presentation and Daily Plan suggestions in a separate small batch; do not infer trigger tags from prose or silently mutate plans.
+
+
+## Handover update — PR #98 CI triage and test import fix — 2026-12-10
+
+- Current branch: `feature/dhikr-encyclopedia-management-2026-12-10`; PR #98 remains Draft/open/unmerged.
+- Latest code commit: `c6d2f5b1e79ee4f2542d5318d12c08bddc4355ed`.
+- Inspected Actions run #48596261162: Kotlin verification failed at `ContentPackageJsonCodecTest.kt:104` because `assertTrue` was referenced without an import. Stable Debug keystore verification passed; APK job was skipped.
+- Added only `import org.junit.Assert.assertTrue` to that test file. No production behavior changed.
+- No workflow run/status was yet associated with the new commit at handover time; exact-head CI remains pending.
+- Next: obtain fresh exact-head CI, then implement optional current/upcoming occasion presentation and opt-in Daily Plan suggestions/reminders. Continue to prohibit heuristic parsing of `timingNoteAr`, unreviewed V11 mappings, silent plan changes, APK/Release builds and merge.
