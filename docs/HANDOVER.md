@@ -1448,3 +1448,5 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - Still to implement: connect repository to live counter target resolution and settings UI; add the central encyclopedia screen; per-placement count editor; canonical dhikr names; occasion/when-to-say data and structured Hijri/calendar triggers; safe Excel/JSON provenance reconciliation; full placement copy integration for active count; end-to-end app-wide paths.
 - Source evidence: Dropbox V10 workbook and V11 JSON are present; V11 JSON's inspected `custom_count` fields are blank. Do not assume the V10 workbook is the V11 original.
 - Exact-head CI not yet confirmed. No merge, APK, Release, device test, or package/version/signing changes.
+
+- Count repository now has `initializeCopiedPlacementOverride` to seed a copied placement from its source's current active count as an independent override. The actual copy action still needs to call this helper.
