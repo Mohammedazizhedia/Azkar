@@ -1422,3 +1422,10 @@ Quran metadata provenance audit
 - New placements preserve the selected source placement's actual active count in an independent override and receive local destination numbering.
 - Imported and editable when-to-say notes are shown on dhikr cards and Focus Mode. Unnamed items use local serial labels; explicit source names remain intact.
 - Added importer and Android persistence regression tests. No APK/device test/merge; latest exact-head CI remains pending.
+
+
+## 2026-12-10 — Hijri occasion CI triage
+
+- Fixed the single Kotlin test compilation error reported by Actions run #48596261162: added the missing `assertTrue` import to `ContentPackageJsonCodecTest.kt`.
+- Test-only import change; no production source, content data, app identity, APK, or device behavior changed.
+- Fresh exact-head CI for commit `c6d2f5b1e79ee4f2542d5318d12c08bddc4355ed` remains pending.
