@@ -698,7 +698,9 @@ object AdhkarXlsxImporter {
     private fun safeBatchId(value: String): String {
         val safe = value.lowercase().replace(Regex("[^a-z0-9._-]+"), "-").trim('-').take(64)
         return safe.ifBlank { "xlsx-import" }
-    }    private fun parseSharedStrings(bytes: ByteArray): List<String> {
+    }
+
+    private fun parseSharedStrings(bytes: ByteArray): List<String> {
         val document = parseXml(bytes)
         val items = document.getElementsByTagName("si")
         return (0 until items.length).map { index ->
@@ -708,7 +710,9 @@ object AdhkarXlsxImporter {
                 for (part in 0 until texts.length) append(texts.item(part).textContent)
             }.checkedCell()
         }
-    }    private fun parseXml(bytes: ByteArray): org.w3c.dom.Document {
+    }
+
+    private fun parseXml(bytes: ByteArray): org.w3c.dom.Document {
         val factory = DocumentBuilderFactory.newInstance().apply {
             isNamespaceAware = true
             isXIncludeAware = false
@@ -737,6 +741,4 @@ object AdhkarXlsxImporter {
         require(length <= MAX_CELL_LENGTH) { "A worksheet cell exceeds 10,000 characters" }
         return this
     }
-
-
 }
