@@ -2312,3 +2312,15 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Existing progress/count state is not reset by these preference changes. No new display-style or card-style controls are claimed in this batch.
 - Next settings-center work: inspect and implement supported controls for card presentation vs counter behavior, show/hide virtue/source/repetition metadata, long-text reading, undo duration, double-tap protection, and advanced reading/Cover Mode. Each new setting must be persisted and wired to actual behavior before being exposed.
 - Latest code commits: 605410eb2cf1e441e368ec7ee7cb0ee0065eaa7e (center) and 91f0abd841825d69d39dad2b7995dbaebae243f8 (haptics/sound wiring). Latest-head CI has not yet been observed; no APK/device test/merge.
+
+
+## 2026-12-10 — مركز إعدادات الأذكار: تحكم محتوى البطاقة
+
+- أضيفت إعدادات محفوظة محليًا للتحكم في إظهار/إخفاء الفائدة والفضل، المصدر، وصف التكرار الوارد، ووقت القول داخل بطاقات الأذكار.
+- أضيف خيار عرض التفاصيل دائمًا؛ وعند إيقافه تبقى التفاصيل قابلة للفتح والإغلاق من البطاقة.
+- رُبطت الاختيارات مباشرة بعرض بطاقة الذكر، بما في ذلك بيانات العدد/العبارة المصدرية، دون تغيير نص الذكر أو بيانات الموسوعة أو تقدم العداد.
+- تبقى حالة التوثيق والتنبيه إلى حاجة العدد للمراجعة ظاهرة داخل التفاصيل ولا تُخفى بمفاتيح المحتوى.
+- التفضيلات تحفظ في SharedPreferences على الجهاز، والقيم الافتراضية تحافظ على العرض الحالي (كل العناصر ظاهرة والتفاصيل قابلة للفتح).
+- commits: `544d58b0fba7df8ee8e366ae89920e53879b4db8` (الربط الأولي) و`00212cf77a4a50695f735032d62c731e381c68a3` (اتساق إخفاء بيانات المصدر).
+- Actions run `48606346763` اكتمل بنجاح على head أقدم `675387700ca6605faf4232918d73e03b653f8468`، لكنه لا يثبت سلامة الكود الجديد. لا يوجد حتى الآن تشغيل CI موثق على head `00212cf77a4a50695f735032d62c731e381c68a3`.
+- PR #98 ما زال Draft/open/unmerged. لا APK أو اختبار جهاز أو Release أو تغيير هوية/إصدار/توقيع.
