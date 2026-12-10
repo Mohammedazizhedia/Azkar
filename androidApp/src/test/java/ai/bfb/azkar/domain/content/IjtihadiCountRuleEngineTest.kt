@@ -42,6 +42,28 @@ class IjtihadiCountRuleEngineTest {
         assertEquals(DhikrCountOrigin.SOURCE, result.origin)
     }
 
+    @Test fun sourceFileIjtihadiCountIsPreservedWhenNoRuleMatches() {
+        val result = IjtihadiCountRuleEngine.resolve(
+            sourceCount = 7,
+            groupId = "morning",
+            rules = emptyList(),
+            sourceFileIjtihadiCount = 11
+        )
+        assertEquals(11, result.effectiveCount)
+        assertEquals(DhikrCountOrigin.SOURCE_FILE_IJTIHADI, result.origin)
+    }
+
+    @Test fun matchingRuleOverridesLegacySourceFileIjtihadiCount() {
+        val result = IjtihadiCountRuleEngine.resolve(
+            sourceCount = 7,
+            groupId = "morning",
+            rules = listOf(IjtihadiCountRule("seven-to-thirteen", 7, 13)),
+            sourceFileIjtihadiCount = 11
+        )
+        assertEquals(13, result.effectiveCount)
+        assertEquals(DhikrCountOrigin.IJTIHADI_RULE, result.origin)
+    }
+
     @Test fun disabledRulesAreIgnored() {
         val rule = IjtihadiCountRule("disabled", 3, 7, enabled = false)
         assertEquals(3, IjtihadiCountRuleEngine.resolve(3, "morning", listOf(rule)).effectiveCount)
