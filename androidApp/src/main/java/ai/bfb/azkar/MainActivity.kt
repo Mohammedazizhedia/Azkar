@@ -166,7 +166,8 @@ internal data class Dhikr(
     val subgroupLabel: String? = null,
     val repetitionDescription: String? = null,
     val repetitionNeedsReview: Boolean = false,
-    val editorialStatus: ai.bfb.azkar.domain.content.EditorialStatus = ai.bfb.azkar.domain.content.EditorialStatus.USER_SUBMITTED_UNVERIFIED
+    val editorialStatus: ai.bfb.azkar.domain.content.EditorialStatus = ai.bfb.azkar.domain.content.EditorialStatus.USER_SUBMITTED_UNVERIFIED,
+    val canonicalDhikrId: String = id
 )
 
 private fun ContentPackage.toDisplayAdhkar(): List<Dhikr> {
@@ -203,7 +204,8 @@ private fun ContentPackage.toDisplayAdhkar(): List<Dhikr> {
                 subgroupLabel = placement.subgroupTitleAr,
                 repetitionDescription = placement.repetition.sourceTextAr ?: placement.repetition.noteAr,
                 repetitionNeedsReview = placement.repetition.selectionPolicy == CountSelectionPolicy.EDITORIAL_REVIEW_REQUIRED,
-                editorialStatus = item.editorialStatus
+                editorialStatus = item.editorialStatus,
+                canonicalDhikrId = item.id
             )
         }
 }
@@ -285,6 +287,15 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        // A daily-plan alarm may have been consumed while notification permission
+        // was denied. Rebuild the upcoming window whenever the user returns after
+        // changing notification permission in system settings.
+        runCatching { DailyPlanAlarmScheduler.deliverPendingIfPermitted(this) }
+        runCatching { PrayerAlarmScheduler.deliverPendingPostPrayerFollowUpsIfPermitted(this) }
+        runCatching { DailyPlanAlarmScheduler.scheduleUpcoming(this) }
+        // Reconcile prayer follow-ups on launch/resume, including the first run
+        // when the default 30-minute post-prayer reminders have no saved preference yet.
+        runCatching { PrayerAlarmScheduler.scheduleUpcoming(this) }
         // A DND restoration alarm may have fired while policy access was revoked.
         // Reconcile it when returning from system settings or reopening the app.
         restorePrayerQuietModeIfExpired(this)
@@ -312,8 +323,10 @@ class MainActivity : ComponentActivity() {
                 AzkarApp(
                     openDailyPlan = intent?.getBooleanExtra("open_daily_plan", false) == true,
                     openPrayerAccountability = intent?.getBooleanExtra("open_prayer_accountability", false) == true,
+                    initialPrayerName = intent?.getStringExtra("open_prayer_name"),
                     openTomorrowPlanInitially = intent?.getBooleanExtra("open_tomorrow_plan", false) == true,
                     initialPlanDhikrId = intent?.getStringExtra("open_plan_task_dhikr_id"),
+                    initialPlanTaskId = intent?.getStringExtra("open_plan_task_id"),
                     initialPlanDate = intent?.getStringExtra("open_plan_task_date")
                 )
             }
@@ -325,8 +338,10 @@ class MainActivity : ComponentActivity() {
 private fun AzkarApp(
     openDailyPlan: Boolean = false,
     openPrayerAccountability: Boolean = false,
+    initialPrayerName: String? = null,
     openTomorrowPlanInitially: Boolean = false,
     initialPlanDhikrId: String? = null,
+    initialPlanTaskId: String? = null,
     initialPlanDate: String? = null
 ) {
     val context = LocalContext.current
@@ -483,6 +498,7 @@ private fun AzkarApp(
     var returnToDailyPlanAfterPrayerDashboard by remember { mutableStateOf(false) }
     var showPrayerDashboard by remember { mutableStateOf(openPrayerAccountability) }
     var openPrayerAccountabilityPanel by remember { mutableStateOf(openPrayerAccountability) }
+    var selectedAccountabilityPrayerName by remember { mutableStateOf(initialPrayerName) }
     var showHomeDashboard by remember { mutableStateOf(!openPlanFromNotification && !openPrayerAccountability) }
     var showQuranReader by remember { mutableStateOf(false) }
     var pendingQuranPage by remember { mutableStateOf<Int?>(null) }
@@ -795,6 +811,28 @@ private fun AzkarApp(
     var returnToPrayerDashboardAfterDhikr by remember { mutableStateOf(false) }
     var prayerSessionDhikrIds by remember { mutableStateOf<Set<String>?>(null) }
     var dailyPlanSessionDhikrIds by remember { mutableStateOf<List<String>?>(null) }
+    // Completion visibility and undo belong to the active plan date and member set, not global lists.
+    var planSessionStateDate by remember { mutableStateOf<LocalDate?>(null) }
+    var planSessionMemberIds by remember { mutableStateOf<Set<String>>(emptySet()) }
+    var planSessionHiddenIds by remember { mutableStateOf<Set<String>>(emptySet()) }
+    var planSessionDismissedIds by remember { mutableStateOf<Set<String>>(emptySet()) }
+    var planSessionCompletionUndoStack by remember { mutableStateOf<List<DhikrCompletionUndo>>(emptyList()) }
+    fun beginDailyPlanDhikrSession(date: LocalDate, memberIds: List<String>) {
+        val normalizedMembers = memberIds.toSet()
+        if (planSessionStateDate != date || planSessionMemberIds != normalizedMembers) {
+            planSessionCompletionUndoStack = emptyList()
+        }
+        planSessionStateDate = date
+        planSessionMemberIds = normalizedMembers
+        // Reopening the same plan shows every member again without changing counters/history.
+        planSessionHiddenIds = emptySet()
+        planSessionDismissedIds = emptySet()
+    }
+    fun exitDailyPlanDhikrSessionForBrowse() {
+        dailyPlanSessionDhikrIds = null
+        returnToDailyPlanAfterDhikr = false
+        activePlanDhikrDate = null
+    }
     var initialPlanDeepLinkConsumed by remember { mutableStateOf(false) }
     // Assigned below, after progress/targets are available. The callback runs only from user navigation.
     var handleAdhkarCollectionChange: (String) -> Unit = {}
@@ -805,8 +843,8 @@ private fun AzkarApp(
     val visibleAdhkar = remember(allAdhkar, selectedCollection, selectedSubgroupId, favoriteIds, hiddenCompletedIds, dismissedCompletedIds, hiddenDhikrIds, showCompletedDhikr, appSettings.completionBehavior, personalizationRevision, prayerSessionDhikrIds, dailyPlanSessionDhikrIds) {
         val planSessionIds = dailyPlanSessionDhikrIds
         val selectedItems = if (planSessionIds != null) {
-            val sessionIds = planSessionIds.toSet()
-            allAdhkar.filter { it.id in sessionIds }
+            val byId = allAdhkar.associateBy { it.id }
+            planSessionIds.distinct().mapNotNull { byId[it] }
         } else if (selectedCollection == "favorites") {
             allAdhkar.filter { it.id in favoriteIds }
         } else {
@@ -815,12 +853,20 @@ private fun AzkarApp(
         }.let { items ->
             prayerSessionDhikrIds?.let { ids -> items.filter { it.id in ids } } ?: items
         }
-        // A cross-group plan session follows the canonical V11 catalogue order;
-        // it must not inherit the first group's local personalization order.
+        // Plan sessions preserve the explicit order saved by their task template;
+        // they do not inherit category-local personalization or global catalogue order.
         val orderedItems = if (planSessionIds != null) selectedItems else
             personalizationRepository.ordered(dhikrOrderScopeId(selectedCollection, selectedSubgroupId), selectedItems)
         val notTrashed = orderedItems.filterNot { it.id in hiddenDhikrIds }
-        if (showCompletedDhikr) notTrashed else notTrashed.filterNot { item ->
+        if (planSessionIds != null) {
+            val visibleIds = visibleDhikrSessionIds(
+                sessionIds = notTrashed.map { it.id },
+                hiddenIds = planSessionHiddenIds,
+                dismissedIds = planSessionDismissedIds,
+                showCompleted = showCompletedDhikr
+            ).toSet()
+            notTrashed.filter { it.id in visibleIds }
+        } else if (showCompletedDhikr) notTrashed else notTrashed.filterNot { item ->
             item.id in dismissedCompletedIds ||
                 (appSettings.completionBehavior in setOf(CompletionBehavior.HIDE_WITH_UNDO, CompletionBehavior.HIDE_ON_SWIPE) && item.id in hiddenCompletedIds)
         }
@@ -833,7 +879,9 @@ private fun AzkarApp(
                 (selectedSubgroupId == null || item.subgroupId == selectedSubgroupId)
         }.map { it.id }.toSet()
     }
-    val hiddenInCurrentCollection = (hiddenCompletedIds + dismissedCompletedIds).intersect(currentCollectionPlacementIds)
+    val hiddenInCurrentCollection = if (dailyPlanSessionDhikrIds != null) {
+        (planSessionHiddenIds + planSessionDismissedIds).intersect(currentCollectionPlacementIds)
+    } else (hiddenCompletedIds + dismissedCompletedIds).intersect(currentCollectionPlacementIds)
 
     var globalTarget by remember(appSettings.globalRepetitionDefault) { mutableIntStateOf(appSettings.globalRepetitionDefault) }
     var categoryTargets by remember {
@@ -925,6 +973,10 @@ private fun AzkarApp(
         }
     }
     handleAdhkarCollectionChange = { nextCollectionId ->
+        if (dailyPlanSessionDhikrIds != null) {
+            returnToDailyPlanAfterDhikr = false
+            activePlanDhikrDate = null
+        }
         dailyPlanSessionDhikrIds = null
         val previousCollectionId = selectedCollection
         if (nextCollectionId != previousCollectionId) {
@@ -1055,6 +1107,16 @@ private fun AzkarApp(
     fun syncDailyPlanDhikr(dhikrId: String, completed: Boolean) {
         DailyPlanStore(context).setDhikrCompleted(activePlanDhikrDate ?: LocalDate.now(), dhikrId, completed)
     }
+    fun syncDailyPlanDhikrTargets(dhikrIds: Iterable<String>) {
+        val completionUpdates = dhikrIds.distinct().mapNotNull { id ->
+            val item = allAdhkar.firstOrNull { it.id == id } ?: return@mapNotNull null
+            val target = (targets[id] ?: item.initialTarget).coerceAtLeast(1)
+            id to ((progress[id] ?: 0).coerceAtLeast(0) >= target)
+        }.toMap()
+        if (completionUpdates.isNotEmpty()) {
+            DailyPlanStore(context).setDhikrCompletions(activePlanDhikrDate ?: LocalDate.now(), completionUpdates)
+        }
+    }
     fun recordCounterEvent(dhikrId: String, delta: Int, resultingCount: Int, target: Int) {
         if (delta == 0) return
         val event = CounterActivityEvent(
@@ -1085,21 +1147,29 @@ private fun AzkarApp(
         }
     }
     fun undoLastDhikrCompletion(expectedEventId: String? = null): Boolean {
-        val (entry, remainingHistory) = popDhikrCompletionUndo(completionUndoStack)
+        val inPlanSession = dailyPlanSessionDhikrIds != null
+        val sourceStack = if (inPlanSession) planSessionCompletionUndoStack else completionUndoStack
+        val (entry, remainingHistory) = popDhikrCompletionUndo(sourceStack)
         val completedEntry = entry ?: return false
         if (expectedEventId != null && completedEntry.eventId != expectedEventId) return false
-        completionUndoStack = remainingHistory
-        val restoredHidden = hiddenCompletedIds - completedEntry.dhikrId
-        val restoredDismissed = dismissedCompletedIds - completedEntry.dhikrId
-        hiddenCompletedIds = restoredHidden
-        dismissedCompletedIds = restoredDismissed
-        prefs.edit()
-            .putStringSet(hiddenPreferenceKey, restoredHidden)
-            .putStringSet(dismissedPreferenceKey, restoredDismissed)
-            .apply()
-        completionVisibilityOperationIds[completedEntry.dhikrId]?.let { operationId ->
-            undoLatestVisibilityChange(operationId)
-            completionVisibilityOperationIds = completionVisibilityOperationIds - completedEntry.dhikrId
+        if (inPlanSession) {
+            planSessionCompletionUndoStack = remainingHistory
+            planSessionHiddenIds = planSessionHiddenIds - completedEntry.dhikrId
+            planSessionDismissedIds = planSessionDismissedIds - completedEntry.dhikrId
+        } else {
+            completionUndoStack = remainingHistory
+            val restoredHidden = hiddenCompletedIds - completedEntry.dhikrId
+            val restoredDismissed = dismissedCompletedIds - completedEntry.dhikrId
+            hiddenCompletedIds = restoredHidden
+            dismissedCompletedIds = restoredDismissed
+            prefs.edit()
+                .putStringSet(hiddenPreferenceKey, restoredHidden)
+                .putStringSet(dismissedPreferenceKey, restoredDismissed)
+                .apply()
+            completionVisibilityOperationIds[completedEntry.dhikrId]?.let { operationId ->
+                undoLatestVisibilityChange(operationId)
+                completionVisibilityOperationIds = completionVisibilityOperationIds - completedEntry.dhikrId
+            }
         }
         progress = progress + (completedEntry.dhikrId to completedEntry.previousCount)
         counterProgressRepository.save(completedEntry.dhikrId, completedEntry.previousCount)
@@ -1123,17 +1193,28 @@ private fun AzkarApp(
             pendingPlanDhikrId = null
         }
     }
-    LaunchedEffect(initialPlanDhikrId, allAdhkar, initialPlanDeepLinkConsumed) {
-        val targetId = initialPlanDhikrId ?: return@LaunchedEffect
+    LaunchedEffect(initialPlanDhikrId, initialPlanTaskId, initialPlanDate, allAdhkar, initialPlanDeepLinkConsumed) {
         if (initialPlanDeepLinkConsumed) return@LaunchedEffect
+        val planDate = initialPlanDate?.let { runCatching { LocalDate.parse(it) }.getOrNull() } ?: LocalDate.now()
+        val task = initialPlanTaskId?.let { taskId ->
+            runCatching { DailyPlanStore(context).load(planDate).firstOrNull { it.id == taskId } }.getOrNull()
+        }
+        val sessionIds = when {
+            task?.dhikrIds?.isNotEmpty() == true -> task.dhikrIds
+            task?.dhikrId != null -> listOf(task.dhikrId)
+            initialPlanDhikrId != null -> listOf(initialPlanDhikrId)
+            else -> emptyList()
+        }.distinct()
+        val targetId = sessionIds.firstOrNull() ?: return@LaunchedEffect
         val targetDhikr = allAdhkar.firstOrNull { it.id == targetId } ?: return@LaunchedEffect
         restoreHiddenAdhkarWhenReturningHome()
-        activePlanDhikrDate = initialPlanDate?.let { runCatching { LocalDate.parse(it) }.getOrNull() } ?: LocalDate.now()
+        activePlanDhikrDate = planDate
+        beginDailyPlanDhikrSession(planDate, sessionIds)
         returnToDailyPlanAfterDhikr = true
-        openTomorrowPlan = activePlanDhikrDate == LocalDate.now().plusDays(1)
+        openTomorrowPlan = planDate == LocalDate.now().plusDays(1)
         selectedCollection = targetDhikr.categoryId
-        selectedSubgroupId = targetDhikr.subgroupId
-        dailyPlanSessionDhikrIds = listOf(targetId)
+        selectedSubgroupId = if (sessionIds.size == 1) targetDhikr.subgroupId else null
+        dailyPlanSessionDhikrIds = sessionIds
         adhkarBrowseLevel = 2
         showStatistics = false
         returnHomeAfterStatistics = false
@@ -1857,14 +1938,15 @@ private fun AzkarApp(
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp)
                     )
                 }
-                if (completionUndoStack.isNotEmpty()) {
+                val activeCompletionUndoStack = if (dailyPlanSessionDhikrIds != null) planSessionCompletionUndoStack else completionUndoStack
+                if (activeCompletionUndoStack.isNotEmpty()) {
                     Row(
                         Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.End
                     ) {
                         Text(
-                            "يمكنك التراجع عن آخر ${completionUndoStack.size} أذكار مكتملة",
+                            "يمكنك التراجع عن آخر ${activeCompletionUndoStack.size} أذكار مكتملة",
                             color = palette.muted,
                             fontSize = 10.sp,
                             modifier = Modifier.weight(1f)
@@ -1872,7 +1954,7 @@ private fun AzkarApp(
                         TextButton(onClick = { undoLastDhikrCompletion() }) {
                             Icon(Icons.Default.Undo, contentDescription = null)
                             Spacer(Modifier.width(4.dp))
-                            Text("تراجع (${completionUndoStack.size})")
+                            Text("تراجع (${activeCompletionUndoStack.size})")
                         }
                     }
                 }
@@ -2322,17 +2404,27 @@ private fun AzkarApp(
                             onEditDhikr = { edited -> personalizationRepository.save(edited); personalizationRevision++ },
                             onDismissCompleted = {
                                 if (count >= target) {
-                                    val operationId = persistVisibilityOperation(DhikrVisibilityOperationKind.HIDE, listOf(dhikr.id))
-                                    val nextHidden = dismissedCompletedIds + dhikr.id
-                                    prefs.edit().putStringSet(dismissedPreferenceKey, nextHidden).apply()
-                                    dismissedCompletedIds = nextHidden
-                                    scope.launch {
-                                        val result = snackbarHostState.showSnackbar("تم إخفاء الذكر المكتمل", "تراجع", withDismissAction = true, duration = SnackbarDuration.Long)
-                                        if (result == SnackbarResult.ActionPerformed) {
-                                            if (operationId == null || !undoLatestVisibilityChange(operationId)) {
-                                                val restored = dismissedCompletedIds - dhikr.id
-                                                prefs.edit().putStringSet(dismissedPreferenceKey, restored).apply()
-                                                dismissedCompletedIds = restored
+                                    if (dailyPlanSessionDhikrIds != null) {
+                                        planSessionDismissedIds = planSessionDismissedIds + dhikr.id
+                                        scope.launch {
+                                            val result = snackbarHostState.showSnackbar("تم إخفاء الذكر من الجلسة", "تراجع", withDismissAction = true, duration = SnackbarDuration.Long)
+                                            if (result == SnackbarResult.ActionPerformed) {
+                                                planSessionDismissedIds = planSessionDismissedIds - dhikr.id
+                                            }
+                                        }
+                                    } else {
+                                        val operationId = persistVisibilityOperation(DhikrVisibilityOperationKind.HIDE, listOf(dhikr.id))
+                                        val nextHidden = dismissedCompletedIds + dhikr.id
+                                        prefs.edit().putStringSet(dismissedPreferenceKey, nextHidden).apply()
+                                        dismissedCompletedIds = nextHidden
+                                        scope.launch {
+                                            val result = snackbarHostState.showSnackbar("تم إخفاء الذكر المكتمل", "تراجع", withDismissAction = true, duration = SnackbarDuration.Long)
+                                            if (result == SnackbarResult.ActionPerformed) {
+                                                if (operationId == null || !undoLatestVisibilityChange(operationId)) {
+                                                    val restored = dismissedCompletedIds - dhikr.id
+                                                    prefs.edit().putStringSet(dismissedPreferenceKey, restored).apply()
+                                                    dismissedCompletedIds = restored
+                                                }
                                             }
                                         }
                                     }
@@ -2436,22 +2528,30 @@ private fun AzkarApp(
                                         previousCount = count.coerceAtLeast(0),
                                         target = target.coerceAtLeast(1)
                                     )
-                                    completionUndoStack = pushDhikrCompletionUndo(completionUndoStack, undoEntry)
+                                    if (dailyPlanSessionDhikrIds != null) {
+                                        planSessionCompletionUndoStack = pushDhikrCompletionUndo(planSessionCompletionUndoStack, undoEntry)
+                                    } else {
+                                        completionUndoStack = pushDhikrCompletionUndo(completionUndoStack, undoEntry)
+                                    }
                                     when (appSettings.completionBehavior) {
                                         CompletionBehavior.KEEP_VISIBLE -> Unit
                                         CompletionBehavior.HIDE_ON_SWIPE -> Unit
                                         CompletionBehavior.HIDE_WITH_UNDO -> {
-                                            val visibilityOperationId = persistVisibilityOperation(
-                                                DhikrVisibilityOperationKind.HIDE,
-                                                listOf(dhikr.id)
-                                            )
-                                            if (visibilityOperationId != null) {
-                                                completionVisibilityOperationIds = completionVisibilityOperationIds + (dhikr.id to visibilityOperationId)
+                                            if (dailyPlanSessionDhikrIds != null) {
+                                                planSessionHiddenIds = planSessionHiddenIds + dhikr.id
+                                            } else {
+                                                val visibilityOperationId = persistVisibilityOperation(
+                                                    DhikrVisibilityOperationKind.HIDE,
+                                                    listOf(dhikr.id)
+                                                )
+                                                if (visibilityOperationId != null) {
+                                                    completionVisibilityOperationIds = completionVisibilityOperationIds + (dhikr.id to visibilityOperationId)
+                                                }
+                                                val hidden = prefs.getStringSet(hiddenPreferenceKey, emptySet())
+                                                    .orEmpty().toMutableSet().apply { add(dhikr.id) }
+                                                prefs.edit().putStringSet(hiddenPreferenceKey, hidden).apply()
+                                                hiddenCompletedIds = hidden
                                             }
-                                            val hidden = prefs.getStringSet(hiddenPreferenceKey, emptySet())
-                                                .orEmpty().toMutableSet().apply { add(dhikr.id) }
-                                            prefs.edit().putStringSet(hiddenPreferenceKey, hidden).apply()
-                                            hiddenCompletedIds = hidden
                                             scope.launch {
                                                 val result = snackbarHostState.showSnackbar(
                                                     message = "اكتمل الذكر وتم إخفاؤه",
@@ -2503,12 +2603,17 @@ private fun AzkarApp(
                                     refreshLinkedWidgets()
                                     recordCounterEvent(dhikr.id, -count, 0, target)
                                     syncDailyPlanDhikr(dhikr.id, false)
-                                    val restoredAutoHidden = hiddenCompletedIds - dhikr.id
-                                    prefs.edit().putStringSet(hiddenPreferenceKey, restoredAutoHidden).apply()
-                                    hiddenCompletedIds = restoredAutoHidden
-                                    val restoredSwiped = dismissedCompletedIds - dhikr.id
-                                    prefs.edit().putStringSet(dismissedPreferenceKey, restoredSwiped).apply()
-                                    dismissedCompletedIds = restoredSwiped
+                                    if (dailyPlanSessionDhikrIds != null) {
+                                        planSessionHiddenIds = planSessionHiddenIds - dhikr.id
+                                        planSessionDismissedIds = planSessionDismissedIds - dhikr.id
+                                    } else {
+                                        val restoredAutoHidden = hiddenCompletedIds - dhikr.id
+                                        prefs.edit().putStringSet(hiddenPreferenceKey, restoredAutoHidden).apply()
+                                        hiddenCompletedIds = restoredAutoHidden
+                                        val restoredSwiped = dismissedCompletedIds - dhikr.id
+                                        prefs.edit().putStringSet(dismissedPreferenceKey, restoredSwiped).apply()
+                                        dismissedCompletedIds = restoredSwiped
+                                    }
                                 }
                             },
                             onSetTarget = { newTarget ->
@@ -3036,6 +3141,7 @@ private fun AzkarApp(
                         glassGlow = palette.glassGlow,
                         isDarkAppearance = isDarkAppearance,
                         openAccountabilityInitially = openPrayerAccountabilityPanel,
+                        initialAccountabilityPrayer = selectedAccountabilityPrayerName?.let { runCatching { ai.bfb.azkar.domain.prayer.FardPrayer.valueOf(it) }.getOrNull() },
                         onOpenPrayerDhikr = { canonicalIds ->
                             val matched = allAdhkar.filter { it.id in canonicalIds }
                             if (matched.isNotEmpty()) {
@@ -3570,25 +3676,27 @@ private fun AzkarApp(
                     }
                 },
                 onOpenDhikrSession = { dhikrIds, taskDate ->
-                    val validIds = dhikrIds.toSet().intersect(allAdhkar.map { it.id }.toSet())
-                    val orderedSessionIds = allAdhkar.map { it.id }.filter { it in validIds }
+                    val validIds = allAdhkar.map { it.id }.toSet()
+                    val orderedSessionIds = dhikrIds.distinct().filter { it in validIds }
                     val firstDhikr = allAdhkar.firstOrNull { it.id == orderedSessionIds.firstOrNull() }
                     if (firstDhikr != null) {
                         showStatistics = false
                         showHomeDashboard = false
                         restoreHiddenAdhkarWhenReturningHome()
                         activePlanDhikrDate = taskDate
+                        beginDailyPlanDhikrSession(taskDate, orderedSessionIds)
                         returnToDailyPlanAfterDhikr = true
                         openTomorrowPlan = taskDate == LocalDate.now().plusDays(1)
                         selectedCollection = firstDhikr.categoryId
-                        selectedSubgroupId = firstDhikr.subgroupId
+                        selectedSubgroupId = if (orderedSessionIds.size == 1) firstDhikr.subgroupId else null
                         prayerSessionDhikrIds = null
                         dailyPlanSessionDhikrIds = orderedSessionIds
                         adhkarBrowseLevel = 2
                         pendingPlanDhikrId = orderedSessionIds.first()
                     }
                 },
-                onOpenPrayerAccountability = {
+                onOpenPrayerAccountability = { prayerName ->
+                    selectedAccountabilityPrayerName = prayerName
                     returnToDailyPlanAfterPrayerDashboard = true
                     returnToSettingsAfterPrayerDashboard = false
                     openPrayerAccountabilityPanel = true
@@ -3677,9 +3785,11 @@ private fun AzkarApp(
                 onSetUseIjtihadiCounts = { enabled ->
                     appSettings = appSettings.copy(useIjtihadiCounts = enabled)
                     persistAppSettings(appSettings)
-                    allAdhkar.filter { customTargets[it.id] != true }.forEach { item ->
+                    val changedItems = allAdhkar.filter { customTargets[it.id] != true }
+                    changedItems.forEach { item ->
                         targets = targets + (item.id to if (enabled) ijtihadiDefaultTarget(item) else normalDefaultTarget(item))
                     }
+                    syncDailyPlanDhikrTargets(changedItems.map { it.id })
                 },
                 ijtihadiGroupTargets = ijtihadiGroupTargets,
                 onSetIjtihadiGroupCount = { groupKey, value ->
@@ -3693,12 +3803,14 @@ private fun AzkarApp(
                     }
                     ijtihadiGroupTargets = updated
                     if (appSettings.useIjtihadiCounts) {
-                        allAdhkar.filter { item ->
+                        val changedItems = allAdhkar.filter { item ->
                             customTargets[item.id] != true && when {
                                 groupKey.startsWith("subgroup:") -> item.subgroupId == groupKey.removePrefix("subgroup:")
-                                else -> item.categoryId == groupKey.removePrefix("section:") && (item.subgroupId == null || ijtihadiGroupTargets["subgroup:${item.subgroupId}"] == null)
+                                else -> item.categoryId == groupKey.removePrefix("section:") && (item.subgroupId == null || updated["subgroup:" + item.subgroupId] == null)
                             }
-                        }.forEach { item -> targets = targets + (item.id to ijtihadiDefaultTarget(item)) }
+                        }
+                        changedItems.forEach { item -> targets = targets + (item.id to ijtihadiDefaultTarget(item)) }
+                        syncDailyPlanDhikrTargets(changedItems.map { it.id })
                     }
                 },
                 targets = targets,
@@ -3736,12 +3848,14 @@ private fun AzkarApp(
                     globalTarget = newValue
                     appSettings = appSettings.copy(globalRepetitionDefault = newValue)
                     persistAppSettings(appSettings)
-                    allAdhkar.forEach { item ->
+                    val changedItems = allAdhkar.filter { item ->
                         val hasNormalGroupOverride = categoryTargets[item.categoryId] != null || item.subgroupId?.let { subgroupTargets[it] } != null
-                        if (customTargets[item.id] != true && (appSettings.useIjtihadiCounts || !hasNormalGroupOverride)) {
-                            targets = targets + (item.id to if (appSettings.useIjtihadiCounts) ijtihadiDefaultTarget(item) else newValue)
-                        }
+                        customTargets[item.id] != true && (appSettings.useIjtihadiCounts || !hasNormalGroupOverride)
                     }
+                    changedItems.forEach { item ->
+                        targets = targets + (item.id to if (appSettings.useIjtihadiCounts) ijtihadiDefaultTarget(item) else newValue)
+                    }
+                    syncDailyPlanDhikrTargets(changedItems.map { it.id })
                 },
                 onSetCategory = { categoryId, value ->
                     val updated = categoryTargets.toMutableMap()
@@ -3753,14 +3867,17 @@ private fun AzkarApp(
                         prefs.edit().putInt("category_target_$categoryId", value).apply()
                     }
                     categoryTargets = updated
-                    allAdhkar.filter { it.categoryId == categoryId && customTargets[it.id] != true }.forEach { item ->
+                    val changedItems = allAdhkar.filter { it.categoryId == categoryId && customTargets[it.id] != true }
+                    changedItems.forEach { item ->
                         targets = targets + (item.id to if (appSettings.useIjtihadiCounts) ijtihadiDefaultTarget(item) else normalDefaultTarget(item))
                     }
+                    syncDailyPlanDhikrTargets(changedItems.map { it.id })
                 },
                 onSetItem = { id, value ->
                     targets = targets + (id to value)
                     customTargets = customTargets + (id to true)
                     prefs.edit().putInt("target_${id}", value).putBoolean("custom_${id}", true).apply()
+                    syncDailyPlanDhikrTargets(listOf(id))
                 },
                 onResetItem = { id ->
                     val item = allAdhkar.first { it.id == id }
@@ -3768,6 +3885,7 @@ private fun AzkarApp(
                     targets = targets + (id to inherited)
                     customTargets = customTargets + (id to false)
                     prefs.edit().remove("target_${id}").putBoolean("custom_${id}", false).apply()
+                    syncDailyPlanDhikrTargets(listOf(id))
                 },
                 adhkar = allAdhkar,
                 onOpenAppearance = {

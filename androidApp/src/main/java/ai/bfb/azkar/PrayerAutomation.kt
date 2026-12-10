@@ -31,6 +31,17 @@ import java.time.LocalTime
 import java.time.DayOfWeek
 import java.time.ZoneId
 import java.time.ZonedDateTime
+import org.json.JSONObject
+
+internal fun shouldReplayDeferredPrayerFollowUp(
+    triggerAtMillis: Long,
+    nowMillis: Long,
+    maxAgeMillis: Long = 6L * 60L * 60L * 1000L
+): Boolean = triggerAtMillis > 0L && triggerAtMillis <= nowMillis &&
+    nowMillis - triggerAtMillis <= maxAgeMillis
+
+internal fun shouldShowPrayerFollowUpForOutcome(outcome: PrayerOutcome): Boolean =
+    outcome == PrayerOutcome.NOT_RECORDED || outcome == PrayerOutcome.NOT_YET
 
 internal enum class IqamaReminderMode { DISABLED, AFTER_ADHAN, FIXED_TIME }
 
@@ -182,6 +193,67 @@ internal object PrayerAlarmScheduler {
     private const val ACTION_FRIDAY_QUIET_START = "ai.bfb.azkar.PRAYER_FRIDAY_QUIET_START"
     private const val ACTION_WINDOW_REFRESH = "ai.bfb.azkar.PRAYER_WINDOW_REFRESH"
     private const val TRACKING_PREFS = "azkar_prayer_alarm_ids"
+    private const val FOLLOW_UP_PENDING_PREFS = "azkar_prayer_followup_pending"
+    private const val FOLLOW_UP_PENDING_KEY = "pending"
+
+    internal fun deferPostPrayerFollowUp(
+        context: Context,
+        prayer: PrayerName,
+        delayMinutes: Int,
+        scheduledAtMillis: Long,
+        accountabilityPrayerAtMillis: Long
+    ) {
+        val payload = JSONObject()
+            .put("prayer", prayer.name)
+            .put("delayMinutes", delayMinutes)
+            .put("scheduledAtMillis", scheduledAtMillis)
+            .put("accountabilityPrayerAtMillis", accountabilityPrayerAtMillis)
+        val prefs = context.getSharedPreferences(FOLLOW_UP_PENDING_PREFS, Context.MODE_PRIVATE)
+        val pending = prefs.getStringSet(FOLLOW_UP_PENDING_KEY, emptySet()).orEmpty().toMutableSet()
+        pending += payload.toString()
+        prefs.edit().putStringSet(FOLLOW_UP_PENDING_KEY, pending).apply()
+    }
+
+    internal fun deliverPendingPostPrayerFollowUpsIfPermitted(context: Context) {
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        if (Build.VERSION.SDK_INT >= 33 &&
+            context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED
+        ) return
+        if (!manager.areNotificationsEnabled()) return
+        val prefs = context.getSharedPreferences(FOLLOW_UP_PENDING_PREFS, Context.MODE_PRIVATE)
+        val pending = prefs.getStringSet(FOLLOW_UP_PENDING_KEY, emptySet()).orEmpty().toSet()
+        if (pending.isEmpty()) return
+        val remaining = mutableSetOf<String>()
+        pending.forEach { raw ->
+            val payload = runCatching { JSONObject(raw) }.getOrNull() ?: return@forEach
+            val prayer = runCatching { PrayerName.valueOf(payload.optString("prayer")) }.getOrNull() ?: return@forEach
+            val scheduledAt = payload.optLong("scheduledAtMillis", 0L)
+            if (!shouldReplayDeferredPrayerFollowUp(scheduledAt, System.currentTimeMillis())) return@forEach
+            val config = runCatching {
+                SharedPreferencesPrayerAccountabilityRepository(context).loadFollowUpConfig()
+            }.getOrDefault(ai.bfb.azkar.domain.prayer.PostPrayerFollowUpConfig())
+            if (!config.isEnabledFor(FardPrayer.valueOf(prayer.name))) return@forEach
+            val channelId = PrayerAlarmReceiver.ensurePrayerNotificationChannel(context, prayer)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
+                manager.getNotificationChannel(channelId)?.importance == NotificationManager.IMPORTANCE_NONE
+            ) {
+                remaining += raw
+                return@forEach
+            }
+            val replay = Intent(context, PrayerAlarmReceiver::class.java)
+                .setAction(ACTION_POST_PRAYER_FOLLOWUP)
+                .putExtra("prayer_name", prayer.name)
+                .putExtra("duration_minutes", payload.optInt("delayMinutes", 30))
+                .putExtra("scheduled_at_millis", scheduledAt)
+                .putExtra("accountability_prayer_at_millis", payload.optLong("accountabilityPrayerAtMillis", scheduledAt))
+            try {
+                PrayerAlarmReceiver().onReceive(context.applicationContext, replay)
+            } catch (_: Exception) {
+                remaining += raw
+            }
+        }
+        prefs.edit().putStringSet(FOLLOW_UP_PENDING_KEY, remaining).apply()
+    }
 
     fun scheduleUpcoming(context: Context) {
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
@@ -423,15 +495,27 @@ internal class PrayerAlarmReceiver : BroadcastReceiver() {
         val config = runCatching { SharedPreferencesPrayerAccountabilityRepository(context).loadFollowUpConfig() }.getOrDefault(ai.bfb.azkar.domain.prayer.PostPrayerFollowUpConfig())
         val fard = FardPrayer.valueOf(prayer.name)
         if (!config.isEnabledFor(fard)) return
-        if (Build.VERSION.SDK_INT >= 33 && context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) return
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         val channelId = ensurePrayerNotificationChannel(context, prayer)
+        val permissionGranted = Build.VERSION.SDK_INT < 33 ||
+            context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED
+        val channelDisabled = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
+            manager.getNotificationChannel(channelId)?.importance == NotificationManager.IMPORTANCE_NONE
+        if (!permissionGranted || !manager.areNotificationsEnabled() || channelDisabled) {
+            PrayerAlarmScheduler.deferPostPrayerFollowUp(context, prayer, delayMinutes, scheduledAtMillis, accountabilityPrayerAtMillis)
+            return
+        }
         val prayerSettings = runCatching { SharedPreferencesPrayerDashboardRepository(context).load() }.getOrNull()
         val zone = runCatching { ZoneId.of(prayerSettings?.timeZoneId ?: ZoneId.systemDefault().id) }.getOrElse { ZoneId.systemDefault() }
         val accountabilityDate = accountabilityDateForPrayer(java.time.Instant.ofEpochMilli(accountabilityPrayerAtMillis), zone)
+        val existingOutcome = runCatching {
+            SharedPreferencesPrayerAccountabilityRepository(context).loadDay(accountabilityDate).record(fard).outcome
+        }.getOrNull() ?: PrayerOutcome.NOT_RECORDED
+        if (!shouldShowPrayerFollowUpForOutcome(existingOutcome)) return
         val launch = context.packageManager.getLaunchIntentForPackage(context.packageName)
         val contentIntent = launch?.let {
             it.putExtra("open_prayer_accountability", true)
+            it.putExtra("open_prayer_name", prayer.name)
             PendingIntent.getActivity(context, 9300 + prayer.ordinal, it, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         }
         val builder = NotificationCompat.Builder(context, channelId)

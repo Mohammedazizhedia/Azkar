@@ -25,11 +25,13 @@ import androidx.compose.ui.unit.dp
 import java.time.LocalDate
 import java.time.DayOfWeek
 import java.time.temporal.TemporalAdjusters
+import java.time.format.DateTimeFormatter
 
 @Composable
 internal fun PrayerAccountabilityPanel(
     date: LocalDate,
     openInitially: Boolean = false,
+    initialPrayer: FardPrayer? = null,
     surface: Color,
     accent: Color,
     text: Color,
@@ -50,6 +52,7 @@ internal fun PrayerAccountabilityPanel(
         mutableStateOf(initialConfigLoad.getOrDefault(PostPrayerFollowUpConfig()))
     }
     var expanded by remember { mutableStateOf(openInitially) }
+    var expandedPrayer by remember(date, initialPrayer) { mutableStateOf(initialPrayer) }
     var reasonMenuPrayer by remember { mutableStateOf<FardPrayer?>(null) }
     var storageError by remember {
         mutableStateOf(initial.exceptionOrNull()?.message)
@@ -75,6 +78,8 @@ internal fun PrayerAccountabilityPanel(
             .sortedBy { it.date }
     }
     val periodSummary = remember(periodDays) { PrayerAccountabilityEngine.summarize(periodDays) }
+    val missedRecords = remember(periodDays) { missedPrayerRecords(periodDays) }
+    var showAllMissedRecords by remember(date, selectedPeriod) { mutableStateOf(false) }
 
     fun saveDay(updated: PrayerAccountabilityDay) {
         if (storageError != null) return
@@ -129,7 +134,32 @@ internal fun PrayerAccountabilityPanel(
                         Modifier.fillMaxWidth().padding(vertical = 4.dp),
                         verticalArrangement = Arrangement.spacedBy(7.dp)
                     ) {
-                        Text(prayer.arabicLabel, color = text, fontWeight = FontWeight.SemiBold)
+                        Row(
+                            Modifier.fillMaxWidth().clickable { expandedPrayer = if (expandedPrayer == prayer) null else prayer },
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Text(prayer.arabicLabel, color = text, fontWeight = FontWeight.SemiBold)
+                                Text(
+                                    when (record.outcome) {
+                                        PrayerOutcome.IN_JAMAAH -> "تمت في جماعة"
+                                        PrayerOutcome.ON_TIME -> "تمت في الوقت"
+                                        PrayerOutcome.MISSED -> "فائتة"
+                                        PrayerOutcome.NOT_YET -> "لم أصل بعد"
+                                        PrayerOutcome.NOT_RECORDED -> "لم يُسجل بعد"
+                                    },
+                                    color = muted,
+                                    style = MaterialTheme.typography.labelSmall
+                                )
+                            }
+                            Icon(
+                                if (expandedPrayer == prayer) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                                contentDescription = if (expandedPrayer == prayer) "طي تفاصيل الصلاة" else "فتح تفاصيل الصلاة",
+                                tint = accent
+                            )
+                        }
+                        if (expandedPrayer == prayer) {
+                        Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                             PrayerOutcome.entries.filter { it != PrayerOutcome.NOT_RECORDED }.forEach { outcome ->
                                 val label = when (outcome) {
@@ -261,9 +291,12 @@ internal fun PrayerAccountabilityPanel(
                                 )
                             }
                         }
+                        }
+                        }
                         if (prayer != FardPrayer.entries.last()) HorizontalDivider(color = muted.copy(alpha = 0.12f))
                     }
                 }
+                if (initialPrayer == null) {
                 Text(
                     "السنن الرواتب: ${summary.rawatibCompletedRakaat} / ${summary.rawatibRequiredRakaat} ركعة مسجلة اليوم",
                     color = accent,
@@ -383,13 +416,43 @@ internal fun PrayerAccountabilityPanel(
                     color = muted,
                     style = MaterialTheme.typography.bodySmall
                 )
+                if (missedRecords.isEmpty()) {
+                    Text("لا توجد صلوات فائتة مسجلة في هذه الفترة.", color = muted, style = MaterialTheme.typography.bodySmall)
+                } else {
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text("سجل الصلوات الفائتة", color = text, fontWeight = FontWeight.SemiBold)
+                        missedRecords.take(if (showAllMissedRecords) missedRecords.size else 5).forEach { missed ->
+                            Column(Modifier.fillMaxWidth().padding(vertical = 3.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Text(
+                                    "${missed.prayer.arabicLabel} • ${missed.date.format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))}",
+                                    color = text,
+                                    fontWeight = FontWeight.Medium,
+                                    style = MaterialTheme.typography.bodySmall
+                                )
+                                Text(
+                                    "السبب: ${missed.missedReason?.labelAr ?: "غير محدد"} • القضاء: ${if (missed.makeupCompleted) "تم" else "لم يتم"}",
+                                    color = muted,
+                                    style = MaterialTheme.typography.bodySmall
+                                )
+                                missed.missedReason?.preventionTipAr?.let {
+                                    Text("خطوة مقترحة: $it", color = muted, style = MaterialTheme.typography.labelSmall)
+                                }
+                            }
+                            HorizontalDivider(color = muted.copy(alpha = 0.10f))
+                        }
+                        if (missedRecords.size > 5) {
+                            TextButton(onClick = { showAllMissedRecords = !showAllMissedRecords }) {
+                                Text(if (showAllMissedRecords) "عرض أقل" else "عرض كل الفوائت (${missedRecords.size})")
+                            }
+                        }
+                    }
+                }
                 Text(
                     "الرواتب: ${periodSummary.rawatibCompletedRakaat} / ${periodSummary.rawatibRequiredRakaat} • النوافل: ${periodSummary.additionalNawafilRakaat} • الوتر: ${periodSummary.shafAndWitrRakaat} • القيام: ${periodSummary.qiyamRakaat}",
                     color = muted,
                     style = MaterialTheme.typography.bodySmall
                 )
-                periodSummary.mostCommonMissedReason?.let { reason ->
-                    Text("أكثر أسباب الفوائت تسجيلاً: ${reason.labelAr}", color = muted, style = MaterialTheme.typography.bodySmall)
+
                 }
             }
         }

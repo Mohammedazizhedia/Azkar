@@ -1314,3 +1314,30 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - [ ] Run exact-head no-APK CI on the synchronized PR #88 head.
 - [ ] Keep PR #88 Draft; do not merge without explicit user authorization and successful CI.
 - [ ] Complete drag/drop, RTL, accessibility, persistence and edge-scroll acceptance on Android phone and Huawei MatePad 2023. No APK unless separately authorized.
+
+
+## Daily Plan / prayer selective integration — current gate (2026-12-10)
+
+- [x] Create a clean integration branch from post-PR #88 main.
+- [x] Reconcile latest main documentation changes without overwriting the Daily Plan code port.
+- [x] Port grouped Morning/Evening/Sleep routines, shared canonical Dhikr progress, target-change synchronization, copy-to-tomorrow, closure snapshots, session hide/undo, and missed-task ordering.
+- [x] Port deferred Daily Plan and prayer follow-up reminders with bounded replay windows and state revalidation.
+- [x] Port detailed missed-prayer history and collapsible per-prayer accountability branches.
+- [x] Route a Daily Plan prayer task to its matching prayer branch; preserve the existing Quran reader route unchanged.
+- [x] Correct the two invalid synthetic-time test fixtures from PR #80.
+- [ ] Run exact-head CI on the integration PR; investigate and fix any failures.
+- [ ] Review all diffs against current main, including the three intentionally skipped PR #80 curtain-overlap hunks.
+- [ ] After CI succeeds, request user review/approval before merge. No APK unless separately authorized; device acceptance remains a later step.
+
+
+## Daily Plan / prayer selective integration from PR #80 — 2026-12-10
+
+- [x] Create a clean integration branch from the post-PR #88 mainline; preserve the original PR #80 branch untouched.
+- [x] Selectively port reminder replay, grouped routines/progress, closure snapshots, session visibility/undo, prayer automation/accountability, and associated tests.
+- [x] Route a prayer task to the matching Fajr/Dhuhr/Asr/Maghrib/Isha accountability row.
+- [x] Correct the two invalid negative-time test fixtures without weakening production guards.
+- [x] Synchronize latest main documentation checkpoint.
+- [ ] Run exact-head GitHub Actions CI and inspect every job/log.
+- [ ] Resolve all CI/compiler/lint issues; perform final diff review.
+- [ ] Merge only after successful checks and explicit user approval.
+- [ ] Physical-device acceptance on Huawei MatePad 2023 and Android phone remains separate; no APK build unless explicitly requested (Debug only).

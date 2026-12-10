@@ -10,6 +10,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import org.json.JSONArray
+import org.json.JSONObject
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
@@ -19,6 +20,38 @@ import java.time.ZoneId
  * Local reminders for the user's saved daily plan. Only today and tomorrow are
  * scheduled; saving a plan replaces the previous pending reminders.
  */
+internal fun shouldDeliverDailyPlanReminder(
+    taskExists: Boolean,
+    isDhikr: Boolean,
+    taskCompleted: Boolean,
+    isPriority: Boolean,
+    missedReminder: Boolean
+): Boolean = taskExists && !taskCompleted &&
+    (!missedReminder || (isDhikr && isPriority))
+
+internal fun dailyPlanReminderTriggerAtMillis(
+    date: LocalDate,
+    time: LocalTime,
+    zone: ZoneId,
+    leadMinutes: Long
+): Long = LocalDateTime.of(date, time).atZone(zone).toInstant().toEpochMilli() - leadMinutes * 60_000L
+
+internal fun shouldDeliverPlanReminderWithSettings(
+    remindersEnabled: Boolean,
+    missedReminder: Boolean,
+    missedRemindersEnabled: Boolean
+): Boolean = remindersEnabled && (!missedReminder || missedRemindersEnabled)
+
+internal fun shouldReplayDeferredPlanReminder(
+    triggerAtMillis: Long,
+    nowMillis: Long,
+    maxAgeMillis: Long = 12L * 60L * 60L * 1000L
+): Boolean = triggerAtMillis > 0L && triggerAtMillis <= nowMillis &&
+    nowMillis - triggerAtMillis <= maxAgeMillis
+
+internal fun hasDhikrTaskMembers(singleDhikrId: String?, groupedDhikrCount: Int): Boolean =
+    !singleDhikrId.isNullOrBlank() || groupedDhikrCount > 0
+
 internal fun shouldScheduleMissedDhikrReminder(
     remindersEnabled: Boolean,
     isDhikr: Boolean,
@@ -32,6 +65,73 @@ internal object DailyPlanAlarmScheduler {
     private const val PREFS = "azkar_daily_plan_alarm_ids"
     private const val PLAN_PREFS = "azkar_daily_plans_v1"
     private const val ACTION = "ai.bfb.azkar.DAILY_PLAN_REMINDER"
+    private const val PENDING_PREFS = "azkar_daily_plan_pending_reminders"
+    private const val PENDING_KEY = "pending"
+
+    internal fun notificationsAvailable(context: Context): Boolean {
+        if (Build.VERSION.SDK_INT >= 33 &&
+            context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED
+        ) return false
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        if (!manager.areNotificationsEnabled()) return false
+        return Build.VERSION.SDK_INT < Build.VERSION_CODES.O ||
+            manager.getNotificationChannel("azkar_daily_plan_reminders")?.importance != NotificationManager.IMPORTANCE_NONE
+    }
+
+    internal fun deferReminder(context: Context, intent: Intent) {
+        val payload = JSONObject()
+            .put("triggerAt", intent.getLongExtra("reminder_trigger_at", System.currentTimeMillis()))
+            .put("task_title", intent.getStringExtra("task_title"))
+            .put("task_detail", intent.getStringExtra("task_detail"))
+            .put("task_time", intent.getStringExtra("task_time"))
+            .put("reminder_minutes", intent.getIntExtra("reminder_minutes", 0))
+            .put("task_id", intent.getStringExtra("task_id"))
+            .put("task_date", intent.getStringExtra("task_date"))
+            .put("task_dhikr_id", intent.getStringExtra("task_dhikr_id"))
+            .put("missed_reminder", intent.getBooleanExtra("missed_reminder", false))
+            .put("task_benefit", intent.getStringExtra("task_benefit"))
+            .put("task_source", intent.getStringExtra("task_source"))
+            .put("open_plan_task_id", intent.getStringExtra("open_plan_task_id"))
+        val prefs = context.getSharedPreferences(PENDING_PREFS, Context.MODE_PRIVATE)
+        val pending = prefs.getStringSet(PENDING_KEY, emptySet()).orEmpty().toMutableSet()
+        pending += payload.toString()
+        prefs.edit().putStringSet(PENDING_KEY, pending).apply()
+    }
+
+    internal fun deliverPendingIfPermitted(context: Context) {
+        val prefs = context.getSharedPreferences(PENDING_PREFS, Context.MODE_PRIVATE)
+        val settings = context.getSharedPreferences("azkar_preferences", Context.MODE_PRIVATE)
+        if (!settings.getBoolean("daily_plan_reminders_enabled", true)) {
+            prefs.edit().remove(PENDING_KEY).apply()
+            return
+        }
+        if (!notificationsAvailable(context)) return
+        val pending = prefs.getStringSet(PENDING_KEY, emptySet()).orEmpty().toSet()
+        if (pending.isEmpty()) return
+        val remaining = mutableSetOf<String>()
+        pending.forEach { raw ->
+            val payload = runCatching { JSONObject(raw) }.getOrNull() ?: return@forEach
+            if (!shouldReplayDeferredPlanReminder(payload.optLong("triggerAt", 0L), System.currentTimeMillis())) return@forEach
+            val replay = Intent(context, DailyPlanAlarmReceiver::class.java).setAction(ACTION)
+                .putExtra("task_title", payload.optString("task_title"))
+                .putExtra("task_detail", payload.optString("task_detail"))
+                .putExtra("task_time", payload.optString("task_time"))
+                .putExtra("reminder_minutes", payload.optInt("reminder_minutes", 0))
+                .putExtra("task_id", payload.optString("task_id"))
+                .putExtra("task_date", payload.optString("task_date"))
+                .putExtra("task_dhikr_id", payload.optString("task_dhikr_id"))
+                .putExtra("missed_reminder", payload.optBoolean("missed_reminder", false))
+                .putExtra("task_benefit", payload.optString("task_benefit"))
+                .putExtra("task_source", payload.optString("task_source"))
+                .putExtra("open_plan_task_id", payload.optString("open_plan_task_id"))
+            try {
+                DailyPlanAlarmReceiver().onReceive(context.applicationContext, replay)
+            } catch (_: Exception) {
+                remaining += raw
+            }
+        }
+        prefs.edit().putStringSet(PENDING_KEY, remaining).apply()
+    }
 
     fun scheduleUpcoming(context: Context) {
         val app = context.applicationContext
@@ -39,7 +139,10 @@ internal object DailyPlanAlarmScheduler {
         cancelExisting(app, manager)
         val remindersEnabled = app.getSharedPreferences("azkar_preferences", Context.MODE_PRIVATE)
             .getBoolean("daily_plan_reminders_enabled", true)
-        if (!remindersEnabled) return
+        if (!remindersEnabled) {
+            app.getSharedPreferences(PENDING_PREFS, Context.MODE_PRIVATE).edit().remove(PENDING_KEY).apply()
+            return
+        }
         val now = System.currentTimeMillis()
         val zone = ZoneId.systemDefault()
         val missedRemindersEnabled = app.getSharedPreferences("azkar_preferences", Context.MODE_PRIVATE)
@@ -60,8 +163,9 @@ internal object DailyPlanAlarmScheduler {
                 val source = task.optString("source")
                 val dhikrId = task.optString("dhikrId").takeIf { it.isNotBlank() }
                 val lead = task.optInt("reminderMinutes", 10).coerceIn(0, 60).toLong()
-                val dueAt = LocalDateTime.of(date, time).atZone(zone).toInstant().toEpochMilli()
-                val triggerAt = dueAt - lead * 60_000L
+                val dueDate = dailyPlanTaskDueDate(date, task.optInt("scheduleDayOffset", 0))
+                val dueAt = LocalDateTime.of(dueDate, time).atZone(zone).toInstant().toEpochMilli()
+                val triggerAt = dailyPlanReminderTriggerAtMillis(dueDate, time, zone, lead)
                 if (triggerAt > now) {
                     val requestCode = ("$date:$taskId:scheduled").hashCode() and 0x7fffffff
                     val intent = Intent(app, DailyPlanAlarmReceiver::class.java)
@@ -72,7 +176,9 @@ internal object DailyPlanAlarmScheduler {
                         .putExtra("reminder_minutes", lead.toInt())
                         .putExtra("task_id", taskId)
                         .putExtra("task_date", date.toString())
+                        .putExtra("reminder_trigger_at", triggerAt)
                         .putExtra("task_dhikr_id", dhikrId)
+                        .putExtra("open_plan_task_id", taskId)
                     val pending = PendingIntent.getBroadcast(
                         app, requestCode, intent,
                         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
@@ -89,7 +195,7 @@ internal object DailyPlanAlarmScheduler {
                 val missedAt = dueAt + 30L * 60_000L
                 if (shouldScheduleMissedDhikrReminder(
                         remindersEnabled = missedRemindersEnabled,
-                        isDhikr = dhikrId != null,
+                        isDhikr = hasDhikrTaskMembers(dhikrId, task.optJSONArray("dhikrIds")?.length() ?: 0),
                         isPriority = task.optBoolean("priority", false),
                         isCompleted = task.optBoolean("completed", false),
                         missedAtMillis = missedAt,
@@ -103,6 +209,7 @@ internal object DailyPlanAlarmScheduler {
                             .putExtra("task_time", time.toString())
                             .putExtra("task_id", taskId)
                             .putExtra("task_date", date.toString())
+                            .putExtra("reminder_trigger_at", missedAt)
                             .putExtra("task_dhikr_id", dhikrId)
                             .putExtra("missed_reminder", true)
                             .putExtra("task_benefit", benefit)
@@ -163,9 +270,40 @@ internal class DailyPlanAlarmReceiver : BroadcastReceiver() {
             DailyPlanAlarmScheduler.scheduleUpcoming(context.applicationContext)
             return
         }
-        if (Build.VERSION.SDK_INT >= 33 &&
-            context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED
+        val taskDate = intent.getStringExtra("task_date").orEmpty()
+        val taskId = intent.getStringExtra("task_id").orEmpty()
+        val taskDhikrId = intent.getStringExtra("task_dhikr_id").orEmpty()
+        val missedReminder = intent.getBooleanExtra("missed_reminder", false)
+        val reminderSettings = context.getSharedPreferences("azkar_preferences", Context.MODE_PRIVATE)
+        if (!shouldDeliverPlanReminderWithSettings(
+                remindersEnabled = reminderSettings.getBoolean("daily_plan_reminders_enabled", true),
+                missedReminder = missedReminder,
+                missedRemindersEnabled = reminderSettings.getBoolean("missed_dhikr_reminders_enabled", false)
+            )
         ) return
+        val currentTask = runCatching {
+            val raw = context.getSharedPreferences("azkar_daily_plans_v1", Context.MODE_PRIVATE)
+                .getString(taskDate, null) ?: return@runCatching null
+            val tasks = JSONArray(raw)
+            (0 until tasks.length()).asSequence()
+                .map { tasks.optJSONObject(it) }
+                .filterNotNull()
+                .firstOrNull { it.optString("id") == taskId }
+        }.getOrNull()
+        val currentDhikrId = currentTask?.optString("dhikrId")?.takeIf { it.isNotBlank() }.orEmpty()
+        val isDhikr = currentDhikrId.isNotBlank() || (currentTask?.optJSONArray("dhikrIds")?.length() ?: 0) > 0
+        if (!shouldDeliverDailyPlanReminder(
+                taskExists = currentTask != null && currentDhikrId == taskDhikrId,
+                isDhikr = isDhikr,
+                taskCompleted = currentTask?.optBoolean("completed", false) ?: true,
+                isPriority = currentTask?.optBoolean("priority", false) ?: false,
+                missedReminder = missedReminder
+            )
+        ) return
+        if (!DailyPlanAlarmScheduler.notificationsAvailable(context)) {
+            DailyPlanAlarmScheduler.deferReminder(context, intent)
+            return
+        }
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         val channelId = "azkar_daily_plan_reminders"
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -179,19 +317,17 @@ internal class DailyPlanAlarmReceiver : BroadcastReceiver() {
         val detail = intent.getStringExtra("task_detail").orEmpty()
         val time = intent.getStringExtra("task_time").orEmpty()
         val lead = intent.getIntExtra("reminder_minutes", 0)
-        val missedReminder = intent.getBooleanExtra("missed_reminder", false)
         val benefit = intent.getStringExtra("task_benefit").orEmpty()
         val source = intent.getStringExtra("task_source").orEmpty()
-        val taskDate = intent.getStringExtra("task_date").orEmpty()
         val tomorrow = taskDate == LocalDate.now(ZoneId.systemDefault()).plusDays(1).toString()
-        val taskDhikrId = intent.getStringExtra("task_dhikr_id").orEmpty()
         val launch = Intent(context, MainActivity::class.java)
             .putExtra("open_daily_plan", true)
             .putExtra("open_tomorrow_plan", tomorrow)
-            .putExtra("open_plan_task_dhikr_id", taskDhikrId)
+            .putExtra("open_plan_task_dhikr_id", currentDhikrId)
+            .putExtra("open_plan_task_id", intent.getStringExtra("open_plan_task_id") ?: taskId)
             .putExtra("open_plan_task_date", taskDate)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
-        val launchRequestCode = ("open:$taskDate:$taskDhikrId").hashCode() and 0x7fffffff
+        val launchRequestCode = ("open:$taskDate:$taskId").hashCode() and 0x7fffffff
         val contentIntent = PendingIntent.getActivity(
             context, launchRequestCode, launch,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE

@@ -1368,3 +1368,20 @@ Quran metadata provenance audit
 - Reconciled the shared bubble preference model, repository, settings selector and tests with the merged #87 behavior.
 - Preserved the curtain's compact defaults (72% width / 18dp icons), reorder helper, and scoped drag/drop implementation.
 - Synchronized documentation from current main before recording this continuation; exact-head CI and device acceptance remain pending. No APK built.
+
+
+## 2026-12-10 — Daily Plan and prayer selective integration branch
+
+- Ported the Daily Plan grouped routines, canonical progress/closure handling, session hide/undo, reminder recovery, prayer accountability reporting, and focused prayer follow-up from PR #80 onto a branch based on current main.
+- Daily Plan prayer cards now pass the selected prayer to the accountability screen; the corresponding prayer branch opens expanded.
+- Preserved current-main Quran reader routing and PR #88 curtain changes; skipped three stale curtain-overlap hunks from PR #80.
+- Fixed the two synthetic timestamp fixtures that caused the previous PR #80 reminder-window tests to fail. Exact-head CI is pending; no APK or device test was performed.
+
+
+## 2026-12-10 — Daily Plan / Prayer selective integration branch
+
+- Ported selected Daily Plan reminder replay, grouped routine progress, closure snapshots, session visibility/undo and prayer accountability/automation changes from PR #80 onto a clean mainline integration branch.
+- Added direct routing from each prayer task to its matching accountability row.
+- Fixed two reminder-window test fixtures that previously generated negative timestamps; production guards remain unchanged.
+- Preserved the current Quran reader/Mushaf path and excluded unrelated PR #80 publisher/workflow changes.
+- Pending exact-head CI and review. Not merged; no APK or device test.
