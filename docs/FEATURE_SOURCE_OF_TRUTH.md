@@ -68,12 +68,12 @@ The paths below are the primary navigation points found in the current main tree
 - Live head at this audit: `482ccab0eae376978a325f9b3904907f127f6571`; base: `main` at `189c471dcf6932bc8c57a896dddc6657093b8651`.
 - Changed 64 files; 5,021 additions / 910 deletions.
 - Exact-head Actions run #48786019437: stable Debug signing verification passed; APK build was skipped; Kotlin/test/lint job **failed**. The failing compile reports an experimental Material API use at `MainActivity.kt:4557`. The corresponding current-main `AppearanceSheet` has `@OptIn(ExperimentalMaterial3Api::class)`; the candidate version lacks that annotation. Confirm and fix on the candidate, then rerun CI on the new exact head.
-- P0 data blockers from the PR review conversation:
+- P0 data blockers from the PR review conversation (corrected against the retained 2026-12-10 user-decision roadmap):
   1. Move-vs-Copy membership save can assign a new placement ID and drop the old one, detaching user progress from the moved Dhikr.
   2. Imported source status `موثوق/verified` is mapped directly to internal `EditorialStatus.VERIFIED`; source assertion must remain provenance and must not replace human review.
   3. Empty custom groups/subgroups are derived from placements and may not survive reload without independent stable group definitions, parent metadata and order.
-  4. Copy count initialization must follow the approved default-count rule; do not silently copy a user-customized count if the product decision says new placements start at the default.
-- Further acceptance gaps: manager UI is partial; explicit move/copy and repository/UI identity acceptance are missing; CI does not equal device acceptance.
+  4. Copy must initialize the new placement with an independent snapshot of the source placement's current effective count, as explicitly approved in the 2026-12-10 encyclopedia roadmap. This rule is not a blocker; verify the snapshot is persisted atomically and remains independent.
+- Further acceptance gaps: manager UI is partial; the membership matrix includes drag/drop ordering, but its current save path still does not preserve placement identity for a Move; empty group/subgroup definitions are not independently persisted; repository/UI round-trip acceptance is missing; CI does not equal device acceptance.
 - Do not merge this candidate while any of these blockers remain.
 
 ### PR #121 — documentation/archive candidate
@@ -131,3 +131,11 @@ The paths below are the primary navigation points found in the current main tree
 - This is a controlled reconstruction from verified current and historical sources, not a blank rewrite and not permission to bulk-port PR #122.
 - First proposed work unit is REBUILD-001 (Dhikr identity, placements, counters and group hierarchy). It remains gated on a fresh double revision and recorded acceptance contract.
 - No application source file has been changed by this reconstruction setup; only documentation was added on the documentation candidate branch.
+
+
+## 9. Reconstruction blueprint and first file audit
+
+- Selected method and architecture/performance gates: [REBUILD_BLUEPRINT.md](REBUILD_BLUEPRINT.md).
+- Per-file evidence and acceptance ledger: [rebuild/FILE_LEDGER.md](rebuild/FILE_LEDGER.md).
+- REBUILD-001 is blocked pending full archive comparison. The 2026-12-10 roadmap confirms Copy must snapshot the source placement's effective count; do not reset a copy to the original default.
+- Candidate #122 already contains useful drag-and-drop and O(n log n) stable sorting work, but its UI-level Move currently creates a new placement ID and empty group/subgroup definitions are not independently durable. Reuse only after the data contract and repository/UI tests are corrected.
