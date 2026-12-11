@@ -72,37 +72,3 @@ Dropbox remains the original location for the V10 workbook, V11 source JSON, leg
 ## 8. Evidence boundary
 
 This is a documentation-only refresh. No app source, package ID, version/build identity or signing material is changed. No APK/build or physical-device test is performed. The original #74 branch remains unmerged and unchanged.
-
-
-## 9. Dhikr encyclopedia management (2026-12-10)
-
-- Canonical specification and phased plan: `docs/DHIKR_ENCYCLOPEDIA_MANAGEMENT_ROADMAP_2026-12-10.md`.
-- Active implementation branch: `feature/dhikr-encyclopedia-management-2026-12-10`; started from main checkpoint `189c471dcf6932bc8c57a896dddc6657093b8651`.
-- The branch introduces a pure domain ijtihadi count rule engine and placement move/copy operations with unit tests. CI is not yet confirmed.
-- Provenance correction: user confirms ijtihadi values such as 7 were deliberately entered in the original Excel workbook before app import. Preserve them as user-authored values. Importer now activates explicit source custom counts and leaves missing values unset; MainActivity no longer synthesizes 7. The inspected V11 JSON has blank `custom_count` in master_items/by_sheet; Dropbox currently exposes V10 XLSX and V11 JSON, so exact V11 workbook-to-JSON mapping remains to be verified.
-- Preserve V11 source verbatim; keep canonical dhikr separate from placements; use per-placement count overrides and local numbering. Count precedence is placement override > matching rule evaluated against original source count > explicit legacy workbook ijtihadi count > original source count. A persistent SharedPreferences repository now stores rules and placement overrides with validation and corruption-safe writes; parent-group rules inherit into subgroups, with subgroup-specific rules taking precedence. UI integration is pending.
-- No APK/build, device test, or merge.
-
-- Count storage now includes a helper for copying the source placement's active count into a new independent destination override; live move/copy action wiring remains pending.
-
-- Source evidence boundary: GitHub V11 JSON is 291 rows with blank `custom_count`; Dropbox file named V11 JSON internally labels itself V10; available workbook is V10 XLSX, not V11. The user's manually entered ijtihadi counts must be retained, but exact V11 workbook comparison is still blocked.
-
-
-- UI integration checkpoint: MainActivity now wires the rule engine, provides searchable per-placement count overrides, and refreshes linked Daily Plan targets without resetting progress. Cards show the source-defined count/wording and label an active ijtihadi target as an additional choice. Actual move/copy UI wiring remains pending.
-
-
-## 2026-12-10 — Latest encyclopedia management checkpoint
-
-- Canonical roadmap: `docs/DHIKR_ENCYCLOPEDIA_MANAGEMENT_ROADMAP_2026-12-10.md`; active PR #98 remains Draft/open/unmerged.
-- The count-rule engine is wired to settings and active target resolution; per-placement overrides persist independently and preserve progress.
-- The central matrix supports hierarchical membership selection, new parent/subgroups, copy/move semantics, selected source count snapshots and local numbering.
-- When-to-say metadata is imported from XLSX/JSON, displayed, and personally editable. Unnamed entries use local placement serials.
-- Structured calendar triggers, moon-sighting confirmation, exact V11 workbook matching and day-boundary integration remain pending. No APK/device test/merge.
-
-
-## 2026-12-10 — Structured Hijri occasion trigger foundation
-
-- PR #98 adds a typed placement-level trigger model and pure matcher for Islamic event, Hijri month/date/range and weekday rules.
-- Content schema v1, JSON codec and V11/legacy JSON importer accept optional `occasionTriggers`; absent fields remain backward compatible.
-- Existing `timingNoteAr` remains display-only. No canonical V11 mappings have been inferred or added.
-- Latest exact-head CI: run #48595588287 on `918d1b61838f383ddcc2fc51eedbdf466c243df9`, cancelled before any jobs started; no exact-head validation. No APK/device test/merge.
