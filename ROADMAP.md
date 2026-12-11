@@ -1582,3 +1582,12 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - [x] Cover stable ID de-duplication and empty-group behavior with unit tests.
 - [ ] Replace V1 selection resolver and selection state with the V2 tree resolver.
 - [ ] Convert settings management and every mutation callsite in the same UI integration batch.
+
+
+## Hierarchical user-group selection — exact-head verification (2026-12-12)
+
+- [x] V2 root/subgroup selection resolver and four focused tests committed at `cfac882e614f1b144397ea96d50ddb51fdfa1f26`.
+- [x] Exact-head CI run [48889416568](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48889416568) passed Kotlin/tests, Android test compilation, Kotlin compilation, Lint, Quran source checks and stable Debug-keystore verification.
+- [x] APK job skipped; no APK/Release output.
+- [ ] Integrate the resolver into batch selection and migrate Settings management plus every legacy V1 mutation callsite together.
+- [ ] Add hierarchy UI and verify accessibility, RTL, phone/tablet layouts and persistence recovery before device rollout.

@@ -2488,3 +2488,13 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - Root selection includes the root's own Dhikr plus direct subgroup members; subgroup selection is scoped to that subgroup. Overlapping selections deduplicate IDs; empty groups are valid.
 - Four focused unit tests cover root, subgroup, overlap, and empty behavior.
 - This is domain groundwork only; MainActivity still uses V1 UI paths until the coordinated UI conversion. No device data touched.
+
+
+## Verified checkpoint — 2026-12-12
+
+- Active branch head `cfac882e614f1b144397ea96d50ddb51fdfa1f26` passed exact-head CI run [48889416568](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48889416568).
+- Kotlin/unit tests, Android test compilation, Kotlin compilation, Lint, Quran source-package validation, and stable Debug-keystore verification succeeded.
+- Debug APK job was skipped; no APK or Release output was created.
+- The V2 hierarchical selection contract is verified, but not yet connected to MainActivity. Both Settings management and batch-selection UI still use independent V1 repositories; they must be migrated together before any V2 UI write is enabled.
+- Branch remains isolated in Draft PR #124; `main` is unchanged. No device data/preferences were read or modified, and no migration was run.
+- Next execution: inspect exact state/composable boundaries and V2 APIs, then implement the unified V2-backed management and selection UI with tests and exact-head CI.

@@ -145,3 +145,13 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - [x] Add focused unit tests for root, subgroup, overlap, and empty cases.
 - [ ] Wire the resolver into the batch-selection UI as part of the coordinated V1-to-V2 UI conversion.
 - [ ] Add hierarchy-aware Settings UI and migrate all V1 mutation callsites together.
+
+
+## Exact-head CI — hierarchical selection contract (2026-12-12)
+- [x] Exact-head workflow run [48889416568](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48889416568) passed on `cfac882e614f1b144397ea96d50ddb51fdfa1f26`.
+- [x] Kotlin/unit tests, Android test compilation, Kotlin compilation, Lint, Quran catalog/QVP/Tanzil source validation, and stable Debug-keystore verification all passed.
+- [x] Debug APK job was skipped by policy; no APK or Release artifact was produced.
+- [x] V2 tree selection resolver and its four focused unit tests are now CI-verified.
+- [ ] Coordinate conversion of both MainActivity V1 group flows to the V2 controller/repository; remove every V1 write path in the same change.
+- [ ] Add hierarchy-aware Settings and batch-selection UI, then test RTL and responsive phone/tablet behavior.
+- No device preferences or user data were read or changed; no merge, deletion, archive, or `main` update.

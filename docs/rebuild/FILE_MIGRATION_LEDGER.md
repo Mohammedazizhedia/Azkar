@@ -224,3 +224,11 @@ Exact-head controller CI run 48878583446 passed. No device preferences have been
 | Source | Pass A | Pass B | Disposition |
 |---|---|---|---|
 | UserDhikrGroupTreeSelection.kt + tests | Root selection resolves root plus direct subgroup membership; subgroup selection resolves only itself; stable IDs deduplicated; empty groups supported | Four focused JVM tests added; exact-head CI pending | IMPLEMENTED — awaiting exact-head CI and UI integration |
+
+
+## Hierarchical group selection — exact-head CI verified (2026-12-12)
+| Candidate | Pass A | Pass B | Disposition | Evidence |
+|---|---|---|---|---|
+| UserDhikrGroupTreeSelection.kt + tests | Root includes own and direct subgroup members; subgroup is scoped; stable IDs deduplicated; empty groups valid | Four unit tests passed on exact branch head; MainActivity integration remains outstanding | DOMAIN CONTRACT VERIFIED — UI NOT INTEGRATED | CI run 48889416568 on cfac882e614f1b144397ea96d50ddb51fdfa1f26 |
+
+No device data/preferences were accessed or changed. Both V1 UI paths remain active; no V2 UI write is authorized until coordinated conversion.
