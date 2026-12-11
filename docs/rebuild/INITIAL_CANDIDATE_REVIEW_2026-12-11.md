@@ -98,3 +98,42 @@ No source candidate is approved in this checkpoint. The next review should resol
 
 ### Other PR #122 candidates
 All unrelated PR #122 candidates remain DEFER. This Pass B review does not approve the prayer, calendar, Quran, widget, importer, MainActivity, or personalization changes.
+
+
+## Importer-specific Pass B findings — PR #122 (2026-12-11)
+
+### `AzkarEncyclopediaJsonImporter.kt`
+The PR diff adds support for explicit title fields, timing-note aliases, structured occasion triggers, and explicit ijtihadi count values. It also changes title fallback behavior and removes the previous suggested-count inference.
+
+**Positive, evidence-backed behavior**
+- Adds source-field aliases for `whenToSay`, `when_to_say`, `timingNoteAr`, `occasion`, `occasion_ar`, and `timing`.
+- Adds structured `occasionTriggers` / `occasion_triggers` parsing on both legacy sheet items and V11 master rows, preserving the trigger object rather than inferring it from prose.
+- Stops inventing an ijtihadi count when the source has no explicit custom count. This is safer for source fidelity than assigning 4/7/100 heuristics to a user record.
+- Adds tests for explicit title/timing/trigger metadata and explicit ijtihadi values.
+
+**Regression / unresolved risks**
+- The baseline derives a useful fallback title from the first clause of the source text (or a source-ID-based label). The PR replaces that fallback with the generic title `ذكر` for records without an explicit title. V11 currently has no populated title field in the inspected source records, so this can make many distinct records share the same generic title. The same issue appears in the XLSX importer fallback.
+- `parseExplicitIjtihadiCount` needs focused tests for Arabic number words, compound values, ambiguous phrases, and non-count editorial wording; it must never turn an arbitrary note into an active target.
+- Trigger aliases need strict conflict behavior when both aliases are present with different values, and clear null/wrong-type diagnostics.
+- Tests are source evidence only; they have not been executed against the candidate head.
+
+**Disposition: REWORK.** Keep explicit source metadata and the no-invented-count correction; restore a useful deterministic title fallback (without modifying source text), add conflict/ambiguity tests, and validate exact V11 fixture parity.
+
+### `AdhkarXlsxImporter.kt`
+- Adds a timing/occasion column and preserves its value on each placement. This is useful and source-faithful.
+- Changes missing-title fallback from a section-plus-serial label to the generic `ذكر`; this loses useful differentiation for imported rows. Restore a deterministic label based on the source worksheet and serial (or an explicit title if supplied).
+- Removes `firstWorksheetPath` and `parseWorksheet` helpers (76 deleted lines overall). The patch does not itself prove all helper behavior is obsolete; verify call sites and compile/test coverage before retaining the deletion.
+- Candidate tests now expect explicit ijtihadi values from the workbook rather than the previous suggested defaults. This aligns with the no-inference rule, but test the blank/malformed/Arabic-word cases and preserve exact source wording.
+
+**Disposition: REWORK.** Preserve timing-note support and explicit ijtihadi values; restore useful fallback titles and prove removed helper methods are unreachable through compilation and importer fixtures.
+
+### `ContentPackageJsonCodec.kt`, validator, and V1 schema
+- PR #122 updates codec, validator, and JSON Schema together for optional `groupOrder` and `occasionTriggers`; the legacy package without `groupOrder` defaults to an empty list.
+- The candidate adds round-trip and duplicate-key tests. These changes improve codec symmetry.
+- Remaining issue: `groupOrder` keys are not checked against actual section/subgroup definitions; V1 has no canonical group table. This is the reason for the REWORK decision in ADR-RB-002, not a claim that JSON Schema and codec are wholly unsynchronized.
+- Preserve V1 compatibility; the clean rebuild should introduce the explicit taxonomy under a separately versioned V2 contract.
+
+**Disposition: REWORK for groupOrder integration; occasion-trigger additions remain a candidate pending full model/schema/test review.**
+
+### Data-integrity note
+The V11 source's existing `custom_count` fields were previously inspected as blank. Therefore, a non-null ijtihadi count must not be manufactured during import. Keep the original source count and source wording untouched, and keep any user-selected target in user-owned personalization storage rather than the canonical source package.
