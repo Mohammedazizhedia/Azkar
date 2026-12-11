@@ -20,7 +20,7 @@ Reconstruct Azkar as one clean, maintainable application by inventorying the old
 - [x] Capture 108 branches and 96 PRs returned by GitHub; classify priority workstreams (detailed review continues).
 - [ ] Complete the workstream matrix for all 108 branches / 96 PRs, including CI and device evidence.
 - [ ] Identify duplicate, divergent, superseded, incomplete, and undocumented implementations.
-- [x] Produce initial baseline module/architecture map; [ ] complete call-site/dependency graph before code migration.
+- [x] Produce initial baseline module/architecture map and MainActivity responsibility-region map; [ ] complete call-site/state/dependency graph before code migration.
 
 ## Phase 2 — Double revision (per file and feature)
 - [ ] Pass A — technical/source review: compare candidate against baseline and competing branches; inspect behavior, API, dependencies, tests, provenance, and change history.
