@@ -1,3 +1,12 @@
+## 2026-12-11 — Exact-head CI triage
+
+- Verified PR #122 run `48786019437` failed in the combined tests / Android test compilation / Kotlin compilation / lint step; Debug APK job skipped. Root cause not yet established.
+- Verified PR #123 run `48810070199` passed verification; Debug APK job skipped.
+- Updated candidate review, repository inventory, roadmap, tracker, project state and memory index. PR #122 is not a safe whole-branch migration source; PR #123 remains a domain-only candidate requiring rework for integration.
+- No CI was run on the clean-rebuild branch; no APK was built.
+
+---
+
 ## 2026-12-11 — V2 schema draft and synthetic fixture
 
 - Added a machine-readable draft Content Package V2 JSON Schema with independent group definitions and placement group references.
