@@ -109,6 +109,20 @@ class ContentPackageDiffTest {
     }
 
     @Test
+    fun groupOrderOnlyChangeIsAnApprovalRelevantDiff() {
+        val current = basePackage()
+        val incoming = current.copy(
+            batch = current.batch.copy(revision = 2, status = BatchStatus.REVIEW),
+            groupOrder = listOf("section:evening", "section:morning")
+        )
+
+        val diff = ContentPackageDiffer.compare(current, incoming)
+
+        assertTrue(diff.groupOrderChanged)
+        assertTrue(diff.hasChanges)
+    }
+
+    @Test
     fun fingerprintChangesWhenCurrentOrIncomingContentChanges() {
         val current = basePackage()
         val incoming = current.copy(batch = current.batch.copy(revision = 2, status = BatchStatus.REVIEW))

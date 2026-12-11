@@ -2,6 +2,7 @@ package ai.bfb.azkar.domain.content
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ContentPackageJsonCodecTest {
@@ -51,6 +52,10 @@ class ContentPackageJsonCodecTest {
                     sourceTextAr = "عَشْرَ مَرَّاتٍ أَوْ مِائَةَ مَرَّةٍ"
                 ),
                 timingNoteAr = "بعد الفجر",
+                occasionTriggers = listOf(HijriOccasionTrigger(
+                    id = "ramadan-trigger", type = HijriOccasionTriggerType.HIJRI_MONTH,
+                    hijriMonth = 9, labelAr = "رمضان", sourceReference = "مرجع للمراجعة"
+                )),
                 sectionId = "morning",
                 sectionTitleAr = "أذكار الصباح",
                 subgroupId = null,
@@ -67,7 +72,8 @@ class ContentPackageJsonCodecTest {
                     selectionPolicy = CountSelectionPolicy.FIXED
                 )
             )
-        )
+        ),
+        groupOrder = listOf("section:morning", "subgroup:morning:after-fajr", "collection:general")
     )
 
     @Test
@@ -90,6 +96,23 @@ class ContentPackageJsonCodecTest {
     }
 
     @Test
+    fun legacyPackageWithoutGroupOrderDecodesWithSourceDefault() {
+        val root = org.json.JSONObject(ContentPackageJsonCodec.encode(packageFixture()))
+        root.remove("groupOrder")
+        val decoded = ContentPackageJsonCodec.decode(root.toString())
+        assertEquals(emptyList<String>(), decoded.groupOrder)
+    }
+
+    @Test
+    fun groupOrderRejectsDuplicateKeys() {
+        val root = org.json.JSONObject(ContentPackageJsonCodec.encode(packageFixture()))
+        root.put("groupOrder", org.json.JSONArray(listOf("section:morning", "section:morning")))
+        assertThrows(IllegalArgumentException::class.java) {
+            ContentPackageJsonCodec.decode(root.toString())
+        }
+    }
+
+    @Test
     fun v11SourceImportsAsTheOnlyCurrentEncyclopedia() {
         val source = java.io.File("src/main/assets/content/azkar-encyclopedia-v11.source.json")
             .readText(Charsets.UTF_8)
@@ -97,6 +120,7 @@ class ContentPackageJsonCodecTest {
         assertEquals(288, imported.dhikr.size)
         assertEquals(347, imported.placements.size)
         assertEquals(0, imported.placements.count { it.sectionId == null })
+        assertTrue(imported.placements.all { it.occasionTriggers.isEmpty() })
         assertEquals(false, imported.dhikr.any { it.bodyAr.contains("حقل نوع المادة") })
         assertEquals(false, imported.placements.any { it.sectionTitleAr.orEmpty().contains("خصائص التطبيق") })
     }

@@ -12,12 +12,19 @@ internal object ContentPackageJsonValidator {
 
     fun validate(json: String) {
         val root = JSONObject(json)
-        objectFields(root, setOf("schemaVersion", "contentVersion", "batch", "dhikr", "placements"), emptySet(), "$")
+        objectFields(root, setOf("schemaVersion", "contentVersion", "batch", "dhikr", "placements"), setOf("groupOrder"), "$")
         require(integer(root.get("schemaVersion"), "$.schemaVersion") == ContentPackage.CURRENT_SCHEMA_VERSION) { "$.schemaVersion must be integer 1" }
         nonBlank(root.get("contentVersion"), "$.contentVersion")
         validateBatch(root.getJSONObject("batch"))
         validateDhikr(root.getJSONArray("dhikr"))
         validatePlacements(root.getJSONArray("placements"))
+        if (root.has("groupOrder") && !root.isNull("groupOrder")) {
+            val order = root.getJSONArray("groupOrder")
+            val keys = buildList { for (index in 0 until order.length()) add(string(order.get(index), "$.groupOrder[$index]")) }
+            require(keys.all { it.isNotBlank() } && keys.distinct().size == keys.size) {
+                "$.groupOrder must contain unique non-blank keys"
+            }
+        }
     }
 
     private fun validateBatch(obj: JSONObject) {
@@ -62,12 +69,16 @@ internal object ContentPackageJsonValidator {
         for (i in 0 until items.length()) {
             val path = "$.placements[$i]"
             val item = items.getJSONObject(i)
-            objectFields(item, setOf("id", "dhikrId", "collection", "position", "repetition"), setOf("timingNoteAr", "sectionId", "sectionTitleAr", "subgroupId", "subgroupTitleAr", "sourceItemId"), path)
+            objectFields(item, setOf("id", "dhikrId", "collection", "position", "repetition"), setOf("timingNoteAr", "occasionTriggers", "sectionId", "sectionTitleAr", "subgroupId", "subgroupTitleAr", "sourceItemId"), path)
             identifier(item.get("id"), "$path.id")
             string(item.get("dhikrId"), "$path.dhikrId")
             enum(item.get("collection"), setOf("morning", "evening", "after_prayer", "general"), "$path.collection")
             positiveInt(item.get("position"), "$path.position")
             optionalNullableString(item, "timingNoteAr", path)
+            if (item.has("occasionTriggers") && !item.isNull("occasionTriggers")) {
+                require(item.get("occasionTriggers") is JSONArray) { "$path.occasionTriggers must be an array" }
+            }
+            HijriOccasionTrigger.fromJsonArray(item.optJSONArray("occasionTriggers"), "$path.occasionTriggers")
             optionalNullableIdentifier(item, "sectionId", path)
             optionalNullableString(item, "sectionTitleAr", path)
             optionalNullableIdentifier(item, "subgroupId", path)

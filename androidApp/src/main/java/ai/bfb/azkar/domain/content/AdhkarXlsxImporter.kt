@@ -86,6 +86,7 @@ object AdhkarXlsxImporter {
             val sourceIndex = column("السند", "المصدر", "المرجع", "source", "reference", "referenceText")
             val statusIndex = column("التوثيق", "حالة التوثيق", "درجة الحديث", "hadithGrade")
             val noteIndex = column("ملاحظة التوثيق", "ملاحظات", "ملاحظة", "editorial note")
+            val timingIndex = column("متى يقال", "متى يقال الذكر", "وقت الذكر", "المناسبة", "مناسبة الذكر", "when to say", "timing", "occasion", "timingNoteAr")
             if (countIndex == null && benefitIndex == null && sourceIndex == null) {
                 throw IllegalArgumentException(
                     "ورقة «${sheet.name}» لا تحتوي على أي عمود بيانات أساسي: العدد أو الفائدة أو المصدر."
@@ -126,13 +127,14 @@ object AdhkarXlsxImporter {
                 val source = cell(sourceIndex)
                 val statusText = cell(statusIndex)
                 val note = cell(noteIndex)
+                val timingNote = cell(timingIndex).ifBlank { null }
                 val reference = buildList {
                     if (source.isNotBlank()) add("السند/المصدر: $source")
                     if (statusText.isNotBlank()) add("حالة التوثيق كما وردت في الملف: $statusText")
                     if (note.isNotBlank()) add("ملاحظة التوثيق كما وردت في الملف: $note")
                     if (rawIjtihadi.isNotBlank()) add("العدد الاجتهادي الأصلي في الملف: $rawIjtihadi")
                 }.joinToString("\n").ifBlank { null }
-                val title = cell(titleIndex).ifBlank { "$sectionLabel — $serial" }
+                val title = cell(titleIndex).ifBlank { "ذكر" }
                 val editorialStatus = editorialStatusFromSource(statusText)
                 val canonicalId = "xlsx-dhikr-${stableHash(body)}"
                 val locator = "${sheet.name}!row $rowNumber"
@@ -182,6 +184,7 @@ object AdhkarXlsxImporter {
                     sectionTitleAr = sectionLabel,
                     subgroupId = subgroupId,
                     subgroupTitleAr = subgroupTitle,
+                    timingNoteAr = timingNote,
                     sourceItemId = serial
                 )
                 totalRows++
@@ -700,43 +703,6 @@ object AdhkarXlsxImporter {
         return safe.ifBlank { "xlsx-import" }
     }
 
-    private fun firstWorksheetPath(entries: Map<String, ByteArray>): String {
-        val workbook = parseXml(entries.getValue("xl/workbook.xml"))
-        val firstSheet = workbook.getElementsByTagName("sheet").item(0) as? Element
-            ?: error("Workbook has no worksheets")
-        val relationId = firstSheet.getAttributeNS(
-            "http://schemas.openxmlformats.org/officeDocument/2006/relationships", "id"
-        ).ifBlank { firstSheet.getAttribute("r:id") }
-        require(relationId.isNotBlank()) { "First worksheet relationship is missing" }
-        val relationships = parseXml(entries.getValue("xl/_rels/workbook.xml.rels"))
-        val relation = relationships.getElementsByTagName("Relationship")
-        val worksheetRelation = (0 until relation.length).mapNotNull { relation.item(it) as? Element }
-            .firstOrNull { it.getAttribute("Id") == relationId }
-            ?: error("First worksheet target is missing")
-        require(!worksheetRelation.getAttribute("TargetMode").equals("External", ignoreCase = true)) {
-            "External worksheet relationships are not accepted"
-        }
-        val target = worksheetRelation.getAttribute("Target").replace('\\', '/')
-        require(target.isNotBlank()) { "First worksheet target is empty" }
-        val rawSegments = (if (target.startsWith("/")) target.removePrefix("/") else "xl/$target").split('/')
-        val normalizedSegments = mutableListOf<String>()
-        rawSegments.forEach { segment ->
-            when (segment) {
-                "", "." -> Unit
-                ".." -> {
-                    require(normalizedSegments.isNotEmpty()) { "Worksheet relationship escapes the workbook" }
-                    normalizedSegments.removeAt(normalizedSegments.lastIndex)
-                }
-                else -> normalizedSegments += segment
-            }
-        }
-        val normalized = normalizedSegments.joinToString("/")
-        require(normalized.startsWith("xl/worksheets/") && normalized.endsWith(".xml")) {
-            "Unsupported worksheet target"
-        }
-        return normalized
-    }
-
     private fun parseSharedStrings(bytes: ByteArray): List<String> {
         val document = parseXml(bytes)
         val items = document.getElementsByTagName("si")
@@ -747,44 +713,6 @@ object AdhkarXlsxImporter {
                 for (part in 0 until texts.length) append(texts.item(part).textContent)
             }.checkedCell()
         }
-    }
-
-    private fun parseWorksheet(bytes: ByteArray, sharedStrings: List<String>): List<List<String>> {
-        val document = parseXml(bytes)
-        val rowNodes = document.getElementsByTagName("row")
-        require(rowNodes.length in 1..MAX_ROWS) { "Worksheet row count is empty or exceeds the limit" }
-        val rows = mutableListOf<List<String>>()
-        for (rowIndex in 0 until rowNodes.length) {
-            val rowNode = rowNodes.item(rowIndex) as Element
-            val cellNodes = rowNode.childNodes
-            val values = sortedMapOf<Int, String>()
-            for (nodeIndex in 0 until cellNodes.length) {
-                val cell = cellNodes.item(nodeIndex) as? Element ?: continue
-                if (cell.localName != "c" && cell.tagName != "c") continue
-                val column = columnIndex(cell.getAttribute("r"))
-                require(column in 0 until MAX_COLUMNS) { "Worksheet has a column outside the supported range" }
-                require(cell.getElementsByTagName("f").length == 0) { "Formula cells are not accepted; replace formulas with values before import" }
-                val type = cell.getAttribute("t")
-                val value = when (type) {
-                    "s" -> {
-                        val index = cell.getElementsByTagName("v").item(0)?.textContent?.toIntOrNull()
-                            ?: error("Invalid shared-string reference")
-                        sharedStrings.getOrNull(index) ?: error("Shared-string reference is out of range")
-                    }
-                    "inlineStr" -> {
-                        val texts = cell.getElementsByTagName("t")
-                        buildString { for (part in 0 until texts.length) append(texts.item(part).textContent) }
-                    }
-                    else -> cell.getElementsByTagName("v").item(0)?.textContent.orEmpty()
-                }.checkedCell()
-                values[column] = value
-            }
-            if (values.isNotEmpty()) {
-                val lastColumn = values.lastKey()
-                rows += (0..lastColumn).map { values[it].orEmpty() }
-            }
-        }
-        return rows
     }
 
     private fun parseXml(bytes: ByteArray): org.w3c.dom.Document {

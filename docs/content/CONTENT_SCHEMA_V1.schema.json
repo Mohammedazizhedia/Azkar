@@ -76,9 +76,39 @@
       "items": {
         "$ref": "#/$defs/placement"
       }
+    },
+    "groupOrder": {
+      "type": "array",
+      "description": "Optional stable order of group and subgroup keys; omitted by legacy packages.",
+      "items": { "type": "string", "minLength": 1 },
+      "uniqueItems": true
     }
   },
   "$defs": {
+    "occasionTrigger": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "type": { "enum": ["islamic_event", "hijri_month", "hijri_date", "hijri_day_range", "weekday"] },
+        "eventKey": { "type": ["string", "null"] },
+        "hijriMonth": { "type": ["integer", "null"], "minimum": 1, "maximum": 12 },
+        "hijriDay": { "type": ["integer", "null"], "minimum": 1, "maximum": 30 },
+        "startHijriDay": { "type": ["integer", "null"], "minimum": 1, "maximum": 30 },
+        "endHijriDay": { "type": ["integer", "null"], "minimum": 1, "maximum": 30 },
+        "weekdayIso": { "type": ["integer", "null"], "minimum": 1, "maximum": 7 },
+        "labelAr": { "type": ["string", "null"] },
+        "sourceReference": { "type": ["string", "null"] }
+      },
+      "allOf": [
+        { "if": { "properties": { "type": { "const": "islamic_event" } } }, "then": { "required": ["eventKey"], "properties": { "eventKey": { "type": "string", "minLength": 1 } } } },
+        { "if": { "properties": { "type": { "const": "hijri_month" } } }, "then": { "required": ["hijriMonth"] } },
+        { "if": { "properties": { "type": { "const": "hijri_date" } } }, "then": { "required": ["hijriMonth", "hijriDay"] } },
+        { "if": { "properties": { "type": { "const": "hijri_day_range" } } }, "then": { "required": ["hijriMonth", "startHijriDay", "endHijriDay"] } },
+        { "if": { "properties": { "type": { "const": "weekday" } } }, "then": { "required": ["weekdayIso"] } }
+      ]
+    },
     "dhikr": {
       "type": "object",
       "additionalProperties": false,
@@ -208,10 +238,17 @@
           "minimum": 1
         },
         "timingNoteAr": {
+          "description": "متى يقال الذكر أو المناسبة المرتبطة به؛ تُحفظ كما وردت في المصدر دون استنتاج تلقائي.",
           "type": [
             "string",
             "null"
           ]
+        },
+        "occasionTriggers": {
+          "description": "Explicit structured calendar rules. Legacy timingNoteAr is not interpreted automatically.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/occasionTrigger" },
+          "uniqueItems": true
         },
         "repetition": {
           "type": "object",
