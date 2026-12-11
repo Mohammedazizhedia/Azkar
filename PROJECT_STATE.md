@@ -140,3 +140,11 @@ Keep `VERSION=0.3.0-dev`, `BUILD_NUMBER=10`, application ID and Debug signing id
 - Prayer follow-up defaults are inconsistent: model/repository default enabled=true but spec says disabled. Missed reason auto-defaults to DELAY; notification lacks NOT_YET action. Current solar arc is not the requested Fajr-to-Isha prayer arc.
 - Schema P0: main v1 rejects `groupOrder` and `occasionTriggers`; #122 adds both under schemaVersion=1. v2 migration must explicitly preserve these fields and support known source variants.
 - First additive source file is in Draft PR #123; exact-head CI run #48810070199 remains in progress. No merge or APK build.
+
+
+## 13. Live GitHub inventory — 2026-12-11 15:15 UTC
+
+- Main SHA remains `189c471dcf6932bc8c57a896dddc6657093b8651`.
+- 107 branches; 96 PRs total; 25 open; 71 closed (40 merged, 31 closed without merge). The 103/93 inventory is retained as a historical pre-consolidation snapshot.
+- PR #121 latest docs head is the live branch head; no exact-head run found at last check. PR #122 remains failed on exact-head Kotlin CI. PR #123 exact-head CI #48810070199 is still in progress.
+- First new Kotlin model/test are in PR #123. No merge, APK build or device test.
