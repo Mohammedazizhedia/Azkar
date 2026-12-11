@@ -20,6 +20,8 @@
 
 ## Active PR topology
 
+- **Current source integration candidate:** [Draft PR #122](https://github.com/Mohammedazizhedia/Azkar/pull/122). It consolidates #103–109, #99/#110–112, #95, #97 and #101; exact-head CI is pending. It is not merged.
+
 - **MainActivity:** #103 → #104 → #105 → #106 → #107 → #108 → #109. Treat as one stacked chain. The safety backup is preserved at `safety/mainactivity-pre-decomposition-2026-12-11`.
 - **Prayer:** #99 → #110 → #111 → #112. Treat as one stacked chain; retain the date-mismatch guard.
 - **Independent candidates:** #95 Quran IO, #97 storage regression tests, #101 Daily Plan indexes, #92–94 cleanup.
