@@ -137,3 +137,10 @@ The PR diff adds support for explicit title fields, timing-note aliases, structu
 
 ### Data-integrity note
 The V11 source's existing `custom_count` fields were previously inspected as blank. Therefore, a non-null ijtihadi count must not be manufactured during import. Keep the original source count and source wording untouched, and keep any user-selected target in user-owned personalization storage rather than the canonical source package.
+
+## Exact-head CI evidence update — 2026-12-11
+
+- PR #122 head `482ccab0eae376978a325f9b3904907f127f6571`: workflow run `48786019437` completed **FAILURE**. The failing job was “Verify Kotlin, tests, lint, and Quran source package (no APK)”; its combined unit-test / Android-test-compilation / Kotlin-compilation / lint step failed. The stable Debug keystore verification passed. The Debug APK job was **SKIPPED**. The exact failing diagnostic was not available from the accessible job metadata, so no root cause is asserted.
+- PR #123 head `9513de92bca89857a8bca784d8a04820f4906e3d`: workflow run `48810070199` completed **SUCCESS**. Kotlin, tests, lint, Quran package validation, and Debug keystore verification jobs passed; APK job was **SKIPPED**.
+- PR #123's green CI proves its two added domain files compile/test on that head; it does not resolve the missing schema/persistence integration and mixed ownership identified in ADR-RB-002.
+- PR #122 remains a failed integration candidate and must not be used as a branch-level migration source until the failure is diagnosed and fixed.
