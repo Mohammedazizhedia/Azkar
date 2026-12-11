@@ -139,3 +139,12 @@ The paths below are the primary navigation points found in the current main tree
 - Per-file evidence and acceptance ledger: [rebuild/FILE_LEDGER.md](rebuild/FILE_LEDGER.md).
 - REBUILD-001 is blocked pending full archive comparison. The 2026-12-10 roadmap confirms Copy must snapshot the source placement's effective count; do not reset a copy to the original default.
 - Candidate #122 already contains useful drag-and-drop and O(n log n) stable sorting work, but its UI-level Move currently creates a new placement ID and empty group/subgroup definitions are not independently durable. Reuse only after the data contract and repository/UI tests are corrected.
+
+
+## 10. Double-revision findings — Dhikr and import ancestry (2026-12-11)
+
+- Correction: `refactor/dhikr-order-scope-utility-2026-12-11` and `refactor/content-import-utilities-2026-12-11` are ancestors of PR #122, not later alternatives. PR #122 is 31 commits ahead of the first and 35 commits ahead of the second. The #122 candidate is their more advanced integration, subject to its compile failure and data-integrity blockers.
+- The retained V11 audit ledger `docs/content/verification/V11_HADITH_AUDIT_LEDGER.md` explicitly labels itself DRAFT / NOT RELIGIOUSLY VERIFIED. It inventories 291 raw records, 288 retained after exclusions, and states that source `reliability` labels such as «موثوق» are claims requiring independent verification.
+- Current main and PR #122 candidate both still map «موثوق» / «verified» directly to `EditorialStatus.VERIFIED` in JSON and XLSX importers. This violates the V11 audit policy and can activate imported repetition counts. Track as P0; split source claims/provenance from editorial review state before accepting imported packages.
+- Current main's XLSX importer has hardening from `fix/xlsx-import-fail-closed-2026-12-08` (same importer blob SHA as main): strict header detection, bounded ZIP/XML/worksheet processing, formula rejection and secure XML parsing. Preserve it; do not replace it with an older branch version. The #122 candidate adds useful matrix/count tests, which should be ported selectively after review.
+- Detailed evidence, blob SHAs and REBUILD-001 acceptance criteria: [docs/rebuild/FILE_LEDGER.md](rebuild/FILE_LEDGER.md).
