@@ -2426,3 +2426,13 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - Migrated the source-backed trigger contract into `:core-domain` on the staging branch; exact-head CI is still required before acceptance.
 - Prepared core-domain inventory: 40 production Kotlin files + 38 Kotlin test files. This count is not a whole-project migration percentage.
 - No APK was produced, no merge occurred, and `main` remains unchanged.
+
+
+## Verified exact-head CI — 2026-12-11
+
+- Commit e60e4602645d7646543b468fca13f2a69c94ae8c passed workflow run [48858276681](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48858276681).
+- Passed: Quran catalog builder/Ed25519 tests, Quran.ws Hafs QVP pinned-release verification, Tanzil offline source package validation, Android unit tests, Android test Kotlin compilation, Debug/Release Kotlin compilation, and Debug/Release Lint.
+- Stable user-provided Debug signing certificate verification passed.
+- Debug APK job was explicitly skipped; no APK/Release was generated. CI uploaded the test/Lint report artifact.
+- A follow-up commit on work/content-v1-codec-contract-2026-12-11 adds codec round-trip coverage and makes the V1 schema accept null occasionTriggers consistently with the existing validator. It is not yet part of PR #124 and still needs its own CI.
+- PR #124 remains Draft/open; main remains unchanged. Runtime/device acceptance is still pending.

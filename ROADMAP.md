@@ -1511,3 +1511,14 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 | Hijri occasion matcher/resolver + tests | PR #103 head 810cdc0c17d3d1bbddc9a94e7254c6b64accde97 | Pure Kotlin/JVM; explicit structured triggers only; uses existing IslamicCalendarEngine and content trigger contracts; bounded 1..366 day window and -2..+2 offset. | MIGRATED to core-domain; Android occasion screen and preferences remain app-owned. | Exact-head CI pending. |
 
 Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin test files. This is a file count, not a feature-completion percentage. No user data, persistence keys, app identity, version, signing configuration, or APK outputs were changed.
+
+
+## V1 contract repair — exact-head CI passed (2026-12-11)
+
+- [x] Repair the migrated placement occasion-trigger model/codec/validator/schema wiring.
+- [x] Restore the pure IslamicCalendarEngine.dayFor API required by the occurrence resolver.
+- [x] Exact-head run [48858276681](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48858276681) passed unit tests, Android test compilation, Debug/Release Kotlin compilation, Debug/Release Lint, Quran source validation, and stable Debug signing-key verification.
+- [x] Confirm Debug APK job skipped; no APK or Release artifact produced.
+- [ ] Run exact-head CI for follow-up commit 9ff34003229dcd597b07ba2aabc271e606d5f9da (V1 codec round-trip test + nullable occasionTriggers schema parity).
+- [ ] Continue the independent user-owned hierarchical dhikr-group model and placement-operation hardening; preserve legacy preference keys and user progress.
+- [ ] Device acceptance remains pending; no merge or main-branch update.

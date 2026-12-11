@@ -1516,3 +1516,11 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - CI run `48854930233` identified a missing structured trigger contract after selective migration of the occasion matcher/resolver.
 - Added `HijriOccasionTrigger.kt` to `:core-domain`, preserving its existing package and JSON contract; exact-head CI must confirm compilation and regression tests.
 - No APK/Release artifact was produced; no merge or main-branch changes.
+
+
+## V1 occasion-trigger contract verification — 2026-12-11
+
+- Exact-head workflow run [48858276681](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48858276681) passed: Quran catalog/signing tests, Quran.ws QVP release verification, Tanzil offline package validation, unit tests, Android test compilation, Debug/Release Kotlin compilation, and Debug/Release Lint.
+- Stable Debug keystore certificate verification passed. The Debug APK job was skipped as intended; no APK or Release artifact was produced.
+- Added an explicit ContentPackageJsonCodec round-trip test for structured Hijri occasion triggers and aligned the V1 JSON Schema with the validator's existing null-as-empty compatibility behavior.
+- The schema/test follow-up is isolated on work/content-v1-codec-contract-2026-12-11; it requires its own exact-head CI before acceptance.

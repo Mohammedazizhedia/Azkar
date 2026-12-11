@@ -163,3 +163,13 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - The source PR #103 contains both API additions. Repair is limited to additive optional trigger metadata and a pure date resolver; no persisted user progress or preference keys are involved.
 - Added regression coverage for structured weekday trigger validation and day resolution with Hijri offset. Exact-head CI must pass before this batch is accepted.
 - Existing `groupOrder` remains excluded pending V2 taxonomy decision; PR #123 remains REWORK. No group hierarchy or user-group persistence is being migrated in this repair.
+
+
+## Exact-head verification and V1 contract follow-up — 2026-12-11
+
+| Candidate/path | Source | Pass A | Pass B | Disposition | Evidence |
+|---|---|---|---|---|---|
+| Hijri occasion trigger integration repair | e60e4602645d7646543b468fca13f2a69c94ae8c | Model/codec/strict validator/schema and dayFor API restored additively | Exact-head Android unit tests, test compilation, Debug/Release Kotlin compilation, Debug/Release Lint, Quran source-package validation and stable Debug certificate verification all passed | VERIFIED — CI PASS | Run 48858276681; APK job skipped; no APK/Release output |
+| V1 codec round-trip and null-schema parity | 9ff34003229dcd597b07ba2aabc271e606d5f9da | Adds structured-trigger encode/decode equality test; schema now permits null where validator/codec already treat null as empty | Exact-head CI not yet run; no promotion to active rebuild branch until CI result | STAGING — CI PENDING | Staging branch work/content-v1-codec-contract-2026-12-11 |
+
+The successful run validates only commit e60e460; it does not validate the follow-up staging commit. No application data, preference keys, package identity, version, signing configuration, or main branch were changed.
