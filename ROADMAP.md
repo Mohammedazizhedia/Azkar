@@ -138,3 +138,14 @@ See [Feature Source of Truth](docs/FEATURE_SOURCE_OF_TRUTH.md) for the per-featu
 | REBUILD-009 HarmonyOS | No native module | Define platform contracts and ArkTS/ArkUI scope before implementation |
 
 Continue double revision per work unit. Do not rebuild already integrated capabilities or bulk-port historical branches. No application-source implementation has started under the new ledger.
+
+
+### REBUILD-011 — Data security / backup / sync
+
+- High-priority gap: no application encryption, Keystore/HUKS key wrapping, app lock, encrypted backup/restore or WebDAV/Nextcloud sync found. `allowBackup=true` without explicit rules requires review.
+- Follow `docs/rebuild/DATA_SECURITY_SYNC_PROPOSAL.md`; first complete data inventory/threat model and migration tests. No security code or manifest change until safe rollback and backup policy are designed.
+
+### REBUILD-012 — Localization and RTL/LTR
+
+- Only Arabic resources are present and root Compose direction is forced RTL. Implement resource-based Arabic/English UI and dynamic direction based on selected/device locale; keep speech locale independent from UI locale.
+- Add full date/time, widget, notification, accessibility and process-recreation tests for both locales.
