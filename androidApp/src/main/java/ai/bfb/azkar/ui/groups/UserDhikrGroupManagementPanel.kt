@@ -144,10 +144,10 @@ fun UserDhikrGroupManagementPanel(
                         subtitle = "${root.dhikrIds.size} ذكر • ${children.size} مجموعة فرعية",
                         expanded = isExpanded,
                         onExpand = { expanded = if (isExpanded) expanded - root.id else expanded + root.id },
-                        onRename = { editingGroup = root; creatingParentId = null; groupName = root.name },
+                        onRename = { editingGroup = root; creatingParentId = null; groupName = root.name; groupEditorOpen = true },
                         onMembers = { pendingMembersGroup = root; memberSelection = root.dhikrIds.toSet() },
                         onDelete = { pendingDelete = root },
-                        onCreateChild = { creatingParentId = root.id; editingGroup = null; groupName = "" },
+                        onCreateChild = { creatingParentId = root.id; editingGroup = null; groupName = ""; groupEditorOpen = true },
                         onMoveUp = {
                             val siblings = orderedSiblings(null)
                             val index = siblings.indexOfFirst { it.id == root.id }
@@ -170,7 +170,7 @@ fun UserDhikrGroupManagementPanel(
                                     subtitle = "${child.dhikrIds.size} ذكر",
                                     expanded = false,
                                     onExpand = {},
-                                    onRename = { editingGroup = child; creatingParentId = null; groupName = child.name },
+                                    onRename = { editingGroup = child; creatingParentId = null; groupName = child.name; groupEditorOpen = true },
                                     onMembers = { pendingMembersGroup = child; memberSelection = child.dhikrIds.toSet() },
                                     onDelete = { pendingDelete = child },
                                     onCreateChild = {},
