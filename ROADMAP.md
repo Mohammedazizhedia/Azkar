@@ -99,3 +99,13 @@ See [Feature Source of Truth](docs/FEATURE_SOURCE_OF_TRUTH.md) for the per-featu
 - Initial findings: PR #122 contains a domain Move helper that preserves placement ID, but its membership-matrix persistence path currently rebuilds a destination placement with a new ID even when the UI describes the action as Move. Empty group/subgroup definitions are not independently persisted. Copy count behavior is not unresolved: the approved 2026-12-10 rule snapshots the source placement's effective count into the copied placement.
 - Retain the stable-sort optimization from PR #122 for later acceptance: the candidate replaces an O(n²)-prone comparator with stable O(n log n) sorting. It remains subject to exact-head CI and regression tests.
 - PR #122 remains unmerged and its exact-head Kotlin CI failure must be corrected before it can be considered for integration. No merge or APK build is authorized by this workstream.
+
+
+### REBUILD-001 — latest audit result (2026-12-11 14:45 UTC)
+
+- Pass B identified historical ancestry: order-scope and import-utility branches are already ancestors of #122; do not treat branch names/dates as evidence of a newer implementation.
+- P0: source «موثوق»/`verified` is still imported as human `EditorialStatus.VERIFIED` in both JSON and XLSX paths, contrary to the V11 audit ledger. Separate provenance claims from editorial review and prevent unverified repetition counts from activating.
+- P0: UI-level Move creates a new placement ID; move must preserve the existing placement identity and its progress. Copy must create a new ID and independently snapshot the effective count (existing repository helper supports this policy).
+- P0: empty group/subgroup definitions are not independently persisted; `groupOrder` alone is insufficient. Separate group definitions with stable IDs, parent, title, order and empty-state.
+- Preserve current-main XLSX fail-closed and secure parser protections. Retain candidate matrix projection/count tests selectively.
+- No coding until archive and persistence round-trip review are complete. Details and exact blob SHAs are in `docs/rebuild/FILE_LEDGER.md`.
