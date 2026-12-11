@@ -1439,3 +1439,14 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - Existing Quran/Mushaf reader routing is preserved; no redesign or unrelated catalog workflow was transplanted.
 - Current branch has not yet passed exact-head CI. No merge, APK, Release output, or device acceptance is claimed.
 - Detailed file inventory and validation gates: [Daily Plan PR #80 integration handover](DAILY_PLAN_PR80_INTEGRATION_HANDOVER_2026-12-10.md).
+
+
+## Handover — Prayer, Calendar and shared card redesign scope (2026-12-11)
+
+- Requirements document: `docs/PRAYER_CARD_CALENDAR_DESIGN_SPEC_2026-12-11.md`.
+- Tracking: [Issue #27 — Prayer UX](https://github.com/Mohammedazizhedia/Azkar/issues/27) and [Issue #7 — Cross-app visual system](https://github.com/Mohammedazizhedia/Azkar/issues/7), both open.
+- Required screen order: previous prayer; prominent next prayer and time; live remaining countdown; vertical Fajr, Sunrise, Dhuhr, Asr, Maghrib, Isha cards.
+- Interactions: tap time → confirmed minute correction for that prayer only; tap prayer row → focused Hijri/Gregorian calendar; tap timetable card → calendar with all prayer/sunrise times. Calendar supports typed date jump and tap selection.
+- Visual direction: light/dark card families; deep matte black + raised matte gold; matte white + raised matte gold; alternate user palettes; shared app-wide card grammar. Use layered Compose depth, not claims of physical 3D.
+- Drag-and-drop: visible handle on every reorderable item; preserve IDs/parent boundaries and avoid tap/scroll/swipe conflicts.
+- This handover records requirements only. No source implementation, CI, APK, merge or physical-device acceptance is claimed. Start implementation by auditing current `PrayerDashboardScreen.kt`, `PrayerDashboardPreferences`, calendar engine and shared design/card tokens on current `main`; preserve version/build `0.3.0-dev`/10, application ID and signing identity.

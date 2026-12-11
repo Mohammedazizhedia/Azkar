@@ -1385,3 +1385,10 @@ Quran metadata provenance audit
 - Fixed two reminder-window test fixtures that previously generated negative timestamps; production guards remain unchanged.
 - Preserved the current Quran reader/Mushaf path and excluded unrelated PR #80 publisher/workflow changes.
 - Pending exact-head CI and review. Not merged; no APK or device test.
+
+
+## 2026-12-11 — Prayer and unified visual redesign requirements
+
+- Recorded approved requirements for prayer dashboard hierarchy, per-prayer confirmed minute adjustments, Hijri/Gregorian calendar navigation and app-wide premium matte card language.
+- Added explicit visible drag-handle and gesture-safety requirements for reorderable items.
+- Documentation only; no runtime behavior, source code, version/build, APK or device acceptance changed.

@@ -1341,3 +1341,17 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - [ ] Resolve all CI/compiler/lint issues; perform final diff review.
 - [ ] Merge only after successful checks and explicit user approval.
 - [ ] Physical-device acceptance on Huawei MatePad 2023 and Android phone remains separate; no APK build unless explicitly requested (Debug only).
+
+
+## Prayer dashboard, Hijri/Gregorian calendar and unified cards — approved scope (2026-12-11)
+
+- [ ] Audit existing prayer time corrections, calendar engine/navigation, shared card components and drag/drop gesture handling.
+- [ ] Redesign prayer dashboard hierarchy: previous prayer → prominent next prayer/time → live countdown → vertical Fajr, Sunrise, Dhuhr, Asr, Maghrib, Isha cards.
+- [ ] Add per-prayer minute correction editor with explicit confirmation and isolated persistence; do not alter other prayers or calculation configuration.
+- [ ] Add calendar navigation from individual prayer rows and the timetable card; show Hijri + Gregorian dates, month navigation, direct typed date jump and tap-to-select.
+- [ ] Apply matte black/gold and matte white/gold card presets, alternate palettes, light/dark card variants and shared visual tokens to Prayer, Calendar and Qibla.
+- [ ] Show visible drag handles for reorderable lists; test conflicts with taps, scrolling and swipe actions.
+- [ ] Extend shared card language to Home, Adhkar, Quran and Settings in isolated batches.
+- [ ] Complete exact-head CI, regression/screenshot review and physical Huawei MatePad 2023 + Android phone acceptance before closing UX work.
+
+Requirements: `docs/PRAYER_CARD_CALENDAR_DESIGN_SPEC_2026-12-11.md`; tracking: [Issue #27](https://github.com/Mohammedazizhedia/Azkar/issues/27), [Issue #7](https://github.com/Mohammedazizhedia/Azkar/issues/7). No implementation or device acceptance is implied by this roadmap entry.
