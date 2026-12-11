@@ -195,3 +195,13 @@ The paths below are the primary navigation points found in the current main tree
 - Draft PR [#123](https://github.com/Mohammedazizhedia/Azkar/pull/123) adds a new pure domain model `ContentGroupDefinition.kt` and JVM tests. It is additive and based on main SHA `189c471dcf6932bc8c57a896dddc6657093b8651`.
 - It models durable empty SECTION/SUBGROUP definitions and validates parent/order constraints. It is not wired to schema v1, persistence or UI and does not yet solve empty-group persistence.
 - Exact-head CI run `48810070199` is queued for head `9513de92bca89857a8bca784d8a04820f4906e3d`; do not mark accepted until it completes.
+
+
+## 18. Archive reconciliation and schema compatibility
+
+- Dropbox archive code bundles are historical and use different package/Room architectures. Preserve them as requirement evidence; do not transplant old Quran/Prayer/Settings code wholesale.
+- Current Quran reader already has page navigation, search, bookmarks, reflections, word-meaning UI and share cards; tafsir/recitation packages are not installed/accepted, read-aloud is a notice, and the second analytical-card mode / Ayah-to-custom-group export / multi-Ayah selection were not found in the inspected reader. These remain archive requirements.
+- Prayer accountability supports outcomes, missed reasons, makeup, rawatib/night counts and day/week/month/year analytics. Follow-up default enablement is inconsistent between model/repository and spec; missed reason currently defaults to DELAY; notification has no NOT_YET quick action. The current solar arc is not the requested Fajr-to-Isha prayer arc.
+- Critical schema finding: current main strict v1 schema rejects `groupOrder` and `occasionTriggers`; #122 candidate adds them while still declaring schemaVersion 1. Do not merge that expansion unchanged. A versioned v2 migration must preserve all candidate fields and current-main v1 data.
+- First new domain increment: Draft PR #123 adds `ContentGroupDefinition.kt` and tests. It is additive only and not yet persisted or wired. Exact-head CI is pending.
+- Full evidence and file-level decisions: `docs/rebuild/FILE_LEDGER.md`; proposed contracts: `docs/rebuild/DHIKR_DATA_CONTRACT_V2_PROPOSAL.md` and `docs/rebuild/DATA_SECURITY_SYNC_PROPOSAL.md`.
