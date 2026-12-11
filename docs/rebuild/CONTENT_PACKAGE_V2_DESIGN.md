@@ -1,6 +1,6 @@
 # Content Package V2 — Contract Design
 
-**Status:** DESIGN DRAFT — requires review before implementation  
+**Status:** DESIGN DRAFT — requires review before implementation. A machine-readable draft schema and synthetic fixture now exist; they are not yet approved.  
 **Owner:** Clean rebuild / content-domain  
 **Related decision:** `ADR-RB-002-GROUP-TAXONOMY.md`
 
@@ -83,6 +83,11 @@ For every V1 package:
 - Preserve existing personalization order keys and per-dhikr edit JSON. Any new scope keys require one-time migration markers and idempotent behavior.
 
 ## 5. JSON schema and codec requirements
+
+Current draft artifacts:
+- `docs/rebuild/drafts/CONTENT_SCHEMA_V2.draft.schema.json` — derived from the reviewed V1 candidate schema and adjusted for canonical group definitions plus placement `groupId`.
+- `docs/rebuild/drafts/content-package-v2.synthetic-fixture.json` — synthetic-only example covering section, subgroup, empty section, and a stable placement ID. It contains no authenticated religious content.
+- Both JSON documents were parsed on readback; this verifies JSON syntax only. No JSON Schema validator or Kotlin runtime validator has been executed.
 
 - Publish a separate `CONTENT_SCHEMA_V2.schema.json`; do not mutate the meaning of V1.
 - Set `additionalProperties: false` at every object boundary.
