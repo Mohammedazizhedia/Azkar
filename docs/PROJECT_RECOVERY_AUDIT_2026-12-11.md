@@ -123,6 +123,7 @@ The bundled V11 JSON remains the canonical technical source. Its technical proje
 - The manager currently provides category/subgroup filters, search, expandable records and personal edits through `onSavePersonalEdit`. It does not yet provide the complete canonical content/group/subgroup and placement-level management workflow requested.
 - `DhikrPlacementOperations.move/copy` exists in the domain layer. Move preserves the placement ID/user counter identity, assigns the next local destination position and renumbers the source group; copy assigns a new placement ID and next local position. The helper is not yet wired into the manager screen.
 - The occasion screen lists upcoming Hijri events and linked adhkar with an adjustable date offset. It does not automatically edit a Daily Plan; any future suggestion must be explicit and user-confirmed.
+- Domain tests cover move/copy numbering and repetition-count snapshots: move keeps the placement ID and appends locally; copy keeps the source, creates a new ID, appends locally and snapshots the source repetition configuration. The helper itself does not write counter-progress storage. Because the copied placement has a new ID, the exact new-copy progress behavior needs an explicit acceptance test against the user's approved rule before integration.
 
 ### Prayer, Daily Plan and architecture
 
