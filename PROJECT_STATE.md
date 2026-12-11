@@ -1,3 +1,43 @@
+# Azkar — Project State (Clean Rebuild)
+
+**Updated:** 2026-12-11 (Egypt time)  
+**Active branch:** `rebuild/clean-application-2026-12-11`  
+**Source baseline:** `main@189c471dcf6932bc8c57a896dddc6657093b8651`
+
+## Current objective
+Rebuild Azkar on a clean, isolated branch by double-reviewing all candidate files/features and migrating only proven, compatible work. The original `main` baseline and historical branches remain read-only references until acceptance.
+
+## Verified governance state
+- Dedicated branch exists: `rebuild/clean-application-2026-12-11`.
+- Branch was created from the exact `main` commit `189c471dcf6932bc8c57a896dddc6657093b8651`.
+- The original `main` branch was not modified by this initialization.
+- No whole-PR import is authorized by default; PR #122 is not to be copied wholesale.
+- Previously identified comparison scope included 64 files; that is a starting review set, not proof that the entire repository inventory is complete.
+- Two-pass review is mandatory for every migration candidate.
+- Old code/data may be archived or deleted only after new-build acceptance and verified archival.
+
+## Protected invariants
+- Preserve all approved user-facing functionality and user data.
+- Preserve offline-first behavior, Arabic RTL, accessibility, phone/tablet usability, and content provenance.
+- Preserve application ID, signing identity, VERSION and BUILD_NUMBER unless the user explicitly approves a change.
+- Debug-only build policy remains in force; do not produce Release artifacts.
+- Religious content remains subject to independent editorial/source verification; technical import validation is not religious authentication.
+- Do not claim build, CI, APK, installation, device acceptance, merge, or deletion without exact evidence.
+
+## Work status
+- Roadmap: initialized in `ROADMAP.md`.
+- File-level decision ledger: `docs/rebuild/FILE_MIGRATION_LEDGER.md`.
+- Rebuild protocol: `docs/rebuild/REBUILD_PROTOCOL.md`.
+- Task tracker: `TASK_TRACKER.md`.
+- Inventory: pending.
+- Migration: not started.
+- Build/test: not run as part of this initialization.
+
+## Next action
+Complete a full repository/branch/PR inventory, then populate the migration ledger with evidence-backed candidates before changing application source.
+
+---
+
 > **Current project memory index:** [docs/MEMORY_INDEX.md](docs/MEMORY_INDEX.md). Use it for cross-workstream routing; verify live GitHub/CI state before acting.
 
 ## قرار مرجعي موثق — موسوعة الأذكار V11 (2026-12-10)
