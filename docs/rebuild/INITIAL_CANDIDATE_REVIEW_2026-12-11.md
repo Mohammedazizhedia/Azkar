@@ -74,3 +74,27 @@ Scope: first-pass source inspection of selected high-impact files from PR #122 a
 
 ## Review outcome
 No source candidate is approved in this checkpoint. The next review should resolve the group taxonomy design first, then validate the schema/codec/importer contract as one cohesive data-domain unit before any UI integration is moved.
+
+
+## Pass B — group/content domain integration review (2026-12-11)
+
+### Cross-model findings
+- Baseline V1 `DhikrPlacement` duplicates section/subgroup IDs and Arabic titles on each placement. This cannot represent empty source groups and makes rename consistency depend on updating all member placements.
+- PR #122 adds optional `groupOrder: List<String>` to `ContentPackage` and V1 JSON. The schema, codec, and validator were updated together, but keys are opaque strings with no canonical group-definition relation or referential validation. A V1 package can therefore carry an order key that does not identify any group. Candidate `ContentPackageJsonCodecTest` adds round-trip and legacy-absence coverage, but does not close the group-key referential-integrity gap.
+- PR #123's `ContentGroupDefinition` supports stable IDs, SECTION/SUBGROUP parent validation, explicit sibling order, and empty groups. Its unit tests are well targeted, but the model is not serialized or persisted. It includes `USER_DEFINED` origin despite its package-taxonomy-only comment.
+- Baseline user collections are already separate: `domain/groups/CustomDhikrGroup.kt` and `data/groups/SharedPreferencesCustomDhikrGroupRepository.kt`. They support rename/reorder and retain color/description/timestamps, but require non-empty membership and have no subgroup parent model. This is user-owned data and must not be merged into source package taxonomy.
+- PR #122 `DhikrPlacementOperations` preserves placement ID for move and creates a new ID for copy, which is the correct direction for preserving per-placement counter identity. It does not validate destination group definitions because none exist in its current contract.
+
+### Pass B conclusion
+**The current PR #122/#123 group work is not safe to integrate as-is.** The two models solve parts of different ownership domains. A canonical source taxonomy plus a separate user-owned group hierarchy is required. The target and migration rules are now recorded in `ADR-RB-002-GROUP-TAXONOMY.md`.
+
+### Updated dispositions
+| Candidate | Pass B result | Final disposition |
+|---|---|---|
+| PR #123 `ContentGroupDefinition.kt` + tests | Domain validation useful; ownership and integration incomplete | **REWORK** |
+| PR #122 `ContentPackage.groupOrder` + codec/schema | V1 codec symmetry improved, but opaque keys lack referential integrity | **REWORK** |
+| PR #122 `DhikrPlacementOperations.kt` + tests | Stable ID semantics useful; destination validation must use canonical taxonomy | **DEFER / REWORK** |
+| Baseline `CustomDhikrGroup` | Valuable legacy user data; non-empty-only flat model is insufficient for target hierarchy | **PRESERVE AS LEGACY INPUT** |
+
+### Other PR #122 candidates
+All unrelated PR #122 candidates remain DEFER. This Pass B review does not approve the prayer, calendar, Quran, widget, importer, MainActivity, or personalization changes.
