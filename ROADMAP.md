@@ -30,6 +30,7 @@ Reconstruct Azkar as one clean, maintainable application by inventorying the old
 
 ## Phase 3 — Clean architecture and project skeleton
 - [ ] Define module boundaries, domain ownership, data contracts, navigation boundaries, design-system ownership, and platform adapters. (Source/user group ownership and V2 content contract drafted; full architecture remains pending.)
+- [ ] Validate the draft V2 JSON Schema with a standards-compliant validator and real V1/V2 golden fixtures.
 - [ ] Create only the required skeleton and architecture decision records after inventory.
 - [ ] Preserve Android/Kotlin and any separately scoped HarmonyOS/ArkTS deliverables without claiming unsupported platform parity.
 - [ ] Protect package identity, signing identity, version/build, offline-first behavior, RTL, accessibility, and user data unless explicitly approved otherwise.
