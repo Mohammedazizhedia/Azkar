@@ -8,7 +8,7 @@ This ledger is the sole owner of file-level migration dispositions. Empty rows a
 
 | Candidate/path | Origin ref | Baseline comparison | Pass A technical review | Pass B integration review | Disposition | Evidence / notes |
 |---|---|---|---|---|---|---|
-| (inventory pending) | — | — | — | — | DEFER | No file has been approved for migration yet. |
+| PR #123 `ContentGroupDefinition.kt` + tests | PR #123 | Compared with baseline user-group model and PR #122 placement taxonomy | Stable two-level model; empty groups and parent validation | Not serialized/persisted; mixed source/user ownership; separate user groups already exist | REWORK | ADR-RB-002; no code migrated |
 
 ## Disposition definitions
 - **ACCEPT** — correct, current, compatible, tested sufficiently for the planned batch.
@@ -38,9 +38,19 @@ No silent bulk transfers. No destructive cleanup during this ledger's active rev
 | `AzkarEncyclopediaJsonImporter.kt` | PR #122 | V11/legacy source paths and occasion metadata observed | Full source fidelity and fixture coverage pending | DEFER |
 | `MainActivity.kt` | PR #122 | Very large integration diff (1469 additions / 598 deletions) | Responsibility, routes, state, side effects and parity pending | DEFER |
 | `PrayerDashboardScreen.kt` | PR #122 | Substantial behavior/layout diff | Prayer calculations and interaction parity pending | DEFER |
-| `DhikrPlacementOperations.kt` | PR #122 | New domain/test files identified; source fetch pending | Full source/test review pending | DEFER |
-| `ContentGroupDefinition.kt` + tests | PR #123 | Two-level taxonomy validator and empty groups supported in source | Serialization, persistence, importer/exporter and overlap review pending | DEFER |
+| `DhikrPlacementOperations.kt` | PR #122 | Move preserves placement ID; copy generates new placement ID | Destination group existence/parent integrity not enforced | DEFER / REWORK | ADR-RB-002 |
+| `ContentGroupDefinition.kt` + tests | PR #123 | Two-level taxonomy validator and empty groups supported | Pass B found mixed ownership and missing serialization/persistence integration | REWORK | ADR-RB-002 |
 | MainActivity dead-code deletion | PR #93 | 249-line deletion identified | Reachability proof and exact-head CI pending | DEFER |
 | Unused-import cleanup | PR #94 | 16 import deletions across 10 files | Exact-head compile/CI pending | DEFER |
 
 Detailed findings: [INITIAL_CANDIDATE_REVIEW_2026-12-11.md](INITIAL_CANDIDATE_REVIEW_2026-12-11.md).
+
+
+## Pass B decision update (2026-12-11)
+
+- Canonical target: source taxonomy is package-owned; user collections are a separate user-owned hierarchy. See `ADR-RB-002-GROUP-TAXONOMY.md`.
+- PR #123 group model: **REWORK** (useful validation concepts, but remove mixed ownership and integrate with versioned source taxonomy).
+- PR #122 opaque `groupOrder`: **REWORK** (retain only as a V1 migration input when keys can be mapped unambiguously).
+- PR #122 placement operations: **DEFER / REWORK** (stable placement identity is valuable; destination taxonomy validation is missing).
+- Existing custom-group storage: **PRESERVE AS LEGACY INPUT**; no destructive preference migration.
+- No application code has been migrated or changed.
