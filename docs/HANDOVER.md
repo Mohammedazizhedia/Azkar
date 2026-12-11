@@ -112,3 +112,12 @@
 - Draft PR #123 / branch `rebuild/dhikr-group-domain-foundation-2026-12-11` adds `ContentGroupDefinition.kt` and its JVM tests. It is additive, accepts empty section/subgroup definitions and validates parent/order constraints.
 - It is not yet wired to persistence or schema v1. Do not claim empty groups now persist after restart.
 - Exact-head CI #48810070199 is queued; wait for result. Then repeat double revision on codec/store before the next implementation file.
+
+
+## Latest handover — schema compatibility and archive review
+
+- Do not merge PR #122's schema changes unchanged: it adds `groupOrder` and `occasionTriggers` while leaving schemaVersion=1, but main's strict v1 parser rejects them. The v2 proposal records how to preserve both current and candidate data.
+- Draft PR #123 is the first additive domain model for empty taxonomy groups; it is not persisted yet. Exact-head CI #48810070199 remains in progress.
+- Archive Quran code is not current source. Current reader lacks accepted recitation/tafsir packages, analytical-card mode, multi-Ayah selection and Ayah-to-custom-group export in the inspected screen.
+- Prayer follow-up enabled default discrepancy, default DELAY reason, missing NOT_YET notification action and solar-vs-prayer arc mismatch are recorded in the ledger.
+- Use `docs/rebuild/FILE_LEDGER.md` and the two proposals before the next file. Repeat double revision for codec/store.
