@@ -11,8 +11,8 @@ Branch: `rebuild/clean-application-2026-12-11`
 | RB-003 | Inventory branches, PRs, CI runs, and workstreams | IN PROGRESS | 108 branches / 96 PRs listed; PR #122 compile blocker localized; PR #123 passed; full matrix pending |
 | RB-004 | Map architecture, module dependencies, and entry points | IN PROGRESS | Initial module map and MainActivity responsibility regions recorded; call-site/state graph pending |
 | RB-005 | Double-review each migration candidate | IN PROGRESS | Group taxonomy Pass B and importer slices reviewed; PR #122 missing Material3 opt-in localized; other candidates pending |
-| RB-006 | Create/adjust clean architecture skeleton | BLOCKED | Wait for architecture and data-contract decisions |
-| RB-007 | Migrate approved feature batches with regression tests | BLOCKED | No source migration before skeleton and tests are ready |
+| RB-006 | Create/adjust clean architecture skeleton | IN PROGRESS | First executable module `:core-domain` committed; architecture expansion pending CI and further domain slices |
+| RB-007 | Migrate approved feature batches with regression tests | IN PROGRESS | V1 content domain models/codec/validator and pure tests moved to `:core-domain`; PR #124 exact-head CI queued |
 | RB-008 | Feature parity, security, data migration, and UX verification | TODO | Exact-head test report |
 | RB-009 | Physical acceptance on target tablet and Android phone | TODO | Recorded device checklist/results |
 | RB-010 | Archive old materials and retire duplicates | LOCKED | Only after RB-008/RB-009 and explicit acceptance |
@@ -39,3 +39,11 @@ Branch: `rebuild/clean-application-2026-12-11`
 - Covers architecture boundaries, runtime/UI performance, memory, CPU/battery, database/storage, network/sync, security, reliability, accessibility, localization, compatibility and maintainability.
 - Numeric budgets are intentionally not guessed; they require reproducible baseline measurements on representative devices.
 - No source code, tests, build, APK, CI or device state changed in this batch.
+
+
+## Executable migration batch 1 — V1 content domain extraction
+- Commit: `d8a78eced7e73c3f3b952bccebf734ccaf02bdf0`; PR #124 (Draft).
+- Added Kotlin/JVM module `:core-domain`; moved `ContentModels`, `ContentPackageJsonCodec`, and `ContentPackageJsonValidator` without changing package names or V1 wire format.
+- Moved pure model and validator tests into the new module. Kept the V11 importer/asset integration test in `androidApp` because its importer and asset remain app-layer responsibilities.
+- Added `implementation(project(":core-domain"))` to Android app; retained app ID/version/signing/content assets/preferences.
+- Exact-head CI run `48831295922` was queued/in progress at checkpoint; acceptance is pending result. No APK job requested; no Release artifact.
