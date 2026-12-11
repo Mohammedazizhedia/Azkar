@@ -2481,3 +2481,10 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - Direct V1 operations across both flows include reads, reorder, upsert and delete. The selection flow also edits member order and group details; Settings owns description/color editing and group delete confirmation.
 - V2 controller is not yet wired to either UI path. Do not permit mixed V1/V2 writes.
 - Next batch: coordinated all-callsite conversion to V2, hierarchy-aware Settings and selection, and regression tests. Device data remains untouched; no APK/Release, merge, or main update.
+
+
+## Hierarchical group selection domain contract — 2026-12-11
+- Added `UserDhikrGroupTreeSelection` to resolve stable Dhikr IDs from V2 hierarchy selections.
+- Root selection includes the root's own Dhikr plus direct subgroup members; subgroup selection is scoped to that subgroup. Overlapping selections deduplicate IDs; empty groups are valid.
+- Four focused unit tests cover root, subgroup, overlap, and empty behavior.
+- This is domain groundwork only; MainActivity still uses V1 UI paths until the coordinated UI conversion. No device data touched.

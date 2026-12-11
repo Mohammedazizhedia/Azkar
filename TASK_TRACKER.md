@@ -137,3 +137,11 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - [ ] Render hierarchy in Settings and make group selection resolve root and subgroup membership without flattening away empty groups.
 - [ ] Preserve existing group IDs, dhikr IDs, membership order, timestamps, descriptions, colors and all independent counter/progress state.
 - [ ] Add migration/recovery handling for the V1 projection fingerprint conflict before any device write rollout.
+
+
+## Hierarchical group selection contract — 2026-12-11
+- [x] Add a V2 tree selection resolver: selecting a root includes its direct members and subgroup members; selecting a subgroup includes only its own members.
+- [x] Deduplicate overlapping stable Dhikr IDs and safely handle empty groups/selections.
+- [x] Add focused unit tests for root, subgroup, overlap, and empty cases.
+- [ ] Wire the resolver into the batch-selection UI as part of the coordinated V1-to-V2 UI conversion.
+- [ ] Add hierarchy-aware Settings UI and migrate all V1 mutation callsites together.

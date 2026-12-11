@@ -1575,3 +1575,10 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - [ ] Ensure every legacy V1 write path is removed or routed through the V2 controller in the same commit.
 - [ ] Add tests for legacy migration fidelity and selection across root/subgroup groups.
 - [ ] Only after exact-head CI, prepare backup-backed read-only device migration inspection; no writes until separately approved.
+
+
+## Hierarchical group selection — next implementation slice
+- [x] Define V2 tree-aware selection semantics for root and subgroup selections.
+- [x] Cover stable ID de-duplication and empty-group behavior with unit tests.
+- [ ] Replace V1 selection resolver and selection state with the V2 tree resolver.
+- [ ] Convert settings management and every mutation callsite in the same UI integration batch.

@@ -218,3 +218,9 @@ The fingerprint is a conflict detector, not a merge mechanism. Explicit recovery
 | Cross-screen storage | Both current state owners instantiate SharedPreferencesCustomDhikrGroupRepository independently | Do not migrate one path alone; V2 fingerprint intentionally fails closed if a legacy V1 writer changes the compatibility projection. |
 
 Exact-head controller CI run 48878583446 passed. No device preferences have been inspected or changed. No APK/Release, merge, or main update.
+
+
+## V2 hierarchical selection contract — 2026-12-11
+| Source | Pass A | Pass B | Disposition |
+|---|---|---|---|
+| UserDhikrGroupTreeSelection.kt + tests | Root selection resolves root plus direct subgroup membership; subgroup selection resolves only itself; stable IDs deduplicated; empty groups supported | Four focused JVM tests added; exact-head CI pending | IMPLEMENTED — awaiting exact-head CI and UI integration |
