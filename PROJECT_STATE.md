@@ -1,6 +1,6 @@
 # Azkar — Current Project State
 
-**Last reconciled:** 2026-12-11 11:46 UTC  
+**Last reconciled:** 2026-12-11 14:38 UTC  
 **Canonical source:** `main` at `189c471dcf6932bc8c57a896dddc6657093b8651` (2026-12-10 03:00:37 UTC).  
 **Project identity:** `ai.bfb.azkar` · `VERSION=0.3.0-dev` · `BUILD_NUMBER=10`.
 
@@ -73,6 +73,14 @@ Keep `VERSION=0.3.0-dev`, `BUILD_NUMBER=10`, application ID and Debug signing id
 - Nine archived status-document snapshots were checked by Git blob SHA and all nine match their original source files exactly.
 - The previous GitHub Issue #1 roadmap body is preserved in `docs/archive/project-consolidation-2026-12-11/GITHUB_ISSUE_1_ROADMAP.md`; Issue #1 now points to the single current roadmap and recovery workspace.
 - Eight previously unclassified no-PR branches were compared with current main and classified as superseded historical work. Their refs remain untouched; no branch was deleted. See [branch review](docs/archive/project-consolidation-2026-12-11/BRANCH_REVIEW_2026-12-11.md).
-- [PR #121](https://github.com/Mohammedazizhedia/Azkar/pull/121): pre-refresh head `edba40cdc1efaefcdaaf7951019aacab20ad6e9b` passed run #48785883630; the later feature-source register and status-document updates require a new exact-head CI run. PR remains Draft/open/unmerged.
-- [PR #122](https://github.com/Mohammedazizhedia/Azkar/pull/122) current head `482ccab0eae376978a325f9b3904907f127f6571`; exact-head run #48786019437: stable Debug keystore passed, APK skipped, Kotlin compilation failed at `MainActivity.kt:4557` on an experimental Material API call. The prior successful run #48780475211 belongs to an older head and does not validate this one. Move/Copy placement identity, independent empty-group persistence and source-vs-human editorial status remain blockers.
+- [PR #121](https://github.com/Mohammedazizhedia/Azkar/pull/121): exact-head run #48800507434 passed for head `214a22e1d71f5419734ddeabce65ac4700b1c810`; later blueprint, ledger and register commits supersede that tested head and require a fresh exact-head CI result. PR remains Draft/open/unmerged.
+- [PR #122](https://github.com/Mohammedazizhedia/Azkar/pull/122) current head `482ccab0eae376978a325f9b3904907f127f6571`; exact-head run #48786019437: stable Debug keystore passed, APK skipped, Kotlin compilation failed at `MainActivity.kt:4557` on an experimental Material API call. The prior successful run #48780475211 belongs to an older head and does not validate this one. The UI-level Move path still needs to preserve placement identity; independent empty-group/subgroup definitions and source-vs-human editorial status remain blockers. Copy count snapshot is explicitly approved to use the source placement's effective count, per the 2026-12-10 encyclopedia roadmap.
 - `VERSION=0.3.0-dev`, `BUILD_NUMBER=10`, package identity and signing configuration remain unchanged.
+
+
+## 6. Controlled reconstruction — 2026-12-11
+
+- Selected method: rebuild responsibilities file by file from verified current and historical sources; this is not a blank rewrite and not a bulk port of PR #122.
+- Master rules: [docs/REBUILD_BLUEPRINT.md](docs/REBUILD_BLUEPRINT.md). Per-file source and acceptance ledger: [docs/rebuild/FILE_LEDGER.md](docs/rebuild/FILE_LEDGER.md). Feature-level provenance remains in [docs/FEATURE_SOURCE_OF_TRUTH.md](docs/FEATURE_SOURCE_OF_TRUTH.md).
+- First audited work unit: Dhikr identity, placements, counters and group hierarchy. Initial review found a correct identity-preserving domain Move helper, but the current candidate membership-matrix save path still constructs a new placement ID for a move; repository/UI acceptance is missing. Empty group definitions are not independently durable. The approved Copy rule is to snapshot the source placement's effective count into an independent new placement.
+- No application source was changed by this setup. All changes so far are documentation on Draft PR #121. Repeat the two source-review passes before implementation.
