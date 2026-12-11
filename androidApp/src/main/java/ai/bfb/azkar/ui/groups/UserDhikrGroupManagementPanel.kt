@@ -84,6 +84,7 @@ fun UserDhikrGroupManagementPanel(
     var groupColor by remember { mutableStateOf("#2F8F78") }
     var memberOrder by remember { mutableStateOf<List<String>>(emptyList()) }
     var movingDhikrId by remember { mutableStateOf<String?>(null) }
+    var memberSearch by remember { mutableStateOf("") }
     val groupColorOptions = listOf("#2F8F78", "#3976B8", "#8B68B8", "#C16C83", "#C18A43", "#568A62", "#477E91", "#6D7788")
     var groupEditorOpen by remember { mutableStateOf(false) }
     var pendingMembersGroup by remember { mutableStateOf<UserDhikrGroup?>(null) }
@@ -152,7 +153,7 @@ fun UserDhikrGroupManagementPanel(
                         expanded = isExpanded,
                         onExpand = { expanded = if (isExpanded) expanded - root.id else expanded + root.id },
                         onRename = { editingGroup = root; creatingParentId = null; groupName = root.name; groupDescription = root.description; groupColor = root.colorHex; groupEditorOpen = true },
-                        onMembers = { pendingMembersGroup = root; memberSelection = root.dhikrIds.toSet(); memberOrder = root.dhikrIds },
+                        onMembers = { pendingMembersGroup = root; memberSelection = root.dhikrIds.toSet(); memberOrder = root.dhikrIds; memberSearch = "" },
                         onDelete = { pendingDelete = root },
                         onCreateChild = { creatingParentId = root.id; editingGroup = null; groupName = ""; groupDescription = ""; groupColor = root.colorHex; groupEditorOpen = true },
                         onMoveUp = {
@@ -178,7 +179,7 @@ fun UserDhikrGroupManagementPanel(
                                     expanded = false,
                                     onExpand = {},
                                     onRename = { editingGroup = child; creatingParentId = null; groupName = child.name; groupDescription = child.description; groupColor = child.colorHex; groupEditorOpen = true },
-                                    onMembers = { pendingMembersGroup = child; memberSelection = child.dhikrIds.toSet(); memberOrder = child.dhikrIds },
+                                    onMembers = { pendingMembersGroup = child; memberSelection = child.dhikrIds.toSet(); memberOrder = child.dhikrIds; memberSearch = "" },
                                     onDelete = { pendingDelete = child },
                                     onCreateChild = {},
                                     onMoveUp = {
@@ -271,8 +272,20 @@ fun UserDhikrGroupManagementPanel(
             onDismissRequest = { pendingMembersGroup = null },
             title = { Text("أذكار مجموعة «${group.name}»") },
             text = {
-                LazyColumn(Modifier.fillMaxWidth().heightIn(max = 420.dp)) {
-                    items(dhikrOptions, key = { it.first }) { (id, title) ->
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    OutlinedTextField(
+                        value = memberSearch,
+                        onValueChange = { memberSearch = it.take(80) },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                        label = { Text("ابحث عن ذكر") }
+                    )
+                    val filteredDhikrOptions = remember(dhikrOptions, memberSearch) {
+                        val query = memberSearch.trim()
+                        if (query.isBlank()) dhikrOptions else dhikrOptions.filter { it.second.contains(query, ignoreCase = true) }
+                    }
+                    LazyColumn(Modifier.fillMaxWidth().heightIn(max = 380.dp)) {
+                    items(filteredDhikrOptions, key = { it.first }) { (id, title) ->
                         Row(
                             Modifier.fillMaxWidth().padding(vertical = 3.dp),
                             verticalAlignment = Alignment.CenterVertically
@@ -318,6 +331,7 @@ fun UserDhikrGroupManagementPanel(
                                 }
                             }
                         }
+                    }
                     }
                 }
             },
