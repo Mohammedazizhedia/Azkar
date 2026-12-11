@@ -159,3 +159,13 @@ Copy this section for each file or tightly coupled file set.
 
 - `DhikrVisibilityHistory.kt` blob `c7c9847816ce645a270bcffeb3f92c95b810437d`, `SharedPreferencesDhikrVisibilityHistoryRepository.kt` blob `3886862db0a1a13c1af25788679a4bb2d165a3e2`, and `DhikrVisibilityHistoryDialog.kt` are already present on current main. The domain and repository blobs match the older `feature/adhkar-experience-redesign-2026-12-08-clean` branch; current main's domain tests are newer than that branch's tests. The #122 candidate also contains these existing files.
 - The visibility feature already models reversible HIDE/RESTORE/SHOW_ALL operations and stores previous visibility channels for undo. Do not recreate it from the old branch. Later UX/lifecycle work must extend the integrated feature with regression coverage, not replace it.
+
+
+### Placement identity impact across user-owned data
+
+- `SharedPreferencesCounterProgressRepository` keys counter progress by `placementId` (`progress_<placementId>`).
+- `SharedPreferencesFavoritesRepository` stores favorite placement IDs; `SharedPreferencesNotesRepository` keys notes by placement ID.
+- `SharedPreferencesDhikrPersonalizationRepository` keys text/title/virtue/source edits by `Dhikr.id`; the display mapper assigns the placement ID as `Dhikr.id`.
+- `SharedPreferencesIjtihadiCountRulesRepository` keys copied-count overrides by placement ID. The reversible visibility history also records placement IDs.
+- Therefore the UI matrix Move path's new placement ID can orphan more than the counter: it can detach progress, favorite state, notes, personal edits, count overrides, ordering and visibility-history references. This is a data-loss-class P0, not merely a display/count mismatch.
+- Move acceptance must prove that the same ID survives across all these repositories after save/reload. Copy must receive a distinct ID and not alias mutable user state; approved count snapshot is copied as an independent override. Copy behavior for notes/favorite/personal text should be explicit and independent (default empty/not-favorite unless a separately approved clone policy exists).
