@@ -69,7 +69,6 @@ import ai.bfb.azkar.domain.widget.PrayerName
 import ai.bfb.azkar.domain.widget.PrayerCountdownCalculator
 import ai.bfb.azkar.domain.widget.ArabicDashboardDate
 import java.util.UUID
-import java.security.MessageDigest
 
 import android.content.Context
 import android.net.Uri
@@ -79,8 +78,6 @@ import android.provider.OpenableColumns
 import android.view.HapticFeedbackConstants
 import android.view.SoundEffectConstants
 import android.os.Bundle
-import java.io.ByteArrayOutputStream
-import java.io.InputStream
 import java.io.File
 import java.io.FileOutputStream
 import java.time.Instant
@@ -6714,25 +6711,7 @@ private fun SettingsDialog(
 
 
 
-private fun stableEncyclopediaBatchId(sourceJson: String): String {
-    val digest = MessageDigest.getInstance("SHA-256").digest(sourceJson.toByteArray(Charsets.UTF_8))
-    val suffix = digest.take(8).joinToString("") { byte -> "%02x".format(byte.toInt() and 0xff) }
-    return "azkar-encyclopedia-$suffix"
-}
 
-private fun readBytesLimited(input: InputStream, maxBytes: Int): ByteArray {
-    val output = ByteArrayOutputStream()
-    val buffer = ByteArray(8 * 1024)
-    var total = 0
-    while (true) {
-        val count = input.read(buffer)
-        if (count < 0) break
-        total += count
-        require(total <= maxBytes) { "حجم الملف يتجاوز الحد المسموح (10 ميجابايت)." }
-        output.write(buffer, 0, count)
-    }
-    return output.toByteArray()
-}
 
 
 private data class ContentMatrixGroupOption(
