@@ -1430,3 +1430,5 @@ Quran metadata provenance audit
 - Added source audit for encryption, backup/sync and localization. Created design-only security/sync proposal; identified current `allowBackup=true` and Arabic-only forced-RTL source gap. No app code or manifest changed.
 
 - Started the first application-source reconstruction increment in Draft PR #123: added a standalone taxonomy group domain model and JVM tests. Additive only; persistence/schema/UI remain unchanged. Exact-head CI queued.
+
+- Reconciled archived Quran/Prayer/Settings code snapshots against current sources and identified strict v1 schema incompatibility in PR #122 (`groupOrder`/`occasionTriggers` under schemaVersion 1). Added v2 compatibility gates and recorded first domain-model PR #123 with CI pending.
