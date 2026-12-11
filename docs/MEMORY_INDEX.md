@@ -1,6 +1,6 @@
 # Azkar — Project Memory Index
 
-**Updated:** 2026-12-11  
+**Updated:** 2026-12-11 12:31 UTC  
 **Canonical main:** `189c471dcf6932bc8c57a896dddc6657093b8651`  
 **Identity:** `ai.bfb.azkar` · `0.3.0-dev` · build `10`.
 
@@ -27,7 +27,9 @@
 - Test/acceptance plan: [`TEST_PLAN.md`](TEST_PLAN.md)
 - Quran/Mushaf details: [`MUSHAF_ROADMAP.md`](MUSHAF_ROADMAP.md), [`quran/MUSHAF_INTEGRATION_STATUS.md`](quran/MUSHAF_INTEGRATION_STATUS.md)
 - Content lifecycle: [`content/IMPORT_STANDARD.md`](content/IMPORT_STANDARD.md), [`content/CONTENT_LIFECYCLE.md`](content/CONTENT_LIFECYCLE.md)
-- Archive and branch retention: [`archive/project-consolidation-2026-12-11/ARCHIVE_INDEX.md`](archive/project-consolidation-2026-12-11/ARCHIVE_INDEX.md)
+- Archive index: [`archive/project-consolidation-2026-12-11/ARCHIVE_INDEX.md`](archive/project-consolidation-2026-12-11/ARCHIVE_INDEX.md)
+- Branch review: [`archive/project-consolidation-2026-12-11/BRANCH_REVIEW_2026-12-11.md`](archive/project-consolidation-2026-12-11/BRANCH_REVIEW_2026-12-11.md)
+- Previous GitHub roadmap body: [`archive/project-consolidation-2026-12-11/GITHUB_ISSUE_1_ROADMAP.md`](archive/project-consolidation-2026-12-11/GITHUB_ISSUE_1_ROADMAP.md)
 
 ## Verified integration checkpoints
 
@@ -40,9 +42,10 @@
 
 ## Current open PR structure
 
-- Consolidated source candidate: [Draft PR #122](https://github.com/Mohammedazizhedia/Azkar/pull/122); exact-head CI pending, not merged.
+- Consolidated source candidate: [Draft PR #122](https://github.com/Mohammedazizhedia/Azkar/pull/122), head `bad5657877ba9d4c92e2087287ea9b64e57b9252`; exact-head CI #48780475211 passed, APK skipped; not merged.
 
-- Project documentation recovery: [Draft PR #121](https://github.com/Mohammedazizhedia/Azkar/pull/121); not merged.
+- Project documentation recovery: [Draft PR #121](https://github.com/Mohammedazizhedia/Azkar/pull/121), head `327f043b7356c9b41b3e05a9029669653a46721e`; latest docs-only CI #48783063900 pending; not merged.
+- Live inventory: 105 branches / 95 PRs / 24 open PRs; the archive index retains the earlier 103-branch / 93-PR snapshot.
 
 - MainActivity chain: #103–109 (stacked; not on main).
 - Prayer chain: #99–112 (stacked; #100 is a divergent alternative).
