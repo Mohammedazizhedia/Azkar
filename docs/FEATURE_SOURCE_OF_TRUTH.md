@@ -1,0 +1,122 @@
+# Azkar — Feature Source of Truth & Double-Revision Register
+
+**Audit checkpoint:** 2026-12-11 14:08 UTC  
+**Repository:** `Mohammedazizhedia/Azkar`  
+**Product baseline:** `main` at `189c471dcf6932bc8c57a896dddc6657093b8651`  
+**Integration candidate:** Draft PR [#122](https://github.com/Mohammedazizhedia/Azkar/pull/122), head `482ccab0eae376978a325f9b3904907f127f6571`  
+**Documentation/archive candidate:** Draft PR [#121](https://github.com/Mohammedazizhedia/Azkar/pull/121), head `edba40cdc1efaefcdaaf7951019aacab20ad6e9b`
+
+> This register is the navigation and provenance index, not permission to merge. `main` remains the currently integrated product baseline. PR #122 is a proposed candidate only: its exact current head fails Kotlin compilation and has unresolved data-integrity blockers. PR #121 is a proposed documentation/archive layer only and is not yet merged.
+
+## 1. Live repository snapshot
+
+| Item | Observed value |
+|---|---|
+| Default branch | `main` |
+| Main commit | `189c471dcf6932bc8c57a896dddc6657093b8651` |
+| MainActivity on main | 8,377 lines |
+| Main production Kotlin files | 113 |
+| Main test-source files (JVM + Android instrumentation) | 84 |
+| PR #122 candidate MainActivity | 9,248 lines |
+| PR #122 candidate production Kotlin files | 133 |
+| PR #122 candidate test-source files | 99 |
+| PR #122 changed files | 64 (+5,021 / -910) |
+| Branch inventory | 106 branches (100 on page 1, 6 on page 2) |
+| Pull requests | 95 total; 24 open at this checkpoint |
+| Archive status | 9 historical status snapshots are reported byte-identical by blob SHA in PR #121; no branch or source file is deleted |
+
+The pre-consolidation branch inventory in the archive is intentionally a historical 103-branch / 93-PR snapshot. It must not be described as the live inventory.
+
+## 2. Authority rules — which copy to use
+
+1. **Integrated behavior:** start from the current `main` tree and its exact commit SHA. This is the only currently integrated product baseline.
+2. **Proposed improvements:** use a PR branch only after checking its live head SHA, base SHA, complete changed-file list, exact-head CI, review comments, dependencies and affected call sites.
+3. **Candidate is not canonical:** a newer commit timestamp, branch name, PR title, successful older workflow, or Draft PR does not make its code the latest accepted implementation.
+4. **Superseded work:** use archived snapshots and retained branch SHAs to recover missing requirements or behavior, not as a direct coding base. Port only reviewed deltas onto the current baseline.
+5. **Per-file authority:** record the canonical path, source ref/SHA, related PR/commit, tests, CI run and remaining acceptance. A feature may have different source authorities for UI, domain, persistence, content and tests.
+6. **No destructive cleanup during recovery:** retain old files, branches and source packages until final application acceptance, update/install continuity and target-device validation, followed by explicit user approval.
+
+## 3. Core feature map
+
+The paths below are the primary navigation points found in the current main tree. This is a map of ownership, not a claim that every feature is complete.
+
+| Feature/workstream | Current integrated source on `main` | Newer candidate or historical source | Current truth / next gate |
+|---|---|---|---|
+| Dhikr runtime, counters and presentation | `MainActivity.kt`, `DhikrTextPresentation.kt`, `DhikrCompletionUndo.kt`, `DhikrVisibilityHistoryDialog.kt` | PR #103 and #122 add manager/domain work | Core runtime exists. Preserve placement IDs, progress, targets, favorites, notes, ordering, visibility history and undo. |
+| Dhikr groups and personalization | `data/groups/SharedPreferencesCustomDhikrGroupRepository.kt`, `data/user/SharedPreferencesDhikrPersonalizationRepository.kt`, `domain/groups/CustomDhikrGroup.kt` | PR #103/#122; PR #97 tests; PR #106 order-scope extraction | Candidate adds independent subgroup ordering and tests. Empty group definitions and Move-vs-Copy identity are not yet safe/complete. |
+| Encyclopedia / V11 import | `assets/content/azkar-encyclopedia-v11.source.json`; `domain/content/AdhkarXlsxImporter.kt`, `AdhkarCsvImporter.kt`, `AzkarEncyclopediaJsonImporter.kt`, `ContentPackageJsonCodec.kt`, `ContentPackageJsonValidator.kt`, `LocalContentPackageStore.kt` | PR #103/#122; import fixes #16–#19/#34; #92 cleanup ported into #122 | V11 source baseline is 288 canonical records / 347 placements / 25 sections; raw source retains 291 records. Real Android SAF import remains unaccepted. Do not delete XLSX support without call-site proof. |
+| Encyclopedia management and occasions | Current main has the core content/domain foundation; route-integrated `DailyEncyclopediaManagerScreen.kt` and `HijriOccasionsScreen.kt` are in PR #122, not main | PR #98 is ancestor/overlap; #103–109 and #122 are the selected candidate line | Partial UI only: search/filter and personal-field edits; membership matrix/drag order exists, but explicit safe Move/Copy and full independent group/subgroup lifecycle remain open. Occasion-to-plan insertion must require user confirmation. |
+| Daily Plan / Dhikr sessions | `DailyPlanDashboardScreen.kt`, `DailyPlanAlarmScheduler.kt`, `DailyPlanClosureCoordinator.kt`, `DailyPlanClosureStore.kt`, `DailyPlanSpecialDateStore.kt`, `domain/dailyplan/DailyPlanEngine.kt` | Merged #73/#78/#89; PR #101 indexing; #122 consolidation | Core plan, Hijri integration and unified Dhikr session navigation are integrated. Reminder delivery, visibility/undo, reports and device acceptance remain open. |
+| Hijri calendar / occasions | `IslamicCalendarDialog.kt`, `domain/calendar/IslamicCalendarEngine.kt`, `data/calendar/IslamicCalendarPreferencesStore.kt` | Occasion engine/screens and tests in PR #122; spec in PR #102 | Calendar/occasion foundations exist. Verify offset, month/date navigation and occasion linkage; do not silently add tasks to the Daily Plan. |
+| Prayer dashboard / calculations | `PrayerDashboardScreen.kt`, `PrayerAutomation.kt`, `domain/widget/PrayerTimeCalculator.kt`, `domain/widget/ArabicDashboardDate.kt`, `data/widget/SharedPreferencesPrayerDashboardRepository.kt` | PR #99/#110/#111/#112 chain is represented in PR #122; design-only PR #102 | Existing calculation, timetable, countdown, accountability and adjustment settings must be preserved. Visual redesign is not implemented by PR #102. Candidate resolver/header extraction is structural only. |
+| Adhan / prayer reminders | `AdhanPlaybackService.kt`, `PrayerAutomation.kt`, prayer repositories and scheduler tests | PR #122 carries selected prayer source changes | Source exists; reboot, timezone/DST, Doze/OEM battery, permission, audio focus/URI and actual alarm delivery need separate acceptance. |
+| Qibla and saved locations | `domain/widget/QiblaBearingCalculator.kt`, `domain/widget/SavedPrayerLocation.kt`, `data/widget/SharedPreferencesPrayerLocationsRepository.kt` | Relevant tests and location changes in current main history | Keep calculation and saved-location state independent from the prayer visual redesign. |
+| Quran / Mushaf reader | `QuranReaderScreen.kt`, `QuranDownloadCenterDialog.kt`, `quranws/QuranWsHafsTextSource.kt`, `quranws/QuranWsPageSurface.kt` | Merged #67/#69/#72/#83/#85; PR #95 IO optimization in #122; `quran-content` is a separate content/publication branch | Reader and signed catalog foundations exist. Validate catalog fetch/signature, package download/install/rollback and offline/device behavior. Do not treat QVP validation as proof that QVP is the active reader source. |
+| Quran persistence / offline packages | `data/quran/QuranOfflinePackageRepository.kt`, `QuranReaderLibraryStore.kt`, `QuranDownloadCenterRepository.kt`, `QuranPackageDownloadWorker.kt`, `data/quranws/*` | PR #95 is included in #122 | Preserve bookmarks, reading position, reflections and installed packages. Candidate IO change requires exact-head CI. |
+| In-app bubble / Chain of Bubbles | `DhikrFloatingBubbleOverlay.kt`, `ChainOfBubblesOverlay.kt`, `domain/experience/BubbleDhikrSelector.kt` | Merged #77/#87 and related fixes | Feature implementation is already on main. Do not rebuild from old #71/#75/#76 branches. Remaining work is lifecycle, gesture conflicts, reading, accessibility and device acceptance. |
+| Outside-app bubble | `OutsideAppDhikrBubbleService.kt`, `domain/experience/OutsideAppBubbleActivationPolicy.kt` | Merged #52/#87 and later fixes | Overlay source is integrated. Validate permission revocation, service recreation, reboot, OEM background limits and TalkBack. |
+| Side curtain / ordering | MainActivity navigation/curtain integration and `data/user/SharedPreferencesDhikrPersonalizationRepository.kt` | Merged #88; earlier #47/#51/#56/#57/#81 are historical or superseded | Current main already includes the synchronized curtain work. Recheck persisted ordering and drag/drop behavior before changing it. |
+| Widgets / Widget Studio | `AzkarWidget.kt`, `AzkarWidgetReceiver.kt`, `WidgetStudioScreen.kt`, `WidgetTemplateCanvasRenderer.kt`, `WidgetTemplateCatalog.kt`, `WidgetRefreshWorker.kt`, `data/widget/*` | `docs/WIDGET_STUDIO_SPEC.md`; PR #119 tracking | Studio and Glance foundations exist. Multiple-instance isolation, resize/reboot, actions, refresh and phone/tablet acceptance remain open. |
+| Settings / visual system | `MainActivity.kt`, `domain/settings/AppSettings.kt`, `data/settings/SharedPreferencesSettingsRepository.kt`, `presentation/theme/ColorContrast.kt` | PR #121 preserves decisions; #7/#6 track visual system and Settings Studio | Many appearance controls live inside MainActivity; do not assume there is a separate settings screen/module. Map every control to persisted state and tests before refactoring. |
+| Android architecture / MainActivity | `MainActivity.kt` plus extracted feature/domain/data files | Safety backup branch; PR #103–109 and #122 | Backup is preserved at `docs/safety/MainActivity.pre-decomposition-2026-12-11.kt` (blob `58999d0a3148d4fda4ce81b0861454546bde9916`). Current main is 8,377 lines; candidate #122 is 9,248 lines. Extraction is not complete. |
+| Native HarmonyOS | No native ArkTS/ArkUI module in this repository tree | Issue #118 | Not implemented. Android-on-Harmony compatibility is not native HarmonyOS parity. |
+
+## 4. Current candidate status and blockers
+
+### PR #122 — source integration candidate
+
+- Live head at this audit: `482ccab0eae376978a325f9b3904907f127f6571`; base: `main` at `189c471dcf6932bc8c57a896dddc6657093b8651`.
+- Changed 64 files; 5,021 additions / 910 deletions.
+- Exact-head Actions run #48786019437: stable Debug signing verification passed; APK build was skipped; Kotlin/test/lint job **failed**. The failing compile reports an experimental Material API use at `MainActivity.kt:4557`. The corresponding current-main `AppearanceSheet` has `@OptIn(ExperimentalMaterial3Api::class)`; the candidate version lacks that annotation. Confirm and fix on the candidate, then rerun CI on the new exact head.
+- P0 data blockers from the PR review conversation:
+  1. Move-vs-Copy membership save can assign a new placement ID and drop the old one, detaching user progress from the moved Dhikr.
+  2. Imported source status `موثوق/verified` is mapped directly to internal `EditorialStatus.VERIFIED`; source assertion must remain provenance and must not replace human review.
+  3. Empty custom groups/subgroups are derived from placements and may not survive reload without independent stable group definitions, parent metadata and order.
+  4. Copy count initialization must follow the approved default-count rule; do not silently copy a user-customized count if the product decision says new placements start at the default.
+- Further acceptance gaps: manager UI is partial; explicit move/copy and repository/UI identity acceptance are missing; CI does not equal device acceptance.
+- Do not merge this candidate while any of these blockers remain.
+
+### PR #121 — documentation/archive candidate
+
+- Live head at this audit: `edba40cdc1efaefcdaaf7951019aacab20ad6e9b`; base `main` at `189c471dcf6932bc8c57a896dddc6657093b8651`.
+- Exact-head run #48785883630: Kotlin/tests/lint and stable Debug keystore verification succeeded; APK job skipped. This validates its documentation branch build boundary, not application acceptance.
+- Preserves nine historical state snapshots and a branch retention inventory; no source files or branches are deleted.
+- Its status documents were stale relative to the latest PR #122 head and its failed CI at this checkpoint. Update the current SHA/checkpoint and blocker status before treating the docs candidate as the active handover.
+
+## 5. Dependency and supersession rules
+
+- PRs #103–109 are a stacked MainActivity extraction chain; review as one dependency line, not independent merges.
+- PRs #99/#110/#111/#112 are a stacked prayer refresh/resolver/header chain; preserve the midnight/date mismatch guard.
+- PR #98 overlaps with and is superseded by the #103 content-management line; do not merge both.
+- PR #100 is the divergent prayer countdown alternative; the #99 chain is the selected candidate path.
+- PRs #92–94 were individually reviewed for unreachable helpers/composables/imports and their safe changes were ported into #122. Keep their refs as provenance until #122 is accepted.
+- PRs #91/#96/#102/#113 are documentation sources consolidated by #121; keep their refs until #121 is accepted.
+- Bubble/curtain work already integrated by #52/#77/#87/#88 must not be reimplemented from closed or stale branches.
+- Quran content/publication branch `quran-content` is separate from Android source integration; do not merge it into the app branch as ordinary Kotlin source.
+
+## 6. Mandatory double-revision before every task
+
+**Pass 1 — current project revision**
+1. Read this register, current `PROJECT_STATE.md`, `ROADMAP.md`, `HANDOVER.md` and relevant decisions.
+2. Read live GitHub main SHA and exact feature-owning PR/branch heads.
+3. Inspect the current implementation, persistence contracts, call sites, tests and full changed-file list.
+4. Record the exact files that are current and the exact files the task is allowed to touch.
+
+**Pass 2 — archive revision**
+1. Search the retained archive, historical snapshots and relevant branch/PR SHAs for newer or unique implementation details.
+2. Compare per-file diffs and feature behavior, not just filenames or timestamps.
+3. Recover any missing requirement, migration rule, test or user decision into the current task baseline.
+4. Explicitly mark each older source as: retained reference, superseded by exact SHA, still unique/useful, or unresolved.
+
+**Task gate**
+- Do not start implementation until both passes agree on the source baseline and the feature's unresolved acceptance criteria.
+- If the two passes disagree, stop coding and reconcile first.
+- After a task, update this register with changed paths, source SHA, tests, exact-head CI run, remaining risks and acceptance status.
+- Before the next task, repeat both passes; previous review is not a permanent exemption.
+
+## 7. Archive policy
+
+- Archive is a read-only reference library with source provenance: original branch/ref, commit SHA, PR, date, reason retained and any successor.
+- Keep original branch refs during development and acceptance. Do not delete historical files or branches as a cleanup shortcut.
+- Archive exact source only when needed to preserve a unique implementation or decision that is not otherwise recoverable from Git history.
+- Delete archive material or branches only after final application acceptance, data migration/backup and install-update checks, target-device signoff, and explicit user approval.
