@@ -55,6 +55,38 @@ class UserDhikrGroupManagementControllerTest {
     }
 
     @Test
+    fun metadataAndDhikrOrderCanBeUpdatedWithoutChangingStableIds() {
+        val repository = InMemoryRepository()
+        val controller = UserDhikrGroupManagementController(repository)
+        controller.create("root", "المجموعة", 10L)
+        controller.addDhikr("root", "d1", 11L)
+        controller.addDhikr("root", "d2", 12L)
+
+        controller.updateDetails("root", "مجموعة معدلة", "وصف المجموعة", "#3976B8", 13L)
+        controller.reorderDhikr("root", listOf("d2", "d1"), 14L)
+
+        val group = controller.load().groups.single()
+        assertEquals("root", group.id)
+        assertEquals("مجموعة معدلة", group.name)
+        assertEquals("وصف المجموعة", group.description)
+        assertEquals("#3976B8", group.colorHex)
+        assertEquals(listOf("d2", "d1"), group.dhikrIds)
+    }
+
+    @Test
+    fun invalidDhikrOrderDoesNotPersist() {
+        val repository = InMemoryRepository()
+        val controller = UserDhikrGroupManagementController(repository)
+        controller.create("root", "المجموعة", 10L)
+        controller.addDhikr("root", "d1", 11L)
+        val saves = repository.saves
+        assertThrows(IllegalArgumentException::class.java) {
+            controller.reorderDhikr("root", listOf("not-a-member"), 12L)
+        }
+        assertEquals(saves, repository.saves)
+    }
+
+    @Test
     fun failedCommandDoesNotPersistAnyPartialChange() {
         val repository = InMemoryRepository()
         val controller = UserDhikrGroupManagementController(repository)
