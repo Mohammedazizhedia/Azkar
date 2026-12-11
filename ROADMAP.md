@@ -44,7 +44,7 @@ Reconstruct Azkar as one clean, maintainable application by inventorying the old
 
 ## Phase 5 — Verification and optimization
 - [ ] Compile and test each increment on the exact branch head.
-- [ ] Run unit, integration, lint, static-analysis, content-integrity, and architecture checks. (PR #122 exact-head run failed; PR #123 exact-head run passed; no checks run on rebuild branch.)
+- [ ] Run unit, integration, lint, static-analysis, content-integrity, and architecture checks. (PR #122 exact-head failure localized to missing ExperimentalMaterial3Api opt-in on AppearanceSheet ModalBottomSheet; PR #123 passed; no checks run on rebuild branch.)
 - [ ] Compare feature inventory against the source baseline; investigate every missing or changed behavior.
 - [ ] Validate RTL, Arabic typography, accessibility, phone/tablet layouts, persistence, offline behavior, and migrations.
 - [ ] Build Debug only when authorized and source readiness is established; no Release output without separate approval.
