@@ -1,6 +1,6 @@
 # Azkar — Feature Source of Truth & Double-Revision Register
 
-**Audit checkpoint:** 2026-12-11 14:08 UTC  
+**Audit checkpoint:** 2026-12-11 14:35 UTC  
 **Repository:** `Mohammedazizhedia/Azkar`  
 **Product baseline:** `main` at `189c471dcf6932bc8c57a896dddc6657093b8651`  
 **Integration candidate:** Draft PR [#122](https://github.com/Mohammedazizhedia/Azkar/pull/122), head `482ccab0eae376978a325f9b3904907f127f6571`  
@@ -78,6 +78,8 @@ The paths below are the primary navigation points found in the current main tree
 
 ### PR #121 — documentation/archive candidate
 
+- New reconstruction controls added after the initial register: [`docs/REBUILD_BLUEPRINT.md`](REBUILD_BLUEPRINT.md) defines the file-by-file rebuild method, architecture boundaries, performance/energy acceptance and safety gates; [`docs/rebuild/FILE_LEDGER.md`](rebuild/FILE_LEDGER.md) records per-file source decisions and the initial Dhikr identity/data-integrity queue.
+- Exact-head run #48800507434 passed for head `214a22e1d71f5419734ddeabce65ac4700b1c810`; it does **not** validate the two later documentation commits. Recheck live head and CI.
 - Base: `main` at `189c471dcf6932bc8c57a896dddc6657093b8651`. The pre-refresh head `edba40cdc1efaefcdaaf7951019aacab20ad6e9b` passed run #48785883630, but subsequent documentation changes require a fresh exact-head run.
 - Exact-head run #48785883630: Kotlin/tests/lint and stable Debug keystore verification succeeded; APK job skipped. This validates its documentation branch build boundary, not application acceptance.
 - Preserves nine historical state snapshots and a branch retention inventory; no source files or branches are deleted.
@@ -120,3 +122,12 @@ The paths below are the primary navigation points found in the current main tree
 - Keep original branch refs during development and acceptance. Do not delete historical files or branches as a cleanup shortcut.
 - Archive exact source only when needed to preserve a unique implementation or decision that is not otherwise recoverable from Git history.
 - Delete archive material or branches only after final application acceptance, data migration/backup and install-update checks, target-device signoff, and explicit user approval.
+
+
+## 8. Controlled reconstruction is now the selected execution method
+
+- Master blueprint: [docs/REBUILD_BLUEPRINT.md](REBUILD_BLUEPRINT.md).
+- Per-file evidence ledger: [docs/rebuild/FILE_LEDGER.md](rebuild/FILE_LEDGER.md).
+- This is a controlled reconstruction from verified current and historical sources, not a blank rewrite and not permission to bulk-port PR #122.
+- First proposed work unit is REBUILD-001 (Dhikr identity, placements, counters and group hierarchy). It remains gated on a fresh double revision and recorded acceptance contract.
+- No application source file has been changed by this reconstruction setup; only documentation was added on the documentation candidate branch.
