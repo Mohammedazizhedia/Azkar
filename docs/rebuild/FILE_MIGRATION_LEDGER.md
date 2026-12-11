@@ -148,3 +148,9 @@ Exact-head Actions run `48841446040`: Kotlin/tests/lint/Quran-source validation 
 | Hijri occasion matcher/resolver + tests | PR #103 head 810cdc0c17d3d1bbddc9a94e7254c6b64accde97 | Pure Kotlin/JVM; explicit structured triggers only (no free-text guessing); uses existing IslamicCalendarEngine and content trigger contracts; bounded 1..366 day window and -2..+2 offset. | MIGRATED to core-domain; Android occasion screen and preferences remain app-owned. | Source copied from reviewed latest PR; exact-head CI pending. |
 
 Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin test files. This is a file count, not a feature-completion percentage. No user records, repetition progress, personalization keys, app identity, version, signing configuration, or APK outputs were changed.
+
+
+## Hijri trigger dependency repair (2026-12-11)
+- Exact-head CI run `48854930233` exposed unresolved `HijriOccasionTrigger` / `HijriOccasionTriggerType` references in the newly migrated matcher; the source contract was still in Android's content-domain package in PR #103.
+- Added the source-backed `HijriOccasionTrigger.kt` contract to `:core-domain` with package/API and JSON behavior preserved. This completes the direct compile dependency for the matcher; rerun exact-head CI before marking the batch accepted.
+- Prepared inventory is now 40 production Kotlin files + 38 Kotlin test files. The failed CI remains a failed validation until a new run passes; no APK was built and main remains unchanged.
