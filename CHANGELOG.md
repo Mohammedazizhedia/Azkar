@@ -1,3 +1,12 @@
+## 2026-12-11 — Importer source-fidelity review
+
+- Reviewed PR #122 diffs for the JSON encyclopedia and XLSX importers.
+- Retain source timing/occasion metadata and explicit ijtihadi values; do not invent missing personal counts.
+- Identified generic `ذكر` fallback titles as a usability/data-label regression compared with the existing differentiated fallback. Both importer candidates are REWORK pending correction and fixture validation.
+- PR #122 combined exact-head CI and PR #123 exact-head CI remain unverified/pending. No source migration or build was performed.
+
+---
+
 ## 2026-12-11 — Group taxonomy Pass B and V2 contract design
 
 - Completed the integration review of PR #122 groupOrder/placement operations, PR #123 group definitions, and the baseline user-group repository.
