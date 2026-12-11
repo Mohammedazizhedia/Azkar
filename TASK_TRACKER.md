@@ -18,6 +18,7 @@ Branch: `rebuild/clean-application-2026-12-11`
 | RB-010 | Archive old materials and retire duplicates | LOCKED | Only after RB-008/RB-009 and explicit acceptance |
 | RB-011 | Finalize V2 content schema and golden migration fixtures | IN PROGRESS | V1 model/codec/runtime validator/schema contract inspected; draft V2 schema still lacks semantic validation and real V1 golden fixtures |
 | RB-012 | Map legacy V1 importers/exporters and user preference keys | IN PROGRESS | Baseline JSON/XLSX importer, selected-record exporter, custom-group storage and personalization keys inspected; field/fixture and call-site matrix pending |
+| RB-013 | Establish architecture-wide optimization and quality gates | IN PROGRESS | Mandatory standard committed; baseline metrics, architecture tests and per-workstream evidence remain pending |
 
 ## Rules
 - Update this tracker after every completed execution batch.
@@ -31,3 +32,10 @@ Branch: `rebuild/clean-application-2026-12-11`
 - Confirmed user groups (`azkar_custom_groups` / `custom_dhikr_groups_v1`) and personalization (`azkar_dhikr_personalization`, `edit_<id>`, `order_<scope>`) are separate user-owned persistence surfaces.
 - Identified that current JSON export is selected-record interchange rebuilt through CSV import, not a lossless full-package backup. A separate full-fidelity backup/restore contract is required.
 - No application source changed; no schema validator, tests, build, CI, APK, or device test was run.
+
+
+## Latest completed batch — Architecture & Optimization Standard
+- Added `docs/rebuild/ARCHITECTURE_OPTIMIZATION_STANDARD.md` as a mandatory gate for every workstream.
+- Covers architecture boundaries, runtime/UI performance, memory, CPU/battery, database/storage, network/sync, security, reliability, accessibility, localization, compatibility and maintainability.
+- Numeric budgets are intentionally not guessed; they require reproducible baseline measurements on representative devices.
+- No source code, tests, build, APK, CI or device state changed in this batch.
