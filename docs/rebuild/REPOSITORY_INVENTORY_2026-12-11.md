@@ -31,7 +31,7 @@
 
 ## Pull-request inventory checkpoint
 - GitHub returned **96 pull requests** in the requested all-states page (up to 100 per page).
-- Branch listing returned 100 branches in its first page; further pagination is required before calling the branch inventory complete.
+- Branch pagination completed: **108 branches** returned (100 on page 1, 8 on page 2). This is the full count returned by the API during this checkpoint.
 - The PR and branch inventories are therefore **partial but useful for triage**, not exhaustive.
 - The clean rebuild branch is isolated at the source baseline; no feature branch has been merged into it during this inventory.
 
@@ -96,3 +96,6 @@ Initial disposition: **DEFER pending two-pass review** for every path. PR size/c
 
 ## Evidence boundary
 This report is based on the GitHub recursive tree and compare/list endpoints observed on 2026-12-11. It does not claim compilation, tests, device acceptance, feature parity, or any migration.
+
+## Architecture map
+See [BASELINE_ARCHITECTURE_2026-12-11.md](BASELINE_ARCHITECTURE_2026-12-11.md): one Gradle module `:androidApp`, 8,377-line `MainActivity.kt`, Kotlin/Compose/Glance stack, JDK 17, AGP 8.7.3, Kotlin 2.0.21, compile/target SDK 35, min SDK 26. No HarmonyOS/ArkTS module exists in this baseline.
