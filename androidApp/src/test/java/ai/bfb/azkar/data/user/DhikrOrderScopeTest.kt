@@ -1,7 +1,7 @@
 package ai.bfb.azkar.data.user
 
-import kotlin.test.Test
-import kotlin.test.assertEquals
+import org.junit.Assert.assertEquals
+import org.junit.Test
 
 class DhikrOrderScopeTest {
     @Test
