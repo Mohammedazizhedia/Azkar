@@ -2305,3 +2305,14 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Two reminder replay test fixtures now use a positive synthetic timestamp large enough to cover their 12-hour/6-hour look-back windows; production time validation was not relaxed.
 - Quran reader routing is preserved from main; no Mushaf redesign or PR #80 Quran publisher/workflow transplant.
 - **Status: integration branch only; exact-head CI and review pending. No merge, APK build, Release build, or device acceptance is claimed.**
+
+## Verified checkpoint — V1 content and user-data contract audit (2026-12-11)
+
+- Added `docs/rebuild/CONTENT_V1_CONTRACT_AUDIT_2026-12-11.md` after inspecting exact baseline blobs for V1 models, JSON codec, runtime validator, V1 JSON Schema, encyclopedia JSON importer, XLSX importer, selected-record exporter, custom-group persistence, and Dhikr personalization.
+- V1 package invariants: unique canonical Dhikr IDs, unique placement IDs, valid placement-to-Dhikr references, strict object-field validation, and count-policy validation. V1 taxonomy remains duplicated inline on placements and lacks a package-wide canonical group graph consistency check.
+- User groups remain separate from source content: SharedPreferences file `azkar_custom_groups`, key `custom_dhikr_groups_v1`; personalization file `azkar_dhikr_personalization` with `edit_<id>` and `order_<scope>` keys. These are protected legacy inputs; no destructive migration is approved.
+- Current `DhikrExporter` JSON path serializes selected records by converting them through CSV import into a new draft package. It is not a full-fidelity backup of the source package; define a separate package backup/restore contract.
+- V1 model/codec/schema/validator should remain available unchanged as a compatibility surface; implement V2 through explicit version dispatch and parity tests.
+- Evidence boundary: static source inspection only. No tests, schema semantic validation, build, CI, APK, device test, or application source migration occurred.
+- Next: inspect importer/exporter call sites and actual persisted preference usage; construct real V1 golden fixtures and V2 positive/negative fixtures; then complete architecture/data contract review.
+
