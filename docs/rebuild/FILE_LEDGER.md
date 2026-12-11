@@ -334,3 +334,15 @@ Copy this section for each file or tightly coupled file set.
 - Most UI strings are authored directly in Arabic Compose code, and date formatting often hardcodes `Locale("ar", "EG")`. The current app is Arabic-first/Arabic-only in source; it does not yet follow device language or provide verified English UI.
 - Required architecture: use Android resource localization and supported per-app language configuration; resolve UI locale independently from speech-recognition locale; derive layout direction from the active UI locale (RTL Arabic, LTR English); preserve Arabic religious text and Arabic digit preference independently from UI language.
 - Required acceptance: fresh install under Arabic and English device locales; in-app language changes without data reset; process recreation; mixed Arabic/English text; correct bidi punctuation/numbers; date/time formats; widgets and notifications in selected language; TalkBack labels; RTL/LTR navigation and gestures. No locale-specific religious content should be translated without editorial review.
+
+
+### REBUILD-001A — First new domain file: taxonomy group definitions
+
+- Status: code complete; exact-head CI queued; not yet accepted or integrated.
+- New branch: `rebuild/dhikr-group-domain-foundation-2026-12-11`, created from main `189c471dcf6932bc8c57a896dddc6657093b8651`.
+- Draft PR: [#123](https://github.com/Mohammedazizhedia/Azkar/pull/123), head `9513de92bca89857a8bca784d8a04820f4906e3d`.
+- New production file: `androidApp/src/main/java/ai/bfb/azkar/domain/content/ContentGroupDefinition.kt` — defines SECTION/SUBGROUP, source/user origin, stable ID/title/order/parent/source locator, accepts empty definitions, validates parent/type/unique ID/sibling order and returns deterministic section-then-subgroup order.
+- New JVM tests: `androidApp/src/test/java/ai/bfb/azkar/domain/content/ContentGroupDefinitionTest.kt` — covers empty groups, deterministic order, duplicate IDs, missing/wrong parent, invalid nesting and duplicate sibling order.
+- Scope is intentionally additive: no schema v1 change, codec/repository/UI wiring, data migration, or existing group/counter state mutation. It is not yet the persistence fix for empty groups.
+- Exact-head Actions run `48810070199` is queued. No test pass is claimed. No APK build, device test, PR merge or release action.
+- Before the next file, repeat Pass A/Pass B for the v1 codec/store migration path; do not start group persistence until exact-head CI and migration contract review are complete.
