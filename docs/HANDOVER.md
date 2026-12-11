@@ -30,6 +30,7 @@
 ## Important current facts
 
 - V11 remains the only canonical bundled adhkar source; technical validation does not authenticate hadith or virtues.
+- PR #103 contains partial route-integrated Encyclopedia Manager and Hijri Occasions screens. The manager does not yet wire the domain move/copy helper into the UI; full placement management is still open. The occasions screen lists upcoming dates and linked adhkar but does not automatically alter Daily Plan.
 - Multi-sheet XLSX import exists in current main; the complete Android SAF picker-to-stage path still needs real workbook/device validation.
 - Signed Quran catalog files are present on `quran-content`; app-side download/install/offline acceptance remains open.
 - Bubble and side-curtain source is already on main through #52/#77/#87/#88. Continue quality/acceptance work; do not rebuild these features from old branches.
