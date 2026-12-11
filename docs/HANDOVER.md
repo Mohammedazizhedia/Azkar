@@ -1458,4 +1458,8 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - P1 accessibility/responsive/device certification: Issue #117.
 - P1 native HarmonyOS ArkTS/ArkUI: Issue #118. Current repository is Android Kotlin/Compose only; do not describe compatibility mode as native support.
 - All five issues define acceptance gates and preserve existing user data. Keep cloud sync, native platform work and migrations isolated until their architecture and security gates are accepted.
+- Widget Studio / Glance and widget-instance reliability: [#119](https://github.com/Mohammedazizhedia/Azkar/issues/119), P1, initial **35%** (core source exists; multi-instance/device acceptance remains).
+- Floating Dhikr Bubble lifecycle, gestures and accessibility: [#120](https://github.com/Mohammedazizhedia/Azkar/issues/120), P1, initial **25%** (in-app source and design spec exist; external overlay lifecycle and device acceptance remain).
+- #119 coordinates with existing #15 and native HarmonyOS parity #118.
+- #120 coordinates with existing #48, #70 and accessibility certification #117.
 
