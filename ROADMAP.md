@@ -1,3 +1,23 @@
+## Android architecture decomposition & optimization — approved 2026-12-11
+
+- [x] Obtain explicit user authorization to fully decompose `MainActivity.kt` while preserving every existing function.
+- [x] Create isolated stacked branch and Draft PR #103 based on encyclopedia-management PR #98.
+- [x] Extract the shared `Dhikr` UI model without changing its fields or package-level API.
+- [x] Extract color contrast/accessibility helpers without changing their calculations.
+- [ ] Verify exact-head CI for PR #103 after the latest source commit; fix any compile/test/lint regression before further risky extraction.
+- [ ] Inventory every route, screen, state owner, repository, service, permission, background worker, widget entry point and persistence key before moving ownership.
+- [ ] Extract cohesive feature screens/components into focused files/packages while preserving callback contracts and BackHandler/navigation behavior.
+- [ ] Introduce explicit feature state holders/ViewModels only where lifecycle and persistence semantics are proven; avoid a broad rewrite of business logic.
+- [ ] Separate application orchestration, navigation, settings, content management, Dhikr experience, Daily Plan, Quran, prayer, widgets and platform services.
+- [ ] Add regression tests for state restoration, counters/progress, reorder/move, import/export, reminders, service lifecycle, deep links, RTL and process recreation.
+- [ ] Optimize recomposition, list rendering, IO, state observation and service coordination based on measured hot paths.
+- [ ] Run full unit tests, Android test compilation, Kotlin Debug/Release compilation and lint on exact final head.
+- [ ] Only after CI and review: integrate stacked PRs sequentially; no APK/release/device acceptance is implied by source refactoring.
+
+Detailed architecture and migration gates: [docs/ANDROID_ARCHITECTURE_REFACTOR.md](docs/ANDROID_ARCHITECTURE_REFACTOR.md).
+
+---
+
 ## V11 — خط أساس الموسوعة المعتمد تقنيًا (2026-12-10)
 
 - [x] تثبيت ملف V11 كمصدر JSON المرجعي الوحيد في التطبيق؛ blob SHA: `2d83b10d6f82bab92ed3ace96bf4e5f6e5d9a3ce`.
