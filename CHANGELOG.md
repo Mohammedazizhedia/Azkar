@@ -1,3 +1,11 @@
+## 2026-12-11 — PR #122 compile failure localized
+
+- Retrieved the failed GitHub Actions job log for run `48786019437`.
+- Both Debug and Release Kotlin compilation fail at `MainActivity.kt:4557:5`: `ModalBottomSheet` inside `AppearanceSheet` uses an experimental Material3 API without the required opt-in.
+- Recorded the exact failure location in the candidate review. The clean rebuild branch remains documentation-only; no source fix was applied to the candidate or rebuild branch.
+
+---
+
 ## 2026-12-11 — Exact-head CI triage
 
 - Verified PR #122 run `48786019437` failed in the combined tests / Android test compilation / Kotlin compilation / lint step; Debug APK job skipped. Root cause not yet established.
