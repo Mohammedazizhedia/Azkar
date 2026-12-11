@@ -13,15 +13,17 @@
 
 ## Current verification
 
+- [Feature Source of Truth](FEATURE_SOURCE_OF_TRUTH.md) is the mandatory per-feature file map and double-revision gate. Before each task, compare the live implementation and candidate PRs first, then search the retained archive and historical branch SHAs; reconcile differences before coding.
+
 - Main's own workflow #48461031553 was skipped.
 - Docs-only PR #113 exact-head run #48773721147 succeeded; it changes no application source, so the tested app source matches main. No APK was produced and no physical-device acceptance is claimed.
-- The 22 open PR heads in the pre-consolidation snapshot each had a completed successful PR workflow. The live open-PR count is now 24 after adding #121 and #122. PR #122 exact-head CI passed; PR #121 documentation CI is pending on its latest head.
+- The pre-consolidation snapshot recorded 22 open PRs. Live inventory at 14:08 UTC: 106 branches / 95 PRs / 24 open PRs. PR #121 head `edba40cdc1efaefcdaaf7951019aacab20ad6e9b` passed run #48785883630 (APK skipped). PR #122 head `482ccab0eae376978a325f9b3904907f127f6571` failed Kotlin compilation in run #48786019437 (APK skipped).
 - Version/build remain `0.3.0-dev` / `10`; application ID remains `ai.bfb.azkar`.
 
 ## Active PR topology
 
-- **Current source integration candidate:** [Draft PR #122](https://github.com/Mohammedazizhedia/Azkar/pull/122), head `bad5657877ba9d4c92e2087287ea9b64e57b9252`. Exact-head CI run #48780475211 passed; APK job was skipped. It is not merged.
-- **Documentation/archive candidate:** [Draft PR #121](https://github.com/Mohammedazizhedia/Azkar/pull/121), head `327f043b7356c9b41b3e05a9029669653a46721e`. Updated exact-head CI run #48783063900 was pending at this checkpoint.
+- **Current source integration candidate:** [Draft PR #122](https://github.com/Mohammedazizhedia/Azkar/pull/122), head `482ccab0eae376978a325f9b3904907f127f6571`. Exact-head run #48786019437 failed Kotlin compilation at `MainActivity.kt:4557`; APK job was skipped. It is not merged. P0 blockers: Move/Copy identity/progress, independent empty-group persistence and imported editorial provenance.
+- **Documentation/archive candidate:** [Draft PR #121](https://github.com/Mohammedazizhedia/Azkar/pull/121), head `edba40cdc1efaefcdaaf7951019aacab20ad6e9b`. Exact-head run #48785883630 passed source/Kotlin/test/lint checks; APK job was skipped. It remains Draft/open/unmerged.
 
 - **MainActivity:** #103 → #104 → #105 → #106 → #107 → #108 → #109. Treat as one stacked chain. The safety backup is preserved at `safety/mainactivity-pre-decomposition-2026-12-11`.
 - **Prayer:** #99 → #110 → #111 → #112. Treat as one stacked chain; retain the date-mismatch guard.
@@ -50,9 +52,9 @@
 
 ## Recovery reconciliation update — 2026-12-11 12:31 UTC
 
-- Live inventory: 105 branches, 95 PRs, 24 open PRs. The retained branch index is a historical 103-branch/93-PR snapshot.
+- Live inventory at 14:08 UTC: 106 branches, 95 PRs, 24 open PRs. The retained branch index is a historical 103-branch/93-PR snapshot.
 - All nine archived status snapshots were verified against their source blob SHAs.
 - Issue #1 now points to the canonical roadmap; its previous 9,844-character body is preserved in `docs/archive/project-consolidation-2026-12-11/GITHUB_ISSUE_1_ROADMAP.md`.
 - Eight formerly unclassified branches are reviewed as superseded; see [BRANCH_REVIEW_2026-12-11.md](archive/project-consolidation-2026-12-11/BRANCH_REVIEW_2026-12-11.md). No branches or files were deleted.
-- PR #122 exact-head CI passed. PR #121 is still open and its newest documentation commit requires its own exact-head CI result.
+- PR #122 current exact head fails Kotlin compilation; earlier passing runs do not validate it. PR #121 current exact head passed its CI checks; both PRs remain Draft/open/unmerged. No APK was built and no branches or files were deleted.
 - Next: finish review of #121, then review #122's full source diff and integration boundaries. Do not merge either PR without separate approval.
