@@ -12,15 +12,15 @@ Reconstruct Azkar as one clean, maintainable application by inventorying the old
 - [x] Confirm the project is Azkar and establish a dedicated clean-rebuild branch from the exact `main` baseline.
 - [x] Keep `main` unchanged as the read-only source baseline.
 - [x] Record the no-delete-before-acceptance rule and the two-pass migration gate.
-- [ ] Verify branch head and preserve a reproducible baseline snapshot/tree inventory.
+- [x] Verify branch head and preserve a reproducible baseline snapshot/tree inventory (463 tree entries / 343 files; baseline tree SHA recorded).
 - [ ] Record app identity, version/build, signing, content provenance, and device/test constraints as protected invariants.
 
 ## Phase 1 — Repository and workstream inventory
-- [ ] Inventory all tracked files on baseline `main` (path, type, size, ownership, dependencies, tests).
-- [ ] Inventory all active, draft, merged, and closed-unmerged PRs and all relevant work branches.
-- [ ] Build a workstream matrix: feature, source branch/PR, baseline relationship, files touched, CI evidence, known risks, device acceptance.
+- [x] Capture complete recursive baseline tree inventory (343 files; semantic ownership/dependency classification continues).
+- [x] Capture 108 branches and 96 PRs returned by GitHub; classify priority workstreams (detailed review continues).
+- [ ] Complete the workstream matrix for all 108 branches / 96 PRs, including CI and device evidence.
 - [ ] Identify duplicate, divergent, superseded, incomplete, and undocumented implementations.
-- [ ] Produce a baseline architecture map and dependency graph before code migration.
+- [x] Produce initial baseline module/architecture map; [ ] complete call-site/dependency graph before code migration.
 
 ## Phase 2 — Double revision (per file and feature)
 - [ ] Pass A — technical/source review: compare candidate against baseline and competing branches; inspect behavior, API, dependencies, tests, provenance, and change history.
@@ -58,8 +58,8 @@ Reconstruct Azkar as one clean, maintainable application by inventorying the old
 
 ## Current execution checkpoint
 - Phase 0 governance and branch baseline: established.
-- Phase 1 inventory: not yet complete.
-- No source files have been migrated in this roadmap initialization.
+- Phase 1 inventory: repository tree, branch/PR counts, priority PR comparisons, and initial architecture map recorded; semantic ownership and dependency graph remain in progress.
+- No application source files have been migrated.
 - No build, APK, CI run, device test, merge, archive deletion, or release is claimed.
 
 ## Operating rules
