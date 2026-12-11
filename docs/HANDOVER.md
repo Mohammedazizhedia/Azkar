@@ -1460,3 +1460,13 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - Implement lazily; share V2 domain/controller/state, not a heavyweight composed screen. Avoid repeated reads/recomposition and preserve stable IDs/progress.
 - Next: convert both MainActivity V1 flows together; eliminate all V1 writes in the same patch, then test hierarchy, selection, state refresh, RTL/responsive layout and exact-head CI. No device migration/write is authorized.
 - Latest exact-head CI run 48896884933 passed; APK job skipped. No APK/Release, merge or main update.
+
+
+## Exact-head CI checkpoint — 2026-12-12
+
+- Commit verified: `3830b1a9dbdceb0993f3b56b9a3bfa76b65f7323` on `rebuild/clean-application-2026-12-11`.
+- GitHub Actions run [#48898828764](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48898828764) completed successfully.
+- Stable Debug-keystore verification: success.
+- Kotlin, tests, lint, and Quran source-package validation: success; no failed steps reported.
+- Update-compatible Debug APK job: skipped by policy. No APK or Release artifact was produced.
+- The run validates this exact source head only. It does not establish physical-device acceptance or complete the Dhikr Management UI migration.

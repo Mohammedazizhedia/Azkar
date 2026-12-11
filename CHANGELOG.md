@@ -1567,3 +1567,13 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - Approved centralizing user-group management in Settings → Dhikr Management, with lightweight selector/counter shortcuts instead of duplicated editors or mutation logic.
 - Recorded lazy destination loading, one V2 repository/controller, stable IDs, targeted updates, lazy lists, RTL/accessibility and device profiling as implementation constraints.
 - Decision only; both V1-backed UI flows are not yet converted. No device data, APK, Release, merge or main branch changed.
+
+
+## Exact-head CI checkpoint — 2026-12-12
+
+- Commit verified: `3830b1a9dbdceb0993f3b56b9a3bfa76b65f7323` on `rebuild/clean-application-2026-12-11`.
+- GitHub Actions run [#48898828764](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48898828764) completed successfully.
+- Stable Debug-keystore verification: success.
+- Kotlin, tests, lint, and Quran source-package validation: success; no failed steps reported.
+- Update-compatible Debug APK job: skipped by policy. No APK or Release artifact was produced.
+- The run validates this exact source head only. It does not establish physical-device acceptance or complete the Dhikr Management UI migration.

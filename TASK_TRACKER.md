@@ -176,3 +176,13 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - [ ] Convert both V1 UI paths together to the V2 controller/repository; eliminate every V1 writer in the same change.
 - [ ] Implement canonical management UI and V2-aware selector, then add UI/state/performance tests and exact-head CI.
 - Decision: `docs/rebuild/DECISION_SINGLE_OWNER_FEATURE_ARCHITECTURE_2026-12-12.md`.
+
+
+## Exact-head CI checkpoint — 2026-12-12
+
+- Commit verified: `3830b1a9dbdceb0993f3b56b9a3bfa76b65f7323` on `rebuild/clean-application-2026-12-11`.
+- GitHub Actions run [#48898828764](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48898828764) completed successfully.
+- Stable Debug-keystore verification: success.
+- Kotlin, tests, lint, and Quran source-package validation: success; no failed steps reported.
+- Update-compatible Debug APK job: skipped by policy. No APK or Release artifact was produced.
+- The run validates this exact source head only. It does not establish physical-device acceptance or complete the Dhikr Management UI migration.

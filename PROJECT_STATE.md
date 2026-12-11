@@ -2516,3 +2516,13 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - This is an approved decision, not a claim that UI conversion is complete. Both V1-backed call paths remain to be migrated together.
 - Exact-head CI run 48896884933 passed Kotlin/unit tests, Android test compilation, Kotlin compilation, Lint, Quran source validation and stable Debug-keystore verification; APK job skipped. No APK/Release output.
 - No device preferences/data read or changed; no migration, merge, main update, deletion or archive.
+
+
+## Exact-head CI checkpoint — 2026-12-12
+
+- Commit verified: `3830b1a9dbdceb0993f3b56b9a3bfa76b65f7323` on `rebuild/clean-application-2026-12-11`.
+- GitHub Actions run [#48898828764](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48898828764) completed successfully.
+- Stable Debug-keystore verification: success.
+- Kotlin, tests, lint, and Quran source-package validation: success; no failed steps reported.
+- Update-compatible Debug APK job: skipped by policy. No APK or Release artifact was produced.
+- The run validates this exact source head only. It does not establish physical-device acceptance or complete the Dhikr Management UI migration.
