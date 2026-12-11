@@ -1455,3 +1455,9 @@ Quran metadata provenance audit
 - Added a baseline audit of V1 content models, codec, validator, JSON Schema, JSON/XLSX importers, selected-record export, custom-group storage, and personalization persistence.
 - Recorded compatibility boundaries, legacy user-data keys, and the distinction between selected-record export and lossless package backup.
 - Documentation-only on the isolated rebuild branch; no app source, build, CI, APK, or device behavior changed.
+
+
+## 2026-12-11 — Clean rebuild quality gate
+- Added mandatory Architecture & Optimization Standard covering architecture, performance, memory, CPU/battery, storage, sync/offline, security, reliability, accessibility, RTL/LTR, compatibility and maintainability.
+- Added the standard to the rebuild roadmap, protocol, task tracker and project state.
+- No application source or runtime behavior changed; no build/test/CI/APK/device check was run.
