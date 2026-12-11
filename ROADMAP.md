@@ -1407,3 +1407,29 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - [ ] Resolve all CI/compiler/lint issues; perform final diff review.
 - [ ] Merge only after successful checks and explicit user approval.
 - [ ] Physical-device acceptance on Huawei MatePad 2023 and Android phone remains separate; no APK build unless explicitly requested (Debug only).
+
+## Newly opened critical workstreams — 2026-12-11
+
+These tracks were added after reviewing the current repository README, manifest, open issues and existing implementation limitations. They are separate from existing feature/optimization tracks to prevent hidden acceptance work.
+
+| Workstream | Issue | Priority | Initial completion |
+|---|---:|---|---:|
+| Data integrity, corruption recovery and stable dhikr identity | [#114](https://github.com/Mohammedazizhedia/Azkar/issues/114) | P0 | 10% |
+| Local security, privacy and encrypted backup foundation | [#115](https://github.com/Mohammedazizhedia/Azkar/issues/115) | P0 | 5% |
+| Prayer, Adhan and reminder delivery reliability | [#116](https://github.com/Mohammedazizhedia/Azkar/issues/116) | P1 | 15% |
+| Accessibility, responsive layouts and device compatibility certification | [#117](https://github.com/Mohammedazizhedia/Azkar/issues/117) | P1 | 10% |
+| Native HarmonyOS application and Android/HarmonyOS feature parity | [#118](https://github.com/Mohammedazizhedia/Azkar/issues/118) | P1 | 0% |
+
+### Why these are separate
+- #114 owns preservation/recovery of persisted user state and content identity; it coordinates with existing #11, #13 and #14 instead of duplicating their individual bugs.
+- #115 owns threat modelling, plaintext personal-note exposure, encryption/key lifecycle and safe encrypted backup; cloud sync remains out of scope until the local security design is accepted.
+- #116 owns delivery lifecycle and real-device behavior for alarms, Adhan playback and reminders. It complements prayer UI redesign (#27) and Daily Plan product behavior (#23–#25).
+- #117 owns accessibility and responsive/device certification across screens; it complements the visual-system audit (#7) without granting scope to change approved feature behavior.
+- #118 makes native ArkTS/ArkUI delivery explicit. Android compatibility on a Huawei device is not equivalent to a native HarmonyOS app.
+
+### Acceptance policy
+Each track must have a written baseline, independently reviewable implementation batches, tests appropriate to its risk, exact-head CI evidence and a separate physical-device acceptance record where applicable. Percentages are scoped estimates and start low because the existence of source code or an issue is not proof of completion.
+
+### Shared safety constraints
+Preserve V11 source, counters/progress, favorites, notes, custom groups, ordering, settings, prayer configuration and Quran position. No silent data migration, deletion, identity/version/signing change, PR merge, APK or release output without the relevant explicit authorization.
+
