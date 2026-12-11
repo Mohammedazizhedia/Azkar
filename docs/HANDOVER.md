@@ -99,3 +99,9 @@
 - Settings include home image backgrounds, independent theme, font and card customization, preview/cancel/apply; IBM Plex and other Arabic fonts are bundled. Full design system coverage and WCAG contrast remain open.
 - Native ArkTS/ArkUI module is absent. Android compatibility is not native HarmonyOS parity.
 - PR #121 current docs head needs exact-head CI; PR #122 exact-head Kotlin CI fails. No merge/build/device test is claimed.
+
+
+## Security and localization handover — 2026-12-11 15:10 UTC
+
+- No app-level encryption, Keystore/HUKS, Argon2id, app lock, encrypted backup, WebDAV/Nextcloud or Worker sync is present in current source. Ordinary SharedPreferences/JSON stores hold user data. AndroidManifest allows backup without explicit rules found in the tree. Read `docs/rebuild/DATA_SECURITY_SYNC_PROPOSAL.md`; do not modify manifest or migrate data until the plan is approved and rollback tested.
+- App currently has only Arabic string resources and forces RTL globally; English/device locale following is not implemented. See REBUILD-012.
