@@ -1,3 +1,12 @@
+## 2026-12-11 — Clean rebuild governance initialized
+
+- Established the isolated branch `rebuild/clean-application-2026-12-11` from source baseline `main@189c471dcf6932bc8c57a896dddc6657093b8651`.
+- Added a phased clean-rebuild roadmap, explicit two-pass review policy, file migration ledger, rebuild protocol, and task tracker.
+- Original `main` remains unchanged and serves as the read-only source baseline.
+- No application source was migrated or modified; no build, APK, CI, device test, archive deletion, or release is claimed.
+
+---
+
 ## 2026-12-10 — تثبيت V11 كمصدر موسوعة الأذكار المرجعي
 
 - تم توثيق V11 كمصدر JSON المرجعي الوحيد لموسوعة الأذكار، ببصمة Git blob `2d83b10d6f82bab92ed3ace96bf4e5f6e5d9a3ce`.
