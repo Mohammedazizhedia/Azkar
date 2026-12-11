@@ -1401,4 +1401,8 @@ Quran metadata provenance audit
 - #117 P1 accessibility, responsive layouts and device compatibility certification.
 - #118 P1 native HarmonyOS ArkTS/ArkUI implementation and parity.
 - Each issue records evidence, scope, acceptance gates and non-destructive guardrails. These are newly opened tracks, not completed implementation.
+## 2026-12-11 — Widget and floating-bubble workstreams opened
 
+- #119 P1 Widget Studio / Glance and widget-instance reliability.
+- #120 P1 Floating Dhikr Bubble lifecycle, gestures and accessibility.
+- Both coordinate with existing feature issues; neither duplicates the implementation scope of HarmonyOS #118 or cross-screen accessibility #117.
