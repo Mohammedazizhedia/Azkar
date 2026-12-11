@@ -20,15 +20,14 @@ class SharedPreferencesUserDhikrGroupRepository(
     private val preferences: SharedPreferences = context.applicationContext
         .getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
 ) : UserDhikrGroupRepository {
+    private val legacyRepository = SharedPreferencesCustomDhikrGroupRepository(context, preferences)
+
     @Synchronized
     override fun loadTree(): UserDhikrGroupTree {
         val current = preferences.getString(KEY_GROUPS_V2, null)
         if (current != null) return UserDhikrGroupJsonCodec.decode(current)
 
-        val legacy = SharedPreferencesCustomDhikrGroupRepository(
-            context = preferencesContext(context = context),
-            preferences = preferences
-        ).loadAll()
+        val legacy = legacyRepository.loadAll()
         return LegacyCustomDhikrGroupMigration.fromLegacy(legacy)
     }
 
@@ -71,8 +70,6 @@ class SharedPreferencesUserDhikrGroupRepository(
         }
         return groups.toString()
     }
-
-    private fun preferencesContext(context: Context): Context = context
 
     companion object {
         const val PREFERENCES_NAME = "azkar_custom_groups"
