@@ -173,3 +173,10 @@ Continue double revision per work unit. Do not rebuild already integrated capabi
 - Inventory: 107 branches / 96 PRs / 25 open. Preserve old branch index as a historical snapshot.
 - PR #121 documentation branch is still Draft; latest head requires exact-head CI confirmation. PR #122 remains Draft and fails Kotlin compile. PR #123 is the first additive domain-model PR; exact-head CI #48810070199 is in progress.
 - Do not start the next persistence file until PR #123 CI is complete and the v1/v2 codec/store migration review is reconciled.
+
+
+### V11 source provenance and importer regression
+
+- Adopt GitHub V11 asset over the Dropbox file whose filename says V11 but internal title says V10. The only content delta is Quranic wrapper normalization; do not treat it as a count or grading update.
+- Keep source reliability claims separate from editorial review. All custom_count values are blank; do not invent them.
+- The Dropbox V10 XLSX binary remains unparsed and may be relevant to the user's reported import issue. Validate with an actual file fixture before changing importer code.
