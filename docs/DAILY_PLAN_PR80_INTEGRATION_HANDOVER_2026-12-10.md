@@ -6,7 +6,7 @@
 
 ## Source and branch discipline
 
-- The source PR is [#80](https://github.com/Mohammedazizhedia/Azkar/pull/80), which remains open and unchanged.
+- The source PR was [#80](https://github.com/Mohammedazizhedia/Azkar/pull/80), now closed unmerged after selective transfer and file-by-file audit. Its original branch was not modified.
 - PR #80 had diverged from current main. A new branch was created from the post-PR #88 mainline.
 - Latest main documentation commit `c4e1f1a99482cc4a1cbb960e96e6e90326ce91da` was merged into the integration branch.
 - The transfer is selective: no wholesale merge of PR #80 and no copy of its unrelated Quran publisher/workflow changes.
@@ -48,11 +48,12 @@ The Quran task-to-reader routing in MainActivity was compared with current main 
 - [x] Latest main documentation checkpoint synchronized.
 - [x] Selected-prayer navigation completed.
 - [x] Invalid reminder-window test fixtures corrected.
-- [ ] Exact-head CI on this integration branch.
-- [ ] Review the final diff and resolve any CI or Kotlin issues.
-- [ ] Ask for user approval before merging.
+- [x] Exact-head CI on integration head `71ff76c95813d5a4dd5052ecbbddc28b204599a7` — run [#48457869061](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48457869061) succeeded.
+- [x] Review final diff and resolve Kotlin callback compile issue by passing `task.prayerName`.
+- [x] Merge PR #89 after all exact-head checks passed; merge commit `189c471dcf6932bc8c57a896dddc6657093b8651`.
+- [x] Audit all files unique to original PR #80; no additional functional code/tests missing from main or #89.
 
-**No APK was built.** No physical-device acceptance is claimed. Application ID, version/build, and signing configuration were not intentionally changed. PR #80 remains untouched; PRs #84/#86 remain open.
+**No APK was built.** No physical-device acceptance is claimed. Application ID, version/build, and signing configuration were not intentionally changed. PR #80 was closed unmerged after the documented audit; its original branch remains unchanged. PRs #84/#86 were already closed unmerged; their bubble work was consolidated in #87.
 
 
 ## Follow-up CI diagnosis — 2026-12-10
@@ -60,5 +61,14 @@ The Quran task-to-reader routing in MainActivity was compared with current main 
 - CI run [48455911091](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48455911091) reached Kotlin compilation and failed in `DailyPlanDashboardScreen.kt:1520`: the selected-prayer callback was invoked without its required `String?` argument.
 - Corrected the task click route to pass `task.prayerName`, preserving task-specific accountability navigation.
 - Fix commit: `eb6f0a59227daf6b8fe27bf20c412f3fd87d2292`.
-- The fix is committed, but a fresh exact-head CI result is still required before merge. Do not treat the previous run as passing.
+- Fresh exact-head CI run [#48457869061](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48457869061) succeeded on `71ff76c95813d5a4dd5052ecbbddc28b204599a7`: all unit tests, Android test compilation, Kotlin compilation, lint, Quran source validation and Debug signing verification passed. APK job was skipped.
+- PR #89 was merged to main as `189c471dcf6932bc8c57a896dddc6657093b8651` at 2026-12-10 03:00:38Z.
 - APK remains intentionally unbuilt; no device testing is claimed.
+
+
+## Final disposition — 2026-12-10
+
+- PR #89 merged; CI succeeded on its exact head; no APK built.
+- PR #80 closed unmerged with an explanatory conversation comment. Its branch was left untouched for traceability.
+- The remaining 10 files unique to #80 were checked: five source/workflow files already existed on main with identical blobs; Quran catalog tests already existed on main; three documentation files were stale and intentionally not copied.
+- No physical-device acceptance is claimed. Prayer reminder timing, actual notification delivery, date/timezone rollover, UI navigation, RTL and Huawei MatePad/Android phone behavior remain device QA gates.
