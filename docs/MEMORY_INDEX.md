@@ -1,6 +1,6 @@
 # Azkar — Project Memory Index
 
-**Updated:** 2026-12-11 12:50 UTC  
+**Updated:** 2026-12-11 15:15 UTC  
 **Canonical main:** `189c471dcf6932bc8c57a896dddc6657093b8651`  
 **Identity:** `ai.bfb.azkar` · `0.3.0-dev` · build `10`.
 
@@ -46,8 +46,9 @@
 
 - Consolidated source candidate: [Draft PR #122](https://github.com/Mohammedazizhedia/Azkar/pull/122), current head `482ccab0eae376978a325f9b3904907f127f6571`; exact-head CI #48786019437 failed Kotlin compilation; APK skipped; not merged.
 
-- Project documentation recovery: [Draft PR #121](https://github.com/Mohammedazizhedia/Azkar/pull/121); pre-refresh head `edba40cdc1efaefcdaaf7951019aacab20ad6e9b` passed run #48785883630 (APK skipped), but later documentation updates require a fresh exact-head run; not merged.
-- Live inventory at 14:08 UTC: 106 branches / 95 PRs / 24 open PRs; the archive index retains the earlier 103-branch / 93-PR snapshot.
+- Project documentation recovery: [Draft PR #121](https://github.com/Mohammedazizhedia/Azkar/pull/121), latest head `6d19eea11e7ef7f05b1c4c5b9bf304017ae31c57`; no exact-head run found at 15:15 UTC; not merged.
+- First reconstruction code: [Draft PR #123](https://github.com/Mohammedazizhedia/Azkar/pull/123), head `9513de92bca89857a8bca784d8a04820f4906e3d`; adds pure `ContentGroupDefinition.kt` and tests; exact-head run #48810070199 is in progress.
+- Live inventory at 15:15 UTC: 107 branches / 96 PRs / 25 open PRs; the archive index retains the earlier 103-branch / 93-PR snapshot.
 
 - MainActivity chain: #103–109 is represented in consolidated source candidate #122; not merged to main.
 - Prayer chain: #99–112 is represented in #122; #100 was closed unmerged as a divergent alternative superseded by #99.
@@ -65,3 +66,12 @@ See the recovery audit and active roadmap for exact SHAs, CI evidence and remain
 - PR #121's pre-refresh head `edba40cdc1efaefcdaaf7951019aacab20ad6e9b` passed exact-head run #48785883630; subsequent documentation updates require a fresh exact-head run. It remains Draft/open/unmerged.
 - #91/#96/#102/#113 docs are consolidated into #121. #92–#94 cleanup is ported into #122. Keep original PRs/branches until their replacement candidate is accepted.
 - Current P0 blockers: source-file status must not grant internal VERIFIED; Move vs Copy must preserve placement identity/progress; empty custom group definitions need independent persistence. See #2, #8, #14 and #114.
+
+
+## Reconstruction method — current checkpoint 2026-12-11 15:15 UTC
+
+- Master blueprint: `docs/REBUILD_BLUEPRINT.md`.
+- Per-file evidence: `docs/rebuild/FILE_LEDGER.md`.
+- Data contracts: `docs/rebuild/DHIKR_DATA_CONTRACT_V2_PROPOSAL.md`, `docs/rebuild/DATA_SECURITY_SYNC_PROPOSAL.md`.
+- First code increment is PR #123; no persistence/schema/UI wiring yet.
+- P0 schema warning: PR #122 adds `groupOrder` and `occasionTriggers` under schemaVersion 1; current main's strict v1 validator rejects those fields. Do not merge unchanged.
