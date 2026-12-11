@@ -260,3 +260,12 @@ Copy this section for each file or tightly coupled file set.
 - `MainActivity.kt` remains a large 8,377-line owner of navigation, settings, home and many feature screens. PR #122 candidate is 9,248 lines; decomposition is not complete merely because helper files were extracted. New screens/settings should be split into feature-owned files with narrow state contracts.
 - `docs/DESIGN_SYSTEM.md` states IBM Plex is not bundled and says main/prayer/settings full layouts remain outstanding; update only the font statement, keep the redesign completion limitation. Preserve the selected HYBRID direction and theme enum ordinal compatibility.
 - Required acceptance: every setting round-trip, preview cancel leaves persisted values unchanged, Apply persists once, home/global theme independence, image URI recovery, per-card reset, 200% font scale, Arabic diacritics/line spacing, RTL/LTR, TalkBack, 4.5:1 contrast across all palettes and glass opacity extremes, reduced motion, phone/tablet density, and no user-data mutation.
+
+
+## REBUILD-009 — Platform architecture and HarmonyOS boundary (initial source audit)
+
+- Status: initial inventory complete; native HarmonyOS implementation is absent from current main.
+- The recursive main tree contains Android Gradle modules/configuration only (`androidApp`, root Gradle files) and no `.ets` or `.arkts` sources or ArkUI module. The current product is Android/Kotlin/Compose/Glance. Running the Android package on a HarmonyOS device is not native HarmonyOS support.
+- HarmonyOS 4.2 target-device compatibility remains a separate acceptance target for the Android build, while native ArkTS/ArkUI requires a separately scoped platform module with shared domain/data contracts and platform-specific UI/services. Do not claim native parity or create an empty module as proof of support.
+- Architecture gate: isolate domain logic and storage contracts from Android framework types; platform adapters own alarm scheduling, background work, location, overlay windows, widgets, file pickers, keystore and notifications. Any native module must implement those contracts and data migrations explicitly.
+- Required platform acceptance: API parity matrix; data import/export compatibility; offline content and encryption/key-storage strategy; prayer/adhan scheduling and lifecycle; widget parity; accessibility/RTL; permission and background restrictions; backup/restore; device-specific tests on HarmonyOS 4.2.
