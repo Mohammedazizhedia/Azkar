@@ -2,7 +2,7 @@
 
 - Active branch: `rebuild/clean-application-2026-12-11`.
 - Immutable source baseline: `main@189c471dcf6932bc8c57a896dddc6657093b8651`; `main` remains unchanged at that SHA.
-- Branch head before this documentation batch: `4e0983cf35f522520bdb80f7834f1493d1b8422f`.
+- Latest verified branch head after the V1 contract audit batch: `386bd241bdc126a2aeff7302b02986820c2e8861` (documentation-only).
 - Baseline inventory: 343 files / 463 tree entries; 108 branches; 96 PRs returned in the observed GitHub listings.
 - Android baseline: one `:androidApp` module; Kotlin 2.0.21, AGP 8.7.3, JDK 17, SDK 35 / min 26; app ID `ai.bfb.azkar`, version `0.3.0-dev`, build 10.
 - MainActivity baseline: 8,377 lines. Decomposition map exists; call-site/state graph remains incomplete.
