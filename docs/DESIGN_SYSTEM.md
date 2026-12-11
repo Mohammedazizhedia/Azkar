@@ -26,8 +26,8 @@ Do not reorder enum values because palette selection and legacy preferences use 
 
 ## Typography status
 
-- Readex Pro and Amiri Quran are currently bundled for offline use.
-- IBM Plex Sans Arabic is required for the final A interface but is not yet bundled. Do not switch the app to a remote font or silently substitute another font. Add the verified font files as offline assets before completing this requirement.
+- Readex Pro, Amiri Quran, IBM Plex Sans Arabic (Regular/Medium/SemiBold/Bold), Noto Kufi Arabic, and Noto Naskh Arabic are bundled for offline use in `androidApp/src/main/assets/fonts` and loaded into app-private storage.
+- IBM Plex Sans Arabic is available as an offline interface family; do not fetch it remotely or silently substitute another font.
 - Quran text uses the bundled Amiri Quran family; the current size token is 22sp and line-height token is 45sp.
 
 ## Accessibility and layout
@@ -58,3 +58,8 @@ The app bundles its Arabic font files in `androidApp/src/main/assets/fonts`; fon
 - **Amiri Quran** — Quranic text styling; retained as the dedicated Quranic face.
 
 The UI font and adhkar font remain independently selectable in Settings > typography. Existing saved choices remain valid; new choices are additive. Font binaries and their OFL notices are stored with the app assets.
+
+
+## Source reconciliation — 2026-12-11
+
+The earlier statement that IBM Plex Sans Arabic was not bundled is superseded by the current `AzkarFonts.kt` and font assets. This correction reflects source inspection only; it does not claim the full HYBRID redesign, WCAG contrast audit or device validation is complete. The main/prayer/settings screen redesign remains incremental, and `MainActivity.kt` still needs controlled decomposition without changing domain behavior.
