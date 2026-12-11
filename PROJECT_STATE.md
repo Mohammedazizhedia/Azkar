@@ -148,3 +148,10 @@ Keep `VERSION=0.3.0-dev`, `BUILD_NUMBER=10`, application ID and Debug signing id
 - 107 branches; 96 PRs total; 25 open; 71 closed (40 merged, 31 closed without merge). The 103/93 inventory is retained as a historical pre-consolidation snapshot.
 - PR #121 latest docs head is the live branch head; no exact-head run found at last check. PR #122 remains failed on exact-head Kotlin CI. PR #123 exact-head CI #48810070199 is still in progress.
 - First new Kotlin model/test are in PR #123. No merge, APK build or device test.
+
+
+## 14. Dropbox archive and V11 exact comparison — 2026-12-11 15:20 UTC
+
+- Repository archive copies for Elmoshaf/Settings/Azan Markdown preserve Dropbox originals and add only one provenance comment.
+- Dropbox V11-named JSON is internally V10; GitHub V11 source is newer (last source commit 2026-12-09). Both have 291 records and identical IDs; 126 master texts and 277 by-sheet text entries differ only by Quranic wrapper normalization. No count/source/reliability fields differ. `custom_count` is blank in all records.
+- Dropbox V10 XLSX file exists (129,039 bytes, modified 2026-12-07) but binary workbook contents have not been parsed. The user's import failure remains unreproduced.
