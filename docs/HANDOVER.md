@@ -105,3 +105,10 @@
 
 - No app-level encryption, Keystore/HUKS, Argon2id, app lock, encrypted backup, WebDAV/Nextcloud or Worker sync is present in current source. Ordinary SharedPreferences/JSON stores hold user data. AndroidManifest allows backup without explicit rules found in the tree. Read `docs/rebuild/DATA_SECURITY_SYNC_PROPOSAL.md`; do not modify manifest or migrate data until the plan is approved and rollback tested.
 - App currently has only Arabic string resources and forces RTL globally; English/device locale following is not implemented. See REBUILD-012.
+
+
+## First new code file — 2026-12-11 15:08 UTC
+
+- Draft PR #123 / branch `rebuild/dhikr-group-domain-foundation-2026-12-11` adds `ContentGroupDefinition.kt` and its JVM tests. It is additive, accepts empty section/subgroup definitions and validates parent/order constraints.
+- It is not yet wired to persistence or schema v1. Do not claim empty groups now persist after restart.
+- Exact-head CI #48810070199 is queued; wait for result. Then repeat double revision on codec/store before the next implementation file.
