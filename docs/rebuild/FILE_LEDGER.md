@@ -118,3 +118,14 @@ Copy this section for each file or tightly coupled file set.
 - Dhikr identity/group and importer ancestry branches have been inventoried and key source files compared.
 - Full review of all archive snapshots, PR discussion threads, every active branch touching user progress, and repository/UI persistence call paths is **not complete**.
 - REBUILD-001 remains blocked. No application source code has been changed.
+
+
+### Persistence and test review — REBUILD-001
+
+- `ContentPackage` schema v1 stores canonical `dhikr`, placements and `groupOrder: List<String>`. Codec round-trips only that key list; there is no first-class collection of group definitions, parent-child definitions or empty groups.
+- `LocalContentPackageStore.reviseStagedPlacements` creates an immutable next draft revision and uses `AtomicFile` for each package file. It validates unique placement IDs and canonical references, but does not validate or persist a complete group-definition tree.
+- `SharedPreferencesIjtihadiCountRulesRepository` stores placement count overrides separately from the AtomicFile content package. `initializeCopiedPlacementOverride` correctly snapshots a positive source effective count under a new placement ID. However, the matrix UI writes these overrides before the package revision and attempts rollback only when an exception is caught. Process death between writes is not covered by an atomic transaction; add crash/recovery and orphan cleanup tests.
+- `DhikrPlacementOperationsTest` tests domain-level Move identity and Copy ID independence, but does not test repository/UI persistence. Copy test does not explicitly assert that copied `repetition.defaultCount` equals the source effective count; add that assertion and verify independent subsequent edits.
+- `LocalContentPackageStoreTest` covers immutable revisions, matrix membership edits, corrupt-store preservation, approval, rollback and source refresh. It does not prove group-definition persistence, empty subgroup round-trip, Move identity with count overrides, or atomicity across content and count override stores.
+- `CustomDhikrGroup` requires `dhikrIds.isNotEmpty()`; this user-created custom-group model cannot represent an empty group. Keep this distinct from the encyclopedia section/subgroup hierarchy, but both require explicit persistence contracts if empty containers are a supported product behavior.
+- PR #92's patch removes only private legacy XLSX helpers (`firstWorksheetPath`, `parseWorksheet`, and `csvEscape`) from the importer; it does not remove the active multi-sheet reader. This looks like a narrow cleanup candidate, but verify no indirect/reflection references and exact-head tests before accepting. Do not delete other XLSX code based on this PR.
