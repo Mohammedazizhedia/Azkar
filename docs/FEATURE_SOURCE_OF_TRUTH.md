@@ -4,7 +4,7 @@
 **Repository:** `Mohammedazizhedia/Azkar`  
 **Product baseline:** `main` at `189c471dcf6932bc8c57a896dddc6657093b8651`  
 **Integration candidate:** Draft PR [#122](https://github.com/Mohammedazizhedia/Azkar/pull/122), head `482ccab0eae376978a325f9b3904907f127f6571`  
-**Documentation/archive candidate:** Draft PR [#121](https://github.com/Mohammedazizhedia/Azkar/pull/121), head `edba40cdc1efaefcdaaf7951019aacab20ad6e9b`
+**Documentation/archive candidate:** Draft PR [#121](https://github.com/Mohammedazizhedia/Azkar/pull/121). Its pre-refresh head `edba40cdc1efaefcdaaf7951019aacab20ad6e9b` passed run #48785883630; the source-of-truth register and subsequent documentation updates were added afterward and require a new exact-head CI check. Always resolve the live PR head before relying on its status.
 
 > This register is the navigation and provenance index, not permission to merge. `main` remains the currently integrated product baseline. PR #122 is a proposed candidate only: its exact current head fails Kotlin compilation and has unresolved data-integrity blockers. PR #121 is a proposed documentation/archive layer only and is not yet merged.
 
@@ -78,7 +78,7 @@ The paths below are the primary navigation points found in the current main tree
 
 ### PR #121 — documentation/archive candidate
 
-- Live head at this audit: `edba40cdc1efaefcdaaf7951019aacab20ad6e9b`; base `main` at `189c471dcf6932bc8c57a896dddc6657093b8651`.
+- Base: `main` at `189c471dcf6932bc8c57a896dddc6657093b8651`. The pre-refresh head `edba40cdc1efaefcdaaf7951019aacab20ad6e9b` passed run #48785883630, but subsequent documentation changes require a fresh exact-head run.
 - Exact-head run #48785883630: Kotlin/tests/lint and stable Debug keystore verification succeeded; APK job skipped. This validates its documentation branch build boundary, not application acceptance.
 - Preserves nine historical state snapshots and a branch retention inventory; no source files or branches are deleted.
 - Its status documents were stale relative to the latest PR #122 head and its failed CI at this checkpoint. Update the current SHA/checkpoint and blocker status before treating the docs candidate as the active handover.
