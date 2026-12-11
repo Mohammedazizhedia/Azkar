@@ -149,3 +149,9 @@ Continue double revision per work unit. Do not rebuild already integrated capabi
 
 - Only Arabic resources are present and root Compose direction is forced RTL. Implement resource-based Arabic/English UI and dynamic direction based on selected/device locale; keep speech locale independent from UI locale.
 - Add full date/time, widget, notification, accessibility and process-recreation tests for both locales.
+
+
+### REBUILD-001A — group taxonomy domain foundation
+
+- Draft PR #123 adds a pure `ContentGroupDefinition` model and tests for empty groups, parent hierarchy and stable ordering.
+- Wait for exact-head CI. If it passes, the next task is a separate double revision of the v1 codec/store and a v1 fixture/migration test design. Do not wire schema v2 or UI in the same task.
