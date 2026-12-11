@@ -11,7 +11,7 @@
 - Review PR: [#103](https://github.com/Mohammedazizhedia/Azkar/pull/103), targets `main` and consolidates the complete feature diff from PR #98 plus the refactor; Draft and unmerged.
 - Before the first extraction, `MainActivity.kt` contained 9,622 lines and 634,602 characters.
 - First batches moved the shared `Dhikr` UI model to `presentation/model/DhikrUiModel.kt`, color/contrast helpers to `presentation/theme/ColorContrast.kt`, and editorial-status color mapping to `presentation/content/EditorialStatusColors.kt`. The current MainActivity source is smaller than its 634,602-character baseline; the exact current size is rechecked from GitHub before handover.
-- Exact-head Actions workflow [#2592](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48736155187) for current commit `a0b4d3d3a84dc0f38cfd7987c0dcf58e104f43f8` is pending and currently reports no jobs. No test or compile success is claimed.
+- Several exact-head Actions runs were automatically cancelled as the PR head advanced. Recheck the latest PR #103 head before reporting validation; no successful compile/test/lint result has yet been observed for the full extraction set.
 
 ## 1A. Verified current Android integration inventory
 
