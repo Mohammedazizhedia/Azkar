@@ -1,3 +1,12 @@
+## 2026-12-11 — Approved Android architecture refactor started
+
+- User authorized full `MainActivity.kt` decomposition and additional optimization, with a strict no-functionality-loss requirement.
+- Created stacked Draft PR [#103](https://github.com/Mohammedazizhedia/Azkar/pull/103) from the current encyclopedia-management feature branch.
+- Extracted the shared `Dhikr` UI model into `presentation/model/DhikrUiModel.kt` and color/contrast helpers into `presentation/theme/ColorContrast.kt`, preserving their fields and algorithms.
+- No CI result has yet been observed for the latest PR head. No merge, APK, release, installation, version/build, package ID or signing change.
+
+---
+
 ## 2026-12-10 — Structured Hijri occasion trigger foundation
 
 - Added placement-level structured triggers for Islamic events, Hijri months/dates/ranges and weekdays, plus a pure matcher using the existing Hijri calendar day model.
