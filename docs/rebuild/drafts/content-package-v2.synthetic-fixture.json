@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 2,
+  "contentVersion": "draft-fixture-1",
+  "batch": {
+    "id": "schema-fixture",
+    "revision": 1,
+    "status": "draft",
+    "sourceDescription": "Synthetic schema validation fixture",
+    "submittedAt": null,
+    "supersedesRevision": null,
+    "changeSummary": "Not production or religious content"
+  },
+  "dhikr": [
+    {
+      "id": "fixture-dhikr-1",
+      "titleAr": "ذكر تجريبي",
+      "bodyAr": "هذا نص تجريبي لا يمثل محتوى معتمداً.",
+      "virtueAr": null,
+      "referenceText": null,
+      "narrator": null,
+      "hadithGrade": null,
+      "editorialStatus": "user_submitted_unverified",
+      "provenance": {
+        "kind": "user_file",
+        "batchId": "schema-fixture",
+        "sourceLocator": "synthetic fixture",
+        "submittedAt": null
+      },
+      "revision": 1,
+      "supersedesId": null
+    }
+  ],
+  "groups": [
+    {
+      "id": "fixture-section",
+      "kind": "section",
+      "titleAr": "قسم تجريبي",
+      "order": 0,
+      "parentId": null,
+      "sourceLocator": "synthetic fixture"
+    },
+    {
+      "id": "fixture-subgroup",
+      "kind": "subgroup",
+      "titleAr": "مجموعة فرعية تجريبية",
+      "order": 0,
+      "parentId": "fixture-section",
+      "sourceLocator": "synthetic fixture"
+    },
+    {
+      "id": "fixture-empty-section",
+      "kind": "section",
+      "titleAr": "قسم فارغ تجريبي",
+      "order": 1,
+      "parentId": null,
+      "sourceLocator": null
+    }
+  ],
+  "placements": [
+    {
+      "id": "fixture-placement-1",
+      "dhikrId": "fixture-dhikr-1",
+      "collection": "general",
+      "position": 1,
+      "groupId": "fixture-subgroup",
+      "timingNoteAr": null,
+      "occasionTriggers": [],
+      "sourceItemId": 1,
+      "repetition": {
+        "default": 3,
+        "options": [],
+        "selectionPolicy": "fixed",
+        "noteAr": null,
+        "sourceTextAr": "ثلاث مرات",
+        "ijtihadiCount": null,
+        "sourceIjtihadiTextAr": null
+      }
+    }
+  ]
+}
