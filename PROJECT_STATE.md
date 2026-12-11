@@ -1,3 +1,14 @@
+## Executable migration checkpoint — 2026-12-11
+
+- First application-code migration committed: `d8a78eced7e73c3f3b952bccebf734ccaf02bdf0` on `rebuild/clean-application-2026-12-11`.
+- Added Kotlin/JVM `:core-domain` and moved V1 content models, JSON codec, strict validator, plus pure model/validator tests. Existing package names and V1 JSON contract remain unchanged.
+- Android app now depends on `:core-domain`; importer/V11 fixture integration test remains in `androidApp` because the importer and bundled asset are still app-owned.
+- Draft PR #124 opened for exact-head verification. CI run `48831295922` queued/in progress at last check; no passing result claimed yet.
+- No APK or Release artifact produced. `main` remains unchanged at `189c471dcf6932bc8c57a896dddc6657093b8651`; no user-data/preferences/content assets or application identity changed.
+- Next: resolve any exact-head CI failures, then extract the next dependency-safe pure domain slice. Do not bulk-move MainActivity or Android services before call-site and lifecycle mapping.
+
+---
+
 ## Clean rebuild — optimization gate checkpoint (2026-12-11)
 
 - Added mandatory standard: `docs/rebuild/ARCHITECTURE_OPTIMIZATION_STANDARD.md`.
