@@ -1,8 +1,8 @@
 # Azkar — Active Engineering Roadmap
 
-**Updated:** 2026-12-11  
+**Updated:** 2026-12-11 14:38 UTC  
 **Baseline:** `main` at `189c471dcf6932bc8c57a896dddc6657093b8651`.  
-**Current source integration candidate:** [Draft PR #122](https://github.com/Mohammedazizhedia/Azkar/pull/122), head `482ccab0eae376978a325f9b3904907f127f6571`; exact-head CI run #48786019437 failed Kotlin compilation (APK skipped). **Documentation/archive candidate:** [Draft PR #121](https://github.com/Mohammedazizhedia/Azkar/pull/121); its pre-refresh head `edba40cdc1efaefcdaaf7951019aacab20ad6e9b` passed run #48785883630 (APK skipped), but the subsequent source-of-truth/status documentation updates require a new exact-head run.  
+**Current source integration candidate:** [Draft PR #122](https://github.com/Mohammedazizhedia/Azkar/pull/122), head `482ccab0eae376978a325f9b3904907f127f6571`; exact-head CI run #48786019437 failed Kotlin compilation (APK skipped). **Documentation/archive candidate:** [Draft PR #121](https://github.com/Mohammedazizhedia/Azkar/pull/121); then-current head `214a22e1d71f5419734ddeabce65ac4700b1c810` passed run #48800507434; subsequent blueprint, ledger and register commits require a fresh exact-head run.  
 **Rule:** workstreams may proceed in parallel only when they do not edit the same files or shared data contracts. Every percentage is a scoped estimate, not whole-app completion.
 
 ## 0. Recovery checkpoint — 2026-12-11 12:31 UTC
@@ -90,3 +90,12 @@ See [Feature Source of Truth](docs/FEATURE_SOURCE_OF_TRUTH.md) for the per-featu
 - No APK/Release dispatch, app identity change, version/build change or signing migration without separate explicit approval.
 - CI is not device acceptance. No feature is marked fully accepted until the required Android phone and Huawei MatePad tests are recorded.
 - Percentages remain scoped estimates and must be updated only with evidence.
+
+
+## 4. Controlled reconstruction workstream — selected
+
+- Follow [REBUILD_BLUEPRINT.md](docs/REBUILD_BLUEPRINT.md) and record every file in [the reconstruction ledger](docs/rebuild/FILE_LEDGER.md).
+- First unit: REBUILD-001 — Dhikr identity, placement lifecycle, counters and group/subgroup hierarchy. Do not code until Pass A (current main and live candidate) and Pass B (archive/historical branches) are both reconciled.
+- Initial findings: PR #122 contains a domain Move helper that preserves placement ID, but its membership-matrix persistence path currently rebuilds a destination placement with a new ID even when the UI describes the action as Move. Empty group/subgroup definitions are not independently persisted. Copy count behavior is not unresolved: the approved 2026-12-10 rule snapshots the source placement's effective count into the copied placement.
+- Retain the stable-sort optimization from PR #122 for later acceptance: the candidate replaces an O(n²)-prone comparator with stable O(n log n) sorting. It remains subject to exact-head CI and regression tests.
+- PR #122 remains unmerged and its exact-head Kotlin CI failure must be corrected before it can be considered for integration. No merge or APK build is authorized by this workstream.
