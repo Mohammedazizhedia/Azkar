@@ -4,6 +4,7 @@
 - [x] Create isolated stacked branch and Draft PR #103 based on encyclopedia-management PR #98.
 - [x] Extract the shared `Dhikr` UI model without changing its fields or package-level API.
 - [x] Extract color contrast/accessibility helpers without changing their calculations.
+- [x] Extract the editorial-status color mapping without changing its status-to-color mapping.
 - [ ] Verify exact-head CI for PR #103 after the latest source commit; fix any compile/test/lint regression before further risky extraction.
 - [ ] Inventory every route, screen, state owner, repository, service, permission, background worker, widget entry point and persistence key before moving ownership.
 - [ ] Extract cohesive feature screens/components into focused files/packages while preserving callback contracts and BackHandler/navigation behavior.
