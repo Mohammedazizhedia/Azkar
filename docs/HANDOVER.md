@@ -23,7 +23,7 @@
 ## Active PR topology
 
 - **Current source integration candidate:** [Draft PR #122](https://github.com/Mohammedazizhedia/Azkar/pull/122), head `482ccab0eae376978a325f9b3904907f127f6571`. Exact-head run #48786019437 failed Kotlin compilation at `MainActivity.kt:4557`; APK job was skipped. It is not merged. P0 blockers: Move/Copy identity/progress, independent empty-group persistence and imported editorial provenance.
-- **Documentation/archive candidate:** [Draft PR #121](https://github.com/Mohammedazizhedia/Azkar/pull/121), head `edba40cdc1efaefcdaaf7951019aacab20ad6e9b`. Exact-head run #48785883630 passed source/Kotlin/test/lint checks; APK job was skipped. It remains Draft/open/unmerged.
+- **Documentation/archive candidate:** [Draft PR #121](https://github.com/Mohammedazizhedia/Azkar/pull/121). Pre-refresh head `edba40cdc1efaefcdaaf7951019aacab20ad6e9b` passed run #48785883630 (APK skipped); the latest source-of-truth/status documentation updates require a new exact-head run. It remains Draft/open/unmerged.
 
 - **MainActivity:** #103 → #104 → #105 → #106 → #107 → #108 → #109. Treat as one stacked chain. The safety backup is preserved at `safety/mainactivity-pre-decomposition-2026-12-11`.
 - **Prayer:** #99 → #110 → #111 → #112. Treat as one stacked chain; retain the date-mismatch guard.
