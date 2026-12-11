@@ -323,17 +323,9 @@ fun UserDhikrGroupManagementPanel(
             },
             confirmButton = {
                 TextButton(onClick = {
-                    val latest = runCatching { controller.load() }.getOrNull()?.groups?.firstOrNull { it.id == group.id }
-                    if (latest != null) {
-                        val toRemove = latest.dhikrIds.filterNot { it in memberSelection }
-                        val toAdd = memberSelection.filterNot { it in latest.dhikrIds }
-                        mutate {
-                            controller.load()
-                            toRemove.forEach { id -> controller.removeDhikr(group.id, id, System.currentTimeMillis()) }
-                            toAdd.forEach { id -> controller.addDhikr(group.id, id, System.currentTimeMillis()) }
-                            val ordered = memberOrder.filter { it in memberSelection } + (memberSelection - memberOrder.toSet()).toList()
-                            controller.reorderDhikr(group.id, ordered, System.currentTimeMillis())
-                        }
+                    mutate {
+                        val ordered = memberOrder.filter { it in memberSelection } + (memberSelection - memberOrder.toSet()).toList()
+                        controller.replaceDhikrMembers(group.id, ordered, System.currentTimeMillis())
                     }
                     pendingMembersGroup = null
                 }) { Text("حفظ الأذكار") }

@@ -86,6 +86,23 @@ class UserDhikrGroupManagementController(
         update { UserDhikrGroupOperations.removeDhikr(it, groupId, dhikrId, nowEpochMillis) }
 
     @Synchronized
+    fun replaceDhikrMembers(
+        groupId: String,
+        orderedDhikrIds: List<String>,
+        nowEpochMillis: Long
+    ): UserDhikrGroupTree = update { tree ->
+        val group = tree.groups.singleOrNull { it.id == groupId }
+            ?: throw IllegalArgumentException("User group must exist exactly once: $groupId")
+        require(orderedDhikrIds.all { it.isNotBlank() } && orderedDhikrIds.distinct().size == orderedDhikrIds.size) {
+            "Dhikr members must be nonblank and unique"
+        }
+        require(nowEpochMillis >= group.updatedAtEpochMillis) { "Updated time cannot move backwards" }
+        UserDhikrGroupTree(tree.groups.map { item ->
+            if (item.id == groupId) item.copy(dhikrIds = orderedDhikrIds, updatedAtEpochMillis = nowEpochMillis) else item
+        })
+    }
+
+    @Synchronized
     fun moveDhikr(
         sourceGroupId: String,
         destinationGroupId: String,

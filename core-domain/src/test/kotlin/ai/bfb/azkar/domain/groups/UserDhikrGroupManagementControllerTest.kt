@@ -77,6 +77,19 @@ class UserDhikrGroupManagementControllerTest {
     }
 
     @Test
+    fun replacingMembershipAndOrderUsesOneAtomicRepositorySave() {
+        val repository = InMemoryRepository()
+        val controller = UserDhikrGroupManagementController(repository)
+        controller.create("root", "المجموعة", 10L)
+        val savesBefore = repository.saves
+
+        controller.replaceDhikrMembers("root", listOf("d2", "d1"), 11L)
+
+        assertEquals(savesBefore + 1, repository.saves)
+        assertEquals(listOf("d2", "d1"), controller.load().groups.single().dhikrIds)
+    }
+
+    @Test
     fun invalidDhikrOrderDoesNotPersist() {
         val repository = InMemoryRepository()
         val controller = UserDhikrGroupManagementController(repository)
