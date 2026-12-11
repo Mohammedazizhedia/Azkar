@@ -49,3 +49,21 @@ Therefore the live count at this review is 105 branches and 95 PRs, with 24 open
 3. Update stale roadmap pointers only after preserving their exact prior content.
 4. Do not merge, delete, force-push or rename historical branches during recovery.
 5. Do not claim Android instrumentation execution or physical-device acceptance from instrumentation source compilation.
+
+
+## Reconciliation of the 24 open PRs — 2026-12-11
+
+The following mapping prevents duplicate work while preserving each original branch/PR as evidence:
+
+| PR group | Consolidation decision |
+|---|---|
+| #91, #96, #102, #113 | Their unique documentation artifacts are present in this recovery branch: Daily Plan integration handover, Optimization audit, Prayer/Calendar design specification, and the active workstream state. Root status files were rewritten into concise canonical records; old main snapshots are preserved in the archive. These PRs are superseded by #121 as a single documentation candidate; keep their branches until #121 is accepted. |
+| #92, #93, #94 | Verified unused XLSX helpers, unreferenced legacy dashboard composables, and 16 unused imports were ported into #122 in commits `afda1dbc016f6e0305152ce3bb908a076dc9ad9a` and `4a09e39fc9b9877f696d8155be91d1b3b7c3b2c4`. Standalone PRs remain open as provenance until #122 passes and is accepted. |
+| #95, #97, #98, #99, #101, #103–#112 | Their code/test work is represented in the consolidated source candidate #122. #98 is an ancestor/overlap of #103 and must not be merged independently. |
+| #100 | Closed unmerged as a divergent alternative; PR #99 is the single prayer countdown refresh path. |
+| #121 | This documentation/archive candidate. |
+| #122 | This source integration candidate. It remains Draft/open and has data-integrity blockers documented in its review conversation and issues #2, #8, #14, #114. |
+
+At the time of this addendum, #122 head `4a09e39fc9b9877f696d8155be91d1b3b7c3b2c4` and #121's documentation CI were awaiting exact-head runs. Earlier successful CI runs on older heads do not validate these updates.
+
+No PR was merged, no original branch was deleted, and no user data or release identity was changed.
