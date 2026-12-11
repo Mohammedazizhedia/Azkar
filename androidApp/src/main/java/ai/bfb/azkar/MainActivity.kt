@@ -8474,18 +8474,7 @@ private fun CurtainActionCard(
     }
 }
 
-private fun adhkarCategoryIcon(id: String): ImageVector = when (id) {
-    "morning" -> Icons.Default.WbSunny
-    "evening" -> Icons.Default.Nightlight
-    "after_prayer" -> Icons.Default.Mosque
-    "sleep" -> Icons.Default.Bedtime
-    "occasions" -> Icons.Default.Event
-    "ruqyah" -> Icons.Default.Shield
-    "daily_awrad" -> Icons.Default.AutoAwesome
-    "hijab_verses" -> Icons.Default.Book
-    "favorites" -> Icons.Default.Favorite
-    else -> Icons.Default.LibraryBooks
-}
+
 
 
 
