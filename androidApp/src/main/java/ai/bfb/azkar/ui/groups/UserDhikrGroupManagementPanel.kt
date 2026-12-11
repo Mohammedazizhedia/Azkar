@@ -80,6 +80,7 @@ fun UserDhikrGroupManagementPanel(
     var editingGroup by remember { mutableStateOf<UserDhikrGroup?>(null) }
     var creatingParentId by remember { mutableStateOf<String?>(null) }
     var groupName by remember { mutableStateOf("") }
+    var groupEditorOpen by remember { mutableStateOf(false) }
     var pendingMembersGroup by remember { mutableStateOf<UserDhikrGroup?>(null) }
     var memberSelection by remember { mutableStateOf<Set<String>>(emptySet()) }
     var pendingDelete by remember { mutableStateOf<UserDhikrGroup?>(null) }
@@ -114,6 +115,7 @@ fun UserDhikrGroupManagementPanel(
                 editingGroup = null
                 creatingParentId = null
                 groupName = ""
+                groupEditorOpen = true
             },
             modifier = Modifier.fillMaxWidth(),
             enabled = error == null && tree.groups.size < SharedPreferencesUserDhikrGroupRepository.MAX_GROUPS
@@ -208,9 +210,9 @@ fun UserDhikrGroupManagementPanel(
         }
     }
 
-    if (editingGroup != null || creatingParentId != null || (groupName.isNotEmpty() && editingGroup == null && creatingParentId == null)) {
+    if (groupEditorOpen) {
         AlertDialog(
-            onDismissRequest = { editingGroup = null; creatingParentId = null; groupName = "" },
+            onDismissRequest = { groupEditorOpen = false; editingGroup = null; creatingParentId = null; groupName = "" },
             title = { Text(when { editingGroup != null -> "إعادة تسمية المجموعة"; creatingParentId != null -> "إنشاء مجموعة فرعية"; else -> "إنشاء مجموعة رئيسية" }) },
             text = {
                 OutlinedTextField(
@@ -230,11 +232,11 @@ fun UserDhikrGroupManagementPanel(
                             if (target != null) controller.rename(target.id, groupName.trim(), System.currentTimeMillis())
                             else controller.create(UUID.randomUUID().toString(), groupName.trim(), System.currentTimeMillis(), parentId = parent)
                         }
-                        editingGroup = null; creatingParentId = null; groupName = ""
+                        groupEditorOpen = false; editingGroup = null; creatingParentId = null; groupName = ""
                     }
                 ) { Text("حفظ") }
             },
-            dismissButton = { TextButton(onClick = { editingGroup = null; creatingParentId = null; groupName = "" }) { Text("إلغاء") } }
+            dismissButton = { TextButton(onClick = { groupEditorOpen = false; editingGroup = null; creatingParentId = null; groupName = "" }) { Text("إلغاء") } }
         )
     }
 
