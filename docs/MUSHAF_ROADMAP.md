@@ -1,11 +1,23 @@
 # خارطة طريق المصحف — Mushaf Product & Engineering Roadmap
-**آخر تحديث:** 2026-12-08  
+**آخر تحديث:** 2026-12-11  
 **المرجع التنفيذي:** [البرومبت الرئيسي — المصحف](المصحف.md)  
 **حالة التنفيذ الفنية:** [MUSHAF_INTEGRATION_STATUS.md](quran/MUSHAF_INTEGRATION_STATUS.md)  
 **المستودع:** https://github.com/Mohammedazizhedia/Azkar  
 **المتابعة الأساسية:** [Issue #5 — Quran / Mushaf integrity and offline reader audit](https://github.com/Mohammedazizhedia/Azkar/issues/5)
 
 > هذه خارطة عمل حية. علامات الإنجاز لا تعني الشيء نفسه: «مصدر موجود» غير «اختبار ناجح»، وغير «تم التحقق على جهاز»، وغير «اعتماد المستخدم».
+
+## الحالة الحالية المعتمدة — 2026-12-11
+
+هذه الفقرة هي ملخص الحالة الراهنة؛ الأقسام المؤرخة أدناه سجل تاريخي ولا تُقرأ حالات «pending» القديمة على أنها الحالة الحالية.
+
+- **الكتالوج:** نُشر الكتالوج الموقّع بنجاح في Actions run [#48434660875](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48434660875). فرع `quran-content` مخصص لنشر المحتوى، ويحتوي `catalog.json` وتوقيعه وبصمته وحزمة Tanzil Hafs/Uthmani v1.1. رابط الكتالوج: [catalog.json](https://raw.githubusercontent.com/Mohammedazizhedia/Azkar/quran-content/catalog.json).
+- **صفحات المصحف:** الكتالوج يشير إلى Quran.ws/KFGQPC `data-v0.7.0`، 604 صفحات، على مصدره الثابت؛ لا تُعاد استضافة الأرشيف في فرع التطبيق.
+- **كود Android على main:** قارئ الآيات، Focus Mode، Study Lens، لوحة الدراسة اللوحية، Download Center، التحقق من توقيع الكتالوج، ومسارا تثبيت منفصلان لـ`quran_text` و`madinah_pages` موجودة في المصدر.
+- **التحقق الآلي:** PR #83 run #48423136455 وPR #85 run #48431109062 اجتازا اختبارات Kotlin والوحدات وتجميع مصادر Android tests وLint والتحقق من حزم القرآن؛ وظيفة APK كانت متخطاة.
+- **ما لم يثبت بعد:** لم يُثبت تنزيل الحزم وتثبيتها وقراءتها دون اتصال على Huawei MatePad 2023 وهاتف Android. نجاح النشر أو CI لا يساوي قبولًا على الجهاز.
+- **المحتوى الإضافي:** لا تزال حزم التفسير والترجمة والتجويد ومعاني الكلمات والتلاوة خاضعة لتوفير مصدر/ترخيص/حزمة منفصلة؛ لا تُعرض كأنها مثبتة.
+- **الحوكمة:** `quran-content` فرع نشر بيانات وليس فرع مصدر Android، فلا يُدمج داخل `main`.
 
 ## مقياس الحالة
 
