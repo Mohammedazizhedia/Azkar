@@ -1,0 +1,51 @@
+# Branch review and retention decisions — 2026-12-11
+
+**Repository:** `Mohammedazizhedia/Azkar`  
+**Pre-consolidation baseline:** `main` at `189c471dcf6932bc8c57a896dddc6657093b8651`  
+**Policy:** Archive/supersede for navigation only. No branch is deleted or rewritten.
+
+## Live inventory reconciliation
+
+The retained `BRANCH_RETENTION_INDEX.md` is an immutable pre-consolidation snapshot:
+
+- 103 branches and 93 PRs at the snapshot point.
+- 22 open PRs and 71 closed PRs (40 merged, 31 closed without merge).
+- 11 branches without an associated PR: 8 unclassified work branches plus `main`, `quran-content`, and the MainActivity safety branch.
+
+Two recovery branches were created after that snapshot:
+
+| Branch | Current reviewed head | PR | Status |
+|---|---|---|---|
+| `chore/project-consolidation-2026-12-11` | `331f743b7017a787405dce770000a943ee965d59` at review start | #121 | Active documentation/archive candidate; CI pending |
+| `integration/source-consolidation-2026-12-11` | `bad5657877ba9d4c92e2087287ea9b64e57b9252` at review start | #122 | Active source integration candidate; CI in progress |
+
+Therefore the live count at this review is 105 branches and 95 PRs, with 24 open PRs. The original inventory remains a historical snapshot; the two new recovery branches are recorded here rather than rewriting its baseline.
+
+## Review of the eight formerly unclassified branches
+
+| Branch | Evidence compared with current `main` | Decision |
+|---|---|---|
+| `docs/v11-adhkar-verification-ledger-2026-12-09` | Same ledger path exists on main. Branch blob `788a991d069e70893beb2f8816b42a94b45a3d2a` is 3,621 lines; main blob `da491c25287fc173b1d05bf0b02c46a7b54a15e6` is 3,674 lines and includes later Al-Mulk/source-projection corrections. | Superseded by main; retain branch as historical evidence. |
+| `feature/adhkar-experience-redesign-2026-12-08-clean` | Branch MainActivity is 6,934 lines (blob `71e7fd181c270361a0a5ab6b3996be9844121c55`); main is 8,377 lines (blob `a84cf420663a6021208c8e4bf54cacc8c89e797a`). The visibility/undo scope logic from its final commits is present on main with Daily Plan session-specific state, later drawer behavior and drag/drop. Main also retains the visibility regression test. | Superseded by main; do not transplant the older MainActivity. |
+| `feature/bubble-experience-main-integration-2026-12-09` | Its final commits are transfer/handover notes for PR #71. The implementation was superseded by merged PRs #52, #77 and #87; current bubble/service/chain files are present on main. | Superseded by merged bubble line; retain as historical handover only. |
+| `feature/daily-plan-dhikr-session-2026-12-07` | Its final source commit replaces reorder arrows with labelled menus. Current main has true drag handles for category/subgroup/dhikr ordering and a newer acceptance checklist in `docs/TEST_PLAN.md`. | Superseded by main's drag-and-drop implementation; do not reintroduce menu-only ordering. |
+| `feature/mushaf-reader-redesign-2026-12-07` | Its QuranReaderScreen blob `741cd339fe9598707ac3162bf177c7d82b606a80` is 925 lines and lacks the later Focus Mode/Study Lens flow. Main's QuranReaderScreen is 1,182 lines and includes Focus Mode, context-preserving Study Lens, adaptive tablet pane and TalkBack action. | Superseded by current main Quran reader. |
+| `fix/curtain-cards-icons-reorder-2026-12-09` | Its final commit adds an older 13-line acceptance checklist to `docs/TEST_PLAN.md`. Main has the later 574-line plan with drag/drop cancellation, accessibility, edge auto-scroll and device checks. | Checklist superseded by main test plan; retain branch for history. |
+| `work/complete-mushaf-download-center-2026-12-08` | Its final workflow commit enables a manual Release APK path (`build_release_apk=true`), which conflicts with the current approved Debug-only evaluation policy. Main has the later 1,182-line reader, 483-line Download Center and current verification workflow without PR APK generation. | Do not merge this branch or its workflow. Its implementation history is superseded by main/merged Quran work. |
+| `work/mushaf-download-center-integrity` | Its final commit is a documentation checkpoint. Its reader (1,122 lines), Download Center (462 lines) and Mushaf roadmap (355 lines) are older than main (1,182 / 483 / 453 lines respectively). Main includes the Study Lens, published signed catalog and later package paths. | Superseded by main; retain as historical implementation record. |
+
+## Retain permanently during recovery
+
+- `main`: production source baseline.
+- `quran-content`: published content branch, not an app-source branch. It contains `catalog.json`, detached signature/checksum and the Tanzil ZIP; do not merge this content branch into Android source.
+- `safety/mainactivity-pre-decomposition-2026-12-11`: exact MainActivity safety snapshot; preserve unchanged.
+- All branches backing open PRs until their work is integrated and verified or explicitly rejected.
+- All merged and closed-unmerged branches until final app acceptance and explicit deletion approval.
+
+## Non-destructive next actions
+
+1. Keep PR #121 and #122 separate: documentation/archive versus source integration.
+2. Update current docs to distinguish the 22 pre-consolidation open PRs from the two new recovery PRs and their pending CI.
+3. Update stale roadmap pointers only after preserving their exact prior content.
+4. Do not merge, delete, force-push or rename historical branches during recovery.
+5. Do not claim Android instrumentation execution or physical-device acceptance from instrumentation source compilation.
