@@ -4,7 +4,7 @@
 
 | Workstream | Estimated completion | Current state |
 |---|---:|---|
-| Prayer redesign | **20%** | Design spec recorded; screen audited; countdown refresh tests passed; two safe structural extractions are in CI. Actual visual redesign and interaction acceptance remain open. |
+| Prayer redesign | **20%** | Design spec recorded; screen audited; countdown refresh tests passed; one structural extraction passed CI; the second is in CI. Actual visual redesign and interaction acceptance remain open. |
 | Optimization (cross-cutting) | **60%** | High-impact IO/recomposition/list-index optimizations passed exact-head CI. Real-device profiling, remaining cleanup review and acceptance remain open. |
 | MainActivity architecture decomposition | **15%** | Safety backup verified; six small production helpers extracted across PRs #104–#109 with exact-head CI success. MainActivity remains large; state/navigation/service separation remains. |
 | Azkar management / settings / occasions | **60%** | Management/count-rule/placement/occasion foundations and settings work exist in PR #98 and related work. UI completion, import-on-device regression, hierarchy/reorder acceptance remain. |
@@ -36,7 +36,7 @@ Optimization is an explicit cross-cutting workstream alongside feature delivery 
 ## Prayer redesign — active, not complete
 - [x] Design scope documented in PR #102.
 - [x] Countdown refresh policy covered by PR #110.
-- [x] Resolver extraction PR #111 opened; exact-head CI pending.
+- [x] Resolver extraction PR #111 exact-head CI run #48770090665 passed.
 - [x] Expandable section header extraction PR #112 opened; exact-head CI pending.
 - [ ] Implement approved visual hierarchy, compact prayer cards, previous/next prayer focus and responsive layout.
 - [ ] Add independent per-prayer quick adjustment with explicit confirmation, preserving existing settings and calculation rules.
@@ -57,7 +57,7 @@ Optimization is an explicit cross-cutting workstream alongside feature delivery 
 - PR #99: run #48665230887 success on `09552f221b89870db34c52e85c6858e18e88124e`.
 - PR #101: run #48767801498 success on `cd97b23fa7b7fa8b381dadfc59a48b085275af99`.
 - PR #110: run #48767191799 success on `ccf4e40a3cf6be3b6a8670199ecba0b4af036ed5`.
-- PR #111: run #48770090665 in progress on `49897cbd84d8fc0b1fcf0f94c809be8d43b96ceb`.
+- PR #111: run #48770090665 success on `49897cbd84d8fc0b1fcf0f94c809be8d43b96ceb`.
 - PR #112: run #48771619279 in progress on `e247d6b9b9d6f0fbba774fe76b544f775fcdb1b0`.
 - PR #109: run #48767582192 success on `caebf11e2678d08684c100e36adf683d595ac997`.
 - PR #103: run #48736511583 success on `810cdc0c17d3d1bbddc9a94e7254c6b64accde97`.
