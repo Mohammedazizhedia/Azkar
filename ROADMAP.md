@@ -2,8 +2,16 @@
 
 **Updated:** 2026-12-11  
 **Baseline:** `main` at `189c471dcf6932bc8c57a896dddc6657093b8651`.  
-**Current source integration candidate:** [Draft PR #122](https://github.com/Mohammedazizhedia/Azkar/pull/122); combined exact-head CI pending.  
+**Current source integration candidate:** [Draft PR #122](https://github.com/Mohammedazizhedia/Azkar/pull/122), head `bad5657877ba9d4c92e2087287ea9b64e57b9252`; exact-head CI run #48780475211 passed (APK skipped). **Documentation/archive candidate:** [Draft PR #121](https://github.com/Mohammedazizhedia/Azkar/pull/121), latest reviewed head `327f043b7356c9b41b3e05a9029669653a46721e`; exact-head CI pending.  
 **Rule:** workstreams may proceed in parallel only when they do not edit the same files or shared data contracts. Every percentage is a scoped estimate, not whole-app completion.
+
+## 0. Recovery checkpoint — 2026-12-11 12:31 UTC
+
+- Live Git inventory: 105 branches / 95 PRs / 24 open PRs. The archived 103-branch inventory is the pre-consolidation snapshot.
+- Nine status snapshots match their original blobs exactly. Eight formerly unclassified branches are reviewed as superseded and retained; no refs were deleted.
+- Issue #1 now routes to this roadmap; its previous body is preserved in the archive.
+- Branch review: [BRANCH_REVIEW_2026-12-11.md](docs/archive/project-consolidation-2026-12-11/BRANCH_REVIEW_2026-12-11.md).
+- Recovery audit: [PROJECT_RECOVERY_AUDIT_2026-12-11.md](docs/PROJECT_RECOVERY_AUDIT_2026-12-11.md).
 
 ## 1. Current workstreams
 
