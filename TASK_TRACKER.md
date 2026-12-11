@@ -118,3 +118,11 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - [ ] Run exact-head CI for this protection batch before UI/DI integration.
 - [ ] After CI, inspect current Compose/navigation/state patterns and connect the hierarchical repository to the existing management screen without changing progress identity.
 - No device preferences were read or changed; no APK, Release, merge, or main update.
+
+
+## Management command layer — 2026-12-11
+- [x] Added a platform-neutral `UserDhikrGroupManagementController` facade over the V2 repository and validated domain operations.
+- [x] Added controller tests for create/rename/nested groups, stable IDs and membership, reorder/reparent, explicit subtree deletion, and no-save-on-invalid-command.
+- [ ] Exact-head CI for this command-layer batch.
+- [ ] Replace both legacy V1 UI call paths together before any V2 UI write is enabled; otherwise the downgrade fingerprint correctly detects a conflict.
+- [ ] Build the hierarchy-aware settings and selection UI on the unified controller, then test on phone/tablet and RTL.

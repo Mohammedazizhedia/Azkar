@@ -202,3 +202,9 @@ V1 storage key custom_dhikr_groups_v1 and preference file azkar_custom_groups ar
 | SharedPreferencesUserDhikrGroupRepository + Android tests | SHA-256 fingerprint is computed from exact UTF-8 V1 projection bytes; fingerprint, V1 and V2 are committed atomically. V2 is decoded before compatibility validation so malformed canonical JSON remains a codec error. | If V1 is absent/changed or fingerprint is absent, loading fails closed and preserves both payloads. No automatic V1/V2 winner selection; no device data touched. | IMPLEMENTED — exact-head CI pending | Added tests for changed V1, missing fingerprint, unchanged projection and corrupt V2. Pre-change exact-head CI: run 48862715096 passed; APK job skipped. |
 
 The fingerprint is a conflict detector, not a merge mechanism. Explicit recovery/reconciliation is still required before any rollout to device data.
+
+
+## Management command facade — 2026-12-11
+| Candidate | Pass A | Pass B | Disposition | Evidence |
+|---|---|---|---|---|
+| UserDhikrGroupManagementController | Pure Kotlin facade; all mutations delegate to existing validated domain operations and repository save; no Android/Compose dependency. | Tests cover persisted hierarchy, stable IDs/membership, reorder, reparent, explicit subtree deletion and rejected-command no-save behavior. | IMPLEMENTED — exact-head CI pending | New core-domain source and test files. UI integration deliberately deferred until both V1 call sites are migrated together. |

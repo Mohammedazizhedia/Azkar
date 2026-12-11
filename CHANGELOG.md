@@ -1549,3 +1549,9 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - Added an atomic SHA-256 fingerprint for the V1 compatibility projection alongside V2/V1 saves.
 - V2 loading now rejects changed, missing, or un-fingerprinted V1 compatibility data rather than silently losing edits made by an older app version. Corrupt V2 remains fail-closed.
 - Added Android regression coverage. This source change awaits its own exact-head CI; device preferences remain untouched and no UI/DI wiring is claimed.
+
+
+## 2026-12-11 — User-group management command layer
+- Added a platform-neutral controller facade that loads, validates, applies and persists hierarchical user-group commands through the V2 repository contract.
+- Added tests for hierarchy, membership, stable IDs, reordering, subgroup moves, explicit subtree deletion and failed-command atomicity.
+- UI remains on V1 until both existing MainActivity call paths can be migrated together; this avoids a mixed-version write conflict. Exact-head CI pending.

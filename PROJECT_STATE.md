@@ -2465,3 +2465,11 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - Corrupt V2 remains a codec failure before projection checks.
 - Android tests cover changed V1 preservation, missing fingerprint, unchanged projection, and corrupt V2.
 - This protection change requires a new exact-head CI run. Repository is still not connected to DI/UI; no device preferences or user data were read/written; no APK/Release, merge, or main update.
+
+
+## User-group management command layer — 2026-12-11
+- Added `UserDhikrGroupManagementController` in core-domain as the single application-facing command facade for loading and mutating the V2 user-owned hierarchy.
+- Commands cover create, rename, sibling reorder, subgroup reparent, add/remove/move dhikr, and explicit group/subtree deletion. Operations are validated by `UserDhikrGroupOperations` before repository persistence.
+- Added unit tests for persisted hierarchy/stable IDs, reorder/reparent/delete, and no persistence after invalid commands.
+- Existing UI remains V1-backed in two MainActivity paths. Do not enable V2 writes from UI until both paths migrate together; otherwise the V1 fingerprint will correctly report a conflict.
+- Exact-head CI for this batch pending. No device data touched; no APK/Release, merge, or main update.

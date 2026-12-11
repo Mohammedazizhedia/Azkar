@@ -1556,3 +1556,11 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - [ ] Exact-head CI for this protection commit.
 - [ ] Only after green CI: map Compose/navigation/state ownership and integrate hierarchical group management into the existing UI.
 - [ ] Keep device migration read-only until a backup-backed reconciliation plan is reviewed.
+
+
+## Hierarchical user-group command layer — 2026-12-11
+- [x] Add platform-neutral controller facade for all group and membership commands.
+- [x] Add controller regression tests for successful and rejected commands.
+- [ ] Validate this commit in exact-head CI.
+- [ ] Migrate both V1 call sites in MainActivity in one coordinated change; no mixed V1/V2 writes.
+- [ ] Render root/subgroup hierarchy, collapse/expand, subgroup create/rename/reparent, member add/remove/move, and sibling ordering.

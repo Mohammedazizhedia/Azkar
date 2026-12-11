@@ -1,0 +1,70 @@
+package ai.bfb.azkar.domain.groups
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertThrows
+import org.junit.Test
+
+class UserDhikrGroupManagementControllerTest {
+    private class InMemoryRepository : UserDhikrGroupRepository {
+        var tree = UserDhikrGroupTree(emptyList())
+        var saves = 0
+        override fun loadTree(): UserDhikrGroupTree = tree
+        override fun saveTree(tree: UserDhikrGroupTree) {
+            this.tree = tree
+            saves++
+        }
+    }
+
+    @Test
+    fun commandsPersistHierarchyAndPreserveStableGroupAndDhikrIds() {
+        val repository = InMemoryRepository()
+        val controller = UserDhikrGroupManagementController(repository)
+
+        controller.create("root", "الرئيسية", 10L)
+        controller.create("child", "الصباحية", 11L, parentId = "root")
+        controller.addDhikr("child", "dhikr-stable-1", 12L)
+        controller.rename("child", "أذكار الصباح", 13L)
+
+        val loaded = controller.load()
+        assertEquals(listOf("root", "child"), loaded.groups.map { it.id })
+        assertEquals("root", loaded.groups.single { it.id == "child" }.parentId)
+        assertEquals("أذكار الصباح", loaded.groups.single { it.id == "child" }.name)
+        assertEquals(listOf("dhikr-stable-1"), loaded.groups.single { it.id == "child" }.dhikrIds)
+        assertEquals(4, repository.saves)
+    }
+
+    @Test
+    fun reorderMoveAndDeleteArePersistedAsValidatedTree() {
+        val repository = InMemoryRepository()
+        val controller = UserDhikrGroupManagementController(repository)
+        controller.create("root-a", "أ", 10L)
+        controller.create("root-b", "ب", 11L)
+        controller.create("child", "فرعية", 12L, parentId = "root-a")
+        controller.addDhikr("child", "d1", 13L)
+
+        controller.moveSubgroup("child", "root-b", 14L)
+        controller.reorderSiblings(null, listOf("root-b", "root-a"))
+        val beforeDelete = controller.load()
+        assertEquals("root-b", beforeDelete.groups.single { it.id == "child" }.parentId)
+        assertEquals(listOf("root-b", "root-a"), beforeDelete.groups.filter { it.parentId == null }.map { it.id })
+
+        assertThrows(IllegalArgumentException::class.java) { controller.delete("root-b") }
+        val afterDelete = controller.delete("root-b", deleteSubgroups = true)
+        assertEquals(listOf("root-a"), afterDelete.groups.map { it.id })
+        assertEquals(1, afterDelete.groups.size)
+    }
+
+    @Test
+    fun failedCommandDoesNotPersistAnyPartialChange() {
+        val repository = InMemoryRepository()
+        val controller = UserDhikrGroupManagementController(repository)
+        controller.create("root", "رئيسية", 10L)
+        val savesBefore = repository.saves
+
+        assertThrows(IllegalArgumentException::class.java) {
+            controller.create("child", "فرعية", 11L, parentId = "missing")
+        }
+        assertEquals(savesBefore, repository.saves)
+        assertEquals(listOf("root"), repository.tree.groups.map { it.id })
+    }
+}
