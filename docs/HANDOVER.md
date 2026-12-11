@@ -85,3 +85,17 @@
 - REBUILD-002 import path is present and comparatively robust in main: SAF reads on IO, 10 MiB bounded read, MIME/name/signature detection, strict UTF-8, CSV parser, XLSX bounded parser. The user's actual import failure has not been reproduced; parser unit tests are not a full Android document-provider acceptance test.
 - Current main's visibility history feature is already present and matches historical source; do not duplicate it.
 - PR #122 includes useful tests and features but exact-head Kotlin CI failed. PR #121's latest documentation head needs fresh exact-head CI.
+
+
+## Reconstruction handover — multi-feature checkpoint 2026-12-11 15:00 UTC
+
+- Master rules: `docs/REBUILD_BLUEPRINT.md`; per-file sources/acceptance: `docs/rebuild/FILE_LEDGER.md`; feature map: `docs/FEATURE_SOURCE_OF_TRUTH.md`.
+- Dhikr/data integrity and import are the first priority. Move must preserve placement ID across all user-owned stores. Imported source reliability labels must not become editorial VERIFIED. The user's import failure remains unreproduced without the actual file.
+- Daily Plan and Hijri core are already in main; candidate indexing is a useful optimization. Preserve prayer-specific navigation callback.
+- Prayer candidate extraction/refresh changes are useful but not integrated into main. The requested prayer redesign is not implemented; PR #102 is spec only.
+- Quran offline installer/worker already exist in main; candidate package IO backgrounding is a useful optimization. Preserve signature/license and page mapping contracts.
+- Bubble/curtain features are integrated; test lifecycle and device restrictions before further work.
+- Widget Studio has a real Glance/Studio implementation, but the old spec was stale. It has 24 bundled templates, a 500-item independent text library, limited actions and no image backgrounds/import-export. Device resize and concurrent counter taps need verification.
+- Settings include home image backgrounds, independent theme, font and card customization, preview/cancel/apply; IBM Plex and other Arabic fonts are bundled. Full design system coverage and WCAG contrast remain open.
+- Native ArkTS/ArkUI module is absent. Android compatibility is not native HarmonyOS parity.
+- PR #121 current docs head needs exact-head CI; PR #122 exact-head Kotlin CI fails. No merge/build/device test is claimed.
