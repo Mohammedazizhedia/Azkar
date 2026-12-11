@@ -34,8 +34,8 @@ No silent bulk transfers. No destructive cleanup during this ledger's active rev
 | `SharedPreferencesDhikrPersonalizationRepository.kt` | PR #122 | Timing-note persistence and stable O(n log n) sorting observed | Preference compatibility, tests, ordering edge cases pending | DEFER |
 | `ContentModels.kt` | PR #122 | Adds group order and occasion triggers; schema version remains 1 | Codec/schema/merge/import/export compatibility pending | DEFER |
 | `ContentPackageJsonValidator.kt` | PR #122 | Optional groupOrder and occasionTriggers accepted | Strict malformed input and codec symmetry pending | DEFER |
-| `AdhkarXlsxImporter.kt` | PR #122 | Large deletion-heavy diff identified | Full semantic and fixture comparison pending | DEFER |
-| `AzkarEncyclopediaJsonImporter.kt` | PR #122 | V11/legacy source paths and occasion metadata observed | Full source fidelity and fixture coverage pending | DEFER |
+| `AdhkarXlsxImporter.kt` | PR #122 | Timing-note import and explicit-count handling added; 76 lines removed | Generic fallback title regresses; removed helper reachability and fixtures unverified | REWORK | Restore differentiated fallback; verify deleted helpers |
+| `AzkarEncyclopediaJsonImporter.kt` | PR #122 | Explicit titles/timing/triggers; no invented ijtihadi default | Generic title fallback regresses; alias conflicts/count parsing tests pending | REWORK | Preserve useful fallback titles and exact source data |
 | `MainActivity.kt` | PR #122 | Very large integration diff (1469 additions / 598 deletions) | Responsibility, routes, state, side effects and parity pending | DEFER |
 | `PrayerDashboardScreen.kt` | PR #122 | Substantial behavior/layout diff | Prayer calculations and interaction parity pending | DEFER |
 | `DhikrPlacementOperations.kt` | PR #122 | Move preserves placement ID; copy generates new placement ID | Destination group existence/parent integrity not enforced | DEFER / REWORK | ADR-RB-002 |
@@ -54,3 +54,6 @@ Detailed findings: [INITIAL_CANDIDATE_REVIEW_2026-12-11.md](INITIAL_CANDIDATE_RE
 - PR #122 placement operations: **DEFER / REWORK** (stable placement identity is valuable; destination taxonomy validation is missing).
 - Existing custom-group storage: **PRESERVE AS LEGACY INPUT**; no destructive preference migration.
 - No application code has been migrated or changed.
+
+
+Importer review details: `INITIAL_CANDIDATE_REVIEW_2026-12-11.md` (Importer-specific Pass B section).
