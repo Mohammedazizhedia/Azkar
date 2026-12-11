@@ -1,6 +1,6 @@
 # Azkar — Current Engineering Handover
 
-**Updated:** 2026-12-11 12:31 UTC  
+**Updated:** 2026-12-11 14:38 UTC  
 **Canonical main:** `189c471dcf6932bc8c57a896dddc6657093b8651`.  
 **Current recovery workspace:** `chore/project-consolidation-2026-12-11` — [Draft PR #121](https://github.com/Mohammedazizhedia/Azkar/pull/121), not merged.
 
@@ -58,3 +58,13 @@
 - Eight formerly unclassified branches are reviewed as superseded; see [BRANCH_REVIEW_2026-12-11.md](archive/project-consolidation-2026-12-11/BRANCH_REVIEW_2026-12-11.md). No branches or files were deleted.
 - PR #122 current exact head fails Kotlin compilation; earlier passing runs do not validate it. PR #121 current exact head passed its CI checks; both PRs remain Draft/open/unmerged. No APK was built and no branches or files were deleted.
 - Next: finish review of #121, then review #122's full source diff and integration boundaries. Do not merge either PR without separate approval.
+
+
+## Controlled reconstruction handover — 2026-12-11 14:38 UTC
+
+1. Start with [REBUILD_BLUEPRINT.md](REBUILD_BLUEPRINT.md); use [FILE_LEDGER.md](rebuild/FILE_LEDGER.md) for per-file evidence and acceptance.
+2. The first unit is REBUILD-001: Dhikr identity, placements, counters and group hierarchy. Its preliminary review is recorded in the ledger and is blocked pending the remainder of Pass B and data-integrity acceptance design.
+3. Important correction from the retained 2026-12-10 roadmap: Copy must snapshot the source placement's current effective count into a new independent placement. Do not reset it to the original default. Move must preserve the original placement ID and progress.
+4. PR #122's domain Move helper preserves identity, but its current matrix save path creates a new ID for destination membership. Empty groups/subgroups also lack independent durable definitions. These are real blockers; the candidate's group drag-and-drop and ordering code should be reused only after repository round-trip proof.
+5. The candidate's stable O(n log n) Dhikr ordering comparator is a useful optimization, pending exact-head CI/regression validation. No application source has been modified by the reconstruction setup.
+6. PR #121's run #48800507434 passed only at its earlier head `214a22e1d71f5419734ddeabce65ac4700b1c810`; later docs commits need fresh exact-head CI. PR #122 remains Draft and failed Kotlin compilation on head `482ccab0eae376978a325f9b3904907f127f6571`.
