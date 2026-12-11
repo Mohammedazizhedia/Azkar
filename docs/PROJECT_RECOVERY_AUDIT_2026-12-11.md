@@ -9,6 +9,8 @@
 
 ## 1. Executive conclusion
 
+The per-feature canonical path and mandatory two-pass review protocol are recorded in [FEATURE_SOURCE_OF_TRUTH.md](FEATURE_SOURCE_OF_TRUTH.md). It must be consulted and refreshed before every new task.
+
 The user's concern about project organization is supported by repository evidence. The main issue is not simply the number of files; it is that multiple competing status documents, overlapping PRs, and stacked branches describe the same work at different points in time. This makes it possible to continue from an outdated snapshot or to duplicate an already implemented feature.
 
 The recovery approach is therefore:
@@ -169,7 +171,7 @@ The next consolidation step is to replace the active status files with concise c
 
 ## 8. Next execution sequence
 
-- A draft source integration candidate now exists at [PR #122](https://github.com/Mohammedazizhedia/Azkar/pull/122). It combines selected #103–109, #99/#110–112, #95, #97 and #101 changes. Its exact-head CI is pending; it is not merged and does not represent completed MainActivity decomposition.
+- A draft source integration candidate exists at [PR #122](https://github.com/Mohammedazizhedia/Azkar/pull/122). It combines selected #103–109, #99/#110–112, #95, #97, #101 and the safe #92–94 cleanup ports. Its current exact head `482ccab0eae376978a325f9b3904907f127f6571` failed Kotlin compilation in run #48786019437; it is not merged and does not represent completed MainActivity decomposition.
 
 
 1. Complete the documentation consolidation on this branch and verify every archive copy against its source blob.
@@ -196,12 +198,12 @@ The next consolidation step is to replace the active status files with concise c
 
 ## 10. Live reconciliation after branch review — 2026-12-11 12:31 UTC
 
-- Live Git inventory: **105 branches / 95 PRs / 24 open PRs**. The 103-branch / 93-PR inventory remains a deliberately preserved pre-consolidation snapshot.
+- Live Git inventory at 14:08 UTC: **106 branches / 95 PRs / 24 open PRs**. The 103-branch / 93-PR inventory remains a deliberately preserved pre-consolidation snapshot.
 - Archive integrity: **9/9** status-file snapshots have exact matching Git blob SHAs.
 - Issue #1 has been changed into a navigation pointer. Its original 9,844-character body is preserved at [GITHUB_ISSUE_1_ROADMAP.md](archive/project-consolidation-2026-12-11/GITHUB_ISSUE_1_ROADMAP.md).
 - The eight formerly unclassified branches were compared against main and reviewed as superseded; evidence and retention decisions are in [BRANCH_REVIEW_2026-12-11.md](archive/project-consolidation-2026-12-11/BRANCH_REVIEW_2026-12-11.md). Their refs remain intact. No branches or historical files were deleted.
-- PR #122 head `bad5657877ba9d4c92e2087287ea9b64e57b9252` passed exact-head CI run #48780475211 (Kotlin/unit verification, Android test-source compilation, lint, Quran source-package validation and stable Debug keystore verification). APK generation was skipped. The PR remains Draft/open.
-- PR #121 head `327f043b7356c9b41b3e05a9029669653a46721e` had CI run #48783063900 pending at the time of this update. It remains Draft/open.
+- PR #122 current head `482ccab0eae376978a325f9b3904907f127f6571` failed exact-head Kotlin compilation in run #48786019437 at `MainActivity.kt:4557`; stable Debug signing passed and APK generation was skipped. The older successful run #48780475211 was for a prior head and is not current validation.
+- PR #121 current head `edba40cdc1efaefcdaaf7951019aacab20ad6e9b` passed exact-head run #48785883630 (Kotlin/tests/lint and stable Debug keystore checks; APK skipped). It remains Draft/open/unmerged.
 - The source review identified follow-up safety work: personalization JSON currently falls back silently to the original Dhikr object on parse failure; this belongs in P0 #114. The importer also maps a source-file label such as «موثوق» directly to internal `VERIFIED`; this conflicts with independent editorial authentication and must be corrected under #8 before imported records can be treated as approved.
 - Daily Plan corruption handling is stronger than the old issue #11 description: load fails visibly, raw backup export and explicit reset are provided, and instrumentation tests cover corrupt JSON preservation. Keep issue #11 open until the relevant tests are executed and missing-field cases are covered; do not treat the old issue text as current source truth.
 - The signed Quran catalog is on the separate `quran-content` publication branch; do not merge that branch into Android source. The reader's Focus Mode, Study Lens and tablet companion code are present on main.
