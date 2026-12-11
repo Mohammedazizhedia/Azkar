@@ -1297,51 +1297,6 @@ private fun HighLatitudeRule.arabicLabel(): String = when (this) {
 
 
 @Composable
-private fun PrayerExpandableHeader(
-    title: String,
-    subtitle: String,
-    expanded: Boolean,
-    accent: Color,
-    text: Color,
-    muted: Color,
-    onToggle: (Boolean) -> Unit
-) {
-    Surface(
-        modifier = Modifier.fillMaxWidth().animateContentSize()
-            .pointerInput(expanded) {
-                var drag = 0f
-                detectHorizontalDragGestures(
-                    onHorizontalDrag = { _, amount -> drag += amount },
-                    onDragEnd = {
-                        if (drag < -48f) onToggle(true)
-                        else if (drag > 48f) onToggle(false)
-                        drag = 0f
-                    }
-                )
-            }
-            .clickable { onToggle(!expanded) },
-        shape = RoundedCornerShape(15.dp),
-        color = accent.copy(alpha = .07f),
-        shadowElevation = 0.dp
-    ) {
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 11.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(title, color = text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                Text(subtitle, color = muted, fontSize = 10.sp)
-            }
-            Icon(
-                if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                contentDescription = if (expanded) "طي القسم" else "فتح القسم",
-                tint = accent
-            )
-        }
-    }
-}
-
-@Composable
 private fun SolarArc(
     progress: Float,
     primary: Color,
