@@ -1426,3 +1426,5 @@ Quran metadata provenance audit
 - Extended the audit to all placement-keyed user data, explicit Move/Copy intent, schema migration gates, and the SAF file-import path. Confirmed reversible visibility history is already integrated; no duplicate implementation is needed.
 
 - Added source comparisons and acceptance gates for Daily Plan/Hijri, Prayer, Quran/offline packages, Bubbles/curtain, Widget Studio, Settings/visual system and HarmonyOS platform boundary. Corrected stale Widget Studio and Design System documentation to match current source. No app code changed.
+
+- Added source audit for encryption, backup/sync and localization. Created design-only security/sync proposal; identified current `allowBackup=true` and Arabic-only forced-RTL source gap. No app code or manifest changed.
