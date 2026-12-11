@@ -13,6 +13,16 @@
 - First batches moved the shared `Dhikr` UI model to `presentation/model/DhikrUiModel.kt`, color/contrast helpers to `presentation/theme/ColorContrast.kt`, and editorial-status color mapping to `presentation/content/EditorialStatusColors.kt`. The current MainActivity source is smaller than its 634,602-character baseline; the exact current size is rechecked from GitHub before handover.
 - Exact-head Actions workflow [#2592](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48736155187) for current commit `a0b4d3d3a84dc0f38cfd7987c0dcf58e104f43f8` is pending and currently reports no jobs. No test or compile success is claimed.
 
+## 1A. Verified current Android integration inventory
+
+The first source-level inventory shows that platform components already exist as separate files, but most application orchestration and feature state remain concentrated in `MainActivity.kt`.
+
+- `MainActivity.kt`: 9,622 lines / 634,602 characters before the initial extractions; it contains the `MainActivity` launcher, `AzkarApp` orchestration, many persistence/repository constructions, feature state, screen routing and callbacks. A scan found 150 imports and 49 `show*`/return-state declarations (the latter includes dialogs and transient UI state, not only top-level routes).
+- Existing platform/service files include `AdhanPlaybackService.kt`, `OutsideAppDhikrBubbleService.kt`, `PrayerAutomation.kt` (prayer alarm and boot receivers), `DailyPlanAlarmScheduler.kt` (Daily Plan alarm receiver), `WidgetRefreshWorker.kt`, `AzkarWidget.kt` and `AzkarWidgetReceiver.kt`.
+- Other already-separated feature surfaces include Daily Plan, prayer dashboard, Quran reader/Download Center, Widget Studio, Hijri occasions, the content manager, and bubble/curtain overlays.
+- The manifest currently declares notification, exact-alarm, boot, foreground-service, media-playback, special-use foreground-service and overlay permissions; it registers the Adhan and outside-app bubble services, prayer/Daily Plan/boot/widget receivers and FileProvider.
+- The goal is not to duplicate or replace these services. The next pass must define explicit ownership/contracts between feature state, schedulers, receivers, workers and foreground services, then verify alarm IDs, PendingIntent identity, notification channels, boot/time/timezone rescheduling, permission gates and widget refresh semantics before changing any wiring.
+
 ## 2. Target architecture
 
 The refactor will move toward explicit ownership boundaries. Package names are proposed; final names follow the existing Gradle/module conventions.
