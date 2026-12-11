@@ -522,3 +522,13 @@ Head: `31f9eb727174587e385ccbdd34193103d95a0bc4`
 - القرار: يبقى تحويل ترتيب مجموعات الخطة اليومية وعناصرها إلى drag-and-drop حقيقي بندًا مستقلًا في ROADMAP؛ يجب أن يشمل المهام المفردة والمجموعات التي تخزن الأعضاء في `dhikrIds`، مع الحفاظ على `completedDhikrIds` وترتيب الأعضاء والمهام غير المتعلقة بالأذكار. لا نكتفي بتغيير شكل الأيقونة أو استبدال الأسهم بمقبض دون سلوك إسقاط فعلي.
 - لم يتم تغيير شاشة الخطة اليومية في هذا القسم؛ PR #101 يقتصر على فهارس الأداء ولا يغيّر تجربة الترتيب.
 
+
+
+## 32. Cleanup consolidation into source candidate #122 — 2026-12-11
+
+- PR #92's `firstWorksheetPath` and `parseWorksheet` methods each had only their declaration in the current importer; active multi-sheet parsing uses `parseWorksheets`. The unreachable methods were removed from #122.
+- PR #93's `Header`, `GreetingPanel`, `BottomBar` and `StatisticsDialog` composables had no call sites in the current MainActivity candidate; they were removed. `NavigationItem` is already extracted.
+- PR #94's 16 import symbols were verified to have no use beyond their import lines in the current candidate and were removed.
+- These changes are ported into #122 commits `afda1dbc016f6e0305152ce3bb908a076dc9ad9a` and `4a09e39fc9b9877f696d8155be91d1b3b7c3b2c4`. The candidate MainActivity decreased from 9,427 to 9,248 lines; the XLSX importer decreased from 825 to 750 lines.
+- This is safe dead-code/import cleanup, not proof that MainActivity decomposition is complete. The candidate still has a large orchestration file and the full manager workflow is incomplete.
+- Exact-head CI on #122's new head is required; prior green CI on an older SHA does not validate these changes.
