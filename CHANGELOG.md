@@ -1,3 +1,15 @@
+## 2026-12-11 — Recovery audit and branch reconciliation
+
+- Preserved the previous GitHub Issue #1 roadmap body verbatim in the project archive and changed Issue #1 into a pointer to the canonical roadmap/state/handover.
+- Verified all nine archived status-document snapshots against their original Git blob SHAs.
+- Reviewed the eight previously unclassified no-PR branches against current main; classified them as superseded historical work and retained every branch ref. No branch or source file was deleted.
+- Reconciled the historical 103-branch / 93-PR snapshot with the live 105-branch / 95-PR inventory after recovery PRs #121 and #122 were opened.
+- PR #122 passed exact-head CI run #48780475211; APK generation was skipped. PR #121 remains open pending its latest docs-only CI.
+- Recorded two safety follow-ups: silent personalization parse fallback under #114, and source-file editorial labels being mapped to internal VERIFIED under #8.
+- No Android source was merged, no APK was built, and VERSION / BUILD_NUMBER / package identity / signing were unchanged.
+
+---
+
 ## 2026-12-11 — Project continuity consolidation (documentation only)
 
 - Audited the current mainline, all 103 pre-consolidation branches, 93 pull requests, and current documentation inventory.
