@@ -7,8 +7,8 @@ Branch: `rebuild/clean-application-2026-12-11`
 |---|---|---|---|
 | RB-000 | Establish isolated rebuild branch from immutable baseline | DONE | Branch exists at baseline commit |
 | RB-001 | Publish roadmap, state, protocol, and migration ledger | DONE | Files committed on rebuild branch |
-| RB-002 | Inventory all repository files on baseline | TODO | Complete path inventory + counts |
-| RB-003 | Inventory branches, PRs, CI runs, and workstreams | TODO | Evidence-backed workstream matrix |
+| RB-002 | Inventory all repository files on baseline | IN PROGRESS | Recursive tree captured: 463 entries / 343 files; semantic and pagination review pending |
+| RB-003 | Inventory branches, PRs, CI runs, and workstreams | IN PROGRESS | 96 PRs observed; first 100 branches observed; pagination and classification pending |
 | RB-004 | Map architecture, module dependencies, and entry points | TODO | Architecture/dependency diagrams |
 | RB-005 | Double-review each migration candidate | TODO | Two reviews + disposition per file |
 | RB-006 | Create/adjust clean architecture skeleton | BLOCKED BY RB-002..RB-005 | Approved architecture decision |
