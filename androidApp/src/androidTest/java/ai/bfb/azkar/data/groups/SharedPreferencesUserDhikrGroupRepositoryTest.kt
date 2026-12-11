@@ -58,7 +58,7 @@ class SharedPreferencesUserDhikrGroupRepositoryTest {
         val now = System.currentTimeMillis()
         val tree = UserDhikrGroupTree(listOf(
             UserDhikrGroup("root", "الرئيسية", listOf("d1"), now, now, position = 0),
-            UserDhikrGroup("child", "فرعية", listOf("d2"), now, now, parentId = "root", position = 0),
+            UserDhikrGroup("child", "فرعية", listOf("d2"), now, now + 1, parentId = "root", position = 0),
             UserDhikrGroup("empty", "فارغة", emptyList(), now, now, position = 1)
         ))
         repository.saveTree(tree)
@@ -67,6 +67,7 @@ class SharedPreferencesUserDhikrGroupRepositoryTest {
         val legacy = SharedPreferencesCustomDhikrGroupRepository(context, preferences).loadAll()
         assertEquals(listOf("root"), legacy.map { it.id })
         assertEquals(listOf("d1", "d2"), legacy.single().dhikrIds)
+        assertEquals(now + 1, legacy.single().updatedAtEpochMillis)
         assertTrue(preferences.getString(SharedPreferencesUserDhikrGroupRepository.KEY_GROUPS_V2, null) != null)
     }
 

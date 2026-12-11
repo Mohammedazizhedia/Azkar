@@ -9,7 +9,7 @@ object UserDhikrGroupJsonCodec {
 
     fun encode(tree: UserDhikrGroupTree): String {
         val groups = JSONArray()
-        UserDhikrGroupTreeValidator.ordered(tree.groups).forEach { group ->
+        tree.groups.forEach { group ->
             groups.put(
                 JSONObject()
                     .put("id", group.id)

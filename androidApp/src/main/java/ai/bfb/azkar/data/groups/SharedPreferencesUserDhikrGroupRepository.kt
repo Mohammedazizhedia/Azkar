@@ -55,13 +55,18 @@ class SharedPreferencesUserDhikrGroupRepository(
             // V1 cannot represent empty groups or subgroups. Keep the full tree in
             // V2 and flatten only non-empty roots for downgrade compatibility.
             if (memberIds.isNotEmpty()) {
+                val projectedUpdatedAt = maxOf(
+                    root.updatedAtEpochMillis,
+                    tree.groups.filter { it.parentId == root.id }
+                        .maxOfOrNull { it.updatedAtEpochMillis } ?: root.updatedAtEpochMillis
+                )
                 groups.put(
                     JSONObject()
                         .put("id", root.id)
                         .put("name", root.name)
                         .put("dhikrIds", JSONArray(memberIds))
                         .put("createdAt", root.createdAtEpochMillis)
-                        .put("updatedAt", root.updatedAtEpochMillis)
+                        .put("updatedAt", projectedUpdatedAt)
                         .put("description", root.description)
                         .put("colorHex", root.colorHex)
                 )

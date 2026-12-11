@@ -34,6 +34,13 @@ class UserDhikrGroupJsonCodecTest {
     }
 
     @Test
+    fun preservesInputArrayOrderAsWellAsExplicitSiblingPositions() {
+        val canonical = tree()
+        val reversed = UserDhikrGroupTree(canonical.groups.reversed())
+        assertEquals(reversed, UserDhikrGroupJsonCodec.decode(UserDhikrGroupJsonCodec.encode(reversed)))
+    }
+
+    @Test
     fun rejectsUnsupportedSchemaVersionAndUnknownFields() {
         val encoded = UserDhikrGroupJsonCodec.encode(tree())
         assertThrows(IllegalArgumentException::class.java) {
