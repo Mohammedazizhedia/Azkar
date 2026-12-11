@@ -128,3 +128,10 @@
 - Live inventory: 107 branches, 96 PRs, 25 open. The old 103/93 index is historical.
 - PR #121 docs head needs exact-head CI; PR #122 exact-head Kotlin CI failed; PR #123 exact-head CI #48810070199 remains in progress.
 - The first additive group-definition model is not wired to storage yet. Next file is blocked on CI and v1/v2 codec/store double revision.
+
+
+## Dropbox and V11 source handover — 2026-12-11 15:20 UTC
+
+- Repo copies of Elmoshaf/Settings/Azan Markdown archives match Dropbox originals except for a single provenance comment.
+- GitHub V11 JSON is newer than Dropbox's V11-named file (which internally says V10). Same 291 IDs; only Quranic quote bracket normalization differs. `custom_count` is blank for all records.
+- Dropbox V10 XLSX is present but not parsed yet. Do not claim import success/failure until a fixture is tested through SAF.
