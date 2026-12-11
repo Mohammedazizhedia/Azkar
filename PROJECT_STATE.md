@@ -1,3 +1,15 @@
+## Approved Android architecture refactor — 2026-12-11
+
+- The user explicitly authorized full decomposition/refactoring of `MainActivity.kt`, including restructuring its responsibilities, provided no existing feature/functionality is lost; additional optimization and professional app/service coordination are required.
+- Active work branch: `refactor/compose-architecture-preserve-features-2026-12-11`; stacked Draft PR [#103](https://github.com/Mohammedazizhedia/Azkar/pull/103) targets the encyclopedia feature branch/PR #98, not `main`.
+- First source batch extracted the shared `Dhikr` UI model to `presentation/model/DhikrUiModel.kt` and color/accessibility helpers to `presentation/theme/ColorContrast.kt`. Existing model fields and helper algorithms were preserved; no route, persistence, content, service, version, package ID, or signing changes were made.
+- The branch currently has no observed CI run for its latest head; do not claim compilation or tests passed. PR #103 remains Draft and unmerged.
+- Refactor is intentionally incremental: establish state/service ownership and contracts, extract cohesive screens/components, then optimize recomposition/IO only with regression coverage. Preserve all existing navigation, counter/progress, plan/calendar, Quran, prayer, widgets, content import/editorial, personalization, accessibility, bubble/curtain and backup/sync behavior.
+- Keep `VERSION=0.3.0-dev`, `BUILD_NUMBER=10`, application ID and signing identity unchanged. No APK/release build or device acceptance is claimed.
+- Canonical refactor plan: [docs/ANDROID_ARCHITECTURE_REFACTOR.md](docs/ANDROID_ARCHITECTURE_REFACTOR.md).
+
+---
+
 > **Current project memory index:** [docs/MEMORY_INDEX.md](docs/MEMORY_INDEX.md). Use it for cross-workstream routing; verify live GitHub/CI state before acting.
 
 ## قرار مرجعي موثق — موسوعة الأذكار V11 (2026-12-10)
