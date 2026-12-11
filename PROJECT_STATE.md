@@ -2410,3 +2410,10 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 | Hijri occasion matcher/resolver + tests | PR #103 head 810cdc0c17d3d1bbddc9a94e7254c6b64accde97 | Pure Kotlin/JVM; explicit structured triggers only; uses existing IslamicCalendarEngine and content trigger contracts; bounded 1..366 day window and -2..+2 offset. | MIGRATED to core-domain; Android occasion screen and preferences remain app-owned. | Exact-head CI pending. |
 
 Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin test files. This is a file count, not a feature-completion percentage. No user data, persistence keys, app identity, version, signing configuration, or APK outputs were changed.
+
+
+## Hijri trigger dependency repair (2026-12-11)
+- CI `48854930233` failed during Kotlin compilation because the occasion matcher could not resolve `HijriOccasionTrigger` and its enum.
+- Migrated the source-backed trigger contract into `:core-domain` on the staging branch; exact-head CI is still required before acceptance.
+- Prepared core-domain inventory: 40 production Kotlin files + 38 Kotlin test files. This count is not a whole-project migration percentage.
+- No APK was produced, no merge occurred, and `main` remains unchanged.
