@@ -1,0 +1,344 @@
+package ai.bfb.azkar.ui.groups
+
+import android.widget.Toast
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.ArrowDownward
+import androidx.compose.material.icons.filled.ArrowUpward
+import androidx.compose.material.icons.filled.DeleteOutline
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.FolderOpen
+import androidx.compose.material.icons.filled.GroupAdd
+import androidx.compose.material.icons.filled.SwapHoriz
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import ai.bfb.azkar.data.groups.SharedPreferencesUserDhikrGroupRepository
+import ai.bfb.azkar.domain.groups.UserDhikrGroup
+import ai.bfb.azkar.domain.groups.UserDhikrGroupManagementController
+import ai.bfb.azkar.domain.groups.UserDhikrGroupTree
+import java.util.UUID
+
+/**
+ * The single owner UI for user-created dhikr groups. Selection surfaces only
+ * browse this tree; all mutations are routed through the V2 controller here.
+ */
+@Composable
+fun UserDhikrGroupManagementPanel(
+    dhikrOptions: List<Pair<String, String>>,
+    modifier: Modifier = Modifier
+) {
+    val context = LocalContext.current
+    val controller = remember(context) {
+        UserDhikrGroupManagementController(
+            SharedPreferencesUserDhikrGroupRepository(context.applicationContext)
+        )
+    }
+    val initial = remember(controller) { runCatching { controller.load() } }
+    var tree by remember(controller) { mutableStateOf(initial.getOrNull() ?: UserDhikrGroupTree(emptyList())) }
+    var error by remember(controller) { mutableStateOf(initial.exceptionOrNull()?.message) }
+    var expanded by remember { mutableStateOf<Set<String>>(emptySet()) }
+    var editingGroup by remember { mutableStateOf<UserDhikrGroup?>(null) }
+    var creatingParentId by remember { mutableStateOf<String?>(null) }
+    var groupName by remember { mutableStateOf("") }
+    var pendingMembersGroup by remember { mutableStateOf<UserDhikrGroup?>(null) }
+    var memberSelection by remember { mutableStateOf<Set<String>>(emptySet()) }
+    var pendingDelete by remember { mutableStateOf<UserDhikrGroup?>(null) }
+    var reparentMenuId by remember { mutableStateOf<String?>(null) }
+
+    fun refresh() {
+        runCatching { controller.load() }
+            .onSuccess { tree = it; error = null }
+            .onFailure { error = it.message ?: "تعذرت قراءة مجموعات الأذكار" }
+    }
+    fun mutate(action: () -> UserDhikrGroupTree) {
+        runCatching(action)
+            .onSuccess { tree = it; error = null }
+            .onFailure {
+                error = it.message ?: "تعذر حفظ التغيير"
+                Toast.makeText(context, error, Toast.LENGTH_LONG).show()
+            }
+    }
+    fun orderedSiblings(parentId: String?): List<UserDhikrGroup> =
+        tree.groups.filter { it.parentId == parentId }.sortedBy { it.position }
+
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text("إدارة الأذكار والمجموعات", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                Text("أنشئ مجموعات رئيسية وفرعية، ثم أدرج الأذكار داخل كل مجموعة.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
+            }
+            Text("${tree.groups.size}/100", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
+        }
+        Button(
+            onClick = {
+                editingGroup = null
+                creatingParentId = null
+                groupName = ""
+            },
+            modifier = Modifier.fillMaxWidth(),
+            enabled = error == null && tree.groups.size < SharedPreferencesUserDhikrGroupRepository.MAX_GROUPS
+        ) {
+            Icon(Icons.Default.Add, contentDescription = null)
+            Spacer(Modifier.width(7.dp))
+            Text("إنشاء مجموعة رئيسية")
+        }
+        if (error != null) {
+            Text("تعذر تحميل المجموعات أو حفظها. لم يتم تجاوز الخطأ أو استبدال البيانات.", color = MaterialTheme.colorScheme.error, fontSize = 11.sp)
+            OutlinedButton(onClick = { refresh() }, modifier = Modifier.fillMaxWidth()) {
+                Text("إعادة المحاولة")
+            }
+        } else if (tree.groups.isEmpty()) {
+            Text("لا توجد مجموعات بعد. أنشئ مجموعة رئيسية للبدء؛ ويمكنك إضافة مجموعات فرعية لاحقًا.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
+        } else {
+            LazyColumn(
+                modifier = Modifier.fillMaxWidth().heightIn(max = 410.dp),
+                verticalArrangement = Arrangement.spacedBy(7.dp)
+            ) {
+                items(orderedSiblings(null), key = { it.id }) { root ->
+                    val children = orderedSiblings(root.id)
+                    val isExpanded = root.id in expanded
+                    GroupManagementRow(
+                        group = root,
+                        subtitle = "${root.dhikrIds.size} ذكر • ${children.size} مجموعة فرعية",
+                        expanded = isExpanded,
+                        onExpand = { expanded = if (isExpanded) expanded - root.id else expanded + root.id },
+                        onRename = { editingGroup = root; creatingParentId = null; groupName = root.name },
+                        onMembers = { pendingMembersGroup = root; memberSelection = root.dhikrIds.toSet() },
+                        onDelete = { pendingDelete = root },
+                        onCreateChild = { creatingParentId = root.id; editingGroup = null; groupName = "" },
+                        onMoveUp = {
+                            val siblings = orderedSiblings(null)
+                            val index = siblings.indexOfFirst { it.id == root.id }
+                            if (index > 0) mutate { controller.reorderSiblings(null, siblings.map { it.id }.toMutableList().also { java.util.Collections.swap(it, index, index - 1) }) }
+                        },
+                        onMoveDown = {
+                            val siblings = orderedSiblings(null)
+                            val index = siblings.indexOfFirst { it.id == root.id }
+                            if (index >= 0 && index < siblings.lastIndex) mutate { controller.reorderSiblings(null, siblings.map { it.id }.toMutableList().also { java.util.Collections.swap(it, index, index + 1) }) }
+                        },
+                        canMoveUp = root.position > 0,
+                        canMoveDown = root.position < (orderedSiblings(null).size - 1),
+                        onReparent = null
+                    )
+                    if (isExpanded) {
+                        children.forEach { child ->
+                            Row(Modifier.fillMaxWidth().padding(start = 22.dp)) {
+                                GroupManagementRow(
+                                    group = child,
+                                    subtitle = "${child.dhikrIds.size} ذكر",
+                                    expanded = false,
+                                    onExpand = {},
+                                    onRename = { editingGroup = child; creatingParentId = null; groupName = child.name },
+                                    onMembers = { pendingMembersGroup = child; memberSelection = child.dhikrIds.toSet() },
+                                    onDelete = { pendingDelete = child },
+                                    onCreateChild = {},
+                                    onMoveUp = {
+                                        val siblings = orderedSiblings(root.id)
+                                        val index = siblings.indexOfFirst { it.id == child.id }
+                                        if (index > 0) mutate { controller.reorderSiblings(root.id, siblings.map { it.id }.toMutableList().also { java.util.Collections.swap(it, index, index - 1) }) }
+                                    },
+                                    onMoveDown = {
+                                        val siblings = orderedSiblings(root.id)
+                                        val index = siblings.indexOfFirst { it.id == child.id }
+                                        if (index >= 0 && index < siblings.lastIndex) mutate { controller.reorderSiblings(root.id, siblings.map { it.id }.toMutableList().also { java.util.Collections.swap(it, index, index + 1) }) }
+                                    },
+                                    canMoveUp = child.position > 0,
+                                    canMoveDown = child.position < (children.size - 1),
+                                    onReparent = { reparentMenuId = child.id }
+                                )
+                            }
+                            DropdownMenu(
+                                expanded = reparentMenuId == child.id,
+                                onDismissRequest = { reparentMenuId = null }
+                            ) {
+                                orderedSiblings(null).filter { it.id != root.id }.forEach { target ->
+                                    DropdownMenuItem(
+                                        text = { Text("نقل إلى ${target.name}") },
+                                        onClick = {
+                                            reparentMenuId = null
+                                            mutate { controller.moveSubgroup(child.id, target.id, System.currentTimeMillis()) }
+                                        }
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if (editingGroup != null || creatingParentId != null || (groupName.isNotEmpty() && editingGroup == null && creatingParentId == null)) {
+        AlertDialog(
+            onDismissRequest = { editingGroup = null; creatingParentId = null; groupName = "" },
+            title = { Text(when { editingGroup != null -> "إعادة تسمية المجموعة"; creatingParentId != null -> "إنشاء مجموعة فرعية"; else -> "إنشاء مجموعة رئيسية" }) },
+            text = {
+                OutlinedTextField(
+                    value = groupName,
+                    onValueChange = { groupName = it.take(80) },
+                    label = { Text("اسم المجموعة") },
+                    singleLine = true
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = groupName.isNotBlank(),
+                    onClick = {
+                        val target = editingGroup
+                        val parent = creatingParentId
+                        mutate {
+                            if (target != null) controller.rename(target.id, groupName.trim(), System.currentTimeMillis())
+                            else controller.create(UUID.randomUUID().toString(), groupName.trim(), System.currentTimeMillis(), parentId = parent)
+                        }
+                        editingGroup = null; creatingParentId = null; groupName = ""
+                    }
+                ) { Text("حفظ") }
+            },
+            dismissButton = { TextButton(onClick = { editingGroup = null; creatingParentId = null; groupName = "" }) { Text("إلغاء") } }
+        )
+    }
+
+    pendingMembersGroup?.let { group ->
+        AlertDialog(
+            onDismissRequest = { pendingMembersGroup = null },
+            title = { Text("أذكار مجموعة «${group.name}»") },
+            text = {
+                LazyColumn(Modifier.fillMaxWidth().heightIn(max = 420.dp)) {
+                    items(dhikrOptions, key = { it.first }) { (id, title) ->
+                        Row(
+                            Modifier.fillMaxWidth().clickable {
+                                memberSelection = if (id in memberSelection) memberSelection - id else memberSelection + id
+                            }.padding(vertical = 3.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Checkbox(
+                                checked = id in memberSelection,
+                                onCheckedChange = { checked -> memberSelection = if (checked) memberSelection + id else memberSelection - id }
+                            )
+                            Text(title, color = MaterialTheme.colorScheme.onSurface, fontSize = 12.sp)
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    val latest = runCatching { controller.load() }.getOrNull()?.groups?.firstOrNull { it.id == group.id }
+                    if (latest != null) {
+                        val toRemove = latest.dhikrIds.filterNot { it in memberSelection }
+                        val toAdd = memberSelection.filterNot { it in latest.dhikrIds }
+                        mutate {
+                            var result = controller.load()
+                            toRemove.forEach { id -> result = controller.removeDhikr(group.id, id, System.currentTimeMillis()) }
+                            toAdd.forEach { id -> result = controller.addDhikr(group.id, id, System.currentTimeMillis()) }
+                            result
+                        }
+                    }
+                    pendingMembersGroup = null
+                }) { Text("حفظ الأذكار") }
+            },
+            dismissButton = { TextButton(onClick = { pendingMembersGroup = null }) { Text("إلغاء") } }
+        )
+    }
+
+    pendingDelete?.let { group ->
+        val hasChildren = tree.groups.any { it.parentId == group.id }
+        AlertDialog(
+            onDismissRequest = { pendingDelete = null },
+            title = { Text("حذف المجموعة؟") },
+            text = { Text(if (hasChildren) "سيتم حذف المجموعة وكل مجموعاتها الفرعية من التنظيم فقط. لن تُحذف الأذكار الأصلية أو تقدم العدّ." else "سيتم حذف المجموعة من التنظيم فقط. لن تُحذف الأذكار الأصلية أو تقدم العدّ.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    mutate { controller.delete(group.id, deleteSubgroups = hasChildren) }
+                    pendingDelete = null
+                }) { Text("حذف") }
+            },
+            dismissButton = { TextButton(onClick = { pendingDelete = null }) { Text("احتفاظ") } }
+        )
+    }
+}
+
+@Composable
+private fun GroupManagementRow(
+    group: UserDhikrGroup,
+    subtitle: String,
+    expanded: Boolean,
+    onExpand: () -> Unit,
+    onRename: () -> Unit,
+    onMembers: () -> Unit,
+    onDelete: () -> Unit,
+    onCreateChild: () -> Unit,
+    onMoveUp: () -> Unit,
+    onMoveDown: () -> Unit,
+    canMoveUp: Boolean,
+    canMoveDown: Boolean,
+    onReparent: (() -> Unit)?
+) {
+    val tint = runCatching { Color(android.graphics.Color.parseColor(group.colorHex)) }
+        .getOrDefault(MaterialTheme.colorScheme.primary)
+    Row(
+        Modifier.fillMaxWidth().background(tint.copy(alpha = .09f), RoundedCornerShape(12.dp)).padding(6.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        if (onReparent == null) {
+            IconButton(onClick = onExpand, modifier = Modifier.size(34.dp)) {
+                Icon(if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore, contentDescription = "توسيع أو طي المجموعات الفرعية")
+            }
+        } else {
+            Icon(Icons.Default.Folder, contentDescription = null, tint = tint, modifier = Modifier.padding(horizontal = 7.dp))
+        }
+        Column(Modifier.weight(1f)) {
+            Text(group.name, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+            Text(subtitle, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
+        }
+        IconButton(onClick = onMoveUp, enabled = canMoveUp, modifier = Modifier.size(30.dp)) { Icon(Icons.Default.ArrowUpward, contentDescription = "رفع") }
+        IconButton(onClick = onMoveDown, enabled = canMoveDown, modifier = Modifier.size(30.dp)) { Icon(Icons.Default.ArrowDownward, contentDescription = "خفض") }
+        IconButton(onClick = onMembers, modifier = Modifier.size(30.dp)) { Icon(Icons.Default.GroupAdd, contentDescription = "إدارة الأذكار") }
+        if (onReparent == null) {
+            IconButton(onClick = onCreateChild, modifier = Modifier.size(30.dp)) { Icon(Icons.Default.Add, contentDescription = "إضافة مجموعة فرعية") }
+        } else {
+            IconButton(onClick = onReparent, modifier = Modifier.size(30.dp)) { Icon(Icons.Default.SwapHoriz, contentDescription = "نقل المجموعة الفرعية") }
+        }
+        IconButton(onClick = onRename, modifier = Modifier.size(30.dp)) { Icon(Icons.Default.Edit, contentDescription = "إعادة تسمية") }
+        IconButton(onClick = onDelete, modifier = Modifier.size(30.dp)) { Icon(Icons.Default.DeleteOutline, contentDescription = "حذف") }
+    }
+}
