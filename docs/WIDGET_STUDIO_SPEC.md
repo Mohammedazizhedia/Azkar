@@ -1,12 +1,12 @@
 # Widget Studio — Product and Engineering Specification
 
-Status: partial implementation — UI and Glance rendering added; calculation accuracy, refresh cadence, and device validation pending
-Version: 0.2
-Date: 2026-12-04
+Status: partial implementation — Glance rendering, per-instance configuration, Widget Studio, independent text library, fixed template catalog, prayer calculations and app-linked counter actions exist in current main. Import/export, user-authored unlimited templates, image backgrounds, race-safe rapid actions, responsive resize and device validation remain open.
+Version: 0.3
+Last reconciled: 2026-12-11
 
-## Current verified baseline
+## Current source baseline (code inspection; not device acceptance)
 
-The Android app registers a Jetpack Glance widget through `AzkarWidgetReceiver`, `AzkarWidget.kt`, and `res/xml/azkar_widget_info.xml`. The independent dashboard renderer now reads per-instance configuration, selected independent text, Arabic weekday, clock, Gregorian/Hijri date, and a manually entered prayer timetable. The old app-linked counter modes are still not implemented. Per-instance configuration and content editing UI are present, but live countdown freshness is limited by Android's 15-minute best-effort WorkManager refresh (Android may defer it); no minute-accurate refresh is claimed. Calculated prayer times are not implemented; manual times only. Launcher resizing is enabled in metadata but has not been device-validated.
+The Android app registers a Jetpack Glance widget through `AzkarWidgetReceiver`, `AzkarWidget.kt`, and `res/xml/azkar_widget_info.xml`. Current source includes per-AppWidget-ID configuration, Widget Studio, a 24-item bundled template catalog, a separate editable text library capped at 500 items, selected text, Arabic weekday, clock, Gregorian/Hijri date, prayer times and countdown, Qibla bearing, accountability, Quran wird progress, and app-linked counter increment/decrement actions using the shared app counter repository. Prayer settings support manual or offline coordinate-based calculation. Background modes are solid/glass/transparent with opacity and theme controls. A 15-minute WorkManager refresh is best-effort and Android may defer it; no minute-accurate countdown is claimed. The XML advertises launcher resizing, but runtime responsive sizing and launcher behavior have not been device-validated. Rapid concurrent counter-action safety is not yet proven.
 
 ## Product goal
 
@@ -89,9 +89,11 @@ A dedicated in-app Widget Studio should allow:
 - Every visible control has a verified action.
 - Widget updates do not mutate favorites, notes, settings, or active sessions unexpectedly.
 
-## Current status
+## Current status — reconciled 2026-12-11
 
-Only the static Glance widget foundation is present. All modes, actions, per-instance configuration, Widget Studio, and acceptance tests above remain pending. No build or runtime verification is claimed.
+Implemented in source: Glance widget registration/rendering; per-instance configuration and persistence; Widget Studio template selection and preview; fixed 24-template catalog; independent content CRUD (add/edit/delete/pin/reorder/reference) with 500-item cap; theme/layout/background/opacity/element controls; manual and calculated prayer settings; prayer countdown/Qibla/accountability/Quran-wird elements; app-linked counter actions and targeted widget refresh requests.
+
+Not implemented or not accepted: user-created unlimited templates and template import/export; widget configuration/content export/import; custom image backgrounds; arbitrary user-defined actions; native HarmonyOS widgets; race-safe concurrent widget taps; verified responsive launcher resize; process-death/reboot/OEM battery/device acceptance. No build or runtime/device verification is claimed by this source audit.
 
 ## Product clarification — independent dashboard widgets (2026-12-04)
 
@@ -153,13 +155,12 @@ Every widget instance independently chooses:
 - theme: follow app / light / dark / supported palette;
 - prayer location and calculation settings when prayer times are enabled.
 
-### Foundation implemented in this increment
+### Independent content library — implemented in current source
 
-- Added `domain/widget/WidgetContentItem.kt`: validated user-owned content item model with Quranic text, dhikr, and free-text kinds.
-- Added `data/widget/SharedPreferencesWidgetContentLibrary.kt`: a separate local persistence store supporting load, upsert, and delete, with a bounded 500-item library.
-- Added unit and Android instrumentation test sources for exact Arabic body preservation, validation, CRUD persistence, and isolation from counter preferences.
-- Corrupt/unreadable widget content storage now fails safely instead of being interpreted as an empty library and overwritten.
-- These are persistence/domain foundations only. No editor screen, widget configuration activity, prayer-time calculation, or new rendered widget mode is claimed as implemented.
+- `domain/widget/WidgetContentItem.kt` defines Quranic text, dhikr and free-text items, preserving exact body text and validating length/metadata. The library cap is 500 items, not unlimited.
+- `data/widget/SharedPreferencesWidgetContentLibrary.kt` supports load, upsert and delete, separate from canonical Dhikr packages, counter progress, favorites and notes; unreadable data fails closed instead of being overwritten.
+- `WidgetStudioScreen.kt` includes the editor workflow for adding/editing/deleting, pinning and reordering items, with source/reference and preview. Current tests cover exact Arabic preservation, validation and persistence isolation.
+- This library is independent content, not an authenticated Quran source. No automatic verification is implied.
 
 ### Revised implementation order
 
@@ -189,8 +190,8 @@ The user requires multiple dashboard widgets on the launcher at the same time. E
 - `ArabicDashboardDate` formats Arabic weekday and Gregorian date and exposes Hijri formatting through the Android/JDK Umm al-Qura implementation, with an explicit -2..+2 day adjustment.
 - Unit and instrumentation tests have been authored but are not executed.
 
-### Not yet implemented / important limitation
-The existing `AzkarWidget.kt` remains a static hard-coded widget. These models and stores are not yet connected to a visible editor or Glance rendering. There is no verified astronomical prayer-time calculation provider yet, no live countdown refresh loop, and no proof that multiple layouts resize correctly on a launcher. Until a provider is integrated and checked against a documented method and location, the app must not fabricate or label prayer times as calculated. Manual schedule entry remains the safe fallback.
+### Remaining limitations
+`AzkarWidget.kt` is now connected to Glance rendering and Widget Studio. Prayer calculation is available from user-entered coordinates and a selected calculation method, but calculation accuracy must be checked against a documented local reference and must remain clearly labeled as calculated. WorkManager refresh is best-effort, not a live countdown loop. There is no evidence of actual responsive size-mode handling or multi-launcher resize acceptance yet. The current model supports solid/glass/transparent backgrounds but not a user-selected image URI; the bundled catalog is fixed at 24 templates; import/export and user-defined custom actions are not wired.
 \n\n## Current implementation update — 2026-12-04\n- Added the in-app Widget Studio entry from Settings. It discovers installed widget IDs and stores independent per-instance composition, order, size family, theme, selected text, Arabic digits, and seconds preferences.\n- Added independent text editor for Quranic text, dhikr, and free text, including add/edit/delete, pin/unpin, move up/down, reference, and approximate preview. Text remains in its separate local store and Quranic text is preserved exactly as entered.\n- Glance renderer now reads the selected instance configuration and renders Arabic weekday, clock, Gregorian date, Umm al-Qura Hijri date, manual prayer timetable, next prayer/countdown, and selected user text. The 16 dashboard theme candidates map to distinct preliminary color palettes.\n- Widget provider refresh interval is 30 minutes (Android's periodic widget update floor). Save operations also request immediate Glance updates. Therefore countdown text can be stale between refreshes; minute-level accuracy is not claimed.\n- Prayer times currently support manual fixed daily values only. There is no astronomical calculation provider, dynamic date-specific schedule, or location integration. The UI does not request location permission.\n- Compact/standard/expanded modes change density/font sizing; Android resize metadata is enabled, but launcher-specific resizing and accessibility remain untested.\n- No build or test execution is claimed for these changes.
 
 - Added `WidgetRefreshWorker` using WorkManager with a 15-minute periodic request; Android may defer execution, and the widget provider retains its 30-minute periodic fallback. This improves countdown freshness but does not provide minute-accurate timing.
@@ -218,3 +219,8 @@ The existing `AzkarWidget.kt` remains a static hard-coded widget. These models a
 - The widget configuration repository reads older records with safe defaults (solid, 78% opacity) and persists new appearance fields per AppWidget ID.
 - New unit and instrumentation assertions cover background mode/opacity; sources are authored only until the current HEAD build and test run completes.
 - Do not claim glass blur, per-minute countdown, resize compatibility, or S25 Ultra/tablet validation until verified on the actual launchers/devices.
+
+
+## Reconciliation note — 2026-12-11
+
+The earlier status statements in this document describing a static-only widget, manual-only prayer times, and missing Widget Studio/actions were superseded by the current source. This note updates the implementation baseline without claiming runtime acceptance. Source audit references: `AzkarWidget.kt`, `WidgetStudioScreen.kt`, `WidgetTemplateCatalog.kt`, `DashboardWidgetConfig.kt`, `WidgetContentItem.kt`, and `WidgetRefreshWorker.kt`. The current implementation is Android Jetpack Glance only; HarmonyOS-native widget parity is a separate platform task.

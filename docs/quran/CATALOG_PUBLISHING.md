@@ -6,6 +6,18 @@ The manual publisher builds and signs one catalog containing:
 
 The workflow never builds an Android APK or changes the app version/build number.
 
+## Current publication record — 2026-12-11
+
+- Latest successful signed publication: Actions run [#48434660875](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48434660875).
+- Published branch: `quran-content` (content-only branch; do not merge into Android source).
+- Published files: `catalog.json`, `catalog.json.sig`, `catalog.json.sha256`, `tanzil-hafs-uthmani-v1_1.zip`.
+- Stable URL: [signed Quran catalog](https://raw.githubusercontent.com/Mohammedazizhedia/Azkar/quran-content/catalog.json).
+- Catalog version 1.2 lists Tanzil Hafs/Uthmani v1.1 and Quran.ws/KFGQPC `data-v0.7.0` Madinah pages (604 pages); the Madinah archive remains hosted at the immutable upstream release URL.
+- Dedicated Ed25519 catalog key rotation is merged in PR #85. Its public key is pinned in Android; the private key remains only in the GitHub Actions secret.
+- Publication success does not prove that a device has downloaded, installed or read either package offline. Those remain app/device acceptance gates.
+
+---
+
 ## Required repository secret
 
 Create a GitHub Actions repository secret named:

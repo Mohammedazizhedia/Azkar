@@ -1,8 +1,23 @@
 # حالة تنفيذ مركز تنزيلات المصحف
 
-**التاريخ:** 2026-12-08  
-**الفرع:** `work/complete-mushaf-download-center-2026-12-08`  
-**الحالة:** تنفيذ أساسي قيد المراجعة؛ لم يُبنَ APK من هذا الفرع.
+**التاريخ:** 2026-12-11  
+**الفرع المرجعي الحالي:** `main`  
+**الحالة:** كود النشر والتحقق والتحميل الأساسي مدمج؛ قبول الجهاز/التثبيت الفعلي ما زال مفتوحًا. لا APK أو قبول جهاز مثبت في هذا السجل.
+
+## Current verified state — 2026-12-11
+
+> This current checkpoint supersedes older dated entries below. Earlier statements that the catalog URL returned 404 were correct at the time they were written; the catalog was published later.
+
+- PR #83 (reader/catalog wiring) and PR #85 (dedicated catalog signing-key rotation) are merged to `main`.
+- Signed catalog publication succeeded in Actions run [#48434660875](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48434660875).
+- The separate `quran-content` publication branch contains `catalog.json`, `catalog.json.sig`, `catalog.json.sha256`, and `tanzil-hafs-uthmani-v1_1.zip`. Stable URL: [signed catalog](https://raw.githubusercontent.com/Mohammedazizhedia/Azkar/quran-content/catalog.json).
+- Catalog version 1.2 lists the Tanzil Hafs/Uthmani text package and Quran.ws/KFGQPC `data-v0.7.0` Madinah pages (604 pages). The page archive remains at its immutable upstream release URL.
+- Main source verifies the exact catalog bytes/signature before parsing and uses separate ZIP and TAR.GZ download/install paths for text and Madinah pages.
+- PR #83 run #48423136455 and PR #85 run #48431109062 passed Kotlin/unit tests, Android test-source compilation, lint and Quran package validation. APK jobs were skipped.
+- **Still unaccepted:** app-side download/install/update/retry/offline reading and real-device behavior on Huawei MatePad 2023 and an Android phone. No physical-device acceptance is claimed.
+- Do not merge `quran-content` into Android source; it is a static content publication branch. Do not revive the older branch's manual Release APK workflow.
+
+---
 
 ## ما أُنجز في هذه الدفعة
 

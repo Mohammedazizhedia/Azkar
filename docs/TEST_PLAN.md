@@ -1,6 +1,8 @@
 # Azkar — Verification and Release Test Plan
 
-**Status:** Planned; execution is intentionally deferred until the implementation batch is complete.  
+**Current evidence boundary:** Main baseline `189c471dcf6932bc8c57a896dddc6657093b8651`. PR #113 exact-head CI #48773721147 passed on the main-equivalent app source. PR #122 earlier head `bad5657...` passed run #48780475211; latest head `3c34e83a528c26929487efa924899976632ca293` includes an explicit group-order API guard and is awaiting its own CI. PR #121 is documentation-only and awaiting CI. No APK or physical-device acceptance is claimed. Historical table entries below are coverage targets unless tied to an exact run.
+
+**Status:** Active. Current CI runs unit tests, Kotlin compilation, Android test-source compilation, Lint, Quran source-package validation and Debug keystore verification. The PR APK job is skipped; instrumentation tests are compiled but not executed by `connectedAndroidTest`. This does not imply APK creation or device acceptance.  
 **Target:** Android Native first; HarmonyOS receives a separate native verification plan when its app exists.
 
 ## 1. Automated unit tests

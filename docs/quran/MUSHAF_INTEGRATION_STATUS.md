@@ -1,5 +1,15 @@
 # Mushaf and Quran-wird integration — 2026-12-07
 
+## Current source/publication checkpoint — 2026-12-11
+
+- The Dropbox `/AZKAR/Elmoshaf` audit below still correctly states that Dropbox did not contain the Quran binary/source packages. Separately, the GitHub `quran-content` publication branch now contains a signed catalog and the Tanzil Hafs/Uthmani text ZIP; the Quran.ws/KFGQPC 604-page archive is served from its immutable upstream release.
+- Publication succeeded in Actions run #48434660875. App-side code for catalog signature verification, text/page package download and installation, page store and reader wiring is present on main after PRs #83/#85.
+- The Quran reader includes Focus Mode, Study Lens and tablet companion behavior in source.
+- These facts do not prove a package is installed on a device. Download/install/offline behavior and Huawei MatePad 2023/phone acceptance remain open.
+- The `quran-content` branch is a content publication branch and must remain separate from Android source.
+
+---
+
 ## Dropbox source audit
 
 Reviewed the exact files in `/AZKAR/Elmoshaf`:

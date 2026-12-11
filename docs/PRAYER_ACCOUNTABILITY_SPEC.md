@@ -74,3 +74,13 @@ The domain tests are authored but not run. No Gradle build, CI, APK/ZIP, instrum
 
 ## Subsequent implementation update — offline Adhan audio (2026-12-06)
 The earlier “Explicitly not included” section describes the original accountability integration batch. A subsequent Android source batch now adds per-prayer local audio selection, persisted URI permission, independent prayer toggles, playback gain, test-play/stop controls, and a foreground mediaPlayback service with audio-focus handling. It reuses the existing prayer scheduler and remains disabled by default. Current-HEAD build/instrumentation and physical-device acceptance are still pending; HarmonyOS-native playback remains out of scope for this Android batch.
+
+
+## Current-source reconciliation — 2026-12-11
+
+- Source inspection confirms `PrayerAccountabilityPanel` provides NOT_YET and MISSED outcomes, missed-reason selection, make-up tracking, rawatib, night-prayer counts and day/week/month/year summaries.
+- The follow-up model defaults to 30 minutes. There is a default-state discrepancy to resolve: `PostPrayerFollowUpConfig` model default is enabled=true and the repository returns that model default when no key exists, while this specification previously said disabled by default. Do not change fresh-install behavior until this product decision is recorded and tested.
+- Current notification actions are «في جماعة», «في الوقت», and «فاتتني». The panel supports «لم أصل بعد», but there is no matching NOT_YET quick action in the notification. Decide whether to add it and how repeated follow-up should behave.
+- When a prayer is marked MISSED without a reason, the current panel defaults the reason to DELAY. This should be changed to explicit user selection or nullable/unknown until selected; do not infer the cause.
+- The current `PrayerDashboardScreen` renders a solar-position arc from sunrise to Maghrib, not the archived requested interactive Fajr-to-Isha prayer arc. PR #102 remains a design/spec only; the new prayer-card/arc redesign is not implemented.
+- These are source findings, not device validation. Notification permissions, exact-alarm fallback, timezone changes, reboot, Huawei/HarmonyOS behavior and audio playback still require target-device acceptance.

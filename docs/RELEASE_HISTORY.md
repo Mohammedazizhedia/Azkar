@@ -1,3 +1,7 @@
+> **Current identity checkpoint (not a release):** 2026-12-11 — `VERSION=0.3.0-dev`, `BUILD_NUMBER=10`, application ID `ai.bfb.azkar`. No version/build increment, APK, Release artifact or signing change was made in the project recovery batch. Current source CI evidence is recorded in [PROJECT_STATE.md](../PROJECT_STATE.md).
+
+---
+
 # Release History
 
 ## 0.2.0-dev (build 5) — 2026-12-04

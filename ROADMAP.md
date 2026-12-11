@@ -1,1343 +1,182 @@
-## V11 — خط أساس الموسوعة المعتمد تقنيًا (2026-12-10)
-
-- [x] تثبيت ملف V11 كمصدر JSON المرجعي الوحيد في التطبيق؛ blob SHA: `2d83b10d6f82bab92ed3ace96bf4e5f6e5d9a3ce`.
-- [x] دمج PR #55 في main عبر `b78834b51d60119af6f93d7488744f086f8abed9`؛ CI النهائي #48278133672 ناجح.
-- [x] اعتماد baseline الاستيراد: 288 سجلًا / 347 موضعًا / 25 قسمًا / صفر غير مصنف.
-- [ ] اختبار استيراد JSON عبر منتقي الملفات (SAF) على Huawei MatePad 2023 وهاتف Android، والتحقق من عدم المساس ببيانات المستخدم.
-- [ ] إتمام المراجعة العلمية المستقلة للنصوص والأحاديث والفضائل والتخريج، وتسجيل نتيجة كل مادة ومصدرها. حتى ذلك الحين تظل الحزمة DRAFT دينيًا ولا يجوز وسمها VERIFIED.
-- [ ] بعد اختبار الجهاز والمراجعة التحريرية، حدّث حالة القبول دون تغيير بصمة المصدر إلا عبر PR مراجَع واختبارات جديدة.
+# Azkar — Active Engineering Roadmap
+
+**Updated:** 2026-12-11 14:38 UTC  
+**Baseline:** `main` at `189c471dcf6932bc8c57a896dddc6657093b8651`.  
+**Current source integration candidate:** [Draft PR #122](https://github.com/Mohammedazizhedia/Azkar/pull/122), head `482ccab0eae376978a325f9b3904907f127f6571`; exact-head CI run #48786019437 failed Kotlin compilation (APK skipped). **Documentation/archive candidate:** [Draft PR #121](https://github.com/Mohammedazizhedia/Azkar/pull/121); then-current head `214a22e1d71f5419734ddeabce65ac4700b1c810` passed run #48800507434; subsequent blueprint, ledger and register commits require a fresh exact-head run.  
+**Rule:** workstreams may proceed in parallel only when they do not edit the same files or shared data contracts. Every percentage is a scoped estimate, not whole-app completion.
+
+## 0. Recovery checkpoint — 2026-12-11 12:31 UTC
+
+- Live Git inventory at 14:08 UTC: 106 branches / 95 PRs / 24 open PRs. The archived 103-branch inventory is the pre-consolidation snapshot.
+- Nine status snapshots match their original blobs exactly. Eight formerly unclassified branches are reviewed as superseded and retained; no refs were deleted.
+- Issue #1 now routes to this roadmap; its previous body is preserved in the archive.
+- Branch review: [BRANCH_REVIEW_2026-12-11.md](docs/archive/project-consolidation-2026-12-11/BRANCH_REVIEW_2026-12-11.md).
+- Recovery audit: [PROJECT_RECOVERY_AUDIT_2026-12-11.md](docs/PROJECT_RECOVERY_AUDIT_2026-12-11.md).
+
+See [Feature Source of Truth](docs/FEATURE_SOURCE_OF_TRUTH.md) for the per-feature file map, exact candidate status, dependency rules and mandatory double-revision process.
+
+## 1. Current workstreams
+
+| Workstream | Current estimate | Tracking | Next focus |
+|---|---:|---|---|
+| Project recovery / documentation consolidation | In progress | This branch | Establish one current state, roadmap and handover; preserve old snapshots. |
+| Data integrity, corruption recovery and stable Dhikr identity | 10% | [#114](https://github.com/Mohammedazizhedia/Azkar/issues/114), related #11/#13/#14 | Audit stores, atomic writes, recovery states, migration rollback and failure-injection tests. |
+| Local security, privacy and encrypted backup foundation | 5% | [#115](https://github.com/Mohammedazizhedia/Azkar/issues/115) | Threat model and data-flow inventory first; no schema migration or cloud sync before a safe plan. |
+| Encyclopedia manager, placement operations and Hijri occasions | 60% | PR #103–109 candidate | Complete the full manager UI: canonical/personal edit rules, group/subgroup operations, move/copy/reorder, independent placement settings, count/progress snapshots, and explicit occasion-to-plan user confirmation. Current branch screens are partial and not on main. |
+| V11 import reliability | 60% | [#4](https://github.com/Mohammedazizhedia/Azkar/issues/4) | Verify JSON/CSV/multi-sheet XLSX picker-to-stage flow with real workbook and Android SAF providers. |
+| Encyclopedia editorial/religious review | 20% | [#8](https://github.com/Mohammedazizhedia/Azkar/issues/8) | Human source-by-source review; technical import status is not religious authentication. |
+| Main UX and navigation redesign | 30% | [#2](https://github.com/Mohammedazizhedia/Azkar/issues/2) | Density, navigation hierarchy, RTL and phone/tablet acceptance. |
+| Settings Studio | 45% | [#6](https://github.com/Mohammedazizhedia/Azkar/issues/6) | Map every control to persisted behavior; typography, reset/inheritance and RTL tests. |
+| Cross-app visual system | 35% | [#7](https://github.com/Mohammedazizhedia/Azkar/issues/7) | Coherent matte black/gold and white/gold system, card tokens, contrast and responsive layouts. |
+| Daily Plan / Dhikr / Hijri | 70% | [#23](https://github.com/Mohammedazizhedia/Azkar/issues/23), [#24](https://github.com/Mohammedazizhedia/Azkar/issues/24), [#25](https://github.com/Mohammedazizhedia/Azkar/issues/25) | Finish reminders, rollover, selection, visibility/undo, reports and device checks. |
+| Prayer visual redesign | 20% | [#27](https://github.com/Mohammedazizhedia/Azkar/issues/27), PR #102 spec | Compact dashboard, unified Hijri/Gregorian calendar, per-prayer adjustments; preserve calculation/scheduling logic. |
+| Prayer / Adhan / reminder reliability | 15% | [#10](https://github.com/Mohammedazizhedia/Azkar/issues/10), [#116](https://github.com/Mohammedazizhedia/Azkar/issues/116) | Reboot, timezone/DST, Doze, permissions, audio URI/focus and real delivery tests. |
+| Quran / Mushaf integrity and offline reader | 75% | [#5](https://github.com/Mohammedazizhedia/Azkar/issues/5) | App-side signed catalog fetch, download/install, rollback, offline reading and device acceptance. |
+| Widget Studio / Glance | 35% | [#15](https://github.com/Mohammedazizhedia/Azkar/issues/15), [#119](https://github.com/Mohammedazizhedia/Azkar/issues/119) | Instance isolation, lifecycle, resize/reboot, Quran wird, actions and physical acceptance. |
+| Outside-app bubble | 80% | [#48](https://github.com/Mohammedazizhedia/Azkar/issues/48) | Service lifecycle, overlay permission revocation, restore and OEM behavior. |
+| In-app bubble / Chain of Bubbles | 75% | [#70](https://github.com/Mohammedazizhedia/Azkar/issues/70) | Reading behavior, full-text layout, chain consistency and gesture conflicts. |
+| Bubble lifecycle / gestures / accessibility | 60% | [#120](https://github.com/Mohammedazizhedia/Azkar/issues/120) | Reboot, foreground/background, drag/swipe/tap/long-press, TalkBack and target-device acceptance. |
+| Optimization | 60% | PRs #92–95, #98–101, #110 | Consolidate tested improvements; add performance baselines; review cleanup safely. |
+| MainActivity decomposition | 15% | PRs #103–109 | Review one dependency chain; separate state/navigation/services with tests, not cosmetic file moves. |
+| Accessibility / responsive/device certification | 10% | [#117](https://github.com/Mohammedazizhedia/Azkar/issues/117) | RTL, Arabic shaping, scaling, TalkBack, contrast, landscape/split-screen and device matrix. |
+| Native HarmonyOS and platform parity | 0% | [#118](https://github.com/Mohammedazizhedia/Azkar/issues/118) | Separate ArkTS/ArkUI architecture and buildable native vertical slice; Android compatibility is not native parity. |
 
-تفاصيل الدمج والقرارات والاستثناءات في [تقرير تسليم V11](docs/content/V11_PR55_HANDOVER_2026-12-09.md) و[تقرير مراجعة الموسوعة](docs/content/ENCYCLOPEDIA_IMPORT_REVIEW.md).
-
----
+## 2. Execution order and parallel lanes
 
-## Verified checkpoint — Quran reader/catalog integration merged (2026-12-10)
-
-- PR [#83](https://github.com/Mohammedazizhedia/Azkar/pull/83) is merged to main (squash commit `0005c08684d4f77bac24add76a95a39022ef26a3`).
-- Exact-head CI [#2306](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48423136455) passed Kotlin/tests/lint, catalog signing tests, Quran.ws pinned archive validation and Tanzil package validation. APK job was skipped; no APK or device acceptance.
-- The default catalog URL is now in main, but `quran-content` does not exist yet and the URL still returns 404. Signed publication is the next gate; it needs the dedicated Ed25519 secret and manual workflow dispatch.
-- After publication, verify catalog + signature, then build Debug APK and test the 604-page download and offline reader on tablet/phone.
-
----
-
-## Download Center URL integration — 2026-12-10
-
-- Done in Draft PR #83: set the user-provided stable catalog URL as the default, retain editable URL input, and preserve existing saved custom URLs.
-- Pending: exact-head CI [#48423058284](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48423058284), PR review/merge, dedicated catalog-signing secret availability, and manual signed publication.
-- Current catalog URL returns 404 because `quran-content` is not yet published. No download is available until the signed catalog and signature files exist.
-
----
-
-## Current Mushaf delivery gate — 2026-12-10
-
-- In progress: consolidated PR [#83](https://github.com/Mohammedazizhedia/Azkar/pull/83) wires installed Quran.ws Madinah pages into the reader and adds the verified `madinah_pages` entry to the signed-catalog publishing workflow.
-- Pending: exact-head CI and review; merge only after success.
-- After merge: ensure the separate catalog-signing secret matches the Android-pinned Ed25519 key, then manually publish the catalog. Do not expose the private key in chat.
-- Final acceptance: paste the published catalog URL in Download Center, download the 604-page package, and verify page rendering/offline reading on tablet and phone.
-- No APK, publication, merge, or device acceptance is claimed yet.
-
----
-
-## Daily Plan Dhikr session navigation — 2026-12-09
-
-Implementation branch `feature/daily-plan-dhikr-session-mainline-2026-12-09` is based on current main. The task route now opens one unified normal Dhikr list for all selected Dhikr members of the chosen date, resolved by canonical V11 IDs and source order. Back returns to the same plan date. JVM regression tests were added; CI pending. Remaining Issue #24 work and phone/tablet acceptance stay open. The older 2026-12-07 branch is divergent and is not merged.
-
-## Latest verified checkpoint — Daily Plan and Hijri calendar merged (2026-12-09 19:56 UTC)
-
-- **Authoritative main HEAD:** `aa0292077118722577cf0dde8cf3d8fa2c86a111` (merge commit for PR #73; first parent `128f77c35fd7b63a754f6afa57df330f67992c15`).
-- **PR #73:** [feat: integrate Daily Plan and Hijri calendar on current main](https://github.com/Mohammedazizhedia/Azkar/pull/73) is merged; merge commit `aa0292077118722577cf0dde8cf3d8fa2c86a111`. It merged 21 changed files (+2,462 / -63).
-- **PR #43:** closed without merge; it remains a historical source/reference only. Its divergent branch was not merged or rebased.
-- **Exact-HEAD CI:** [run #2249](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48387286609), run ID `48387286609`, succeeded on `d56e2a80f148010cb47ac420505bd6a32aaa5a68`, the exact PR #73 head before merge.
-  - Stable Debug keystore/certificate verification passed.
-  - Quran.ws Hafs QVP `data-v0.7.0` archive passed pinned outer SHA-256 `ea87660242ebdbffa9aad5014d3b055536df60f4472f9630dd196bc5cd9e0a04`, full inventory/internal hashes, 604 QVP1 pages, 604 word sidecars, 114 surah-name QVP/SVG assets and 604 letter layers.
-  - Tanzil offline source package validation and artifact upload passed.
-  - Gradle unit tests, Debug/Release Kotlin compilation, Android instrumentation-source compilation, Debug/Release lint completed successfully; Gradle reported `BUILD SUCCESSFUL` (68 actionable tasks).
-  - Quality report artifact: `azkar-quality-reports`, ID `16328471089`; Tanzil package artifact: `azkar-quran-offline-package-tanzil-v1.1`, ID `16327835029`. Both are temporary Actions artifacts with expiry 2026-12-23.
-  - Instrumentation sources were compiled, not executed on a device. APK job was skipped; **no APK was built or delivered**.
-- **Acceptance still open:** verify runtime behavior, Hijri selection/offset and manual Eid precedence, closed-day immutability, adhkar/Quran/prayer navigation, RTL, scrolling and phone/tablet layout on Huawei MatePad 2023 and an Android phone.
-- **Quran integration boundary:** Daily Plan Quran task routing still resolves the target via the existing offline corpus and `QuranWirdTargetResolver`. QVP package verification does not mean Quran.ws/QVP is already the active reader source; reader integration remains a separate task.
-- **Identity preserved:** `VERSION=0.3.0-dev`, `BUILD_NUMBER=10`, application ID `ai.bfb.azkar`, and existing signing identity remain unchanged. No Release build or physical-device acceptance is claimed.
-- This checkpoint supersedes the earlier pre-merge status entries below; those entries are retained as historical audit records.
-
-## Daily Plan and Hijri calendar — clean-main integration checkpoint (2026-12-09)
-
-- [x] Create a clean integration branch directly from current main `0f7b233469531e9efc3b3b563917e5e1680bb72d`.
-- [x] Open Draft review PR [#73](https://github.com/Mohammedazizhedia/Azkar/pull/73); do not merge until latest exact-head CI and review gates pass.
-- [x] Transfer the Daily Plan dashboard, closure/archive layer, local Eid-date settings, offline Hijri calendar, domain engines, and their JVM/Android test sources from PR #43 without importing its stale branch ancestry.
-- [x] Preserve current-main Quran.ws/QVP, V11, prayer, bubble/curtain, Android workflow, package identity, version/build, and signing files; keep current-main `MainActivity.kt` and its Quran resolver callback.
-- [x] Exact-head PR verification passed on `aea40c66567e4472539b5237e69f3184ebdde34c` — Actions run [#2243](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48373303823): 362 JVM tests, Kotlin compilation, Android test-source compilation, Debug/Release lint (0 errors), Quran.ws QVP and Tanzil package checks, and stable Debug signing verification all passed.
-- [x] Reviewed CI report artifact: 362 tests, 0 failures, 0 ignored; lint 0 errors and 36 warnings. Android instrumentation sources compiled but were not executed.
-- [ ] Validate the actual calendar, plan navigation, and tablet/phone layouts on Huawei MatePad 2023 and an Android phone.
-- No APK was built. Source transfer is not UI acceptance or feature completion.
-
----
-
-## Prayer experience — verification checkpoint (2026-12-08)
-
-- Active branch: `feature/prayer-experience-implementation`; PR [#28](https://github.com/Mohammedazizhedia/Azkar/pull/28) is open and unmerged. No changes have been merged into `main`.
-- Product version remains `0.3.0-dev`; build/versionCode remains `10`. Debug only; no Release APK.
-- Implemented source includes the prayer dashboard/countdown, previous-prayer calculation, responsive Qibla integration, five-prayer accountability, rawatib and night-prayer records, V11 post-prayer adhkar navigation, per-prayer iqama modes (disabled / delay after Adhan / fixed local time), legacy global-iqama migration, Friday quiet mode, smart quiet restoration, local Adhan playback, and date-specific Prayer & Sunnah summary in Daily Plan.
-- Location source includes Android current-location selection, platform Geocoder lookup, manual coordinates and offline Egypt city presets. The time zone remains user-verified; a timezone-database-backed global city/saved-location selector is still open.
-- Daily Plan currently has date-specific prayer-accountability summary and navigation; individually scheduled prayer-time tasks have not yet been implemented.
-- Code checkpoint `d900165eb33a9de4100af15dbfd296b0f0d2ecca`: Android Build run #1829 passed (JVM tests, lint, instrumentation-source compilation, Debug APK assembly, signature/metadata verification and packaging). This does not constitute physical-device acceptance.
-- Added Android instrumentation tests for iqama legacy migration, partial migration precedence and independent per-prayer persistence in commit `be33ece0291ea60f68bb57ccf2f6c6c8d1457d4f`. Android Build run #1834 is currently in progress; instrumentation tests are compiled by CI but are not executed on a physical device by this workflow.
-- Remaining acceptance: individual prayer tasks in Daily Plan; timezone database and saved locations; licensed downloadable Adhan/voice catalogue; full prayer-bundle review; smart-silent restoration edge cases; and physical acceptance on Huawei MatePad 2023 and Samsung S25 Ultra.
-- Do not merge PR #28 until CI succeeds and remaining acceptance blockers are reviewed. Do not claim physical-device validation.
-
-## Daily Plan & Dhikr — merged and CI-validated (2026-12-07)
-
-- PR [#26](https://github.com/Mohammedazizhedia/Azkar/pull/26) was squash-merged into `main` as commit `c5465fa8d71bb7d28f30c59fe90cfbd49384027b`.
-- CI run [#1776](https://github.com/Mohammedazizhedia/Azkar/actions/runs/47894715943) passed on the PR merge ref `e819d272644d3e13e84b39d35b64f60928f5a5e0`.
-- JVM unit tests: **226 passed, 0 failures, 0 ignored**. Android instrumentation Kotlin sources compiled successfully; instrumentation execution and physical device acceptance were not performed.
-- Debug lint: **0 errors, 34 warnings**. Debug APK assembly, signature verification, package ID and version metadata checks passed.
-- Delivered artifact: `Azkar_v0.3.0-dev_build10_debug.apk`; package ID `ai.bfb.azkar.debug`; Android versionName `0.3.0-dev-debug`; versionCode `10`.
-- APK SHA-256: `e9448689fbfa8face8b0ba28e77692b3751a951f01870c39c25c60e97ef9342a`.
-- Version remains **0.3.0-dev / Build 10**; Debug only. No Release APK was built.
-- Issue [#25](https://github.com/Mohammedazizhedia/Azkar/issues/25) remains open only for physical phone/tablet acceptance: RTL layout, group switching/restoration, multi-step Undo, date-specific Today/Tomorrow behavior, notifications and permission/exact-alarm behavior.
-
-# Azkar — Product & Engineering Roadmap
-
-Last updated: 2026-12-07  
-Repository: https://github.com/Mohammedazizhedia/Azkar
-
-Legend: [x] source implemented (current-HEAD verification pending) · [ ] open / not yet implemented or validated.
-
-## Stage 1 — Project foundation and content lifecycle
-- [x] Android Kotlin / Compose application foundation.
-- [x] Versioned content schema v1, JSON codec and strict validator.
-- [x] Immutable staging, DRAFT → REVIEW, diff fingerprint, approval and rollback.
-- [x] Bundled first batch as DRAFT preview (47 canonical / 46 placements).
-- [ ] Independent editorial verification and approval of all religious text, virtue, and references.
-- [ ] Detailed field-level diff UI and complete editorial audit trail.
-
-## Stage 2 — Brand identity
-- [x] Retain all 16 selected theme directions.
-- [x] Four legacy palettes are wired into the current UI; the 16 directions remain candidates, not 16 fully implemented theme systems.
-- [ ] Complete and validate all 16 Light / Dark / System theme variants across every screen.
-- [x] Preliminary 16-theme widget palette mappings exist; visual contrast and launcher validation remain open.
-- [ ] Final visual design approval, Arabic typography and diacritics review.
-- [ ] Contrast audit for every palette and component.
-- [ ] Obtain and integrate the user's exact bilingual Arabic/English launcher icon asset.
-
-## Stage 3 — Screens and interaction design
-- [x] Initial screen design and wireframe specifications.
-- [x] Initial Home, collection filters, statistics dialog, settings dialog, content management, and Widget Studio source foundations (not accepted as finished UI).
-- [ ] Final visual mockups and user review.
-- [x] Daily-plan tasks display the linked dhikr text instead of numbered source titles; existing schedule/reminder/progress controls remain intact (device validation pending).
-- [x] Configurable direct opening for categories without subgroups; categories with subgroups retain nested navigation and the show-all action.
-- [x] Shared Quran-aware dhikr card template: curly-braced ayah text, centered basmala, and surah/ayah reference footer; source/virtue details remain expandable.
-- [x] Custom-group create/edit validation rejects duplicate names and preserves stable group identity/order.
-- [ ] Full responsive phone/tablet validation, RTL/LTR, font scaling, screen readers, and touch-target audit.
-
-## Stage 4 — Architecture, settings, accessibility
-- [x] Typed settings model and backward-compatible SharedPreferences adapter.
-- [x] Opt-in ijtihadi count mode (off by default), separate per-section/per-subgroup ijtihadi overrides, and progress-preserving mode switching.
-- [x] Editorial status markers with three selectable display styles and a global disable switch.
-- [ ] Fully usable appearance settings UI: all 16 palettes, Light/Dark/System, typography, density, and per-screen preview. Typed model exists; current UI does not expose complete customization.
-- [x] Font scaling, reduce motion, counter haptics, Focus Mode keep-screen-on.
-- [ ] Durable database selection/migration and repository/state extraction from MainActivity.
-- [ ] Sound settings and full accessibility implementation/audit.
-- [ ] Automated migration and process-death tests for all user stores.
-
-## Stage 5 — Adhkar, counters, groups, and content exchange
-- [x] Counter progress persistence and target changes that preserve progress.
-- [x] Selectable repetition alternatives and completion behavior with Undo.
-- [x] Focus Mode active-session recovery and completed-session history.
-- [x] Favorites and private per-dhikr notes.
-- [x] Custom user groups stored separately from canonical content.
-- [x] Multi-select individual adhkar and multiple built-in/custom groups.
-- [x] Share selected content via Android Sharesheet.
-- [x] Export selected adhkar as TXT, Markdown, JSON, CSV, and HTML.
-- [x] CSV import to DRAFT packages and JSON import.
-- [x] Dynamic category/section discovery without a fixed section-count ceiling; JSON importer test source covers 100 additional sections.
-- [x] Thirty-day trash with restore and Undo; expired entries remain hidden.
-- [x] Multi-sheet XLSX import source: Arabic title/header rows, default and ijtihadi count columns, status/source notes, subgroup headings, consolidated membership matrix, exact-text deduplication, and dynamic section columns.
-- [ ] Import the user's V10 workbook on-device, confirm the consolidated 322-placement / 264-source-material index against the generated DRAFT, and complete editorial review before approval.
-- [ ] Import/export round-trip and large-file/device tests.
-- [x] V10_2 membership matrix source implementation: searchable rows, group columns, editable checkmarks, and immutable DRAFT revision persistence (build/device validation pending).
-- [ ] Complete custom-group management, rename/reorder, and per-item reorder workflow.
-- [ ] Tap-card selection mode, explicit Select all / Clear all for the current filtered list, and selection UX without relying on a small checkbox.
-- [ ] Complete content library search, tags, filters, and editorial source drill-down.
-
-## Stage 6 — Analytics and daily planning
-- [x] Counter activity event log.
-- [x] Daily, rolling 7-day, rolling 30-day totals and current streak.
-- [x] Session history and duration summaries.
-- [x] Today/Tomorrow plan task selection with multi-group selection, stable-ID duplicate prevention, date-keyed history, and local-midnight rollover source (tests/device validation pending).
-- [ ] Reusable plan templates, advanced goals, and full reminder/analytics coverage.
-- [ ] Full-screen analytics dashboard with planned-vs-completed percentages, per-task progress, weekly/monthly charts, plan history, and tomorrow-plan creation/copy/edit.
-- [ ] Month/year reports, heatmaps, goal-vs-completion, timezone/DST edge tests.
-- [ ] Smart Counter Recovery from validated activity snapshots.
-
-## Stage 7 — Widgets and Widget Studio
-- [x] Independent per-AppWidget-ID configuration.
-- [x] Compact, standard, and expanded layout density options.
-- [x] Arabic weekday, clock, Gregorian date, Umm al-Qura Hijri date and adjustment.
-- [x] Prayer timetable, next prayer, countdown, and selected independent text.
-- [x] Independent text editor with exact body preservation, source/reference, pinning, and reorder.
-- [x] Manual prayer timetable settings and offline calculated prayer schedule options.
-- [x] App-linked counter widget element with canonical counter repository +/− actions.
-- [x] Sixteen preliminary widget theme mappings.
-- [x] Best-effort WorkManager refresh request.
-- [ ] Minute-level countdown freshness (subject to Android scheduling constraints; do not promise exact ticks).
-- [ ] Confirm launcher widget discovery/add flow on a physical tablet; user currently reports no widget visible.
-- [ ] Launcher resize, responsive layout, battery restrictions, process recreation, and multi-instance device validation.
-- [ ] Save/import/export widget presets and templates.
-- [ ] Universal widget actions and richer tap targets/actions.
-
-## Stage 8 — Prayer and spiritual utilities
-- [x] Offline solar calculation engine for Egyptian, Umm al-Qura, MWL, North America, and Karachi methods.
-- [x] Per-prayer minute corrections (-30 to +30) persisted and exposed in Widget Studio for Fajr, Dhuhr, Asr, Maghrib, and Isha.
-- [x] Standard/Hanafi Asr and high-latitude twilight rules.
-- [x] Manual coordinate entry and timezone support; no location permission requested.
-- [ ] Cross-check calculation results against trusted local timetables for multiple seasons/cities.
-- [ ] Optional opt-in automatic device location provider and verified city database; current prayer dashboard requires manual coordinates.
-- [x] Offline Qibla bearing calculation and widget display from manually entered coordinates.\n- [ ] Magnetic compass sensor/calibration, Adhan notifications, DST edge tests, and offline schedule cache.
-- [ ] Hijri date source/region disclosure and calendar view.
-
-## Stage 9 — Quran and recitation
-- [x] Quran/Hafs and optional tafsir package provenance models, metadata validation, exact-text/search-only separation, and SHA-256 integrity verifier.
-- [ ] Licensed offline Hafs Quran data package and page-faithful assets with checksum, source notice, and independent text validation.
-- [ ] Search, bookmarks, reading progress, and khatma.
-- [x] Tafsir edition package metadata contract for Ibn Kathir, al-Tabari, al-Sa'di, and optional al-Muyassar.
-- [ ] Verify exact edition/publisher/redistribution license and integrate optional downloadable tafsir packages.
-- [ ] Offline recitation with licensed audio and download controls.
-- [ ] Exact text integrity and editorial verification pipeline.
-
-## Stage 10 — Backup, sync, and security
-- [ ] Encrypted backup/restore with user-controlled recovery key.
-- [ ] WebDAV / Nextcloud and local-network QR/NSD sync.
-- [ ] Optional user-owned relay and conflict-safe synchronization.
-- [ ] Android Keystore integration and threat model.
-- [ ] Encrypt sensitive notes and backups; assess database encryption.
-- [ ] Security/privacy documentation and permission minimization.
-
-## Stage 11 — Professional features and differentiation
-- [x] Basic local time-aware adhkar suggestions using unfinished progress and favorites, without network access.\n- [ ] Advanced Azkar Intelligence with user-controlled routines, explainable recommendations, and privacy settings.
-- [ ] Smart Counter Recovery and conflict detection.
-- [ ] Universal Widget Actions.
-- [x] Basic Content Integrity Report for technical metadata, missing fields, and duplicate-body indicators.\n- [ ] Full source/revision/provenance drill-down and editorial verification workflow.
-- [ ] Local Design Presets Marketplace / importable presets.
-- [ ] Device Compatibility Engine and widget layout diagnostics.
-- [ ] Ramadan mode, child mode, encrypted dua journal, profiles, shortcuts, wearables where supported.
-
-## Stage 12 — Quality, compatibility, and security validation
-- [x] Unit tests authored for core models, content validation, export, CSV import, analytics, prayer calculation, and widget config.
-- [x] Instrumentation tests authored for preference repositories, groups, trash, widget settings, and persistence.
-- [x] Execute JVM unit tests and Android lint on commit `791bb47127cb8e915cfe5850e0f847c36843083a`: 104 tests passed, lint 0 errors / 10 warnings.
-- [ ] Resolve Android instrumentation failure on emulator (run #661 attempt 2 also failed); JVM unit tests passed and Debug/signed Release packaging plus signature verification succeeded, but this is not a fully passing CI run.
-- [ ] Execute instrumentation tests on the user's tablet.
-- [ ] Accessibility, performance, migration, security, dependency review, SAST, SBOM, and MobSF.
-- [ ] Verify Mode A contains no Google SDK/services.
-- [ ] Native HarmonyOS application/widget implementation and validation.
-
-## Stage 13 — Build, release, and delivery
-- [x] Guarded GitHub Actions workflow and release signing configuration.
-- [x] Workflow now includes unit tests and Android lint before packaging.
-- [ ] Current-HEAD Debug and signed Release builds pass.
-- [ ] Verify APK signatures, SHA-256 checksums, version metadata, and artifact contents.
-- [ ] Install/update over the user's existing signed app without uninstalling.
-- [ ] Arabic/English README, privacy policy, permissions, release notes, and support docs.
-- [ ] Final user acceptance: **اعتمد**.
-
-## Current validation state
-All [x] entries above mean source implementation exists; they do not imply successful compilation, tests, or on-device behavior on the latest commit. The user reported on 2026-12-05 that the current UI is not acceptable: home reading area is crowded out, group management/selection is incomplete, settings are inadequate, analytics lacks daily plans/dashboard, automatic prayer location is absent, widgets are not visible on their tablet, the launcher icon is still old, and the app freezes/exits. These are release-blocking acceptance gaps. See docs/USER_ACCEPTANCE_REWORK_2026-12-05.md. The latest development changes still require current-HEAD CI and device verification. The first religious content batch remains DRAFT and unverified.
-
-
-
-## Additional implementation checkpoint — 2026-12-04
-- [x] Multi-format sharing as well as export through Android Sharesheet (TXT, Markdown, JSON DRAFT package, CSV, HTML).
-- [x] Basic Content Integrity Report for technical metadata/duplicate checks; richer source/revision drill-down remains open.
-- [x] Offline Qibla bearing calculation and dashboard widget display from manually entered coordinates.
-- [ ] Compass sensor calibration/rotation and Qibla verification on physical devices.
-
-
-
-- [x] Direct first-worksheet XLSX import with bounded ZIP/XML parsing, path checks, macro rejection, and formula-cell rejection. (Current source implementation; automated and real Excel compatibility tests still required.)
-
-
-## Validation and security checkpoint — 2026-12-04
-- XLSX importer source now rejects duplicate ZIP names, unsafe archive paths, macro-enabled content types, external worksheet relationships, and traversal in worksheet relationship targets; regression test cases were added.
-- Latest run `47426942683` compiled production Kotlin and packaged Debug but failed in Android instrumentation before any test ran (0 tests; instrumentation process crashed). This is not a passing instrumentation run.
-- CI retry configuration now uses Android API 34, explicit emulator memory/no-snapshot options, and failure logcat artifact capture. Current-HEAD unit tests, instrumentation, lint, signed Release packaging, APK signature checks, and device update-installation remain required.
-
-
-## Quran UX reference checkpoint — 2026-12-04
-- [x] User selected Madarsoft Quran (`com.madarsoft.quran`) as the primary Mushaf-reading UX benchmark.
-- [ ] Deliver equivalent-quality page-based Mushaf reading, navigation, reading position, bookmarks/khatma, recitation/tafsir access, and reader controls within Azkar's own visual identity.
-- [ ] Integrate official licensed Madinah page/font assets and a verified offline Quran package; implement page-faithful rendering and page-turn interaction.
-- [ ] Integrate provenance-verified Tajweed/difficult-word metadata, tafsir editions, translations, and offline recitation packages.
-- [ ] Generate an installable test APK for tablet feedback; keep emulator instrumentation status explicit and do not label a candidate build as a validated release.
-
-## UX/UI implementation checkpoint — 2026-12-05
-- Adhkar progressive navigation and swipe-expand group cards: `a284929` (source branch `main`).
-- Prayer dashboard secondary sections collapse and expand by tap/swipe: `66df05a`.
-- Settings tabs support horizontal swipe navigation: `1dd9758`.
-- Current-HEAD CI is still required; phone/tablet acceptance and full Issue #2 completion remain open.
-- Navigation polish commit `577db3a` fixes the root title when returning from favorites; latest current-HEAD CI run #1080 is still running.
-
-
-## Settings Studio typography increment — 2026-12-05
-- Font scaling now supports 80–200% with six quick presets and a live Arabic preview; General settings now links directly to Appearance Studio.
-- Source commits: c855185, 3a44ad3. This is an initial slice only; full settings IA, collapsible sections, and device acceptance remain open.
-
-
-## Settings Studio layout increment — 2026-12-05
-- Appearance Studio now uses four expandable groups: theme/colors, glass surfaces, typography/reading, and accessibility/custom colors. Theme and typography are initially expanded to expose the most-used controls.
-- Commit 21c46ece; current-head build #1100 is queued. Full device acceptance remains open.
-
-
-## RTL + settings icons — 2026-12-05
-- Root Compose direction explicitly set to RTL; settings section headings and key controls now include meaningful icons.
-- Corrected stale unit-test bounds to match 80–200% font scale. Current-head CI run #1101 pending; no new APK distributed yet.
-
-
-- Commit `bfabf133` extends meaningful icons to all remaining Appearance Studio controls. Latest-head CI pending.
-
-
-- Settings Studio typography increment: Quran text now has an independent persisted 80–200% size control and six presets, separate from adhkar and general UI scaling (`aa4e700`–`2fdb9ff`). Latest-head CI #1122 pending; tablet acceptance remains open.
-
-
-### Settings Studio — Quran typography preview refinement (2026-12-05)
-- The Quran preview inside Appearance Studio now uses the bundled offline Amiri Quran font (`AzkarFonts.amiriQuran`) instead of the platform default, and its preview line height is tuned for Quranic glyphs.
-- This is a preview-only refinement; the persisted Quran size control remains independent from adhkar size. No religious source text or content data was changed.
-- Commit: `234dab02c6d1cad453aac41cf99625335f4b0760`.
-- GitHub Actions run: `47563605361` (queued at checkpoint; not yet validated). Do not mark Settings Studio complete until build, tests, and tablet acceptance pass.
-
-
-## 2026-12-06 — Consolidated requirements and current UX follow-up
-- Canonical cross-conversation requirements and implementation/validation matrix: docs/MASTER_REQUIREMENTS.md.
-- Latest user instruction: no builds. Source edits and GitHub documentation only until explicitly requested.
-- Latest UX source changes: system-bar insets; temporarily hidden completed adhkar restore on system Back and bottom Home while preserving counts/Undo; home opacity binding; full-row daily-plan navigation; target-aware completion percentage; local-midnight plan-date refresh. Physical acceptance remains pending.
-- Preserve daily/weekly/monthly/yearly achievement history and counter event records. No analytics reset or destructive plan migration.
-- App version remains 0.3.0-dev; app build number remains 7. Do not increment until an installable build is explicitly requested.
-- Actions run #1295 (ID 47643755919) had already started before the no-build instruction; do not trigger another build or distribute an artifact based only on that run.
-
-
-## Daily Plan selection expansion — recorded 2026-12-06
-- [ ] Add whole-group selection to both Today and Tomorrow plans.
-- [ ] Add expandable per-dhikr checkboxes, with the ability to deselect individual items after selecting a group.
-- [ ] Persist task identity by stable dhikrId, independent of group/list order and display name.
-- [ ] Prevent duplicates per plan date; preserve progress, reminders, completion, and analytics history.
-- [ ] Add unit/UI tests for group selection, partial selection, reorder/rename stability, and Today/Tomorrow isolation.
-- [ ] Validate RTL and touch targets on phone and tablet.
-- Specification: docs/DAILY_PLAN_SELECTION_SPEC.md. This is a requirement backlog item, not an implementation claim.
-
-
-## Daily Plan selection expansion — implementation update 2026-12-06
-- [x] Add whole-group selection to Today and Tomorrow using the selected-date plan dialog.
-- [x] Add expandable main groups and subgroups with independent dhikr checkboxes and mixed selection/exclusion.
-- [x] Persist selected task identity through stable dhikrId, not list position/index.
-- [x] Prevent duplicate dhikr tasks per plan date while preserving non-dhikr tasks.
-- [x] Add JVM unit cases for duplicate protection, stable identity, and Quran task retention (authored; not run).
-- [ ] Run unit tests and compile after the user authorizes a build.
-- [ ] Validate RTL, touch targets, and actual Today/Tomorrow behavior on phone and tablet.
-- [ ] Verify task launch, reminders, and persisted plans on device.
-- Specification: docs/DAILY_PLAN_SELECTION_SPEC.md. Source implementation is present; runtime validation remains pending.
-
-## Daily Plan group management — implementation update 2026-12-06
-- [x] Rename an adhkar group within the selected date's plan; update its member task labels without changing task IDs or dhikrId identity.
-- [x] Move an entire group up/down in the plan while retaining the group's internal dhikr order.
-- [x] Preserve scheduled times, reminder lead times, completion flags, stable dhikr links, and non-dhikr task records during group operations.
-- [x] Add JVM tests for group rename preservation, group reordering, internal order, and move-boundary behavior (authored; not run).
-- [ ] Run compile/tests only after explicit build authorization; validate the interactions on phone and tablet.
-- Source implementation is present. Runtime and device validation remain pending; no build was triggered.
-
-## Daily Plan individual task controls — implementation update 2026-12-06
-- [x] Edit a task's plan display title, scheduled time, and reminder lead (0–60 minutes).
-- [x] Reschedule upcoming alarms after a task edit is saved.
-- [x] Move a dhikr task up/down within its own group while retaining its stable task ID and dhikrId.
-- [x] Preserve canonical dhikr content, target count, counter progress, completion state, and group membership during plan-task edits.
-- [x] Add JVM tests for edit preservation/validation and within-group movement (authored; not run).
-- [ ] Compile/run tests after explicit build authorization; verify UI touch targets, persistence, and alarm behavior on phone/tablet.
-
-## Home Studio — full dashboard personalization (2026-12-06)
-- [x] Audit existing appearance model/provider and Home component wiring before adding preferences.
-- [x] Implement safe, versioned Home-only overrides for background, colors/theme, typography, icon families/size, and card styles.
-- [x] Add live preview with Apply/Cancel/Reset and per-card inheritance/override.
-- [x] Add JVM test cases for validation and defaults (authored; execution and cancel/apply integration tests remain pending).
-- [ ] Review RTL/LTR, phone/tablet layouts, contrast, image fallback, large fonts, and touch targets.
-- Detailed acceptance checklist: `docs/HOME_STUDIO_SPEC.md`.
-- Keep current compact HYBRID composition; no build or CI until the user explicitly authorizes it.
-
-## Home Studio — implementation slice 1 (2026-12-06)
-- [x] Add Home-only appearance model and safe versioned persistence without changing global preferences.
-- [x] Add independent background/surface/accent HEX controls.
-- [x] Add solid/glass/outlined/elevated card styles, opacity, and corner radius.
-- [x] Add three semantic icon treatments and independent icon scale.
-- [x] Add follow-global typography or Home-only font family/scale.
-- [x] Wire Home settings to major Home dashboard cards and add a preview tile/reset action.
-- [x] Add unit tests for defaults and validation (authored; not run).
-- [x] Add private photo/image library, crop/focal point, and overlay controls.
-- [x] Add separate icon artwork families with selected-state preview.
-- [x] Add per-card overrides, padding/density/spacing, and Home-only theme mode/palette.
-- [x] Add transactional preview/apply/cancel and contrast guard for custom colors.
-- [ ] Review all Home surfaces, RTL/LTR, phone/tablet, large text, accessibility and persistence on device.
-- No build or CI run; current version/build remains 0.3.0-dev / 7.
-
-### Home Studio implementation follow-up
-- [x] Preserve existing AppSettings positional constructor compatibility by appending the Home settings property.
-- [x] Add a contrast-aware foreground safeguard for Home text and accent roles on custom surfaces.
-- [ ] Validate real-world contrast and visual output on phone/tablet; source-level adjustment is not device acceptance.
-
-
-## Home Studio — continuation 2026-12-06
-- [x] Persist Home-only card padding, section spacing, and density presets.
-- [x] Wire layout controls to the Home dashboard's major cards and quick-action cards.
-- [x] Add test cases for defaults and validation bounds (execution pending).
-- [ ] Device image background, crop/overlay, and safe fallback.
-- [ ] True separate icon artwork catalogs and full Home icon mapping.
-- [ ] Per-card overrides, Home-only theme palette/mode, transactional Apply/Cancel.
-- [ ] Full Home typography controls, contrast/accessibility audit, responsive phone/tablet review.
-
-
-### Home Studio persistence follow-up — 2026-12-06
-- [x] Persist image-library references and selected background, image fit, overlay color/strength.
-- [x] Persist Home-only theme mode, text/muted colors, font weight, line height, letter spacing.
-- [x] Persist per-card override maps with bounded JSON decoding and versioned keys.
-- [ ] Complete the corresponding controls and rendering: crop focal position, protected text overlay, independent icon artwork, per-card editor, Home theme application, and full typography preview.
-- [ ] Accessibility and phone/tablet visual acceptance.
-- No build/tests/CI. Version/build remain 0.3.0-dev / 7.
-
-### Home Studio — implementation follow-up 2026-12-06
-- [x] Add two-axis image focal positioning and use it in editor preview and live dashboard.
-- [x] Apply a protective overlay with an enforced readable minimum and configurable color/strength.
-- [x] Wire the five icon artwork treatments across the main dashboard icon placements.
-- [x] Extend per-card overrides to text/icon scale and apply supported overrides in the dashboard.
-- [x] Connect Home-only theme rendering and all Home typography controls to the preview/live dashboard.
-- [x] Make Apply persist and Cancel discard the draft (including imported images not yet applied).
-- [x] Add source-level validation tests (execution pending).
-- [ ] Physical acceptance on Android phone and tablet, including RTL, landscape, large text, contrast and crop framing.
-- No build/test/CI/device validation. Version/build remain 0.3.0-dev / 7.
-
-
-## Home Studio — complete Android source implementation 2026-12-06
-- [x] Multi-image import from device into app-private storage, up to 12 images / 20 MB each, with thumbnails and bounded decoding.
-- [x] Crop / Fit / Fill, horizontal and vertical focal position, overlay color/opacity, and safe fallback.
-- [x] Distinct icon artwork families: semantic, outlined, duotone, Islamic geometric, soft filled; all semantic kinds mapped.
-- [x] Per-card overrides for 11 cards: style, opacity, radius, padding, spacing, accent/surface colors, font scale, icon scale; reset to general inheritance.
-- [x] Independent Home Follow Global / Light / Dark theme and Home-specific colors.
-- [x] Staged preview with Apply / Cancel; persist before deleting replaced private images; discard uncommitted imports on cancel/close.
-- [x] Home typography family/scale, weight, line height, and letter spacing controls.
-- [x] Source-level contrast safeguards and bounded image handling.
-- [x] Add JVM tests for model defaults and validation (authored; not run).
-- [ ] Run tests/build only after explicit user authorization; no CI dispatched.
-- [ ] Validate phone/tablet, screen-reader behavior, large fonts, and contrast over real photographs on devices.
-- [ ] Implement equivalent native Home Studio on HarmonyOS.
-
-Source-only status: implementation is present in Android Compose. No build, tests, CI, or device validation were run. Version 0.3.0-dev / build 7 unchanged.
-
-### Cross-screen audit follow-up — 2026-12-06
-- [x] Extend shared typography provider to Content Management, Daily Plan, Settings, Appearance Studio and bottom navigation.
-- [x] Repair Prayer setup action so it opens a functional local schedule editor rather than Widget Studio.
-- [x] Add validation and persistence for calculated/manual prayer setup, location/time zone, methods, manual times and minute corrections.
-- [x] Fix malformed Home prayer-card Surface syntax found by source delimiter review.
-- [ ] Complete action-by-action regression across all dialogs, navigation routes, counter mutations, imports/exports, widgets and reminders.
-- [ ] Phone/tablet visual/accessibility acceptance and authorized build/test/CI.
-- No build/tests/CI/device validation. Version/build remain 0.3.0-dev / 7.
-
-
-## Build identity and Huawei installation trust — 2026-12-06
-- [x] Keep VERSION and BUILD_NUMBER as Gradle's single source of truth.
-- [x] Make version, build number, and installed application ID clearer in the app navigation drawer.
-- [x] Update manual Debug workflow to prepare versioned APK and ZIP package with build manifest, checksum, and signing-certificate report.
-- [x] Document Huawei sideloading/debug-signing warning causes and safe false-positive remediation.
-- [ ] Inspect the actual installed Huawei APK's signing fingerprint before selecting a stable signing configuration.
-- [ ] Confirm whether the Huawei warning is from installer, Optimizer, Petal/AV scanning, or another engine using its exact message.
-- [ ] After explicit build authorization, verify APK/ZIP metadata, signature, checksums, and artifact names.
-- [ ] Validate a stable publisher-signed package through Huawei's normal review/distribution channel and test install/update on device.
-- No build/CI/device validation. Version 0.3.0-dev / build 7 unchanged.
-
-
-## Prayer accuracy and scheduling hardening — 2026-12-06
-- [x] Add offline Egyptian city presets that populate city label, time zone, and coordinates.
-- [x] Keep city coordinates editable for more precise local configuration.
-- [x] Reconcile/cancel stale prayer alarms when prayer settings change, including when automation is disabled.
-- [x] Replace 31-day pending alarm burst with a rolling seven-day schedule replenished by a dedicated local-midnight refresh alarm.
-- [x] Account for leap-year length in solar seasonal-angle calculation.
-- [x] Add source-level regression tests for leap-year output and Cairo DST offset.
-- [ ] Compare calculated Cairo/Giza timings against current official Egyptian authority timetable across winter/summer dates and tune only from verified reference data.
-- [ ] Add optional device-location acquisition with explicit permission, clear location preview, and manual city/coordinate fallback.
-- [ ] Test notification permission, exact-alarm access, reboot, timezone/date changes, and rolling-window replenishment on Samsung and Huawei devices.
-- No tests/build/CI/device validation. Version 0.3.0-dev / build 7 unchanged.
-
-- [x] Add a dated Cairo reference fixture against the Egyptian Survey Authority's published 2026-12-06 times (test authored, not executed).
-- [ ] Extend independent reference fixtures to Giza and more Egyptian cities and multiple seasonal dates.
-
-
-## Home Studio icon artwork — 2026-12-06
-- [x] Add a dedicated original illustrated icon family with unique artwork for the Home destinations and tools.
-- [x] Preserve existing semantic/rounded/duotone/geometric/soft-filled families.
-- [x] Add model-level test source for the new icon family.
-- [ ] Review every icon at small/large scales and in both light/dark modes on phone/tablet.
-- [ ] Add accessibility descriptions where icons are not paired with visible text.
-- No build/tests/CI/device validation. Version 0.3.0-dev / build 7 unchanged.
-
-
-## Daily Plan reminder and progress audit — 2026-12-06
-- [x] Use live target overrides in Home daily-plan percentage calculation.
-- [x] Advance today/tomorrow reminders with a dedicated local-midnight refresh alarm.
-- [x] Keep midnight rollover independent of notification permission and avoid same-minute task-alarm collisions.
-- [ ] Verify exact/inexact reminder delivery, denied-permission behavior, midnight rollover, and reboot rescheduling on Samsung and Huawei.
-- No tests/build/CI/device validation. Version 0.3.0-dev / build 7 unchanged.
-
-- [x] Remap Qibla compass sensor axes for current device display rotation.
-- [ ] Validate heading accuracy, sensor calibration, and landscape behavior on Samsung S25 Ultra and Huawei MatePad.
-
-- [x] Reduce Daily Plan reminder notification-ID collisions by deriving IDs from the full task ID.
-- [ ] Verify multiple same-minute task reminders display independently.
-
-- [x] Make Daily Plan → exact dhikr navigation state-driven rather than relying on a fixed delay and stale list snapshot.
-- [x] Route directly to the individual dhikr level and temporarily reveal only the selected completed item without altering progress/history.
-- [ ] Verify exact navigation from today/tomorrow plan for subgroup and non-subgroup items, including completed and hidden states.
-
-- [x] Make the Home Studio preview reflect the selected card's individual overrides and contrast.
-- [ ] Validate preview-vs-dashboard parity for every card override on phone/tablet and both themes.
-
-- [x] Align Home Studio preview typography and background with the selected inheritance mode.
-
-- [x] Preserve navigation origin when opening Daily Plan from Home versus the Adhkar drawer; Back returns to the correct parent.
-- [ ] Verify Home/notification/drawer entry and exit paths on phone and tablet.
-
-
-## Prayer accountability integration — 2026-12-06
-- [x] Add isolated domain records for the five Fard prayers, self-reported outcome, missed reason, make-up state, rawatib, Shaf/Witr, and Qiyam.
-- [x] Persist daily accountability snapshots separately from existing Azkar preferences and counters.
-- [x] Add collapsible accountability UI to the existing Prayer Dashboard.
-- [x] Add configurable post-prayer follow-up with a 30-minute default, per-prayer opt-out/override, and integration with the existing rolling prayer scheduler.
-- [x] Add day/week/month/year summary calculations and domain tests (tests authored; execution pending).
-- [x] Add one-tap notification actions for congregation / on-time / not-yet; missed remains a deliberate panel selection.
-- [x] Route notification body taps to the Prayer Dashboard with the accountability panel expanded.
-- [ ] Add multi-day persistence tests, alarm/notification behavior tests, and date/timezone boundary tests.
-- [ ] Review religious wording and rawatib presentation with qualified references; support school-specific differences without presenting tracking choices as legal rulings.
-- [ ] Validate on Android phone and Huawei tablet after the user authorizes a build; current source batch is not built or device-tested.
-
-- [x] Add a Prayer Accountability element and template to the existing per-instance Glance Widget Studio; refresh widgets after notification actions (source implemented; device validation pending).
-
-- [ ] Add offline Adhan audio playback, per-prayer sound selection, volume/quiet behavior, and audio-focus handling; this batch adds follow-up reminders, not Adhan audio playback.
-- [ ] Add optional location acquisition with explicit Android permission and a no-Google implementation; current city/coordinate selection remains the safe manual baseline.
-- [ ] Add direct navigation from the accountability panel to after-prayer adhkar and connect the prayer record with the daily plan without duplicating dhikr counters.
-
-
-## Offline Adhan audio — source implementation 2026-12-06
-- [x] Add per-prayer local audio file selection with persisted document URI permission.
-- [x] Add independent Adhan enablement and per-prayer selection, playback gain, test-play, and stop action.
-- [x] Add Android mediaPlayback foreground service with audio-focus handling and integrate with the existing prayer alarm receiver.
-- [x] Ensure Adhan-only selection schedules independently of prayer notification/smart-silent checkboxes.
-- [x] Add model tests for safe defaults, prayer mapping, volume bounds, and invalid local URI values (authored; execution pending).
-- [ ] Run current-HEAD JVM, instrumentation, lint, and Debug build; inspect APK metadata/signature and uploaded ZIP/checksums.
-- [ ] Test file permission persistence, audio focus, stop/completion, exact/inexact alarms, Doze, reboot, and time/timezone changes.
-- [ ] Verify on Samsung S25 Ultra and Huawei MatePad; HarmonyOS-native playback remains a separate implementation.
-- Specification: `docs/ADHAN_AUDIO_SPEC.md`.
-
-
-## Final evaluation gate — candidate build 10 (2026-12-06)
-- [x] Fix failing Cairo daylight-saving regression assertion without weakening the timezone-offset checks.
-- [x] Replace three Compose image-loading `produceState` usages that did not emit values with state + `LaunchedEffect` loading.
-- [x] Fix daily-plan padding overloads, prayer-screen scroll import, and prayer-accountability JSON encoder chaining.
-- [ ] Current-HEAD JVM tests and Android lint pass.
-- [ ] Debug APK builds and version metadata is verified; ZIP and SHA-256 manifest uploaded.
-- [ ] Review all major app flows and complete physical-device checks on Samsung and Huawei.
-- [ ] Import and validate the user's approved Adhkar package before content freeze.
-
-
-## Build 10 evaluation status — 2026-12-06
-- [x] Offline Adhan audio source implementation and preference tests.
-- [x] Correct the Cairo DST regression test and Compose image-loading lint errors.
-- [x] Fix daily-plan padding, prayer scroll import, and accountability JSON encoder compilation defects.
-- [x] Build 10 Debug APK and versioned evaluation ZIP; 151 JVM tests passed; lint 0 errors; metadata/signature/checksums verified.
-- [ ] Manual emulator-backed instrumentation execution.
-- [ ] Samsung/Huawei physical install, update-signature continuity, alarm delivery, and Adhan playback acceptance.
-- [ ] HarmonyOS-native Adhan service and audio selection.
-- [ ] Finalize approved Adhkar content package after user supplies/approves it.
-
-
-## Centralized specialist-agent execution — 2026-12-06
-- [x] Inspect repository access, current branch, source tree, project metadata, workflow, latest CI run, importer implementations, prayer/Adhan source, and test coverage.
-- [x] Add the centralized task board: `AGENT_TASKS.md`.
-- [x] Add the detailed execution plan: `docs/AGENT_EXECUTION_PLAN_2026-12-06.md`.
-- [x] Reconcile the top-level project state and handover to version 0.3.0-dev / build 10.
-- [ ] Reproduce and repair the reported adhkar file-import failure; add picker-to-stage instrumentation coverage.
-- [ ] Complete prayer/Adhan alarm, playback, and multi-city accuracy validation.
-- [ ] Complete core adhkar, Daily Plan, Home Studio, Settings Studio, widget, Quran, accessibility, and data-safety acceptance.
-- [ ] Produce a separate native HarmonyOS/ArkTS implementation plan and then source when Android contracts stabilize.
-- [ ] Run the next Debug-only evaluation build only after explicit user authorization.
-
-**Baseline evidence:** Android Build #1325 succeeded on source commit `24fcb2c`: 151 JVM tests passed, instrumentation sources compiled, emulator execution skipped, lint 0 errors / 33 warnings, Debug APK/ZIP and checksums uploaded. The eight commits after that source SHA through the audited HEAD changed documentation only. Physical-device acceptance remains pending.
-
-**Current active task:** P0 — reproduce and repair the user's reported adhkar file-import failure. Do not guess the root cause before reproducing the complete Android document-picker → URI read → format detection → parse → DRAFT staging path.
-
-
-## تحديث تنسيق الفريق وموسوعة الأذكار — 2026-12-06
-- أضيفت مسارات مستقلة لمراجعة موسوعة الأذكار ومصادرها، Settings Studio، سلامة المصحف، والتصميم العام متعدد الشاشات. التفاصيل في `AGENT_TASKS.md` وخطة التنفيذ.
-- خط سير الموسوعة أصبح: مراجعة كل ورقة وسجل ← توثيق المصدر والحالة ← تسوية الاختلافات دون حذف أو تخمين ← تصدير JSON موثق ← استيراد DRAFT ← مراجعة واعتماد ← دمج المحتوى المعتمد بالتطبيق.
-- الحالة الفعلية الآن: لم يتم تعديل ملف Excel ولم يتم تصدير أو دمج محتواه بعد. إصلاح استيراد الملفات P0 ما زال مفتوحًا. لا تُعتبر أي مادة معتمدة قبل المراجعة البشرية.
-- لا يوجد بناء جديد؛ آخر تحقق تطبيق موثق هو build 10 / Actions #1325 على SHA `24fcb2c`، أما Actions #1340–#1345 فكانت skipped لكونها دفعات توثيق فقط.
-
-
-## تحديث التنفيذ — 2026-12-06 17:55 UTC
-- **إصلاح الاستيراد:** تم تحديد سبب عدم توافق ملف Excel: المستورد القديم يقرأ الورقة الأولى فقط، بينما الورقة الأولى فهرس؛ كما أن أوراق الأقسام تستخدم عمود «الذكر» وحده. تم تعديل المستورد على main لقراءة أوراق الأقسام التسع وتجاوز الشيت المجمع لتفادي التكرار.
-- أُضيف اختبار رجوع متعدد الأوراق، مع الحفاظ على النص العربي حرفيًا ومصدره وفائدته وحالة التوثيق وملاحظة التوثيق وموضعه. التكرارات غير الرقمية تبقى بحاجة لمراجعة بدل تخمينها.
-- تم نقل دعم CSV groupName وتوحيد حد JSON إلى 10 MiB.
-- **الحالة:** التغييرات المصدرية والاختبارات أُضيفت، لكن لم تُشغّل بعد. بوابة التحقق هي Issue #4؛ لا تعتبر الاستيراد مكتملًا حتى نجاح الاختبارات وتجربة Android SAF على الجهاز.
-- **المصحف:** توجد بنية استيراد حزمة أوفلاين تتحقق من المصدر والترخيص والـchecksums وعدد الآيات والسور والصفحات؛ تثبيت الحزمة الفعلية واختبار الجهاز ما زالا مطلوبين. التفسير والتلاوة غير مثبتين.
-- **الإعدادات والواجهة:** الإعدادات الحالية تضم عام/الصلاة/المجموعات/كل ذكر، واستوديو مظهر قابلًا للطي؛ المراجعة الشاملة لكل عنصر وسلوك RTL والتخصيص ما زالت مفتوحة.
-- المتابعة التفصيلية: Issues #4–#7. لم يتم تشغيل بناء APK جديد.
-
-
-## Live coordination snapshot — 2026-12-06 19:45 UTC
-
-**Version/build:** `0.3.0-dev` / `10` (unchanged). **Branch:** `main`. Latest coordinated HEAD recorded by `AGENT_TASKS.md`: `65dedaa41e82367eafb9fc31d8a20040bd4c41ff`. Last verified application source remains `24fcb2c7bf67748a2b81ea38a70761750b65c8c5` / Actions #1325; do not confuse later documentation commits with a new build.
-
-### Checklist progress snapshot
-The 13-stage checklist above contains 102 primary items: 47 marked source-implemented and 55 still open (**46% source-checklist completion**). This is not a tested-feature or release-readiness percentage; many checked items still need current-HEAD CI and device acceptance.
-
-| Stage | Source checklist | Main remaining gate |
-|---|---:|---|
-| Foundation/content lifecycle | 67% | Editorial verification, diff/audit trail |
-| Brand identity | 43% | Full-screen Light/Dark, Arabic type and final approval |
-| Screens/interaction | 50% | Phone/tablet RTL acceptance and final mockups |
-| Architecture/settings/accessibility | 33% | Settings audit, persistence/migration, accessibility |
-| Adhkar/counters/content exchange | 67% | SAF import tests, group/item management, search |
-| Analytics/Daily Plan | 43% | Templates, charts, history and recovery |
-| Widgets/Widget Studio | 64% | Device discovery, resize, templates and actions |
-| Prayer/spiritual utilities | 63% | Official timetable comparison, alarm/Adhan device tests |
-| Quran/recitation | 29% | Licensed corpus/assets, reader completion, tafsir/audio |
-| Backup/sync/security | 0% | Encryption, recovery, WebDAV/Nextcloud and threat model |
-| Professional differentiation | 29% | Intelligence, recovery, presets, compatibility engine |
-| Quality/compatibility/security | 38% | Current CI, instrumentation, physical devices, security |
-| Build/release/delivery | 29% | Current evaluation build, install/update, final acceptance |
-
-### Dropbox Mushaf reference decision
-- Full source and integration prompt fetched from `/AZKAR/Elmoshaf/`; review remains attached to Issue #5.
-- Adapt, do not paste: paper themes, word-meaning/action-sheet UX, durable reflections, fixed/variable wird, Daily Plan and Glance linkage, package integrity metadata.
-- Before integration, fix and test wrap-around semantics and true page/juz/hizb-to-ayah deep links; persist reflections using the app's existing data layer; use Arabic-safe share rendering and source/license provenance.
-- Do not surface unverified virtues, fabricated reminders, tafsir, asbab, or difficult-word meanings. These remain unavailable until an identified source/edition and editorial approval exist.
-- No duplicate Quran issue, settings store, reader screen, or package installer is to be created.
-
-### Prioritized remaining execution and planning range
-1. **P0 stabilization (2–4 working days):** reproduce Android SAF import failures, test JSON/CSV/multi-sheet XLSX and DRAFT safety; verify prayer/Adhan alarm/audio path and Egyptian timetable fixtures.
-2. **Core experience (4–7 working days):** adhkar tree/group/item management, Daily Plan navigation/reminders/history, Settings Studio behavior, and phone/tablet RTL/accessibility corrections.
-3. **Quran integration slice (5–8 working days after source mapping):** safe wird engine and tests, durable reflections, ayah actions, correct deep links, source-aware package/download UI, and existing Daily Plan/Glance integration. Licensed Quran/tafsir/audio data availability may extend this materially.
-4. **Widgets, security and quality (5–10 working days):** physical launcher behavior, backup/recovery design, notes/privacy, current CI/instrumentation, performance/accessibility and regression closure.
-5. **Evaluation candidate:** target 2–4 weeks for a Debug-only candidate after P0 and core acceptance; target 5–8 weeks for a broader Android v1 candidate. These are planning estimates, not guarantees, and depend on user/device testing and licensed content availability.
-6. **Native HarmonyOS:** separate ArkTS/ArkUI architecture and implementation, estimated 4–8+ additional weeks for an initial parity track after Android contracts stabilize; device/API constraints may extend this.
-
-**Next active work:** P0 import reproduction and prayer/Adhan validation, while the Quran specialist prepares a file-by-file integration map for Issue #5. Keep build 10 unchanged until the user explicitly asks for a new evaluation build.
-
-
-## Execution checkpoint — 2026-12-06 19:55 UTC
-
-**Source checkpoint:** `46b390f46f50ddc4b77a09ce679890ea91811a89` (before this documentation sync). **Version/build:** `0.3.0-dev / 10`, unchanged.
-
-### Completed in source (not yet validated)
-- [x] Add content-based file-type detection for generic Android SAF MIME/name providers (XLSX ZIP signature, JSON and CSV text detection).
-- [x] Move selected-file read, parsing, decode and DRAFT staging off the Compose main thread.
-- [x] Preserve 10 MiB bound and approved-content isolation.
-- [x] Add unit tests for content type detection and generic provider metadata.
-- [x] Add a persistent local Quran ayah-reflection model/repository and reader write/edit/delete action.
-- [x] Add sequential wird slice engine with wrap-around and exact Surah/Ayah lookup; missing location is an explicit error.
-- [x] Add model, repository instrumentation and wird-engine tests.
-
-### Validation gates still open
-- [ ] Run current-HEAD Gradle unit suite and Android lint; no CI run is present for the source checkpoint.
-- [ ] Run Android instrumentation for reflection persistence.
-- [ ] Test SAF file import on real Samsung and Huawei providers using JSON, CSV and the supplied multi-sheet XLSX; capture exact failure if any.
-- [ ] Connect Quran wird engine to Daily Plan task model, task navigation and Glance widget using the installed verified Quran index.
-- [ ] Add real-corpus range tests, including page/juz/hizb boundaries and end-of-Mushaf wrap.
-- [ ] Move reflections to encrypted storage before cloud backup/sync; current local SharedPreferences implementation is not encrypted.
-- [ ] Validate Arabic share-card typography/shaping and source/license attribution.
-- [ ] Verify prayer/Adhan timetable and runtime on target devices; source tests/docs alone do not constitute device acceptance.
-
-**Next execution order:** current-HEAD static/Gradle validation → SAF device reproduction → prayer/Adhan device checks → Daily Plan/Glance Quran bridge → Arabic share-card QA. Build 10 remains the baseline; no APK build is dispatched without explicit user request.
-
-
-### Follow-up source delta — 2026-12-06 20:00 UTC
-- [x] Tighten Quran corpus index checks and test rejection of gaps/duplicates.
-- [x] Keep import format sniffing aligned with the actual comma-delimited CSV parser; unsupported semicolon text is no longer guessed as CSV.
-- [ ] Run tests and lint on current source checkpoint `073e983b280bc962728f4ae927b16c8d60c45700`; no green run exists for this source batch. Previous push workflow was skipped.
-
-
-## Executive parallel-execution directive — 2026-12-06 19:55 UTC
-The user has authorized the project manager to close work only after its acceptance criteria are met and to coordinate the remaining workstreams in parallel. Parallel work must not bypass dependencies or validation.
-- P0: importer end-to-end validation; Prayer/Adhan calculation and device-runtime validation; encyclopedia editorial review and source-attributed export.
-- P1: Quran/Mushaf integrity and Daily Plan/Glance integration; Settings Studio behavior/persistence/RTL; cross-app visual and responsive audit; architecture and data safety.
-- P2: accessibility, performance, security, compatibility, and the separate HarmonyOS Native plan.
-- A source-complete item with tests not run or device acceptance pending is not closed.
-- Preserve 0.3.0-dev / build 10. Do not dispatch an APK build without explicit user request.
-
-## Project governance — 2026-12-06
-- [x] Adopt user-led Super Master Advisor: analysis, specialist-perspective review, prioritization, recommendations, risks, and rollback proposals.
-- [x] Preserve the user's final authority over every material product and technical decision.
-- [ ] Use explicit approval gates before implementing source/product changes, dispatching builds, publishing artifacts, migrating data, approving religious content, or changing identity/signing/version.
-- [x] Prohibit app/repository deletion or disablement and deletion/silent overwrite of user-owned data.
-- Operating contract: `docs/SUPER_MASTER_ADVISOR.md`. This governance documentation does not change app source or validate a build.
-
-
-
-## 2026-12-07 — Content integration checkpoint
-
-- [x] Add latest encyclopedia source as app DRAFT v3, preserving original 253 entries exactly and appending only the supplied Salat al-Madad with IJTIHAD classification (254 total). Salat al-Inam remains pending exact wording/source.
-- [x] Importer preserves IJTIHAD status and the الصلاة على النبي subgroup.
-- [x] Add instrumentation assertions for source count and classification (source updated; execution pending).
-- [x] Limit normal Debug workflow to 20 minutes and remove emulator boot from the standard build path.
-- [ ] Collate and review a complete source for الصلاة المشيشية.
-- [ ] Establish complete reliable texts for أحزاب النصر والبحر والإخفاء وفتح الأقفال.
-- [x] Implement separate centered basmala rendering in adhkar cards.
-- [ ] Visually verify basmala typography and spacing on MatePad/Samsung.
-
-
-## 2026-12-07 — Content import and editorial display follow-up
-- Source now supports consolidated V10 membership matrices as the authority for canonical-to-section placements; per-section worksheets provide subgroup/order/count details.
-- The V10 workbook is not yet approved or bundled as active content. The next verification gate is importing the original XLSX on a device, reconciling its index counts, and reviewing the resulting DRAFT.
-
-
-## V10 technical proposal captured separately
-- [ ] Add structured material type (Quran / Hadith / Wird), timing, search tags, source-link metadata (including Durrar al-Sunniyyah where appropriate), and audio-reading metadata to content records and filters. This comes from the workbook's `مقترح - خصائص التطبيق` sheet and is intentionally not imported as a countable dhikr.
-
-
-## 2026-12-07 — Consolidated carry-over from 2026-12-06 (Widgets / Prayer / Quran / Settings)
-
-This checkpoint records source changes already present on `main` and separates them from unvalidated or still-missing work. Specialist labels remain review workstreams, not autonomous background agents.
-
-### Widgets / Glance
-- Existing Android Widget Studio source includes multiple independent AppWidget instances, per-instance layout/elements/theme/text choices, preview/pinning/order, Arabic clock/date/Hijri date, prayer timetable/next prayer/countdown, selected text, and linked dhikr counter actions.
-- Existing refresh is best-effort (WorkManager request about every 15 minutes plus provider fallback); Android may defer it. Minute-accurate countdown is not guaranteed.
-- **Still open from yesterday:** connect Quran wird tasks and their task-specific page progress to Glance; validate widget instance isolation, actions, resize/layout, backgrounds/transparency and refresh on real launchers/devices. HarmonyOS requires a separate native ArkTS/ArkUI widget.
-- Do not call Widget Studio complete based on source presence alone.
-
-### Prayer / Adhan
-- Existing source includes offline solar calculation choices, Asr/high-latitude rules, manual coordinate/timetable fallback, per-prayer schedule/audio mapping, local-URI foreground media playback, audio focus and cleanup, exact/inexact alarm fallback, and boot/date/time/timezone rescheduling.
-- 2026-12-06/07 visual cleanup removed distracting outlines from Prayer panels, selected/upcoming rows and edit-settings action; non-selected prayer rows now share the main surface.
-- **Still open:** official Egyptian timetable comparisons across cities/seasons; URI permission persistence; Android 14+ foreground-service start restrictions; exact/inexact delivery under Doze; reboot/timezone/force-stop/permission-denial paths; audio focus and Huawei/Samsung playback. Keep calculated times labelled as estimates.
-- Source commits include `6f0609d`, `6c62a36`, `e6efb21`, `294905b`, and `df8e07b`. These do not constitute device validation.
-
-### Quran / Mushaf
-- Existing source includes a local ayah-reflection repository and reader write/edit/delete action; sequential fixed/variable wird engine; full page-range resolver for Surah/Juz/Hizb/page targets; Daily Plan navigation into the reader; date/task-scoped unique page-open progress; and return-to-origin navigation when leaving the reader.
-- Page-range tests, boundary tests, instrumentation persistence tests and progress tests were authored. They have not been executed.
-- **Still open:** connect the Quran wird/progress to Glance; verify page/juz/hizb boundaries against the actual licensed corpus; verify the installed offline corpus provenance, riwaya/script, 6,236 ayahs, 114 surahs, page map and checksums; encrypt reflections before backup/sync; test on phone/tablet. Progress currently records pages opened in range, not proof of reading or reflection.
-- Tafsir, asbab and audio recitation remain unavailable until sourced/licensed packages are verified. Never generate or silently repair Quran text.
-- Relevant source commits include `ba086b9`, `1513b21`, `695c3df`, `00d65d3`, and `8e94758`.
-
-### Settings Studio / Home Studio
-- Existing settings work includes a collapsible Appearance Studio, typed settings repository over existing preferences, global typography and Quran/adhkar font scaling, Home theme, backgrounds/image-library URIs, background positioning/fit/overlay, card style/opacity, icon-family selection, and per-card overrides.
-- An Android instrumentation round-trip test was authored for Home Studio custom colors, card style/opacity, icon family, typography, image-library URI/selection, background fit/position/overlay, Home theme and per-card overrides.
-- **Still open:** finish the control → model → persistence → preview/reset matrix; verify every visible control is live; ensure global and per-screen/per-card inheritance and reset isolation; audit RTL, icons/descriptions, contrast and tablet layout. The test is not run, and device evidence is absent.
-- Keep existing SharedPreferences stores; do not introduce a duplicate DataStore or destructive migration.
-
-### Validation and governance
-- Current product version remains `0.3.0-dev`; build/versionCode remain `10`.
-- No new build or APK is authorized by this checkpoint. Tests listed above remain authored/unexecuted unless a later run explicitly records otherwise.
-- Keep issues #5 (Quran), #6 (Settings), #7 (cross-app UI), and #10 (Prayer/Adhan) open until their acceptance evidence is attached.
-- The coordinator integrates specialist findings centrally; no autonomous or always-on agent execution is claimed.
-
-
-## Phase 6 — Quran/Mushaf and daily wird integration (2026-12-07)
-
-- [x] Archive the Dropbox Mushaf prompt and consolidated Kotlin reference in `docs/quran/`.
-- [x] Add persisted Mushaf paper themes and reader display preferences.
-- [x] Add checksummed, source/license-attributed tajweed-range import support (data package itself still pending).
-- [x] Add variable daily Quran wird generation across pages/hizb/juz/surahs and fixed weekday surah rules.
-- [x] Connect generated Quran tasks to today/tomorrow plans, existing reminders, page progress, and once-only cursor advancement.
-- [x] Merge the 235-placement Dropbox adhkar JSON with V10 as a single review DRAFT while retaining placements and source provenance.
-- [ ] Acquire and verify complete licensed Quran text ZIP, official Madinah page/font assets, tajweed data, word glossary, tafsir editions, translation, and recitation audio.
-- [ ] Integrate Quran widget content with Glance/Widget Studio.
-- [ ] Complete tablet and phone visual/interaction acceptance for the Mushaf.
-- [ ] Verify Actions run #47806199349 before accepting this batch as build-validated.
-
-
-## Prayer experience redesign — 2026-12-08
-
-- [ ] P0 compact Qibla compass: constrain the full-width parent surface and child column; responsive centered dial; phone/tablet/landscape/RTL evidence.
-- [ ] Dashboard context: previous prayer, next prayer, live countdown, five Fard timetable, configured iqama countdown.
-- [ ] Location wizard: opt-in Android platform location without Google SDK, global online city search, manual coordinates/timezone, saved locations and offline fallback.
-- [ ] Adhan experience: 4–5 licensed featured recordings (maximum 10), permitted online preview, verified downloads and offline playback.
-- [ ] Prayer automation: per-prayer reminders/audio, iqama delay/fixed-time modes, Friday profile, smart quiet profiles and reliable restoration.
-- [ ] Daily Plan bridge: Tomorrow's five congregation-targeted Fard tasks, separate first-jama'ah target, twelve rawatib, Qiyam, Shaf/Witr, stable IDs and date-scoped completion.
-- [ ] Verify calculation accuracy against Egyptian Survey Authority references across cities/seasons; keep estimates labelled and fail safely in unsupported high-latitude cases.
-- [ ] Current-HEAD CI plus physical Huawei/Samsung acceptance before closing Issues #10/#27.
-
-Master requirements: [docs/PRAYER_EXPERIENCE_MASTER_SPEC.md](docs/PRAYER_EXPERIENCE_MASTER_SPEC.md) · [Issue #27](https://github.com/Mohammedazizhedia/Azkar/issues/27) · [P0 validation Issue #10](https://github.com/Mohammedazizhedia/Azkar/issues/10).
-
-**Scope lock:** Widget Studio implementation is deferred to the final cross-domain integration phase. No APK build/dispatch without explicit user authorization. Version/build remain 0.3.0-dev / 10.
-
-
-## Prayer & Adhan master execution roadmap — 2026-12-08
-
-Authoritative prompt: [docs/PRAYER_MASTER_EXECUTION_PROMPT.md](docs/PRAYER_MASTER_EXECUTION_PROMPT.md). Supporting spec: [docs/PRAYER_EXPERIENCE_MASTER_SPEC.md](docs/PRAYER_EXPERIENCE_MASTER_SPEC.md).
-
-- [ ] Phase 0 — audit navigation, calculator, scheduler, persistence, permissions, test coverage and audio licensing; reproduce Qibla layout.
-- [ ] Phase 1 — P0 compact Qibla parent/child constraints; dashboard previous/next prayer and countdown; responsive RTL phone/tablet.
-- [ ] Phase 2 — global city search, opt-in Android platform location, manual/saved locations, offline calculation and Egypt multi-city/season accuracy fixtures.
-- [ ] Phase 3 — per-prayer Adhan/notifications, 4–5 licensed featured audio files (maximum 10), download/verification/offline playback, iqama, Friday and safe quiet mode.
-- [ ] Phase 4 — Daily Plan prayer bundles: five Fard, congregation and first-jama'ah targets, three core outcomes + neutral states, twelve rawatib, Adhan response, dua after Adhan, post-prayer adhkar, Qiyam, Shaf/Witr.
-- [ ] Phase 5 — analytics, unit/instrumentation/UI tests, accessibility, Huawei/Samsung device acceptance and documentation.
-- [ ] Final cross-domain phase — integrate Widget Studio only after Dhikr, Prayer and Mushaf contracts stabilize.
-
-Issues: [#27 Prayer UX](https://github.com/Mohammedazizhedia/Azkar/issues/27), [#10 Prayer runtime validation](https://github.com/Mohammedazizhedia/Azkar/issues/10), [#24 Dhikr plan navigation/session](https://github.com/Mohammedazizhedia/Azkar/issues/24).
-
-**Scope lock:** no widget implementation now; no APK build/dispatch without explicit authorization; version/build remain 0.3.0-dev / 10.
-
-
-## 2026-12-08 — Prayer implementation batch 1
-
-Implementation branch: `feature/prayer-experience-implementation` (based on `main` at `a21e4bff695955e54bfe215e2a3b84f199ebb16b`).
-
-### Implemented in source
-- Constrained and centered the Qibla card to a maximum width of 380dp; constrained compass content to 320dp to remove the oversized empty horizontal area.
-- Added a domain calculation for the previous obligatory prayer and elapsed time, including yesterday's Isha before today's Fajr. Added unit coverage for both boundary cases.
-- Replaced the dashboard's fixed 12-hour progress assumption with progress measured between the previous and next obligatory prayers.
-- Added a live countdown to the user's configured personal iqama reminder. The UI explicitly says this is a user-defined reminder after Adhan, not a verified mosque iqama time.
-- Added configurable Friday quiet mode around Dhuhr, including lead time and duration, persisted preferences, scheduled activation, and restoration handling. Quiet-mode restoration alarms are retained even when all automations are subsequently disabled.
-- Added an expandable Adhan response and post-Adhan supplication reminder, citing Sahih al-Bukhari 614.
-- Added worldwide place lookup through the Android platform Geocoder; selected results fill coordinates. The time zone remains a user-verified field because Geocoder does not reliably provide an IANA time-zone identifier. Manual coordinate entry and Egypt offline city presets remain available.
-
-### Files changed
-- `androidApp/src/main/AndroidManifest.xml`
-- `androidApp/src/main/java/ai/bfb/azkar/PrayerAutomation.kt`
-- `androidApp/src/main/java/ai/bfb/azkar/PrayerDashboardScreen.kt`
-- `androidApp/src/main/java/ai/bfb/azkar/QiblaCompass.kt`
-- `androidApp/src/main/java/ai/bfb/azkar/domain/widget/PrayerDashboardData.kt`
-- `androidApp/src/test/java/ai/bfb/azkar/PrayerAutomationPreferencesTest.kt`
-- `androidApp/src/test/java/ai/bfb/azkar/domain/widget/PrayerDashboardDataTest.kt`
-
-### Not yet completed / verification status
-- A timezone database-backed global city selector, downloadable licensed Adhan catalogue, per-prayer bundled voice catalogue, post-prayer adhkar session integration, and full Daily Plan prayer bundles remain pending. Native current-device location selection is now implemented with Android LocationManager and runtime permission handling; city lookup uses the platform Geocoder. Both paths require the user to verify the IANA time zone before saving.
-- No Gradle tests, lint, device checks, or APK build have been run in this batch. The repository's PR workflow automatically assembles a Debug APK, so no PR was opened and no build was triggered without separate authorization.
-- Version remains `0.3.0-dev`, Build `10`; no version/build metadata was changed.
-
-
-## 2026-12-08 — Prayer implementation batch 2
-
-- Prayer follow-up notifications now expose the three requested recorded outcomes as Android notification actions: congregation, on-time alone, and missed. The neutral “not yet” state remains available in the accountability screen rather than consuming a fourth notification action that Android may hide.
-- Fixed cross-midnight attribution: a post-prayer follow-up is recorded against the local calendar date of the original prayer time, not the later notification delivery date. Added a pure date helper and a regression test for a 23:50 prayer whose 30-minute follow-up arrives after midnight.
-- Added `PrayerDhikrBundles`, a canonical-ID-only map against `azkar-encyclopedia-v11.source.json`: pre-salam content (ID 111), common post-salam content (IDs 104–109 and 112), the special Fajr/Maghrib dhikr (ID 113), and the separate post-Witr dhikr (ID 110). The mapping deliberately does not copy text, counts, benefits, sources, or reliability metadata. Shared morning/evening adhkar (IDs 11, 76–78) are not duplicated into the post-prayer sequence.
-- Added unit tests for bundle uniqueness, phase placement, Fajr/Maghrib-only inclusion, and Witr separation.
-
-### Remaining integration
-- The canonical bundle mapping is implemented and tested in source, but its interactive session UI/deep link and Daily Plan prayer-bundle presentation are not yet wired. Do not describe the post-prayer adhkar session as complete until the UI uses these IDs and the user can open/complete them.
-- The full Gradle test suite, lint, physical device checks, and APK build have still not been run in this workstream.
-
-
-## 2026-12-08 — Prayer implementation batch 3
-
-- Connected the prayer dashboard to the V11 post-prayer content. The dashboard now exposes separate entry points for Fajr, Dhuhr, Asr, Maghrib, Isha, and Witr; each opens the corresponding filtered dhikr session, and Back returns to the prayer dashboard.
-- Corrected the bundle references to the actual V11 placement IDs (encyclopedia-v11-NNN--after_prayer). The source IDs alone are not the IDs used by the app's displayed placements; this correction prevents empty/missing prayer sessions. The bundle continues to reference content only and does not duplicate editorial text or metadata.
-- Added a prayer-and-sunnah summary card to the Daily Plan. It reads the selected date's prayer accountability record, shows the five fard prayers with configured times when available, displays recorded outcome states, and summarizes rawatib, Shaf/Witr, and Qiyam. Opening the card routes to the prayer dashboard with accountability expanded. The card remains a summary of the existing accountability source of truth, not a second independent prayer-completion store.
-- Added no new audio assets and no unlicensed recordings. City/time-zone limitations from prior batches remain: a selected remote city's IANA time zone still requires user verification.
-- Source edits and unit-test expectations are committed on this feature branch only. No Gradle tests, lint, APK build, or physical-device checks have been run. No PR was opened or merged; 0.3.0-dev / Build 10 remain unchanged.
-
-### Remaining work
-- Run the full JVM test suite and Android lint/build after authorization; verify the prayer session opens every referenced V11 placement and Back navigation on-device.
-- Verify the prayer-aware Daily Plan scoring with the added regression suite and device checks; fard and rawatib progress is now derived from the existing accountability repository as the single source of truth.
-- Complete IANA time-zone selection/verification, licensed Adhan catalogue/downloads, and review smart-silent/Friday-mode restoration interactions.
-
-
-## 2026-12-08 — Prayer / Daily Plan integration batch 4
-
-- Removed the stale duplicate prayer-card block and redundant repository state from DailyPlanDashboardScreen. The previous duplicate referenced an obsolete callback name and duplicated the newer dedicated prayer summary. The surviving card is wired to the current onOpenPrayerAccountability callback.
-- Daily Plan progress now incorporates the five fard accountability outcomes and the twelve-rakah rawatib baseline in its completion percentage, alongside the existing dhikr and Quran tasks. Jamaah/on-time count as completed; missed fards count as missed and incomplete; rawatib contributes a 0..1 partial fraction.
-- Neutral prayer states (NOT_RECORDED and NOT_YET) are excluded from the fard percentage denominator until the user records a final outcome. They remain visible as neutral labels in the prayer summary card and are not silently classified as missed.
-- Weekly completion bars now include the available prayer-accountability progress for each date. The seven-day count includes the five fard slots and the rawatib item when prayer data is readable.
-- Daily Plan prayer summary now displays configured prayer times from the saved prayer settings when available, and safely shows a dash when no prayer schedule is configured. The nullable settings load is handled without crashing.
-- The completion summary card was retained/restored and now explains that Qiyam and Shaf/Witr are shown as rakah records without inventing a target. Their counts remain visible in the prayer card but are not scored until the user-defined goal semantics are specified.
-- Added DailyPlanPrayerProgressTest coverage for completed fards/rawatib, missed and neutral prayer outcomes, and the no-prayer-data fallback. Tests have been added but not run.
-
-### Remaining work
-- Integrate user-selectable Qiyam and Shaf/Witr goals only after agreeing clear target semantics; do not assume a fixed nightly target.
-- Continue reviewing quiet-mode overlap, manual DND changes, permission revocation, and restoration reliability.
-- Complete explicit IANA timezone selection/verification and a license-checked Adhan audio catalogue/download workflow.
-- Run JVM tests, lint, and debug build only when build/test execution is authorized; physical-device validation remains outstanding. No APK, PR, merge, or release was performed in this batch.
-
-
-## 2026-12-08 — Prayer automation hardening batch 5
-
-- Quiet-mode start now validates the intended end timestamp before saving the user's previous interruption-filter snapshot. A delayed/expired start alarm can no longer create a stale restoration snapshot without actually entering quiet mode.
-- Quiet-mode restoration now checks whether the current interruption filter is still the app's quiet filter. If the user changed DND to another mode during the quiet interval, Azkar preserves that newer choice and clears its stale restoration metadata instead of overwriting the user's manual change.
-- The prayer-aware Daily Plan completion calculation treats NOT_RECORDED and NOT_YET fard states as neutral and excludes them from the fard denominator. A missed fard remains incomplete and is separately counted as missed. Rawatib contributes partial progress against the 12-rakah baseline.
-- Added regression tests for prayer-aware progress and neutral fard states. No tests, lint, build, or device validation have been executed in this batch.
-
-### Remaining work
-- Verify quiet-mode restoration on Android versions/devices, including permission revocation and device reboot; the current manual-DND guard protects explicit filter changes that are observable at restore time.
-- Decide whether and how users configure Qiyam and Shaf/Witr targets before counting them as completion goals; current UI records rakaat without imposing a default.
-- Complete IANA time-zone selection/verification and the license-checked Adhan audio catalogue/download workflow.
-- Run JVM tests, lint, and debug build only after explicit build/test authorization. No APK, PR, merge, or release was performed.
-
-
-- [x] Add foreground retry for expired prayer quiet-mode restoration after DND policy access returns; preserve manual DND changes.
-- [ ] Validate DND permission revocation/regrant and manual-filter changes on supported Android devices.
-
-- [x] Add selectable IANA time-zone IDs to prayer setup while preserving manual entry and explicit city-zone verification.
-- [ ] Verify zone selection, daylight-saving transitions, and prayer alarms across travel/time-zone changes on devices.
-
-- [x] Keep active quiet-mode restoration alarm independent of prayer schedule availability and reconcile expired state during boot/time-change events.
-- [ ] Validate reboot during active/expired quiet intervals, missing prayer settings, and revoked/regranted DND access on Android devices.
-
-
-## Mushaf Download Center — implementation and release gates
-
-- [x] Signed catalog loader and strict metadata parser.
-- [x] WorkManager download lifecycle, progress, cancel/resume behavior, storage guard, Wi-Fi-only default, size/hash/package-ID validation.
-- [x] Installed primary package details, removal confirmation, and existing ZIP import entry point.
-- [ ] Publish a durable HTTPS catalog and package endpoint signed by the pinned Ed25519 publisher key.
-- [ ] Verify and publish licensed Madinah page images, tafsir, translations, tajweed data, and recitation packages with separate storage/readers.
-- [ ] Run combined prayer/Mushaf CI verification, then manually build the release-signed same-version test APK only after download-center acceptance gates pass.
-- [ ] Test update installation over the currently installed app and verify existing data survives.
-
-
-## Download Center — source and publishing gates
-
-- [x] Signed catalog parser and WorkManager download lifecycle for the primary text package.
-- [x] Tanzil-only source/license/riwaya allowlist and package-manifest provenance checks.
-- [x] Verify KFGQPC official vector source permission for software use.
-- [ ] Build and validate the 604-page KFGQPC image package and integrate it into the reader.
-- [ ] Implement Quran Foundation Content Sync through a backend relay with seven-day refresh and private audio storage.
-- [ ] Add licensed QuranEnc translation editions with full attribution/transcript/version requirements.
-- [ ] Verify a tafsir edition's redistribution rights; do not enable unlicensed content.
-- [ ] Publish a durable signed catalog and package hosting; then request approval for a same-version release-signed test APK.
-
-
-## 2026-12-08 — Integration milestone
-
-- [x] Consolidate prayer and Mushaf workstreams in PR #30 and merge to main (commit 245a46be2cf02c3f65757f02bd633170554bc382).
-- [x] Verify combined tree in CI #1853 without producing an APK.
-- [x] Preserve version 0.3.0-dev / build 10 / applicationId ai.bfb.azkar.
-- [ ] Publish signed catalog and durable package hosting with the matching Ed25519 publisher key.
-- [ ] Complete KFGQPC 604-page image pipeline and reader integration.
-- [ ] Configure Quran Foundation Content Sync backend and verify exact translation/tafsir/audio rights.
-- [ ] After the above, present a final change report and request approval before creating the same-version release-signed test APK.
-
-
-## Verified execution update — 2026-12-08 18:46 UTC
-
-- **XLSX fail-closed repair merged:** PR #34 merged as `8e5f94eb2a51185a29607de08db2ded32b08b6e9` after exact-head CI #1865 passed Kotlin compilation, JVM tests, Android test compilation and lint. Added worksheet-specific failure for missing headers, missing count/benefit/source columns and empty eligible category sheets. No APK was built. Issues #4 and #12 remain open for actual workbook import through Android SAF and Huawei/Samsung device acceptance.
-- **Quran catalog publishing:** PR #33 remains draft. Exact-head CI #1864 passed catalog builder/signature tests, Tanzil package validation, JVM tests, Android test compilation, Kotlin compilation and lint. The APK job was skipped. No signing secret was accessed and no catalog was published.
-- **Quran wird widget:** PR #35 remains draft and exact-head CI is pending. It adds a Glance element backed by the existing date-keyed DailyPlanStore, with exact task-ID matching and no inferred page range or second progress store.
-- **Prayer/Adhan:** source audit is documented in issue #10. Multi-city/season official fixtures and physical Huawei/Samsung alarm/audio evidence remain outstanding.
-- **Daily Plan/Dhikr:** stable-ID multi-select and deduplication exist. Mixed-category plan-session navigation remains incomplete because the current MainActivity callback opens one item's original category/subgroup rather than all selected date-plan Dhikr IDs. This shared-file change is held until the separate Bubble/Curtain conversation's ownership window is clear.
-- **Scope boundary:** Bubble and side-curtain implementation remains with the user's separate conversation. Do not modify its files here.
-- **Version/build:** preserve `0.3.0-dev` / build `10`; Debug only. No APK or Release artifact was created in this batch.
-- **No PR other than #34 was merged in this batch.** No physical-device acceptance is claimed.
-
-
-## Clean current-main catalog publisher PR
-
-- Restores the manual-only signed Tanzil catalog publisher and its Ed25519/provenance unit tests on a branch based on the latest main.
-- Android verification CI now runs the publisher unit tests before validating the offline source package.
-- Publication requires the matching dedicated Ed25519 secret and explicit authorization. No signing secret was accessed and no catalog was published.
-- APK job remains skipped; this is not an APK or release change.
-
-
-## 2026-12-08 19:43 UTC — Verified continuation checkpoint
-
-- PR #36 (signed Tanzil catalog publisher) merged to `main` at `c3f6b662245733485bbad264ffb9876b3749e5e2`. Exact-head CI #1877 succeeded: publisher/signature unit tests, Tanzil package validation, JVM tests, Android test compilation, Kotlin compilation and lint. APK job was skipped. No catalog signing secret was accessed and no catalog was published; the manual publish workflow still requires the dedicated `AZKAR_QURAN_CATALOG_PRIVATE_KEY_BASE64` secret and explicit authorization.
-- Quran-wird Glance work was moved from stale PR #37 to clean current-main PR #38 (`feature/quran-wird-widget-clean-after-catalog-2026-12-08`) after #36 merged. Old PR #37 is closed as superseded. PR #38 contains only the widget implementation/tests (no duplicated status-doc edits); exact-head CI run #1880 is in progress. Do not merge until that run succeeds and the diff is reviewed.
-- The widget reads the existing date-keyed `DailyPlanStore`, matches Quran progress by exact task ID, and does not infer page ranges or create a second progress store. Huawei/Samsung launcher resize/refresh acceptance remains outstanding.
-- XLSX fail-closed importer fix PR #34 remains merged at `8e5f94eb2a51185a29607de08db2ded32b08b6e9`; actual Android SAF workbook import and device acceptance are still open.
-- Prayer/Adhan multi-city/season fixtures and physical alarm/audio evidence remain open. Daily Plan mixed-category session navigation remains held because it touches shared `MainActivity` while the separate Bubble/Curtain work is active.
-- Bubble/Curtain ownership remains with the separate conversation; no files from that workstream were changed here.
-- Preserve `VERSION=0.3.0-dev`, `BUILD_NUMBER=10`, and `applicationId=ai.bfb.azkar`. No APK was built, no Release output was created, no device test was claimed, and no production catalog was published.
-
-
-## 2026-12-08 — Adhkar Experience Redesign
-- Approved workstream and phase plan: docs/ADHKAR_EXPERIENCE_REDESIGN_ROADMAP.md.
-- P0 audit completed at source-inspection level: global drawer scope, transient completion undo, separate trash store, existing category/dhikr ordering repository, source repetition mapping and Quran-aware renderer identified.
-- P1 first coding slice authored: visibility history domain model, SharedPreferences repository and unit tests. UI wiring and test execution remain open.
-- Continue on feature/adhkar-experience-redesign-2026-12-08; do not merge or build an APK until exact-head validation.
-
-- P1 implementation slice is now wired to the Adhkar UI: persistent HIDE/SHOW_ALL events, Show All per current collection, sequential Undo, and history dialog. Full validation remains open.
-- P2 first safety slice: drawer gesture and visible trigger are route-gated to Adhkar only. Full hierarchy, visual redesign, responsive width and drag reorder remain open.
-
-- P2 partial: Adhkar-only route gating, 340dp drawer width cap, expandable subgroup accordions and nested dhikr entries are implemented. Drag-and-drop ordering, category-level accordion polish, semantic icon set and visual card redesign remain open.
-
-- P2 partial expanded: drawer is Adhkar-only, route-gated, compact, hierarchical (category → subgroup → dhikr), uses semantic icons and has drag handles for category/dhikr ordering. Visual acceptance and actual drag gesture QA remain open.
-
-- P3 partial: shared top bar, count subtitle readability and four-action menu trigger refined. Device review and full screen-by-screen bar audit remain open.
-- P4 partial: app-level clock format and 0–100% opacity controls are implemented; visual gradient color pickers replace primary HEX entry. Settings migration, test execution and visual QA remain open.
-
-
-## Adhkar UX scope expansion — 2026-12-08
-- Approved bubble: iridescent multi-colour translucent bubble; tap expands; long-press glass-pop hides; drag moves; edge flick docks; settings for opacity 0–100%, size, colours, motion, schedule, morning/evening/prayer triggers, haptics and sound; lock-screen attempt only where OS permits.
-- Approved curtain: swipe from both edges; configurable List/compact/grid presentation, independent hamburger visibility and curtain master toggle, icons/labels/density/width/motion settings, nested dropdowns and persisted reorder.
-- Approved editing: drag/drop adhkar within group and groups/categories within parent; rename editable group/category labels through user-owned aliases where canonical taxonomy is immutable.
-- Approved hidden behavior: preserve short Undo; long-press Undo restores all hidden; separate restore-on-exit-incomplete and restore-on-leave-return settings; log automatic restoration without changing counters or Trash.
-- Feature branch: feature/adhkar-experience-redesign-2026-12-08. Prompt/spec/roadmap updated. Domain interaction contract and unit-test source added in commits a049d12e69f1f2f177806a78a94310c136813e6f and de8d5e00d357c294864c538be4b99d58d117789a.
-- These new model/test files are an initial coding foundation only. They are not yet integrated into UI or persisted settings, and tests/build/CI/APK/device behavior are unverified.
-- Keep version 0.3.0-dev / build 10 / application ID ai.bfb.azkar; no merge to main and no Release APK.
-
-
-### Implementation increment — 2026-12-08 (not yet validated)
-- Added typed bubble/curtain/restoration preference contracts and a SharedPreferences repository using a new isolated preference file; defaults keep external overlay and scheduled triggers opt-in.
-- Added JVM test source for bubble reducer/policy contracts and Android instrumentation test source for preference round-trip, defaults and malformed-data preservation.
-- Added long-press handling to the existing visibility Undo control: ordinary tap still calls the existing one-step Undo; long press records a global SHOW_ALL event and restores known hidden/dismissed adhkar without touching counters or Trash.
-- Corrected bubble reducer so a hidden bubble can be restored explicitly while ordinary tap does not revive a dismissed bubble.
-- No test, Compose compile, lint, CI, APK or device run has been executed for these latest commits. Bubble/curtain preferences are not yet wired into Settings UI; both-edge curtain gestures and visual bubble remain open.
-
-
-## 2026-12-08 — Settings UI integration checkpoint
-- Added `AdhkarExperienceSettingsSection.kt` and connected it to the existing Settings dialog as a dedicated “الفقاعة والستارة” section.
-- Added persisted controls for bubble master visibility, in-app/external modes, lock-screen request, 0–100 opacity, size, duration, palette presets, motion, haptics, sound, morning/evening/prayer triggers and quiet-hours toggle.
-- Added persisted curtain controls for master visibility, right/left edge activation, optional hamburger visibility, List/compact-list/Grid modes, icon/label visibility, width, icon size and reduced motion.
-- Added independent persisted controls for both hidden-item restoration policies.
-- Updated defaults to reflect the user's approved everywhere + lock-screen request preference; bubble master switch remains off until explicitly enabled.
-- Corrected curtain access-method validation so disabling every entry method also disables the curtain; re-enabling without a configured access method restores right-edge access.
-- Source is committed to the feature branch. The Settings UI does not yet drive the live bubble renderer or runtime curtain gestures; scheduling and automatic restore execution are not wired.
-- No exact-head Gradle tests, Android compile, lint, CI, APK or device verification is claimed yet.
-
-
-## 2026-12-08 — Runtime curtain preference integration
-- Main Adhkar navigation now reloads curtain preferences when Settings closes.
-- Curtain master visibility now gates drawer gestures; hamburger trigger is hidden by default and appears only when its independent preference is enabled.
-- Applied configured drawer width, icon visibility/size and label visibility to the Adhkar drawer.
-- Kept the standard RTL edge gesture for the right edge and added a left-edge horizontal-swipe recognizer, gated by the Adhkar route and left-edge preference.
-- Entry-method validation prevents an enabled curtain from becoming unreachable; disabling the last configured access method disables the curtain.
-- Grid-card rendering is still pending: its preference is persisted, but the live drawer remains list-based. Full density application and gesture conflict QA are also pending.
-- Bubble rendering/overlay/schedule delivery and automatic hidden-restore execution remain open. No latest-head Gradle, Android compile, lint, CI, APK or device validation is claimed.
-
-
-## 2026-12-08 — Canonical category display aliases
-- Added an edit-name action to each Adhkar category's existing options menu.
-- Saving a category name writes a user-owned display alias under a separate preference key; it does not mutate source category titles, canonical content, IDs or citations.
-- Added “استعادة الاسم الأصلي” to remove the alias and restore the source label.
-- Drawer category labels and the Adhkar top-bar title now resolve the alias. Custom user-created group rename remains available through the existing group editor.
-- Alias persistence/UI tests and phone/tablet validation remain pending; this code has not been compiled or executed by Gradle yet.
-
-
-## 2026-12-08 — Automatic hidden restoration and curtain Grid
-- Wired the two persisted hidden-restoration policies into Adhkar collection navigation.
-- “Restore when leaving an incomplete category” checks the collection's saved progress against each dhikr's current target; when incomplete, it records a durable RESTORE visibility operation and restores only hidden/dismissed placements in that collection.
-- “Restore when leaving and returning” tracks collections left during navigation and restores that collection on return. Home/dashboard exits are also tracked; the four home shortcuts call the same collection transition handler.
-- Automatic RESTORE operations preserve the prior hidden/dismissed channels in history, so the existing one-step Undo can reverse the automatic restoration. Counter progress and Trash are not written by this path.
-- Added a unit test that verifies Undo of an automatic RESTORE re-hides the exact previous placements in the original channels.
-- Implemented the curtain GRID_CARDS presentation with two-column category tiles and per-tile menu actions for rename and ordered move up/down. List mode retains existing drag handles and menu; compact-list presentation remains a distinct stored preference but its density styling still needs finishing.
-- Exact-head Gradle tests, Android compilation, lint, CI, APK and device validation remain pending. These changes are source-level only until the build workflow reports success.
-
-
-## 2026-12-08 — In-app floating bubble renderer
-- Added `DhikrFloatingBubbleOverlay.kt` and connected it to the app-level content overlay, controlled by the persisted master switch and in-app visibility preference.
-- Initial renderer uses translucent multi-colour gradients, soft glass highlight/border/shadow, adjustable opacity and size, optional wind-like drift, and an expandable dhikr card sourced from the current visible adhkar.
-- Single tap expands/collapses; long press triggers a scale/fade glass-pop and hides the bubble for the current app session; drag moves it and crossing the horizontal threshold docks it to the opposite edge. Haptic and click sound follow the saved toggles.
-- Closing Settings reloads bubble preferences and restores a bubble dismissed during the current session when the feature remains enabled.
-- This is an initial in-app renderer, not the final visual acceptance. It does not yet provide the external Android overlay service/permission flow, lock-screen behavior, schedule delivery, editable custom gradient, burst particle/glass-fragment effect, or HarmonyOS implementation.
-- Build/tests/CI/APK/device verification remain unconfirmed; the PR is still draft and no Actions run exists for the current branch head.
-
-
-## 2026-12-08 — Clean Adhkar integration checkpoint
-- Integration candidate: `integration/adhkar-experience-main-sync-2026-12-08` (PR #41), based on current main after Quran/widget fixes #38, #39 and #40 were merged.
-- Reconstructed all 31 changed paths from PR #31 on current main without merging/rebasing/cherry-picking its divergent 242-commit history; original PR #31 remains open and untouched.
-- Three-way integration preserves current prayer accountability navigation, prayer tasks in Daily Plan, Quran reader and widget work.
-- Curtain category/subgroup drag uses stable pointer-input keys and measured root-coordinate targets; added edge auto-scroll for the curtain and free-position category drag in Grid-cards. Main adhkar and custom-group reorder use the existing nearest-visible-target helper with list auto-scroll.
-- First exact-head CI attempt exposed compile errors in the new bubble pointer bounds, missing DrawerPresentation/scrollBy imports and stale list-switch restoration calls. Fixes were committed to the integration branch; the latest head still requires a fresh exact-head CI result.
-- Remaining acceptance: external Android overlay/lock-screen service and scheduled bubble reminders; physical-device gesture QA; final reduced-motion/burst QA; confirm persisted reorder after reopening on phone/tablet. No APK was built or produced.
-- Guardrails unchanged: application ID `ai.bfb.azkar`, version `0.3.0-dev`, build number `10`; no signing secrets or catalog publishing used.
-
-
-## 2026-12-08 — Adhkar integration merged to main
-- The clean integration candidate PR #41 was merged to main at `cfc9190e9888a66cab53148533dc20601d67f273`. It was based directly on main `da5b1f9f111d4a18b609448b180ef16165f53af4`, compared 16 commits ahead / 0 behind, and did not merge/rebase/cherry-pick the divergent history of PR #31.
-- Exact-head PR validation run #1910 (`48164812506`) succeeded: publisher/signature checks, Tanzil source package validation, JVM tests, Android test-source compilation, Kotlin Debug/Release compilation, and Debug/Release lint. Gradle reported BUILD SUCCESSFUL (67 tasks). No APK was produced by that PR run.
-- Main push workflow #1911 (`48167204272`) was triggered by the merge commit's explicit `[build]` marker. It is running the full verification gate first; the Debug APK job starts only after that gate succeeds. No APK is available until artifact upload completes.
-- PR #31 remains open/Draft and untouched as the original feature-work provenance branch. Its changes are integrated through PR #41; do not merge PR #31.
-- Earlier merged work remains in place: #34 XLSX fail-closed repair, #36 signed Quran catalog publisher, #38 Quran-wird widget, #39 Quran word-tap correction, #40 bounded offline package reads, and #30 prayer/Mushaf integration. PR #29's Focus Mode, Study Lens, TalkBack action and tablet side pane are present on main through #30. Old PRs #32/#33, #35/#37 and #21 are superseded by newer merged work.
-- Remaining gates: physical phone/tablet QA; external bubble overlay permission/lifecycle and actual scheduled reminder delivery; drag cancellation/auto-scroll/persistence and gesture-conflict testing; final reduced-motion/burst visual QA; full 604-page KFGQPC page-image reader; licensed optional Quran packages; SAF import/device acceptance; Prayer/Adhan multi-city seasonal and alarm/audio acceptance.
-- Keep version `0.3.0-dev`, build `10`, release application ID `ai.bfb.azkar`, and Debug suffix identity `ai.bfb.azkar.debug`. No Release APK, signing-key change, or catalog publication was performed.
-
-
-## 2026-12-08 21:47 UTC — Debug evaluation APK built and verified (Workflow #1911)
-
-- Main push Workflow #1911 (`48167204272`) completed successfully on application source commit `cfc9190e9888a66cab53148533dc20601d67f273`. The later main commits in this checkpoint are documentation-only and do not change the built application source.
-- Verification job passed: Quran catalog/signature tests, Tanzil offline source-package validation, JVM unit tests, Android test-source compilation, Debug/Release Kotlin compilation, and Debug/Release lint. The Gradle verification build reported BUILD SUCCESSFUL in 6m18s.
-- Debug APK job passed all steps: `assembleDebug`, package/version identity verification, and artifact upload. Verified package metadata: application ID `ai.bfb.azkar.debug`, versionCode `10`, versionName `0.3.0-dev-debug`. The release-signed APK job was skipped.
-- Artifact: `azkar-debug-apk-1911`, artifact ID `16221432473`, available until 2026-12-22 21:46 UTC. ZIP SHA-256: `64371bf24f677316dda4d04064c89dc914fbd3a6763a51a8b115eaa3b3f8e418`.
-- Extracted APK filename: `Azkar_v0.3.0-dev_build10_debug.apk`; size 25,588,568 bytes. Independently calculated APK SHA-256: `5cb5b3a5ce199996165886008db2032a43e361284958188c273480c9d8db47dc`, matching the `SHA256SUMS.txt` entry inside the artifact ZIP.
-- Quality reports artifact ID `16221941251`; Tanzil offline source package artifact ID `16217764820` (308,457 bytes). These are separate artifacts, not APK contents.
-- No Release APK was generated, no release signing secrets were used, and VERSION/BUILD_NUMBER/application ID were not changed. No physical-device installation or interaction test is claimed.
-- Next acceptance: install and test on Huawei MatePad 2023 and a current Android phone; verify update/install behavior, RTL, curtain/bubble gestures, reorder persistence, counters/Undo/history, notifications, Quran offline reading and prayer/Adhan behavior. If an existing Debug installation refuses to update, do not uninstall before backing up local data; signing continuity with older Debug builds has not been established.
-
-
-## 2026-12-09 — External Android Dhikr Bubble workstream (PR #50)
-
-**Status: implementation submitted; exact-head CI and device acceptance pending.**
-
-- Tracker: [Issue #48](https://github.com/Mohammedazizhedia/Azkar/issues/48) · [PR #50](https://github.com/Mohammedazizhedia/Azkar/pull/50) · branch `feature/outside-app-dhikr-bubble-2026-12-09`.
-- Scope: real Android overlay service, explicit overlay permission flow, user-started foreground service with persistent controls, app foreground/background lifecycle, tap/long-press/drag interactions and persisted placement. Android only; HarmonyOS native equivalent is a separate future task.
-- Latest head: `0612f606b9e657183aa389bcc01119e1486f7bc2`. Exact-head CI #1994 is currently in progress; #1992 passed only on an older head. No APK or device validation.
-- Dependency/coordination: curtain entry-point fix [PR #47](https://github.com/Mohammedazizhedia/Azkar/pull/47) is independent but overlaps `MainActivity.kt`. Preserve both changes during a reviewed integration; do not merge either blindly. PR #31 remains untouched.
-- Protected shared files while this workstream is active: `MainActivity.kt`, `AndroidManifest.xml`, `AdhkarExperienceSettingsSection.kt`, `OutsideAppDhikrBubbleService.kt`, `OutsideAppBubbleActivationPolicy.kt`.
-- Exit criteria: exact-head CI green; source/diff review; Huawei MatePad 2023 and Android phone tests for permission grant/revocation, foreground/background behavior, notification controls, tap/long-press/drag, teardown and OEM restrictions; review `specialUse` policy before release. No lock-screen or boot-auto-start guarantee.
-- No merge/build/download is authorized by this roadmap entry. Keep Debug-only and preserve version/build/package identity.
-
-
-## 2026-12-09 — Bubble + curtain integration checkpoint
-
-- [x] Create a clean integration branch from the latest main without modifying source PR branches.
-- [x] Port the outside-app bubble implementation and combine both curtain hamburger guards in `MainActivity.kt`.
-- [ ] Confirm integration-branch CI (Kotlin, tests, lint, Quran package checks; no APK).
-- [ ] Perform physical QA on Huawei MatePad 2023 and a current Android phone: overlay grant/revocation, foreground/background, notification Restore/Stop, tap/drag/long-press, and curtain edge gestures/disabled-state behavior.
-- [ ] Coordinator approval required before merge. Keep all related PRs Draft until accepted.
-
-## 2026-12-09 — Bubble/curtain static review follow-up
-
-- [x] Review Android overlay service lifecycle, permission re-checks, notification actions, and curtain entry points.
-- [x] Start external-bubble duration only while the app is backgrounded; cancel the timer when returning to Azkar.
-- [x] Make notification Stop persistently disable outside-app display.
-- [x] Wire external-bubble motion and haptic preferences into the overlay renderer.
-- [x] Hide settings controls whose runtime behavior is not implemented (scheduled triggers/quiet hours, lock-screen request, reduced-motion); preserve stored fields.
-- [ ] Run exact-head CI after review fixes (no APK jobs).
-- [ ] Physical QA on Huawei MatePad 2023 and a current Android phone remains required before merge.
-- [x] Restrict curtain opening to explicitly enabled left/right edge gestures; disable broad drawer swipe recognition.
-- [x] Prevent configuration-change/rotation from being treated as app background.
-- [x] Make service synchronization re-read durable preferences before start, protecting notification Stop from stale UI snapshots.
-
-
-## 2026-12-09 — Curtain gesture regression prevention
-
-- [x] Restrict custom curtain pointer handling to enabled physical-edge starts before claiming horizontal gestures.
-- [x] Preserve horizontal swipe handling for adhkar cards and other content that starts away from the screen edges.
-- [ ] Validate the Compose gesture implementation in exact-head CI.
-- [ ] Verify edge gestures versus card swipe/dismiss on Huawei MatePad 2023 and an Android phone, in RTL and with each edge setting independently enabled/disabled.
-
-
-## 2026-12-09 — Notification/settings state consistency
-
-- [x] Keep the external-bubble settings switch synchronized with notification Stop even if the settings screen remains composed while the app is backgrounded.
-- [x] Unregister preference listeners when the settings section is disposed.
-- [ ] Validate notification Stop/return-to-settings state on Android 13+ and Huawei MatePad 2023.
-
-
-## 2026-12-09 — Bubble service recreation resilience
-
-- [x] Promote a recreated service before processing notification Restore/lifecycle commands.
-- [x] Do not assume a newly created service has an active Azkar Activity; activity start intents provide the foreground state explicitly.
-- [ ] Verify Restore after force-stop/process reclamation and notification interaction on supported Android versions and Huawei firmware.
-
-
-## 2026-12-09 — Quran ayah display formatting (PR #61)
-
-- [x] Preserve V11 source JSON unchanged.
-- [x] Remove presentation-only outer braces from rendered Quranic text, including the case where basmala is a separate leading element.
-- [x] Add JVM regression coverage for Al-Falaq (V11 ID 77), An-Nas (V11 ID 78), and generic ayah rendering.
-- [ ] Confirm exact-head CI for PR #61.
-- [ ] Verify card appearance on Huawei MatePad 2023 and an Android phone, including basmala, verse numbers, RTL alignment, and surah/ayah references.
-- [ ] Keep PR Draft until CI and visual acceptance are complete. No APK or merge is claimed.
-
-
-## 2026-12-09 — Quran ayah display parser boundary (PR #61)
-
-- [x] Confirm the live adhkar card renders the shared presentation model output.
-- [x] Limit post-basmala brace cleanup to records with an explicit Quranic reference.
-- [x] Add regression coverage preserving literal braces when no Quranic reference exists.
-- [ ] Run exact-head CI after the latest branch update.
-- [ ] Verify visual output on Huawei MatePad 2023 and an Android phone.
-- [ ] Keep PR Draft until CI and visual acceptance are complete; no APK or merge is claimed.
-
-
-## 2026-12-09 — Quran text source and package sizing
-
-- [x] Select Tanzil Uthmani v1.1 as the verbatim Hafs text source; retain attribution, CC BY 3.0 notice, and source link.
-- [x] Record the generated CI artifact and download route: run #1911, artifact ID 16217764820, 308,457 bytes (about 301 KiB / 0.29 MiB for the Actions artifact wrapper; not APK size).
-- [x] Document the reproducible official XML download settings and the separately pinned Tanzil metadata v1.0 checksum.
-- [ ] Independently verify all 604 ayah/page boundaries against an edition-specific official KFGQPC source. Current comparison reports 56/6,236 ayah-to-page differences and 25/604 page-start differences; do not claim exact printed-Mushaf pagination yet.
-- [ ] Configure and verify the separate Ed25519 catalog signing secret, publish the signed catalog/package, and verify the stable HTTPS URLs before setting the app default catalog URL.
-- [ ] Verify package download/import/offline reading on Android phone and Huawei MatePad. No APK/device acceptance is implied by the CI artifact.
-- Detailed report: `docs/quran/TANZIL_HAFS_TEXT_ADOPTION_2026-12-09.md`.
-
-## 2026-12-09 — V11 import safety and Quran-only routing (updated)
-
-**Status: PR #55 implementation updated and synchronized; exact-head CI running.**
-
-- Final baseline is 288 adhkar / 347 placements / 25 sections / 0 unclassified. Supplemental test merge: 289/348. Source IDs 69 and 196 (duplicate Surah Al-Mulk) and technical ID 260 remain in the original JSON but are excluded from adhkar; Al-Mulk is served by the separate Quran/Mushaf source.
-- master_items.groups remains authoritative for membership; by_sheet supplies optional subgroup headings only for unique exact matches. IDs 221/224 stay at the section root; no guessed subgroup labels.
-- Import preserves proposed-category markers, blank virtues, similar-but-distinct records, and exact repetition wording.
-- First source migration is fail-safe/non-destructive: preserve current, staged and approved packages; create a collision-free immutable source revision; only initialize current when no current package exists.
-- Al-Mulk fingerprint matching strips legacy braces and canonical Quranic ornaments, preserving duplicate detection when the V11 source uses the unified ﴿ ﴾ format.
-- Exit gates: exact-head CI green; inspect unit-test and lint reports; verify Android SAF import and Al-Mulk launch from Mushaf on physical devices; complete separate Quran/hadith/virtue review. Package remains DRAFT; no APK or device acceptance claimed.
-
-
-## 2026-12-09 — Unified Quran wrappers in V11
-
-- Integrated the PR #64 presentation rule into the active V11 branch. The canonical Quran wrapper is `﴿ ... ﴾`; ordinary adhkar braces remain untouched.
-- Normalized 120 standalone Quranic records plus 24 embedded quotations in composite IDs 190, 240, 252, 261, 262 and 263: 144 pairs across 126 source records.
-- Verified that all 291 master rows and all non-text fields remain intact. Source blob SHA: `2d83b10d6f82bab92ed3ace96bf4e5f6e5d9a3ce`.
-- CI must validate the combined importer, store-migration and presentation changes before merge. Religious text/virtue verification and physical-device SAF/Mushaf acceptance remain separate gates.
-
-
-## 2026-12-09 — PR #55 final review refinement
-
-- [x] Preserve current/staged/approved user content during first V11 source migration; allocate immutable revisions without deleting user batches.
-- [x] Fix ordinary adhkar literal-brace handling so only Quran-referenced legacy `{ }` wrappers are normalized; add regression tests.
-- [x] Lock the V11 import baseline at 288/347/25/0 and explicitly supersede provisional historical counts.
-- [x] Remove the unused Release APK workflow dispatch option; Debug-only artifact workflow remains.
-- [ ] Wait for exact-head CI on PR #55 to pass all JVM, Android instrumentation compilation, Kotlin and lint tasks.
-- [ ] Complete physical-device SAF import validation and independent Quran/hadith/virtue review; the V11 package remains DRAFT.
-- [ ] Resolve Debug signing certificate continuity before producing an update APK: current secret certificate `57fd77f3...` differs from installed Build 10 certificate `baf36530...`.
-
-
-## 2026-12-09 — Preserve exact by_sheet projections
-
-- Synchronized all 638 by_sheet item-text projections with the normalized master_items bodies so subgroup mapping remains exact.
-- Validation: 638/638 exact matches, 0 unmatched rows, 0 legacy curly wrappers, 313 canonical Quran wrapper pairs in repeated projections.
-- Source blob SHA: `2d83b10d6f82bab92ed3ace96bf4e5f6e5d9a3ce`. No memberships, order, titles or non-text source fields changed.
-
-
-## V11 encyclopedia + Quran routing — PR #55 merged (2026-12-09)
-
-- [x] Merge PR [#55](https://github.com/Mohammedazizhedia/Azkar/pull/55) into `main` at `b78834b51d60119af6f93d7488744f086f8abed9` (user explicitly authorized full PR merge, including bubble/shared-settings/manifest and prayer-related paths).
-- [x] V11 importer regression baseline: 288 records, 347 placements, 25 sections, zero unclassified placements.
-- [x] Route duplicate Surah Al-Mulk source rows 69/196 to Quran/Mushaf rather than adhkar import; exclude technical properties row 260.
-- [x] Normalize Quranic text wrappers to `﴿ ... ﴾` across master source and all 638 sheet item projections; preserve ordinary literal braces in non-Quran adhkar.
-- [x] Add non-destructive content migration/revision protections and regression coverage for existing current/staged/approved content.
-- [x] Exact PR-head CI run #48278133672 passed main verification; APK job was skipped for PR event.
-- [x] Inspect post-merge workflow behavior: runs #48282560854/#48282655055/#48282663951 were skipped by the workflow's `[build]` push gate; this is not a post-merge test pass.
-- [ ] Trigger and review a deliberate main-branch verification run (no APK).
-- [ ] Physical Huawei/Samsung SAF import and preservation acceptance; confirm user batches survive and the V11 288/347 baseline is available.
-- [ ] Resolve Build 10 signing certificate mismatch via verified, user-approved recovery/migration only; no key replacement or guard bypass. No APK is currently claimed.
-- [ ] Complete independent religious source review; keep encyclopedia DRAFT until individually verified.
-- [ ] Debug APK only after signing compatibility is proven; no Release APK.
-
-
-## Post-merge CI gating clarification — 2026-12-09
-
-- The Android workflow's `push` verification job is conditional on `[build]` in the commit message; normal documentation pushes are intentionally skipped. The APK job is separately restricted to manual dispatch with its explicit Debug build input enabled.
-- PR #55 exact-head verification run #48278133672 passed. Post-merge `main` verification remains open; no APK should be built until Build 10 certificate compatibility is proven.
-
-
-## Post-merge main verification — 2026-12-09
-
-- [x] Run deliberate main verification: [Actions #2156 / #48283109163](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48283109163) passed.
-- [x] Verify Quran catalog builder/Ed25519 tests and Tanzil offline package generation/validation.
-- [x] Verify JVM unit tests, Android test-source compilation, Kotlin compilation, and Debug/Release lint.
-- [x] Confirm no APK was produced; the manual Debug build job remained skipped.
-- [ ] Triage non-blocking compiler warnings: unchecked generic casts in experience preferences; nullable JSONArray access in import test; deprecated Android/Compose APIs.
-- [ ] Update GitHub Actions dependencies for Node 24-compatible action versions and setup-java v5.
-- [ ] Resolve installed Build 10 signing certificate mismatch before any update-compatible Debug APK.
-- [ ] Complete SAF import/preservation and visual/behavioral QA on Huawei MatePad 2023 and Samsung S25 Ultra.
-- [ ] Finish independent Quran/hadith/virtue review; keep V11 DRAFT until approved.
-
-
-## Stable Debug signing key — clean-install baseline approved (2026-12-09)
-
-- [x] User approved a one-time clean install for the next Debug APK instead of updating the currently installed Build 10.
-- [x] Keep the existing four GitHub signing secrets unchanged; pin the current certificate SHA-256 `57fd77f3d60faa95c362668b89c83cfe80a4ffd32f9f68edcf731d5b2064ce3c`.
-- [x] Align `docs/INSTALLED_DEBUG_CERT_SHA256` with the canonical pinned certificate so the existing build guard accepts the approved clean-install baseline.
-- [ ] Manually run the Android workflow with `build_debug_apk=true`; verify artifact signature, package identity, version metadata and APK checksum before delivery.
-- [ ] Preserve this exact signing certificate for every subsequent Debug build; any future key rotation requires explicit user approval and a documented migration plan.
-- [ ] Warn before uninstall: app-local data may be erased unless backed up. No Release APK.
-
-
-## Quran.ws Mushaf integration — first slice (2026-12-09)
-
-- [x] Add Quran.ws Hafs text adapter on a feature branch, with 604-page bounds and sample source tests.
-- [x] Add a Compose host for the QVP Android page renderer; caller must supply bytes only after package integrity verification.
-- [x] Record Quran.ws/KFGQPC licensing and provenance boundaries.
-- [ ] Exact-head CI: dependency resolution, Kotlin compilation, JVM tests and lint.
-- [ ] Pin and verify an immutable QVP page-data release and its manifest hashes.
-- [ ] Implement a separate signed `madinah_pages` store/installer; never reuse the single-slot `quran_text` installer.
-- [ ] Wire the existing reader and Daily Plan navigation to verified installed QVP pages; retain Tanzil as a separately identified text source until comparison/decision is complete.
-- [ ] Verify 604-page coverage, atlas/ayah mapping, offline reading, lifecycle and visual parity on Huawei MatePad 2023 and Android phone.
-- Details: `docs/quran/QURAN_WS_INTEGRATION.md`. No APK or merge is claimed.
-
-
-## Quran.ws QVP page store and data integrity gate (2026-12-09)
-
-- [x] Add read-only `QuranWsPageStore` with QVP1 header/page-number checks.
-- [x] Add unit tests for page-store bounds, magic/version and filename/header consistency.
-- [x] Expand Hafs text tests to cover all 604 pages and the sum of all 114 surah ayah counts.
-- [x] Add a CI script for the pinned `data-v0.7.0` release: archive SHA/size, tar safety, VERSION.json hashes, page headers, sidecars and atlas/surah assets.
-- [ ] Reopen PR to run exact-head CI on the final AAR download task and QVP package verifier.
-- [ ] Implement separate signed `madinah_pages` store/installer and connect it to `QuranWsPageStore`.
-- [ ] Wire QVP surface into existing reader with saved page position, word/ayah navigation and Daily Plan deep links.
-- [ ] Verify page renderer and offline operation on Huawei MatePad 2023 and Android phone.
-
-
-## Quran.ws Mushaf foundation — 2026-12-09
-
-- [x] Merge Quran.ws Hafs text/QVP renderer foundation (PR #67; merge commit `3ee1dd2fceeaa6e3980c4687937709ba1ae5e172`). Exact-head CI #48318643211 passed Kotlin/unit tests, Android test-source compilation, lint, and pinned 604-page source archive validation; APK job skipped.
-- [ ] Complete secure Madinah pages installer (PR #69, clean six-file delta; exact-head CI pending).
-- [ ] Run exact page-sidecar identity reconciliation against all 604 actual upstream sidecars before enabling word taps.
-- [ ] Add signed `madinah_pages` catalog publication and a separate TAR.GZ download worker; do not reuse the Tanzil `quran_text` ZIP path.
-- [ ] Route installed QVP pages into the existing Quran reader while preserving bookmarks, reading progress and Daily Plan links.
-- [ ] Perform offline, RTL, scaling, swipe and word-tap acceptance on Huawei MatePad 2023 and an Android phone.
-- No APK was built from PR #67; version/build/package identity and signing key were not changed.
-
-
-## Quran.ws Madinah installer — merged and CI-verified (2026-12-09)
-
-- [x] Merge secure Quran.ws Madinah TAR.GZ installer (PR #69; squash commit `3f6eed072a3b8d550313da894328013fe778315b`).
-- [x] Exact-head CI #48324057139 passed archive validation, unit tests, Debug/Release Kotlin compilation, Android test-source compilation and Debug/Release lint.
-- [x] Verify all 604 actual upstream word sidecars against Quran.ws Hafs page allocations; test report confirms `reconcilesAll604RealReleaseWordSidecarsAgainstHafsPageIdentitiesWhenCiArchiveIsAvailable` passed.
-- [x] Verify synthetic installer success and rejection of incorrect publisher digest.
-- [ ] Publish a signed `madinah_pages` catalog entry using the separate Ed25519 catalog signing key; do not request or reuse Android APK signing secrets.
-- [ ] Add a dedicated HTTPS/redirect-restricted TAR.GZ downloader and worker that validates signed catalog package identity/version/size/SHA and invokes the installer. Keep Tanzil `quran_text` ZIP handling unchanged.
-- [ ] Connect installed QVP pages to the existing reader, preserving bookmarks, reading position, ayah/word navigation and Daily Plan deep links.
-- [ ] Perform offline, RTL, scaling, swipe, word-tap, lifecycle and update acceptance on Huawei MatePad 2023 and an Android phone.
-- No APK was built by PR #69 CI. Stable Debug certificate, package ID, version/build and Release configuration were not changed.
-
-
-## Quran signed catalog publication — 2026-12-10
-
-- [x] Merge dedicated Ed25519 key rotation PR #85: commit `1ce87f93673277fe87e2071290544249231dff1c`.
-- [x] Exact-head CI run #2329 passed all verification jobs (Kotlin/tests/lint, catalog signature tests, Quran.ws pinned archive, Tanzil package, stable Debug certificate check); APK job skipped.
-- [x] User confirmed adding `AZKAR_QURAN_CATALOG_PRIVATE_KEY_BASE64` to repository Actions secrets.
-- [ ] Manually dispatch “Publish signed Quran content catalog (no APK)” on `main` with `publish_catalog=true`. Connector has no workflow-dispatch action; user must start this run in GitHub Actions.
-- [ ] Verify `quran-content/catalog.json`, `catalog.json.sig`, and raw URL; currently branch and both files return 404.
-- [ ] After publication, verify Download Center signature/catalog listing, then arrange Debug APK and device/offline acceptance. No APK or device test is claimed.
-
-
-
-## 2026-12-10 — Quran catalog publication completed
-
-- [x] Merge publisher and reader/catalog integration work (PR #83 and PR #85; see `PROJECT_STATE.md`).
-- [x] Configure the dedicated Ed25519 publisher secret without exposing its value in chat.
-- [x] Run the manual publisher workflow on `main`: [Actions run #48434660875](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48434660875) — success.
-- [x] Verify `quran-content` branch and published catalog, signature, checksum and Tanzil ZIP.
-- [ ] Verify Download Center catalog retrieval and Ed25519 signature acceptance in the app.
-- [ ] Download/install the Tanzil and Madinah page packages and verify offline reading on Huawei MatePad 2023 and an Android phone.
-- [ ] Build a Debug APK only after the app-side checks are ready and the user requests a build; no Release output.
-
- 
-## Bubble consolidation follow-up (2026-12-10)
-- [x] Create a fresh integration branch from current main.
-- [x] Transfer the bubble reading pause/speed control, saved palette/opacity rendering, and outside-app blank-text recovery into the new branch.
-- [x] Preserve unrelated current-main commits and Quran catalog public-key update.
-- [ ] Review final diff against current main and confirm only intended source/docs paths changed.
-- [ ] Run exact-head CI (Kotlin/unit tests, Android test compilation, lint, and applicable quality checks).
-- [ ] Produce Debug APK only after CI passes; verify package/version/build and stable Debug signing.
-- [ ] Device-test speed 15/45/180 seconds, pause/resume while reading, all palettes, opacity endpoints, and external overlay lifecycle on phone and Huawei MatePad 2023.
-- [ ] Merge the consolidated PR to main only after checks and user acceptance.
-- [ ] Only after verifying the merge, close superseded PRs #84/#86 and delete their old branches if safe.
-
-
-## Side curtain integration after PR #87 (2026-12-10)
-- [x] Preserve PR #87 bubble rise default (45 seconds) and supported range (15–180 seconds) in the shared domain model, preferences repository, and settings UI.
-- [x] Preserve #87 Lavender palette and rise-duration regression tests while retaining #88 curtain defaults (72% width, 18dp icons) and `CurtainOrder.moveBefore`.
-- [ ] Confirm synchronized branch diff contains only intended curtain code/docs plus the four shared preference/settings/test files.
-- [ ] Run exact-head no-APK CI on the synchronized PR #88 head.
-- [ ] Keep PR #88 Draft; do not merge without explicit user authorization and successful CI.
-- [ ] Complete drag/drop, RTL, accessibility, persistence and edge-scroll acceptance on Android phone and Huawei MatePad 2023. No APK unless separately authorized.
-
-
-## Daily Plan / prayer selective integration — current gate (2026-12-10)
-
-- [x] Create a clean integration branch from post-PR #88 main.
-- [x] Reconcile latest main documentation changes without overwriting the Daily Plan code port.
-- [x] Port grouped Morning/Evening/Sleep routines, shared canonical Dhikr progress, target-change synchronization, copy-to-tomorrow, closure snapshots, session hide/undo, and missed-task ordering.
-- [x] Port deferred Daily Plan and prayer follow-up reminders with bounded replay windows and state revalidation.
-- [x] Port detailed missed-prayer history and collapsible per-prayer accountability branches.
-- [x] Route a Daily Plan prayer task to its matching prayer branch; preserve the existing Quran reader route unchanged.
-- [x] Correct the two invalid synthetic-time test fixtures from PR #80.
-- [ ] Run exact-head CI on the integration PR; investigate and fix any failures.
-- [ ] Review all diffs against current main, including the three intentionally skipped PR #80 curtain-overlap hunks.
-- [ ] After CI succeeds, request user review/approval before merge. No APK unless separately authorized; device acceptance remains a later step.
-
-
-## Daily Plan / prayer selective integration from PR #80 — 2026-12-10
-
-- [x] Create a clean integration branch from the post-PR #88 mainline; preserve the original PR #80 branch untouched.
-- [x] Selectively port reminder replay, grouped routines/progress, closure snapshots, session visibility/undo, prayer automation/accountability, and associated tests.
-- [x] Route a prayer task to the matching Fajr/Dhuhr/Asr/Maghrib/Isha accountability row.
-- [x] Correct the two invalid negative-time test fixtures without weakening production guards.
-- [x] Synchronize latest main documentation checkpoint.
-- [ ] Run exact-head GitHub Actions CI and inspect every job/log.
-- [ ] Resolve all CI/compiler/lint issues; perform final diff review.
-- [ ] Merge only after successful checks and explicit user approval.
-- [ ] Physical-device acceptance on Huawei MatePad 2023 and Android phone remains separate; no APK build unless explicitly requested (Debug only).
+### Gate A — stabilize the project baseline
+
+- Finish this documentation consolidation.
+- Keep one canonical active state/roadmap/handover.
+- Preserve all old snapshots and branch SHAs.
+- Reconcile the master GitHub roadmap issue #1 after this branch is reviewed.
+- Do not add new workstreams while the active ones are being reconciled.
+
+### Gate B — protect data and import
+
+- Audit persistent stores and corruption behavior (#114; issues #11/#13/#14).
+- Review regression tests in PR #97.
+- Verify actual JSON/CSV/XLSX file-picker-to-stage flow (#4).
+- Keep V11 and every source row unchanged; no silent repair or guessed identity migration.
+- Start the local security threat model (#115) in parallel, but do not migrate plaintext data before backup/rollback design.
+
+### Gate C — consolidate code work safely
+
+- Review #103/#104–109 as one dependent MainActivity chain; do not merge the stacked PRs individually.
+- Review #99/#110–112 as one dependent prayer chain; preserve its midnight/date mismatch guard.
+- Review #95 (Quran IO), #101 (Daily Plan indexes), #97 (storage tests), and #92–94 (cleanup) independently before combining.
+- Do not merge #98 separately from its successor candidate #103.
+- Do not port closed/diverged branches wholesale.
+
+### Gate D — complete user-facing workflows
+
+- Daily Plan, Dhikr management, reminders, undo and Hijri occasions.
+- Settings Studio, fonts, typography, global/per-screen theme inheritance and RTL.
+- Prayer dashboard redesign and calendar integration, without replacing prayer calculations or alarm scheduling.
+- Bubble, curtain, widgets and Quran reader refinements on separate file ownership lanes.
+
+### Gate E — reliability and platform acceptance
+
+- Prayer/Adhan reliability across reboot, timezone changes, Doze and OEM battery policies.
+- Signed Quran catalog download, integrity checks, install/rollback and offline reading.
+- Widget and bubble lifecycle, permissions and accessibility.
+- Phone/tablet responsive UI, TalkBack, Arabic typography and contrast.
+- Native HarmonyOS remains a separate implementation and acceptance track.
+
+## 3. Acceptance rules
+
+- CI must pass on the exact final commit of each candidate PR.
+- Review the complete diff and affected call sites before removing code.
+- Preserve counters, notes, favorites, groups, ordering, prayer settings/history, Quran position and widget configuration.
+- No APK/Release dispatch, app identity change, version/build change or signing migration without separate explicit approval.
+- CI is not device acceptance. No feature is marked fully accepted until the required Android phone and Huawei MatePad tests are recorded.
+- Percentages remain scoped estimates and must be updated only with evidence.
+
+
+## 4. Controlled reconstruction workstream — selected
+
+- Follow [REBUILD_BLUEPRINT.md](docs/REBUILD_BLUEPRINT.md) and record every file in [the reconstruction ledger](docs/rebuild/FILE_LEDGER.md).
+- First unit: REBUILD-001 — Dhikr identity, placement lifecycle, counters and group/subgroup hierarchy. Do not code until Pass A (current main and live candidate) and Pass B (archive/historical branches) are both reconciled.
+- Initial findings: PR #122 contains a domain Move helper that preserves placement ID, but its membership-matrix persistence path currently rebuilds a destination placement with a new ID even when the UI describes the action as Move. Empty group/subgroup definitions are not independently persisted. Copy count behavior is not unresolved: the approved 2026-12-10 rule snapshots the source placement's effective count into the copied placement.
+- Retain the stable-sort optimization from PR #122 for later acceptance: the candidate replaces an O(n²)-prone comparator with stable O(n log n) sorting. It remains subject to exact-head CI and regression tests.
+- PR #122 remains unmerged and its exact-head Kotlin CI failure must be corrected before it can be considered for integration. No merge or APK build is authorized by this workstream.
+
+
+### REBUILD-001 — latest audit result (2026-12-11 14:45 UTC)
+
+- Pass B identified historical ancestry: order-scope and import-utility branches are already ancestors of #122; do not treat branch names/dates as evidence of a newer implementation.
+- P0: source «موثوق»/`verified` is still imported as human `EditorialStatus.VERIFIED` in both JSON and XLSX paths, contrary to the V11 audit ledger. Separate provenance claims from editorial review and prevent unverified repetition counts from activating.
+- P0: UI-level Move creates a new placement ID; move must preserve the existing placement identity and its progress. Copy must create a new ID and independently snapshot the effective count (existing repository helper supports this policy).
+- P0: empty group/subgroup definitions are not independently persisted; `groupOrder` alone is insufficient. Separate group definitions with stable IDs, parent, title, order and empty-state.
+- Preserve current-main XLSX fail-closed and secure parser protections. Retain candidate matrix projection/count tests selectively.
+- No coding until archive and persistence round-trip review are complete. Details and exact blob SHAs are in `docs/rebuild/FILE_LEDGER.md`.
+
+
+### REBUILD-002 — file import pipeline
+
+- Current main/#122 share `ContentImportFormat`, `StrictUtf8`, robust CSV parsing and bounded SAF read on IO. Keep current main's strict parsing and security boundaries; the older import-fix branch is superseded.
+- Not yet accepted: full SAF provider round-trip and the user's previously reported failing file. Reproduce with a real fixture before changing import code.
+
+### REBUILD-001 — data identity / hierarchy gate update
+
+- Move identity affects progress, favorites, notes, personalization, count overrides, ordering and visibility history because these are keyed by placement ID. The current matrix Move path can orphan them by assigning a new ID.
+- Move/Copy intent must be explicit. Schema v1 must be migrated carefully before adding first-class empty group/subgroup definitions or source-claim fields. Imported «موثوق» must not equal editorial VERIFIED.
+- Existing visibility history is already integrated; do not rebuild it from the older redesign branch.
+
+
+## Controlled reconstruction — feature audit queue (2026-12-11 15:00 UTC)
+
+| Work unit | Current result | Gate before implementation |
+|---|---|---|
+| REBUILD-001 Dhikr identity/groups/import provenance | P0 blockers found | Explicit Move/Copy contract, durable group tree, source-vs-editorial schema migration, repository/UI round-trip and crash recovery tests |
+| REBUILD-002 File import | Parser pipeline exists; reported failure unreproduced | Test actual sample through SAF provider-to-staging; preserve current strict parsers |
+| REBUILD-003 Daily Plan/Hijri | Core already integrated; candidate index optimization | Validate rollover, scheduler, timezone, archive immutability, session links and Android tests |
+| REBUILD-004 Prayer | Candidate contains countdown isolation/resolver/header extraction | Keep countdown scoped, verify RTL/accessibility and all calculation/scheduling boundaries; implement design spec separately |
+| REBUILD-005 Quran | Offline installer/worker/page store present; candidate moves package IO off main | Verify signatures, licensing, page mapping, offline install/update/rollback and device storage |
+| REBUILD-006 Bubbles/curtain | Main already has core features | Lifecycle, permissions, gestures, accessibility, OEM restrictions and battery tests |
+| REBUILD-007 Widgets | Glance/Studio/actions present, but fixed catalog and limits | Import/export, template model, concurrency, resize and device tests |
+| REBUILD-008 Settings/design | Broad customization model/UI exists | Token coverage, global font weight/width, WCAG contrast, preview rollback and phone/tablet tests |
+| REBUILD-009 HarmonyOS | No native module | Define platform contracts and ArkTS/ArkUI scope before implementation |
+
+Continue double revision per work unit. Do not rebuild already integrated capabilities or bulk-port historical branches. No application-source implementation has started under the new ledger.
+
+
+### REBUILD-011 — Data security / backup / sync
+
+- High-priority gap: no application encryption, Keystore/HUKS key wrapping, app lock, encrypted backup/restore or WebDAV/Nextcloud sync found. `allowBackup=true` without explicit rules requires review.
+- Follow `docs/rebuild/DATA_SECURITY_SYNC_PROPOSAL.md`; first complete data inventory/threat model and migration tests. No security code or manifest change until safe rollback and backup policy are designed.
+
+### REBUILD-012 — Localization and RTL/LTR
+
+- Only Arabic resources are present and root Compose direction is forced RTL. Implement resource-based Arabic/English UI and dynamic direction based on selected/device locale; keep speech locale independent from UI locale.
+- Add full date/time, widget, notification, accessibility and process-recreation tests for both locales.
+
+
+### REBUILD-001A — group taxonomy domain foundation
+
+- Draft PR #123 adds a pure `ContentGroupDefinition` model and tests for empty groups, parent hierarchy and stable ordering.
+- Wait for exact-head CI. If it passes, the next task is a separate double revision of the v1 codec/store and a v1 fixture/migration test design. Do not wire schema v2 or UI in the same task.
+
+
+### Schema v2 compatibility gate — added 2026-12-11
+
+- Main strict schema v1 rejects `groupOrder` and placement `occasionTriggers`. PR #122 adds both fields but keeps schemaVersion 1. Do not accept this as-is. Define and test the supported v1 input variants, then add explicit v2 with first-class group definitions, preserved occasion triggers, source provenance and editorial review events.
+- First additive domain model is Draft PR #123. Wait for exact-head CI before beginning codec/store work. The next task requires a new double revision of main/candidate v1 codec, schema files, staged/approved package store and all fixture tests.
+
+### Quran and Prayer archive requirements still open
+
+- Quran: actual recitation/tafsir content packages, analytical-card mode, multi-Ayah selection and export to a custom Dhikr group need explicit scope and licensing review.
+- Prayer: reconcile follow-up default enabled state, remove inferred missed reason, decide NOT_YET notification action and implement the requested RTL Fajr-to-Isha arc separately from the existing solar arc.
+
+
+### Live repository checkpoint — 2026-12-11 15:15 UTC
+
+- Inventory: 107 branches / 96 PRs / 25 open. Preserve old branch index as a historical snapshot.
+- PR #121 documentation branch is still Draft; latest head requires exact-head CI confirmation. PR #122 remains Draft and fails Kotlin compile. PR #123 is the first additive domain-model PR; exact-head CI #48810070199 is in progress.
+- Do not start the next persistence file until PR #123 CI is complete and the v1/v2 codec/store migration review is reconciled.
+
+
+### V11 source provenance and importer regression
+
+- Adopt GitHub V11 asset over the Dropbox file whose filename says V11 but internal title says V10. The only content delta is Quranic wrapper normalization; do not treat it as a count or grading update.
+- Keep source reliability claims separate from editorial review. All custom_count values are blank; do not invent them.
+- The Dropbox V10 XLSX binary remains unparsed and may be relevant to the user's reported import issue. Validate with an actual file fixture before changing importer code.

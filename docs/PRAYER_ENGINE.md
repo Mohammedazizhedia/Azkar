@@ -72,3 +72,8 @@ Do not hardcode a correction from one date. Before production acceptance, collec
 - The existing `PrayerAlarmScheduler` and `PrayerAlarmReceiver` remain the single scheduling path. Adhan-only prayer selection is scheduled even when prayer notification and smart-silent options are disabled.
 - No default recording is bundled; users select local audio they are entitled to use. No system volume override or DND bypass.
 - Current-HEAD CI and device verification remain pending; Android implementation does not constitute HarmonyOS-native support.
+
+
+## Source reconciliation — 2026-12-11
+
+The current source now includes per-prayer local Adhan audio selection/playback and a prayer-accountability follow-up flow, in addition to offline calculation, city presets, manual coordinates, timezone-aware scheduling and Qibla bearing. See `ADHAN_AUDIO_SPEC.md` and `PRAYER_ACCOUNTABILITY_SPEC.md`. The old “remaining Adhan scheduling/audio” bullet above is superseded by the later implementation notes; device acceptance remains open. The current visual is a solar-position arc, not the archived interactive Fajr-to-Isha prayer arc.

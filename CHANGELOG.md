@@ -1,3 +1,24 @@
+## 2026-12-11 — Recovery audit and branch reconciliation
+
+- Preserved the previous GitHub Issue #1 roadmap body verbatim in the project archive and changed Issue #1 into a pointer to the canonical roadmap/state/handover.
+- Verified all nine archived status-document snapshots against their original Git blob SHAs.
+- Reviewed the eight previously unclassified no-PR branches against current main; classified them as superseded historical work and retained every branch ref. No branch or source file was deleted.
+- Reconciled the historical 103-branch / 93-PR snapshot with the live 105-branch / 95-PR inventory after recovery PRs #121 and #122 were opened.
+- PR #122 passed exact-head CI run #48780475211; APK generation was skipped. PR #121 remains open pending its latest docs-only CI.
+- Recorded two safety follow-ups: silent personalization parse fallback under #114, and source-file editorial labels being mapped to internal VERIFIED under #8.
+- No Android source was merged, no APK was built, and VERSION / BUILD_NUMBER / package identity / signing were unchanged.
+
+---
+
+## 2026-12-11 — Project continuity consolidation (documentation only)
+
+- Audited the current mainline, all 103 pre-consolidation branches, 93 pull requests, and current documentation inventory.
+- Preserved exact snapshots of superseded status documents and recorded branch SHAs; no branch or historical content was deleted.
+- Established one current project state, active roadmap, handover and memory-routing index; corrected stale README claims about CI, multi-sheet XLSX import and signed Quran catalog publication.
+- Recovered unique audit/specification documents from active workstream PRs. No Android source, app identity, version/build, signing material or APK was changed.
+
+---
+
 ## 2026-12-10 — تثبيت V11 كمصدر موسوعة الأذكار المرجعي
 
 - تم توثيق V11 كمصدر JSON المرجعي الوحيد لموسوعة الأذكار، ببصمة Git blob `2d83b10d6f82bab92ed3ace96bf4e5f6e5d9a3ce`.
@@ -1378,10 +1399,38 @@ Quran metadata provenance audit
 - Fixed the two synthetic timestamp fixtures that caused the previous PR #80 reminder-window tests to fail. Exact-head CI is pending; no APK or device test was performed.
 
 
-## 2026-12-10 — Daily Plan / Prayer selective integration branch
+## 2026-12-10 — Daily Plan / Prayer integration and project memory archive verified
 
-- Ported selected Daily Plan reminder replay, grouped routine progress, closure snapshots, session visibility/undo and prayer accountability/automation changes from PR #80 onto a clean mainline integration branch.
-- Added direct routing from each prayer task to its matching accountability row.
-- Fixed two reminder-window test fixtures that previously generated negative timestamps; production guards remain unchanged.
-- Preserved the current Quran reader/Mushaf path and excluded unrelated PR #80 publisher/workflow changes.
-- Pending exact-head CI and review. Not merged; no APK or device test.
+- PR #90 merged as `c6566e8188d126b988a26e3bd660e5874f99ec99`; exact-head CI #48459601127 passed. Eight original Dropbox Markdown source documents were preserved and indexed.
+- PR #89 merged as `189c471dcf6932bc8c57a896dddc6657093b8651`; exact-head CI #48457869061 passed. It selectively integrated grouped Daily Plan routines/progress, reminder replay/closure, prayer automation/accountability, missed-prayer history and task-specific prayer-row routing.
+- Original PRs #74 and #80 were closed unmerged only after file-by-file preservation/audit; their original branches remain unchanged for traceability.
+- Kotlin, unit tests, Android test compilation, lint, Quran/Tanzil validation and Debug signing checks passed on both PR heads. APK jobs were skipped; no APK or physical-device acceptance is claimed.
+
+
+## 2026-12-11 — Consolidation of overlapping documentation and cleanup PRs
+
+- PR #91/#96/#102/#113 unique documentation is consolidated into recovery PR #121: Daily Plan integration handover, Optimization audit, Prayer/Calendar design spec and current workstream state.
+- Safe cleanup from PRs #92–#94 is ported into source candidate #122: unreachable XLSX helpers, unreferenced legacy dashboard composables and verified unused imports.
+- PR #122 head `4a09e39fc9b9877f696d8155be91d1b3b7c3b2c4` awaits its own exact-head CI; earlier CI success does not cover these cleanup commits.
+- PR #121 also awaits exact-head CI after its documentation updates. Both remain Draft/open/unmerged; standalone PRs remain open as provenance until consolidation is accepted.
+
+
+## 2026-12-11 — Controlled reconstruction audit
+
+- Added the file-by-file reconstruction blueprint and per-file evidence ledger.
+- Completed an expanded first/second-pass comparison for Dhikr placement identity, group hierarchy, ordering, count overrides, JSON/XLSX importers and V11 provenance.
+- Recorded P0 blockers: UI Move changes placement identity; empty group/subgroup definitions are not durable; imported source reliability labels are incorrectly promoted to editorial VERIFIED; copied count and cross-store crash recovery need stronger tests.
+- Confirmed order-scope/content-import branches are ancestors of PR #122, not later competing sources. Preserved current-main XLSX fail-closed and secure parser protections.
+- Documentation-only changes. No application source code, version, build number, package ID, signing configuration, PR merge or archive deletion.
+
+- Extended the audit to all placement-keyed user data, explicit Move/Copy intent, schema migration gates, and the SAF file-import path. Confirmed reversible visibility history is already integrated; no duplicate implementation is needed.
+
+- Added source comparisons and acceptance gates for Daily Plan/Hijri, Prayer, Quran/offline packages, Bubbles/curtain, Widget Studio, Settings/visual system and HarmonyOS platform boundary. Corrected stale Widget Studio and Design System documentation to match current source. No app code changed.
+
+- Added source audit for encryption, backup/sync and localization. Created design-only security/sync proposal; identified current `allowBackup=true` and Arabic-only forced-RTL source gap. No app code or manifest changed.
+
+- Started the first application-source reconstruction increment in Draft PR #123: added a standalone taxonomy group domain model and JVM tests. Additive only; persistence/schema/UI remain unchanged. Exact-head CI queued.
+
+- Reconciled archived Quran/Prayer/Settings code snapshots against current sources and identified strict v1 schema incompatibility in PR #122 (`groupOrder`/`occasionTriggers` under schemaVersion 1). Added v2 compatibility gates and recorded first domain-model PR #123 with CI pending.
+
+- Refreshed live inventory to 107 branches / 96 PRs / 25 open; recorded first reconstruction PR #123 and exact-head CI pending. No merge/build/device action.

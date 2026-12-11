@@ -1,74 +1,77 @@
 # Azkar — Project Memory Index
 
-**Updated:** 2026-12-10 (Egypt time)  
-**Repository:** https://github.com/Mohammedazizhedia/Azkar  
-**Main baseline:** `c4e1f1a99482cc4a1cbb960e96e6e90326ce91da`  
-**Recorded product identity:** `ai.bfb.azkar`, `VERSION=0.3.0-dev`, `BUILD_NUMBER=10`. Do not change these without explicit approval.
+**Updated:** 2026-12-11 15:15 UTC  
+**Canonical main:** `189c471dcf6932bc8c57a896dddc6657093b8651`  
+**Identity:** `ai.bfb.azkar` · `0.3.0-dev` · build `10`.
 
-> Routing aid only. Feature specifications and current source code remain authoritative. Verify live GitHub/CI state before any action; archived prompts are historical references, not current implementation instructions.
+> This is a routing index, not a second project diary. Verify live GitHub state and exact CI head before taking action. Historical prompts and status snapshots under `docs/archive/` are references only.
 
-## 1. Non-negotiable project rules
+## Non-negotiable rules
 
-1. GitHub is the engineering continuity record. Dropbox remains the original source for workbook, V11 JSON, legacy JSON and design references unless a verified copy is recorded.
-2. Do not change app ID, signing identity, version or build number without explicit approval.
-3. Current instruction: continue work **without building**. No APK dispatch. If later authorized, Debug only; never Release unless separately approved.
-4. Never claim CI, tests, APK, install, device acceptance, merge, publication or upload unless verified against the exact commit/artifact/device.
-5. Preserve user data, offline-first behavior, RTL, tablet usability and accessibility.
-6. Android/Kotlin and HarmonyOS/ArkTS are separate deliverables. Do not claim native HarmonyOS code exists here without evidence.
-7. Imported religious content is not authenticated merely because a source label exists. Keep editorial/hadith review separate.
-8. Preserve Quran text, diacritics, references, edition and page provenance. No silent source substitution.
+1. Preserve user data, V11 source identity, Quran provenance, offline-first behavior, RTL and tablet usability.
+2. Do not silently reset corrupt stores, replace packages, or guess stable Dhikr identity migrations.
+3. Keep Android Kotlin/Compose and native HarmonyOS ArkTS/ArkUI as separate deliverables.
+4. Do not change package ID, signing identity, VERSION or BUILD_NUMBER without explicit approval.
+5. No Release build or APK dispatch unless the user explicitly requests an evaluation build.
+6. Never claim CI, APK, installation, device acceptance, publication or merge without exact evidence.
+7. Religious source labels are not independent authentication; editorial/hadith review is a separate human gate.
 
-## 2. Current integration checkpoints
+## Canonical documents
 
-- **#87 Bubble:** merged; merge commit `176f9aa27385d75888a993577953ac816ef91b97`.
-- **#88 Side curtain:** merged; merge commit `efdf42856b834a65b602f4c58a00e20a3a7f61ec`. Device acceptance remains pending.
-- **#73 Daily Plan/calendar foundation:** merged; short merge SHA `aa029207`.
-- **#78 unified dhikr session navigation:** merged; merge commit `4a1abfa0b5bbded73b19c399692f7c65e5bd45bf`.
-- **#83 Quran/Mushaf integration:** merged; 604-page Madinah package/catalog route connected. Offline publication/install and device acceptance are separate gates.
-- **#84 and #86:** closed unmerged; bubble changes consolidated into #87. Do not re-port duplicates.
-- **#74:** older documentation-only PR, still Draft/open and based on a stale main snapshot. Its original branch remains historical; do not merge stale root-doc snapshots.
-- **#80:** original Daily Plan/prayer branch remains Draft/open and unchanged; do not merge wholesale.
-- **#89:** selective current-main integration for Daily Plan/prayer; Draft/open/unmerged. Head `71ff76c95813d5a4dd5052ecbbddc28b204599a7`. Exact-head run `48457869061` was pending with zero jobs instantiated at last observation; this is not a passing CI result. Do not merge until exact-head checks pass.
+- [Feature Source of Truth & Double-Revision Register](FEATURE_SOURCE_OF_TRUTH.md) — per-feature file ownership, current PR/source status, dependencies and mandatory pre-task review.
 
-## 3. Daily Plan and prayer transfer from #80 to #89
+- Current facts: [`/PROJECT_STATE.md`](../PROJECT_STATE.md)
+- Active roadmap: [`/ROADMAP.md`](../ROADMAP.md)
+- Current handover: [`HANDOVER.md`](HANDOVER.md)
+- Recovery audit: [`PROJECT_RECOVERY_AUDIT_2026-12-11.md`](PROJECT_RECOVERY_AUDIT_2026-12-11.md)
+- Engineering decisions: [`DECISIONS.md`](DECISIONS.md)
+- Requirements: [`MASTER_REQUIREMENTS.md`](MASTER_REQUIREMENTS.md)
+- Test/acceptance plan: [`TEST_PLAN.md`](TEST_PLAN.md)
+- Quran/Mushaf details: [`MUSHAF_ROADMAP.md`](MUSHAF_ROADMAP.md), [`quran/MUSHAF_INTEGRATION_STATUS.md`](quran/MUSHAF_INTEGRATION_STATUS.md)
+- Content lifecycle: [`content/IMPORT_STANDARD.md`](content/IMPORT_STANDARD.md), [`content/CONTENT_LIFECYCLE.md`](content/CONTENT_LIFECYCLE.md)
+- Archive index: [`archive/project-consolidation-2026-12-11/ARCHIVE_INDEX.md`](archive/project-consolidation-2026-12-11/ARCHIVE_INDEX.md)
+- Branch review: [`archive/project-consolidation-2026-12-11/BRANCH_REVIEW_2026-12-11.md`](archive/project-consolidation-2026-12-11/BRANCH_REVIEW_2026-12-11.md)
+- Previous GitHub roadmap body: [`archive/project-consolidation-2026-12-11/GITHUB_ISSUE_1_ROADMAP.md`](archive/project-consolidation-2026-12-11/GITHUB_ISSUE_1_ROADMAP.md)
 
-Selected transfer includes reminder replay/closure, grouped routines and shared dhikr progress, target-change completion sync, copy-to-tomorrow, closure snapshots, session-local hide/undo, missed-task ordering, prayer automation/accountability, collapsible prayer branches and task-specific routing to the selected Fard prayer row.
+## Verified integration checkpoints
 
-Two invalid synthetic-time fixtures were changed to positive timestamps; production replay-window guards were not weakened. A Kotlin callback compile failure was corrected by passing `task.prayerName` to `onOpenPrayerAccountability`. Latest exact-head CI remains unverified because the recorded run had no jobs. PR #80's branch was not modified.
+- Bubble: #52, #77 and #87 merged; external overlay and in-app Chain of Bubbles source exists. Device acceptance remains open.
+- Side curtain: #88 merged; device acceptance remains open.
+- Daily Plan/Hijri: #73 and #89 merged; unified Dhikr session navigation #78 merged.
+- Quran reader/catalog: #83 merged; signed catalog files are present on `quran-content`; in-app download/install/offline/device acceptance remains open.
+- V11: canonical source blob `2d83b10d6f82bab92ed3ace96bf4e5f6e5d9a3ce`; technical baseline 288 records / 347 placements / 25 sections; editorial review remains open.
+- Encyclopedia Manager / Hijri Occasions: partial screens are present only in PR #103–109; the manager currently offers search/filter and personal edits, not full placement management. Occasion-to-Daily-Plan automation is not implemented.
 
-## 4. Quran / Mushaf
+## Current open PR structure
 
-One reader surface has two distinct content paths, not two independent reader applications:
-- Tanzil offline text path for verse text/search and text-oriented functions.
-- Quran.ws / KFGQPC 604-page Madinah page-image path.
+- Consolidated source candidate: [Draft PR #122](https://github.com/Mohammedazizhedia/Azkar/pull/122), current head `482ccab0eae376978a325f9b3904907f127f6571`; exact-head CI #48786019437 failed Kotlin compilation; APK skipped; not merged.
 
-Preserve both and their provenance. The QVP page surface is prioritized with text fallback. Do not create a third reader, re-port superseded #82, or redesign the Mushaf. Do not claim word-tap/page-swipe integration unless confirmed in current source. See `docs/MUSHAF_ROADMAP.md` and `docs/quran/`.
+- Project documentation recovery: [Draft PR #121](https://github.com/Mohammedazizhedia/Azkar/pull/121), latest head `6d19eea11e7ef7f05b1c4c5b9bf304017ae31c57`; no exact-head run found at 15:15 UTC; not merged.
+- First reconstruction code: [Draft PR #123](https://github.com/Mohammedazizhedia/Azkar/pull/123), head `9513de92bca89857a8bca784d8a04820f4906e3d`; adds pure `ContentGroupDefinition.kt` and tests; exact-head run #48810070199 is in progress.
+- Live inventory at 15:15 UTC: 107 branches / 96 PRs / 25 open PRs; the archive index retains the earlier 103-branch / 93-PR snapshot.
 
-## 5. V11 adhkar source
+- MainActivity chain: #103–109 is represented in consolidated source candidate #122; not merged to main.
+- Prayer chain: #99–112 is represented in #122; #100 was closed unmerged as a divergent alternative superseded by #99.
+- Cleanup #92–94 is ported into #122; #95, #97 and #101 are represented in #122. Standalone PRs remain open only as provenance until #122 is accepted.
+- Documentation PRs #91, #96, #102 and #113 are consolidated in #121; do not merge them independently.
+- #98 overlaps with and is an ancestor of #103; its work is represented in #122, so do not merge separately.
 
-- Bundled source: `androidApp/src/main/assets/content/azkar-encyclopedia-v11.source.json`.
-- Handover: `docs/content/V11_PR55_HANDOVER_2026-12-09.md`.
-- Import/editorial lifecycle: `docs/content/IMPORT_STANDARD.md`, `docs/content/CONTENT_LIFECYCLE.md`, `docs/content/ENCYCLOPEDIA_IMPORT_REVIEW.md`.
+See the recovery audit and active roadmap for exact SHAs, CI evidence and remaining gates.
 
-Preserve source rows and stable identity. Import validation, hadith grading, Quran/virtue review and editorial approval are separate gates.
 
-## 6. Historical Dropbox archive
+## Recovery consolidation status — 2026-12-11 12:50 UTC
 
-Eight original Markdown prompts/code-reference documents are preserved verbatim under `docs/archive/dropbox/AZKAR/`. Each starts with the original Dropbox path, modification timestamp and a historical-reference warning. They are not canonical current implementation instructions.
+- PR #121 is the sole documentation/archive candidate; PR #122 is the sole source integration candidate. Both are Draft/open/unmerged.
+- PR #122 current head is `482ccab0eae376978a325f9b3904907f127f6571`; its exact-head CI failed Kotlin compilation. The earlier successful head `bad5657...` and intermediate `4a09e39...` do not validate the current code. Review comments identify Move/Copy identity, empty-group persistence and imported editorial-status blockers.
+- PR #121's pre-refresh head `edba40cdc1efaefcdaaf7951019aacab20ad6e9b` passed exact-head run #48785883630; subsequent documentation updates require a fresh exact-head run. It remains Draft/open/unmerged.
+- #91/#96/#102/#113 docs are consolidated into #121. #92–#94 cleanup is ported into #122. Keep original PRs/branches until their replacement candidate is accepted.
+- Current P0 blockers: source-file status must not grant internal VERIFIED; Move vs Copy must preserve placement identity/progress; empty custom group definitions need independent persistence. See #2, #8, #14 and #114.
 
-Dropbox remains the original location for the V10 workbook, V11 source JSON, legacy JSON and four design/reference images. The V11 runtime JSON is present in the repository; workbook and images were not copied in this documentation-only operation.
 
-## 7. Active gates
+## Reconstruction method — current checkpoint 2026-12-11 15:15 UTC
 
-1. Complete #89 exact-head CI before merge; no APK build.
-2. After #89 validation/integration, compare #80 file-by-file against main and #89; document transferred/excluded work, then close obsolete #80 only after preservation is proven.
-3. Validate #74 archive/index on a clean current-main branch; never merge its stale root-doc snapshots.
-4. Test actual V10 workbook import through Android SAF on target devices.
-5. Complete Quran page integrity, catalog publication, offline install and device acceptance.
-6. Complete curtain/bubble gesture, RTL, accessibility and persistence acceptance on Android and Huawei MatePad.
-7. Continue prayer scheduling/audio/location validation and device acceptance.
-8. Keep Settings Studio, visual system, widgets, home/dashboard and HarmonyOS work tied to their canonical specs.
-
-## 8. Evidence boundary
-
-This is a documentation-only refresh. No app source, package ID, version/build identity or signing material is changed. No APK/build or physical-device test is performed. The original #74 branch remains unmerged and unchanged.
+- Master blueprint: `docs/REBUILD_BLUEPRINT.md`.
+- Per-file evidence: `docs/rebuild/FILE_LEDGER.md`.
+- Data contracts: `docs/rebuild/DHIKR_DATA_CONTRACT_V2_PROPOSAL.md`, `docs/rebuild/DATA_SECURITY_SYNC_PROPOSAL.md`.
+- First code increment is PR #123; no persistence/schema/UI wiring yet.
+- P0 schema warning: PR #122 adds `groupOrder` and `occasionTriggers` under schemaVersion 1; current main's strict v1 validator rejects those fields. Do not merge unchanged.
