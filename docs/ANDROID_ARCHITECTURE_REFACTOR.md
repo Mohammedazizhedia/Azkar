@@ -11,7 +11,7 @@
 - Review PR: [#103](https://github.com/Mohammedazizhedia/Azkar/pull/103), targets `main` and consolidates the complete feature diff from PR #98 plus the refactor; Draft and unmerged.
 - Before the first extraction, `MainActivity.kt` contained 9,622 lines and 634,602 characters.
 - First batch moved the shared `Dhikr` UI model to `presentation/model/DhikrUiModel.kt` and color/contrast helpers to `presentation/theme/ColorContrast.kt`. The current MainActivity source is 631,513 characters.
-- CI for the latest head has not yet been observed. No test or compile success is claimed.
+- Exact-head Actions workflow #2590 for commit `3c1fd325912029e5ba76c5eef19de6edd435ff00` is pending. No test or compile success is claimed.
 
 ## 2. Target architecture
 
