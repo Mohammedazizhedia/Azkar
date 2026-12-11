@@ -97,3 +97,14 @@ All moves are source-preserving Git renames. No prayer rules, calculation method
 | `DashboardWidgetConfig.kt`, `WidgetContentItem.kt` and existing unit tests | Immutable baseline `main@189c471dcf6932bc8c57a896dddc6657093b8651` | Pure configuration/content contracts and validation; no Android framework imports | Preserved IDs, element ordering, bounds and exact user-entered body text; AppWidget providers/rendering/scheduling and repository implementations stay Android-owned | MIGRATED — EXACT-HEAD CI PENDING | Commit `91e37c7322882aadcb348f249dc92e9753a50f92`; two production and two test sources moved. |
 
 Current `:core-domain` tree: 18 production Kotlin files and 18 Kotlin test files. File count is not feature-completion or quality percentage. No user data, persistence keys, Android runtime behavior or app identity was changed.
+
+
+## Executed migration — counter/session/visibility and content policies (2026-12-11)
+
+| Source group | Technical/integration review | Disposition | Evidence |
+|---|---|---|---|
+| Counter progress/repetition rules, counter analytics, Islamic calendar engine, focus-session state/summary, smart suggestion engine, reversible visibility history | Pure Kotlin/JVM; standard `java.time`/collections only; same-package contracts retained; tests moved with production | MIGRATED — exact-head CI pending | Commit `8f16a04fd66420cebe22f60dc3fc87900636b6ef`; 7 production + 7 test files. |
+| Bubble experience preferences/reducer, source-backed bubble selector, outside-app activation policy | Pure Kotlin state/policy; no Android window/service dependency in moved contracts; tests moved with implementation | MIGRATED — exact-head CI pending | Commit `5a0c362de1d7c3f379bd23954a2c61c32ff574b6`; 3 production + 4 test files. |
+| Content import-format detection, integrity report, package diff/merger, strict UTF-8 decoder | Pure JVM contracts/utilities using JDK charset/security APIs; importer adapters and asset access remain app-side | MIGRATED — exact-head CI pending | Commit `3b49ae5fa3ece03eea0f09b049e5b2900e59371b`; 4 production + 3 pure tests. `ContentPackageMergerTest` and `ContentIntegrityReportTest` intentionally remain in Android tests because they exercise Android-layer importer adapters and V11 asset integration while consuming the extracted core API. |
+
+Latest module inventory after these batches: 32 production Kotlin files and 32 Kotlin test files. No business rules, persisted user state, package identity, or content contract was intentionally changed.

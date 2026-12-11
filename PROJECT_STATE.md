@@ -2360,3 +2360,14 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Exact-head CI run `48836749001` was pending at checkpoint. Earlier runs on superseded commits were cancelled; run `48835375283` on `1d36c7a` remained in progress and is not evidence for the current head.
 - No APK, Release artifact, merge, device acceptance, archive deletion, preference migration, user-data mutation, app ID/version/build/signing change is claimed.
 - PR #124 description and rebuild ledger/roadmap/tracker are synchronized with this migration scope.
+
+
+## Clean rebuild — latest domain extraction checkpoint (2026-12-11)
+
+- Latest source head: `3b49ae5fa3ece03eea0f09b049e5b2900e59371b` (documentation sync follows as a separate commit).
+- Added counter progress/repetition rules, counter analytics, Islamic calendar engine, focus session state/summary, smart suggestions and reversible visibility history to `:core-domain` with tests.
+- Added bubble preferences/reducer, selector and activation policy with tests; Android overlay controller/window/service remain app-layer responsibilities.
+- Added pure content import format detection, integrity report, package diff/merger and strict UTF-8 decoding to `:core-domain`. Importer adapters and V11 asset integration tests remain in Android app tests by design.
+- Module inventory after source moves: 32 production Kotlin files + 32 Kotlin test files.
+- Latest exact-head CI is expected to rerun on every new commit; cancelled/superseded runs do not validate this tree. No passing CI/build is claimed.
+- No APK/Release artifact, merge, device acceptance, archive deletion, data migration, app ID/version/build/signing change is claimed.

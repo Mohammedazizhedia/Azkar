@@ -1456,3 +1456,16 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - [x] Record current module inventory: 18 production Kotlin files + 18 Kotlin test files.
 - [ ] Verify exact-head CI on the latest branch head; prior cancelled or superseded runs do not count.
 - [ ] Continue domain/data separation only after the exact-head compile/test/lint result and dependency review.
+
+
+## Clean rebuild execution — additional domain slices
+
+- [x] Extract counter/repetition rules and analytics with unit tests.
+- [x] Extract Islamic calendar domain engine with tests.
+- [x] Extract focus-session state and summary contracts with tests.
+- [x] Extract smart suggestion and reversible visibility history policies with tests.
+- [x] Extract bubble experience preferences, selection and activation policies with tests.
+- [x] Extract content import-format detection, integrity reporting, package diff/merge and strict UTF-8 decoding.
+- [x] Keep importer adapters and asset-dependent integration tests in Android layer.
+- Current `:core-domain` inventory: 32 production Kotlin files + 32 Kotlin test files.
+- [ ] Exact-head CI, Android integration and device acceptance remain pending.

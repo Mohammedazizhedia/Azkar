@@ -63,3 +63,10 @@ Branch: `rebuild/clean-application-2026-12-11`
 - Moved `DashboardWidgetConfig` and `WidgetContentItem` with their existing unit tests. Exact user-entered widget text remains preserved; configuration validation remains unchanged.
 - Kept Android AppWidget runtime providers, rendering, scheduling, permissions and persistence implementations in `:androidApp`.
 - Current `:core-domain` inventory: 18 production Kotlin files and 18 test files. Latest exact-head run `48836749001` was pending; no passing CI/build claim.
+
+
+## Executed migration batches — counter, experience, and content policies
+- `8f16a04f`: seven pure production/test pairs migrated (counter/repetition, analytics, calendar, focus session, suggestions, visibility history).
+- `5a0c362d`: bubble experience preferences, selector and activation policy; three production sources and four associated tests migrated.
+- `3b49ae5f`: four content policy/utility production sources moved; three pure unit tests moved. Importer/asset-dependent integration tests remain in Android test source set by design.
+- Latest module inventory: 32 production Kotlin files + 32 Kotlin test files. Exact-head CI pending; no APK produced.
