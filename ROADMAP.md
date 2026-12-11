@@ -109,3 +109,15 @@ See [Feature Source of Truth](docs/FEATURE_SOURCE_OF_TRUTH.md) for the per-featu
 - P0: empty group/subgroup definitions are not independently persisted; `groupOrder` alone is insufficient. Separate group definitions with stable IDs, parent, title, order and empty-state.
 - Preserve current-main XLSX fail-closed and secure parser protections. Retain candidate matrix projection/count tests selectively.
 - No coding until archive and persistence round-trip review are complete. Details and exact blob SHAs are in `docs/rebuild/FILE_LEDGER.md`.
+
+
+### REBUILD-002 — file import pipeline
+
+- Current main/#122 share `ContentImportFormat`, `StrictUtf8`, robust CSV parsing and bounded SAF read on IO. Keep current main's strict parsing and security boundaries; the older import-fix branch is superseded.
+- Not yet accepted: full SAF provider round-trip and the user's previously reported failing file. Reproduce with a real fixture before changing import code.
+
+### REBUILD-001 — data identity / hierarchy gate update
+
+- Move identity affects progress, favorites, notes, personalization, count overrides, ordering and visibility history because these are keyed by placement ID. The current matrix Move path can orphan them by assigning a new ID.
+- Move/Copy intent must be explicit. Schema v1 must be migrated carefully before adding first-class empty group/subgroup definitions or source-claim fields. Imported «موثوق» must not equal editorial VERIFIED.
+- Existing visibility history is already integrated; do not rebuild it from the older redesign branch.
