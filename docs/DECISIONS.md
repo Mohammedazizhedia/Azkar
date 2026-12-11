@@ -1,3 +1,18 @@
+## Decision RB-001 — clean rebuild and source protection (2026-12-11)
+
+**Status: APPROVED**
+
+1. The active rebuild target is the isolated branch `rebuild/clean-application-2026-12-11`, based on `main@189c471dcf6932bc8c57a896dddc6657093b8651`.
+2. The source `main` branch and historical branches remain read-only evidence during the rebuild.
+3. No whole PR or branch is accepted by default. Each candidate file/feature requires two documented reviews and an explicit `ACCEPT`, `REWORK`, `REJECT`, or `DEFER` disposition.
+4. Old code, data, and branches cannot be deleted until functional parity, technical acceptance, required device acceptance, and archive integrity are proven.
+5. Preserve current app ID, signing identity, version/build, user data, offline-first behavior, RTL, accessibility, and source/content provenance unless separately approved.
+6. Build policy remains Debug only when explicitly authorized; no Release artifact.
+
+**Evidence:** `ROADMAP.md`, `PROJECT_STATE.md`, `docs/rebuild/REBUILD_PROTOCOL.md`, `docs/rebuild/FILE_MIGRATION_LEDGER.md`.
+
+---
+
 # Architecture & Product Decisions
 
 ## Daily Plan & Dhikr — merged and CI-validated (2026-12-07)
