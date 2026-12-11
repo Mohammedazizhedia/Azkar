@@ -1,3 +1,77 @@
+# Azkar — Clean Rebuild Roadmap
+
+**Last updated:** 2026-12-11 (Egypt time)  
+**Active rebuild branch:** `rebuild/clean-application-2026-12-11`  
+**Immutable source baseline:** `main` at `189c471dcf6932bc8c57a896dddc6657093b8651`  
+**Rule:** the old implementation is a read-only source/reference until the new project passes all acceptance gates. No deletion or destructive cleanup before final verification.
+
+## Mission and acceptance contract
+Reconstruct Azkar as one clean, maintainable application by inventorying the old project, independently reviewing each candidate file/feature twice, migrating only validated work, rebuilding integration deliberately, and proving functional parity before retiring obsolete material. A newer timestamp or larger branch is not evidence of correctness.
+
+## Phase 0 — Governance and baseline
+- [x] Confirm the project is Azkar and establish a dedicated clean-rebuild branch from the exact `main` baseline.
+- [x] Keep `main` unchanged as the read-only source baseline.
+- [x] Record the no-delete-before-acceptance rule and the two-pass migration gate.
+- [ ] Verify branch head and preserve a reproducible baseline snapshot/tree inventory.
+- [ ] Record app identity, version/build, signing, content provenance, and device/test constraints as protected invariants.
+
+## Phase 1 — Repository and workstream inventory
+- [ ] Inventory all tracked files on baseline `main` (path, type, size, ownership, dependencies, tests).
+- [ ] Inventory all active, draft, merged, and closed-unmerged PRs and all relevant work branches.
+- [ ] Build a workstream matrix: feature, source branch/PR, baseline relationship, files touched, CI evidence, known risks, device acceptance.
+- [ ] Identify duplicate, divergent, superseded, incomplete, and undocumented implementations.
+- [ ] Produce a baseline architecture map and dependency graph before code migration.
+
+## Phase 2 — Double revision (per file and feature)
+- [ ] Pass A — technical/source review: compare candidate against baseline and competing branches; inspect behavior, API, dependencies, tests, provenance, and change history.
+- [ ] Pass B — independent integration review: verify architecture fit, call sites, data compatibility, regression risk, UX requirements, and test coverage.
+- [ ] Assign every candidate one explicit disposition: `ACCEPT`, `REWORK`, `REJECT`, or `DEFER`, with evidence and rationale.
+- [ ] Record file-level decisions in `docs/rebuild/FILE_MIGRATION_LEDGER.md`; no implicit or bulk PR merges.
+
+## Phase 3 — Clean architecture and project skeleton
+- [ ] Define module boundaries, domain ownership, data contracts, navigation boundaries, design-system ownership, and platform adapters.
+- [ ] Create only the required skeleton and architecture decision records after inventory.
+- [ ] Preserve Android/Kotlin and any separately scoped HarmonyOS/ArkTS deliverables without claiming unsupported platform parity.
+- [ ] Protect package identity, signing identity, version/build, offline-first behavior, RTL, accessibility, and user data unless explicitly approved otherwise.
+
+## Phase 4 — Controlled migration and reconstruction
+- [ ] Migrate only `ACCEPT` items in small dependency-aware batches.
+- [ ] Rework accepted behavior where its old implementation violates the target architecture.
+- [ ] Recreate integrations instead of copying monolithic or conflicting entry points blindly.
+- [ ] Add/port regression tests with every behavior batch.
+- [ ] Update roadmap, tracker, migration ledger, changelog, and project memory after each completed batch.
+
+## Phase 5 — Verification and optimization
+- [ ] Compile and test each increment on the exact branch head.
+- [ ] Run unit, integration, lint, static-analysis, content-integrity, and architecture checks.
+- [ ] Compare feature inventory against the source baseline; investigate every missing or changed behavior.
+- [ ] Validate RTL, Arabic typography, accessibility, phone/tablet layouts, persistence, offline behavior, and migrations.
+- [ ] Build Debug only when authorized and source readiness is established; no Release output without separate approval.
+- [ ] Physical-device acceptance on Huawei MatePad 2023 and a supported Android phone remains distinct from CI.
+
+## Phase 6 — Final acceptance and retirement
+- [ ] Complete functional parity and data-safety review.
+- [ ] Produce final CI/test/device evidence tied to exact commit SHA.
+- [ ] Obtain explicit acceptance of the clean rebuild.
+- [ ] Archive the old source/reference and migration evidence.
+- [ ] Delete obsolete copies only after archive integrity and final acceptance are verified.
+
+## Current execution checkpoint
+- Phase 0 governance and branch baseline: established.
+- Phase 1 inventory: not yet complete.
+- No source files have been migrated in this roadmap initialization.
+- No build, APK, CI run, device test, merge, archive deletion, or release is claimed.
+
+## Operating rules
+1. One canonical active roadmap and one canonical memory index; update in place.
+2. Never overwrite the source baseline or destroy old material during comparison.
+3. Do not transfer a whole PR/branch without file-level evidence.
+4. Preserve source provenance and religious-content review status.
+5. Every status change must cite a commit, CI run, test report, or explicit review evidence.
+6. Record blockers honestly; do not mark planned work as completed.
+
+---
+
 ## V11 — خط أساس الموسوعة المعتمد تقنيًا (2026-12-10)
 
 - [x] تثبيت ملف V11 كمصدر JSON المرجعي الوحيد في التطبيق؛ blob SHA: `2d83b10d6f82bab92ed3ace96bf4e5f6e5d9a3ce`.
