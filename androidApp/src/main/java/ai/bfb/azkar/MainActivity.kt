@@ -3,6 +3,8 @@ package ai.bfb.azkar
 import ai.bfb.azkar.domain.CounterProgress
 import ai.bfb.azkar.domain.content.*
 import ai.bfb.azkar.data.counter.SharedPreferencesCounterProgressRepository
+import ai.bfb.azkar.data.content.readBytesLimited
+import ai.bfb.azkar.data.content.stableEncyclopediaBatchId
 import ai.bfb.azkar.data.session.SharedPreferencesFocusSessionRepository
 import ai.bfb.azkar.data.user.SharedPreferencesFavoritesRepository
 import ai.bfb.azkar.data.user.SharedPreferencesNotesRepository
