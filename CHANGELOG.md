@@ -1,3 +1,12 @@
+## 2026-12-11 — V2 schema draft and synthetic fixture
+
+- Added a machine-readable draft Content Package V2 JSON Schema with independent group definitions and placement group references.
+- Added a synthetic fixture covering section, subgroup, empty group, and placement identity.
+- Confirmed both files parse as JSON after GitHub readback. This is not JSON Schema semantic validation or an app test.
+- Normalized task tracker and clarified that full V1 golden fixtures, schema validation, and implementation remain pending.
+
+---
+
 ## 2026-12-11 — Importer source-fidelity review
 
 - Reviewed PR #122 diffs for the JSON encyclopedia and XLSX importers.
