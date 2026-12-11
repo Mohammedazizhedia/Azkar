@@ -1,12 +1,10 @@
 ## Latest clean-rebuild truth — 2026-12-11
 - Active branch: `rebuild/clean-application-2026-12-11`; immutable main baseline: `189c471dcf6932bc8c57a896dddc6657093b8651`.
-- Group/content Pass B is complete for PR #122/#123 candidates. None is approved for direct transfer.
-- Canonical ownership: source taxonomy belongs to versioned source packages; user groups, counters, progress, and preferences belong to separate user storage.
-- Decision owner: `docs/rebuild/ADR-RB-002-GROUP-TAXONOMY.md`.
-- V2 contract owner: `docs/rebuild/CONTENT_PACKAGE_V2_DESIGN.md`.
-- Detailed review/ledger: `docs/rebuild/INITIAL_CANDIDATE_REVIEW_2026-12-11.md` and `docs/rebuild/FILE_MIGRATION_LEDGER.md`.
-- V2 schema/fixtures are not implemented; no app source has been migrated and no build/test is claimed.
-- Continue by finalizing schema/fixtures and tracing V1 import/export + user preference migration.
+- Group/content Pass B completed; PR #123 group model and PR #122 opaque groupOrder require REWORK. See `ADR-RB-002-GROUP-TAXONOMY.md`.
+- V2 contract draft: `docs/rebuild/CONTENT_PACKAGE_V2_DESIGN.md`.
+- PR #122 JSON/XLSX importer slices reviewed: retain explicit timing/occasion fields and no-invented ijtihadi values; reject generic `ذكر` fallback titles until restored. Both importer candidates remain REWORK.
+- Exact-head CI is pending per PR descriptions; no build/test/CI success is claimed.
+- Next: finalize V2 schema/golden fixtures and map all legacy import/export + user preference migrations.
 
 # Azkar — Project Memory Index
 
