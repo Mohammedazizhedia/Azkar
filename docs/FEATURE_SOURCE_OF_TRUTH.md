@@ -188,3 +188,10 @@ The paths below are the primary navigation points found in the current main tree
 
 - Current resources contain only `values/strings.xml` with app name/widget description; no English resource set or locale configuration exists. MainActivity forces RTL globally. Device-language following and LTR English UI are not implemented.
 - Detailed gap and acceptance: REBUILD-012 in `docs/rebuild/FILE_LEDGER.md`.
+
+
+## 17. First reconstruction code increment
+
+- Draft PR [#123](https://github.com/Mohammedazizhedia/Azkar/pull/123) adds a new pure domain model `ContentGroupDefinition.kt` and JVM tests. It is additive and based on main SHA `189c471dcf6932bc8c57a896dddc6657093b8651`.
+- It models durable empty SECTION/SUBGROUP definitions and validates parent/order constraints. It is not wired to schema v1, persistence or UI and does not yet solve empty-group persistence.
+- Exact-head CI run `48810070199` is queued for head `9513de92bca89857a8bca784d8a04820f4906e3d`; do not mark accepted until it completes.
