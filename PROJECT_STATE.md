@@ -84,3 +84,12 @@ Keep `VERSION=0.3.0-dev`, `BUILD_NUMBER=10`, application ID and Debug signing id
 - Master rules: [docs/REBUILD_BLUEPRINT.md](docs/REBUILD_BLUEPRINT.md). Per-file source and acceptance ledger: [docs/rebuild/FILE_LEDGER.md](docs/rebuild/FILE_LEDGER.md). Feature-level provenance remains in [docs/FEATURE_SOURCE_OF_TRUTH.md](docs/FEATURE_SOURCE_OF_TRUTH.md).
 - First audited work unit: Dhikr identity, placements, counters and group hierarchy. Initial review found a correct identity-preserving domain Move helper, but the current candidate membership-matrix save path still constructs a new placement ID for a move; repository/UI acceptance is missing. Empty group definitions are not independently durable. The approved Copy rule is to snapshot the source placement's effective count into an independent new placement.
 - No application source was changed by this setup. All changes so far are documentation on Draft PR #121. Repeat the two source-review passes before implementation.
+
+
+## 7. Expanded double revision — Dhikr and import pipeline (2026-12-11 14:45 UTC)
+
+- The order-scope and content-import utility branches are ancestors of PR #122 (31 and 35 commits behind its head respectively), not newer alternatives. PR #122 integrates their code but still has unresolved data-integrity issues and a Kotlin compile failure.
+- The V11 audit ledger explicitly says DRAFT / NOT RELIGIOUSLY VERIFIED. Both current main and PR #122 JSON/XLSX importers still map source «موثوق»/`verified` labels to `EditorialStatus.VERIFIED`; this can also activate repetition counts. P0 content-integrity issue.
+- Current main XLSX importer includes fail-closed/header and bounded secure XML/ZIP safeguards from `fix/xlsx-import-fail-closed-2026-12-08`; preserve those. Candidate matrix/count tests should be selectively retained.
+- `ContentPackage.groupOrder` stores only ordered keys, not durable group definitions. `CustomDhikrGroup` requires non-empty Dhikr IDs, so empty groups cannot persist. Count overrides live in a separate SharedPreferences store; matrix save writes overrides before staged package revision and needs crash/recovery acceptance.
+- REBUILD-001 remains blocked pending full archive/PR review and an explicit persistence contract. No app source code changed; only documentation on PR #121.
