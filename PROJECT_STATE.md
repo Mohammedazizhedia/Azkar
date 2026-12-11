@@ -1,14 +1,16 @@
-## Clean rebuild — verified inventory checkpoint (2026-12-11)
+## Clean rebuild — latest verified checkpoint (2026-12-11)
 
-- Baseline tree `25e9d4916c27a84a819a8a7402dc61997893bba1`: recursive tree complete, 463 entries / 343 blobs / 120 directories.
-- Branch inventory: 108 branches across two API pages. PR inventory: 96 PRs in the all-states response.
-- Baseline Gradle project contains only `:androidApp`; no HarmonyOS/ArkTS module is present.
-- Android stack verified: Kotlin 2.0.21, AGP 8.7.3, JDK 17, compile/target SDK 35, min SDK 26; app ID `ai.bfb.azkar`, version `0.3.0-dev`, build 10.
-- `MainActivity.kt` is 8,377 lines. Initial module map is in `docs/rebuild/BASELINE_ARCHITECTURE_2026-12-11.md`.
-- Initial selected-file review is recorded in `docs/rebuild/INITIAL_CANDIDATE_REVIEW_2026-12-11.md`; all candidates remain DEFER pending second review.
-- PR #122 is 64 files / 5,021 additions / 910 deletions and remains open Draft; no wholesale migration. PR #123 adds a group taxonomy model and tests; integration contract remains unresolved.
-- No app source has been migrated. No build, CI, APK, device acceptance, merge, archive deletion, or release is claimed.
-- Next: finish ownership/call-site mapping and double-review the group/content domain contract before UI migration.
+- Active branch: `rebuild/clean-application-2026-12-11`.
+- Immutable source baseline: `main@189c471dcf6932bc8c57a896dddc6657093b8651`; `main` remains unchanged at that SHA.
+- Branch head before this documentation batch: `4e0983cf35f522520bdb80f7834f1493d1b8422f`.
+- Baseline inventory: 343 files / 463 tree entries; 108 branches; 96 PRs returned in the observed GitHub listings.
+- Android baseline: one `:androidApp` module; Kotlin 2.0.21, AGP 8.7.3, JDK 17, SDK 35 / min 26; app ID `ai.bfb.azkar`, version `0.3.0-dev`, build 10.
+- MainActivity baseline: 8,377 lines. Decomposition map exists; call-site/state graph remains incomplete.
+- Group/content domain: Pass B review completed. PR #123 group model = REWORK; PR #122 opaque groupOrder = REWORK; placement operations = DEFER/REWORK; existing custom groups = preserve as legacy input.
+- Target ownership: source taxonomy stays in versioned content package; user groups and all personal progress/settings stay in separate user-owned storage.
+- V2 content contract is drafted in `docs/rebuild/CONTENT_PACKAGE_V2_DESIGN.md`; JSON Schema, fixtures, and implementation are not yet done.
+- No application source code migrated or modified. No build, CI, APK, device test, merge, archive deletion, or release is claimed.
+- Next: finalize V2 schema/fixtures, map every V1 importer/exporter and preference key, then proceed to clean architecture skeleton.
 
 ---
 
