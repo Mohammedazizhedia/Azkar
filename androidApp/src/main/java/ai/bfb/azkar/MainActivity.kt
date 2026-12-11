@@ -9,6 +9,7 @@ import ai.bfb.azkar.data.session.SharedPreferencesFocusSessionRepository
 import ai.bfb.azkar.data.user.SharedPreferencesFavoritesRepository
 import ai.bfb.azkar.data.user.SharedPreferencesNotesRepository
 import ai.bfb.azkar.data.user.SharedPreferencesDhikrPersonalizationRepository
+import ai.bfb.azkar.data.user.dhikrOrderScopeId
 import ai.bfb.azkar.data.user.SharedPreferencesIjtihadiCountRulesRepository
 import ai.bfb.azkar.data.settings.SharedPreferencesSettingsRepository
 import ai.bfb.azkar.data.experience.SharedPreferencesAdhkarExperiencePreferencesRepository
@@ -8472,9 +8473,6 @@ private fun CurtainActionCard(
         }
     }
 }
-
-private fun dhikrOrderScopeId(collectionId: String, subgroupId: String?): String =
-    subgroupId?.let { "${collectionId}::subgroup::${it}" } ?: collectionId
 
 private fun adhkarCategoryIcon(id: String): ImageVector = when (id) {
     "morning" -> Icons.Default.WbSunny
