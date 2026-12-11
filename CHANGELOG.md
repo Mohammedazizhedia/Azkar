@@ -1385,3 +1385,10 @@ Quran metadata provenance audit
 - Fixed two reminder-window test fixtures that previously generated negative timestamps; production guards remain unchanged.
 - Preserved the current Quran reader/Mushaf path and excluded unrelated PR #80 publisher/workflow changes.
 - Pending exact-head CI and review. Not merged; no APK or device test.
+
+## 2026-12-11 — Active workstreams and optimization status
+
+- Added Optimization as an explicit cross-cutting workstream, with guardrails and device measurement gates.
+- Recorded estimated completion for Prayer redesign (20%), Optimization (60%), MainActivity decomposition (15%), Azkar management/settings/occasions (60%), Daily Plan/Hijri (70%), Quran/Mushaf (75%), and V11/import integrity (60%). These are scoped workstream estimates, not whole-app completion or line-count ratios.
+- Exact-head CI confirmed successful for PRs #95, #98, #99, #101, #103, #109 and #110. PRs #111 and #112 remain in progress at this checkpoint.
+- No PR merged, no APK built, no device test claimed, and no VERSION/BUILD_NUMBER/application ID/signing/user-data changes.
