@@ -18,7 +18,7 @@ Reconstruct Azkar as one clean, maintainable application by inventorying the old
 ## Phase 1 — Repository and workstream inventory
 - [x] Capture complete recursive baseline tree inventory (343 files; semantic ownership/dependency classification continues).
 - [x] Capture 108 branches and 96 PRs returned by GitHub; classify priority workstreams (detailed review continues).
-- [ ] Complete the workstream matrix for all 108 branches / 96 PRs, including CI and device evidence.
+- [ ] Complete the workstream matrix for all 108 branches / 96 PRs, including CI and device evidence. (PR #122 failed exact-head verification; PR #123 passed; full matrix pending.)
 - [ ] Identify duplicate, divergent, superseded, incomplete, and undocumented implementations.
 - [x] Produce initial baseline module/architecture map and MainActivity responsibility-region map; [ ] complete call-site/state/dependency graph before code migration.
 
@@ -44,7 +44,7 @@ Reconstruct Azkar as one clean, maintainable application by inventorying the old
 
 ## Phase 5 — Verification and optimization
 - [ ] Compile and test each increment on the exact branch head.
-- [ ] Run unit, integration, lint, static-analysis, content-integrity, and architecture checks.
+- [ ] Run unit, integration, lint, static-analysis, content-integrity, and architecture checks. (PR #122 exact-head run failed; PR #123 exact-head run passed; no checks run on rebuild branch.)
 - [ ] Compare feature inventory against the source baseline; investigate every missing or changed behavior.
 - [ ] Validate RTL, Arabic typography, accessibility, phone/tablet layouts, persistence, offline behavior, and migrations.
 - [ ] Build Debug only when authorized and source readiness is established; no Release output without separate approval.
