@@ -1,3 +1,14 @@
+## 2026-12-11 — Initial repository inventory and architecture review
+
+- Captured the complete recursive baseline tree: 463 entries / 343 files; inventoried 108 branches and 96 pull requests returned by GitHub.
+- Recorded baseline Gradle structure (one `:androidApp` module), toolchain and protected application identity.
+- Mapped `MainActivity.kt` (8,377 lines) into responsibility regions before any decomposition.
+- Compared selected PR #122 and #123 candidates against main. All remain DEFER pending Pass B and executable verification; no source migration was made.
+- PR #122 remains a 64-file Draft integration source only; PR #123's group model is not yet integrated into serialization/persistence/import/export.
+- No build, CI, APK, device test, merge, archive deletion, or release is claimed.
+
+---
+
 ## 2026-12-11 — Clean rebuild governance initialized
 
 - Established the isolated branch `rebuild/clean-application-2026-12-11` from source baseline `main@189c471dcf6932bc8c57a896dddc6657093b8651`.
