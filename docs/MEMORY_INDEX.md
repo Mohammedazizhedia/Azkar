@@ -1,3 +1,8 @@
+## Latest clean-rebuild truth — optimization gate (2026-12-11)
+- Mandatory cross-workstream standard: `docs/rebuild/ARCHITECTURE_OPTIMIZATION_STANDARD.md`.
+- Apply before migration to MainActivity decomposition and every feature/platform workstream. Numeric performance budgets await reproducible device baselines; do not guess thresholds.
+- No app source migration, test, build, CI, APK or device acceptance occurred in this batch.
+
 ## Latest clean-rebuild truth — 2026-12-11
 - Active branch: `rebuild/clean-application-2026-12-11`; immutable main baseline: `189c471dcf6932bc8c57a896dddc6657093b8651`.
 - Group/content Pass B completed; PR #123 group model and PR #122 opaque groupOrder require REWORK. See `docs/rebuild/ADR-RB-002-GROUP-TAXONOMY.md`.
