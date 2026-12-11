@@ -1111,17 +1111,8 @@ internal fun DailyPlanDashboardScreen(
     }
     // Build the two lookup indexes once per task-list change. The task rows below
     // previously filtered the full task list for every row (quadratic work).
-    val adhkarGroups = remember(tasks) {
-        tasks.filter { it.dhikrId != null }.groupBy { it.detail.ifBlank { "أذكار أخرى" } }
-    }
-    val adhkarTasksByDetail = remember(tasks) {
-        tasks.filter { it.dhikrId != null }.groupBy { it.detail }
-    }
-    val adhkarPositionByTaskId = remember(adhkarTasksByDetail) {
-        adhkarTasksByDetail.values.flatMap { group ->
-            group.mapIndexed { index, task -> task.id to index }
-        }.toMap()
-    }
+    val adhkarIndexes = remember(tasks) { buildDailyPlanDhikrTaskIndexes(tasks) }
+    val adhkarGroups = adhkarIndexes.summaryGroups
     val dhikrById = remember(adhkarOptions) { adhkarOptions.associateBy { it.id } }
 
     Column(Modifier.fillMaxSize().background(palette.background).verticalScroll(rememberScrollState()).padding(horizontal = 14.dp)) {
@@ -1517,8 +1508,8 @@ internal fun DailyPlanDashboardScreen(
                 verticalArrangement = Arrangement.spacedBy(7.dp)
             ) {
                 tasks.forEach { task ->
-                    val sameGroupTasks = adhkarTasksByDetail[task.detail].orEmpty()
-                    val groupPosition = adhkarPositionByTaskId[task.id] ?: -1
+                    val sameGroupTasks = adhkarIndexes.tasksByDetail[task.detail].orEmpty()
+                    val groupPosition = adhkarIndexes.positionOf(task)
                     Surface(
                         onClick = {
                             if (selectedClosure != null || selectedClosureLoad.isFailure) {
