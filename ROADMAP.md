@@ -24,12 +24,12 @@ Reconstruct Azkar as one clean, maintainable application by inventorying the old
 
 ## Phase 2 — Double revision (per file and feature)
 - [ ] Pass A — technical/source review: compare candidate against baseline and competing branches; inspect behavior, API, dependencies, tests, provenance, and change history.
-- [ ] Pass B — independent integration review: verify architecture fit, call sites, data compatibility, regression risk, UX requirements, and test coverage.
-- [ ] Assign every candidate one explicit disposition: `ACCEPT`, `REWORK`, `REJECT`, or `DEFER`, with evidence and rationale.
+- [ ] Pass B — independent integration review: verify architecture fit, call sites, data compatibility, regression risk, UX requirements, and test coverage. (Group/content domain Pass B completed; remaining candidates pending.)
+- [ ] Assign every candidate one explicit disposition: `ACCEPT`, `REWORK`, `REJECT`, or `DEFER`, with evidence and rationale. (Group taxonomy candidates classified; broader PR review pending.)
 - [ ] Record file-level decisions in `docs/rebuild/FILE_MIGRATION_LEDGER.md`; no implicit or bulk PR merges.
 
 ## Phase 3 — Clean architecture and project skeleton
-- [ ] Define module boundaries, domain ownership, data contracts, navigation boundaries, design-system ownership, and platform adapters.
+- [ ] Define module boundaries, domain ownership, data contracts, navigation boundaries, design-system ownership, and platform adapters. (Source/user group ownership and V2 content contract drafted; full architecture remains pending.)
 - [ ] Create only the required skeleton and architecture decision records after inventory.
 - [ ] Preserve Android/Kotlin and any separately scoped HarmonyOS/ArkTS deliverables without claiming unsupported platform parity.
 - [ ] Protect package identity, signing identity, version/build, offline-first behavior, RTL, accessibility, and user data unless explicitly approved otherwise.
