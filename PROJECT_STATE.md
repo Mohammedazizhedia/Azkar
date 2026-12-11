@@ -2436,3 +2436,13 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - Debug APK job was explicitly skipped; no APK/Release was generated. CI uploaded the test/Lint report artifact.
 - A follow-up commit on work/content-v1-codec-contract-2026-12-11 adds codec round-trip coverage and makes the V1 schema accept null occasionTriggers consistently with the existing validator. It is not yet part of PR #124 and still needs its own CI.
 - PR #124 remains Draft/open; main remains unchanged. Runtime/device acceptance is still pending.
+
+
+## Dhikr placement hardening — staging only (2026-12-11)
+
+- Staging branch work/dhikr-placement-domain-2026-12-11 contains new source taxonomy and placement move/copy domain code plus focused tests.
+- Source taxonomy is distinct from user-owned collections; empty source sections/subgroups are valid. Destination subgroup must exist and belong to the selected section; titles are resolved from taxonomy.
+- Move preserves placement ID and repetition fields; copy uses a new ID. User progress remains external and keyed by placement identity.
+- Position normalization is based on stored position with stable input-index tie handling.
+- No exact-head CI has run for this branch yet. It is not part of PR #124 and must not be called accepted.
+- Existing SharedPreferences custom-group keys and user-group records remain untouched. User-owned hierarchical groups are a separate next domain/data migration.

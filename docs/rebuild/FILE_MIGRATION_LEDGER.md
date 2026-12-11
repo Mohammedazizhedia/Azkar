@@ -173,3 +173,13 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 | V1 codec round-trip and null-schema parity | 9ff34003229dcd597b07ba2aabc271e606d5f9da | Adds structured-trigger encode/decode equality test; schema now permits null where validator/codec already treat null as empty | Exact-head CI not yet run; no promotion to active rebuild branch until CI result | STAGING — CI PENDING | Staging branch work/content-v1-codec-contract-2026-12-11 |
 
 The successful run validates only commit e60e460; it does not validate the follow-up staging commit. No application data, preference keys, package identity, version, signing configuration, or main branch were changed.
+
+
+## Dhikr placement domain hardening — staging review (2026-12-11)
+
+| Candidate/path | Origin | Pass A | Pass B | Disposition | Evidence |
+|---|---|---|---|---|---|
+| ContentGroupDefinition.kt + tests | Reworked from PR #123 concepts | Source-only two-level taxonomy; empty groups; stable IDs; unique sibling order; subgroup parent must be a section; mixed USER_DEFINED origin removed | Not serialized as V2 package taxonomy yet; exact-head tests pending | STAGING / CI PENDING | work/dhikr-placement-domain-2026-12-11 |
+| DhikrPlacementOperations.kt + tests | Reworked from PR #103 implementation | Move preserves placement identity and repetition; copy creates new placement ID; destination IDs resolved against taxonomy; stable renumber by stored position | User progress remains outside placement; no UI or persistence adapter changed; exact-head tests pending | STAGING / CI PENDING | work/dhikr-placement-domain-2026-12-11 |
+
+No changes to custom_dhikr_groups_v1, azkar_custom_groups, personalization keys, user records, app UI, or main. Do not promote until exact-head CI succeeds and user-owned hierarchy migration is separately specified.

@@ -1522,3 +1522,14 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - [ ] Run exact-head CI for follow-up commit 9ff34003229dcd597b07ba2aabc271e606d5f9da (V1 codec round-trip test + nullable occasionTriggers schema parity).
 - [ ] Continue the independent user-owned hierarchical dhikr-group model and placement-operation hardening; preserve legacy preference keys and user progress.
 - [ ] Device acceptance remains pending; no merge or main-branch update.
+
+
+## Dhikr encyclopedia management — placement-domain staging (2026-12-11)
+
+- [x] Separate source-owned taxonomy model from user-owned collections at the domain boundary.
+- [x] Support empty source sections/subgroups and validate parent ownership and sibling order.
+- [x] Rebuild placement move/copy with canonical destination titles, duplicate checks, stable move identity, and new copy identity.
+- [x] Add tests for ordering, hierarchy, duplicate membership, move/copy semantics, and legacy unsectioned placements.
+- [ ] Run exact-head CI on work/dhikr-placement-domain-2026-12-11 before promotion to the rebuild branch.
+- [ ] Design and test user-owned hierarchical group model and lossless migration from custom_dhikr_groups_v1 without clearing legacy storage.
+- [ ] Integrate management operations with repositories/UI only after domain and persistence tests pass.

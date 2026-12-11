@@ -1524,3 +1524,12 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - Stable Debug keystore certificate verification passed. The Debug APK job was skipped as intended; no APK or Release artifact was produced.
 - Added an explicit ContentPackageJsonCodec round-trip test for structured Hijri occasion triggers and aligned the V1 JSON Schema with the validator's existing null-as-empty compatibility behavior.
 - The schema/test follow-up is isolated on work/content-v1-codec-contract-2026-12-11; it requires its own exact-head CI before acceptance.
+
+
+## Dhikr placement domain hardening — staging (2026-12-11)
+
+- Added a source-owned two-level taxonomy model that supports empty sections/subgroups and validates unique IDs, parent types, and sibling ordering.
+- Rebuilt placement move/copy operations to resolve destination names from taxonomy, validate section/subgroup ownership, reject duplicate destination membership, preserve placement IDs on move, and create new IDs on copy.
+- Re-numbering now sorts by stored position with original list index as a stable tie-breaker.
+- Added domain tests for empty groups, hierarchy validation, subgroup-local positions, source renumbering, identity/count preservation, duplicate rejection, and legacy unsectioned placements.
+- This work is isolated on work/dhikr-placement-domain-2026-12-11; exact-head CI is pending. No app adapter, user-group storage, or persisted user data has been changed.
