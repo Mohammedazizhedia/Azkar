@@ -2247,3 +2247,12 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Two reminder replay test fixtures now use a positive synthetic timestamp large enough to cover their 12-hour/6-hour look-back windows; production time validation was not relaxed.
 - Quran reader routing is preserved from main; no Mushaf redesign or PR #80 Quran publisher/workflow transplant.
 - **Status: integration branch only; exact-head CI and review pending. No merge, APK build, Release build, or device acceptance is claimed.**
+
+
+## Approved UX scope — Prayer, Calendar and unified card redesign (2026-12-11)
+
+- User-approved requirements are tracked in [Issue #27](https://github.com/Mohammedazizhedia/Azkar/issues/27) and cross-app visual scope in [Issue #7](https://github.com/Mohammedazizhedia/Azkar/issues/7). Full implementation contract: `docs/PRAYER_CARD_CALENDAR_DESIGN_SPEC_2026-12-11.md`.
+- Required prayer hierarchy: previous prayer, prominent next prayer/time, live countdown, then vertical Fajr → Sunrise → Dhuhr → Asr → Maghrib → Isha cards.
+- Tap an individual time to edit that prayer's minute correction only, behind explicit confirmation. Tap a prayer row for that prayer's date calendar; tap the timetable card for all prayer/sunrise times. Calendar supports Hijri + Gregorian together, month navigation, typed date jump and tapping a date.
+- Shared card direction: matte black/raised matte gold and matte white/raised matte gold, alternate palettes, light/dark card families, consistent app-wide tokens, responsive layouts and visible drag handles on reorderable items.
+- This is a requirements/documentation batch only. No app source implementation, CI run, APK, device test, merge, version/build or package identity change is claimed. `main` remains the baseline; implementation is to proceed in isolated batches after auditing existing repositories and UI components.
