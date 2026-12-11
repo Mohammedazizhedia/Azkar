@@ -2337,3 +2337,15 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Evidence boundary: static source inspection only. No tests, schema semantic validation, build, CI, APK, device test, or application source migration occurred.
 - Next: inspect importer/exporter call sites and actual persisted preference usage; construct real V1 golden fixtures and V2 positive/negative fixtures; then complete architecture/data contract review.
 
+
+
+## Clean rebuild — executable migration update (2026-12-11)
+
+- Active branch: `rebuild/clean-application-2026-12-11`; immutable baseline remains `main@189c471dcf6932bc8c57a896dddc6657093b8651`.
+- Latest branch/PR #124 head: `ca1e76d7700e97007a31618d0b5dda5c0f3d8666`; PR remains Draft and targets `main`. The original `main` branch remains unchanged.
+- Extracted the V1 content domain, Daily Plan engine, user-owned custom-group model, Quran package/Wird domain, app settings contracts, and prayer/calculation/date domain into Kotlin/JVM `:core-domain`.
+- Latest verified tree count in `:core-domain`: 15 production Kotlin files and 15 Kotlin test files. These are file counts, not feature-completion or quality percentages.
+- Prayer migration commits: `4310b781d65226ef489c15168a5fed45bf048f2b`, `685b152e2d83f88f4f09c0c5a0b0d3e2f3a5974a`, and `ca1e76d7700e97007a31618d0b5dda5c0f3d8666`.
+- Exact-head Actions run `48836356202` was pending at this checkpoint; earlier runs on superseded heads were cancelled or still running. No passing result is claimed for the current head.
+- No APK was produced. No Release output, merge, device acceptance, archive deletion, user-data migration, package ID, version/build, or signing change is claimed.
+- Next: verify exact-head CI, resolve any compile/test/lint failures, then continue with dependency-safe pure domain slices and architecture-boundary review.

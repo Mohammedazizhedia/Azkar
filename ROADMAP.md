@@ -1435,3 +1435,14 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - [ ] Record before/after evidence for material optimizations; do not mark code changes complete from design review alone.
 
 **Execution rule:** no workstream is exempt. MainActivity decomposition, prayer, Quran, Daily Plan, adhkar/content, widgets, settings, import/export, sync and platform adapters must pass the same applicable gates. No build/APK work until separately authorized; Debug only if later authorized, never Release by default.
+
+
+## Clean rebuild execution — 2026-12-11
+
+- [x] Create Kotlin/JVM `:core-domain` and migrate the V1 content domain with pure tests (commit `d8a78eced7e73c3f3b952bccebf734ccaf02bdf0`).
+- [x] Migrate Daily Plan engine, custom user-group domain, Quran package/Wird models and engines, and platform-neutral app settings contracts with their pure tests (commits recorded in branch history through `1d36c7a75996c7adb7c80882a988b6cb8bfde1b0`).
+- [x] Migrate prayer accountability/bundles/dashboard data, prayer-time and Qibla calculators, and Arabic/Hijri dashboard date formatting with corresponding tests (commits `4310b781`, `685b152e`, `ca1e76d7`).
+- [ ] Verify exact-head CI for `ca1e76d7700e97007a31618d0b5dda5c0f3d8666`; do not accept cancelled/superseded-head runs as evidence.
+- [ ] Inspect and migrate the next pure domain slices only after dependency, Android-boundary, call-site and test review.
+- [ ] Complete app integration, behavior parity, security, performance, accessibility, RTL/LTR and phone/tablet acceptance before any merge or archive cleanup.
+- Current module count: 15 production Kotlin files + 15 Kotlin test files; this is not a completion percentage. No APK or Release artifact was produced.

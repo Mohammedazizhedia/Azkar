@@ -47,3 +47,11 @@ Branch: `rebuild/clean-application-2026-12-11`
 - Moved pure model and validator tests into the new module. Kept the V11 importer/asset integration test in `androidApp` because its importer and asset remain app-layer responsibilities.
 - Added `implementation(project(":core-domain"))` to Android app; retained app ID/version/signing/content assets/preferences.
 - Exact-head CI run `48831295922` was queued/in progress at checkpoint; acceptance is pending result. No APK job requested; no Release artifact.
+
+
+## Executable migration batches 2–4 — prayer domain and calculations
+- Commits: `4310b781d65226ef489c15168a5fed45bf048f2b`, `685b152e2d83f88f4f09c0c5a0b0d3e2f3a5974a`, `ca1e76d7700e97007a31618d0b5dda5c0f3d8666`.
+- Moved prayer accountability and prayer-dhikr reference models, dashboard prayer/date types, offline prayer-time calculation, Qibla bearing calculation, and Arabic/Hijri date formatting into `:core-domain`.
+- Moved their existing unit tests alongside the production sources; preserved package names, public APIs, calculation behavior, and test fixtures.
+- No Android services, UI, location permission handling, persistence implementation, prayer reminders, or user data were moved.
+- Latest exact-head Actions run `48836356202` was pending at checkpoint; no CI success or build is claimed. No APK or Release artifact.
