@@ -256,3 +256,8 @@ No schema version bump should be made until the v1 fixture inventory and migrati
 8. Run exact-head CI; only then consider integrating this unit.
 
 **No application code is changed by this proposal.** It is a design contract to reconcile before the first schema or repository mutation.
+
+
+## Implementation reference — 2026-12-11
+
+The first additive model is in Draft PR [#123](https://github.com/Mohammedazizhedia/Azkar/pull/123): `androidApp/src/main/java/ai/bfb/azkar/domain/content/ContentGroupDefinition.kt`. It is a domain-only model and does not yet implement v2 serialization or durable repository storage. Its CI is pending.
