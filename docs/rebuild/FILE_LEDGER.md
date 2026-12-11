@@ -153,3 +153,9 @@ Copy this section for each file or tightly coupled file set.
 6. `androidApp/src/main/java/ai/bfb/azkar/domain/content/AdhkarXlsxImporter.kt` — bounded XLSX parser and XML hardening.
 7. `androidApp/src/main/java/ai/bfb/azkar/domain/content/AzkarEncyclopediaJsonImporter.kt` — source JSON/V11 conversion and provenance policy.
 8. Related parser tests and staged package store tests.
+
+
+### Existing reversible visibility feature — do not duplicate
+
+- `DhikrVisibilityHistory.kt` blob `c7c9847816ce645a270bcffeb3f92c95b810437d`, `SharedPreferencesDhikrVisibilityHistoryRepository.kt` blob `3886862db0a1a13c1af25788679a4bb2d165a3e2`, and `DhikrVisibilityHistoryDialog.kt` are already present on current main. The domain and repository blobs match the older `feature/adhkar-experience-redesign-2026-12-08-clean` branch; current main's domain tests are newer than that branch's tests. The #122 candidate also contains these existing files.
+- The visibility feature already models reversible HIDE/RESTORE/SHOW_ALL operations and stores previous visibility channels for undo. Do not recreate it from the old branch. Later UX/lifecycle work must extend the integrated feature with regression coverage, not replace it.
