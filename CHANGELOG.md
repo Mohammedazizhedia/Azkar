@@ -1422,3 +1422,5 @@ Quran metadata provenance audit
 - Recorded P0 blockers: UI Move changes placement identity; empty group/subgroup definitions are not durable; imported source reliability labels are incorrectly promoted to editorial VERIFIED; copied count and cross-store crash recovery need stronger tests.
 - Confirmed order-scope/content-import branches are ancestors of PR #122, not later competing sources. Preserved current-main XLSX fail-closed and secure parser protections.
 - Documentation-only changes. No application source code, version, build number, package ID, signing configuration, PR merge or archive deletion.
+
+- Extended the audit to all placement-keyed user data, explicit Move/Copy intent, schema migration gates, and the SAF file-import path. Confirmed reversible visibility history is already integrated; no duplicate implementation is needed.
