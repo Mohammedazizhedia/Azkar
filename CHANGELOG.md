@@ -1399,10 +1399,17 @@ Quran metadata provenance audit
 - Fixed the two synthetic timestamp fixtures that caused the previous PR #80 reminder-window tests to fail. Exact-head CI is pending; no APK or device test was performed.
 
 
-## 2026-12-10 — Daily Plan / Prayer selective integration branch
+## 2026-12-10 — Daily Plan / Prayer integration and project memory archive verified
 
-- Ported selected Daily Plan reminder replay, grouped routine progress, closure snapshots, session visibility/undo and prayer accountability/automation changes from PR #80 onto a clean mainline integration branch.
-- Added direct routing from each prayer task to its matching accountability row.
-- Fixed two reminder-window test fixtures that previously generated negative timestamps; production guards remain unchanged.
-- Preserved the current Quran reader/Mushaf path and excluded unrelated PR #80 publisher/workflow changes.
-- Pending exact-head CI and review. Not merged; no APK or device test.
+- PR #90 merged as `c6566e8188d126b988a26e3bd660e5874f99ec99`; exact-head CI #48459601127 passed. Eight original Dropbox Markdown source documents were preserved and indexed.
+- PR #89 merged as `189c471dcf6932bc8c57a896dddc6657093b8651`; exact-head CI #48457869061 passed. It selectively integrated grouped Daily Plan routines/progress, reminder replay/closure, prayer automation/accountability, missed-prayer history and task-specific prayer-row routing.
+- Original PRs #74 and #80 were closed unmerged only after file-by-file preservation/audit; their original branches remain unchanged for traceability.
+- Kotlin, unit tests, Android test compilation, lint, Quran/Tanzil validation and Debug signing checks passed on both PR heads. APK jobs were skipped; no APK or physical-device acceptance is claimed.
+
+
+## 2026-12-11 — Consolidation of overlapping documentation and cleanup PRs
+
+- PR #91/#96/#102/#113 unique documentation is consolidated into recovery PR #121: Daily Plan integration handover, Optimization audit, Prayer/Calendar design spec and current workstream state.
+- Safe cleanup from PRs #92–#94 is ported into source candidate #122: unreachable XLSX helpers, unreferenced legacy dashboard composables and verified unused imports.
+- PR #122 head `4a09e39fc9b9877f696d8155be91d1b3b7c3b2c4` awaits its own exact-head CI; earlier CI success does not cover these cleanup commits.
+- PR #121 also awaits exact-head CI after its documentation updates. Both remain Draft/open/unmerged; standalone PRs remain open as provenance until consolidation is accepted.
