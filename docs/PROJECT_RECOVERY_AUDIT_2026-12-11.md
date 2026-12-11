@@ -169,6 +169,9 @@ The next consolidation step is to replace the active status files with concise c
 
 ## 8. Next execution sequence
 
+- A draft source integration candidate now exists at [PR #122](https://github.com/Mohammedazizhedia/Azkar/pull/122). It combines selected #103–109, #99/#110–112, #95, #97 and #101 changes. Its exact-head CI is pending; it is not merged and does not represent completed MainActivity decomposition.
+
+
 1. Complete the documentation consolidation on this branch and verify every archive copy against its source blob.
 2. Update the GitHub master roadmap issue #1 to point to the single active roadmap and current acceptance gates.
 3. Reconcile source PRs into one controlled integration plan:
