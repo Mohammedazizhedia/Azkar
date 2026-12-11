@@ -1,0 +1,97 @@
+package ai.bfb.azkar.domain.groups
+
+import org.json.JSONArray
+import org.json.JSONObject
+
+/** Strict, versioned JSON codec for the new user-owned group tree. */
+object UserDhikrGroupJsonCodec {
+    const val CURRENT_SCHEMA_VERSION = 2
+
+    fun encode(tree: UserDhikrGroupTree): String {
+        val groups = JSONArray()
+        UserDhikrGroupTreeValidator.ordered(tree.groups).forEach { group ->
+            groups.put(
+                JSONObject()
+                    .put("id", group.id)
+                    .put("name", group.name)
+                    .put("dhikrIds", JSONArray(group.dhikrIds))
+                    .put("createdAt", group.createdAtEpochMillis)
+                    .put("updatedAt", group.updatedAtEpochMillis)
+                    .put("parentId", group.parentId ?: JSONObject.NULL)
+                    .put("position", group.position)
+                    .put("description", group.description)
+                    .put("colorHex", group.colorHex)
+            )
+        }
+        return JSONObject()
+            .put("schemaVersion", CURRENT_SCHEMA_VERSION)
+            .put("groups", groups)
+            .toString()
+    }
+
+    fun decode(json: String): UserDhikrGroupTree {
+        val root = JSONObject(json)
+        require(root.keys().asSequence().toSet() == setOf("schemaVersion", "groups")) {
+            "User group tree contains unsupported or missing root fields"
+        }
+        require(root.get("schemaVersion") is Int && root.getInt("schemaVersion") == CURRENT_SCHEMA_VERSION) {
+            "Unsupported user group tree schema version"
+        }
+        val array = root.get("groups") as? JSONArray
+            ?: throw IllegalArgumentException("groups must be an array")
+        val groups = buildList {
+            for (index in 0 until array.length()) {
+                val path = "$.groups[$index]"
+                val item = array.getJSONObject(index)
+                require(item.keys().asSequence().toSet() == GROUP_FIELDS) {
+                    "$path contains unsupported or missing fields"
+                }
+                val ids = item.get("dhikrIds") as? JSONArray
+                    ?: throw IllegalArgumentException("$path.dhikrIds must be an array")
+                val dhikrIds = buildList {
+                    for (memberIndex in 0 until ids.length()) {
+                        add(ids.get(memberIndex) as? String
+                            ?: throw IllegalArgumentException("$path.dhikrIds[$memberIndex] must be a string"))
+                    }
+                }
+                val parent = item.get("parentId")
+                require(parent == JSONObject.NULL || parent is String) {
+                    "$path.parentId must be a string or null"
+                }
+                val positionValue = item.get("position")
+                require(positionValue is Int) { "$path.position must be an integer" }
+                val createdValue = item.get("createdAt")
+                val updatedValue = item.get("updatedAt")
+                require(createdValue is Number && createdValue.toDouble() == createdValue.toLong().toDouble()) {
+                    "$path.createdAt must be an integer"
+                }
+                require(updatedValue is Number && updatedValue.toDouble() == updatedValue.toLong().toDouble()) {
+                    "$path.updatedAt must be an integer"
+                }
+                add(
+                    UserDhikrGroup(
+                        id = item.get("id") as? String
+                            ?: throw IllegalArgumentException("$path.id must be a string"),
+                        name = item.get("name") as? String
+                            ?: throw IllegalArgumentException("$path.name must be a string"),
+                        dhikrIds = dhikrIds,
+                        createdAtEpochMillis = createdValue.toLong(),
+                        updatedAtEpochMillis = updatedValue.toLong(),
+                        parentId = if (parent == JSONObject.NULL) null else parent as String,
+                        position = positionValue,
+                        description = item.get("description") as? String
+                            ?: throw IllegalArgumentException("$path.description must be a string"),
+                        colorHex = item.get("colorHex") as? String
+                            ?: throw IllegalArgumentException("$path.colorHex must be a string")
+                    )
+                )
+            }
+        }
+        return UserDhikrGroupTree(groups)
+    }
+
+    private val GROUP_FIELDS = setOf(
+        "id", "name", "dhikrIds", "createdAt", "updatedAt",
+        "parentId", "position", "description", "colorHex"
+    )
+}
