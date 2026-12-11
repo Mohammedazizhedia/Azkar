@@ -1,4 +1,4 @@
-package ai.bfb.azkar
+package ai.bfb.azkar.data.content
 
 import java.io.ByteArrayOutputStream
 import java.io.InputStream
