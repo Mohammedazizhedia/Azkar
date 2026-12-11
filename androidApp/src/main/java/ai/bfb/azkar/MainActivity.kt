@@ -33,9 +33,6 @@ import ai.bfb.azkar.domain.session.FocusSessionState
 import ai.bfb.azkar.domain.export.DhikrExportFormat
 import ai.bfb.azkar.domain.export.DhikrExportRecord
 import ai.bfb.azkar.domain.export.DhikrExporter
-import ai.bfb.azkar.data.groups.SharedPreferencesCustomDhikrGroupRepository
-import ai.bfb.azkar.domain.groups.CustomDhikrGroup
-import ai.bfb.azkar.domain.groups.CustomDhikrGroupSelection
 import ai.bfb.azkar.data.analytics.SharedPreferencesCounterActivityRepository
 import ai.bfb.azkar.domain.analytics.CounterActivityEvent
 import ai.bfb.azkar.domain.analytics.CounterAnalytics
@@ -515,45 +512,6 @@ private fun AzkarApp(
     var pendingExportText by remember { mutableStateOf<String?>(null) }
     var exportStatus by remember { mutableStateOf<String?>(null) }
     var includePersonalNotesInExport by remember { mutableStateOf(false) }
-    val customGroupRepository = remember(context) { SharedPreferencesCustomDhikrGroupRepository(context.applicationContext) }
-    val initialCustomGroupsLoad = remember(customGroupRepository) { runCatching { customGroupRepository.loadAll() } }
-    var customGroups by remember(customGroupRepository) {
-        mutableStateOf(initialCustomGroupsLoad.getOrDefault(emptyList()))
-    }
-    var customGroupsLoadError by remember(customGroupRepository) {
-        mutableStateOf(initialCustomGroupsLoad.exceptionOrNull()?.let { it.message ?: "تعذر قراءة المجموعات المحفوظة" })
-    }
-    fun reloadCustomGroups() {
-        runCatching { customGroupRepository.loadAll() }
-            .onSuccess {
-                customGroups = it
-                customGroupsLoadError = null
-            }
-            .onFailure {
-                customGroupsLoadError = it.message ?: "تعذر قراءة المجموعات المحفوظة"
-            }
-    }
-    fun moveBatchSelectionCustomGroupTo(groupId: String, targetId: String) {
-        val order = customGroups.map { it.id }.toMutableList()
-        val fromIndex = order.indexOf(groupId)
-        val targetIndex = order.indexOf(targetId)
-        if (fromIndex < 0 || targetIndex < 0 || fromIndex == targetIndex) return
-        val moving = order.removeAt(fromIndex)
-        order.add(order.indexOf(targetId), moving)
-        runCatching {
-            customGroupRepository.reorder(order)
-            customGroups = customGroupRepository.loadAll()
-            customGroupsLoadError = null
-        }.onFailure {
-            customGroupsLoadError = it.message ?: "تعذر حفظ ترتيب المجموعات."
-        }
-    }
-    var showCreateCustomGroup by remember { mutableStateOf(false) }
-    var customGroupName by remember { mutableStateOf("") }
-    var editingCustomGroupId by remember { mutableStateOf<String?>(null) }
-    var editingGroupMemberOrder by remember { mutableStateOf<List<String>>(emptyList()) }
-    val customGroupMemberListState = rememberLazyListState()
-    var activeCustomGroupMemberDropTargetId by remember { mutableStateOf<String?>(null) }
     val exportDocumentLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
@@ -1099,8 +1057,6 @@ private fun AzkarApp(
     var categoryRenameTarget by remember { mutableStateOf<Pair<String, String>?>(null) }
     var categoryRenameText by remember { mutableStateOf("") }
     var expandedDrawerSubgroupIds by remember { mutableStateOf<Set<String>>(emptySet()) }
-    var customGroupOrderMenuId by remember { mutableStateOf<String?>(null) }
-    var groupMemberOrderMenuId by remember { mutableStateOf<String?>(null) }
     var focusIndex by remember { mutableIntStateOf(0) }
     var pendingPlanDhikrId by remember { mutableStateOf(initialPlanDhikrId) }
     LaunchedEffect(selectedCollection, selectedSubgroupId, visibleAdhkar.size) { focusIndex = 0 }
@@ -1689,7 +1645,7 @@ private fun AzkarApp(
                         if (selectionMode) {
                             CurtainActionCard("تحديد الكل في القائمة", Icons.Default.SelectAll, palette.accent, palette.text, palette.muted, palette.surface, showIcon = curtainPreferences.showIcons, showLabel = curtainPreferences.showLabels) { selectedDhikrIds = selectedDhikrIds + visibleAdhkar.map { it.id }; scope.launch { drawerState.close() } }
                             CurtainActionCard("مسح التحديد", Icons.Default.Deselect, palette.accent, palette.text, palette.muted, palette.surface, showIcon = curtainPreferences.showIcons, showLabel = curtainPreferences.showLabels) { selectedDhikrIds = emptySet(); scope.launch { drawerState.close() } }
-                            CurtainActionCard("حفظ كمجموعة", Icons.Default.CreateNewFolder, palette.accent, palette.text, palette.muted, palette.surface, enabled = selectedDhikrIds.isNotEmpty(), showIcon = curtainPreferences.showIcons, showLabel = curtainPreferences.showLabels) { if (selectedDhikrIds.isNotEmpty()) { customGroupName = ""; showCreateCustomGroup = true }; scope.launch { drawerState.close() } }
+                            CurtainActionCard("حفظ كمجموعة", Icons.Default.CreateNewFolder, palette.accent, palette.text, palette.muted, palette.surface, enabled = selectedDhikrIds.isNotEmpty(), showIcon = curtainPreferences.showIcons, showLabel = curtainPreferences.showLabels) { if (selectedDhikrIds.isNotEmpty()) { showSettings = true }; scope.launch { drawerState.close() } }
                             CurtainActionCard("تصدير المحدد", Icons.Default.FileDownload, palette.accent, palette.text, palette.muted, palette.surface, enabled = selectedDhikrIds.isNotEmpty(), showIcon = curtainPreferences.showIcons, showLabel = curtainPreferences.showLabels) { if (selectedDhikrIds.isNotEmpty()) showExportFormats = true; scope.launch { drawerState.close() } }
                             CurtainActionCard("مشاركة المحدد", Icons.Default.Share, palette.accent, palette.text, palette.muted, palette.surface, enabled = selectedDhikrIds.isNotEmpty(), showIcon = curtainPreferences.showIcons, showLabel = curtainPreferences.showLabels) { if (selectedDhikrIds.isNotEmpty()) showShareFormats = true; scope.launch { drawerState.close() } }
                         }
@@ -2076,7 +2032,7 @@ private fun AzkarApp(
                             ) {
                                 OutlinedButton(
                                     enabled = selectedDhikrIds.isNotEmpty(),
-                                    onClick = { customGroupName = ""; showCreateCustomGroup = true },
+                                    onClick = { showSettings = true },
                                     contentPadding = PaddingValues(horizontal = 10.dp, vertical = 3.dp)
                                 ) {
                                     Icon(Icons.Default.CreateNewFolder, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -2743,26 +2699,18 @@ private fun AzkarApp(
             }
             if (showGroupSelection) {
                 val sectionGroups = allAdhkar.map { it.categoryId to it.categoryLabel }.distinctBy { it.first }
-                val subgroupGroups = allAdhkar.mapNotNull { item ->
-                    item.subgroupId?.let { "subgroup:$it" to ("↳ " + item.subgroupLabel.orEmpty()) }
-                }.distinctBy { it.first }
+                val subgroupGroups = allAdhkar.mapNotNull { item -> item.subgroupId?.let { "subgroup:$it" to ("↳ " + item.subgroupLabel.orEmpty()) } }.distinctBy { it.first }
                 val availableGroups = sectionGroups + subgroupGroups + ("favorites" to "المفضلة")
+                val userGroupTreeResult = remember(context) { runCatching {
+                    ai.bfb.azkar.data.groups.SharedPreferencesUserDhikrGroupRepository(context.applicationContext).loadTree()
+                } }
+                val userGroupTree = userGroupTreeResult.getOrNull()
+                var expandedUserGroupIds by remember { mutableStateOf<Set<String>>(emptySet()) }
                 AlertDialog(
                     onDismissRequest = { showGroupSelection = false },
                     title = { Text("اختيار عدة مجموعات") },
                     text = {
-                        Column(
-                            Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState()),
-                            verticalArrangement = Arrangement.spacedBy(4.dp)
-                        ) {
-                            if (customGroupsLoadError != null) {
-                                Text("تعذر قراءة مجموعاتك المخصصة؛ لم يتم حذفها أو استبدالها.", color = MaterialTheme.colorScheme.error, fontSize = 11.sp)
-                                OutlinedButton(onClick = { reloadCustomGroups() }, modifier = Modifier.fillMaxWidth()) {
-                                    Icon(Icons.Default.Refresh, contentDescription = null)
-                                    Spacer(Modifier.width(6.dp))
-                                    Text("إعادة قراءة المجموعات")
-                                }
-                            }
+                        Column(Modifier.heightIn(max = 440.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                             availableGroups.forEach { (id, label) ->
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Checkbox(checked = id in selectedGroupsForBatch, onCheckedChange = { checked ->
@@ -2771,109 +2719,36 @@ private fun AzkarApp(
                                     Text(label)
                                 }
                             }
-                            if (customGroups.isNotEmpty()) {
-                                HorizontalDivider()
-                                Text("مجموعاتي", fontWeight = FontWeight.Bold)
-                                LazyColumn(
-                                    state = batchSelectionCustomGroupsListState,
-                                    modifier = Modifier.fillMaxWidth().heightIn(max = 220.dp),
-                                    verticalArrangement = Arrangement.spacedBy(4.dp)
-                                ) {
-                                    items(customGroups, key = { it.id }) { group ->
-                                    Row(
-                                        Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp))
-                                            .border(
-                                                if (activeBatchCustomGroupDropTargetId == group.id) 2.dp else 1.dp,
-                                                palette.accent.copy(alpha = if (activeBatchCustomGroupDropTargetId == group.id) .95f else .12f),
-                                                RoundedCornerShape(10.dp)
-                                            ).drawWithContent {
-                                                drawContent()
-                                                if (activeBatchCustomGroupDropTargetId == group.id) {
-                                                    val inset = 6.dp.toPx()
-                                                    drawLine(
-                                                        color = palette.accent,
-                                                        start = androidx.compose.ui.geometry.Offset(inset, 1.dp.toPx()),
-                                                        end = androidx.compose.ui.geometry.Offset(size.width - inset, 1.dp.toPx()),
-                                                        strokeWidth = 3.dp.toPx(),
-                                                        cap = androidx.compose.ui.graphics.StrokeCap.Round
-                                                    )
-                                                }
-                                            }.padding(horizontal = 5.dp, vertical = 3.dp),
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        Icon(
-                                            Icons.Default.DragHandle,
-                                            contentDescription = "اسحب لإعادة ترتيب المجموعة المخصصة",
-                                            tint = palette.muted,
-                                            modifier = Modifier.size(22.dp).dhikrReorderDragHandle(
-                                                dhikrId = group.id,
-                                                listState = batchSelectionCustomGroupsListState,
-                                                visibleIds = customGroups.map { it.id },
-                                                onDrop = { targetId -> moveBatchSelectionCustomGroupTo(group.id, targetId) },
-                                                onTargetChanged = { activeBatchCustomGroupDropTargetId = it }
-                                            )
-                                        )
-                                        Checkbox(
-                                            checked = "custom:${group.id}" in selectedGroupsForBatch,
-                                            onCheckedChange = { checked ->
-                                                val key = "custom:${group.id}"
-                                                selectedGroupsForBatch = if (checked) selectedGroupsForBatch + key else selectedGroupsForBatch - key
-                                            }
-                                        )
-                                        val groupTint = runCatching { Color(android.graphics.Color.parseColor(group.colorHex)) }.getOrDefault(palette.accent)
-                                        Box(Modifier.size(9.dp).clip(CircleShape).background(groupTint))
-                                        Spacer(Modifier.width(7.dp))
-                                        Text("${group.name} • ${group.dhikrIds.size}", modifier = Modifier.weight(1f), color = palette.text)
-                                        TextButton(onClick = {
-                                            editingCustomGroupId = group.id
-                                            customGroupName = group.name
-                                            editingGroupMemberOrder = group.dhikrIds
-                                            selectedDhikrIds = group.dhikrIds.toSet()
-                                            showCreateCustomGroup = true
-                                        }, contentPadding = PaddingValues(horizontal = 2.dp)) { Text("تعديل", fontSize = 10.sp) }
-                                        Box {
-                                            IconButton(onClick = { customGroupOrderMenuId = group.id }) {
-                                                Icon(Icons.Default.SwapVert, contentDescription = "خيارات ترتيب المجموعة", tint = palette.muted)
-                                            }
-                                            DropdownMenu(expanded = customGroupOrderMenuId == group.id, onDismissRequest = { customGroupOrderMenuId = null }) {
-                                                DropdownMenuItem(
-                                                    text = { Text("رفع المجموعة") },
-                                                    leadingIcon = { Icon(Icons.Default.ArrowUpward, contentDescription = null) },
-                                                    enabled = customGroups.indexOfFirst { it.id == group.id } > 0,
-                                                    onClick = {
-                                                        customGroupOrderMenuId = null
-                                                        val ids = customGroups.map { it.id }.toMutableList()
-                                                        val index = ids.indexOf(group.id)
-                                                        if (index > 0) {
-                                                            java.util.Collections.swap(ids, index, index - 1)
-                                                            customGroupRepository.reorder(ids)
-                                                            customGroups = customGroupRepository.loadAll()
-                                                        }
-                                                    }
-                                                )
-                                                DropdownMenuItem(
-                                                    text = { Text("خفض المجموعة") },
-                                                    leadingIcon = { Icon(Icons.Default.ArrowDownward, contentDescription = null) },
-                                                    enabled = customGroups.indexOfFirst { it.id == group.id } in 0 until (customGroups.size - 1),
-                                                    onClick = {
-                                                        customGroupOrderMenuId = null
-                                                        val ids = customGroups.map { it.id }.toMutableList()
-                                                        val index = ids.indexOf(group.id)
-                                                        if (index >= 0 && index < ids.lastIndex) {
-                                                            java.util.Collections.swap(ids, index, index + 1)
-                                                            customGroupRepository.reorder(ids)
-                                                            customGroups = customGroupRepository.loadAll()
-                                                        }
-                                                    }
-                                                )
-                                            }
-                                        }
-                                        TextButton(onClick = {
-                                            customGroupRepository.delete(group.id)
-                                            customGroups = runCatching { customGroupRepository.loadAll() }.getOrDefault(customGroups)
-                                            selectedGroupsForBatch = selectedGroupsForBatch - "custom:${group.id}"
-                                        }, contentPadding = PaddingValues(horizontal = 2.dp)) { Text("حذف", fontSize = 10.sp) }
+                            HorizontalDivider()
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text("مجموعاتي", modifier = Modifier.weight(1f), fontWeight = FontWeight.Bold)
+                                TextButton(onClick = { showGroupSelection = false; showSettings = true }) { Text("إدارة المجموعات") }
+                            }
+                            if (userGroupTreeResult.isFailure) {
+                                Text("تعذر قراءة المجموعات المخصصة. لم يتم تعديل بياناتها.", color = MaterialTheme.colorScheme.error, fontSize = 11.sp)
+                            } else if (userGroupTree?.groups.isNullOrEmpty()) {
+                                Text("لا توجد مجموعات مخصصة بعد.", color = palette.muted, fontSize = 11.sp)
+                            } else {
+                                userGroupTree!!.groups.filter { it.parentId == null }.sortedWith(compareBy({ it.position }, { it.id })).forEach { root ->
+                                    val children = userGroupTree.groups.filter { it.parentId == root.id }.sortedWith(compareBy({ it.position }, { it.id }))
+                                    val rootKey = "custom:${root.id}"
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Checkbox(checked = rootKey in selectedGroupsForBatch, onCheckedChange = { checked ->
+                                            selectedGroupsForBatch = if (checked) selectedGroupsForBatch + rootKey else selectedGroupsForBatch - rootKey
+                                        })
+                                        Text(root.name, modifier = Modifier.weight(1f), color = palette.text)
+                                        if (children.isNotEmpty()) TextButton(onClick = {
+                                            expandedUserGroupIds = if (root.id in expandedUserGroupIds) expandedUserGroupIds - root.id else expandedUserGroupIds + root.id
+                                        }) { Text(if (root.id in expandedUserGroupIds) "طي" else "فرعيات") }
                                     }
+                                    if (root.id in expandedUserGroupIds) children.forEach { child ->
+                                        Row(Modifier.padding(start = 26.dp), verticalAlignment = Alignment.CenterVertically) {
+                                            val childKey = "custom:${child.id}"
+                                            Checkbox(checked = childKey in selectedGroupsForBatch, onCheckedChange = { checked ->
+                                                selectedGroupsForBatch = if (checked) selectedGroupsForBatch + childKey else selectedGroupsForBatch - childKey
+                                            })
+                                            Text("↳ ${child.name}", color = palette.muted)
+                                        }
                                     }
                                 }
                             }
@@ -2881,171 +2756,23 @@ private fun AzkarApp(
                     },
                     confirmButton = {
                         TextButton(onClick = {
-                            val selectedCustomDhikrIds = CustomDhikrGroupSelection.resolveDhikrIds(
-                                customGroups, selectedGroupsForBatch
-                            )
-                            val ids = allAdhkar.filter { item ->
-                                item.id in selectedCustomDhikrIds ||
-                                    selectedGroupsForBatch.any { group ->
-                                        when {
-                                            group == "favorites" -> item.id in favoriteIds
-                                            group.startsWith("custom:") -> false
-                                            group.startsWith("subgroup:") -> item.subgroupId == group.removePrefix("subgroup:")
-                                            else -> item.categoryId == group
-                                        }
-                                    }
-                            }.map { it.id }.toSet()
+                            val selectedUserGroupIds = selectedGroupsForBatch.filter { it.startsWith("custom:") }.map { it.removePrefix("custom:") }.toSet()
+                            val selectedCustomDhikrIds = userGroupTree?.let {
+                                ai.bfb.azkar.domain.groups.UserDhikrGroupTreeSelection.resolveDhikrIds(it, selectedUserGroupIds)
+                            }.orEmpty()
+                            val ids = allAdhkar.filter { item -> item.id in selectedCustomDhikrIds || selectedGroupsForBatch.any { group ->
+                                when {
+                                    group == "favorites" -> item.id in favoriteIds
+                                    group.startsWith("custom:") -> false
+                                    group.startsWith("subgroup:") -> item.subgroupId == group.removePrefix("subgroup:")
+                                    else -> item.categoryId == group
+                                }
+                            } }.map { it.id }.toSet()
                             selectedDhikrIds = selectedDhikrIds + ids
                             showGroupSelection = false
                         }) { Text("إضافة المحدد") }
                     },
                     dismissButton = { TextButton(onClick = { showGroupSelection = false }) { Text("إلغاء") } }
-                )
-            }
-            if (showCreateCustomGroup) {
-                AlertDialog(
-                    onDismissRequest = { showCreateCustomGroup = false },
-                    title = { Text(if (editingCustomGroupId == null) "حفظ التحديد كمجموعة" else "تعديل المجموعة") },
-                    text = {
-                        Column {
-                            Text(if (editingCustomGroupId == null) "سيتم حفظ ${selectedDhikrIds.size} ذكرًا في مجموعة مستقلة يمكنك اختيارها لاحقًا." else "رتّب الأذكار داخل المجموعة بالأسهم أو أزل ذكرًا منها.", color = palette.muted)
-                            if (editingCustomGroupId != null) {
-                                LazyColumn(
-                                    state = customGroupMemberListState,
-                                    modifier = Modifier.fillMaxWidth().heightIn(max = 260.dp),
-                                    verticalArrangement = Arrangement.spacedBy(4.dp)
-                                ) {
-                                    items(editingGroupMemberOrder.filter { it in selectedDhikrIds }, key = { it }) { id ->
-                                        val item = allAdhkar.firstOrNull { it.id == id }
-                                        if (item != null) {
-                                            Row(
-                                                Modifier.fillMaxWidth()
-                                                    .clip(RoundedCornerShape(10.dp))
-                                                    .border(
-                                                        if (activeCustomGroupMemberDropTargetId == id) 2.5.dp else 1.dp,
-                                                        palette.accent.copy(alpha = if (activeCustomGroupMemberDropTargetId == id) .95f else .12f),
-                                                        RoundedCornerShape(10.dp)
-                                                    )
-                                                    .drawWithContent {
-                                                        drawContent()
-                                                        if (activeCustomGroupMemberDropTargetId == id) {
-                                                            val inset = 6.dp.toPx()
-                                                            drawLine(
-                                                                color = palette.accent,
-                                                                start = androidx.compose.ui.geometry.Offset(inset, 1.dp.toPx()),
-                                                                end = androidx.compose.ui.geometry.Offset(size.width - inset, 1.dp.toPx()),
-                                                                strokeWidth = 3.dp.toPx(),
-                                                                cap = androidx.compose.ui.graphics.StrokeCap.Round
-                                                            )
-                                                        }
-                                                    }
-                                                    .padding(start = 8.dp, end = 4.dp, top = 3.dp, bottom = 3.dp),
-                                                verticalAlignment = Alignment.CenterVertically
-                                            ) {
-                                                Icon(
-                                                    Icons.Default.DragHandle,
-                                                    contentDescription = "اسحب لإعادة ترتيب الذكر داخل المجموعة",
-                                                    tint = palette.muted,
-                                                    modifier = Modifier.size(22.dp).dhikrReorderDragHandle(
-                                                        dhikrId = id,
-                                                        listState = customGroupMemberListState,
-                                                        visibleIds = editingGroupMemberOrder.filter { it in selectedDhikrIds },
-                                                        onDrop = { targetId ->
-                                                            val reordered = editingGroupMemberOrder.toMutableList()
-                                                            val fromIndex = reordered.indexOf(id)
-                                                            val toIndex = reordered.indexOf(targetId)
-                                                            if (fromIndex >= 0 && toIndex >= 0 && fromIndex != toIndex) {
-                                                                val moving = reordered.removeAt(fromIndex)
-                                                                reordered.add(toIndex, moving)
-                                                                editingGroupMemberOrder = reordered
-                                                            }
-                                                        },
-                                                        onTargetChanged = { activeCustomGroupMemberDropTargetId = it }
-                                                    )
-                                                )
-                                                Spacer(Modifier.width(7.dp))
-                                                Text(item.title, color = palette.text, modifier = Modifier.weight(1f), fontSize = 12.sp)
-                                                Box {
-                                                    IconButton(onClick = { groupMemberOrderMenuId = id }) {
-                                                        Icon(Icons.Default.SwapVert, contentDescription = "خيارات ترتيب الذكر", tint = palette.muted)
-                                                    }
-                                                    DropdownMenu(expanded = groupMemberOrderMenuId == id, onDismissRequest = { groupMemberOrderMenuId = null }) {
-                                                        DropdownMenuItem(
-                                                            text = { Text("رفع الذكر") },
-                                                            leadingIcon = { Icon(Icons.Default.ArrowUpward, contentDescription = null) },
-                                                            enabled = editingGroupMemberOrder.indexOf(id) > 0,
-                                                            onClick = {
-                                                                groupMemberOrderMenuId = null
-                                                                val index = editingGroupMemberOrder.indexOf(id)
-                                                                if (index > 0) editingGroupMemberOrder = editingGroupMemberOrder.toMutableList().also { java.util.Collections.swap(it, index, index - 1) }
-                                                            }
-                                                        )
-                                                        DropdownMenuItem(
-                                                            text = { Text("خفض الذكر") },
-                                                            leadingIcon = { Icon(Icons.Default.ArrowDownward, contentDescription = null) },
-                                                            enabled = editingGroupMemberOrder.indexOf(id) in 0 until editingGroupMemberOrder.lastIndex,
-                                                            onClick = {
-                                                                groupMemberOrderMenuId = null
-                                                                val index = editingGroupMemberOrder.indexOf(id)
-                                                                if (index >= 0 && index < editingGroupMemberOrder.lastIndex) editingGroupMemberOrder = editingGroupMemberOrder.toMutableList().also { java.util.Collections.swap(it, index, index + 1) }
-                                                            }
-                                                        )
-                                                    }
-                                                }
-                                                IconButton(onClick = { selectedDhikrIds = selectedDhikrIds - id }, modifier = Modifier.size(36.dp)) { Icon(Icons.Default.Close, contentDescription = "إزالة الذكر") }
-                                            }
-                                        }
-                                    }
-                                }
-                                Text("قائمة الأذكار المتاحة", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                                allAdhkar.forEach { item ->
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Checkbox(
-                                            checked = item.id in selectedDhikrIds,
-                                            onCheckedChange = { checked ->
-                                                selectedDhikrIds = if (checked) selectedDhikrIds + item.id else selectedDhikrIds - item.id
-                                                editingGroupMemberOrder = if (checked) editingGroupMemberOrder + item.id else editingGroupMemberOrder - item.id
-                                            }
-                                        )
-                                        Text(item.title, color = palette.text, fontSize = 12.sp)
-                                    }
-                                }
-                            }
-                            OutlinedTextField(
-                                value = customGroupName,
-                                onValueChange = { customGroupName = it.take(80) },
-                                label = { Text("اسم المجموعة") },
-                                singleLine = true
-                            )
-                        }
-                    },
-                    confirmButton = {
-                        TextButton(onClick = {
-                            runCatching {
-                                val now = System.currentTimeMillis()
-                                val existing = editingCustomGroupId?.let { id -> customGroups.firstOrNull { it.id == id } }
-                                val orderedMembers = if (existing != null) {
-                                    editingGroupMemberOrder.filter { it in selectedDhikrIds } + (selectedDhikrIds - editingGroupMemberOrder.toSet()).toList()
-                                } else selectedDhikrIds.toList()
-                                customGroupRepository.upsert(
-                                    CustomDhikrGroup(
-                                        id = existing?.id ?: UUID.randomUUID().toString(),
-                                        name = customGroupName.trim(),
-                                        dhikrIds = orderedMembers,
-                                        createdAtEpochMillis = existing?.createdAtEpochMillis ?: now,
-                                        updatedAtEpochMillis = now,
-                                        description = existing?.description.orEmpty(),
-                                        colorHex = existing?.colorHex ?: "#2F8F78"
-                                    )
-                                )
-                                customGroups = customGroupRepository.loadAll()
-                                editingCustomGroupId = null
-                                editingGroupMemberOrder = emptyList()
-                                showCreateCustomGroup = false
-                            }
-                        }, enabled = customGroupName.isNotBlank() && selectedDhikrIds.isNotEmpty()) { Text("حفظ") }
-                    },
-                    dismissButton = { TextButton(onClick = { showCreateCustomGroup = false }) { Text("إلغاء") } }
                 )
             }
             if (showShareFormats) {
@@ -3920,7 +3647,7 @@ private fun AzkarApp(
                         .onSuccess { quranWirdScheduleConfig = value }
                         .onFailure { android.widget.Toast.makeText(context, it.message ?: "تعذر حفظ إعدادات الورد", android.widget.Toast.LENGTH_SHORT).show() }
                 },
-                onDismiss = { showSettings = false; reloadCustomGroups() }
+                onDismiss = { showSettings = false }
             )
             }
         }
@@ -5478,62 +5205,6 @@ private fun SettingsDialog(
             }
         }
     }
-    val customGroupRepository = remember(context) { SharedPreferencesCustomDhikrGroupRepository(context.applicationContext) }
-    val initialCustomGroupLoad = remember(customGroupRepository) { runCatching { customGroupRepository.loadAll() } }
-    var customGroups by remember(customGroupRepository) {
-        mutableStateOf(initialCustomGroupLoad.getOrDefault(emptyList()))
-    }
-    val orderedCustomGroups = customGroups
-    val customGroupsListState = rememberLazyListState()
-    var activeCustomGroupDropTargetId by remember { mutableStateOf<String?>(null) }
-    var groupLoadError by remember(customGroupRepository) {
-        mutableStateOf(initialCustomGroupLoad.exceptionOrNull()?.message)
-    }
-    var groupEditorOpen by remember { mutableStateOf(false) }
-    var editingGroup by remember { mutableStateOf<CustomDhikrGroup?>(null) }
-    var groupName by remember { mutableStateOf("") }
-    var groupDescription by remember { mutableStateOf("") }
-    var groupColor by remember { mutableStateOf("#2F8F78") }
-    var groupDhikrIds by remember { mutableStateOf<Set<String>>(emptySet()) }
-    var groupSearch by remember { mutableStateOf("") }
-    var pendingGroupDelete by remember { mutableStateOf<CustomDhikrGroup?>(null) }
-    val groupColorOptions = listOf("#2F8F78", "#3976B8", "#8B68B8", "#C16C83", "#C18A43", "#568A62", "#477E91", "#6D7788", "#A56F4E", "#647A3D")
-    fun openGroupEditor(group: CustomDhikrGroup?) {
-        editingGroup = group
-        groupName = group?.name.orEmpty()
-        groupDescription = group?.description.orEmpty()
-        groupColor = group?.colorHex ?: "#2F8F78"
-        groupDhikrIds = group?.dhikrIds?.toSet().orEmpty()
-        groupSearch = ""
-        groupEditorOpen = true
-    }
-
-    fun moveCustomGroup(groupId: String, delta: Int) {
-        val order = customGroups.map { it.id }.toMutableList()
-        val fromIndex = order.indexOf(groupId)
-        val toIndex = fromIndex + delta
-        if (fromIndex < 0 || toIndex !in order.indices) return
-        val moving = order.removeAt(fromIndex)
-        order.add(toIndex, moving)
-        runCatching {
-            customGroupRepository.reorder(order)
-            customGroups = customGroupRepository.loadAll()
-            groupLoadError = null
-        }.onFailure { groupLoadError = it.message ?: "تعذر إعادة ترتيب المجموعات." }
-    }
-    fun moveCustomGroupTo(groupId: String, targetId: String) {
-        val order = customGroups.map { it.id }.toMutableList()
-        val fromIndex = order.indexOf(groupId)
-        val targetIndex = order.indexOf(targetId)
-        if (fromIndex < 0 || targetIndex < 0 || fromIndex == targetIndex) return
-        val moving = order.removeAt(fromIndex)
-        order.add(order.indexOf(targetId), moving)
-        runCatching {
-            customGroupRepository.reorder(order)
-            customGroups = customGroupRepository.loadAll()
-            groupLoadError = null
-        }.onFailure { groupLoadError = it.message ?: "تعذر حفظ ترتيب المجموعات." }
-    }
     val settingsSections = listOf("general" to "عام", "experience" to "الفقاعة والستارة", "prayer" to "الصلاة", "quran" to "المصحف والورد", "groups" to "المجموعات", "items" to "كل ذكر")
     AlertDialog(
         modifier = Modifier.fillMaxWidth().widthIn(max = AzkarVisualTokens.CONTENT_MAX_WIDTH_DP.dp)
@@ -5923,180 +5594,10 @@ private fun SettingsDialog(
                     }
                 }
                 if (selectedSection == "groups") {
-                    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(palette.background.copy(alpha = .48f)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("طريقة فتح المجموعات", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Column(Modifier.weight(1f)) {
-                                Text("عرض أذكار المجموعات التي لا تحتوي مجموعات فرعية مباشرة", color = palette.text, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
-                                Text("عند التفعيل تفتح هذه المجموعات على الأذكار مباشرة. المجموعات التي تحتوي مجموعات فرعية تظل كما هي، مع خيار عرض كل أذكارها.", color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp)
-                            }
-                            Switch(checked = openLeafGroupsDirectly, onCheckedChange = onSetOpenLeafGroupsDirectly)
-                        }
-                        HorizontalDivider(color = palette.accent.copy(alpha = .12f))
-                        Text("تكرار كل مجموعة", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                        Text("حدد عددًا مخصصًا للمجموعة، أو أزل التخصيص للعودة إلى الأعداد الأصلية المحفوظة مع كل ذكر.", color = palette.muted, fontSize = 11.sp)
-                        adhkar.map { it.categoryId }.distinct().forEach { categoryId ->
-                            var categoryText by remember(categoryId, categoryTargets[categoryId]) { mutableStateOf((categoryTargets[categoryId] ?: adhkar.first { it.categoryId == categoryId }.initialTarget).toString()) }
-                            Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Column(Modifier.weight(1f)) { Text(adhkar.firstOrNull { it.categoryId == categoryId }?.categoryLabel ?: collectionLabel(categoryId), color = palette.text, fontSize = 12.sp); Text(if (categoryTargets[categoryId] == null) "الأعداد الأصلية من المحتوى" else "عدد مخصص للمجموعة", color = palette.muted, fontSize = 10.sp) }
-                                OutlinedTextField(categoryText, { categoryText = it.filter(Char::isDigit).take(5) }, modifier = Modifier.width(76.dp), singleLine = true)
-                                IconButton(onClick = { categoryText.toIntOrNull()?.takeIf { it > 0 }?.let { onSetCategory(categoryId, it) } }) { Icon(Icons.Default.Check, contentDescription = "حفظ عدد المجموعة", tint = palette.accent) }
-                                IconButton(onClick = { onSetCategory(categoryId, null) }, enabled = categoryTargets[categoryId] != null) { Icon(Icons.Default.Refresh, contentDescription = "إعادة للعدد العام", tint = palette.muted) }
-                            }
-                            HorizontalDivider(color = palette.accent.copy(alpha = .1f))
-                        }
-                        HorizontalDivider(color = palette.accent.copy(alpha = .16f))
-                        Text("الأعداد الاجتهادية لكل مجموعة", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                        Text("هذه القيم مستقلة عن الأعداد الافتراضية، ولا تُستخدم إلا عند تفعيل اعتماد الاجتهادي. يمكنك تخصيص كل قسم أو مجموعة فرعية على حدة.", color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp)
-                        val ijtihadiRows = buildList {
-                            adhkar.map { it.categoryId }.distinct().forEach { id ->
-                                add(("section:$id") to (adhkar.first { it.categoryId == id }.categoryLabel))
-                            }
-                            adhkar.mapNotNull { it.subgroupId?.let { id -> id to (adhkar.first { item -> item.subgroupId == id }.subgroupLabel ?: id) } }.distinctBy { it.first }.forEach { (id, label) ->
-                                add(("subgroup:$id") to label)
-                            }
-                        }
-                        ijtihadiRows.forEach { (key, label) ->
-                            val sample = if (key.startsWith("subgroup:")) adhkar.first { it.subgroupId == key.removePrefix("subgroup:") } else adhkar.first { it.categoryId == key.removePrefix("section:") }
-                            val fallback = sample.ijtihadiTarget
-                            var value by remember(key, ijtihadiGroupTargets[key]) { mutableStateOf((ijtihadiGroupTargets[key] ?: fallback).toString()) }
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Column(Modifier.weight(1f)) {
-                                    Text(label, color = palette.text, fontSize = 11.sp)
-                                    Text(if (ijtihadiGroupTargets[key] == null) "الاقتراح المحسوب: $fallback" else "عدد اجتهادي مخصص للمجموعة", color = palette.muted, fontSize = 9.sp)
-                                }
-                                OutlinedTextField(value, { value = it.filter(Char::isDigit).take(5) }, modifier = Modifier.width(70.dp), singleLine = true)
-                                IconButton(onClick = { value.toIntOrNull()?.takeIf { it > 0 }?.let { onSetIjtihadiGroupCount(key, it) } }) { Icon(Icons.Default.Check, contentDescription = "حفظ العدد الاجتهادي", tint = palette.accent) }
-                                IconButton(onClick = { onSetIjtihadiGroupCount(key, null) }, enabled = ijtihadiGroupTargets.containsKey(key)) { Icon(Icons.Default.Refresh, contentDescription = "استعادة العدد الاجتهادي المقترح", tint = palette.muted) }
-                            }
-                            HorizontalDivider(color = palette.accent.copy(alpha = .1f))
-                        }
-                    }
-                }
-                if (selectedSection == "groups") {
-                    Column(
-                        Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
-                            .background(palette.background.copy(alpha = .48f))
-                            .border(1.dp, palette.accent.copy(alpha = .16f), RoundedCornerShape(18.dp))
-                            .padding(12.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Column(Modifier.weight(1f)) {
-                                Text("مجموعاتي المخصصة", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                                Text("أنشئ مجموعاتك، خصص ألوانها، وعدّل محتواها وقتما تشاء.", color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp)
-                            }
-                            Text("${customGroups.size}/100", color = palette.muted, fontSize = 10.sp)
-                        }
-                        Button(
-                            onClick = { openGroupEditor(null) },
-                            modifier = Modifier.fillMaxWidth(),
-                            enabled = groupLoadError == null && customGroups.size < SharedPreferencesCustomDhikrGroupRepository.MAX_GROUPS,
-                            colors = ButtonDefaults.buttonColors(containerColor = palette.accent, contentColor = palette.background)
-                        ) {
-                            Icon(Icons.Default.Add, contentDescription = null)
-                            Spacer(Modifier.width(7.dp))
-                            Text("إنشاء مجموعة جديدة")
-                        }
-                        if (groupLoadError != null) {
-                            Text(
-                                "تعذر قراءة المجموعات المحفوظة. لم نحذف أي بيانات؛ أعد المحاولة قبل إجراء تغييرات.",
-                                color = Color(0xFFCB6262), fontSize = 11.sp, lineHeight = 17.sp
-                            )
-                            OutlinedButton(
-                                onClick = {
-                                    runCatching { customGroupRepository.loadAll() }
-                                        .onSuccess { customGroups = it; groupLoadError = null }
-                                        .onFailure { groupLoadError = it.message ?: "تعذر قراءة المجموعات" }
-                                },
-                                modifier = Modifier.fillMaxWidth()
-                            ) { Icon(Icons.Default.Refresh, contentDescription = null); Spacer(Modifier.width(6.dp)); Text("إعادة المحاولة") }
-                        } else if (customGroups.isEmpty()) {
-                            Text("لسه ما أنشأتش مجموعات مخصصة. ابدأ بمجموعة تجمع الأذكار التي تحبها.", color = palette.muted, fontSize = 11.sp, lineHeight = 17.sp)
-                        } else {
-                            LazyColumn(
-                                state = customGroupsListState,
-                                modifier = Modifier.fillMaxWidth().heightIn(max = 360.dp),
-                                verticalArrangement = Arrangement.spacedBy(7.dp)
-                            ) {
-                                items(orderedCustomGroups, key = { it.id }) { group ->
-                                    val index = orderedCustomGroups.indexOfFirst { it.id == group.id }
-                                    val groupTint = runCatching { Color(android.graphics.Color.parseColor(group.colorHex)) }.getOrDefault(palette.accent)
-                                    Row(
-                                        Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
-                                            .background(groupTint.copy(alpha = .10f))
-                                            .border(
-                                                if (activeCustomGroupDropTargetId == group.id) 2.5.dp else 1.dp,
-                                                if (activeCustomGroupDropTargetId == group.id) palette.accent.copy(alpha = .95f) else groupTint.copy(alpha = .32f),
-                                                RoundedCornerShape(14.dp)
-                                            )
-                                            .drawWithContent {
-                                                drawContent()
-                                                if (activeCustomGroupDropTargetId == group.id) {
-                                                    val inset = 8.dp.toPx()
-                                                    drawLine(
-                                                        color = palette.accent,
-                                                        start = androidx.compose.ui.geometry.Offset(inset, 2.dp.toPx()),
-                                                        end = androidx.compose.ui.geometry.Offset(size.width - inset, 2.dp.toPx()),
-                                                        strokeWidth = 4.dp.toPx(),
-                                                        cap = androidx.compose.ui.graphics.StrokeCap.Round
-                                                    )
-                                                }
-                                            }
-                                            .padding(10.dp),
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        Icon(
-                                            Icons.Default.DragHandle,
-                                            contentDescription = "اسحب لإعادة ترتيب المجموعة",
-                                            tint = palette.muted,
-                                            modifier = Modifier.size(22.dp).dhikrReorderDragHandle(
-                                                dhikrId = group.id,
-                                                listState = customGroupsListState,
-                                                visibleIds = orderedCustomGroups.map { it.id },
-                                                onDrop = { targetId -> moveCustomGroupTo(group.id, targetId) },
-                                                onTargetChanged = { activeCustomGroupDropTargetId = it }
-                                            )
-                                        )
-                                        Spacer(Modifier.width(7.dp))
-                                        Box(Modifier.width(5.dp).height(48.dp).clip(RoundedCornerShape(5.dp)).background(groupTint))
-                                        Spacer(Modifier.width(9.dp))
-                                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                            Text(group.name, color = palette.text, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                                            if (group.description.isNotBlank()) Text(group.description, color = palette.muted, fontSize = 10.sp, maxLines = 2, lineHeight = 14.sp)
-                                            Text("${group.dhikrIds.size} ذكر • لون مخصص", color = groupTint, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
-                                        }
-                                        Box {
-                                            IconButton(onClick = { dashboardGroupOrderMenuId = group.id }, modifier = Modifier.size(32.dp)) {
-                                                Icon(Icons.Default.SwapVert, contentDescription = "خيارات ترتيب المجموعة", tint = palette.muted)
-                                            }
-                                            DropdownMenu(
-                                                expanded = dashboardGroupOrderMenuId == group.id,
-                                                onDismissRequest = { dashboardGroupOrderMenuId = null }
-                                            ) {
-                                                DropdownMenuItem(
-                                                    text = { Text("رفع المجموعة") },
-                                                    enabled = index > 0,
-                                                    onClick = { dashboardGroupOrderMenuId = null; moveCustomGroup(group.id, -1) }
-                                                )
-                                                DropdownMenuItem(
-                                                    text = { Text("خفض المجموعة") },
-                                                    enabled = index < orderedCustomGroups.lastIndex,
-                                                    onClick = { dashboardGroupOrderMenuId = null; moveCustomGroup(group.id, 1) }
-                                                )
-                                            }
-                                        }
-                                        IconButton(onClick = { openGroupEditor(group) }) {
-                                            Icon(Icons.Default.Edit, contentDescription = "تعديل ${group.name}", tint = palette.accent)
-                                        }
-                                        IconButton(onClick = { pendingGroupDelete = group }) {
-                                            Icon(Icons.Default.DeleteOutline, contentDescription = "حذف ${group.name}", tint = Color(0xFFCB6262))
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
+                    ai.bfb.azkar.ui.groups.UserDhikrGroupManagementPanel(
+                        dhikrOptions = remember(adhkar) { adhkar.map { item -> item.id to item.title } },
+                        modifier = Modifier.fillMaxWidth()
+                    )
                 }
                 if (selectedSection == "items") {
                     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(palette.background.copy(alpha = .48f)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -6121,157 +5622,7 @@ private fun SettingsDialog(
                         }
                     }
                 }
-                if (groupEditorOpen) {
-                    AlertDialog(
-                        onDismissRequest = { groupEditorOpen = false },
-                        title = { Text(if (editingGroup == null) "مجموعة جديدة" else "تعديل المجموعة", color = palette.text, fontWeight = FontWeight.Bold) },
-                        text = {
-                            Column(
-                                Modifier.fillMaxWidth().heightIn(max = 490.dp).verticalScroll(rememberScrollState()),
-                                verticalArrangement = Arrangement.spacedBy(9.dp)
-                            ) {
-                                OutlinedTextField(
-                                    value = groupName,
-                                    onValueChange = { groupName = it.take(80) },
-                                    modifier = Modifier.fillMaxWidth(),
-                                    label = { Text("اسم المجموعة") },
-                                    singleLine = true
-                                )
-                                OutlinedTextField(
-                                    value = groupDescription,
-                                    onValueChange = { groupDescription = it.take(240) },
-                                    modifier = Modifier.fillMaxWidth(),
-                                    label = { Text("وصف اختياري") },
-                                    minLines = 2,
-                                    maxLines = 3
-                                )
-                                Text("اختار لون المجموعة", color = palette.text, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
-                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                    groupColorOptions.forEach { hex ->
-                                        val swatch = Color(android.graphics.Color.parseColor(hex))
-                                        Box(
-                                            Modifier.size(44.dp).clip(CircleShape).clickable { groupColor = hex },
-                                            contentAlignment = Alignment.Center
-                                        ) {
-                                            Box(
-                                                Modifier.size(26.dp).clip(CircleShape).background(swatch)
-                                                    .then(if (groupColor == hex) Modifier.border(3.dp, palette.text, CircleShape) else Modifier.border(1.dp, palette.muted.copy(alpha = .4f), CircleShape))
-                                            )
-                                        }
-                                    }
-                                }
-                                Row(
-                                    Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
-                                        .background(Color(android.graphics.Color.parseColor(groupColor)).copy(alpha = .12f))
-                                        .padding(10.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Box(Modifier.size(12.dp).clip(CircleShape).background(Color(android.graphics.Color.parseColor(groupColor))))
-                                    Spacer(Modifier.width(8.dp))
-                                    Text(groupName.ifBlank { "معاينة اسم المجموعة" }, color = palette.text, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                                    Spacer(Modifier.weight(1f))
-                                    Text("${groupDhikrIds.size} ذكر", color = palette.muted, fontSize = 10.sp)
-                                }
-                                HorizontalDivider(color = palette.accent.copy(alpha = .18f))
-                                Text("اختيار الأذكار داخل المجموعة", color = palette.text, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                                OutlinedTextField(
-                                    value = groupSearch,
-                                    onValueChange = { groupSearch = it.take(80) },
-                                    modifier = Modifier.fillMaxWidth(),
-                                    singleLine = true,
-                                    label = { Text("ابحث عن ذكر") },
-                                    leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) }
-                                )
-                                val groupMatches = remember(adhkar, groupSearch) {
-                                    val q = groupSearch.trim()
-                                    if (q.isBlank()) adhkar.take(100) else adhkar.filter { it.title.contains(q, true) || it.text.contains(q, true) }.take(100)
-                                }
-                                Text(if (groupSearch.isBlank()) "أول 100 ذكر • استخدم البحث لبقية الأذكار" else "${groupMatches.size} نتيجة", color = palette.muted, fontSize = 10.sp)
-                                Column(Modifier.heightIn(max = 190.dp).verticalScroll(rememberScrollState())) {
-                                    groupMatches.forEach { item ->
-                                        Row(
-                                            Modifier.fillMaxWidth().clickable {
-                                                groupDhikrIds = if (item.id in groupDhikrIds) groupDhikrIds - item.id else groupDhikrIds + item.id
-                                            }.padding(vertical = 3.dp),
-                                            verticalAlignment = Alignment.CenterVertically
-                                        ) {
-                                            Checkbox(
-                                                checked = item.id in groupDhikrIds,
-                                                onCheckedChange = { checked ->
-                                                    groupDhikrIds = if (checked) groupDhikrIds + item.id else groupDhikrIds - item.id
-                                                }
-                                            )
-                                            Text(item.title, color = palette.text, fontSize = 11.sp, maxLines = 2)
-                                        }
-                                    }
-                                }
-                            }
-                        },
-                        confirmButton = {
-                            TextButton(
-                                onClick = {
-                                    runCatching {
-                                        val now = System.currentTimeMillis()
-                                        val existing = editingGroup
-                                        val normalizedName = groupName.trim()
-                                        require(customGroups.none { it.id != existing?.id && it.name.equals(normalizedName, ignoreCase = true) }) {
-                                            "يوجد بالفعل مجموعة بالاسم نفسه؛ اختر اسمًا مختلفًا."
-                                        }
-                                        require(groupDhikrIds.all { selectedId -> adhkar.any { it.id == selectedId } }) {
-                                            "بعض الأذكار المحددة لم تعد موجودة؛ راجع الاختيار قبل الحفظ."
-                                        }
-                                        customGroupRepository.upsert(
-                                            CustomDhikrGroup(
-                                                id = existing?.id ?: UUID.randomUUID().toString(),
-                                                name = normalizedName,
-                                                dhikrIds = adhkar.filter { it.id in groupDhikrIds }.map { it.id },
-                                                createdAtEpochMillis = existing?.createdAtEpochMillis ?: now,
-                                                updatedAtEpochMillis = now,
-                                                description = groupDescription.trim(),
-                                                colorHex = groupColor
-                                            )
-                                        )
-                                        customGroups = customGroupRepository.loadAll()
-                                        groupLoadError = null
-                                        groupEditorOpen = false
-                                    }.onFailure { error ->
-                                        android.widget.Toast.makeText(
-                                            context,
-                                            error.message ?: "تعذر حفظ المجموعة",
-                                            android.widget.Toast.LENGTH_LONG
-                                        ).show()
-                                    }
-                                },
-                                enabled = groupName.isNotBlank() && groupDhikrIds.isNotEmpty()
-                            ) { Text("حفظ المجموعة") }
-                        },
-                        dismissButton = { TextButton(onClick = { groupEditorOpen = false }) { Text("إلغاء") } },
-                        containerColor = palette.surface
-                    )
-                }
-                if (pendingGroupDelete != null) {
-                    val targetGroup = pendingGroupDelete!!
-                    AlertDialog(
-                        onDismissRequest = { pendingGroupDelete = null },
-                        title = { Text("حذف المجموعة؟", color = palette.text, fontWeight = FontWeight.Bold) },
-                        text = { Text("سيتم حذف «${targetGroup.name}» من مجموعاتك فقط. الأذكار الأصلية وسجل العدّ لن يتأثرا.", color = palette.muted) },
-                        confirmButton = {
-                            TextButton(onClick = {
-                                runCatching {
-                                    customGroupRepository.delete(targetGroup.id)
-                                    customGroups = customGroupRepository.loadAll()
-                                    groupLoadError = null
-                                }.onFailure { error ->
-                                    groupLoadError = error.message ?: "تعذر حذف المجموعة"
-                                    android.widget.Toast.makeText(context, groupLoadError, android.widget.Toast.LENGTH_LONG).show()
-                                }
-                                pendingGroupDelete = null
-                            }) { Text("حذف المجموعة", color = Color(0xFFCB6262)) }
-                        },
-                        dismissButton = { TextButton(onClick = { pendingGroupDelete = null }) { Text("احتفاظ") } },
-                        containerColor = palette.surface
-                    )
-                }
+
             }
         },
         confirmButton = { TextButton(onClick = { globalText.toIntOrNull()?.takeIf { it > 0 }?.let(onSetGlobal); onDismiss() }) { Text("حفظ وإغلاق") } },
