@@ -1,3 +1,19 @@
+## Approved full Android architecture refactor — 2026-12-11
+
+The user explicitly authorizes full decomposition/refactoring of `MainActivity.kt` and related Android source responsibilities. This supersedes the earlier restriction against changing `MainActivity.kt`. The controlling condition is **zero loss of existing functionality**; optimization and professional coordination between app features and services are required.
+
+Implementation policy:
+- Refactor incrementally on isolated branches/stacked PRs; do not perform a single high-risk rewrite.
+- Preserve all existing public/internal contracts until callers are migrated and verified.
+- Preserve data formats, IDs, SharedPreferences keys, database schemas, notification IDs/channels, deep links, widget actions, service intents, permission flows, and backup/sync compatibility.
+- Separate UI, navigation, state ownership, domain logic, repositories, and Android platform services; do not move Android lifecycle work into composables.
+- Add tests before changing behavior; performance claims require measurable evidence.
+- No feature removal, version/build/package-ID/signing change, APK/release build, installation, or merge is authorized merely by this refactor approval.
+
+Canonical plan: `docs/ANDROID_ARCHITECTURE_REFACTOR.md`.
+
+---
+
 # Architecture & Product Decisions
 
 ## Daily Plan & Dhikr — merged and CI-validated (2026-12-07)
