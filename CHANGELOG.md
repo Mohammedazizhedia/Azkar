@@ -1502,3 +1502,9 @@ Quran metadata provenance audit
 | Hijri occasion matcher/resolver + tests | PR #103 head 810cdc0c17d3d1bbddc9a94e7254c6b64accde97 | Pure Kotlin/JVM; explicit structured triggers only (no free-text guessing); uses existing IslamicCalendarEngine and content trigger contracts; bounded 1..366 day window and -2..+2 offset. | MIGRATED to core-domain; Android occasion screen and preferences remain app-owned. | Source copied from reviewed latest PR; exact-head CI pending. |
 
 Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin test files. This is a file count, not a feature-completion percentage. No user records, repetition progress, personalization keys, app identity, version, signing configuration, or APK outputs were changed.
+
+
+## Hijri occasion trigger dependency repair (2026-12-11)
+- CI run `48854930233` identified a missing structured trigger contract after selective migration of the occasion matcher/resolver.
+- Added `HijriOccasionTrigger.kt` to `:core-domain`, preserving its existing package and JSON contract; exact-head CI must confirm compilation and regression tests.
+- No APK/Release artifact was produced; no merge or main-branch changes.
