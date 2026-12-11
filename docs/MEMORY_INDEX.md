@@ -1,6 +1,6 @@
 # Azkar — Project Memory Index
 
-**Updated:** 2026-12-11 12:31 UTC  
+**Updated:** 2026-12-11 12:50 UTC  
 **Canonical main:** `189c471dcf6932bc8c57a896dddc6657093b8651`  
 **Identity:** `ai.bfb.azkar` · `0.3.0-dev` · build `10`.
 
@@ -47,10 +47,19 @@
 - Project documentation recovery: [Draft PR #121](https://github.com/Mohammedazizhedia/Azkar/pull/121), head `327f043b7356c9b41b3e05a9029669653a46721e`; latest docs-only CI #48783063900 pending; not merged.
 - Live inventory: 105 branches / 95 PRs / 24 open PRs; the archive index retains the earlier 103-branch / 93-PR snapshot.
 
-- MainActivity chain: #103–109 (stacked; not on main).
-- Prayer chain: #99–112 (stacked; #100 is a divergent alternative).
-- Independent code candidates: #92–95, #97, #101.
-- Overlapping docs PRs: #91, #96, #102, #113; reconcile together.
-- #98 overlaps with and is an ancestor of #103; do not merge separately.
+- MainActivity chain: #103–109 is represented in consolidated source candidate #122; not merged to main.
+- Prayer chain: #99–112 is represented in #122; #100 was closed unmerged as a divergent alternative superseded by #99.
+- Cleanup #92–94 is ported into #122; #95, #97 and #101 are represented in #122. Standalone PRs remain open only as provenance until #122 is accepted.
+- Documentation PRs #91, #96, #102 and #113 are consolidated in #121; do not merge them independently.
+- #98 overlaps with and is an ancestor of #103; its work is represented in #122, so do not merge separately.
 
 See the recovery audit and active roadmap for exact SHAs, CI evidence and remaining gates.
+
+
+## Recovery consolidation status — 2026-12-11 12:50 UTC
+
+- PR #121 is the sole documentation/archive candidate; PR #122 is the sole source integration candidate. Both are Draft/open/unmerged.
+- PR #122 latest reviewed head at this checkpoint: `4a09e39fc9b9877f696d8155be91d1b3b7c3b2c4`; exact-head CI pending. Earlier head `bad5657...` passed, but does not validate the later group-order guard or cleanup.
+- PR #121 latest docs candidate has its own pending exact-head CI.
+- #91/#96/#102/#113 docs are consolidated into #121. #92–#94 cleanup is ported into #122. Keep original PRs/branches until their replacement candidate is accepted.
+- Current P0 blockers: source-file status must not grant internal VERIFIED; Move vs Copy must preserve placement identity/progress; empty custom group definitions need independent persistence. See #2, #8, #14 and #114.
