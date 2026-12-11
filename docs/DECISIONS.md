@@ -1,3 +1,13 @@
+## 2026-12-11 — Single source of truth and archive policy
+
+- `main` is the only canonical production source baseline; open PR branches are proposals until reviewed and integrated.
+- Keep one concise root `PROJECT_STATE.md` for current facts, one root `ROADMAP.md` for active work, one `docs/HANDOVER.md` for resumption, and one `docs/MEMORY_INDEX.md` for routing. Do not append duplicate status snapshots to all of them.
+- Preserve historical status files, stale branches, and superseded PR evidence under `docs/archive/` or the branch retention index. Archive is not deletion.
+- Old references should resolve to a short pointer to the canonical document. Keep archived copies byte-for-byte with their source blob SHA.
+- Archive/branch deletion is prohibited until final application review, CI, data-integrity checks, target-device acceptance and explicit user approval.
+
+---
+
 # Architecture & Product Decisions
 
 ## Daily Plan & Dhikr — merged and CI-validated (2026-12-07)
