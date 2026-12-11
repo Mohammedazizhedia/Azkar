@@ -40,6 +40,8 @@
 
 ## Current open PR structure
 
+- Consolidated source candidate: [Draft PR #122](https://github.com/Mohammedazizhedia/Azkar/pull/122); exact-head CI pending, not merged.
+
 - Project documentation recovery: [Draft PR #121](https://github.com/Mohammedazizhedia/Azkar/pull/121); not merged.
 
 - MainActivity chain: #103–109 (stacked; not on main).
