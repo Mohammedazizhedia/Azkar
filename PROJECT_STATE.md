@@ -10,7 +10,7 @@
 - Target ownership: source taxonomy stays in versioned content package; user groups and all personal progress/settings stay in separate user-owned storage.
 - V2 content contract is drafted in `docs/rebuild/CONTENT_PACKAGE_V2_DESIGN.md`; draft JSON Schema and synthetic fixture are committed under `docs/rebuild/drafts/`. JSON Schema semantic validation, real V1 golden fixtures, and implementation remain pending.
 - PR #122 importer review: explicit timing/occasion metadata and no-invented-ijtihadi-count behavior are valuable; generic `ذكر` title fallback is a regression. Both JSON/XLSX importer candidates are REWORK until useful fallback labels and fixture coverage are restored.
-- PR #122 PR description says combined exact-head CI is pending; PR #123 also reports exact-head CI pending. No CI success is assumed.
+- Exact-head CI verified: PR #122 run `48786019437` FAILED in combined unit-test/Android-test-compilation/Kotlin-compilation/lint step; APK job skipped; root cause not yet available. PR #123 run `48810070199` PASSED its Kotlin/tests/lint verification; APK job skipped. Neither result is CI for the clean rebuild branch.
 - No application source code migrated or modified. No build, CI, APK, device test, merge, archive deletion, or release is claimed.
 - Next: finalize V2 schema/fixtures, map every V1 importer/exporter and preference key, then proceed to clean architecture skeleton.
 
