@@ -1450,3 +1450,8 @@ Quran metadata provenance audit
 - Fixed two reminder-window test fixtures that previously generated negative timestamps; production guards remain unchanged.
 - Preserved the current Quran reader/Mushaf path and excluded unrelated PR #80 publisher/workflow changes.
 - Pending exact-head CI and review. Not merged; no APK or device test.
+
+## 2026-12-11 — Clean rebuild V1 content contract audit
+- Added a baseline audit of V1 content models, codec, validator, JSON Schema, JSON/XLSX importers, selected-record export, custom-group storage, and personalization persistence.
+- Recorded compatibility boundaries, legacy user-data keys, and the distinction between selected-record export and lossless package backup.
+- Documentation-only on the isolated rebuild branch; no app source, build, CI, APK, or device behavior changed.
