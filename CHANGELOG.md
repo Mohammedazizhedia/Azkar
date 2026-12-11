@@ -1,3 +1,13 @@
+## 2026-12-11 — Group taxonomy Pass B and V2 contract design
+
+- Completed the integration review of PR #122 groupOrder/placement operations, PR #123 group definitions, and the baseline user-group repository.
+- Approved target ownership: source taxonomy is part of versioned source content; user-defined groups remain separate user-owned data.
+- Classified PR #123 model and PR #122 opaque groupOrder as REWORK; placement operations remain DEFER/REWORK pending destination validation.
+- Added ADR-RB-002 and a V2 content package contract/migration design. No source code or user data was changed.
+- V2 JSON Schema, golden fixtures, user-group migration, implementation, and tests remain pending. No build or CI is claimed.
+
+---
+
 ## 2026-12-11 — Initial repository inventory and architecture review
 
 - Captured the complete recursive baseline tree: 463 entries / 343 files; inventoried 108 branches and 96 pull requests returned by GitHub.
