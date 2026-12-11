@@ -53,6 +53,7 @@ Personal notes are currently stored locally in plaintext. Encrypted local storag
 - [Active roadmap](ROADMAP.md)
 - [Project recovery audit](docs/PROJECT_RECOVERY_AUDIT_2026-12-11.md)
 - [Documentation consolidation PR #121](https://github.com/Mohammedazizhedia/Azkar/pull/121) — Draft, not merged.
+- [Source integration PR #122](https://github.com/Mohammedazizhedia/Azkar/pull/122) — Draft, not merged; includes selected validated feature/optimization chains.
 - [Memory routing index](docs/MEMORY_INDEX.md)
 - [Current handover](docs/HANDOVER.md)
 - [Engineering decisions](docs/DECISIONS.md)
