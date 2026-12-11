@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bfb.ai/schemas/azkar-user-dhikr-groups-v2.schema.json",
+  "title": "Azkar User Dhikr Groups V2",
+  "description": "User-owned two-level group tree. Canonical Dhikr content and user progress are stored separately.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "groups"],
+  "properties": {
+    "schemaVersion": { "const": 2 },
+    "groups": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/group" }
+    }
+  },
+  "$defs": {
+    "group": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "dhikrIds",
+        "createdAt",
+        "updatedAt",
+        "parentId",
+        "position",
+        "description",
+        "colorHex"
+      ],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "dhikrIds": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        },
+        "createdAt": { "type": "integer", "minimum": 1 },
+        "updatedAt": { "type": "integer", "minimum": 1 },
+        "parentId": {
+          "type": ["string", "null"],
+          "minLength": 1
+        },
+        "position": { "type": "integer", "minimum": 0 },
+        "description": { "type": "string", "maxLength": 240 },
+        "colorHex": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" }
+      }
+    }
+  }
+}
