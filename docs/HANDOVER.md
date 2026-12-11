@@ -68,3 +68,12 @@
 4. PR #122's domain Move helper preserves identity, but its current matrix save path creates a new ID for destination membership. Empty groups/subgroups also lack independent durable definitions. These are real blockers; the candidate's group drag-and-drop and ordering code should be reused only after repository round-trip proof.
 5. The candidate's stable O(n log n) Dhikr ordering comparator is a useful optimization, pending exact-head CI/regression validation. No application source has been modified by the reconstruction setup.
 6. PR #121's run #48800507434 passed only at its earlier head `214a22e1d71f5419734ddeabce65ac4700b1c810`; later docs commits need fresh exact-head CI. PR #122 remains Draft and failed Kotlin compilation on head `482ccab0eae376978a325f9b3904907f127f6571`.
+
+
+## Latest reconstruction handover — 2026-12-11 14:45 UTC
+
+- Order-scope and content-import utility branches are ancestors of PR #122, so the candidate is ahead of them by 31 and 35 commits respectively. Do not pick branch sources by their names or timestamps.
+- V11 source audit says not religiously verified; JSON/XLSX importer currently promotes source reliability labels to editorial VERIFIED. Treat as P0.
+- Main XLSX importer has important fail-closed and secure XML/ZIP protections; preserve them. The candidate adds tests and importer behavior that should be compared selectively.
+- Move identity, independent group/subgroup persistence, count override transaction/recovery and source-vs-editorial provenance are the REBUILD-001 blockers.
+- Next: finish archive and active-PR evidence review, then write acceptance tests and a migration-safe storage contract. Do not implement yet.
