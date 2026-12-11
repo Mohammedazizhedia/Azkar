@@ -41,11 +41,14 @@ class UserDhikrGroupManagementControllerTest {
         controller.create("root-b", "ب", 11L)
         controller.create("child", "فرعية", 12L, parentId = "root-a")
         controller.addDhikr("child", "d1", 13L)
+        controller.addDhikr("root-a", "d2", 14L)
+        controller.moveDhikr("root-a", "root-b", "d2", 15L)
 
-        controller.moveSubgroup("child", "root-b", 14L)
+        controller.moveSubgroup("child", "root-b", 16L)
         controller.reorderSiblings(null, listOf("root-b", "root-a"))
         val beforeDelete = controller.load()
         assertEquals("root-b", beforeDelete.groups.single { it.id == "child" }.parentId)
+        assertEquals(listOf("d2"), beforeDelete.groups.single { it.id == "root-b" }.dhikrIds)
         assertEquals(listOf("root-b", "root-a"), beforeDelete.groups.filter { it.parentId == null }.map { it.id })
 
         assertThrows(IllegalArgumentException::class.java) { controller.delete("root-b") }

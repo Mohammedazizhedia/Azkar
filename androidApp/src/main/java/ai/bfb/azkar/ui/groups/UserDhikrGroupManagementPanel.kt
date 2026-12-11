@@ -83,6 +83,7 @@ fun UserDhikrGroupManagementPanel(
     var groupDescription by remember { mutableStateOf("") }
     var groupColor by remember { mutableStateOf("#2F8F78") }
     var memberOrder by remember { mutableStateOf<List<String>>(emptyList()) }
+    var movingDhikrId by remember { mutableStateOf<String?>(null) }
     val groupColorOptions = listOf("#2F8F78", "#3976B8", "#8B68B8", "#C16C83", "#C18A43", "#568A62", "#477E91", "#6D7788")
     var groupEditorOpen by remember { mutableStateOf(false) }
     var pendingMembersGroup by remember { mutableStateOf<UserDhikrGroup?>(null) }
@@ -292,6 +293,29 @@ fun UserDhikrGroupManagementPanel(
                                 IconButton(onClick = {
                                     if (orderIndex >= 0 && orderIndex < memberOrder.lastIndex) memberOrder = memberOrder.toMutableList().also { java.util.Collections.swap(it, orderIndex, orderIndex + 1) }
                                 }, enabled = orderIndex >= 0 && orderIndex < memberOrder.lastIndex, modifier = Modifier.size(28.dp)) { Icon(Icons.Default.ArrowDownward, contentDescription = "خفض الذكر") }
+                                Box {
+                                    IconButton(
+                                        onClick = { movingDhikrId = id },
+                                        enabled = tree.groups.any { it.id != group.id && id !in it.dhikrIds },
+                                        modifier = Modifier.size(28.dp)
+                                    ) { Icon(Icons.Default.SwapHoriz, contentDescription = "نقل الذكر إلى مجموعة أخرى") }
+                                    DropdownMenu(
+                                        expanded = movingDhikrId == id,
+                                        onDismissRequest = { movingDhikrId = null }
+                                    ) {
+                                        tree.groups.filter { it.id != group.id && id !in it.dhikrIds }.forEach { destination ->
+                                            DropdownMenuItem(
+                                                text = { Text("نقل إلى ${destination.name}") },
+                                                onClick = {
+                                                    movingDhikrId = null
+                                                    mutate { controller.moveDhikr(group.id, destination.id, id, System.currentTimeMillis()) }
+                                                    memberSelection = memberSelection - id
+                                                    memberOrder = memberOrder - id
+                                                }
+                                            )
+                                        }
+                                    }
+                                }
                             }
                         }
                     }
