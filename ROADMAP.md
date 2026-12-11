@@ -11,6 +11,7 @@
 | Project recovery / documentation consolidation | In progress | This branch | Establish one current state, roadmap and handover; preserve old snapshots. |
 | Data integrity, corruption recovery and stable Dhikr identity | 10% | [#114](https://github.com/Mohammedazizhedia/Azkar/issues/114), related #11/#13/#14 | Audit stores, atomic writes, recovery states, migration rollback and failure-injection tests. |
 | Local security, privacy and encrypted backup foundation | 5% | [#115](https://github.com/Mohammedazizhedia/Azkar/issues/115) | Threat model and data-flow inventory first; no schema migration or cloud sync before a safe plan. |
+| Encyclopedia manager, placement operations and Hijri occasions | 60% | PR #103–109 candidate | Complete the full manager UI: canonical/personal edit rules, group/subgroup operations, move/copy/reorder, independent placement settings, count/progress snapshots, and explicit occasion-to-plan user confirmation. Current branch screens are partial and not on main. |
 | V11 import reliability | 60% | [#4](https://github.com/Mohammedazizhedia/Azkar/issues/4) | Verify JSON/CSV/multi-sheet XLSX picker-to-stage flow with real workbook and Android SAF providers. |
 | Encyclopedia editorial/religious review | 20% | [#8](https://github.com/Mohammedazizhedia/Azkar/issues/8) | Human source-by-source review; technical import status is not religious authentication. |
 | Main UX and navigation redesign | 30% | [#2](https://github.com/Mohammedazizhedia/Azkar/issues/2) | Density, navigation hierarchy, RTL and phone/tablet acceptance. |
