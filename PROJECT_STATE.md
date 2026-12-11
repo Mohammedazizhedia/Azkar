@@ -2456,3 +2456,12 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - SharedPreferencesUserDhikrGroupRepository reads V2 when present; otherwise it reads the existing V1 repository. Saves atomically write V2 plus a flattened V1 downgrade projection. Empty groups and subgroup structure remain fully represented in V2; V1 projection omits empty roots and flattens subgroup members into their root.
 - A corrupt V2 value is surfaced as an error; the adapter does not silently fall back to V1 or overwrite either key.
 - Exact-head CI has not yet run for this staging branch. No UI/DI call sites are connected and no preference data has been modified on a device.
+
+
+## Hierarchical user-group downgrade conflict guard — 2026-12-11
+- Pre-change exact-head CI run 48862715096 completed successfully: Kotlin/unit tests, Android test compilation, Debug/Release Kotlin compilation, Lint, Quran source validation and stable Debug-keystore verification passed; APK job was skipped.
+- SharedPreferencesUserDhikrGroupRepository now stores SHA-256 of the exact V1 compatibility projection in the same SharedPreferences commit as V1 and V2.
+- When V2 exists, load decodes V2 and verifies that current V1 still matches the recorded projection fingerprint. Missing V1, missing fingerprint, or mismatch throws an explicit fail-closed error; neither stored version is overwritten or automatically selected for reconciliation.
+- Corrupt V2 remains a codec failure before projection checks.
+- Android tests cover changed V1 preservation, missing fingerprint, unchanged projection, and corrupt V2.
+- This protection change requires a new exact-head CI run. Repository is still not connected to DI/UI; no device preferences or user data were read/written; no APK/Release, merge, or main update.

@@ -194,3 +194,11 @@ No changes to custom_dhikr_groups_v1, azkar_custom_groups, personalization keys,
 | SharedPreferencesUserDhikrGroupRepository.kt + Android tests | New Android adapter | V2 canonical key; V1 read compatibility; atomic V2 + flattened V1 projection; corrupt V2 fails closed | Device data untouched; no DI/UI call sites yet; real-device backup/read-only migration review pending | STAGING / CI PENDING | work/dhikr-placement-domain-2026-12-11 |
 
 V1 storage key custom_dhikr_groups_v1 and preference file azkar_custom_groups are preserved. The adapter has not been deployed or run against the user's device data. No destructive migration or preference clearing is authorized.
+
+
+## User-owned group downgrade conflict guard — 2026-12-11
+| Candidate | Pass A | Pass B | Disposition | Evidence |
+|---|---|---|---|---|
+| SharedPreferencesUserDhikrGroupRepository + Android tests | SHA-256 fingerprint is computed from exact UTF-8 V1 projection bytes; fingerprint, V1 and V2 are committed atomically. V2 is decoded before compatibility validation so malformed canonical JSON remains a codec error. | If V1 is absent/changed or fingerprint is absent, loading fails closed and preserves both payloads. No automatic V1/V2 winner selection; no device data touched. | IMPLEMENTED — exact-head CI pending | Added tests for changed V1, missing fingerprint, unchanged projection and corrupt V2. Pre-change exact-head CI: run 48862715096 passed; APK job skipped. |
+
+The fingerprint is a conflict detector, not a merge mechanism. Explicit recovery/reconciliation is still required before any rollout to device data.

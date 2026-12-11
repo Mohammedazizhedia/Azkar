@@ -1542,3 +1542,10 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - Added a SharedPreferences adapter using custom_dhikr_groups_v2 as canonical storage while retaining custom_dhikr_groups_v1 as a flattened downgrade-compatibility projection. Corrupt V2 is surfaced and never silently replaced by V1.
 - Added Android storage tests for V1 read compatibility, V2 round-trip, flattened V1 projection, and corrupt-V2 safety.
 - This work remains on work/dhikr-placement-domain-2026-12-11 pending exact-head CI. No existing V1 key was cleared and no device data was touched.
+
+
+## 2026-12-11 — Hierarchical dhikr downgrade-conflict protection
+- Exact-head CI run 48862715096 passed the Kotlin/tests/Android test compilation/Lint and Quran source checks; stable Debug-keystore verification passed. APK job skipped; no APK/Release output.
+- Added an atomic SHA-256 fingerprint for the V1 compatibility projection alongside V2/V1 saves.
+- V2 loading now rejects changed, missing, or un-fingerprinted V1 compatibility data rather than silently losing edits made by an older app version. Corrupt V2 remains fail-closed.
+- Added Android regression coverage. This source change awaits its own exact-head CI; device preferences remain untouched and no UI/DI wiring is claimed.

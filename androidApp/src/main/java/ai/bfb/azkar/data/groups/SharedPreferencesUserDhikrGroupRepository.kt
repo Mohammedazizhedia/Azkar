@@ -2,6 +2,7 @@ package ai.bfb.azkar.data.groups
 
 import android.content.Context
 import android.content.SharedPreferences
+import java.security.MessageDigest
 import ai.bfb.azkar.domain.groups.LegacyCustomDhikrGroupMigration
 import ai.bfb.azkar.domain.groups.UserDhikrGroup
 import ai.bfb.azkar.domain.groups.UserDhikrGroupJsonCodec
@@ -24,7 +25,12 @@ class SharedPreferencesUserDhikrGroupRepository(
     @Synchronized
     override fun loadTree(): UserDhikrGroupTree {
         val current = preferences.getString(KEY_GROUPS_V2, null)
-        if (current != null) return UserDhikrGroupJsonCodec.decode(current)
+        if (current != null) {
+            // Decode first so corrupt canonical data remains a clear codec failure.
+            val tree = UserDhikrGroupJsonCodec.decode(current)
+            verifyLegacyProjectionHasNotChanged()
+            return tree
+        }
 
         val legacy = legacyRepository.loadAll()
         return LegacyCustomDhikrGroupMigration.fromLegacy(legacy)
@@ -39,8 +45,29 @@ class SharedPreferencesUserDhikrGroupRepository(
             preferences.edit()
                 .putString(KEY_GROUPS_V2, canonicalJson)
                 .putString(KEY_GROUPS_V1, legacyJson)
+                .putString(KEY_GROUPS_V1_PROJECTION_SHA256, sha256(legacyJson))
                 .commit()
         ) { "Unable to persist user group tree" }
+    }
+
+    /**
+     * An older app version can still edit V1 while V2 exists. Never silently
+     * prefer stale V2 or import a lossy V1 projection: surface the conflict and
+     * preserve both values for an explicit recovery/reconciliation flow.
+     */
+    private fun verifyLegacyProjectionHasNotChanged() {
+        val currentV1 = preferences.getString(KEY_GROUPS_V1, null)
+            ?: throw IllegalStateException(
+                "Legacy dhikr groups are missing while V2 exists; explicit recovery is required"
+            )
+        val expectedFingerprint = preferences.getString(KEY_GROUPS_V1_PROJECTION_SHA256, null)
+            ?: throw IllegalStateException(
+                "Legacy dhikr groups have no V2 projection fingerprint; explicit recovery is required"
+            )
+        val actualFingerprint = sha256(currentV1)
+        check(actualFingerprint == expectedFingerprint) {
+            "Legacy dhikr groups changed after the last V2 save; explicit reconciliation is required"
+        }
     }
 
     private fun encodeLegacyProjection(tree: UserDhikrGroupTree): String {
@@ -73,7 +100,13 @@ class SharedPreferencesUserDhikrGroupRepository(
     companion object {
         const val PREFERENCES_NAME = "azkar_custom_groups"
         const val KEY_GROUPS_V2 = "custom_dhikr_groups_v2"
+        const val KEY_GROUPS_V1_PROJECTION_SHA256 = "custom_dhikr_groups_v1_projection_sha256"
         private const val KEY_GROUPS_V1 = "custom_dhikr_groups_v1"
         const val MAX_GROUPS = 100
+
+        private fun sha256(value: String): String {
+            val digest = MessageDigest.getInstance("SHA-256").digest(value.toByteArray(Charsets.UTF_8))
+            return digest.joinToString(separator = "") { byte -> "%02x".format(byte) }
+        }
     }
 }

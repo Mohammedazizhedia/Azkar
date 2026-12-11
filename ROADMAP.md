@@ -1546,3 +1546,13 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - [ ] Exact-head CI for work/dhikr-placement-domain-2026-12-11.
 - [ ] Wire repository into dependency injection and management UI only after CI passes; preserve progress keyed by Dhikr/placement IDs.
 - [ ] Verify migration against real device preference data using a backup/read-only inspection before any write rollout.
+
+
+## User-group downgrade conflict protection — 2026-12-11
+- [x] Confirm exact-head CI for pre-protection head 43780be1918f71f456c2879fe60dfd70896b35ed passed (run 48862715096); APK job skipped.
+- [x] Record SHA-256 of the exact V1 compatibility projection in the same atomic save as V2 and V1.
+- [x] Fail closed on V1 mismatch, missing V1, or missing fingerprint; do not choose either version or overwrite stored values automatically.
+- [x] Add Android regression tests for changed V1, missing fingerprint, unchanged V1, and corrupt V2.
+- [ ] Exact-head CI for this protection commit.
+- [ ] Only after green CI: map Compose/navigation/state ownership and integrate hierarchical group management into the existing UI.
+- [ ] Keep device migration read-only until a backup-backed reconciliation plan is reviewed.

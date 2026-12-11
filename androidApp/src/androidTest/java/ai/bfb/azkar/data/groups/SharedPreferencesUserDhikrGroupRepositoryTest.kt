@@ -71,6 +71,48 @@ class SharedPreferencesUserDhikrGroupRepositoryTest {
     }
 
     @Test
+    fun changedV1ProjectionFailsClosedAndPreservesBothVersions() {
+        val now = System.currentTimeMillis()
+        repository.saveTree(UserDhikrGroupTree(listOf(
+            UserDhikrGroup("root", "الأصلية", listOf("d1"), now, now, position = 0)
+        )))
+        val originalV2 = preferences.getString(
+            SharedPreferencesUserDhikrGroupRepository.KEY_GROUPS_V2, null
+        )
+        val changedV1 = org.json.JSONArray().put(
+            org.json.JSONObject()
+                .put("id", "root")
+                .put("name", "تعديل من إصدار قديم")
+                .put("dhikrIds", org.json.JSONArray().put("d1").put("d2"))
+                .put("createdAt", now)
+                .put("updatedAt", now + 1)
+        ).toString()
+        preferences.edit().putString("custom_dhikr_groups_v1", changedV1).commit()
+
+        assertThrows(IllegalStateException::class.java) { repository.loadTree() }
+        assertEquals(originalV2, preferences.getString(
+            SharedPreferencesUserDhikrGroupRepository.KEY_GROUPS_V2, null
+        ))
+        assertEquals(changedV1, preferences.getString("custom_dhikr_groups_v1", null))
+    }
+
+    @Test
+    fun v2WithoutProjectionFingerprintFailsClosed() {
+        val now = System.currentTimeMillis()
+        repository.saveTree(UserDhikrGroupTree(listOf(
+            UserDhikrGroup("root", "مجموعة", listOf("d1"), now, now, position = 0)
+        )))
+        preferences.edit().remove(
+            SharedPreferencesUserDhikrGroupRepository.KEY_GROUPS_V1_PROJECTION_SHA256
+        ).commit()
+
+        assertThrows(IllegalStateException::class.java) { repository.loadTree() }
+        assertTrue(preferences.getString(
+            SharedPreferencesUserDhikrGroupRepository.KEY_GROUPS_V2, null
+        ) != null)
+    }
+
+    @Test
     fun corruptV2DoesNotFallBackToV1OrOverwriteLegacyData() {
         val now = System.currentTimeMillis()
         val legacy = org.json.JSONArray().put(
