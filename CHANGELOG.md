@@ -2,7 +2,7 @@
 
 - User authorized full `MainActivity.kt` decomposition and additional optimization, with a strict no-functionality-loss requirement.
 - Created stacked Draft PR [#103](https://github.com/Mohammedazizhedia/Azkar/pull/103) from the current encyclopedia-management feature branch.
-- Extracted the shared `Dhikr` UI model into `presentation/model/DhikrUiModel.kt` and color/contrast helpers into `presentation/theme/ColorContrast.kt`, preserving their fields and algorithms.
+- Extracted the shared `Dhikr` UI model into `presentation/model/DhikrUiModel.kt`, color/contrast helpers into `presentation/theme/ColorContrast.kt`, and editorial-status color mapping into `presentation/content/EditorialStatusColors.kt`, preserving fields and mappings.
 - No CI result has yet been observed for the latest PR head. No merge, APK, release, installation, version/build, package ID or signing change.
 
 ---
