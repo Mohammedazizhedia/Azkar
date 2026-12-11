@@ -2,14 +2,14 @@
 
 **BFB.AI · Arabic-first native application**
 
-Azkar is an Arabic-first adhkar application under active development. The repository contains implemented Android workflows for adhkar, counters, content review, custom groups, multi-item sharing/export, analytics, and configurable widgets. Current `main` source has not been validated by a fresh build/test run; the last successful evaluation build is historical evidence only. Quran task progress now preserves malformed stored data and surfaces a selected-date read error; the regression instrumentation source is not yet executed. Physical-device acceptance remains pending.
+Azkar is an Arabic-first adhkar application under active development. The repository contains implemented Android workflows for adhkar, counters, content review, custom groups, multi-item sharing/export, analytics, and configurable widgets. Current main source baseline is `189c471dcf6932bc8c57a896dddc6657093b8651`. The application source was validated by successful exact-head CI run [#48773721147](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48773721147) on documentation-only PR #113, which contains the same app source as main. That workflow did not build an APK. Physical-device acceptance remains pending.
 
 ## Implemented source capabilities
 
 - Kotlin + Jetpack Compose Android app; application ID: ai.bfb.azkar.
 - Arabic-first RTL home with morning, evening, after-prayer, general, and favorites filters.
 - Versioned JSON content packages with draft staging, review, diff, approval, history, and rollback.
-- Approved local content takes precedence; bundled first-batch DRAFT is a clearly labelled fallback. The first batch contains 47 canonical records / 46 placements and remains unverified.
+- Approved local content takes precedence; bundled V11 is the canonical technical source. Its current projection baseline is 288 canonical records / 347 placements / 25 sections (291 raw source records). Religious/editorial review remains open; technical validation is not authentication.
 - Counter progress persistence, selectable repetition alternatives, progress-preserving target changes, Focus Mode recovery, favorites, and local personal notes.
 - Multi-select individual adhkar, current collection, several built-in groups, and reusable custom groups.
 - Multi-format Android Sharesheet sharing and TXT, Markdown, JSON, CSV, and HTML export. CSV includes UTF-8 BOM and spreadsheet formula-injection mitigation.
@@ -27,10 +27,10 @@ Azkar is an Arabic-first adhkar application under active development. The reposi
 - Final visual mockups, user design approval, Arabic typography/diacritics review, full accessibility audit, and phone/tablet UI verification remain open.
 - Prayer location is opt-in: the user can select a curated Egyptian city or enter coordinates manually. Calculated prayer times are estimates and require comparison with official local timetables. Local-file Adhan selection, per-prayer settings, and Android foreground playback source are implemented, but alarm delivery, URI persistence, audio focus, and physical-device playback remain unverified.
 - Android may defer widget refresh. Countdown updates are best-effort, not minute-accurate. Widget resizing and multi-instance behavior need physical-device testing.
-- Direct XLSX import is source-implemented for the first worksheet; real Excel/LibreOffice compatibility validation remains open.
+- Direct XLSX import is source-implemented for eligible category worksheets and the consolidated-sheet path with bounded ZIP/XML parsing; real Excel/LibreOffice and Android SAF picker-to-stage validation remain open.
 - Content batch 1 is still DRAFT and unverified. No religious text or attribution is claimed to be editorially approved.
 - Personal notes are stored locally in plaintext. Encrypted backup/restore, sync, and full security review are not implemented.
-- A complete licensed Quran/Hafs, tafsir, and recitation package, and native HarmonyOS application/widgets are not yet present. The repository currently contains Android Kotlin/Compose source only.
+- A signed Quran catalog and source packages are published on the `quran-content` branch (Tanzil Hafs text and Quran.ws Madinah page package entry). App-side download/signature acceptance, installation, offline reading and device validation remain open. Tafsir/recitation packages are not installed. Native HarmonyOS ArkTS/ArkUI source is not present; this repository contains Android Kotlin/Compose source only.
 - Professional additions such as Azkar Intelligence, Smart Counter Recovery, Content Integrity Center, design preset marketplace, and compatibility diagnostics remain open.
 
 ## Project status and continuity
@@ -74,7 +74,7 @@ Release signing material is supplied through GitHub Secrets/environment variable
 
 
 
-- Import accepts JSON content packages, Excel-compatible CSV, and bounded first-worksheet XLSX workbooks. XLSX compatibility still requires testing with real Excel/LibreOffice files; imports remain DRAFT until review.
+- Import accepts JSON content packages, Excel-compatible CSV, and bounded multi-worksheet XLSX workbooks. Real Excel/LibreOffice and Android SAF provider compatibility still require testing; imports remain DRAFT until review.
 
 
 ## Repository hygiene
@@ -88,8 +88,10 @@ Release signing material is supplied through GitHub Secrets/environment variable
 See docs/MASTER_REQUIREMENTS.md for the consolidated cross-conversation requirements, implementation audit, open work, and acceptance criteria.
 
 
-## Centralized agent execution
-- Work board: [AGENT_TASKS.md](AGENT_TASKS.md).
-- Specialist execution plan: [docs/AGENT_EXECUTION_PLAN_2026-12-06.md](docs/AGENT_EXECUTION_PLAN_2026-12-06.md).
-- Active P0: reproduce and repair the reported adhkar file-import failure. JSON, CSV, and first-sheet XLSX parser source exists, but the complete picker-to-stage flow lacks dedicated instrumentation coverage.
-- Native HarmonyOS/ArkTS source is not yet present; it is a separate platform deliverable.
+## Project continuity and execution
+- Current state: [PROJECT_STATE.md](PROJECT_STATE.md).
+- Active roadmap: [ROADMAP.md](ROADMAP.md).
+- Current handover: [docs/HANDOVER.md](docs/HANDOVER.md).
+- Recovery audit and archive policy: [docs/PROJECT_RECOVERY_AUDIT_2026-12-11.md](docs/PROJECT_RECOVERY_AUDIT_2026-12-11.md) and [archive index](docs/archive/project-consolidation-2026-12-11/ARCHIVE_INDEX.md).
+- The old task board and dated status snapshots are preserved in the project archive; they are not current execution instructions.
+- Native HarmonyOS/ArkTS is a separate platform deliverable; no native implementation is present in this repository.
