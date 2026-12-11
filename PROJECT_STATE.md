@@ -123,3 +123,11 @@ Keep `VERSION=0.3.0-dev`, `BUILD_NUMBER=10`, application ID and Debug signing id
 - REBUILD-011: no SQLCipher/AES-GCM/Keystore/HUKS/Argon2id/app lock/WebDAV/Nextcloud/Worker sync implementation found. User-owned state is in ordinary SharedPreferences/JSON. Manifest has `allowBackup=true` and no explicit backup rules were found. Design proposal created; no encryption or backup policy changed.
 - REBUILD-012: only `values/strings.xml` exists; no English resources or locale config. MainActivity forces RTL unconditionally. Device-language following and LTR English UI remain unimplemented.
 - Design proposals and detailed evidence are in `docs/rebuild/` and `docs/rebuild/FILE_LEDGER.md`.
+
+
+## 11. First reconstruction code increment — 2026-12-11 15:08 UTC
+
+- Created branch `rebuild/dhikr-group-domain-foundation-2026-12-11` from main SHA `189c471dcf6932bc8c57a896dddc6657093b8651`.
+- Opened Draft PR [#123](https://github.com/Mohammedazizhedia/Azkar/pull/123): new `ContentGroupDefinition.kt` and `ContentGroupDefinitionTest.kt` (2 files, 241 additions). Pure additive domain model; no schema, repository, UI or user data changed.
+- CI run `48810070199` is queued on exact head `9513de92bca89857a8bca784d8a04820f4906e3d`; tests have not yet been verified.
+- Next work is blocked on exact-head CI and a fresh double revision of v1 codec/store migration. No merge or APK build.
