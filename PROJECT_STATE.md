@@ -2446,3 +2446,13 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - Position normalization is based on stored position with stable input-index tie handling.
 - No exact-head CI has run for this branch yet. It is not part of PR #124 and must not be called accepted.
 - Existing SharedPreferences custom-group keys and user-group records remain untouched. User-owned hierarchical groups are a separate next domain/data migration.
+
+
+## Hierarchical dhikr management — staging checkpoint (2026-12-11)
+
+- Source taxonomy and placement move/copy operations are staged in work/dhikr-placement-domain-2026-12-11 with focused domain tests. Move preserves placement ID and repetition metadata; copy creates a new placement ID; destination groups are validated against taxonomy.
+- User-owned groups now have a distinct UserDhikrGroupTree model, operations, and strict V2 JSON codec. Empty groups/subgroups are supported; IDs, parent links, sibling positions, timestamps, membership and appearance are validated.
+- LegacyCustomDhikrGroupMigration maps V1 records in their original array order and preserves ID, name, membership, timestamps, description and color. Duplicate legacy names are retained rather than causing data loss.
+- SharedPreferencesUserDhikrGroupRepository reads V2 when present; otherwise it reads the existing V1 repository. Saves atomically write V2 plus a flattened V1 downgrade projection. Empty groups and subgroup structure remain fully represented in V2; V1 projection omits empty roots and flattens subgroup members into their root.
+- A corrupt V2 value is surfaced as an error; the adapter does not silently fall back to V1 or overwrite either key.
+- Exact-head CI has not yet run for this staging branch. No UI/DI call sites are connected and no preference data has been modified on a device.

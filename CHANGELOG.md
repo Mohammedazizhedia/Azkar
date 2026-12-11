@@ -1533,3 +1533,12 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - Re-numbering now sorts by stored position with original list index as a stable tie-breaker.
 - Added domain tests for empty groups, hierarchy validation, subgroup-local positions, source renumbering, identity/count preservation, duplicate rejection, and legacy unsectioned placements.
 - This work is isolated on work/dhikr-placement-domain-2026-12-11; exact-head CI is pending. No app adapter, user-group storage, or persisted user data has been changed.
+
+
+## Hierarchical dhikr management — domain and storage staging (2026-12-11)
+
+- Added a separate user-owned two-level group tree with empty roots/subgroups, stable IDs, sibling ordering, rename, subgroup reparenting, membership add/remove/move, and explicit subtree deletion.
+- Added a strict versioned V2 JSON codec and an in-memory, lossless mapping from legacy CustomDhikrGroup records that preserves IDs, member order, timestamps, descriptions, colors, and group order.
+- Added a SharedPreferences adapter using custom_dhikr_groups_v2 as canonical storage while retaining custom_dhikr_groups_v1 as a flattened downgrade-compatibility projection. Corrupt V2 is surfaced and never silently replaced by V1.
+- Added Android storage tests for V1 read compatibility, V2 round-trip, flattened V1 projection, and corrupt-V2 safety.
+- This work remains on work/dhikr-placement-domain-2026-12-11 pending exact-head CI. No existing V1 key was cleared and no device data was touched.

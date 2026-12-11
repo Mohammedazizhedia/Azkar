@@ -183,3 +183,14 @@ The successful run validates only commit e60e460; it does not validate the follo
 | DhikrPlacementOperations.kt + tests | Reworked from PR #103 implementation | Move preserves placement identity and repetition; copy creates new placement ID; destination IDs resolved against taxonomy; stable renumber by stored position | User progress remains outside placement; no UI or persistence adapter changed; exact-head tests pending | STAGING / CI PENDING | work/dhikr-placement-domain-2026-12-11 |
 
 No changes to custom_dhikr_groups_v1, azkar_custom_groups, personalization keys, user records, app UI, or main. Do not promote until exact-head CI succeeds and user-owned hierarchy migration is separately specified.
+
+
+## User-owned hierarchical group model and storage adapter — staging review (2026-12-11)
+
+| Candidate/path | Origin | Pass A | Pass B | Disposition | Evidence |
+|---|---|---|---|---|---|
+| UserDhikrGroupTree.kt + tests | New domain model, legacy CustomDhikrGroup mapping | Separate user-owned hierarchy; empty groups; stable IDs; parent validation; membership operations; deterministic ordering | V1 model remains unchanged; duplicate legacy names preserved; exact-head CI pending | STAGING / CI PENDING | work/dhikr-placement-domain-2026-12-11 |
+| UserDhikrGroupJsonCodec.kt + tests | New V2 persistence contract | Strict schema version, required fields, unknown-field rejection, round-trip coverage | JSON contract tests pending exact-head CI | STAGING / CI PENDING | work/dhikr-placement-domain-2026-12-11 |
+| SharedPreferencesUserDhikrGroupRepository.kt + Android tests | New Android adapter | V2 canonical key; V1 read compatibility; atomic V2 + flattened V1 projection; corrupt V2 fails closed | Device data untouched; no DI/UI call sites yet; real-device backup/read-only migration review pending | STAGING / CI PENDING | work/dhikr-placement-domain-2026-12-11 |
+
+V1 storage key custom_dhikr_groups_v1 and preference file azkar_custom_groups are preserved. The adapter has not been deployed or run against the user's device data. No destructive migration or preference clearing is authorized.

@@ -1533,3 +1533,16 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - [ ] Run exact-head CI on work/dhikr-placement-domain-2026-12-11 before promotion to the rebuild branch.
 - [ ] Design and test user-owned hierarchical group model and lossless migration from custom_dhikr_groups_v1 without clearing legacy storage.
 - [ ] Integrate management operations with repositories/UI only after domain and persistence tests pass.
+
+
+## User-owned hierarchical dhikr groups — staging (2026-12-11)
+
+- [x] Keep the legacy CustomDhikrGroup model and V1 repository intact as a read/migration source.
+- [x] Add a separate user-owned hierarchy supporting empty root groups and subgroups.
+- [x] Add validation and operations for create, rename, sibling reorder, subgroup reparent, membership add/remove/move, and explicit subtree deletion.
+- [x] Add strict V2 JSON encode/decode and lossless in-memory migration from legacy V1 records.
+- [x] Add SharedPreferences V2 adapter with atomic V2 + flattened V1 compatibility writes and corrupt-V2 fail-safe behavior.
+- [x] Add domain and Android storage tests.
+- [ ] Exact-head CI for work/dhikr-placement-domain-2026-12-11.
+- [ ] Wire repository into dependency injection and management UI only after CI passes; preserve progress keyed by Dhikr/placement IDs.
+- [ ] Verify migration against real device preference data using a backup/read-only inspection before any write rollout.
