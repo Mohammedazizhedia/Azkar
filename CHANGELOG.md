@@ -1485,3 +1485,10 @@ Quran metadata provenance audit
 - Kept `SharedPreferencesQuranAyahReflectionRepository`, Android reader/rendering, and persistence untouched in `:androidApp`.
 - No Quran text, translation, license metadata, bookmarks, reflections, settings, or user data were changed.
 - Exact-head CI is required before accepting the migration; no APK or Release artifact is produced.
+
+
+## Quran offline package model and validation tests (2026-12-11)
+- Moved `QuranOfflinePackage.kt` and its existing `QuranOfflinePackageTest.kt` into `:core-domain` without content changes; both source files were SHA-identical to immutable `main` before transfer.
+- The package contract now sits beside the already-migrated Quran package manifest/ayah models and Quran word-meaning/share contracts. It validates full 114-surah/6,236-ayah distribution, all 604 Madinah pages, 30 Juz, 240 Hizb quarters, exact word offsets, Tajweed ranges and licensed translation coverage.
+- Android Quran package installation/storage, readers, renderers and persisted user settings remain in `:androidApp`; no installed Quran data or user state was modified.
+- Exact-head CI for this additional migration is pending; no APK or Release artifact is produced.

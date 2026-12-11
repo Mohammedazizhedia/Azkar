@@ -2391,3 +2391,12 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Exact-head CI is required before accepting the migration; no APK or Release artifact is produced.
 
 **Current module inventory:** 35 production Kotlin files + 34 Kotlin test files in `:core-domain` after the prepared Quran ayah-contract transfer. Exact-head CI for this latest batch is pending; previous successful CI validates only its own source SHA. Main remains unchanged and PR #124 remains Draft.
+
+
+## Quran offline package model and validation tests (2026-12-11)
+- Moved `QuranOfflinePackage.kt` and its existing `QuranOfflinePackageTest.kt` into `:core-domain` without content changes; both source files were SHA-identical to immutable `main` before transfer.
+- The package contract now sits beside the already-migrated Quran package manifest/ayah models and Quran word-meaning/share contracts. It validates full 114-surah/6,236-ayah distribution, all 604 Madinah pages, 30 Juz, 240 Hizb quarters, exact word offsets, Tajweed ranges and licensed translation coverage.
+- Android Quran package installation/storage, readers, renderers and persisted user settings remain in `:androidApp`; no installed Quran data or user state was modified.
+- Exact-head CI for this additional migration is pending; no APK or Release artifact is produced.
+
+**Prepared module inventory:** 36 production Kotlin files + 35 Kotlin test files in `:core-domain` after this chained source move. This is a file count, not a feature-completion percentage.
