@@ -356,3 +356,13 @@ Copy this section for each file or tightly coupled file set.
 - Required rule: do not merge the candidate's schema expansion under v1 unchanged. The next schema contract must explicitly account for the current-main v1 format and the known #122 v1-extension format (if any such packages may have been exported/installed), then introduce v2 with first-class group definitions and occasion triggers. Preserve all groupOrder keys and occasionTriggers during migration.
 - `ContentPackageJsonCodec` main blob `9c8cb1b85b17491ecefd3dc4d91ed9051a354dfe`; candidate blob `be69a6396ff3367438a84b0dddc01706a62c0aa0`. Main `ContentPackageJsonValidator` blob `b48e5cf8c20b8b4c8c323ef769a69222e107cb9f`; candidate blob `657a801ee8a488407c0d21deebf069c5d3f146dd`. Candidate `ContentModels.kt` blob `758d5ce13a3f42b8b34f56d77cba92596c617836` still declares CURRENT_SCHEMA_VERSION=1.
 - Update the v2 proposal and migration fixtures before adding persistence. Do not change current main's strict v1 parser until compatibility tests exist.
+
+
+### Dropbox vs GitHub V11 source — exact content comparison (2026-12-11)
+
+- Dropbox `/AZKAR/Alzekr Encyclopedia/موسوعة_الأذكار_الشاملة_V11.json` metadata: modified `2026-12-07T12:03:45Z`, 1,042,560 bytes, revision `6620a0489ce5c20e58aaf`. Despite the filename V11, its internal `title` identifies the source as V10.
+- Current GitHub asset `androidApp/src/main/assets/content/azkar-encyclopedia-v11.source.json` last source commit: `6114ac5a28f4e27e68d8928f17af94b4301e6e4c` at `2026-12-09T10:06:27Z`; its internal title identifies V11.
+- Both have 291 master records, identical ID sets, and all `custom_count` fields blank. The reliability distribution in the GitHub master list is: 268 «موثوق», 3 «غير موثق», 18 «اجتهاد», and 2 longer descriptive reliability claims.
+- Exact comparison: all 126 changed master records differ only in `text`; replacing the legacy curly braces `{...}` with Quranic ornamental brackets `﴿...﴾` makes every changed master text equal. Across the 27 `by_sheet` projections (672 entries), all 277 changed entries are the same wrapper-only text normalization; no other fields, titles, counts, sources or reliability values differ. No record was added/removed and no custom count was populated.
+- Decision: the GitHub V11 asset is the newer canonical source over the Dropbox file whose filename says V11 but internal title says V10. Adopt only the Quranic wrapper normalization; do not infer any change in hadith grading or repetition counts from it.
+- The source audit ledger still labels the dataset DRAFT / NOT RELIGIOUSLY VERIFIED. «موثوق» remains a source reliability claim, not a hadith grade or human review. The importer promotion bug remains P0.
