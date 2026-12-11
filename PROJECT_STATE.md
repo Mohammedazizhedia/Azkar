@@ -2349,3 +2349,14 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Exact-head Actions run `48836356202` was pending at this checkpoint; earlier runs on superseded heads were cancelled or still running. No passing result is claimed for the current head.
 - No APK was produced. No Release output, merge, device acceptance, archive deletion, user-data migration, package ID, version/build, or signing change is claimed.
 - Next: verify exact-head CI, resolve any compile/test/lint failures, then continue with dependency-safe pure domain slices and architecture-boundary review.
+
+
+## Clean rebuild — latest executable migration checkpoint (2026-12-11)
+
+- Active branch and Draft PR #124 head: `91e37c7322882aadcb348f249dc92e9753a50f92` at the time of this checkpoint.
+- Immutable baseline and unchanged `main`: `189c471dcf6932bc8c57a896dddc6657093b8651`.
+- `:core-domain` now contains 18 production Kotlin files and 18 Kotlin test files, including content, Daily Plan, user-group, Quran, settings, prayer, calculation, date, saved-location and widget contracts.
+- Latest migration commits include prayer/domain extractions `4310b781`, `685b152e`, `ca1e76d7`, saved-location extraction `821f6c82`, and widget contracts `91e37c73`.
+- Exact-head CI run `48836749001` was pending at checkpoint. Earlier runs on superseded commits were cancelled; run `48835375283` on `1d36c7a` remained in progress and is not evidence for the current head.
+- No APK, Release artifact, merge, device acceptance, archive deletion, preference migration, user-data mutation, app ID/version/build/signing change is claimed.
+- PR #124 description and rebuild ledger/roadmap/tracker are synchronized with this migration scope.

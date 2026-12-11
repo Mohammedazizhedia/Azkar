@@ -1446,3 +1446,13 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - [ ] Inspect and migrate the next pure domain slices only after dependency, Android-boundary, call-site and test review.
 - [ ] Complete app integration, behavior parity, security, performance, accessibility, RTL/LTR and phone/tablet acceptance before any merge or archive cleanup.
 - Current module count: 15 production Kotlin files + 15 Kotlin test files; this is not a completion percentage. No APK or Release artifact was produced.
+
+
+## Clean rebuild — additional domain extraction (2026-12-11)
+
+- [x] Extract saved-prayer-location validation into `:core-domain` and add focused boundary tests (commit `821f6c82`).
+- [x] Extract widget configuration and user-owned widget-content contracts with existing regression tests (commit `91e37c73`).
+- [x] Preserve Android AppWidget providers, rendering, scheduling, persistence adapters and location acquisition in `:androidApp`.
+- [x] Record current module inventory: 18 production Kotlin files + 18 Kotlin test files.
+- [ ] Verify exact-head CI on the latest branch head; prior cancelled or superseded runs do not count.
+- [ ] Continue domain/data separation only after the exact-head compile/test/lint result and dependency review.

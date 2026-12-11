@@ -87,3 +87,13 @@ See `CONTENT_V1_CONTRACT_AUDIT_2026-12-11.md` for exact baseline blob SHAs and f
 | `ArabicDashboardDate.kt` and unit test | Immutable baseline `main@189c471dcf6932bc8c57a896dddc6657093b8651` | Pure date/locale formatting using JDK `java.time` chronology and `Locale` | Package and API retained; no Android UI dependency introduced | MIGRATED — EXACT-HEAD CI PENDING | Commit `ca1e76d7700e97007a31618d0b5dda5c0f3d8666`; two paths moved (one production, one test). |
 
 All moves are source-preserving Git renames. No prayer rules, calculation methods, source wording, persistence keys, user records, app identity, version/build, or signing settings were changed. Exact-head CI and app integration remain mandatory before acceptance.
+
+
+## Executed migration — saved location and widget contracts (2026-12-11)
+
+| Candidate/path | Origin ref | Pass A technical review | Pass B integration review | Disposition | Evidence / notes |
+|---|---|---|---|---|---|
+| `SavedPrayerLocation.kt` | Immutable baseline `main@189c471dcf6932bc8c57a896dddc6657093b8651` | Platform-neutral value object; validates nonblank name, finite/ranged coordinates and IANA time-zone ID | Kept same package/API; added constructor boundary tests; Android location lookup and persistence remain app-owned | MIGRATED — EXACT-HEAD CI PENDING | Commit `821f6c82362ef03bf81bebc68a270a4d55a0a5bf`; one production source moved and one focused test added. |
+| `DashboardWidgetConfig.kt`, `WidgetContentItem.kt` and existing unit tests | Immutable baseline `main@189c471dcf6932bc8c57a896dddc6657093b8651` | Pure configuration/content contracts and validation; no Android framework imports | Preserved IDs, element ordering, bounds and exact user-entered body text; AppWidget providers/rendering/scheduling and repository implementations stay Android-owned | MIGRATED — EXACT-HEAD CI PENDING | Commit `91e37c7322882aadcb348f249dc92e9753a50f92`; two production and two test sources moved. |
+
+Current `:core-domain` tree: 18 production Kotlin files and 18 Kotlin test files. File count is not feature-completion or quality percentage. No user data, persistence keys, Android runtime behavior or app identity was changed.

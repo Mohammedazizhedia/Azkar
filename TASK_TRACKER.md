@@ -55,3 +55,11 @@ Branch: `rebuild/clean-application-2026-12-11`
 - Moved their existing unit tests alongside the production sources; preserved package names, public APIs, calculation behavior, and test fixtures.
 - No Android services, UI, location permission handling, persistence implementation, prayer reminders, or user data were moved.
 - Latest exact-head Actions run `48836356202` was pending at checkpoint; no CI success or build is claimed. No APK or Release artifact.
+
+
+## Executable migration batches 5–6 — location and widget contracts
+- Commits: `821f6c82362ef03bf81bebc68a270a4d55a0a5bf`, `91e37c7322882aadcb348f249dc92e9753a50f92`.
+- Moved `SavedPrayerLocation` and added constructor validation tests for names, finite/ranged coordinates and time-zone IDs.
+- Moved `DashboardWidgetConfig` and `WidgetContentItem` with their existing unit tests. Exact user-entered widget text remains preserved; configuration validation remains unchanged.
+- Kept Android AppWidget runtime providers, rendering, scheduling, permissions and persistence implementations in `:androidApp`.
+- Current `:core-domain` inventory: 18 production Kotlin files and 18 test files. Latest exact-head run `48836749001` was pending; no passing CI/build claim.
