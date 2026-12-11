@@ -20,7 +20,7 @@
 | Prayer visual redesign | 20% | [#27](https://github.com/Mohammedazizhedia/Azkar/issues/27), PR #102 spec | Compact dashboard, unified Hijri/Gregorian calendar, per-prayer adjustments; preserve calculation/scheduling logic. |
 | Prayer / Adhan / reminder reliability | 15% | [#10](https://github.com/Mohammedazizhedia/Azkar/issues/10), [#116](https://github.com/Mohammedazizhedia/Azkar/issues/116) | Reboot, timezone/DST, Doze, permissions, audio URI/focus and real delivery tests. |
 | Quran / Mushaf integrity and offline reader | 75% | [#5](https://github.com/Mohammedazizhedia/Azkar/issues/5) | App-side signed catalog fetch, download/install, rollback, offline reading and device acceptance. |
-| Widget Studio / Glance | 40% | [#15](https://github.com/Mohammedazizhedia/Azkar/issues/15), [#119](https://github.com/Mohammedazizhedia/Azkar/issues/119) | Instance isolation, lifecycle, resize/reboot, Quran wird, actions and physical acceptance. |
+| Widget Studio / Glance | 35% | [#15](https://github.com/Mohammedazizhedia/Azkar/issues/15), [#119](https://github.com/Mohammedazizhedia/Azkar/issues/119) | Instance isolation, lifecycle, resize/reboot, Quran wird, actions and physical acceptance. |
 | Outside-app bubble | 80% | [#48](https://github.com/Mohammedazizhedia/Azkar/issues/48) | Service lifecycle, overlay permission revocation, restore and OEM behavior. |
 | In-app bubble / Chain of Bubbles | 75% | [#70](https://github.com/Mohammedazizhedia/Azkar/issues/70) | Reading behavior, full-text layout, chain consistency and gesture conflicts. |
 | Bubble lifecycle / gestures / accessibility | 60% | [#120](https://github.com/Mohammedazizhedia/Azkar/issues/120) | Reboot, foreground/background, drag/swipe/tap/long-press, TalkBack and target-device acceptance. |
