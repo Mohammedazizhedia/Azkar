@@ -346,3 +346,13 @@ Copy this section for each file or tightly coupled file set.
 - Scope is intentionally additive: no schema v1 change, codec/repository/UI wiring, data migration, or existing group/counter state mutation. It is not yet the persistence fix for empty groups.
 - Exact-head Actions run `48810070199` is queued. No test pass is claimed. No APK build, device test, PR merge or release action.
 - Before the next file, repeat Pass A/Pass B for the v1 codec/store migration path; do not start group persistence until exact-head CI and migration contract review are complete.
+
+
+### Schema compatibility finding — main v1 vs #122 candidate v1
+
+- Main v1 JSON schema blob `472a94c314f18010cd1a466dd405a7868c995eb9` uses `additionalProperties:false` and its root allowlist excludes `groupOrder`; placement allowlist excludes `occasionTriggers`.
+- #122 candidate schema blob `9005d6076a600e2db76016bab0d6178da34b6f0e` adds optional root `groupOrder` and placement `occasionTriggers`, but leaves `schemaVersion` and `ContentPackage.CURRENT_SCHEMA_VERSION` at 1. Candidate validator/codec accept and serialize these fields; current main validator rejects them as unknown fields.
+- This is a concrete backward-compatibility/schema-versioning defect: a package emitted by the candidate may be rejected by current-main v1. Both schemas remain strict with `additionalProperties:false`, so this is not merely a tolerant reader difference.
+- Required rule: do not merge the candidate's schema expansion under v1 unchanged. The next schema contract must explicitly account for the current-main v1 format and the known #122 v1-extension format (if any such packages may have been exported/installed), then introduce v2 with first-class group definitions and occasion triggers. Preserve all groupOrder keys and occasionTriggers during migration.
+- `ContentPackageJsonCodec` main blob `9c8cb1b85b17491ecefd3dc4d91ed9051a354dfe`; candidate blob `be69a6396ff3367438a84b0dddc01706a62c0aa0`. Main `ContentPackageJsonValidator` blob `b48e5cf8c20b8b4c8c323ef769a69222e107cb9f`; candidate blob `657a801ee8a488407c0d21deebf069c5d3f146dd`. Candidate `ContentModels.kt` blob `758d5ce13a3f42b8b34f56d77cba92596c617836` still declares CURRENT_SCHEMA_VERSION=1.
+- Update the v2 proposal and migration fixtures before adding persistence. Do not change current main's strict v1 parser until compatibility tests exist.
