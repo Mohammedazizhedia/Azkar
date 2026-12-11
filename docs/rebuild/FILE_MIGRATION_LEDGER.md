@@ -119,3 +119,13 @@ Latest module inventory after these batches: 32 production Kotlin files and 32 K
 | `PrayerDashboardRefreshPolicyTest.kt` | PR #110 policy | Covers aligned 15-second refresh boundaries and minimum-delay guard | ADDED — exact-head CI passed | Commit `9f138d38dd8833725ad833798fcc8557f6f99b03` |
 
 Exact-head Actions run `48841446040`: Kotlin/tests/lint/Quran-source validation passed; stable Debug-keystore verification passed; Debug APK job skipped. No APK produced. No prayer settings repository, persisted preference keys, calculation rules, or stored settings were intentionally modified. Device-level behavior parity remains pending.
+
+
+## Quran ayah contracts — selective domain migration (2026-12-11)
+- Moved `QuranAyahReflection.kt` and `QuranWordMeaning.kt` with their existing JVM unit tests into `:core-domain`.
+- Both production/test pairs were SHA-identical to immutable `main@189c471dcf6932bc8c57a896dddc6657093b8651` before transfer; package names and APIs remain unchanged.
+- Kept `SharedPreferencesQuranAyahReflectionRepository`, Android reader/rendering, and persistence untouched in `:androidApp`.
+- No Quran text, translation, license metadata, bookmarks, reflections, settings, or user data were changed.
+- Exact-head CI is required before accepting the migration; no APK or Release artifact is produced.
+
+| `QuranAyahReflection.kt`, `QuranWordMeaning.kt` and their existing unit tests | Immutable baseline `main@189c471dcf6932bc8c57a896dddc6657093b8651` (SHA-identical on rebuild before move) | Pure Kotlin/JVM value models, validation, exact-ayah offset matching, gesture resolution and share attribution; tests exercise bounds, exact text offsets and caption attribution | Kept package/API unchanged; SharedPreferences repository, reader UI, rendering and Android persistence remain app-owned | MIGRATED — exact-head CI pending | Prepared as source-preserving moves; no Quran text, license metadata, user reflections, bookmarks or settings changed. |

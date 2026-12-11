@@ -79,3 +79,13 @@ Branch: `rebuild/clean-application-2026-12-11`
 - [x] Retained rebuild nullable-coordinate smart-cast fix.
 - [x] Exact-head CI run `48841446040` passed Kotlin/tests/lint/Quran-source validation and stable Debug-keystore verification. Debug APK job skipped; no APK produced.
 - [ ] Validate prayer behavior on representative phone/tablet devices and review settings/data parity before considering merge.
+
+
+## Quran ayah contracts — selective domain migration (2026-12-11)
+- Moved `QuranAyahReflection.kt` and `QuranWordMeaning.kt` with their existing JVM unit tests into `:core-domain`.
+- Both production/test pairs were SHA-identical to immutable `main@189c471dcf6932bc8c57a896dddc6657093b8651` before transfer; package names and APIs remain unchanged.
+- Kept `SharedPreferencesQuranAyahReflectionRepository`, Android reader/rendering, and persistence untouched in `:androidApp`.
+- No Quran text, translation, license metadata, bookmarks, reflections, settings, or user data were changed.
+- Exact-head CI is required before accepting the migration; no APK or Release artifact is produced.
+
+Current `:core-domain` inventory after this prepared batch: 35 production Kotlin files + 34 Kotlin test files. This is a source-file count, not a feature-completion percentage. The new migration commit must receive exact-head CI before acceptance.

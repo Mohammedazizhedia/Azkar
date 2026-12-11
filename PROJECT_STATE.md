@@ -2381,3 +2381,13 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Retained the nullable-coordinate smart-cast fix required by the new module boundary. No prayer settings repository, preference keys, calculation method, persisted settings, app identity, version, or signing data were intentionally changed.
 - Exact-head Actions run [48841446040](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48841446040) completed successfully: Kotlin/tests/lint/Quran-source validation job passed; stable Debug-keystore verification passed; Debug APK job was skipped. No APK was produced.
 - Draft PR #124 remains open; original main is unchanged. Source/CI acceptance only; device-level prayer behavior and full feature acceptance remain pending.
+
+
+## Quran ayah contracts — selective domain migration (2026-12-11)
+- Moved `QuranAyahReflection.kt` and `QuranWordMeaning.kt` with their existing JVM unit tests into `:core-domain`.
+- Both production/test pairs were SHA-identical to immutable `main@189c471dcf6932bc8c57a896dddc6657093b8651` before transfer; package names and APIs remain unchanged.
+- Kept `SharedPreferencesQuranAyahReflectionRepository`, Android reader/rendering, and persistence untouched in `:androidApp`.
+- No Quran text, translation, license metadata, bookmarks, reflections, settings, or user data were changed.
+- Exact-head CI is required before accepting the migration; no APK or Release artifact is produced.
+
+**Current module inventory:** 35 production Kotlin files + 34 Kotlin test files in `:core-domain` after the prepared Quran ayah-contract transfer. Exact-head CI for this latest batch is pending; previous successful CI validates only its own source SHA. Main remains unchanged and PR #124 remains Draft.

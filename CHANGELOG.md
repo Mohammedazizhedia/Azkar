@@ -1477,3 +1477,11 @@ Quran metadata provenance audit
 - Preserved the clean-rebuild nullable-coordinate compile fix. Prayer settings persistence, calculation rules and preference keys were not intentionally changed.
 - Exact-head CI run [48841446040](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48841446040) passed Kotlin/tests/lint/Quran-source validation and stable Debug-keystore verification. Debug APK job was skipped; no APK was built.
 - PR #124 remains Draft/open; main unchanged; device acceptance pending.
+
+
+## Quran ayah contracts — selective domain migration (2026-12-11)
+- Moved `QuranAyahReflection.kt` and `QuranWordMeaning.kt` with their existing JVM unit tests into `:core-domain`.
+- Both production/test pairs were SHA-identical to immutable `main@189c471dcf6932bc8c57a896dddc6657093b8651` before transfer; package names and APIs remain unchanged.
+- Kept `SharedPreferencesQuranAyahReflectionRepository`, Android reader/rendering, and persistence untouched in `:androidApp`.
+- No Quran text, translation, license metadata, bookmarks, reflections, settings, or user data were changed.
+- Exact-head CI is required before accepting the migration; no APK or Release artifact is produced.

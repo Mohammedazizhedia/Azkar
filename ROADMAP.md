@@ -1482,3 +1482,13 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - [ ] Recheck settings/data parity and all PR changes before any merge; PR #124 remains Draft/open and main remains unchanged.
 
 **Verified branch head:** `9f138d38dd8833725ad833798fcc8557f6f99b03`. CI success does not substitute for device acceptance or full application acceptance.
+
+
+## Quran ayah contracts — selective domain migration (2026-12-11)
+- Moved `QuranAyahReflection.kt` and `QuranWordMeaning.kt` with their existing JVM unit tests into `:core-domain`.
+- Both production/test pairs were SHA-identical to immutable `main@189c471dcf6932bc8c57a896dddc6657093b8651` before transfer; package names and APIs remain unchanged.
+- Kept `SharedPreferencesQuranAyahReflectionRepository`, Android reader/rendering, and persistence untouched in `:androidApp`.
+- No Quran text, translation, license metadata, bookmarks, reflections, settings, or user data were changed.
+- Exact-head CI is required before accepting the migration; no APK or Release artifact is produced.
+
+- Next: exact-head CI for this migration, then review the remaining Quran/settings/data contracts and importer/exporter call sites. Device-level prayer acceptance remains a separate gate.
