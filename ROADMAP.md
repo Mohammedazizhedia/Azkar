@@ -1433,3 +1433,8 @@ Each track must have a written baseline, independently reviewable implementation
 ### Shared safety constraints
 Preserve V11 source, counters/progress, favorites, notes, custom groups, ordering, settings, prayer configuration and Quran position. No silent data migration, deletion, identity/version/signing change, PR merge, APK or release output without the relevant explicit authorization.
 
+- Widget Studio / Glance and widget-instance reliability: [#119](https://github.com/Mohammedazizhedia/Azkar/issues/119), P1, initial **35%** (core source exists; multi-instance/device acceptance remains).
+- Floating Dhikr Bubble lifecycle, gestures and accessibility: [#120](https://github.com/Mohammedazizhedia/Azkar/issues/120), P1, initial **25%** (in-app source and design spec exist; external overlay lifecycle and device acceptance remain).
+- #119 coordinates with existing #15 and native HarmonyOS parity #118.
+- #120 coordinates with existing #48, #70 and accessibility certification #117.
+
