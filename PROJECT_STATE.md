@@ -131,3 +131,12 @@ Keep `VERSION=0.3.0-dev`, `BUILD_NUMBER=10`, application ID and Debug signing id
 - Opened Draft PR [#123](https://github.com/Mohammedazizhedia/Azkar/pull/123): new `ContentGroupDefinition.kt` and `ContentGroupDefinitionTest.kt` (2 files, 241 additions). Pure additive domain model; no schema, repository, UI or user data changed.
 - CI run `48810070199` is queued on exact head `9513de92bca89857a8bca784d8a04820f4906e3d`; tests have not yet been verified.
 - Next work is blocked on exact-head CI and a fresh double revision of v1 codec/store migration. No merge or APK build.
+
+
+## 12. Archive and schema review update — 2026-12-11 15:15 UTC
+
+- Dropbox archive code snapshots are historical, use old package/Room architecture, and remain preserved. Their requirements have been reconciled against current Quran/Prayer/Settings sources.
+- Quran reader has page navigation/search/bookmarks/reflections/word meanings/share; actual recitation and licensed tafsir content remain unaccepted, and analytical-card mode/Ayah-to-custom-group export/multi-Ayah selection were not found in the inspected screen.
+- Prayer follow-up defaults are inconsistent: model/repository default enabled=true but spec says disabled. Missed reason auto-defaults to DELAY; notification lacks NOT_YET action. Current solar arc is not the requested Fajr-to-Isha prayer arc.
+- Schema P0: main v1 rejects `groupOrder` and `occasionTriggers`; #122 adds both under schemaVersion=1. v2 migration must explicitly preserve these fields and support known source variants.
+- First additive source file is in Draft PR #123; exact-head CI run #48810070199 remains in progress. No merge or APK build.
