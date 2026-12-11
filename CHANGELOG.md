@@ -1392,3 +1392,13 @@ Quran metadata provenance audit
 - Recorded estimated completion for Prayer redesign (20%), Optimization (60%), MainActivity decomposition (15%), Azkar management/settings/occasions (60%), Daily Plan/Hijri (70%), Quran/Mushaf (75%), and V11/import integrity (60%). These are scoped workstream estimates, not whole-app completion or line-count ratios.
 - Exact-head CI confirmed successful for PRs #95, #98, #99, #101, #103, #109 and #110. PRs #111 and #112 remain in progress at this checkpoint.
 - No PR merged, no APK built, no device test claimed, and no VERSION/BUILD_NUMBER/application ID/signing/user-data changes.
+
+## 2026-12-11 — Five additional engineering workstreams opened
+
+- #114 P0 data integrity, corruption recovery and stable dhikr identity.
+- #115 P0 local security, privacy and encrypted backup foundation.
+- #116 P1 prayer/Adhan/reminder delivery reliability.
+- #117 P1 accessibility, responsive layouts and device compatibility certification.
+- #118 P1 native HarmonyOS ArkTS/ArkUI implementation and parity.
+- Each issue records evidence, scope, acceptance gates and non-destructive guardrails. These are newly opened tracks, not completed implementation.
+
