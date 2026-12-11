@@ -208,3 +208,12 @@ The next consolidation step is to replace the active status files with concise c
 - Daily Plan corruption handling is stronger than the old issue #11 description: load fails visibly, raw backup export and explicit reset are provided, and instrumentation tests cover corrupt JSON preservation. Keep issue #11 open until the relevant tests are executed and missing-field cases are covered; do not treat the old issue text as current source truth.
 - The signed Quran catalog is on the separate `quran-content` publication branch; do not merge that branch into Android source. The reader's Focus Mode, Study Lens and tablet companion code are present on main.
 - Release identity remains `0.3.0-dev` / build `10`; no APK or physical-device acceptance is claimed.
+
+
+## 11. Live inventory and reconstruction update — 2026-12-11 15:15 UTC
+
+- The immutable pre-consolidation inventory remains 103 branches / 93 PRs. Live inventory has since grown to 107 branches / 96 PRs total, 25 open and 71 closed (40 merged, 31 closed without merge). Four post-snapshot branches are recorded in `archive/project-consolidation-2026-12-11/BRANCH_REVIEW_2026-12-11.md`.
+- PR #121 latest docs head `6d19eea11e7ef7f05b1c4c5b9bf304017ae31c57`; exact-head workflow result not found at this check.
+- PR #122 remains Draft/open at `482ccab0eae376978a325f9b3904907f127f6571`; exact-head Kotlin CI #48786019437 failed. Source review found a schema compatibility defect: candidate adds `groupOrder` and `occasionTriggers` while retaining schemaVersion 1, but current main's strict v1 schema rejects them.
+- PR #123 is the first additive reconstruction code branch, Draft/open at `9513de92bca89857a8bca784d8a04820f4906e3d`; it adds a standalone taxonomy group model and tests. Exact-head CI #48810070199 is still in progress.
+- The feature-by-feature double-revision and per-file acceptance system is now in `REBUILD_BLUEPRINT.md`, `FEATURE_SOURCE_OF_TRUTH.md` and `docs/rebuild/FILE_LEDGER.md`. No branch was merged/deleted; no APK/device acceptance is claimed.
