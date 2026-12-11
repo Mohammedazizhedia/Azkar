@@ -155,3 +155,14 @@ Continue double revision per work unit. Do not rebuild already integrated capabi
 
 - Draft PR #123 adds a pure `ContentGroupDefinition` model and tests for empty groups, parent hierarchy and stable ordering.
 - Wait for exact-head CI. If it passes, the next task is a separate double revision of the v1 codec/store and a v1 fixture/migration test design. Do not wire schema v2 or UI in the same task.
+
+
+### Schema v2 compatibility gate — added 2026-12-11
+
+- Main strict schema v1 rejects `groupOrder` and placement `occasionTriggers`. PR #122 adds both fields but keeps schemaVersion 1. Do not accept this as-is. Define and test the supported v1 input variants, then add explicit v2 with first-class group definitions, preserved occasion triggers, source provenance and editorial review events.
+- First additive domain model is Draft PR #123. Wait for exact-head CI before beginning codec/store work. The next task requires a new double revision of main/candidate v1 codec, schema files, staged/approved package store and all fixture tests.
+
+### Quran and Prayer archive requirements still open
+
+- Quran: actual recitation/tafsir content packages, analytical-card mode, multi-Ayah selection and export to a custom Dhikr group need explicit scope and licensing review.
+- Prayer: reconcile follow-up default enabled state, remove inferred missed reason, decide NOT_YET notification action and implement the requested RTL Fajr-to-Isha arc separately from the existing solar arc.
