@@ -1,3 +1,9 @@
+## Latest executable migration checkpoint — 2026-12-11
+- First real source migration: `d8a78eced7e73c3f3b952bccebf734ccaf02bdf0`, PR #124.
+- Kotlin/JVM `:core-domain` now owns V1 content models, JSON codec, strict validator and pure model/validator tests; Android app depends on it. Existing package names and V1 wire format retained.
+- V11 importer/asset integration remains app-layer; no user data, preference keys, content assets, app ID or version changed.
+- Exact-head CI run `48831295922` queued/in progress at last check; no test/build success claimed.
+
 ## Latest clean-rebuild truth — optimization gate (2026-12-11)
 - Mandatory cross-workstream standard: `docs/rebuild/ARCHITECTURE_OPTIMIZATION_STANDARD.md`.
 - Apply before migration to MainActivity decomposition and every feature/platform workstream. Numeric performance budgets await reproducible device baselines; do not guess thresholds.
