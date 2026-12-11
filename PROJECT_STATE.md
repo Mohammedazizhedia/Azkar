@@ -10,7 +10,7 @@
 
 - Current main's own workflow #48461031553 was skipped.
 - Documentation-only PR #113 changes no application source; its exact-head run [#48773721147](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48773721147) succeeded on `487e6d7ec12bfd5c350e516a03c5484240ab97c8`. This validates the same Android source tree as main, but is not an APK build or device acceptance.
-- At the pre-consolidation snapshot, all 22 then-open PR heads had completed successful PR workflows; they remained open/unmerged. After opening recovery PRs #121 and #122, the live total is 24 open PRs. PR #122 now passes exact-head CI; PR #121 is awaiting its updated documentation-only CI.
+- At the pre-consolidation snapshot, all 22 then-open PR heads had completed successful PR workflows; they remained open/unmerged. The live inventory now contains 106 branches, 95 PRs and 24 open PRs. PR #121's current head `edba40cdc1efaefcdaaf7951019aacab20ad6e9b` passed exact-head documentation/source checks in run #48785883630 (APK skipped). PR #122's current head `482ccab0eae376978a325f9b3904907f127f6571` failed Kotlin compilation in run #48786019437; do not treat the earlier passing run as validation of this head.
 - No APK was built in this audit. No physical-device acceptance is claimed.
 
 ## 2. Implemented source on main
@@ -53,11 +53,12 @@ Personal notes are currently stored locally in plaintext. Encrypted local storag
 - [Active roadmap](ROADMAP.md)
 - [Project recovery audit](docs/PROJECT_RECOVERY_AUDIT_2026-12-11.md)
 - [Documentation consolidation PR #121](https://github.com/Mohammedazizhedia/Azkar/pull/121) — Draft, not merged.
-- [Source integration PR #122](https://github.com/Mohammedazizhedia/Azkar/pull/122) — Draft, not merged; includes selected validated feature/optimization chains.
+- [Source integration PR #122](https://github.com/Mohammedazizhedia/Azkar/pull/122) — Draft, not merged; current head `482ccab0...` fails Kotlin compilation and has unresolved Move/Copy identity, editorial provenance and empty-group persistence blockers.
 - [Memory routing index](docs/MEMORY_INDEX.md)
 - [Current handover](docs/HANDOVER.md)
 - [Engineering decisions](docs/DECISIONS.md)
 - [Test and acceptance plan](docs/TEST_PLAN.md)
+- [Feature source-of-truth and mandatory double-revision register](docs/FEATURE_SOURCE_OF_TRUTH.md)
 - [Archive index and retention policy](docs/archive/project-consolidation-2026-12-11/ARCHIVE_INDEX.md)
 - [Branch retention inventory](docs/archive/project-consolidation-2026-12-11/BRANCH_RETENTION_INDEX.md)
 
@@ -68,10 +69,10 @@ Keep `VERSION=0.3.0-dev`, `BUILD_NUMBER=10`, application ID and Debug signing id
 
 ## 7. Recovery reconciliation — 2026-12-11 12:31 UTC
 
-- Live Git inventory after opening the two recovery PRs: **105 branches / 95 PRs / 24 open PRs**. The archived branch inventory is intentionally the earlier 103-branch / 93-PR snapshot; its baseline is not overwritten.
+- Live Git inventory at 14:08 UTC: **106 branches / 95 PRs / 24 open PRs**. The archived branch inventory is intentionally the earlier 103-branch / 93-PR snapshot; its baseline is not overwritten.
 - Nine archived status-document snapshots were checked by Git blob SHA and all nine match their original source files exactly.
 - The previous GitHub Issue #1 roadmap body is preserved in `docs/archive/project-consolidation-2026-12-11/GITHUB_ISSUE_1_ROADMAP.md`; Issue #1 now points to the single current roadmap and recovery workspace.
 - Eight previously unclassified no-PR branches were compared with current main and classified as superseded historical work. Their refs remain untouched; no branch was deleted. See [branch review](docs/archive/project-consolidation-2026-12-11/BRANCH_REVIEW_2026-12-11.md).
-- [PR #121](https://github.com/Mohammedazizhedia/Azkar/pull/121) current head `327f043b7356c9b41b3e05a9029669653a46721e`; exact-head documentation CI run #48783063900 was pending at this checkpoint.
-- [PR #122](https://github.com/Mohammedazizhedia/Azkar/pull/122) current head `bad5657877ba9d4c92e2087287ea9b64e57b9252`; exact-head run #48780475211 passed Kotlin/unit verification, test-source compilation, lint, Quran source-package validation and stable Debug keystore verification. APK build was skipped. PR remains Draft/open/unmerged.
+- [PR #121](https://github.com/Mohammedazizhedia/Azkar/pull/121) current head `edba40cdc1efaefcdaaf7951019aacab20ad6e9b`; exact-head run #48785883630 passed source/Kotlin/test/lint checks; APK was skipped. The PR remains Draft/open/unmerged.
+- [PR #122](https://github.com/Mohammedazizhedia/Azkar/pull/122) current head `482ccab0eae376978a325f9b3904907f127f6571`; exact-head run #48786019437: stable Debug keystore passed, APK skipped, Kotlin compilation failed at `MainActivity.kt:4557` on an experimental Material API call. The prior successful run #48780475211 belongs to an older head and does not validate this one. Move/Copy placement identity, independent empty-group persistence and source-vs-human editorial status remain blockers.
 - `VERSION=0.3.0-dev`, `BUILD_NUMBER=10`, package identity and signing configuration remain unchanged.
