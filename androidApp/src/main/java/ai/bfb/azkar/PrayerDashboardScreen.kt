@@ -125,8 +125,7 @@ internal fun PrayerDashboardScreen(
             clock = System.currentTimeMillis()
             // Keep next-prayer highlighting responsive without invalidating the
             // whole dashboard every second. The countdown card remains one-second precise.
-            val untilNextRefresh = 15_000L - (clock % 15_000L)
-            delay(untilNextRefresh.coerceAtLeast(250L))
+            delay(prayerDashboardRefreshDelayMillis(clock))
         }
     }
     val now = remember(settings, clock) {
@@ -1385,3 +1384,8 @@ private fun SolarArc(
         drawCircle(Color.White.copy(alpha = .92f), radius = 3.dp.toPx(), center = Offset(x, y))
     }
 }
+
+
+/** Keeps parent dashboard refreshes aligned to 15-second boundaries without rapid retry loops. */
+internal fun prayerDashboardRefreshDelayMillis(clockMillis: Long): Long =
+    (15_000L - (clockMillis % 15_000L)).coerceAtLeast(250L)
