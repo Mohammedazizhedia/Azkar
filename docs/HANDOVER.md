@@ -2,7 +2,7 @@
 
 **Updated:** 2026-12-11 11:46 UTC  
 **Canonical main:** `189c471dcf6932bc8c57a896dddc6657093b8651`.  
-**Current recovery workspace:** `chore/project-consolidation-2026-12-11` (not merged).
+**Current recovery workspace:** `chore/project-consolidation-2026-12-11` — [Draft PR #121](https://github.com/Mohammedazizhedia/Azkar/pull/121), not merged.
 
 ## Resume from here
 
