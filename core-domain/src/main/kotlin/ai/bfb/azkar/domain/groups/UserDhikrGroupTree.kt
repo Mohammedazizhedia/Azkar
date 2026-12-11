@@ -31,6 +31,11 @@ data class UserDhikrGroup(
     }
 }
 
+interface UserDhikrGroupRepository {
+    fun loadTree(): UserDhikrGroupTree
+    fun saveTree(tree: UserDhikrGroupTree)
+}
+
 data class UserDhikrGroupTree(val groups: List<UserDhikrGroup>) {
     init {
         UserDhikrGroupTreeValidator.validate(groups)
@@ -164,6 +169,41 @@ object UserDhikrGroupOperations {
             ) else group
         }
         return UserDhikrGroupTree(updated)
+    }
+
+    fun addDhikr(
+        tree: UserDhikrGroupTree,
+        groupId: String,
+        dhikrId: String,
+        nowEpochMillis: Long
+    ): UserDhikrGroupTree {
+        require(dhikrId.isNotBlank())
+        val group = findGroup(tree, groupId)
+        require(dhikrId !in group.dhikrIds) { "Dhikr already exists in this group" }
+        require(nowEpochMillis >= group.updatedAtEpochMillis) { "Updated time cannot move backwards" }
+        return UserDhikrGroupTree(tree.groups.map {
+            if (it.id == groupId) it.copy(
+                dhikrIds = it.dhikrIds + dhikrId,
+                updatedAtEpochMillis = nowEpochMillis
+            ) else it
+        })
+    }
+
+    fun removeDhikr(
+        tree: UserDhikrGroupTree,
+        groupId: String,
+        dhikrId: String,
+        nowEpochMillis: Long
+    ): UserDhikrGroupTree {
+        val group = findGroup(tree, groupId)
+        require(dhikrId in group.dhikrIds) { "Dhikr is not a member of this group" }
+        require(nowEpochMillis >= group.updatedAtEpochMillis) { "Updated time cannot move backwards" }
+        return UserDhikrGroupTree(tree.groups.map {
+            if (it.id == groupId) it.copy(
+                dhikrIds = it.dhikrIds - dhikrId,
+                updatedAtEpochMillis = nowEpochMillis
+            ) else it
+        })
     }
 
     fun moveDhikr(

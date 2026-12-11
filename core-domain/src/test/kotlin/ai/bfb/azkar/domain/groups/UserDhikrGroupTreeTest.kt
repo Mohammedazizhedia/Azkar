@@ -102,6 +102,15 @@ class UserDhikrGroupTreeTest {
     }
 
     @Test
+    fun addsAndRemovesDhikrWithoutDeletingEmptyGroup() {
+        val tree = UserDhikrGroupTree(listOf(group("root")))
+        val added = UserDhikrGroupOperations.addDhikr(tree, "root", "d1", 11L)
+        assertEquals(listOf("d1"), added.groups.single().dhikrIds)
+        val removed = UserDhikrGroupOperations.removeDhikr(added, "root", "d1", 12L)
+        assertTrue(removed.groups.single().dhikrIds.isEmpty())
+    }
+
+    @Test
     fun movesDhikrBetweenGroupsAndKeepsEmptySourceGroup() {
         val tree = UserDhikrGroupTree(listOf(
             group("source", dhikrIds = listOf("d1")),
