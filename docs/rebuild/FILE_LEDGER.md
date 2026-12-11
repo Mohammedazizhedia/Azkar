@@ -366,3 +366,11 @@ Copy this section for each file or tightly coupled file set.
 - Exact comparison: all 126 changed master records differ only in `text`; replacing the legacy curly braces `{...}` with Quranic ornamental brackets `﴿...﴾` makes every changed master text equal. Across the 27 `by_sheet` projections (672 entries), all 277 changed entries are the same wrapper-only text normalization; no other fields, titles, counts, sources or reliability values differ. No record was added/removed and no custom count was populated.
 - Decision: the GitHub V11 asset is the newer canonical source over the Dropbox file whose filename says V11 but internal title says V10. Adopt only the Quranic wrapper normalization; do not infer any change in hadith grading or repetition counts from it.
 - The source audit ledger still labels the dataset DRAFT / NOT RELIGIOUSLY VERIFIED. «موثوق» remains a source reliability claim, not a hadith grade or human review. The importer promotion bug remains P0.
+
+
+### Dropbox archive fidelity check — 2026-12-11
+
+- Connected Dropbox `/AZKAR` was inspected read-only. The repository `docs/archive/dropbox/AZKAR` copies for the Elmoshaf prompt/code bundle, Settings prompt/code bundle and Azan prompt/code bundle are byte-for-byte content matches to their Dropbox originals except for one leading HTML provenance comment added by the repository archive process. No original lines are missing from those copies.
+- Dropbox originals were modified on 2026-12-06 (Settings/Azan) and 2026-12-07 (Elmoshaf); the GitHub archive comments record the same original timestamps. Keep both source and archived copy; the comment is provenance metadata, not a content change.
+- The Dropbox Encyclopedia folder contains the V11-named JSON (internally V10) and V10 XLSX workbook. The JSON was compared exactly against the current GitHub V11 source as recorded above. The XLSX file metadata was inspected (129,039 bytes, modified 2026-12-07 06:30 UTC) but its binary workbook contents have not yet been parsed; do not claim that workbook has been validated against the importer.
+- Dropbox `/AZKAR/NEW PHOTO DESIGHN` contains four PNG reference images modified 2026-12-09; these are not in the current `docs/archive/dropbox` tree. Their visual/design relevance and provenance should be reviewed before using them in the redesign. No image was copied or altered.
