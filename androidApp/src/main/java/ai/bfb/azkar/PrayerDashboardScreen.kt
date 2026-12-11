@@ -767,7 +767,9 @@ internal fun PrayerDashboardScreen(
                             ) {
                                 Text("اتجاه القبلة", color = text, fontSize = 17.sp, fontWeight = FontWeight.Bold)
                                 val config = settings
-                                val coords = if (config?.latitude != null && config.longitude != null) PrayerCoordinates(config.latitude, config.longitude) else null
+                                val latitude = config?.latitude
+                                val longitude = config?.longitude
+                                val coords = if (latitude != null && longitude != null) PrayerCoordinates(latitude, longitude) else null
                                 if (coords == null) {
                                     Text("أضف إحداثيات موقعك يدويًا من إعدادات المواقيت لحساب اتجاه القبلة.", color = muted, fontSize = 13.sp)
                                 } else {
