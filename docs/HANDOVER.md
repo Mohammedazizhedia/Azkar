@@ -77,3 +77,11 @@
 - Main XLSX importer has important fail-closed and secure XML/ZIP protections; preserve them. The candidate adds tests and importer behavior that should be compared selectively.
 - Move identity, independent group/subgroup persistence, count override transaction/recovery and source-vs-editorial provenance are the REBUILD-001 blockers.
 - Next: finish archive and active-PR evidence review, then write acceptance tests and a migration-safe storage contract. Do not implement yet.
+
+
+## Handover update — 2026-12-11 14:50 UTC
+
+- REBUILD-001 remains blocked: Move must preserve placement identity across counter progress, favorites, notes, personal edits, count overrides, ordering and visibility history. Move/Copy intent must be explicit; empty group/subgroup definitions need durable schema support; source reliability claims must not be mapped to editorial VERIFIED.
+- REBUILD-002 import path is present and comparatively robust in main: SAF reads on IO, 10 MiB bounded read, MIME/name/signature detection, strict UTF-8, CSV parser, XLSX bounded parser. The user's actual import failure has not been reproduced; parser unit tests are not a full Android document-provider acceptance test.
+- Current main's visibility history feature is already present and matches historical source; do not duplicate it.
+- PR #122 includes useful tests and features but exact-head Kotlin CI failed. PR #121's latest documentation head needs fresh exact-head CI.
