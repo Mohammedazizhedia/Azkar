@@ -93,3 +93,12 @@ Keep `VERSION=0.3.0-dev`, `BUILD_NUMBER=10`, application ID and Debug signing id
 - Current main XLSX importer includes fail-closed/header and bounded secure XML/ZIP safeguards from `fix/xlsx-import-fail-closed-2026-12-08`; preserve those. Candidate matrix/count tests should be selectively retained.
 - `ContentPackage.groupOrder` stores only ordered keys, not durable group definitions. `CustomDhikrGroup` requires non-empty Dhikr IDs, so empty groups cannot persist. Count overrides live in a separate SharedPreferences store; matrix save writes overrides before staged package revision and needs crash/recovery acceptance.
 - REBUILD-001 remains blocked pending full archive/PR review and an explicit persistence contract. No app source code changed; only documentation on PR #121.
+
+
+## 8. File import and user-data identity audit — 2026-12-11 14:50 UTC
+
+- The current main and #122 use the same format detector, strict UTF-8 decoder, CSV importer and bounded stream-read helpers. The SAF path reads/parses on Dispatchers.IO, uses a 10 MiB cap and supports JSON/CSV/XLSX. The older `fix/adhkar-file-import` branch is superseded by current main's stricter CSV parser and tests.
+- The user's earlier import failure is not reproduced; parser utility tests exist, but a full SAF/provider-to-staged-package round trip on the Huawei tablet is not evidenced. Do not say the issue is fixed until the user's sample file is tested.
+- Counter progress, favorites, notes, personal edits, count overrides and visibility history are keyed by placement ID. The matrix Move path creating a new ID can orphan all of these states. Treat as P0 data integrity.
+- Existing reversible visibility history is already in main; no reimplementation needed. Candidate #122 includes Android storage tests from PR #97, but its exact-head CI fails before they can be treated as verified.
+- Detailed file refs, SHAs and acceptance gates: `docs/rebuild/FILE_LEDGER.md`. No application source changed.
