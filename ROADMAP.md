@@ -2,7 +2,7 @@
 
 **Updated:** 2026-12-11  
 **Baseline:** `main` at `189c471dcf6932bc8c57a896dddc6657093b8651`.  
-**Current source integration candidate:** [Draft PR #122](https://github.com/Mohammedazizhedia/Azkar/pull/122), head `482ccab0eae376978a325f9b3904907f127f6571`; exact-head CI run #48786019437 failed Kotlin compilation (APK skipped). **Documentation/archive candidate:** [Draft PR #121](https://github.com/Mohammedazizhedia/Azkar/pull/121), head `edba40cdc1efaefcdaaf7951019aacab20ad6e9b`; exact-head run #48785883630 passed source/Kotlin/test/lint checks (APK skipped).  
+**Current source integration candidate:** [Draft PR #122](https://github.com/Mohammedazizhedia/Azkar/pull/122), head `482ccab0eae376978a325f9b3904907f127f6571`; exact-head CI run #48786019437 failed Kotlin compilation (APK skipped). **Documentation/archive candidate:** [Draft PR #121](https://github.com/Mohammedazizhedia/Azkar/pull/121); its pre-refresh head `edba40cdc1efaefcdaaf7951019aacab20ad6e9b` passed run #48785883630 (APK skipped), but the subsequent source-of-truth/status documentation updates require a new exact-head run.  
 **Rule:** workstreams may proceed in parallel only when they do not edit the same files or shared data contracts. Every percentage is a scoped estimate, not whole-app completion.
 
 ## 0. Recovery checkpoint — 2026-12-11 12:31 UTC
