@@ -1424,3 +1424,14 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - [ ] Map all importer/exporter call sites and preference-key readers/writers; build migration fixtures and validator parity tests.
 - [ ] Complete V2 schema semantic validation before approving implementation.
 
+
+
+## Mandatory Architecture & Optimization Gate — 2026-12-11
+
+- [x] Publish `docs/rebuild/ARCHITECTURE_OPTIMIZATION_STANDARD.md` as the mandatory cross-workstream review contract.
+- [ ] Establish reproducible baseline measurements on representative phone/tablet hardware before setting numeric performance budgets.
+- [ ] Apply the gate to every candidate before migration: architecture ownership, threading/lifecycle, memory/CPU/battery, storage/network, security, accessibility, RTL/LTR, compatibility and functional parity.
+- [ ] Add architecture-boundary tests and performance regression checks as the clean skeleton is created.
+- [ ] Record before/after evidence for material optimizations; do not mark code changes complete from design review alone.
+
+**Execution rule:** no workstream is exempt. MainActivity decomposition, prayer, Quran, Daily Plan, adhkar/content, widgets, settings, import/export, sync and platform adapters must pass the same applicable gates. No build/APK work until separately authorized; Debug only if later authorized, never Release by default.
