@@ -166,3 +166,10 @@ Continue double revision per work unit. Do not rebuild already integrated capabi
 
 - Quran: actual recitation/tafsir content packages, analytical-card mode, multi-Ayah selection and export to a custom Dhikr group need explicit scope and licensing review.
 - Prayer: reconcile follow-up default enabled state, remove inferred missed reason, decide NOT_YET notification action and implement the requested RTL Fajr-to-Isha arc separately from the existing solar arc.
+
+
+### Live repository checkpoint — 2026-12-11 15:15 UTC
+
+- Inventory: 107 branches / 96 PRs / 25 open. Preserve old branch index as a historical snapshot.
+- PR #121 documentation branch is still Draft; latest head requires exact-head CI confirmation. PR #122 remains Draft and fails Kotlin compile. PR #123 is the first additive domain-model PR; exact-head CI #48810070199 is in progress.
+- Do not start the next persistence file until PR #123 CI is complete and the v1/v2 codec/store migration review is reconciled.
