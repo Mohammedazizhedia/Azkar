@@ -12,15 +12,16 @@ The retained `BRANCH_RETENTION_INDEX.md` is an immutable pre-consolidation snaps
 - 22 open PRs and 71 closed PRs (40 merged, 31 closed without merge).
 - 11 branches without an associated PR: 8 unclassified work branches plus `main`, `quran-content`, and the MainActivity safety branch.
 
-Three project/recovery branches were created after that snapshot (two recovery candidates plus the parked prayer redesign branch):
+Four project/recovery branches were created after that snapshot (two consolidation candidates, the parked prayer redesign branch, and the first reconstruction code branch):
 
 | Branch | Current reviewed head | PR | Status |
 |---|---|---|---|
 | `chore/project-consolidation-2026-12-11` | See live PR #121 head; docs refreshed after the pre-refresh head `edba40cdc1efaefcdaaf7951019aacab20ad6e9b` | #121 | Active documentation/archive candidate; pre-refresh CI passed, latest documentation refresh requires exact-head CI |
 | `integration/source-consolidation-2026-12-11` | `482ccab0eae376978a325f9b3904907f127f6571` | #122 | Active source integration candidate; exact-head Kotlin compilation failed, P0 data blockers remain |
 | `feature/prayer-dashboard-redesign-phase1-2026-12-11` | `189c471dcf6932bc8c57a896dddc6657093b8651` | — | Parked empty branch created from main; no UI/source changes. Do not start redesign until the double-revision audit is complete. |
+| `rebuild/dhikr-group-domain-foundation-2026-12-11` | `9513de92bca89857a8bca784d8a04820f4906e3d` | #123 | First additive reconstruction code branch; pure taxonomy domain model + JVM tests, exact-head CI in progress. |
 
-Therefore the live count at this review is 106 branches and 95 PRs, with 24 open PRs. The original inventory remains a historical snapshot; the three post-snapshot branches are recorded here rather than rewriting its baseline.
+Therefore the live count at this review is 107 branches and 96 PRs, with 25 open PRs (71 closed: 40 merged, 31 closed without merge). The original inventory remains a historical snapshot; the four post-snapshot branches are recorded here rather than rewriting its baseline.
 
 ## Review of the eight formerly unclassified branches
 
@@ -46,7 +47,7 @@ Therefore the live count at this review is 106 branches and 95 PRs, with 24 open
 ## Non-destructive next actions
 
 1. Keep PR #121 and #122 separate: documentation/archive versus source integration.
-2. Keep current docs aligned with the live 106-branch / 95-PR / 24-open-PR inventory; distinguish the 22 pre-consolidation open PRs from the recovery branches and the parked prayer branch.
+2. Keep current docs aligned with the live 107-branch / 96-PR / 25-open-PR inventory; distinguish the 22 pre-consolidation open PRs from the four post-snapshot branches.
 3. Update stale roadmap pointers only after preserving their exact prior content.
 4. Do not merge, delete, force-push or rename historical branches during recovery.
 5. Do not claim Android instrumentation execution or physical-device acceptance from instrumentation source compilation.
@@ -68,3 +69,15 @@ The following mapping prevents duplicate work while preserving each original bra
 At the 14:08 UTC audit, PR #122's current head was `482ccab0eae376978a325f9b3904907f127f6571`; exact-head run #48786019437 failed Kotlin compilation at `MainActivity.kt:4557`, while the stable Debug keystore check passed and APK generation was skipped. PR #121's pre-refresh head `edba40cdc1efaefcdaaf7951019aacab20ad6e9b` passed run #48785883630, but the later source-register/status updates require a fresh exact-head run. The parked prayer branch remains identical to main and has no implementation. Always check the live PR/branch head before acting.
 
 No PR was merged, no original branch was deleted, and no user data or release identity was changed.
+
+
+## Live inventory refresh and first reconstruction PR — 2026-12-11 15:15 UTC
+
+- Current `main` remains `189c471dcf6932bc8c57a896dddc6657093b8651`.
+- Live inventory: **107 branches**, **96 PRs total**, **25 open**, **71 closed** (40 merged, 31 closed without merge). The original `BRANCH_RETENTION_INDEX.md` snapshot of 103 branches / 93 PRs remains immutable history.
+- Post-snapshot branches now include four entries in the table above; #123 is the first new source-code reconstruction PR.
+- PR #121 current documentation head is `6d19eea11e7ef7f05b1c4c5b9bf304017ae31c57`; no exact-head workflow run was returned at this check. Earlier head successes do not validate this latest head.
+- PR #122 remains Draft/open at `482ccab0eae376978a325f9b3904907f127f6571`; exact-head Kotlin run #48786019437 failed.
+- PR #123 is Draft/open at `9513de92bca89857a8bca784d8a04820f4906e3d`; run #48810070199 is in progress (stable Debug keystore verification succeeded; Kotlin/tests/lint job has not completed).
+- The new source audit has identified a schema compatibility defect in #122: `groupOrder` and `occasionTriggers` are added while schemaVersion remains 1, but current main's strict v1 validator rejects those fields. Do not merge #122 unchanged.
+- No branch or PR was merged/deleted/force-pushed; no APK or device test was performed.
