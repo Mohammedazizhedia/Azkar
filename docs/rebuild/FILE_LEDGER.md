@@ -314,3 +314,13 @@ Copy this section for each file or tightly coupled file set.
 - Target structure: app bootstrap/window host; typed navigation/deep links; feature-owned screens and state holders; domain policies; repositories/storage; Android service adapters; shared design system. Each extracted screen should receive a narrow immutable state model and explicit callbacks, not a broad bag of MainActivity variables.
 - Required next audit: call graph for MainActivity state/effects; all event/permission/activity-result launchers; service scheduling and cancellation; state restoration/process death; navigation/back behavior; shared mutable preferences; duplicate calculation/caching; screen-specific recomposition; accessibility and RTL. Preserve all current routes and deep links.
 - No new architecture framework should be introduced without proof it reduces complexity. Keep Compose lifecycle-aware state, structured concurrency and explicit repository boundaries; avoid duplicated ViewModels/state stores and global singletons.
+
+
+## REBUILD-011 — Data security, encryption, backup and sync (initial gap audit)
+
+- Status: high-priority design gap; no encryption/sync implementation has been found in current main.
+- Source search found no SQLCipher, AES/GCM, AndroidKeyStore, EncryptedSharedPreferences, Argon2, WebDAV, Nextcloud or Cloudflare Worker implementation. No app-lock/PIN/biometric files or native backup/restore module were found by tree inventory.
+- User-owned data currently uses ordinary SharedPreferences/JSON stores. AndroidManifest sets `android:allowBackup="true"`; no explicit backup/data-extraction rules were found in the inspected main tree. This needs a privacy/data-at-rest review before production. Do not change backup behavior until an explicit safe migration policy is ready.
+- The current build uses application ID `ai.bfb.azkar`, target SDK 35 and Android Gradle only; no Google Services/Firebase plugin was found in inspected Gradle files. Keep package ID/signing/version untouched.
+- Proposal: `docs/rebuild/DATA_SECURITY_SYNC_PROPOSAL.md` defines data classification, AES-256-GCM envelope, Keystore/HUKS abstraction, optional lock, Argon2id recovery wrapping, versioned migration, encrypted backup/restore, WebDAV/Nextcloud and ciphertext-only Worker relay. It is design only; no key or store was changed.
+- Required before implementation: full inventory of every preference/file/URI store, threat model, backup inclusion matrix, key invalidation/recovery strategy, migration/rollback fixtures, and explicit user-facing restore/merge policy. Encrypt one store at a time and keep rollback until equality/restore tests pass.
