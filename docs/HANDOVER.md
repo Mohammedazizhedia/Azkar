@@ -4,7 +4,7 @@ User authorization: full decomposition of `MainActivity.kt` and associated Andro
 
 - Active branch: `refactor/compose-architecture-preserve-features-2026-12-11`.
 - Consolidated Draft PR: [#103](https://github.com/Mohammedazizhedia/Azkar/pull/103), targets `main` and includes the complete feature diff from PR #98 plus the refactor extractions. PR #98 remains open pending successful validation of #103. PR #103 is not merged.
-- First extraction: `Dhikr` UI model -> `presentation/model/DhikrUiModel.kt`; color contrast helpers -> `presentation/theme/ColorContrast.kt`.
+- First extractions: `Dhikr` UI model -> `presentation/model/DhikrUiModel.kt`; color contrast helpers -> `presentation/theme/ColorContrast.kt`; editorial-status color mapping -> `presentation/content/EditorialStatusColors.kt`.
 - The current `MainActivity.kt` was 9,622 lines / 634,602 characters before these two extractions; latest fetched content is 631,513 characters. This is an early decomposition step, not a completed refactor.
 - Exact-head Actions workflow [#2592](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48736155187) for commit `a0b4d3d3a84dc0f38cfd7987c0dcf58e104f43f8` is pending; its jobs have not appeared yet. Do not claim compilation, tests, or lint passed.
 - No existing feature was intentionally removed; no service, persistence, route, V11 content, version/build, application ID or signing configuration was changed.
