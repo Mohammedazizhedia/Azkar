@@ -39,6 +39,8 @@
 
 ## Current open PR structure
 
+- Project documentation recovery: [Draft PR #121](https://github.com/Mohammedazizhedia/Azkar/pull/121); not merged.
+
 - MainActivity chain: #103–109 (stacked; not on main).
 - Prayer chain: #99–112 (stacked; #100 is a divergent alternative).
 - Independent code candidates: #92–95, #97, #101.
