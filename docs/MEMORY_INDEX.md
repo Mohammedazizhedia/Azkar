@@ -3,9 +3,9 @@
 - Group/content Pass B completed; PR #123 group model and PR #122 opaque groupOrder require REWORK. See `docs/rebuild/ADR-RB-002-GROUP-TAXONOMY.md`.
 - V2 contract and draft artifacts: `docs/rebuild/CONTENT_PACKAGE_V2_DESIGN.md`, `docs/rebuild/drafts/`; schema semantic validation and real V1 fixtures pending.
 - PR #122 importer slices remain REWORK: keep timing/occasion and explicit count provenance; restore differentiated fallback titles.
-- Exact-head CI: PR #122 run `48786019437` FAILED at combined tests/Android test compile/Kotlin compile/lint; root cause not yet retrieved. PR #123 run `48810070199` PASSED. These are not rebuild-branch checks.
+- PR #122 exact-head CI run `48786019437` failed because `AppearanceSheet` calls experimental Material3 `ModalBottomSheet` at `MainActivity.kt:4557` without an opt-in annotation; Debug and Release Kotlin compile tasks failed. PR #123 run `48810070199` passed. Neither is a rebuild-branch check.
 - No app source migration, build, APK, or device acceptance on the rebuild branch.
-- Next: diagnose PR #122 failure from reports/logs if available, validate V2 schema semantically, and complete V1 importer/exporter + preference migration matrix.
+- Next: correct and reverify PR #122's opt-in on its source branch only if selected, validate V2 schema semantically, and complete V1 importer/exporter + preference migration matrix.
 
 # Azkar — Project Memory Index
 
