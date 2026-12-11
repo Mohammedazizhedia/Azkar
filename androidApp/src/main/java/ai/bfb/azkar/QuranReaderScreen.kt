@@ -63,6 +63,7 @@ import android.widget.Toast
 import android.graphics.BitmapFactory
 import java.io.File
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import androidx.compose.foundation.Image
 import androidx.compose.ui.graphics.ImageBitmap
@@ -121,6 +122,7 @@ internal fun QuranReaderScreen(
     sharePayloads: Map<Pair<Int, Int>, QuranAyahSharePayload> = emptyMap()
 ) {
     val context = LocalContext.current
+    val packageIoScope = rememberCoroutineScope()
     val prefs = remember(context) { context.getSharedPreferences("azkar_quran_reader", android.content.Context.MODE_PRIVATE) }
     val packageRepository = remember(context) { QuranOfflinePackageRepository(context.applicationContext) }
     val madinahPageDirectory = remember(context) { File(context.filesDir, "quran-ws/madinah-pages-data-v0.7.0") }
@@ -161,11 +163,30 @@ internal fun QuranReaderScreen(
     var showPageJumpDialog by remember { mutableStateOf(false) }
     var pageJumpText by remember { mutableStateOf("") }
     var pageJumpError by remember { mutableStateOf<String?>(null) }
-    var installedPackage by remember(packageRepository) {
-        mutableStateOf(runCatching { packageRepository.load() }.getOrNull())
-    }
+    var installedPackage by remember(packageRepository) { mutableStateOf<ai.bfb.azkar.domain.quran.QuranOfflinePackage?>(null) }
+    var packageLoading by remember(packageRepository) { mutableStateOf(true) }
+    var isPackageBusy by remember { mutableStateOf(false) }
     var selectedPage by remember {
         mutableIntStateOf(prefs.getInt("last_read_page", 1).coerceIn(1, 604))
+    }
+    fun refreshInstalledPackage(refreshPageInventory: Boolean = false) {
+        packageIoScope.launch {
+            packageLoading = true
+            val refreshed = withContext(Dispatchers.IO) {
+                runCatching { packageRepository.load() }.getOrNull() to
+                    runCatching {
+                        val pageStore = QuranWsPageStore(madinahPageDirectory)
+                        pageStore.readPageBytes(1).isNotEmpty() &&
+                            pageStore.readPageBytes(604).isNotEmpty()
+                    }.getOrDefault(false)
+            }
+            installedPackage = refreshed.first
+            if (refreshPageInventory) madinahPagesInstalled = refreshed.second
+            packageLoading = false
+        }
+    }
+    LaunchedEffect(packageRepository) {
+        refreshInstalledPackage()
     }
 
     LaunchedEffect(selectedPage, madinahPagesInstalled) {
@@ -183,16 +204,26 @@ internal fun QuranReaderScreen(
     var packageError by remember { mutableStateOf<String?>(null) }
     val packagePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
-            runCatching {
-                val input = context.contentResolver.openInputStream(uri) ?: error("تعذر فتح ملف المصحف")
-                packageRepository.install(input)
-            }.onSuccess { pkg ->
-                installedPackage = pkg
-                selectedPage = 1
-                prefs.edit().putInt("last_read_page", 1).apply()
-                Toast.makeText(context, "تم تثبيت حزمة المصحف وحفظها للعمل دون إنترنت.", Toast.LENGTH_LONG).show()
-            }.onFailure { error ->
-                packageError = error.message ?: "تعذر تثبيت حزمة المصحف"
+            packageIoScope.launch {
+                isPackageBusy = true
+                packageError = null
+                val result = withContext(Dispatchers.IO) {
+                    runCatching {
+                        val input = context.contentResolver.openInputStream(uri)
+                            ?: error("تعذر فتح ملف المصحف")
+                        packageRepository.install(input)
+                    }
+                }
+                result.onSuccess { pkg ->
+                    installedPackage = pkg
+                    selectedPage = 1
+                    prefs.edit().putInt("last_read_page", 1).apply()
+                    Toast.makeText(context, "تم تثبيت حزمة المصحف وحفظها للعمل دون إنترنت.", Toast.LENGTH_LONG).show()
+                }.onFailure { failure ->
+                    packageError = failure.message ?: "تعذر تثبيت حزمة المصحف"
+                }
+                isPackageBusy = false
+                packageLoading = false
             }
         }
     }
@@ -329,7 +360,7 @@ internal fun QuranReaderScreen(
             }
         }
         HorizontalDivider(color = accent.copy(alpha = .25f))
-        if (activePackage != null || madinahPagesInstalled) {
+        if (activePackage != null || madinahPagesInstalled || packageLoading || isPackageBusy) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = { if (selectedPage > 1) { selectedPage--; prefs.edit().putInt("last_read_page", selectedPage).apply() } }, enabled = selectedPage > 1) {
                     Icon(Icons.Default.ChevronRight, contentDescription = "الصفحة السابقة", tint = accent)
@@ -373,23 +404,38 @@ internal fun QuranReaderScreen(
                 Icon(Icons.Default.Book, contentDescription = null, tint = accent, modifier = Modifier.size(58.dp))
                 Spacer(Modifier.height(16.dp))
                 Text(
-                    if (madinahPagesInstalled) "تعذر فتح صفحة المصحف" else "قارئ المصحف جاهز لربط الحزمة المعتمدة",
+                    when {
+                        packageLoading -> "جارٍ فحص حزمة المصحف..."
+                        isPackageBusy -> "جارٍ تجهيز حزمة المصحف..."
+                        madinahPagesInstalled -> "تعذر فتح صفحة المصحف"
+                        else -> "قارئ المصحف جاهز لربط الحزمة المعتمدة"
+                    },
                     color = text, fontSize = 18.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center
                 )
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    madinahPageError ?: if (madinahPagesInstalled)
-                        "الحزمة موجودة، لكن الصفحة الحالية لم تُقرأ. جرّب الانتقال إلى صفحة أخرى أو أعد فتح القارئ."
-                    else
-                        "لم تُثبت بعد حزمة صفحات مصحف المدينة أو حزمة النص القرآني. لن أعرض نصًا تجريبيًا على أنه مصحف.",
+                    when {
+                        packageLoading -> "يتم فحص الحزمة المحلية في الخلفية؛ ستظهر الصفحة عند اكتمال الفحص."
+                        isPackageBusy -> "يتم التحقق من حزمة المصحف أو تحديثها في الخلفية. انتظر حتى تنتهي العملية."
+                        madinahPagesInstalled -> madinahPageError
+                            ?: "الحزمة موجودة، لكن الصفحة الحالية لم تُقرأ. جرّب الانتقال إلى صفحة أخرى أو أعد فتح القارئ."
+                        else -> "لم تُثبت بعد حزمة صفحات مصحف المدينة أو حزمة النص القرآني. لن أعرض نصًا تجريبيًا على أنه مصحف."
+                    },
                     color = muted, fontSize = 13.sp, lineHeight = 21.sp, textAlign = TextAlign.Center
                 )
                 Spacer(Modifier.height(18.dp))
-                OutlinedButton(onClick = { showDownloadCenter = true }) { Text("فتح مركز تنزيل المصحف") }
-                Spacer(Modifier.height(8.dp))
-                OutlinedButton(onClick = { packagePicker.launch(arrayOf("application/zip", "application/octet-stream")) }) { Text("استيراد حزمة نص المصحف") }
-                Spacer(Modifier.height(8.dp))
-                OutlinedButton(onClick = { showColorOptions = true }) { Text("تخصيص لون الكلمات الصعبة") }
+                if (packageLoading || isPackageBusy) {
+                    CircularProgressIndicator(color = accent)
+                } else {
+                    OutlinedButton(onClick = { showDownloadCenter = true }) { Text("فتح مركز تنزيل المصحف") }
+                    Spacer(Modifier.height(8.dp))
+                    OutlinedButton(
+                        onClick = { packagePicker.launch(arrayOf("application/zip", "application/octet-stream")) },
+                        enabled = !isPackageBusy
+                    ) { Text("استيراد حزمة نص المصحف") }
+                    Spacer(Modifier.height(8.dp))
+                    OutlinedButton(onClick = { showColorOptions = true }) { Text("تخصيص لون الكلمات الصعبة") }
+                }
                 Text("حزمة الصفحات تُثبّت في مخزن مستقل عن حزمة النص، ولا تستبدلها.", color = muted, fontSize = 10.sp, lineHeight = 16.sp, textAlign = TextAlign.Center)
             }
         } else {
@@ -1034,10 +1080,7 @@ internal fun QuranReaderScreen(
             muted = muted,
             installedPackage = activePackage,
             onDismiss = {
-                installedPackage = runCatching { packageRepository.load() }.getOrNull()
-                madinahPagesInstalled =
-                    File(madinahPageDirectory, "001.qvp").isFile &&
-                    File(madinahPageDirectory, "604.qvp").isFile
+                refreshInstalledPackage(refreshPageInventory = true)
                 showDownloadCenter = false
             },
             onImport = {
@@ -1045,19 +1088,24 @@ internal fun QuranReaderScreen(
                 packagePicker.launch(arrayOf("application/zip", "application/octet-stream"))
             },
             onPackageInstalled = {
-                installedPackage = runCatching { packageRepository.load() }.getOrNull()
+                refreshInstalledPackage()
                 packageError = null
             },
             onRemoveInstalled = {
-                runCatching { packageRepository.removeInstalledPackage() }
-                    .onSuccess {
+                packageIoScope.launch {
+                    isPackageBusy = true
+                    val result = withContext(Dispatchers.IO) {
+                        runCatching { packageRepository.removeInstalledPackage() }
+                    }
+                    result.onSuccess {
                         installedPackage = null
                         selectedPage = 1
                         prefs.edit().putInt("last_read_page", 1).apply()
+                    }.onFailure { failure ->
+                        packageError = failure.message ?: "تعذر حذف حزمة المصحف"
                     }
-                    .onFailure { error ->
-                        packageError = error.message ?: "تعذر حذف حزمة المصحف"
-                    }
+                    isPackageBusy = false
+                }
             }
         )
     }
