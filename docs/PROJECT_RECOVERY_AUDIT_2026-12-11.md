@@ -117,6 +117,13 @@ The signed catalog includes Tanzil and Quran.ws Madinah package entries, with th
 
 The bundled V11 JSON remains the canonical technical source. Its technical projection baseline is 288 canonical records / 347 placements / 25 sections; the raw source retains 291 records. This is not independent religious/editorial authentication. SAF import on target devices and human review of text, sources, hadith grades and virtues remain open.
 
+### Encyclopedia manager and Hijri occasions — partial, not complete
+
+- PR #103 routes both `DailyEncyclopediaManagerScreen` and `HijriOccasionsScreen` from MainActivity, but the screens are not on main.
+- The manager currently provides category/subgroup filters, search, expandable records and personal edits through `onSavePersonalEdit`. It does not yet provide the complete canonical content/group/subgroup and placement-level management workflow requested.
+- `DhikrPlacementOperations.move/copy` exists in the domain layer. Move preserves the placement ID/user counter identity, assigns the next local destination position and renumbers the source group; copy assigns a new placement ID and next local position. The helper is not yet wired into the manager screen.
+- The occasion screen lists upcoming Hijri events and linked adhkar with an adjustable date offset. It does not automatically edit a Daily Plan; any future suggestion must be explicit and user-confirmed.
+
 ### Prayer, Daily Plan and architecture
 
 - PRs #73 and #89 are merged for Daily Plan/Hijri and the selective prayer/accountability integration; #78 is merged for unified Dhikr session navigation.
