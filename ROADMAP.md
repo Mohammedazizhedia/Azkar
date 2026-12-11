@@ -121,3 +121,20 @@ See [Feature Source of Truth](docs/FEATURE_SOURCE_OF_TRUTH.md) for the per-featu
 - Move identity affects progress, favorites, notes, personalization, count overrides, ordering and visibility history because these are keyed by placement ID. The current matrix Move path can orphan them by assigning a new ID.
 - Move/Copy intent must be explicit. Schema v1 must be migrated carefully before adding first-class empty group/subgroup definitions or source-claim fields. Imported «موثوق» must not equal editorial VERIFIED.
 - Existing visibility history is already integrated; do not rebuild it from the older redesign branch.
+
+
+## Controlled reconstruction — feature audit queue (2026-12-11 15:00 UTC)
+
+| Work unit | Current result | Gate before implementation |
+|---|---|---|
+| REBUILD-001 Dhikr identity/groups/import provenance | P0 blockers found | Explicit Move/Copy contract, durable group tree, source-vs-editorial schema migration, repository/UI round-trip and crash recovery tests |
+| REBUILD-002 File import | Parser pipeline exists; reported failure unreproduced | Test actual sample through SAF provider-to-staging; preserve current strict parsers |
+| REBUILD-003 Daily Plan/Hijri | Core already integrated; candidate index optimization | Validate rollover, scheduler, timezone, archive immutability, session links and Android tests |
+| REBUILD-004 Prayer | Candidate contains countdown isolation/resolver/header extraction | Keep countdown scoped, verify RTL/accessibility and all calculation/scheduling boundaries; implement design spec separately |
+| REBUILD-005 Quran | Offline installer/worker/page store present; candidate moves package IO off main | Verify signatures, licensing, page mapping, offline install/update/rollback and device storage |
+| REBUILD-006 Bubbles/curtain | Main already has core features | Lifecycle, permissions, gestures, accessibility, OEM restrictions and battery tests |
+| REBUILD-007 Widgets | Glance/Studio/actions present, but fixed catalog and limits | Import/export, template model, concurrency, resize and device tests |
+| REBUILD-008 Settings/design | Broad customization model/UI exists | Token coverage, global font weight/width, WCAG contrast, preview rollback and phone/tablet tests |
+| REBUILD-009 HarmonyOS | No native module | Define platform contracts and ArkTS/ArkUI scope before implementation |
+
+Continue double revision per work unit. Do not rebuild already integrated capabilities or bulk-port historical branches. No application-source implementation has started under the new ledger.
