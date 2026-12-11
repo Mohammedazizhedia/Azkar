@@ -2260,3 +2260,13 @@ See [ROADMAP.md](ROADMAP.md) for scope, estimated completion, CI evidence and ac
 - Quran/Mushaf: **75%** — reader/catalog integration and signed publication complete; #95 IO hardening passed; in-app download/offline/device acceptance remains.
 - V11/import integrity: **60%** — technical baseline exists; SAF device import and independent religious/editorial review remain.
 - Percentages are scoped estimates, not overall app completion. No merge, APK, release, physical-device test, version/build, package identity, signing, or user-data change is claimed.
+
+## Newly registered workstreams — 2026-12-11
+
+- Data integrity / corruption recovery / stable dhikr identity: **10%**, Issue #114 (P0).
+- Local security / privacy / encrypted backup: **5%**, Issue #115 (P0); personal notes are currently plaintext per README.
+- Prayer / Adhan / reminder delivery reliability: **15%**, Issue #116 (P1); alarm delivery, URI persistence, audio focus and device playback remain unverified.
+- Accessibility / responsive layouts / device certification: **10%**, Issue #117 (P1).
+- Native HarmonyOS ArkTS/ArkUI and Android parity: **0%**, Issue #118 (P1); current repository is Android Kotlin/Compose only.
+- These tracks are distinct from the existing UI, feature and Optimization workstreams. See ROADMAP for boundaries, links and acceptance gates.
+
