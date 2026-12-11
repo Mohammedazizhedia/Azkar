@@ -1,3 +1,69 @@
+# Active workstreams status — 2026-12-11 11:20 UTC
+
+> Percentages below are estimated workstream completion, not percent of the whole app or lines of code. They measure completion of currently scoped deliverables. CI success validates only the exact commit and checks run; it does not imply merge, APK delivery, or physical-device acceptance.
+
+| Workstream | Estimated completion | Current state |
+|---|---:|---|
+| Prayer redesign | **20%** | Design spec recorded; screen audited; countdown refresh tests passed; one structural extraction passed CI; the second is in CI. Actual visual redesign and interaction acceptance remain open. |
+| Optimization (cross-cutting) | **60%** | High-impact IO/recomposition/list-index optimizations passed exact-head CI. Real-device profiling, remaining cleanup review and acceptance remain open. |
+| MainActivity architecture decomposition | **15%** | Safety backup verified; six small production helpers extracted across PRs #104–#109 with exact-head CI success. MainActivity remains large; state/navigation/service separation remains. |
+| Azkar management / settings / occasions | **60%** | Management/count-rule/placement/occasion foundations and settings work exist in PR #98 and related work. UI completion, import-on-device regression, hierarchy/reorder acceptance remain. |
+| Daily Plan / Hijri calendar | **70%** | Core integration is merged and CI-validated; latest row-index optimization PR #101 passed exact-head CI. Remaining reminders/rollover/selection and device acceptance remain. |
+| Quran / Mushaf | **75%** | Reader/catalog integration and signed catalog publication are complete; latest offline package IO fix PR #95 passed exact-head CI. In-app download/signature/offline reading and phone/tablet acceptance remain. |
+| V11 content / import integrity | **60%** | V11 technical baseline and import paths are established. SAF import on target devices and independent editorial/religious verification remain. |
+
+## Optimization workstream — active
+
+Optimization is an explicit cross-cutting workstream alongside feature delivery and architecture decomposition. It must not change user-visible behavior unless separately approved.
+
+### Completed implementation batches with exact-head CI success
+- [x] PR #98 — encyclopedia storage/review/diff and placement operations moved to IO after Compose-state snapshots on Main; exact-head CI run #48658044636 passed.
+- [x] PR #99 — isolated the one-second prayer countdown from parent dashboard refresh; exact-head CI run #48665230887 passed.
+- [x] PR #101 — memoized Daily Plan group/task indexes and precomputed row positions; exact-head CI run #48767801498 passed.
+- [x] PR #95 — moved Quran offline package IO off main thread and hardened installed-page inventory validation; exact-head CI run #48768120189 passed.
+- [x] PR #110 — extracted and tested prayer dashboard refresh-delay policy; exact-head CI run #48767191799 passed.
+- [ ] PRs #92–#94 — finish conservative cleanup review. Do not remove XLSX/import code without proving active importer paths and call sites.
+- [ ] Establish repeatable performance baselines (frame/jank, recomposition, IO latency, memory) on a phone and Huawei MatePad 2023.
+- [ ] Compare before/after measurements and document results; CI pass alone is not proof of runtime performance.
+- [ ] Complete regression/device acceptance for each optimized flow without losing functionality or user data.
+
+### Guardrails
+- Preserve V11 source bytes, user progress, favorites, notes, custom groups, order, settings, prayer calculations, alarm scheduling and Quran reading position.
+- No silent schema/data migration or deletion.
+- No app ID, signing, VERSION or BUILD_NUMBER changes.
+- No merge, APK build/install, Release output or physical-device success claim unless separately authorized and actually performed.
+
+## Prayer redesign — active, not complete
+- [x] Design scope documented in PR #102.
+- [x] Countdown refresh policy covered by PR #110.
+- [x] Resolver extraction PR #111 exact-head CI run #48770090665 passed.
+- [x] Expandable section header extraction PR #112 opened; exact-head CI pending.
+- [ ] Implement approved visual hierarchy, compact prayer cards, previous/next prayer focus and responsive layout.
+- [ ] Add independent per-prayer quick adjustment with explicit confirmation, preserving existing settings and calculation rules.
+- [ ] Complete date selection and calendar/table interactions using existing Hijri/Gregorian date model.
+- [ ] Run contrast, RTL, touch-target and phone/tablet acceptance.
+
+## MainActivity decomposition — staged
+- [x] Preserve verified pre-decomposition source backup at `docs/safety/MainActivity.pre-decomposition.2026-12-11.kt` on safety branch `safety/mainactivity-pre-decomposition-2026-12-11`.
+- [x] Six small production helper extractions in PRs #104–#109 have exact-head CI success.
+- [ ] Continue small pure/helper/component extractions before moving large stateful blocks.
+- [ ] Separate screen state, navigation coordination, repository/service wiring and feature flows in independently reviewable batches.
+- [ ] Move MainActivity orchestration only after dependencies and call sites are mapped and regression coverage is in place.
+- [ ] Keep backup unchanged; the 1.2% MainActivity line reduction is not the architecture-completion percentage.
+
+## Current exact-head CI checkpoints
+- PR #95: run #48768120189 success on `8598d531260c8820f7ea9fde02e84c2a2dac800f`.
+- PR #98: run #48658044636 success on `cd119efd9bc224a2a2a3030e2e206ddc8897974a`.
+- PR #99: run #48665230887 success on `09552f221b89870db34c52e85c6858e18e88124e`.
+- PR #101: run #48767801498 success on `cd97b23fa7b7fa8b381dadfc59a48b085275af99`.
+- PR #110: run #48767191799 success on `ccf4e40a3cf6be3b6a8670199ecba0b4af036ed5`.
+- PR #111: run #48770090665 success on `49897cbd84d8fc0b1fcf0f94c809be8d43b96ceb`.
+- PR #112: run #48771619279 in progress on `e247d6b9b9d6f0fbba774fe76b544f775fcdb1b0`.
+- PR #109: run #48767582192 success on `caebf11e2678d08684c100e36adf683d595ac997`.
+- PR #103: run #48736511583 success on `810cdc0c17d3d1bbddc9a94e7254c6b64accde97`.
+
+---
+
 ## V11 — خط أساس الموسوعة المعتمد تقنيًا (2026-12-10)
 
 - [x] تثبيت ملف V11 كمصدر JSON المرجعي الوحيد في التطبيق؛ blob SHA: `2d83b10d6f82bab92ed3ace96bf4e5f6e5d9a3ce`.
@@ -1341,3 +1407,36 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - [ ] Resolve all CI/compiler/lint issues; perform final diff review.
 - [ ] Merge only after successful checks and explicit user approval.
 - [ ] Physical-device acceptance on Huawei MatePad 2023 and Android phone remains separate; no APK build unless explicitly requested (Debug only).
+
+## Newly opened critical workstreams — 2026-12-11
+
+These tracks were added after reviewing the current repository README, manifest, open issues and existing implementation limitations. They are separate from existing feature/optimization tracks to prevent hidden acceptance work.
+
+| Workstream | Issue | Priority | Initial completion |
+|---|---:|---|---:|
+| Data integrity, corruption recovery and stable dhikr identity | [#114](https://github.com/Mohammedazizhedia/Azkar/issues/114) | P0 | 10% |
+| Local security, privacy and encrypted backup foundation | [#115](https://github.com/Mohammedazizhedia/Azkar/issues/115) | P0 | 5% |
+| Prayer, Adhan and reminder delivery reliability | [#116](https://github.com/Mohammedazizhedia/Azkar/issues/116) | P1 | 15% |
+| Accessibility, responsive layouts and device compatibility certification | [#117](https://github.com/Mohammedazizhedia/Azkar/issues/117) | P1 | 10% |
+| Native HarmonyOS application and Android/HarmonyOS feature parity | [#118](https://github.com/Mohammedazizhedia/Azkar/issues/118) | P1 | 0% |
+| Widget Studio / Glance and widget-instance reliability | [#119](https://github.com/Mohammedazizhedia/Azkar/issues/119) | P1 | 35% |
+| Floating Dhikr Bubble lifecycle, gestures and accessibility | [#120](https://github.com/Mohammedazizhedia/Azkar/issues/120) | P1 | 25% |
+
+### Why these are separate
+- #114 owns preservation/recovery of persisted user state and content identity; it coordinates with existing #11, #13 and #14 instead of duplicating their individual bugs.
+- #115 owns threat modelling, plaintext personal-note exposure, encryption/key lifecycle and safe encrypted backup; cloud sync remains out of scope until the local security design is accepted.
+- #116 owns delivery lifecycle and real-device behavior for alarms, Adhan playback and reminders. It complements prayer UI redesign (#27) and Daily Plan product behavior (#23–#25).
+- #117 owns accessibility and responsive/device certification across screens; it complements the visual-system audit (#7) without granting scope to change approved feature behavior.
+- #118 makes native ArkTS/ArkUI delivery explicit. Android compatibility on a Huawei device is not equivalent to a native HarmonyOS app.
+
+### Acceptance policy
+Each track must have a written baseline, independently reviewable implementation batches, tests appropriate to its risk, exact-head CI evidence and a separate physical-device acceptance record where applicable. Percentages are scoped estimates and start low because the existence of source code or an issue is not proof of completion.
+
+### Shared safety constraints
+Preserve V11 source, counters/progress, favorites, notes, custom groups, ordering, settings, prayer configuration and Quran position. No silent data migration, deletion, identity/version/signing change, PR merge, APK or release output without the relevant explicit authorization.
+
+- Widget Studio / Glance and widget-instance reliability: [#119](https://github.com/Mohammedazizhedia/Azkar/issues/119), P1, initial **35%** (core source exists; multi-instance/device acceptance remains).
+- Floating Dhikr Bubble lifecycle, gestures and accessibility: [#120](https://github.com/Mohammedazizhedia/Azkar/issues/120), P1, initial **25%** (in-app source and design spec exist; external overlay lifecycle and device acceptance remain).
+- #119 coordinates with existing #15 and native HarmonyOS parity #118.
+- #120 coordinates with existing #48, #70 and accessibility certification #117.
+

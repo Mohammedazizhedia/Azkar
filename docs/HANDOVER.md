@@ -1439,3 +1439,27 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - Existing Quran/Mushaf reader routing is preserved; no redesign or unrelated catalog workflow was transplanted.
 - Current branch has not yet passed exact-head CI. No merge, APK, Release output, or device acceptance is claimed.
 - Detailed file inventory and validation gates: [Daily Plan PR #80 integration handover](DAILY_PLAN_PR80_INTEGRATION_HANDOVER_2026-12-10.md).
+
+## Handover — active workstreams and optimization track (2026-12-11 11:20 UTC)
+
+- Optimization is an explicit cross-cutting track, not a replacement for feature work. Start from the status table and gates in [ROADMAP.md](../ROADMAP.md).
+- Exact-head CI success at this checkpoint: #95, #98, #99, #101, #103, #109, #110. PR #111 exact-head CI run #48770090665 passed; PR #112 remains in progress on run #48771619279.
+- Prayer redesign is **20%**: spec/audit plus timer policy coverage and two small structural extraction PRs; visible redesign, per-prayer quick edit, date navigation and device acceptance remain open.
+- Optimization is **60%**: IO, countdown isolation and Daily Plan indexing improvements passed CI. Real-device profiling and before/after performance measurements are not yet done.
+- MainActivity decomposition is **15%**: keep verified safety backup untouched. Continue small extractions; do not move large stateful orchestration until dependencies and regressions are mapped.
+- Daily Plan/Hijri **70%**; Quran/Mushaf **75%**; Azkar management/settings/occasions **60%**; V11/import integrity **60%**. These are estimated workstream progress, not whole-app completion.
+- Preserve all user data and V11. No PR merge, APK, release, device test, identity/version/build/signing changes are authorized by this status update.
+
+## Additional active workstreams — 2026-12-11
+
+- P0 data integrity and stable dhikr identity: Issue #114.
+- P0 local security/privacy/encrypted backup: Issue #115. README currently documents plaintext local personal notes and no encrypted backup/sync.
+- P1 alarm, Adhan and reminder delivery: Issue #116. Source declarations do not prove delivery; device lifecycle tests are required.
+- P1 accessibility/responsive/device certification: Issue #117.
+- P1 native HarmonyOS ArkTS/ArkUI: Issue #118. Current repository is Android Kotlin/Compose only; do not describe compatibility mode as native support.
+- All five issues define acceptance gates and preserve existing user data. Keep cloud sync, native platform work and migrations isolated until their architecture and security gates are accepted.
+- Widget Studio / Glance and widget-instance reliability: [#119](https://github.com/Mohammedazizhedia/Azkar/issues/119), P1, initial **35%** (core source exists; multi-instance/device acceptance remains).
+- Floating Dhikr Bubble lifecycle, gestures and accessibility: [#120](https://github.com/Mohammedazizhedia/Azkar/issues/120), P1, initial **25%** (in-app source and design spec exist; external overlay lifecycle and device acceptance remain).
+- #119 coordinates with existing #15 and native HarmonyOS parity #118.
+- #120 coordinates with existing #48, #70 and accessibility certification #117.
+

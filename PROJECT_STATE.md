@@ -2247,3 +2247,30 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Two reminder replay test fixtures now use a positive synthetic timestamp large enough to cover their 12-hour/6-hour look-back windows; production time validation was not relaxed.
 - Quran reader routing is preserved from main; no Mushaf redesign or PR #80 Quran publisher/workflow transplant.
 - **Status: integration branch only; exact-head CI and review pending. No merge, APK build, Release build, or device acceptance is claimed.**
+
+## Active workstreams — 2026-12-11 11:20 UTC
+
+See [ROADMAP.md](ROADMAP.md) for scope, estimated completion, CI evidence and acceptance gates.
+
+- Prayer redesign: **20%** — specification and audit exist; UI redesign not implemented/accepted. PR #111 structural extraction CI passed; PR #112 remains in progress; PR #110 passed.
+- Optimization: **60%** — explicit cross-cutting track; PRs #95/#98/#99/#101/#110 passed exact-head CI. Device performance baselines and remaining cleanup/acceptance are open.
+- MainActivity decomposition: **15%** — safety backup verified; six helper extractions in #104–#109 passed exact-head CI; major state/navigation/service separation remains.
+- Azkar management/settings/occasions: **60%** — substantial foundations in #98 and related work; import/device and complete UX acceptance remain.
+- Daily Plan/Hijri: **70%** — core integration merged and CI-validated; #101 optimization passed; physical acceptance and remaining plan flows remain.
+- Quran/Mushaf: **75%** — reader/catalog integration and signed publication complete; #95 IO hardening passed; in-app download/offline/device acceptance remains.
+- V11/import integrity: **60%** — technical baseline exists; SAF device import and independent religious/editorial review remain.
+- Percentages are scoped estimates, not overall app completion. No merge, APK, release, physical-device test, version/build, package identity, signing, or user-data change is claimed.
+
+## Newly registered workstreams — 2026-12-11
+
+- Data integrity / corruption recovery / stable dhikr identity: **10%**, Issue #114 (P0).
+- Local security / privacy / encrypted backup: **5%**, Issue #115 (P0); personal notes are currently plaintext per README.
+- Prayer / Adhan / reminder delivery reliability: **15%**, Issue #116 (P1); alarm delivery, URI persistence, audio focus and device playback remain unverified.
+- Accessibility / responsive layouts / device certification: **10%**, Issue #117 (P1).
+- Native HarmonyOS ArkTS/ArkUI and Android parity: **0%**, Issue #118 (P1); current repository is Android Kotlin/Compose only.
+- These tracks are distinct from the existing UI, feature and Optimization workstreams. See ROADMAP for boundaries, links and acceptance gates.
+- Widget Studio / Glance and widget-instance reliability: [#119](https://github.com/Mohammedazizhedia/Azkar/issues/119), P1, initial **35%** (core source exists; multi-instance/device acceptance remains).
+- Floating Dhikr Bubble lifecycle, gestures and accessibility: [#120](https://github.com/Mohammedazizhedia/Azkar/issues/120), P1, initial **25%** (in-app source and design spec exist; external overlay lifecycle and device acceptance remain).
+- #119 coordinates with existing #15 and native HarmonyOS parity #118.
+- #120 coordinates with existing #48, #70 and accessibility certification #117.
+
