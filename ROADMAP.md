@@ -1419,6 +1419,8 @@ These tracks were added after reviewing the current repository README, manifest,
 | Prayer, Adhan and reminder delivery reliability | [#116](https://github.com/Mohammedazizhedia/Azkar/issues/116) | P1 | 15% |
 | Accessibility, responsive layouts and device compatibility certification | [#117](https://github.com/Mohammedazizhedia/Azkar/issues/117) | P1 | 10% |
 | Native HarmonyOS application and Android/HarmonyOS feature parity | [#118](https://github.com/Mohammedazizhedia/Azkar/issues/118) | P1 | 0% |
+| Widget Studio / Glance and widget-instance reliability | [#119](https://github.com/Mohammedazizhedia/Azkar/issues/119) | P1 | 35% |
+| Floating Dhikr Bubble lifecycle, gestures and accessibility | [#120](https://github.com/Mohammedazizhedia/Azkar/issues/120) | P1 | 25% |
 
 ### Why these are separate
 - #114 owns preservation/recovery of persisted user state and content identity; it coordinates with existing #11, #13 and #14 instead of duplicating their individual bugs.
