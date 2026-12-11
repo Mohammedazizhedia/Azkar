@@ -99,3 +99,9 @@ This report is based on the GitHub recursive tree and compare/list endpoints obs
 
 ## Architecture map
 See [BASELINE_ARCHITECTURE_2026-12-11.md](BASELINE_ARCHITECTURE_2026-12-11.md): one Gradle module `:androidApp`, 8,377-line `MainActivity.kt`, Kotlin/Compose/Glance stack, JDK 17, AGP 8.7.3, Kotlin 2.0.21, compile/target SDK 35, min SDK 26. No HarmonyOS/ArkTS module exists in this baseline.
+
+
+## Exact-head CI check (2026-12-11)
+- PR #122 `482ccab0`: run `48786019437` failed in combined unit-test / Android test compilation / Kotlin compilation / lint step; Debug APK job skipped. Root cause not established from accessible metadata.
+- PR #123 `9513de92`: run `48810070199` succeeded for Kotlin/tests/lint and other verification jobs; Debug APK job skipped.
+- A passing PR #123 CI does not mean its unintegrated group model is ready for migration. A failing PR #122 integration run blocks its use as a whole-branch source.
