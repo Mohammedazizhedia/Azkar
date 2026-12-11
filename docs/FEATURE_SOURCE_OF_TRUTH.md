@@ -148,3 +148,31 @@ The paths below are the primary navigation points found in the current main tree
 - Current main and PR #122 candidate both still map «موثوق» / «verified» directly to `EditorialStatus.VERIFIED` in JSON and XLSX importers. This violates the V11 audit policy and can activate imported repetition counts. Track as P0; split source claims/provenance from editorial review state before accepting imported packages.
 - Current main's XLSX importer has hardening from `fix/xlsx-import-fail-closed-2026-12-08` (same importer blob SHA as main): strict header detection, bounded ZIP/XML/worksheet processing, formula rejection and secure XML parsing. Preserve it; do not replace it with an older branch version. The #122 candidate adds useful matrix/count tests, which should be ported selectively after review.
 - Detailed evidence, blob SHAs and REBUILD-001 acceptance criteria: [docs/rebuild/FILE_LEDGER.md](rebuild/FILE_LEDGER.md).
+
+
+## 11. Daily Plan and Hijri — source reconciliation
+
+- Main already contains the core DailyPlan engine, closure coordinator/store, special-date store, IslamicCalendar engine/preferences/dialog and their tests. The 2026-12-10 integration branch has identical checked core source blobs; do not duplicate these.
+- PR #122 adds the `DailyPlanDhikrTaskIndexes` precomputation and tests, avoiding repeated full-list filtering for each row. Retain after exact-head CI and regression validation.
+- Historical session-visibility branch regresses task-specific prayer navigation by changing a prayer-name callback to a parameterless callback. Keep the richer mainline callback.
+- Detailed gates: `docs/rebuild/FILE_LEDGER.md`, REBUILD-003.
+
+## 12. Prayer dashboard — source reconciliation
+
+- PR #122 includes countdown tick isolation, 15-second refresh policy, `PrayerTimesResolver` and `PrayerExpandableHeader` extraction with corresponding tests. Standalone source PRs #99–112 had passing exact-head checks in the previous workstream inventory; #122 still fails Kotlin compilation elsewhere and is not validated as an integrated candidate.
+- PR #102 is design documentation only; the newly created prayer redesign branch remains at the main SHA and has no implementation. Do not mark the new visual design complete.
+- Detailed gates: `docs/rebuild/FILE_LEDGER.md`, REBUILD-004.
+
+## 13. Quran and offline packages — source reconciliation
+
+- Main and #122 contain the Madinah page installer, download worker, page store and Quran.ws page/text adapters. Metadata integrity fix is already integrated in `QuranOfflinePackage.kt`.
+- #122 includes PR #95's background IO for package load/install/remove and page inventory; the standalone PR #95 exact-head run passed. Integrated #122 still requires its own CI and device validation.
+- Preserve package signatures/checksums, page 1/604 validation, offline behavior, source/licensing and page/text mapping. Catalog signing-key rotation is a separate controlled security operation, not an automatic port.
+- Detailed gates: `docs/rebuild/FILE_LEDGER.md`, REBUILD-005.
+
+## 14. Bubbles, curtain, widgets and visual system
+
+- Bubbles and side-curtain preferences/services are already present in main; historical palette/reading-speed/curtain branches are references, not automatic newer sources. Lifecycle, permission, gesture and OEM acceptance remains open. See REBUILD-006.
+- Widget Studio is more complete than the old spec claimed: Glance widget, app-linked counter actions, per-instance settings, 24 fixed templates, independent content library (500-item cap), prayer/calendar/Qibla/accountability elements and 15-minute best-effort refresh are present. User-created unlimited templates, import/export, image backgrounds, arbitrary actions, responsive resize and HarmonyOS-native widget support are not accepted. The stale widget spec was reconciled. See REBUILD-007.
+- Global/home appearance settings and offline Arabic font families are present; the home editor has preview/cancel/apply and per-card reset. IBM Plex Sans Arabic is already bundled. Full design-token coverage, global adhkar font-weight/width controls, WCAG contrast and full screen redesign remain open. See REBUILD-008.
+- No `.ets`/`.arkts`/ArkUI module exists in main; native HarmonyOS remains a separate platform workstream. See REBUILD-009.
