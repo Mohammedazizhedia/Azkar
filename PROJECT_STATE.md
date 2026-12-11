@@ -2252,7 +2252,7 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 
 See [ROADMAP.md](ROADMAP.md) for scope, estimated completion, CI evidence and acceptance gates.
 
-- Prayer redesign: **20%** — specification and audit exist; UI redesign not implemented/accepted. PRs #111/#112 are structural extractions with CI in progress; PR #110 passed.
+- Prayer redesign: **20%** — specification and audit exist; UI redesign not implemented/accepted. PR #111 structural extraction CI passed; PR #112 remains in progress; PR #110 passed.
 - Optimization: **60%** — explicit cross-cutting track; PRs #95/#98/#99/#101/#110 passed exact-head CI. Device performance baselines and remaining cleanup/acceptance are open.
 - MainActivity decomposition: **15%** — safety backup verified; six helper extractions in #104–#109 passed exact-head CI; major state/navigation/service separation remains.
 - Azkar management/settings/occasions: **60%** — substantial foundations in #98 and related work; import/device and complete UX acceptance remain.
