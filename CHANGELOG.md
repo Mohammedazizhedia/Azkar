@@ -1,3 +1,11 @@
+## 2026-12-11 — Hijri occasion domain compile repair
+
+- Reconnected the structured occasion-trigger field to the migrated placement model, JSON codec, strict validator and V1 schema as an optional additive field.
+- Restored the pure `IslamicCalendarEngine.dayFor` API required by the occurrence resolver, preserving Gregorian date/weekday and applying the configured Hijri offset only to Hijri fields.
+- Added regression tests for valid/invalid weekday triggers and adjusted single-day resolution. Exact-head CI pending; no APK produced.
+
+---
+
 ## 2026-12-11 — PR #122 compile failure localized
 
 - Retrieved the failed GitHub Actions job log for run `48786019437`.

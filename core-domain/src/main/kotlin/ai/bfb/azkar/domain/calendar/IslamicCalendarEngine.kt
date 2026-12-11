@@ -85,6 +85,21 @@ object IslamicCalendarEngine {
         return shifted.get(ChronoField.YEAR) to shifted.get(ChronoField.MONTH_OF_YEAR)
     }
 
+    fun dayFor(date: LocalDate, offsetDays: Int = 0): IslamicCalendarDay {
+        require(offsetDays in -2..2) { "Hijri date adjustment must be between -2 and +2 days." }
+        val hijri = HijrahDate.from(date.plusDays(offsetDays.toLong()))
+        return IslamicCalendarDay(
+            gregorianDate = date,
+            hijriYear = hijri.get(ChronoField.YEAR),
+            hijriMonth = hijri.get(ChronoField.MONTH_OF_YEAR),
+            hijriDay = hijri.get(ChronoField.DAY_OF_MONTH),
+            event = eventFor(hijri),
+            isFriday = date.dayOfWeek == DayOfWeek.FRIDAY,
+            isMondayOrThursday = date.dayOfWeek == DayOfWeek.MONDAY ||
+                date.dayOfWeek == DayOfWeek.THURSDAY
+        )
+    }
+
     fun eventFor(date: LocalDate, offsetDays: Int = 0): IslamicCalendarEvent {
         require(offsetDays in -2..2)
         return eventFor(HijrahDate.from(date.plusDays(offsetDays.toLong())))

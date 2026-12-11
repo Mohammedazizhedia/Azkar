@@ -62,12 +62,16 @@ internal object ContentPackageJsonValidator {
         for (i in 0 until items.length()) {
             val path = "$.placements[$i]"
             val item = items.getJSONObject(i)
-            objectFields(item, setOf("id", "dhikrId", "collection", "position", "repetition"), setOf("timingNoteAr", "sectionId", "sectionTitleAr", "subgroupId", "subgroupTitleAr", "sourceItemId"), path)
+            objectFields(item, setOf("id", "dhikrId", "collection", "position", "repetition"), setOf("timingNoteAr", "occasionTriggers", "sectionId", "sectionTitleAr", "subgroupId", "subgroupTitleAr", "sourceItemId"), path)
             identifier(item.get("id"), "$path.id")
             string(item.get("dhikrId"), "$path.dhikrId")
             enum(item.get("collection"), setOf("morning", "evening", "after_prayer", "general"), "$path.collection")
             positiveInt(item.get("position"), "$path.position")
             optionalNullableString(item, "timingNoteAr", path)
+            if (item.has("occasionTriggers") && !item.isNull("occasionTriggers")) {
+                require(item.get("occasionTriggers") is JSONArray) { "$path.occasionTriggers must be an array" }
+            }
+            HijriOccasionTrigger.fromJsonArray(item.optJSONArray("occasionTriggers"), "$path.occasionTriggers")
             optionalNullableIdentifier(item, "sectionId", path)
             optionalNullableString(item, "sectionTitleAr", path)
             optionalNullableIdentifier(item, "subgroupId", path)

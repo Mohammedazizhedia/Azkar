@@ -46,6 +46,26 @@ class ContentPackageJsonValidatorTest {
     }
 
     @Test
+    fun acceptsStructuredOccasionTriggersOnPlacements() {
+        val withTrigger = validJson().replace(
+            "\"position\": 1,",
+            "\"position\": 1, \"occasionTriggers\": [{\"id\": \"friday\", \"type\": \"weekday\", \"weekdayIso\": 5}],"
+        )
+        ContentPackageJsonValidator.validate(withTrigger)
+    }
+
+    @Test
+    fun rejectsMalformedStructuredOccasionTriggers() {
+        val invalid = validJson().replace(
+            "\"position\": 1,",
+            "\"position\": 1, \"occasionTriggers\": [{\"id\": \"bad\", \"type\": \"weekday\", \"weekdayIso\": 8}],"
+        )
+        assertThrows(IllegalArgumentException::class.java) {
+            ContentPackageJsonValidator.validate(invalid)
+        }
+    }
+
+    @Test
     fun rejectsUnknownFieldsInsteadOfSilentlyIgnoringThem() {
         val invalid = validJson().replace(
             "\"contentVersion\": \"1.0.0\",",

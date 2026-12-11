@@ -154,3 +154,12 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - Exact-head CI run `48854930233` exposed unresolved `HijriOccasionTrigger` / `HijriOccasionTriggerType` references in the newly migrated matcher; the source contract was still in Android's content-domain package in PR #103.
 - Added the source-backed `HijriOccasionTrigger.kt` contract to `:core-domain` with package/API and JSON behavior preserved. This completes the direct compile dependency for the matcher; rerun exact-head CI before marking the batch accepted.
 - Prepared inventory is now 40 production Kotlin files + 38 Kotlin test files. The failed CI remains a failed validation until a new run passes; no APK was built and main remains unchanged.
+
+
+## Hijri occasion compile integration repair — 2026-12-11
+
+- Exact-head run `48856758079` passed stable Debug-keystore verification and both Quran source-package validation steps, but failed at `:core-domain:compileKotlin`.
+- Compiler findings: `DhikrPlacement.occasionTriggers` was missing from the migrated V1 model/codec/strict validator/schema; `IslamicCalendarEngine.dayFor` was missing although the occurrence resolver calls it.
+- The source PR #103 contains both API additions. Repair is limited to additive optional trigger metadata and a pure date resolver; no persisted user progress or preference keys are involved.
+- Added regression coverage for structured weekday trigger validation and day resolution with Hijri offset. Exact-head CI must pass before this batch is accepted.
+- Existing `groupOrder` remains excluded pending V2 taxonomy decision; PR #123 remains REWORK. No group hierarchy or user-group persistence is being migrated in this repair.

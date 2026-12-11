@@ -1,3 +1,12 @@
+## Exact-head CI repair checkpoint — 2026-12-11
+
+- Run `48856758079` confirmed stable Debug-keystore verification and Quran source-package validation succeeded; Kotlin compile failed on two integration omissions: missing placement occasionTriggers wiring and missing `IslamicCalendarEngine.dayFor`.
+- Repair batch adds the optional trigger field through model/codec/strict validator/schema and restores the day resolver API with focused tests.
+- This is a compile repair only; groupOrder remains excluded, user-owned group persistence/preferences remain untouched, and no APK is produced.
+- Branch remains isolated; `main` is unchanged. Re-run exact-head CI before acceptance.
+
+---
+
 ## Executable migration checkpoint — 2026-12-11
 
 - First application-code migration committed: `d8a78eced7e73c3f3b952bccebf734ccaf02bdf0` on `rebuild/clean-application-2026-12-11`.

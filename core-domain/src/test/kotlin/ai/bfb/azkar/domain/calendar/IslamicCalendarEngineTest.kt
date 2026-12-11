@@ -54,6 +54,19 @@ class IslamicCalendarEngineTest {
         assertTrue(IslamicCalendarEngine.hijriDateLabel(date, 0) != IslamicCalendarEngine.hijriDateLabel(date, 1))
     }
 
+    @Test fun dayForMatchesMonthEntryAndKeepsGregorianDateWhenOffsetChangesHijriDate() {
+        val date = LocalDate.of(2026, 12, 11)
+        val key = IslamicCalendarEngine.monthFor(date)
+        val fromMonth = IslamicCalendarEngine.month(key.first, key.second).days
+            .single { it.gregorianDate == date }
+        assertEquals(fromMonth, IslamicCalendarEngine.dayFor(date))
+        val adjusted = IslamicCalendarEngine.dayFor(date, 1)
+        assertEquals(date, adjusted.gregorianDate)
+        assertEquals(date.dayOfWeek == DayOfWeek.FRIDAY, adjusted.isFriday)
+        val expectedHijri = HijrahChronology.INSTANCE.date(date.plusDays(1))
+        assertEquals(expectedHijri.get(java.time.temporal.ChronoField.DAY_OF_MONTH), adjusted.hijriDay)
+    }
+
     @Test fun monthNavigationCrossesYearBoundary() {
         assertEquals(1448 to 1, IslamicCalendarEngine.shiftMonth(1447, 12, 1))
         assertEquals(1447 to 12, IslamicCalendarEngine.shiftMonth(1448, 1, -1))
