@@ -153,5 +153,4 @@ class DailyPlanEngineTest {
         assertEquals("adhan", DailyPlanEngine.nextPrayerCoach(candidates, setOf("fajr"))?.itemId)
         assertEquals(null, DailyPlanEngine.nextPrayerCoach(candidates, setOf("fajr", "adhan")))
     }
-
 }
