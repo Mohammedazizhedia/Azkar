@@ -261,3 +261,15 @@ No schema version bump should be made until the v1 fixture inventory and migrati
 ## Implementation reference — 2026-12-11
 
 The first additive model is in Draft PR [#123](https://github.com/Mohammedazizhedia/Azkar/pull/123): `androidApp/src/main/java/ai/bfb/azkar/domain/content/ContentGroupDefinition.kt`. It is a domain-only model and does not yet implement v2 serialization or durable repository storage. Its CI is pending.
+
+
+## 12. Candidate v1 extension compatibility note
+
+The current main v1 schema is strict and excludes root `groupOrder` and placement `occasionTriggers`. PR #122 adds both as optional fields to its schema/codec/validator while keeping `schemaVersion=1`. Since both validators use strict additional-property rejection, a package written by the candidate can be rejected by current main. Do not adopt that expansion under v1 unchanged.
+
+The v2 migration must preserve:
+- all `groupOrder` keys and their order, including keys that cannot yet be mapped to a titled group definition;
+- each placement's `occasionTriggers` exactly, including event keys/month/day/ranges/weekday triggers;
+- all existing v1 fields and package revisions.
+
+Before implementation, decide whether to support the known candidate-v1 extension as a transitional legacy variant (if it may have been exported/installed) or explicitly document that it was never released and only support strict main-v1. In either case, v2 must have a new explicit schema version and fixtures for every supported input shape.
