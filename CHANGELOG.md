@@ -1432,3 +1432,5 @@ Quran metadata provenance audit
 - Started the first application-source reconstruction increment in Draft PR #123: added a standalone taxonomy group domain model and JVM tests. Additive only; persistence/schema/UI remain unchanged. Exact-head CI queued.
 
 - Reconciled archived Quran/Prayer/Settings code snapshots against current sources and identified strict v1 schema incompatibility in PR #122 (`groupOrder`/`occasionTriggers` under schemaVersion 1). Added v2 compatibility gates and recorded first domain-model PR #123 with CI pending.
+
+- Refreshed live inventory to 107 branches / 96 PRs / 25 open; recorded first reconstruction PR #123 and exact-head CI pending. No merge/build/device action.
