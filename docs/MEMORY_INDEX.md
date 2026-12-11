@@ -1,10 +1,10 @@
 ## Latest clean-rebuild truth — 2026-12-11
 - Active branch: `rebuild/clean-application-2026-12-11`; immutable main baseline: `189c471dcf6932bc8c57a896dddc6657093b8651`.
-- Group/content Pass B completed; PR #123 group model and PR #122 opaque groupOrder require REWORK. See `ADR-RB-002-GROUP-TAXONOMY.md`.
-- V2 contract draft: `docs/rebuild/CONTENT_PACKAGE_V2_DESIGN.md`.
-- PR #122 JSON/XLSX importer slices reviewed: retain explicit timing/occasion fields and no-invented ijtihadi values; reject generic `ذكر` fallback titles until restored. Both importer candidates remain REWORK.
-- Exact-head CI is pending per PR descriptions; no build/test/CI success is claimed.
-- Next: finalize V2 schema/golden fixtures and map all legacy import/export + user preference migrations.
+- Group/content Pass B completed; PR #123 group model and PR #122 opaque groupOrder require REWORK. See `docs/rebuild/ADR-RB-002-GROUP-TAXONOMY.md`.
+- V2 contract: `docs/rebuild/CONTENT_PACKAGE_V2_DESIGN.md`; draft schema and synthetic fixture: `docs/rebuild/drafts/`.
+- JSON/XLSX importer slices reviewed: retain explicit timing/occasion fields and no-invented ijtihadi values; generic `ذكر` fallback titles are a regression. Both importer candidates remain REWORK.
+- Schema and fixture are JSON-syntax checked only; no JSON Schema engine, Kotlin tests, build, CI, or device test has run.
+- Next: validate schema semantically, create real V1 golden fixtures, and complete the V1 import/export + preference-key migration matrix.
 
 # Azkar — Project Memory Index
 
