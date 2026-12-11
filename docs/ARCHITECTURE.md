@@ -1,3 +1,5 @@
+> **Current architecture checkpoint — 2026-12-11:** The canonical source is `main` at `189c471dcf6932bc8c57a896dddc6657093b8651`. The Android project is Kotlin/Jetpack Compose only; native HarmonyOS ArkTS/ArkUI has not been implemented. MainActivity is 8,377 lines on main. The separate #103–109 work branch contains feature additions plus incremental extractions; it is not yet a completed architecture decomposition. See [the recovery audit](PROJECT_RECOVERY_AUDIT_2026-12-11.md) and [the active roadmap](../ROADMAP.md). Historical architecture notes below remain design context, not proof that the target architecture is implemented.
+
 # Azkar Architecture Baseline
 
 **Version:** 0.1 — working architecture baseline  
