@@ -155,3 +155,14 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - [ ] Coordinate conversion of both MainActivity V1 group flows to the V2 controller/repository; remove every V1 write path in the same change.
 - [ ] Add hierarchy-aware Settings and batch-selection UI, then test RTL and responsive phone/tablet behavior.
 - No device preferences or user data were read or changed; no merge, deletion, archive, or `main` update.
+
+
+## Exact-head CI checkpoint — 2026-12-12
+- [x] Run [48891240600](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48891240600) completed successfully on exact head `f7dd752996d0d55c09bf7f7bf73e435a3112cd85`.
+- [x] Kotlin/unit tests, Android test compilation, Kotlin compilation, Lint, Quran catalog/QVP/Tanzil source validation, and stable Debug-keystore verification passed.
+- [x] APK job was skipped; no APK or Release artifact was produced.
+- [x] Re-audited MainActivity V1 custom-group callsites: both batch selection and Settings management still read/write through `SharedPreferencesCustomDhikrGroupRepository`; V1 operations include load, reorder, upsert and delete.
+- [ ] Replace both V1 UI flows in one coordinated change with the V2 repository/controller; no partial V2 write path.
+- [ ] Add expandable root/subgroup management and V2-aware batch selection; preserve empty groups, stable Dhikr IDs, membership order, timestamps, descriptions and colors.
+- [ ] Add focused UI/domain regression tests and exact-head CI; only then assess device migration using backup-backed read-only inspection.
+- No device preferences/data read or modified; no APK, Release, merge, deletion, or main update.

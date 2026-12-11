@@ -1439,3 +1439,14 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - Existing Quran/Mushaf reader routing is preserved; no redesign or unrelated catalog workflow was transplanted.
 - Current branch has not yet passed exact-head CI. No merge, APK, Release output, or device acceptance is claimed.
 - Detailed file inventory and validation gates: [Daily Plan PR #80 integration handover](DAILY_PLAN_PR80_INTEGRATION_HANDOVER_2026-12-10.md).
+
+
+## Handover — hierarchical user-group UI integration (2026-12-12)
+- Continue on `rebuild/clean-application-2026-12-11`, PR #124 Draft, from exact head `f7dd752996d0d55c09bf7f7bf73e435a3112cd85`.
+- Exact-head CI run [48891240600](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48891240600) passed Kotlin/unit tests, Android test compilation, Kotlin compilation, Lint, Quran source-package validation and stable Debug-keystore verification. APK job was skipped; no APK/Release was created.
+- MainActivity audit confirms two V1-backed user-group UI flows: batch selection and Settings management. Both contain direct V1 reads and writes (load, reorder, upsert, delete). The V2 repository/controller and selection resolver are not yet connected to either flow.
+- Next change must convert both flows together. Do not introduce V2 UI writes while any V1 mutation callsite remains.
+- Target UI: expandable root/subgroup hierarchy; create, rename, reorder and reparent; member add/remove/move; explicit confirmation for subtree deletion; batch selection uses V2 root/subgroup semantics.
+- Preserve legacy group IDs, Dhikr IDs, membership order, timestamps, descriptions and colors. Never delete canonical Dhikr records or reset progress.
+- Do not read/write real device preferences or run migration; prepare backup-backed read-only inspection only after code and CI validation.
+- Keep main unchanged, PR #124 unmerged, no APK/Release unless explicitly requested.

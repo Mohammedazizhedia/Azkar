@@ -2498,3 +2498,12 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - The V2 hierarchical selection contract is verified, but not yet connected to MainActivity. Both Settings management and batch-selection UI still use independent V1 repositories; they must be migrated together before any V2 UI write is enabled.
 - Branch remains isolated in Draft PR #124; `main` is unchanged. No device data/preferences were read or modified, and no migration was run.
 - Next execution: inspect exact state/composable boundaries and V2 APIs, then implement the unified V2-backed management and selection UI with tests and exact-head CI.
+
+
+## Verified CI checkpoint — 2026-12-12 (f7dd752)
+- Exact-head workflow [48891240600](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48891240600) completed successfully on `f7dd752996d0d55c09bf7f7bf73e435a3112cd85`.
+- Kotlin/unit tests, Android test compilation, Kotlin compilation, Lint, Quran catalog/QVP/Tanzil validation, and stable Debug-keystore verification passed.
+- APK job was skipped; no APK or Release artifact was produced.
+- MainActivity was re-audited. The batch-selection flow and Settings management flow still use the legacy V1 repository independently, with direct load/reorder/upsert/delete callsites. The V2 controller and tree-selection resolver are domain/storage groundwork only; neither is wired to the UI.
+- Required next step is a single coordinated V1-to-V2 UI conversion. Do not permit V2 UI writes while any legacy V1 mutation path remains active.
+- No device preferences or user data were read or changed; no migration, APK, Release, merge, or main update.

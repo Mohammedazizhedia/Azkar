@@ -1591,3 +1591,15 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - [x] APK job skipped; no APK/Release output.
 - [ ] Integrate the resolver into batch selection and migrate Settings management plus every legacy V1 mutation callsite together.
 - [ ] Add hierarchy UI and verify accessibility, RTL, phone/tablet layouts and persistence recovery before device rollout.
+
+
+## Exact-head CI checkpoint and UI integration gate — 2026-12-12
+- [x] Exact-head run [48891240600](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48891240600) passed on `f7dd752996d0d55c09bf7f7bf73e435a3112cd85`.
+- [x] Kotlin/unit tests, Android test compilation, Kotlin compilation, Lint, Quran source validation, and stable Debug-keystore verification passed.
+- [x] APK job skipped; no APK or Release output.
+- [x] Reconfirm both V1-backed UI flows and direct mutation callsites in MainActivity.
+- [ ] Replace both flows together with one V2 repository/controller state source.
+- [ ] Build root/subgroup expand-collapse management, create/rename/reorder/reparent, membership add/remove/move, and explicit subtree deletion.
+- [ ] Convert batch selection to `UserDhikrGroupTreeSelection`; root selection includes direct and subgroup members, subgroup selection remains scoped.
+- [ ] Test legacy V1 import fidelity, selection semantics, UI state, RTL, responsive layouts, and exact-head CI.
+- [ ] Keep device migration read-only and backup-backed; no writes until separately approved.
