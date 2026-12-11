@@ -8,9 +8,9 @@ Branch: `rebuild/clean-application-2026-12-11`
 | RB-000 | Establish isolated rebuild branch from immutable baseline | DONE | Branch exists at baseline commit |
 | RB-001 | Publish roadmap, state, protocol, and migration ledger | DONE | Canonical governance files committed |
 | RB-002 | Inventory all repository files on baseline | IN PROGRESS | Recursive tree complete: 463 entries / 343 files; semantic ownership/dependency classification pending |
-| RB-003 | Inventory branches, PRs, CI runs, and workstreams | IN PROGRESS | 108 branches / 96 PRs listed; PR #122 failed run and PR #123 passed run recorded; full matrix pending |
+| RB-003 | Inventory branches, PRs, CI runs, and workstreams | IN PROGRESS | 108 branches / 96 PRs listed; PR #122 compile blocker localized; PR #123 passed; full matrix pending |
 | RB-004 | Map architecture, module dependencies, and entry points | IN PROGRESS | Initial module map and MainActivity responsibility regions recorded; call-site/state graph pending |
-| RB-005 | Double-review each migration candidate | IN PROGRESS | Group taxonomy Pass B and importer slices reviewed; PR #122 CI failure blocks branch-level reuse; other candidates pending |
+| RB-005 | Double-review each migration candidate | IN PROGRESS | Group taxonomy Pass B and importer slices reviewed; PR #122 missing Material3 opt-in localized; other candidates pending |
 | RB-006 | Create/adjust clean architecture skeleton | BLOCKED | Wait for architecture and data-contract decisions |
 | RB-007 | Migrate approved feature batches with regression tests | BLOCKED | No source migration before skeleton and tests are ready |
 | RB-008 | Feature parity, security, data migration, and UX verification | TODO | Exact-head test report |
