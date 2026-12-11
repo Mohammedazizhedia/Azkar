@@ -324,3 +324,13 @@ Copy this section for each file or tightly coupled file set.
 - The current build uses application ID `ai.bfb.azkar`, target SDK 35 and Android Gradle only; no Google Services/Firebase plugin was found in inspected Gradle files. Keep package ID/signing/version untouched.
 - Proposal: `docs/rebuild/DATA_SECURITY_SYNC_PROPOSAL.md` defines data classification, AES-256-GCM envelope, Keystore/HUKS abstraction, optional lock, Argon2id recovery wrapping, versioned migration, encrypted backup/restore, WebDAV/Nextcloud and ciphertext-only Worker relay. It is design only; no key or store was changed.
 - Required before implementation: full inventory of every preference/file/URI store, threat model, backup inclusion matrix, key invalidation/recovery strategy, migration/rollback fixtures, and explicit user-facing restore/merge policy. Encrypt one store at a time and keep rollback until equality/restore tests pass.
+
+
+## REBUILD-012 — Localization, device language and RTL/LTR (initial source audit)
+
+- Status: gap confirmed; localization implementation not started.
+- The current Android resource tree contains only `res/values/strings.xml` with the app name and widget description. No `values-en`, `locale_config.xml`, or other locale resource sets were found.
+- MainActivity provides `LocalLayoutDirection = LayoutDirection.Rtl` unconditionally at the root. No `setApplicationLocales`, LocaleManager/AppCompat language preference, or dynamic direction provider was found in the inspected source.
+- Most UI strings are authored directly in Arabic Compose code, and date formatting often hardcodes `Locale("ar", "EG")`. The current app is Arabic-first/Arabic-only in source; it does not yet follow device language or provide verified English UI.
+- Required architecture: use Android resource localization and supported per-app language configuration; resolve UI locale independently from speech-recognition locale; derive layout direction from the active UI locale (RTL Arabic, LTR English); preserve Arabic religious text and Arabic digit preference independently from UI language.
+- Required acceptance: fresh install under Arabic and English device locales; in-app language changes without data reset; process recreation; mixed Arabic/English text; correct bidi punctuation/numbers; date/time formats; widgets and notifications in selected language; TalkBack labels; RTL/LTR navigation and gestures. No locale-specific religious content should be translated without editorial review.
