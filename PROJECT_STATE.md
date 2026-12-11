@@ -2507,3 +2507,12 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - MainActivity was re-audited. The batch-selection flow and Settings management flow still use the legacy V1 repository independently, with direct load/reorder/upsert/delete callsites. The V2 controller and tree-selection resolver are domain/storage groundwork only; neither is wired to the UI.
 - Required next step is a single coordinated V1-to-V2 UI conversion. Do not permit V2 UI writes while any legacy V1 mutation path remains active.
 - No device preferences or user data were read or changed; no migration, APK, Release, merge, or main update.
+
+
+## Approved single-owner feature architecture — 2026-12-12
+- User approved one canonical destination for similar functions, with lightweight contextual shortcuts elsewhere.
+- Settings → Dhikr Management is the only group-management/write owner; selection browses/selects the V2 hierarchy and links to the manager; counter/focus retains counting and progress.
+- Management UI is lazy-loaded; screens share the V2 controller/repository and targeted state updates rather than duplicate mutable state.
+- This is an approved decision, not a claim that UI conversion is complete. Both V1-backed call paths remain to be migrated together.
+- Exact-head CI run 48896884933 passed Kotlin/unit tests, Android test compilation, Kotlin compilation, Lint, Quran source validation and stable Debug-keystore verification; APK job skipped. No APK/Release output.
+- No device preferences/data read or changed; no migration, merge, main update, deletion or archive.

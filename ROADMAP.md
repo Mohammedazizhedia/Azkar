@@ -1603,3 +1603,14 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - [ ] Convert batch selection to `UserDhikrGroupTreeSelection`; root selection includes direct and subgroup members, subgroup selection remains scoped.
 - [ ] Test legacy V1 import fidelity, selection semantics, UI state, RTL, responsive layouts, and exact-head CI.
 - [ ] Keep device migration read-only and backup-backed; no writes until separately approved.
+
+
+## Approved single-owner feature architecture (2026-12-12)
+- [x] Approve one canonical owner per feature capability.
+- [x] Assign Settings → Dhikr Management as the sole owner of user-group mutations.
+- [x] Keep selection UI focused on browsing/expand-collapse/selection with a lightweight manager shortcut.
+- [x] Keep counter/focus UI focused on counting/progress; management shortcuts route to the canonical destination.
+- [ ] Convert both V1-backed MainActivity flows together to one V2 repository/controller state source.
+- [ ] Implement the lazy manager, hierarchy-aware selector, and targeted state refresh; remove duplicate editor/order/delete controls from selection.
+- [ ] Test no mixed V1/V2 writes, root/subgroup selection, empty groups, stable IDs/progress, RTL, responsive layouts and navigation.
+- [ ] Profile recomposition, memory, navigation latency and large-list scrolling before asserting optimization gains.

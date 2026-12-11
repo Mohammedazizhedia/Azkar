@@ -166,3 +166,13 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - [ ] Add expandable root/subgroup management and V2-aware batch selection; preserve empty groups, stable Dhikr IDs, membership order, timestamps, descriptions and colors.
 - [ ] Add focused UI/domain regression tests and exact-head CI; only then assess device migration using backup-backed read-only inspection.
 - No device preferences/data read or modified; no APK, Release, merge, deletion, or main update.
+
+
+## Approved architecture decision — single-owner feature functions (2026-12-12)
+- [x] User approved one canonical owner per capability; Settings → Dhikr Management is the sole owner of group mutations.
+- [x] Selection retains hierarchy browsing/expand-collapse/selection and a lightweight shortcut; no duplicate editor or V1/V2 writes.
+- [x] Counter/focus screens retain counting/progress and route management shortcuts to the canonical destination.
+- [x] Optimization constraints recorded: lazy manager, shared domain/controller, one tree state source, stable IDs, targeted updates, lazy lists, and measured performance.
+- [ ] Convert both V1 UI paths together to the V2 controller/repository; eliminate every V1 writer in the same change.
+- [ ] Implement canonical management UI and V2-aware selector, then add UI/state/performance tests and exact-head CI.
+- Decision: `docs/rebuild/DECISION_SINGLE_OWNER_FEATURE_ARCHITECTURE_2026-12-12.md`.

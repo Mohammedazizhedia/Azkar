@@ -1561,3 +1561,9 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - Exact-head CI run 48878583446 passed for commit 41d7f2c6cd7169e114b12af148fb4b9c882cb08f.
 - Debug keystore verification passed; Debug APK build remained skipped. No APK or Release artifact.
 - Audited the two remaining V1-backed MainActivity group-management flows; coordinated UI conversion is the next batch.
+
+
+## 2026-12-12 — Approved single-owner feature architecture
+- Approved centralizing user-group management in Settings → Dhikr Management, with lightweight selector/counter shortcuts instead of duplicated editors or mutation logic.
+- Recorded lazy destination loading, one V2 repository/controller, stable IDs, targeted updates, lazy lists, RTL/accessibility and device profiling as implementation constraints.
+- Decision only; both V1-backed UI flows are not yet converted. No device data, APK, Release, merge or main branch changed.

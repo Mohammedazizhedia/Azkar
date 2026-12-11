@@ -1450,3 +1450,13 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - Preserve legacy group IDs, Dhikr IDs, membership order, timestamps, descriptions and colors. Never delete canonical Dhikr records or reset progress.
 - Do not read/write real device preferences or run migration; prepare backup-backed read-only inspection only after code and CI validation.
 - Keep main unchanged, PR #124 unmerged, no APK/Release unless explicitly requested.
+
+
+## Handover — approved single-owner group-management architecture (2026-12-12)
+- User approved consolidating similar functionality into one canonical destination. See `docs/rebuild/DECISION_SINGLE_OWNER_FEATURE_ARCHITECTURE_2026-12-12.md`.
+- Settings → Dhikr Management owns group creation/edit/reorder/reparent/member operations and confirmed subtree deletion.
+- Selection UI is limited to hierarchy browsing, expand/collapse and selection, with a lightweight “Manage groups” shortcut. No embedded editor or group writes.
+- Counter/focus screens keep count/progress and route management shortcuts to the canonical destination.
+- Implement lazily; share V2 domain/controller/state, not a heavyweight composed screen. Avoid repeated reads/recomposition and preserve stable IDs/progress.
+- Next: convert both MainActivity V1 flows together; eliminate all V1 writes in the same patch, then test hierarchy, selection, state refresh, RTL/responsive layout and exact-head CI. No device migration/write is authorized.
+- Latest exact-head CI run 48896884933 passed; APK job skipped. No APK/Release, merge or main update.
