@@ -3,7 +3,7 @@
 User authorization: full decomposition of `MainActivity.kt` and associated Android architecture, with no functionality loss, plus optimization and professional app/service coordination.
 
 - Active branch: `refactor/compose-architecture-preserve-features-2026-12-11`.
-- Stacked Draft PR: [#103](https://github.com/Mohammedazizhedia/Azkar/pull/103), based on feature branch `feature/dhikr-encyclopedia-management-2026-12-10` (PR #98). It is not merged.
+- Consolidated Draft PR: [#103](https://github.com/Mohammedazizhedia/Azkar/pull/103), targets `main` and includes the complete feature diff from PR #98 plus the refactor extractions. PR #98 remains open pending successful validation of #103. PR #103 is not merged.
 - First extraction: `Dhikr` UI model -> `presentation/model/DhikrUiModel.kt`; color contrast helpers -> `presentation/theme/ColorContrast.kt`.
 - The current `MainActivity.kt` was 9,622 lines / 634,602 characters before these two extractions; latest fetched content is 631,513 characters. This is an early decomposition step, not a completed refactor.
 - Latest PR head CI has not yet been observed. Do not claim compilation, tests, or lint passed.
