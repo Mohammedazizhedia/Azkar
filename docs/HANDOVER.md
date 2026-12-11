@@ -6,7 +6,7 @@ User authorization: full decomposition of `MainActivity.kt` and associated Andro
 - Consolidated Draft PR: [#103](https://github.com/Mohammedazizhedia/Azkar/pull/103), targets `main` and includes the complete feature diff from PR #98 plus the refactor extractions. PR #98 remains open pending successful validation of #103. PR #103 is not merged.
 - First extraction: `Dhikr` UI model -> `presentation/model/DhikrUiModel.kt`; color contrast helpers -> `presentation/theme/ColorContrast.kt`.
 - The current `MainActivity.kt` was 9,622 lines / 634,602 characters before these two extractions; latest fetched content is 631,513 characters. This is an early decomposition step, not a completed refactor.
-- Latest PR head CI has not yet been observed. Do not claim compilation, tests, or lint passed.
+- Exact-head Actions workflow #2590 for commit `3c1fd325912029e5ba76c5eef19de6edd435ff00` is pending. Do not claim compilation, tests, or lint passed.
 - No existing feature was intentionally removed; no service, persistence, route, V11 content, version/build, application ID or signing configuration was changed.
 - Next: verify latest-head CI; then map all route/state/service/repository ownership and continue low-risk extractions with regression gates.
 - No merge, APK/release build, installation, or physical-device acceptance.
