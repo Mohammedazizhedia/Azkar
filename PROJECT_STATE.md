@@ -10,7 +10,7 @@
 
 - Current main's own workflow #48461031553 was skipped.
 - Documentation-only PR #113 changes no application source; its exact-head run [#48773721147](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48773721147) succeeded on `487e6d7ec12bfd5c350e516a03c5484240ab97c8`. This validates the same Android source tree as main, but is not an APK build or device acceptance.
-- The exact heads of all 22 open PRs were checked and each had a completed successful PR workflow. They remain open/unmerged.
+- At the pre-consolidation snapshot, all 22 then-open PR heads had completed successful PR workflows; they remained open/unmerged. After opening recovery PRs #121 and #122, the live total is 24 open PRs. PR #122 now passes exact-head CI; PR #121 is awaiting its updated documentation-only CI.
 - No APK was built in this audit. No physical-device acceptance is claimed.
 
 ## 2. Implemented source on main
@@ -64,3 +64,14 @@ Personal notes are currently stored locally in plaintext. Encrypted local storag
 ## 6. Release identity
 
 Keep `VERSION=0.3.0-dev`, `BUILD_NUMBER=10`, application ID and Debug signing identity unchanged unless the user explicitly approves a separate identity/version change. No Release build is authorized. No APK dispatch unless the user explicitly requests an evaluation build.
+
+
+## 7. Recovery reconciliation — 2026-12-11 12:31 UTC
+
+- Live Git inventory after opening the two recovery PRs: **105 branches / 95 PRs / 24 open PRs**. The archived branch inventory is intentionally the earlier 103-branch / 93-PR snapshot; its baseline is not overwritten.
+- Nine archived status-document snapshots were checked by Git blob SHA and all nine match their original source files exactly.
+- The previous GitHub Issue #1 roadmap body is preserved in `docs/archive/project-consolidation-2026-12-11/GITHUB_ISSUE_1_ROADMAP.md`; Issue #1 now points to the single current roadmap and recovery workspace.
+- Eight previously unclassified no-PR branches were compared with current main and classified as superseded historical work. Their refs remain untouched; no branch was deleted. See [branch review](docs/archive/project-consolidation-2026-12-11/BRANCH_REVIEW_2026-12-11.md).
+- [PR #121](https://github.com/Mohammedazizhedia/Azkar/pull/121) current head `327f043b7356c9b41b3e05a9029669653a46721e`; exact-head documentation CI run #48783063900 was pending at this checkpoint.
+- [PR #122](https://github.com/Mohammedazizhedia/Azkar/pull/122) current head `bad5657877ba9d4c92e2087287ea9b64e57b9252`; exact-head run #48780475211 passed Kotlin/unit verification, test-source compilation, lint, Quran source-package validation and stable Debug keystore verification. APK build was skipped. PR remains Draft/open/unmerged.
+- `VERSION=0.3.0-dev`, `BUILD_NUMBER=10`, package identity and signing configuration remain unchanged.
