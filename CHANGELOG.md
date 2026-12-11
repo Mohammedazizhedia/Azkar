@@ -1461,3 +1461,10 @@ Quran metadata provenance audit
 - Added mandatory Architecture & Optimization Standard covering architecture, performance, memory, CPU/battery, storage, sync/offline, security, reliability, accessibility, RTL/LTR, compatibility and maintainability.
 - Added the standard to the rebuild roadmap, protocol, task tracker and project state.
 - No application source or runtime behavior changed; no build/test/CI/APK/device check was run.
+
+
+## 2026-12-11 — First executable clean-rebuild migration
+- Added Kotlin/JVM `:core-domain` and extracted V1 content models, codec and strict validator from the Android app source set.
+- Moved pure model and validator tests; kept the V11 importer/asset integration test in the app module.
+- Preserved V1 package names and JSON contract; Android app now depends on the new module.
+- Opened Draft PR #124. Exact-head CI run `48831295922` queued/in progress; no success claim, APK, or Release output.
