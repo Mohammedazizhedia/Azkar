@@ -1428,3 +1428,5 @@ Quran metadata provenance audit
 - Added source comparisons and acceptance gates for Daily Plan/Hijri, Prayer, Quran/offline packages, Bubbles/curtain, Widget Studio, Settings/visual system and HarmonyOS platform boundary. Corrected stale Widget Studio and Design System documentation to match current source. No app code changed.
 
 - Added source audit for encryption, backup/sync and localization. Created design-only security/sync proposal; identified current `allowBackup=true` and Arabic-only forced-RTL source gap. No app code or manifest changed.
+
+- Started the first application-source reconstruction increment in Draft PR #123: added a standalone taxonomy group domain model and JVM tests. Additive only; persistence/schema/UI remain unchanged. Exact-head CI queued.
