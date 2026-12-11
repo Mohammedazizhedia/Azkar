@@ -69,3 +69,10 @@ See `CONTENT_V1_CONTRACT_AUDIT_2026-12-11.md` for exact baseline blob SHAs and f
 | `SharedPreferencesDhikrPersonalizationRepository.kt` | baseline `main@189c471d` | Edit/order keys and subset-order merge inspected | Preserve edit JSON and scoped order; migration must be idempotent and retain hidden/out-of-subset positions | PRESERVE AS LEGACY INPUT / REWORK TARGET | Call-site and fixture coverage pending |
 | `DhikrExporter.kt` | baseline `main@189c471d` | JSON selected-record export rebuilds through CSV importer | Not a lossless package backup; define distinct full-fidelity backup/restore | REWORK CONTRACT | No runtime change |
 | `AzkarEncyclopediaJsonImporter.kt`, `AdhkarXlsxImporter.kt` | baseline `main@189c471d` | Source formats and bounded XLSX parser inspected | Preserve source wording/locators; duplicate-body metadata and candidate fallback behavior need fixture review | DEFER / REWORK CANDIDATE DIFFS | Static review only |
+
+
+## Executed migration — 2026-12-11
+
+| Candidate/path | Origin ref | Baseline comparison | Pass A technical review | Pass B integration review | Disposition | Evidence / notes |
+|---|---|---|---|---|---|---|
+| V1 content domain: `ContentModels.kt`, `ContentPackageJsonCodec.kt`, `ContentPackageJsonValidator.kt` and pure tests | Immutable baseline `main@189c471dcf6932bc8c57a896dddc6657093b8651` | Direct file move; package names and schema V1 semantics retained; Android app references remain package-compatible | Pure Kotlin domain models plus JSON codec/validator; `org.json` dependency isolated in JVM module; model/validator tests moved with implementation | Android app depends on `:core-domain`; V11 importer integration test remains in app module; no persistence keys, assets or user data touched | MIGRATED — CI PENDING | Commit `d8a78eced7e73c3f3b952bccebf734ccaf02bdf0`; PR #124; run `48831295922` queued/in progress at checkpoint. Final acceptance requires green exact-head CI. |
