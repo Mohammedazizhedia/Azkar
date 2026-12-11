@@ -208,3 +208,13 @@ The fingerprint is a conflict detector, not a merge mechanism. Explicit recovery
 | Candidate | Pass A | Pass B | Disposition | Evidence |
 |---|---|---|---|---|
 | UserDhikrGroupManagementController | Pure Kotlin facade; all mutations delegate to existing validated domain operations and repository save; no Android/Compose dependency. | Tests cover persisted hierarchy, stable IDs/membership, reorder, reparent, explicit subtree deletion and rejected-command no-save behavior. | IMPLEMENTED — exact-head CI pending | New core-domain source and test files. UI integration deliberately deferred until both V1 call sites are migrated together. |
+
+
+## MainActivity user-group UI audit — 2026-12-11
+| Area | Existing V1 callsites | Risk / required disposition |
+|---|---|---|
+| Batch selection and custom-group editor | V1 load, reorder, upsert, delete; member order is edited in the dialog | Must consume the V2 tree/controller; subgroup selection must resolve stable dhikr IDs. |
+| Settings group management | V1 load, reorder, upsert, delete; name/description/color/member editing | Must become hierarchy-aware and use the same V2 controller/state source. |
+| Cross-screen storage | Both current state owners instantiate SharedPreferencesCustomDhikrGroupRepository independently | Do not migrate one path alone; V2 fingerprint intentionally fails closed if a legacy V1 writer changes the compatibility projection. |
+
+Exact-head controller CI run 48878583446 passed. No device preferences have been inspected or changed. No APK/Release, merge, or main update.

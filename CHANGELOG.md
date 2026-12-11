@@ -1555,3 +1555,9 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - Added a platform-neutral controller facade that loads, validates, applies and persists hierarchical user-group commands through the V2 repository contract.
 - Added tests for hierarchy, membership, stable IDs, reordering, subgroup moves, explicit subtree deletion and failed-command atomicity.
 - UI remains on V1 until both existing MainActivity call paths can be migrated together; this avoids a mixed-version write conflict. Exact-head CI pending.
+
+
+### 2026-12-11 — hierarchical user-group controller verification
+- Exact-head CI run 48878583446 passed for commit 41d7f2c6cd7169e114b12af148fb4b9c882cb08f.
+- Debug keystore verification passed; Debug APK build remained skipped. No APK or Release artifact.
+- Audited the two remaining V1-backed MainActivity group-management flows; coordinated UI conversion is the next batch.

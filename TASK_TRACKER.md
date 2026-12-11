@@ -126,3 +126,14 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - [ ] Exact-head CI for this command-layer batch.
 - [ ] Replace both legacy V1 UI call paths together before any V2 UI write is enabled; otherwise the downgrade fingerprint correctly detects a conflict.
 - [ ] Build the hierarchy-aware settings and selection UI on the unified controller, then test on phone/tablet and RTL.
+
+
+## Exact-head CI + management UI audit — 2026-12-11
+- [x] Exact-head run 48878583446 passed on 41d7f2c6cd7169e114b12af148fb4b9c882cb08f: Kotlin/unit tests, Android test compilation, Debug/Release Kotlin compilation, Lint, Quran source checks, and stable Debug-keystore verification.
+- [x] Confirm Debug APK job skipped; no APK or Release artifact.
+- [x] Audit MainActivity: two independent V1-backed user-group state owners (selection/batch flow around lines 518–545 and Settings management around lines 5481–5533).
+- [x] Enumerate direct V1 operations: loadAll, reorder, upsert, delete are used in both flows, including inline ordering/deletion in the selection dialog. No V2 UI write is enabled.
+- [ ] Replace both state owners and every V1 mutation together with one V2 controller/repository state source.
+- [ ] Render hierarchy in Settings and make group selection resolve root and subgroup membership without flattening away empty groups.
+- [ ] Preserve existing group IDs, dhikr IDs, membership order, timestamps, descriptions, colors and all independent counter/progress state.
+- [ ] Add migration/recovery handling for the V1 projection fingerprint conflict before any device write rollout.

@@ -1564,3 +1564,14 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - [ ] Validate this commit in exact-head CI.
 - [ ] Migrate both V1 call sites in MainActivity in one coordinated change; no mixed V1/V2 writes.
 - [ ] Render root/subgroup hierarchy, collapse/expand, subgroup create/rename/reparent, member add/remove/move, and sibling ordering.
+
+
+## Immediate next batch — unified hierarchical user-group UI (2026-12-11)
+- [x] Exact-head CI for controller commit 41d7f2c6cd7169e114b12af148fb4b9c882cb08f passed (run 48878583446); APK job skipped.
+- [x] Audit both MainActivity V1 state owners and direct mutation callsites.
+- [ ] Introduce one V2-backed UI state/controller instance for all user-group screens.
+- [ ] Convert batch selection to support root and subgroup selection and resolve membership from the tree.
+- [ ] Convert Settings management to hierarchical root/subgroup cards with expand/collapse, create, rename, reorder, reparent, member add/remove/move and guarded subtree deletion.
+- [ ] Ensure every legacy V1 write path is removed or routed through the V2 controller in the same commit.
+- [ ] Add tests for legacy migration fidelity and selection across root/subgroup groups.
+- [ ] Only after exact-head CI, prepare backup-backed read-only device migration inspection; no writes until separately approved.

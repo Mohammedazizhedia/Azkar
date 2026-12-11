@@ -2473,3 +2473,11 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - Added unit tests for persisted hierarchy/stable IDs, reorder/reparent/delete, and no persistence after invalid commands.
 - Existing UI remains V1-backed in two MainActivity paths. Do not enable V2 writes from UI until both paths migrate together; otherwise the V1 fingerprint will correctly report a conflict.
 - Exact-head CI for this batch pending. No device data touched; no APK/Release, merge, or main update.
+
+
+## Exact-head CI and MainActivity group-management audit — 2026-12-11
+- Exact-head CI run [48878583446](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48878583446) passed for commit 41d7f2c6cd7169e114b12af148fb4b9c882cb08f. Kotlin/tests, Android test compilation, Debug/Release Kotlin compilation, Lint, Quran source checks, and stable Debug-keystore verification passed; APK job skipped.
+- MainActivity audit confirms two separate V1-backed UI state owners: batch/custom-group selection and Settings group management.
+- Direct V1 operations across both flows include reads, reorder, upsert and delete. The selection flow also edits member order and group details; Settings owns description/color editing and group delete confirmation.
+- V2 controller is not yet wired to either UI path. Do not permit mixed V1/V2 writes.
+- Next batch: coordinated all-callsite conversion to V2, hierarchy-aware Settings and selection, and regression tests. Device data remains untouched; no APK/Release, merge, or main update.
