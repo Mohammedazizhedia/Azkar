@@ -230,4 +230,12 @@ This order may change only when a verified dependency or critical defect require
 
 ## 11. Immediate next action
 
-Complete the feature-level double revision against the live repository and archive before creating the first implementation file. Start with the highest data-risk area: Dhikr identity, placements, groups/subgroups, counters and encyclopedia import. Produce its source comparison and acceptance contract first; then rebuild the smallest safe domain/persistence unit and its tests. No bulk port of PR #122 is authorized by this blueprint.
+Continue the feature-level double revision against the live repository and archive. The first additive implementation unit has now been created in Draft PR #123: `ContentGroupDefinition.kt` plus JVM tests, based on main SHA `189c471dcf6932bc8c57a896dddc6657093b8651`. It is a pure domain model only; it does not change schema v1, persistence, UI or user data. Exact-head CI run #48810070199 is still in progress. After it completes, repeat Pass A/Pass B specifically for the v1 codec/schema/store migration and resolve the discovered v1 compatibility issue before adding persistence. No bulk port of PR #122 is authorized by this blueprint.
+
+
+## 12. First implementation checkpoint — 2026-12-11 15:15 UTC
+
+- First new Kotlin file and test are in Draft PR [#123](https://github.com/Mohammedazizhedia/Azkar/pull/123), branch `rebuild/dhikr-group-domain-foundation-2026-12-11`.
+- The implementation is additive and intentionally isolated. Empty group definitions are representable in the domain but are not yet persisted across restart.
+- The v1 codec audit found a compatibility defect: #122 adds `groupOrder` and `occasionTriggers` under schemaVersion 1, while main's strict v1 parser rejects them. A versioned v2 migration must be designed before persistence wiring.
+- Wait for exact-head CI #48810070199, then double-revise the codec, validator, schema, store and tests before the next file.
