@@ -1,3 +1,13 @@
+## Clean rebuild — optimization gate checkpoint (2026-12-11)
+
+- Added mandatory standard: `docs/rebuild/ARCHITECTURE_OPTIMIZATION_STANDARD.md`.
+- All workstreams must review architecture, responsiveness, memory, CPU/battery, storage, network/offline, security, reliability, accessibility, RTL/LTR, compatibility and maintainability before migration.
+- Numeric performance budgets are not fabricated; first establish repeatable baselines on representative phone/tablet devices, then set measurable thresholds.
+- Current implementation status is unchanged: no application source has been migrated; no tests/build/CI/APK/device acceptance were performed in this documentation batch.
+- Build policy remains unchanged: no build/APK work until separately authorized; Debug only if later authorized; no Release output.
+
+---
+
 ## Clean rebuild — latest verified checkpoint (2026-12-11)
 
 - Active branch: `rebuild/clean-application-2026-12-11`.
