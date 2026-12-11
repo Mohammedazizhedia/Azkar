@@ -36,6 +36,7 @@
 - Daily Plan/Hijri: #73 and #89 merged; unified Dhikr session navigation #78 merged.
 - Quran reader/catalog: #83 merged; signed catalog files are present on `quran-content`; in-app download/install/offline/device acceptance remains open.
 - V11: canonical source blob `2d83b10d6f82bab92ed3ace96bf4e5f6e5d9a3ce`; technical baseline 288 records / 347 placements / 25 sections; editorial review remains open.
+- Encyclopedia Manager / Hijri Occasions: partial screens are present only in PR #103–109; the manager currently offers search/filter and personal edits, not full placement management. Occasion-to-Daily-Plan automation is not implemented.
 
 ## Current open PR structure
 
