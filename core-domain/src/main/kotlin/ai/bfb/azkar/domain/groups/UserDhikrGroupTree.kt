@@ -54,9 +54,6 @@ object UserDhikrGroupTreeValidator {
             require(values.map { it.position }.distinct().size == values.size) {
                 "Sibling group positions must be unique"
             }
-            require(values.map { normalizedName(it.name) }.distinct().size == values.size) {
-                "Sibling group names must be unique"
-            }
         }
     }
 
@@ -231,5 +228,28 @@ object UserDhikrGroupOperations {
             it.id != excludingId && it.parentId == parentId &&
                 UserDhikrGroupTreeValidator.normalizedName(it.name) == normalized
         }) { "A sibling group already has this name" }
+    }
+}
+
+
+/** Lossless in-memory mapping from the existing custom_dhikr_groups_v1 model. */
+object LegacyCustomDhikrGroupMigration {
+    fun fromLegacy(groups: List<CustomDhikrGroup>): UserDhikrGroupTree {
+        require(groups.map { it.id }.distinct().size == groups.size) {
+            "Legacy custom group IDs must be unique"
+        }
+        return UserDhikrGroupTree(groups.mapIndexed { index, group ->
+            UserDhikrGroup(
+                id = group.id,
+                name = group.name,
+                dhikrIds = group.dhikrIds,
+                createdAtEpochMillis = group.createdAtEpochMillis,
+                updatedAtEpochMillis = group.updatedAtEpochMillis,
+                parentId = null,
+                position = index,
+                description = group.description,
+                colorHex = group.colorHex
+            )
+        })
     }
 }

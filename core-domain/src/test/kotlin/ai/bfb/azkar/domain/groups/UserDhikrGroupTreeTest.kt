@@ -44,13 +44,25 @@ class UserDhikrGroupTreeTest {
     }
 
     @Test
-    fun rejectsDuplicateSiblingNamesAndPositions() {
-        assertThrows(IllegalArgumentException::class.java) {
-            UserDhikrGroupTree(listOf(group("a", "مجموعة"), group("b", " مجموعة ")))
-        }
+    fun permitsLegacyDuplicateNamesButRejectsDuplicateSiblingPositions() {
+        UserDhikrGroupTree(listOf(group("a", "مجموعة"), group("b", " مجموعة ", position = 1)))
         assertThrows(IllegalArgumentException::class.java) {
             UserDhikrGroupTree(listOf(group("a", position = 0), group("b", position = 0)))
         }
+    }
+
+    @Test
+    fun migratesLegacyGroupsWithoutLosingFieldsOrArrayOrder() {
+        val legacy = listOf(
+            CustomDhikrGroup("old-1", "مجموعة", listOf("d1", "d2"), 10L, 11L, "وصف", "#123456"),
+            CustomDhikrGroup("old-2", "مجموعة", listOf("d3"), 12L, 13L)
+        )
+        val migrated = LegacyCustomDhikrGroupMigration.fromLegacy(legacy)
+        assertEquals(listOf("old-1", "old-2"), migrated.groups.sortedBy { it.position }.map { it.id })
+        assertEquals(listOf("d1", "d2"), migrated.groups.single { it.id == "old-1" }.dhikrIds)
+        assertEquals("وصف", migrated.groups.single { it.id == "old-1" }.description)
+        assertEquals("#123456", migrated.groups.single { it.id == "old-1" }.colorHex)
+        assertEquals(10L, migrated.groups.single { it.id == "old-1" }.createdAtEpochMillis)
     }
 
     @Test
