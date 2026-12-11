@@ -129,3 +129,27 @@ Copy this section for each file or tightly coupled file set.
 - `LocalContentPackageStoreTest` covers immutable revisions, matrix membership edits, corrupt-store preservation, approval, rollback and source refresh. It does not prove group-definition persistence, empty subgroup round-trip, Move identity with count overrides, or atomicity across content and count override stores.
 - `CustomDhikrGroup` requires `dhikrIds.isNotEmpty()`; this user-created custom-group model cannot represent an empty group. Keep this distinct from the encyclopedia section/subgroup hierarchy, but both require explicit persistence contracts if empty containers are a supported product behavior.
 - PR #92's patch removes only private legacy XLSX helpers (`firstWorksheetPath`, `parseWorksheet`, and `csvEscape`) from the importer; it does not remove the active multi-sheet reader. This looks like a narrow cleanup candidate, but verify no indirect/reflection references and exact-head tests before accepting. Do not delete other XLSX code based on this PR.
+
+
+## REBUILD-002 — File import pipeline (initial source audit)
+
+- Status: blocked on end-to-end reproduction with the user's actual file; code-level source review is underway.
+- Main and #122 use the same `ContentImportFormat.kt` blob `a1300b8958d28f0683ff4b9dc4ab673aad846ecf`. It detects XLSX from ZIP signature, legacy XLS from OLE signature, JSON from extension/MIME/content prefix, and CSV from extension/MIME or a comma-bearing first line. It intentionally does not guess semicolon-delimited text as CSV.
+- Main and #122 use the same `StrictUtf8.kt` blob `d2607148c1e09dfa4c78b7546bcf01f4f987ed3b`; malformed UTF-8 is rejected rather than silently replacing bytes and corrupting Arabic.
+- Main and #122 use the same CSV importer blob `7f8bc32f2fdb3b120f2ac2719ff81d6330a200bc`, with strict quoted-field parsing, Arabic-Indic count parsing, preservation of source text and row-level validation. Its tests cover escaped quotes, exact whitespace/diacritics, multiline quoted text and malformed quoting.
+- Main and #122 use the same ContentImportFormatTest and StrictUtf8Test blobs. Tests cover generic MIME/document names, ZIP signature detection, JSON/CSV sniffing, legacy XLS rejection, malformed UTF-8 and BOM handling.
+- Main Activity's SAF flow runs file reads and parsing on Dispatchers.IO, uses a 10 MiB bounded stream read, queries display name/MIME, detects format, and stages JSON/XLSX/CSV as a draft. The document picker accepts JSON, CSV, XLSX, octet-stream and wildcard MIME.
+- Historical `fix/adhkar-file-import` is older than current main in the importer path: its CSV importer is 132 lines and its tests 81 lines, while main has a stricter 181-line parser and 146-line tests. Its Activity path predates current format detection and strict UTF-8 handling. Do not transplant this branch over main.
+- Limitation: current tests validate parser utilities, not a complete Android SAF/provider-to-staging round trip on the target tablet. The user's reported file-import failure has not been reproduced because the failing file and exact error are not yet available. Do not claim the import problem is fixed.
+- Required next checks: identify the actual input format/extension/encoding and provider MIME from a sample; add a regression fixture; test the full picker/read/detect/parse/stage path, including a generic MIME provider; preserve all imported records and source wording; test failure messages and ensure the previous staged/current package is unchanged on failure.
+
+### REBUILD-002 file scope
+
+1. `androidApp/src/main/java/ai/bfb/azkar/MainActivity.kt` — SAF picker and orchestration; extract orchestration only after a contract is tested.
+2. `androidApp/src/main/java/ai/bfb/azkar/domain/content/ContentImportFormat.kt` — format detection.
+3. `androidApp/src/main/java/ai/bfb/azkar/domain/content/StrictUtf8.kt` — strict text decoding.
+4. `androidApp/src/main/java/ai/bfb/azkar/data/content/ContentImportUtilities.kt` — bounded stream read and stable import batch ID.
+5. `androidApp/src/main/java/ai/bfb/azkar/domain/content/AdhkarCsvImporter.kt` — CSV parsing.
+6. `androidApp/src/main/java/ai/bfb/azkar/domain/content/AdhkarXlsxImporter.kt` — bounded XLSX parser and XML hardening.
+7. `androidApp/src/main/java/ai/bfb/azkar/domain/content/AzkarEncyclopediaJsonImporter.kt` — source JSON/V11 conversion and provenance policy.
+8. Related parser tests and staged package store tests.
