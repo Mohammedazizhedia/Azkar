@@ -1413,3 +1413,12 @@ Quran metadata provenance audit
 - Safe cleanup from PRs #92–#94 is ported into source candidate #122: unreachable XLSX helpers, unreferenced legacy dashboard composables and verified unused imports.
 - PR #122 head `4a09e39fc9b9877f696d8155be91d1b3b7c3b2c4` awaits its own exact-head CI; earlier CI success does not cover these cleanup commits.
 - PR #121 also awaits exact-head CI after its documentation updates. Both remain Draft/open/unmerged; standalone PRs remain open as provenance until consolidation is accepted.
+
+
+## 2026-12-11 — Controlled reconstruction audit
+
+- Added the file-by-file reconstruction blueprint and per-file evidence ledger.
+- Completed an expanded first/second-pass comparison for Dhikr placement identity, group hierarchy, ordering, count overrides, JSON/XLSX importers and V11 provenance.
+- Recorded P0 blockers: UI Move changes placement identity; empty group/subgroup definitions are not durable; imported source reliability labels are incorrectly promoted to editorial VERIFIED; copied count and cross-store crash recovery need stronger tests.
+- Confirmed order-scope/content-import branches are ancestors of PR #122, not later competing sources. Preserved current-main XLSX fail-closed and secure parser protections.
+- Documentation-only changes. No application source code, version, build number, package ID, signing configuration, PR merge or archive deletion.
