@@ -1,3 +1,17 @@
+## Clean rebuild — verified inventory checkpoint (2026-12-11)
+
+- Baseline tree `25e9d4916c27a84a819a8a7402dc61997893bba1`: recursive tree complete, 463 entries / 343 blobs / 120 directories.
+- Branch inventory: 108 branches across two API pages. PR inventory: 96 PRs in the all-states response.
+- Baseline Gradle project contains only `:androidApp`; no HarmonyOS/ArkTS module is present.
+- Android stack verified: Kotlin 2.0.21, AGP 8.7.3, JDK 17, compile/target SDK 35, min SDK 26; app ID `ai.bfb.azkar`, version `0.3.0-dev`, build 10.
+- `MainActivity.kt` is 8,377 lines. Initial module map is in `docs/rebuild/BASELINE_ARCHITECTURE_2026-12-11.md`.
+- Initial selected-file review is recorded in `docs/rebuild/INITIAL_CANDIDATE_REVIEW_2026-12-11.md`; all candidates remain DEFER pending second review.
+- PR #122 is 64 files / 5,021 additions / 910 deletions and remains open Draft; no wholesale migration. PR #123 adds a group taxonomy model and tests; integration contract remains unresolved.
+- No app source has been migrated. No build, CI, APK, device acceptance, merge, archive deletion, or release is claimed.
+- Next: finish ownership/call-site mapping and double-review the group/content domain contract before UI migration.
+
+---
+
 # Azkar — Project State (Clean Rebuild)
 
 **Updated:** 2026-12-11 (Egypt time)  
