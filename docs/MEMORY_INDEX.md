@@ -1,10 +1,11 @@
 ## Latest clean-rebuild truth — 2026-12-11
 - Active branch: `rebuild/clean-application-2026-12-11`; immutable main baseline: `189c471dcf6932bc8c57a896dddc6657093b8651`.
 - Group/content Pass B completed; PR #123 group model and PR #122 opaque groupOrder require REWORK. See `docs/rebuild/ADR-RB-002-GROUP-TAXONOMY.md`.
-- V2 contract: `docs/rebuild/CONTENT_PACKAGE_V2_DESIGN.md`; draft schema and synthetic fixture: `docs/rebuild/drafts/`.
-- JSON/XLSX importer slices reviewed: retain explicit timing/occasion fields and no-invented ijtihadi values; generic `ذكر` fallback titles are a regression. Both importer candidates remain REWORK.
-- Schema and fixture are JSON-syntax checked only; no JSON Schema engine, Kotlin tests, build, CI, or device test has run.
-- Next: validate schema semantically, create real V1 golden fixtures, and complete the V1 import/export + preference-key migration matrix.
+- V2 contract and draft artifacts: `docs/rebuild/CONTENT_PACKAGE_V2_DESIGN.md`, `docs/rebuild/drafts/`; schema semantic validation and real V1 fixtures pending.
+- PR #122 importer slices remain REWORK: keep timing/occasion and explicit count provenance; restore differentiated fallback titles.
+- Exact-head CI: PR #122 run `48786019437` FAILED at combined tests/Android test compile/Kotlin compile/lint; root cause not yet retrieved. PR #123 run `48810070199` PASSED. These are not rebuild-branch checks.
+- No app source migration, build, APK, or device acceptance on the rebuild branch.
+- Next: diagnose PR #122 failure from reports/logs if available, validate V2 schema semantically, and complete V1 importer/exporter + preference migration matrix.
 
 # Azkar — Project Memory Index
 
