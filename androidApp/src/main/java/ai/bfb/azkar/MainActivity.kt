@@ -7,6 +7,7 @@ import ai.bfb.azkar.data.session.SharedPreferencesFocusSessionRepository
 import ai.bfb.azkar.data.user.SharedPreferencesFavoritesRepository
 import ai.bfb.azkar.data.user.SharedPreferencesNotesRepository
 import ai.bfb.azkar.data.user.SharedPreferencesDhikrPersonalizationRepository
+import ai.bfb.azkar.data.user.SharedPreferencesIjtihadiCountRulesRepository
 import ai.bfb.azkar.data.settings.SharedPreferencesSettingsRepository
 import ai.bfb.azkar.data.experience.SharedPreferencesAdhkarExperiencePreferencesRepository
 import ai.bfb.azkar.domain.experience.AdhkarCurtainPreferences
@@ -151,25 +152,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-internal data class Dhikr(
-    val id: String,
-    val title: String,
-    val text: String,
-    val virtue: String,
-    val source: String,
-    val initialTarget: Int,
-    val ijtihadiTarget: Int = suggestedIjtihadiCount(initialTarget),
-    val targetOptions: List<Int> = emptyList(),
-    val categoryId: String = "sample",
-    val categoryLabel: String = "أذكار",
-    val subgroupId: String? = null,
-    val subgroupLabel: String? = null,
-    val repetitionDescription: String? = null,
-    val repetitionNeedsReview: Boolean = false,
-    val editorialStatus: ai.bfb.azkar.domain.content.EditorialStatus = ai.bfb.azkar.domain.content.EditorialStatus.USER_SUBMITTED_UNVERIFIED,
-    val canonicalDhikrId: String = id
-)
-
 private fun ContentPackage.toDisplayAdhkar(): List<Dhikr> {
     val byId = dhikr.associateBy { it.id }
     return placements.sortedWith(compareBy<DhikrPlacement>({ it.collection.ordinal }, { it.position }))
@@ -177,14 +159,14 @@ private fun ContentPackage.toDisplayAdhkar(): List<Dhikr> {
             val item = byId[placement.dhikrId] ?: return@mapNotNull null
             Dhikr(
                 id = placement.id,
-                title = item.titleAr,
+                title = if (item.titleAr == "ذكر") "ذكر رقم ${placement.position}" else item.titleAr,
                 text = item.bodyAr,
                 virtue = item.virtueAr.orEmpty(),
                 source = item.referenceText ?: "لم يُدرج مصدر لهذا الذكر في الحزمة.",
                 initialTarget = placement.repetition.defaultCount
                     ?: placement.repetition.options.firstOrNull() ?: 1,
-                ijtihadiTarget = placement.repetition.ijtihadiCount
-                    ?: suggestedIjtihadiCount(placement.repetition.defaultCount),
+                sourceDefaultCount = placement.repetition.defaultCount,
+                ijtihadiTarget = placement.repetition.ijtihadiCount,
                 targetOptions = if (placement.repetition.selectionPolicy == CountSelectionPolicy.USER_SELECTABLE) {
                     placement.repetition.options.distinct()
                 } else emptyList(),
@@ -205,70 +187,15 @@ private fun ContentPackage.toDisplayAdhkar(): List<Dhikr> {
                 repetitionDescription = placement.repetition.sourceTextAr ?: placement.repetition.noteAr,
                 repetitionNeedsReview = placement.repetition.selectionPolicy == CountSelectionPolicy.EDITORIAL_REVIEW_REQUIRED,
                 editorialStatus = item.editorialStatus,
-                canonicalDhikrId = item.id
+                canonicalDhikrId = item.id,
+                timingNoteAr = placement.timingNoteAr,
+                occasionTriggers = placement.occasionTriggers
             )
         }
 }
 
-private fun editorialStatusColor(status: ai.bfb.azkar.domain.content.EditorialStatus): Color = when (status) {
-    ai.bfb.azkar.domain.content.EditorialStatus.VERIFIED -> Color(0xFF27865A)
-    ai.bfb.azkar.domain.content.EditorialStatus.IJTIHAD -> Color(0xFF8067B8)
-    ai.bfb.azkar.domain.content.EditorialStatus.USER_SUBMITTED_UNVERIFIED -> Color(0xFFB87524)
-    ai.bfb.azkar.domain.content.EditorialStatus.UNDER_REVIEW -> Color(0xFF3976B8)
-    ai.bfb.azkar.domain.content.EditorialStatus.REJECTED -> Color(0xFFB94C52)
-}
 
-private fun colorLuminance(color: Color): Double {
-    fun linear(channel: Float): Double {
-        val value = channel.toDouble()
-        return if (value <= 0.04045) value / 12.92 else Math.pow((value + 0.055) / 1.055, 2.4)
-    }
-    return 0.2126 * linear(color.red) + 0.7152 * linear(color.green) + 0.0722 * linear(color.blue)
-}
 
-private fun contrastRatio(first: Color, second: Color): Double {
-    val a = colorLuminance(first)
-    val b = colorLuminance(second)
-    return (maxOf(a, b) + 0.05) / (minOf(a, b) + 0.05)
-}
-
-/** Adjusts a foreground only as far as needed to meet WCAG AA on every supplied surface. */
-private fun ensureContrast(foreground: Color, backgrounds: List<Color>, minimum: Double = 4.5): Color {
-    if (backgrounds.all { contrastRatio(foreground, it) >= minimum }) return foreground
-    val towardWhite = backgrounds.all { colorLuminance(it) < 0.5 }
-    for (step in 1..50) {
-        val amount = step / 50f
-        val candidate = if (towardWhite) {
-            Color(
-                red = foreground.red + (1f - foreground.red) * amount,
-                green = foreground.green + (1f - foreground.green) * amount,
-                blue = foreground.blue + (1f - foreground.blue) * amount,
-                alpha = foreground.alpha
-            )
-        } else {
-            Color(
-                red = foreground.red * (1f - amount),
-                green = foreground.green * (1f - amount),
-                blue = foreground.blue * (1f - amount),
-                alpha = foreground.alpha
-            )
-        }
-        if (backgrounds.all { contrastRatio(candidate, it) >= minimum }) return candidate
-    }
-    return if (towardWhite) Color.White else Color.Black
-}
-
-private fun bestOnColor(background: Color): Color =
-    if (contrastRatio(Color.White, background) >= contrastRatio(Color.Black, background)) Color.White else Color.Black
-
-private fun isColorDark(color: Color): Boolean {
-    val luminance = 0.2126 * color.red + 0.7152 * color.green + 0.0722 * color.blue
-    return luminance < 0.48
-}
-
-private fun ThemeId.toLegacyPaletteIndex(): Int = ordinal
-
-private fun Int.toThemeId(): ThemeId = ThemeId.values()[coerceIn(0, ThemeId.values().lastIndex)]
 
 class MainActivity : ComponentActivity() {
     override fun onStart() {
@@ -348,6 +275,23 @@ private fun AzkarApp(
     val view = LocalView.current
     val activityWindow = (view.context as? ComponentActivity)?.window
     val prefs = remember { context.getSharedPreferences("azkar_preferences", Context.MODE_PRIVATE) }
+    val ijtihadiCountRulesRepository = remember(context) {
+        SharedPreferencesIjtihadiCountRulesRepository(context.applicationContext)
+    }
+    val initialIjtihadiCountStorage = remember(ijtihadiCountRulesRepository) {
+        runCatching {
+            ijtihadiCountRulesRepository.loadRules() to ijtihadiCountRulesRepository.loadPlacementOverrides()
+        }
+    }
+    var ijtihadiCountRules by remember(ijtihadiCountRulesRepository) {
+        mutableStateOf(initialIjtihadiCountStorage.getOrNull()?.first.orEmpty())
+    }
+    var ijtihadiPlacementOverrides by remember(ijtihadiCountRulesRepository) {
+        mutableStateOf(initialIjtihadiCountStorage.getOrNull()?.second.orEmpty())
+    }
+    var ijtihadiRuleStorageError by remember(ijtihadiCountRulesRepository) {
+        mutableStateOf(initialIjtihadiCountStorage.exceptionOrNull()?.message)
+    }
     val quranReadingSettingsRepository = remember(context) {
         SharedPreferencesQuranReadingSettingsRepository(context.applicationContext)
     }
@@ -454,6 +398,11 @@ private fun AzkarApp(
     var showVerificationColors by remember { mutableStateOf(prefs.getBoolean("show_verification_colors", true)) }
     var verificationColorStyle by remember { mutableStateOf((prefs.getString("verification_color_style", "SIDE_BAR") ?: "SIDE_BAR").takeIf { it in setOf("SIDE_BAR", "CORNER", "BORDER") } ?: "SIDE_BAR") }
     var showCompletedDhikr by remember { mutableStateOf(prefs.getBoolean("show_completed_dhikr", false)) }
+    var showDhikrVirtue by remember { mutableStateOf(prefs.getBoolean("dhikr_card_show_virtue", true)) }
+    var showDhikrSource by remember { mutableStateOf(prefs.getBoolean("dhikr_card_show_source", true)) }
+    var showDhikrRepetition by remember { mutableStateOf(prefs.getBoolean("dhikr_card_show_repetition", true)) }
+    var showDhikrTiming by remember { mutableStateOf(prefs.getBoolean("dhikr_card_show_timing", true)) }
+    var dhikrDetailsAlwaysExpanded by remember { mutableStateOf(prefs.getBoolean("dhikr_card_details_always_expanded", false)) }
     var dailyPlanRemindersEnabled by remember { mutableStateOf(prefs.getBoolean("daily_plan_reminders_enabled", true)) }
     var missedDhikrRemindersEnabled by remember { mutableStateOf(prefs.getBoolean("missed_dhikr_reminders_enabled", false)) }
     var showAppearance by remember { mutableStateOf(false) }
@@ -490,6 +439,9 @@ private fun AzkarApp(
     var openTomorrowPlan by remember { mutableStateOf(openTomorrowPlanInitially) }
     var showTrashDialog by remember { mutableStateOf(false) }
     var showContentManagement by remember { mutableStateOf(false) }
+    var showDailyEncyclopediaManager by remember { mutableStateOf(false) }
+    var showHijriOccasions by remember { mutableStateOf(false) }
+    var hijriDateOffsetDays by remember { mutableIntStateOf(prefs.getInt("hijri_date_offset_days", 0).coerceIn(-2, 2)) }
     var contentRevision by remember { mutableIntStateOf(0) }
     var showWidgetStudio by remember { mutableStateOf(false) }
     var returnToPrayerAfterWidgetStudio by remember { mutableStateOf(false) }
@@ -910,10 +862,29 @@ private fun AzkarApp(
     }
     fun normalDefaultTarget(item: Dhikr): Int =
         (item.subgroupId?.let { subgroupTargets[it] } ?: categoryTargets[item.categoryId] ?: item.initialTarget).coerceAtLeast(1)
-    fun ijtihadiDefaultTarget(item: Dhikr): Int =
-        (item.subgroupId?.let { ijtihadiGroupTargets["subgroup:$it"] }
+    fun ijtihadiDefaultTarget(
+        item: Dhikr,
+        placementOverrides: Map<String, Int> = ijtihadiPlacementOverrides
+    ): Int {
+        val resolved = IjtihadiCountRuleEngine.resolve(
+            sourceCount = item.sourceDefaultCount,
+            groupId = item.categoryId,
+            rules = ijtihadiCountRules,
+            placementOverride = placementOverrides[item.id],
+            sourceFileIjtihadiCount = item.ijtihadiTarget,
+            placementGroupIds = setOfNotNull(item.categoryId, item.subgroupId),
+            placementGroupDepths = buildMap {
+                put(item.categoryId, 1)
+                item.subgroupId?.let { put(it, 2) }
+            }
+        )
+        val legacyGroupTarget = item.subgroupId?.let { ijtihadiGroupTargets["subgroup:$it"] }
             ?: ijtihadiGroupTargets["section:${item.categoryId}"]
-            ?: item.ijtihadiTarget).coerceAtLeast(1)
+        return when (resolved.origin) {
+            DhikrCountOrigin.PLACEMENT_OVERRIDE, DhikrCountOrigin.IJTIHADI_RULE -> resolved.effectiveCount
+            DhikrCountOrigin.SOURCE_FILE_IJTIHADI, DhikrCountOrigin.SOURCE -> legacyGroupTarget ?: resolved.effectiveCount
+        }?.coerceAtLeast(1) ?: normalDefaultTarget(item)
+    }
     fun effectiveDefaultTarget(item: Dhikr): Int =
         if (appSettings.useIjtihadiCounts) ijtihadiDefaultTarget(item) else normalDefaultTarget(item)
     var showGroupTargetDialog by remember { mutableStateOf(false) }
@@ -1075,7 +1046,7 @@ private fun AzkarApp(
         }
     }
     val isAdhkarExperienceRoute = !showHomeDashboard && !showPrayerDashboard && !showQuranReader &&
-        !showSettings && !showWidgetStudio && !showContentManagement && !showStatistics &&
+        !showSettings && !showWidgetStudio && !showContentManagement && !showHijriOccasions && !showStatistics &&
         !showAppearance && !showFocusMode
     LaunchedEffect(isAdhkarExperienceRoute, showHomeDashboard, showPrayerDashboard, showQuranReader) {
         if (!isAdhkarExperienceRoute) drawerState.close()
@@ -1223,8 +1194,9 @@ private fun AzkarApp(
         initialPlanDeepLinkConsumed = true
     }
     val snackbarHostState = remember { SnackbarHostState() }
-    BackHandler(enabled = showContentManagement) { showContentManagement = false }
-    BackHandler(enabled = !showHomeDashboard && !showQuranReader && !showPrayerDashboard && !showWidgetStudio && !showSettings && !showContentManagement) {
+    BackHandler(enabled = showContentManagement) { showContentManagement = false; showSettings = true }
+    BackHandler(enabled = showHijriOccasions) { showHijriOccasions = false }
+    BackHandler(enabled = !showHomeDashboard && !showQuranReader && !showPrayerDashboard && !showWidgetStudio && !showSettings && !showContentManagement && !showHijriOccasions) {
         selectionMode = false
         selectedDhikrIds = emptySet()
         val shouldReturnToDailyPlan = returnToDailyPlanAfterDhikr
@@ -2400,6 +2372,11 @@ private fun AzkarApp(
                         DhikrCard(
                             dhikr = dhikr,
                             showVerificationColors = showVerificationColors,
+                            showVirtue = showDhikrVirtue,
+                            showSource = showDhikrSource,
+                            showRepetitionDescription = showDhikrRepetition,
+                            showTimingNote = showDhikrTiming,
+                            detailsAlwaysExpanded = dhikrDetailsAlwaysExpanded,
                             verificationColorStyle = verificationColorStyle,
                             onEditDhikr = { edited -> personalizationRepository.save(edited); personalizationRevision++ },
                             onDismissCompleted = {
@@ -2468,6 +2445,10 @@ private fun AzkarApp(
                             reorderVisibleIds = visibleAdhkar.map { it.id },
                             target = target,
                             count = count,
+                            showIjtihadiCountNote = appSettings.useIjtihadiCounts &&
+                                customTargets[dhikr.id] != true &&
+                                (dhikr.ijtihadiTarget != null ||
+                                    (dhikr.sourceDefaultCount != null && target != dhikr.sourceDefaultCount)),
                             targetOptions = dhikr.targetOptions,
                             isFavorite = dhikr.id in favoriteIds,
                             note = notes[dhikr.id].orEmpty(),
@@ -2729,6 +2710,37 @@ private fun AzkarApp(
                     )
                 }
             }
+            if (showHijriOccasions) {
+                AzkarAppearanceProvider(
+                    fontScale = appSettings.accessibility.fontScale,
+                    fontFamilyChoice = appSettings.accessibility.fontFamily
+                ) {
+                    HijriOccasionsScreen(
+                        adhkar = allAdhkar,
+                        offsetDays = hijriDateOffsetDays,
+                        onOffsetDaysChange = { value ->
+                            hijriDateOffsetDays = value.coerceIn(-2, 2)
+                            prefs.edit().putInt("hijri_date_offset_days", hijriDateOffsetDays).apply()
+                        },
+                        onBack = { showHijriOccasions = false }
+                    )
+                }
+            }
+            if (showDailyEncyclopediaManager) {
+                AzkarAppearanceProvider(
+                    fontScale = appSettings.accessibility.fontScale,
+                    fontFamilyChoice = appSettings.accessibility.fontFamily
+                ) {
+                    DailyEncyclopediaManagerScreen(
+                        adhkar = allAdhkar,
+                        onBack = { showDailyEncyclopediaManager = false; showSettings = true },
+                        onSavePersonalEdit = { updated ->
+                            personalizationRepository.save(updated)
+                            personalizationRevision++
+                        }
+                    )
+                }
+            }
             if (showContentManagement) {
                 AzkarAppearanceProvider(
                     fontScale = appSettings.accessibility.fontScale,
@@ -2736,7 +2748,8 @@ private fun AzkarApp(
                 ) {
                     ContentManagementScreen(
                         palette = palette,
-                        onBack = { showContentManagement = false },
+                        activeTargets = targets,
+                        onBack = { showContentManagement = false; showSettings = true },
                         onContentChanged = { contentRevision++ }
                     )
                 }
@@ -3274,7 +3287,7 @@ private fun AzkarApp(
                 hostState = snackbarHostState,
                 modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 84.dp)
             )
-            if (!showSettings && !showWidgetStudio && !showContentManagement) {
+            if (!showSettings && !showWidgetStudio && !showContentManagement && !showHijriOccasions && !showDailyEncyclopediaManager) {
                 AzkarAppearanceProvider(
                     fontScale = appSettings.accessibility.fontScale,
                     fontFamilyChoice = appSettings.accessibility.fontFamily
@@ -3525,6 +3538,11 @@ private fun AzkarApp(
                     palette = palette,
                     dhikr = currentDhikr,
                     target = targets[currentDhikr.id] ?: currentDhikr.initialTarget,
+                    showIjtihadiCountNote = appSettings.useIjtihadiCounts &&
+                        customTargets[currentDhikr.id] != true &&
+                        (currentDhikr.ijtihadiTarget != null ||
+                            (currentDhikr.sourceDefaultCount != null &&
+                                (targets[currentDhikr.id] ?: currentDhikr.initialTarget) != currentDhikr.sourceDefaultCount)),
                     count = progress[currentDhikr.id] ?: 0,
                     totalIncrements = session.totalIncrements,
                     onIncrement = {
@@ -3782,6 +3800,16 @@ private fun AzkarApp(
                     prefs.edit().putString("verification_color_style", style).apply()
                 },
                 useIjtihadiCounts = appSettings.useIjtihadiCounts,
+                counterHapticsEnabled = appSettings.accessibility.hapticsEnabled,
+                onSetCounterHapticsEnabled = { enabled ->
+                    appSettings = appSettings.copy(accessibility = appSettings.accessibility.copy(hapticsEnabled = enabled))
+                    persistAppSettings(appSettings)
+                },
+                counterSoundEnabled = appSettings.accessibility.soundEnabled,
+                onSetCounterSoundEnabled = { enabled ->
+                    appSettings = appSettings.copy(accessibility = appSettings.accessibility.copy(soundEnabled = enabled))
+                    persistAppSettings(appSettings)
+                },
                 onSetUseIjtihadiCounts = { enabled ->
                     appSettings = appSettings.copy(useIjtihadiCounts = enabled)
                     persistAppSettings(appSettings)
@@ -3792,6 +3820,36 @@ private fun AzkarApp(
                     syncDailyPlanDhikrTargets(changedItems.map { it.id })
                 },
                 ijtihadiGroupTargets = ijtihadiGroupTargets,
+                ijtihadiRules = ijtihadiCountRules,
+                ijtihadiRuleStorageError = ijtihadiRuleStorageError,
+                ijtihadiPlacementOverrides = ijtihadiPlacementOverrides,
+                onSetIjtihadiPlacementOverride = { placementId, value ->
+                    runCatching {
+                        ijtihadiCountRulesRepository.savePlacementOverride(placementId, value)
+                        val updated = ijtihadiPlacementOverrides.toMutableMap().apply {
+                            if (value == null) remove(placementId) else put(placementId, value)
+                        }.toMap()
+                        ijtihadiPlacementOverrides = updated
+                        ijtihadiRuleStorageError = null
+                        val item = allAdhkar.first { it.id == placementId }
+                        if (appSettings.useIjtihadiCounts && customTargets[placementId] != true) {
+                            targets = targets + (placementId to ijtihadiDefaultTarget(item, updated))
+                            syncDailyPlanDhikrTargets(listOf(placementId))
+                        }
+                    }.exceptionOrNull()?.message
+                },
+                onSaveIjtihadiRules = { rules ->
+                    runCatching {
+                        ijtihadiCountRulesRepository.saveRules(rules)
+                        ijtihadiCountRules = rules
+                        ijtihadiRuleStorageError = null
+                        val changedItems = allAdhkar.filter { customTargets[it.id] != true }
+                        if (appSettings.useIjtihadiCounts) {
+                            changedItems.forEach { item -> targets = targets + (item.id to ijtihadiDefaultTarget(item)) }
+                            syncDailyPlanDhikrTargets(changedItems.map { it.id })
+                        }
+                    }.exceptionOrNull()?.message
+                },
                 onSetIjtihadiGroupCount = { groupKey, value ->
                     val updated = ijtihadiGroupTargets.toMutableMap()
                     if (value == null) {
@@ -3818,6 +3876,16 @@ private fun AzkarApp(
                 globalTarget = globalTarget,
                 categoryTargets = categoryTargets,
                 completionBehavior = appSettings.completionBehavior,
+                showDhikrVirtue = showDhikrVirtue,
+                onSetShowDhikrVirtue = { enabled -> showDhikrVirtue = enabled; prefs.edit().putBoolean("dhikr_card_show_virtue", enabled).apply() },
+                showDhikrSource = showDhikrSource,
+                onSetShowDhikrSource = { enabled -> showDhikrSource = enabled; prefs.edit().putBoolean("dhikr_card_show_source", enabled).apply() },
+                showDhikrRepetition = showDhikrRepetition,
+                onSetShowDhikrRepetition = { enabled -> showDhikrRepetition = enabled; prefs.edit().putBoolean("dhikr_card_show_repetition", enabled).apply() },
+                showDhikrTiming = showDhikrTiming,
+                onSetShowDhikrTiming = { enabled -> showDhikrTiming = enabled; prefs.edit().putBoolean("dhikr_card_show_timing", enabled).apply() },
+                dhikrDetailsAlwaysExpanded = dhikrDetailsAlwaysExpanded,
+                onSetDhikrDetailsAlwaysExpanded = { enabled -> dhikrDetailsAlwaysExpanded = enabled; prefs.edit().putBoolean("dhikr_card_details_always_expanded", enabled).apply() },
                 openLeafGroupsDirectly = openLeafGroupsDirectly,
                 onSetOpenLeafGroupsDirectly = { enabled ->
                     openLeafGroupsDirectly = enabled
@@ -3907,6 +3975,18 @@ private fun AzkarApp(
                 onOpenQuranReader = {
                     showSettings = false
                     showQuranReader = true
+                },
+                onOpenHijriOccasions = {
+                    showSettings = false
+                    showHijriOccasions = true
+                },
+                onOpenContentManagement = {
+                    showSettings = false
+                    showContentManagement = true
+                },
+                onOpenDailyEncyclopediaManager = {
+                    showSettings = false
+                    showDailyEncyclopediaManager = true
                 },
                 quranReadingPreferences = quranReadingPreferences,
                 onUpdateQuranReadingPreferences = { value ->
@@ -4019,6 +4099,12 @@ private fun DhikrCard(
     reorderListState: LazyListState,
     reorderVisibleIds: List<String>,
     target: Int, count: Int, targetOptions: List<Int>,
+    showIjtihadiCountNote: Boolean = false,
+    showVirtue: Boolean = true,
+    showSource: Boolean = true,
+    showRepetitionDescription: Boolean = true,
+    showTimingNote: Boolean = true,
+    detailsAlwaysExpanded: Boolean = false,
     isFavorite: Boolean, onToggleFavorite: () -> Unit,
     note: String, onSaveNote: (String) -> Unit,
     onMoveToTrash: () -> Unit,
@@ -4039,6 +4125,7 @@ private fun DhikrCard(
     var editText by remember(dhikr.id) { mutableStateOf(dhikr.text) }
     var editVirtue by remember(dhikr.id) { mutableStateOf(dhikr.virtue) }
     var editSource by remember(dhikr.id) { mutableStateOf(dhikr.source) }
+    var editTimingNote by remember(dhikr.id) { mutableStateOf(dhikr.timingNoteAr.orEmpty()) }
     var swipeDistance by remember(dhikr.id) { mutableFloatStateOf(0f) }
     var noteText by remember(dhikr.id, note) { mutableStateOf(note) }
     var targetText by remember(target) { mutableStateOf(target.toString()) }
@@ -4081,7 +4168,7 @@ private fun DhikrCard(
                 )
             }
     ) {
-        var showDetails by remember(dhikr.id) { mutableStateOf(false) }
+        var showDetails by remember(dhikr.id, detailsAlwaysExpanded) { mutableStateOf(detailsAlwaysExpanded) }
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (showVerificationColors && verificationColorStyle == "SIDE_BAR") {
                 Box(Modifier.width(4.dp).height(22.dp).clip(RoundedCornerShape(4.dp)).background(verificationColor))
@@ -4137,7 +4224,7 @@ private fun DhikrCard(
                     DropdownMenuItem(
                         text = { Text("تعديل الذكر") },
                         leadingIcon = { Icon(Icons.Default.Edit, contentDescription = null) },
-                        onClick = { showMoreMenu = false; editTitle = dhikr.title; editText = dhikr.text; editVirtue = dhikr.virtue; editSource = dhikr.source; showEditDhikr = true }
+                        onClick = { showMoreMenu = false; editTitle = dhikr.title; editText = dhikr.text; editVirtue = dhikr.virtue; editSource = dhikr.source; editTimingNote = dhikr.timingNoteAr.orEmpty(); showEditDhikr = true }
                     )
                     DropdownMenuItem(
                         text = { Text("تحريك لأعلى") },
@@ -4167,6 +4254,51 @@ private fun DhikrCard(
             textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()
         )
         Spacer(Modifier.height(5.dp))
+        if (showSource) {
+            if (dhikr.sourceDefaultCount != null || (showRepetitionDescription && !dhikr.repetitionDescription.isNullOrBlank())) {
+                val sourceCountLabel = buildString {
+                    append("العدد الوارد في المصدر: ")
+                    append(dhikr.sourceDefaultCount?.toString() ?: "غير محدد")
+                    if (showRepetitionDescription) dhikr.repetitionDescription?.takeIf { it.isNotBlank() }?.let {
+                        append(" • ").append(it)
+                    }
+                }
+                Text(
+                    sourceCountLabel,
+                    color = palette.muted,
+                    fontSize = (10 * fontScale).sp,
+                    lineHeight = (15 * fontScale).sp,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            } else if (dhikr.sourceDefaultCount == null) {
+                Text(
+                    "لم يحدد المصدر عددًا ثابتًا لهذا الذكر؛ الهدف الحالي للعداد للاستخدام الشخصي.",
+                    color = palette.muted,
+                    fontSize = (10 * fontScale).sp,
+                    lineHeight = (15 * fontScale).sp,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+        }
+        if (showTimingNote) dhikr.timingNoteAr?.takeIf { it.isNotBlank() }?.let { timing ->
+            Text(
+                "متى يقال: $timing",
+                color = palette.accent,
+                fontSize = (10 * fontScale).sp,
+                lineHeight = (15 * fontScale).sp,
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+        if (showIjtihadiCountNote) {
+            Text(
+                "العدد الاجتهادي المعتمد: $target — اختيار إضافي للمنفعة، وليس العدد المنقول عن المصدر.",
+                color = palette.accent,
+                fontSize = (10 * fontScale).sp,
+                lineHeight = (15 * fontScale).sp,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
         val textPresentation = remember(dhikr.id, dhikr.text) { presentDhikrText(dhikr.text) }
         val quranTextModifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
             .pointerInput(dhikr.id) { detectTapGestures(onLongPress = { onLongPressSelect() }) }
@@ -4194,15 +4326,17 @@ private fun DhikrCard(
                 modifier = Modifier.fillMaxWidth().padding(top = 2.dp, bottom = 4.dp))
         }
         Spacer(Modifier.height(6.dp))
-        TextButton(onClick = { showDetails = !showDetails }, contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp), modifier = Modifier.align(Alignment.Start).heightIn(min = 32.dp)) {
+        if (!detailsAlwaysExpanded) TextButton(onClick = { showDetails = !showDetails }, contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp), modifier = Modifier.align(Alignment.Start).heightIn(min = 32.dp)) {
             Text(if (showDetails) "إخفاء الفائدة والمصدر" else "عرض الفائدة والمصدر", fontSize = 11.sp)
             Icon(if (showDetails) Icons.Default.ExpandLess else Icons.Default.ExpandMore, contentDescription = null)
         }
         if (showDetails) {
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(palette.background.copy(alpha = .55f)).padding(10.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                Text("الفائدة والفضل", color = palette.accent, fontSize = (12 * fontScale).sp, fontWeight = FontWeight.Bold)
-                Text(dhikr.virtue, color = palette.text, fontSize = (12 * fontScale).sp, lineHeight = (19 * fontScale).sp)
-                Text("المصدر: ${dhikr.source}", color = palette.muted, fontSize = (10 * fontScale).sp, lineHeight = (15 * fontScale).sp)
+                if (showVirtue) {
+                    Text("الفائدة والفضل", color = palette.accent, fontSize = (12 * fontScale).sp, fontWeight = FontWeight.Bold)
+                    Text(dhikr.virtue, color = palette.text, fontSize = (12 * fontScale).sp, lineHeight = (19 * fontScale).sp)
+                }
+                if (showSource) Text("المصدر: ${dhikr.source}", color = palette.muted, fontSize = (10 * fontScale).sp, lineHeight = (15 * fontScale).sp)
                 val editorialStatusLabel = when (dhikr.editorialStatus) {
                     ai.bfb.azkar.domain.content.EditorialStatus.VERIFIED -> "موثّق"
                     ai.bfb.azkar.domain.content.EditorialStatus.IJTIHAD -> "اجتهادي"
@@ -4211,7 +4345,7 @@ private fun DhikrCard(
                     ai.bfb.azkar.domain.content.EditorialStatus.USER_SUBMITTED_UNVERIFIED -> "غير موثّق"
                 }
                 Text("حالة التوثيق: $editorialStatusLabel", color = if (showVerificationColors) ensureContrast(verificationColor, listOf(palette.surface)) else palette.muted, fontSize = (10 * fontScale).sp, fontWeight = FontWeight.SemiBold)
-                dhikr.repetitionDescription?.takeIf { it.isNotBlank() }?.let { Text("وصف التكرار في المصدر: $it", color = palette.muted, fontSize = (10 * fontScale).sp, lineHeight = (15 * fontScale).sp) }
+                if (showRepetitionDescription) dhikr.repetitionDescription?.takeIf { it.isNotBlank() }?.let { Text("وصف التكرار في المصدر: $it", color = palette.muted, fontSize = (10 * fontScale).sp, lineHeight = (15 * fontScale).sp) }
                 if (dhikr.repetitionNeedsReview) Text("العدد يحتاج مراجعة؛ القيمة الحالية للعداد الشخصي وليست اعتمادًا للعدد.", color = Color(0xFF9A6419), fontSize = (10 * fontScale).sp, lineHeight = (15 * fontScale).sp)
             }
         }
@@ -4304,12 +4438,13 @@ private fun DhikrCard(
                     OutlinedTextField(editText, { editText = it }, label = { Text("نص الذكر") }, minLines = 3)
                     OutlinedTextField(editVirtue, { editVirtue = it }, label = { Text("الفائدة والفضل") }, minLines = 2)
                     OutlinedTextField(editSource, { editSource = it }, label = { Text("المصدر") }, minLines = 2)
+                    OutlinedTextField(editTimingNote, { editTimingNote = it }, label = { Text("متى يقال / المناسبة") }, minLines = 2)
                 }
             },
             confirmButton = {
                 TextButton(onClick = {
                     if (editTitle.isNotBlank() && editText.isNotBlank()) {
-                        onEditDhikr(dhikr.copy(title = editTitle.trim(), text = editText.trim(), virtue = editVirtue.trim(), source = editSource.trim()))
+                        onEditDhikr(dhikr.copy(title = editTitle.trim(), text = editText.trim(), virtue = editVirtue.trim(), source = editSource.trim(), timingNoteAr = editTimingNote.trim().takeIf { it.isNotBlank() }))
                     }
                     showEditDhikr = false
                 }) { Text("حفظ التعديلات") }
@@ -5179,6 +5314,7 @@ private fun FocusModeDialog(
     dhikr: Dhikr,
     target: Int,
     count: Int,
+    showIjtihadiCountNote: Boolean = false,
     totalIncrements: Int,
     onIncrement: () -> Unit,
     onDecrement: () -> Unit,
@@ -5217,6 +5353,32 @@ private fun FocusModeDialog(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(dhikr.title, color = palette.accent, fontWeight = FontWeight.Bold)
+                Text(
+                    if (dhikr.sourceDefaultCount != null) {
+                        "العدد الوارد في المصدر: ${dhikr.sourceDefaultCount}${dhikr.repetitionDescription?.let { " • $it" }.orEmpty()}"
+                    } else {
+                        "لم يحدد المصدر عددًا ثابتًا لهذا الذكر؛ الهدف الحالي للاستخدام الشخصي."
+                    },
+                    color = palette.muted,
+                    fontSize = 10.sp,
+                    textAlign = TextAlign.Center
+                )
+                dhikr.timingNoteAr?.takeIf { it.isNotBlank() }?.let { timing ->
+                    Text(
+                        "متى يقال: $timing",
+                        color = palette.accent,
+                        fontSize = 10.sp,
+                        textAlign = TextAlign.Center
+                    )
+                }
+                if (showIjtihadiCountNote) {
+                    Text(
+                        "العدد الاجتهادي المعتمد: $target — اختيار إضافي للمنفعة، وليس العدد المنقول عن المصدر.",
+                        color = palette.accent,
+                        fontSize = 10.sp,
+                        textAlign = TextAlign.Center
+                    )
+                }
                 Spacer(Modifier.height(12.dp))
                 Text(
                     dhikr.text,
@@ -5405,6 +5567,16 @@ private fun SettingsDialog(
     timeFormatPreference: TimeFormatPreference,
     onSetTimeFormatPreference: (TimeFormatPreference) -> Unit,
     completionBehavior: CompletionBehavior,
+    showDhikrVirtue: Boolean,
+    onSetShowDhikrVirtue: (Boolean) -> Unit,
+    showDhikrSource: Boolean,
+    onSetShowDhikrSource: (Boolean) -> Unit,
+    showDhikrRepetition: Boolean,
+    onSetShowDhikrRepetition: (Boolean) -> Unit,
+    showDhikrTiming: Boolean,
+    onSetShowDhikrTiming: (Boolean) -> Unit,
+    dhikrDetailsAlwaysExpanded: Boolean,
+    onSetDhikrDetailsAlwaysExpanded: (Boolean) -> Unit,
     openLeafGroupsDirectly: Boolean,
     onSetOpenLeafGroupsDirectly: (Boolean) -> Unit,
     onSetCompletionBehavior: (CompletionBehavior) -> Unit,
@@ -5423,8 +5595,17 @@ private fun SettingsDialog(
     verificationColorStyle: String,
     onSetVerificationColorStyle: (String) -> Unit,
     useIjtihadiCounts: Boolean,
+    counterHapticsEnabled: Boolean,
+    onSetCounterHapticsEnabled: (Boolean) -> Unit,
+    counterSoundEnabled: Boolean,
+    onSetCounterSoundEnabled: (Boolean) -> Unit,
     onSetUseIjtihadiCounts: (Boolean) -> Unit,
     ijtihadiGroupTargets: Map<String, Int>,
+    ijtihadiRules: List<IjtihadiCountRule>,
+    ijtihadiRuleStorageError: String?,
+    ijtihadiPlacementOverrides: Map<String, Int>,
+    onSetIjtihadiPlacementOverride: (String, Int?) -> String?,
+    onSaveIjtihadiRules: (List<IjtihadiCountRule>) -> String?,
     onSetIjtihadiGroupCount: (String, Int?) -> Unit,
     targets: Map<String, Int>,
     customTargets: Map<String, Boolean>,
@@ -5438,6 +5619,9 @@ private fun SettingsDialog(
     onOpenWidgetStudio: () -> Unit,
     onOpenPrayerDashboard: () -> Unit,
     onOpenQuranReader: () -> Unit,
+    onOpenHijriOccasions: () -> Unit,
+    onOpenContentManagement: () -> Unit,
+    onOpenDailyEncyclopediaManager: () -> Unit,
     quranReadingPreferences: QuranReadingPreferences,
     onUpdateQuranReadingPreferences: (QuranReadingPreferences) -> Unit,
     quranWirdScheduleConfig: QuranWirdScheduleConfig,
@@ -5448,6 +5632,17 @@ private fun SettingsDialog(
     var selectedSection by remember { mutableStateOf("general") }
     var dashboardGroupOrderMenuId by remember { mutableStateOf<String?>(null) }
     var itemSearch by remember { mutableStateOf("") }
+    var ruleSourceCountText by remember { mutableStateOf("") }
+    var ruleIjtihadiCountText by remember { mutableStateOf("") }
+    var ruleIsGlobal by remember { mutableStateOf(true) }
+    var selectedRuleGroupIds by remember { mutableStateOf(emptySet<String>()) }
+    var draftIjtihadiRules by remember(ijtihadiRules) { mutableStateOf(ijtihadiRules) }
+    var ijtihadiRuleEditorError by remember { mutableStateOf<String?>(null) }
+    var placementCountSearch by remember { mutableStateOf("") }
+    var placementCountDrafts by remember(ijtihadiPlacementOverrides) {
+        mutableStateOf(ijtihadiPlacementOverrides.mapValues { it.value.toString() })
+    }
+    var placementCountEditorError by remember { mutableStateOf<String?>(null) }
     val context = LocalContext.current
     val prayerRepository = remember(context) { SharedPreferencesPrayerDashboardRepository(context.applicationContext) }
     var prayerSettings by remember(prayerRepository) { mutableStateOf(runCatching { prayerRepository.load() }.getOrNull()) }
@@ -5534,7 +5729,7 @@ private fun SettingsDialog(
             groupLoadError = null
         }.onFailure { groupLoadError = it.message ?: "تعذر حفظ ترتيب المجموعات." }
     }
-    val settingsSections = listOf("general" to "عام", "experience" to "الفقاعة والستارة", "prayer" to "الصلاة", "quran" to "المصحف والورد", "groups" to "المجموعات", "items" to "كل ذكر")
+    val settingsSections = listOf("general" to "عام", "azkar" to "الأذكار والعداد", "groups" to "المجموعات", "items" to "كل ذكر", "experience" to "الفقاعة والستارة", "prayer" to "الصلاة", "quran" to "المصحف والورد")
     AlertDialog(
         modifier = Modifier.fillMaxWidth().widthIn(max = AzkarVisualTokens.CONTENT_MAX_WIDTH_DP.dp)
             .fillMaxHeight(0.94f),
@@ -5580,6 +5775,7 @@ private fun SettingsDialog(
                         val selected = selectedSection == key
                         val sectionIcon = when (key) {
                             "general" -> Icons.Default.Settings
+                            "azkar" -> Icons.Default.List
                             "prayer" -> Icons.Default.Mosque
                             "quran" -> Icons.Default.Book
                             "groups" -> Icons.Default.Folder
@@ -5606,6 +5802,142 @@ private fun SettingsDialog(
                                     textAlign = TextAlign.Center
                                 )
                             }
+                        }
+                    }
+                }
+
+                if (selectedSection == "azkar") {
+                    Column(
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
+                            .background(palette.background.copy(alpha = .48f))
+                            .border(1.dp, palette.accent.copy(alpha = .16f), RoundedCornerShape(16.dp))
+                            .padding(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Box(
+                                Modifier.size(40.dp).clip(RoundedCornerShape(12.dp))
+                                    .background(palette.accent.copy(alpha = .14f)),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(Icons.Default.List, contentDescription = null, tint = palette.accent)
+                            }
+                            Column(Modifier.weight(1f).padding(start = 10.dp)) {
+                                Text("مركز إعدادات الأذكار والعداد", color = palette.text, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                                Text("إدارة طريقة العرض والعدّ والإكمال، مع فصل إعدادات المجموعات وكل ذكر.", color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp)
+                            }
+                        }
+                        OutlinedButton(onClick = onOpenHijriOccasions, modifier = Modifier.fillMaxWidth()) {
+                            Icon(Icons.Default.Event, contentDescription = null)
+                            Spacer(Modifier.width(8.dp))
+                            Text("مركز المناسبات الهجرية وربطها بالأذكار")
+                        }
+                        OutlinedButton(onClick = onOpenDailyEncyclopediaManager, modifier = Modifier.fillMaxWidth()) {
+                            Icon(Icons.Default.MenuBook, contentDescription = null)
+                            Spacer(Modifier.width(8.dp))
+                            Text("إدارة الأذكار اليومية • بحث وتحرير")
+                        }
+                        OutlinedButton(onClick = onOpenContentManagement, modifier = Modifier.fillMaxWidth()) {
+                            Icon(Icons.Default.FolderOpen, contentDescription = null)
+                            Spacer(Modifier.width(8.dp))
+                            Text("إدارة موسوعة الأذكار ومراجعة السجلات والاستيراد")
+                        }
+                        HorizontalDivider(color = palette.accent.copy(alpha = .16f))
+                        Text("العدد الافتراضي", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        Text("يُستخدم للأذكار التي لا تملك عددًا مخصصًا على مستوى المجموعة أو الذكر.", color = palette.muted, fontSize = 10.sp)
+                        OutlinedTextField(
+                            value = globalText,
+                            onValueChange = { globalText = it.filter(Char::isDigit).take(5) },
+                            modifier = Modifier.fillMaxWidth(),
+                            label = { Text("العدد الافتراضي") },
+                            singleLine = true
+                        )
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text("اعتماد الأعداد الاجتهادية", color = palette.text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                                Text("مغلق افتراضيًا. عند تفعيله يستخدم العدد الاجتهادي دون تغيير العدد الأصلي أو تصفير التقدم.", color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp)
+                            }
+                            Switch(checked = useIjtihadiCounts, onCheckedChange = onSetUseIjtihadiCounts)
+                        }
+                        HorizontalDivider(color = palette.accent.copy(alpha = .16f))
+                        Text("إدارة اكتمال الأذكار", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text("إظهار الأذكار المكتملة", color = palette.text, fontSize = 12.sp)
+                                Text("يسمح بإظهار الأذكار التي انتهيت منها مرة أخرى.", color = palette.muted, fontSize = 10.sp)
+                            }
+                            Switch(checked = showCompletedDhikr, onCheckedChange = onSetShowCompletedDhikr)
+                        }
+                        Text("ماذا يحدث بعد اكتمال العدد؟", color = palette.text, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                        listOf(
+                            CompletionBehavior.KEEP_VISIBLE to "إبقاؤه ظاهرًا",
+                            CompletionBehavior.HIDE_WITH_UNDO to "إخفاؤه تلقائيًا مع إمكانية التراجع",
+                            CompletionBehavior.HIDE_ON_SWIPE to "إخفاؤه بالسحب بعد اكتماله",
+                            CompletionBehavior.ADVANCE_WITH_UNDO to "الانتقال للتالي مع إمكانية التراجع"
+                        ).forEach { (behavior, label) ->
+                            Row(
+                                Modifier.fillMaxWidth().clip(RoundedCornerShape(9.dp))
+                                    .clickable { onSetCompletionBehavior(behavior) }
+                                    .padding(vertical = 2.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                RadioButton(selected = completionBehavior == behavior, onClick = { onSetCompletionBehavior(behavior) })
+                                Text(label, color = palette.text, fontSize = 11.sp)
+                            }
+                        }
+                        Text("الإخفاء لا يحذف الذكر ولا يمس تقدمه؛ ويمكن إظهاره مجددًا من خيار الأذكار المكتملة.", color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp)
+                        HorizontalDivider(color = palette.accent.copy(alpha = .16f))
+                        Text("محتوى بطاقة الذكر", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        listOf(
+                            Triple("الفائدة والفضل", showDhikrVirtue, onSetShowDhikrVirtue),
+                            Triple("المصدر", showDhikrSource, onSetShowDhikrSource),
+                            Triple("وصف التكرار الوارد في المصدر", showDhikrRepetition, onSetShowDhikrRepetition),
+                            Triple("وقت القول", showDhikrTiming, onSetShowDhikrTiming)
+                        ).forEach { (label, enabled, onChange) ->
+                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                Text(label, color = palette.text, fontSize = 11.sp, modifier = Modifier.weight(1f))
+                                Switch(checked = enabled, onCheckedChange = onChange)
+                            }
+                        }
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text("عرض التفاصيل دائمًا", color = palette.text, fontSize = 11.sp)
+                                Text("عند الإيقاف تظل التفاصيل قابلة للفتح من داخل البطاقة.", color = palette.muted, fontSize = 10.sp)
+                            }
+                            Switch(checked = dhikrDetailsAlwaysExpanded, onCheckedChange = onSetDhikrDetailsAlwaysExpanded)
+                        }
+                        HorizontalDivider(color = palette.accent.copy(alpha = .16f))
+                        Text("استجابة العداد", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text("الاهتزاز عند العدّ", color = palette.text, fontSize = 12.sp)
+                                Text("استجابة لمسية عند زيادة العدد أو إنقاصه.", color = palette.muted, fontSize = 10.sp)
+                            }
+                            Switch(checked = counterHapticsEnabled, onCheckedChange = onSetCounterHapticsEnabled)
+                        }
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text("الصوت عند العدّ", color = palette.text, fontSize = 12.sp)
+                                Text("تشغيل صوت النظام عند زيادة العدد أو إنقاصه.", color = palette.muted, fontSize = 10.sp)
+                            }
+                            Switch(checked = counterSoundEnabled, onCheckedChange = onSetCounterSoundEnabled)
+                        }
+                        HorizontalDivider(color = palette.accent.copy(alpha = .16f))
+                        Text("إعدادات تفصيلية", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        OutlinedButton(onClick = { selectedSection = "groups" }, modifier = Modifier.fillMaxWidth()) {
+                            Icon(Icons.Default.Folder, contentDescription = null)
+                            Spacer(Modifier.width(7.dp))
+                            Text("إعدادات المجموعات والأعداد والقواعد")
+                        }
+                        OutlinedButton(onClick = { selectedSection = "items" }, modifier = Modifier.fillMaxWidth()) {
+                            Icon(Icons.Default.List, contentDescription = null)
+                            Spacer(Modifier.width(7.dp))
+                            Text("تخصيص كل ذكر على حدة")
+                        }
+                        OutlinedButton(onClick = onOpenAppearance, modifier = Modifier.fillMaxWidth()) {
+                            Icon(Icons.Default.Tune, contentDescription = null)
+                            Spacer(Modifier.width(7.dp))
+                            Text("إعدادات الخط والقراءة المتقدمة")
                         }
                     }
                 }
@@ -5656,19 +5988,6 @@ private fun SettingsDialog(
                         }
                     }
                     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(palette.background.copy(alpha = .48f)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("إعدادات العدّ الافتراضية", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                        Text("يُطبّق العدد على الأذكار التي لا تملك تخصيصًا مستقلًا.", color = palette.muted, fontSize = 11.sp)
-                        OutlinedTextField(value = globalText, onValueChange = { globalText = it.filter(Char::isDigit).take(5) }, modifier = Modifier.fillMaxWidth(), label = { Text("العدد الافتراضي") }, singleLine = true)
-                        HorizontalDivider(color = palette.accent.copy(alpha = .15f))
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Column(Modifier.weight(1f)) {
-                                Text("اعتماد الأعداد الاجتهادية", color = palette.text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                                Text("مغلق افتراضيًا. عند تفعيله يستخدم العدد الاجتهادي، مع بقاء العدد الأصلي وتقدم العدّ محفوظين.", color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp)
-                            }
-                            Switch(checked = useIjtihadiCounts, onCheckedChange = onSetUseIjtihadiCounts)
-                        }
-                    }
-                    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(palette.background.copy(alpha = .48f)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text("تجربة الاستخدام", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
@@ -5704,14 +6023,6 @@ private fun SettingsDialog(
                         HorizontalDivider(color = palette.accent.copy(alpha = .15f))
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
-                                Text("إظهار الأذكار المكتملة", color = palette.text, fontSize = 12.sp)
-                                Text("يمكنك الرجوع للأذكار التي انتهيت منها وإظهارها مرة أخرى.", color = palette.muted, fontSize = 10.sp)
-                            }
-                            Switch(checked = showCompletedDhikr, onCheckedChange = onSetShowCompletedDhikr)
-                        }
-                        HorizontalDivider(color = palette.accent.copy(alpha = .15f))
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Column(Modifier.weight(1f)) {
                                 Text("تنبيهات الخطة اليومية", color = palette.text, fontSize = 12.sp)
                                 Text("تحكم في تذكيرات مواعيد الأذكار المحفوظة في خطة اليوم والغد.", color = palette.muted, fontSize = 10.sp)
                             }
@@ -5728,19 +6039,6 @@ private fun SettingsDialog(
                                 onCheckedChange = onSetMissedDhikrRemindersEnabled
                             )
                         }
-                        HorizontalDivider(color = palette.accent.copy(alpha = .15f))
-                        Text("طريقة التعامل مع الذكر المكتمل", color = palette.text, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
-                        listOf(
-                            CompletionBehavior.KEEP_VISIBLE to "إبقاؤه ظاهرًا",
-                            CompletionBehavior.HIDE_WITH_UNDO to "إخفاؤه تلقائيًا عند اكتمال العدد",
-                            CompletionBehavior.HIDE_ON_SWIPE to "إخفاؤه بالسحب بعد اكتماله",
-                            CompletionBehavior.ADVANCE_WITH_UNDO to "الانتقال للتالي مع إمكانية التراجع"
-                        ).forEach { (behavior, label) ->
-                            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(9.dp)).clickable { onSetCompletionBehavior(behavior) }.padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-                                RadioButton(selected = completionBehavior == behavior, onClick = { onSetCompletionBehavior(behavior) }); Text(label, color = palette.text, fontSize = 11.sp)
-                            }
-                        }
-                        Text("يؤثر الإخفاء أو الانتقال على القائمة فقط؛ جلسة التركيز لا تنتقل تلقائيًا.", color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp)
                     }
                 }
                 if (selectedSection == "prayer") {
@@ -5922,6 +6220,10 @@ private fun SettingsDialog(
                         ) { Text("إضافة سورة إلى الجدول اليومي") }
                     }
                 }
+                val adhkarByCategory = remember(adhkar) { adhkar.groupBy { it.categoryId } }
+                val adhkarBySubgroup = remember(adhkar) {
+                    adhkar.filter { it.subgroupId != null }.groupBy { it.subgroupId!! }
+                }
                 if (selectedSection == "groups") {
                     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(palette.background.copy(alpha = .48f)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text("طريقة فتح المجموعات", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
@@ -5935,10 +6237,11 @@ private fun SettingsDialog(
                         HorizontalDivider(color = palette.accent.copy(alpha = .12f))
                         Text("تكرار كل مجموعة", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                         Text("حدد عددًا مخصصًا للمجموعة، أو أزل التخصيص للعودة إلى الأعداد الأصلية المحفوظة مع كل ذكر.", color = palette.muted, fontSize = 11.sp)
-                        adhkar.map { it.categoryId }.distinct().forEach { categoryId ->
-                            var categoryText by remember(categoryId, categoryTargets[categoryId]) { mutableStateOf((categoryTargets[categoryId] ?: adhkar.first { it.categoryId == categoryId }.initialTarget).toString()) }
+                        adhkarByCategory.forEach { (categoryId, categoryItems) ->
+                            val categorySample = categoryItems.first()
+                            var categoryText by remember(categoryId, categoryTargets[categoryId]) { mutableStateOf((categoryTargets[categoryId] ?: categorySample.initialTarget).toString()) }
                             Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Column(Modifier.weight(1f)) { Text(adhkar.firstOrNull { it.categoryId == categoryId }?.categoryLabel ?: collectionLabel(categoryId), color = palette.text, fontSize = 12.sp); Text(if (categoryTargets[categoryId] == null) "الأعداد الأصلية من المحتوى" else "عدد مخصص للمجموعة", color = palette.muted, fontSize = 10.sp) }
+                                Column(Modifier.weight(1f)) { Text(categorySample.categoryLabel.ifBlank { collectionLabel(categoryId) }, color = palette.text, fontSize = 12.sp); Text(if (categoryTargets[categoryId] == null) "الأعداد الأصلية من المحتوى" else "عدد مخصص للمجموعة", color = palette.muted, fontSize = 10.sp) }
                                 OutlinedTextField(categoryText, { categoryText = it.filter(Char::isDigit).take(5) }, modifier = Modifier.width(76.dp), singleLine = true)
                                 IconButton(onClick = { categoryText.toIntOrNull()?.takeIf { it > 0 }?.let { onSetCategory(categoryId, it) } }) { Icon(Icons.Default.Check, contentDescription = "حفظ عدد المجموعة", tint = palette.accent) }
                                 IconButton(onClick = { onSetCategory(categoryId, null) }, enabled = categoryTargets[categoryId] != null) { Icon(Icons.Default.Refresh, contentDescription = "إعادة للعدد العام", tint = palette.muted) }
@@ -5948,28 +6251,202 @@ private fun SettingsDialog(
                         HorizontalDivider(color = palette.accent.copy(alpha = .16f))
                         Text("الأعداد الاجتهادية لكل مجموعة", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                         Text("هذه القيم مستقلة عن الأعداد الافتراضية، ولا تُستخدم إلا عند تفعيل اعتماد الاجتهادي. يمكنك تخصيص كل قسم أو مجموعة فرعية على حدة.", color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp)
-                        val ijtihadiRows = buildList {
-                            adhkar.map { it.categoryId }.distinct().forEach { id ->
-                                add(("section:$id") to (adhkar.first { it.categoryId == id }.categoryLabel))
+                        Text("قواعد تحويل مشروطة بالعدد الأصلي", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                        Text("مثال: إذا كان العدد الأصلي 7 فاجعله 11. القاعدة لا تُطبق على ناتج قاعدة أخرى.", color = palette.muted, fontSize = 10.sp)
+                        if (ijtihadiRuleStorageError != null) {
+                            Text("تعذر تحميل القواعد المحفوظة: $ijtihadiRuleStorageError. لن يتم استبدال البيانات التالفة.", color = Color(0xFFCB6262), fontSize = 10.sp)
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                            OutlinedTextField(ruleSourceCountText, { ruleSourceCountText = it.filter(Char::isDigit).take(6) }, label = { Text("العدد الأصلي") }, modifier = Modifier.weight(1f), singleLine = true)
+                            OutlinedTextField(ruleIjtihadiCountText, { ruleIjtihadiCountText = it.filter(Char::isDigit).take(6) }, label = { Text("العدد الاجتهادي") }, modifier = Modifier.weight(1f), singleLine = true)
+                        }
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Checkbox(checked = ruleIsGlobal, onCheckedChange = {
+                                ruleIsGlobal = it
+                                if (it) selectedRuleGroupIds = emptySet()
+                            })
+                            Text("تطبيق على كل الأذكار", color = palette.text, fontSize = 11.sp)
+                        }
+                        val ruleScopes = remember(adhkarByCategory, adhkarBySubgroup) {
+                            buildList {
+                                adhkarByCategory.forEach { (id, items) -> add(id to items.first().categoryLabel) }
+                                adhkarBySubgroup.forEach { (id, items) ->
+                                    val sample = items.first()
+                                    add(id to (sample.categoryLabel + " / " + (sample.subgroupLabel ?: id)))
+                                }
+                            }.distinctBy { it.first }
+                        }
+                        if (!ruleIsGlobal) {
+                            Text("حدد المجموعات التي تنطبق عليها القاعدة:", color = palette.text, fontSize = 11.sp)
+                            ruleScopes.forEach { (scopeId, scopeLabel) ->
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Checkbox(checked = scopeId in selectedRuleGroupIds, onCheckedChange = { checked ->
+                                        selectedRuleGroupIds = if (checked) selectedRuleGroupIds + scopeId else selectedRuleGroupIds - scopeId
+                                    })
+                                    Text(scopeLabel, color = palette.text, fontSize = 10.sp)
+                                }
                             }
-                            adhkar.mapNotNull { it.subgroupId?.let { id -> id to (adhkar.first { item -> item.subgroupId == id }.subgroupLabel ?: id) } }.distinctBy { it.first }.forEach { (id, label) ->
-                                add(("subgroup:$id") to label)
+                        }
+                        Button(
+                            onClick = {
+                                val sourceCount = ruleSourceCountText.toIntOrNull()
+                                val ijtihadiCount = ruleIjtihadiCountText.toIntOrNull()
+                                if (sourceCount == null || sourceCount <= 0 || ijtihadiCount == null || ijtihadiCount <= 0) {
+                                    ijtihadiRuleEditorError = "أدخل عددين صحيحين أكبر من صفر."
+                                } else if (!ruleIsGlobal && selectedRuleGroupIds.isEmpty()) {
+                                    ijtihadiRuleEditorError = "حدد مجموعة واحدة على الأقل أو اختر التطبيق العام."
+                                } else if (draftIjtihadiRules.size >= 100) {
+                                    ijtihadiRuleEditorError = "وصلت إلى الحد الأقصى وهو 100 قاعدة."
+                                } else {
+                                    val rule = IjtihadiCountRule(UUID.randomUUID().toString(), sourceCount, ijtihadiCount, if (ruleIsGlobal) emptySet() else selectedRuleGroupIds)
+                                    runCatching { IjtihadiCountRuleEngine.validate(draftIjtihadiRules + rule) }
+                                        .onSuccess {
+                                            draftIjtihadiRules = draftIjtihadiRules + rule
+                                            ruleSourceCountText = ""
+                                            ruleIjtihadiCountText = ""
+                                            selectedRuleGroupIds = emptySet()
+                                            ijtihadiRuleEditorError = null
+                                        }
+                                        .onFailure { ijtihadiRuleEditorError = it.message ?: "توجد قاعدة متعارضة." }
+                                }
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                            colors = ButtonDefaults.buttonColors(containerColor = palette.accent, contentColor = palette.background)
+                        ) { Text("إضافة قاعدة") }
+                        draftIjtihadiRules.forEach { rule ->
+                            val scopeText = if (rule.isGlobal) "كل الأذكار" else rule.groupIds.joinToString("، ") { id -> ruleScopes.firstOrNull { it.first == id }?.second ?: id }
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Column(Modifier.weight(1f)) {
+                                    Text("إذا كان الأصلي ${rule.sourceCount} ← اجتهادي ${rule.ijtihadiCount}", color = palette.text, fontSize = 11.sp)
+                                    Text(scopeText, color = palette.muted, fontSize = 9.sp)
+                                }
+                                IconButton(onClick = { draftIjtihadiRules = draftIjtihadiRules.filterNot { it.id == rule.id }; ijtihadiRuleEditorError = null }) {
+                                    Icon(Icons.Default.DeleteOutline, contentDescription = "حذف القاعدة", tint = palette.muted)
+                                }
+                            }
+                        }
+                        if (ijtihadiRuleEditorError != null) Text(ijtihadiRuleEditorError.orEmpty(), color = Color(0xFFCB6262), fontSize = 10.sp)
+                        OutlinedButton(onClick = { ijtihadiRuleEditorError = onSaveIjtihadiRules(draftIjtihadiRules) }, modifier = Modifier.fillMaxWidth()) {
+                            Text("حفظ القواعد الشرطية")
+                        }
+                        val ijtihadiRows = remember(adhkarByCategory, adhkarBySubgroup) {
+                            buildList {
+                                adhkarByCategory.forEach { (id, items) ->
+                                    add(("section:$id") to items.first().categoryLabel)
+                                }
+                                adhkarBySubgroup.forEach { (id, items) ->
+                                    add(("subgroup:$id") to (items.first().subgroupLabel ?: id))
+                                }
                             }
                         }
                         ijtihadiRows.forEach { (key, label) ->
-                            val sample = if (key.startsWith("subgroup:")) adhkar.first { it.subgroupId == key.removePrefix("subgroup:") } else adhkar.first { it.categoryId == key.removePrefix("section:") }
-                            val fallback = sample.ijtihadiTarget
-                            var value by remember(key, ijtihadiGroupTargets[key]) { mutableStateOf((ijtihadiGroupTargets[key] ?: fallback).toString()) }
+                            val sample = if (key.startsWith("subgroup:")) {
+                                adhkarBySubgroup[key.removePrefix("subgroup:")].orEmpty().first()
+                            } else {
+                                adhkarByCategory[key.removePrefix("section:")].orEmpty().first()
+                            }
+                            val sourceIjtihadiCount = sample.ijtihadiTarget
+                            var value by remember(key, ijtihadiGroupTargets[key]) {
+                                mutableStateOf((ijtihadiGroupTargets[key] ?: sourceIjtihadiCount)?.toString().orEmpty())
+                            }
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Column(Modifier.weight(1f)) {
                                     Text(label, color = palette.text, fontSize = 11.sp)
-                                    Text(if (ijtihadiGroupTargets[key] == null) "الاقتراح المحسوب: $fallback" else "عدد اجتهادي مخصص للمجموعة", color = palette.muted, fontSize = 9.sp)
+                                    Text(
+                                        when {
+                                            ijtihadiGroupTargets[key] != null -> "عدد اجتهادي مخصص للمجموعة"
+                                            sourceIjtihadiCount != null -> "عدد اجتهادي وارد من ملف المصدر"
+                                            else -> "لم يُحدد عدد اجتهادي؛ أدخل اختيارك عند الحاجة"
+                                        },
+                                        color = palette.muted, fontSize = 9.sp
+                                    )
                                 }
                                 OutlinedTextField(value, { value = it.filter(Char::isDigit).take(5) }, modifier = Modifier.width(70.dp), singleLine = true)
                                 IconButton(onClick = { value.toIntOrNull()?.takeIf { it > 0 }?.let { onSetIjtihadiGroupCount(key, it) } }) { Icon(Icons.Default.Check, contentDescription = "حفظ العدد الاجتهادي", tint = palette.accent) }
                                 IconButton(onClick = { onSetIjtihadiGroupCount(key, null) }, enabled = ijtihadiGroupTargets.containsKey(key)) { Icon(Icons.Default.Refresh, contentDescription = "استعادة العدد الاجتهادي المقترح", tint = palette.muted) }
                             }
                             HorizontalDivider(color = palette.accent.copy(alpha = .1f))
+                        }
+
+                        HorizontalDivider(color = palette.accent.copy(alpha = .18f))
+                        Text("تخصيص عدد لكل ظهور من الذكر", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        Text(
+                            "هذا التخصيص يخص هذا الموضع وحده، ولا يغيّر العدد الأصلي أو بقية المجموعات التي يظهر فيها الذكر.",
+                            color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp
+                        )
+                        OutlinedTextField(
+                            value = placementCountSearch,
+                            onValueChange = { placementCountSearch = it.take(80) },
+                            modifier = Modifier.fillMaxWidth(),
+                            singleLine = true,
+                            label = { Text("ابحث باسم الذكر أو نصه") },
+                            leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) }
+                        )
+                        val placementCountItems = adhkar.filter { item ->
+                            placementCountSearch.isBlank() ||
+                                item.title.contains(placementCountSearch, ignoreCase = true) ||
+                                item.text.contains(placementCountSearch, ignoreCase = true)
+                        }.take(60)
+                        placementCountItems.forEach { item ->
+                            val overrideText = placementCountDrafts[item.id].orEmpty()
+                            Column(
+                                Modifier.fillMaxWidth().padding(vertical = 5.dp),
+                                verticalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                Text(item.title, color = palette.text, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                                Text(
+                                    "المجموعة: ${item.categoryLabel}${item.subgroupLabel?.let { " / $it" }.orEmpty()} • العدد الأصلي: ${item.sourceDefaultCount?.toString() ?: "غير محدد"}",
+                                    color = palette.muted, fontSize = 9.sp, lineHeight = 14.sp
+                                )
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    OutlinedTextField(
+                                        value = overrideText,
+                                        onValueChange = { value ->
+                                            placementCountDrafts = placementCountDrafts + (item.id to value.filter(Char::isDigit).take(6))
+                                        },
+                                        modifier = Modifier.weight(1f),
+                                        singleLine = true,
+                                        label = { Text("عدد اجتهادي لهذا الموضع") },
+                                        placeholder = { Text("اتركه فارغًا لاستخدام القاعدة") }
+                                    )
+                                    IconButton(
+                                        onClick = {
+                                            val value = placementCountDrafts[item.id]?.toIntOrNull()
+                                            if (value == null || value <= 0) {
+                                                placementCountEditorError = "أدخل عددًا صحيحًا أكبر من صفر."
+                                            } else {
+                                                placementCountEditorError = onSetIjtihadiPlacementOverride(item.id, value)
+                                            }
+                                        }
+                                    ) { Icon(Icons.Default.Check, contentDescription = "حفظ عدد هذا الموضع", tint = palette.accent) }
+                                    IconButton(
+                                        onClick = {
+                                            placementCountEditorError = onSetIjtihadiPlacementOverride(item.id, null)
+                                            if (placementCountEditorError == null) {
+                                                placementCountDrafts = placementCountDrafts - item.id
+                                            }
+                                        },
+                                        enabled = ijtihadiPlacementOverrides.containsKey(item.id)
+                                    ) { Icon(Icons.Default.Refresh, contentDescription = "إزالة تخصيص الموضع", tint = palette.muted) }
+                                }
+                                Text(
+                                    if (ijtihadiPlacementOverrides[item.id] != null) "عدد مستقل محفوظ لهذا الظهور"
+                                    else "يتبع قاعدة المجموعة أو العدد الاجتهادي الوارد من المصدر",
+                                    color = palette.muted, fontSize = 9.sp
+                                )
+                            }
+                            HorizontalDivider(color = palette.accent.copy(alpha = .08f))
+                        }
+                        if (adhkar.count { item ->
+                                placementCountSearch.isBlank() ||
+                                    item.title.contains(placementCountSearch, ignoreCase = true) ||
+                                    item.text.contains(placementCountSearch, ignoreCase = true)
+                            } > placementCountItems.size
+                        ) {
+                            Text("يتم عرض أول 60 نتيجة؛ ضيّق البحث للوصول إلى ذكر بعينه.", color = palette.muted, fontSize = 9.sp)
+                        }
+                        if (placementCountEditorError != null) {
+                            Text(placementCountEditorError.orEmpty(), color = Color(0xFFCB6262), fontSize = 10.sp)
                         }
                     }
                 }
@@ -6303,9 +6780,19 @@ private fun readBytesLimited(input: InputStream, maxBytes: Int): ByteArray {
 }
 
 
+private data class ContentMatrixGroupOption(
+    val key: String,
+    val sectionId: String?,
+    val sectionTitle: String,
+    val subgroupId: String?,
+    val subgroupTitle: String?,
+    val collection: DhikrCollection
+)
+
 @Composable
 private fun ContentManagementScreen(
     palette: Palette,
+    activeTargets: Map<String, Int>,
     onBack: () -> Unit,
     onContentChanged: () -> Unit
 ) {
@@ -6313,40 +6800,21 @@ private fun ContentManagementScreen(
     val repository = remember(context) { LocalContentRepository(context.applicationContext) }
     val screenPrefs = remember(context) { context.getSharedPreferences("azkar_content_ui", Context.MODE_PRIVATE) }
     var storageError by remember { mutableStateOf<String?>(null) }
-    var current by remember {
-        mutableStateOf(runCatching { repository.current() }.getOrElse {
-            storageError = it.message ?: "تعذرت قراءة الإصدار المعتمد."
-            null
-        })
-    }
-    var staged by remember(repository) {
-        mutableStateOf(runCatching {
-            repository.stagedRevisions().lastOrNull { it.contentVersion == "encyclopedia-v11-draft" }
-                ?: screenPrefs.getString("staged_batch_id", null)?.let { batchId ->
-                    val revision = screenPrefs.getInt("staged_revision", -1)
-                    if (revision > 0) repository.staged(batchId, revision) else null
-                } ?: repository.stagedRevisions().lastOrNull()
-        }.getOrElse {
-            storageError = it.message ?: "تعذرت قراءة المسودة المحفوظة."
-            null
-        })
-    }
-    var stagedRevisions by remember(repository) {
-        mutableStateOf(runCatching { repository.stagedRevisions() }.getOrElse {
-            storageError = it.message ?: "تعذرت قراءة سجل المسودات."
-            emptyList()
-        })
-    }
-    var approvedRevisions by remember(repository) {
-        mutableStateOf(runCatching { repository.approvedRevisions() }.getOrElse {
-            storageError = it.message ?: "تعذرت قراءة سجل الإصدارات المعتمدة."
-            emptyList()
-        })
-    }
+    var current by remember { mutableStateOf<ContentPackage?>(null) }
+    var staged by remember { mutableStateOf<ContentPackage?>(null) }
+    var stagedRevisions by remember { mutableStateOf<List<ContentPackage>>(emptyList()) }
+    var approvedRevisions by remember { mutableStateOf<List<ContentPackage>>(emptyList()) }
+    var isLoadingStorage by remember { mutableStateOf(true) }
+    var isStorageBusy by remember { mutableStateOf(false) }
     var rollbackCandidate by remember { mutableStateOf<ContentPackage?>(null) }
     var preview by remember { mutableStateOf<ContentPackageDiff?>(null) }
     var showImportDialog by remember { mutableStateOf(false) }
     var showRecordReview by remember { mutableStateOf(false) }
+    var editingRecord by remember { mutableStateOf<DhikrContent?>(null) }
+    var editRecordTitle by remember { mutableStateOf("") }
+    var editRecordBody by remember { mutableStateOf("") }
+    var editRecordVirtue by remember { mutableStateOf("") }
+    var editRecordReference by remember { mutableStateOf("") }
     var showMembershipMatrix by remember { mutableStateOf(false) }
     var reviewCheckedIds by remember(staged?.batch?.id, staged?.batch?.revision) {
         mutableStateOf(staged?.dhikr?.filter { it.editorialStatus == EditorialStatus.VERIFIED }?.map { it.id }?.toSet().orEmpty())
@@ -6357,19 +6825,56 @@ private fun ContentManagementScreen(
     var isImportingFile by remember { mutableStateOf(false) }
     val importScope = rememberCoroutineScope()
 
-    fun refreshRevisionHistory() {
-        runCatching {
+    suspend fun refreshRevisionHistory() {
+        val refreshed = withContext(Dispatchers.IO) {
             val refreshedCurrent = repository.current()
             val refreshedStaged = repository.stagedRevisions()
             val refreshedApproved = repository.approvedRevisions()
             Triple(refreshedCurrent, refreshedStaged, refreshedApproved)
-        }.onSuccess { refreshed ->
-            current = refreshed.first
-            stagedRevisions = refreshed.second
-            approvedRevisions = refreshed.third
+        }
+        current = refreshed.first
+        stagedRevisions = refreshed.second
+        approvedRevisions = refreshed.third
+        storageError = null
+    }
+
+    fun launchStorageAction(fallbackMessage: String, action: suspend () -> Unit) {
+        if (isStorageBusy || isLoadingStorage || isImportingFile) return
+        importScope.launch {
+            isStorageBusy = true
+            errorMessage = null
+            try {
+                action()
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (failure: Exception) {
+                errorMessage = failure.message ?: fallbackMessage
+            } finally {
+                isStorageBusy = false
+            }
+        }
+    }
+
+    LaunchedEffect(repository) {
+        try {
+            val initial = withContext(Dispatchers.IO) {
+                val stagedItems = repository.stagedRevisions()
+                val selected = stagedItems.lastOrNull { it.contentVersion == "encyclopedia-v11-draft" }
+                    ?: screenPrefs.getString("staged_batch_id", null)?.let { batchId ->
+                        val revision = screenPrefs.getInt("staged_revision", -1)
+                        if (revision > 0) repository.staged(batchId, revision) else null
+                    } ?: stagedItems.lastOrNull()
+                Triple(repository.current(), selected, stagedItems to repository.approvedRevisions())
+            }
+            current = initial.first
+            staged = initial.second
+            stagedRevisions = initial.third.first
+            approvedRevisions = initial.third.second
             storageError = null
-        }.onFailure { failure ->
-            storageError = failure.message ?: "تعذرت قراءة سجل حزم المحتوى؛ لم نغيّر الملفات."
+        } catch (failure: Exception) {
+            storageError = failure.message ?: "تعذرت قراءة ملفات المحتوى المحفوظة."
+        } finally {
+            isLoadingStorage = false
         }
     }
 
@@ -6498,7 +7003,7 @@ private fun ContentManagementScreen(
                                     color = palette.muted, fontSize = 11.sp, lineHeight = 17.sp
                                 )
                             }
-                            IconButton(onClick = { refreshRevisionHistory() }) {
+                            IconButton(onClick = { launchStorageAction("تعذرت إعادة فحص ملفات المحتوى.") { refreshRevisionHistory() } }) {
                                 Icon(Icons.Default.Refresh, contentDescription = "إعادة فحص ملفات المحتوى", tint = palette.accent)
                             }
                         }
@@ -6538,6 +7043,10 @@ private fun ContentManagementScreen(
                             .padding(16.dp)
                     ) {
                         Text("إضافة حزمة محتوى", color = palette.text, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                        if (isLoadingStorage || isStorageBusy) {
+                            LinearProgressIndicator(Modifier.fillMaxWidth())
+                            Text(if (isLoadingStorage) "جارٍ تحميل سجل المحتوى..." else "جارٍ حفظ التغييرات بأمان...", color = palette.muted, fontSize = 10.sp)
+                        }
                         Spacer(Modifier.height(6.dp))
                         Text(
                             "يمكنك لصق حزمة التطبيق أو ملف موسوعة الأذكار الأصلي JSON. ستُفحص البيانات وتُحفظ كمسودة دون استبدال المحتوى المعتمد.",
@@ -6608,12 +7117,14 @@ private fun ContentManagementScreen(
                             Spacer(Modifier.height(10.dp))
                             Button(
                                 onClick = {
-                                    runCatching {
-                                        current = repository.activateDraftForPersonalUse(staged!!.batch.id, staged!!.batch.revision)
+                                    launchStorageAction("تعذر تطبيق النسخة على الجهاز.") {
+                                        val selected = staged ?: error("لم تعد هناك مسودة مفتوحة.")
+                                        current = withContext(Dispatchers.IO) {
+                                            repository.activateDraftForPersonalUse(selected.batch.id, selected.batch.revision)
+                                        }
                                         onContentChanged()
                                         infoMessage = "تم تطبيق النسخة على هذا الجهاز كمسودة. النصوص ما زالت غير مراجعة، ويمكنك متابعة المراجعة أو الرجوع لنسخة معتمدة."
-                                        errorMessage = null
-                                    }.onFailure { errorMessage = it.message ?: "تعذر تطبيق النسخة على الجهاز." }
+                                    }
                                 },
                                 modifier = Modifier.fillMaxWidth(),
                                 colors = ButtonDefaults.buttonColors(containerColor = palette.accent, contentColor = palette.background)
@@ -6636,13 +7147,15 @@ private fun ContentManagementScreen(
                             when (staged!!.batch.status) {
                                 BatchStatus.DRAFT -> Button(
                                     onClick = {
-                                        runCatching {
-                                            staged = repository.submitForReview(staged!!.batch.id, staged!!.batch.revision)
+                                        launchStorageAction("تعذر إرسال المسودة للمراجعة.") {
+                                            val selected = staged ?: error("لم تعد هناك مسودة مفتوحة.")
+                                            staged = withContext(Dispatchers.IO) {
+                                                repository.submitForReview(selected.batch.id, selected.batch.revision)
+                                            }
                                             refreshRevisionHistory()
                                             preview = null
                                             infoMessage = "تم نقل المسودة إلى مرحلة المراجعة."
-                                            errorMessage = null
-                                        }.onFailure { errorMessage = it.message ?: "تعذر إرسال المسودة للمراجعة." }
+                                        }
                                     },
                                     modifier = Modifier.fillMaxWidth(),
                                     colors = ButtonDefaults.buttonColors(containerColor = palette.accent, contentColor = palette.background)
@@ -6650,10 +7163,12 @@ private fun ContentManagementScreen(
                                 BatchStatus.REVIEW -> {
                                     OutlinedButton(
                                         onClick = {
-                                            runCatching {
-                                                preview = repository.previewDiff(staged!!.batch.id, staged!!.batch.revision)
-                                                errorMessage = null
-                                            }.onFailure { errorMessage = it.message ?: "تعذر إنشاء المقارنة." }
+                                            launchStorageAction("تعذر إنشاء المقارنة.") {
+                                                val selected = staged ?: error("لم تعد هناك مسودة مفتوحة.")
+                                                preview = withContext(Dispatchers.IO) {
+                                                    repository.previewDiff(selected.batch.id, selected.batch.revision)
+                                                }
+                                            }
                                         },
                                         modifier = Modifier.fillMaxWidth()
                                     ) { Text("معاينة الفروقات", color = palette.text) }
@@ -6664,20 +7179,19 @@ private fun ContentManagementScreen(
                                         Button(
                                             enabled = unverifiedCount == 0,
                                             onClick = {
-                                                runCatching {
-                                                    current = repository.approve(
-                                                        staged!!.batch.id,
-                                                        staged!!.batch.revision,
-                                                        preview!!.fingerprint
-                                                    )
+                                                launchStorageAction("تعذر اعتماد الحزمة. أعد معاينة الفروقات.") {
+                                                    val selected = staged ?: error("لم تعد هناك مسودة مفتوحة.")
+                                                    val reviewed = preview ?: error("يجب معاينة الفروقات أولاً.")
+                                                    current = withContext(Dispatchers.IO) {
+                                                        repository.approve(selected.batch.id, selected.batch.revision, reviewed.fingerprint)
+                                                    }
                                                     onContentChanged()
                                                     staged = null
                                                     refreshRevisionHistory()
                                                     screenPrefs.edit().remove("staged_batch_id").remove("staged_revision").apply()
                                                     preview = null
                                                     infoMessage = "تم اعتماد الحزمة وحفظ نسختها."
-                                                    errorMessage = null
-                                                }.onFailure { errorMessage = it.message ?: "تعذر اعتماد الحزمة. أعد معاينة الفروقات." }
+                                                }
                                             },
                                             modifier = Modifier.fillMaxWidth(),
                                             colors = ButtonDefaults.buttonColors(containerColor = palette.accent, contentColor = palette.background)
@@ -6790,17 +7304,13 @@ private fun ContentManagementScreen(
             },
             confirmButton = {
                 TextButton(onClick = {
-                    runCatching {
-                        current = repository.rollbackTo(
-                            rollbackCandidate!!.batch.id,
-                            rollbackCandidate!!.batch.revision
-                        )
+                    launchStorageAction("تعذرت استعادة النسخة.") {
+                        val selected = rollbackCandidate ?: error("لم يتم تحديد نسخة للاستعادة.")
+                        current = withContext(Dispatchers.IO) {
+                            repository.rollbackTo(selected.batch.id, selected.batch.revision)
+                        }
                         onContentChanged()
                         infoMessage = "تم استعادة النسخة المعتمدة المطلوبة."
-                        errorMessage = null
-                        rollbackCandidate = null
-                    }.onFailure {
-                        errorMessage = it.message ?: "تعذرت استعادة النسخة."
                         rollbackCandidate = null
                     }
                 }) { Text("تأكيد الاستعادة") }
@@ -6863,6 +7373,17 @@ private fun ContentManagementScreen(
                                     )
                                 }
                                 Text(record.bodyAr, color = palette.text, fontSize = 15.sp, lineHeight = 25.sp)
+                                TextButton(
+                                    onClick = {
+                                        editingRecord = record
+                                        editRecordTitle = record.titleAr
+                                        editRecordBody = record.bodyAr
+                                        editRecordVirtue = record.virtueAr.orEmpty()
+                                        editRecordReference = record.referenceText.orEmpty()
+                                        showRecordReview = false
+                                    },
+                                    contentPadding = PaddingValues(horizontal = 5.dp, vertical = 0.dp)
+                                ) { Text("تحرير السجل", fontSize = 10.sp) }
                                 Text("التكرار: " + (placement?.repetition?.sourceTextAr ?: ""), color = palette.muted, fontSize = 10.sp)
                                 Text("الفضيلة: " + (record.virtueAr ?: ""), color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp)
                                 Text("المصدر: " + (record.referenceText ?: ""), color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp)
@@ -6872,8 +7393,8 @@ private fun ContentManagementScreen(
                 }
             },
             confirmButton = {
-                TextButton(onClick = {
-                    runCatching {
+                TextButton(enabled = !isStorageBusy, onClick = {
+                    launchStorageAction("تعذر حفظ حالات المراجعة.") {
                         val updated = reviewPackage.dhikr.map { record ->
                             val nextStatus = when {
                                 record.id in reviewCheckedIds -> EditorialStatus.VERIFIED
@@ -6885,17 +7406,15 @@ private fun ContentManagementScreen(
                         if (updated == reviewPackage.dhikr) {
                             infoMessage = "لا توجد تغييرات في حالات المراجعة."
                         } else {
-                            val revised = repository.reviseStaged(reviewPackage.batch.id, reviewPackage.batch.revision, updated)
+                            val revised = withContext(Dispatchers.IO) {
+                                repository.reviseStaged(reviewPackage.batch.id, reviewPackage.batch.revision, updated)
+                            }
                             staged = revised
                             screenPrefs.edit().putString("staged_batch_id", revised.batch.id).putInt("staged_revision", revised.batch.revision).apply()
                             refreshRevisionHistory()
                             preview = null
                             infoMessage = "حُفظت حالات المراجعة في مراجعة جديدة. أرسلها للمراجعة ثم عاين الفروقات قبل الاعتماد."
                         }
-                        errorMessage = null
-                        showRecordReview = false
-                    }.onFailure {
-                        errorMessage = it.message ?: "تعذر حفظ حالات المراجعة."
                         showRecordReview = false
                     }
                 }) { Text("حفظ حالات المراجعة") }
@@ -6905,24 +7424,264 @@ private fun ContentManagementScreen(
         )
     }
 
+    if (editingRecord != null) {
+        val recordBeingEdited = editingRecord!!
+        AlertDialog(
+            onDismissRequest = { editingRecord = null },
+            title = { Text("تحرير سجل الذكر", color = palette.text) },
+            text = {
+                Column(
+                    Modifier.fillMaxWidth().heightIn(max = 520.dp).verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(9.dp)
+                ) {
+                    Text(
+                        "التعديل هنا ينشئ مراجعة جديدة في المسودة. سيظل معرّف الذكر ومصدره وحالته التحريرية ومواضع عرضه وأعدادها كما هي؛ ولن يتغير التقدم الشخصي.",
+                        color = palette.muted,
+                        fontSize = 10.sp,
+                        lineHeight = 15.sp
+                    )
+                    OutlinedTextField(
+                        value = editRecordTitle,
+                        onValueChange = { editRecordTitle = it.take(160) },
+                        modifier = Modifier.fillMaxWidth(),
+                        label = { Text("اسم الذكر") },
+                        singleLine = true
+                    )
+                    OutlinedTextField(
+                        value = editRecordBody,
+                        onValueChange = { editRecordBody = it.take(12000) },
+                        modifier = Modifier.fillMaxWidth(),
+                        label = { Text("نص الذكر") },
+                        minLines = 4,
+                        maxLines = 10
+                    )
+                    OutlinedTextField(
+                        value = editRecordVirtue,
+                        onValueChange = { editRecordVirtue = it.take(4000) },
+                        modifier = Modifier.fillMaxWidth(),
+                        label = { Text("الفائدة والفضل (اختياري)") },
+                        minLines = 2,
+                        maxLines = 5
+                    )
+                    OutlinedTextField(
+                        value = editRecordReference,
+                        onValueChange = { editRecordReference = it.take(2000) },
+                        modifier = Modifier.fillMaxWidth(),
+                        label = { Text("المصدر والتخريج (اختياري)") },
+                        minLines = 2,
+                        maxLines = 4
+                    )
+                    if (errorMessage != null) {
+                        Text(errorMessage.orEmpty(), color = MaterialTheme.colorScheme.error, fontSize = 10.sp)
+                    }
+                    Text("المعرّف الثابت: ${recordBeingEdited.id}", color = palette.muted, fontSize = 9.sp)
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = editRecordTitle.isNotBlank() && editRecordBody.isNotBlank(),
+                    onClick = {
+                        launchStorageAction("تعذر حفظ تعديل سجل الذكر.") {
+                            val currentDraft = staged ?: error("لم تعد هناك مسودة مفتوحة.")
+                            val existing = currentDraft.dhikr.firstOrNull { it.id == recordBeingEdited.id }
+                                ?: error("لم يعد سجل الذكر موجودًا في المسودة الحالية.")
+                            val revisedRecords = currentDraft.dhikr.map { record ->
+                                if (record.id != existing.id) record else record.copy(
+                                    titleAr = editRecordTitle.trim(),
+                                    bodyAr = editRecordBody.trim(),
+                                    virtueAr = editRecordVirtue.trim().takeIf { it.isNotEmpty() },
+                                    referenceText = editRecordReference.trim().takeIf { it.isNotEmpty() },
+                                    revision = record.revision + 1
+                                )
+                            }
+                            val revised = withContext(Dispatchers.IO) {
+                                repository.reviseStaged(currentDraft.batch.id, currentDraft.batch.revision, revisedRecords)
+                            }
+                            staged = revised
+                            screenPrefs.edit()
+                                .putString("staged_batch_id", revised.batch.id)
+                                .putInt("staged_revision", revised.batch.revision)
+                                .apply()
+                            refreshRevisionHistory()
+                            preview = null
+                            infoMessage = "تم حفظ تحرير السجل في مراجعة جديدة مع الحفاظ على المعرّف والمواضع والأعداد والتقدم الشخصي."
+                            editingRecord = null
+                            showRecordReview = true
+                        }
+                    }
+                ) { Text("حفظ كمراجعة جديدة") }
+            },
+            dismissButton = { TextButton(onClick = { editingRecord = null }) { Text("إلغاء") } },
+            containerColor = palette.surface
+        )
+    }
+
     if (showMembershipMatrix && staged != null) {
         val matrixPackage = staged!!
-        val matrixGroups = remember(matrixPackage.batch.id, matrixPackage.batch.revision) {
-            matrixPackage.placements
-                .filter { it.sectionId != null && !it.sectionTitleAr.isNullOrBlank() }
-                .groupBy { it.sectionId!! }
-                .map { (id, entries) -> id to entries.first().sectionTitleAr.orEmpty() }
+        val matrixPlacementsBySection = remember(matrixPackage.batch.id, matrixPackage.batch.revision) {
+            matrixPackage.placements.filter { it.sectionId != null }.groupBy { it.sectionId!! }
         }
+        val matrixPlacementsByScope = remember(matrixPackage.batch.id, matrixPackage.batch.revision) {
+            matrixPackage.placements.groupBy { it.sectionId to it.subgroupId }
+        }
+        val matrixPlacementsByDhikr = remember(matrixPackage.batch.id, matrixPackage.batch.revision) {
+            matrixPackage.placements.groupBy { it.dhikrId }.mapValues { (_, placements) ->
+                placements.sortedWith(compareBy({ it.sectionTitleAr.orEmpty() }, { it.subgroupTitleAr.orEmpty() }, { it.position }))
+            }
+        }
+        val matrixPlacementById = remember(matrixPackage.batch.id, matrixPackage.batch.revision) {
+            matrixPackage.placements.associateBy { it.id }
+        }
+        val baseMatrixGroups = remember(matrixPackage.batch.id, matrixPackage.batch.revision) {
+            val sections = matrixPackage.placements
+                .filter { it.sectionId != null && !it.sectionTitleAr.isNullOrBlank() }
+                .distinctBy { it.sectionId }
+            val groups = buildList {
+                sections.forEach { section ->
+                    val sectionId = section.sectionId!!
+                    add(sectionId to null)
+                    matrixPlacementsBySection[sectionId].orEmpty()
+                        .filter { it.subgroupId != null }
+                        .map { it.subgroupId to it.subgroupTitleAr }
+                        .distinctBy { it.first }
+                        .forEach { (subgroupId, _) -> add(sectionId to subgroupId) }
+                }
+            }
+            groups.mapNotNull { (sectionId, subgroupId) ->
+                val scopedPlacements = matrixPlacementsByScope[sectionId to subgroupId].orEmpty()
+                val first = scopedPlacements.firstOrNull() ?: return@mapNotNull null
+                val subgroupTitle = if (subgroupId == null) null else scopedPlacements.firstOrNull()?.subgroupTitleAr
+                ContentMatrixGroupOption(
+                    key = if (subgroupId == null) "section:$sectionId" else "subgroup:$sectionId:$subgroupId",
+                    sectionId = sectionId,
+                    sectionTitle = first.sectionTitleAr.orEmpty(),
+                    subgroupId = subgroupId,
+                    subgroupTitle = subgroupTitle,
+                    collection = first.collection
+                )
+            }.distinctBy { it.key }
+                .sortedWith(compareBy<ContentMatrixGroupOption>({ it.sectionTitle }, { it.subgroupTitle.orEmpty() })) +
+                ContentMatrixGroupOption(
+                    key = "collection:general",
+                    sectionId = null,
+                    sectionTitle = "المجموعة العامة",
+                    subgroupId = null,
+                    subgroupTitle = null,
+                    collection = DhikrCollection.GENERAL
+                )
+        }
+        var additionalMatrixGroups by remember(matrixPackage.batch.id, matrixPackage.batch.revision) {
+            mutableStateOf(emptyList<ContentMatrixGroupOption>())
+        }
+        var matrixGroupOrder by remember(matrixPackage.batch.id, matrixPackage.batch.revision) {
+            val savedOrder = matrixPackage.groupOrder
+            mutableStateOf(
+                (savedOrder.filter { key -> baseMatrixGroups.any { it.key == key } } +
+                    baseMatrixGroups.map { it.key }.filterNot { it in savedOrder }).distinct()
+            )
+        }
+        val matrixGroupOrderRank = remember(matrixGroupOrder) {
+            matrixGroupOrder.withIndex().associate { it.value to it.index }
+        }
+        val matrixGroups = remember(baseMatrixGroups, additionalMatrixGroups, matrixGroupOrderRank) {
+            (baseMatrixGroups + additionalMatrixGroups).sortedBy { group ->
+                matrixGroupOrderRank[group.key] ?: Int.MAX_VALUE
+            }
+        }
+        val matrixGroupByScope = remember(matrixGroups) {
+            matrixGroups.associateBy { it.sectionId to it.subgroupId }
+        }
+        var showAddMatrixGroup by remember { mutableStateOf(false) }
+        var showRenameMatrixGroup by remember { mutableStateOf(false) }
+        var editingMatrixGroup by remember { mutableStateOf<ContentMatrixGroupOption?>(null) }
+        var editingMatrixGroupTitle by remember { mutableStateOf("") }
+        var matrixGroupTitleOverrides by remember(matrixPackage.batch.id, matrixPackage.batch.revision) {
+            mutableStateOf(emptyMap<String, String>())
+        }
+        var newMatrixGroupTitle by remember { mutableStateOf("") }
+        var newMatrixGroupCollection by remember { mutableStateOf(DhikrCollection.GENERAL) }
+        var createMatrixSubgroup by remember { mutableStateOf(false) }
+        var newMatrixParentSectionId by remember { mutableStateOf<String?>(null) }
+        var showMatrixParentMenu by remember { mutableStateOf(false) }
+        var showMatrixCollectionMenu by remember { mutableStateOf(false) }
         var matrixMembership by remember(matrixPackage.batch.id, matrixPackage.batch.revision) {
-            mutableStateOf(matrixGroups.associate { (groupId, _) ->
-                groupId to matrixPackage.placements.filter { it.sectionId == groupId }.map { it.dhikrId }.toSet()
+            mutableStateOf(matrixGroups.associate { group ->
+                group.key to matrixPlacementsByScope[group.sectionId to group.subgroupId]
+                    .orEmpty().map { it.dhikrId }.toSet()
             })
         }
+        var matrixOrderByGroup by remember(matrixPackage.batch.id, matrixPackage.batch.revision) {
+            mutableStateOf(matrixGroups.associate { group ->
+                group.key to matrixPlacementsByScope[group.sectionId to group.subgroupId]
+                    .orEmpty().sortedBy { it.position }.map { it.dhikrId }
+            })
+        }
+        var matrixGroupCenters by remember { mutableStateOf(emptyMap<String, Float>()) }
+        fun reorderMatrixGroup(sourceKey: String, targetKey: String) {
+            if (sourceKey == targetKey) return
+            val source = matrixGroups.firstOrNull { it.key == sourceKey } ?: return
+            val target = matrixGroups.firstOrNull { it.key == targetKey } ?: return
+            val reordered = matrixGroups.toMutableList()
+            when {
+                source.subgroupId == null && target.subgroupId == null -> {
+                    val sourceBlock = reordered.filter { it.sectionId == source.sectionId }
+                    if (sourceBlock.isEmpty()) return
+                    reordered.removeAll(sourceBlock.toSet())
+                    val targetIndex = reordered.indexOfFirst { it.key == targetKey }
+                    if (targetIndex < 0) return
+                    reordered.addAll(targetIndex, sourceBlock)
+                }
+                source.subgroupId != null && target.subgroupId != null &&
+                    source.sectionId == target.sectionId -> {
+                    reordered.removeAll { it.key == sourceKey }
+                    val targetIndex = reordered.indexOfFirst { it.key == targetKey }
+                    if (targetIndex < 0) return
+                    reordered.add(targetIndex, source)
+                }
+                else -> return
+            }
+            matrixGroupOrder = reordered.map { it.key }
+        }
+        fun moveMatrixMemberTo(groupKey: String, dhikrId: String, targetDhikrId: String) {
+            if (dhikrId == targetDhikrId) return
+            val members = matrixMembership[groupKey].orEmpty()
+            if (dhikrId !in members || targetDhikrId !in members) return
+            val currentOrder = matrixOrderByGroup[groupKey].orEmpty().filter { it in members }.toMutableList()
+            val fromIndex = currentOrder.indexOf(dhikrId)
+            val targetIndex = currentOrder.indexOf(targetDhikrId)
+            if (fromIndex < 0 || targetIndex < 0) return
+            val moved = currentOrder.removeAt(fromIndex)
+            currentOrder.add(targetIndex, moved)
+            matrixOrderByGroup = matrixOrderByGroup + (groupKey to currentOrder)
+        }
         var matrixQuery by remember(matrixPackage.batch.id, matrixPackage.batch.revision) { mutableStateOf("") }
+        var matrixCountSourceByDhikr by remember(matrixPackage.batch.id, matrixPackage.batch.revision) {
+            mutableStateOf(matrixPackage.dhikr.associate { record ->
+                record.id to (matrixPlacementsByDhikr[record.id].orEmpty()
+                    .minByOrNull { it.position }?.id.orEmpty())
+            })
+        }
         val matrixHorizontalScroll = rememberScrollState()
-        val filteredRecords = matrixPackage.dhikr.filter { record ->
-            matrixQuery.isBlank() || record.titleAr.contains(matrixQuery, ignoreCase = true) ||
-                record.bodyAr.contains(matrixQuery, ignoreCase = true)
+        val matrixListState = rememberLazyListState()
+        val countRulesRepository = remember(context) {
+            ai.bfb.azkar.data.user.SharedPreferencesIjtihadiCountRulesRepository(context.applicationContext)
+        }
+        fun resolvePlacementEffectiveCount(placement: DhikrPlacement): Int? =
+            activeTargets[placement.id] ?: countRulesRepository.resolve(
+                sourceCount = placement.repetition.defaultCount,
+                placementGroupIds = setOfNotNull(placement.sectionId, placement.subgroupId),
+                placementId = placement.id,
+                sourceFileIjtihadiCount = placement.repetition.ijtihadiCount,
+                placementGroupDepths = buildMap {
+                    placement.sectionId?.let { put(it, 1) }
+                    placement.subgroupId?.let { put(it, 2) }
+                }
+            ).effectiveCount
+        val filteredRecords = remember(matrixPackage.dhikr, matrixQuery) {
+            matrixPackage.dhikr.filter { record ->
+                matrixQuery.isBlank() || record.titleAr.contains(matrixQuery, ignoreCase = true) ||
+                    record.bodyAr.contains(matrixQuery, ignoreCase = true)
+            }
         }
         AlertDialog(
             onDismissRequest = { showMembershipMatrix = false },
@@ -6930,7 +7689,7 @@ private fun ContentManagementScreen(
             text = {
                 Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        "كل صف ذكر واحد، وكل عمود مجموعة. علامة الصح تعني أن الذكر عضو في المجموعة. يمكنك الإضافة أو الإزالة ثم حفظ نسخة جديدة من المسودة.",
+                        "اسحب مقبض المجموعة لتغيير ترتيب الأعمدة؛ واسحب مقبض الذكر داخل عمود المجموعة لترتيب ظهوره فيها بشكل مستقل. للنسخ اترك المجموعة الأصلية محددة وأضف الوجهة، وللنقل أزل عضوية المصدر. اختر مصدر العدد قبل الحفظ ليُحفظ العدد الفعلي مستقلًا.",
                         color = palette.muted, fontSize = 11.sp, lineHeight = 17.sp
                     )
                     OutlinedTextField(
@@ -6942,43 +7701,158 @@ private fun ContentManagementScreen(
                         leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) }
                     )
                     Text(
-                        "${matrixPackage.dhikr.size} ذكرًا • ${matrixGroups.size} مجموعة • ${matrixPackage.placements.count { it.sectionId != null }} عضوية",
+                        "${matrixPackage.dhikr.size} ذكرًا • ${matrixGroups.size} موضع مجموعة • ${matrixPackage.placements.size} عضوية",
                         color = palette.accent, fontSize = 10.sp, fontWeight = FontWeight.Bold
                     )
+                    OutlinedButton(
+                        onClick = { showAddMatrixGroup = true },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Icon(Icons.Default.CreateNewFolder, contentDescription = null)
+                        Spacer(Modifier.width(6.dp))
+                        Text("إضافة مجموعة جديدة", color = palette.text)
+                    }
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        Text("الذكر", Modifier.width(148.dp), color = palette.text, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                        Text("الذكر / مصدر العدد", Modifier.width(148.dp), color = palette.text, fontWeight = FontWeight.Bold, fontSize = 10.sp)
                         Row(Modifier.weight(1f).horizontalScroll(matrixHorizontalScroll)) {
-                            matrixGroups.forEach { (_, groupTitle) ->
-                                Box(Modifier.width(112.dp).padding(4.dp), contentAlignment = Alignment.Center) {
-                                    Text(groupTitle, color = palette.text, fontSize = 10.sp, textAlign = TextAlign.Center, lineHeight = 14.sp)
+                            matrixGroups.forEach { group ->
+                                Box(
+                                    Modifier.width(112.dp).padding(4.dp).onGloballyPositioned { coordinates ->
+                                        matrixGroupCenters = matrixGroupCenters + (
+                                            group.key to (coordinates.positionInRoot().x + coordinates.size.width / 2f)
+                                        )
+                                    },
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    val originalTitle = if (group.subgroupTitle.isNullOrBlank()) group.sectionTitle else group.subgroupTitle
+                                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+                                        Icon(
+                                            Icons.Default.DragHandle,
+                                            contentDescription = "اسحب لإعادة ترتيب المجموعة",
+                                            modifier = Modifier.size(44.dp).matrixGroupReorderDragHandle(
+                                                groupKey = group.key,
+                                                groupOrder = matrixGroups.map { it.key },
+                                                itemCenters = matrixGroupCenters,
+                                                onDrop = { targetKey -> reorderMatrixGroup(group.key, targetKey) }
+                                            ),
+                                            tint = palette.accent
+                                        )
+                                        if (group.sectionId == null) {
+                                            Text(
+                                                originalTitle.orEmpty(),
+                                                color = palette.text, fontSize = 9.sp, textAlign = TextAlign.Center, lineHeight = 13.sp
+                                            )
+                                        } else {
+                                            TextButton(
+                                                onClick = {
+                                                    editingMatrixGroup = group
+                                                    editingMatrixGroupTitle = matrixGroupTitleOverrides[group.key] ?: originalTitle.orEmpty()
+                                                    showRenameMatrixGroup = true
+                                                },
+                                                contentPadding = PaddingValues(horizontal = 2.dp, vertical = 0.dp)
+                                            ) {
+                                                Text(
+                                                    (if (group.subgroupTitle.isNullOrBlank()) "↳ " else "") +
+                                                        (matrixGroupTitleOverrides[group.key] ?: originalTitle.orEmpty()),
+                                                    color = palette.text, fontSize = 9.sp, textAlign = TextAlign.Center, lineHeight = 13.sp
+                                                )
+                                            }
+                                        }
+                                    }
                                 }
                             }
                         }
                     }
                     HorizontalDivider(color = palette.accent.copy(alpha = .3f))
                     LazyColumn(
-                        Modifier.fillMaxWidth().heightIn(max = 390.dp),
+                        state = matrixListState,
+                        modifier = Modifier.fillMaxWidth().heightIn(max = 390.dp),
                         verticalArrangement = Arrangement.spacedBy(2.dp)
                     ) {
                         items(filteredRecords, key = { it.id }) { record ->
-                            Row(Modifier.fillMaxWidth().heightIn(min = 54.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Column(Modifier.width(148.dp).padding(end = 6.dp)) {
-                                    Text(record.titleAr, color = palette.text, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, maxLines = 2)
+                            val sourceChoices = matrixPlacementsByDhikr[record.id].orEmpty()
+                            var sourceMenuExpanded by remember(record.id) { mutableStateOf(false) }
+                            val selectedSource = sourceChoices.firstOrNull { it.id == matrixCountSourceByDhikr[record.id] }
+                                ?: sourceChoices.firstOrNull()
+                            Row(Modifier.fillMaxWidth().heightIn(min = 58.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Column(Modifier.width(148.dp).padding(end = 6.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    Text(
+                                        if (record.titleAr == "ذكر") "ذكر رقم ${selectedSource?.position ?: "—"}" else record.titleAr,
+                                        color = palette.text, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, maxLines = 2
+                                    )
                                     Text(record.bodyAr, color = palette.muted, fontSize = 8.sp, maxLines = 2, lineHeight = 11.sp)
+                                    if (sourceChoices.isNotEmpty()) {
+                                        Box {
+                                            TextButton(
+                                                onClick = { sourceMenuExpanded = true },
+                                                contentPadding = PaddingValues(horizontal = 2.dp, vertical = 0.dp)
+                                            ) {
+                                                Text(
+                                                    "مصدر العدد: ${selectedSource?.sectionTitleAr ?: "المجموعة العامة"}${selectedSource?.subgroupTitleAr?.let { " / $it" }.orEmpty()} • ${selectedSource?.let { resolvePlacementEffectiveCount(it)?.toString() } ?: "غير محدد"}",
+                                                    color = palette.accent, fontSize = 8.sp, maxLines = 2
+                                                )
+                                            }
+                                            DropdownMenu(
+                                                expanded = sourceMenuExpanded,
+                                                onDismissRequest = { sourceMenuExpanded = false }
+                                            ) {
+                                                sourceChoices.forEach { choice ->
+                                                    DropdownMenuItem(
+                                                        text = {
+                                                            Text(
+                                                                "${choice.sectionTitleAr.orEmpty()}${choice.subgroupTitleAr?.let { " / $it" }.orEmpty()} • العدد الحالي: ${resolvePlacementEffectiveCount(choice)?.toString() ?: "غير محدد"}",
+                                                                fontSize = 10.sp
+                                                            )
+                                                        },
+                                                        onClick = {
+                                                            matrixCountSourceByDhikr = matrixCountSourceByDhikr + (record.id to choice.id)
+                                                            sourceMenuExpanded = false
+                                                        }
+                                                    )
+                                                }
+                                            }
+                                        }
+                                    } else {
+                                        Text("لا يوجد موضع مصدر؛ سيستخدم العدد الافتراضي إن توفر.", color = palette.muted, fontSize = 8.sp)
+                                    }
                                 }
                                 Row(Modifier.weight(1f).horizontalScroll(matrixHorizontalScroll), verticalAlignment = Alignment.CenterVertically) {
-                                    matrixGroups.forEach { (groupId, _) ->
-                                        val checked = record.id in matrixMembership[groupId].orEmpty()
+                                    matrixGroups.forEach { group ->
+                                        val checked = record.id in matrixMembership[group.key].orEmpty()
                                         Box(Modifier.width(112.dp), contentAlignment = Alignment.Center) {
-                                            Checkbox(
-                                                checked = checked,
-                                                onCheckedChange = { nextChecked ->
-                                                    matrixMembership = matrixMembership.toMutableMap().also { updated ->
-                                                        val members = updated[groupId].orEmpty()
-                                                        updated[groupId] = if (nextChecked) members + record.id else members - record.id
+                                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                                Checkbox(
+                                                    checked = checked,
+                                                    onCheckedChange = { nextChecked ->
+                                                        matrixMembership = matrixMembership.toMutableMap().also { updated ->
+                                                            val members = updated[group.key].orEmpty()
+                                                            updated[group.key] = if (nextChecked) members + record.id else members - record.id
+                                                        }
+                                                        val currentOrder = matrixOrderByGroup[group.key].orEmpty()
+                                                        matrixOrderByGroup = matrixOrderByGroup + (
+                                                            group.key to if (nextChecked) {
+                                                                if (record.id in currentOrder) currentOrder else currentOrder + record.id
+                                                            } else currentOrder - record.id
+                                                        )
                                                     }
+                                                )
+                                                if (checked) {
+                                                    Icon(
+                                                        Icons.Default.DragHandle,
+                                                        contentDescription = "اسحب لإعادة ترتيب الذكر داخل المجموعة",
+                                                        modifier = Modifier.size(44.dp).dhikrReorderDragHandle(
+                                                            dhikrId = record.id,
+                                                            listState = matrixListState,
+                                                            visibleIds = filteredRecords
+                                                                .filter { it.id in matrixMembership[group.key].orEmpty() }
+                                                                .map { it.id },
+                                                            onDrop = { targetId -> moveMatrixMemberTo(group.key, record.id, targetId) },
+                                                            onTargetChanged = { }
+                                                        ),
+                                                        tint = palette.accent
+                                                    )
                                                 }
-                                            )
+                                            }
                                         }
                                     }
                                 }
@@ -6989,60 +7863,104 @@ private fun ContentManagementScreen(
                 }
             },
             confirmButton = {
-                TextButton(onClick = {
-                    runCatching {
-                        val updatedPlacements = buildList {
-                            matrixGroups.forEach { (groupId, groupTitle) ->
-                                val members = matrixMembership[groupId].orEmpty()
-                                val existing = matrixPackage.placements
-                                    .filter { it.sectionId == groupId && it.dhikrId in members }
-                                    .sortedBy { it.position }
-                                val existingIds = existing.map { it.dhikrId }.toSet()
-                                val additions = members - existingIds
-                                val combined = existing + additions.mapNotNull { dhikrId ->
-                                    matrixPackage.placements.firstOrNull { it.dhikrId == dhikrId }
-                                        ?.copy(
-                                            id = "${dhikrId}--${groupId}",
-                                            collection = when (groupTitle) {
-                                                "أذكار الصباح" -> DhikrCollection.MORNING
-                                                "أذكار المساء" -> DhikrCollection.EVENING
-                                                "أذكار الصلاة" -> DhikrCollection.AFTER_PRAYER
-                                                else -> DhikrCollection.GENERAL
-                                            },
-                                            sectionId = groupId,
-                                            sectionTitleAr = groupTitle,
-                                            subgroupId = null,
-                                            subgroupTitleAr = null
-                                        )
-                                }
-                                combined.forEachIndexed { index, placement ->
-                                    add(placement.copy(position = index + 1, sectionTitleAr = groupTitle))
-                                }
-                            }
-                            matrixPackage.dhikr.forEach { record ->
-                                val hasGroup = matrixGroups.any { (groupId, _) -> record.id in matrixMembership[groupId].orEmpty() }
-                                if (!hasGroup) {
-                                    val fallback = matrixPackage.placements.firstOrNull { it.dhikrId == record.id }
-                                        ?: error("لا يوجد موضع مصدر محفوظ للذكر: ${record.id}")
-                                    add(
-                                        fallback.copy(
-                                            id = record.id,
-                                            collection = DhikrCollection.GENERAL,
-                                            position = 1,
-                                            sectionId = null,
-                                            sectionTitleAr = null,
-                                            subgroupId = null,
-                                            subgroupTitleAr = null
-                                        )
-                                    )
-                                }
-                            }
+                TextButton(enabled = !isStorageBusy, onClick = {
+                    launchStorageAction("تعذر حفظ مصفوفة المجموعات.") {
+                        // Snapshot Compose state on Main before moving CPU/storage work off-thread.
+                        val membershipSnapshot = matrixMembership.mapValues { (_, ids) -> ids.toSet() }
+                        val orderSnapshot = matrixOrderByGroup.mapValues { (_, ids) -> ids.toList() }
+                        val groupTitleOverridesSnapshot = matrixGroupTitleOverrides.toMap()
+                        val groupOrderSnapshot = matrixGroupOrder.toList()
+                        val revised = withContext(Dispatchers.IO) {
+                                        val pendingCountSnapshots = mutableListOf<Pair<String, Int>>()
+                                        val updatedPlacements = buildList {
+                                            matrixGroups.forEach { group ->
+                                                val members = membershipSnapshot[group.key].orEmpty()
+                                                val existing = matrixPlacementsByScope[group.sectionId to group.subgroupId]
+                                                    .orEmpty().filter { it.dhikrId in members }
+                                                val existingByDhikrId = existing.associateBy { it.dhikrId }
+                                                val requestedOrder = orderSnapshot[group.key].orEmpty()
+                                                    .filter { it in members }.distinct()
+                                                val missingFromOrder = (members - requestedOrder.toSet()).sortedBy { dhikrId ->
+                                                    matrixPlacementById[matrixCountSourceByDhikr[dhikrId]]?.position
+                                                        ?: Int.MAX_VALUE
+                                                }
+                                                val combined = (requestedOrder + missingFromOrder).mapNotNull { dhikrId ->
+                                                    existingByDhikrId[dhikrId] ?: run {
+                                                        val source = matrixPlacementById[matrixCountSourceByDhikr[dhikrId]]
+                                                            ?.takeIf { it.dhikrId == dhikrId }
+                                                            ?: matrixPlacementsByDhikr[dhikrId]?.firstOrNull()
+                                                        source?.let {
+                                                            val newId = "placement-copy-${java.util.UUID.randomUUID()}"
+                                                            val copied = it.copy(
+                                                                id = newId,
+                                                                collection = group.collection,
+                                                                sectionId = group.sectionId,
+                                                                sectionTitleAr = group.sectionId?.let { group.sectionTitle },
+                                                                subgroupId = group.subgroupId,
+                                                                subgroupTitleAr = group.subgroupTitle
+                                                            )
+                                                            val effectiveCount = resolvePlacementEffectiveCount(it)
+                                                            if (effectiveCount != null) pendingCountSnapshots += newId to effectiveCount
+                                                            copied
+                                                        }
+                                                    }
+                                                }
+                                                combined.forEachIndexed { index, placement ->
+                                                    val sectionGroup = matrixGroupByScope[placement.sectionId to null]
+                                                    val subgroupGroup = placement.subgroupId?.let {
+                                                        matrixGroupByScope[placement.sectionId to it]
+                                                    }
+                                                    add(
+                                                        placement.copy(
+                                                            position = index + 1,
+                                                            sectionTitleAr = sectionGroup?.let {
+                                                                groupTitleOverridesSnapshot[it.key] ?: it.sectionTitle
+                                                            } ?: placement.sectionTitleAr,
+                                                            subgroupTitleAr = subgroupGroup?.let {
+                                                                groupTitleOverridesSnapshot[it.key] ?: it.subgroupTitle
+                                                            } ?: placement.subgroupTitleAr
+                                                        )
+                                                    )
+                                                }
+                                            }
+                                            matrixPackage.dhikr.forEach { record ->
+                                                val hasMembership = matrixGroups.any { group ->
+                                                    record.id in membershipSnapshot[group.key].orEmpty()
+                                                }
+                                                if (!hasMembership) {
+                                                    val fallback = matrixPackage.placements.firstOrNull { it.dhikrId == record.id }
+                                                        ?: error("لا يوجد موضع مصدر محفوظ للذكر: ${record.id}")
+                                                    add(
+                                                        fallback.copy(
+                                                            id = fallback.id,
+                                                            collection = DhikrCollection.GENERAL,
+                                                            position = 1,
+                                                            sectionId = null,
+                                                            sectionTitleAr = null,
+                                                            subgroupId = null,
+                                                            subgroupTitleAr = null
+                                                        )
+                                                    )
+                                                }
+                                            }
+                                        }
+                                        try {
+                                            pendingCountSnapshots.forEach { (placementId, count) ->
+                                                countRulesRepository.initializeCopiedPlacementOverride(placementId, count)
+                                            }
+                                            repository.reviseStagedPlacements(
+                                                matrixPackage.batch.id,
+                                                matrixPackage.batch.revision,
+                                                updatedPlacements,
+                                                groupOrderSnapshot
+                                            )
+                                        } catch (failure: Exception) {
+                                            pendingCountSnapshots.forEach { (placementId, _) ->
+                                                runCatching { countRulesRepository.savePlacementOverride(placementId, null) }
+                                            }
+                                            throw failure
+                                        }
                         }
-                        val revised = repository.reviseStagedPlacements(
-                            matrixPackage.batch.id,
-                            matrixPackage.batch.revision,
-                            updatedPlacements
-                        )
                         staged = revised
                         screenPrefs.edit()
                             .putString("staged_batch_id", revised.batch.id)
@@ -7050,18 +7968,228 @@ private fun ContentManagementScreen(
                             .apply()
                         refreshRevisionHistory()
                         preview = null
-                        infoMessage = "تم حفظ مصفوفة المجموعات في مراجعة جديدة. لم تتغير نصوص الأذكار أو مصادرها أو التكرارات."
+                        infoMessage = "تم حفظ توزيع الأذكار في مراجعة جديدة. أُنشئ لكل ظهور مضاف موضع مستقل، وحُفظ عدده الفعلي من قائمة المصدر المحددة؛ أما المواضع الموجودة فلم تتغير."
                         errorMessage = null
                         showMembershipMatrix = false
-                    }.onFailure { failure ->
-                        errorMessage = failure.message ?: "تعذر حفظ مصفوفة المجموعات."
                     }
-                }) { Text("حفظ التوزيع") }
+                }) { Text("حفظ التوزيع والأعداد" ) }
             },
             dismissButton = { TextButton(onClick = { showMembershipMatrix = false }) { Text("إغلاق") } },
             containerColor = palette.surface
         )
+        if (showAddMatrixGroup) {
+            AlertDialog(
+                onDismissRequest = { showAddMatrixGroup = false },
+                title = { Text("إضافة مجموعة إلى الموسوعة", color = palette.text) },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedTextField(
+                            value = newMatrixGroupTitle,
+                            onValueChange = { newMatrixGroupTitle = it.take(80) },
+                            modifier = Modifier.fillMaxWidth(),
+                            singleLine = true,
+                            label = { Text("اسم المجموعة أو المجموعة الفرعية") }
+                        )
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Checkbox(
+                                checked = createMatrixSubgroup,
+                                onCheckedChange = { createMatrixSubgroup = it }
+                            )
+                            Text("إنشاء مجموعة فرعية داخل مجموعة رئيسية", color = palette.text, fontSize = 10.sp)
+                        }
+                        if (createMatrixSubgroup) {
+                            Box {
+                                OutlinedButton(onClick = { showMatrixParentMenu = true }) {
+                                    Text(
+                                        baseMatrixGroups.firstOrNull { it.subgroupId == null && it.sectionId == newMatrixParentSectionId }?.sectionTitle
+                                            ?: "اختر المجموعة الرئيسية"
+                                    )
+                                }
+                                DropdownMenu(
+                                    expanded = showMatrixParentMenu,
+                                    onDismissRequest = { showMatrixParentMenu = false }
+                                ) {
+                                    baseMatrixGroups.filter { it.subgroupId == null && it.sectionId != null }.forEach { parent ->
+                                        DropdownMenuItem(
+                                            text = { Text(parent.sectionTitle) },
+                                            onClick = {
+                                                newMatrixParentSectionId = parent.sectionId
+                                                newMatrixGroupCollection = parent.collection
+                                                showMatrixParentMenu = false
+                                            }
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                        if (!createMatrixSubgroup) Box {
+                            OutlinedButton(onClick = { showMatrixCollectionMenu = true }) {
+                                Text(
+                                    when (newMatrixGroupCollection) {
+                                        DhikrCollection.MORNING -> "أذكار الصباح"
+                                        DhikrCollection.EVENING -> "أذكار المساء"
+                                        DhikrCollection.AFTER_PRAYER -> "أذكار الصلاة"
+                                        DhikrCollection.GENERAL -> "مجموعة عامة"
+                                    }
+                                )
+                            }
+                            DropdownMenu(
+                                expanded = showMatrixCollectionMenu,
+                                onDismissRequest = { showMatrixCollectionMenu = false }
+                            ) {
+                                listOf(
+                                    DhikrCollection.MORNING,
+                                    DhikrCollection.EVENING,
+                                    DhikrCollection.AFTER_PRAYER,
+                                    DhikrCollection.GENERAL
+                                ).forEach { collection ->
+                                    DropdownMenuItem(
+                                        text = {
+                                            Text(
+                                                when (collection) {
+                                                    DhikrCollection.MORNING -> "أذكار الصباح"
+                                                    DhikrCollection.EVENING -> "أذكار المساء"
+                                                    DhikrCollection.AFTER_PRAYER -> "أذكار الصلاة"
+                                                    DhikrCollection.GENERAL -> "مجموعة عامة"
+                                                }
+                                            )
+                                        },
+                                        onClick = {
+                                            newMatrixGroupCollection = collection
+                                            showMatrixCollectionMenu = false
+                                        }
+                                    )
+                                }
+                            }
+                        }
+                        Text(
+                            "ستظهر المجموعة كعمود جديد. اختر الأذكار التي تريد إضافتها إليها، ولن تُحفظ المجموعة فارغة.",
+                            color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp
+                        )
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = {
+                        val title = newMatrixGroupTitle.trim()
+                        val parent = baseMatrixGroups.firstOrNull {
+                            it.subgroupId == null && it.sectionId == newMatrixParentSectionId && it.sectionId != null
+                        }
+                        val duplicate = if (createMatrixSubgroup) {
+                            parent == null || matrixGroups.any {
+                                it.sectionId == parent.sectionId && it.subgroupTitle.equals(title, ignoreCase = true)
+                            }
+                        } else {
+                            matrixGroups.any { it.subgroupId == null && it.sectionTitle.equals(title, ignoreCase = true) }
+                        }
+                        if (title.isNotEmpty() && !duplicate) {
+                            val id = "custom-${if (createMatrixSubgroup) "subgroup" else "section"}-${java.util.UUID.randomUUID()}"
+                            val group = if (createMatrixSubgroup) {
+                                ContentMatrixGroupOption(
+                                    key = "subgroup:${parent!!.sectionId}:$id",
+                                    sectionId = parent.sectionId,
+                                    sectionTitle = parent.sectionTitle,
+                                    subgroupId = id,
+                                    subgroupTitle = title,
+                                    collection = parent.collection
+                                )
+                            } else {
+                                ContentMatrixGroupOption(
+                                    key = "section:$id",
+                                    sectionId = id,
+                                    sectionTitle = title,
+                                    subgroupId = null,
+                                    subgroupTitle = null,
+                                    collection = newMatrixGroupCollection
+                                )
+                            }
+                            additionalMatrixGroups = additionalMatrixGroups + group
+                            matrixGroupOrder = matrixGroupOrder + group.key
+                            matrixMembership = matrixMembership + (group.key to emptySet())
+                            matrixOrderByGroup = matrixOrderByGroup + (group.key to emptyList())
+                            newMatrixGroupTitle = ""
+                            createMatrixSubgroup = false
+                            newMatrixParentSectionId = null
+                            showAddMatrixGroup = false
+                        } else {
+                            errorMessage = when {
+                                title.isEmpty() -> "اكتب اسم المجموعة أولًا."
+                                createMatrixSubgroup && parent == null -> "اختر المجموعة الرئيسية أولًا."
+                                else -> "اسم المجموعة موجود بالفعل."
+                            }
+                        }
+                    }) { Text("إضافة") }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showAddMatrixGroup = false }) { Text("إلغاء") }
+                },
+                containerColor = palette.surface
+            )
+        }
+
+    if (showRenameMatrixGroup && editingMatrixGroup != null) {
+        val groupBeingRenamed = editingMatrixGroup!!
+        val isSubgroup = groupBeingRenamed.subgroupId != null
+        AlertDialog(
+            onDismissRequest = {
+                showRenameMatrixGroup = false
+                editingMatrixGroup = null
+            },
+            title = { Text(if (isSubgroup) "إعادة تسمية المجموعة الفرعية" else "إعادة تسمية المجموعة الرئيسية") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(
+                        value = editingMatrixGroupTitle,
+                        onValueChange = { editingMatrixGroupTitle = it.take(80) },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                        label = { Text("الاسم الجديد") }
+                    )
+                    Text(
+                        "سيُحفظ الاسم مع توزيع العضويات عند الضغط على «حفظ التوزيع والأعداد» في المصفوفة. لن تتغير معرّفات المجموعات أو الأذكار أو أعدادها أو تقدمها.",
+                        color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    val title = editingMatrixGroupTitle.trim()
+                    val duplicate = matrixGroups.any { other ->
+                        other.key != groupBeingRenamed.key && (
+                            if (isSubgroup) {
+                                other.sectionId == groupBeingRenamed.sectionId &&
+                                    other.subgroupId != null &&
+                                    (matrixGroupTitleOverrides[other.key] ?: other.subgroupTitle.orEmpty())
+                                        .equals(title, ignoreCase = true)
+                            } else {
+                                other.subgroupId == null &&
+                                    (matrixGroupTitleOverrides[other.key] ?: other.sectionTitle)
+                                        .equals(title, ignoreCase = true)
+                            }
+                        )
+                    }
+                    when {
+                        title.isBlank() -> errorMessage = "اكتب اسمًا للمجموعة."
+                        duplicate -> errorMessage = "يوجد بالفعل اسم مطابق في المستوى نفسه."
+                        else -> {
+                            matrixGroupTitleOverrides = matrixGroupTitleOverrides + (groupBeingRenamed.key to title)
+                            errorMessage = null
+                            showRenameMatrixGroup = false
+                            editingMatrixGroup = null
+                        }
+                    }
+                }) { Text("حفظ الاسم") }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    showRenameMatrixGroup = false
+                    editingMatrixGroup = null
+                }) { Text("إلغاء") }
+            },
+            containerColor = palette.surface
+        )
     }
+    }
+
     if (showImportDialog) {
         AlertDialog(
             onDismissRequest = { showImportDialog = false },
@@ -7146,6 +8274,9 @@ private fun ContentDiffSummary(diff: ContentPackageDiff, palette: Palette) {
     ) {
         Text("ملخص الفروقات", color = palette.text, fontWeight = FontWeight.Bold, fontSize = 13.sp)
         Text("جديد: $added  •  معدل: $modified  •  محذوف: $removed  •  دون تغيير: $unchanged", color = palette.muted, fontSize = 11.sp)
+        if (diff.groupOrderChanged) {
+            Text("تم تغيير ترتيب المجموعات أو المجموعات الفرعية.", color = palette.accent, fontSize = 11.sp)
+        }
         if (diff.removedPlacementIds.isNotEmpty()) {
             Spacer(Modifier.height(8.dp))
             Text(
@@ -7167,6 +8298,40 @@ private fun ContentDiffSummary(diff: ContentPackageDiff, palette: Palette) {
 }
 
 
+
+// Horizontal drag reorders group headers while the parent/subgroup constraints are enforced by the matrix state owner.
+private fun Modifier.matrixGroupReorderDragHandle(
+    groupKey: String,
+    groupOrder: List<String>,
+    itemCenters: Map<String, Float>,
+    onDrop: (String) -> Unit
+): Modifier = pointerInput(groupKey, groupOrder, itemCenters) {
+    kotlinx.coroutines.coroutineScope {
+        var draggedCenterX = 0f
+        var targetKey: String? = null
+        detectDragGesturesAfterLongPress(
+            onDragStart = { touchOffset ->
+                val center = itemCenters[groupKey] ?: 0f
+                draggedCenterX = center + touchOffset.x - size.width / 2f
+                targetKey = null
+            },
+            onDrag = { change, dragAmount ->
+                change.consume()
+                draggedCenterX += dragAmount.x
+                targetKey = groupOrder.asSequence()
+                    .filter { it != groupKey && itemCenters.containsKey(it) }
+                    .minByOrNull { key ->
+                        kotlin.math.abs((itemCenters[key] ?: Float.MAX_VALUE) - draggedCenterX)
+                    }
+            },
+            onDragEnd = {
+                targetKey?.let(onDrop)
+                targetKey = null
+            },
+            onDragCancel = { targetKey = null }
+        )
+    }
+}
 
 private fun Modifier.dhikrReorderDragHandle(
     dhikrId: String,

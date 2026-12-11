@@ -1,3 +1,24 @@
+## Android architecture decomposition & optimization — approved 2026-12-11
+
+- [x] Obtain explicit user authorization to fully decompose `MainActivity.kt` while preserving every existing function.
+- [x] Create isolated stacked branch and Draft PR #103 based on encyclopedia-management PR #98.
+- [x] Extract the shared `Dhikr` UI model without changing its fields or package-level API.
+- [x] Extract color contrast/accessibility helpers without changing their calculations.
+- [x] Extract the editorial-status color mapping without changing its status-to-color mapping.
+- [ ] Verify exact-head CI for PR #103 after the latest source commit; fix any compile/test/lint regression before further risky extraction.
+- [ ] Inventory every route, screen, state owner, repository, service, permission, background worker, widget entry point and persistence key before moving ownership.
+- [ ] Extract cohesive feature screens/components into focused files/packages while preserving callback contracts and BackHandler/navigation behavior.
+- [ ] Introduce explicit feature state holders/ViewModels only where lifecycle and persistence semantics are proven; avoid a broad rewrite of business logic.
+- [ ] Separate application orchestration, navigation, settings, content management, Dhikr experience, Daily Plan, Quran, prayer, widgets and platform services.
+- [ ] Add regression tests for state restoration, counters/progress, reorder/move, import/export, reminders, service lifecycle, deep links, RTL and process recreation.
+- [ ] Optimize recomposition, list rendering, IO, state observation and service coordination based on measured hot paths.
+- [ ] Run full unit tests, Android test compilation, Kotlin Debug/Release compilation and lint on exact final head.
+- [ ] Only after CI and review: integrate stacked PRs sequentially; no APK/release/device acceptance is implied by source refactoring.
+
+Detailed architecture and migration gates: [docs/ANDROID_ARCHITECTURE_REFACTOR.md](docs/ANDROID_ARCHITECTURE_REFACTOR.md).
+
+---
+
 ## V11 — خط أساس الموسوعة المعتمد تقنيًا (2026-12-10)
 
 - [x] تثبيت ملف V11 كمصدر JSON المرجعي الوحيد في التطبيق؛ blob SHA: `2d83b10d6f82bab92ed3ace96bf4e5f6e5d9a3ce`.
@@ -1341,3 +1362,96 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - [ ] Resolve all CI/compiler/lint issues; perform final diff review.
 - [ ] Merge only after successful checks and explicit user approval.
 - [ ] Physical-device acceptance on Huawei MatePad 2023 and Android phone remains separate; no APK build unless explicitly requested (Debug only).
+
+
+## إدارة موسوعة الأذكار والقواعد الاجتهادية — 2026-12-10
+
+- مواصفات وخطة التنفيذ: [docs/DHIKR_ENCYCLOPEDIA_MANAGEMENT_ROADMAP_2026-12-10.md](docs/DHIKR_ENCYCLOPEDIA_MANAGEMENT_ROADMAP_2026-12-10.md).
+- تم تثبيت القرارات: مصدر V11 الأصلي لا يتغير؛ الذكر القانوني منفصل عن مواضع ظهوره؛ العدد الأصلي مستقل عن قواعد اجتهادية متعددة وعن تجاوز كل موضع.
+- بدأ التنفيذ على فرع مستقل بمحرك قواعد اجتهادية ونطاق مجموعات وأولوية الموضع، مع اختبارات وحدات، وبعمليات نقل/نسخ موضعية تحفظ العدد الفعلي وتعيد الترقيم محليًا. كما صُحح مستورد الأعداد: القيمة الصريحة من ملف المصدر تصبح فعلية، ولا يوجد fallback تلقائي إلى 7 عند غيابها. محرك القواعد يحافظ على القيمة الاجتهادية القديمة كاحتياط بعد القاعدة المطابقة وقبل العدد الأصلي، ويدعم قواعد المجموعة الأم والمجموعة الفرعية مع أولوية الفرع الأكثر تخصيصًا.
+- أكد المستخدم أن أعدادًا مثل 7 كانت اختيارات اجتهادية أدخلها بنفسه في ملف Excel الأصلي قبل الاستيراد؛ يجب الحفاظ عليها. المستورد كان يحفظ القيمة الصريحة كنص تدقيق ويتجاهلها كهدف فعلي، ويولد fallback عند غيابها؛ تم إصلاح ذلك في الفرع. أضيف مخزن دائم للقواعد وتجاوزات المواضع، لكن ربطه بالواجهة ما زال لاحقًا. نسخة JSON V11 المفحوصة لا تعرض هذه القيم في `custom_count`. Dropbox يحتوي حاليًا ملف Excel V10 وJSON V11 فقط، لذلك تبقى مطابقة المصدرين/استعادة قيم V11 الدقيقة مفتوحة.
+- لم تُنفذ بعد واجهة مركز الموسوعة أو حقول الاسم/المناسبة أو ربط التقويم؛ هذه مراحل تالية في الخطة.
+- لا APK ولا Release ولا دمج دون موافقة المستخدم.
+
+- تحديث التنفيذ: محرر القواعد الشرطية أصبح داخل إعدادات المجموعات، وأضيف بحث وتخصيص عدد مستقل لكل موضع مع حفظ دائم وتحديث هدف العد والخطة اليومية دون تصفير التقدم. بطاقات الأذكار تعرض العدد وعبارة التكرار من المصدر، وتوضح صراحة أن العدد الاجتهادي اختيار إضافي أو أن المصدر لم يحدد عددًا ثابتًا. ما زالت شاشة العضويات المركزية والنقل/النسخ الفعلي وربط المناسبات بالتقويم قيد التنفيذ.
+
+
+## 2026-12-10 — Dhikr encyclopedia matrix and occasion fields
+
+- PR #98 implements hierarchical matrix membership management, new parent/subgroup creation, count-source selection, independent copied count snapshots and local numbering.
+- Source names are preserved; unnamed items display placement-local numbering. When-to-say metadata imports from XLSX/JSON and appears on cards/Focus Mode; users can edit it as device-only personalization.
+- Conditional ijtihadi rules and per-placement overrides are persistent and wired to active targets and Daily Plan without resetting progress.
+- Pending: structured Hijri triggers and automatic calendar surfacing, moon-sighting confirmation, exact V11 workbook reconciliation, day-boundary integration, and latest-head CI. No APK/Release/device test/merge.
+
+
+## 2026-12-10 — Hijri occasions linked to the encyclopedia (implementation foundation)
+
+- [x] Typed occasion-trigger model and explicit matcher added on PR #98.
+- [x] Content schema v1 and JSON importer/codec extended compatibly; legacy free-text timing notes remain untouched.
+- [ ] Add reviewed occasion mappings to V11 content.
+- [ ] Surface current/upcoming occasion adhkar and optional Daily Plan additions/reminders.
+- [ ] Add calendar source/authority selection, manual date adjustment and moon-sighting confirmation UX.
+- [ ] Exact-head CI and subsequent review; no APK/device acceptance/merge yet.
+
+
+## 2026-12-10 — Hijri occasion engine next steps
+
+- [x] Add typed placement-level triggers and explicit matcher; extend schema/import/codec compatibly.
+- [x] Triage Actions run #48596261162 and fix the missing `assertTrue` test import at the exact reported test location.
+- [ ] Obtain a fresh exact-head CI result for `c6d2f5b1e79ee4f2542d5318d12c08bddc4355ed`.
+- [ ] Build an opt-in current/upcoming occasion center using explicit reviewed mappings only.
+- [ ] Add optional, user-confirmed Daily Plan suggestions and reminders; never mutate the plan silently.
+- [ ] Add calendar authority/method selection, manual date adjustment and moon-sighting confirmation.
+- [ ] Reconcile mappings against the exact V11 source workbook before adding canonical tags.
+- No APK, device acceptance, or merge is claimed.
+
+
+## 2026-12-10 — Azkar settings center (first implementation batch)
+
+- [x] Add a dedicated الأذكار والعداد entry to settings navigation.
+- [x] Move global repetition default, ijtihadi-count opt-in, completed-item visibility and completion behavior into the dedicated center.
+- [x] Add shortcuts to group/rule management, per-dhikr customization and advanced reading settings.
+- [x] Wire counter haptics and system click sound to persisted settings and existing counter callbacks.
+- [ ] Add separate presentation controls for all cards / group / individual dhikr without coupling them to counter behavior.
+- [ ] Add visibility controls for virtue, source, repetition wording and long-text handling.
+- [ ] Review undo duration and repeated-tap protection; expose controls only after implementation and tests.
+- [ ] Complete advanced reading and immersive Cover Mode controls.
+- [ ] Run exact-head CI and inspect the full diff before considering merge. No APK/device acceptance/merge.
+
+
+## مركز إعدادات الأذكار — تحديث 2026-12-10
+
+- [x] إضافة مفاتيح محفوظة لإظهار/إخفاء الفائدة والفضل والمصدر ووصف التكرار ووقت القول.
+- [x] إضافة وضع عرض التفاصيل دائمًا مع الإبقاء على نمط الفتح/الإغلاق اليدوي.
+- [x] ربط الإعدادات ببطاقات الأذكار وعدم تغيير النص الأصلي أو التقدم أو بيانات المصدر.
+- [ ] مراجعة خيارات التعامل مع النصوص الطويلة وطرق عرض البطاقة (قائمة/بطاقات/تركيز) دون خلطها بسلوك العداد.
+- [ ] دراسة مدة التراجع والحماية من الضغطات المتكررة؛ لا تظهر خيارات قبل وجود تنفيذ فعلي واختبارات.
+- [ ] استكمال Cover Mode وإعدادات القراءة المتقدمة.
+- [ ] إعادة فحص CI على head الحالي ثم مراجعة diff كاملًا. لا APK أو اختبار جهاز أو دمج في هذه المرحلة.
+
+
+## 2026-12-10 — Exact-head CI and screen audit checkpoint
+
+- Verified PR #98 head `94f11b92e50fff04b5f99354cf891991c77d9310` on `feature/dhikr-encyclopedia-management-2026-12-10`; PR remains Draft/open/unmerged.
+- Exact-head Actions run #48610934682 completed successfully. The stable Debug keystore verification job and the Kotlin/unit tests/Android-test compilation/Kotlin compilation/lint/Quran-source validation job both passed. The Debug APK job was **skipped** by workflow configuration; this is not an APK build or device test.
+- UI audit: the content-draft workflow contains a working V11 membership matrix for parent groups/subgroups, multi-membership, add-group/subgroup, move/copy, local numbering and active-count snapshots. It is not yet a unified day-to-day encyclopedia management screen.
+- Settings > الأذكار والعداد has persisted global count/completion/card metadata and counter-feedback controls. Settings > المجموعات includes group targets/rules and custom-group controls; Settings > كل ذكر currently provides search and per-item count customization, not full canonical text/name editing or full placement-level edit/reorder management.
+- The current MainActivity has no call to `HijriOccasionMatcher` and no `occasionTriggers` UI binding. Structured trigger model/matcher/codec/importer/tests exist, but the standalone current/upcoming occasion screen and opt-in Daily Plan suggestions remain unimplemented.
+- Next implementation order: (1) finish a unified encyclopedia management surface with safe canonical text/title edits and placement-level operations, preserving IDs/progress/provenance; (2) build the occasion center using the existing calendar-day provider/model after locating the authoritative calendar integration; (3) add opt-in Daily Plan suggestions only after explicit user confirmation. No free-text timing heuristics, silent plan edits, APK/Release, device test, merge, or identity/signing changes.
+
+
+## 2026-12-10 — Safe staged record editor (first management-screen slice)
+
+- Added an edit action to each canonical record in Content Management > record review.
+- The editor allows changes to Arabic title, body, virtue and reference, validates non-empty title/body, and saves through `LocalContentRepository.reviseStaged` as a new draft revision.
+- It preserves the canonical record ID, provenance, editorial status, repetition data, all placements, placement counts and device-local counter progress. It increments the record's own revision and does not edit the bundled V11 source asset or auto-approve content.
+- After saving, the UI returns to record review and refreshes the draft revision pointer; cancel leaves the draft unchanged.
+- Commit: `f534c4c480d7d9a13649efaa32f390bb034a94f3`. Exact-head CI run #48619494812 was created and is pending at this checkpoint; no test/build success is claimed yet. No APK, device test, release, or merge.
+- Remaining work: unify daily management (search/filter and hierarchy/placement editing outside the content-draft workflow), then implement the standalone Hijri occasions screen and explicit Daily Plan opt-in integration.
+
+
+## 2026-12-10 — Editor error feedback and verification state
+
+- Follow-up code commit `7c0d7758e76aab1d877280cd18f366b743bf438f` displays save/validation failures inside the staged record editor instead of leaving the user without visible feedback.
+- The PR head now points to this commit. A workflow lookup for this exact head returned no run; the earlier run #48619494812 for commit `f534c4c480d7d9a13649efaa32f390bb034a94f3` was cancelled and returned no jobs. Therefore this implementation is committed but **not yet CI-verified**.
+- No build, APK, device test, release, or merge is claimed.

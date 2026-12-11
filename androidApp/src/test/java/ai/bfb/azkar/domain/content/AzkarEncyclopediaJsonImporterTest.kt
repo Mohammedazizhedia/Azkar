@@ -148,6 +148,26 @@ class AzkarEncyclopediaJsonImporterTest {
     }
 
     @Test
+    fun importsExplicitNamesAndWhenToSayMetadataFromV11MasterRows() {
+        val root = JSONObject(originalSourceFile().readText(Charsets.UTF_8))
+        root.getJSONArray("master_items").getJSONObject(0)
+            .put("titleAr", "اسم ذكر صريح")
+            .put("when_to_say", "عند رؤية الهلال")
+            .put("occasionTriggers", org.json.JSONArray().put(
+                JSONObject().put("id", "ramadan-month").put("type", "hijri_month")
+                    .put("hijriMonth", 9).put("labelAr", "رمضان")
+                    .put("sourceReference", "مصدر يراجَع قبل الاعتماد")
+            ))
+        val imported = AzkarEncyclopediaJsonImporter.importDraft(root.toString(), "occasion-v11-test")
+        val canonical = imported.dhikr.single { it.id == "encyclopedia-v11-001" }
+        val placements = imported.placements.filter { it.dhikrId == canonical.id }
+        assertEquals("اسم ذكر صريح", canonical.titleAr)
+        assertTrue(placements.isNotEmpty())
+        assertTrue(placements.all { it.timingNoteAr == "عند رؤية الهلال" })
+        assertTrue(placements.all { it.occasionTriggers.single().hijriMonth == 9 })
+    }
+
+    @Test
     fun bothSurahAlMulkSourceCopiesRemainInV11ButAreNotImportedAsDhikr() {
         val sourceText = originalSourceFile().readText(Charsets.UTF_8)
         val root = org.json.JSONObject(sourceText)
@@ -240,18 +260,7 @@ class AzkarEncyclopediaJsonImporterTest {
         assertTrue(third.options.isEmpty())
         assertEquals(CountSelectionPolicy.EDITORIAL_REVIEW_REQUIRED, third.selectionPolicy)
         assertEquals(hundredOrMore, third.sourceTextAr)
-        assertEquals(7, third.ijtihadiCount)
-    }
-
-    @Test
-    fun suggestedIjtihadiCountFollowsTheSpecifiedDefaults() {
-        assertEquals(4, suggestedIjtihadiCount(4))
-        assertEquals(7, suggestedIjtihadiCount(7))
-        assertEquals(100, suggestedIjtihadiCount(100))
-        assertEquals(7, suggestedIjtihadiCount(1))
-        assertEquals(7, suggestedIjtihadiCount(3))
-        assertEquals(7, suggestedIjtihadiCount(10))
-        assertEquals(7, suggestedIjtihadiCount(null))
+        assertEquals(null, third.ijtihadiCount)
     }
 
     @Test
@@ -277,7 +286,7 @@ class AzkarEncyclopediaJsonImporterTest {
         """.trimIndent()
         val imported = AzkarEncyclopediaJsonImporter.importDraft(source, "ijtihadi-defaults-test")
         assertEquals(listOf(4, 100, 7, 3), imported.placements.map { it.repetition.defaultCount })
-        assertEquals(listOf(4, 100, 7, 7), imported.placements.map { it.repetition.ijtihadiCount })
+        assertEquals(listOf(null, null, null, null), imported.placements.map { it.repetition.ijtihadiCount })
     }
 
     @Test
@@ -300,8 +309,39 @@ class AzkarEncyclopediaJsonImporterTest {
         """.trimIndent()
         val repetition = AzkarEncyclopediaJsonImporter.importDraft(source, "explicit-ijtihadi-test").placements.single().repetition
         assertEquals(1, repetition.defaultCount)
-        assertEquals(7, repetition.ijtihadiCount)
+        assertEquals(13, repetition.ijtihadiCount)
         assertEquals("ثلاث عشرة مرة اجتهادًا", repetition.sourceIjtihadiTextAr)
+    }
+
+    @Test
+    fun matrixImportUsesAnExplicitWorkbookIjtihadiCountWithoutInventingMissingCounts() {
+        val source = """
+            {
+              "title": "اختبار أعداد Excel الاجتهادية",
+              "total_unique_items": 2,
+              "sheets": ["الشيت المجمع الشامل", "أذكار الصباح"],
+              "master_items": [
+                {
+                  "id": 1, "text": "ذكر بعدده الاجتهادي", "default_count": "ثَلَاثَ مَرَّاتٍ",
+                  "custom_count": "١١", "benefit": "فائدة", "source": "مصدر",
+                  "reliability": "غير متحقق", "note": "", "groups": ["أذكار الصباح"]
+                },
+                {
+                  "id": 2, "text": "ذكر بلا عدد اجتهادي", "default_count": "مَرَّةً وَاحِدَةً",
+                  "custom_count": "", "benefit": "فائدة", "source": "مصدر",
+                  "reliability": "غير متحقق", "note": "", "groups": ["أذكار الصباح"]
+                }
+              ],
+              "by_sheet": {}
+            }
+        """.trimIndent()
+        val imported = AzkarEncyclopediaJsonImporter.importDraft(source, "excel-ijtihadi-provenance-test")
+        val explicit = imported.placements.single { it.sourceItemId == 1 }.repetition
+        val absent = imported.placements.single { it.sourceItemId == 2 }.repetition
+        assertEquals(3, explicit.defaultCount)
+        assertEquals(11, explicit.ijtihadiCount)
+        assertEquals("١١", explicit.sourceIjtihadiTextAr)
+        assertEquals(null, absent.ijtihadiCount)
     }
 
     @Test

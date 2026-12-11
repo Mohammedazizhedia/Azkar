@@ -84,6 +84,9 @@ object ContentPackageJsonCodec {
                             sourceIjtihadiTextAr = repetitionJson.nullableString("sourceIjtihadiTextAr")
                         ),
                         timingNoteAr = item.nullableString("timingNoteAr"),
+                        occasionTriggers = HijriOccasionTrigger.fromJsonArray(
+                            item.optJSONArray("occasionTriggers"), "$.placements[$index].occasionTriggers"
+                        ),
                         sectionId = item.nullableString("sectionId"),
                         sectionTitleAr = item.nullableString("sectionTitleAr"),
                         subgroupId = item.nullableString("subgroupId"),
@@ -99,7 +102,10 @@ object ContentPackageJsonCodec {
             contentVersion = root.getString("contentVersion"),
             batch = batch,
             dhikr = dhikr,
-            placements = placements
+            placements = placements,
+            groupOrder = root.optJSONArray("groupOrder")?.let { array ->
+                buildList { for (index in 0 until array.length()) add(array.getString(index)) }
+            }.orEmpty()
         )
     }
 
@@ -153,6 +159,7 @@ object ContentPackageJsonCodec {
                     .put("collection", item.collection.toJson())
                     .put("position", item.position)
                     .putNullable("timingNoteAr", item.timingNoteAr)
+                    .put("occasionTriggers", HijriOccasionTrigger.toJsonArray(item.occasionTriggers))
                     .putNullable("sectionId", item.sectionId)
                     .putNullable("sectionTitleAr", item.sectionTitleAr)
                     .putNullable("subgroupId", item.subgroupId)
@@ -168,6 +175,7 @@ object ContentPackageJsonCodec {
             .put("batch", batch)
             .put("dhikr", dhikr)
             .put("placements", placements)
+            .put("groupOrder", JSONArray(content.groupOrder))
             .toString(2)
     }
 
