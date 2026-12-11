@@ -9,6 +9,8 @@
 - Group/content domain: Pass B review completed. PR #123 group model = REWORK; PR #122 opaque groupOrder = REWORK; placement operations = DEFER/REWORK; existing custom groups = preserve as legacy input.
 - Target ownership: source taxonomy stays in versioned content package; user groups and all personal progress/settings stay in separate user-owned storage.
 - V2 content contract is drafted in `docs/rebuild/CONTENT_PACKAGE_V2_DESIGN.md`; JSON Schema, fixtures, and implementation are not yet done.
+- PR #122 importer review: explicit timing/occasion metadata and no-invented-ijtihadi-count behavior are valuable; generic `ذكر` title fallback is a regression. Both JSON/XLSX importer candidates are REWORK until useful fallback labels and fixture coverage are restored.
+- PR #122 PR description says combined exact-head CI is pending; PR #123 also reports exact-head CI pending. No CI success is assumed.
 - No application source code migrated or modified. No build, CI, APK, device test, merge, archive deletion, or release is claimed.
 - Next: finalize V2 schema/fixtures, map every V1 importer/exporter and preference key, then proceed to clean architecture skeleton.
 
