@@ -80,7 +80,7 @@ The current main HEAD's own Actions run #48461031553 was skipped.
 
 However, documentation-only PR #113 changes only `CHANGELOG.md`, `PROJECT_STATE.md`, `ROADMAP.md`, and `docs/HANDOVER.md`; its exact-head run #48773721147 succeeded on `487e6d7ec12bfd5c350e516a03c5484240ab97c8`. Since it does not change application source, this is successful CI evidence for the same Android source tree currently on main. It is not an APK build or device acceptance.
 
-The exact heads of all 22 currently open PRs were queried; each returned a completed successful pull-request workflow run. This does not mean the PRs are merged, nor does it prove physical-device behavior. No APK was built in this audit.
+At the pre-consolidation snapshot, the 22 then-open PR heads were queried and each returned a completed successful pull-request workflow run. This did not mean those PRs were merged or prove device behavior. The two recovery PRs were created afterward: #121 is awaiting its newest docs-only CI; #122 passed exact-head CI run #48780475211. No APK was built.
 
 ## 5. Verified current feature/source facts
 
@@ -173,7 +173,7 @@ The next consolidation step is to replace the active status files with concise c
 
 
 1. Complete the documentation consolidation on this branch and verify every archive copy against its source blob.
-2. Update the GitHub master roadmap issue #1 to point to the single active roadmap and current acceptance gates.
+2. Completed: Issue #1 now points to the single active roadmap; its full previous body is archived.
 3. Reconcile source PRs into one controlled integration plan:
    - review #103/#104–109 as one dependent MainActivity chain;
    - review #99/#110–112 as one dependent prayer chain;
@@ -192,3 +192,17 @@ The next consolidation step is to replace the active status files with concise c
 - No Release build. No APK dispatch unless separately requested.
 - CI success is not device acceptance. Do not claim Huawei, Android phone, HarmonyOS-native, alarm/audio or offline-reader acceptance without evidence.
 - Archive means preserve, not delete. The archive remains until final acceptance and explicit user approval.
+
+
+## 10. Live reconciliation after branch review — 2026-12-11 12:31 UTC
+
+- Live Git inventory: **105 branches / 95 PRs / 24 open PRs**. The 103-branch / 93-PR inventory remains a deliberately preserved pre-consolidation snapshot.
+- Archive integrity: **9/9** status-file snapshots have exact matching Git blob SHAs.
+- Issue #1 has been changed into a navigation pointer. Its original 9,844-character body is preserved at [GITHUB_ISSUE_1_ROADMAP.md](archive/project-consolidation-2026-12-11/GITHUB_ISSUE_1_ROADMAP.md).
+- The eight formerly unclassified branches were compared against main and reviewed as superseded; evidence and retention decisions are in [BRANCH_REVIEW_2026-12-11.md](archive/project-consolidation-2026-12-11/BRANCH_REVIEW_2026-12-11.md). Their refs remain intact. No branches or historical files were deleted.
+- PR #122 head `bad5657877ba9d4c92e2087287ea9b64e57b9252` passed exact-head CI run #48780475211 (Kotlin/unit verification, Android test-source compilation, lint, Quran source-package validation and stable Debug keystore verification). APK generation was skipped. The PR remains Draft/open.
+- PR #121 head `327f043b7356c9b41b3e05a9029669653a46721e` had CI run #48783063900 pending at the time of this update. It remains Draft/open.
+- The source review identified follow-up safety work: personalization JSON currently falls back silently to the original Dhikr object on parse failure; this belongs in P0 #114. The importer also maps a source-file label such as «موثوق» directly to internal `VERIFIED`; this conflicts with independent editorial authentication and must be corrected under #8 before imported records can be treated as approved.
+- Daily Plan corruption handling is stronger than the old issue #11 description: load fails visibly, raw backup export and explicit reset are provided, and instrumentation tests cover corrupt JSON preservation. Keep issue #11 open until the relevant tests are executed and missing-field cases are covered; do not treat the old issue text as current source truth.
+- The signed Quran catalog is on the separate `quran-content` publication branch; do not merge that branch into Android source. The reader's Focus Mode, Study Lens and tablet companion code are present on main.
+- Release identity remains `0.3.0-dev` / build `10`; no APK or physical-device acceptance is claimed.
