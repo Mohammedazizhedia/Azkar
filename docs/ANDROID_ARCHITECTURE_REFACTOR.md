@@ -11,7 +11,7 @@
 - Review PR: [#103](https://github.com/Mohammedazizhedia/Azkar/pull/103), targets `main` and consolidates the complete feature diff from PR #98 plus the refactor; Draft and unmerged.
 - Before the first extraction, `MainActivity.kt` contained 9,622 lines and 634,602 characters.
 - First batches moved the shared `Dhikr` UI model to `presentation/model/DhikrUiModel.kt`, color/contrast helpers to `presentation/theme/ColorContrast.kt`, and editorial-status color mapping to `presentation/content/EditorialStatusColors.kt`. The current MainActivity source is smaller than its 634,602-character baseline; the exact current size is rechecked from GitHub before handover.
-- Several exact-head Actions runs were automatically cancelled as the PR head advanced. Recheck the latest PR #103 head before reporting validation; no successful compile/test/lint result has yet been observed for the full extraction set.
+- PR #103's selected source work is now represented in consolidated Draft PR #122. An earlier integration head passed exact-head CI run #48780475211; the latest source head must be checked independently. Do not treat an older green run as validation of later commits.
 
 ## 1A. Verified current Android integration inventory
 
@@ -90,3 +90,16 @@ The user’s existing V11 content remains the source of truth. Do not silently n
 - CI success is not device acceptance.
 - Keep PRs Draft until exact-head CI and review gates pass.
 - Report every batch with files changed, behavior preserved, tests actually run, CI state, unresolved risks and next dependency.
+
+
+## 1B. Consolidated candidate measurement — 2026-12-11
+
+- Current `main` MainActivity baseline: **8,377 lines**.
+- Consolidated PR #122 candidate after the verified cleanup batch: **9,248 lines**. It is **871 lines larger than main** because it also carries encyclopedia-management, occasion and integration feature code; this is not evidence of completed decomposition.
+- The candidate MainActivity was 9,427 lines before porting the dead-composable cleanup; the current batch removed 179 unreachable lines. The XLSX importer went from 825 to 750 lines after removing two unreachable legacy helpers.
+- The six small helper extractions #104–#109 removed only 115 lines from the earlier MainActivity snapshot. The full decomposition remains early-stage; state ownership, navigation, feature orchestration and service coordination are still concentrated in MainActivity.
+- Safe cleanup from #92–#94 is included in PR #122 commits `afda1dbc016f6e0305152ce3bb908a076dc9ad9a` and `4a09e39fc9b9877f696d8155be91d1b3b7c3b2c4`. Standalone PRs remain open as provenance until the consolidated candidate is accepted.
+- The exact current PR #122 head at this checkpoint is `4a09e39fc9b9877f696d8155be91d1b3b7c3b2c4`; exact-head CI is pending. Earlier successful CI on `bad5657...` does not validate the cleanup batch.
+- The membership matrix still needs safe explicit Move/Copy semantics, independent empty-group definitions and the approved count policy. Do not merge or expand this stateful UI until #2/#14/#114 gates are satisfied.
+- No APK, Release output, merge or physical-device acceptance is claimed.
+
