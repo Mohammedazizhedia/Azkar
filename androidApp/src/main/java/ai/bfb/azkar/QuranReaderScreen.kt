@@ -174,8 +174,11 @@ internal fun QuranReaderScreen(
             packageLoading = true
             val refreshed = withContext(Dispatchers.IO) {
                 runCatching { packageRepository.load() }.getOrNull() to
-                    (File(madinahPageDirectory, "001.qvp").isFile &&
-                        File(madinahPageDirectory, "604.qvp").isFile)
+                    runCatching {
+                        val pageStore = QuranWsPageStore(madinahPageDirectory)
+                        pageStore.readPageBytes(1).isNotEmpty() &&
+                            pageStore.readPageBytes(604).isNotEmpty()
+                    }.getOrDefault(false)
             }
             installedPackage = refreshed.first
             if (refreshPageInventory) madinahPagesInstalled = refreshed.second
