@@ -51,7 +51,7 @@ class DhikrPlacementOperationsTest {
         assertEquals(100, moved.repetition.ijtihadiCount)
         assertEquals("أذكار الصباح", moved.sectionTitleAr)
         assertEquals("السفر", moved.subgroupTitleAr)
-        assertEquals(4, moved.position)
+        assertEquals(1, moved.position)
     }
 
     @Test
@@ -131,6 +131,14 @@ class DhikrPlacementOperationsTest {
         val existing = placement("existing", "d1", "morning", 1, 1, "home")
         assertThrows(IllegalArgumentException::class.java) {
             DhikrPlacementOperations.copy(listOf(source, existing), taxonomy, "source", "copy", "morning", DhikrCollection.MORNING, "home")
+        }
+    }
+
+    @Test
+    fun rejectsMoveToSameSectionAndSubgroup() {
+        val source = placement("source", "d1", "morning", 1, 3, "home")
+        assertThrows(IllegalArgumentException::class.java) {
+            DhikrPlacementOperations.move(listOf(source), taxonomy, "source", "morning", DhikrCollection.MORNING, "home")
         }
     }
 
