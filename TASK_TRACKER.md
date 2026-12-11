@@ -10,9 +10,9 @@ Branch: `rebuild/clean-application-2026-12-11`
 | RB-002 | Inventory all repository files on baseline | IN PROGRESS | Recursive tree captured: 463 entries / 343 files; semantic and pagination review pending |
 | RB-003 | Inventory branches, PRs, CI runs, and workstreams | IN PROGRESS | 96 PRs observed; first 100 branches observed; pagination and classification pending |
 | RB-004 | Map architecture, module dependencies, and entry points | IN PROGRESS | Initial module map and MainActivity responsibility-region map recorded; call-site/state graph pending |
-| RB-005 | Double-review each migration candidate | TODO | Two reviews + disposition per file |
-| RB-006 | Create/adjust clean architecture skeleton | BLOCKED BY RB-002..RB-005 | Approved architecture decision |
-| RB-007 | Migrate approved feature batches with regression tests | BLOCKED BY RB-006 | Batch commits + passing checks |
+| RB-005 | Double-review each migration candidate | IN PROGRESS | Pass B completed for group taxonomy candidates; broader file review pending |
+| RB-006 | Create/adjust clean architecture skeleton | BLOCKED | Complete architecture and data-contract decisions first |
+| RB-007 | Migrate approved feature batches with regression tests | BLOCKED | No source migration before skeleton and tests are ready |
 | RB-008 | Feature parity, security, data migration, and UX verification | TODO | Exact-head test report |
 | RB-009 | Physical acceptance on target tablet and Android phone | TODO | Recorded device checklist/results |
 | RB-010 | Archive old materials and retire duplicates | LOCKED | Only after RB-008/RB-009 and explicit acceptance |
@@ -22,3 +22,4 @@ Branch: `rebuild/clean-application-2026-12-11`
 - A task is DONE only when its exit evidence exists.
 - Do not mark CI/device/build checks passed based on source inspection alone.
 - Do not delete or overwrite source branches during inventory.
+| RB-011 | Finalize V2 content schema and golden migration fixtures | IN PROGRESS | Draft contract in docs/rebuild/CONTENT_PACKAGE_V2_DESIGN.md; JSON Schema and fixtures pending |
