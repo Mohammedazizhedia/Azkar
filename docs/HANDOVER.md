@@ -121,3 +121,10 @@
 - Archive Quran code is not current source. Current reader lacks accepted recitation/tafsir packages, analytical-card mode, multi-Ayah selection and Ayah-to-custom-group export in the inspected screen.
 - Prayer follow-up enabled default discrepancy, default DELAY reason, missing NOT_YET notification action and solar-vs-prayer arc mismatch are recorded in the ledger.
 - Use `docs/rebuild/FILE_LEDGER.md` and the two proposals before the next file. Repeat double revision for codec/store.
+
+
+## Live repository checkpoint — 2026-12-11 15:15 UTC
+
+- Live inventory: 107 branches, 96 PRs, 25 open. The old 103/93 index is historical.
+- PR #121 docs head needs exact-head CI; PR #122 exact-head Kotlin CI failed; PR #123 exact-head CI #48810070199 remains in progress.
+- The first additive group-definition model is not wired to storage yet. Next file is blocked on CI and v1/v2 codec/store double revision.
