@@ -1,7 +1,7 @@
 ## Approved Android architecture refactor — 2026-12-11
 
 - The user explicitly authorized full decomposition/refactoring of `MainActivity.kt`, including restructuring its responsibilities, provided no existing feature/functionality is lost; additional optimization and professional app/service coordination are required.
-- Active work branch: `refactor/compose-architecture-preserve-features-2026-12-11`; stacked Draft PR [#103](https://github.com/Mohammedazizhedia/Azkar/pull/103) targets the encyclopedia feature branch/PR #98, not `main`.
+- Active work branch: `refactor/compose-architecture-preserve-features-2026-12-11`; Draft PR [#103](https://github.com/Mohammedazizhedia/Azkar/pull/103) targets `main` and carries the full PR #98 encyclopedia-management feature diff plus the refactor extractions.
 - First source batch extracted the shared `Dhikr` UI model to `presentation/model/DhikrUiModel.kt` and color/accessibility helpers to `presentation/theme/ColorContrast.kt`. Existing model fields and helper algorithms were preserved; no route, persistence, content, service, version, package ID, or signing changes were made.
 - The branch currently has no observed CI run for its latest head; do not claim compilation or tests passed. PR #103 remains Draft and unmerged.
 - Refactor is intentionally incremental: establish state/service ownership and contracts, extract cohesive screens/components, then optimize recomposition/IO only with regression coverage. Preserve all existing navigation, counter/progress, plan/calendar, Quran, prayer, widgets, content import/editorial, personalization, accessibility, bubble/curtain and backup/sync behavior.
