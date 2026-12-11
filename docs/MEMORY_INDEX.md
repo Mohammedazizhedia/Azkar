@@ -1,10 +1,12 @@
-## Latest clean-rebuild checkpoint — 2026-12-11
-- Inventory: 463 tree entries / 343 files; 108 branches; 96 PRs.
-- Baseline architecture: one Android Gradle module; MainActivity 8,377 lines; no native HarmonyOS module in this baseline.
-- Candidate review report: `docs/rebuild/INITIAL_CANDIDATE_REVIEW_2026-12-11.md`; no candidate approved yet.
-- Repository inventory: `docs/rebuild/REPOSITORY_INVENTORY_2026-12-11.md`.
-- Architecture map: `docs/rebuild/BASELINE_ARCHITECTURE_2026-12-11.md`.
-- Decision: no bulk PR import, no destructive deletion, and no app-source migration before two-pass review.
+## Latest clean-rebuild truth — 2026-12-11
+- Active branch: `rebuild/clean-application-2026-12-11`; immutable main baseline: `189c471dcf6932bc8c57a896dddc6657093b8651`.
+- Group/content Pass B is complete for PR #122/#123 candidates. None is approved for direct transfer.
+- Canonical ownership: source taxonomy belongs to versioned source packages; user groups, counters, progress, and preferences belong to separate user storage.
+- Decision owner: `docs/rebuild/ADR-RB-002-GROUP-TAXONOMY.md`.
+- V2 contract owner: `docs/rebuild/CONTENT_PACKAGE_V2_DESIGN.md`.
+- Detailed review/ledger: `docs/rebuild/INITIAL_CANDIDATE_REVIEW_2026-12-11.md` and `docs/rebuild/FILE_MIGRATION_LEDGER.md`.
+- V2 schema/fixtures are not implemented; no app source has been migrated and no build/test is claimed.
+- Continue by finalizing schema/fixtures and tracing V1 import/export + user preference migration.
 
 # Azkar — Project Memory Index
 
