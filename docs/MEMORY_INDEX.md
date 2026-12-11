@@ -1,5 +1,32 @@
 # Azkar — Project Memory Index
 
+**Updated:** 2026-12-11 (Egypt time)  
+**Active workstream:** Clean rebuild on `rebuild/clean-application-2026-12-11`  
+**Immutable source baseline:** `main@189c471dcf6932bc8c57a896dddc6657093b8651`
+
+> Clean-rebuild routing: read `PROJECT_STATE.md`, `ROADMAP.md`, `TASK_TRACKER.md`, and `docs/rebuild/REBUILD_PROTOCOL.md` before implementation. File-level decisions belong only in `docs/rebuild/FILE_MIGRATION_LEDGER.md`. The original main branch and legacy PRs remain read-only evidence until acceptance.
+
+## Current rebuild truth
+- Dedicated branch exists from the exact main baseline; initialization documentation is committed.
+- No source migration has been approved or performed yet.
+- Do not import PR #122 wholesale. The previously identified 64-file comparison scope is an initial candidate set, not a completed full-repository inventory.
+- Every candidate requires two documented reviews and an explicit disposition.
+- No old material may be deleted until functional parity, technical acceptance, target-device checks, and archive verification are complete.
+- Preserve package/signing/version identity, offline-first behavior, user data, RTL, accessibility, and content provenance.
+- Debug-only policy remains; do not build or produce Release output without separate authorization.
+
+## Active canonical records
+- Project state: `PROJECT_STATE.md`
+- Roadmap: `ROADMAP.md`
+- Task tracker: `TASK_TRACKER.md`
+- Rebuild protocol: `docs/rebuild/REBUILD_PROTOCOL.md`
+- File migration ledger: `docs/rebuild/FILE_MIGRATION_LEDGER.md`
+- Changelog: `CHANGELOG.md`
+
+---
+
+# Azkar — Project Memory Index
+
 **Updated:** 2026-12-10 (Egypt time)  
 **Repository:** https://github.com/Mohammedazizhedia/Azkar  
 **Main baseline:** `c4e1f1a99482cc4a1cbb960e96e6e90326ce91da`  
