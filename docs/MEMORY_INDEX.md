@@ -1,3 +1,11 @@
+## Latest clean-rebuild checkpoint — 2026-12-11
+- Inventory: 463 tree entries / 343 files; 108 branches; 96 PRs.
+- Baseline architecture: one Android Gradle module; MainActivity 8,377 lines; no native HarmonyOS module in this baseline.
+- Candidate review report: `docs/rebuild/INITIAL_CANDIDATE_REVIEW_2026-12-11.md`; no candidate approved yet.
+- Repository inventory: `docs/rebuild/REPOSITORY_INVENTORY_2026-12-11.md`.
+- Architecture map: `docs/rebuild/BASELINE_ARCHITECTURE_2026-12-11.md`.
+- Decision: no bulk PR import, no destructive deletion, and no app-source migration before two-pass review.
+
 # Azkar — Project Memory Index
 
 **Updated:** 2026-12-11 (Egypt time)  
