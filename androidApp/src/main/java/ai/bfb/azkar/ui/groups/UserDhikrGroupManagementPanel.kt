@@ -273,10 +273,7 @@ fun UserDhikrGroupManagementPanel(
                 LazyColumn(Modifier.fillMaxWidth().heightIn(max = 420.dp)) {
                     items(dhikrOptions, key = { it.first }) { (id, title) ->
                         Row(
-                            Modifier.fillMaxWidth().clickable {
-                                memberSelection = if (id in memberSelection) memberSelection - id else memberSelection + id
-                                memberOrder = if (id in memberOrder) memberOrder - id else memberOrder + id
-                            }.padding(vertical = 3.dp),
+                            Modifier.fillMaxWidth().padding(vertical = 3.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Checkbox(
@@ -307,9 +304,9 @@ fun UserDhikrGroupManagementPanel(
                         val toRemove = latest.dhikrIds.filterNot { it in memberSelection }
                         val toAdd = memberSelection.filterNot { it in latest.dhikrIds }
                         mutate {
-                            var result = controller.load()
-                            toRemove.forEach { id -> result = controller.removeDhikr(group.id, id, System.currentTimeMillis()) }
-                            toAdd.forEach { id -> result = controller.addDhikr(group.id, id, System.currentTimeMillis()) }
+                            controller.load()
+                            toRemove.forEach { id -> controller.removeDhikr(group.id, id, System.currentTimeMillis()) }
+                            toAdd.forEach { id -> controller.addDhikr(group.id, id, System.currentTimeMillis()) }
                             val ordered = memberOrder.filter { it in memberSelection } + (memberSelection - memberOrder.toSet()).toList()
                             controller.reorderDhikr(group.id, ordered, System.currentTimeMillis())
                         }

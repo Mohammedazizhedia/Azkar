@@ -43,6 +43,7 @@ class UserDhikrGroupManagementController(
     ): UserDhikrGroupTree = update { tree ->
         val current = tree.groups.singleOrNull { it.id == groupId }
             ?: throw IllegalArgumentException("User group must exist exactly once: $groupId")
+        require(nowEpochMillis >= current.updatedAtEpochMillis) { "Updated time cannot move backwards" }
         val renamed = if (current.name == name.trim()) tree
             else UserDhikrGroupOperations.rename(tree, groupId, name, nowEpochMillis)
         UserDhikrGroupTree(renamed.groups.map { group ->
