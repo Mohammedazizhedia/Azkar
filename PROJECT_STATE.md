@@ -2456,3 +2456,11 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - SharedPreferencesUserDhikrGroupRepository reads V2 when present; otherwise it reads the existing V1 repository. Saves atomically write V2 plus a flattened V1 downgrade projection. Empty groups and subgroup structure remain fully represented in V2; V1 projection omits empty roots and flattens subgroup members into their root.
 - A corrupt V2 value is surfaced as an error; the adapter does not silently fall back to V1 or overwrite either key.
 - Exact-head CI has not yet run for this staging branch. No UI/DI call sites are connected and no preference data has been modified on a device.
+
+
+## User-group V2 contract refinements — staging (2026-12-11)
+
+- Added docs/groups/USER_DHIKR_GROUPS_V2.schema.json as the formal V2 JSON contract.
+- V2 codec now preserves the serialized group-array order exactly; explicit position remains the canonical sibling order and is not rewritten by encoding.
+- Legacy V1 projection uses the maximum updatedAt across a root and its direct subgroups, so subgroup edits are visible in the downgrade snapshot.
+- Added tests for array-order round-trip and subgroup timestamp projection. Current active CI run 48862715096 validates the earlier head 43780be only; this refinement commit still needs exact-head CI after promotion.

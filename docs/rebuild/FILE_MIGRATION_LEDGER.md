@@ -194,3 +194,12 @@ No changes to custom_dhikr_groups_v1, azkar_custom_groups, personalization keys,
 | SharedPreferencesUserDhikrGroupRepository.kt + Android tests | New Android adapter | V2 canonical key; V1 read compatibility; atomic V2 + flattened V1 projection; corrupt V2 fails closed | Device data untouched; no DI/UI call sites yet; real-device backup/read-only migration review pending | STAGING / CI PENDING | work/dhikr-placement-domain-2026-12-11 |
 
 V1 storage key custom_dhikr_groups_v1 and preference file azkar_custom_groups are preserved. The adapter has not been deployed or run against the user's device data. No destructive migration or preference clearing is authorized.
+
+
+## V2 user-group schema and compatibility refinements — staging (2026-12-11)
+
+| Candidate/path | Pass A | Pass B | Disposition | Evidence |
+|---|---|---|---|---|
+| docs/groups/USER_DHIKR_GROUPS_V2.schema.json | Formal schema for required V2 group fields, empty membership arrays, nullable parent, order, timestamps, appearance and strict additionalProperties | Cross-record parent/ID/order checks remain enforced by Kotlin tree validator; exact-head CI pending | STAGING / CI PENDING | work/dhikr-placement-domain-2026-12-11 |
+| UserDhikrGroupJsonCodec.kt + tests | Encode preserves exact list order; position fields remain explicit; round-trip test includes noncanonical list order | Requires exact-head core-domain test run | STAGING / CI PENDING | work/dhikr-placement-domain-2026-12-11 |
+| SharedPreferencesUserDhikrGroupRepository.kt + Android test | V1 compatibility projection now reflects newest subgroup updatedAt | V2 remains canonical; exact-head Android test pending | STAGING / CI PENDING | work/dhikr-placement-domain-2026-12-11 |

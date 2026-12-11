@@ -1546,3 +1546,12 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - [ ] Exact-head CI for work/dhikr-placement-domain-2026-12-11.
 - [ ] Wire repository into dependency injection and management UI only after CI passes; preserve progress keyed by Dhikr/placement IDs.
 - [ ] Verify migration against real device preference data using a backup/read-only inspection before any write rollout.
+
+
+## User group V2 contract refinements — staging (2026-12-11)
+
+- [x] Publish formal JSON Schema for V2 user-owned group storage.
+- [x] Preserve exact V2 group-array order in codec round trips while keeping explicit position as sibling order.
+- [x] Carry latest subgroup update timestamp into the flattened V1 compatibility projection.
+- [x] Add regression tests for order preservation and downgrade timestamp projection.
+- [ ] Exact-head CI after promotion; do not accept until the current management batch and these refinements pass.

@@ -1542,3 +1542,11 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - Added a SharedPreferences adapter using custom_dhikr_groups_v2 as canonical storage while retaining custom_dhikr_groups_v1 as a flattened downgrade-compatibility projection. Corrupt V2 is surfaced and never silently replaced by V1.
 - Added Android storage tests for V1 read compatibility, V2 round-trip, flattened V1 projection, and corrupt-V2 safety.
 - This work remains on work/dhikr-placement-domain-2026-12-11 pending exact-head CI. No existing V1 key was cleared and no device data was touched.
+
+
+## Hierarchical group contract refinement — staging (2026-12-11)
+
+- Added the formal JSON Schema for user-owned group storage V2.
+- Preserved the original V2 group-array order during codec round trips; sibling display order remains defined by explicit position fields.
+- Updated the V1 downgrade projection timestamp to reflect the newest root/subgroup update while keeping subgroup membership flattened only in the compatibility view.
+- Added regression tests for exact array-order round trip and latest subgroup timestamp projection. These refinements remain staged and require exact-head CI.
