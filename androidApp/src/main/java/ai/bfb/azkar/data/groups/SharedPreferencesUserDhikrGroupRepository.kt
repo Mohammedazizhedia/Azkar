@@ -2,7 +2,6 @@ package ai.bfb.azkar.data.groups
 
 import android.content.Context
 import android.content.SharedPreferences
-import ai.bfb.azkar.domain.groups.CustomDhikrGroup
 import ai.bfb.azkar.domain.groups.LegacyCustomDhikrGroupMigration
 import ai.bfb.azkar.domain.groups.UserDhikrGroup
 import ai.bfb.azkar.domain.groups.UserDhikrGroupJsonCodec
