@@ -205,3 +205,11 @@ The paths below are the primary navigation points found in the current main tree
 - Critical schema finding: current main strict v1 schema rejects `groupOrder` and `occasionTriggers`; #122 candidate adds them while still declaring schemaVersion 1. Do not merge that expansion unchanged. A versioned v2 migration must preserve all candidate fields and current-main v1 data.
 - First new domain increment: Draft PR #123 adds `ContentGroupDefinition.kt` and tests. It is additive only and not yet persisted or wired. Exact-head CI is pending.
 - Full evidence and file-level decisions: `docs/rebuild/FILE_LEDGER.md`; proposed contracts: `docs/rebuild/DHIKR_DATA_CONTRACT_V2_PROPOSAL.md` and `docs/rebuild/DATA_SECURITY_SYNC_PROPOSAL.md`.
+
+
+## 19. Dropbox archive and V11 provenance reconciliation
+
+- Dropbox Elmoshaf, Settings and Azan Markdown originals were checked against `docs/archive/dropbox/AZKAR`; repository copies preserve all original lines and add only a provenance comment.
+- Dropbox file named `موسوعة_الأذكار_الشاملة_V11.json` internally identifies as V10 and was last modified 2026-12-07. GitHub `azkar-encyclopedia-v11.source.json` internally identifies as V11 and was updated 2026-12-09.
+- Both sources have 291 master records and identical IDs; all custom_count values are blank. Their only differences are Quranic quote wrapper normalization in 126 master records and 277 by-sheet projections. Other fields are unchanged.
+- Reliability labels in source are claims, not editorial grades. Keep V11 DRAFT / NOT RELIGIOUSLY VERIFIED status and fix the importer promotion bug before accepting new imports.
