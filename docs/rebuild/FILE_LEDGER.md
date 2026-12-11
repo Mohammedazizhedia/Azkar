@@ -75,3 +75,46 @@ Copy this section for each file or tightly coupled file set.
 - CI boundary: PR #122 exact-head run `48786019437` failed Kotlin compilation; its earlier passing runs do not validate the current head. PR #121's then-current head passed run `48800507434`, but that run predates the newly added blueprint/ledger commits; latest documentation-head run `48804333309` was pending at the last check.
 - Required comparisons still to complete: PR #103–109 source/test ancestry; PR #97 persistence tests; every active branch touching placement identity, group hierarchy, order or count overrides; archive snapshots and the original V11/Excel import path.
 - Do not proceed to implementation until the remaining double revision and acceptance contract are complete.
+
+
+## Pass B extension — historical branches, importers and V11 provenance (2026-12-11)
+
+### Branch ancestry correction
+
+- The branch `refactor/dhikr-order-scope-utility-2026-12-11` is **not newer than PR #122**. Its current head `804f9d9785363888a6cf92f95343493a3f1bf2fd` is an ancestor of PR #122 head `482ccab0eae376978a325f9b3904907f127f6571`; comparison shows PR #122 is 31 commits ahead of that branch.
+- The branch `refactor/content-import-utilities-2026-12-11` is likewise an ancestor of PR #122; PR #122 is 35 commits ahead. Its helpers are already present in the candidate integration.
+- The encyclopedia management branch `feature/dhikr-encyclopedia-management-2026-12-10` is an ancestor of PR #122; PR #122 is 73 commits ahead. These branches are source ancestry, not separate newer implementations.
+- Therefore the #122 candidate is the most advanced integration of those three branches by ancestry, but it still requires its own review and must not override later fixes already present on current main or unique historical fix branches.
+
+### Historical evidence retained
+
+- `feature/adhkar-experience-redesign-2026-12-08-clean` head `e1674eae0c5d6b723b435a09faf05ff3a73ad366` is highly divergent (14 commits ahead / 261 behind main). It contains `DhikrVisibilityHistory`, a SharedPreferences history repository, UI dialog and tests. Preserve these as historical feature evidence; do not transplant without comparing current completion/hide/undo behavior.
+- `feature/adhkar-experience-redesign-2026-12-08` is far more divergent (242 ahead / 404 behind main) and contains overlapping older UI/settings work. It is not a safe integration base.
+- Daily Plan historical branches remain divergent. The mainline session branch `feature/daily-plan-dhikr-session-mainline-2026-12-09` is 12 commits ahead / 31 behind main; older daily-plan branches are substantially further behind. Their undo/session visibility and scheduler tests are evidence for the later Daily Plan audit, not candidates to merge wholesale.
+- Import-specific historical fixes are also divergent and must be compared per file: `fix/import-contracts-and-arabic-counts-20261207`, `fix/importer-matrix-regression-20261207`, `fix/importer-matrix-regression-v2-20261207`, `fix/matrix-import-projection-audit-2026-12-09`, `fix/xlsx-import-fail-closed-2026-12-08`, and `fix/apk-importer-tests-2026-12-07`.
+- `docs/v11-adhkar-verification-ledger-main-2026-12-09` adds the 255 KB audit ledger (blob `da491c25287fc173b1d05bf0b02c46a7b54a15e6`). The same file is present in the #122 integration candidate. It explicitly marks the 291 raw records / 288 retained records inventory as DRAFT / NOT RELIGIOUSLY VERIFIED and says source `reliability` claims such as «موثوق» are not hadith grading.
+
+### Importer comparison — main vs #122 candidate
+
+- Main JSON importer blob: `3d797c14f9730816fb2286db9d1e909329d7e86d`; #122 candidate blob: `bc99b267b528cfebb49ed23062a26fa3e7aa5090`. The candidate extends accepted optional fields and includes explicit-Ijtihadi-count parsing plus additional matrix-projection tests. Main importer tests: 404 lines; candidate tests: 444 lines. Retain candidate additions after regression review.
+- Both main and candidate JSON importers map source strings `"verified"`, `"موثوق"`, and `"موثّق"` directly to `EditorialStatus.VERIFIED`. This conflicts with the V11 audit ledger's explicit rule that these are unverified source assertions. Both paths can also use that status to permit repetition counts. This is a P0 content-integrity defect, not merely a UI label issue.
+- Main XLSX importer blob: `40d0daf2c17e37e0c8f8365662089c70ac3aeb85`; #122 candidate blob: `187f2a422637b34b9704e79198001124363af790`. Both contain bounded ZIP/XML parsing, formula rejection, and secure XML parser configuration. Main also contains the later strict missing-header failure path and additional bounded worksheet parsing safeguards; the historical branch `fix/xlsx-import-fail-closed-2026-12-08` has the same importer blob as main, confirming that hardening is already integrated in main. Do not replace main's importer with an older candidate copy.
+- Main XLSX importer also maps source labels `"موثوق"` / `"verified"` to `EditorialStatus.VERIFIED`, and its reviewed repetition logic activates parsed counts for that status. It shares the same P0 provenance/editorial conflation.
+- Main XLSX tests: 18,252 chars; candidate tests: 19,182 chars. Candidate adds matrix/explicit-count coverage; preserve useful tests while retaining current-main fail-closed and parser hardening.
+- The V11 audit ledger reports all source custom_count fields blank. Therefore no imported personalized custom-count values should be invented from V11; the importer must retain source defaults, explicit ijtihadi count wording, and unresolved values separately.
+
+### Revised acceptance criteria for REBUILD-001
+
+1. Placement identity and user-owned state are keyed by stable placement ID. A Move must call the identity-preserving operation in the persisted write path; tests must cover repository reload, count override, progress and other placement-owned state.
+2. Copy must create a distinct placement ID and independently snapshot the source placement's current effective count. Add an explicit assertion for the copied `repetition.defaultCount` / effective-count override, not only its ijtihadi count.
+3. A group/subgroup definition must persist independently of placements: stable ID, parent ID, title, order, type and empty-state. The current `ContentPackage.groupOrder` is only a list of keys; it is not a group-definition model. The current custom-group model requires non-empty `dhikrIds`, so it cannot represent a durable empty group.
+4. Source provenance (original source label/text, locator, source file and batch) must be distinct from editorial review status. Imported «موثوق» must remain a source claim and must never automatically become human-reviewed `VERIFIED`.
+5. Repetition defaults and ijtihadi/custom count claims must remain separately represented; pending/unverified claims cannot silently activate as authoritative fixed counts.
+6. Save across staged content and count-rule storage must be atomic or recoverable. The current matrix path writes copied-placement count overrides before revising the content package and attempts cleanup on failure; crash/restart behavior and orphaned override recovery need tests.
+7. Keep current-main XLSX parser hardening and add candidate matrix projection/explicit count tests. Do not port importer files as a bundle.
+
+### Pass B status
+
+- Dhikr identity/group and importer ancestry branches have been inventoried and key source files compared.
+- Full review of all archive snapshots, PR discussion threads, every active branch touching user progress, and repository/UI persistence call paths is **not complete**.
+- REBUILD-001 remains blocked. No application source code has been changed.
