@@ -1468,3 +1468,12 @@ Quran metadata provenance audit
 - Moved pure model and validator tests; kept the V11 importer/asset integration test in the app module.
 - Preserved V1 package names and JSON contract; Android app now depends on the new module.
 - Opened Draft PR #124. Exact-head CI run `48831295922` queued/in progress; no success claim, APK, or Release output.
+
+
+## 2026-12-11 — Latest prayer dashboard integration
+- Integrated the latest reviewed prayer dashboard optimization/refactor chain (#99 → #110 → #111 → #112) into clean rebuild.
+- Separated one-second countdown rendering from the parent dashboard's aligned 15-second refresh; retained midnight/date mismatch protection.
+- Extracted prayer-time resolver and expandable header; added refresh-policy regression tests.
+- Preserved the clean-rebuild nullable-coordinate compile fix. Prayer settings persistence, calculation rules and preference keys were not intentionally changed.
+- Exact-head CI run [48841446040](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48841446040) passed Kotlin/tests/lint/Quran-source validation and stable Debug-keystore verification. Debug APK job was skipped; no APK was built.
+- PR #124 remains Draft/open; main unchanged; device acceptance pending.

@@ -2371,3 +2371,13 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Module inventory after source moves: 32 production Kotlin files + 32 Kotlin test files.
 - Latest exact-head CI is expected to rerun on every new commit; cancelled/superseded runs do not validate this tree. No passing CI/build is claimed.
 - No APK/Release artifact, merge, device acceptance, archive deletion, data migration, app ID/version/build/signing change is claimed.
+
+
+## Prayer dashboard integration verified — 2026-12-11
+
+- Integrated the latest reviewed prayer dashboard chain (#99 → #110 → #111 → #112) into the clean rebuild; branch head at integration: `9f138d38dd8833725ad833798fcc8557f6f99b03`.
+- Dashboard countdown remains independently refreshed every second; parent dashboard refresh aligns to 15-second boundaries, with midnight/date mismatch protection.
+- Extracted `PrayerTimesResolver.kt` and `PrayerExpandableHeader.kt`; added `PrayerDashboardRefreshPolicyTest`.
+- Retained the nullable-coordinate smart-cast fix required by the new module boundary. No prayer settings repository, preference keys, calculation method, persisted settings, app identity, version, or signing data were intentionally changed.
+- Exact-head Actions run [48841446040](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48841446040) completed successfully: Kotlin/tests/lint/Quran-source validation job passed; stable Debug-keystore verification passed; Debug APK job was skipped. No APK was produced.
+- Draft PR #124 remains open; original main is unchanged. Source/CI acceptance only; device-level prayer behavior and full feature acceptance remain pending.

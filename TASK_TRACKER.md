@@ -70,3 +70,12 @@ Branch: `rebuild/clean-application-2026-12-11`
 - `5a0c362d`: bubble experience preferences, selector and activation policy; three production sources and four associated tests migrated.
 - `3b49ae5f`: four content policy/utility production sources moved; three pure unit tests moved. Importer/asset-dependent integration tests remain in Android test source set by design.
 - Latest module inventory: 32 production Kotlin files + 32 Kotlin test files. Exact-head CI pending; no APK produced.
+
+
+## Completed batch — latest prayer dashboard integration (2026-12-11)
+- [x] Integrated reviewed prayer dashboard updates from PR chain #99/#110/#111/#112 into rebuild.
+- [x] Preserved independent one-second countdown, aligned 15-second parent refresh and midnight/date mismatch handling.
+- [x] Extracted `PrayerTimesResolver.kt` and `PrayerExpandableHeader.kt`; added refresh-policy unit tests.
+- [x] Retained rebuild nullable-coordinate smart-cast fix.
+- [x] Exact-head CI run `48841446040` passed Kotlin/tests/lint/Quran-source validation and stable Debug-keystore verification. Debug APK job skipped; no APK produced.
+- [ ] Validate prayer behavior on representative phone/tablet devices and review settings/data parity before considering merge.

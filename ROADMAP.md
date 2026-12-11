@@ -1469,3 +1469,16 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - [x] Keep importer adapters and asset-dependent integration tests in Android layer.
 - Current `:core-domain` inventory: 32 production Kotlin files + 32 Kotlin test files.
 - [ ] Exact-head CI, Android integration and device acceptance remain pending.
+
+
+## Prayer dashboard — latest source integration and CI checkpoint (2026-12-11)
+
+- [x] Compare the active rebuild prayer screen with the newest reviewed prayer branch chain (#99/#110/#111/#112).
+- [x] Transfer the latest dashboard refresh/countdown implementation, time resolver, expandable header and refresh-policy regression test.
+- [x] Preserve the rebuild smart-cast correction across the extracted module boundary.
+- [x] Exact-head CI run `48841446040` passed the Kotlin/tests/lint/Quran-source validation job and stable Debug-keystore verification.
+- [x] Confirm the Debug APK job was skipped; no APK or Release artifact was produced.
+- [ ] Complete phone/tablet runtime verification for countdown, midnight rollover, timezone/location changes, manual/calculated schedules, iqama and notifications.
+- [ ] Recheck settings/data parity and all PR changes before any merge; PR #124 remains Draft/open and main remains unchanged.
+
+**Verified branch head:** `9f138d38dd8833725ad833798fcc8557f6f99b03`. CI success does not substitute for device acceptance or full application acceptance.

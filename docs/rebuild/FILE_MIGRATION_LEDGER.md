@@ -108,3 +108,14 @@ Current `:core-domain` tree: 18 production Kotlin files and 18 Kotlin test files
 | Content import-format detection, integrity report, package diff/merger, strict UTF-8 decoder | Pure JVM contracts/utilities using JDK charset/security APIs; importer adapters and asset access remain app-side | MIGRATED — exact-head CI pending | Commit `3b49ae5fa3ece03eea0f09b049e5b2900e59371b`; 4 production + 3 pure tests. `ContentPackageMergerTest` and `ContentIntegrityReportTest` intentionally remain in Android tests because they exercise Android-layer importer adapters and V11 asset integration while consuming the extracted core API. |
 
 Latest module inventory after these batches: 32 production Kotlin files and 32 Kotlin test files. No business rules, persisted user state, package identity, or content contract was intentionally changed.
+
+
+## Executed migration — latest prayer dashboard implementation (2026-12-11)
+
+| Source group | Origin | Technical/integration review | Disposition | Evidence |
+|---|---|---|---|---|
+| `PrayerDashboardScreen.kt` | Latest reviewed stacked PR chain #99 → #110 → #111 → #112 | One-second countdown isolated; parent refresh aligned to 15-second boundaries; midnight/date mismatch guard retained; nullable-coordinate smart-cast fix from rebuild reapplied | MIGRATED — exact-head CI passed; device acceptance pending | Commit `9f138d38dd8833725ad833798fcc8557f6f99b03`; source diff 124 additions / 140 deletions |
+| `PrayerTimesResolver.kt`, `PrayerExpandableHeader.kt` | PR #112 head | Extracted pure time-resolution adapter and reusable expandable section header; package/API compatibility retained | MIGRATED — exact-head CI passed | Commit `9f138d38dd8833725ad833798fcc8557f6f99b03` |
+| `PrayerDashboardRefreshPolicyTest.kt` | PR #110 policy | Covers aligned 15-second refresh boundaries and minimum-delay guard | ADDED — exact-head CI passed | Commit `9f138d38dd8833725ad833798fcc8557f6f99b03` |
+
+Exact-head Actions run `48841446040`: Kotlin/tests/lint/Quran-source validation passed; stable Debug-keystore verification passed; Debug APK job skipped. No APK produced. No prayer settings repository, persisted preference keys, calculation rules, or stored settings were intentionally modified. Device-level behavior parity remains pending.
