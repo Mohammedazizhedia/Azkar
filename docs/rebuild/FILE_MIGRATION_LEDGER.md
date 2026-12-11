@@ -57,3 +57,15 @@ Detailed findings: [INITIAL_CANDIDATE_REVIEW_2026-12-11.md](INITIAL_CANDIDATE_RE
 
 
 Importer review details: `INITIAL_CANDIDATE_REVIEW_2026-12-11.md` (Importer-specific Pass B section).
+
+## V1 contract audit update (2026-12-11)
+
+See `CONTENT_V1_CONTRACT_AUDIT_2026-12-11.md` for exact baseline blob SHAs and findings.
+
+| Candidate/path | Origin ref | Pass A technical review | Pass B integration review | Disposition | Evidence / notes |
+|---|---|---|---|---|---|
+| `ContentModels.kt`, `ContentPackageJsonCodec.kt`, `ContentPackageJsonValidator.kt`, V1 schema | baseline `main@189c471d` | V1 invariants and strict field/count validation inspected | V2 must be additive; preserve V1 decode/encode and add schema-version dispatch plus validator parity | PRESERVE V1 / ADD V2 | Static review only; no tests run |
+| `SharedPreferencesCustomDhikrGroupRepository.kt` | baseline `main@189c471d` | Legacy key, fields, validation, reorder/delete behavior inspected | Separate user-owned data; empty groups/hierarchy need non-destructive migration and readback | PRESERVE AS LEGACY INPUT | No preference mutation |
+| `SharedPreferencesDhikrPersonalizationRepository.kt` | baseline `main@189c471d` | Edit/order keys and subset-order merge inspected | Preserve edit JSON and scoped order; migration must be idempotent and retain hidden/out-of-subset positions | PRESERVE AS LEGACY INPUT / REWORK TARGET | Call-site and fixture coverage pending |
+| `DhikrExporter.kt` | baseline `main@189c471d` | JSON selected-record export rebuilds through CSV importer | Not a lossless package backup; define distinct full-fidelity backup/restore | REWORK CONTRACT | No runtime change |
+| `AzkarEncyclopediaJsonImporter.kt`, `AdhkarXlsxImporter.kt` | baseline `main@189c471d` | Source formats and bounded XLSX parser inspected | Preserve source wording/locators; duplicate-body metadata and candidate fallback behavior need fixture review | DEFER / REWORK CANDIDATE DIFFS | Static review only |
