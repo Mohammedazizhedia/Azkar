@@ -16,11 +16,18 @@ Branch: `rebuild/clean-application-2026-12-11`
 | RB-008 | Feature parity, security, data migration, and UX verification | TODO | Exact-head test report |
 | RB-009 | Physical acceptance on target tablet and Android phone | TODO | Recorded device checklist/results |
 | RB-010 | Archive old materials and retire duplicates | LOCKED | Only after RB-008/RB-009 and explicit acceptance |
-| RB-011 | Finalize V2 content schema and golden migration fixtures | IN PROGRESS | Draft JSON Schema and synthetic fixture exist; semantic validation and real V1 golden fixtures pending |
-| RB-012 | Map legacy V1 importers/exporters and user preference keys | IN PROGRESS | PR #122 JSON/XLSX importer diffs reviewed; full field/fixture matrix pending |
+| RB-011 | Finalize V2 content schema and golden migration fixtures | IN PROGRESS | V1 model/codec/runtime validator/schema contract inspected; draft V2 schema still lacks semantic validation and real V1 golden fixtures |
+| RB-012 | Map legacy V1 importers/exporters and user preference keys | IN PROGRESS | Baseline JSON/XLSX importer, selected-record exporter, custom-group storage and personalization keys inspected; field/fixture and call-site matrix pending |
 
 ## Rules
 - Update this tracker after every completed execution batch.
 - A task is DONE only when its exit evidence exists.
 - Do not mark CI/device/build checks passed based on source inspection alone.
 - Do not delete or overwrite source branches during inventory.
+
+## Latest completed batch — V1 content and user-data contract audit
+- Added `docs/rebuild/CONTENT_V1_CONTRACT_AUDIT_2026-12-11.md` from exact baseline source blobs.
+- Confirmed V1 remains the compatibility boundary; V2 must be additive with explicit version dispatch.
+- Confirmed user groups (`azkar_custom_groups` / `custom_dhikr_groups_v1`) and personalization (`azkar_dhikr_personalization`, `edit_<id>`, `order_<scope>`) are separate user-owned persistence surfaces.
+- Identified that current JSON export is selected-record interchange rebuilt through CSV import, not a lossless full-package backup. A separate full-fidelity backup/restore contract is required.
+- No application source changed; no schema validator, tests, build, CI, APK, or device test was run.
