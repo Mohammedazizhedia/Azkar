@@ -1439,3 +1439,13 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - Existing Quran/Mushaf reader routing is preserved; no redesign or unrelated catalog workflow was transplanted.
 - Current branch has not yet passed exact-head CI. No merge, APK, Release output, or device acceptance is claimed.
 - Detailed file inventory and validation gates: [Daily Plan PR #80 integration handover](DAILY_PLAN_PR80_INTEGRATION_HANDOVER_2026-12-10.md).
+
+## Handover — active workstreams and optimization track (2026-12-11 11:20 UTC)
+
+- Optimization is an explicit cross-cutting track, not a replacement for feature work. Start from the status table and gates in [ROADMAP.md](../ROADMAP.md).
+- Exact-head CI success at this checkpoint: #95, #98, #99, #101, #103, #109, #110. PR #111 and #112 are still running; poll exact runs #48770090665 and #48771619279 before making dependent changes.
+- Prayer redesign is **20%**: spec/audit plus timer policy coverage and two small structural extraction PRs; visible redesign, per-prayer quick edit, date navigation and device acceptance remain open.
+- Optimization is **60%**: IO, countdown isolation and Daily Plan indexing improvements passed CI. Real-device profiling and before/after performance measurements are not yet done.
+- MainActivity decomposition is **15%**: keep verified safety backup untouched. Continue small extractions; do not move large stateful orchestration until dependencies and regressions are mapped.
+- Daily Plan/Hijri **70%**; Quran/Mushaf **75%**; Azkar management/settings/occasions **60%**; V11/import integrity **60%**. These are estimated workstream progress, not whole-app completion.
+- Preserve all user data and V11. No PR merge, APK, release, device test, identity/version/build/signing changes are authorized by this status update.
