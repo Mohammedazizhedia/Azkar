@@ -2,6 +2,7 @@
 
 **Updated:** 2026-12-11  
 **Baseline:** `main` at `189c471dcf6932bc8c57a896dddc6657093b8651`.  
+**Current source integration candidate:** [Draft PR #122](https://github.com/Mohammedazizhedia/Azkar/pull/122); combined exact-head CI pending.  
 **Rule:** workstreams may proceed in parallel only when they do not edit the same files or shared data contracts. Every percentage is a scoped estimate, not whole-app completion.
 
 ## 1. Current workstreams
