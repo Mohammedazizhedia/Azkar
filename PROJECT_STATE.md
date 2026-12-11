@@ -102,3 +102,17 @@ Keep `VERSION=0.3.0-dev`, `BUILD_NUMBER=10`, application ID and Debug signing id
 - Counter progress, favorites, notes, personal edits, count overrides and visibility history are keyed by placement ID. The matrix Move path creating a new ID can orphan all of these states. Treat as P0 data integrity.
 - Existing reversible visibility history is already in main; no reimplementation needed. Candidate #122 includes Android storage tests from PR #97, but its exact-head CI fails before they can be treated as verified.
 - Detailed file refs, SHAs and acceptance gates: `docs/rebuild/FILE_LEDGER.md`. No application source changed.
+
+
+## 9. Multi-feature source audit checkpoint — 2026-12-11 15:00 UTC
+
+- REBUILD-001 Dhikr identity/groups/counts/provenance: blocked on schema and persistence acceptance; Move identity affects progress, favorites, notes, personal edits, count overrides, ordering and visibility history.
+- REBUILD-002 import pipeline: source code is robust (bounded SAF IO, format detection, strict UTF-8, CSV/XLSX/JSON parsers), but the user's actual failing file has not been reproduced; no fix claimed.
+- REBUILD-003 Daily Plan/Hijri: core engine/closure/calendar already in main; candidate adds precomputed task indexes; preserve task-specific prayer navigation.
+- REBUILD-004 Prayer: candidate includes countdown isolation, refresh policy, resolver and header extraction; PR #102 is design-only, new screen design not implemented.
+- REBUILD-005 Quran: installer/worker/page store already in main; candidate includes package IO backgrounding; offline/device/package validation remains open.
+- REBUILD-006 Bubbles/curtain: core features integrated; lifecycle/OEM/gesture acceptance open.
+- REBUILD-007 Widgets: Glance/Studio and core actions exist; fixed 24 templates, 500-item text library, no user template import/export or image background; responsive resize and concurrent taps unverified.
+- REBUILD-008 Settings/design: extensive appearance controls and offline fonts exist; full tokenization, global adhkar weight/width, contrast audit and complete screen redesign remain open.
+- REBUILD-009 Platform: no native ArkTS/ArkUI module exists.
+- Full per-file sources and gates: `docs/rebuild/FILE_LEDGER.md`. No application code, APK, package ID, signing or version changed.
