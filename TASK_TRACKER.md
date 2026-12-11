@@ -1,8 +1,7 @@
 # Azkar Clean Rebuild — Task Tracker
 
 Updated: 2026-12-11 (Egypt time)  
-Branch: `rebuild/clean-application-2026-12-11`  
-Latest verified head: `386bd241bdc126a2aeff7302b02986820c2e8861` (documentation-only)
+Branch: `rebuild/clean-application-2026-12-11`
 
 | ID | Task | Status | Exit evidence |
 |---|---|---|---|
