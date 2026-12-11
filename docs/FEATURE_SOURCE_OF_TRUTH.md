@@ -176,3 +176,15 @@ The paths below are the primary navigation points found in the current main tree
 - Widget Studio is more complete than the old spec claimed: Glance widget, app-linked counter actions, per-instance settings, 24 fixed templates, independent content library (500-item cap), prayer/calendar/Qibla/accountability elements and 15-minute best-effort refresh are present. User-created unlimited templates, import/export, image backgrounds, arbitrary actions, responsive resize and HarmonyOS-native widget support are not accepted. The stale widget spec was reconciled. See REBUILD-007.
 - Global/home appearance settings and offline Arabic font families are present; the home editor has preview/cancel/apply and per-card reset. IBM Plex Sans Arabic is already bundled. Full design-token coverage, global adhkar font-weight/width controls, WCAG contrast and full screen redesign remain open. See REBUILD-008.
 - No `.ets`/`.arkts`/ArkUI module exists in main; native HarmonyOS remains a separate platform workstream. See REBUILD-009.
+
+
+## 15. Security, backup and sync — source gap
+
+- Current source has no SQLCipher, AES-GCM, Android Keystore/HUKS, Argon2id, app lock, WebDAV/Nextcloud or Cloudflare Worker sync implementation. User-owned settings/counters/notes/groups are in ordinary SharedPreferences/JSON stores.
+- AndroidManifest currently has `allowBackup=true`; no explicit data-extraction/backup rules were found. Review potential inclusion of plaintext preferences/files before production. Do not change backup behavior without migration and restore plan.
+- Design-only proposal: `docs/rebuild/DATA_SECURITY_SYNC_PROPOSAL.md`. No key material, encryption or backup policy was changed.
+
+## 16. Localization and platform language
+
+- Current resources contain only `values/strings.xml` with app name/widget description; no English resource set or locale configuration exists. MainActivity forces RTL globally. Device-language following and LTR English UI are not implemented.
+- Detailed gap and acceptance: REBUILD-012 in `docs/rebuild/FILE_LEDGER.md`.
