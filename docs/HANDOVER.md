@@ -1449,3 +1449,13 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - MainActivity decomposition is **15%**: keep verified safety backup untouched. Continue small extractions; do not move large stateful orchestration until dependencies and regressions are mapped.
 - Daily Plan/Hijri **70%**; Quran/Mushaf **75%**; Azkar management/settings/occasions **60%**; V11/import integrity **60%**. These are estimated workstream progress, not whole-app completion.
 - Preserve all user data and V11. No PR merge, APK, release, device test, identity/version/build/signing changes are authorized by this status update.
+
+## Additional active workstreams — 2026-12-11
+
+- P0 data integrity and stable dhikr identity: Issue #114.
+- P0 local security/privacy/encrypted backup: Issue #115. README currently documents plaintext local personal notes and no encrypted backup/sync.
+- P1 alarm, Adhan and reminder delivery: Issue #116. Source declarations do not prove delivery; device lifecycle tests are required.
+- P1 accessibility/responsive/device certification: Issue #117.
+- P1 native HarmonyOS ArkTS/ArkUI: Issue #118. Current repository is Android Kotlin/Compose only; do not describe compatibility mode as native support.
+- All five issues define acceptance gates and preserve existing user data. Keep cloud sync, native platform work and migrations isolated until their architecture and security gates are accepted.
+
