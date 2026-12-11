@@ -38,3 +38,7 @@ For each candidate file or cohesive feature:
 
 ## Retirement gate
 No legacy deletion until the clean rebuild passes technical and functional acceptance, required device checks are recorded, and an intact archive is verified. The old source remains available for forensic comparison until then.
+
+
+## Architecture and optimization review (mandatory)
+Before an item enters migration, apply `docs/rebuild/ARCHITECTURE_OPTIMIZATION_STANDARD.md`. Review architecture ownership, dependency direction, state/lifecycle/threading, memory, CPU/battery, storage/database, network/offline behavior, security, reliability, accessibility, RTL/LTR and adaptive layouts. Include a behavior-parity checklist, tests and a measurement plan. Numeric performance budgets must come from reproducible baseline measurements, not guesses. Any unresolved data-loss, security or functional-parity risk blocks migration.
