@@ -108,3 +108,10 @@ Dropbox remains the original location for the V10 workbook, V11 source JSON, leg
 ## 8. Evidence boundary
 
 This is a documentation-only refresh. No app source, package ID, version/build identity or signing material is changed. No APK/build or physical-device test is performed. The original #74 branch remains unmerged and unchanged.
+
+## 2026-12-11 — V1 content contract audit
+- Read `docs/rebuild/CONTENT_V1_CONTRACT_AUDIT_2026-12-11.md` before changing content models, import/export, user groups, or personalization.
+- Preserve V1 models/codec/schema as a compatibility surface; V2 must use explicit schema-version dispatch.
+- User groups and personalization are user-owned preferences, not source-package taxonomy. Legacy keys must be preserved and migrated non-destructively.
+- Current JSON export is selected-record interchange, not full-package backup. Do not describe it as lossless backup.
+- No source migration or tests were performed in this audit batch.
