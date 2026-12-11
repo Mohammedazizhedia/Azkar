@@ -1341,23 +1341,6 @@ private fun PrayerExpandableHeader(
     }
 }
 
-internal fun prayerTimesFor(config: PrayerDashboardPreferences, date: LocalDate): PrayerTimesDay {
-    if (config.source == PrayerTimeSource.CALCULATED) {
-        return PrayerTimeCalculator.calculate(
-            date, ZoneId.of(config.timeZoneId),
-            PrayerCoordinates(requireNotNull(config.latitude), requireNotNull(config.longitude)),
-            config.calculationMethod, config.asrMethod, config.highLatitudeRule, config.minuteAdjustments
-        )
-    }
-    return PrayerTimesDay(
-        date, LocalTime.parse(requireNotNull(config.manualFajr)),
-        LocalTime.parse(requireNotNull(config.manualSunrise)), LocalTime.parse(requireNotNull(config.manualDhuhr)),
-        LocalTime.parse(requireNotNull(config.manualAsr)), LocalTime.parse(requireNotNull(config.manualMaghrib)),
-        LocalTime.parse(requireNotNull(config.manualIsha)), "جدول يدوي • " + config.locationLabel
-    )
-}
-
-
 @Composable
 private fun SolarArc(
     progress: Float,
