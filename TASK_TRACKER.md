@@ -9,7 +9,7 @@ Branch: `rebuild/clean-application-2026-12-11`
 | RB-001 | Publish roadmap, state, protocol, and migration ledger | DONE | Files committed on rebuild branch |
 | RB-002 | Inventory all repository files on baseline | IN PROGRESS | Recursive tree captured: 463 entries / 343 files; semantic and pagination review pending |
 | RB-003 | Inventory branches, PRs, CI runs, and workstreams | IN PROGRESS | 96 PRs observed; first 100 branches observed; pagination and classification pending |
-| RB-004 | Map architecture, module dependencies, and entry points | TODO | Architecture/dependency diagrams |
+| RB-004 | Map architecture, module dependencies, and entry points | IN PROGRESS | Initial module map recorded; 8,377-line MainActivity call-site graph pending |
 | RB-005 | Double-review each migration candidate | TODO | Two reviews + disposition per file |
 | RB-006 | Create/adjust clean architecture skeleton | BLOCKED BY RB-002..RB-005 | Approved architecture decision |
 | RB-007 | Migrate approved feature batches with regression tests | BLOCKED BY RB-006 | Batch commits + passing checks |
