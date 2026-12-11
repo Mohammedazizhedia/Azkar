@@ -30,7 +30,7 @@ Reconstruct Azkar as one clean, maintainable application by inventorying the old
 
 ## Phase 3 — Clean architecture and project skeleton
 - [ ] Define module boundaries, domain ownership, data contracts, navigation boundaries, design-system ownership, and platform adapters. (Source/user group ownership and V2 content contract drafted; full architecture remains pending.)
-- [ ] Validate the draft V2 JSON Schema with a standards-compliant validator and real V1/V2 golden fixtures.
+- [ ] Validate the draft V2 JSON Schema with a standards-compliant validator and real V1/V2 golden fixtures. (V1 model/codec/schema/runtime validator now inspected; schema parity and fixtures remain open.)
 - [ ] Create only the required skeleton and architecture decision records after inventory.
 - [ ] Preserve Android/Kotlin and any separately scoped HarmonyOS/ArkTS deliverables without claiming unsupported platform parity.
 - [ ] Protect package identity, signing identity, version/build, offline-first behavior, RTL, accessibility, and user data unless explicitly approved otherwise.
@@ -1416,3 +1416,11 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - [ ] Resolve all CI/compiler/lint issues; perform final diff review.
 - [ ] Merge only after successful checks and explicit user approval.
 - [ ] Physical-device acceptance on Huawei MatePad 2023 and Android phone remains separate; no APK build unless explicitly requested (Debug only).
+
+### Latest completed audit batch — 2026-12-11
+- [x] Inspect baseline V1 content models, codec, runtime validator, published JSON Schema, JSON/XLSX importers, selected-record exporter, custom-group repository, and personalization repository.
+- [x] Record V1 compatibility invariants and user-data ownership boundaries in `docs/rebuild/CONTENT_V1_CONTRACT_AUDIT_2026-12-11.md`.
+- [x] Identify the selected-record JSON export vs full-package backup contract gap.
+- [ ] Map all importer/exporter call sites and preference-key readers/writers; build migration fixtures and validator parity tests.
+- [ ] Complete V2 schema semantic validation before approving implementation.
+
