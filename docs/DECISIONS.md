@@ -531,3 +531,8 @@ The Debug application remains isolated as `ai.bfb.azkar.debug`. CI must use a pr
 ## 2026-12-12 — Prayer automation module boundary
 
 Pure prayer-automation state and rules belong in `:core-domain` when they depend only on Kotlin/JVM time and domain prayer types. Android persistence and one-time SharedPreferences migrations, AlarmManager scheduling, BroadcastReceivers, notification channels, audio playback, sensors and Do Not Disturb access remain in `:androidApp`. This boundary avoids leaking Android APIs into the domain module and preserves existing on-device preference keys.
+
+
+## 2026-12-12 — Explicit APK build gate
+
+A Debug APK may be produced only by an explicit `workflow_dispatch` request with `build_debug_apk=true`. Pull-request titles and commit-message markers must never trigger APK assembly. Pull-request validation remains no-APK. This prevents routine source migration and test verification from producing installable artifacts without the user's request.
