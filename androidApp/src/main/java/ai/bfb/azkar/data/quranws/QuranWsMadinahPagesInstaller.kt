@@ -83,6 +83,12 @@ class QuranWsMadinahPagesInstaller(
      * Only a directory whose complete manifest, file digests and 604-page inventory validate
      * may be restored. Staging folders are never promoted.
      */
+    internal fun hasRecoveryCandidates(): Boolean {
+        val parent = installRoot.absoluteFile.parentFile ?: return false
+        val prefix = ".${installRoot.name}.backup-"
+        return parent.listFiles()?.any { it.isDirectory && it.name.startsWith(prefix) } == true
+    }
+
     @Synchronized
     internal fun recoverInterruptedInstall() {
         val parent = installRoot.absoluteFile.parentFile ?: return
