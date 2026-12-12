@@ -1603,3 +1603,9 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 
 - User confirmed both Quran packages download successfully after a clean install, while they did not download after updating the previous installation.
 - Investigation priority changed from general download/source availability to preserving and reconciling download/install state across app updates. Root cause remains unconfirmed; no update-in-place fix is claimed.
+
+## Quran download retry recovery (2026-12-12)
+
+- Added an explicit restart path for persisted queued/blocked Quran download work after app updates.
+- Explicit restart replaces the old unique WorkManager request; active RUNNING work remains protected from replacement.
+- Added unit tests for queued/blocked/running/terminal state classification. CI and device acceptance are pending; no fix is claimed as device-verified.
