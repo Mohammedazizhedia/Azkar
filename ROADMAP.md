@@ -1717,3 +1717,12 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - [ ] Prayer dashboard visual redesign and device checks; only the countdown card has a compacting pass.
 - [ ] Complete design review and merge of the accepted Figma/Canva decisions into Compose before requesting a new APK.
 - [ ] Debug APK remains manual-only; CI run 48999526225 skipped APK assembly and created no APK.
+
+
+## Quran package install crash-recovery follow-up — 2026-12-12
+
+- [ ] Add recovery for interrupted text-package replacement when the previous package was renamed to `.bak` but staging was not promoted before process death.
+- [ ] Define deterministic handling for active + backup, backup-only, staging + backup, and corrupt-active + valid-backup states.
+- [ ] Add repository-level regression tests for install rollback/recovery and ensure the prior valid package remains readable after simulated interruption.
+- [ ] Verify both Quran package families independently; this finding concerns the text-package repository and does not establish the cause of the two-package update issue.
+- [ ] Keep the update-over-existing device test open until both packages download and open offline with user data preserved.

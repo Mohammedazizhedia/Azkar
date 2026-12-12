@@ -1520,3 +1520,11 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - APK job was skipped; no APK/Release artifact was produced.
 - Remaining acceptance: device review, RTL/accessibility, backup-first migration approval, Quran update-in-place regression, prayer redesign, and design-to-Compose integration.
 - PR #124 remains Draft/open; do not merge or alter main without approval.
+
+
+## Quran package install crash-recovery audit — 2026-12-12
+
+- Reviewed `QuranDownloadCenterRepository`, `QuranPackageDownloadWorker`, `QuranOfflinePackageRepository` and the existing WorkManager state test.
+- Confirmed explicit restart uses REPLACE only for ENQUEUED/BLOCKED work; normal enqueue remains KEEP. Worker uses a cache `.part` file, range resume, signed catalog metadata, SHA-256 verification and then calls the package installer.
+- Identified a separate crash window in `QuranOfflinePackageRepository.install`: after renaming the old package to `.bak` and before promoting staging, process death can leave the active package path absent. Current `load()` does not recover that backup. No dedicated installer recovery test was found.
+- This is a code-review finding, not a proven root cause of the update-in-place symptom. Add recovery and deterministic tests before marking install resilience complete.

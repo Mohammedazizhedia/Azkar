@@ -2611,3 +2611,12 @@ The first exact-head verification run failed because the new WorkManager waiting
 - This is source/CI verification only. Phone/tablet usability, RTL/accessibility, and backup-first migration acceptance remain pending; no device preferences were read or migrated.
 - Quran update-over-existing-install remains unresolved at device level. The queued/blocked restart mitigation is not proof of a root-cause fix.
 - PR #124 remains Draft/open and unmerged; `main` remains unchanged.
+
+
+## Quran package install resilience audit — 2026-12-12
+
+- Source review found the text-package installer stages a new archive, renames the current package to `.bak`, then renames staging into place and deletes the backup.
+- The normal success path is checksum-verified before install, but the repository `load()` path does not currently reconcile a leftover `.bak` after process death between the two renames. A crash in that narrow window can leave the active package path absent even though the previous package backup remains.
+- No dedicated repository-level test for this install/recovery sequence was found in the current Kotlin test tree.
+- This is a separately identified crash-recovery risk, not a proven explanation for the user's update-in-place download symptom. Do not claim the download regression is fixed.
+- Next: add deterministic recovery behavior and tests for interrupted replacement (backup only, staging+backup, active+backup, corrupt active+valid backup), then run exact-head CI. Preserve the user's installed data and do not diagnose by uninstalling.
