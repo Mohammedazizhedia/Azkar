@@ -1657,3 +1657,10 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - Commits: `79bbd5e`, `4b5c419`. Exact-head CI has not yet run; no test pass is claimed. No APK was built.
 
 - Follow-up guard: installation aborts without deleting a backup if an existing active file remains invalid or unreconciled.
+
+
+## 2026-12-12 — Quran recovery CI checkpoint and expanded regression coverage
+
+- Exact-head workflow [#49019065891](https://github.com/Mohammedazizhedia/Azkar/actions/runs/49019065891) passed on commit `14d4a710`: Android unit tests, Android test compilation, Debug/Release Kotlin compilation, Debug/Release Lint, Quran source validation and stable Debug signing verification.
+- APK assembly was skipped; no APK was produced.
+- Added a fifth recovery test covering a valid backup alongside an unverified staging file. Latest test commit: `73811d7c`. CI for this newer test is pending; the prior green run does not validate it.

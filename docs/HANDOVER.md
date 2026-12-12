@@ -1541,3 +1541,10 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - Next: obtain exact-head no-APK CI, fix any failures, then plan on-device update-over-existing tests for each Quran package independently.
 
 - Follow-up safety guard committed as `1f491dda3475f4b68256d7836238d6b0f472eca3`: installation now refuses to clear a backup while an existing active file is invalid/unreconciled. Keep the prior backup intact in that case.
+
+
+## Quran recovery verification update — 2026-12-12
+
+- Workflow [#49019065891](https://github.com/Mohammedazizhedia/Azkar/actions/runs/49019065891) completed successfully on exact source commit `14d4a710b0e33ff953ac04a1345c7a15d47d8ede`. Kotlin/unit tests, Android test compilation, Debug/Release Kotlin compilation, Debug/Release Lint, Quran catalog/source validation and stable Debug-keystore verification all passed. APK job was skipped.
+- Added a fifth JVM recovery test on commit `73811d7c3d720fff019203f0f413554ea1a5f423`, covering the case where a valid backup and unverified staging file coexist. The latest test commit still requires its own exact-head CI run.
+- Recovery implementation and tests are limited to the text-package installer. No claim that the separate update-over-existing two-package download issue is resolved. No APK, uninstall, data clear, PR merge or main update.

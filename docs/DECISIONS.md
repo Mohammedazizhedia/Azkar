@@ -550,3 +550,8 @@ Exact-head source verification passed on `f56f28a` (workflow 48999526225). This 
 ## Quran text-package crash recovery — 2026-12-12
 
 A package may be restored only from an archive that passes the repository's complete decoder/integrity checks. A valid active package wins over a stale backup; when active is missing or corrupt, a verified backup may be restored. Invalid active bytes are quarantined where restoration is possible. Staging data is never promoted solely because it exists. The previous backup is retained until the newly activated archive passes decoding. Explicit package removal must delete recovery backup/staging files to avoid resurrecting removed content. Exact-head CI and device acceptance are mandatory follow-up gates; this change does not establish the cause of the separate two-package update regression.
+
+
+## Quran recovery verification boundary — 2026-12-12
+
+Workflow #49019065891 validates commit `14d4a710`, including the first four recovery tests. Any later test additions or source changes require a new exact-head CI run; earlier green CI must not be attributed to a later commit. Debug APK production remains manual-only and was skipped for this verification.

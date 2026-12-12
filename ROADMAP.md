@@ -1725,7 +1725,8 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - [x] Define deterministic handling for active + backup, backup-only, staging + backup, and corrupt-active + valid-backup states; staging is never promoted by recovery alone.
 - [x] Add JVM regression tests for backup-only, active + backup, corrupt-active + valid-backup, and invalid active/backup with a valid staging file.
 - [x] Ensure explicit package removal also deletes backup/staging files so recovery cannot resurrect a deliberately removed package.
-- [ ] Run exact-head CI for compilation and the new recovery tests; no run is currently associated with the latest commit.
+- [x] Exact-head CI passed on `14d4a710` (workflow #49019065891), including Kotlin/unit tests, Android test compilation, compilation, lint, Quran source validation and stable Debug signing verification.
+- [ ] Re-run exact-head CI after the fifth staging + backup regression test (`73811d7`); do not treat the earlier green run as validation of this additional test.
 - [ ] Verify both Quran package families independently; this finding concerns the text-package repository and does not establish the cause of the two-package update issue.
 - [ ] Keep the update-over-existing device test open until both packages download and open offline with user data preserved.
 

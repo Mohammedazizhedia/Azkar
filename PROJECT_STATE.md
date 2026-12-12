@@ -2628,7 +2628,9 @@ The first exact-head verification run failed because the new WorkManager waiting
 - Staging files are never promoted by recovery alone. A new install validates the persisted staging bytes before replacing the active file and validates the activated file before deleting the previous-package backup.
 - Package removal now deletes active, backup and incomplete staging files so a later recovery pass cannot resurrect a deliberately removed package.
 - Added JVM tests for backup-only restoration, active+backup precedence, corrupt-active+valid-backup recovery, and refusing to promote staging when active and backup are invalid.
-- Source commits: `79bbd5e` and `4b5c419` on the rebuild branch. GitHub Actions returned no run for the exact latest commit at the time of this checkpoint; tests and compilation are therefore not yet CI-verified.
+- Source commits: `79bbd5e`, `4b5c419`, and `1f491dd` on the rebuild branch. Exact-head workflow [#49019065891](https://github.com/Mohammedazizhedia/Azkar/actions/runs/49019065891) passed on `14d4a710`: Android unit tests, Android test compilation, Debug/Release Kotlin compilation, Debug/Release Lint, Quran source validation and stable Debug signing verification. APK assembly was skipped. A fifth test was then added for staging + valid backup; exact-head CI for the newer test commit is pending.
 - This hardens text-package replacement only. It does not prove or resolve the separate two-package update-over-existing download symptom. Device verification with app data preserved remains pending; no APK, PR merge, or main update was performed.
 
 - Follow-up safety review: if active and backup cannot be reconciled, install now aborts rather than deleting a possibly valid backup. Latest source commit: `1f491dd`.
+
+- Latest test-coverage commit: `73811d7c3d720fff019203f0f413554ea1a5f423`; the suite now contains five recovery tests, including the staging + recoverable-backup state. Await exact-head CI before declaring the five-test suite verified.
