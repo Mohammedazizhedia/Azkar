@@ -2537,3 +2537,16 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - No device preferences were read or migrated; V2 legacy conversion remains in-memory until a user-initiated save. No APK, Release, merge, or main update.
 - Current code head at this checkpoint: 5c211156caa7699857d06473924ba3f6ed1b6be3. Exact-head CI run [48902323163](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48902323163) is pending behind the earlier verification run; do not treat the UI batch as validated until its exact-head run succeeds.
 - Remaining: CI result, on-device phone/tablet review, accessibility/RTL checks, and explicit backup-first migration acceptance.
+
+ 
+## Authoritative execution checkpoint — 2026-12-12 (Quran + Prayer audit)
+
+- Verified branch head before this documentation update: `1a95973cbccd7d2875b1d3ac6fd06e526f737502`.
+- Exact-head Actions run [48954485235](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48954485235) succeeded: stable Debug signing verification, Kotlin/unit tests, Android test-source compilation, Kotlin compilation, lint, Quran catalog/QVP/Tanzil source validation, and update-compatible Debug APK assembly/signature verification.
+- Debug artifact `azkar-debug-apk-2747` was produced. CI/build success is not physical-device acceptance.
+- Coordinated V2 group-management UI integration is present: MainActivity has one V2 management-panel call and zero references to `SharedPreferencesCustomDhikrGroupRepository` or `CustomDhikrGroupSelection`. Settings owns mutations; batch selection is read-only. Device preferences were not read or migrated.
+- Quran catalog branch `quran-content` contains signed catalog v1.2 and checksum. It lists Tanzil Hafs Uthmani v1.1 and Quran.ws Madinah Hafs data-v0.7.0. QuranReaderScreen opens QuranDownloadCenterDialog; its cards call QuranDownloadCenterRepository.enqueueDownload and schedule category-specific WorkManager workers. Source wiring is confirmed; real-device download/install/offline-read is not.
+- Quran audit risks: metered downloads are opt-in and default to unmetered-only (work can remain queued on a metered connection); primary text worker disables HTTP redirects and accepts only 2xx; failure UI gives a generic message instead of detailed worker diagnostics. These are audit findings, not a confirmed diagnosis of the user's device failure.
+- Prayer audit: current branch screen has a one-second countdown child, 15-second parent refresh, date-rollover guard, and yesterday/today/tomorrow schedule resolution. This is chiefly a calculation/refresh refactor, not the larger visible prayer-page redesign requested. Device visual acceptance remains open.
+- Next: add Quran redirect/network/failure diagnostics and deterministic tests; verify signed catalog fetch → package fetch → checksum → install → offline read. Separately deliver the visible prayer-card/layout redesign while preserving calculation, location, alarms and accountability.
+- No merge, main update, Release build, device data mutation, or physical-device acceptance is claimed.
