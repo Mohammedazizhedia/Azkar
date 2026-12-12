@@ -62,7 +62,7 @@ class QuranDownloadCenterRepository(private val context: Context) {
         return QuranDownloadCatalogParser.parse(catalogBytes)
     }
 
-    fun enqueueDownload(catalogUrl: String, item: QuranDownloadCatalogItem, allowMetered: Boolean) {
+    fun enqueueDownload(catalogUrl: String, item: QuranDownloadCatalogItem, allowMetered: Boolean, restartWaitingWork: Boolean = false) {
         require(isTrustedHttpsUrl(catalogUrl))
         check(availableStorageBytes() >= item.sizeBytes + STORAGE_RESERVE_BYTES) {
             "المساحة المتاحة لا تكفي لتنزيل الحزمة."
@@ -113,7 +113,7 @@ class QuranDownloadCenterRepository(private val context: Context) {
 
         WorkManager.getInstance(context).enqueueUniqueWork(
             workName(item.packageId),
-            ExistingWorkPolicy.REPLACE,
+            if (restartWaitingWork) ExistingWorkPolicy.REPLACE else ExistingWorkPolicy.KEEP,
             request
         )
     }
