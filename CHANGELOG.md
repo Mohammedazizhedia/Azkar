@@ -1597,3 +1597,9 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - Confirmed signed Quran catalog v1.2 lists Tanzil Hafs Uthmani v1.1 and Quran.ws Madinah Hafs pages data-v0.7.0; QuranReaderScreen is wired to the Download Center and WorkManager workers.
 - Runtime gaps: unmetered-only is default, primary text worker has redirects disabled, and failure UI lacks detailed worker diagnostics. No device download success is claimed.
 - Prayer dashboard has countdown refresh/rollover improvements but not the larger visible layout redesign. Device acceptance remains open.
+
+ 
+## 2026-12-12 — User-reported Quran update-path finding
+
+- User confirmed both Quran packages download successfully after a clean install, while they did not download after updating the previous installation.
+- Investigation priority changed from general download/source availability to preserving and reconciling download/install state across app updates. Root cause remains unconfirmed; no update-in-place fix is claimed.
