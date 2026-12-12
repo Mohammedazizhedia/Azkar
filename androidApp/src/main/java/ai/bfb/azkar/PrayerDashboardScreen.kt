@@ -359,7 +359,7 @@ internal fun PrayerDashboardScreen(
                                         color = if (isNextPrayer) accent.copy(alpha = .10f) else Color.Transparent,
                                     ) {
                                         Row(
-                                            Modifier.fillMaxWidth().padding(horizontal = 13.dp, vertical = 10.dp),
+                                            Modifier.fillMaxWidth().padding(horizontal = 13.dp, vertical = 7.dp),
                                             verticalAlignment = Alignment.CenterVertically
                                         ) {
                                             Text("●", color = if (isNextPrayer) accent else muted, fontSize = 10.sp)
@@ -367,7 +367,7 @@ internal fun PrayerDashboardScreen(
                                             Text(prayer.arabicLabel, color = if (isNextPrayer) accent else text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
                                             if (isNextPrayer) Text("القادمة", color = accent, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                                             Spacer(Modifier.width(12.dp))
-                                            Text(today.prayerTime(prayer).format(formatter), color = text, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                                            Text(today.prayerTime(prayer).format(formatter), color = text, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                                         }
                                     }
                                 }
