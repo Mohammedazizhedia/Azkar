@@ -1439,3 +1439,73 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - Existing Quran/Mushaf reader routing is preserved; no redesign or unrelated catalog workflow was transplanted.
 - Current branch has not yet passed exact-head CI. No merge, APK, Release output, or device acceptance is claimed.
 - Detailed file inventory and validation gates: [Daily Plan PR #80 integration handover](DAILY_PLAN_PR80_INTEGRATION_HANDOVER_2026-12-10.md).
+
+
+## Handover — hierarchical user-group UI integration (2026-12-12)
+- Continue on `rebuild/clean-application-2026-12-11`, PR #124 Draft, from exact head `f7dd752996d0d55c09bf7f7bf73e435a3112cd85`.
+- Exact-head CI run [48891240600](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48891240600) passed Kotlin/unit tests, Android test compilation, Kotlin compilation, Lint, Quran source-package validation and stable Debug-keystore verification. APK job was skipped; no APK/Release was created.
+- MainActivity audit confirms two V1-backed user-group UI flows: batch selection and Settings management. Both contain direct V1 reads and writes (load, reorder, upsert, delete). The V2 repository/controller and selection resolver are not yet connected to either flow.
+- Next change must convert both flows together. Do not introduce V2 UI writes while any V1 mutation callsite remains.
+- Target UI: expandable root/subgroup hierarchy; create, rename, reorder and reparent; member add/remove/move; explicit confirmation for subtree deletion; batch selection uses V2 root/subgroup semantics.
+- Preserve legacy group IDs, Dhikr IDs, membership order, timestamps, descriptions and colors. Never delete canonical Dhikr records or reset progress.
+- Do not read/write real device preferences or run migration; prepare backup-backed read-only inspection only after code and CI validation.
+- Keep main unchanged, PR #124 unmerged, no APK/Release unless explicitly requested.
+
+
+## Handover — approved single-owner group-management architecture (2026-12-12)
+- User approved consolidating similar functionality into one canonical destination. See `docs/rebuild/DECISION_SINGLE_OWNER_FEATURE_ARCHITECTURE_2026-12-12.md`.
+- Settings → Dhikr Management owns group creation/edit/reorder/reparent/member operations and confirmed subtree deletion.
+- Selection UI is limited to hierarchy browsing, expand/collapse and selection, with a lightweight “Manage groups” shortcut. No embedded editor or group writes.
+- Counter/focus screens keep count/progress and route management shortcuts to the canonical destination.
+- Implement lazily; share V2 domain/controller/state, not a heavyweight composed screen. Avoid repeated reads/recomposition and preserve stable IDs/progress.
+- Next: convert both MainActivity V1 flows together; eliminate all V1 writes in the same patch, then test hierarchy, selection, state refresh, RTL/responsive layout and exact-head CI. No device migration/write is authorized.
+- Latest exact-head CI run 48896884933 passed; APK job skipped. No APK/Release, merge or main update.
+
+
+## Exact-head CI checkpoint — 2026-12-12
+
+- Commit verified: `3830b1a9dbdceb0993f3b56b9a3bfa76b65f7323` on `rebuild/clean-application-2026-12-11`.
+- GitHub Actions run [#48898828764](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48898828764) completed successfully.
+- Stable Debug-keystore verification: success.
+- Kotlin, tests, lint, and Quran source-package validation: success; no failed steps reported.
+- Update-compatible Debug APK job: skipped by policy. No APK or Release artifact was produced.
+- The run validates this exact source head only. It does not establish physical-device acceptance or complete the Dhikr Management UI migration.
+
+## 2026-12-12 — Coordinated V2 user-group UI integration
+
+- Replaced both MainActivity V1 custom-group flows together: the Settings → Groups section now hosts the V2 management panel, and batch selection reads the V2 tree and uses UserDhikrGroupTreeSelection.
+- Removed all SharedPreferencesCustomDhikrGroupRepository, CustomDhikrGroupSelection, and inline V1 group-editor/mutation references from MainActivity.kt. No V1 UI writer remains there.
+- Added the hierarchical management panel: create root/subgroups, expand/collapse, rename, description/color editing, sibling ordering, subgroup reparenting, member search, add/remove, ordering, moving a dhikr between groups, and confirmed subtree deletion. Canonical dhikr records and counter progress are not deleted by group operations.
+- Added controller commands for validated group details, dhikr ordering, and atomic membership replacement. Membership edits now use one repository save rather than one write per selected dhikr.
+- Batch selection is read-only for custom groups; selecting a root includes its direct subgroup members and selecting a subgroup includes only its own members.
+- No device preferences were read or migrated; V2 legacy conversion remains in-memory until a user-initiated save. No APK, Release, merge, or main update.
+- Current code head at this checkpoint: 5c211156caa7699857d06473924ba3f6ed1b6be3. Exact-head CI run [48902323163](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48902323163) is pending behind the earlier verification run; do not treat the UI batch as validated until its exact-head run succeeds.
+- Remaining: CI result, on-device phone/tablet review, accessibility/RTL checks, and explicit backup-first migration acceptance.
+
+## Debug APK build request — 2026-12-12
+
+- The user requested a downloadable Debug APK from the current rebuild branch.
+- Workflow run #2743 validated the source and signing certificate, but its `build_debug_apk` dispatch input was not enabled; therefore no APK artifact was produced by that run.
+- A subsequent push-triggered build is requested using the workflow's documented `[build]` commit-message gate. Preserve Debug-only output, current package/version/build identity and the pinned update-compatible signing certificate. Do not create a Release artifact or merge PR #124.
+
+
+## 2026-12-12 — Current continuation point
+
+- Branch: `rebuild/clean-application-2026-12-11`; PR #124 remains draft/unmerged; `main` is protected from this work.
+- Prayer automation domain models/rules have been separated from Android persistence and system scheduling. Check exact-head CI for the extraction commit before continuing.
+- Next: extract the Prayer section UI from `MainActivity` without changing repository ownership, saved settings, navigation callbacks, or the time resolver; then complete prayer source-version comparison and device acceptance.
+- Do not create an APK unless explicitly requested or technically necessary. Current priority is source migration and no-APK validation.
+
+
+## 2026-12-12 — Migration commit reference
+
+- Prayer automation domain extraction: `3db1cf0325bad48627f3bffa6f5935669db51d46`.
+- The currently successful no-APK quality job #2765 covers only parent `214470d`; run exact-head validation for the extraction commit before the next code refactor.
+- No new APK build should be initiated unless the user requests it or a technical requirement makes it necessary.
+
+
+## 2026-12-12 — APK build policy
+
+- Removed automatic APK assembly from pull-request and commit-message triggers.
+- Debug APK production now requires the explicit Actions `workflow_dispatch` input `build_debug_apk=true`.
+- Routine migration commits and their Kotlin/test/lint verification must not produce APKs unless the user explicitly asks or a technical need is established.

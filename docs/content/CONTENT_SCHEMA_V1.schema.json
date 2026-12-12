@@ -213,6 +213,26 @@
             "null"
           ]
         },
+        "occasionTriggers": {
+          "type": ["array", "null"],
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "type"],
+            "properties": {
+              "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$"},
+              "type": {"enum": ["islamic_event", "hijri_month", "hijri_date", "hijri_day_range", "weekday"]},
+              "eventKey": {"type": ["string", "null"]},
+              "hijriMonth": {"type": ["integer", "null"], "minimum": 1, "maximum": 12},
+              "hijriDay": {"type": ["integer", "null"], "minimum": 1, "maximum": 30},
+              "startHijriDay": {"type": ["integer", "null"], "minimum": 1, "maximum": 30},
+              "endHijriDay": {"type": ["integer", "null"], "minimum": 1, "maximum": 30},
+              "weekdayIso": {"type": ["integer", "null"], "minimum": 1, "maximum": 7},
+              "labelAr": {"type": ["string", "null"]},
+              "sourceReference": {"type": ["string", "null"]}
+            }
+          }
+        },
         "repetition": {
           "type": "object",
           "additionalProperties": false,

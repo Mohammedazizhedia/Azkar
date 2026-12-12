@@ -1,3 +1,91 @@
+## Exact-head CI repair checkpoint — 2026-12-11
+
+- Run `48856758079` confirmed stable Debug-keystore verification and Quran source-package validation succeeded; Kotlin compile failed on two integration omissions: missing placement occasionTriggers wiring and missing `IslamicCalendarEngine.dayFor`.
+- Repair batch adds the optional trigger field through model/codec/strict validator/schema and restores the day resolver API with focused tests.
+- This is a compile repair only; groupOrder remains excluded, user-owned group persistence/preferences remain untouched, and no APK is produced.
+- Branch remains isolated; `main` is unchanged. Re-run exact-head CI before acceptance.
+
+---
+
+## Executable migration checkpoint — 2026-12-11
+
+- First application-code migration committed: `d8a78eced7e73c3f3b952bccebf734ccaf02bdf0` on `rebuild/clean-application-2026-12-11`.
+- Added Kotlin/JVM `:core-domain` and moved V1 content models, JSON codec, strict validator, plus pure model/validator tests. Existing package names and V1 JSON contract remain unchanged.
+- Android app now depends on `:core-domain`; importer/V11 fixture integration test remains in `androidApp` because the importer and bundled asset are still app-owned.
+- Draft PR #124 opened for exact-head verification. CI run `48831295922` queued/in progress at last check; no passing result claimed yet.
+- No APK or Release artifact produced. `main` remains unchanged at `189c471dcf6932bc8c57a896dddc6657093b8651`; no user-data/preferences/content assets or application identity changed.
+- Next: resolve any exact-head CI failures, then extract the next dependency-safe pure domain slice. Do not bulk-move MainActivity or Android services before call-site and lifecycle mapping.
+
+---
+
+## Clean rebuild — optimization gate checkpoint (2026-12-11)
+
+- Added mandatory standard: `docs/rebuild/ARCHITECTURE_OPTIMIZATION_STANDARD.md`.
+- All workstreams must review architecture, responsiveness, memory, CPU/battery, storage, network/offline, security, reliability, accessibility, RTL/LTR, compatibility and maintainability before migration.
+- Numeric performance budgets are not fabricated; first establish repeatable baselines on representative phone/tablet devices, then set measurable thresholds.
+- Current implementation status is unchanged: no application source has been migrated; no tests/build/CI/APK/device acceptance were performed in this documentation batch.
+- Build policy remains unchanged: no build/APK work until separately authorized; Debug only if later authorized; no Release output.
+
+---
+
+## Clean rebuild — latest verified checkpoint (2026-12-11)
+
+- Active branch: `rebuild/clean-application-2026-12-11`.
+- Immutable source baseline: `main@189c471dcf6932bc8c57a896dddc6657093b8651`; `main` remains unchanged at that SHA.
+- V1 contract audit report was committed as `c391d05808ea79192a225ca791f9101251fc7393`; subsequent commits in this batch only updated governance documentation.
+- Baseline inventory: 343 files / 463 tree entries; 108 branches; 96 PRs returned in the observed GitHub listings.
+- Android baseline: one `:androidApp` module; Kotlin 2.0.21, AGP 8.7.3, JDK 17, SDK 35 / min 26; app ID `ai.bfb.azkar`, version `0.3.0-dev`, build 10.
+- MainActivity baseline: 8,377 lines. Decomposition map exists; call-site/state graph remains incomplete.
+- Group/content domain: Pass B review completed. PR #123 group model = REWORK; PR #122 opaque groupOrder = REWORK; placement operations = DEFER/REWORK; existing custom groups = preserve as legacy input.
+- Target ownership: source taxonomy stays in versioned content package; user groups and all personal progress/settings stay in separate user-owned storage.
+- V2 content contract is drafted in `docs/rebuild/CONTENT_PACKAGE_V2_DESIGN.md`; draft JSON Schema and synthetic fixture are committed under `docs/rebuild/drafts/`. JSON Schema semantic validation, real V1 golden fixtures, and implementation remain pending.
+- PR #122 importer review: explicit timing/occasion metadata and no-invented-ijtihadi-count behavior are valuable; generic `ذكر` title fallback is a regression. Both JSON/XLSX importer candidates are REWORK until useful fallback labels and fixture coverage are restored.
+- Exact-head CI verified: PR #122 run `48786019437` FAILED. Root cause localized to `MainActivity.kt:4557:5`: `ModalBottomSheet` in `AppearanceSheet` is called without the required experimental Material API opt-in; both Debug and Release Kotlin compile tasks failed. The APK job was skipped. PR #123 run `48810070199` PASSED verification; APK job skipped. Neither result is CI for the clean rebuild branch. PR #123 run `48810070199` PASSED its Kotlin/tests/lint verification; APK job skipped. Neither result is CI for the clean rebuild branch.
+- No application source code migrated or modified. No build, CI, APK, device test, merge, archive deletion, or release is claimed.
+- Next: finalize V2 schema/fixtures, map every V1 importer/exporter and preference key, then proceed to clean architecture skeleton.
+
+---
+
+# Azkar — Project State (Clean Rebuild)
+
+**Updated:** 2026-12-11 (Egypt time)  
+**Active branch:** `rebuild/clean-application-2026-12-11`  
+**Source baseline:** `main@189c471dcf6932bc8c57a896dddc6657093b8651`
+
+## Current objective
+Rebuild Azkar on a clean, isolated branch by double-reviewing all candidate files/features and migrating only proven, compatible work. The original `main` baseline and historical branches remain read-only references until acceptance.
+
+## Verified governance state
+- Dedicated branch exists: `rebuild/clean-application-2026-12-11`.
+- Branch was created from the exact `main` commit `189c471dcf6932bc8c57a896dddc6657093b8651`.
+- The original `main` branch was not modified by this initialization.
+- No whole-PR import is authorized by default; PR #122 is not to be copied wholesale.
+- Previously identified comparison scope included 64 files; that is a starting review set, not proof that the entire repository inventory is complete.
+- Two-pass review is mandatory for every migration candidate.
+- Old code/data may be archived or deleted only after new-build acceptance and verified archival.
+
+## Protected invariants
+- Preserve all approved user-facing functionality and user data.
+- Preserve offline-first behavior, Arabic RTL, accessibility, phone/tablet usability, and content provenance.
+- Preserve application ID, signing identity, VERSION and BUILD_NUMBER unless the user explicitly approves a change.
+- Debug-only build policy remains in force; do not produce Release artifacts.
+- Religious content remains subject to independent editorial/source verification; technical import validation is not religious authentication.
+- Do not claim build, CI, APK, installation, device acceptance, merge, or deletion without exact evidence.
+
+## Work status
+- Roadmap: initialized in `ROADMAP.md`.
+- File-level decision ledger: `docs/rebuild/FILE_MIGRATION_LEDGER.md`.
+- Rebuild protocol: `docs/rebuild/REBUILD_PROTOCOL.md`.
+- Task tracker: `TASK_TRACKER.md`.
+- Inventory: pending.
+- Migration: not started.
+- Build/test: not run as part of this initialization.
+
+## Next action
+Complete a full repository/branch/PR inventory, then populate the migration ledger with evidence-backed candidates before changing application source.
+
+---
+
 > **Current project memory index:** [docs/MEMORY_INDEX.md](docs/MEMORY_INDEX.md). Use it for cross-workstream routing; verify live GitHub/CI state before acting.
 
 ## قرار مرجعي موثق — موسوعة الأذكار V11 (2026-12-10)
@@ -2247,3 +2335,259 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Two reminder replay test fixtures now use a positive synthetic timestamp large enough to cover their 12-hour/6-hour look-back windows; production time validation was not relaxed.
 - Quran reader routing is preserved from main; no Mushaf redesign or PR #80 Quran publisher/workflow transplant.
 - **Status: integration branch only; exact-head CI and review pending. No merge, APK build, Release build, or device acceptance is claimed.**
+
+## Verified checkpoint — V1 content and user-data contract audit (2026-12-11)
+
+- Added `docs/rebuild/CONTENT_V1_CONTRACT_AUDIT_2026-12-11.md` after inspecting exact baseline blobs for V1 models, JSON codec, runtime validator, V1 JSON Schema, encyclopedia JSON importer, XLSX importer, selected-record exporter, custom-group persistence, and Dhikr personalization.
+- V1 package invariants: unique canonical Dhikr IDs, unique placement IDs, valid placement-to-Dhikr references, strict object-field validation, and count-policy validation. V1 taxonomy remains duplicated inline on placements and lacks a package-wide canonical group graph consistency check.
+- User groups remain separate from source content: SharedPreferences file `azkar_custom_groups`, key `custom_dhikr_groups_v1`; personalization file `azkar_dhikr_personalization` with `edit_<id>` and `order_<scope>` keys. These are protected legacy inputs; no destructive migration is approved.
+- Current `DhikrExporter` JSON path serializes selected records by converting them through CSV import into a new draft package. It is not a full-fidelity backup of the source package; define a separate package backup/restore contract.
+- V1 model/codec/schema/validator should remain available unchanged as a compatibility surface; implement V2 through explicit version dispatch and parity tests.
+- Evidence boundary: static source inspection only. No tests, schema semantic validation, build, CI, APK, device test, or application source migration occurred.
+- Next: inspect importer/exporter call sites and actual persisted preference usage; construct real V1 golden fixtures and V2 positive/negative fixtures; then complete architecture/data contract review.
+
+
+
+## Clean rebuild — executable migration update (2026-12-11)
+
+- Active branch: `rebuild/clean-application-2026-12-11`; immutable baseline remains `main@189c471dcf6932bc8c57a896dddc6657093b8651`.
+- Latest branch/PR #124 head: `ca1e76d7700e97007a31618d0b5dda5c0f3d8666`; PR remains Draft and targets `main`. The original `main` branch remains unchanged.
+- Extracted the V1 content domain, Daily Plan engine, user-owned custom-group model, Quran package/Wird domain, app settings contracts, and prayer/calculation/date domain into Kotlin/JVM `:core-domain`.
+- Latest verified tree count in `:core-domain`: 15 production Kotlin files and 15 Kotlin test files. These are file counts, not feature-completion or quality percentages.
+- Prayer migration commits: `4310b781d65226ef489c15168a5fed45bf048f2b`, `685b152e2d83f88f4f09c0c5a0b0d3e2f3a5974a`, and `ca1e76d7700e97007a31618d0b5dda5c0f3d8666`.
+- Exact-head Actions run `48836356202` was pending at this checkpoint; earlier runs on superseded heads were cancelled or still running. No passing result is claimed for the current head.
+- No APK was produced. No Release output, merge, device acceptance, archive deletion, user-data migration, package ID, version/build, or signing change is claimed.
+- Next: verify exact-head CI, resolve any compile/test/lint failures, then continue with dependency-safe pure domain slices and architecture-boundary review.
+
+
+## Clean rebuild — latest executable migration checkpoint (2026-12-11)
+
+- Active branch and Draft PR #124 head: `91e37c7322882aadcb348f249dc92e9753a50f92` at the time of this checkpoint.
+- Immutable baseline and unchanged `main`: `189c471dcf6932bc8c57a896dddc6657093b8651`.
+- `:core-domain` now contains 18 production Kotlin files and 18 Kotlin test files, including content, Daily Plan, user-group, Quran, settings, prayer, calculation, date, saved-location and widget contracts.
+- Latest migration commits include prayer/domain extractions `4310b781`, `685b152e`, `ca1e76d7`, saved-location extraction `821f6c82`, and widget contracts `91e37c73`.
+- Exact-head CI run `48836749001` was pending at checkpoint. Earlier runs on superseded commits were cancelled; run `48835375283` on `1d36c7a` remained in progress and is not evidence for the current head.
+- No APK, Release artifact, merge, device acceptance, archive deletion, preference migration, user-data mutation, app ID/version/build/signing change is claimed.
+- PR #124 description and rebuild ledger/roadmap/tracker are synchronized with this migration scope.
+
+
+## Clean rebuild — latest domain extraction checkpoint (2026-12-11)
+
+- Latest source head: `3b49ae5fa3ece03eea0f09b049e5b2900e59371b` (documentation sync follows as a separate commit).
+- Added counter progress/repetition rules, counter analytics, Islamic calendar engine, focus session state/summary, smart suggestions and reversible visibility history to `:core-domain` with tests.
+- Added bubble preferences/reducer, selector and activation policy with tests; Android overlay controller/window/service remain app-layer responsibilities.
+- Added pure content import format detection, integrity report, package diff/merger and strict UTF-8 decoding to `:core-domain`. Importer adapters and V11 asset integration tests remain in Android app tests by design.
+- Module inventory after source moves: 32 production Kotlin files + 32 Kotlin test files.
+- Latest exact-head CI is expected to rerun on every new commit; cancelled/superseded runs do not validate this tree. No passing CI/build is claimed.
+- No APK/Release artifact, merge, device acceptance, archive deletion, data migration, app ID/version/build/signing change is claimed.
+
+
+## Prayer dashboard integration verified — 2026-12-11
+
+- Integrated the latest reviewed prayer dashboard chain (#99 → #110 → #111 → #112) into the clean rebuild; branch head at integration: `9f138d38dd8833725ad833798fcc8557f6f99b03`.
+- Dashboard countdown remains independently refreshed every second; parent dashboard refresh aligns to 15-second boundaries, with midnight/date mismatch protection.
+- Extracted `PrayerTimesResolver.kt` and `PrayerExpandableHeader.kt`; added `PrayerDashboardRefreshPolicyTest`.
+- Retained the nullable-coordinate smart-cast fix required by the new module boundary. No prayer settings repository, preference keys, calculation method, persisted settings, app identity, version, or signing data were intentionally changed.
+- Exact-head Actions run [48841446040](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48841446040) completed successfully: Kotlin/tests/lint/Quran-source validation job passed; stable Debug-keystore verification passed; Debug APK job was skipped. No APK was produced.
+- Draft PR #124 remains open; original main is unchanged. Source/CI acceptance only; device-level prayer behavior and full feature acceptance remain pending.
+
+
+## Quran ayah contracts — selective domain migration (2026-12-11)
+- Moved `QuranAyahReflection.kt` and `QuranWordMeaning.kt` with their existing JVM unit tests into `:core-domain`.
+- Both production/test pairs were SHA-identical to immutable `main@189c471dcf6932bc8c57a896dddc6657093b8651` before transfer; package names and APIs remain unchanged.
+- Kept `SharedPreferencesQuranAyahReflectionRepository`, Android reader/rendering, and persistence untouched in `:androidApp`.
+- No Quran text, translation, license metadata, bookmarks, reflections, settings, or user data were changed.
+- Exact-head CI is required before accepting the migration; no APK or Release artifact is produced.
+
+**Current module inventory:** 35 production Kotlin files + 34 Kotlin test files in `:core-domain` after the prepared Quran ayah-contract transfer. Exact-head CI for this latest batch is pending; previous successful CI validates only its own source SHA. Main remains unchanged and PR #124 remains Draft.
+
+
+## Quran offline package model and validation tests (2026-12-11)
+- Moved `QuranOfflinePackage.kt` and its existing `QuranOfflinePackageTest.kt` into `:core-domain` without content changes; both source files were SHA-identical to immutable `main` before transfer.
+- The package contract now sits beside the already-migrated Quran package manifest/ayah models and Quran word-meaning/share contracts. It validates full 114-surah/6,236-ayah distribution, all 604 Madinah pages, 30 Juz, 240 Hizb quarters, exact word offsets, Tajweed ranges and licensed translation coverage.
+- Android Quran package installation/storage, readers, renderers and persisted user settings remain in `:androidApp`; no installed Quran data or user state was modified.
+- Exact-head CI for this additional migration is pending; no APK or Release artifact is produced.
+
+**Prepared module inventory:** 36 production Kotlin files + 35 Kotlin test files in `:core-domain` after this chained source move. This is a file count, not a feature-completion percentage.
+
+
+## Azkar count rules and Hijri occasion domain migration (2026-12-11)
+
+| Source group | Origin | Technical/integration review | Disposition | Evidence |
+|---|---|---|---|---|
+| Ijtihadi count rule engine + 13 unit tests | PR #103 head 810cdc0c17d3d1bbddc9a94e7254c6b64accde97 | Pure Kotlin/JVM; placement override > most-specific matching rule > explicit legacy source-file ijtihadi count > source count; rules match immutable source count; disabled rules ignored; conflicting equal-scope rules rejected. | MIGRATED to core-domain; app persistence/UI remain Android-owned. | Exact-head CI pending. |
+| Hijri occasion matcher/resolver + tests | PR #103 head 810cdc0c17d3d1bbddc9a94e7254c6b64accde97 | Pure Kotlin/JVM; explicit structured triggers only; uses existing IslamicCalendarEngine and content trigger contracts; bounded 1..366 day window and -2..+2 offset. | MIGRATED to core-domain; Android occasion screen and preferences remain app-owned. | Exact-head CI pending. |
+
+Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin test files. This is a file count, not a feature-completion percentage. No user data, persistence keys, app identity, version, signing configuration, or APK outputs were changed.
+
+
+## Hijri trigger dependency repair (2026-12-11)
+- CI `48854930233` failed during Kotlin compilation because the occasion matcher could not resolve `HijriOccasionTrigger` and its enum.
+- Migrated the source-backed trigger contract into `:core-domain` on the staging branch; exact-head CI is still required before acceptance.
+- Prepared core-domain inventory: 40 production Kotlin files + 38 Kotlin test files. This count is not a whole-project migration percentage.
+- No APK was produced, no merge occurred, and `main` remains unchanged.
+
+
+## Verified exact-head CI — 2026-12-11
+
+- Commit e60e4602645d7646543b468fca13f2a69c94ae8c passed workflow run [48858276681](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48858276681).
+- Passed: Quran catalog builder/Ed25519 tests, Quran.ws Hafs QVP pinned-release verification, Tanzil offline source package validation, Android unit tests, Android test Kotlin compilation, Debug/Release Kotlin compilation, and Debug/Release Lint.
+- Stable user-provided Debug signing certificate verification passed.
+- Debug APK job was explicitly skipped; no APK/Release was generated. CI uploaded the test/Lint report artifact.
+- A follow-up commit on work/content-v1-codec-contract-2026-12-11 adds codec round-trip coverage and makes the V1 schema accept null occasionTriggers consistently with the existing validator. It is not yet part of PR #124 and still needs its own CI.
+- PR #124 remains Draft/open; main remains unchanged. Runtime/device acceptance is still pending.
+
+
+## Dhikr placement hardening — staging only (2026-12-11)
+
+- Staging branch work/dhikr-placement-domain-2026-12-11 contains new source taxonomy and placement move/copy domain code plus focused tests.
+- Source taxonomy is distinct from user-owned collections; empty source sections/subgroups are valid. Destination subgroup must exist and belong to the selected section; titles are resolved from taxonomy.
+- Move preserves placement ID and repetition fields; copy uses a new ID. User progress remains external and keyed by placement identity.
+- Position normalization is based on stored position with stable input-index tie handling.
+- No exact-head CI has run for this branch yet. It is not part of PR #124 and must not be called accepted.
+- Existing SharedPreferences custom-group keys and user-group records remain untouched. User-owned hierarchical groups are a separate next domain/data migration.
+
+
+## Hierarchical dhikr management — staging checkpoint (2026-12-11)
+
+- Source taxonomy and placement move/copy operations are staged in work/dhikr-placement-domain-2026-12-11 with focused domain tests. Move preserves placement ID and repetition metadata; copy creates a new placement ID; destination groups are validated against taxonomy.
+- User-owned groups now have a distinct UserDhikrGroupTree model, operations, and strict V2 JSON codec. Empty groups/subgroups are supported; IDs, parent links, sibling positions, timestamps, membership and appearance are validated.
+- LegacyCustomDhikrGroupMigration maps V1 records in their original array order and preserves ID, name, membership, timestamps, description and color. Duplicate legacy names are retained rather than causing data loss.
+- SharedPreferencesUserDhikrGroupRepository reads V2 when present; otherwise it reads the existing V1 repository. Saves atomically write V2 plus a flattened V1 downgrade projection. Empty groups and subgroup structure remain fully represented in V2; V1 projection omits empty roots and flattens subgroup members into their root.
+- A corrupt V2 value is surfaced as an error; the adapter does not silently fall back to V1 or overwrite either key.
+- Exact-head CI has not yet run for this staging branch. No UI/DI call sites are connected and no preference data has been modified on a device.
+
+
+## Hierarchical user-group downgrade conflict guard — 2026-12-11
+- Pre-change exact-head CI run 48862715096 completed successfully: Kotlin/unit tests, Android test compilation, Debug/Release Kotlin compilation, Lint, Quran source validation and stable Debug-keystore verification passed; APK job was skipped.
+- SharedPreferencesUserDhikrGroupRepository now stores SHA-256 of the exact V1 compatibility projection in the same SharedPreferences commit as V1 and V2.
+- When V2 exists, load decodes V2 and verifies that current V1 still matches the recorded projection fingerprint. Missing V1, missing fingerprint, or mismatch throws an explicit fail-closed error; neither stored version is overwritten or automatically selected for reconciliation.
+- Corrupt V2 remains a codec failure before projection checks.
+- Android tests cover changed V1 preservation, missing fingerprint, unchanged projection, and corrupt V2.
+- This protection change requires a new exact-head CI run. Repository is still not connected to DI/UI; no device preferences or user data were read/written; no APK/Release, merge, or main update.
+
+
+## User-group management command layer — 2026-12-11
+- Added `UserDhikrGroupManagementController` in core-domain as the single application-facing command facade for loading and mutating the V2 user-owned hierarchy.
+- Commands cover create, rename, sibling reorder, subgroup reparent, add/remove/move dhikr, and explicit group/subtree deletion. Operations are validated by `UserDhikrGroupOperations` before repository persistence.
+- Added unit tests for persisted hierarchy/stable IDs, reorder/reparent/delete, and no persistence after invalid commands.
+- Existing UI remains V1-backed in two MainActivity paths. Do not enable V2 writes from UI until both paths migrate together; otherwise the V1 fingerprint will correctly report a conflict.
+- Exact-head CI for this batch pending. No device data touched; no APK/Release, merge, or main update.
+
+
+## Exact-head CI and MainActivity group-management audit — 2026-12-11
+- Exact-head CI run [48878583446](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48878583446) passed for commit 41d7f2c6cd7169e114b12af148fb4b9c882cb08f. Kotlin/tests, Android test compilation, Debug/Release Kotlin compilation, Lint, Quran source checks, and stable Debug-keystore verification passed; APK job skipped.
+- MainActivity audit confirms two separate V1-backed UI state owners: batch/custom-group selection and Settings group management.
+- Direct V1 operations across both flows include reads, reorder, upsert and delete. The selection flow also edits member order and group details; Settings owns description/color editing and group delete confirmation.
+- V2 controller is not yet wired to either UI path. Do not permit mixed V1/V2 writes.
+- Next batch: coordinated all-callsite conversion to V2, hierarchy-aware Settings and selection, and regression tests. Device data remains untouched; no APK/Release, merge, or main update.
+
+
+## Hierarchical group selection domain contract — 2026-12-11
+- Added `UserDhikrGroupTreeSelection` to resolve stable Dhikr IDs from V2 hierarchy selections.
+- Root selection includes the root's own Dhikr plus direct subgroup members; subgroup selection is scoped to that subgroup. Overlapping selections deduplicate IDs; empty groups are valid.
+- Four focused unit tests cover root, subgroup, overlap, and empty behavior.
+- This is domain groundwork only; MainActivity still uses V1 UI paths until the coordinated UI conversion. No device data touched.
+
+
+## Verified checkpoint — 2026-12-12
+
+- Active branch head `cfac882e614f1b144397ea96d50ddb51fdfa1f26` passed exact-head CI run [48889416568](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48889416568).
+- Kotlin/unit tests, Android test compilation, Kotlin compilation, Lint, Quran source-package validation, and stable Debug-keystore verification succeeded.
+- Debug APK job was skipped; no APK or Release output was created.
+- The V2 hierarchical selection contract is verified, but not yet connected to MainActivity. Both Settings management and batch-selection UI still use independent V1 repositories; they must be migrated together before any V2 UI write is enabled.
+- Branch remains isolated in Draft PR #124; `main` is unchanged. No device data/preferences were read or modified, and no migration was run.
+- Next execution: inspect exact state/composable boundaries and V2 APIs, then implement the unified V2-backed management and selection UI with tests and exact-head CI.
+
+
+## Verified CI checkpoint — 2026-12-12 (f7dd752)
+- Exact-head workflow [48891240600](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48891240600) completed successfully on `f7dd752996d0d55c09bf7f7bf73e435a3112cd85`.
+- Kotlin/unit tests, Android test compilation, Kotlin compilation, Lint, Quran catalog/QVP/Tanzil validation, and stable Debug-keystore verification passed.
+- APK job was skipped; no APK or Release artifact was produced.
+- MainActivity was re-audited. The batch-selection flow and Settings management flow still use the legacy V1 repository independently, with direct load/reorder/upsert/delete callsites. The V2 controller and tree-selection resolver are domain/storage groundwork only; neither is wired to the UI.
+- Required next step is a single coordinated V1-to-V2 UI conversion. Do not permit V2 UI writes while any legacy V1 mutation path remains active.
+- No device preferences or user data were read or changed; no migration, APK, Release, merge, or main update.
+
+
+## Approved single-owner feature architecture — 2026-12-12
+- User approved one canonical destination for similar functions, with lightweight contextual shortcuts elsewhere.
+- Settings → Dhikr Management is the only group-management/write owner; selection browses/selects the V2 hierarchy and links to the manager; counter/focus retains counting and progress.
+- Management UI is lazy-loaded; screens share the V2 controller/repository and targeted state updates rather than duplicate mutable state.
+- This is an approved decision, not a claim that UI conversion is complete. Both V1-backed call paths remain to be migrated together.
+- Exact-head CI run 48896884933 passed Kotlin/unit tests, Android test compilation, Kotlin compilation, Lint, Quran source validation and stable Debug-keystore verification; APK job skipped. No APK/Release output.
+- No device preferences/data read or changed; no migration, merge, main update, deletion or archive.
+
+
+## Exact-head CI checkpoint — 2026-12-12
+
+- Commit verified: `3830b1a9dbdceb0993f3b56b9a3bfa76b65f7323` on `rebuild/clean-application-2026-12-11`.
+- GitHub Actions run [#48898828764](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48898828764) completed successfully.
+- Stable Debug-keystore verification: success.
+- Kotlin, tests, lint, and Quran source-package validation: success; no failed steps reported.
+- Update-compatible Debug APK job: skipped by policy. No APK or Release artifact was produced.
+- The run validates this exact source head only. It does not establish physical-device acceptance or complete the Dhikr Management UI migration.
+
+## 2026-12-12 — Coordinated V2 user-group UI integration
+
+- Replaced both MainActivity V1 custom-group flows together: the Settings → Groups section now hosts the V2 management panel, and batch selection reads the V2 tree and uses UserDhikrGroupTreeSelection.
+- Removed all SharedPreferencesCustomDhikrGroupRepository, CustomDhikrGroupSelection, and inline V1 group-editor/mutation references from MainActivity.kt. No V1 UI writer remains there.
+- Added the hierarchical management panel: create root/subgroups, expand/collapse, rename, description/color editing, sibling ordering, subgroup reparenting, member search, add/remove, ordering, moving a dhikr between groups, and confirmed subtree deletion. Canonical dhikr records and counter progress are not deleted by group operations.
+- Added controller commands for validated group details, dhikr ordering, and atomic membership replacement. Membership edits now use one repository save rather than one write per selected dhikr.
+- Batch selection is read-only for custom groups; selecting a root includes its direct subgroup members and selecting a subgroup includes only its own members.
+- No device preferences were read or migrated; V2 legacy conversion remains in-memory until a user-initiated save. No APK, Release, merge, or main update.
+- Current code head at this checkpoint: 5c211156caa7699857d06473924ba3f6ed1b6be3. Exact-head CI run [48902323163](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48902323163) is pending behind the earlier verification run; do not treat the UI batch as validated until its exact-head run succeeds.
+- Remaining: CI result, on-device phone/tablet review, accessibility/RTL checks, and explicit backup-first migration acceptance.
+
+ 
+## Authoritative execution checkpoint — 2026-12-12 (Quran + Prayer audit)
+
+- Verified branch head before this documentation update: `1a95973cbccd7d2875b1d3ac6fd06e526f737502`.
+- Exact-head Actions run [48954485235](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48954485235) succeeded: stable Debug signing verification, Kotlin/unit tests, Android test-source compilation, Kotlin compilation, lint, Quran catalog/QVP/Tanzil source validation, and update-compatible Debug APK assembly/signature verification.
+- Debug artifact `azkar-debug-apk-2747` was produced. CI/build success is not physical-device acceptance.
+- Coordinated V2 group-management UI integration is present: MainActivity has one V2 management-panel call and zero references to `SharedPreferencesCustomDhikrGroupRepository` or `CustomDhikrGroupSelection`. Settings owns mutations; batch selection is read-only. Device preferences were not read or migrated.
+- Quran catalog branch `quran-content` contains signed catalog v1.2 and checksum. It lists Tanzil Hafs Uthmani v1.1 and Quran.ws Madinah Hafs data-v0.7.0. QuranReaderScreen opens QuranDownloadCenterDialog; its cards call QuranDownloadCenterRepository.enqueueDownload and schedule category-specific WorkManager workers. Source wiring is confirmed; real-device download/install/offline-read is not.
+- Quran audit risks: metered downloads are opt-in and default to unmetered-only (work can remain queued on a metered connection); primary text worker disables HTTP redirects and accepts only 2xx; failure UI gives a generic message instead of detailed worker diagnostics. These are audit findings, not a confirmed diagnosis of the user's device failure.
+- Prayer audit: current branch screen has a one-second countdown child, 15-second parent refresh, date-rollover guard, and yesterday/today/tomorrow schedule resolution. This is chiefly a calculation/refresh refactor, not the larger visible prayer-page redesign requested. Device visual acceptance remains open.
+- Next: add Quran redirect/network/failure diagnostics and deterministic tests; verify signed catalog fetch → package fetch → checksum → install → offline read. Separately deliver the visible prayer-card/layout redesign while preserving calculation, location, alarms and accountability.
+- No merge, main update, Release build, device data mutation, or physical-device acceptance is claimed.
+
+ 
+## User-reported Quran install comparison — 2026-12-12 09:31Z
+
+- User reports that the two Quran packages did not download after updating the existing app, but both downloaded after deleting the app and performing a clean install.
+- This is a strong differential observation: the content catalog/source and download path can work on the device in a clean-install state. It shifts priority toward update-path state, persisted WorkManager jobs/preferences, package destination/metadata, or storage permission/path migration. It does not yet identify which one caused the failure.
+- Important: uninstalling may erase app-private data. Do not ask the user to uninstall again or repeat this as a troubleshooting step.
+- Next: reproduce update-over-existing-install with the same signed Debug key and preserve app data; inspect WorkManager unique-work policy, persisted download state, package destination/metadata migration, and retry/reconciliation logic. Capture diagnostic state before and after update without deleting packages or user data.
+- User reports that both Quran packages are now downloaded on the clean installation. No claim that update-in-place is fixed.
+
+## Project state — Quran update-path remediation (2026-12-12)
+
+The Download Center now exposes an explicit restart action for persisted ENQUEUED/BLOCKED WorkManager requests. Explicit re-enqueue uses ExistingWorkPolicy.REPLACE so an old queued request can no longer silently win under KEEP. RUNNING work still exposes pause/cancel rather than replacement. Added unit coverage for queued/blocked versus running/terminal state classification. This is a code-level mitigation for the update-in-place symptom, not a confirmed root-cause diagnosis. Exact-head CI and device update-over-existing verification are pending; preserve app data and do not uninstall for diagnosis.
+
+## Verification and prayer UI batch (2026-12-12)
+
+The first exact-head verification run failed because the new WorkManager waiting-state helper was not imported into QuranDownloadCenterDialog.kt. That import was added. During review, unconditional ExistingWorkPolicy.REPLACE was identified as unsafe because repeated taps could replace active work; the repository now defaults to KEEP and accepts restartWaitingWork=true only from the explicit queued/blocked restart action. PrayerCountdownCard received a first visual compaction pass (reduced padding, spacing, type scale and progress-bar height); this is a limited visible improvement, not a full prayer-page redesign. Latest exact-head CI and device verification remain pending.
+
+
+## 2026-12-12 — Verified Debug build and prayer resolver consolidation
+
+- Exact-head workflow [#2761](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48961441113) completed successfully on `aae23295cc7182cf20e78b07e4257d8452204ed4`.
+- Kotlin/unit tests, Android test compilation, Kotlin compilation, Lint, Quran source validation, stable Debug-keystore verification, APK identity/version/signature checks and APK artifact upload all succeeded.
+- Update-compatible Debug artifact: `azkar-debug-apk-2761`; available from the workflow Artifacts section. It is a Debug build, not a Release build.
+- Follow-up prayer refactor commits `48e1ceba7d3af2b96c12770dd8715c3af2616275` and `d4c8928c31f71af9ce3470c50b8cc949f59fad95` remove duplicate timetable construction from Settings by reusing `prayerTimesFor`, and add manual/calculated resolver tests.
+- CI for the follow-up commits is pending. The earlier green run does not validate these later changes.
+- No prayer settings, calculation policy, user data, app ID, version/build number or signing identity changed. PR #124 remains open/Draft; `main` remains unchanged. Full prayer settings UI extraction and device update-in-place Quran acceptance remain pending.
+
+
+## 2026-12-12 — Prayer automation domain boundary
+
+- Extracted Android-independent prayer automation settings/rules and their JVM tests into `:core-domain`.
+- Retained Android storage migration, alarms, receivers, notifications, and DND in `:androidApp`.
+- No persisted preference schema or user data changed. Exact-head source validation remains pending; no APK was built.
+
+
+## 2026-12-12 — Prayer automation extraction commit
+
+- Source migration commit: `3db1cf0325bad48627f3bffa6f5935669db51d46` on `rebuild/clean-application-2026-12-11`.
+- Workflow #2765's successful no-APK quality job tested parent `214470d`, not this extraction commit. The new commit remains unvalidated by exact-head CI.
+- No APK was requested or included in this commit.

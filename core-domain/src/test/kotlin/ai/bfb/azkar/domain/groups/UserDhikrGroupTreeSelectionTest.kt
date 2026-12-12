@@ -1,0 +1,87 @@
+package ai.bfb.azkar.domain.groups
+
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+class UserDhikrGroupTreeSelectionTest {
+    @Test
+    fun selectingRootIncludesOwnAndSubgroupDhikrIds() {
+        val tree = UserDhikrGroupTree(
+            listOf(
+                group("morning", null, 0, listOf("a")),
+                group("morning-home", "morning", 0, listOf("b", "shared")),
+                group("morning-travel", "morning", 1, listOf("c"))
+            )
+        )
+
+        assertEquals(
+            setOf("a", "b", "shared", "c"),
+            UserDhikrGroupTreeSelection.resolveDhikrIds(tree, setOf("morning"))
+        )
+    }
+
+    @Test
+    fun selectingSubgroupDoesNotIncludeSiblingsOrParentMembers() {
+        val tree = UserDhikrGroupTree(
+            listOf(
+                group("morning", null, 0, listOf("a")),
+                group("home", "morning", 0, listOf("b")),
+                group("travel", "morning", 1, listOf("c"))
+            )
+        )
+
+        assertEquals(
+            setOf("c"),
+            UserDhikrGroupTreeSelection.resolveDhikrIds(tree, setOf("travel"))
+        )
+    }
+
+    @Test
+    fun overlappingRootAndSubgroupSelectionDeduplicatesStableDhikrIds() {
+        val tree = UserDhikrGroupTree(
+            listOf(
+                group("morning", null, 0, listOf("a")),
+                group("home", "morning", 0, listOf("a", "b"))
+            )
+        )
+
+        assertEquals(
+            setOf("a", "b"),
+            UserDhikrGroupTreeSelection.resolveDhikrIds(tree, setOf("morning", "home"))
+        )
+    }
+
+    @Test
+    fun emptySelectionAndEmptyGroupsResolveSafely() {
+        val tree = UserDhikrGroupTree(
+            listOf(
+                group("empty-root", null, 0, emptyList()),
+                group("empty-child", "empty-root", 0, emptyList())
+            )
+        )
+
+        assertEquals(
+            emptySet<String>(),
+            UserDhikrGroupTreeSelection.resolveDhikrIds(tree, emptySet())
+        )
+        assertEquals(
+            emptySet<String>(),
+            UserDhikrGroupTreeSelection.resolveDhikrIds(tree, setOf("empty-root"))
+        )
+    }
+
+    private fun group(
+        id: String,
+        parentId: String?,
+        position: Int,
+        dhikrIds: List<String>
+    ) = UserDhikrGroup(
+        id = id,
+        name = id,
+        dhikrIds = dhikrIds,
+        createdAtEpochMillis = 1,
+        updatedAtEpochMillis = 1,
+        parentId = parentId,
+        position = position
+    )
+}

@@ -1,3 +1,50 @@
+## Latest executable migration checkpoint — 2026-12-11
+- First real source migration: `d8a78eced7e73c3f3b952bccebf734ccaf02bdf0`, PR #124.
+- Kotlin/JVM `:core-domain` now owns V1 content models, JSON codec, strict validator and pure model/validator tests; Android app depends on it. Existing package names and V1 wire format retained.
+- V11 importer/asset integration remains app-layer; no user data, preference keys, content assets, app ID or version changed.
+- Exact-head CI run `48831295922` queued/in progress at last check; no test/build success claimed.
+
+## Latest clean-rebuild truth — optimization gate (2026-12-11)
+- Mandatory cross-workstream standard: `docs/rebuild/ARCHITECTURE_OPTIMIZATION_STANDARD.md`.
+- Apply before migration to MainActivity decomposition and every feature/platform workstream. Numeric performance budgets await reproducible device baselines; do not guess thresholds.
+- No app source migration, test, build, CI, APK or device acceptance occurred in this batch.
+
+## Latest clean-rebuild truth — 2026-12-11
+- Active branch: `rebuild/clean-application-2026-12-11`; immutable main baseline: `189c471dcf6932bc8c57a896dddc6657093b8651`.
+- Group/content Pass B completed; PR #123 group model and PR #122 opaque groupOrder require REWORK. See `docs/rebuild/ADR-RB-002-GROUP-TAXONOMY.md`.
+- V2 contract and draft artifacts: `docs/rebuild/CONTENT_PACKAGE_V2_DESIGN.md`, `docs/rebuild/drafts/`; schema semantic validation and real V1 fixtures pending.
+- PR #122 importer slices remain REWORK: keep timing/occasion and explicit count provenance; restore differentiated fallback titles.
+- PR #122 exact-head CI run `48786019437` failed because `AppearanceSheet` calls experimental Material3 `ModalBottomSheet` at `MainActivity.kt:4557` without an opt-in annotation; Debug and Release Kotlin compile tasks failed. PR #123 run `48810070199` passed. Neither is a rebuild-branch check.
+- No app source migration, build, APK, or device acceptance on the rebuild branch.
+- Next: correct and reverify PR #122's opt-in on its source branch only if selected, validate V2 schema semantically, and complete V1 importer/exporter + preference migration matrix.
+
+# Azkar — Project Memory Index
+
+**Updated:** 2026-12-11 (Egypt time)  
+**Active workstream:** Clean rebuild on `rebuild/clean-application-2026-12-11`  
+**Immutable source baseline:** `main@189c471dcf6932bc8c57a896dddc6657093b8651`
+
+> Clean-rebuild routing: read `PROJECT_STATE.md`, `ROADMAP.md`, `TASK_TRACKER.md`, and `docs/rebuild/REBUILD_PROTOCOL.md` before implementation. File-level decisions belong only in `docs/rebuild/FILE_MIGRATION_LEDGER.md`. The original main branch and legacy PRs remain read-only evidence until acceptance.
+
+## Current rebuild truth
+- Dedicated branch exists from the exact main baseline; initialization documentation is committed.
+- No source migration has been approved or performed yet.
+- Do not import PR #122 wholesale. The previously identified 64-file comparison scope is an initial candidate set, not a completed full-repository inventory.
+- Every candidate requires two documented reviews and an explicit disposition.
+- No old material may be deleted until functional parity, technical acceptance, target-device checks, and archive verification are complete.
+- Preserve package/signing/version identity, offline-first behavior, user data, RTL, accessibility, and content provenance.
+- Debug-only policy remains; do not build or produce Release output without separate authorization.
+
+## Active canonical records
+- Project state: `PROJECT_STATE.md`
+- Roadmap: `ROADMAP.md`
+- Task tracker: `TASK_TRACKER.md`
+- Rebuild protocol: `docs/rebuild/REBUILD_PROTOCOL.md`
+- File migration ledger: `docs/rebuild/FILE_MIGRATION_LEDGER.md`
+- Changelog: `CHANGELOG.md`
+
+---
+
 # Azkar — Project Memory Index
 
 **Updated:** 2026-12-10 (Egypt time)  
@@ -72,3 +119,10 @@ Dropbox remains the original location for the V10 workbook, V11 source JSON, leg
 ## 8. Evidence boundary
 
 This is a documentation-only refresh. No app source, package ID, version/build identity or signing material is changed. No APK/build or physical-device test is performed. The original #74 branch remains unmerged and unchanged.
+
+## 2026-12-11 — V1 content contract audit
+- Read `docs/rebuild/CONTENT_V1_CONTRACT_AUDIT_2026-12-11.md` before changing content models, import/export, user groups, or personalization.
+- Preserve V1 models/codec/schema as a compatibility surface; V2 must use explicit schema-version dispatch.
+- User groups and personalization are user-owned preferences, not source-package taxonomy. Legacy keys must be preserved and migrated non-destructively.
+- Current JSON export is selected-record interchange, not full-package backup. Do not describe it as lossless backup.
+- No source migration or tests were performed in this audit batch.
