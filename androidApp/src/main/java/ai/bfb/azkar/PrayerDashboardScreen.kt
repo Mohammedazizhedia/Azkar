@@ -802,23 +802,23 @@ private fun PrayerCountdownCard(
         color = surface,
     ) {
         Column(
-            Modifier.fillMaxWidth().padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(9.dp)
+            Modifier.fillMaxWidth().padding(horizontal = 13.dp, vertical = 11.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Text("الصلاة القادمة", color = muted, fontSize = 11.sp)
-                    Text(next.name.arabicLabel, color = text, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text("الصلاة القادمة", color = muted, fontSize = 10.sp)
+                    Text(next.name.arabicLabel, color = text, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                 }
-                Text(next.at.format(formatter), color = accent, fontSize = 34.sp, fontWeight = FontWeight.ExtraBold)
+                Text(next.at.format(formatter), color = accent, fontSize = 29.sp, fontWeight = FontWeight.ExtraBold)
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Text("المتبقي على الأذان", color = muted, fontSize = 11.sp)
-                Text("${hours.toString().padStart(2, '0')} س  ${minutes.toString().padStart(2, '0')} د  ${remainingSeconds.toString().padStart(2, '0')} ث", color = text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                Text("المتبقي على الأذان", color = muted, fontSize = 10.sp)
+                Text("${hours.toString().padStart(2, '0')} س  ${minutes.toString().padStart(2, '0')} د  ${remainingSeconds.toString().padStart(2, '0')} ث", color = text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Text("الصلاة السابقة", color = muted, fontSize = 11.sp)
-                Text("${lastPrayer.name.arabicLabel} • ${lastPrayer.at.format(formatter)} • منذ ${lastPrayer.elapsed.toHours()} س ${(lastPrayer.elapsed.seconds % 3600) / 60} د", color = text, fontSize = 11.sp, fontWeight = FontWeight.Medium)
+                Text("الصلاة السابقة", color = muted, fontSize = 10.sp)
+                Text("${lastPrayer.name.arabicLabel} • ${lastPrayer.at.format(formatter)} • منذ ${lastPrayer.elapsed.toHours()} س ${(lastPrayer.elapsed.seconds % 3600) / 60} د", color = text, fontSize = 10.sp, fontWeight = FontWeight.Medium)
             }
             val nextIqamaSetting = automation.iqamaSettingFor(next.name)
             val nextIqamaAt = nextIqamaSetting.reminderAt(next.at)
@@ -843,13 +843,13 @@ private fun PrayerCountdownCard(
             }
             LinearProgressIndicator(
                 progress = { (elapsedSeconds.toFloat() / intervalSeconds.toFloat()).coerceIn(0f, 1f) },
-                modifier = Modifier.fillMaxWidth().height(6.dp).clip(CircleShape),
+                modifier = Modifier.fillMaxWidth().height(4.dp).clip(CircleShape),
                 color = accent,
                 trackColor = muted.copy(alpha = .16f)
             )
             HorizontalDivider(color = muted.copy(alpha = .16f))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Text(settings.locationLabel, color = muted, fontSize = 10.sp)
+                Text(settings.locationLabel, color = muted, fontSize = 9.sp)
                 Text(ArabicDashboardDate.weekday(now.toLocalDate()) + " • " + ArabicDashboardDate.gregorian(now.toLocalDate()) + " • " + ArabicDashboardDate.hijriUmmAlQura(now.toLocalDate()) + " هـ", color = muted, fontSize = 10.sp)
             }
             Text("التوقيت المحلي • ${now.zone.id}", color = muted, fontSize = 9.sp)
