@@ -1539,3 +1539,5 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - GitHub Actions lookup for the latest exact commit returned no workflow runs for either pull_request or push. Do not claim compilation/tests/CI passed until an exact-head run is observed.
 - This is limited to `QuranOfflinePackageRepository` and does not identify the root cause of the two-package update-over-existing issue. Preserve user data; no uninstall, APK, merge, or main update.
 - Next: obtain exact-head no-APK CI, fix any failures, then plan on-device update-over-existing tests for each Quran package independently.
+
+- Follow-up safety guard committed as `1f491dda3475f4b68256d7836238d6b0f472eca3`: installation now refuses to clear a backup while an existing active file is invalid/unreconciled. Keep the prior backup intact in that case.

@@ -2630,3 +2630,5 @@ The first exact-head verification run failed because the new WorkManager waiting
 - Added JVM tests for backup-only restoration, active+backup precedence, corrupt-active+valid-backup recovery, and refusing to promote staging when active and backup are invalid.
 - Source commits: `79bbd5e` and `4b5c419` on the rebuild branch. GitHub Actions returned no run for the exact latest commit at the time of this checkpoint; tests and compilation are therefore not yet CI-verified.
 - This hardens text-package replacement only. It does not prove or resolve the separate two-package update-over-existing download symptom. Device verification with app data preserved remains pending; no APK, PR merge, or main update was performed.
+
+- Follow-up safety review: if active and backup cannot be reconciled, install now aborts rather than deleting a possibly valid backup. Latest source commit: `1f491dd`.

@@ -1655,3 +1655,5 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - Removing an installed text package now also removes backup and staging files to prevent unintended resurrection.
 - Added four JVM recovery tests covering backup-only, active+backup, corrupt-active+valid-backup, and invalid candidates with a valid staging file.
 - Commits: `79bbd5e`, `4b5c419`. Exact-head CI has not yet run; no test pass is claimed. No APK was built.
+
+- Follow-up guard: installation aborts without deleting a backup if an existing active file remains invalid or unreconciled.
