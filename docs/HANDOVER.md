@@ -1528,3 +1528,14 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - Confirmed explicit restart uses REPLACE only for ENQUEUED/BLOCKED work; normal enqueue remains KEEP. Worker uses a cache `.part` file, range resume, signed catalog metadata, SHA-256 verification and then calls the package installer.
 - Identified a separate crash window in `QuranOfflinePackageRepository.install`: after renaming the old package to `.bak` and before promoting staging, process death can leave the active package path absent. Current `load()` does not recover that backup. No dedicated installer recovery test was found.
 - This is a code-review finding, not a proven root cause of the update-in-place symptom. Add recovery and deterministic tests before marking install resilience complete.
+
+
+## Quran text-package recovery implementation — 2026-12-12
+
+- Latest source commit: `4b5c41944874b72541af43ec52b76cbf8bec24fa` on `rebuild/clean-application-2026-12-11`.
+- `QuranPackageFileRecovery` validates active/backup candidates using the full package decoder. A valid active file takes precedence; otherwise a valid backup is restored, with invalid active bytes quarantined. A staging file is never promoted by recovery.
+- Install now validates persisted staging and activated archive bytes before removing the previous backup. Explicit package removal also removes backup and staging files.
+- Added `QuranPackageFileRecoveryTest` with four JVM tests. These tests have been authored but are not yet reported as executed.
+- GitHub Actions lookup for the latest exact commit returned no workflow runs for either pull_request or push. Do not claim compilation/tests/CI passed until an exact-head run is observed.
+- This is limited to `QuranOfflinePackageRepository` and does not identify the root cause of the two-package update-over-existing issue. Preserve user data; no uninstall, APK, merge, or main update.
+- Next: obtain exact-head no-APK CI, fix any failures, then plan on-device update-over-existing tests for each Quran package independently.

@@ -1721,8 +1721,13 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 
 ## Quran package install crash-recovery follow-up — 2026-12-12
 
-- [ ] Add recovery for interrupted text-package replacement when the previous package was renamed to `.bak` but staging was not promoted before process death.
-- [ ] Define deterministic handling for active + backup, backup-only, staging + backup, and corrupt-active + valid-backup states.
-- [ ] Add repository-level regression tests for install rollback/recovery and ensure the prior valid package remains readable after simulated interruption.
+- [x] Add recovery for interrupted text-package replacement when the previous package was renamed to `.bak` but staging was not promoted before process death.
+- [x] Define deterministic handling for active + backup, backup-only, staging + backup, and corrupt-active + valid-backup states; staging is never promoted by recovery alone.
+- [x] Add JVM regression tests for backup-only, active + backup, corrupt-active + valid-backup, and invalid active/backup with a valid staging file.
+- [x] Ensure explicit package removal also deletes backup/staging files so recovery cannot resurrect a deliberately removed package.
+- [ ] Run exact-head CI for compilation and the new recovery tests; no run is currently associated with the latest commit.
 - [ ] Verify both Quran package families independently; this finding concerns the text-package repository and does not establish the cause of the two-package update issue.
 - [ ] Keep the update-over-existing device test open until both packages download and open offline with user data preserved.
+
+
+- [ ] Verify the text-package recovery path on-device and separately test both Quran package families during update-over-existing while preserving app data. The text-package recovery patch is not evidence that the two-package download regression is fixed.

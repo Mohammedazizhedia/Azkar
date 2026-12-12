@@ -545,3 +545,8 @@ A Debug APK may be produced only by an explicit `workflow_dispatch` request with
 The Settings management flow and batch-selection flow must move to the V2 hierarchical repository/controller together. Mixing V1 and V2 writers risks divergent persisted representations. Batch selection is read-only and resolves selected root/subgroup membership through the tree-aware resolver. Group membership changes must not delete canonical dhikr records or counter progress. No on-device migration/write is permitted without backup-first review and user approval.
 
 Exact-head source verification passed on `f56f28a` (workflow 48999526225). This does not constitute device acceptance or permission to merge PR #124.
+
+
+## Quran text-package crash recovery — 2026-12-12
+
+A package may be restored only from an archive that passes the repository's complete decoder/integrity checks. A valid active package wins over a stale backup; when active is missing or corrupt, a verified backup may be restored. Invalid active bytes are quarantined where restoration is possible. Staging data is never promoted solely because it exists. The previous backup is retained until the newly activated archive passes decoding. Explicit package removal must delete recovery backup/staging files to avoid resurrecting removed content. Exact-head CI and device acceptance are mandatory follow-up gates; this change does not establish the cause of the separate two-package update regression.

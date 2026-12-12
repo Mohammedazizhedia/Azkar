@@ -2620,3 +2620,13 @@ The first exact-head verification run failed because the new WorkManager waiting
 - No dedicated repository-level test for this install/recovery sequence was found in the current Kotlin test tree.
 - This is a separately identified crash-recovery risk, not a proven explanation for the user's update-in-place download symptom. Do not claim the download regression is fixed.
 - Next: add deterministic recovery behavior and tests for interrupted replacement (backup only, staging+backup, active+backup, corrupt active+valid backup), then run exact-head CI. Preserve the user's installed data and do not diagnose by uninstalling.
+
+
+## Quran package crash-recovery implementation — 2026-12-12
+
+- Implemented a verified-file recovery helper for the text Quran package. On load/install, a valid active archive wins and a stale backup is discarded; if the active file is missing or invalid and the backup fully decodes, the backup is restored. An invalid active file is quarantined before restoration.
+- Staging files are never promoted by recovery alone. A new install validates the persisted staging bytes before replacing the active file and validates the activated file before deleting the previous-package backup.
+- Package removal now deletes active, backup and incomplete staging files so a later recovery pass cannot resurrect a deliberately removed package.
+- Added JVM tests for backup-only restoration, active+backup precedence, corrupt-active+valid-backup recovery, and refusing to promote staging when active and backup are invalid.
+- Source commits: `79bbd5e` and `4b5c419` on the rebuild branch. GitHub Actions returned no run for the exact latest commit at the time of this checkpoint; tests and compilation are therefore not yet CI-verified.
+- This hardens text-package replacement only. It does not prove or resolve the separate two-package update-over-existing download symptom. Device verification with app data preserved remains pending; no APK, PR merge, or main update was performed.

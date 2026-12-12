@@ -1646,3 +1646,12 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - Exact-head CI run 48999526225 passed source, test, lint, Quran package and signing verification.
 - APK assembly was skipped by the manual-only policy; no APK or Release artifact was created.
 - Device acceptance and user-data migration approval remain pending.
+
+
+## 2026-12-12 — Quran text-package crash recovery
+
+- Added deterministic recovery for interrupted active/backup replacement. Recovery validates archives through the repository decoder, restores a verified backup when active is missing/corrupt, and quarantines invalid active bytes rather than silently discarding them.
+- Staging is not treated as an installed package. Persisted staging bytes and the activated archive are decoded before the previous backup is removed.
+- Removing an installed text package now also removes backup and staging files to prevent unintended resurrection.
+- Added four JVM recovery tests covering backup-only, active+backup, corrupt-active+valid-backup, and invalid candidates with a valid staging file.
+- Commits: `79bbd5e`, `4b5c419`. Exact-head CI has not yet run; no test pass is claimed. No APK was built.
