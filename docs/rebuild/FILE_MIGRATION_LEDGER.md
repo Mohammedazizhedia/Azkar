@@ -258,3 +258,7 @@ This is user-reported evidence, not a confirmed root-cause diagnosis. Do not ask
 ## Quran update-path remediation note (2026-12-12)
 
 The Quran Download Center previously treated ENQUEUED and BLOCKED WorkManager work as active and offered only cancellation, while repository enqueue used ExistingWorkPolicy.KEEP. This can strand an update-preserved queued request and prevent a fresh request. The new explicit restart path treats only RUNNING as active and uses REPLACE when the user explicitly restarts a queued/blocked request. Unit tests cover the state classification. This is a mitigation based on static evidence; exact-head CI and update-over-existing device reproduction remain required. No app data was read or changed.
+
+## Quran retry correction and prayer UI pass (2026-12-12)
+
+The initial CI run identified a missing import for the queued-work state classifier. The import was added. Review then narrowed REPLACE to the explicit restartWaitingWork path; default enqueue remains KEEP to avoid replacing an active download after repeated taps. PrayerCountdownCard visual density was reduced without moving business logic. These changes are pending latest-head CI and device acceptance.
