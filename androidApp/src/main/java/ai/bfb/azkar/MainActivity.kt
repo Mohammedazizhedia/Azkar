@@ -5398,68 +5398,21 @@ private fun SettingsDialog(
                     }
                 }
                 if (selectedSection == "prayer") {
-                    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(palette.background.copy(alpha = .48f)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                        Text("مواقيت الصلاة المحفوظة", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                        if (prayerSettings == null || prayerToday.isFailure) {
-                            Text(
-                                prayerSettingsError ?: prayerToday.exceptionOrNull()?.message ?: "لم يتم إعداد جدول مواقيت الصلاة بعد.",
-                                color = palette.muted, fontSize = 11.sp, lineHeight = 16.sp
-                            )
-                        } else {
-                            val config = requireNotNull(prayerSettings)
-                            val day = prayerToday.getOrThrow()
-                            Text(
-                                "${config.locationLabel} • ${day.date} • " +
-                                    if (config.source == PrayerTimeSource.CALCULATED) "حساب تقديري" else "جدول يدوي",
-                                color = palette.muted, fontSize = 10.sp
-                            )
-                            val formatter = clockFormatter(timeFormatPreference, context)
-                            listOf(
-                                PrayerName.FAJR to day.fajr,
-                                PrayerName.SUNRISE to day.sunrise,
-                                PrayerName.DHUHR to day.dhuhr,
-                                PrayerName.ASR to day.asr,
-                                PrayerName.MAGHRIB to day.maghrib,
-                                PrayerName.ISHA to day.isha
-                            ).chunked(3).forEach { row ->
-                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                    row.forEach { (name, time) ->
-                                        Column(
-                                            Modifier.weight(1f).clip(RoundedCornerShape(10.dp))
-                                                .background(palette.surface).padding(8.dp),
-                                            horizontalAlignment = Alignment.CenterHorizontally
-                                        ) {
-                                            Text(name.arabicLabel, color = palette.muted, fontSize = 10.sp)
-                                            Text(time.format(formatter), color = palette.text, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                                        }
-                                    }
-                                }
-                            }
-                            if (config.source == PrayerTimeSource.CALCULATED) {
-                                Text("المواقيت محسوبة وليست نشرة رسمية؛ راجع الجهة المحلية.", color = palette.muted, fontSize = 10.sp)
-                            }
-                        }
-                        OutlinedButton(
-                            onClick = {
-                                runCatching { prayerRepository.load() }
-                                    .onSuccess { prayerSettings = it; prayerSettingsError = null }
-                                    .onFailure { prayerSettingsError = it.message ?: "تعذر قراءة إعدادات الصلاة." }
-                            },
-                            modifier = Modifier.fillMaxWidth()
-                        ) { Icon(Icons.Default.Refresh, contentDescription = null); Spacer(Modifier.width(6.dp)); Text("تحديث عرض المواقيت") }
-                        OutlinedButton(
-                            onClick = onOpenWidgetStudio,
-                            modifier = Modifier.fillMaxWidth()
-                        ) { Icon(Icons.Default.Mosque, contentDescription = null); Spacer(Modifier.width(8.dp)); Text("إعدادات أوقات الصلاة والموقع", color = palette.text) }
-                        OutlinedButton(
-                            onClick = onOpenPrayerDashboard,
-                            modifier = Modifier.fillMaxWidth()
-                        ) { Icon(Icons.Default.NotificationsActive, contentDescription = null); Spacer(Modifier.width(8.dp)); Text("تنبيهات الصلاة والصامت الذكي", color = palette.text) }
-                        HorizontalDivider(color = palette.accent.copy(alpha = .14f))
-                        Text("أدوات التطبيق", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                        OutlinedButton(onClick = onOpenWidgetStudio, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Default.Widgets, contentDescription = null); Spacer(Modifier.width(8.dp)); Text("استوديو الودجات", color = palette.text) }
-                        OutlinedButton(onClick = onOpenQuranReader, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Default.Book, contentDescription = null); Spacer(Modifier.width(8.dp)); Text("المصحف الشريف والتفسير", color = palette.text) }
-                    }
+                    PrayerSettingsSection(
+                        palette = palette,
+                        prayerSettings = prayerSettings,
+                        prayerToday = prayerToday,
+                        prayerSettingsError = prayerSettingsError,
+                        timeFormatter = clockFormatter(timeFormatPreference, context),
+                        onRefreshPrayerTimes = {
+                            runCatching { prayerRepository.load() }
+                                .onSuccess { prayerSettings = it; prayerSettingsError = null }
+                                .onFailure { prayerSettingsError = it.message ?: "تعذر قراءة إعدادات الصلاة." }
+                        },
+                        onOpenWidgetStudio = onOpenWidgetStudio,
+                        onOpenPrayerDashboard = onOpenPrayerDashboard,
+                        onOpenQuranReader = onOpenQuranReader
+                    )
                 }
                 if (selectedSection == "quran") {
                     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(palette.background.copy(alpha = .48f)).border(1.dp, palette.accent.copy(alpha = .16f), RoundedCornerShape(16.dp)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
