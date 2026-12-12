@@ -232,3 +232,15 @@ Exact-head controller CI run 48878583446 passed. No device preferences have been
 | UserDhikrGroupTreeSelection.kt + tests | Root includes own and direct subgroup members; subgroup is scoped; stable IDs deduplicated; empty groups valid | Four unit tests passed on exact branch head; MainActivity integration remains outstanding | DOMAIN CONTRACT VERIFIED — UI NOT INTEGRATED | CI run 48889416568 on cfac882e614f1b144397ea96d50ddb51fdfa1f26 |
 
 No device data/preferences were accessed or changed. Both V1 UI paths remain active; no V2 UI write is authorized until coordinated conversion.
+
+ 
+## Quran download and prayer UI audit — 2026-12-12
+
+| Area | Pass A technical audit | Pass B integration/runtime audit | Disposition |
+|---|---|---|---|
+| Signed Quran catalog v1.2 | Catalog branch contains catalog JSON, detached signature and SHA-256; entries are Tanzil Hafs Uthmani v1.1 and Quran.ws Madinah Hafs data-v0.7.0 | Download Center dialog is opened by QuranReaderScreen and schedules category-specific WorkManager workers. Device download/install/offline read not tested. | SOURCE + WIRING VERIFIED; DEVICE ACCEPTANCE PENDING |
+| Primary Quran text download | Worker verifies signed catalog entry, exact size, SHA-256 and package manifest before install | Unmetered-only is default; HTTP redirects are disabled; failure UI does not surface detailed worker output. Actual user failure cause not established. | REWORK / ADD DIAGNOSTICS + TESTS |
+| Prayer dashboard | Pure time resolver and countdown logic retained; parent refresh 15-second aligned, child countdown one-second, date mismatch guard | Current branch screen is a logic/refresh improvement, not the requested full visible redesign; device screenshot acceptance pending. | MIGRATED LOGIC; VISUAL REDESIGN DEFERRED |
+| V2 user-group UI | One canonical V2 manager and tree-based read-only selection in MainActivity; no V1 repository/selection references remain | Exact-head CI run 48954485235 passed; device preference migration not run. | CODE + CI VERIFIED; DEVICE ACCEPTANCE PENDING |
+
+No device preferences or Quran packages were accessed or changed. No main merge or Release build.
