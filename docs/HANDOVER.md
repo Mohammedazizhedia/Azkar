@@ -1495,3 +1495,10 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - Prayer automation domain models/rules have been separated from Android persistence and system scheduling. Check exact-head CI for the extraction commit before continuing.
 - Next: extract the Prayer section UI from `MainActivity` without changing repository ownership, saved settings, navigation callbacks, or the time resolver; then complete prayer source-version comparison and device acceptance.
 - Do not create an APK unless explicitly requested or technically necessary. Current priority is source migration and no-APK validation.
+
+
+## 2026-12-12 — Migration commit reference
+
+- Prayer automation domain extraction: `3db1cf0325bad48627f3bffa6f5935669db51d46`.
+- The currently successful no-APK quality job #2765 covers only parent `214470d`; run exact-head validation for the extraction commit before the next code refactor.
+- No new APK build should be initiated unless the user requests it or a technical requirement makes it necessary.

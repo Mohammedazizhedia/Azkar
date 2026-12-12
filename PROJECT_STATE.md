@@ -2584,3 +2584,10 @@ The first exact-head verification run failed because the new WorkManager waiting
 - Extracted Android-independent prayer automation settings/rules and their JVM tests into `:core-domain`.
 - Retained Android storage migration, alarms, receivers, notifications, and DND in `:androidApp`.
 - No persisted preference schema or user data changed. Exact-head source validation remains pending; no APK was built.
+
+
+## 2026-12-12 — Prayer automation extraction commit
+
+- Source migration commit: `3db1cf0325bad48627f3bffa6f5935669db51d46` on `rebuild/clean-application-2026-12-11`.
+- Workflow #2765's successful no-APK quality job tested parent `214470d`, not this extraction commit. The new commit remains unvalidated by exact-head CI.
+- No APK was requested or included in this commit.

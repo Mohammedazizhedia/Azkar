@@ -279,5 +279,7 @@ The initial CI run identified a missing import for the queued-work state classif
 - Moved pure Kotlin prayer-automation rules and value models (`IqamaReminderMode`, `IqamaReminderSetting`, `PrayerAutomationPreferences`, iqama-eligible prayer list, and deferred-follow-up predicates) into `:core-domain` under `domain/prayer`.
 - Moved the existing pure JVM model/rule tests with them. Kept `PrayerAutomationRepository`, SharedPreferences key migration/serialization, AlarmManager scheduling, receivers, notifications, and Do Not Disturb operations in `:androidApp` because they require Android platform APIs or persistence.
 - Updated the prayer dashboard and repository instrumentation test imports. No preference keys, serialized values, defaults, alarm actions, app identity, version, signing identity, or user data are changed.
-- Exact-head validation remains required; no APK build is included in this batch.
+- Migration commit: `3db1cf0325bad48627f3bffa6f5935669db51d46`.
+- The successful no-APK quality job in workflow #2765 is for parent commit `214470ded35d2a51710030324741c5326461c316`, not this migration commit; exact-head validation remains open.
+- No APK build was included in this migration commit.
 
