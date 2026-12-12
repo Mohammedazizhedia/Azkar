@@ -9,6 +9,7 @@ import android.os.StatFs
 import androidx.work.Constraints
 import androidx.work.Data
 import androidx.work.ExistingWorkPolicy
+import androidx.work.WorkInfo
 import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
@@ -112,7 +113,7 @@ class QuranDownloadCenterRepository(private val context: Context) {
 
         WorkManager.getInstance(context).enqueueUniqueWork(
             workName(item.packageId),
-            ExistingWorkPolicy.KEEP,
+            ExistingWorkPolicy.REPLACE,
             request
         )
     }
@@ -196,3 +197,7 @@ class QuranDownloadCenterRepository(private val context: Context) {
         private val PACKAGE_ID_PATTERN = Regex("^[a-zA-Z0-9][a-zA-Z0-9._-]{0,95}$")
     }
 }
+
+/** A persisted queued/blocked request may belong to a previous app version; expose an explicit restart path. */
+internal fun isDownloadWorkWaiting(state: WorkInfo.State?): Boolean =
+    state == WorkInfo.State.ENQUEUED || state == WorkInfo.State.BLOCKED
