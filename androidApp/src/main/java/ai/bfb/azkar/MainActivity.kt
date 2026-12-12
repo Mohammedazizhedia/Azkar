@@ -5177,18 +5177,7 @@ private fun SettingsDialog(
     var dashboardGroupOrderMenuId by remember { mutableStateOf<String?>(null) }
     var itemSearch by remember { mutableStateOf("") }
     val context = LocalContext.current
-    val prayerRepository = remember(context) { SharedPreferencesPrayerDashboardRepository(context.applicationContext) }
-    var prayerSettings by remember(prayerRepository) { mutableStateOf(runCatching { prayerRepository.load() }.getOrNull()) }
-    var prayerClock by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    LaunchedEffect(Unit) { while (true) { delay(60_000); prayerClock = System.currentTimeMillis() } }
-    var prayerSettingsError by remember(prayerRepository) { mutableStateOf(runCatching { prayerRepository.load() }.exceptionOrNull()?.message) }
-    val prayerToday = remember(prayerSettings, prayerClock) {
-        runCatching {
-            val config = requireNotNull(prayerSettings) { "لم يتم إعداد مواقيت الصلاة بعد." }
-            val date = java.time.Instant.now().atZone(ZoneId.of(config.timeZoneId)).toLocalDate()
-            prayerTimesFor(config, date)
-        }
-    }
+    val prayerState = rememberPrayerSettingsUiState(context)
     val settingsSections = listOf("general" to "عام", "experience" to "الفقاعة والستارة", "prayer" to "الصلاة", "quran" to "المصحف والورد", "groups" to "المجموعات", "items" to "كل ذكر")
     AlertDialog(
         modifier = Modifier.fillMaxWidth().widthIn(max = AzkarVisualTokens.CONTENT_MAX_WIDTH_DP.dp)
@@ -5401,15 +5390,11 @@ private fun SettingsDialog(
                 if (selectedSection == "prayer") {
                     PrayerSettingsSection(
                         palette = palette,
-                        prayerSettings = prayerSettings,
-                        prayerToday = prayerToday,
-                        prayerSettingsError = prayerSettingsError,
+                        prayerSettings = prayerState.settings,
+                        prayerToday = prayerState.today,
+                        prayerSettingsError = prayerState.error,
                         timeFormatter = clockFormatter(timeFormatPreference, context),
-                        onRefreshPrayerTimes = {
-                            runCatching { prayerRepository.load() }
-                                .onSuccess { prayerSettings = it; prayerSettingsError = null }
-                                .onFailure { prayerSettingsError = it.message ?: "تعذر قراءة إعدادات الصلاة." }
-                        },
+                        onRefreshPrayerTimes = prayerState::refresh,
                         onOpenWidgetStudio = onOpenWidgetStudio,
                         onOpenPrayerDashboard = onOpenPrayerDashboard,
                         onOpenQuranReader = onOpenQuranReader
