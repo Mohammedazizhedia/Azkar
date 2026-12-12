@@ -285,7 +285,7 @@ internal fun QuranReaderScreen(
 
     BoxWithConstraints(
         Modifier.fillMaxSize().pointerInput(isFocusMode, madinahPagesInstalled) {
-            if (isFocusMode && madinahPagesInstalled) {
+            if (isFocusMode) {
                 detectTapGestures(onTap = { showFocusControls = !showFocusControls })
             }
         }
