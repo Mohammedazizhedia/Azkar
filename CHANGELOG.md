@@ -1615,3 +1615,11 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - Corrected the Quran restart helper import found by CI.
 - Normal download requests retain WorkManager KEEP behavior; only an explicit restart of a queued/blocked request uses REPLACE.
 - Compacted the next-prayer countdown card's spacing and typography without altering prayer calculations or scheduling. Full visual acceptance and latest CI are pending.
+
+
+## 2026-12-12 — Latest Debug build and prayer timetable deduplication
+
+- Latest workflow #2761 passed on commit `aae23295cc7182cf20e78b07e4257d8452204ed4`; the update-compatible Debug APK was built, identity/version/signature-verified and uploaded as `azkar-debug-apk-2761`.
+- Settings now delegates prayer schedule construction to the same `prayerTimesFor` resolver used by the prayer dashboard, removing a second calculation/manual-time implementation.
+- Added resolver tests for manual and calculated schedules, including minute adjustments.
+- Follow-up exact-head CI is pending; the earlier green build does not cover these newer changes. No Release APK, device acceptance or prayer-feature completion is claimed.
