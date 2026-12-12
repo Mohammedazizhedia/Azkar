@@ -2550,3 +2550,12 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - Prayer audit: current branch screen has a one-second countdown child, 15-second parent refresh, date-rollover guard, and yesterday/today/tomorrow schedule resolution. This is chiefly a calculation/refresh refactor, not the larger visible prayer-page redesign requested. Device visual acceptance remains open.
 - Next: add Quran redirect/network/failure diagnostics and deterministic tests; verify signed catalog fetch → package fetch → checksum → install → offline read. Separately deliver the visible prayer-card/layout redesign while preserving calculation, location, alarms and accountability.
 - No merge, main update, Release build, device data mutation, or physical-device acceptance is claimed.
+
+ 
+## User-reported Quran install comparison — 2026-12-12 09:31Z
+
+- User reports that the two Quran packages did not download after updating the existing app, but both downloaded after deleting the app and performing a clean install.
+- This is a strong differential observation: the content catalog/source and download path can work on the device in a clean-install state. It shifts priority toward update-path state, persisted WorkManager jobs/preferences, package destination/metadata, or storage permission/path migration. It does not yet identify which one caused the failure.
+- Important: uninstalling may erase app-private data. Do not ask the user to uninstall again or repeat this as a troubleshooting step.
+- Next: reproduce update-over-existing-install with the same signed Debug key and preserve app data; inspect WorkManager unique-work policy, persisted download state, package destination/metadata migration, and retry/reconciliation logic. Capture diagnostic state before and after update without deleting packages or user data.
+- User reports that both Quran packages are now downloaded on the clean installation. No claim that update-in-place is fixed.
