@@ -1674,3 +1674,10 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - Added four recovery tests for backup + staging, active + backup, corrupt active + valid backup, and invalid backup + staging.
 - Latest code commit: `055b3fe`; exact-head CI is pending. The prior successful CI run predates this code.
 - No APK, Release build, merge or main update.
+
+
+## 2026-12-12 — QVP recovery concurrency hardening
+
+- Serialized page-package recovery across reader instances with a shared process-wide lock.
+- Added a concurrent-reader regression test; QVP installer recovery suite now contains seven tests.
+- Latest code commit `0487673e`; exact-head CI is pending. No APK was built.

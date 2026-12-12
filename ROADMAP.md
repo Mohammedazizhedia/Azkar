@@ -1742,3 +1742,8 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - [x] Add four recovery tests, including the reader-triggered backup-only restoration path.
 - [ ] Run exact-head CI for both Quran recovery suites and the QVP installer changes; current head `055b3fe` is pending verification.
 - [ ] Verify update-over-existing on device for the text ZIP and QVP page packages independently, preserving all app data.
+
+
+- [x] Serialize QVP package recovery across concurrent readers.
+- [x] Add concurrent-reader recovery regression coverage.
+- [ ] Verify latest code head `0487673e` with exact-head CI (Kotlin/unit tests, Android compilation, lint and Quran source checks).

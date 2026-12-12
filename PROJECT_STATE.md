@@ -2645,3 +2645,11 @@ The first exact-head verification run failed because the new WorkManager waiting
 - Latest code head: `055b3fe7f582b4b8f8a1b0ca7386bca1cad6651d`. Exact-head CI is queued/pending; do not claim this second installer change or the five-test text recovery suite passed yet.
 - Earlier workflow [#49019065891](https://github.com/Mohammedazizhedia/Azkar/actions/runs/49019065891) passed on `14d4a710`, covering the first four text-package recovery tests and the Android/Kotlin/Lint/Quran source checks. It predates the fifth text recovery test and all QVP recovery changes.
 - No APK was built. PR #124 remains Draft/open; `main` remains unchanged. Both Quran package families still require update-over-existing device validation with app data preserved.
+
+
+## Quran recovery test hardening — latest code checkpoint
+
+- Added a process-wide recovery lock for the QVP page installer so concurrent page-store readers cannot race while restoring the same backup directory.
+- Expanded QVP installer recovery coverage to seven tests, including concurrent reader recovery.
+- Latest code commit: `0487673e00048cc8b28081dd0ab453ae8b6dd0cd`. Exact-head CI run is pending; no result is claimed for this latest code.
+- Earlier successful workflow #49019065891 covers only the text ZIP installer state before its fifth test and before all QVP recovery changes.

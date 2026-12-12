@@ -560,3 +560,8 @@ Workflow #49019065891 validates commit `14d4a710`, including the first four reco
 ## Quran.ws page-package recovery rules — 2026-12-12
 
 The QVP page installer uses uniquely named staging and backup directories. Recovery may restore only a backup that passes complete manifest, exact inventory, per-file SHA-256 and 604-page header verification. A valid active package takes precedence; invalid active data is quarantined before restore. Staging is never promoted based on presence or partial contents. The reader checks for backup candidates before invoking full recovery so ordinary page reads do not repeatedly hash the complete package. Exact-head CI and update-over-existing device validation are required before declaring this complete.
+
+
+## QVP recovery concurrency — 2026-12-12
+
+QVP recovery must use a process-wide lock because page-store readers may instantiate separate installer objects concurrently. Instance-level synchronization alone is insufficient to prevent two readers racing to rename the same backup directory. Regression coverage must include concurrent reader initialization.

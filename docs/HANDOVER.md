@@ -1558,3 +1558,10 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - Added four JVM tests in `QuranWsMadinahPagesInstallerTest`. Latest code commit `055b3fe7f582b4b8f8a1b0ca7386bca1cad6651d` is awaiting exact-head CI. Earlier run #49019065891 does not validate these changes.
 - Text ZIP recovery has four CI-passed tests on commit `14d4a710`; the fifth text test and QVP changes are newer and need exact-head verification.
 - No APK, uninstall, data clear, PR merge or main update. Device update-over-existing tests for both packages remain open.
+
+
+## QVP concurrent recovery guard — 2026-12-12
+
+- Recovery is now serialized with a process-wide lock shared by all `QuranWsMadinahPagesInstaller` instances, not merely an instance-level monitor.
+- The QVP installer test suite now has seven cases, including two concurrent readers attempting recovery from the same backup.
+- Latest code head `0487673e00048cc8b28081dd0ab453ae8b6dd0cd`; exact-head CI is pending. The earlier successful workflow #49019065891 does not cover this QVP code.
