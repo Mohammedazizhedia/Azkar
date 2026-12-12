@@ -1502,3 +1502,10 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - Prayer automation domain extraction: `3db1cf0325bad48627f3bffa6f5935669db51d46`.
 - The currently successful no-APK quality job #2765 covers only parent `214470d`; run exact-head validation for the extraction commit before the next code refactor.
 - No new APK build should be initiated unless the user requests it or a technical requirement makes it necessary.
+
+
+## 2026-12-12 — APK build policy
+
+- Removed automatic APK assembly from pull-request and commit-message triggers.
+- Debug APK production now requires the explicit Actions `workflow_dispatch` input `build_debug_apk=true`.
+- Routine migration commits and their Kotlin/test/lint verification must not produce APKs unless the user explicitly asks or a technical need is established.
