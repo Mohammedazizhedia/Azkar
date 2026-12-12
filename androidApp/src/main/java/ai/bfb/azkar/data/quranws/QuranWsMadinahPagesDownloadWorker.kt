@@ -33,8 +33,13 @@ class QuranWsMadinahPagesDownloadWorker(
             !isCatalogUrl(catalogUrl)
         ) return Result.failure()
 
-        val entry = runCatching { loadSignedEntry(catalogUrl, packageId, expectedSize) }
-            .getOrElse { return Result.failure() }
+        val entry = try {
+            loadSignedEntry(catalogUrl, packageId, expectedSize)
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            throw cancelled
+        } catch (failure: Exception) {
+            return if (shouldRetryQuranCatalogFailure(failure)) Result.retry() else Result.failure()
+        }
 
         val target = File(applicationContext.cacheDir, "quran-ws-madinah-${entry.version}.tar.gz.part")
         if (target.exists() && target.length() > entry.sizeBytes) target.delete()
@@ -108,7 +113,11 @@ class QuranWsMadinahPagesDownloadWorker(
         }
         try {
             connection.connect()
-            check(connection.responseCode in 200..299) { "Catalog HTTP request failed." }
+            val status = connection.responseCode
+            if (status == 408 || status == 425 || status == 429 || status >= 500) {
+                throw IOException("Temporary catalog HTTP failure: $status")
+            }
+            check(status in 200..299) { "Catalog HTTP request failed." }
             check(connection.contentLengthLong <= maxBytes) { "Catalog response exceeds its size limit." }
             val output = java.io.ByteArrayOutputStream()
             connection.inputStream.use { input ->
