@@ -536,3 +536,12 @@ Pure prayer-automation state and rules belong in `:core-domain` when they depend
 ## 2026-12-12 — Explicit APK build gate
 
 A Debug APK may be produced only by an explicit `workflow_dispatch` request with `build_debug_apk=true`. Pull-request titles and commit-message markers must never trigger APK assembly. Pull-request validation remains no-APK. This prevents routine source migration and test verification from producing installable artifacts without the user's request.
+
+
+## ADR-RB-003 — Coordinated V2 user-group UI cutover
+
+**Status:** Implemented in the isolated rebuild branch; device acceptance pending.
+
+The Settings management flow and batch-selection flow must move to the V2 hierarchical repository/controller together. Mixing V1 and V2 writers risks divergent persisted representations. Batch selection is read-only and resolves selected root/subgroup membership through the tree-aware resolver. Group membership changes must not delete canonical dhikr records or counter progress. No on-device migration/write is permitted without backup-first review and user approval.
+
+Exact-head source verification passed on `f56f28a` (workflow 48999526225). This does not constitute device acceptance or permission to merge PR #124.

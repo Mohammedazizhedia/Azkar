@@ -1509,3 +1509,14 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - Removed automatic APK assembly from pull-request and commit-message triggers.
 - Debug APK production now requires the explicit Actions `workflow_dispatch` input `build_debug_apk=true`.
 - Routine migration commits and their Kotlin/test/lint verification must not produce APKs unless the user explicitly asks or a technical need is established.
+
+
+## 2026-12-12 — Exact-head group integration and CI checkpoint
+
+- Current branch head: `f56f28aa13c736e80e7261f1bcc40a7a69c79438`.
+- Confirmed both MainActivity custom-group flows are V2-backed: Settings management panel and batch selection resolver.
+- Confirmed no V1 custom-group repository or selection class references remain in MainActivity.
+- Exact-head GitHub Actions run [48999526225](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48999526225) passed Kotlin/tests, Android test compilation, Kotlin compilation, Lint, Quran source validation and stable Debug-keystore verification.
+- APK job was skipped; no APK/Release artifact was produced.
+- Remaining acceptance: device review, RTL/accessibility, backup-first migration approval, Quran update-in-place regression, prayer redesign, and design-to-Compose integration.
+- PR #124 remains Draft/open; do not merge or alter main without approval.

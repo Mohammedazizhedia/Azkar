@@ -1705,3 +1705,15 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - [ ] Verify prayer behavior and RTL/accessibility on the Huawei tablet and Android phone.
 - [ ] Reproduce Quran update-over-existing behavior without uninstalling or clearing app data.
 
+
+
+## 2026-12-12 — Current migration checkpoint
+
+- [x] Coordinated custom-group V2 UI migration in both Settings and batch-selection flows; no V1 custom-group repository/selection references remain in `MainActivity.kt`.
+- [x] Exact-head CI on `f56f28a` passed: Kotlin/tests, Android test compilation, Kotlin compilation, Lint, Quran source validation and stable Debug signing verification.
+- [ ] Phone/tablet acceptance for hierarchical groups, drag/reorder, subgroup selection, RTL, accessibility and state refresh.
+- [ ] Backup-first review and user-approved on-device migration; no device data has been changed.
+- [ ] Quran update-over-existing-install acceptance with app data preserved.
+- [ ] Prayer dashboard visual redesign and device checks; only the countdown card has a compacting pass.
+- [ ] Complete design review and merge of the accepted Figma/Canva decisions into Compose before requesting a new APK.
+- [ ] Debug APK remains manual-only; CI run 48999526225 skipped APK assembly and created no APK.

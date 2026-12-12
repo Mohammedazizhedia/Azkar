@@ -1637,3 +1637,12 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - Workflow #2769 passed on current branch head `8597a44` for Kotlin, unit tests, Android test compilation, lint, Quran source-package validation and stable Debug signing verification. APK assembly was skipped by the manual-only policy.
 - Prayer automation extraction is CI-verified. Prayer settings UI extraction, full prayer source provenance, and device acceptance remain open.
 
+
+
+## 2026-12-12 — Group V2 UI integration and exact-head verification
+
+- Completed the coordinated V2 custom-group UI integration in Settings and batch selection.
+- Confirmed MainActivity no longer references the V1 custom-group repository or selection model.
+- Exact-head CI run 48999526225 passed source, test, lint, Quran package and signing verification.
+- APK assembly was skipped by the manual-only policy; no APK or Release artifact was created.
+- Device acceptance and user-data migration approval remain pending.

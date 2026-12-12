@@ -2600,3 +2600,14 @@ The first exact-head verification run failed because the new WorkManager waiting
 - Prayer settings UI extraction from `SettingsDialog` is still pending. Do not move it mechanically: first preserve the one-minute clock refresh, time-zone-derived date, shared `prayerTimesFor` resolver, error handling, manual refresh, and navigation to Widget Studio and Prayer Dashboard.
 - No physical-device acceptance, Quran update-over-existing fix confirmation, APK at current head, PR merge or main update is claimed.
 
+
+
+## 2026-12-12 — Exact-head verification and coordinated V2 group UI
+
+- Verified current branch head `f56f28aa13c736e80e7261f1bcc40a7a69c79438` with GitHub Actions run [48999526225](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48999526225): Kotlin/unit tests, Android test compilation, Debug/Release Kotlin compilation, Lint, Quran source-package validation, and stable Debug-keystore verification passed.
+- The manual-only Debug APK job was skipped. This run produced no APK and no Release artifact.
+- The coordinated custom-group V2 UI integration is present on this head: Settings → Groups uses `UserDhikrGroupManagementPanel`; batch selection reads the V2 tree; the old `SharedPreferencesCustomDhikrGroupRepository` and `CustomDhikrGroupSelection` references are absent from `MainActivity.kt`.
+- The integration includes hierarchical groups, subgroup management, membership editing and ordering, while group operations do not delete canonical dhikr records or counter progress.
+- This is source/CI verification only. Phone/tablet usability, RTL/accessibility, and backup-first migration acceptance remain pending; no device preferences were read or migrated.
+- Quran update-over-existing-install remains unresolved at device level. The queued/blocked restart mitigation is not proof of a root-cause fix.
+- PR #124 remains Draft/open and unmerged; `main` remains unchanged.
