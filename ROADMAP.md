@@ -1665,3 +1665,12 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - [ ] Exact-head CI: Kotlin compilation, unit tests, lint and Debug APK signing verification.
 - [ ] Device test updating over the installed version while preserving data; verify both Quran packages download and open offline.
 - [ ] Continue investigating partial-file reconciliation, package install metadata and worker failure diagnostics; this mitigation alone does not prove the root cause.
+
+## Quran recovery and prayer compact UI (2026-12-12)
+
+- [x] Fix helper import reported by Kotlin compilation.
+- [x] Keep normal download enqueue idempotent with KEEP; use REPLACE only for explicit restart of queued/blocked work.
+- [x] Compact the next-prayer countdown card without changing calculation, schedule, reminder, or location logic.
+- [ ] Verify latest branch head with Kotlin compilation, unit tests and lint.
+- [ ] Run update-over-existing device test with preserved app data and verify both Quran packages offline.
+- [ ] Continue prayer dashboard redesign beyond the countdown card; device screenshots and responsive phone/tablet review still required.
