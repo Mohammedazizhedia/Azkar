@@ -130,7 +130,14 @@ class QuranOfflinePackageRepository(context: Context) {
 
     @Synchronized
     fun removeInstalledPackage() {
+        val parent = packageFile.parentFile
         if (packageFile.exists()) check(packageFile.delete()) { "Cannot remove the installed Quran package" }
+        if (parent != null) {
+            val backup = File(parent, "offline-hafs-package.bak")
+            val staging = File(parent, "offline-hafs-package.tmp")
+            if (backup.exists()) check(backup.delete()) { "Cannot remove the Quran package backup" }
+            if (staging.exists()) check(staging.delete()) { "Cannot remove the incomplete Quran package staging file" }
+        }
     }
 
     private fun decode(archive: ByteArray): QuranOfflinePackage {
