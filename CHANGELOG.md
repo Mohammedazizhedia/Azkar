@@ -1630,3 +1630,10 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - Moved pure prayer automation models and scheduling predicates into `:core-domain`; moved their JVM tests with them.
 - Kept Android-specific persistence, alarm scheduling, receivers, notifications and DND in the Android module.
 - No user-facing behavior or stored preference keys were intentionally changed. Exact-head validation pending; no APK built.
+
+## 2026-12-12 — Prayer automation exact-head validation
+
+- Workflow #2766 passed on commit `3db1cf0`, validating the pure prayer automation domain extraction and Android integration. It uploaded `azkar-debug-apk-2766`; this APK predates the latest branch head.
+- Workflow #2769 passed on current branch head `8597a44` for Kotlin, unit tests, Android test compilation, lint, Quran source-package validation and stable Debug signing verification. APK assembly was skipped by the manual-only policy.
+- Prayer automation extraction is CI-verified. Prayer settings UI extraction, full prayer source provenance, and device acceptance remain open.
+
