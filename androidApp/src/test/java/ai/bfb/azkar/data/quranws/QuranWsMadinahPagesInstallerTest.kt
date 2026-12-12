@@ -54,8 +54,9 @@ class QuranWsMadinahPagesInstallerTest {
         assertTrue(staging.mkdir())
         File(staging, "partial.bin").writeText("incomplete")
 
-        installer.recoverInterruptedInstall()
+        val recoveredPage = QuranWsPageStore(output).readPageBytes(1)
 
+        assertTrue(recoveredPage.isNotEmpty())
         assertTrue(File(output, "001.qvp").isFile)
         assertFalse(backup.exists())
         assertFalse(staging.exists())
