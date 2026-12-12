@@ -130,8 +130,8 @@ class QuranWsMadinahPagesInstallerTest {
                 }
             }
         }
-        readers.forEach(Thread::start)
-        readers.forEach(Thread::join)
+        readers.forEach { it.start() }
+        readers.forEach { it.join() }
 
         assertTrue(failures.isEmpty())
         assertTrue(File(output, "001.qvp").isFile)
