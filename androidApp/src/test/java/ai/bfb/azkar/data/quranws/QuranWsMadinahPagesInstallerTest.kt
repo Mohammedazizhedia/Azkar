@@ -107,6 +107,38 @@ class QuranWsMadinahPagesInstallerTest {
     }
 
     @Test
+    fun concurrentReadersShareOneSafeRecoveryOperation() {
+        val archive = createValidArchive()
+        val output = File(temp.root, "installed/pages")
+        val hash = sha256(archive)
+        val installer = QuranWsMadinahPagesInstaller(
+            output,
+            expectedReleaseSizeBytes = archive.length(),
+            expectedReleaseSha256 = hash
+        )
+        installer.install(archive, archive.length(), hash)
+        val backup = File(output.parentFile, ".${output.name}.backup-concurrent")
+        assertTrue(output.renameTo(backup))
+
+        val failures = java.util.Collections.synchronizedList(mutableListOf<Throwable>())
+        val readers = (1..2).map {
+            Thread {
+                try {
+                    QuranWsPageStore(output).readPageBytes(1)
+                } catch (failure: Throwable) {
+                    failures.add(failure)
+                }
+            }
+        }
+        readers.forEach(Thread::start)
+        readers.forEach(Thread::join)
+
+        assertTrue(failures.isEmpty())
+        assertTrue(File(output, "001.qvp").isFile)
+        assertFalse(backup.exists())
+    }
+
+    @Test
     fun doesNotPromoteStagingWhenOnlyInvalidBackupExists() {
         val output = File(temp.root, "installed/pages")
         assertTrue(output.parentFile.mkdirs())
