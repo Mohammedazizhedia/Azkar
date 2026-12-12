@@ -1635,3 +1635,15 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - No device preferences were read or migrated; V2 legacy conversion remains in-memory until a user-initiated save. No APK, Release, merge, or main update.
 - Current code head at this checkpoint: 5c211156caa7699857d06473924ba3f6ed1b6be3. Exact-head CI run [48902323163](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48902323163) is pending behind the earlier verification run; do not treat the UI batch as validated until its exact-head run succeeds.
 - Remaining: CI result, on-device phone/tablet review, accessibility/RTL checks, and explicit backup-first migration acceptance.
+
+ 
+## Current execution priorities — 2026-12-12
+
+- [x] V2 user-group management and read-only hierarchy selection integrated together; legacy V1 MainActivity mutation paths removed.
+- [x] Exact-head CI and update-compatible Debug APK succeeded on head `1a95973cbccd7d2875b1d3ac6fd06e526f737502`, run [48954485235](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48954485235).
+- [x] Confirm signed Quran catalog publication and Download Center → WorkManager wiring.
+- [ ] Diagnose Quran download on device with detailed state/error output; test metered/unmetered policy, redirects, resume, checksum, atomic install, and offline reader load.
+- [ ] Add automated tests for Quran download HTTP behavior and failure/retry paths; source-package validation is not runtime download acceptance.
+- [ ] Redesign prayer dashboard visibly: compact cards, reduced wasted margins, clear next-prayer hierarchy, responsive phone/tablet layout; preserve prayer calculations and automation.
+- [ ] Add prayer UI/regression checks for countdown rollover, location/time-zone changes, alarms, RTL, accessibility and screen density.
+- [ ] Device acceptance on Huawei MatePad 2023 and an Android phone remains pending; keep device data untouched until backup-backed migration approval.
