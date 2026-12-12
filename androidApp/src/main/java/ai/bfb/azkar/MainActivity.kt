@@ -5185,24 +5185,7 @@ private fun SettingsDialog(
         runCatching {
             val config = requireNotNull(prayerSettings) { "لم يتم إعداد مواقيت الصلاة بعد." }
             val date = java.time.Instant.now().atZone(ZoneId.of(config.timeZoneId)).toLocalDate()
-            if (config.source == PrayerTimeSource.CALCULATED) {
-                PrayerTimeCalculator.calculate(
-                    date, ZoneId.of(config.timeZoneId),
-                    PrayerCoordinates(requireNotNull(config.latitude), requireNotNull(config.longitude)),
-                    config.calculationMethod, config.asrMethod, config.highLatitudeRule, config.minuteAdjustments
-                )
-            } else {
-                PrayerTimesDay(
-                    date,
-                    LocalTime.parse(requireNotNull(config.manualFajr)),
-                    LocalTime.parse(requireNotNull(config.manualSunrise)),
-                    LocalTime.parse(requireNotNull(config.manualDhuhr)),
-                    LocalTime.parse(requireNotNull(config.manualAsr)),
-                    LocalTime.parse(requireNotNull(config.manualMaghrib)),
-                    LocalTime.parse(requireNotNull(config.manualIsha)),
-                    "جدول يدوي • ${config.locationLabel}"
-                )
-            }
+            prayerTimesFor(config, date)
         }
     }
     val settingsSections = listOf("general" to "عام", "experience" to "الفقاعة والستارة", "prayer" to "الصلاة", "quran" to "المصحف والورد", "groups" to "المجموعات", "items" to "كل ذكر")
