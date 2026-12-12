@@ -31,6 +31,15 @@ class QuranPackageFileRecoveryTest {
         assertEquals(false, backup.exists())
     }
 
+    @Test fun restoresVerifiedBackupWithoutPromotingStagingWhenBothExist() = withDirectory { active, backup ->
+        write(backup, "valid-package")
+        val staging = File(active.parentFile, "active.zip.tmp")
+        write(staging, "new-unverified-package")
+        assertNotNull(QuranPackageFileRecovery.recover(active, backup, valid))
+        assertEquals("valid-package", active.readText())
+        assertEquals("new-unverified-package", staging.readText())
+    }
+
     @Test fun keepsVerifiedActiveAndRemovesStaleBackup() = withDirectory { active, backup ->
         write(active, "valid-package")
         write(backup, "older-package")
