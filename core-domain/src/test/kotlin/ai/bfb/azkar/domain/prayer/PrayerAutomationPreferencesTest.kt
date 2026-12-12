@@ -1,4 +1,4 @@
-package ai.bfb.azkar
+package ai.bfb.azkar.domain.prayer
 
 import ai.bfb.azkar.domain.widget.PrayerName
 import java.time.LocalDate

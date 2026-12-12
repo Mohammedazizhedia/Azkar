@@ -1487,3 +1487,11 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - The user requested a downloadable Debug APK from the current rebuild branch.
 - Workflow run #2743 validated the source and signing certificate, but its `build_debug_apk` dispatch input was not enabled; therefore no APK artifact was produced by that run.
 - A subsequent push-triggered build is requested using the workflow's documented `[build]` commit-message gate. Preserve Debug-only output, current package/version/build identity and the pinned update-compatible signing certificate. Do not create a Release artifact or merge PR #124.
+
+
+## 2026-12-12 — Current continuation point
+
+- Branch: `rebuild/clean-application-2026-12-11`; PR #124 remains draft/unmerged; `main` is protected from this work.
+- Prayer automation domain models/rules have been separated from Android persistence and system scheduling. Check exact-head CI for the extraction commit before continuing.
+- Next: extract the Prayer section UI from `MainActivity` without changing repository ownership, saved settings, navigation callbacks, or the time resolver; then complete prayer source-version comparison and device acceptance.
+- Do not create an APK unless explicitly requested or technically necessary. Current priority is source migration and no-APK validation.

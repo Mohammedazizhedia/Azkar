@@ -2577,3 +2577,10 @@ The first exact-head verification run failed because the new WorkManager waiting
 - Follow-up prayer refactor commits `48e1ceba7d3af2b96c12770dd8715c3af2616275` and `d4c8928c31f71af9ce3470c50b8cc949f59fad95` remove duplicate timetable construction from Settings by reusing `prayerTimesFor`, and add manual/calculated resolver tests.
 - CI for the follow-up commits is pending. The earlier green run does not validate these later changes.
 - No prayer settings, calculation policy, user data, app ID, version/build number or signing identity changed. PR #124 remains open/Draft; `main` remains unchanged. Full prayer settings UI extraction and device update-in-place Quran acceptance remain pending.
+
+
+## 2026-12-12 — Prayer automation domain boundary
+
+- Extracted Android-independent prayer automation settings/rules and their JVM tests into `:core-domain`.
+- Retained Android storage migration, alarms, receivers, notifications, and DND in `:androidApp`.
+- No persisted preference schema or user data changed. Exact-head source validation remains pending; no APK was built.

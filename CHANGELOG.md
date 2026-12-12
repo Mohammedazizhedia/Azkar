@@ -1623,3 +1623,10 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - Settings now delegates prayer schedule construction to the same `prayerTimesFor` resolver used by the prayer dashboard, removing a second calculation/manual-time implementation.
 - Added resolver tests for manual and calculated schedules, including minute adjustments.
 - Follow-up exact-head CI is pending; the earlier green build does not cover these newer changes. No Release APK, device acceptance or prayer-feature completion is claimed.
+
+
+## 2026-12-12 — Prayer automation domain separation
+
+- Moved pure prayer automation models and scheduling predicates into `:core-domain`; moved their JVM tests with them.
+- Kept Android-specific persistence, alarm scheduling, receivers, notifications and DND in the Android module.
+- No user-facing behavior or stored preference keys were intentionally changed. Exact-head validation pending; no APK built.

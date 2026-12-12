@@ -271,3 +271,13 @@ The initial CI run identified a missing import for the queued-work state classif
 - Replaced the duplicate branch with the shared `prayerTimesFor(config, date)` adapter. Added `PrayerTimesResolverTest` coverage for manual schedules and calculated schedules with minute adjustments.
 - Code commits: `48e1ceba7d3af2b96c12770dd8715c3af2616275` and `d4c8928c31f71af9ce3470c50b8cc949f59fad95`. New exact-head CI is required; these commits are not yet validated.
 - This is a targeted deduplication only. Prayer settings UI extraction, complete prayer feature inventory/provenance comparison, alarms/adhan/qibla acceptance and visual redesign remain outstanding. No stored settings, calculation rules, user data, app identity, VERSION, BUILD_NUMBER or signing key were changed.
+
+
+## Prayer automation domain extraction — 2026-12-12
+
+- Source reviewed against `main@189c471dcf6932bc8c57a896dddc6657093b8651`; `PrayerAutomation.kt` blob `e5b4ca83328fe44bbd5b94ce982b59bb85b5602b` is unchanged on the rebuild branch at `214470ded35d2a51710030324741c5326461c316`.
+- Moved pure Kotlin prayer-automation rules and value models (`IqamaReminderMode`, `IqamaReminderSetting`, `PrayerAutomationPreferences`, iqama-eligible prayer list, and deferred-follow-up predicates) into `:core-domain` under `domain/prayer`.
+- Moved the existing pure JVM model/rule tests with them. Kept `PrayerAutomationRepository`, SharedPreferences key migration/serialization, AlarmManager scheduling, receivers, notifications, and Do Not Disturb operations in `:androidApp` because they require Android platform APIs or persistence.
+- Updated the prayer dashboard and repository instrumentation test imports. No preference keys, serialized values, defaults, alarm actions, app identity, version, signing identity, or user data are changed.
+- Exact-head validation remains required; no APK build is included in this batch.
+

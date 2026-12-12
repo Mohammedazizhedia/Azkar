@@ -1,5 +1,9 @@
 package ai.bfb.azkar
 
+import ai.bfb.azkar.domain.prayer.IqamaReminderMode
+import ai.bfb.azkar.domain.prayer.IqamaReminderSetting
+import ai.bfb.azkar.domain.prayer.PrayerAutomationPreferences
+
 import ai.bfb.azkar.data.widget.SharedPreferencesPrayerDashboardRepository
 import ai.bfb.azkar.data.widget.SharedPreferencesPrayerLocationsRepository
 import ai.bfb.azkar.domain.widget.*

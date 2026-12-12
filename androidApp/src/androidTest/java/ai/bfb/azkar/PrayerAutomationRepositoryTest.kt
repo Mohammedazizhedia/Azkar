@@ -1,5 +1,9 @@
 package ai.bfb.azkar
 
+import ai.bfb.azkar.domain.prayer.IqamaReminderMode
+import ai.bfb.azkar.domain.prayer.IqamaReminderSetting
+import ai.bfb.azkar.domain.prayer.PrayerAutomationPreferences
+
 import ai.bfb.azkar.domain.widget.PrayerName
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider

@@ -1685,3 +1685,13 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - [ ] Extract the prayer settings UI from `MainActivity` only after mapping its state, callbacks, repositories and navigation contracts.
 - [ ] Complete a source/version comparison of all prayer screen, settings, calculation, automation, adhan and qibla files before declaring prayer migration complete.
 - [ ] Verify prayer screen/settings parity and Quran update-over-existing behavior on the tablet without uninstalling or clearing app data.
+
+
+## Prayer automation responsibility split — 2026-12-12
+
+- [x] Move Android-independent prayer automation models and rules into `:core-domain`.
+- [x] Move pure JVM tests alongside the domain implementation.
+- [x] Keep SharedPreferences migration, alarms, notifications, receivers and DND in the Android module.
+- [ ] Validate the exact migration commit with Kotlin/JVM tests, Android test compilation and lint (no APK).
+- [ ] Continue extracting prayer settings UI from `MainActivity` after this boundary is validated.
+- [ ] Complete prayer source/version provenance and device acceptance before marking prayer migration complete.

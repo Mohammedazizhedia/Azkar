@@ -526,3 +526,8 @@ The Debug application remains isolated as `ai.bfb.azkar.debug`. CI must use a pr
 - A Daily Plan prayer task must pass its specific Fard prayer to accountability navigation; the panel expands the matching prayer. Generic entry opens the overview.
 - Keep positive timestamp validation in production. Tests must use a synthetic `now` value greater than their 12-hour/6-hour subtraction windows.
 - Merge gate: exact-head CI green, final diff reviewed, then explicit user approval. No APK build during this integration.
+
+
+## 2026-12-12 — Prayer automation module boundary
+
+Pure prayer-automation state and rules belong in `:core-domain` when they depend only on Kotlin/JVM time and domain prayer types. Android persistence and one-time SharedPreferences migrations, AlarmManager scheduling, BroadcastReceivers, notification channels, audio playback, sensors and Do Not Disturb access remain in `:androidApp`. This boundary avoids leaking Android APIs into the domain module and preserves existing on-device preference keys.
