@@ -2559,3 +2559,7 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - Important: uninstalling may erase app-private data. Do not ask the user to uninstall again or repeat this as a troubleshooting step.
 - Next: reproduce update-over-existing-install with the same signed Debug key and preserve app data; inspect WorkManager unique-work policy, persisted download state, package destination/metadata migration, and retry/reconciliation logic. Capture diagnostic state before and after update without deleting packages or user data.
 - User reports that both Quran packages are now downloaded on the clean installation. No claim that update-in-place is fixed.
+
+## Project state — Quran update-path remediation (2026-12-12)
+
+The Download Center now exposes an explicit restart action for persisted ENQUEUED/BLOCKED WorkManager requests. Explicit re-enqueue uses ExistingWorkPolicy.REPLACE so an old queued request can no longer silently win under KEEP. RUNNING work still exposes pause/cancel rather than replacement. Added unit coverage for queued/blocked versus running/terminal state classification. This is a code-level mitigation for the update-in-place symptom, not a confirmed root-cause diagnosis. Exact-head CI and device update-over-existing verification are pending; preserve app data and do not uninstall for diagnosis.
