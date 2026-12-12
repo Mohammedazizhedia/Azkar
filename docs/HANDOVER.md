@@ -1481,3 +1481,9 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - No device preferences were read or migrated; V2 legacy conversion remains in-memory until a user-initiated save. No APK, Release, merge, or main update.
 - Current code head at this checkpoint: 5c211156caa7699857d06473924ba3f6ed1b6be3. Exact-head CI run [48902323163](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48902323163) is pending behind the earlier verification run; do not treat the UI batch as validated until its exact-head run succeeds.
 - Remaining: CI result, on-device phone/tablet review, accessibility/RTL checks, and explicit backup-first migration acceptance.
+
+## Debug APK build request — 2026-12-12
+
+- The user requested a downloadable Debug APK from the current rebuild branch.
+- Workflow run #2743 validated the source and signing certificate, but its `build_debug_apk` dispatch input was not enabled; therefore no APK artifact was produced by that run.
+- A subsequent push-triggered build is requested using the workflow's documented `[build]` commit-message gate. Preserve Debug-only output, current package/version/build identity and the pinned update-compatible signing certificate. Do not create a Release artifact or merge PR #124.
