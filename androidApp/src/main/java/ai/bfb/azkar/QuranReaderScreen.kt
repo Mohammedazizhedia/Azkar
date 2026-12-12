@@ -138,6 +138,7 @@ internal fun QuranReaderScreen(
     val libraryStore = remember(context) { QuranReaderLibraryStore(context.applicationContext) }
     var libraryBookmarks by remember(libraryStore) { mutableStateOf(libraryStore.bookmarks()) }
     var isFocusMode by remember { mutableStateOf(false) }
+    var showFocusControls by remember { mutableStateOf(true) }
     var showDownloadCenter by remember { mutableStateOf(false) }
     var studyTarget by remember { mutableStateOf<QuranAyahSharePayload?>(null) }
     var studyPaneAvailable by remember { mutableStateOf(false) }
@@ -274,15 +275,24 @@ internal fun QuranReaderScreen(
             previewImage = null
         }
     }
-    BackHandler(enabled = isFocusMode) { isFocusMode = false }
+    BackHandler(enabled = isFocusMode) {
+        isFocusMode = false
+        showFocusControls = true
+    }
     BackHandler(enabled = !isFocusMode, onBack = onBack)
 
-    BoxWithConstraints(Modifier.fillMaxSize()) {
+    BoxWithConstraints(
+        Modifier.fillMaxSize().pointerInput(isFocusMode, madinahPagesInstalled) {
+            if (isFocusMode && madinahPagesInstalled) {
+                detectTapGestures(onTap = { showFocusControls = !showFocusControls })
+            }
+        }
+    ) {
         val showStudyPane = maxWidth >= 840.dp && studyTarget != null
         SideEffect { studyPaneAvailable = maxWidth >= 840.dp }
         Row(with(AzkarVisualTokens) { Modifier.fillMaxSize().auroraBackground(isDarkAppearance, background) }) {
             Column(Modifier.weight(if (showStudyPane) 0.64f else 1f).fillMaxHeight()) {
-        if (isFocusMode) {
+        if (isFocusMode && showFocusControls) {
             Row(
                 Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically
@@ -301,7 +311,7 @@ internal fun QuranReaderScreen(
                     Text("إنهاء", color = accent)
                 }
             }
-        } else {
+        } else if (!isFocusMode) {
             Row(
                 Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically
@@ -328,8 +338,10 @@ internal fun QuranReaderScreen(
                 }
             }
         }
-        HorizontalDivider(color = accent.copy(alpha = .25f))
-        if (activePackage != null || madinahPagesInstalled) {
+        if (!isFocusMode || showFocusControls) {
+            HorizontalDivider(color = accent.copy(alpha = .25f))
+        }
+        if ((!isFocusMode || showFocusControls) && (activePackage != null || madinahPagesInstalled)) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = { if (selectedPage > 1) { selectedPage--; prefs.edit().putInt("last_read_page", selectedPage).apply() } }, enabled = selectedPage > 1) {
                     Icon(Icons.Default.ChevronRight, contentDescription = "الصفحة السابقة", tint = accent)
@@ -353,7 +365,10 @@ internal fun QuranReaderScreen(
             }
             if (!isFocusMode) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp), horizontalArrangement = Arrangement.End) {
-                    TextButton(onClick = { isFocusMode = true }) {
+                    TextButton(onClick = {
+                        isFocusMode = true
+                        showFocusControls = false
+                    }) {
                         Text("بدون مشتتات • وضع التركيز", color = accent, fontSize = 12.sp)
                     }
                 }
