@@ -197,3 +197,14 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - No device preferences were read or migrated; V2 legacy conversion remains in-memory until a user-initiated save. No APK, Release, merge, or main update.
 - Current code head at this checkpoint: 5c211156caa7699857d06473924ba3f6ed1b6be3. Exact-head CI run [48902323163](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48902323163) is pending behind the earlier verification run; do not treat the UI batch as validated until its exact-head run succeeds.
 - Remaining: CI result, on-device phone/tablet review, accessibility/RTL checks, and explicit backup-first migration acceptance.
+
+ 
+## Active verification and visible UX tasks — 2026-12-12
+
+- [x] MainActivity user-group management migrated to V2 controller/tree; batch selection is read-only and hierarchy-aware.
+- [x] Exact-head verification and Debug APK artifact completed: run [48954485235](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48954485235).
+- [x] Quran catalog publication and Download Center → WorkManager wiring confirmed by source inspection.
+- [ ] Quran end-to-end device test: catalog/signature, network constraint, package transfer, hash, package validation, atomic install, offline reader.
+- [ ] Improve Quran download diagnostics and test redirect/resume/failure paths.
+- [ ] Prayer dashboard visible redesign; countdown refresh changes alone do not satisfy the visual redesign request.
+- [ ] Phone/tablet RTL, accessibility, density and device acceptance.
