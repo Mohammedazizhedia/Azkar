@@ -2634,3 +2634,14 @@ The first exact-head verification run failed because the new WorkManager waiting
 - Follow-up safety review: if active and backup cannot be reconciled, install now aborts rather than deleting a possibly valid backup. Latest source commit: `1f491dd`.
 
 - Latest test-coverage commit: `73811d7c3d720fff019203f0f413554ea1a5f423`; the suite now contains five recovery tests, including the staging + recoverable-backup state. Await exact-head CI before declaring the five-test suite verified.
+
+
+## Quran page-package crash recovery — 2026-12-12
+
+- Extended crash recovery to the separate Quran.ws Madinah QVP page installer. It discovers uniquely named backup/staging directories left by interrupted replacement.
+- A backup is restored only after verifying the full VERSION.json identity/format, exact file inventory, every internal SHA-256 digest, and the required 604-page QVP inventory/headers. Invalid active directories are quarantined when a verified backup can be restored.
+- A valid active directory wins and stale backups/staging folders are cleaned. Staging directories are never promoted. The reader now invokes recovery only when a backup candidate exists, so normal page reads avoid a full-package verification pass.
+- Added four installer recovery tests: backup-only + staging recovery through the reader, active + backup precedence, corrupt-active + valid-backup restoration, and refusal to promote staging when the only backup is invalid.
+- Latest code head: `055b3fe7f582b4b8f8a1b0ca7386bca1cad6651d`. Exact-head CI is queued/pending; do not claim this second installer change or the five-test text recovery suite passed yet.
+- Earlier workflow [#49019065891](https://github.com/Mohammedazizhedia/Azkar/actions/runs/49019065891) passed on `14d4a710`, covering the first four text-package recovery tests and the Android/Kotlin/Lint/Quran source checks. It predates the fifth text recovery test and all QVP recovery changes.
+- No APK was built. PR #124 remains Draft/open; `main` remains unchanged. Both Quran package families still require update-over-existing device validation with app data preserved.

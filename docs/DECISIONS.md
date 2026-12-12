@@ -555,3 +555,8 @@ A package may be restored only from an archive that passes the repository's comp
 ## Quran recovery verification boundary — 2026-12-12
 
 Workflow #49019065891 validates commit `14d4a710`, including the first four recovery tests. Any later test additions or source changes require a new exact-head CI run; earlier green CI must not be attributed to a later commit. Debug APK production remains manual-only and was skipped for this verification.
+
+
+## Quran.ws page-package recovery rules — 2026-12-12
+
+The QVP page installer uses uniquely named staging and backup directories. Recovery may restore only a backup that passes complete manifest, exact inventory, per-file SHA-256 and 604-page header verification. A valid active package takes precedence; invalid active data is quarantined before restore. Staging is never promoted based on presence or partial contents. The reader checks for backup candidates before invoking full recovery so ordinary page reads do not repeatedly hash the complete package. Exact-head CI and update-over-existing device validation are required before declaring this complete.

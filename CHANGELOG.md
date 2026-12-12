@@ -1664,3 +1664,13 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - Exact-head workflow [#49019065891](https://github.com/Mohammedazizhedia/Azkar/actions/runs/49019065891) passed on commit `14d4a710`: Android unit tests, Android test compilation, Debug/Release Kotlin compilation, Debug/Release Lint, Quran source validation and stable Debug signing verification.
 - APK assembly was skipped; no APK was produced.
 - Added a fifth recovery test covering a valid backup alongside an unverified staging file. Latest test commit: `73811d7c`. CI for this newer test is pending; the prior green run does not validate it.
+
+
+## 2026-12-12 — Quran.ws page-package recovery
+
+- Added recovery for interrupted QVP page-package replacement using the installer's uniquely named backup directories.
+- Recovery verifies the complete installed directory manifest, exact inventory, all internal hashes and 604 QVP page headers before restoring a backup. Invalid active directories are quarantined where safe; staging is never promoted.
+- The page reader performs recovery only when a backup candidate exists, avoiding full package validation during ordinary reads.
+- Added four recovery tests for backup + staging, active + backup, corrupt active + valid backup, and invalid backup + staging.
+- Latest code commit: `055b3fe`; exact-head CI is pending. The prior successful CI run predates this code.
+- No APK, Release build, merge or main update.

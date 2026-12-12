@@ -1732,3 +1732,13 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 
 
 - [ ] Verify the text-package recovery path on-device and separately test both Quran package families during update-over-existing while preserving app data. The text-package recovery patch is not evidence that the two-package download regression is fixed.
+
+
+## Quran.ws page package crash recovery — 2026-12-12
+
+- [x] Add deterministic discovery of interrupted page-package backup/staging directories.
+- [x] Restore only a backup whose manifest, complete file inventory, internal hashes and 604-page QVP inventory validate.
+- [x] Invoke recovery from the page reader when a backup candidate exists; normal reads with no backup do not trigger full-package verification.
+- [x] Add four recovery tests, including the reader-triggered backup-only restoration path.
+- [ ] Run exact-head CI for both Quran recovery suites and the QVP installer changes; current head `055b3fe` is pending verification.
+- [ ] Verify update-over-existing on device for the text ZIP and QVP page packages independently, preserving all app data.

@@ -1548,3 +1548,13 @@ Read the updated docs/ADHKAR_EXPERIENCE_REDESIGN_MASTER_PROMPT.md, docs/ADHKAR_E
 - Workflow [#49019065891](https://github.com/Mohammedazizhedia/Azkar/actions/runs/49019065891) completed successfully on exact source commit `14d4a710b0e33ff953ac04a1345c7a15d47d8ede`. Kotlin/unit tests, Android test compilation, Debug/Release Kotlin compilation, Debug/Release Lint, Quran catalog/source validation and stable Debug-keystore verification all passed. APK job was skipped.
 - Added a fifth JVM recovery test on commit `73811d7c3d720fff019203f0f413554ea1a5f423`, covering the case where a valid backup and unverified staging file coexist. The latest test commit still requires its own exact-head CI run.
 - Recovery implementation and tests are limited to the text-package installer. No claim that the separate update-over-existing two-package download issue is resolved. No APK, uninstall, data clear, PR merge or main update.
+
+
+## Quran.ws QVP installer recovery implementation — 2026-12-12
+
+- Added `QuranWsMadinahPagesInstaller.recoverInterruptedInstall()` to reconcile uniquely named `.backup-*` and `.staging-*` directories after process death.
+- A candidate backup is eligible only after full `VERSION.json` identity/format validation, exact payload inventory, SHA-256 verification for every listed file, required asset checks and all 604 QVP page header checks.
+- Valid active package takes precedence; invalid active content is quarantined if a verified backup can be restored. Staging is never promoted. `QuranWsPageStore` invokes recovery only if a backup candidate exists.
+- Added four JVM tests in `QuranWsMadinahPagesInstallerTest`. Latest code commit `055b3fe7f582b4b8f8a1b0ca7386bca1cad6651d` is awaiting exact-head CI. Earlier run #49019065891 does not validate these changes.
+- Text ZIP recovery has four CI-passed tests on commit `14d4a710`; the fifth text test and QVP changes are newer and need exact-head verification.
+- No APK, uninstall, data clear, PR merge or main update. Device update-over-existing tests for both packages remain open.
