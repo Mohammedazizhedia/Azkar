@@ -355,7 +355,8 @@ private fun CatalogPackageCard(
     val madinahPagesInstalled = remember(item.packageId, state) {
         isMadinahPages && repository.isMadinahPagesInstalled()
     }
-    val isRunning = state == WorkInfo.State.RUNNING || state == WorkInfo.State.ENQUEUED || state == WorkInfo.State.BLOCKED
+    val isRunning = state == WorkInfo.State.RUNNING
+    val isWaiting = isDownloadWorkWaiting(state)
     val alreadyInstalled = if (isPrimaryText) {
         installedPackageId == item.packageId && installedPackageVersion == item.version && state != WorkInfo.State.RUNNING
     } else {
@@ -407,11 +408,16 @@ private fun CatalogPackageCard(
                 isRunning -> {
                     if (progress >= 0) LinearProgressIndicator(progress = progress / 100f, modifier = Modifier.fillMaxWidth())
                     Text(
-                        if (progress >= 0) "التنزيل: $progress% (${formatBytes(bytes)} / ${formatBytes(total)})" else "التنزيل قيد الانتظار حتى تتوفر الشبكة المسموح بها…",
+                        if (progress >= 0) "التنزيل: $progress% (${formatBytes(bytes)} / ${formatBytes(total)})" else "التنزيل يعمل الآن…",
                         color = muted,
                         fontSize = 10.sp
                     )
                 }
+                isWaiting -> Text(
+                    "هناك طلب تنزيل محفوظ في الانتظار. إذا ظل معلقًا بعد تحديث التطبيق، يمكنك إعادة تشغيله الآن.",
+                    color = muted,
+                    fontSize = 10.sp
+                )
                 state == WorkInfo.State.FAILED -> Text("فشل التنزيل أو التحقق. يمكنك إعادة المحاولة.", color = MaterialTheme.colorScheme.error, fontSize = 10.sp)
                 state == WorkInfo.State.CANCELLED -> Text("أُوقف التنزيل. يمكن استكماله إذا كان الخادم يدعم Range.", color = muted, fontSize = 10.sp)
             }
@@ -441,7 +447,7 @@ private fun CatalogPackageCard(
                         modifier = Modifier.weight(1f)
                     ) {
                         Icon(Icons.Default.Download, contentDescription = null)
-                        Text(if (state == WorkInfo.State.CANCELLED || state == WorkInfo.State.FAILED) "استكمال / إعادة المحاولة" else if (isMadinahPages) "تنزيل صفحات المصحف" else "تنزيل")
+                        Text(if (isWaiting) "إعادة تشغيل التنزيل" else if (state == WorkInfo.State.CANCELLED || state == WorkInfo.State.FAILED) "استكمال / إعادة المحاولة" else if (isMadinahPages) "تنزيل صفحات المصحف" else "تنزيل")
                     }
                 }
             }
