@@ -262,3 +262,12 @@ The Quran Download Center previously treated ENQUEUED and BLOCKED WorkManager wo
 ## Quran retry correction and prayer UI pass (2026-12-12)
 
 The initial CI run identified a missing import for the queued-work state classifier. The import was added. Review then narrowed REPLACE to the explicit restartWaitingWork path; default enqueue remains KEEP to avoid replacing an active download after repeated taps. PrayerCountdownCard visual density was reduced without moving business logic. These changes are pending latest-head CI and device acceptance.
+
+
+## Shared prayer timetable resolver consolidation — 2026-12-12
+
+- Exact-head CI run [48961441113](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48961441113) passed on commit `aae23295cc7182cf20e78b07e4257d8452204ed4`: Kotlin/unit tests, Android test compilation, Kotlin compilation, Lint, Quran source-package validation, stable Debug signing verification, APK identity/version/certificate verification, and Debug APK artifact upload all succeeded.
+- The Settings → Prayer preview in `MainActivity.kt` independently duplicated manual/calculated schedule construction even though `PrayerDashboardScreen` already uses `prayerTimesFor`.
+- Replaced the duplicate branch with the shared `prayerTimesFor(config, date)` adapter. Added `PrayerTimesResolverTest` coverage for manual schedules and calculated schedules with minute adjustments.
+- Code commits: `48e1ceba7d3af2b96c12770dd8715c3af2616275` and `d4c8928c31f71af9ce3470c50b8cc949f59fad95`. New exact-head CI is required; these commits are not yet validated.
+- This is a targeted deduplication only. Prayer settings UI extraction, complete prayer feature inventory/provenance comparison, alarms/adhan/qibla acceptance and visual redesign remain outstanding. No stored settings, calculation rules, user data, app identity, VERSION, BUILD_NUMBER or signing key were changed.
