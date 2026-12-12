@@ -2,6 +2,7 @@ package ai.bfb.azkar
 
 import ai.bfb.azkar.data.quran.QuranDownloadCatalogItem
 import ai.bfb.azkar.data.quran.QuranDownloadCenterRepository
+import ai.bfb.azkar.data.quran.isDownloadWorkWaiting
 import ai.bfb.azkar.data.quran.QuranPackageDownloadWorker
 import ai.bfb.azkar.domain.quran.QuranOfflinePackage
 import android.content.Context
