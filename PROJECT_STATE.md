@@ -2563,3 +2563,7 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 ## Project state — Quran update-path remediation (2026-12-12)
 
 The Download Center now exposes an explicit restart action for persisted ENQUEUED/BLOCKED WorkManager requests. Explicit re-enqueue uses ExistingWorkPolicy.REPLACE so an old queued request can no longer silently win under KEEP. RUNNING work still exposes pause/cancel rather than replacement. Added unit coverage for queued/blocked versus running/terminal state classification. This is a code-level mitigation for the update-in-place symptom, not a confirmed root-cause diagnosis. Exact-head CI and device update-over-existing verification are pending; preserve app data and do not uninstall for diagnosis.
+
+## Verification and prayer UI batch (2026-12-12)
+
+The first exact-head verification run failed because the new WorkManager waiting-state helper was not imported into QuranDownloadCenterDialog.kt. That import was added. During review, unconditional ExistingWorkPolicy.REPLACE was identified as unsafe because repeated taps could replace active work; the repository now defaults to KEEP and accepts restartWaitingWork=true only from the explicit queued/blocked restart action. PrayerCountdownCard received a first visual compaction pass (reduced padding, spacing, type scale and progress-bar height); this is a limited visible improvement, not a full prayer-page redesign. Latest exact-head CI and device verification remain pending.
