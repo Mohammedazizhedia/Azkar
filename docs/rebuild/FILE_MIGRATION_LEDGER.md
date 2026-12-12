@@ -283,3 +283,11 @@ The initial CI run identified a missing import for the queued-work state classif
 - The successful no-APK quality job in workflow #2765 is for parent commit `214470ded35d2a51710030324741c5326461c316`, not this migration commit; exact-head validation remains open.
 - No APK build was included in this migration commit.
 
+## Exact-head prayer automation validation — 2026-12-12
+
+- Workflow [#2766](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48966646355) completed successfully on migration commit `3db1cf0325bad48627f3bffa6f5935669db51d46`. Kotlin/unit tests, Android test compilation, Kotlin compilation, Lint, Quran source-package validation, and stable Debug signing verification passed. This run also produced `azkar-debug-apk-2766` (29,771,215 bytes), signed with the pinned Debug certificate. It is an older code checkpoint, not the latest branch head.
+- Workflow [#2769](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48966859177) completed successfully on current branch head `8597a44c875860e75e3f00ac5fae4f8c023d2f38`. Kotlin/unit tests, Android test compilation, Kotlin compilation, Lint, Quran source-package validation, and stable Debug-keystore verification passed. APK job was skipped as intended by the manual-only build policy.
+- The current head therefore validates the prayer automation extraction and the subsequent APK-policy/governance changes. No current-head APK was requested or produced.
+- Prayer settings UI remains embedded in `SettingsDialog` in `MainActivity.kt`; extraction is not yet implemented. Before extraction, map state ownership, time-zone clock lifecycle, resolver errors, repository reload behavior, navigation callbacks, and the Widget Studio/Prayer Dashboard entry points. Keep stored preference keys and data unchanged.
+- No device-level prayer or Quran update-in-place acceptance is implied by CI. PR #124 remains Draft/open; `main@189c471dcf6932bc8c57a896dddc6657093b8651` is unchanged.
+
