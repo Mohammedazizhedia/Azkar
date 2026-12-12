@@ -1609,3 +1609,9 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - Added an explicit restart path for persisted queued/blocked Quran download work after app updates.
 - Explicit restart replaces the old unique WorkManager request; active RUNNING work remains protected from replacement.
 - Added unit tests for queued/blocked/running/terminal state classification. CI and device acceptance are pending; no fix is claimed as device-verified.
+
+## Quran retry safety and prayer card compaction (2026-12-12)
+
+- Corrected the Quran restart helper import found by CI.
+- Normal download requests retain WorkManager KEEP behavior; only an explicit restart of a queued/blocked request uses REPLACE.
+- Compacted the next-prayer countdown card's spacing and typography without altering prayer calculations or scheduling. Full visual acceptance and latest CI are pending.
