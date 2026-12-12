@@ -4,6 +4,7 @@ import org.apache.commons.compress.archivers.tar.TarArchiveEntry
 import org.apache.commons.compress.archivers.tar.TarArchiveOutputStream
 import org.apache.commons.compress.compressors.gzip.GzipCompressorOutputStream
 import org.json.JSONObject
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -33,6 +34,93 @@ class QuranWsMadinahPagesInstallerTest {
         assertTrue(File(installed, "604.words.json").isFile)
         assertTrue(File(installed, "VERSION.json").isFile)
         assertTrue(File(installed, "NOTICE.txt").isFile)
+    }
+
+    @Test
+    fun restoresVerifiedBackupWhenProcessStoppedAfterMovingActiveDirectory() {
+        val archive = createValidArchive()
+        val output = File(temp.root, "installed/pages")
+        val hash = sha256(archive)
+        val installer = QuranWsMadinahPagesInstaller(
+            output,
+            expectedReleaseSizeBytes = archive.length(),
+            expectedReleaseSha256 = hash
+        )
+        installer.install(archive, archive.length(), hash)
+
+        val backup = File(output.parentFile, ".${output.name}.backup-interrupted")
+        assertTrue(output.renameTo(backup))
+        val staging = File(output.parentFile, ".${output.name}.staging-interrupted")
+        assertTrue(staging.mkdir())
+        File(staging, "partial.bin").writeText("incomplete")
+
+        installer.recoverInterruptedInstall()
+
+        assertTrue(File(output, "001.qvp").isFile)
+        assertFalse(backup.exists())
+        assertFalse(staging.exists())
+    }
+
+    @Test
+    fun keepsVerifiedActiveAndRemovesStaleBackupDirectory() {
+        val archive = createValidArchive()
+        val output = File(temp.root, "installed/pages")
+        val hash = sha256(archive)
+        val installer = QuranWsMadinahPagesInstaller(
+            output,
+            expectedReleaseSizeBytes = archive.length(),
+            expectedReleaseSha256 = hash
+        )
+        installer.install(archive, archive.length(), hash)
+        val backup = File(output.parentFile, ".${output.name}.backup-stale")
+        assertTrue(output.copyRecursively(backup).exists())
+
+        installer.recoverInterruptedInstall()
+
+        assertTrue(File(output, "604.qvp").isFile)
+        assertFalse(backup.exists())
+    }
+
+    @Test
+    fun quarantinesCorruptActiveDirectoryAndRestoresVerifiedBackup() {
+        val archive = createValidArchive()
+        val output = File(temp.root, "installed/pages")
+        val hash = sha256(archive)
+        val installer = QuranWsMadinahPagesInstaller(
+            output,
+            expectedReleaseSizeBytes = archive.length(),
+            expectedReleaseSha256 = hash
+        )
+        installer.install(archive, archive.length(), hash)
+        val backup = File(output.parentFile, ".${output.name}.backup-valid")
+        assertTrue(output.renameTo(backup))
+        assertTrue(output.mkdirs())
+        File(output, "broken.bin").writeText("corrupt")
+
+        installer.recoverInterruptedInstall()
+
+        assertTrue(File(output, "001.qvp").isFile)
+        assertTrue(output.parentFile.listFiles().orEmpty().any {
+            it.name.startsWith(".${output.name}.corrupt-") && it.isDirectory
+        })
+    }
+
+    @Test
+    fun doesNotPromoteStagingWhenOnlyInvalidBackupExists() {
+        val output = File(temp.root, "installed/pages")
+        assertTrue(output.parentFile.mkdirs())
+        val backup = File(output.parentFile, ".${output.name}.backup-invalid")
+        assertTrue(backup.mkdir())
+        File(backup, "broken.bin").writeText("invalid")
+        val staging = File(output.parentFile, ".${output.name}.staging-unverified")
+        assertTrue(staging.mkdir())
+        File(staging, "001.qvp").writeText("looks-like-a-page-but-is-not-a-verified-package")
+
+        QuranWsMadinahPagesInstaller(output).recoverInterruptedInstall()
+
+        assertFalse(output.exists())
+        assertTrue(backup.exists())
+        assertTrue(staging.exists())
     }
 
     @Test(expected = IllegalArgumentException::class)
