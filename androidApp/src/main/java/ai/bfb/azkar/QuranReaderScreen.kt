@@ -102,6 +102,7 @@ internal fun QuranReaderScreen(
     text: Color,
     muted: Color,
     onBack: () -> Unit,
+    onImmersiveModeChange: (Boolean) -> Unit = {},
     cardCornerRadius: Float,
     lineSpacing: Float,
     quranFontScale: Float = 1.0f,
@@ -275,6 +276,7 @@ internal fun QuranReaderScreen(
             previewImage = null
         }
     }
+    LaunchedEffect(isFocusMode) { onImmersiveModeChange(isFocusMode) }
     BackHandler(enabled = isFocusMode) {
         isFocusMode = false
         showFocusControls = true

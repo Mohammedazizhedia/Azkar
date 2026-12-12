@@ -499,6 +499,7 @@ private fun AzkarApp(
     var selectedAccountabilityPrayerName by remember { mutableStateOf(initialPrayerName) }
     var showHomeDashboard by remember { mutableStateOf(!openPlanFromNotification && !openPrayerAccountability) }
     var showQuranReader by remember { mutableStateOf(false) }
+    var isQuranImmersiveMode by remember { mutableStateOf(false) }
     var pendingQuranPage by remember { mutableStateOf<Int?>(null) }
     var activeQuranTask by remember { mutableStateOf<DailyPlanTask?>(null) }
     var activeQuranTaskDate by remember { mutableStateOf<LocalDate?>(null) }
@@ -2908,6 +2909,7 @@ private fun AzkarApp(
                 ) {
                     QuranReaderScreen(
                         background = quranColors[0],
+                        onImmersiveModeChange = { isQuranImmersiveMode = it },
                         surface = quranColors[1],
                         accent = palette.accent,
                         text = quranColors[2],
@@ -2998,11 +3000,13 @@ private fun AzkarApp(
                     )
                 }
             }
-            SnackbarHost(
-                hostState = snackbarHostState,
-                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 84.dp)
-            )
-            if (!showSettings && !showWidgetStudio && !showContentManagement) {
+            if (!isQuranImmersiveMode) {
+                SnackbarHost(
+                    hostState = snackbarHostState,
+                    modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 84.dp)
+                )
+            }
+            if (!isQuranImmersiveMode && !showSettings && !showWidgetStudio && !showContentManagement) {
                 AzkarAppearanceProvider(
                     fontScale = appSettings.accessibility.fontScale,
                     fontFamilyChoice = appSettings.accessibility.fontFamily
