@@ -441,7 +441,7 @@ private fun CatalogPackageCard(
                     ) { Text("إيقاف مؤقت") }
                     else -> Button(
                         onClick = {
-                            runCatching { repository.enqueueDownload(catalogUrl, item, allowMetered) }
+                            runCatching { repository.enqueueDownload(catalogUrl, item, allowMetered, restartWaitingWork = isWaiting) }
                                 .onFailure { actionError = it.message ?: "تعذر بدء التنزيل." }
                                 .onSuccess { actionError = null }
                         },
