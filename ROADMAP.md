@@ -1647,3 +1647,12 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - [ ] Redesign prayer dashboard visibly: compact cards, reduced wasted margins, clear next-prayer hierarchy, responsive phone/tablet layout; preserve prayer calculations and automation.
 - [ ] Add prayer UI/regression checks for countdown rollover, location/time-zone changes, alarms, RTL, accessibility and screen density.
 - [ ] Device acceptance on Huawei MatePad 2023 and an Android phone remains pending; keep device data untouched until backup-backed migration approval.
+
+ 
+## New high-priority regression — Quran update-in-place — 2026-12-12
+
+- [x] User confirmed both Quran packages download after a clean install.
+- [ ] Reproduce the failure specifically when updating over an existing installation while preserving app data.
+- [ ] Inspect WorkManager unique work / stale terminal work, persisted download records, package metadata and destination paths, and storage migration.
+- [ ] Add regression coverage for upgrade from prior app state, retry/re-enqueue, and already-installed package reconciliation.
+- [ ] Never use uninstall/reinstall as a diagnostic workaround; it risks user data.
