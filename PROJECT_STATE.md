@@ -2591,3 +2591,12 @@ The first exact-head verification run failed because the new WorkManager waiting
 - Source migration commit: `3db1cf0325bad48627f3bffa6f5935669db51d46` on `rebuild/clean-application-2026-12-11`.
 - Workflow #2765's successful no-APK quality job tested parent `214470d`, not this extraction commit. The new commit remains unvalidated by exact-head CI.
 - No APK was requested or included in this commit.
+
+## 2026-12-12 — Exact-head prayer migration validation
+
+- Workflow #2766 passed on prayer automation extraction commit `3db1cf0`: Kotlin/unit tests, Android test compilation, Kotlin compilation, Lint, Quran source-package validation and stable Debug signing verification succeeded. It produced `azkar-debug-apk-2766`; this artifact is not from the latest branch head.
+- Workflow #2769 passed on current branch head `8597a44` with the same quality checks and stable keystore verification. APK assembly was skipped under the manual-only policy.
+- Prayer automation domain extraction is now exact-head CI verified. Android persistence/migration, alarms, receivers, notifications and DND remain platform-side.
+- Prayer settings UI extraction from `SettingsDialog` is still pending. Do not move it mechanically: first preserve the one-minute clock refresh, time-zone-derived date, shared `prayerTimesFor` resolver, error handling, manual refresh, and navigation to Widget Studio and Prayer Dashboard.
+- No physical-device acceptance, Quran update-over-existing fix confirmation, APK at current head, PR merge or main update is claimed.
+
