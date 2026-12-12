@@ -97,10 +97,17 @@ class QuranOfflinePackageRepository(context: Context) {
             file.inputStream().use { stored -> decode(readBounded(stored, MAX_ARCHIVE_BYTES)) }
             true
         }
+        // Never discard a backup while an existing active file is still invalid or unreconciled.
+        if (packageFile.exists() && backup.exists()) {
+            val activeIsValid = runCatching {
+                packageFile.inputStream().use { stored -> decode(readBounded(stored, MAX_ARCHIVE_BYTES)) }
+            }.isSuccess
+            check(activeIsValid) { "Cannot safely reconcile the existing Quran package and its backup" }
+            check(backup.delete()) { "Cannot clear stale Quran package backup" }
+        }
         val staging = File(parent, "offline-hafs-package.tmp")
         staging.writeBytes(archive)
         staging.inputStream().use { stored -> decode(readBounded(stored, MAX_ARCHIVE_BYTES)) }
-        if (backup.exists() && packageFile.isFile) check(backup.delete()) { "Cannot clear stale Quran package backup" }
         val hadPrevious = packageFile.exists()
         if (hadPrevious && !packageFile.renameTo(backup)) {
             staging.delete()
