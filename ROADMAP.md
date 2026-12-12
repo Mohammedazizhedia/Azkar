@@ -1674,3 +1674,14 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - [ ] Verify latest branch head with Kotlin compilation, unit tests and lint.
 - [ ] Run update-over-existing device test with preserved app data and verify both Quran packages offline.
 - [ ] Continue prayer dashboard redesign beyond the countdown card; device screenshots and responsive phone/tablet review still required.
+
+
+## Prayer timetable consistency — follow-up batch (2026-12-12)
+
+- [x] Verify the previous latest-head build and stable Debug signature: workflow #2761 passed and uploaded `azkar-debug-apk-2761`.
+- [x] Replace the Settings → Prayer duplicate schedule calculation with the shared `prayerTimesFor` resolver.
+- [x] Add unit tests for manual and calculated schedules through the shared resolver.
+- [ ] Run exact-head CI for the two follow-up commits; the earlier successful workflow predates them.
+- [ ] Extract the prayer settings UI from `MainActivity` only after mapping its state, callbacks, repositories and navigation contracts.
+- [ ] Complete a source/version comparison of all prayer screen, settings, calculation, automation, adhan and qibla files before declaring prayer migration complete.
+- [ ] Verify prayer screen/settings parity and Quran update-over-existing behavior on the tablet without uninstalling or clearing app data.
