@@ -74,7 +74,7 @@ class QuranWsMadinahPagesInstallerTest {
         )
         installer.install(archive, archive.length(), hash)
         val backup = File(output.parentFile, ".${output.name}.backup-stale")
-        assertTrue(output.copyRecursively(backup).exists())
+        assertTrue(output.copyRecursively(backup))
 
         installer.recoverInterruptedInstall()
 
