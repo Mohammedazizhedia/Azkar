@@ -60,6 +60,7 @@ import ai.bfb.azkar.domain.quran.QuranWirdPlanGenerator
 import ai.bfb.azkar.domain.quran.QuranWirdTargetKind
 import ai.bfb.azkar.domain.prayer.FardPrayer
 import ai.bfb.azkar.domain.prayer.PrayerOutcome
+import ai.bfb.azkar.domain.widget.prayerTimesFor
 import ai.bfb.azkar.data.dailyplan.DailyPlanClosureStore
 import ai.bfb.azkar.domain.dailyplan.PlanDayKind
 import ai.bfb.azkar.domain.calendar.IslamicCalendarEngine
