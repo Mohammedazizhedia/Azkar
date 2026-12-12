@@ -89,8 +89,11 @@ class QuranWsMadinahPagesInstaller(
         return parent.listFiles()?.any { it.isDirectory && it.name.startsWith(prefix) } == true
     }
 
-    @Synchronized
-    internal fun recoverInterruptedInstall() {
+    internal fun recoverInterruptedInstall() = synchronized(RECOVERY_LOCK) {
+        recoverInterruptedInstallLocked()
+    }
+
+    private fun recoverInterruptedInstallLocked() {
         val parent = installRoot.absoluteFile.parentFile ?: return
         if (!parent.isDirectory) return
 
@@ -306,6 +309,7 @@ class QuranWsMadinahPagesInstaller(
     private fun ByteArray.toHex(): String = joinToString("") { "%02x".format(it) }
 
     companion object {
+        private val RECOVERY_LOCK = Any()
         const val PAGE_COUNT = 604
         const val SURAH_NAME_COUNT = 114
         const val ARCHIVE_SIZE_BYTES = 51_834_293L
