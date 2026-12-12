@@ -1656,3 +1656,12 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - [ ] Inspect WorkManager unique work / stale terminal work, persisted download records, package metadata and destination paths, and storage migration.
 - [ ] Add regression coverage for upgrade from prior app state, retry/re-enqueue, and already-installed package reconciliation.
 - [ ] Never use uninstall/reinstall as a diagnostic workaround; it risks user data.
+
+## Quran update-in-place regression — remediation batch (2026-12-12)
+
+- [x] Distinguish genuinely RUNNING work from persisted ENQUEUED/BLOCKED requests in the Download Center.
+- [x] Expose explicit restart for queued/blocked requests; enqueue with REPLACE only after the user selects restart.
+- [x] Add unit tests for WorkManager state classification.
+- [ ] Exact-head CI: Kotlin compilation, unit tests, lint and Debug APK signing verification.
+- [ ] Device test updating over the installed version while preserving data; verify both Quran packages download and open offline.
+- [ ] Continue investigating partial-file reconciliation, package install metadata and worker failure diagnostics; this mitigation alone does not prove the root cause.
