@@ -1695,3 +1695,13 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - [ ] Validate the exact migration commit with Kotlin/JVM tests, Android test compilation and lint (no APK).
 - [ ] Continue extracting prayer settings UI from `MainActivity` after this boundary is validated.
 - [ ] Complete prayer source/version provenance and device acceptance before marking prayer migration complete.
+
+## Prayer automation extraction — verification update (2026-12-12)
+
+- [x] Validate the pure prayer automation domain extraction on exact migration commit `3db1cf0` (workflow #2766).
+- [x] Validate current branch head `8597a44` (workflow #2769); APK job correctly skipped under manual-only policy.
+- [ ] Extract the Prayer settings section from `SettingsDialog` after mapping clock lifecycle, time-zone date selection, shared resolver, repository/error states and navigation callbacks.
+- [ ] Complete prayer file provenance/version comparison across dashboard, settings, calculations, automation, Adhan playback and Qibla.
+- [ ] Verify prayer behavior and RTL/accessibility on the Huawei tablet and Android phone.
+- [ ] Reproduce Quran update-over-existing behavior without uninstalling or clearing app data.
+
