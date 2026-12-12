@@ -2567,3 +2567,13 @@ The Download Center now exposes an explicit restart action for persisted ENQUEUE
 ## Verification and prayer UI batch (2026-12-12)
 
 The first exact-head verification run failed because the new WorkManager waiting-state helper was not imported into QuranDownloadCenterDialog.kt. That import was added. During review, unconditional ExistingWorkPolicy.REPLACE was identified as unsafe because repeated taps could replace active work; the repository now defaults to KEEP and accepts restartWaitingWork=true only from the explicit queued/blocked restart action. PrayerCountdownCard received a first visual compaction pass (reduced padding, spacing, type scale and progress-bar height); this is a limited visible improvement, not a full prayer-page redesign. Latest exact-head CI and device verification remain pending.
+
+
+## 2026-12-12 — Verified Debug build and prayer resolver consolidation
+
+- Exact-head workflow [#2761](https://github.com/Mohammedazizhedia/Azkar/actions/runs/48961441113) completed successfully on `aae23295cc7182cf20e78b07e4257d8452204ed4`.
+- Kotlin/unit tests, Android test compilation, Kotlin compilation, Lint, Quran source validation, stable Debug-keystore verification, APK identity/version/signature checks and APK artifact upload all succeeded.
+- Update-compatible Debug artifact: `azkar-debug-apk-2761`; available from the workflow Artifacts section. It is a Debug build, not a Release build.
+- Follow-up prayer refactor commits `48e1ceba7d3af2b96c12770dd8715c3af2616275` and `d4c8928c31f71af9ce3470c50b8cc949f59fad95` remove duplicate timetable construction from Settings by reusing `prayerTimesFor`, and add manual/calculated resolver tests.
+- CI for the follow-up commits is pending. The earlier green run does not validate these later changes.
+- No prayer settings, calculation policy, user data, app ID, version/build number or signing identity changed. PR #124 remains open/Draft; `main` remains unchanged. Full prayer settings UI extraction and device update-in-place Quran acceptance remain pending.
