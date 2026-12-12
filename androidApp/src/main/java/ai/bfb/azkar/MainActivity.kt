@@ -57,6 +57,7 @@ import ai.bfb.azkar.domain.quran.QuranWirdTargetKind
 import ai.bfb.azkar.domain.quran.QuranWirdPageRange
 import ai.bfb.azkar.domain.quran.QuranWirdTargetResolver
 import ai.bfb.azkar.domain.widget.PrayerDashboardPreferences
+import ai.bfb.azkar.domain.widget.prayerTimesFor
 import ai.bfb.azkar.domain.widget.PrayerTimeSource
 import ai.bfb.azkar.domain.widget.PrayerTimeCalculator
 import ai.bfb.azkar.domain.widget.PrayerCoordinates

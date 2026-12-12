@@ -1,11 +1,5 @@
-package ai.bfb.azkar
+package ai.bfb.azkar.domain.widget
 
-import ai.bfb.azkar.domain.widget.PrayerCalculationMethod
-import ai.bfb.azkar.domain.widget.PrayerDashboardPreferences
-import ai.bfb.azkar.domain.widget.PrayerMinuteAdjustments
-import ai.bfb.azkar.domain.widget.PrayerTimeSource
-import ai.bfb.azkar.domain.widget.PrayerCoordinates
-import ai.bfb.azkar.domain.widget.PrayerTimeCalculator
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.time.LocalDate
