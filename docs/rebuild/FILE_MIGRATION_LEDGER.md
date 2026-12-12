@@ -244,3 +244,13 @@ No device data/preferences were accessed or changed. Both V1 UI paths remain act
 | V2 user-group UI | One canonical V2 manager and tree-based read-only selection in MainActivity; no V1 repository/selection references remain | Exact-head CI run 48954485235 passed; device preference migration not run. | CODE + CI VERIFIED; DEVICE ACCEPTANCE PENDING |
 
 No device preferences or Quran packages were accessed or changed. No main merge or Release build.
+
+ 
+## Quran clean-install vs update-in-place observation — 2026-12-12
+
+| Scenario | User-reported result | Interpretation | Required follow-up |
+|---|---|---|---|
+| Update existing app in place | Quran packages did not download | Possible stale WorkManager unique work, persisted failure/queued state, package metadata/path migration or storage state | Reproduce while preserving app data; inspect scheduler and state migration |
+| Delete app and clean install | Both Quran packages downloaded | Catalog and download path can succeed in a clean-install state on this device | Verify package install/offline read and compare clean vs upgraded persisted state |
+
+This is user-reported evidence, not a confirmed root-cause diagnosis. Do not ask the user to uninstall again; preserve user data during further tests.
