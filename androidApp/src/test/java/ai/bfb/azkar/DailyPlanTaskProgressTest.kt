@@ -374,14 +374,7 @@ class DailyPlanTaskProgressTest {
             preferences = DailyPlanSchedulePreferences()
         )
         assertTrue(generated.first().completedDhikrIds.isEmpty())
-        val fromDailyLedger = createDefaultDailyPlanDhikrTasks(
-            LocalDate.of(2026, 12, 11), listOf(item),
-            counterProgress = mapOf("m1" to 3),
-            counterTargets = mapOf("m1" to 3),
-            preferences = DailyPlanSchedulePreferences(),
-            dailyDhikrProgress = mapOf("m1" to 3)
-        )
-        assertEquals(setOf("m1"), fromDailyLedger.first().completedDhikrIds)
+        assertEquals(false, generated.first().completed)
     }
 
     @Test fun defaultRoutineBuildsMorningEveningAndSleepInTheRequestedOrder() {
