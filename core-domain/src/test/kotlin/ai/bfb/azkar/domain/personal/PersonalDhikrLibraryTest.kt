@@ -1,5 +1,7 @@
 package ai.bfb.azkar.domain.personal
 
+import ai.bfb.azkar.domain.quran.QuranAyah
+import ai.bfb.azkar.domain.quran.QuranPackageManifest
 import ai.bfb.azkar.domain.quran.QuranRiwaya
 import ai.bfb.azkar.domain.quran.QuranScript
 import kotlin.test.Test
@@ -47,7 +49,7 @@ class PersonalDhikrLibraryTest {
             defaultRepetitionCount = 1, createdAtEpochMillis = 20
         )
         assertEquals(source.exactCombinedText(), record.text)
-        assertEquals("1:1,1:2", record.sourceLocator)
+        assertEquals("1:1-2", record.sourceLocator)
         assertFalse(record.isTextEditable)
         val decoded = PersonalDhikrLibraryJsonCodec.decode(
             PersonalDhikrLibraryJsonCodec.encode(PersonalDhikrLibrary(listOf(record)))
@@ -100,6 +102,49 @@ class PersonalDhikrLibraryTest {
         )
         assertFailsWith<IllegalArgumentException> {
             PersonalDhikrLibrary(listOf(record, record))
+        }
+    }
+
+
+    @Test fun factoryCopiesExactAyatAndAttributionFromVerifiedPackageMetadata() {
+        val manifest = QuranPackageManifest(
+            packageId = "quran.hafs.uthmani", displayName = "Hafs Uthmani",
+            riwaya = QuranRiwaya.HAFS_AN_ASIM, script = QuranScript.UTHMANI,
+            sourceName = "Quran source", sourceUrl = "https://example.org/quran",
+            licenseName = "Quran text license", licenseUrl = "https://example.org/license",
+            sourceVersion = "0.7.0", sha256 = "b".repeat(64),
+            surahCount = 114, ayahCount = 6236, includesTajweedMetadata = false
+        )
+        val ayahs = listOf(
+            QuranAyah(1, 1, "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ", 1, 1, 1),
+            QuranAyah(1, 2, "الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ", 1, 1, 1),
+            QuranAyah(1, 3, "الرَّحْمَٰنِ الرَّحِيمِ", 1, 1, 1)
+        )
+        val copied = PersonalDhikrQuranSource.fromVerifiedPackage(
+            manifest, mapOf(1 to "الفاتحة"), ayahs, listOf(1 to 3, 1 to 1)
+        )
+        assertEquals(listOf(1, 3), copied.ayahs.map { it.ayahNumber })
+        assertEquals(ayahs[0].text + "\n" + ayahs[2].text, copied.exactCombinedText())
+        assertEquals("1:1,1:3", PersonalDhikrRecord.fromQuranSelection(
+            "personal:quran:range", null, copied, 1, createdAtEpochMillis = 30
+        ).sourceLocator)
+        assertEquals(manifest.sha256, copied.packagePayloadSha256)
+    }
+
+    @Test fun factoryRejectsAyahOutsideVerifiedPackage() {
+        val manifest = QuranPackageManifest(
+            packageId = "quran.hafs.uthmani", displayName = "Hafs Uthmani",
+            riwaya = QuranRiwaya.HAFS_AN_ASIM, script = QuranScript.UTHMANI,
+            sourceName = "Quran source", sourceUrl = "https://example.org/quran",
+            licenseName = "Quran text license", licenseUrl = "https://example.org/license",
+            sourceVersion = "0.7.0", sha256 = "c".repeat(64),
+            surahCount = 114, ayahCount = 6236, includesTajweedMetadata = false
+        )
+        assertFailsWith<IllegalArgumentException> {
+            PersonalDhikrQuranSource.fromVerifiedPackage(
+                manifest, mapOf(1 to "الفاتحة"),
+                listOf(QuranAyah(1, 1, "آية", 1, 1, 1)), listOf(1 to 2)
+            )
         }
     }
 

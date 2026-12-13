@@ -7,6 +7,11 @@ import ai.bfb.azkar.data.session.SharedPreferencesFocusSessionRepository
 import ai.bfb.azkar.data.user.SharedPreferencesFavoritesRepository
 import ai.bfb.azkar.data.user.SharedPreferencesNotesRepository
 import ai.bfb.azkar.data.user.SharedPreferencesDhikrPersonalizationRepository
+import ai.bfb.azkar.data.user.PersonalDhikrLibraryStore
+import ai.bfb.azkar.domain.personal.PersonalDhikrLibrary
+import ai.bfb.azkar.domain.personal.PersonalDhikrRecord
+import ai.bfb.azkar.domain.personal.PersonalDhikrSourceKind
+import ai.bfb.azkar.domain.personal.PersonalDhikrQuranSource
 import ai.bfb.azkar.data.settings.SharedPreferencesSettingsRepository
 import ai.bfb.azkar.data.experience.SharedPreferencesAdhkarExperiencePreferencesRepository
 import ai.bfb.azkar.domain.experience.AdhkarCurtainPreferences
@@ -582,12 +587,36 @@ private fun AzkarApp(
         contentLoading = false
     }
     val hasUnapprovedContent = contentPackages.any { it.batch.status != BatchStatus.APPROVED }
+    val personalDhikrLibraryStore = remember(context) { PersonalDhikrLibraryStore(context.applicationContext) }
+    val initialPersonalDhikrLoad = remember(personalDhikrLibraryStore) { runCatching { personalDhikrLibraryStore.load() } }
+    var personalDhikrLibrary by remember(personalDhikrLibraryStore) { mutableStateOf(initialPersonalDhikrLoad.getOrNull() ?: PersonalDhikrLibrary(emptyList())) }
+    var personalDhikrStorageError by remember(personalDhikrLibraryStore) { mutableStateOf(initialPersonalDhikrLoad.exceptionOrNull()?.message) }
     val personalizationRepository = remember(context) { SharedPreferencesDhikrPersonalizationRepository(context.applicationContext) }
     var personalizationRevision by remember { mutableIntStateOf(0) }
-    val allAdhkar = remember(contentPackages, personalizationRevision) {
-        contentPackages.flatMap { it.toDisplayAdhkar() }
-            .distinctBy { it.id }
-            .map(personalizationRepository::apply)
+    val allAdhkar = remember(contentPackages, personalizationRevision, personalDhikrLibrary) {
+        val packaged = contentPackages.flatMap { it.toDisplayAdhkar() }
+        val personal = personalDhikrLibrary.records.map { record ->
+            Dhikr(
+                id = record.id,
+                title = record.title ?: "ذكر شخصي",
+                text = record.text,
+                virtue = record.benefitOrNotes.orEmpty(),
+                source = when (record.sourceKind) {
+                    PersonalDhikrSourceKind.QURAN -> (record.quranSource?.sourceName ?: "القرآن الكريم") + " • " + record.sourceLocator.orEmpty()
+                    PersonalDhikrSourceKind.EXTERNAL -> record.sourceLabel ?: "مصدر خارجي أضافه المستخدم"
+                    PersonalDhikrSourceKind.MANUAL -> record.sourceLabel ?: "ذكر أضافه المستخدم"
+                },
+                initialTarget = record.defaultRepetitionCount,
+                categoryId = "personal",
+                categoryLabel = "أذكاري",
+                editorialStatus = ai.bfb.azkar.domain.content.EditorialStatus.USER_SUBMITTED_UNVERIFIED,
+                canonicalDhikrId = record.id
+            )
+        }
+        val immutableQuranIds = personalDhikrLibrary.records.filter { it.sourceKind == PersonalDhikrSourceKind.QURAN }.map { it.id }.toSet()
+        (packaged + personal).distinctBy { it.id }.map { item ->
+            if (item.id in immutableQuranIds) item else personalizationRepository.apply(item)
+        }
     }
     var adhkarCategoryOrder by remember(context) {
         mutableStateOf(prefs.getString("adhkar_category_order", null)?.split("|")?.filter { it.isNotBlank() }.orEmpty())
@@ -2995,6 +3024,41 @@ private fun AzkarApp(
                     fontFamilyChoice = appSettings.accessibility.fontFamily
                 ) {
                     QuranReaderScreen(
+                        onExportSelectedAyahs = { selectedKeys ->
+                            runCatching {
+                                val installed = requireNotNull(QuranOfflinePackageRepository(context.applicationContext).load()) {
+                                    "ثبّت حزمة نص المصحف المعتمدة أولًا حتى نصدر الآيات بالنص والتوثيق الصحيحين."
+                                }
+                                val source = PersonalDhikrQuranSource.fromVerifiedPackage(
+                                    installed.manifest, installed.surahArabicNames, installed.ayahs, selectedKeys
+                                )
+                                val now = System.currentTimeMillis()
+                                val first = source.ayahs.first()
+                                val record = PersonalDhikrRecord.fromQuranSelection(
+                                    id = "personal:quran:" + UUID.randomUUID().toString(),
+                                    title = "آيات مختارة • " + first.surahArabicName,
+                                    source = source,
+                                    defaultRepetitionCount = 1,
+                                    createdAtEpochMillis = now
+                                )
+                                val nextLibrary = PersonalDhikrLibrary(personalDhikrLibrary.records + record)
+                                personalDhikrLibraryStore.save(nextLibrary)
+                                personalDhikrLibrary = nextLibrary
+                                personalDhikrStorageError = null
+                                targets = targets + (record.id to 1)
+                                customTargets = customTargets + (record.id to true)
+                                prefs.edit().putInt("target_" + record.id, 1).putBoolean("custom_" + record.id, true).apply()
+                                if (progress[record.id] == null) progress = progress + (record.id to 0)
+                                android.widget.Toast.makeText(
+                                    context,
+                                    "تمت إضافة " + source.ayahs.size + " آية إلى أذكاري. يمكنك الآن وضع الذكر في أي مجموعة.",
+                                    android.widget.Toast.LENGTH_LONG
+                                ).show()
+                            }.onFailure { failure ->
+                                personalDhikrStorageError = failure.message ?: "تعذر تصدير الآيات إلى الأذكار."
+                                android.widget.Toast.makeText(context, personalDhikrStorageError, android.widget.Toast.LENGTH_LONG).show()
+                            }
+                        },
                         background = quranColors[0],
                         onImmersiveModeChange = { isQuranImmersiveMode = it },
                         surface = quranColors[1],
@@ -3744,6 +3808,26 @@ private fun AzkarApp(
                     syncDailyPlanDhikrTargets(listOf(id))
                 },
                 adhkar = allAdhkar,
+                personalDhikrRecords = personalDhikrLibrary.records,
+                personalDhikrStorageError = personalDhikrStorageError,
+                onSavePersonalDhikr = { record ->
+                    val nextLibrary = PersonalDhikrLibrary(personalDhikrLibrary.records.filterNot { it.id == record.id } + record)
+                    runCatching { personalDhikrLibraryStore.save(nextLibrary) }
+                        .onSuccess {
+                            personalDhikrLibrary = nextLibrary
+                            personalDhikrStorageError = null
+                            targets = targets + (record.id to record.defaultRepetitionCount)
+                            customTargets = customTargets + (record.id to true)
+                            prefs.edit().putInt("target_" + record.id, record.defaultRepetitionCount).putBoolean("custom_" + record.id, true).apply()
+                            if (progress[record.id] == null) progress = progress + (record.id to counterProgressRepository.load(record.id))
+                            syncDailyPlanDhikrTargets(listOf(record.id))
+                            true
+                        }.getOrElse { failure ->
+                            personalDhikrStorageError = failure.message ?: "تعذر حفظ مكتبة الأذكار الشخصية."
+                            android.widget.Toast.makeText(context, personalDhikrStorageError, android.widget.Toast.LENGTH_LONG).show()
+                            false
+                        }
+                },
                 onOpenAppearance = {
                     showSettings = false
                     showAppearance = true
@@ -5290,6 +5374,9 @@ private fun SettingsDialog(
     onSetItem: (String, Int) -> Unit,
     onResetItem: (String) -> Unit,
     adhkar: List<Dhikr>,
+    personalDhikrRecords: List<PersonalDhikrRecord>,
+    personalDhikrStorageError: String?,
+    onSavePersonalDhikr: (PersonalDhikrRecord) -> Boolean,
     onOpenAppearance: () -> Unit,
     onOpenWidgetStudio: () -> Unit,
     onOpenPrayerDashboard: () -> Unit,
@@ -5644,10 +5731,19 @@ private fun SettingsDialog(
                     }
                 }
                 if (selectedSection == "groups") {
-                    ai.bfb.azkar.ui.groups.UserDhikrGroupManagementPanel(
-                        dhikrOptions = remember(adhkar) { adhkar.map { item -> item.id to item.title } },
-                        modifier = Modifier.fillMaxWidth()
-                    )
+                    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                        ai.bfb.azkar.ui.user.PersonalDhikrLibraryPanel(
+                            records = personalDhikrRecords,
+                            storageError = personalDhikrStorageError,
+                            onSaveRecord = onSavePersonalDhikr,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        HorizontalDivider(color = palette.accent.copy(alpha = .16f))
+                        ai.bfb.azkar.ui.groups.UserDhikrGroupManagementPanel(
+                            dhikrOptions = remember(adhkar) { adhkar.map { item -> item.id to item.title } },
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
                 }
                 if (selectedSection == "items") {
                     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(palette.background.copy(alpha = .48f)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

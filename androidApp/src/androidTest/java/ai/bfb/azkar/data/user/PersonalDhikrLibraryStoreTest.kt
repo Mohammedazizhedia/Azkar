@@ -9,6 +9,7 @@ import java.util.UUID
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PersonalDhikrLibraryStoreTest {
@@ -44,6 +45,26 @@ class PersonalDhikrLibraryStoreTest {
         } finally {
             deleteTestFiles(file)
         }
+    }
+
+
+    @Test fun unknownSchemaIsNotOverwritten() {
+        val file = testFile()
+        try {
+            file.parentFile?.mkdirs()
+            val future = """{"schemaVersion":88,"records":[]}""".toByteArray()
+            file.writeBytes(future)
+            assertThrows(Exception::class.java) {
+                PersonalDhikrLibraryStore(file).save(PersonalDhikrLibrary(emptyList()))
+            }
+            assertArrayEquals(future, file.readBytes())
+        } finally { deleteTestFiles(file) }
+    }
+
+    @Test fun missingFileLoadsAsEmptyLibrary() {
+        val file = testFile()
+        try { assertTrue(PersonalDhikrLibraryStore(file).load().records.isEmpty()) }
+        finally { deleteTestFiles(file) }
     }
 
     private fun deleteTestFiles(file: File) {

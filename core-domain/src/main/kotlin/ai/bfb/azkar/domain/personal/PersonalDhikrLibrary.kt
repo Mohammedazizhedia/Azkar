@@ -49,6 +49,42 @@ data class PersonalDhikrQuranSource(
     }
 
     fun exactCombinedText(): String = ayahs.joinToString("\n") { it.exactText }
+
+    companion object {
+        fun fromVerifiedPackage(
+            manifest: ai.bfb.azkar.domain.quran.QuranPackageManifest,
+            surahArabicNames: Map<Int, String>,
+            availableAyahs: List<ai.bfb.azkar.domain.quran.QuranAyah>,
+            selectedKeys: List<Pair<Int, Int>>
+        ): PersonalDhikrQuranSource {
+            require(manifest.script == QuranScript.UTHMANI)
+            require(selectedKeys.isNotEmpty() && selectedKeys.distinct().size == selectedKeys.size)
+            val byKey = availableAyahs.associateBy { it.surahNumber to it.ayahNumber }
+            val orderedKeys = selectedKeys.sortedWith(compareBy<Pair<Int, Int>>({ it.first }, { it.second }))
+            val snapshots = orderedKeys.map { key ->
+                val ayah = requireNotNull(byKey[key]) { "Selected ayah is missing from the verified Quran package: " + key }
+                PersonalDhikrAyahSnapshot(
+                    surahNumber = ayah.surahNumber,
+                    surahArabicName = requireNotNull(surahArabicNames[ayah.surahNumber]),
+                    ayahNumber = ayah.ayahNumber,
+                    exactText = ayah.text
+                )
+            }
+            return PersonalDhikrQuranSource(
+                packageId = manifest.packageId,
+                packageDisplayName = manifest.displayName,
+                sourceName = manifest.sourceName,
+                sourceUrl = manifest.sourceUrl,
+                licenseName = manifest.licenseName,
+                licenseUrl = manifest.licenseUrl,
+                sourceVersion = manifest.sourceVersion,
+                packagePayloadSha256 = manifest.sha256,
+                riwaya = manifest.riwaya,
+                script = manifest.script,
+                ayahs = snapshots
+            )
+        }
+    }
 }
 
 /**
@@ -110,7 +146,7 @@ data class PersonalDhikrRecord(
             benefitOrNotes = benefitOrNotes,
             sourceKind = PersonalDhikrSourceKind.QURAN,
             sourceLabel = source.sourceName,
-            sourceLocator = source.ayahs.joinToString(",") { "${it.surahNumber}:${it.ayahNumber}" },
+            sourceLocator = compactAyahLocator(source.ayahs),
             quranSource = source,
             createdAtEpochMillis = createdAtEpochMillis,
             updatedAtEpochMillis = createdAtEpochMillis
@@ -124,4 +160,24 @@ data class PersonalDhikrLibrary(val records: List<PersonalDhikrRecord>) {
             "Personal Dhikr IDs must be unique."
         }
     }
+}
+
+
+private fun compactAyahLocator(ayahs: List<PersonalDhikrAyahSnapshot>): String {
+    val parts = mutableListOf<String>()
+    var index = 0
+    while (index < ayahs.size) {
+        val first = ayahs[index]
+        var last = first
+        while (index + 1 < ayahs.size) {
+            val next = ayahs[index + 1]
+            if (next.surahNumber != last.surahNumber || next.ayahNumber != last.ayahNumber + 1) break
+            last = next
+            index++
+        }
+        parts += if (last.ayahNumber == first.ayahNumber) first.surahNumber.toString() + ":" + first.ayahNumber
+        else first.surahNumber.toString() + ":" + first.ayahNumber + "-" + last.ayahNumber
+        index++
+    }
+    return parts.joinToString(",")
 }

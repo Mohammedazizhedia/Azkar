@@ -20,7 +20,7 @@ class PersonalDhikrLibraryStore private constructor(
         AtomicFile(
             File(
                 context.applicationContext.filesDir.apply { resolve("azkar_user_content").mkdirs() },
-                "azkar_user_content/personal_dhikr_v1.json"
+                "personal_dhikr_v1.json"
             )
         )
     )

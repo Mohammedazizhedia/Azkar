@@ -33,6 +33,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Book
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Download
@@ -119,7 +120,8 @@ internal fun QuranReaderScreen(
     isDarkAppearance: Boolean = false,
     page: List<QuranAyahDisplay> = emptyList(),
     wordMeanings: Map<Pair<Int, Int>, QuranAyahWordMeanings> = emptyMap(),
-    sharePayloads: Map<Pair<Int, Int>, QuranAyahSharePayload> = emptyMap()
+    sharePayloads: Map<Pair<Int, Int>, QuranAyahSharePayload> = emptyMap(),
+    onExportSelectedAyahs: (List<Pair<Int, Int>>) -> Unit = {}
 ) {
     val context = LocalContext.current
     val prefs = remember(context) { context.getSharedPreferences("azkar_quran_reader", android.content.Context.MODE_PRIVATE) }
@@ -251,6 +253,8 @@ internal fun QuranReaderScreen(
     var showReadAloudNotice by remember { mutableStateOf(false) }
     var readAloudTargetWord by remember { mutableStateOf<QuranWordMeaning?>(null) }
     var selectedAyahMenu by remember { mutableStateOf<QuranAyahSharePayload?>(null) }
+    var isAyahSelectionMode by remember { mutableStateOf(false) }
+    var selectedAyahKeys by remember { mutableStateOf<Set<Pair<Int, Int>>>(emptySet()) }
     var showTemplates by remember { mutableStateOf(false) }
     var selectedPayload by remember { mutableStateOf<QuranAyahSharePayload?>(null) }
     var selectedTemplate by remember { mutableStateOf(QuranAyahShareTemplate.MADINAH_CLASSIC) }
@@ -323,6 +327,9 @@ internal fun QuranReaderScreen(
                     Text("المصحف الشريف", color = text, fontWeight = FontWeight.Bold, fontSize = 21.sp)
                     Text("حفص عن عاصم • عرض عثماني", color = muted, fontSize = 11.sp)
                 }
+                IconButton(onClick = { isAyahSelectionMode = !isAyahSelectionMode; selectedAyahKeys = emptySet() }, enabled = activePackage != null) {
+                    Icon(Icons.Default.Check, contentDescription = if (isAyahSelectionMode) "إلغاء تحديد الآيات" else "تحديد آيات لإضافتها إلى الأذكار", tint = if (isAyahSelectionMode) accent else text)
+                }
                 IconButton(onClick = { showSearchDialog = true }, enabled = activePackage != null) {
                     Icon(Icons.Default.Search, contentDescription = "البحث في القرآن", tint = accent)
                 }
@@ -360,6 +367,19 @@ internal fun QuranReaderScreen(
                 )
                 IconButton(onClick = { if (selectedPage < 604) { selectedPage++; prefs.edit().putInt("last_read_page", selectedPage).apply() } }, enabled = selectedPage < 604) {
                     Icon(Icons.Default.ChevronLeft, contentDescription = "الصفحة التالية", tint = accent)
+                }
+            }
+            if (!isFocusMode && isAyahSelectionMode) {
+                Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("المحدد: " + selectedAyahKeys.size + " آية", color = accent, modifier = Modifier.weight(1f), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    TextButton(onClick = { selectedAyahKeys = emptySet() }, enabled = selectedAyahKeys.isNotEmpty()) { Text("مسح التحديد") }
+                    Button(onClick = {
+                        if (selectedAyahKeys.isNotEmpty()) {
+                            onExportSelectedAyahs(selectedAyahKeys.toList())
+                            selectedAyahKeys = emptySet()
+                            isAyahSelectionMode = false
+                        }
+                    }, enabled = selectedAyahKeys.isNotEmpty()) { Text("إضافة إلى أذكاري") }
                 }
             }
             if (!isFocusMode && activeWordMeanings.isEmpty()) {
@@ -422,6 +442,9 @@ internal fun QuranReaderScreen(
                     QuranAyahInteractionCard(
                         display = display,
                         meanings = meanings,
+                        selectionMode = isAyahSelectionMode,
+                        isSelected = key in selectedAyahKeys,
+                        onSelectionToggle = { selectedAyahKeys = if (key in selectedAyahKeys) selectedAyahKeys - key else selectedAyahKeys + key },
                         highlightColor = difficultWordColors[highlightColorIndex].value,
                         surfaceColor = surface,
                         textColor = text,
@@ -1090,6 +1113,9 @@ internal fun QuranReaderScreen(
 private fun QuranAyahInteractionCard(
     display: QuranAyahDisplay,
     meanings: QuranAyahWordMeanings?,
+    selectionMode: Boolean,
+    isSelected: Boolean,
+    onSelectionToggle: () -> Unit,
     highlightColor: Color,
     surfaceColor: Color,
     textColor: Color,
@@ -1137,7 +1163,7 @@ private fun QuranAyahInteractionCard(
         if (highlightDifficultWords) meanings?.meaningAtOffset(offset)?.takeIf { it.isDifficultWord } else null
     }
     AzkarGlassSurface(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().border(if (isSelected) 2.dp else 1.dp, if (isSelected) accent else accent.copy(alpha = 0.12f), RoundedCornerShape(cardCornerRadius.coerceIn(8f, 30f).dp)),
         tint = surfaceColor.copy(alpha = 1f),
         accent = accent,
         opacity = glassOpacity,
@@ -1148,6 +1174,7 @@ private fun QuranAyahInteractionCard(
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text("سورة ${display.ayah.surahNumber} • آية ${display.ayah.ayahNumber}", color = accent, fontSize = 11.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.weight(1f))
+            if (selectionMode) TextButton(onClick = onSelectionToggle, contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp)) { Text(if (isSelected) "محددة ✓" else "تحديد", color = if (isSelected) accent else text, fontSize = 10.sp) }
             TextButton(onClick = onBookmark, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)) {
                 Text(if (isBookmarked) "محفوظة" else "حفظ", color = accent, fontSize = 10.sp)
             }
@@ -1157,12 +1184,14 @@ private fun QuranAyahInteractionCard(
         Text(
             text = annotated,
             modifier = Modifier.fillMaxWidth()
-                .pointerInput(display.ayah, meanings) {
+                .pointerInput(display.ayah, meanings, selectionMode) {
                     detectTapGestures(
                         onTap = { position ->
-                            val offset = layoutResult?.getOffsetForPosition(position)
-                            val meaning = offset?.let(meaningAt)
-                            if (meaning != null) onMeaning(meaning) else onAyahTap()
+                            if (selectionMode) onSelectionToggle() else {
+                                val offset = layoutResult?.getOffsetForPosition(position)
+                                val meaning = offset?.let(meaningAt)
+                                if (meaning != null) onMeaning(meaning) else onAyahTap()
+                            }
                         },
                         onLongPress = { position ->
                             val offset = layoutResult?.getOffsetForPosition(position) ?: -1
@@ -1179,7 +1208,8 @@ private fun QuranAyahInteractionCard(
                             add(CustomAccessibilityAction("معنى ${word.exactWord}") { onMeaning(word); true })
                             add(CustomAccessibilityAction("خيارات ${word.exactWord}") { onWordLongPress(word); true })
                         }
-                        add(CustomAccessibilityAction("دراسة الآية") { onAyahTap(); true })
+                        if (selectionMode) add(CustomAccessibilityAction(if (isSelected) "إلغاء تحديد الآية" else "تحديد الآية") { onSelectionToggle(); true })
+                        else add(CustomAccessibilityAction("دراسة الآية") { onAyahTap(); true })
                         add(CustomAccessibilityAction("مشاركة الآية") { onAyahLongPress(); true })
                     }
                 },
