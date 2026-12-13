@@ -866,7 +866,15 @@ private fun AzkarApp(
         completionUndoStack = emptyList()
         activePlanDhikrDate = null
     }
-    val visibleAdhkar = remember(allAdhkar, selectedCollection, selectedSubgroupId, favoriteIds, hiddenCompletedIds, dismissedCompletedIds, hiddenDhikrIds, showCompletedDhikr, appSettings.completionBehavior, personalizationRevision, prayerSessionDhikrIds, dailyPlanSessionDhikrIds) {
+    val selectedUserGroupDhikrIds = remember(userDhikrGroupTree, selectedCollection) {
+        if (selectedCollection.startsWith("custom:")) {
+            val groupId = selectedCollection.removePrefix("custom:")
+            userDhikrGroupTree?.let { tree ->
+                ai.bfb.azkar.domain.groups.UserDhikrGroupTreeSelection.resolveDhikrIds(tree, setOf(groupId))
+            }.orEmpty()
+        } else emptySet()
+    }
+    val visibleAdhkar = remember(allAdhkar, selectedCollection, selectedSubgroupId, selectedUserGroupDhikrIds, userDhikrGroupTree, favoriteIds, hiddenCompletedIds, dismissedCompletedIds, hiddenDhikrIds, showCompletedDhikr, appSettings.completionBehavior, personalizationRevision, prayerSessionDhikrIds, dailyPlanSessionDhikrIds) {
         val planSessionIds = dailyPlanSessionDhikrIds
         val selectedItems = if (planSessionIds != null) {
             val byId = allAdhkar.associateBy { it.id }
@@ -899,16 +907,8 @@ private fun AzkarApp(
                 (appSettings.completionBehavior in setOf(CompletionBehavior.HIDE_WITH_UNDO, CompletionBehavior.HIDE_ON_SWIPE) && item.id in hiddenCompletedIds)
         }
     }
-    val selectedUserGroupDhikrIds = remember(userDhikrGroupTree, selectedCollection) {
-        if (selectedCollection.startsWith("custom:")) {
-            val groupId = selectedCollection.removePrefix("custom:")
-            userDhikrGroupTree?.let { tree ->
-                ai.bfb.azkar.domain.groups.UserDhikrGroupTreeSelection.resolveDhikrIds(tree, setOf(groupId))
-            }.orEmpty()
-        } else emptySet()
-    }
     val latestVisibleAdhkar by rememberUpdatedState(visibleAdhkar)
-    val currentCollectionPlacementIds = remember(allAdhkar, selectedCollection, selectedSubgroupId, favoriteIds, dailyPlanSessionDhikrIds) {
+    val currentCollectionPlacementIds = remember(allAdhkar, selectedCollection, selectedSubgroupId, selectedUserGroupDhikrIds, userDhikrGroupTree, favoriteIds, dailyPlanSessionDhikrIds) {
         dailyPlanSessionDhikrIds?.toSet() ?: allAdhkar.filter { item ->
             when {
                 selectedCollection == "favorites" -> item.id in favoriteIds
@@ -972,7 +972,7 @@ private fun AzkarApp(
     var progress by remember(counterProgressRepository, allAdhkar) {
         mutableStateOf(counterProgressRepository.loadAll(allAdhkar.map { it.id }))
     }
-    val collectionItemsForProgress = remember(allAdhkar, selectedCollection, selectedSubgroupId, favoriteIds, hiddenDhikrIds) {
+    val collectionItemsForProgress = remember(allAdhkar, selectedCollection, selectedSubgroupId, selectedUserGroupDhikrIds, userDhikrGroupTree, favoriteIds, hiddenDhikrIds) {
         val selectedItems = when {
             selectedCollection == "favorites" -> allAdhkar.filter { it.id in favoriteIds }
             selectedCollection.startsWith("custom:") -> allAdhkar.filter { it.id in selectedUserGroupDhikrIds }
