@@ -586,3 +586,13 @@ QVP recovery must use a process-wide lock because page-store readers may instant
 ## Daily Plan boundary clarification — 2026-12-13 (confirmed)
 
 The user confirmed the three selectable operational-day modes: **Midnight→midnight**, **Fajr→next Fajr**, and **Maghrib→next Maghrib**. In Fajr mode, the period after Isha through the next Fajr remains within the same operational day; Isha is not a closing boundary. This resolves the earlier ambiguity. Use local saved prayer times/timezone for Fajr and Maghrib modes.
+
+
+## Decision — global personal Dhikr library and Mushaf export (2026-12-13)
+
+- Dhikr authoring is a global Adhkar-library capability, not a Daily Plan-only feature. Daily Plan references and schedules durable library records.
+- User-created Dhikr content lives in a separate versioned user-owned repository; packaged V11 remains immutable. Existing canonical Dhikr are linked by stable IDs, not copied.
+- Reuse the existing canonical user group tree and management controller for personal groups/subgroups and membership. Do not add a parallel group editor.
+- Mushaf supports exporting one or multiple selected ayat into an existing or newly created Adhkar group. Multiple ayat can become separate Dhikr records or one combined record, preserving exact order, Uthmani text and Quran source/package/surah/ayah provenance.
+- Quran-derived text remains immutable within the imported record; optional title, benefit/notes and repetition target are user metadata. Missing/unverified source text must fail closed; never fabricate or normalize Quran text.
+- Imported personal Dhikr must flow through the same search, selection, counter/session and Daily Plan adapters as other library records, with no duplicate counters or Quran reading progress.

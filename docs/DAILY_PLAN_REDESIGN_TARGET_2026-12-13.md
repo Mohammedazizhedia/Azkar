@@ -31,7 +31,36 @@ Three independently configured periods:
 
 Selection supports whole category, subgroup, and individual adhkar, search, multi-select, stable canonical identity, and source/provenance visibility. The product must also expose an explicit personal-adhkar creation path (text, title, default repetition count, benefit, source/authentication metadata when supplied, and category/subgroup). Personal records remain user-owned and must not mutate the V11 encyclopedia. Existing items can be selected without duplicating canonical content.
 
-### Quran routine and scheduled entries
+#
+## Universal personal Dhikr library and Quran-to-Adhkar import — CONFIRMED 2026-12-13
+
+Daily Plan does not own Dhikr authoring. **Dhikr creation and organization are global capabilities in the main Adhkar library**; Daily Plan only selects and schedules records from that library.
+
+### Global library model
+- Users can create unlimited personal root groups and subgroups, then add, remove, reorder, rename and move Dhikr records between them. Reuse the canonical user-owned group tree/management controller; do not create a second group editor or a Daily-Plan-only Dhikr namespace.
+- A personal Dhikr is a durable user-owned content record, not a temporary task. It can have text, optional title, default repetition target, optional benefit/notes, source type, exact source reference and optional authentication/grade metadata. It is editable and reusable anywhere in Adhkar, including Daily Plan, search, selection and widgets where supported.
+- Sources include manual authoring, existing in-app content linked by stable canonical ID, Quran import, and externally copied/imported text. Preserve provenance and distinguish verified source metadata from user-entered notes; never imply religious authentication merely because text was imported.
+- Keep personal content in a separate versioned user-content repository. Never mutate, rewrite or append user content into the packaged V11 encyclopedia. Group membership references stable content IDs; deleting a group must not delete its Dhikr records. Deleting a personal Dhikr must use the existing safe trash/recovery semantics and warn about its group/plan references.
+- Existing encyclopedia Dhikr should be linked by canonical ID rather than copied. Avoid duplicate records while allowing the same content to appear in multiple groups/placements when the user intentionally chooses that organization.
+
+### Quran → Adhkar export/import
+- From the Mushaf, the user can select one ayah, multiple ayat, or a contiguous ayah range and invoke **أضف إلى الأذكار**. This is a content action available outside Daily Plan; it must not be confused with Quran reading goals or Quran wird scheduling.
+- The destination step lets the user choose an existing root group/subgroup or create a new group/subgroup without leaving the flow.
+- For multiple selected ayat, offer two explicit outcomes: **كل آية كذكر مستقل** or **جمع الآيات في ذكر واحد**. Preserve selection order and exact verse boundaries.
+- Import only the exact Arabic text delivered by the installed verified Quran package (including Uthmani script/diacritics/marks); do not reconstruct, normalize, paraphrase, truncate or retype it. Store stable Quran identity (surah number/name, first and last ayah numbers, and individual ayah references), source/package edition and attribution required by that package. Keep a provenance link to the Quran source while storing a user-owned content snapshot so the record remains available offline.
+- User may add an optional display title, benefit/notes and repetition target after import. Imported Quran text itself is read-only in the personal record; editing the wording requires creating a separate manually authored record and must not be presented as Quran text.
+- Reject import if exact source text or required package provenance is unavailable or inconsistent. Do not fall back to generic text, translation, tafsir or an unverified source. No network is required when a verified offline package is installed.
+- After save, the new record appears immediately in the selected group and the global Adhkar library, is searchable/selectable in Daily Plan, and can be used by the normal counter/session flow without a parallel counter. Returning to the Mushaf restores the previous page and reading position.
+
+### Acceptance gates
+1. Create a personal group/subgroup and personal Dhikr from the global Adhkar library; close/reopen the app and verify durable persistence.
+2. Add an existing canonical Dhikr to multiple groups without duplicating its content or counter identity.
+3. Import one Quran ayah, a multi-ayah selection and a range; verify both separate-item and combined-item outcomes, exact Uthmani text, order and complete provenance.
+4. Verify destination selection supports existing/new root and subgroup; verify Mushaf page/scroll context is restored after export.
+5. Verify imported records work in normal Adhkar search, selection, counting and Daily Plan while V11 and the Quran package remain byte-for-byte unchanged.
+6. Verify edit/delete/trash/recovery behavior, references from groups and plans, offline operation, corruption recovery and schema migration.
+
+## Quran routine and scheduled entries
 Support only real target types available from the current Quran domain: surah, ordered surah list, juz, hizb, page/range. Set target, order, time and reminders. Use QuranWirdEngine and the current reader progress source; never create a competing page counter. Quran display lists the selected day's surahs/targets. Selecting one opens the Mushaf at that target; Back restores the same date and Quran task list, allowing the next target to be opened without losing context.
 
 ### Prayer routine and scheduled entries

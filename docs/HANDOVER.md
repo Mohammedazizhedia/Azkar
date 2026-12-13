@@ -1634,3 +1634,12 @@ JVM tests were added but are not yet verified passing. The domain types are not 
 Commit `b807860017606335e19e6a41dfd9bfb5068b7669` adds a separate schema-v1 `DailyPlanRuleStore` for routine templates, scheduled rules and date overrides. It serializes one-time, weekly/biweekly and monthly recurrence. Rule items are stored as definitions and their daily `completed` values are reset to zero on load. Corrupt/unknown schema data is surfaced and not overwritten. The store is intentionally isolated from the legacy per-date task store and immutable closure archive.
 
 Instrumentation tests cover round-trip and corruption protection but have not yet been reported passing. The rule store is not yet connected to dashboard date projection or editing UI. Next: integrate a projection/materialization coordinator that preserves current per-date progress and closure snapshots, then add routine/recurrence editors and personal Dhikr creation. No APK/Release or merge.
+
+
+## Global personal Dhikr library + Mushaf export — handover (2026-12-13)
+
+User clarification: personal Dhikr creation is global Adhkar-library functionality. Existing group hierarchy/management (UserDhikrGroupTree, UserDhikrGroupManagementController, SharedPreferencesUserDhikrGroupRepository, UserDhikrGroupManagementPanel) should be reused. The missing architectural piece is a separate, versioned user-owned content repository for personal Dhikr and a unified catalogue resolver; do not mutate V11 or duplicate existing canonical records/counters.
+
+Mushaf export target: select one/multiple ayat, choose an existing or newly created root/subgroup, then save each ayah as a separate Dhikr or combine the selected ayat into one record. Preserve exact verified Uthmani text, selection order, surah/ayah references and Quran package/source attribution. Imported Quran wording is read-only; title/benefit/notes/count are user metadata. Reject missing/mismatched source text rather than falling back. Return to the same Mushaf page/position after saving.
+
+Next audit before coding: Dhikr class and all catalogue construction/lookup callsites; group-member resolution; counter/personalization/trash repositories; Quran package ayah identity and current selection/gesture state; Daily Plan task adapters. Then design migration and tests. This checkpoint records requirements only: no implementation, build, APK, CI pass or device acceptance is claimed.

@@ -348,3 +348,14 @@ Treat all sub-items as one integrated initiative. Do not close Issue #126 or cal
 - [ ] Integrate store with daily projection coordinator and existing task materialization without duplicating counters.
 - [ ] Add explicit routine/scheduled editing UI and personal adhkar creation.
 - [ ] Complete exact-head CI and acceptance tests; no APK/Release or merge.
+
+
+### Global Adhkar library + Mushaf → Adhkar export (2026-12-13)
+- [x] Clarify that personal Dhikr creation is global library functionality, not Daily Plan-only authoring.
+- [x] Confirm reuse of existing user-owned root/subgroup tree and management controller; no parallel group editor.
+- [x] Confirm separate-per-ayah or combined multi-ayah import, exact Quran text/provenance, destination group selection and read-only imported Quran wording.
+- [ ] Audit canonical Dhikr model/catalog resolver, user group membership resolution, counter IDs, trash/recovery, Mushaf verse selection and reader return-state.
+- [ ] Design/add versioned user-owned personal Dhikr records and unified catalogue resolution without modifying V11.
+- [ ] Implement Mushaf selection → destination group (existing/new) → import flow with exact source validation and reader-state restoration.
+- [ ] Integrate records with global Adhkar search/session/counters, Daily Plan selection, widgets where supported, and safe delete/recovery/reference handling.
+- [ ] Add domain/storage/instrumentation/UI/RTL/offline/corruption tests and exact-head CI. No APK/Release or merge.

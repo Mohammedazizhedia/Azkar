@@ -1731,3 +1731,10 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 ## 2026-12-13 — Daily Plan rule persistence foundation
 - Added a dedicated, versioned SharedPreferences store for routine rules, scheduled recurrence rules and date overrides. Rule definitions are kept separate from per-date progress and immutable closure snapshots.
 - Added instrumentation coverage for persistence round-trips and refusal to overwrite malformed/unknown-schema rule data. Validation remains pending CI.
+
+
+## 2026-12-13 — Global personal Dhikr and Quran import requirements
+- Clarified that Dhikr authoring belongs to the global Adhkar library; Daily Plan consumes durable library records rather than owning separate Dhikr content.
+- Reuse the existing user-owned group hierarchy. Personal content must be separately versioned and must not modify packaged V11.
+- Specified Mushaf export of one/multiple ayat into existing/new groups, with separate or combined record choice, exact verified Uthmani text and surah/ayah/package provenance.
+- Documentation/decision checkpoint only; implementation and validation remain pending. No APK, Release, or merge.

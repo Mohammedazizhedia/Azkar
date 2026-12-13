@@ -1867,3 +1867,13 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - [ ] Validate exact-head CI and instrumentation tests.
 - [ ] Connect the store to a date projection/materialization coordinator with safe edit semantics for open versus closed dates.
 - [ ] Wire user-facing routine and recurrence editors, custom adhkar authoring and calendar projection.
+
+
+### Global Adhkar library — personal content and Mushaf export (2026-12-13)
+- [x] Product decision: personal Dhikr authoring belongs to the global Adhkar library, not Daily Plan.
+- [x] Product decision: reuse the canonical user group tree; V11 stays immutable; personal content is separately persisted and referenced by stable IDs.
+- [x] Product decision: export one/multiple exact Mushaf ayat into existing/new groups, with separate-per-ayah or combined-item choice and source provenance.
+- [ ] Audit Dhikr domain/catalog loading, group membership resolution, counter repositories, trash/recovery and import/export paths before adding user-content persistence.
+- [ ] Implement versioned personal Dhikr repository/model and a unified resolver that merges packaged canonical content with user-owned records without mutating either source.
+- [ ] Add Mushaf selection/export UI, exact Uthmani text/provenance validation, destination group picker and return-state restoration.
+- [ ] Integrate personal Dhikr with search, normal session/counters, Daily Plan selection and deletion-reference safety; add migration/storage/domain/UI tests.

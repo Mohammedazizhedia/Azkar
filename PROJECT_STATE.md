@@ -2785,3 +2785,12 @@ The three modes are Midnight→midnight, Fajr→next Fajr, and Maghrib→next Ma
 - It persists routine templates, one-time/weekly/biweekly/monthly scheduled rules and date overrides. Rule definitions do not own daily completion; decoded items start at zero.
 - Corrupt or unknown-schema data causes a visible failure and is not silently replaced by an empty bundle. The store does not write legacy `azkar_daily_plans_v1` records or immutable `azkar_daily_plan_closures_v1` snapshots.
 - Instrumentation tests cover round-trip and corruption protection; CI for exact head `b807860017606335e19e6a41dfd9bfb5068b7669` is queued/pending. This store is not yet wired into the dashboard projection or editors.
+
+
+## Global Adhkar library and Quran-to-Adhkar requirement — 2026-12-13
+
+- User clarified that creating a Dhikr must be a global Adhkar-library function, not an item-creation shortcut confined to the Daily Plan.
+- Existing user-owned group hierarchy/management is already present in the branch (UserDhikrGroupTree and UserDhikrGroupManagementController); reuse it for creating/selecting root groups and subgroups. Do not create a competing group system.
+- New work required: durable personal Dhikr content records in a separate versioned repository, stable identity and source provenance, unified resolution alongside immutable V11 records, and safe group/plan/trash references.
+- New Mushaf flow: select one or more ayat and add them to an existing or newly created Adhkar group. For multiple ayat, user chooses one record per ayah or one combined record. Preserve exact verified Uthmani text, order, surah/ayah identity and package attribution; imported Quran wording is read-only and V11/Quran package remain unchanged.
+- This is a product/architecture decision only at this checkpoint; no personal-content repository, Mushaf export UI, tests, build, APK, device validation or CI pass is claimed. Next: audit current Dhikr model/catalog resolver, group membership resolution, counter identity, trash/recovery and Mushaf selection state before schema/code changes.
