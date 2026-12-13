@@ -2680,3 +2680,10 @@ The first exact-head verification run failed because the new WorkManager waiting
 - Initial branch-source audit at `984e2a72f190c5d5bcca0c496b91dcbfea5aa472` found no horizontal page-swipe gesture in `QuranReaderScreen.kt`. Its tafsir dialog explicitly states licensed tafsir text is not installed. Current catalog/download implementation supports primary Quran text and Madinah page artwork; tafsir and word meanings are not yet downloadable categories.
 - Settings repository persists via `SharedPreferences.Editor.commit()` and the caller catches persistence exceptions; this does not prove the reported closure cause. A device stack trace/reproduction is required before making a root-cause claim.
 - No source fix or new APK has been made for these reports yet. PR #124 remains Draft/open; `main` remains unchanged. Keep app ID, version/build, signing, preference keys and user data protected. Device acceptance remains open.
+
+
+## Main Settings save-path audit — 2026-12-13
+- User clarified the reported closure occurs from the main Settings screen, not Appearance settings.
+- `MainActivity.kt`: `persistAppSettings()` wraps `settingsRepository.save()` in `runCatching`; most SettingsDialog switches save immediately. The `حفظ وإغلاق` action persists the global repetition value and then calls `onDismiss`, which is expected to dismiss the dialog.
+- `SharedPreferencesSettingsRepository.save()` persists the full settings set via synchronous `SharedPreferences.Editor.commit()` from Compose/UI callbacks. This is a confirmed main-thread responsiveness risk, not proof of the reported app/process closure.
+- No source change or root-cause claim. Acceptance remains blocked pending exact reproduction and Android crash/ANR evidence, including the exact control/action and whether the Activity exits, only the dialog dismisses, or the process crashes.
