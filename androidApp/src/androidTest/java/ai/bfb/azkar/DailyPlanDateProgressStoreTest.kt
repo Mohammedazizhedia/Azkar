@@ -1,0 +1,58 @@
+package ai.bfb.azkar
+
+import android.content.Context
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import ai.bfb.azkar.data.dailyplan.DailyPlanDateProgressStore
+import ai.bfb.azkar.domain.dailyplan.LegacyQuranPageProgress
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.time.LocalDate
+
+@RunWith(AndroidJUnit4::class)
+class DailyPlanDateProgressStoreTest {
+    @Test fun quranPageProgressRoundTripsPerDateWithoutCrossDateMutation() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val prefs = context.getSharedPreferences("azkar_daily_plan_date_progress_v1", Context.MODE_PRIVATE)
+        val dateA = LocalDate.of(2098, 4, 11)
+        val dateB = dateA.plusDays(1)
+        val oldA = prefs.getString(dateA.toString(), null)
+        val oldB = prefs.getString(dateB.toString(), null)
+        try {
+            val store = DailyPlanDateProgressStore(context)
+            val progress = listOf(LegacyQuranPageProgress("quran-task", 10, 14, setOf(10, 12, 14)))
+            store.saveQuranPageProgress(dateA, progress)
+            assertEquals(progress, DailyPlanDateProgressStore(context).loadQuranPageProgress(dateA))
+            assertTrue(store.loadQuranPageProgress(dateB).isEmpty())
+        } finally {
+            restore(prefs, dateA.toString(), oldA)
+            restore(prefs, dateB.toString(), oldB)
+        }
+    }
+
+    @Test fun corruptProgressIsNotSilentlyReplaced() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val prefs = context.getSharedPreferences("azkar_daily_plan_date_progress_v1", Context.MODE_PRIVATE)
+        val date = LocalDate.of(2098, 5, 17)
+        val original = prefs.getString(date.toString(), null)
+        val corrupt = """{"schemaVersion":999,"quranPageProgress":[]}"""
+        try {
+            prefs.edit().putString(date.toString(), corrupt).commit()
+            val store = DailyPlanDateProgressStore(context)
+            var failed = false
+            try { store.loadQuranPageProgress(date) } catch (_: IllegalStateException) { failed = true }
+            assertTrue(failed)
+            assertEquals(corrupt, store.rawDate(date))
+        } finally {
+            restore(prefs, date.toString(), original)
+        }
+    }
+
+    private fun restore(prefs: android.content.SharedPreferences, key: String, value: String?) {
+        val editor = prefs.edit()
+        if (value == null) editor.remove(key) else editor.putString(key, value)
+        editor.commit()
+    }
+}
