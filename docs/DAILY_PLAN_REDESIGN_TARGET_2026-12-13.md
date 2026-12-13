@@ -1,0 +1,90 @@
+# Daily Plan — Complete Redesign Target (2026-12-13)
+
+**Tracking issue:** https://github.com/Mohammedazizhedia/Azkar/issues/126  
+**Status:** Approved product target; implementation not yet complete.  
+**Build policy:** No APK/build requested or authorized in this phase. Debug-only remains the future validation policy; no Release output.
+
+This document is the canonical functional target for replacing the current Daily Plan experience. It expands the existing Daily Plan engine and must not create parallel counters, prayer logs, Quran progress, or a second adhkar session implementation.
+
+## Product structure
+
+The Daily Plan landing surface is a full-width, responsive hero panel containing three adaptive cards:
+1. **إعداد الخطة** — create and manage the plan.
+2. **عرض الخطة** — execute the selected date's plan.
+3. **الإنجاز** — detailed accountability and analytics.
+
+A fourth, visually related **تقويم الخطة** panel sits below the three cards. With no personal configuration, show a clear first-use state and guide the user to setup; never fabricate progress.
+
+## Setup model
+
+Setup has three axes: **الأذكار، القرآن، الصلاة**. Every axis supports:
+- **روتيني:** a persistent template/rule projected onto every operational day, including future days.
+- **غير روتيني:** one-off date entries and recurrence rules for selected weekdays, intervals, dates, or supported Hijri occasions.
+
+Routine edits affect open/future projections only. Closed-day snapshots remain immutable. Non-routine entries never become daily defaults unless explicitly converted.
+
+### Adhkar routine
+Three independently configured periods:
+- **الصباح:** arbitrary adhkar/groups selected for the morning; not restricted to the source category named “أذكار الصباح”.
+- **المساء:** arbitrary adhkar/groups selected for the evening.
+- **خلال اليوم:** arbitrary adhkar/groups distributed through the day, with configurable fixed times or intervals and quiet, deduplicated reminders.
+
+Selection supports whole category, subgroup, and individual adhkar, search, multi-select, stable canonical identity, and source/provenance visibility. The product must also expose an explicit personal-adhkar creation path (text, title, default repetition count, benefit, source/authentication metadata when supplied, and category/subgroup). Personal records remain user-owned and must not mutate the V11 encyclopedia. Existing items can be selected without duplicating canonical content.
+
+### Quran routine and scheduled entries
+Support only real target types available from the current Quran domain: surah, ordered surah list, juz, hizb, page/range. Set target, order, time and reminders. Use QuranWirdEngine and the current reader progress source; never create a competing page counter. Quran display lists the selected day's surahs/targets. Selecting one opens the Mushaf at that target; Back restores the same date and Quran task list, allowing the next target to be opened without losing context.
+
+### Prayer routine and scheduled entries
+Display the five fard prayers as clear separate groups/cards, with expandable subtasks according to the approved prayer model: adhan response and wasila dua; fard; congregation/on-time/late/missed states; rawatib before/after; post-prayer adhkar; and optional Duha/night prayer tasks. Keep fard, sunnah and adhkar as distinct records. No entry/no log is neutral and must not imply non-performance. A missed prayer is not counted as on-time performance.
+
+## Plan execution
+Selecting **الأذكار** shows the selected date's three periods (morning/evening/during-day). It may highlight or suggest the period appropriate to current local time, but must retain explicit user choice and must not launch a session without a user action. A selected period opens the existing normal adhkar list/session with the same cards, counters, progress, benefits, source, ordering, gestures and focus behavior. Return restores the period selector and date.
+
+Selecting **القرآن** shows the selected day's Quran tasks. Opening a surah/target enters the existing Mushaf; Back restores the exact date/task list and position. Selecting **الصلاة** shows the five fard groups and their independent subtasks with deep links to existing prayer flows.
+
+## Progress and accountability
+A unified progress view aggregates exactly the configured plan items while reading each axis from its current source of truth.
+- Adhkar show two separate units: **number of adhkar** and **number of repetitions**. For each period and overall, show selected/completed adhkar (e.g. x/25) and completed/target repetitions (e.g. y/180), plus remaining values. Do not confuse completion of one dhikr card with completion of its repetition target.
+- Break down morning, evening and during-day separately, then total adhkar.
+- Prayer details show each fard and each selected subtask's recorded state; never infer from missing data.
+- Quran shows target/surah and page/unit progress from the current Quran engine.
+- Include overall progress, axis ratios, daily/weekly/monthly/yearly trends and historical records.
+- Existing default weights (45% prayer / 30% adhkar / 25% Quran) remain configurable and normalized over active axes; do not silently present them as immutable religious weighting.
+- No double counting, silent reopening, or retroactive mutation of closed days.
+
+## Plan calendar
+The calendar is dedicated to the Daily Plan. Every date projects the routine template plus matching scheduled rules plus explicit date overrides, with source labels. Selecting a date displays that exact combined plan. Support one-off dates, selected weekdays (e.g. Surah Al-Kahf every Friday), weekly/biweekly/monthly recurrence, date ranges and supported Hijri recurrence. Editing asks whether to change one date or the rule/future occurrences. Cancelling a future rule must not erase historical records.
+
+## Operational day boundary setting
+Expose three selectable day-boundary modes, but preserve the decision ambiguity until explicitly resolved:
+1. **المغرب → المغرب:** new operational day begins after today's Maghrib and closes at the next Maghrib; the Maghrib-to-Isha interval belongs to the new day. Thus Friday begins at Thursday Maghrib.
+2. **الفجر → العشاء:** this wording was in the latest request; the attribution/closure of the interval after Isha until midnight (and whether closure is at Isha or next Fajr) needs a product decision before implementation.
+3. **منتصف الليل → منتصف الليل.**
+
+Prior conversation on 2026-12-10 explicitly confirmed the three choices midnight/Fajr/Maghrib; a separate earlier preference was Isha-to-next-Maghrib. Do not silently replace these with Fajr-to-Isha semantics. Record the ambiguity and settle it before boundary-engine code. Use the app's saved local prayer timetable/timezone, handle prayer-time recalculation and timezone changes safely, and prevent duplicate closure or lost tasks.
+
+## Architecture and safety
+- Keep DailyPlanStore, PrayerAccountabilityRepository, existing adhkar counters and QuranWirdEngine as sources of truth.
+- Introduce distinct concepts for persistent RoutineTemplateRule, ScheduledRule, DateOverride, date-specific DailyProjection and immutable ProgressSnapshot/Closure.
+- Stable IDs for rules/tasks/content; canonicalContentId prevents duplicate content while preserving placement/source provenance.
+- New-day recurrence resets task completion state, not the lifetime/history counters. Never copy yesterday's completion into a new day.
+- Full Offline, no mandatory Google services, RTL/LTR, Arabic/English, phone/tablet responsive layouts, TalkBack, scalable type, reduced motion and accessible contrast.
+- Corrupt storage must remain recoverable; never silently turn malformed data into an empty plan.
+- Protect application ID, signing, VERSION, BUILD_NUMBER, user data and counter semantics.
+
+## Acceptance gates
+1. Create/edit/remove routine adhkar periods; verify across multiple dates.
+2. Select existing items and create/edit personal adhkar without modifying V11.
+3. Schedule one-off, every Friday, selected weekdays and supported Hijri occurrences.
+4. Verify date projection combines rules and overrides without duplicate items.
+5. Launch adhkar session through the normal UI and preserve date/return context.
+6. Open Quran targets in the Mushaf and restore the exact task list after Back.
+7. Verify prayer task structure and source-of-truth state.
+8. Verify adhkar card count and repetition count independently.
+9. Test all day-boundary modes around Maghrib, Fajr, Isha and midnight, including timezone changes.
+10. Verify immutable closure, no lost progress, no duplicate counts, corruption recovery and backward compatibility.
+11. Unit/integration/storage failure tests and exact-head CI; only later, if explicitly requested, Debug APK and real-device acceptance on Huawei MatePad 2023 and Android phone.
+12. Do not close the initiative or report Done until all gates pass.
+
+## Execution instruction
+Treat this as one integrated product initiative with parallel internal workstreams: domain/data model; routine and recurrence engine; calendar/date projection; adhkar/prayer/Quran adapters; setup/execution/progress/calendar UI; analytics; testing and optimization. Audit current files, call sites, stores, preferences and closure records before changing code. Design a backward-compatible migration before any data mutation. Update ROADMAP, PROJECT_STATE, TASK_TRACKER, CHANGELOG, HANDOVER and DECISIONS after each coherent batch. Do not build an APK, produce Release, merge a PR, or alter app identity/data without explicit authorization.
