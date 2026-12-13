@@ -63,10 +63,12 @@ class DailyPlanDhikrProgressStore(
         date: LocalDate,
         dhikrId: String,
         eventId: String,
-        action: Action
+        action: Action,
+        requestedCount: Int? = null
     ): Int {
         require(dhikrId.isNotBlank())
         require(eventId.isNotBlank())
+        if (action == Action.SET) require(requestedCount != null && requestedCount >= 0)
         return closureStore.withOpenDate(date) {
             val current = load(date)
             if (eventId in current.appliedEventIds) return@withOpenDate current.count(dhikrId)
@@ -75,6 +77,7 @@ class DailyPlanDhikrProgressStore(
                 Action.INCREMENT -> Math.addExact(current.count(dhikrId), 1)
                 Action.DECREMENT -> (current.count(dhikrId) - 1).coerceAtLeast(0)
                 Action.RESET -> 0
+                Action.SET -> requestedCount!!
             }
             val nextCounts = current.counts.toMutableMap().apply {
                 if (nextCount == 0) remove(dhikrId) else put(dhikrId, nextCount)
@@ -98,7 +101,7 @@ class DailyPlanDhikrProgressStore(
     @Synchronized
     fun rawDate(date: LocalDate): String? = preferences.getString(key(date), null)
 
-    enum class Action { INCREMENT, DECREMENT, RESET }
+    enum class Action { INCREMENT, DECREMENT, RESET, SET }
 
     private fun key(date: LocalDate) = "$DATE_PREFIX$date"
 
