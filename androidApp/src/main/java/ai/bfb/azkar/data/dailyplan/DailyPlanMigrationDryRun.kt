@@ -40,14 +40,14 @@ data class DailyPlanMigrationDryRunReport(
  */
 class DailyPlanMigrationDryRun(
     context: Context,
-    private val applicationContext: Context = context.applicationContext,
-    private val legacyPreferences: SharedPreferences = applicationContext
+    private val legacyPreferences: SharedPreferences = context.applicationContext
         .getSharedPreferences(LEGACY_PREFERENCES_NAME, Context.MODE_PRIVATE),
     private val closureStore: DailyPlanClosureStore = DailyPlanClosureStore(context.applicationContext),
     private val prayerPreferences: SharedPreferences = context.applicationContext
         .getSharedPreferences(PRAYER_PREFERENCES_NAME, Context.MODE_PRIVATE),
     private val closurePreferences: SharedPreferences = context.applicationContext
-        .getSharedPreferences(CLOSURE_PREFERENCES_NAME, Context.MODE_PRIVATE)
+        .getSharedPreferences(CLOSURE_PREFERENCES_NAME, Context.MODE_PRIVATE),
+    private val applicationContext: Context = context.applicationContext
 ) {
     fun run(): DailyPlanMigrationDryRunReport {
         val all = legacyPreferences.all
