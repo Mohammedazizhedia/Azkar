@@ -198,6 +198,10 @@ class DailyPlanRuleStore(
                         put("prayerName", legacy.prayerName)
                         put("prayerSubtask", legacy.prayerSubtask)
                         put("scheduleDayOffset", legacy.scheduleDayOffset)
+                        put("legacyTaskCompleted", legacy.legacyTaskCompleted)
+                        put("legacyTaskTarget", legacy.legacyTaskTarget)
+                        put("quranTargetKind", legacy.quranTargetKind)
+                        put("quranTargetReference", legacy.quranTargetReference)
                     })
                 }
                 // Rule definitions never own daily progress.
@@ -231,7 +235,11 @@ class DailyPlanRuleStore(
                         priority = legacy.optBoolean("priority", false),
                         prayerName = legacy.optString("prayerName").takeIf { it.isNotBlank() && it != "null" },
                         prayerSubtask = legacy.optString("prayerSubtask").takeIf { it.isNotBlank() && it != "null" },
-                        scheduleDayOffset = legacy.optInt("scheduleDayOffset", 0)
+                        scheduleDayOffset = legacy.optInt("scheduleDayOffset", 0),
+                        legacyTaskCompleted = legacy.optBoolean("legacyTaskCompleted", false),
+                        legacyTaskTarget = legacy.optInt("legacyTaskTarget", 1).coerceAtLeast(1),
+                        quranTargetKind = legacy.optString("quranTargetKind").takeIf { it.isNotBlank() && it != "null" },
+                        quranTargetReference = legacy.optString("quranTargetReference").takeIf { it.isNotBlank() && it != "null" }
                     )
                 }
             )
