@@ -637,3 +637,10 @@ The user confirmed the three selectable operational-day modes: **Midnight→midn
 - V2 rule/projection domain and persistence are foundations only until the live dashboard uses them. No production UI may silently mix V1 and V2 writers.
 - Do not switch the dashboard from V1 until complete lossless mapping, date-scoped Quran progress persistence, dry-run/parity, journaled writes, verified readback and rollback safeguards are complete.
 - The launch panel's existing View/Progress/Calendar actions are not accepted as completed Run/Progress/Calendar workspaces.
+
+
+## 2026-12-13 — Daily Plan V1 compatibility mapping
+- Map all 18 serialized V1 task kinds explicitly to one of the three V2 axes; unknown values fail closed and remain eligible for raw-payload migration diagnostics.
+- Preserve V1 task completion/target in compatibility metadata; do not convert the Boolean to V2 repetition progress. V2 rule-definition completion remains zero.
+- Preserve Quran target discriminator/reference and keep visited-page progress date-scoped and separate from recurring rules.
+- Preserve grouped Dhikr membership/member completion and prayer identity/subtask as references to their existing sources of truth.
