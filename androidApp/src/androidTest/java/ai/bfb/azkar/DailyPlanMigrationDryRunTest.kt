@@ -185,6 +185,18 @@ class DailyPlanMigrationDryRunTest {
             assertTrue(diagnostic.isLosslesslyMappable)
             val firstHash = diagnostic.sourceSha256
             assertEquals(firstHash, dryRun.run().dates.single().sourceSha256)
+
+            val changedPrayerDay = emptyPrayerDay.replace(
+                emptyPrayerDay.record(ai.bfb.azkar.domain.prayer.FardPrayer.FAJR).copy(
+                    outcome = ai.bfb.azkar.domain.prayer.PrayerOutcome.ON_TIME
+                )
+            )
+            ai.bfb.azkar.data.prayer.SharedPreferencesPrayerAccountabilityRepository(context, prayer)
+                .saveDay(changedPrayerDay)
+            val drifted = dryRun.run().dates.single()
+            assertFalse(drifted.isLosslesslyMappable)
+            assertTrue(drifted.errors.any { it.contains("Frozen prayer record differs") })
+            assertTrue(firstHash != drifted.sourceSha256)
         } finally {
             restore(prayer, prayerKey, oldPrayer)
             restore(closures, closureKey, oldClosure)
