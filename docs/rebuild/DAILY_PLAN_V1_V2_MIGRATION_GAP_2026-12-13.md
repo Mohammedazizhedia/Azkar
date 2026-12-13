@@ -69,3 +69,13 @@ Rule persistence stores routine/scheduled definitions and date overrides separat
 ## Current decision
 
 **Do not implement a lossy adapter from `DailyPlanTask` to the current `PlanItem`.** First extend and test the V2 contract. The existing `DailyPlanRuleStore` is a rule-definition store, not a V1 data migration.
+
+
+## Follow-up implementation slice — typed compatibility payload
+
+- Added `LegacyDailyPlanTaskPayload` as optional metadata on V2 `PlanItem`, including grouped Dhikr IDs/member completion references, prayer identity/subtask, reminders, priority, schedule-day offset and source/benefit.
+- Extended `DailyPlanRuleStore` JSON round-trip for this optional field. Rule definitions continue to serialize `completed=0`; the compatibility payload does not become the authoritative counter store.
+- Added separate `LegacyQuranPageProgress` value contract for date-scoped Quran range and visited pages, with validation.
+- Added domain tests for projection retention/reset and invalid legacy references.
+- Remaining gaps: Quran progress has no V2 date-scoped persistence/journal yet; no mapping from every V1 `DailyTaskKind` to V2 typed item has been implemented; no dry-run, raw-payload backup, date parity or migration readback exists.
+- Exact-head CI is required; no device data has been touched.
