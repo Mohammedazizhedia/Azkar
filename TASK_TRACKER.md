@@ -479,3 +479,15 @@ Treat all sub-items as one integrated initiative. Do not close Issue #126 or cal
 
 ### Current gate
 - The branch has foundations and migration diagnostics, not a complete Daily Plan. The next code batch is V1 source-contract/parity work; do not switch live reads or write migrated user data before the migration gates above pass.
+
+## Daily Plan — latest execution batch (2026-12-13 22:07 Egypt)
+
+- [x] Audit V1 plan JSON and Quran progress keys/shapes.
+- [x] Harden dry-run Quran validation to match V1 reader bounds and visited-page checks.
+- [x] Add instrumentation cases for invalid lower/upper page bounds and reversed ranges.
+- [ ] Confirm exact-head CI for `5cf5097e21617da6e52e8116292699ad7b6e11ec` (run `49157303630`, Pending at checkpoint).
+- [ ] Complete semantic parity coverage for all 17 task kinds, grouped Dhikr member state, prayer subtask identity, Quran progress and closure snapshots.
+- [ ] Implement deterministic migration journal, source re-fingerprint, readback, interrupted-run recovery and rollback.
+- [ ] Only then wire selected-date V2 projection behind a reversible gate.
+
+No migration writes, live V2 switch, APK, device test or merge in this batch.
