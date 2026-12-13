@@ -1677,3 +1677,10 @@ The current V2 rule store is additive rule-definition persistence, not a migrati
 **Do not wire a lossy adapter or switch the dashboard read path yet.** First extend the V2 contract with typed task payloads and explicit references to authoritative Dhikr counter, prayer-accountability and Quran page-progress stores. Then add golden mapping fixtures, dry-run diagnostics, date-by-date parity, idempotent journaled migration and verified readback. Keep raw V1 values and immutable closure snapshots untouched until rollback and acceptance gates pass.
 
 Detailed audit: `docs/rebuild/DAILY_PLAN_V1_V2_MIGRATION_GAP_2026-12-13.md`. This is a repository-source audit only; no real-device preferences were accessed or modified, no migration ran, and no APK/build/CI/device acceptance is claimed.
+
+
+## Daily Plan V2 typed compatibility payload — 2026-12-13
+
+A first typed compatibility slice is now committed: `LegacyDailyPlanTaskPayload` carries the V1 task kind/detail, Dhikr IDs and per-member completion references, reminder lead, benefit/source, priority, prayer identity/subtask and day offset. V2 `PlanItem` can optionally carry it, and `DailyPlanRuleStore` round-trips the field while continuing to reset definition completion to zero. `LegacyQuranPageProgress` separately validates date-scoped first/last/visited pages; it is not embedded in a recurring rule.
+
+Tests cover metadata retention through projection, progress reset, valid page ranges and invalid references. Exact-head CI is required. This is not yet a migration adapter: no V1 data has been read or moved, no Quran page progress has been transferred, and the dashboard still must remain on its existing safe path until the complete migration and parity gates pass.
