@@ -57,11 +57,13 @@ Reconstruct Azkar as one clean, maintainable application by inventorying the old
 - [ ] Archive the old source/reference and migration evidence.
 - [ ] Delete obsolete copies only after archive integrity and final acceptance are verified.
 
-## Current execution checkpoint
-- Phase 0 governance and branch baseline: established.
-- Phase 1 inventory: repository tree, branch/PR counts, priority PR comparisons, and initial architecture map recorded; semantic ownership and dependency graph remain in progress.
-- No application source files have been migrated.
-- No build, APK, CI run, device test, merge, archive deletion, or release is claimed.
+## Current execution checkpoint — updated 2026-12-13
+- Phase 0 governance and isolated rebuild baseline: established; `main` remains the immutable source baseline.
+- Phase 1 inventory: repository tree, branch/PR counts, priority PR comparisons, and initial architecture map recorded; semantic ownership/dependency classification and the complete workstream matrix remain in progress.
+- Controlled source migration is active in `:core-domain`; the branch contains migrated domain models, policies, engines and tests, plus the V2 hierarchical user-group management integration.
+- Latest exact-head workflow [#2810](https://github.com/Mohammedazizhedia/Azkar/actions/runs/49081892132) passed on `42bc5ec978c7e95c18d426169bd34b7593621cba`, including Kotlin/tests, Android test compilation, lint, Quran source validation, stable Debug signing and manual Debug APK assembly. APK artifact `azkar-debug-apk-2810` is available.
+- Physical-device acceptance, Quran end-to-end download/offline verification, prayer UX/device checks, RTL/accessibility review, content import/backup validation, and full feature parity remain open.
+- PR #124 remains Draft/open and unmerged. `main` is unchanged. No Release build, destructive archive operation, or device-data migration is claimed.
 
 ## Operating rules
 1. One canonical active roadmap and one canonical memory index; update in place.
@@ -1756,3 +1758,12 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - [ ] Obtain exact-head CI for `1b5d3978bc15d61f5f0c95bb9563b1ac96725708`; workflow #2802 passed on parent `b817793` only.
 - [ ] After exact-head validation, manually dispatch the Debug-only APK workflow and verify the uploaded artifact.
 - [ ] Install/update-test the Debug APK on the Huawei MatePad with existing app data preserved; verify Quran offline pages and prayer flows.
+
+
+## Latest verified checkpoint — 2026-12-13
+
+- [x] Exact-head workflow #2810 passed on commit `42bc5ec978c7e95c18d426169bd34b7593621cba`; see [Actions run](https://github.com/Mohammedazizhedia/Azkar/actions/runs/49081892132).
+- [x] Debug APK artifact `azkar-debug-apk-2810` built and its application ID, version/build, APK SHA-256 and pinned signing certificate were inspected.
+- [ ] Device installation/update test with existing app data preserved; no physical-device acceptance is inferred from CI.
+- [ ] Remaining end-to-end Quran, prayer, import/backup, accessibility/RTL, responsive layout and full feature-parity gates remain open.
+- PR #124 is still Draft/open; `main` is unchanged; no Release build was produced.
