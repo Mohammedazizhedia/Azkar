@@ -1693,3 +1693,10 @@ Tests cover metadata retention through projection, progress reset, valid page ra
 - The two package types remain separate: page-package visibility does not imply that the primary text package is installed, and the existing text-package removal action still targets only the text package.
 - This is a UI visibility correction only. No package data, download worker, installer, reader routing, or user preferences were changed. A dedicated Madinah package removal action is intentionally not added until worker-cancellation and installer-lock coordination are implemented and tested.
 - Commit: `0005f419ae2e6fcc53199baec91599ecbc8276e7`. Exact-head CI has not yet been verified. No APK, device test, merge, or main-branch update is claimed.
+
+
+## Handover — Daily Plan first priority (2026-12-13)
+- Continue on `rebuild/clean-application-2026-12-11`, PR #124. Do not switch to Quran follow-up work until Daily Plan P0 acceptance gates are addressed.
+- Canonical functional requirements: `docs/DAILY_PLAN_REDESIGN_TARGET_2026-12-13.md`, Issue #126. Visual/interaction blueprint: `docs/DAILY_PLAN_UX_DESIGN_SPEC_2026-12-13.md`.
+- Latest design commit: `0a4b1da346fcd987571d18ef656ec365762bcd0d`; landing panel code commit: `425773f6a51468d4b6202683a6118d1fd67e7a4f`.
+- Landing panel is a presentation-only update. Do not report the Daily Plan complete: Build/Run/Progress/Calendar dedicated flows and lossless V1 progress migration are still outstanding. No APK, device test or merge.
