@@ -1707,3 +1707,10 @@ Current prepared core-domain inventory: 39 production Kotlin files + 38 Kotlin t
 - Added eight unit tests for target precedence, custom overrides, unchanged counter progress, Daily Plan completion boundaries, and large collections (10,000 Dhikr).
 - Exact-head CI passed on `c0c498bc94383a0887b71b1e1cd10829f756d94c` (workflow #2829): [Actions](https://github.com/Mohammedazizhedia/Azkar/actions/runs/49111722291).
 - This is not device acceptance: no APK was produced in this run; physical-device reproduction remains the final acceptance gate. PR #124 remains Draft/open and unmerged.
+
+
+## 2026-12-13 — Daily Plan redesign target documented
+
+- Created canonical full redesign specification at `docs/DAILY_PLAN_REDESIGN_TARGET_2026-12-13.md` and tracking Issue #126.
+- Captured setup, execution/display, progress and dedicated calendar; persistent routine templates and date/weekday recurrence; adhkar morning/evening/during-day periods; personal adhkar authoring; Quran reader return flow; prayer hierarchy; separate adhkar-card and repetition totals; historical accountability; and operational-day boundary options.
+- Documentation/issue only: no app source/UI behavior changed, no APK/build, no Release, and no PR merge.
