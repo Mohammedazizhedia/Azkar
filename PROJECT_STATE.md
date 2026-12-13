@@ -2707,3 +2707,10 @@ The first exact-head verification run failed because the new WorkManager waiting
 - The `onSetGlobal` callback in `MainActivity.kt` updates `globalTarget`, copies the new value into `AppSettings`, synchronously calls `persistAppSettings()`, recalculates targets for the affected adhkar across `allAdhkar`, then calls `syncDailyPlanDhikrTargets(changedItems.map { it.id })`.
 - `syncDailyPlanDhikrTargets()` constructs a completion-update map for the changed items and calls `DailyPlanStore.setDhikrCompletions(...)` on the caller thread. Thus the Save & Close path does more than save one preference: it performs a potentially broad, synchronous daily-plan reconciliation on the UI callback. This is a concrete performance/crash investigation lead, but the implementation of `DailyPlanStore` and a device stack trace are still needed before attributing the closure to it.
 - Do not change target/progress semantics. Next implementation should isolate persistence/reconciliation safely, preserve current progress, and add tests for large adhkar sets and daily-plan completion consistency before shipping.
+
+
+## Main Settings save responsiveness — 2026-12-13
+- Latest source change: `e78dcce9b6a189ff2f318dbab12a435225a1fa09`. Settings snapshots are now persisted through a coroutine on `Dispatchers.IO`, serialized by a `Mutex` to preserve request order during rapid changes.
+- This addresses synchronous `SharedPreferences.commit()` blocking the UI. It is a responsiveness safeguard, **not a confirmed root-cause fix** for the user's report that saving closes the app.
+- Daily-plan completion persistence in `syncDailyPlanDhikrTargets()` was already dispatched to IO; target filtering/snapshot preparation still runs in the UI callback.
+- Validation status: no exact-head CI result, new APK, or physical-device reproduction has been confirmed yet. Keep the settings-closure acceptance gate open until logs and device testing establish the outcome.
