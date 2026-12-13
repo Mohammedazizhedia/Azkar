@@ -1096,13 +1096,12 @@ private fun AzkarApp(
         val planDate = activePlanDhikrDate ?: LocalDate.now()
         scope.launch {
             val completionUpdates = withContext(Dispatchers.Default) {
-                val ids = requestedIds.toSet()
-                val itemsById = adhkarSnapshot.associateBy { it.id }
-                ids.mapNotNull { id ->
-                    val item = itemsById[id] ?: return@mapNotNull null
-                    val target = (targetSnapshot[id] ?: item.initialTarget).coerceAtLeast(1)
-                    id to ((progressSnapshot[id] ?: 0).coerceAtLeast(0) >= target)
-                }.toMap()
+                GlobalDhikrTargetPlanner.buildDailyPlanCompletionUpdates(
+                    adhkar = adhkarSnapshot,
+                    requestedIds = requestedIds.toSet(),
+                    targets = targetSnapshot,
+                    progress = progressSnapshot
+                )
             }
             if (completionUpdates.isEmpty()) return@launch
 
@@ -3641,25 +3640,15 @@ private fun AzkarApp(
                     scope.launch {
                         globalTargetUpdateMutex.withLock {
                             val updatedTargets = withContext(Dispatchers.Default) {
-                                adhkarSnapshot.mapNotNull { item ->
-                                    val hasNormalGroupOverride =
-                                        categoryTargetsSnapshot[item.categoryId] != null ||
-                                            item.subgroupId?.let { subgroupTargetsSnapshot[it] } != null
-                                    if (customTargetsSnapshot[item.id] == true ||
-                                        (!useIjtihadiCounts && hasNormalGroupOverride)
-                                    ) {
-                                        null
-                                    } else {
-                                        val target = if (useIjtihadiCounts) {
-                                            (item.subgroupId?.let { ijtihadiGroupTargetsSnapshot["subgroup:$it"] }
-                                                ?: ijtihadiGroupTargetsSnapshot["section:${item.categoryId}"]
-                                                ?: item.ijtihadiTarget).coerceAtLeast(1)
-                                        } else {
-                                            newValue
-                                        }
-                                        item.id to target
-                                    }
-                                }.toMap()
+                                GlobalDhikrTargetPlanner.buildTargetUpdates(
+                                    adhkar = adhkarSnapshot,
+                                    globalTarget = newValue,
+                                    categoryTargets = categoryTargetsSnapshot,
+                                    subgroupTargets = subgroupTargetsSnapshot,
+                                    ijtihadiGroupTargets = ijtihadiGroupTargetsSnapshot,
+                                    customTargets = customTargetsSnapshot,
+                                    useIjtihadiCounts = useIjtihadiCounts
+                                )
                             }
                             targets = targets + updatedTargets
                             syncDailyPlanDhikrTargets(updatedTargets.keys)
