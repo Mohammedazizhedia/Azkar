@@ -550,7 +550,7 @@ internal fun dailyPlanDateScopedTaskProgress(
     dailyDhikrProgress: Map<String, Int> = emptyMap()
 ): Float {
     if (task.dhikrIds.isNotEmpty()) {
-        if (date != today) {
+        if (date.isBefore(today)) {
             val completed = task.dhikrIds.count { id -> id in task.completedDhikrIds || task.completed }
             return (completed.toFloat() / task.dhikrIds.size).coerceIn(0f, 1f)
         }
@@ -560,7 +560,7 @@ internal fun dailyPlanDateScopedTaskProgress(
         }.average().toFloat().coerceIn(0f, 1f)
     }
     if (task.dhikrId != null) {
-        if (date != today) return if (task.completed) 1f else 0f
+        if (date.isBefore(today)) return if (task.completed) 1f else 0f
         val target = (counterTargets[task.dhikrId] ?: task.target).coerceAtLeast(1)
         return ((dailyDhikrProgress[task.dhikrId] ?: 0).coerceAtLeast(0).toFloat() / target).coerceIn(0f, 1f)
     }
@@ -646,7 +646,7 @@ internal fun summarizeDailyPlanAdhkarAchievement(
         }
     }
     val ids = owners.keys.toList()
-    val useDailyLedger = date != null && date == today
+    val useDailyLedger = date != null && today != null && !date.isBefore(today)
     val completedCards = ids.count { id ->
         if (useDailyLedger) {
             (dailyDhikrProgress[id] ?: 0) >= (counterTargets[id] ?: 1).coerceAtLeast(1)
