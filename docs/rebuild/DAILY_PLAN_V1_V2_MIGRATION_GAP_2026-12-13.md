@@ -77,14 +77,14 @@ Rule persistence stores routine/scheduled definitions and date overrides separat
 - Extended `DailyPlanRuleStore` JSON round-trip for this optional field. Rule definitions continue to serialize `completed=0`; the compatibility payload does not become the authoritative counter store.
 - Added separate `LegacyQuranPageProgress` value contract for date-scoped Quran range and visited pages, with validation.
 - Added domain tests for projection retention/reset and invalid legacy references.
-- Completed in the follow-up batch: pure `LegacyDailyPlanTaskMapper` explicitly maps all 18 persisted V1 `DailyTaskKind` values to ADHKAR/QURAN/PRAYER; unknown kinds and invalid grouped-member references fail closed. It preserves V1 task completion/target separately from V2 progress, grouped Dhikr membership/member completion, prayer identity/subtask, Quran target kind/reference, scheduled time, reminders, priority, benefit/source and day offset. Rule-store codec round-trip and domain mapping tests were added.
+- Completed in the follow-up batch: pure `LegacyDailyPlanTaskMapper` explicitly maps all 17 persisted V1 `DailyTaskKind` values to ADHKAR/QURAN/PRAYER; unknown kinds and invalid grouped-member references fail closed. It preserves V1 task completion/target separately from V2 progress, grouped Dhikr membership/member completion, prayer identity/subtask, Quran target kind/reference, scheduled time, reminders, priority, benefit/source and day offset. Rule-store codec round-trip and domain mapping tests were added.
 - Remaining gaps: Quran progress still has no V2 date-scoped persistence/journal; no dry-run, raw-payload backup, date parity or migration readback exists; no production coordinator or dashboard projection wiring exists.
 - Exact-head CI is required; no device data has been touched.
 
 
 ## Follow-up implementation slice — exhaustive V1 task-kind mapper (2026-12-13)
 
-- Added `LegacyDailyPlanTaskRecord` and `LegacyDailyPlanTaskMapper` in `core-domain`; all 18 persisted V1 enum values are explicitly mapped to their V2 axis.
+- Added `LegacyDailyPlanTaskRecord` and `LegacyDailyPlanTaskMapper` in `core-domain`; all 17 persisted V1 enum values are explicitly mapped to their V2 axis.
 - Unknown task kinds, empty Adhkar identity, duplicate group membership and completed member IDs outside the group fail closed rather than silently dropping data.
 - V1 task completion and target are retained as compatibility metadata, not converted into V2 `completed`/counter values. Grouped Dhikr completion remains per-member. Prayer identity/subtask and Quran target kind/reference remain machine-readable.
 - `DailyPlanRuleStore` JSON codec now round-trips the expanded metadata. Added domain tests for all task kinds and failure cases, plus Android instrumentation coverage for metadata persistence.
