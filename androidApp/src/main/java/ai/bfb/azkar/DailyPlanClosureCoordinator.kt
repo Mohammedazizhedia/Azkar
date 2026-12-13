@@ -31,11 +31,12 @@ internal object DailyPlanClosureCoordinator {
         weights: PlanWeights = PlanWeights(),
         eidDates: Map<LocalDate, PlanDayKind> = emptyMap(),
         timezoneId: String = ZoneId.systemDefault().id,
-        closedAtEpochMillis: Long = System.currentTimeMillis()
+        closedAtEpochMillis: Long = System.currentTimeMillis(),
+        dailyDhikrProgress: Map<String, Int> = emptyMap()
     ): DailyPlanClosureSnapshot {
         val items = tasks.map { task ->
             val progress = dailyPlanDateScopedTaskProgress(
-                task, date, today, counterProgress, counterTargets, quranProgress, prayerDay
+                task, date, today, counterProgress, counterTargets, quranProgress, prayerDay, dailyDhikrProgress
             )
             val target = when {
                 task.dhikrIds.isNotEmpty() -> 1000
@@ -88,7 +89,7 @@ internal object DailyPlanClosureCoordinator {
             recordedItemCount = summary.recordedItemCount,
             totalItemCount = summary.totalItemCount,
             progressSnapshotJson = createProgressSnapshotJson(
-                date, today, tasks, counterProgress, counterTargets, quranProgress, prayerDay
+                date, today, tasks, counterProgress, counterTargets, quranProgress, prayerDay, dailyDhikrProgress
             ),
             dayKind = DailyPlanEngine.dayKind(date, eidDates)
         )
@@ -105,7 +106,8 @@ internal object DailyPlanClosureCoordinator {
         quranProgress: Map<String, QuranTaskPageProgress>,
         prayerDay: PrayerAccountabilityDay?,
         weights: PlanWeights = PlanWeights(),
-        eidDates: Map<LocalDate, PlanDayKind> = emptyMap()
+        eidDates: Map<LocalDate, PlanDayKind> = emptyMap(),
+        dailyDhikrProgress: Map<String, Int> = emptyMap()
     ): DailyPlanClosureSnapshot {
         // Repeated close requests return the archived record rather than recomputing
         // from counters that may have changed since the day was closed.
@@ -113,7 +115,8 @@ internal object DailyPlanClosureCoordinator {
         return store.close(
             createSnapshot(
                 date, today, tasks, rawPlanJson, counterProgress, counterTargets,
-                quranProgress, prayerDay, weights, eidDates
+                quranProgress, prayerDay, weights, eidDates,
+                dailyDhikrProgress = dailyDhikrProgress
             )
         )
     }
@@ -179,7 +182,8 @@ internal object DailyPlanClosureCoordinator {
         counterProgress: Map<String, Int>,
         counterTargets: Map<String, Int>,
         quranProgress: Map<String, QuranTaskPageProgress>,
-        prayerDay: PrayerAccountabilityDay?
+        prayerDay: PrayerAccountabilityDay?,
+        dailyDhikrProgress: Map<String, Int>
     ): String {
         val itemSnapshots = JSONArray()
         val dhikrSnapshots = JSONArray()
@@ -192,7 +196,7 @@ internal object DailyPlanClosureCoordinator {
                 else -> task.target.coerceAtLeast(1)
             }
             val progress = dailyPlanDateScopedTaskProgress(
-                task, date, today, counterProgress, counterTargets, quranProgress, prayerDay
+                task, date, today, counterProgress, counterTargets, quranProgress, prayerDay, dailyDhikrProgress
             ).coerceIn(0f, 1f)
             val completedUnits = (progress * target).roundToInt().coerceIn(0, target)
             itemSnapshots.put(JSONObject()
@@ -208,7 +212,7 @@ internal object DailyPlanClosureCoordinator {
                 if (seenDhikrIds.add(dhikrId)) {
                     val memberTarget = if (isCurrentDay) (counterTargets[dhikrId] ?: 1).coerceAtLeast(1) else 1
                     val count = if (isCurrentDay) {
-                        (counterProgress[dhikrId] ?: 0).coerceAtLeast(0)
+                        (dailyDhikrProgress[dhikrId] ?: 0).coerceAtLeast(0)
                     } else if (dhikrId in task.completedDhikrIds || (task.dhikrId == dhikrId && task.completed)) memberTarget else 0
                     dhikrSnapshots.put(JSONObject()
                         .put("contentId", dhikrId)
@@ -267,6 +271,7 @@ internal object DailyPlanClosureCoordinator {
 
         return JSONObject()
             .put("date", date.toString())
+            .put("dhikrProgressSourceVersion", 1)
             .put("items", itemSnapshots)
             .put("dhikrCounters", dhikrSnapshots)
             .put("quranPageProgress", quranSnapshots)
