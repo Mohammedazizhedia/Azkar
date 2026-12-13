@@ -1017,11 +1017,17 @@ internal fun DailyPlanDashboardScreen(
 
     // Create the recurring morning/evening/sleep routine automatically once per date.
     // Existing custom tasks are preserved; canonical V11 IDs prevent cross-section duplicates.
-    val dailyDhikrProgressLoad = remember(dailyDhikrProgressStore, selectedDate, dailyDhikrProgressReloadToken, sessionDhikrProgress, sessionDhikrProgressDate) {
-        if (sessionDhikrProgressDate == selectedDate) {
-            runCatching { sessionDhikrProgress }
-        } else {
-            runCatching { dailyDhikrProgressStore.load(selectedDate).counts }
+    val dailyDhikrProgressLoad = remember(dailyDhikrProgressStore, selectedDate, dailyDhikrProgressReloadToken, sessionDhikrProgress, sessionDhikrProgressDate, selectedClosure) {
+        val frozenVersion = selectedClosure?.progressSnapshotJson?.let {
+            runCatching { JSONObject(it).optInt("dhikrProgressSourceVersion", 0) }.getOrDefault(0)
+        } ?: 0
+        when {
+            selectedClosure != null && frozenVersion >= 1 ->
+                runCatching { DailyPlanClosureCoordinator.closedDhikrCounterMap(selectedClosure.progressSnapshotJson) }
+            sessionDhikrProgressDate == selectedDate ->
+                runCatching { sessionDhikrProgress }
+            else ->
+                runCatching { dailyDhikrProgressStore.load(selectedDate).counts }
         }
     }
     val dailyDhikrProgress = dailyDhikrProgressLoad.getOrDefault(emptyMap())
